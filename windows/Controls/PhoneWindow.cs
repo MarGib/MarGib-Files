@@ -71,6 +71,7 @@ internal sealed class PhoneWindow : Window
     private PhoneJournal? _unfinished;
     private PhoneTask? _task;
     private string _shown = "";
+    private bool _isOwnHeight;
     private Action? _refresh;
 
     /// <param name="device">The phone that was clicked, if any.</param>
@@ -81,8 +82,17 @@ internal sealed class PhoneWindow : Window
         Title = T("Photos from a phone");
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         (Width, MinWidth, MinHeight) = (720, 560, 380);
-        MaxHeight = SystemParameters.WorkArea.Height;
-        Height = Math.Min(760, SystemParameters.WorkArea.Height - 20);
+        // As high as its contents, but it fits on a small screen
+        MaxHeight = Math.Min(728, SystemParameters.WorkArea.Height);
+        SizeToContent = SizeToContent.Height;
+        SizeChanged += (_, e) =>
+        {
+            if (!e.HeightChanged || WindowState != WindowState.Normal) return;
+            if (Mouse.LeftButton == MouseButtonState.Pressed && SizeToContent == SizeToContent.Manual) return; // the user sets the size
+            var area = System.Windows.Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(this).Handle).WorkingArea;
+            double scale = PresentationSource.FromVisual(this)?.CompositionTarget.TransformFromDevice.M22 ?? 1;
+            if (Top + ActualHeight > area.Bottom * scale) Top = Math.Max(area.Top * scale, area.Bottom * scale - ActualHeight);
+        };
         ThemeService.UseDialogColors(this);
 
         var rows = new Grid { Margin = new Thickness(18, 14, 18, 16) };
@@ -327,6 +337,9 @@ internal sealed class PhoneWindow : Window
         (_from.Parent as System.Windows.Controls.Panel)?.Children.Remove(_from);
         (_to.Parent as System.Windows.Controls.Panel)?.Children.Remove(_to);
         _page.Children.Clear();
+        // A table takes all the room there is, and so it stays when the user has chosen a height
+        if (page.StartsWith("table", StringComparison.Ordinal)) { if (SizeToContent != SizeToContent.Manual) { SizeToContent = SizeToContent.Manual; Height = MaxHeight; _isOwnHeight = true; } }
+        else if (_isOwnHeight) { SizeToContent = SizeToContent.Height; _isOwnHeight = false; }
         _scroll.VerticalScrollBarVisibility = page.StartsWith("table", StringComparison.Ordinal) ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
         _page.Children.Add(page switch
         {
@@ -380,6 +393,21 @@ internal sealed class PhoneWindow : Window
         return box;
     }
 
+    /// <summary>The same with a symbol at the left.</summary>
+    private static Border WithSign(string symbol, string title, string text)
+    {
+        var box = Box("BgSurface", "BorderSubtle", title, text);
+        var words = (StackPanel)box.Child;
+        box.Child = null;
+        var sign = new TextBlock { Text = symbol, FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 20, Margin = new Thickness(2, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
+        sign.SetResourceReference(TextBlock.ForegroundProperty, "AccentBlue");
+        var row = new DockPanel();
+        row.Children.Add(sign);
+        row.Children.Add(words);
+        box.Child = row;
+        return box;
+    }
+
     private static Border Card(params UIElement[] rows)
     {
         var all = new StackPanel();
@@ -417,7 +445,7 @@ internal sealed class PhoneWindow : Window
         sign.SetResourceReference(TextBlock.ForegroundProperty, step switch { 2 => "AccentGreen", 1 => "AccentBlue", _ => "TextMuted" });
     }
 
-    /// <summary>A few choices beside each other, one of them on.</summary>
+    /// <summary>A few choices joined into one bar, one of them on.</summary>
     private StackPanel Segments<V>(string name, IReadOnlyList<(V Value, string Title)> items, V selected, Action<V> choose)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -426,7 +454,9 @@ internal sealed class PhoneWindow : Window
         foreach (var (value, title) in items)
         {
             var b = new ToggleButton { Content = title, Style = (Style)FindResource("SignToggle"), IsChecked = Equals(value, selected), FontSize = 12.5 };
-            if (row.Children.Count == 0) b.Margin = new Thickness(0);
+            bool isFirst = row.Children.Count == 0, isLast = row.Children.Count == items.Count - 1;
+            b.Margin = new Thickness(isFirst ? 0 : -1, 0, 0, 0);
+            b.Loaded += (_, _) => { if (b.Template.FindName("Bd", b) is Border edge) edge.CornerRadius = new CornerRadius(isFirst ? 6 : 0, isLast ? 6 : 0, isLast ? 6 : 0, isFirst ? 6 : 0); };
             // Not the click, because screen readers switch it without one. A choice that is on stays on
             b.Checked += (_, _) =>
             {
@@ -510,7 +540,17 @@ internal sealed class PhoneWindow : Window
         };
     }
 
-    private UIElement SourceRow() => Ui.Field(T("From where"), Beside(_from, Small(T("Choose…"), ChooseSource),
+    /// <summary>The phone, and under it how much there is in all.</summary>
+    private UIElement SourceRow()
+    {
+        var all = Ui.Note(T("Photos and videos: {0}", $"{_plan!.Folders.Sum(f => f.Files):N0} · {PhoneTexts.Size(_plan.Folders.Sum(f => f.Size))}"));
+        all.Margin = new Thickness(1, 5, 0, 0);
+        var both = Stack(SourceField(), all);
+        both.Margin = new Thickness(0);
+        return both;
+    }
+
+    private UIElement SourceField() => Ui.Field(T("From where"), Beside(_from, Small(T("Choose…"), ChooseSource),
         Segments(T("View"), new[] { (false, T("Folders")), (true, T("All files")) }, _isTable, v =>
         {
             // One choice in two views: nothing gets lost on the way
@@ -546,6 +586,8 @@ internal sealed class PhoneWindow : Window
 
     private string _dates = "";
 
+    private const double FolderRow = 29;
+
     private StackPanel FoldersPage()
     {
         var plan = _plan!;
@@ -554,24 +596,26 @@ internal sealed class PhoneWindow : Window
         var folders = new StackPanel();
         foreach (var f in plan.Folders)
         {
-            var name = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
-            name.Inlines.Add(new System.Windows.Documents.Run(NameOf(f.Path)));
-            var path = new System.Windows.Documents.Run("   " + f.Path);
-            path.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextSecondary");
-            name.Inlines.Add(path);
+            var name = new TextBlock { Text = NameOf(f.Path), TextTrimming = TextTrimming.CharacterEllipsis };
             var box = new CheckBox { Content = name, IsChecked = f.IsChosen, VerticalAlignment = VerticalAlignment.Center };
             AutomationProperties.SetName(box, $"{NameOf(f.Path)}, {f.Path}, {f.Files:N0}, {PhoneTexts.Size(f.Size)}");
             box.Checked += (_, _) => { f.IsChosen = true; _refresh?.Invoke(); };
             box.Unchecked += (_, _) => { f.IsChosen = false; _refresh?.Invoke(); };
             var size = Ui.Text(PhoneTexts.Size(f.Size));
-            (size.Width, size.TextAlignment) = (76, TextAlignment.Right);
+            (size.Width, size.TextAlignment, size.VerticalAlignment) = (76, TextAlignment.Right, VerticalAlignment.Center);
             var count = Ui.Note(T("files: {0}", f.Files.ToString("N0")));
             count.VerticalAlignment = VerticalAlignment.Center;
-            var row = Beside(box, count, size);
-            row.Margin = new Thickness(12, 6, 12, 6);
+            var path = Ui.Note(f.Path);
+            (path.VerticalAlignment, path.TextWrapping, path.TextTrimming, path.ToolTip) = (VerticalAlignment.Center, TextWrapping.NoWrap, TextTrimming.CharacterEllipsis, f.Path);
+            (box.Width, box.Margin) = (180, new Thickness(0, 0, 12, 0));
+            DockPanel.SetDock(box, Dock.Left);
+            var columns = Beside(path, count, size);
+            columns.Children.Insert(0, box);
+            var row = new Border { Child = columns, Padding = new Thickness(12, 0, 12, 0), Height = FolderRow };
+            if (folders.Children.Count % 2 == 1) row.SetResourceReference(Border.BackgroundProperty, "BgAltRow");
             folders.Children.Add(row);
         }
-        var list = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 10, 0, 0), Child = new ScrollViewer { MaxHeight = 190, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = folders, Focusable = false, Padding = new Thickness(0, 4, 0, 4) } };
+        var list = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 10, 0, 0), Child = new ScrollViewer { MaxHeight = 8 * FolderRow + 8, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = folders, Focusable = false, Padding = new Thickness(0, 4, 0, 4) } };
         list.SetResourceReference(Border.BorderBrushProperty, "BorderControl");
         list.SetResourceReference(Border.BackgroundProperty, "BgInput");
 
@@ -597,9 +641,15 @@ internal sealed class PhoneWindow : Window
     private UIElement TargetRow()
     {
         var free = Ui.Note("");
-        free.VerticalAlignment = VerticalAlignment.Center;
+        (free.VerticalAlignment, free.HorizontalAlignment, free.IsHitTestVisible) = (VerticalAlignment.Center, HorizontalAlignment.Right, false);
+        free.Margin = new Thickness(0, 0, 10, 0);
         _to.VerticalContentAlignment = VerticalAlignment.Center;
-        var field = Ui.Field(T("Where to"), Beside(_to, free, Small(T("Choose…"), () => _to.Text = Ui.AskFolder(_to.Text) ?? _to.Text)));
+        // The free space stands in the field, and a long path ends before it
+        free.SizeChanged += (_, _) => _to.Padding = new Thickness(_to.Padding.Left, _to.Padding.Top, free.ActualWidth > 0 ? free.ActualWidth + 20 : _to.Padding.Left, _to.Padding.Bottom);
+        var place = new Grid();
+        place.Children.Add(_to);
+        place.Children.Add(free);
+        var field = Ui.Field(T("Where to"), Beside(place, Small(T("Choose…"), () => _to.Text = Ui.AskFolder(_to.Text) ?? _to.Text)));
         _freeText = free;
         return field;
     }
@@ -637,9 +687,10 @@ internal sealed class PhoneWindow : Window
                     $"{old.Job.Target}\n{T("Not copied yet: {0}", old.Entries.Count(e => e.State is PhoneCopyState.None or PhoneCopyState.Begun).ToString("N0"))}", Small(T("Finish it"), () => Follow(PhoneTasks.Begin(old)))));
 
             string details = $"{T("Photos: {0}", $"{sum.Photos:N0}, {PhoneTexts.Size(sum.PhotosSize)}")}. {T("Videos: {0}", $"{sum.Films:N0}, {PhoneTexts.Size(sum.FilmsSize)}")}.";
+            if (missing == 0) details += " " + T("{0} stays free on the disk.", Models.FileEntryItem.FormatSpace(free - sum.OnDisk));
             if (sum.Here > 0) details += "\n" + T("Already in this folder: {0}", $"{sum.Here:N0}, {PhoneTexts.Size(sum.HereSize)}") + ".";
             string title = T("To copy: {0}", $"{T("files: {0}", sum.Files.ToString("N0"))}, {PhoneTexts.Size(sum.Size)}");
-            if (missing == 0) place.Children.Add(Box("BgSurface", "BorderSubtle", title, details + "\n" + T("{0} stays free on the disk.", Models.FileEntryItem.FormatSpace(free - sum.OnDisk))));
+            if (missing == 0) place.Children.Add(WithSign("\uE896", title, details));
             else
             {
                 place.Children.Add(Box("CmpDiffBg", "AccentRed", T("{0} short", PhoneTexts.Size(missing)), T("The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free.", PhoneTexts.Size(sum.OnDisk), root.TrimEnd('\\'), PhoneTexts.Size(free), PhoneTexts.Size(reserve))));
