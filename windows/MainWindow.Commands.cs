@@ -172,7 +172,7 @@ public partial class MainWindow
         Add("search", "Search Files…", "Ctrl+Shift+F", () => BtnSearch_Click(this, none));
         Add("photosFromPhone", "Photos from a Phone…", "Ctrl+Shift+I", () => BtnPhotoImport_Click(this, none));
         Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M", () => BtnMultiRename_Click(this, none));
-        Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanels);
+        Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanelsAsync);
         Add("syncFolders", "Synchronize Folders…", "Ctrl+Shift+K", () => BtnSync_Click(this, none));
         Add("toggleAutoSync", "Check for Differences Every 60 s", "", () => BtnAutoSync_Click(this, none), () => _autoSyncEnabled);
         Add("diffFiles", "Compare Text Files (Left ↔ Right)", "", () => BtnDiffFiles_Click(this, none));
@@ -183,9 +183,10 @@ public partial class MainWindow
         foreach (string id in new[] { "terminalHere", "macros", "revealInFinder" }) _commands[id].OnDiskOnly = true;
 
         // Git
-        Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChanges);
-        Add("gitDiff", "What Has Changed in This File", "Ctrl+E", ShowGitDiff);
-        Add("gitHistory", "History of the File or Folder", "Ctrl+J", ShowGitHistory);
+        Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChangesAsync);
+        Add("gitDiff", "What Has Changed in This File", "Ctrl+E", ShowGitDiffAsync);
+        Add("gitHistory", "History of the File or Folder", "Ctrl+J", ShowGitHistoryAsync);
+        Add("gitPast", "This Folder from the Past…", "", ChooseVersionAsync);
         Add("gitOnlyChanged", "Show Only Changed Files", "", ShowOnlyChanged);
         Add("gitFetch", "Check the Server", "", GitFetchAsync);
         Add("gitPull", "Pull from the Server", "", GitPullAsync);
@@ -194,6 +195,7 @@ public partial class MainWindow
         Add("gitCopyLink", "Copy Link to the File", "", CopyGitLinkAsync);
         Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);
         foreach (var c in _commands.Values.Where(c => c.Id.StartsWith("git", StringComparison.Ordinal))) c.CanRun = () => ActiveGit != null;
+        foreach (string id in new[] { "gitWindow", "gitDiff", "gitHistory", "gitPast" }) _commands[id].CanRun = () => HasHistory;
 
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
@@ -259,7 +261,7 @@ public partial class MainWindow
             var top = Sub(title, items);
             // Names and check marks depend on the state, so they are read each time the menu opens
             top.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, top)) { UpdateItems(top); AddSymbols(top); } };
-            if (title == "Git") (_gitMenu, top.Visibility) = (top, ActiveGit != null ? Visibility.Visible : Visibility.Collapsed);
+            if (title == "Git") (_gitMenu, top.Visibility) = (top, HasHistory ? Visibility.Visible : Visibility.Collapsed);
             TopMenu.Items.Add(top);
         }
     }
@@ -467,6 +469,7 @@ public partial class MainWindow
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
+            else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
             AddSymbols(menu);
         };
 

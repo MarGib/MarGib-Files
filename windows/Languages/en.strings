@@ -17,6 +17,7 @@
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "A server has no Recycle Bin. Replaced files cannot be brought back.";
 "A tag cannot have this name." = "A tag cannot have this name.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "A tag gives a commit a name, such as a version. It stays on this computer.";
+"A version from the past can only be read." = "A version from the past can only be read.";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
 "After" = "After";
@@ -32,6 +33,7 @@
 "All folders" = "All folders";
 "All People" = "All People";
 "All photos and videos" = "All photos and videos";
+"All Versions…" = "All Versions…";
 "Allow file transfer" = "Allow file transfer";
 "Already in this folder: {0}" = "Already in this folder: {0}";
 "Already on another disk: {0}" = "Already on another disk: {0}";
@@ -288,6 +290,7 @@
 "Files are still being copied." = "Files are still being copied.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices.";
 "Files on an iPhone cannot be changed over the cable." = "Files on an iPhone cannot be changed over the cable.";
+"Files on Disk, Now" = "Files on Disk, Now";
 "Files on the disk, now" = "Files on the disk, now";
 "Files on the phone are being changed. The list comes back afterwards." = "Files on the phone are being changed. The list comes back afterwards.";
 "Files over {0} can only be viewed." = "Files over {0} can only be viewed.";
@@ -621,6 +624,7 @@
 "Quick Look" = "Quick Look";
 "Quit" = "Quit";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
+"Read only" = "Read only";
 "Reading the list of photos…" = "Reading the list of photos…";
 "Reason" = "Reason";
 "Receiving…" = "Receiving…";
@@ -670,6 +674,7 @@
 "Sakura" = "Sakura";
 "same date" = "same date";
 "same date, different size" = "same date, different size";
+"Same text with other line ends: {0}" = "Same text with other line ends: {0}";
 "Samurai" = "Samurai";
 "Save" = "Save";
 "Save anyway" = "Save anyway";
@@ -800,6 +805,7 @@
 "The computer stays awake as long as it copies." = "The computer stays awake as long as it copies.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The connection with the server was lost." = "The connection with the server was lost.";
+"The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The content of files on a phone cannot be searched." = "The content of files on a phone cannot be searched.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too.";
@@ -859,6 +865,7 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "The program reads the files from the disk again and compares them with what the phone sent.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "The program will read the files from the disk again and compare them with what the phone sent.";
+"The repository of this version is not there any more." = "The repository of this version is not there any more.";
 "the same as {0}" = "the same as {0}";
 "The server" = "The server";
 "The server cannot do this." = "The server cannot do this.";
@@ -906,13 +913,17 @@
 "This file is too large to be compared: {0}" = "This file is too large to be compared: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:";
 "This folder belongs to another user of the computer." = "This folder belongs to another user of the computer.";
+"This Folder from the Past…" = "This Folder from the Past…";
 "This folder goes to the cloud" = "This folder goes to the cloud";
+"This folder has no earlier versions." = "This folder has no earlier versions.";
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free.";
+"This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
 "This folder is empty." = "This folder is empty.";
 "This folder is no longer on the phone." = "This folder is no longer on the phone.";
 "This folder is no longer on the server." = "This folder is no longer on the server.";
 "This folder is not in a Git repository." = "This folder is not in a Git repository.";
 "This folder is on the phone itself. Choose a folder on a disk." = "This folder is on the phone itself. Choose a folder on a disk.";
+"This folder was not in this version." = "This folder was not in this version.";
 "This is a program from a server. Start it on this computer?" = "This is a program from a server. Start it on this computer?";
 "This is a Wi-Fi connection, not the cable" = "This is a Wi-Fi connection, not the cable";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
@@ -927,6 +938,7 @@
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "This server lets nobody in to files over SFTP." = "This server lets nobody in to files over SFTP.";
+"This version is not in the repository any more." = "This version is not in the repository any more.";
 "This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "This video is in the {0} format." = "This video is in the {0} format.";
 "This works on local folders only." = "This works on local folders only.";

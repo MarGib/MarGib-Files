@@ -53,7 +53,7 @@ public partial class MainWindow
     }
 
     /// <summary>Where the results of tools go: the other panel, or this one when the other shows a phone.</summary>
-    private string ResultFolder => IsOnDiskOrServer(OppositeTab) ? OppositeTab.Path : ActiveTab.Path;
+    private string ResultFolder => IsOnDiskOrServer(OppositeTab) && OppositeTab.Place is not PastPlace ? OppositeTab.Path : ActiveTab.Path;
 
     /// <summary>A path for a result that takes the place of nothing.</summary>
     private static string FreeIn(string folder, string name) => Path.Combine(folder, name) is var path && (File.Exists(path) || Directory.Exists(path)) ? TransferService.FreeName(path) : path;
@@ -122,6 +122,7 @@ public partial class MainWindow
     private async void BtnShaCreate_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
+        if (IsRefused(PlaceAction.Write)) return;
         string folder = ActiveTab.Path;
         await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
         {
@@ -179,11 +180,13 @@ public partial class MainWindow
         var items = GetSelectedItems(ActiveGrid);
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        bool isPast = ActivePast != null;
+        if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace or PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
         string first = NameIn(items[0].FullPath);
         string? name = AskName(T("Pack to ZIP"), T("Name:"), (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':') + ".zip");
         if (name == null) return;
         if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
-        string folder = ActiveTab.IsRemote ? ActiveTab.Path : ZipService.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
+        string folder = isPast ? OppositeTab.Path : ActiveTab.IsRemote ? ActiveTab.Path : ZipService.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
         await ToolAsync(T("Pack to ZIP"), T("Packing…"), items, folder, async (files, to) =>
         {
             string target = FreeIn(to, name);
@@ -341,19 +344,33 @@ public partial class MainWindow
     private bool _comparing;
     private bool AreDatesRough => FolderDifferences.IsRough(Tab(true).Path) || FolderDifferences.IsRough(Tab(false).Path);
 
-    private void ComparePanels()
+    /// <summary>Marks what differs. Null when something else was opened meanwhile, which marks it anew.</summary>
+    private async Task<(int UniqueLeft, int UniqueRight, int Different, int Folders, int LineEnds)?> MarkDifferencesAsync()
+    {
+        var (leftItems, rightItems) = (_leftItems, _rightItems);
+        (HashSet<string> Same, int LineEnds)? then = null;
+        if (Tab(true).Place is PastPlace || Tab(false).Place is PastPlace)
+        {
+            then = await SameAsThenAsync();
+            if (!_comparing || leftItems != _leftItems || rightItems != _rightItems) return null;
+        }
+        var (left, right, different, folders) = FileSystemService.ComparePanels(leftItems, rightItems, AreDatesRough, then?.Same);
+        if (then != null) { GridLeft.Refresh(); GridRight.Refresh(); }
+        return (left, right, different, folders, then?.LineEnds ?? 0);
+    }
+
+    private async Task ComparePanelsAsync()
     {
         _comparing = !_comparing;
         foreach (var it in _leftItems.Concat(_rightItems)) it.CompareTag = "";
         if (_comparing)
         {
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
-            else
+            else if (await MarkDifferencesAsync() is var (left, right, different, folders, lineEnds))
             {
-                var (left, right, different, folders) = FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
                 bool isSame = left + right + different == 0;
                 ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
-                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : ""));
+                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + (lineEnds > 0 ? "\n" + T("Same text with other line ends: {0}", lineEnds) : ""));
             }
         }
         else ShowToast(T("Comparison off."));
@@ -363,6 +380,7 @@ public partial class MainWindow
 
     private async void BtnSync_Click(object sender, RoutedEventArgs e)
     {
+        if (ActivePast != null || OppositeTab.Place is PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
         if (!IsOnDiskOrServer(Tab(true)) || !IsOnDiskOrServer(Tab(false))) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
         if (work != null) await SynchronizeAsync();
@@ -462,7 +480,7 @@ public partial class MainWindow
             var groups = await Task.Run(() => ProToolsService.SameContent(sums));
             if (groups.Count == 0) return T("No duplicates.");
             var extra = ProDialogsService.ShowDuplicatesDialog(this, groups);
-            foreach (var there in extra.Where(x => x.IsRemote).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
+            foreach (var there in extra.Where(x => x.IsRemote && Places.Of(x.FullPath) is not PastPlace).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
             extra.RemoveAll(x => x.IsRemote);
             if (extra.Count == 0) return "";
             var (deleted, errors) = await Task.Run(() => FileSystemService.DeleteItems(extra, forever: false));
@@ -475,6 +493,7 @@ public partial class MainWindow
     private async void BtnMultiRename_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
+        if (IsRefused(PlaceAction.Rename)) return;
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count <= 1 && !ActiveGrid.IsMarking) items = ActiveItems.Where(x => !x.IsParentEntry).ToList();
         if (ActiveTab.Place is ServerPlace place)

@@ -36,7 +36,7 @@ internal static class Symbols
         ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
         ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",
         ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["shortcuts"] = "", ["checkForUpdates"] = "",
-        ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
+        ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitPast"] = "\uE81C", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
         ["gitOpenPage"] = "\uE774", ["gitCopyLink"] = "\uE71B", ["gitRestore"] = "\uE7A7",
         ["aboutAuthor"] = "", ["blog"] = "", ["github"] = "", ["linkedin"] = "", ["license"] = ""
     };

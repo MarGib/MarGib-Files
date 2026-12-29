@@ -51,7 +51,7 @@ public sealed class FileSum
 }
 
 /// <summary>A server in a panel. A path is "sftp://user@host/folder", the same text that other programs understand.</summary>
-public sealed class ServerPlace : IPlace
+public class ServerPlace : IPlace
 {
     private readonly string _id;
     private long _free = -1;
@@ -87,8 +87,8 @@ public sealed class ServerPlace : IPlace
     /// <summary>The folder where the user has begun.</summary>
     public string Home { get; set; } = "";
 
-    public string Title => Server.Site.Name;
-    public string Badge => Server.Site.Protocol;
+    public virtual string Title => Server.Site.Name;
+    public virtual string Badge => Server.Site.Protocol;
 
     public IReadOnlyList<(string Name, string Path)> Parts(string path)
     {
@@ -106,7 +106,7 @@ public sealed class ServerPlace : IPlace
         return (_id + (at == 0 ? "/" : inside.Substring(0, at)), inside.Substring(at + 1));
     }
 
-    public string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
+    public virtual string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
 
     // ── Lists ──
 
@@ -122,7 +122,7 @@ public sealed class ServerPlace : IPlace
         _why = T("Not connected. Refresh the panel to connect.");
     }
 
-    public async Task<(List<FileEntryItem> Items, string Message)> ListAsync(string path, Action<int> found, CancellationToken cancel)
+    public virtual async Task<(List<FileEntryItem> Items, string Message)> ListAsync(string path, Action<int> found, CancellationToken cancel)
     {
         if (_why != null) return (new(), _why);
         try
@@ -261,9 +261,9 @@ public sealed class ServerPlace : IPlace
     /// <summary>Comes without a question up to this size.</summary>
     private const long SmallFile = 50L << 20;
 
-    public string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("“{0}” has {1}. Download it to look at it?", item.Name, item.SizeDisplay);
+    public virtual string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("“{0}” has {1}. Download it to look at it?", item.Name, item.SizeDisplay);
 
-    public async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)
+    public virtual async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)
     {
         var answers = new List<(FileEntryItem, string?, string?)>();
         foreach (var item in items)
@@ -288,7 +288,7 @@ public sealed class ServerPlace : IPlace
 
     // ── Changes ──
 
-    public string? WhyNot(PlaceAction action, FileEntryItem? item = null) => _why;
+    public virtual string? WhyNot(PlaceAction action, FileEntryItem? item = null) => _why;
 
     /// <summary>What was thrown by the server, in the words of the user.</summary>
     private async Task Try(Action<IServerFiles> work, Action<IServerFiles>? again = null)
@@ -362,7 +362,7 @@ public sealed class ServerPlace : IPlace
     }
 
     /// <summary>A server has no Recycle Bin, so it always asks.</summary>
-    public async Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items)
+    public virtual async Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items)
     {
         string what = items.Count == 1 ? $"„{items[0].Name}”" : items.Count.ToString();
         if (!DialogsService.ShowConfirm(owner, T("Delete"), T("Delete permanently: {0}?\nThis cannot be undone.", what) + "\n\n" + T("A server has no Recycle Bin."), isDanger: true)) return false;
@@ -418,8 +418,10 @@ public sealed class ServerPlace : IPlace
         if (other == null && Places.Of(to) != null) throw new IOException(T("Copy through a local folder."));
         // The copy works with the paths of the server, without its name
         var inside = items.Where(i => !i.IsParentEntry).Select(i => new FileEntryItem { Name = i.Name, FullPath = Inside(i.FullPath), IsDirectory = i.IsDirectory, SizeBytes = i.SizeBytes, Modified = i.Modified, Handle = i.Handle }).ToList();
-        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove);
+        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove, title: other == null && !isMove ? TitleOfCopy(inside.Count == 1 ? inside[0].Name : inside.Count.ToString()) : null);
     }
+
+    protected virtual string TitleOfCopy(string what) => T("Download: {0}", what);
 
     /// <summary>For synchronizing, where the user has already chosen each file.</summary>
     public static Task<TransferJob?> ReplaceAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to)
@@ -429,12 +431,12 @@ public sealed class ServerPlace : IPlace
         return CopyAsync(owner, from?.Server, there?.Server, items, there == null ? to : Trim(there.Inside(to)), isMove: false, replaces: true);
     }
 
-    public Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove);
+    public virtual Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove);
 
-    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false)
+    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false, string? title = null)
     {
         string what = items.Count == 1 ? items[0].Name : items.Count.ToString();
-        var job = new TransferJob { Title = isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what), DetailText = T("Connecting…") };
+        var job = new TransferJob { Title = title ?? (isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what)), DetailText = T("Connecting…") };
         TransferService.Jobs.Insert(0, job);
         await ServerCopy.RunAsync(job, from, to, items, target, isMove,
             (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
@@ -449,7 +451,7 @@ public sealed class ServerPlace : IPlace
 
     public Task NewFileAsync(string path, string name) => NewFileAsync(path, name, Array.Empty<byte>());
 
-    public async Task NewFileAsync(string path, string name, byte[] content)
+    public virtual async Task NewFileAsync(string path, string name, byte[] content)
     {
         string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
         void Make(IServerFiles f)

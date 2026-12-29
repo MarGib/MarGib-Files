@@ -314,7 +314,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false, HashSet<string>? same = null)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -327,6 +327,12 @@ public static class FileSystemService
         {
             if (!rMap.TryGetValue(kv.Key, out var r)) { kv.Value.CompareTag = "unique"; uL++; }
             else if (kv.Value.IsDirectory && r.IsDirectory) folders++; // what is in them is not compared here
+            else if (same != null && !kv.Value.IsDirectory && !r.IsDirectory)
+            {
+                if (same.Contains(kv.Key)) continue;
+                kv.Value.CompareTag = r.CompareTag = "diff";
+                diff++;
+            }
             else
             {
                 bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = isRough && kv.Value.SizeBytes == r.SizeBytes || FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);

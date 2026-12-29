@@ -348,6 +348,7 @@ internal sealed class GitWindow : Window
             Open(Page.History, false);
             _history.Show(new GitLogScope { Reference = reference.Full }, reference.Commit);
         }
+        void InPanel() => (Owner as MainWindow)?.OpenVersion(_state, reference.Commit, reference.Shown, "");
         if (reference.Kind == GitReferenceKind.Tag)
         {
             yield return Item(T("Show in History"), () =>
@@ -356,12 +357,14 @@ internal sealed class GitWindow : Window
                 _history.Show(new GitLogScope(), reference.Commit);
             });
             yield return Item(T("Compare with Files on the Disk"), () => DiffWindow.Open(_state, GitVersion.Of(reference), GitVersion.Disk));
+            yield return Item(T("Open in the Other Panel"), InPanel);
             yield return Item(T("Copy Name"), () => GitService.CopyText(reference.Name));
             yield break;
         }
         yield return Item(T("Change to This Branch"), () => _ = GitService.SwitchAsync(this, _state, reference), !reference.IsCurrent);
         yield return Item(T("Show History"), ShowHistory);
         yield return Item(T("Compare with the Main Branch"), () => _ = GitService.CompareWithMainAsync(this, _state, _branches.References, reference));
+        yield return Item(T("Open in the Other Panel"), InPanel);
         yield return Item(T("New Branch from Here…"), () => _ = GitService.CreateBranchAsync(this, _state, reference.Commit));
         yield return new Separator();
         yield return Item(T("Copy Name"), () => GitService.CopyText(reference.Name));

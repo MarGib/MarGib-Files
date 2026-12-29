@@ -767,6 +767,11 @@ internal sealed class GitHistoryView
         yield return Item(T("Compare with Files on the Disk"), () => DiffWindow.Open(_state, GitVersion.Of(commit), GitVersion.Disk));
         if (_marked != null && _marked.Id != commit.Id) yield return Item(T("Compare with {0}", _marked.ShortId), () => DiffWindow.Open(_state, GitVersion.Of(_marked), GitVersion.Of(commit)));
         yield return Item(T("Mark as the First to Compare"), () => _marked = commit);
+        yield return Item(T("Open in the Other Panel"), () =>
+        {
+            string folder = !Scope.IsFile ? Scope.Path : Scope.Path.LastIndexOf('/') is > 0 and var at ? Scope.Path.Substring(0, at) : "";
+            (_window.Owner as MainWindow)?.OpenVersion(_state, commit.Id, commit.Date.ToString("d"), folder);
+        });
         yield return new Separator();
         yield return Item(T("New Branch from Here…"), () => _ = GitService.CreateBranchAsync(_window, _state, commit.Id));
         yield return Item(T("New Tag…"), () => _ = GitService.CreateTagAsync(_window, _state, commit.Id));

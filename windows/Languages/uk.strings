@@ -17,6 +17,7 @@
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "На сервері немає кошика. Замінені файли не можна повернути.";
 "A tag cannot have this name." = "Мітка не може мати таку назву.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Мітка дає коміту назву, наприклад номер версії. Вона залишається на цьому комп’ютері.";
+"A version from the past can only be read." = "Версію з минулого можна лише читати.";
 "about {0} left" = "залишилося близько {0}";
 "Add" = "Додати";
 "After" = "Після";
@@ -32,6 +33,7 @@
 "All folders" = "Усі папки";
 "All People" = "Усі люди";
 "All photos and videos" = "Усі фото й відео";
+"All Versions…" = "Усі версії…";
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in this folder: {0}" = "Уже в цій папці: {0}";
 "Already on another disk: {0}" = "Уже на іншому диску: {0}";
@@ -288,6 +290,7 @@
 "Files are still being copied." = "Файли ще копіюються.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Файли з iPhone можна видалити лише в самому iPhone. З Windows програма не бачить, чи ввімкнено Фото iCloud, а тоді вони зникли б з усіх ваших пристроїв.";
 "Files on an iPhone cannot be changed over the cable." = "Файли на iPhone не можна змінювати через кабель.";
+"Files on Disk, Now" = "Файли на диску, зараз";
 "Files on the disk, now" = "Файли на диску, зараз";
 "Files on the phone are being changed. The list comes back afterwards." = "Файли на телефоні змінюються. Після цього список повернеться.";
 "Files over {0} can only be viewed." = "Файли понад {0} можна лише переглядати.";
@@ -621,6 +624,7 @@
 "Quick Look" = "Швидкий перегляд";
 "Quit" = "Вийти";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
+"Read only" = "Лише для читання";
 "Reading the list of photos…" = "Читання списку фото…";
 "Reason" = "Причина";
 "Receiving…" = "Отримання…";
@@ -670,6 +674,7 @@
 "Sakura" = "Сакура";
 "same date" = "та сама дата";
 "same date, different size" = "та сама дата, інший розмір";
+"Same text with other line ends: {0}" = "Той самий текст з іншими кінцями рядків: {0}";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
@@ -800,6 +805,7 @@
 "The computer stays awake as long as it copies." = "Комп’ютер не засне, доки триває копіювання.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The connection with the server was lost." = "З’єднання із сервером втрачено.";
+"The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
 "The content of files on a phone cannot be searched." = "У вмісті файлів на телефоні не можна шукати.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Копії в мережі або в хмарі, і там не можна перевірити, що справді збережено. Щоб звільнити телефон, скопіюйте файли ще й на диск цього комп’ютера.";
@@ -859,6 +865,7 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "Програма ще раз читає файли з диска й порівнює їх із тим, що надіслав телефон.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Програма ще раз прочитає ці файли з телефона, {0}, і порівняє їх із копіями. Це триває стільки ж, скільки копіювання.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "Програма ще раз прочитає файли з диска й порівняє їх із тим, що надіслав телефон.";
+"The repository of this version is not there any more." = "Репозиторію цієї версії тут більше немає.";
 "the same as {0}" = "такий самий, як {0}";
 "The server" = "Сервер";
 "The server cannot do this." = "Сервер цього не вміє.";
@@ -906,13 +913,17 @@
 "This file is too large to be compared: {0}" = "Цей файл завеликий для порівняння: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Ця папка належить іншому користувачеві комп’ютера, тому Git її не відкриває. Якщо довіряєте їй, введіть у терміналі:";
 "This folder belongs to another user of the computer." = "Ця папка належить іншому користувачеві комп’ютера.";
+"This Folder from the Past…" = "Ця папка з минулого…";
 "This folder goes to the cloud" = "Ця папка потрапляє в хмару";
+"This folder has no earlier versions." = "Ця папка не має попередніх версій.";
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Ця папка є репозиторієм Git. Щоб показати гілки й зміни, потрібна програма Git. Вона безкоштовна.";
+"This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is empty." = "Ця папка порожня.";
 "This folder is no longer on the phone." = "Цієї папки вже немає в телефоні.";
 "This folder is no longer on the server." = "Цієї папки вже немає на сервері.";
 "This folder is not in a Git repository." = "Ця папка не належить до репозиторію Git.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Ця папка в самому телефоні. Виберіть папку на диску.";
+"This folder was not in this version." = "Цієї папки не було в цій версії.";
 "This is a program from a server. Start it on this computer?" = "Це програма із сервера. Запустити її на цьому комп’ютері?";
 "This is a Wi-Fi connection, not the cable" = "Це з’єднання через Wi-Fi, а не кабель";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
@@ -927,6 +938,7 @@
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде видалено.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде переміщено.";
 "This server lets nobody in to files over SFTP." = "Цей сервер не надає доступу до файлів через SFTP.";
+"This version is not in the repository any more." = "Цієї версії більше немає в репозиторії.";
 "This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
 "This video is in the {0} format." = "Це відео у форматі {0}.";
 "This works on local folders only." = "Це працює лише в локальних папках.";

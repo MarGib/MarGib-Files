@@ -149,7 +149,7 @@ public partial class MainWindow
             try
             {
                 var items = await place.FindAsync(group.ToList());
-                if (items.Count > 0) IsWhole(await place.CopyAsync(this, items, "", dest, isMove));
+                if (items.Count > 0) IsWhole(await place.CopyAsync(this, items, "", dest, isMove && place.WhyNot(PlaceAction.Delete) == null));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
         }

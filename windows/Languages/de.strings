@@ -17,6 +17,7 @@
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "Auf einem Server gibt es keinen Papierkorb. Ersetzte Dateien lassen sich nicht zurückholen.";
 "A tag cannot have this name." = "Ein Tag kann nicht so heißen.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Ein Tag gibt einem Commit einen Namen, etwa eine Version. Es bleibt auf diesem Computer.";
+"A version from the past can only be read." = "Eine frühere Version kann man nur lesen.";
 "about {0} left" = "noch etwa {0}";
 "Add" = "Hinzufügen";
 "After" = "Nachher";
@@ -32,6 +33,7 @@
 "All folders" = "Alle Ordner";
 "All People" = "Alle Personen";
 "All photos and videos" = "Alle Fotos und Videos";
+"All Versions…" = "Alle Versionen…";
 "Allow file transfer" = "Erlaube die Dateiübertragung";
 "Already in this folder: {0}" = "Schon in diesem Ordner: {0}";
 "Already on another disk: {0}" = "Schon auf einem anderen Datenträger: {0}";
@@ -288,6 +290,7 @@
 "Files are still being copied." = "Es werden noch Dateien kopiert.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Dateien auf einem iPhone lassen sich nur auf dem iPhone selbst löschen. Unter Windows sieht das Programm nicht, ob iCloud-Fotos eingeschaltet ist, und dann würden sie von allen deinen Geräten verschwinden.";
 "Files on an iPhone cannot be changed over the cable." = "Dateien auf einem iPhone können nicht über das Kabel geändert werden.";
+"Files on Disk, Now" = "Dateien auf dem Datenträger, jetzt";
 "Files on the disk, now" = "Dateien auf dem Datenträger, jetzt";
 "Files on the phone are being changed. The list comes back afterwards." = "Dateien auf dem Telefon werden gerade geändert. Danach erscheint die Liste wieder.";
 "Files over {0} can only be viewed." = "Dateien über {0} lassen sich nur ansehen.";
@@ -621,6 +624,7 @@
 "Quick Look" = "Übersicht";
 "Quit" = "Beenden";
 "Quitting cancels the transfer. Files copied so far stay." = "Beim Beenden wird die Übertragung abgebrochen. Bereits kopierte Dateien bleiben erhalten.";
+"Read only" = "Nur lesen";
 "Reading the list of photos…" = "Fotoliste wird gelesen …";
 "Reason" = "Grund";
 "Receiving…" = "Empfangen…";
@@ -670,6 +674,7 @@
 "Sakura" = "Sakura";
 "same date" = "gleiches Datum";
 "same date, different size" = "gleiches Datum, andere Größe";
+"Same text with other line ends: {0}" = "Gleicher Text mit anderen Zeilenenden: {0}";
 "Samurai" = "Samurai";
 "Save" = "Sichern";
 "Save anyway" = "Trotzdem sichern";
@@ -800,6 +805,7 @@
 "The computer stays awake as long as it copies." = "Der Computer bleibt wach, solange er kopiert.";
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
 "The connection with the server was lost." = "Die Verbindung zum Server ist abgebrochen.";
+"The content is on the LFS server and not in the repository." = "Der Inhalt liegt auf dem LFS-Server und nicht im Repository.";
 "The content of files on a phone cannot be searched." = "Der Inhalt von Dateien auf einem Telefon lässt sich nicht durchsuchen.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen. Das macht das Synchronisieren.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Die Kopien liegen im Netz oder in der Cloud, und dort lässt sich nicht prüfen, was wirklich gespeichert ist. Kopiere die Dateien auch auf einen Datenträger dieses Computers, um das Telefon freizugeben.";
@@ -859,6 +865,7 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "Das Programm liest die Dateien noch einmal vom Datenträger und vergleicht sie mit dem, was das Telefon gesendet hat.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Das Programm liest diese Dateien noch einmal vom Telefon, {0}, und vergleicht sie mit den Kopien. Das dauert so lange wie das Kopieren.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "Das Programm wird die Dateien noch einmal vom Datenträger lesen und mit dem vergleichen, was das Telefon gesendet hat.";
+"The repository of this version is not there any more." = "Das Repository dieser Version ist nicht mehr da.";
 "the same as {0}" = "gleich wie {0}";
 "The server" = "Der Server";
 "The server cannot do this." = "Der Server kann das nicht.";
@@ -906,13 +913,17 @@
 "This file is too large to be compared: {0}" = "Diese Datei ist zu groß für einen Vergleich: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Dieser Ordner gehört einem anderen Benutzer des Computers, darum öffnet Git ihn nicht. Bei Vertrauen im Terminal eingeben:";
 "This folder belongs to another user of the computer." = "Dieser Ordner gehört einem anderen Benutzer des Computers.";
+"This Folder from the Past…" = "Dieser Ordner von früher…";
 "This folder goes to the cloud" = "Dieser Ordner geht in die Cloud";
+"This folder has no earlier versions." = "Dieser Ordner hat keine früheren Versionen.";
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Dieser Ordner ist ein Git-Repository. Um Branches und Änderungen zu zeigen, wird das Programm Git benötigt. Es ist kostenlos.";
+"This folder is a repository of its own, so its files are not in this version." = "Dieser Ordner ist ein eigenes Repository, seine Dateien sind nicht in dieser Version.";
 "This folder is empty." = "Dieser Ordner ist leer.";
 "This folder is no longer on the phone." = "Diesen Ordner gibt es auf dem Telefon nicht mehr.";
 "This folder is no longer on the server." = "Dieser Ordner ist nicht mehr auf dem Server.";
 "This folder is not in a Git repository." = "Dieser Ordner gehört zu keinem Git-Repository.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Dieser Ordner liegt auf dem Telefon selbst. Wähle einen Ordner auf einem Datenträger.";
+"This folder was not in this version." = "Diesen Ordner gab es in dieser Version nicht.";
 "This is a program from a server. Start it on this computer?" = "Das ist ein Programm von einem Server. Auf diesem Computer starten?";
 "This is a Wi-Fi connection, not the cable" = "Das ist eine WLAN-Verbindung, nicht das Kabel";
 "This is not a SHA-256 list." = "Das ist keine SHA-256-Liste.";
@@ -927,6 +938,7 @@
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Dieser Server unterscheidet Verknüpfungen nicht von Ordnern. Wenn darin eine Verknüpfung zu einem anderen Ordner liegt, werden auch die Dateien in jenem Ordner gelöscht.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Dieser Server unterscheidet Verknüpfungen nicht von Ordnern. Wenn darin eine Verknüpfung zu einem anderen Ordner liegt, werden auch die Dateien in jenem Ordner verschoben.";
 "This server lets nobody in to files over SFTP." = "Dieser Server gibt Dateien nicht über SFTP frei.";
+"This version is not in the repository any more." = "Diese Version ist nicht mehr im Repository.";
 "This version only copies from phones and changes nothing on them." = "Diese Version kopiert nur von Telefonen und ändert dort nichts.";
 "This video is in the {0} format." = "Dieser Film hat das Format {0}.";
 "This works on local folders only." = "Das funktioniert nur mit lokalen Ordnern.";

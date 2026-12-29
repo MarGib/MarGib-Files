@@ -101,6 +101,18 @@ internal sealed class GitBadge : FrameworkElement
         InvalidateVisual();
     }
 
+    /// <summary>Which commit a panel shows; a click chooses another one.</summary>
+    internal void Show(PastPlace past)
+    {
+        (_state, _name, _isKnown, _count, _ahead, _behind) = (null, past.Badge, false, 0, 0, 0);
+        (_hasConflict, _isPartial, _place) = (false, false, null);
+        ToolTip = $"{past.Title}\n{PastPlace.ReadOnly}";
+        System.Windows.Automation.AutomationProperties.SetName(this, "Git: " + past.Badge);
+        Visibility = Visibility.Visible;
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
     /// <summary>"GitHub: owner/name", the name of another server, a folder, or only this computer.</summary>
     public static string PlaceOf(GitAddress address) => address.Kind switch
     {

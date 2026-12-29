@@ -17,6 +17,7 @@
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "Een server heeft geen Prullenbak. Vervangen bestanden zijn niet terug te halen.";
 "A tag cannot have this name." = "Een tag kan niet zo heten.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Een tag geeft een commit een naam, bijvoorbeeld een versie. Hij blijft op deze computer.";
+"A version from the past can only be read." = "Een versie uit het verleden kun je alleen lezen.";
 "about {0} left" = "nog ongeveer {0}";
 "Add" = "Voeg toe";
 "After" = "Straks";
@@ -32,6 +33,7 @@
 "All folders" = "Alle mappen";
 "All People" = "Alle personen";
 "All photos and videos" = "Alle foto’s en video’s";
+"All Versions…" = "Alle versies…";
 "Allow file transfer" = "Sta bestandsoverdracht toe";
 "Already in this folder: {0}" = "Al in deze map: {0}";
 "Already on another disk: {0}" = "Al op een andere schijf: {0}";
@@ -288,6 +290,7 @@
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Bestanden op een iPhone kunnen alleen op de iPhone zelf worden verwijderd. Vanuit Windows ziet het programma niet of iCloud-foto’s aanstaat, en dan zouden ze van al je apparaten verdwijnen.";
 "Files on an iPhone cannot be changed over the cable." = "Bestanden op een iPhone kunnen niet via de kabel worden gewijzigd.";
+"Files on Disk, Now" = "Bestanden op schijf, nu";
 "Files on the disk, now" = "Bestanden op de schijf, nu";
 "Files on the phone are being changed. The list comes back afterwards." = "Bestanden op de telefoon worden gewijzigd. Daarna komt de lijst terug.";
 "Files over {0} can only be viewed." = "Bestanden boven {0} kunnen alleen worden bekeken.";
@@ -621,6 +624,7 @@
 "Quick Look" = "Snelle weergave";
 "Quit" = "Stop";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
+"Read only" = "Alleen lezen";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
 "Reason" = "Reden";
 "Receiving…" = "Ontvangen…";
@@ -670,6 +674,7 @@
 "Sakura" = "Sakura";
 "same date" = "zelfde datum";
 "same date, different size" = "zelfde datum, andere grootte";
+"Same text with other line ends: {0}" = "Zelfde tekst met andere regeleinden: {0}";
 "Samurai" = "Samoerai";
 "Save" = "Bewaar";
 "Save anyway" = "Bewaar toch";
@@ -800,6 +805,7 @@
 "The computer stays awake as long as it copies." = "De computer blijft wakker zolang hij kopieert.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The connection with the server was lost." = "De verbinding met de server is weggevallen.";
+"The content is on the LFS server and not in the repository." = "De inhoud staat op de LFS-server en niet in de repository.";
 "The content of files on a phone cannot be searched." = "In de inhoud van bestanden op een telefoon kan niet worden gezocht.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "De kopieën staan op het netwerk of in de cloud, en daar is niet na te gaan wat er echt is opgeslagen. Kopieer de bestanden ook naar een schijf van deze computer om de telefoon vrij te maken.";
@@ -859,6 +865,7 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "Het programma leest de bestanden opnieuw van de schijf en vergelijkt ze met wat de telefoon stuurde.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Het programma leest deze bestanden opnieuw van de telefoon, {0}, en vergelijkt ze met de kopieën. Dat duurt net zo lang als kopiëren.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "Het programma leest de bestanden straks opnieuw van de schijf en vergelijkt ze met wat de telefoon stuurde.";
+"The repository of this version is not there any more." = "De repository van deze versie is er niet meer.";
 "the same as {0}" = "gelijk aan {0}";
 "The server" = "De server";
 "The server cannot do this." = "De server kan dit niet.";
@@ -906,13 +913,17 @@
 "This file is too large to be compared: {0}" = "Dit bestand is te groot om te vergelijken: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Deze map is van een andere gebruiker van de computer, daarom opent Git hem niet. Vertrouw je de map, typ dan in een terminal:";
 "This folder belongs to another user of the computer." = "Deze map is van een andere gebruiker van de computer.";
+"This Folder from the Past…" = "Deze map uit het verleden…";
 "This folder goes to the cloud" = "Deze map gaat naar de cloud";
+"This folder has no earlier versions." = "Deze map heeft geen eerdere versies.";
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Deze map is een Git-repository. Om branches en wijzigingen te tonen is het programma Git nodig. Het is gratis.";
+"This folder is a repository of its own, so its files are not in this version." = "Deze map is een eigen repository, dus de bestanden zitten niet in deze versie.";
 "This folder is empty." = "Deze map is leeg.";
 "This folder is no longer on the phone." = "Deze map staat niet meer op de telefoon.";
 "This folder is no longer on the server." = "Deze map staat niet meer op de server.";
 "This folder is not in a Git repository." = "Deze map hoort niet bij een Git-repository.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Deze map staat op de telefoon zelf. Kies een map op een schijf.";
+"This folder was not in this version." = "Deze map zat niet in deze versie.";
 "This is a program from a server. Start it on this computer?" = "Dit is een programma van een server. Op deze computer starten?";
 "This is a Wi-Fi connection, not the cable" = "Dit is een wifi-verbinding, niet de kabel";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
@@ -927,6 +938,7 @@
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verwijderd.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verplaatst.";
 "This server lets nobody in to files over SFTP." = "Deze server geeft geen toegang tot bestanden via SFTP.";
+"This version is not in the repository any more." = "Deze versie zit niet meer in de repository.";
 "This version only copies from phones and changes nothing on them." = "Deze versie kopieert alleen van telefoons en verandert daar niets.";
 "This video is in the {0} format." = "Deze film heeft de indeling {0}.";
 "This works on local folders only." = "Dit werkt alleen in lokale mappen.";

@@ -407,8 +407,8 @@ public partial class MainWindow
         };
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {
-            // Servers need a password, so their tabs are not opened again
-            var local = tabs.Where(t => t.Place is not ServerPlace).ToList();
+            // Servers need a password, so their tabs are not opened again. A version of the past does not
+            var local = tabs.Where(t => t.Place is not ServerPlace or PastPlace).ToList();
             if (local.Count == 0) continue;
             int now = Math.Max(0, local.IndexOf(tabs[index]));
             lines.Add($"{key}={local[now].Path}");

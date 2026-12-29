@@ -99,12 +99,13 @@ public partial class MainWindow
     {
         var git = GitOf(isLeft);
         var badge = isLeft ? LeftGit : RightGit;
-        badge.Show(git.State);
+        if (Tab(isLeft).Place is PastPlace past) badge.Show(past); else badge.Show(git.State);
         badge.IsActive = isLeft == _leftActive;
         (isLeft ? LeftPathRow : RightPathRow).InvalidateMeasure();
         git.OtherFolders.Clear();
         git.Signs = git.State?.Status?.SignsIn(git.Folder) ?? new();
-        List(isLeft).GitMarks = git.State == null ? null : item => MarksOf(git, item);
+        // Folders that are repositories of their own have nothing in them in a version of the past
+        List(isLeft).GitMarks = Tab(isLeft).Place is PastPlace ? item => (null, item.Handle is Servers.ServerEntry { IsBroken: true }) : git.State == null ? null : item => MarksOf(git, item);
         UpdatePanelFooter(isLeft);
         UpdateGitButton();
     }
@@ -151,7 +152,7 @@ public partial class MainWindow
 
     private void UpdateGitButton()
     {
-        bool isRepository = ActiveGit != null;
+        bool isRepository = HasHistory;
         if ((BtnGit.Visibility == Visibility.Visible) != (isRepository && !_hiddenButtons.Contains("gitWindow"))) ShowToolbarButtons();
         if (_gitMenu != null) _gitMenu.Visibility = isRepository ? Visibility.Visible : Visibility.Collapsed;
         LeftGit.IsActive = _leftActive;
@@ -174,15 +175,21 @@ public partial class MainWindow
     /// <summary>The repository of the active panel; tells why nothing happens where there is none.</summary>
     private GitState? NeedGit()
     {
-        if (ActiveGit is not { } state) { ShowToast(T("This folder is not in a Git repository.")); return null; }
-        if (GitService.Program == null) { GitService.ShowInstall(this); return null; }
+        if (ActiveGit is { } state) return IsReady(state) ? state : null;
+        ShowToast(T("This folder is not in a Git repository."));
+        return null;
+    }
+
+    private bool IsReady(GitState state)
+    {
+        if (GitService.Program == null) { GitService.ShowInstall(this); return false; }
         if (state.Problem?.Reason == GitReason.NotTrusted)
         {
-            if (!GitService.AskToTrust(this, state, state.Problem.Found)) return null;
+            if (!GitService.AskToTrust(this, state, state.Problem.Found)) return false;
             state.Ask(now: true);
         }
-        else if (state.Problem?.Reason == GitReason.NotOwner) { GitService.ShowProblem(this, state, state.Problem); return null; }
-        return state;
+        else if (state.Problem?.Reason == GitReason.NotOwner) { GitService.ShowProblem(this, state, state.Problem); return false; }
+        return true;
     }
 
     /// <summary>The selected file or folder from the folder of the repository, or the folder of the panel.</summary>
@@ -192,9 +199,9 @@ public partial class MainWindow
         return (GitOf(_leftActive).Folder, true);
     }
 
-    private GitWindow? OpenGitWindow()
+    private GitWindow? OpenGitWindow(GitState? state = null)
     {
-        if (NeedGit() is not { } state) return null;
+        if (state == null ? (state = NeedGit()) == null : !IsReady(state)) return null;
         if (!_gitWindows.TryGetValue(state.Place, out var window))
         {
             window = _gitWindows[state.Place] = new GitWindow(this, state);
@@ -206,11 +213,16 @@ public partial class MainWindow
         return window;
     }
 
-    private void ShowGitChanges() => OpenGitWindow()?.ShowChanges(null);
+    private async Task ShowGitChangesAsync()
+    {
+        if (ActivePast is not { } past) OpenGitWindow()?.ShowChanges(null);
+        else if (await StateInAsync(past.Root) is { } state) OpenGitWindow(state)?.ShowChanges(null);
+    }
 
     /// <summary>The chosen file, all changed files of a folder, or those that are marked.</summary>
-    private void ShowGitDiff()
+    private async Task ShowGitDiffAsync()
     {
+        if (ActivePast is { } past) { await ComparePastAsync(past); return; }
         if (NeedGit() is not { } state) return;
         var marked = GetSelectedItems(ActiveGrid).Select(i => state.Place.Relative(i.FullPath)).OfType<string>().ToList();
         var (path, isFolder) = GitTarget(state);
@@ -218,8 +230,9 @@ public partial class MainWindow
         else GitService.CompareWithLast(state, path, null, isFolder ? null : path);
     }
 
-    private void ShowGitHistory()
+    private async Task ShowGitHistoryAsync()
     {
+        if (ActivePast is { } past) { await ShowPastHistoryAsync(past); return; }
         if (OpenGitWindow() is not { } window || ActiveGit is not { } state) return;
         var (path, isFolder) = GitTarget(state);
         window.ShowHistory(path, !isFolder);
@@ -297,7 +310,7 @@ public partial class MainWindow
         return menu;
     }
 
-    private object[] GitItems(bool withServer) => new object[] { "gitWindow", "gitDiff", "gitHistory", "gitOnlyChanged", "-" }
+    private object[] GitItems(bool withServer) => new object[] { "gitWindow", "gitDiff", "gitHistory", "gitPast", "gitOnlyChanged", "-" }
         .Concat(withServer ? new object[] { "gitFetch", "gitPull", "gitPush" } : new object[0]).Concat(new object[] { GitBranchMenu(), "-", "gitOpenPage", "gitCopyLink", "terminalHere" }).ToArray();
 
     private void LeftGit_Click(object? sender, EventArgs e) => ShowGitMenu(true);
@@ -310,6 +323,7 @@ public partial class MainWindow
             _leftActive = isLeft;
             UpdateActiveBorder();
         }
+        if (ActivePast != null) { _ = ChooseVersionAsync(); return; }
         if (ActiveGit is not { } state) return;
         if (GitService.IsMissing || state.Problem?.Reason is GitReason.NotTrusted or GitReason.NotOwner) { NeedGit(); return; }
         var menu = GitMenu.Under(isLeft ? LeftGit : RightGit);

@@ -646,7 +646,7 @@ public partial class MainWindow : Window
         string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
         grid.Focus();
         if (path.Length == 0) return;
-        if (tab.Place is ServerPlace && path[0] == '/') path = ((ServerPlace)tab.Place).PathOf(path);
+        if (tab.Place is ServerPlace and not PastPlace && path[0] == '/') path = ((ServerPlace)tab.Place).PathOf(path);
         if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
         string? select = null;
@@ -744,7 +744,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
-        if (tab.Place is ServerPlace server) { await OpenFromServerAsync(server, item); return; }
+        if (tab.Place is ServerPlace server and not PastPlace) { await OpenFromServerAsync(server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

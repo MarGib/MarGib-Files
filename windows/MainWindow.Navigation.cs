@@ -181,7 +181,7 @@ public partial class MainWindow
         view.Tab = tab;
         view.Path = tab.Path;
         view.IsResults = false;
-        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
+        if (_comparing) _ = MarkDifferencesAsync();
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);

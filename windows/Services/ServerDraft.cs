@@ -281,6 +281,7 @@ public sealed class ServerDraft
             All.Clear();
         }
         ServerFolders.ClearOld();
+        PastPlace.ClearLooked();
     }
 
     /// <summary>What a former run of the program has left. Files without own changes are deleted.</summary>

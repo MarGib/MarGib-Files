@@ -274,7 +274,7 @@ public sealed class ServerCopy
             if (!e.IsFolder) continue;
             List<ServerEntry> children;
             try { children = _from == null ? OnDisk(from) : _from.Do(f => f.List(from, Cancel)); }
-            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or ServerException { EndsAll: false }) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException and not ServerException { EndsAll: true }) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
             // Otherwise the names in a folder that is still to be made would be asked for
             if (OldAt(there) == null) _there[there] = null;
             foreach (var child in children) stack.Push((Join(_from, from, child.Name), Join(_to, there, _to == null ? PhonePlace.SafeName(child.Name) : child.Name), child));

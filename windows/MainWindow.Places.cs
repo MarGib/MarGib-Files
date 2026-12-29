@@ -167,6 +167,7 @@ public partial class MainWindow
 
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
     {
+        if (OppositeTab.Place is PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
         if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;

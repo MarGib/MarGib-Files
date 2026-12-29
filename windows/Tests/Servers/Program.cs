@@ -31,7 +31,12 @@ internal static partial class Program
             }
             catch (AggregateException ex) { failed++; var why = ex.InnerException!.InnerException ?? ex.InnerException; Console.WriteLine($"error: {check.Name}: {(args.Length > 0 ? why.ToString() : why.Message)}"); }
             catch (Exception ex) { failed++; Console.WriteLine($"error: {check.Name}: {ex.Message}"); }
-        Directory.Delete(Folder, true);
+        // What Git has stored can only be read
+        foreach (var file in new DirectoryInfo(Folder).EnumerateFiles("*", SearchOption.AllDirectories).Where(f => f.IsReadOnly)) file.IsReadOnly = false;
+        // A program of Git that waits for more to read goes after a while
+        for (int wait = 0; ; wait++)
+            try { Directory.Delete(Folder, true); break; }
+            catch (IOException) when (wait < 50) { Thread.Sleep(100); }
         Console.WriteLine($"{passed} checks passed, {failed} failed.");
         return failed == 0 ? 0 : 1;
     }

@@ -12,8 +12,8 @@ namespace MarGibFiles.Services;
 public enum PlaceAction { Write, Rename, Delete, NewFolder, Edit, SearchText }
 
 /// <summary>
-/// Something that a panel shows and that is not a folder of a disk: a phone, later the inside of an archive or a folder of
-/// the past. Panels, copying and the preview ask the place what it can do, and never what kind of place it is. The text of a
+/// Something that a panel shows and that is not a folder of a disk: a phone, a server or a folder of the
+/// past, later the inside of an archive. Panels, copying and the preview ask the place what it can do, and never what kind of place it is. The text of a
 /// path tells the place, so tabs, history and bookmarks work as with folders.
 /// </summary>
 public interface IPlace
@@ -90,7 +90,7 @@ public static class Places
     /// <summary>The place that a path belongs to, and null for a folder of a disk.</summary>
     public static IPlace? Of(string path)
     {
-        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null;
+        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return PastPlace.Of(path) ?? (ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null);
         string id = PhoneInPanel.IdOf(path);
         return Known.TryGetValue(id, out var place) ? place : Known[id] = new PhoneInPanel(id);
     }
