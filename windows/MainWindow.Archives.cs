@@ -90,7 +90,7 @@ public partial class MainWindow
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ShowProblem(place.Title, ex is ArchiveException archive ? ArchivePlace.Say(archive) : ex.Message); }
             if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed;
         }
-        FileSystemService.InvalidateFolderSize(to);
+        FileSystemService.ForgetSizesIn(to);
         await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 

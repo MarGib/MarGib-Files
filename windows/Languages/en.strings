@@ -79,6 +79,7 @@
 "Aperture" = "Aperture";
 "Appearance" = "Appearance";
 "Archive and Encryption" = "Archive and Encryption";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Archives can be opened in Windows 10 version 1803 and newer. This Windows is older.";
 "Arriving" = "Arriving";
 "Artist" = "Artist";
 "As on the phone" = "As on the phone";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The Other|side" = "The Other|side";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
+"The part of the program that reads archives did not start: {0}" = "The part of the program that reads archives did not start: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
 "The password is not right." = "The password is not right.";
 "The passwords differ." = "The passwords differ.";

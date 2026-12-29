@@ -79,6 +79,7 @@
 "Aperture" = "조리개";
 "Appearance" = "모양";
 "Archive and Encryption" = "압축 및 암호화";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "압축 파일은 Windows 10 버전 1803 이상에서 열 수 있습니다. 이 Windows는 더 오래된 버전입니다.";
 "Arriving" = "복사할 파일";
 "Artist" = "아티스트";
 "As on the phone" = "휴대전화와 동일";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "다른 패널이 같은 폴더를 표시하고 있습니다.";
 "The Other|side" = "상대 것";
 "The panel “{0}” is folded to this strip." = "‘{0}’ 패널이 이 띠로 접혀 있습니다.";
+"The part of the program that reads archives did not start: {0}" = "압축 파일을 읽는 프로그램 부분이 시작되지 않았습니다: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "압축 파일을 읽는 프로그램 구성 요소가 없습니다. 프로그램을 다시 설치하세요.";
 "The password is not right." = "암호가 올바르지 않습니다.";
 "The passwords differ." = "암호가 서로 다릅니다.";

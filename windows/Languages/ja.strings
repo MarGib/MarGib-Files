@@ -79,6 +79,7 @@
 "Aperture" = "絞り";
 "Appearance" = "外観";
 "Archive and Encryption" = "圧縮と暗号化";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "アーカイブは Windows 10 バージョン 1803 以降で開けます。この Windows はそれより古いバージョンです。";
 "Arriving" = "コピー元";
 "Artist" = "アーティスト";
 "As on the phone" = "スマートフォンと同じ";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "もう一方のパネルも同じフォルダーを表示しています。";
 "The Other|side" = "相手側";
 "The panel “{0}” is folded to this strip." = "パネル「{0}」はこの帯に折りたたまれています。";
+"The part of the program that reads archives did not start: {0}" = "アーカイブを読み取るプログラムの一部が起動しませんでした: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "アーカイブを読み込むプログラムの一部がありません。プログラムを再インストールしてください。";
 "The password is not right." = "パスワードが正しくありません。";
 "The passwords differ." = "パスワードが一致しません。";

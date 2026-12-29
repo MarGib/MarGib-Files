@@ -153,6 +153,6 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
         }
-        FileSystemService.InvalidateFolderSize(dest);
+        FileSystemService.ForgetSizesIn(dest);
     }
 }

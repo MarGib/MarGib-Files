@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -63,7 +64,12 @@ internal sealed class ArchiveReader : IDisposable
         cancel.ThrowIfCancellationRequested();
         string system = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         using (var program = ArchiveEngine.Open())
+        try
+        {
             _child = ChildProcess.Open(program.Name, command, Environment.SystemDirectory, new Dictionary<string, string> { ["SystemRoot"] = system }, answers: true, MostMemory);
+        }
+        // For example when a virus scanner holds it
+        catch (Win32Exception ex) { throw new ArchiveException(ArchiveTrouble.NoReader, ex.Message); }
         (_out, _cancel) = (new BufferedStream(_child.Output!, 1 << 16), cancel);
         _silence = new System.Threading.Timer(_ => _child.Stop());
         _onCancel = cancel.Register(_child.Stop);
@@ -176,6 +182,7 @@ internal sealed class ArchiveReader : IDisposable
         _onCancel.Dispose();
         _silence.Dispose();
         _child.Stop();
+        _child.Result(); // the archive is free again only after the end
         _child.Dispose();
     }
 }

@@ -79,6 +79,7 @@
 "Aperture" = "Diaframma";
 "Appearance" = "Aspetto";
 "Archive and Encryption" = "Archivi e cifratura";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Gli archivi si aprono in Windows 10 versione 1803 e successive. Questo Windows è più vecchio.";
 "Arriving" = "In arrivo";
 "Artist" = "Artista";
 "As on the phone" = "Come sul telefono";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "L’altro pannello mostra la stessa cartella.";
 "The Other|side" = "L’altra";
 "The panel “{0}” is folded to this strip." = "Il pannello “{0}” è ridotto a questa striscia.";
+"The part of the program that reads archives did not start: {0}" = "La parte del programma che legge gli archivi non si è avviata: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Manca la parte del programma che legge gli archivi. Installare di nuovo il programma.";
 "The password is not right." = "La password non è corretta.";
 "The passwords differ." = "Le password sono diverse.";

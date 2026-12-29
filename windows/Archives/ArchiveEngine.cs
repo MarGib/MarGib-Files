@@ -43,6 +43,8 @@ internal static class ArchiveEngine
         try
         {
             if (Other != null) return Hold(Other);
+            // Older ones have no names in UTF-8 for programs written in C
+            if (Environment.OSVersion.Version is { Major: 10, Build: < 17134 }) throw new ArchiveException(ArchiveTrouble.OldWindows);
             if (Own.Value is not { } own) throw new ArchiveException(ArchiveTrouble.NoReader);
             for (int i = 0; i < 2; i++)
             {

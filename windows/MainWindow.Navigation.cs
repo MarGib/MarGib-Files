@@ -280,7 +280,7 @@ public partial class MainWindow
         await Task.Delay(400);
         var view = View(isLeft);
         if (load != view.Load || !view.Waiting) return;
-        string name = Path.GetFileName(path.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : path;
+        string name = Path.GetFileName(ArchivePlace.Shown(path).TrimEnd('\\', '/')) is { Length: > 0 } n ? n : path;
         List(isLeft).SetBusy(T("Opening “{0}”…   Esc cancels", name));
     }
 

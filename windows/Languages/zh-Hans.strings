@@ -79,6 +79,7 @@
 "Aperture" = "光圈";
 "Appearance" = "外观";
 "Archive and Encryption" = "压缩与加密";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "归档需要在 Windows 10 版本 1803 或更高版本中打开。此 Windows 版本较旧。";
 "Arriving" = "传入";
 "Artist" = "艺术家";
 "As on the phone" = "与手机相同";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "另一个面板显示的是同一个文件夹。";
 "The Other|side" = "对方的";
 "The panel “{0}” is folded to this strip." = "面板“{0}”已收起为此窄条。";
+"The part of the program that reads archives did not start: {0}" = "程序中读取归档的部分未能启动：{0}";
 "The part of the program that reads archives is missing. Install the program again." = "缺少读取归档文件的程序组件。请重新安装本程序。";
 "The password is not right." = "密码不正确。";
 "The passwords differ." = "两次输入的密码不一致。";

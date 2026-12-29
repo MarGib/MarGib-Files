@@ -79,6 +79,7 @@
 "Aperture" = "Clona";
 "Appearance" = "Vzhled";
 "Archive and Encryption" = "Archiv a šifrování";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Archivy lze otevřít ve Windows 10 verze 1803 a novějších. Tyto Windows jsou starší.";
 "Arriving" = "Příchozí";
 "Artist" = "Interpret";
 "As on the phone" = "Jako v telefonu";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "Druhý panel ukazuje stejnou složku.";
 "The Other|side" = "Druhé";
 "The panel “{0}” is folded to this strip." = "Panel „{0}“ je sbalený do tohoto proužku.";
+"The part of the program that reads archives did not start: {0}" = "Část programu, která čte archivy, se nespustila: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Chybí část programu, která čte archivy. Nainstalujte program znovu.";
 "The password is not right." = "Heslo není správné.";
 "The passwords differ." = "Hesla se liší.";

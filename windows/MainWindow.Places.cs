@@ -183,7 +183,7 @@ public partial class MainWindow
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
-        FileSystemService.InvalidateFolderSize(Tab(!isLeft).Path);
+        FileSystemService.ForgetSizesIn(Tab(!isLeft).Path);
         await Task.WhenAll(RefreshPanelAsync(!isLeft), isMove && place is ServerPlace ? RefreshPanelAsync(isLeft) : Task.CompletedTask);
     }
 

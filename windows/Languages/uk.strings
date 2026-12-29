@@ -79,6 +79,7 @@
 "Aperture" = "Діафрагма";
 "Appearance" = "Оформлення";
 "Archive and Encryption" = "Архів і шифрування";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Архіви відкриваються у Windows 10 версії 1803 і новіших. Ця Windows старіша.";
 "Arriving" = "Надходить";
 "Artist" = "Виконавець";
 "As on the phone" = "Як у телефоні";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "Друга панель показує ту саму папку.";
 "The Other|side" = "Інше";
 "The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
+"The part of the program that reads archives did not start: {0}" = "Частина програми, яка читає архіви, не запустилася: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Бракує частини програми, яка читає архіви. Встановіть програму ще раз.";
 "The password is not right." = "Пароль неправильний.";
 "The passwords differ." = "Паролі відрізняються.";

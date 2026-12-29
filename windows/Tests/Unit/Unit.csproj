@@ -16,6 +16,8 @@
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
     <Compile Include="..\..\Archives\*.cs" LinkBase="Archives" />
+    <EmbeddedResource Include="..\..\Archives\read-archive.gz" LogicalName="read-archive.gz" />
+    <None Include="..\..\..\shared\archives\cases\*" LinkBase="shared\archives\cases" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
     <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
     <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />

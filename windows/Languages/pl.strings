@@ -79,6 +79,7 @@
 "Aperture" = "Przysłona";
 "Appearance" = "Wygląd";
 "Archive and Encryption" = "Archiwa i szyfrowanie";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Archiwa otwierają się w Windows 10 w wersji 1803 i nowszych. Ten Windows jest starszy.";
 "Arriving" = "Kopiowany";
 "Artist" = "Wykonawca";
 "As on the phone" = "Jak w telefonie";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "Drugi panel pokazuje ten sam folder.";
 "The Other|side" = "Drugie";
 "The panel “{0}” is folded to this strip." = "Panel „{0}” jest zwinięty do tego paska.";
+"The part of the program that reads archives did not start: {0}" = "Nie uruchomiła się część programu, która czyta archiwa: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Brakuje części programu, która czyta archiwa. Zainstaluj program ponownie.";
 "The password is not right." = "Hasło jest nieprawidłowe.";
 "The passwords differ." = "Hasła są różne.";

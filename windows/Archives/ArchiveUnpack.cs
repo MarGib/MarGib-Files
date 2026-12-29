@@ -138,6 +138,12 @@ public sealed partial class Archive
             work.Files(files);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException) { result.EndedBy = ex; }
+        // After "Cancel" at the question about a password only empty folders would stay
+        if (result.EndedBy != null && result.Files == 0)
+        {
+            foreach (string path in Enumerable.Reverse(result.Made)) try { Directory.Delete(DirectoryReader.LongPath(path)); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            result.Made.RemoveAll(path => !Directory.Exists(DirectoryReader.LongPath(path)));
+        }
         // Folders get their dates when nothing changes in them any more
         var made = new HashSet<string>(result.Made, StringComparer.OrdinalIgnoreCase);
         foreach (var (e, path) in folders.Where(f => f.Entry.Time != null && made.Contains(f.Path)))

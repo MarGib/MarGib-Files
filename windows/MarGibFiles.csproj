@@ -73,6 +73,7 @@
     <TextFile Include="Help\*.txt" Prefix="help-" />
     <TextFile Include="..\shared\syntax.json" />
     <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
+    <EmbeddedResource Include="Archives\read-archive.gz" LogicalName="read-archive.gz" />
   </ItemGroup>
 
 </Project>

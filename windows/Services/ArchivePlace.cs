@@ -160,6 +160,8 @@ public sealed class ArchivePlace : ServerPlace
         ArchiveTrouble.TooMany => T("There are too many files in this archive."),
         ArchiveTrouble.PartMissing => T("Part {0} is missing.", ex.Detail),
         ArchiveTrouble.CutZip => T("A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it."),
+        ArchiveTrouble.OldWindows => T("Archives can be opened in Windows 10 version 1803 and newer. This Windows is older."),
+        ArchiveTrouble.NoReader when ex.Detail.Length > 0 => T("The part of the program that reads archives did not start: {0}", ex.Detail),
         ArchiveTrouble.NoReader => T("The part of the program that reads archives is missing. Install the program again."),
         ArchiveTrouble.NoSpace => ex.Detail.Split(' ') is { Length: 2 } sizes ? T("Not enough space: {0} needed, {1} free.", FileEntryItem.FormatBytes(long.Parse(sizes[0])), FileEntryItem.FormatBytes(long.Parse(sizes[1]))) : new Win32Exception(112).Message,
         _ => T("The archive is damaged.")

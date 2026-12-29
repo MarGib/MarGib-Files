@@ -79,6 +79,7 @@
 "Aperture" = "Abertura";
 "Appearance" = "Aparência";
 "Archive and Encryption" = "Compactação e Criptografia";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Os arquivos comprimidos abrem no Windows 10 versão 1803 e posteriores. Este Windows é mais antigo.";
 "Arriving" = "Chegando";
 "Artist" = "Artista";
 "As on the phone" = "Como no telefone";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "O outro painel mostra a mesma pasta.";
 "The Other|side" = "A outra";
 "The panel “{0}” is folded to this strip." = "O painel “{0}” está recolhido nesta faixa.";
+"The part of the program that reads archives did not start: {0}" = "A parte do programa que lê arquivos comprimidos não iniciou: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Falta a parte do programa que lê arquivos comprimidos. Instale o programa novamente.";
 "The password is not right." = "A senha não está correta.";
 "The passwords differ." = "As senhas são diferentes.";

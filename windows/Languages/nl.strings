@@ -79,6 +79,7 @@
 "Aperture" = "Diafragma";
 "Appearance" = "Weergave";
 "Archive and Encryption" = "Archief en versleuteling";
+"Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Archieven openen in Windows 10 versie 1803 en nieuwer. Deze Windows is ouder.";
 "Arriving" = "Inkomend";
 "Artist" = "Artiest";
 "As on the phone" = "Zoals op de telefoon";
@@ -1255,6 +1256,7 @@
 "The other panel shows the same folder." = "Het andere paneel toont dezelfde map.";
 "The Other|side" = "Andere";
 "The panel “{0}” is folded to this strip." = "Het paneel ‘{0}’ is ingeklapt tot deze strook.";
+"The part of the program that reads archives did not start: {0}" = "Het deel van het programma dat archieven leest, is niet gestart: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Het deel van het programma dat archieven leest, ontbreekt. Installeer het programma opnieuw.";
 "The password is not right." = "Het wachtwoord klopt niet.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
