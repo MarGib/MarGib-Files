@@ -200,7 +200,8 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la Corbeille.
 - Les fichiers cachés sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
-- Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
+- Les dossiers présents des deux côtés sont vérifiés à l’intérieur, à tous les niveaux. Un dossier qui diffère a sa propre ligne avec le nombre de différences ; un double-clic l’ouvre dans les deux panneaux.
+- Deux fichiers de même date et de tailles différentes ne sont pas cochés, car on ne sait pas lequel est le bon.
 
 # space Doublons et taille des dossiers
 ^findDuplicates: | Compare le contenu des fichiers des deux panneaux, pas seulement leurs noms. Les copies en trop peuvent aller dans la Corbeille ; une copie de chaque fichier reste toujours.

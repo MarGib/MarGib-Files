@@ -10,6 +10,11 @@
 "A gallery with a cloud" = "A gallery with a cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "A name cannot contain \\ / : * ? \" < > | or end with a dot.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "A phone has no Recycle Bin over a cable. What is deleted does not come back.";
+"In what was checked there are no differences." = "In what was checked there are no differences.";
+"Links that were skipped: {0}" = "Links that were skipped: {0}";
+"Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
+"a file on one side, a folder on the other" = "a file on one side, a folder on the other";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
 "After" = "After";
@@ -160,6 +165,7 @@
 "Delete {0} files from {1}?" = "Delete {0} files from {1}?";
 "Delete: {0}" = "Delete: {0}";
 "Deleted" = "Deleted";
+"could not be checked" = "could not be checked";
 "deleted from the phone" = "deleted from the phone";
 "Deleted from the phone" = "Deleted from the phone";
 "Deleted from the phone: {0}, freed {1}" = "Deleted from the phone: {0}, freed {1}";
@@ -181,6 +187,7 @@
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on.";
 "Documents" = "Documents";
+"differs inside: {0}" = "differs inside: {0}";
 "does not share its files yet" = "does not share its files yet";
 "Done" = "Done";
 "Don’t save" = "Don’t save";
@@ -610,6 +617,7 @@
 "Tabs to spaces" = "Tabs to spaces";
 "Taken" = "Taken";
 "Terminal Here" = "Terminal Here";
+"same date, different size" = "same date, different size";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";

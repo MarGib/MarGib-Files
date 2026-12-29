@@ -10,6 +10,11 @@
 "A gallery with a cloud" = "Een galerij met een cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Een naam mag geen \\ / : * ? \" < > | bevatten en niet op een punt eindigen.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via een kabel heeft een telefoon geen prullenbak. Wat verwijderd is, komt niet terug.";
+"In what was checked there are no differences." = "In wat is gecontroleerd zijn er geen verschillen.";
+"Links that were skipped: {0}" = "Overgeslagen koppelingen: {0}";
+"Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
+"a file on one side, a folder on the other" = "bestand aan de ene kant, map aan de andere";
 "about {0} left" = "nog ongeveer {0}";
 "Add" = "Voeg toe";
 "After" = "Straks";
@@ -160,6 +165,7 @@
 "Delete {0} files from {1}?" = "{0} bestanden verwijderen van {1}?";
 "Delete: {0}" = "Verwijderen: {0}";
 "Deleted" = "Verwijderd";
+"could not be checked" = "kon niet worden gecontroleerd";
 "deleted from the phone" = "verwijderd van de telefoon";
 "Deleted from the phone" = "Verwijderd van de telefoon";
 "Deleted from the phone: {0}, freed {1}" = "Verwijderd van de telefoon: {0}, vrijgemaakt: {1}";
@@ -181,6 +187,7 @@
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Haal de telefoon en de schijf met de kopieën niet los. Gebeurt dat toch, dan stopt het verwijderen en gaat het niet vanzelf verder.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Haal de telefoon en de schijf niet los. Raakt de kabel los, dan wacht het werk en gaat het daarna verder.";
 "Documents" = "Documenten";
+"differs inside: {0}" = "verschilt vanbinnen: {0}";
 "does not share its files yet" = "deelt zijn bestanden nog niet";
 "Done" = "Klaar";
 "Don’t save" = "Bewaar niet";
@@ -610,6 +617,7 @@
 "Tabs to spaces" = "Tabs naar spaties";
 "Taken" = "Gemaakt op";
 "Terminal Here" = "Terminal hier";
+"same date, different size" = "zelfde datum, andere grootte";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";

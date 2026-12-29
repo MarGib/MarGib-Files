@@ -10,6 +10,11 @@
 "A gallery with a cloud" = "Galerie s cloudem";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Název nesmí obsahovat \\ / : * ? \" < > | ani končit tečkou.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Přes kabel telefon nemá koš. Co odstraníte, se nevrátí.";
+"In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou žádné rozdíly.";
+"Links that were skipped: {0}" = "Vynechané odkazy: {0}";
+"Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
+"a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
 "about {0} left" = "zbývá asi {0}";
 "Add" = "Přidat";
 "After" = "Potom";
@@ -160,6 +165,7 @@
 "Delete {0} files from {1}?" = "Smazat soubory ({0}) z telefonu {1}?";
 "Delete: {0}" = "Odstranit: {0}";
 "Deleted" = "Smazáno";
+"could not be checked" = "nepodařilo se zkontrolovat";
 "deleted from the phone" = "smazaný z telefonu";
 "Deleted from the phone" = "Smazané z telefonu";
 "Deleted from the phone: {0}, freed {1}" = "Smazáno z telefonu: {0}, uvolněno {1}";
@@ -181,6 +187,7 @@
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Neodpojujte telefon ani disk s kopiemi. Pokud se to stane, mazání se zastaví a samo pokračovat nebude.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Neodpojujte telefon ani disk. Když se kabel uvolní, práce počká a pak pokračuje.";
 "Documents" = "Dokumenty";
+"differs inside: {0}" = "liší se uvnitř: {0}";
 "does not share its files yet" = "zatím nesdílí své soubory";
 "Done" = "Hotovo";
 "Don’t save" = "Neukládat";
@@ -610,6 +617,7 @@
 "Tabs to spaces" = "Tabulátory na mezery";
 "Taken" = "Pořízeno";
 "Terminal Here" = "Terminal zde";
+"same date, different size" = "stejné datum, jiná velikost";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";

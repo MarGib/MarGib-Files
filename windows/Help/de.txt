@@ -200,7 +200,8 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
 - Versteckte Dateien bleiben außen vor, solange die Bereiche sie nicht zeigen. Das Fenster nennt, wie viele davon sich unterscheiden.
-- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+- Ordner, die es auf beiden Seiten gibt, werden auch innen geprüft, auf jeder Ebene. Ein Ordner mit Unterschieden hat eine eigene Zeile mit ihrer Anzahl; ein Doppelklick öffnet ihn in beiden Bereichen.
+- Zwei Dateien mit gleichem Datum und verschiedener Größe sind nicht angehakt, denn niemand weiß, welche die gute ist.
 
 # space Duplikate und Ordnergrößen
 ^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer.

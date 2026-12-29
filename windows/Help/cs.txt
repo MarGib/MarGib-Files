@@ -200,7 +200,8 @@ Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem
 ^diffFiles: | Ukáže rozdíly mezi dvěma textovými soubory. Vyberte po jednom v každém panelu.
 - Synchronizace nikdy nemaže soubory. Starší soubory, které se nahradí, jdou do koše.
 - Skryté soubory se vynechají, dokud je panely nezobrazují. Okno uvede, kolik z nich se liší.
-- Soubory v podsložce, která je na obou stranách, se neporovnávají. Otevřete tuto podsložku v obou panelech.
+- Složky, které jsou na obou stranách, se kontrolují i uvnitř, na všech úrovních. Složka, která se liší, má vlastní řádek s počtem rozdílů; dvojí kliknutí ji otevře v obou panelech.
+- Dva soubory se stejným datem a různou velikostí nejsou zaškrtnuté, protože nikdo neví, který je ten správný.
 
 # space Duplikáty a velikosti složek
 ^findDuplicates: | Porovná obsah souborů v obou panelech, nejen názvy. Nadbytečné kopie mohou jít do koše; jedna kopie každého souboru vždy zůstane.

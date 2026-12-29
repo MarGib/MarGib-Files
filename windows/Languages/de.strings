@@ -10,6 +10,11 @@
 "A gallery with a cloud" = "Eine Galerie mit Cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Ein Name darf kein \\ / : * ? \" < > | enthalten und nicht mit einem Punkt enden.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Über das Kabel hat ein Telefon keinen Papierkorb. Gelöschtes kommt nicht zurück.";
+"In what was checked there are no differences." = "In dem, was geprüft wurde, gibt es keine Unterschiede.";
+"Links that were skipped: {0}" = "Übersprungene Verknüpfungen: {0}";
+"Open folders that differ inside with a double click." = "Ordner, die innen verschieden sind, öffnest du mit einem Doppelklick.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen. Das macht das Synchronisieren.";
+"a file on one side, a folder on the other" = "auf einer Seite Datei, auf der anderen Ordner";
 "about {0} left" = "noch etwa {0}";
 "Add" = "Hinzufügen";
 "After" = "Nachher";
@@ -160,6 +165,7 @@
 "Delete {0} files from {1}?" = "{0} Dateien von {1} löschen?";
 "Delete: {0}" = "Löschen: {0}";
 "Deleted" = "Gelöscht";
+"could not be checked" = "konnte nicht geprüft werden";
 "deleted from the phone" = "vom Telefon gelöscht";
 "Deleted from the phone" = "Vom Telefon gelöscht";
 "Deleted from the phone: {0}, freed {1}" = "Vom Telefon gelöscht: {0}, freigegeben: {1}";
@@ -181,6 +187,7 @@
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Zieh weder das Telefon noch den Datenträger mit den Kopien ab. Sonst hört das Löschen auf und geht nicht von selbst weiter.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Zieh weder Telefon noch Datenträger ab. Löst sich das Kabel, wartet die Arbeit und geht dann weiter.";
 "Documents" = "Dokumente";
+"differs inside: {0}" = "innen verschieden: {0}";
 "does not share its files yet" = "gibt seine Dateien noch nicht frei";
 "Done" = "Fertig";
 "Don’t save" = "Nicht sichern";
@@ -610,6 +617,7 @@
 "Tabs to spaces" = "Tabulatoren zu Leerzeichen";
 "Taken" = "Aufgenommen";
 "Terminal Here" = "Terminal hier öffnen";
+"same date, different size" = "gleiches Datum, andere Größe";
 "text inside files (optional)" = "Text in Dateien (optional)";
 "Text size:" = "Textgröße:";
 "That would make more than 999 parts. Choose a larger size." = "Das ergäbe mehr als 999 Teile. Wähle eine größere Teilgröße.";

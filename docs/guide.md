@@ -277,7 +277,9 @@ The list ends at 5,000 results.
 > [!WARNING]
 > Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin, and undo brings them back. Network and some USB disks have none, so check the list first.
 
-- The comparison covers the opened folders. Files inside a subfolder that exists on both sides are not compared; open that subfolder in both panels.
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
+- Links to folders are not followed. The window says how many links and hidden files it left out.
 - Synchronizing never deletes a file that is missing on the other side.
 - **Check for Differences Every 60 s** repeats the check and shows the list when something has changed. It never copies without your confirmation.
 

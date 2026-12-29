@@ -65,12 +65,8 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
         _autoSyncTimer.Tick += async (_, _) =>
         {
-            // Never on top of a dialog or of copying that is under way
-            if (OwnedWindows.OfType<Window>().Any(w => w is not (Controls.SettingsWindow or Controls.PhoneWindow)) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
-            using var work = FileWorkGate.TryEnter();
-            if (work == null) return;
             _autoSyncTimer.Stop();
-            await SynchronizeAsync(automatic: true);
+            await SynchronizeByItselfAsync();
             if (_autoSyncEnabled) _autoSyncTimer.Start();
         };
         ListTransfers.ItemsSource = TransferService.Jobs;

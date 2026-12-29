@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -184,12 +186,13 @@ internal static class Ui
     }
 
     /// <summary>A column of check boxes that react to the first click.</summary>
-    public static void AddCheckColumn(DataGrid grid, string property, Action? changed = null)
+    public static void AddCheckColumn(DataGrid grid, string property, Action? changed = null, string? isShown = null)
     {
         var box = new FrameworkElementFactory(typeof(CheckBox));
         box.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         box.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 0, 0));
         box.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+        if (isShown != null) box.SetBinding(UIElement.VisibilityProperty, new Binding(isShown) { Converter = new BooleanToVisibilityConverter() });
         if (changed != null) box.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, _) => changed()));
         grid.Columns.Insert(0, new DataGridTemplateColumn { Header = "", Width = 40, CellTemplate = new DataTemplate { VisualTree = box } });
     }
@@ -199,6 +202,24 @@ internal static class Ui
         var b = Button(window, T("Cancel"), window.Close);
         b.IsCancel = true;
         return b;
+    }
+
+    /// <summary>Works in the background. A window with a way to cancel comes only when it takes a moment.</summary>
+    /// <returns>Null after "Cancel".</returns>
+    public static async Task<T?> WaitAsync<T>(Window owner, string title, string note, Func<CancellationToken, T> work) where T : class
+    {
+        var stop = new CancellationTokenSource();
+        var task = Task.Run(() => work(stop.Token));
+        if (await Task.WhenAny(task, Task.Delay(400)) != task)
+        {
+            var win = Dialog(owner, title, 420);
+            win.Content = Rows(null, Text(note), new System.Windows.Controls.ProgressBar { Height = 6, IsIndeterminate = true, Margin = new Thickness(0, 12, 0, 0) }, Bottom(null, Cancel(win)));
+            _ = task.ContinueWith(_ => win.Close(), TaskScheduler.FromCurrentSynchronizationContext());
+            win.ShowDialog();
+            // A disk that does not answer is not waited for
+            if (!task.IsCompleted) { stop.Cancel(); return null; }
+        }
+        return await task;
     }
 
     public static Button Close(Window window) => Button(window, T("Close"), window.Close);

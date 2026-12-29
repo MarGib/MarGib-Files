@@ -200,7 +200,8 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 ^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello.
 - La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
 - I file nascosti vengono saltati finché i pannelli non li mostrano. La finestra dice quanti di loro sono diversi.
-- I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
+- Le cartelle presenti su entrambi i lati vengono controllate anche all’interno, a ogni livello. Una cartella diversa ha una sua riga con il numero di differenze; un doppio clic la apre in entrambi i pannelli.
+- Due file con la stessa data e dimensioni diverse non sono spuntati, perché non si sa quale sia quello buono.
 
 # space Duplicati e dimensioni delle cartelle
 ^findDuplicates: | Confronta il contenuto dei file nei due pannelli, non solo i nomi. Le copie in più possono andare nel Cestino; una copia di ogni file resta sempre.

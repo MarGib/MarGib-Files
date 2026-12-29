@@ -200,7 +200,8 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de Prullenbak.
 - Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster zegt hoeveel ervan verschillen.
-- Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+- Mappen die aan beide kanten bestaan, worden vanbinnen gecontroleerd, op elk niveau. Een map die verschilt heeft een eigen rij met het aantal verschillen; een dubbelklik opent hem in beide panelen.
+- Twee bestanden met dezelfde datum en een andere grootte zijn niet aangevinkt, want niemand weet welke de goede is.
 
 # space Duplicaten en mapgroottes
 ^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de Prullenbak; van elk bestand blijft altijd één exemplaar over.

@@ -11,6 +11,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - **The preview pane** shows a frame of a film and a table of data about the file.
 - **All shortcuts in one window with a search** (`Shift+F1`), more keys for sorting, and toolbar buttons in the order you choose.
 - **Checksums of many files at once.** Paste a sum and the app says which file it fits.
+- **Synchronizing looks into subfolders.** Folders that differ inside are listed with the number of differences, and "the same files" is said only when everything was checked. Two files with the same date and different sizes are no longer called newer and older, and neither is chosen.
 - Packing and unpacking can be undone. Synchronizing leaves out hidden files and says how many there are.
 - Files held over a tab open it, and files can be dropped on a tab or on a place in the sidebar. The width of the sidebar can be changed.
 - The next start brings back the sorting, the file under the cursor and the active panel.

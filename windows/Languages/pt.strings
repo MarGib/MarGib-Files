@@ -10,6 +10,11 @@
 "A gallery with a cloud" = "Uma galeria com nuvem";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Um nome não pode conter \\ / : * ? \" < > | nem terminar com um ponto.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Pelo cabo, um telefone não tem Lixeira. O que é excluído não volta.";
+"In what was checked there are no differences." = "No que foi verificado não há diferenças.";
+"Links that were skipped: {0}" = "Links ignorados: {0}";
+"Open folders that differ inside with a double click." = "Abra com um clique duplo as pastas que diferem por dentro.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "O conteúdo das pastas em comum ({0}) não foi comparado. A sincronização faz isso.";
+"a file on one side, a folder on the other" = "arquivo de um lado, pasta do outro";
 "about {0} left" = "faltam cerca de {0}";
 "Add" = "Adicionar";
 "After" = "Depois";
@@ -160,6 +165,7 @@
 "Delete {0} files from {1}?" = "Excluir {0} arquivos de {1}?";
 "Delete: {0}" = "Excluir: {0}";
 "Deleted" = "Eliminados";
+"could not be checked" = "não foi possível verificar";
 "deleted from the phone" = "excluído do telefone";
 "Deleted from the phone" = "Excluídos do telefone";
 "Deleted from the phone: {0}, freed {1}" = "Excluídos do telefone: {0}, liberado {1}";
@@ -181,6 +187,7 @@
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Não desconecte o telefone nem o disco com as cópias. Se isso acontecer, a exclusão para e não continua sozinha.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Não desconecte o telefone nem o disco. Se o cabo se soltar, o trabalho espera e depois continua.";
 "Documents" = "Documentos";
+"differs inside: {0}" = "difere por dentro: {0}";
 "does not share its files yet" = "ainda não compartilha seus arquivos";
 "Done" = "Concluído";
 "Don’t save" = "Não salvar";
@@ -610,6 +617,7 @@
 "Tabs to spaces" = "Tabulações em espaços";
 "Taken" = "Tirada em";
 "Terminal Here" = "Terminal aqui";
+"same date, different size" = "mesma data, tamanho diferente";
 "text inside files (optional)" = "texto dentro dos arquivos (opcional)";
 "Text size:" = "Tamanho do texto:";
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";

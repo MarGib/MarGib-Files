@@ -309,8 +309,10 @@ public partial class MainWindow
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
             else
             {
-                var (left, right, different) = FileSystemService.ComparePanels(_leftItems, _rightItems);
-                ShowToast(left + right + different == 0 ? T("Both panels hold the same files.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different));
+                var (left, right, different, folders) = FileSystemService.ComparePanels(_leftItems, _rightItems);
+                bool isSame = left + right + different == 0;
+                ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
+                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : ""));
             }
         }
         else ShowToast(T("Comparison off."));
@@ -322,13 +324,63 @@ public partial class MainWindow
     {
         if (Tab(true).IsRemote || Tab(false).IsRemote) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
-        if (work != null) await SynchronizeAsync(automatic: false);
+        if (work != null) await SynchronizeAsync();
     }
 
-    private async Task SynchronizeAsync(bool automatic)
+    /// <summary>The check that runs by itself now.</summary>
+    private CancellationTokenSource? _quietCheck;
+
+    /// <summary>What was found last. The same differences are not shown by themselves again.</summary>
+    private HashSet<string> _toldDifferences = new();
+
+    private static HashSet<string> KeysOf(string left, string right, FolderDifferences found) => new(found.List.Select(d => $"{left}|{right}|{d.Name}|{d.Reason}|{d.IsToRight}|{d.From.Size}|{d.Count}"));
+
+    private async Task SynchronizeAsync()
     {
+        _quietCheck?.Cancel();
+        string left = Tab(true).Path, right = Tab(false).Path, title = T("Synchronize folders");
+        if (left.Equals(right, StringComparison.OrdinalIgnoreCase)) { DialogsService.ShowInfo(this, title, T("Both panels show the same folder."), "✓", "#22C55E"); return; }
+        bool withHidden = _showHidden;
+        FolderDifferences? found;
+        try { found = await Ui.WaitAsync(this, title, T("Comparing contents…"), cancel => FolderDifferences.Find(left, right, withHidden, cancel)); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
+        if (found == null) return;
+        _toldDifferences = KeysOf(left, right, found);
+        if (found.List.Count > 0) { await ShowDifferencesAsync(left, right, found); return; }
+        string leftOut = PowerFeaturesService.LeftOut(found);
+        DialogsService.ShowInfo(this, title, (T(leftOut.Length == 0 ? "Both folders hold the same files." : "In what was checked there are no differences.") + "\n" + leftOut).TrimEnd(), "✓", "#22C55E");
+    }
+
+    /// <summary>Never on top of a dialog or of copying that is under way, and it gives up after 10 seconds.</summary>
+    private async Task SynchronizeByItselfAsync()
+    {
+        bool MayRun() => !OwnedWindows.OfType<Window>().Any(w => w is not (SettingsWindow or PhoneWindow)) && FileWorkGate.IsIdle && !Tab(true).IsRemote && !Tab(false).IsRemote;
         string left = Tab(true).Path, right = Tab(false).Path;
-        var chosen = PowerFeaturesService.ShowSyncDialog(this, left, right, _showHidden, automatic);
+        if (!MayRun() || left.Equals(right, StringComparison.OrdinalIgnoreCase)) return;
+        bool withHidden = _showHidden;
+        var stop = _quietCheck = new CancellationTokenSource();
+        FolderDifferences found;
+        try { found = await Task.Run(() => FolderDifferences.Find(left, right, withHidden, stop.Token, TimeSpan.FromSeconds(10))); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or OperationCanceledException) { return; }
+        if (stop.IsCancellationRequested || !_autoSyncEnabled || !MayRun() || Tab(true).Path != left || Tab(false).Path != right) return;
+        var now = KeysOf(left, right, found);
+        bool isNew = !now.IsSubsetOf(_toldDifferences);
+        if (isNew || !found.IsLate) _toldDifferences = now;
+        if (!isNew) return;
+        using var work = FileWorkGate.TryEnter();
+        if (work != null) await ShowDifferencesAsync(left, right, found);
+    }
+
+    private async Task ShowDifferencesAsync(string left, string right, FolderDifferences found)
+    {
+        var (chosen, folder) = PowerFeaturesService.ShowSyncDialog(this, left, right, found);
+        if (folder != null)
+        {
+            (left, right) = (Path.Combine(left, folder), Path.Combine(right, folder));
+            await Task.WhenAll(NavigateAsync(true, left), NavigateAsync(false, right));
+            if (Tab(true).Path == left && Tab(false).Path == right) await SynchronizeAsync();
+            return;
+        }
         if (chosen.Count == 0) return;
         bool toRight = chosen[0].Target.StartsWith(right.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         await RunTransferAsync(chosen, toRight ? right : left, isMove: false, askAboutConflicts: false);

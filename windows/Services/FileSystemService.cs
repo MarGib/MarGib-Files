@@ -294,7 +294,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -302,15 +302,17 @@ public static class FileSystemService
         var lMap = ByName(left);
         var rMap = ByName(right);
 
-        int uL = 0, uR = 0, diff = 0;
+        int uL = 0, uR = 0, diff = 0, folders = 0;
         foreach (var kv in lMap)
         {
             if (!rMap.TryGetValue(kv.Key, out var r)) { kv.Value.CompareTag = "unique"; uL++; }
-            else if (!kv.Value.IsDirectory && !r.IsDirectory && (kv.Value.SizeBytes != r.SizeBytes || Math.Abs((kv.Value.Modified - r.Modified).TotalSeconds) > 2))
+            else if (kv.Value.IsDirectory && r.IsDirectory) folders++; // what is in them is not compared here
+            else
             {
-                if (kv.Value.Modified > r.Modified) { kv.Value.CompareTag = "newer"; r.CompareTag = "diff"; }
-                else if (kv.Value.Modified < r.Modified) { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
-                else kv.Value.CompareTag = r.CompareTag = "diff"; // the same time, another content
+                bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);
+                if (isOneKind && isSameTime && kv.Value.SizeBytes == r.SizeBytes) continue;
+                kv.Value.CompareTag = r.CompareTag = "diff";
+                if (isOneKind && !isSameTime) (kv.Value.Modified > r.Modified ? kv.Value : r).CompareTag = "newer";
                 diff++;
             }
         }
@@ -318,7 +320,7 @@ public static class FileSystemService
         {
             if (!lMap.ContainsKey(kv.Key)) { kv.Value.CompareTag = "unique"; uR++; }
         }
-        return (uL, uR, diff);
+        return (uL, uR, diff, folders);
     }
 
     public static bool HasRecycleBin(string path)
