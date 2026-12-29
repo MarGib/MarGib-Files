@@ -53,7 +53,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
         @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
         @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
-        @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitInstall:": @"questionmark.circle",
+        @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
     return all[action];
 }
@@ -273,6 +273,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Open on GitHub"), @"gitWeb:", @"", 0);
     Add(m, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
+    Add(m, L(@"Add to My Projects"), @"gitProject:", @"", 0);
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"How to Install Git…"), @"gitInstall:", @"", 0).hidden = YES;
 

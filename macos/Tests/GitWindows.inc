@@ -3,6 +3,7 @@
 #import "MGGitPill.h"
 #import "MGGitViews.h"
 #import "MGGitPanes.h"
+#import "MGGitProjects.h"
 
 @interface MGMain (GitTest)
 - (NSView *)gitCard:(MGGitRepo *)repo at:(NSView *)pill;
@@ -122,6 +123,7 @@ static BOOL Allowed(NSString *action) { return [app validateMenuItem:GitItem(act
 
 static void TestGitReasons(MGGitRepo *repo, NSWindow *w, NSString *code);
 static void TestGitHistory(void);
+static void TestGitProjects(NSString *blog);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -300,9 +302,81 @@ static void TestGit(void) {
     [app reloadBoth];
     UNTIL(app.left.repo && Row(app.left, @"about.html")->sign);
     TestGitHistory();
+    TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
     UNTIL(!app.left.repo && !app.right.repo);
+}
+
+/// "My Projects" in the sidebar.
+static void TestGitProjects(NSString *blog) {
+    NSTableView *table = Find(Sidebar(), ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    NSArray *(^titles)(void) = ^{ return [[Sidebar() valueForKey:@"spots"] valueForKey:@"title"]; };
+    NSView *(^cell)(NSString *) = ^NSView *(NSString *title) { NSUInteger row = [titles() indexOfObject:title]; return row == NSNotFound ? nil : [table viewAtColumn:0 row:row makeIfNecessary:YES]; };
+    NSMenu *(^menuOf)(NSString *) = ^(NSString *title) {
+        Method clicked = class_getInstanceMethod(NSTableView.class, @selector(clickedRow));
+        NSInteger row = [titles() indexOfObject:title];
+        IMP real = method_setImplementation(clicked, imp_implementationWithBlock(^NSInteger(id t) { return row; }));
+        [table.menu.delegate menuNeedsUpdate:table.menu];
+        method_setImplementation(clicked, real);
+        return table.menu;
+    };
+    void (^choose)(NSString *, NSString *) = ^(NSString *title, NSString *command) {
+        NSMenu *menu = menuOf(title);
+        NSInteger i = [menu indexOfItemWithTitle:command];
+        CHECK(i >= 0);
+        if (i >= 0) [menu performActionForItemAtIndex:i];
+    };
+    NSString *shop = P(blog.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent, @"Past/shop");
+    // Who has had a window of Git is there, with what waits in it.
+    CHECK([titles() containsObject:@"My Projects"] && cell(@"blog") && cell(@"shop"));
+    UNTIL(Holds(cell(@"blog"), @"●") && Holds(cell(@"shop"), @"↑1"));
+    CHECK([cell(@"shop").toolTip containsString:@"Commits to send: 1"] && [cell(@"blog").toolTip containsString:@"Changed files: "]);
+    [app.window layoutIfNeeded];
+    for (NSString *name in @[@"blog", @"shop"]) CheckFitsInside(cell(name), @"a project");
+    ShotOf(app.window, @"git-projects");
+    Put(shop, @"one more.txt", @"1");
+    choose(@"My Projects", @"Check All Servers");
+    UNTIL(Holds(cell(@"shop"), @"● 1"));
+    UNTIL(!app.queue.busy);
+    // A folder that was moved.
+    [app.left go:left]; [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+    NSString *root = nil;
+    for (MGProject *p in MGProjects.shared.repositories) if ([p.name isEqualToString:@"shop"]) root = p.path;
+    [NSFileManager.defaultManager moveItemAtPath:root toPath:[root stringByAppendingString:@"2"] error:nil];
+    choose(@"My Projects", @"Check All Servers");
+    UNTIL([cell(@"shop").toolTip containsString:@"not there now"]);
+    [NSFileManager.defaultManager moveItemAtPath:[root stringByAppendingString:@"2"] toPath:root error:nil];
+    choose(@"shop", @"Remove from List");
+    CHECK(!cell(@"shop") && [MGFileOps exists:root]);
+    // More than eight
+    for (int i = 0; i < 9; i++) [MGProjects.shared add:[NSString stringWithFormat:@"/nowhere/number %d", i]];
+    CHECK(cell(@"number 6") && !cell(@"number 7") && cell(@"More…"));
+    for (MGProjectRow *r in Sidebar().projects.copy) if (r.run) r.run();
+    CHECK(cell(@"number 8") && cell(@"Fewer"));
+    for (int i = 0; i < 9; i++) [MGProjects.shared remove:[NSString stringWithFormat:@"/nowhere/number %d", i]];
+    CHECK(!cell(@"Fewer"));
+    // Without Git there are none; the list stays.
+    [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"git"];
+    Sidebar().seen();
+    CHECK(!cell(@"blog") && ![titles() containsObject:@"My Projects"]);
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"git"];
+    Sidebar().seen();
+    CHECK(cell(@"blog") != nil);
+    // By hand
+    [app.left go:blog];
+    UNTIL(app.left.repo != nil);
+    [app.left focusList];
+    [app menuNeedsUpdate:app.gitMenu];
+    NSMenuItem *item = GitItem(@"gitProject:");
+    CHECK(Allowed(@"gitProject:"));
+    CHECK([item.title isEqualToString:@"Remove from My Projects"]);
+    Send(@"gitProject:");
+    CHECK(!cell(@"blog") && Allowed(@"gitProject:") && [item.title isEqualToString:@"Add to My Projects"]);
+    Send(@"gitProject:");
+    CHECK(cell(@"blog") != nil);
+    [MGProjects.shared remove:MGProjects.shared.repositories.firstObject.path];
 }
 
 /// People, branches, search and comparing in a repository with a past.

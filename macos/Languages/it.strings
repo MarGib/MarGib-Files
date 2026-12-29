@@ -1273,3 +1273,16 @@
 "The certificate of %@ is not the one you accepted before." = "Il certificato di %@ non è quello accettato in precedenza.";
 "Trust this certificate" = "Considera attendibile";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Un altro computer potrebbe fingersi questo server. Continua solo se l’impronta è uguale a quella fornita dal proprietario del server.";
+"My Projects" = "I miei progetti";
+"More…" = "Altro…";
+"Fewer" = "Meno";
+"Remove from List" = "Rimuovi dall’elenco";
+"Add to My Projects" = "Aggiungi a I miei progetti";
+"Remove from My Projects" = "Rimuovi da I miei progetti";
+"Check All Servers" = "Controlla tutti i server";
+"This folder is not there now." = "Questa cartella ora non c’è.";
+"All servers were checked." = "Tutti i server sono stati controllati.";
+"Not checked: %lu" = "Non controllati: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ è un collegamento che porta fuori dalla cartella ed è stato ignorato.";
+"The repository of this version is not there any more." = "Il repository di questa versione non c’è più.";
+"This folder is a repository of its own, so its files are not in this version." = "Questa cartella è un repository a sé, quindi i suoi file non sono in questa versione.";

@@ -1273,3 +1273,16 @@
 "The certificate of %@ is not the one you accepted before." = "Het certificaat van %@ is niet het certificaat dat je eerder hebt geaccepteerd.";
 "Trust this certificate" = "Dit certificaat vertrouwen";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Een andere computer kan zich voordoen als deze server. Ga alleen verder als de vingerafdruk gelijk is aan die van de eigenaar van de server.";
+"My Projects" = "Mijn projecten";
+"More…" = "Meer…";
+"Fewer" = "Minder";
+"Remove from List" = "Uit de lijst verwijderen";
+"Add to My Projects" = "Toevoegen aan Mijn projecten";
+"Remove from My Projects" = "Uit Mijn projecten verwijderen";
+"Check All Servers" = "Alle servers controleren";
+"This folder is not there now." = "Deze map is er nu niet.";
+"All servers were checked." = "Alle servers zijn gecontroleerd.";
+"Not checked: %lu" = "Niet gecontroleerd: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ is een koppeling die buiten de map leidt en is overgeslagen.";
+"The repository of this version is not there any more." = "De repository van deze versie is er niet meer.";
+"This folder is a repository of its own, so its files are not in this version." = "Deze map is een eigen repository, dus de bestanden ervan zitten niet in deze versie.";

@@ -1,4 +1,5 @@
 #import "MGGitPanes.h"
+#import "MGProjects.h"
 #import "MGGitPill.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
@@ -83,6 +84,7 @@ static void (^visit)(MGGitRepo *, MGGitVersion *);
 + (instancetype)open:(MGGitRepo *)repo page:(MGGitSheet)page path:(NSString *)path {
     if (!repo) return nil;
     if (!windows) windows = [NSMutableArray array];
+    [MGProjects.shared add:repo.place.root];
     MGGitWindow *w = [self windowOf:repo];
     BOOL fresh = !w;
     if (fresh) { w = [[self alloc] initWithRepo:repo page:page]; [windows addObject:w]; }

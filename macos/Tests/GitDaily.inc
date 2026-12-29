@@ -2,6 +2,7 @@
 #import "MGGitCare.h"
 #import "MGGitShelf.h"
 #import "MGGitUndo.h"
+#import "MGProjects.h"
 
 /// Everything that a step back may not change: files, what is prepared, branches.
 static NSString *Everything(NSString *folder) {
@@ -558,6 +559,32 @@ static void TestGitSpaceTraps(void) {
     CHECK(NamesOf([MGDirectory list:P(@"git/outside") showHidden:YES error:nil]).count == 0);
 }
 
+static void TestGitProjects(void) {
+    NSString *key = @"testProjects", *f = @"git/project", *home = [P(@"git") stringByResolvingSymlinksInPath];
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    MGProjects *mine = [[MGProjects alloc] initWithKey:key];
+    NSArray *strange = @[@{ @"kind": @"site", @"server": @"x", @"path": @"/s" }, @"nonsense", @{ @"kind": @"git" }, @{ @"kind": @"git", @"path": @"relative" }, @{ @"kind": @"git", @"path": @"/b" }];
+    [d setObject:strange forKey:key];
+    CHECK(mine.repositories.count == 1 && [mine.repositories[0].name isEqualToString:@"b"]);
+    [mine add:@"/a/blog"]; [mine add:@"/a/blog"];
+    CHECK(mine.repositories.count == 2 && [mine has:@"/a/blog"] && ![mine has:@"/s"]);
+    [mine remove:@"/b"]; [mine remove:@"/a/blog"]; [mine remove:@"/s"];
+    EQUAL([d arrayForKey:key], [strange subarrayWithRange:NSMakeRange(0, 4)]);
+    [d removeObjectForKey:key];
+
+    MGGit *git = Repository(f);
+    MGGitProgram *program = git.program;
+    MGProjectState *(^state)(void) = ^{ return [MGProjectState of:git.place.root program:program]; };
+    CHECK(state().kind == MGProjectKnown && !state().changes && !state().hasServer);
+    Write(@"git/project/new.txt", @"1");
+    CHECK(state().changes == 1);
+    Program(@"git/project/.git/hooks/fsmonitor-watchman", @"exit 0");
+    Sh(f, @"config core.fsmonitor .git/hooks/fsmonitor-watchman");
+    CHECK(state().kind == MGProjectQuiet);   // nobody has trusted that yet, and nothing asks
+    CHECK([MGProjectState of:home program:program].kind == MGProjectQuiet && [MGProjectState of:[home stringByAppendingPathComponent:@"moved"] program:program].kind == MGProjectGone);
+}
+
 static void TestGitDaily(void) {
+    TestGitProjects();
     TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf(); TestGitSpace(); TestGitSpaceTraps();
 }

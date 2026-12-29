@@ -525,6 +525,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     MGPathBar *_crumbs;
     MGGitPill *_pill;
     MGGitLook *_look;                 // of the folder on screen; nil outside of a repository
+    MGGitLook *_listedLook;           // the same, of the list that is being replaced
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
     MGHint *_hint;
@@ -942,6 +943,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 [self showStatus];
                 [self showFreeSpace];
                 [self measureNewFolders];
+                if (server) [self->_owner panelChangedFolder:self];   // connected again
                 return;
             }
             [self arrive:place with:items hidden:hidden record:record select:name keep:keep];
@@ -975,7 +977,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGListing *l = [MGListing new];
     l->items = _all;
     l->hidden = _listedHidden;
-    l->look = _look;
+    l->look = _listedLook;
     _left = _left ?: [NSMutableDictionary dictionary];
     _leftOrder = _leftOrder ?: [NSMutableArray array];
     [_leftOrder removeObject:_listed.path];
@@ -998,6 +1000,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     tab.place = place;
     _going = nil;
     _listed = place;
+    _listedLook = _look;
     id<MGSpace> space = place.space;
     if (space != _space) { [space enter]; [_space leave]; _space = space; }
     if (!keep) { for (NSButton *chip in _chips) chip.state = NSControlStateValueOff; }

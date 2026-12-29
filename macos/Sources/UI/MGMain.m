@@ -4,6 +4,7 @@
 #import "MGPhoneSpace.h"
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
+#import "MGGitProjects.h"
 #import "MGGitSpace.h"
 #import "MGGitWindow.h"
 #import "MGFetched.h"
@@ -56,6 +57,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     MGButtonBar *_keyRow;
     MGOuterSplit *_outer;   // the sidebar and the rest
     MGSidebar *_sidebar;
+    MGGitProjects *_projects;
     BOOL _welcoming;        // the window about the folders is open since the start
     BOOL _sidebarHidden;             // what the user asked for last
     NSImageView *_toastIcon;
@@ -542,6 +544,8 @@ static void Fill(NSView *box, NSView *view) {
         NSArray *all = MGPhoneWork.shared.unfinished;
         if (i < all.count) [MGPhoneWindow follow:[MGPhoneWork.shared goOn:all[i] from:nil]];
     };
+    if (!_projects) _projects = [[MGGitProjects alloc] initWithApp:self];
+    _projects.sidebar = _sidebar;
     _sidebar.failed = ^(NSError *error) { MGShowError(me.window, error); };
     // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
     if (_outer) {

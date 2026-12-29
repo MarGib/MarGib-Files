@@ -1271,3 +1271,16 @@
 "The certificate of %@ is not the one you accepted before." = "%@ の証明書は、以前に承認したものと異なります。";
 "Trust this certificate" = "この証明書を信頼";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "別のコンピューターがこのサーバーになりすましている可能性があります。フィンガープリントがサーバーの管理者から知らされたものと同じ場合にのみ続けてください。";
+"My Projects" = "マイプロジェクト";
+"More…" = "さらに表示…";
+"Fewer" = "表示を減らす";
+"Remove from List" = "リストから外す";
+"Add to My Projects" = "マイプロジェクトに追加";
+"Remove from My Projects" = "マイプロジェクトから外す";
+"Check All Servers" = "すべてのサーバーを確認";
+"This folder is not there now." = "このフォルダーは現在見つかりません。";
+"All servers were checked." = "すべてのサーバーを確認しました。";
+"Not checked: %lu" = "未確認: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ はフォルダーの外を指すリンクのため、スキップしました。";
+"The repository of this version is not there any more." = "このバージョンのリポジトリはもう存在しません。";
+"This folder is a repository of its own, so its files are not in this version." = "このフォルダーは独立したリポジトリのため、そのファイルはこのバージョンに含まれていません。";

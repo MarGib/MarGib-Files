@@ -1273,3 +1273,16 @@
 "The certificate of %@ is not the one you accepted before." = "Сертифікат сервера %@ не той, який ви прийняли раніше.";
 "Trust this certificate" = "Довіряти цьому сертифікату";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Інший комп’ютер може видавати себе за цей сервер. Продовжуйте, лише якщо відбиток такий самий, як у власника сервера.";
+"My Projects" = "Мої проєкти";
+"More…" = "Більше…";
+"Fewer" = "Менше";
+"Remove from List" = "Прибрати зі списку";
+"Add to My Projects" = "Додати до Моїх проєктів";
+"Remove from My Projects" = "Прибрати з Моїх проєктів";
+"Check All Servers" = "Перевірити всі сервери";
+"This folder is not there now." = "Цієї папки зараз тут немає.";
+"All servers were checked." = "Усі сервери перевірено.";
+"Not checked: %lu" = "Не перевірено: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@: посилання веде за межі папки, тому його пропущено.";
+"The repository of this version is not there any more." = "Репозиторію цієї версії вже немає.";
+"This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";

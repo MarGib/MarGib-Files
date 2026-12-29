@@ -1273,3 +1273,16 @@
 "The certificate of %@ is not the one you accepted before." = "The certificate of %@ is not the one you accepted before.";
 "Trust this certificate" = "Trust this certificate";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server.";
+"My Projects" = "My Projects";
+"More…" = "More…";
+"Fewer" = "Fewer";
+"Remove from List" = "Remove from List";
+"Add to My Projects" = "Add to My Projects";
+"Remove from My Projects" = "Remove from My Projects";
+"Check All Servers" = "Check All Servers";
+"This folder is not there now." = "This folder is not there now.";
+"All servers were checked." = "All servers were checked.";
+"Not checked: %lu" = "Not checked: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ is a link that leads out of the folder and was skipped.";
+"The repository of this version is not there any more." = "The repository of this version is not there any more.";
+"This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";

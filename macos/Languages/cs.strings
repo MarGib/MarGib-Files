@@ -1273,3 +1273,16 @@
 "The certificate of %@ is not the one you accepted before." = "Certifikát serveru %@ není ten, který jste dříve přijali.";
 "Trust this certificate" = "Důvěřovat tomuto certifikátu";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Jiný počítač se může za tento server vydávat. Pokračujte jen tehdy, když se otisk shoduje s tím od vlastníka serveru.";
+"My Projects" = "Moje projekty";
+"More…" = "Více…";
+"Fewer" = "Méně";
+"Remove from List" = "Odebrat ze seznamu";
+"Add to My Projects" = "Přidat do Mých projektů";
+"Remove from My Projects" = "Odebrat z Mých projektů";
+"Check All Servers" = "Zkontrolovat všechny servery";
+"This folder is not there now." = "Tato složka tu teď není.";
+"All servers were checked." = "Všechny servery byly zkontrolovány.";
+"Not checked: %lu" = "Nezkontrolováno: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ je odkaz vedoucí mimo složku a byl přeskočen.";
+"The repository of this version is not there any more." = "Repozitář této verze už neexistuje.";
+"This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";

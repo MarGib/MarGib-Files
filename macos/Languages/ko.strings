@@ -1271,3 +1271,16 @@
 "The certificate of %@ is not the one you accepted before." = "%@의 인증서가 이전에 수락한 것과 다릅니다.";
 "Trust this certificate" = "이 인증서 신뢰";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "다른 컴퓨터가 이 서버인 것처럼 가장하고 있을 수 있습니다. 지문이 서버 소유자가 알려 준 것과 같을 때만 계속하세요.";
+"My Projects" = "내 프로젝트";
+"More…" = "더 보기…";
+"Fewer" = "접기";
+"Remove from List" = "목록에서 제거";
+"Add to My Projects" = "내 프로젝트에 추가";
+"Remove from My Projects" = "내 프로젝트에서 제거";
+"Check All Servers" = "모든 서버 확인";
+"This folder is not there now." = "이 폴더는 지금 없습니다.";
+"All servers were checked." = "모든 서버를 확인했습니다.";
+"Not checked: %lu" = "확인하지 못함: %lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@은(는) 폴더 밖을 가리키는 링크이므로 건너뛰었습니다.";
+"The repository of this version is not there any more." = "이 버전의 저장소가 더 이상 없습니다.";
+"This folder is a repository of its own, so its files are not in this version." = "이 폴더는 별도의 저장소이므로 해당 파일은 이 버전에 없습니다.";

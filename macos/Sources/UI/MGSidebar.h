@@ -7,6 +7,17 @@
 @interface MGSpotRow : NSTableRowView
 @end
 
+/// A folder that the user works in, as whoever knows its kind wants it to be shown.
+@interface MGProjectRow : NSObject
+@property NSString *name, *symbol, *tip;
+@property NSString *path;                 // nil for a row that only does something
+@property NSArray<NSString *> *numbers;   // "● 5", "↑2", "↓1"
+@property BOOL isGone;
+@property (copy) dispatch_block_t run;
+/// Adds what else can be done with it to a menu.
+@property (copy) void (^commands)(NSMenu *menu);
+@end
+
 @interface MGSidebar : NSView <NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate>
 /// `other` is YES when the user held Option: the folder goes to the panel that is not active.
 @property (copy) void (^opened)(NSString *path, BOOL other);
@@ -18,6 +29,11 @@
 /// Servers that are connected.
 @property (nonatomic, copy) NSArray<MGServer *> *servers;
 @property (copy) void (^disconnected)(NSString *key);
+/// The part "My Projects", and the commands for all of them.
+@property (nonatomic, copy) NSArray<MGProjectRow *> *projects;
+@property (copy) void (^projectCommands)(NSMenu *menu);
+/// Every few seconds while the window can be seen.
+@property (copy) dispatch_block_t seen;
 /// Names of phones whose copying was not finished.
 @property (nonatomic, copy) NSArray<NSString *> *unfinished;
 @property (copy) void (^finishChosen)(NSUInteger index);

@@ -1271,3 +1271,16 @@
 "The certificate of %@ is not the one you accepted before." = "%@ 的证书与你之前接受的不同。";
 "Trust this certificate" = "信任此证书";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "可能有其他计算机在冒充此服务器。仅当指纹与服务器所有者提供的一致时才继续。";
+"My Projects" = "我的项目";
+"More…" = "更多…";
+"Fewer" = "收起";
+"Remove from List" = "从列表中移除";
+"Add to My Projects" = "添加到我的项目";
+"Remove from My Projects" = "从我的项目中移除";
+"Check All Servers" = "检查所有服务器";
+"This folder is not there now." = "此文件夹目前不存在。";
+"All servers were checked." = "已检查所有服务器。";
+"Not checked: %lu" = "未检查：%lu";
+"%@ is a link that leads out of the folder and was skipped." = "%@ 是指向文件夹外部的链接，已跳过。";
+"The repository of this version is not there any more." = "此版本的仓库已不存在。";
+"This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
