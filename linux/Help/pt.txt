@@ -251,7 +251,8 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 - Quando o aplicativo não consegue verificar o certificado de um servidor FTPS, ele mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
 - O SFTP entra com senha, chave ou um agente SSH e conhece os nomes do seu arquivo `~/.ssh/config`. Com uma chave, deixe a senha vazia. Na primeira conexão o aplicativo mostra a impressão digital da chave do servidor.
 - Digite ou cole um endereço como `sftp://user@server/folder` no campo do caminho para abri-lo. Um favorito de um servidor se conecta sozinho.
-- O editor salva direto no servidor. Se alguém mudou o arquivo lá nesse meio-tempo, o aplicativo pergunta o que fazer.
+- Quando a conexão cai, o aplicativo se conecta de novo sozinho e a cópia continua. Por SFTP e em compartilhamentos do Windows, um arquivo grande continua de onde parou; por FTP, recomeça do início. [Connect again], acima da lista, faz isso na hora.
+- O editor salva direto no servidor. Se alguém mudou o arquivo lá nesse meio-tempo, o aplicativo pergunta o que fazer. Se as alterações não puderem ser enviadas, elas ficam neste computador, e o aplicativo oferece enviá-las de novo, também depois de reiniciado.
 - Um servidor não tem Lixeira. O que você exclui ou substitui lá não volta.
 
 # git Git

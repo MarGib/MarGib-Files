@@ -197,12 +197,14 @@
 "conflict" = "conflict";
 "conflict {0} of {1}" = "conflict {0} van {1}";
 "Connect" = "Verbind";
+"Connect again" = "Opnieuw verbinden";
 "Connect the phone with a cable" = "Sluit de telefoon aan met een kabel";
 "Connect the phone “{0}”. This folder then opens by itself." = "Sluit de telefoon “{0}” aan. Deze map gaat dan vanzelf open.";
 "Connect to a Windows share" = "Verbind met een Windows-share";
 "Connect to a Windows Share (SMB)…" = "Verbind met Windows-share (SMB)…";
 "Connected" = "Verbonden";
 "Connecting…" = "Verbinden…";
+"Connection interrupted" = "Verbinding verbroken";
 "Continued at {0}" = "Hervat bij {0}";
 "Continue…" = "Verder…";
 "Coordinates" = "Coördinaten";
@@ -562,6 +564,7 @@
 "Larger subtitles" = "Grotere ondertitels";
 "Last 30 days" = "Laatste 30 dagen";
 "Last Commit" = "Laatste commit";
+"Later" = "Later";
 "Latest Commits" = "Nieuwste commits";
 "Lavender" = "Lavendel";
 "Leave empty if you log in with a key." = "Laat leeg als je met een sleutel inlogt.";
@@ -920,6 +923,7 @@
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
 "Save This Version As" = "Deze versie opslaan als";
 "Save This Version As…" = "Deze versie opslaan als…";
+"Saved on the server: {0}" = "Op de server bewaard: {0}";
 "Saved: {0}" = "Bewaard: {0}";
 "Save…" = "Opslaan…";
 "Saving replaces those changes." = "Bewaren overschrijft die wijzigingen.";
@@ -949,6 +953,7 @@
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
 "Selected: {0}" = "Geselecteerd: {0}";
 "Selected: {0} of {1}" = "Geselecteerd: {0} van {1}";
+"Send" = "Versturen";
 "send commits to the server|git" = "commits naar de server verzenden";
 "Sending changes…" = "Wijzigingen versturen…";
 "Sent to {0}." = "Verstuurd naar {0}.";
@@ -977,6 +982,7 @@
 "Show Sidebar" = "Toon navigatiekolom";
 "Show Spaces and Line Ends" = "Spaties en regeleinden tonen";
 "show the differences line by line|git" = "verschillen regel voor regel tonen";
+"Show the file" = "Bestand tonen";
 "show the history|git" = "de geschiedenis tonen";
 "Show the list" = "Lijst tonen";
 "Show the report" = "Rapport tonen";
@@ -1085,6 +1091,7 @@
 "The commits were taken over." = "De commits zijn overgenomen.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
+"The connection was interrupted. Connecting again…" = "De verbinding is verbroken. Er wordt opnieuw verbonden…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "De verbinding is verbroken. Het bestand is veilig, maar heet nu misschien: {0}";
 "The content is not in this repository." = "De inhoud zit niet in deze repository.";
 "The content is on the LFS server and not in the repository." = "De inhoud staat op de LFS-server en niet in de repository.";
@@ -1152,6 +1159,7 @@
 "The same text with other line ends" = "Zelfde tekst, andere regeleinden";
 "The same word: {0}" = "Hetzelfde woord: {0}";
 "The server already has everything." = "De server heeft alles al.";
+"The server asks for a password or a code." = "De server vraagt om een wachtwoord of een code.";
 "The server cannot be reached." = "De server is niet bereikbaar.";
 "The server cannot be reached. Check the connection with the internet." = "De server is niet bereikbaar. Controleer de internetverbinding.";
 "The server did not accept the changes." = "De server heeft de wijzigingen niet geaccepteerd.";
@@ -1283,6 +1291,7 @@
 "Tooltip delay:" = "Vertraging van tips:";
 "Transfers" = "Overdrachten";
 "Trusted: {0}" = "Vertrouwd: {0}";
+"Try again" = "Probeer opnieuw";
 "Try it once in the terminal, where Git can ask you:" = "Probeer het één keer in de terminal, waar Git je iets kan vragen:";
 "Two commits can be compared: click them with the right button." = "Twee commits kun je vergelijken: klik er met rechts op.";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
@@ -1379,6 +1388,7 @@
 "Your changes that are not committed are put aside for this time and come back at the end." = "Je niet-gecommitte wijzigingen worden zolang opzijgelegd en komen aan het einde terug.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Je eigen wijzigingen konden niet terugkomen. Ze liggen nog opzij in het Git-venster.";
 "Your own changes do not fit any more. Choose what stays." = "Je eigen wijzigingen passen niet meer. Kies wat blijft.";
+"Your version stayed on the computer: {0}" = "Jouw versie is op de computer gebleven: {0}";
 "Zoom" = "Vergroot/verklein";
 "{0}   Esc cancels" = "{0}   Esc annuleert";
 "{0} - files" = "{0} - bestanden";
@@ -1407,6 +1417,7 @@
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in regel {1} bestaat niet in {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” is op deze computer gewijzigd, en de wijzigingen hebben de server {1} niet bereikt.";
 "← Copy to Left Panel" = "← Kopieer naar linkerpaneel";
 "← Move to Left Panel" = "← Verplaats naar linkerpaneel";
 "← to left" = "← naar links";

@@ -3,6 +3,7 @@
 pub mod archive;
 pub mod checksums;
 pub mod codepage;
+pub mod connection;
 pub mod crypt;
 pub mod diff;
 pub mod disks;
@@ -37,6 +38,7 @@ pub mod theme;
 pub mod transfer;
 pub mod trash;
 pub mod twins;
+pub mod unsent;
 pub mod update;
 
 use std::sync::Arc;

@@ -251,7 +251,8 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 - Si la app no puede comprobar el certificado de un servidor FTPS, la app muestra su huella y pregunta. La contraseña solo se envía cuando lo aceptas.
 - SFTP entra con contraseña, con clave o con un agente SSH, y conoce los nombres de tu archivo `~/.ssh/config`. Con una clave, deja la contraseña vacía. En la primera conexión la app muestra la huella de la clave del servidor.
 - Escribe o pega una dirección como `sftp://user@server/folder` en el campo de la ruta para abrirla. Un marcador a un servidor se conecta solo.
-- El editor guarda directamente en el servidor. Si alguien ha cambiado allí el archivo mientras tanto, la app pregunta qué hacer.
+- Si se corta la conexión, la app se vuelve a conectar sola y la copia continúa. Con SFTP y con carpetas compartidas de Windows, un archivo grande sigue donde se detuvo; con FTP empieza desde el principio. [Connect again], encima de la lista, lo hace al momento.
+- El editor guarda directamente en el servidor. Si alguien ha cambiado allí el archivo mientras tanto, la app pregunta qué hacer. Si los cambios no se pueden enviar, se quedan en este ordenador y la app ofrece enviarlos de nuevo, también después de reiniciarla.
 - En un servidor no hay papelera. Lo que elimines o reemplaces allí no se recupera.
 
 # git Git

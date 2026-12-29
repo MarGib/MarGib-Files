@@ -251,7 +251,8 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 - Když aplikace nemůže ověřit certifikát serveru FTPS, ukáže jeho otisk a zeptá se. Heslo se odešle, až když souhlasíte.
 - SFTP se přihlašuje heslem, klíčem nebo přes agenta SSH a zná názvy z vašeho souboru `~/.ssh/config`. U klíče nechte heslo prázdné. Při prvním spojení aplikace ukáže otisk klíče serveru.
 - Napište nebo vložte adresu, například `sftp://user@server/folder`, do pole cesty a otevře se. Záložka na server se připojí sama.
-- Editor ukládá přímo na server. Pokud tam soubor mezitím někdo změnil, aplikace se zeptá, co dělat.
+- Když se spojení přeruší, aplikace se sama připojí znovu a kopírování pokračuje. Přes SFTP a ze sdílených složek Windows velký soubor pokračuje od místa, kde se zastavil, přes FTP začíná od začátku. [Connect again] nad seznamem to udělá hned.
+- Editor ukládá přímo na server. Pokud tam soubor mezitím někdo změnil, aplikace se zeptá, co dělat. Změny, které se nepodařilo odeslat, zůstanou v tomto počítači a aplikace je nabídne k odeslání znovu, i po novém spuštění.
 - Na serveru není koš. Co tam smažete nebo nahradíte, už se nevrátí.
 
 # git Git

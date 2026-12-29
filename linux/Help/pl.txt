@@ -251,7 +251,8 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - Gdy aplikacja nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
 - SFTP loguje się hasłem, kluczem lub przez agenta SSH i zna nazwy z Twojego pliku `~/.ssh/config`. Przy kluczu zostaw hasło puste. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera.
 - Wpisz lub wklej adres, na przykład `sftp://user@server/folder`, w polu ścieżki, aby go otworzyć. Zakładka do serwera łączy się sama.
-- Edytor zapisuje od razu na serwerze. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić.
+- Gdy połączenie się zerwie, aplikacja łączy się sam, a kopiowanie trwa dalej. Przez SFTP i z udziałów Windows duży plik jest kończony od miejsca przerwania, przez FTP od początku. [Connect again] nad listą robi to od razu.
+- Edytor zapisuje od razu na serwerze. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na tym komputerze, a aplikacja proponuje je wysłać ponownie, także po ponownym uruchomieniu.
 - Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
 # git Git

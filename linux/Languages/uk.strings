@@ -197,12 +197,14 @@
 "conflict" = "конфлікт";
 "conflict {0} of {1}" = "конфлікт {0} з {1}";
 "Connect" = "Під’єднатися";
+"Connect again" = "З’єднатися знову";
 "Connect the phone with a cable" = "Під’єднайте телефон кабелем";
 "Connect the phone “{0}”. This folder then opens by itself." = "Під’єднайте телефон «{0}». Ця папка тоді відкриється сама.";
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
 "Connect to a Windows Share (SMB)…" = "Під’єднатися до спільної папки Windows (SMB)…";
 "Connected" = "Підключено";
 "Connecting…" = "Під’єднання…";
+"Connection interrupted" = "З’єднання перервано";
 "Continued at {0}" = "Продовжено з {0}";
 "Continue…" = "Далі…";
 "Coordinates" = "Координати";
@@ -562,6 +564,7 @@
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
 "Last Commit" = "Останній коміт";
+"Later" = "Пізніше";
 "Latest Commits" = "Останні коміти";
 "Lavender" = "Лаванда";
 "Leave empty if you log in with a key." = "Залиште порожнім, якщо входите за ключем.";
@@ -920,6 +923,7 @@
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
 "Save This Version As" = "Зберегти цю версію як";
 "Save This Version As…" = "Зберегти цю версію як…";
+"Saved on the server: {0}" = "Збережено на сервері: {0}";
 "Saved: {0}" = "Збережено: {0}";
 "Save…" = "Зберегти…";
 "Saving replaces those changes." = "Збереження замінить ці зміни.";
@@ -949,6 +953,7 @@
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
 "Selected: {0}" = "Виділено: {0}";
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
+"Send" = "Надіслати";
 "send commits to the server|git" = "надіслати коміти на сервер";
 "Sending changes…" = "Надсилання змін…";
 "Sent to {0}." = "Надіслано до {0}.";
@@ -977,6 +982,7 @@
 "Show Sidebar" = "Показати бокову панель";
 "Show Spaces and Line Ends" = "Показувати пробіли й кінці рядків";
 "show the differences line by line|git" = "показати відмінності рядок за рядком";
+"Show the file" = "Показати файл";
 "show the history|git" = "показати історію";
 "Show the list" = "Показати список";
 "Show the report" = "Показати звіт";
@@ -1085,6 +1091,7 @@
 "The commits were taken over." = "Коміти перенесено.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The connection was interrupted. Connecting again…" = "З’єднання перервано. З’єднуюся знову…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "З’єднання розірвано. Файл у безпеці, але тепер він може називатися: {0}";
 "The content is not in this repository." = "Вмісту немає в цьому репозиторії.";
 "The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
@@ -1152,6 +1159,7 @@
 "The same text with other line ends" = "Той самий текст, інші кінці рядків";
 "The same word: {0}" = "Те саме слово: {0}";
 "The server already has everything." = "Сервер уже має все.";
+"The server asks for a password or a code." = "Сервер запитує пароль або код.";
 "The server cannot be reached." = "Не вдається з’єднатися із сервером.";
 "The server cannot be reached. Check the connection with the internet." = "Не вдалося з’єднатися із сервером. Перевірте з’єднання з інтернетом.";
 "The server did not accept the changes." = "Сервер не прийняв змін.";
@@ -1283,6 +1291,7 @@
 "Tooltip delay:" = "Затримка підказок:";
 "Transfers" = "Передавання";
 "Trusted: {0}" = "Довірений: {0}";
+"Try again" = "Спробувати ще";
 "Try it once in the terminal, where Git can ask you:" = "Спробуйте один раз у терміналі, де Git може вас запитати:";
 "Two commits can be compared: click them with the right button." = "Два коміти можна порівняти: клацніть їх правою кнопкою.";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
@@ -1379,6 +1388,7 @@
 "Your changes that are not committed are put aside for this time and come back at the end." = "Ваші незакомічені зміни тим часом відкладуться й наприкінці повернуться.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Ваші зміни не змогли повернутися. Вони досі відкладені у вікні Git.";
 "Your own changes do not fit any more. Choose what stays." = "Ваші зміни більше не підходять. Оберіть, що залишити.";
+"Your version stayed on the computer: {0}" = "Ваша версія залишилася на комп’ютері: {0}";
 "Zoom" = "Масштабувати";
 "{0}   Esc cancels" = "{0}   Esc скасовує";
 "{0} - files" = "{0} - файли";
@@ -1407,6 +1417,7 @@
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";
 "← to left" = "← ліворуч";

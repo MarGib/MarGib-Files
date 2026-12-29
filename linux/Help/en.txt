@@ -251,7 +251,8 @@ Files encrypted here open in the version for macOS, and the other way round.
 - When the app cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
 - SFTP logs in with a password, a key or an SSH agent, and it knows the names from your file `~/.ssh/config`. With a key leave the password empty. On the first connection the app shows the fingerprint of the server's key.
 - Type or paste an address such as `sftp://user@server/folder` into the path field to open it. A bookmark to a server connects by itself.
-- The editor saves straight to the server. If somebody has changed the file there in the meantime, the app asks what to do.
+- When the connection breaks, the app connects again by itself, and copying goes on. Over SFTP and from Windows shares a big file continues where it stopped, over FTP it starts from the beginning. [Connect again] above the list does it at once.
+- The editor saves straight to the server. If somebody has changed the file there in the meantime, the app asks what to do. If the changes cannot be sent, they stay on this computer, and the app offers to send them again, also after a restart.
 - A server has no Trash. What you delete or replace there does not come back.
 
 # git Git

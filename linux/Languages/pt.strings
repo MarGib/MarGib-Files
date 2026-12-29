@@ -197,12 +197,14 @@
 "conflict" = "conflito";
 "conflict {0} of {1}" = "conflito {0} de {1}";
 "Connect" = "Conectar";
+"Connect again" = "Conectar de novo";
 "Connect the phone with a cable" = "Conecte o telefone com um cabo";
 "Connect the phone “{0}”. This folder then opens by itself." = "Conecte o telefone “{0}”. Esta pasta se abrirá sozinha.";
 "Connect to a Windows share" = "Conectar a um compartilhamento do Windows";
 "Connect to a Windows Share (SMB)…" = "Conectar a Compartilhamento do Windows (SMB)…";
 "Connected" = "Ligado";
 "Connecting…" = "Conectando…";
+"Connection interrupted" = "Conexão interrompida";
 "Continued at {0}" = "Continuando em {0}";
 "Continue…" = "Continuar…";
 "Coordinates" = "Coordenadas";
@@ -562,6 +564,7 @@
 "Larger subtitles" = "Legendas maiores";
 "Last 30 days" = "Últimos 30 dias";
 "Last Commit" = "Último commit";
+"Later" = "Mais tarde";
 "Latest Commits" = "Últimos commits";
 "Lavender" = "Lavanda";
 "Leave empty if you log in with a key." = "Deixe em branco se você entra com uma chave.";
@@ -920,6 +923,7 @@
 "Save changes to “{0}”?" = "Salvar as alterações em “{0}”?";
 "Save This Version As" = "Salvar esta versão como";
 "Save This Version As…" = "Salvar esta versão como…";
+"Saved on the server: {0}" = "Salvo no servidor: {0}";
 "Saved: {0}" = "Salvo: {0}";
 "Save…" = "Salvar…";
 "Saving replaces those changes." = "Salvar substitui essas alterações.";
@@ -949,6 +953,7 @@
 "Selected {0} ({1}) · {2}" = "Selecionados {0} ({1}) · {2}";
 "Selected: {0}" = "Selecionados: {0}";
 "Selected: {0} of {1}" = "Selecionados: {0} de {1}";
+"Send" = "Enviar";
 "send commits to the server|git" = "enviar commits ao servidor";
 "Sending changes…" = "Enviando alterações…";
 "Sent to {0}." = "Enviado para {0}.";
@@ -977,6 +982,7 @@
 "Show Sidebar" = "Mostrar Barra Lateral";
 "Show Spaces and Line Ends" = "Mostrar espaços e fins de linha";
 "show the differences line by line|git" = "mostrar as diferenças linha a linha";
+"Show the file" = "Mostrar o arquivo";
 "show the history|git" = "mostrar o histórico";
 "Show the list" = "Mostrar a lista";
 "Show the report" = "Mostrar o relatório";
@@ -1085,6 +1091,7 @@
 "The commits were taken over." = "Os commits foram trazidos.";
 "The computer does not fall asleep while files are being copied." = "O computador não adormece enquanto copia arquivos.";
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
+"The connection was interrupted. Connecting again…" = "A conexão foi interrompida. Conectando de novo…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "A conexão foi perdida. O arquivo está seguro, mas agora pode se chamar: {0}";
 "The content is not in this repository." = "O conteúdo não está neste repositório.";
 "The content is on the LFS server and not in the repository." = "O conteúdo está no servidor LFS e não no repositório.";
@@ -1152,6 +1159,7 @@
 "The same text with other line ends" = "Mesmo texto, outros finais de linha";
 "The same word: {0}" = "A mesma palavra: {0}";
 "The server already has everything." = "O servidor já tem tudo.";
+"The server asks for a password or a code." = "O servidor pede uma senha ou um código.";
 "The server cannot be reached." = "Não foi possível conectar ao servidor.";
 "The server cannot be reached. Check the connection with the internet." = "Não foi possível acessar o servidor. Verifique a conexão com a internet.";
 "The server did not accept the changes." = "O servidor não aceitou as alterações.";
@@ -1283,6 +1291,7 @@
 "Tooltip delay:" = "Atraso das dicas:";
 "Transfers" = "Transferências";
 "Trusted: {0}" = "Confiável: {0}";
+"Try again" = "Tentar de novo";
 "Try it once in the terminal, where Git can ask you:" = "Tente uma vez no terminal, onde o Git pode perguntar:";
 "Two commits can be compared: click them with the right button." = "Dois commits podem ser comparados: clique neles com o botão direito.";
 "Two files would be named {0}." = "Dois arquivos teriam o nome {0}.";
@@ -1379,6 +1388,7 @@
 "Your changes that are not committed are put aside for this time and come back at the end." = "Suas alterações sem commit ficam guardadas enquanto isso e voltam no final.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Suas alterações não puderam voltar. Continuam guardadas na janela do Git.";
 "Your own changes do not fit any more. Choose what stays." = "Suas alterações não se encaixam mais. Escolha o que fica.";
+"Your version stayed on the computer: {0}" = "A sua versão ficou no computador: {0}";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancela";
 "{0} - files" = "{0} - arquivos";
@@ -1407,6 +1417,7 @@
 "“{0}” already contains:" = "“{0}” já contém:";
 "“{0}” already exists." = "“{0}” já existe.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” na linha {1} não existe em {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” foi alterado neste computador, e as alterações não chegaram ao servidor {1}.";
 "← Copy to Left Panel" = "← Copiar para o Painel Esquerdo";
 "← Move to Left Panel" = "← Mover para o Painel Esquerdo";
 "← to left" = "← para a esquerda";
