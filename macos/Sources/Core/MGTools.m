@@ -321,7 +321,17 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
 + (BOOL)file:(NSString *)path size:(int64_t)size containsText:(NSString *)text {
     if (size <= 0 || size > SearchTextLimit) return NO;
     NSData *data = [NSData dataWithContentsOfFile:path];
-    if (!data) return NO;
+    return data && [self data:data containsText:text];
+}
++ (int64_t)largestSearched { return SearchTextLimit; }
+
++ (BOOL)name:(NSString *)file fits:(NSString *)name {
+    if ([name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?"]].length)
+        return !fnmatch(name.precomposedStringWithCanonicalMapping.UTF8String, file.precomposedStringWithCanonicalMapping.UTF8String, FNM_CASEFOLD);
+    return !name.length || [file rangeOfString:name options:NSCaseInsensitiveSearch].length > 0;
+}
+
++ (BOOL)data:(NSData *)data containsText:(NSString *)text {
     const char *ascii = [text.lowercaseString cStringUsingEncoding:NSASCIIStringEncoding];
     if (ascii && ContainsASCII(data.bytes, data.length, ascii, strlen(ascii))) return YES;
     // Plain ASCII needles are settled above, unless the file is UTF-16.

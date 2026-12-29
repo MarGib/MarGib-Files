@@ -1,6 +1,7 @@
 // The places on the left: favourites, bookmarks, cloud drives and disks. One list for both panels.
 #import <Cocoa/Cocoa.h>
 #import "MGImport.h"
+#import "MGServer.h"
 
 /// A row that marks the current place softly in the colour of the theme.
 @interface MGSpotRow : NSTableRowView
@@ -14,6 +15,9 @@
 /// Phones and cameras on a cable.
 @property (nonatomic, copy) NSArray<id<MGPhotoSource>> *phones;
 @property (copy) void (^phoneChosen)(id<MGPhotoSource> phone);
+/// Servers that are connected.
+@property (nonatomic, copy) NSArray<MGServer *> *servers;
+@property (copy) void (^disconnected)(NSString *key);
 /// Names of phones whose copying was not finished.
 @property (nonatomic, copy) NSArray<NSString *> *unfinished;
 @property (copy) void (^finishChosen)(NSUInteger index);

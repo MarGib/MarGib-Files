@@ -7,6 +7,7 @@
 #import "MGTabs.h"
 #import "MGPlayer.h"
 #import "MGRemote.h"
+#import "MGServerWork.h"
 #import <AVFoundation/AVFoundation.h>
 #import "MGArchive.h"
 #import "MGIcons.h"
@@ -35,7 +36,9 @@
 #import <sys/xattr.h>
 
 static int checks, failures;
-#define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
+#define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); Failed(); } } while (0)
+/// With MG_STOP=n the n-th failure ends the test, with a picture of what was there.
+static void Failed(void);
 
 @interface MGMain (Test)
 - (void)displayOptionsChanged:(NSNotification *)n;
@@ -161,6 +164,15 @@ static void ShotOf(NSWindow *window, NSString *name) {
     [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, [name stringByAppendingString:@".png"]) atomically:YES];
 }
 static void Shot(NSString *name) { ShotOf(Sheet() ?: Settings() ?: app.window, name); }
+
+static void Failed(void) {
+    const char *most = getenv("MG_STOP");
+    if (!most || failures < atoi(most)) return;
+    Shot(@"failed");
+    if (Sheet()) Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class]) printf("sheet: %s\n", ((NSTextField *)v).stringValue.UTF8String); return NO; });
+    fflush(stdout);
+    _exit(1);
+}
 
 static void TestNavigation(void) {
     UNTIL(app.left.items.count && app.right.items.count);
@@ -2457,31 +2469,56 @@ static void TestPlayer(void) {
     UNTIL(!w.visible);
 }
 
+/// The server as somebody else changes it.
+static void Elsewhere(NSString *port, NSString *name, NSString *text) {
+    NSString *file = P(NSTemporaryDirectory(), @"elsewhere");
+    [text writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    NSTask *curl = [NSTask new];
+    curl.executableURL = [NSURL fileURLWithPath:@"/usr/bin/curl"];
+    curl.arguments = @[@"-s", @"-T", file, @"-u", @"user:p\"a\\ss", [NSString stringWithFormat:@"ftp://127.0.0.1:%@/%@", port, name]];
+    [curl launchAndReturnError:nil];
+    [curl waitUntilExit];
+    CHECK(!curl.terminationStatus);
+}
+static NSString *OnServer(MGServer *server, NSString *path) {
+    NSData *data = [server start:path length:1 << 20 error:nil];
+    return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+}
+/// Some label or text in a window has these words.
+static BOOL Holds(NSView *view, NSString *words) {
+    return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue containsString:words]; }) != nil;
+}
+static MGItem *Item(MGPanel *panel, NSString *name) { for (MGItem *it in panel.items) if ([it->name isEqualToString:name]) return it; return nil; }
+
+static void CloseSheet(void);
 static void TestServer(void) {
     NSString *port = NSProcessInfo.processInfo.environment[@"MG_FTP_PORT"];
     if (!port.length) { puts("skipped: no FTP server"); return; }
-    [NSFileManager.defaultManager createDirectoryAtPath:P(left, @"Fresh") withIntermediateDirectories:YES attributes:nil error:nil];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    MGAway.folder = P(NSHomeDirectory(), @"Away");
+    [fm createDirectoryAtPath:P(left, @"Fresh") withIntermediateDirectories:YES attributes:nil error:nil];
     MGSite *site = [MGSite new];
     site.name = @"Test"; site.protocol = @"FTP"; site.host = @"127.0.0.1"; site.port = port.integerValue; site.user = @"user"; site.password = @"p\"a\\ss";
-    MGPlace *place = [MGPlace path:@"/"];
-    place.site = site;
-    [app.right goTo:place select:nil];
-    UNTIL(app.right.place.site == site);
+    MGServer *server = [MGServer of:site];
+    WriteTone(P(left, @"tone.wav"));
+    UNTIL(Shows(app.left, @"tone.wav"));
+    MGServerSpace *space = [MGServerSpace of:server];
+    [app.right go:space.key];
+    UNTIL(app.right.place.server == space && server.isConnected);
+    CHECK([[space titleOf:space.key] isEqualToString:@"Test"] && !Item(app.right, @".."));
     Select(app.left, @[@"tone.wav"]);
     Send(@"copyToOther:");
     UNTIL(Shows(app.right, @"tone.wav"));
     [app.left go:P(left, @"Fresh")];
     UNTIL([app.left.path hasSuffix:@"Fresh"]);
     Select(app.right, @[@"tone.wav"]);
-    Send(@"moveToTrash:");   // refused: servers are read and copied to only
-    CHECK(!Sheet());
     Send(@"copyToOther:");
     UNTIL(Shows(app.left, @"tone.wav"));
     CHECK([[NSData dataWithContentsOfFile:P(left, @"Fresh/tone.wav")] isEqualToData:[NSData dataWithContentsOfFile:P(left, @"tone.wav")]]);
     // Whole folders in both directions, and a question before anything on the server is replaced.
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"Photos"));
-    NSArray *photos = [[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(left, @"Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)];
+    NSArray *photos = [[fm contentsOfDirectoryAtPath:P(left, @"Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)];
     Select(app.left, @[@"Photos"]);
     Send(@"copyToOther:");
     UNTIL(Shows(app.right, @"Photos"));
@@ -2489,6 +2526,8 @@ static void TestServer(void) {
     Select(app.left, @[@"Photos"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
+    NSButton *older = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title hasPrefix:@"Replace only"]; });
+    CHECK(older && !older.enabled && Holds(Sheet().contentView, @"A server has no Trash"));
     Press(@"Cancel");
     // "Skip these" sends only what is not there yet.
     [@"new" writeToFile:P(left, @"extra.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
@@ -2498,15 +2537,221 @@ static void TestServer(void) {
     UNTIL(Sheet() != nil);
     Press(@"Skip these");
     UNTIL(Shows(app.right, @"extra.txt") && !app.queue.busy);
-    [NSFileManager.defaultManager removeItemAtPath:P(left, @"extra.txt") error:nil];
+    [fm removeItemAtPath:P(left, @"extra.txt") error:nil];
     [app.left go:P(left, @"Fresh")];
     UNTIL([app.left.path hasSuffix:@"Fresh"]);
     Select(app.right, @[@"Photos"]);
     Send(@"copyToOther:");
     UNTIL(Shows(app.left, @"Photos"));
-    UNTIL([[[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(left, @"Fresh/Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)] isEqualToArray:photos]);
+    UNTIL([[[fm contentsOfDirectoryAtPath:P(left, @"Fresh/Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)] isEqualToArray:photos]);
+
+    // The panel is a folder like any other: a new folder, a new file, another name, and Undo.
+    [app.right focusList];
+    Send(@"newFolder:");
+    Type(0, @"Łąka i las");
+    Press(@"Create");
+    UNTIL(Shows(app.right, @"Łąka i las"));
+    Send(@"newFile:");
+    Type(0, @"page.html");
+    Press(@"Create");
+    UNTIL(Shows(app.right, @"page.html"));
+    Select(app.right, @[@"page.html"]);
+    Send(@"rename:");
+    Type(0, @"index.html");
+    Press(@"Rename");
+    UNTIL(Shows(app.right, @"index.html") && !Shows(app.right, @"page.html"));
+    Send(@"undo:");
+    UNTIL(Shows(app.right, @"page.html") && !Shows(app.right, @"index.html"));
+    Send(@"redo:");
+    UNTIL(Shows(app.right, @"index.html"));
+    Send(@"newFile:");
+    Type(0, @"index.html");
+    Press(@"Create");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"index.html"));
+    Press(@"OK");
+    UNTIL(!Sheet());
+    // In a folder, there and back, and a path that is typed.
+    [app.right go:[space outside:@"/Łąka i las"]];
+    UNTIL([app.right.path hasSuffix:@"/Łąka i las"] && app.right.items.count == 1);
+    Send(@"copyPath:");
+    CHECK(([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:[NSString stringWithFormat:@"ftp://user@127.0.0.1:%@/%%C5%%81%%C4%%85ka%%20i%%20las", port]]));
+    Send(@"goUp:");
+    UNTIL([app.right.path isEqualToString:space.key]);
+    [app runCommand:@"cd Łąka i las"];
+    UNTIL([app.right.path hasSuffix:@"/Łąka i las"]);
+    [app runCommand:[NSString stringWithFormat:@"cd ftp://user@127.0.0.1:%@/", port]];
+    UNTIL([app.right.path isEqualToString:space.key]);
+    // Copy and Paste inside of the server, and Duplicate.
+    Select(app.right, @[@"extra.txt"]);
+    Send(@"copy:");
+    CHECK(MGPathsOn(NSPasteboard.generalPasteboard).count == 1);
+    [app.right go:[space outside:@"/Łąka i las"]];
+    UNTIL([app.right.path hasSuffix:@"/Łąka i las"]);
+    Send(@"paste:");
+    UNTIL(Shows(app.right, @"extra.txt"));
+    Select(app.right, @[@"extra.txt"]);
+    Send(@"duplicate:");
+    UNTIL(Shows(app.right, @"extra (1).txt"));
+    // Many names at once, and back.
+    Select(app.right, @[@"extra.txt", @"extra (1).txt"]);
+    Send(@"multiRename:");
+    Type(0, @"extra"); Type(1, @"spare");
+    Press(@"Rename");
+    UNTIL(Shows(app.right, @"spare.txt") && Shows(app.right, @"spare (1).txt") && !Shows(app.right, @"extra.txt"));
+    // Deleting asks and is for good, also with the key that means the Trash elsewhere.
+    Select(app.right, @[@"spare (1).txt"]);
+    Send(@"moveToTrash:");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"cannot be undone"));
+    Press(@"Cancel");
+    CHECK(Shows(app.right, @"spare (1).txt"));
+    Send(@"moveToTrash:");
+    Press(@"Delete");
+    UNTIL(!Shows(app.right, @"spare (1).txt") && Shows(app.right, @"spare.txt"));
+    // Moving to this Mac takes the file away there only when it is here.
+    Select(app.right, @[@"spare.txt"]);
+    Send(@"moveToOther:");
+    UNTIL(Shows(app.left, @"spare.txt") && !Shows(app.right, @"spare.txt"));
+    CHECK([[NSString stringWithContentsOfFile:P(left, @"Fresh/spare.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"new"]);
+
+    // What only works on a disk is grey and says why.
+    NSMenuItem *(^item)(NSString *) = ^(NSString *action) { return [[NSMenuItem alloc] initWithTitle:@"x" action:NSSelectorFromString(action) keyEquivalent:@""]; };
+    Send(@"goUp:");
+    UNTIL([app.right.path isEqualToString:space.key]);
+    Select(app.right, @[@"index.html"]);
+    for (NSString *action in @[@"terminalHere:", @"macros:", @"revealInFinder:"]) { NSMenuItem *i = item(action); CHECK(![app validateMenuItem:i] && [i.toolTip containsString:@"this computer"]); }
+    for (NSString *action in @[@"rename:", @"edit:", @"pack:", @"checksums:", @"search:", @"disconnect:", @"moveToTrash:", @"copy:", @"toggleFlat:", @"folderSizes:"]) CHECK([app validateMenuItem:item(action)]);
+
+    // Tools get a copy, and what they make goes where it would be on a disk.
+    [app.left go:space.key];
+    UNTIL([app.left.path isEqualToString:space.key]);
+    [app.right focusList];
+    Select(app.right, @[@"extra.txt", @"Photos"]);
+    Send(@"pack:");
+    Type(0, @"packed.zip");
+    Press(@"Pack");
+    UNTIL(Shows(app.right, @"packed.zip") && !app.queue.busy);
+    Select(app.right, @[@"packed.zip"]);
+    Send(@"unpack:");
+    UNTIL(Shows(app.right, @"packed") && !app.queue.busy);
+    CHECK([OnServer(server, @"/packed/extra.txt") isEqualToString:@"new"]);
+    Select(app.right, @[@"extra.txt"]);
+    Send(@"checksums:");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"));
+    CloseSheet();
+    Send(@"splitFile:");
+    Type(0, @"0.000001");
+    Press(@"Split");
+    UNTIL(Shows(app.right, @"extra.txt.001") && Shows(app.right, @"extra.txt.003") && !app.queue.busy);
+    // Search by name and by text, and the list of all files.
+    Send(@"search:");
+    UNTIL(Sheet() != nil);
+    MGGrid *hits = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    Type(0, @"*.txt"); Type(1, @"new");
+    Press(@"Search");
+    UNTIL(hits.rows.count == 2);
+    for (NSArray *row in hits.rows) CHECK([row[0] isEqualToString:@"extra.txt"]);
+    Press(@"Feed to panel");
+    UNTIL(app.right.place.found.count == 2);
+    Send(@"goUp:");
+    UNTIL(!app.right.place.found);
+    Send(@"toggleFlat:");
+    UNTIL(app.right.place.flat && Shows(app.right, @"IMG_1.jpg"));
+    Send(@"toggleFlat:");
+    UNTIL(!app.right.place.flat && Shows(app.right, @"Photos"));
+    Send(@"folderSizes:");
+    UNTIL(Item(app.right, @"Photos")->size > 1000000);
+
+    // The editor: what is saved goes back, unless somebody else has changed the file meanwhile.
+    Elsewhere(port, @"index.html", @"<p>one</p>");
+    [app.right reload];
+    UNTIL(Item(app.right, @"index.html")->size == 10);
+    Select(app.right, @[@"index.html"]);
+    Send(@"edit:");
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"index.html on Test")) != nil);
+    MGAway *away = MGAway.all.lastObject;
+    CHECK(MGAway.all.count == 1 && [away.here.lastPathComponent isEqualToString:@"index.html"]);
+    MGEditor *e = (MGEditor *)w.windowController;
+    void (^write)(NSString *) = ^(NSString *text) {
+        NSTextView *v = [[e valueForKey:@"code"] valueForKey:@"view"];
+        [v insertText:text replacementRange:NSMakeRange(0, v.string.length)];
+        [(id)e performSelector:@selector(saveDocument:) withObject:nil];
+    };
+    write(@"<p>two</p>");
+    UNTIL([OnServer(server, @"/index.html") isEqualToString:@"<p>two</p>"]);
+    UNTIL(Holds(w.contentView, @"Saved on the server"));
+    Elsewhere(port, @"index.html", @"<p>six</p>");   // of the same size: only the content tells
+    write(@"<p>three</p>");
+    UNTIL(w.attachedSheet != nil);
+    CHECK(Holds(w.attachedSheet.contentView, @"Somebody has changed this file"));
+    [ButtonNamed(w.attachedSheet.contentView, @"Cancel") performClick:nil];
+    UNTIL(!w.attachedSheet);
+    CHECK([OnServer(server, @"/index.html") isEqualToString:@"<p>six</p>"] && away.changed);
+    write(@"<p>four</p>");
+    UNTIL(w.attachedSheet != nil);
+    [ButtonNamed(w.attachedSheet.contentView, @"Overwrite") performClick:nil];
+    UNTIL([OnServer(server, @"/index.html") isEqualToString:@"<p>four</p>"]);
+    UNTIL(!away.changed && Holds(w.contentView, @"Saved on the server"));
+    [w performClose:nil];
+    // Another program, one that writes a new file in the place of the old one.
+    for (NSString *text in @[@"five", @"six and more", @"7"]) {
+        [text writeToFile:away.here atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        UNTIL([OnServer(server, @"/index.html") isEqualToString:text]);
+        UNTIL(!away.changed);
+    }
+    [MGAway finish];
+    CHECK(!MGAway.all.count && ![fm contentsOfDirectoryAtPath:MGAway.folder error:nil].count);
+
+    // The space bar and F3 show a copy.
+    Select(app.right, @[@"extra.txt"]);
+    Send(@"view:");
+    UNTIL((w = WindowTitled(@"extra.txt")) != nil);
+    [w performClose:nil];
+
+    // The sidebar and the list of disks know the server; leaving it sends the panels home.
+    CHECK([[[Sidebar() valueForKey:@"servers"] valueForKey:@"key"] isEqual:@[space.key]]);
+    NSMenu *disks = [app disksMenuForPanel:app.right];
+    CHECK([disks.itemArray.lastObject.title hasPrefix:@"Test"] && disks.itemArray.lastObject.state == NSControlStateValueOn);
     Send(@"disconnect:");
-    UNTIL(!app.right.place.site);
+    UNTIL(!app.right.place.server && !app.left.place.server && !server.isConnected);
+    CHECK(![[Sidebar() valueForKey:@"servers"] count]);
+    // A bookmark connects again and asks for the password, which is forgotten by now.
+    [app.right go:[space outside:@"/Photos"]];
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"Password for Test"));
+    Type(0, @"p\"a\\ss");
+    Press(@"Continue");
+    UNTIL([app.right.path hasSuffix:@"/Photos"] && Shows(app.right, @"IMG_1.jpg"));
+    [app.right focusList];
+    Send(@"disconnect:");
+    UNTIL(!app.right.place.server);
+
+    // The questions of ssh.
+    __block NSString *said = @"nothing";
+    MGQuestion *(^ask)(NSString *) = ^(NSString *text) {
+        said = @"nothing";
+        MGQuestion *q = [[MGQuestion alloc] initWithText:text];
+        [q onAnswer:^(NSString *a) { said = a ?: @"refused"; }];
+        [app server:server asks:q];
+        return q;
+    };
+    ask(@"The authenticity of host 'example.org (192.0.2.1)' can't be established.\nED25519 key fingerprint is SHA256:abcDEF123.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? ");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"First connection to example.org") && Holds(Sheet().contentView, @"SHA256:abcDEF123"));
+    CHECK(![ButtonNamed(Sheet().contentView, @"Connect").keyEquivalent isEqualToString:@"\r"]);
+    Press(@"Cancel");
+    UNTIL([said isEqualToString:@"refused"]);
+    ask(@"The authenticity of host 'example.org (192.0.2.1)' can't be established.\nED25519 key fingerprint is SHA256:abcDEF123.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? ");
+    Press(@"Connect");
+    UNTIL([said isEqualToString:@"yes"]);
+    ask(@"Enter passphrase for key '/Users/somebody/.ssh/id_ed25519': ");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"id_ed25519"));
+    Type(0, @"open sesame");
+    Press(@"Continue");
+    UNTIL([said isEqualToString:@"open sesame"]);
+    MGQuestion *q = ask(@"Verification code: ");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"Verification code"));
+    q.over();
+    UNTIL(!Sheet());
+
     // The password is kept only when asked for, comes back into the form, and goes with the site.
     NSMutableDictionary *kept = [NSMutableDictionary dictionary];   // instead of the Keychain of whoever runs this
     Method keep = class_getInstanceMethod(MGSite.class, @selector(keepPassword:)), forget = class_getInstanceMethod(MGSite.class, @selector(forgetPassword)), get = class_getInstanceMethod(MGSite.class, @selector(keptPassword));
@@ -2543,14 +2788,19 @@ static void TestServer(void) {
     CHECK(grid.rows.count == 1);
     grid.opened(0);
     CHECK(Sheet() && secret.currentEditor != nil);
+    // What goes wrong is said in the window, which stays with everything that was typed.
+    secret.stringValue = @"wrong";
+    grid.opened(0);
+    UNTIL(Holds(Sheet().contentView, @"did not accept the user name"));
+    CHECK([secret.stringValue isEqualToString:@"wrong"] && ButtonNamed(Sheet().contentView, @"Connect").enabled);
     secret.stringValue = @"p\"a\\ss";
     grid.opened(0);
-    UNTIL(!Sheet() && app.active.place.site && Shows(app.active, @"tone.wav"));
+    UNTIL(!Sheet() && app.active.place.server && Shows(app.active, @"tone.wav"));
     Send(@"disconnect:");
-    UNTIL(!app.active.place.site);
+    UNTIL(!app.active.place.server);
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
-    CHECK([((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })).titleOfSelectedItem isEqualToString:@"FTPS"]);
+    CHECK([((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })).titleOfSelectedItem isEqualToString:@"SFTP"]);
     grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
     [ButtonNamed(Sheet().contentView, @"Remove") performClick:nil];
@@ -3944,8 +4194,8 @@ static void RunTests(NSString *domain) {
         TestPlayer();
         TestFilm();
         TestMatroska();
-        TestServer();   // sends what the player has made
     }
+    if (!part || part == 5) TestServer();
     if (!part || part == 4) {
         TestStartValues();
         TestOtherCommands();

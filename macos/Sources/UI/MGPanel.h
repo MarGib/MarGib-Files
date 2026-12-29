@@ -1,8 +1,7 @@
 // One side of the window: tabs, places, breadcrumbs, the file list and its status line.
 #import <Cocoa/Cocoa.h>
 #import "MGDirectory.h"
-#import "MGRemote.h"
-#import "MGSpace.h"
+#import "MGServerSpace.h"
 #import "MGTools.h"
 
 @class MGPanel;
@@ -10,10 +9,14 @@
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
 
+/// Paths of files on servers, for our own drags and for Paste. Other programs get the files themselves, when they are dropped.
+extern NSPasteboardType const MGServerPaths;
+/// Files of this Mac or of a server.
+NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
+
 /// Where a panel can be: a local folder, a folder on a server or on a phone, or a list of found files.
 @interface MGPlace : NSObject
 @property (copy) NSString *path;
-@property MGSite *site;
 @property (copy) NSArray<MGItem *> *found;
 /// Shows every file below `path` instead of the folder itself.
 @property BOOL flat;
@@ -23,6 +26,7 @@ NSString *MGDisplayName(NSString *path);
 @property (readonly) BOOL isLocalFolder;
 /// What the path leads into when it is not on a disk, such as a phone.
 @property (readonly) id<MGSpace> space;
+@property (readonly) MGServerSpace *server;
 /// The list holds files of many folders.
 @property (readonly) BOOL isSpread;
 @end
@@ -35,6 +39,8 @@ NSString *MGDisplayName(NSString *path);
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
 - (void)panel:(MGPanel *)panel failed:(NSError *)error;
 - (void)panelWantsOppositeFolder:(MGPanel *)panel;
+/// Another program wants a file of a server. The end is told on the main thread.
+- (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *error))done;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
@@ -72,6 +78,8 @@ NSString *MGDisplayName(NSString *path);
 /// Shares the width out between the columns again.
 - (void)fitColumns;
 /// Takes the marks off files that a command is done with.
+/// Nothing of a server that was left stays open: its tabs go to the home folder.
+- (void)leave:(NSString *)key;
 - (void)unmark:(NSArray<NSString *> *)paths;
 - (void)showBookmark;
 - (void)redraw;

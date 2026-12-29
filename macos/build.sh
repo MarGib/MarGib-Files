@@ -239,11 +239,11 @@ run_languages() {
     return $status
 }
 
-run_parts() {   # the window tests in four groups at the same time, each with its own files, settings and name
+run_parts() {   # the window tests in five groups at the same time, each with its own files, settings and name
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4; do
+    for part in 1 2 3 4 5; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)

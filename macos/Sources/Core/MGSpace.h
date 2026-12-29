@@ -7,6 +7,7 @@ typedef NS_ENUM(NSInteger, MGNeed) {
     MGNeedWrite,      // put files in, or change them
     MGNeedDelete,
     MGNeedMove,       // take them away once they are copied
+    MGNeedCopy,       // give copies of them to a tool of this program
     MGNeedRealPath,   // give them to something that needs a file on a disk
 };
 

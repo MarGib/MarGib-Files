@@ -40,6 +40,8 @@
 /// By its key; made from the key itself when it was not used yet.
 + (instancetype)withKey:(NSString *)key;
 + (NSString *)keyOf:(MGSite *)site;
+/// What a job says about a file that the server does not let anybody replace safely.
++ (NSString *)unsafe:(NSString *)name;
 /// Those that are connected, by name.
 @property (class, readonly) NSArray<MGServer *> *connected;
 /// Shows a question of ssh to the user. Called in the background.
@@ -66,6 +68,8 @@
 /// Everything below these folders, folders before what is in them. Never follows a link.
 - (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *folder, NSError *error))failed;
 - (int64_t)freeAt:(NSString *)path;
+/// Does something for each number, as many at the same time as the server takes well.
+- (void)many:(NSUInteger)count do:(void (^)(NSUInteger i))work;
 
 /// None of these takes the place of something that is there.
 - (BOOL)makeFolder:(NSString *)path error:(NSError **)error;
@@ -90,3 +94,4 @@
 
 /// Whether an error means that there is no connection, rather than that something is not allowed.
 BOOL MGIsLost(NSError *error);
+BOOL MGIsCancelled(NSError *error);

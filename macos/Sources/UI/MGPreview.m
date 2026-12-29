@@ -1,6 +1,7 @@
 #import "MGPreview.h"
 #import "MGDirectory.h"
 #import "MGFetched.h"
+#import "MGServerSpace.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
 #import "MGTools.h"
@@ -21,6 +22,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     NSView *_rest;
     MGHint *_hint;
     MGItem *_item;
+    NSString *_cloudText;
     NSUInteger _ticket;
     QLThumbnailGenerationRequest *_request;
 }
@@ -58,6 +60,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _table.rowSpacing = 5;
     [_table columnAtIndex:0].xPlacement = NSGridCellPlacementLeading;
     _cloud = MGNote(L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it."));
+    _cloudText = _cloud.stringValue;
     _cloud.hidden = YES;
     _text = MGTextArea(@"", NO);
     _text.wantsLayer = YES;
@@ -94,6 +97,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _hint.hidden = _item != nil;
     _table.hidden = !_item;
     _cloud.hidden = !_item || !_item->inCloud;
+    if (!_cloud.hidden) _cloud.stringValue = _cloudText;
     if (_item) {
         [self fact:FactKind is:_item->isFolder ? L(@"folder") : _item->extension];
         [self fact:FactSize is:_item->isFolder && !_item->sizeKnown ? nil : _item.sizeText];
@@ -101,8 +105,8 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
         [self fact:FactDimensions is:nil];
         [self fact:FactCreated is:nil];
     }
-    // Holding an arrow key must not start hundreds of previews.
-    [self performSelector:@selector(load) withObject:nil afterDelay:0.08];
+    // Holding an arrow key must not start hundreds of previews, and even less questions to a server.
+    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : 0.08];
 }
 
 /// As wide as the pane and as high as the picture needs, but never higher than wide and a third.
@@ -147,6 +151,16 @@ static void ReadFacts(MGItem *item, NSString *path, struct stat st, NSString *__
     if (known) { [self load:item from:known]; return; }
     [self showLargeIcon:item];
     if (!space) return;
+    MGServerSpace *server = [MGServerSpace at:item.path];
+    if (server) {
+        enum { Beginning = 16000, Picture = 5 << 20 };
+        if (item->kind == MGKindImage && item->size <= Picture) [MGFetched.shared bring:item asked:NO then:^(NSString *path, NSError *error) { if (path && self->_ticket == ticket) [self load:item from:path]; }];
+        else if ((item->kind == MGKindText || item->kind == MGKindCode) && item->size > 0) {
+            __block NSString *text;
+            MGBackground(^{ if (self->_ticket == ticket) text = [MGTools textFromData:[server.server start:[server inside:item.path] length:Beginning error:nil] encoding:NULL]; }, ^{ if (text.length && self->_ticket == ticket) [self showText:text]; });
+        } else { _cloud.stringValue = L(@"The space bar shows the file."); _cloud.hidden = NO; }
+        return;
+    }
     if ([space isQuick:item]) [MGFetched.shared bring:item asked:NO then:^(NSString *path, NSError *error) { if (path && self->_ticket == ticket) [self load:item from:path]; }];
     else [MGFetched.shared pictureOf:item then:^(NSImage *picture) { if (picture && self->_ticket == ticket) [self showImage:picture]; }];
 }

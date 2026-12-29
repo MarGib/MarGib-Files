@@ -2,6 +2,7 @@
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGLocalization.h"
+#import "MGTools.h"
 #import "MGTransfer.h"
 #import <sys/stat.h>
 
@@ -10,17 +11,78 @@
 
 + (instancetype)of:(MGServer *)server {
     MGServerSpace *s = [MGSpaces of:server.key];
-    if (s) return s;
-    s = [self new];
+    if (!s) [MGSpaces add:s = [self new:server]];
+    return s;
+}
+
++ (instancetype)new:(MGServer *)server {
+    MGServerSpace *s = [self new];
     s->_server = server;
     s->_key = server.key;
-    [MGSpaces add:s];
     return s;
 }
 
 + (instancetype)at:(NSString *)path {
     id<MGSpace> s = [MGSpaces of:path];
     return [(id)s isKindOfClass:self] ? s : nil;
+}
+
++ (NSString *)pathOfAddress:(NSString *)address {
+    NSString *kind = [address componentsSeparatedByString:@"://"].firstObject.lowercaseString;
+    if (kind.length == address.length || ![@[@"sftp", @"ftps", @"ftp"] containsObject:kind]) return nil;
+    NSString *rest = [address substringFromIndex:kind.length + 3], *folder = @"/";
+    NSRange slash = [rest rangeOfString:@"/"];
+    if (slash.location != NSNotFound) { folder = [rest substringFromIndex:slash.location]; rest = [rest substringToIndex:slash.location]; }
+    MGSite *s = [MGSite new];
+    NSRange at = [rest rangeOfString:@"@" options:NSBackwardsSearch];
+    if (at.location != NSNotFound) {
+        NSString *user = [[rest substringToIndex:at.location] componentsSeparatedByString:@":"].firstObject;   // never a password
+        s.user = user.stringByRemovingPercentEncoding ?: user;
+        rest = [rest substringFromIndex:NSMaxRange(at)];
+    }
+    NSRange colon = [rest rangeOfString:@":" options:NSBackwardsSearch];
+    if (colon.location != NSNotFound && [rest substringFromIndex:NSMaxRange(colon)].integerValue > 0) {
+        s.port = [rest substringFromIndex:NSMaxRange(colon)].integerValue;
+        rest = [rest substringToIndex:colon.location];
+    }
+    if (!rest.length) return nil;
+    s.protocol = kind.uppercaseString;
+    s.host = rest;
+    folder = (folder.stringByRemovingPercentEncoding ?: folder).stringByStandardizingPath;
+    MGServer *server = [MGServer withKey:[MGServer keyOf:s]];
+    return server ? [[self of:server] outside:folder] : nil;
+}
+
+- (MGItem *)now:(NSString *)path error:(NSError **)error {
+    MGItem *it = [_server itemAt:[self inside:path] error:error];
+    if (it) [self adopt:@[it]];
+    return it;
+}
+
+- (void)search:(NSString *)folder name:(NSString *)name text:(NSString *)text limit:(NSUInteger)limit
+     cancelled:(BOOL (^)(void))cancelled found:(void (^)(NSArray<MGItem *> *))found error:(NSError **)error {
+    NSString *top = [self inside:folder];
+    __block NSError *problem;
+    NSArray<MGItem *> *all = [_server below:@[top] cancelled:cancelled failed:^(NSString *f, NSError *e) { if (MGIsLost(e) || [f isEqualToString:top]) problem = e; }];
+    NSMutableArray<MGItem *> *hits = [NSMutableArray array];
+    for (MGItem *it in all) if (!it->isFolder && [MGTools name:it->name fits:name] && (!text.length || (it->size > 0 && it->size <= MGTools.largestSearched))) [hits addObject:it];
+    if (error) *error = problem;
+    if (!text.length) {
+        if (hits.count > limit) [hits removeObjectsInRange:NSMakeRange(limit, hits.count - limit)];
+        [self adopt:hits];
+        if (hits.count) found(hits);
+        return;
+    }
+    __block NSUInteger total = 0;
+    [_server many:hits.count do:^(NSUInteger i) {
+        if (total >= limit || (cancelled && cancelled())) return;
+        MGItem *it = hits[i];
+        NSData *data = [self->_server start:[it->directory stringByAppendingPathComponent:it->name] length:it->size error:nil];
+        if (!data || ![MGTools data:data containsText:text]) return;
+        @synchronized (hits) { if (total++ >= limit) return; }
+        [self adopt:@[it]];
+        found(@[it]);
+    }];
 }
 
 - (NSString *)inside:(NSString *)path { return path.length > _key.length ? [path substringFromIndex:_key.length] : @"/"; }

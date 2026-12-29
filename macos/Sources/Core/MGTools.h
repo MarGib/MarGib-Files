@@ -24,6 +24,10 @@
 /// Finds files under `folder` by name (part of it, or a * ? pattern) and text. `found` receives batches.
 + (void)search:(NSString *)folder name:(NSString *)name text:(NSString *)text limit:(NSUInteger)limit
      cancelled:(BOOL (^)(void))cancelled found:(void (^)(NSArray<MGItem *> *batch))found;
+/// The same for a file that is somewhere else.
++ (BOOL)name:(NSString *)file fits:(NSString *)name;
++ (BOOL)data:(NSData *)data containsText:(NSString *)text;
+@property (class, readonly) int64_t largestSearched;
 /// Groups of files with identical content.
 + (NSArray<NSArray<MGItem *> *> *)duplicatesIn:(NSArray<MGItem *> *)items;
 

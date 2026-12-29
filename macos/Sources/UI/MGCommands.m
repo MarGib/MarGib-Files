@@ -1,3 +1,5 @@
+#import "MGCarry.h"
+#import "MGServerWork.h"
 #import "MGEditor.h"
 #import "MGDiffView.h"
 #import "MGFetched.h"
@@ -31,22 +33,17 @@ NSString *MGShortcutText(NSMenuItem *item) {
 @implementation MGMain (Commands)
 
 /// Says why not, when the folder of the active panel does not take it.
-- (BOOL)allows:(MGNeed)need {
-    NSString *why = [self.active.place.space refuses:need];
+- (BOOL)allows:(MGNeed)need { return [self allows:need in:self.active]; }
+- (BOOL)allows:(MGNeed)need in:(MGPanel *)panel {
+    NSString *why = [panel.place.space refuses:need];
     if (why) [self toast:why];
     return !why;
 }
 
-- (BOOL)requireLocal:(MGPanel *)panel {
-    NSString *why = [panel.place.space refuses:MGNeedRealPath];
-    if (why) { [self toast:why]; return NO; }
-    if (!panel.place.site) return YES;
-    [self toast:L(@"This works on local folders only.")];
-    return NO;
-}
-
-- (NSArray<MGItem *> *)localTargets {
-    if (![self requireLocal:self.active]) return nil;
+- (NSArray<MGItem *> *)localTargets { return [self targetsFor:MGNeedRealPath]; }
+- (NSArray<MGItem *> *)toolTargets { return [self targetsFor:MGNeedCopy]; }
+- (NSArray<MGItem *> *)targetsFor:(MGNeed)need {
+    if (![self allows:need]) return nil;
     NSArray *targets = self.active.targets;
     if (targets.count) return targets;
     [self toast:L(@"Select a file or folder first.")];
@@ -54,8 +51,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 /// The only selected file, for commands that take one.
-- (MGItem *)localFile {
-    NSArray<MGItem *> *targets = self.localTargets;
+- (MGItem *)toolFile {
+    NSArray<MGItem *> *targets = self.toolTargets;
     if (!targets) return nil;
     if (targets.count == 1 && !targets[0]->isFolder) return targets[0];
     [self toast:L(@"Select one file.")];
@@ -67,8 +64,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
 #pragma mark Opening and viewing
 
 - (void)openItem:(MGItem *)it {
-    if (self.active.place.space) { [self look:it]; return; }
-    if (it->isRemote) { [self copyToOther:nil]; return; }
+    if ([MGServerSpace at:it.path]) { [self openAway:it editing:NO]; return; }
+    if (it->isRemote) { [self look:it]; return; }
     if ([it->extension isEqualToString:@"ZIP"]) { [NSApp sendAction:@selector(browseArchive:) to:self from:nil]; return; }
     [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:it.path] configuration:[NSWorkspaceOpenConfiguration configuration]
                        completionHandler:^(NSRunningApplication *app, NSError *error) {
@@ -79,41 +76,43 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (void)openSelected:(id)sender {
     NSArray<MGItem *> *targets = self.active.targets;
     if (targets.count == 1 && targets[0]->isFolder && !targets[0]->isPackage) {
-        MGPlace *place = [MGPlace path:targets[0].path];
-        place.site = self.active.place.site;
-        [self.active goTo:place select:nil];
+        [self.active go:targets[0].path];
     } else for (MGItem *it in targets) if (!it->isRemote || targets.count == 1) [self openItem:it];
 }
 
-- (void)openPackage:(id)sender { MGItem *it = self.localTargets.firstObject; if (it->isFolder) [self.active go:it.path]; }
+- (void)openPackage:(id)sender { MGItem *it = self.toolTargets.firstObject; if (it && it->isFolder) [self.active go:it.path]; }
 
-/// A file of a phone comes to this Mac first. Large ones only after a question, because that takes time.
+/// A file of a phone or a server comes to this Mac first. Large ones only after a question, because that takes time.
 - (void)look:(MGItem *)it {
     enum { Largest = 500 << 20 };
     if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) { [QLPreviewPanel.sharedPreviewPanel orderOut:nil]; return; }
     if (!it || it->isFolder) return;
     MGFetched *fetched = MGFetched.shared;
+    MGServerSpace *server = [MGServerSpace at:it.path];
     void (^bring)(void) = ^{
-        if (![fetched known:it]) [self toast:L(@"Fetching from the phone…") symbol:@"iphone" color:MGTheme.current.accent busy:YES];
+        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : L(@"Fetching from the phone…") symbol:server ? @"network" : @"iphone" color:MGTheme.current.accent busy:YES];
         [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
             [self hideToast];
             if (error) { [self refuse:error]; return; }
             if (!path) return;
+            MGItem *here = server ? [MGItem itemAtPath:path] : nil;
+            if (here && [MGEditor reads:here]) { [self read:here]; return; }
             if ([MGPlayer canPlay:path]) { [MGPlayer open:path]; return; }
             fetched.shown = path;
             [QLPreviewPanel.sharedPreviewPanel makeKeyAndOrderFront:nil];
             [QLPreviewPanel.sharedPreviewPanel reloadData];
         }];
     };
-    if ([fetched known:it] || [self.active.place.space isQuick:it]) bring();
+    if ([fetched known:it] || [[MGSpaces of:it.path] isQuick:it]) bring();
+    else if (server) [self roomFor:it->size then:^{ MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); }); }];
     else if (it->size > Largest || !it->sizeKnown) MGAlert(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText]);
     else MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the phone first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); });
 }
 
-/// The preview follows the cursor. What is large stays on the phone until the user asks for it.
+/// The preview follows the cursor. What is large stays where it is until the user asks for it.
 - (void)lookOn {
     MGItem *it = self.active.cursor;
-    if (!it || it->isFolder || ![self.active.place.space isQuick:it]) return;
+    if (!it || it->isFolder || !it->isRemote || ![[MGSpaces of:it.path] isQuick:it]) return;
     [MGFetched.shared bring:it asked:NO then:^(NSString *path, NSError *error) {
         if (!path || self.active.cursor != it) return;
         MGFetched.shared.shown = path;
@@ -122,9 +121,13 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (void)view:(id)sender {
-    if (self.active.place.space) { [self look:self.active.cursor]; return; }
     MGItem *it = self.active.cursor;
-    if (!it || it->isParent || ![self requireLocal:self.active]) return;
+    if (!it || it->isParent) return;
+    if (it->isRemote) {
+        if (!it->isFolder || ![[MGSpaces of:it.path] respondsToSelector:@selector(measure:cancelled:)]) [self look:it];
+        else [self.active computeSizes];
+        return;
+    }
     if (it->isFolder && !it->isPackage) {
         NSString *path = it.path;
         __block NSString *text;
@@ -142,14 +145,14 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (void)quickLook:(id)sender {
-    if (self.active.place.space) { [self look:self.active.cursor]; return; }
     MGItem *it = self.active.cursor;
+    if (it && it->isRemote) { if (!it->isParent) [self look:it]; return; }
     BOOL open = QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible;
     if (!open && it && !it->isParent && !it->isRemote && it->isFolder && !it->isPackage) { [self view:sender]; return; }
     if (!open && it && self.active.targets.count < 2 && [MGEditor reads:it]) { [self read:it]; return; }
     // The panel of macOS cannot jump well, knows no subtitles and waits for the cloud without a word.
     if (!open && it && !it->isParent && !it->isRemote && !it->isFolder && self.active.targets.count < 2 && [MGPlayer canPlay:it.path]) { [MGPlayer open:it.path]; return; }
-    if ([self requireLocal:self.active]) [self togglePreviewPanel];
+    [self togglePreviewPanel];
 }
 
 - (void)togglePreviewPanel {
@@ -162,6 +165,10 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (void)preview:(MGItem *)it {
     QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanelExists || it ? QLPreviewPanel.sharedPreviewPanel : nil;
     BOOL again = self.previewed && panel.visible && [self.previewed isEqualToString:it.path];
+    if (!again && it->isRemote) {
+        [MGFetched.shared bring:it asked:YES then:^(NSString *path, NSError *error) { if (path) [self preview:[MGItem itemAtPath:path]]; else if (error) [self refuse:error]; }];
+        return;
+    }
     self.previewed = again ? nil : it.path;
     if (!self.previewed) { [panel orderOut:nil]; return; }
     [panel makeKeyAndOrderFront:nil];
@@ -170,8 +177,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
 
 - (NSArray<NSURL *> *)previewItems {
     if (self.previewed) return @[[NSURL fileURLWithPath:self.previewed]];
-    if (self.active.place.site) return @[];
-    if (self.active.place.space) return MGFetched.shared.shown ? @[[NSURL fileURLWithPath:MGFetched.shared.shown]] : @[];
+    MGItem *here = self.active.cursor;
+    if (self.active.place.space || (here && here->isRemote)) return MGFetched.shared.shown ? @[[NSURL fileURLWithPath:MGFetched.shared.shown]] : @[];
     NSMutableArray *urls = [NSMutableArray array];
     for (NSString *p in self.active.targetPaths) [urls addObject:[NSURL fileURLWithPath:p]];
     return urls;
@@ -198,8 +205,9 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (void)edit:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
+    if (it->isRemote) { [self openAway:it editing:YES]; return; }
     __weak typeof(self) me = self;
     [MGEditor open:it.path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
 }
@@ -211,11 +219,12 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (void)metadata:(id)sender {
-    MGItem *it = self.localTargets.firstObject;
+    MGItem *it = self.toolTargets.firstObject;
     if (!it) return;
-    NSString *path = it.path;
+    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) {
+    NSString *path = here[0].path;
     __block NSArray<NSArray<NSString *> *> *list;
-    MGBackground(^{ list = [MGTools metadataOf:path]; }, ^{
+    MGBackground(^{ list = [MGTools metadataOf:path]; done(); }, ^{
         NSMutableArray *rows = [NSMutableArray array];
         NSMutableString *text = [NSMutableString string];
         for (NSArray<NSString *> *pair in list) {
@@ -234,6 +243,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
             [MGButton title:L(@"Close") run:^{ MGEndSheet(sheet); }]]);
         [sheet makeFirstResponder:nil];   // or the first value would be selected
     });
+    }];
 }
 
 #pragma mark Undo
@@ -285,6 +295,7 @@ static BOOL undoWaits;
 
 /// Notes a file or folder that a command has just made. From any thread.
 - (void)created:(NSString *)path title:(NSString *)title {
+    if ([self deliver:path]) return;
     MGAction *action = [MGAction title:title];
     [action created:path];
     dispatch_async(dispatch_get_main_queue(), ^{ [self.history record:action]; });
@@ -298,6 +309,7 @@ enum { MostClashes = 200 };
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     if (!paths.count) return;
     void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
+    if ([MGCarry carries:paths to:folder]) { [self askServer:paths to:folder then:start]; return; }
     NSArray<NSString *> *conflicts = [MGTransfer conflictsOf:paths in:folder];
     if (!conflicts.count) { start(MGConflictKeepBoth); return; }
     NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
@@ -307,6 +319,16 @@ enum { MostClashes = 200 };
             if (new && old) [pairs addObject:@[new, old]];
         }
     }, ^{ [self askAbout:pairs in:folder then:start]; });
+}
+
+- (void)askServer:(NSArray<NSString *> *)paths to:(NSString *)folder then:(void (^)(MGConflict))start {
+    __block NSArray<NSArray<MGItem *> *> *pairs;
+    __block NSError *error;
+    MGBackground(^{ NSError *e; pairs = [MGCarry clashesOf:paths in:folder most:MostClashes + 1 error:&e]; error = e; }, ^{
+        if (!pairs) { if (!MGIsCancelled(error)) [self refuse:error]; }
+        else if (!pairs.count) start(MGConflictKeepBoth);
+        else [self askAbout:pairs in:folder then:start];
+    });
 }
 
 /// Each new file next to the one that is there, so that nobody has to guess which one is worth keeping.
@@ -336,7 +358,12 @@ enum { MostClashes = 200 };
     [grid fitRows];
     __block __weak NSWindow *sheet;
     NSButton *older = MGCheckbox(L(@"Replace only files that are older"), NO);
-    NSMutableArray<NSView *> *views = [@[grid, older, MGNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))] mutableCopy];
+    MGServerSpace *server = [MGServerSpace at:folder] ?: [MGServerSpace at:pairs.firstObject[0].path];
+    NSMutableArray<NSView *> *views = [@[grid, older, MGNote([MGServerSpace at:folder] ? L(@"A server has no Trash: what is replaced there cannot be brought back.") : L(@"Replaced files go to the Trash, and ⌘Z brings them back."))] mutableCopy];
+    if (server && !server.server.exactDates) {
+        older.enabled = NO;
+        [views insertObject:MGNote(L(@"This server does not tell exact times, so nobody can say which file is older.")) atIndex:2];
+    }
     if (more) [views insertObject:MGNote([NSString stringWithFormat:L(@"Only the first %@ are shown."), @(MostClashes)]) atIndex:1];
     MGButton *(^choice)(NSString *, MGConflict) = ^(NSString *title, MGConflict conflict) { return [MGButton title:title run:^{
         MGEndSheet(sheet);
@@ -348,26 +375,22 @@ enum { MostClashes = 200 };
         choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); }]]);
 }
 
+/// Also of two folders on a server.
+static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] || (![MGSpaces of:a] && ![MGSpaces of:b] && [MGFileOps isSameFile:a as:b]); }
+
 - (void)sendToOther:(BOOL)move {
     MGPanel *from = self.active, *to = self.other;
     NSArray<NSString *> *paths = from.targetPaths;
     if (!paths.count) { [self toast:L(@"Select a file or folder first.")]; return; }
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
-    if (to.place.space) { [self toast:[to.place.space refuses:MGNeedWrite]]; return; }
-    if (from.place.space) {
+    if (![self allows:MGNeedWrite in:to]) return;
+    if (from.place.space && !from.place.server) {
         if (move && ![self allows:MGNeedMove]) return;
-        if (to.place.site) [self toast:L(@"Copy through a local folder.")];
+        if (to.place.server) [self toast:L(@"Copy through a local folder.")];
         else [self copyFromPhone:from.targets to:to.path move:move];
         return;
     }
-    if (from.place.site || to.place.site) {
-        if (move) [self toast:L(@"Moving to or from a server is not supported. Copy instead.")];
-        else if (from.place.site && to.place.site) [self toast:L(@"Copy through a local folder.")];
-        else if (to.place.site) [self upload:paths to:to.path on:to.place.site];
-        else [self download:from.targets from:from.place.site to:to.path];
-        return;
-    }
-    if (!from.place.found && !from.place.flat && [MGFileOps isSameFile:from.path as:to.path]) {
+    if (!from.place.found && !from.place.flat && SameFolder(from.path, to.path)) {
         if (move) [self toast:L(@"Both panels show the same folder.")];
         else [self startTransfer:paths to:to.path move:NO conflict:MGConflictKeepBoth];   // "photo (1).jpg"
         return;
@@ -378,53 +401,8 @@ enum { MostClashes = 200 };
 - (void)copyToOther:(id)sender { [self sendToOther:NO]; }
 - (void)moveToOther:(id)sender { [self sendToOther:YES]; }
 
-/// A transfer with a server is one line of the queue.
-- (void)network:(NSString *)title work:(void (^)(MGJob *job))work {
-    MGJob *job = [MGJob new];
-    job.title = title;
-    [self.queue add:job];
-    MGBackground(^{
-        work(job);
-        [job endWithDetail:L(@"Done")];
-    }, ^{ [self reloadBoth]; });
-}
-
-- (void)download:(NSArray<MGItem *> *)items from:(MGSite *)site to:(NSString *)folder {
-    [self network:[NSString stringWithFormat:L(@"Download: %@"), Describe([items valueForKey:@"path"])] work:^(MGJob *job) { [MGRemote download:items from:site to:folder job:job]; }];
-}
-
-- (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(MGSite *)site {
-    if (!paths.count) return;
-    void (^start)(NSArray<NSString *> *) = ^(NSArray<NSString *> *chosen) {
-        [self network:[NSString stringWithFormat:L(@"Upload: %@"), Describe(chosen)] work:^(MGJob *job) { [MGRemote upload:chosen to:folder on:site job:job]; }];
-    };
-    // A server replaces files without asking.
-    __block NSMutableSet *existing;
-    __block NSError *failure;
-    MGBackground(^{
-        NSError *error;
-        existing = [NSMutableSet setWithArray:[[MGRemote list:folder on:site error:&error] valueForKey:@"name"]];
-        failure = error;
-        NSMutableSet *names = [NSMutableSet set];
-        for (NSString *p in paths) [names addObject:p.lastPathComponent.precomposedStringWithCanonicalMapping];
-        [existing intersectSet:names];
-    }, ^{
-        if (failure) { [self refuse:failure]; return; }
-        if (!existing.count) { start(paths); return; }
-        NSArray<NSString *> *names = [existing.allObjects sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
-        NSString *shown = [[names subarrayWithRange:NSMakeRange(0, MIN(names.count, 8u))] componentsJoinedByString:@"\n"];
-        MGAsk(self.window, L(@"Replace files on the server?"), names.count > 8 ? [shown stringByAppendingString:@"\n…"] : shown,
-              @[L(@"Replace"), L(@"Skip these"), L(@"Cancel")], YES, ^(NSInteger i) {
-            if (!i) start(paths);
-            NSMutableArray *new = [NSMutableArray array];
-            for (NSString *p in paths) if (![existing containsObject:p.lastPathComponent.precomposedStringWithCanonicalMapping]) [new addObject:p];
-            if (i == 1 && new.count) start(new);
-        });
-    });
-}
-
 - (void)duplicate:(id)sender {
-    NSArray *paths = [self.localTargets valueForKey:@"path"];
+    NSArray *paths = [self.toolTargets valueForKey:@"path"];
     if (!paths.count) return;
     // Files of a search come from many folders, and each copy belongs next to its original.
     NSMutableDictionary<NSString *, NSMutableArray *> *folders = [NSMutableDictionary dictionary];
@@ -438,13 +416,20 @@ enum { MostClashes = 200 };
 #pragma mark Clipboard
 
 - (void)copy:(id)sender {
+    NSArray<MGItem *> *items = self.toolTargets;
+    if (!items.count) return;
     NSMutableArray *urls = [NSMutableArray array];
-    for (MGItem *it in self.localTargets) [urls addObject:[NSURL fileURLWithPath:it.path]];
-    if (!urls.count) return;
+    for (MGItem *it in items) {
+        if (!it->isRemote) { [urls addObject:[NSURL fileURLWithPath:it.path]]; continue; }
+        NSPasteboardItem *p = [NSPasteboardItem new];
+        [p setString:it.path forType:MGServerPaths];
+        [p setString:[(id)[MGSpaces of:it.path] addressOf:it.path] forType:NSPasteboardTypeString];
+        [urls addObject:p];
+    }
     cutChange = -1;
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard writeObjects:urls];
-    [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([urls valueForKey:@"path"])]];
+    [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([items valueForKey:@"path"])]];
 }
 
 - (void)cut:(id)sender {
@@ -456,13 +441,11 @@ enum { MostClashes = 200 };
 
 - (void)pasteMoving:(BOOL)move {
     if (![self allows:MGNeedWrite]) return;
-    NSArray *urls = [NSPasteboard.generalPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }];
-    NSArray<NSString *> *paths = [urls valueForKey:@"path"];
+    NSArray<NSString *> *paths = MGPathsOn(NSPasteboard.generalPasteboard);
     if (!paths.count) { [self toast:L(@"There are no files on the clipboard.")]; return; }
-    if (self.active.place.site) { [self upload:paths to:self.active.path on:self.active.place.site]; return; }
     if (self.active.place.found) return;
     NSString *folder = self.active.path;
-    BOOL same = [MGFileOps isSameFile:paths[0].stringByDeletingLastPathComponent as:folder];
+    BOOL same = SameFolder(paths[0].stringByDeletingLastPathComponent, folder);
     if (same && move) return;
     if (same) [self startTransfer:paths to:folder move:NO conflict:MGConflictKeepBoth];
     else [self transfer:paths to:folder move:move];
@@ -476,8 +459,14 @@ enum { MostClashes = 200 };
 - (void)pasteMove:(id)sender { [self pasteMoving:YES]; }
 
 - (void)copyPath:(id)sender {
-    NSArray *paths = self.active.targetPaths;
+    NSArray<NSString *> *paths = self.active.targetPaths;
     if (!paths.count) paths = @[self.active.path];
+    MGServerSpace *server = self.active.place.server;
+    if (server) {
+        NSMutableArray *addresses = [NSMutableArray array];
+        for (NSString *path in paths) [addresses addObject:[server addressOf:path]];
+        paths = addresses;
+    }
     MGCopyText([paths componentsJoinedByString:@"\n"]);
     [self toast:L(@"Path copied.")];
 }
@@ -485,36 +474,54 @@ enum { MostClashes = 200 };
 #pragma mark Creating, renaming, deleting
 
 - (void)create:(NSString *)title value:(NSString *)value make:(BOOL (^)(NSString *path, NSError **error))make {
-    if (![self allows:MGNeedWrite] || ![self requireLocal:self.active] || self.active.place.found) return;
+    if (![self allows:MGNeedWrite] || self.active.place.found) return;
     MGPanel *panel = self.active;
     NSString *folder = panel.path;
-    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value]].lastPathComponent;
-    MGPrompt(self.window, title, folder, value, L(@"Create"), NO, ^(NSString *name) {
+    MGServerSpace *server = panel.place.server;
+    NSMutableSet *names = [NSMutableSet set];
+    for (MGItem *it in server ? panel.items : nil) [names addObject:it->name];
+    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value] like:folder taken:^BOOL(NSString *p) { return server ? [names containsObject:p.lastPathComponent] : [MGFileOps exists:p]; }].lastPathComponent;
+    MGPrompt(self.window, title, server ? [server addressOf:folder] : folder, value, L(@"Create"), NO, ^(NSString *name) {
         NSError *error = [MGFileOps validateName:name];
         NSString *path = [folder stringByAppendingPathComponent:name];
+        MGBlock made = ^{
+            [self created:path title:[NSString stringWithFormat:@"%@: %@", title, name]];
+            [panel reloadSelecting:name];
+            [(panel == self.left ? self.right : self.left) reload];
+        };
+        if (server && !error) { [self ask:^BOOL(NSError **e) { return make(path, e); } then:made]; return; }
         if (!error) make(path, &error);
         if (error) { [self refuse:error]; return; }
-        [self created:path title:[NSString stringWithFormat:@"%@: %@", title, name]];
-        [panel reloadSelecting:name];
-        [self.other reload];
+        made();
     });
+}
+
+/// Something a server is asked for, away from the window.
+- (void)ask:(BOOL (^)(NSError **error))work then:(MGBlock)done {
+    __block NSError *error;
+    __block BOOL good;
+    MGBackground(^{ NSError *e; good = work(&e); error = e; }, ^{ if (good) done(); else { if (!MGIsCancelled(error)) [self refuse:error]; [self reloadBoth]; } });
 }
 
 - (void)newFile:(id)sender {
     [self create:L(@"New file") value:[L(@"New file") stringByAppendingString:@".txt"] make:^BOOL(NSString *path, NSError **error) {
+        MGServerSpace *server = [MGServerSpace at:path];
+        if (server) return [server makeFile:path error:error];
         return [MGFileOps createEmptyFile:path error:error] && (([MGEditor open:path editing:YES failed:nil]), YES);
     }];
 }
 
 - (void)newFolder:(id)sender {
     [self create:L(@"New folder") value:L(@"New folder") make:^BOOL(NSString *path, NSError **error) {
+        MGServerSpace *server = [MGServerSpace at:path];
+        if (server) return [server makeFolder:path error:error];
         return [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:NO attributes:nil error:error];
     }];
 }
 
 - (void)rename:(id)sender {
     if (![self allows:MGNeedWrite]) return;
-    NSArray<MGItem *> *targets = self.localTargets;
+    NSArray<MGItem *> *targets = self.toolTargets;
     if (!targets) return;
     if (targets.count > 1) { [NSApp sendAction:@selector(multiRename:) to:self from:nil]; return; }
     MGItem *it = targets[0];
@@ -523,13 +530,18 @@ enum { MostClashes = 200 };
         if ([name isEqualToString:it->name]) return;
         NSError *error = [MGFileOps validateName:name];
         NSString *path = [it->directory stringByAppendingPathComponent:name];
+        MGBlock renamed = ^{
+            MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Rename"), it->name]];
+            [action moved:it.path to:path];
+            [self.history record:action];
+            [panel reloadSelecting:name];
+            [(panel == self.left ? self.right : self.left) reload];
+        };
+        MGServerSpace *server = [MGServerSpace at:path];
+        if (server && !error) { [self ask:^BOOL(NSError **e) { return [server rename:it.path to:path error:e]; } then:renamed]; return; }
         if (!error) [MGFileOps rename:it.path to:path error:&error];
         if (error) { [self refuse:error]; return; }
-        MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Rename"), it->name]];
-        [action moved:it.path to:path];
-        [self.history record:action];
-        [panel reloadSelecting:name];
-        [self.other reload];
+        renamed();
     });
 }
 
@@ -574,8 +586,20 @@ static NSString *Names(NSArray<NSString *> *paths) {
           @[permanently ? L(@"Delete") : L(@"Move to Trash"), L(@"Cancel")], permanently, ^(NSInteger i) { if (!i) start(); });
 }
 
-- (void)moveToTrash:(id)sender { if ([self allows:MGNeedDelete]) [self deletePaths:[self.localTargets valueForKey:@"path"] permanently:NO]; }
-- (void)deleteForever:(id)sender { if ([self allows:MGNeedDelete]) [self deletePaths:[self.localTargets valueForKey:@"path"] permanently:YES]; }
+- (void)deleteTargets:(BOOL)permanently {
+    if (![self allows:MGNeedDelete]) return;
+    NSArray<MGItem *> *items = self.toolTargets;
+    if (!items.count) return;
+    if (items[0]->isRemote) [self deleteOnServer:items]; else [self deletePaths:[items valueForKey:@"path"] permanently:permanently];
+}
+- (void)deleteOnServer:(NSArray<MGItem *> *)items {
+    NSArray<NSString *> *paths = [items valueForKey:@"path"];
+    MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), Describe(paths)],
+          [NSString stringWithFormat:@"%@ %@\n\n%@", L(@"A server has no Trash."), L(@"This cannot be undone."), Names(paths)],
+          @[L(@"Delete"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self.queue add:[MGCarry remove:items completion:^(MGJob *job) { [self reloadBoth]; }]]; });
+}
+- (void)moveToTrash:(id)sender { [self deleteTargets:NO]; }
+- (void)deleteForever:(id)sender { [self deleteTargets:YES]; }
 
 - (void)setTag:(NSMenuItem *)sender {
     NSError *error;
@@ -588,7 +612,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
 #pragma mark Archives, parts, encryption
 
 - (void)pack:(id)sender {
-    NSArray<MGItem *> *targets = self.localTargets;
+    NSArray<MGItem *> *targets = self.toolTargets;
     if (!targets) return;
     NSArray<NSString *> *paths = [targets valueForKey:@"path"];
     NSString *folder = [MGArchive commonFolderOf:paths];   // files of a search come from many
@@ -597,102 +621,123 @@ static NSString *Names(NSArray<NSString *> *paths) {
         if (![value.pathExtension.lowercaseString isEqualToString:@"zip"]) value = [value stringByAppendingString:@".zip"];
         NSError *invalid = [MGFileOps validateName:value];
         if (invalid) { [self refuse:invalid]; return; }
-        NSString *zip = [folder stringByAppendingPathComponent:value];
-        [self run:L(@"Packing…") work:^NSString *(NSError **error) {
-            if (![MGArchive pack:paths to:zip error:error]) return nil;
+        NSString *zip = [[self deskFor:folder] stringByAppendingPathComponent:value];
+        [self borrow:targets then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Packing…") work:^NSString *(NSError **error) {
+            BOOL good = [MGArchive pack:[here valueForKey:@"path"] to:zip error:error];
+            done();
+            if (!good) return nil;
+            NSString *size = [MGItem itemAtPath:zip].sizeText;
             [self created:zip title:[NSString stringWithFormat:@"%@: %@", L(@"Pack to ZIP"), value]];
-            return [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, [MGItem itemAtPath:zip].sizeText];
-        }];
+            return [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, size];
+        }]; }];
     });
 }
 
 /// What is made from a file goes to the other panel, like a copy. Next to the file when that panel shows no folder.
-- (NSString *)resultFolder:(MGItem *)it { return self.other.place.isLocalFolder ? self.other.path : it->directory; }
+- (NSString *)resultFolder:(MGItem *)it { return !self.other.place.found && ![self.other.place.space refuses:MGNeedWrite] ? self.other.path : it->directory; }
 
 - (void)unpack:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
-    NSString *path = it.path;
-    NSString *folder = [MGFileOps freePathFor:[[self resultFolder:it] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
-    [self run:L(@"Unpacking…") work:^NSString *(NSError **error) {
-        if ([MGArchive unpack:path entries:nil to:folder error:error]) {
+    NSString *folder = [MGFileOps freePathFor:[[self deskFor:[self resultFolder:it]] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
+    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Unpacking…") work:^NSString *(NSError **error) {
+        BOOL good = [MGArchive unpack:here[0].path entries:nil to:folder error:error];
+        done();
+        if (good) {
             NSString *text = [NSString stringWithFormat:L(@"Unpacked to: %@"), folder.lastPathComponent];
             [self created:folder title:text];
             return text;
         }
         rmdir(folder.fileSystemRepresentation);   // only when nothing came out
         return nil;
-    }];
+    }]; }];
 }
 
 - (void)splitFile:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
-    NSString *path = it.path, *folder = [self resultFolder:it];
+    NSString *folder = [self deskFor:[self resultFolder:it]];
     MGPrompt(self.window, L(@"Split file"), L(@"Size of one part in MB:"), @"10", L(@"Split"), NO, ^(NSString *value) {
         double mb = [value stringByReplacingOccurrencesOfString:@"," withString:@"."].doubleValue;
         if (mb <= 0 || mb > 1e6) { [self toast:L(@"Enter a number of megabytes.")]; return; }
-        [self run:L(@"Splitting…") work:^NSString *(NSError **error) {
-            NSUInteger n = [MGTools split:path into:folder partSize:(int64_t)(mb * 1048576) error:error];
+        [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Splitting…") work:^NSString *(NSError **error) {
+            NSUInteger n = [MGTools split:here[0].path into:folder partSize:(int64_t)(mb * 1048576) error:error];
+            done();
+            [self deliver:folder];
             return n ? [NSString stringWithFormat:L(@"Parts created: %lu"), n] : nil;
-        }];
+        }]; }];
     });
 }
 
 - (void)joinFiles:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
-    NSString *path = it.path, *target = [MGFileOps freePathFor:[[self resultFolder:it] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
-    [self run:L(@"Joining…") work:^NSString *(NSError **error) {
-        NSUInteger n = [MGTools join:path to:target error:error];
+    // Its other parts are next to it: the same name with other digits at the end.
+    NSMutableArray<MGItem *> *parts = [NSMutableArray arrayWithObject:it];
+    if (it->isRemote) for (MGItem *other in self.active.items) if (other != it && !other->isFolder && [other->name.stringByDeletingPathExtension isEqualToString:it->name.stringByDeletingPathExtension] && other->name.pathExtension.integerValue) [parts addObject:other];
+    NSString *target = [MGFileOps freePathFor:[[self deskFor:[self resultFolder:it]] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
+    [self borrow:parts then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Joining…") work:^NSString *(NSError **error) {
+        NSUInteger n = [MGTools join:here[0].path to:target error:error];
+        done();
+        [self deliver:target];
         return n ? [NSString stringWithFormat:L(@"Joined %lu parts: %@"), n, target.lastPathComponent] : nil;
-    }];
+    }]; }];
 }
 
 - (void)encrypt:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
-    NSString *path = it.path, *target = [MGFileOps freePathFor:[path stringByAppendingString:@".mgenc"]];
+    NSString *target = [MGFileOps freePathFor:[[self deskFor:it->directory] stringByAppendingPathComponent:[it->name stringByAppendingString:@".mgenc"]]];
     MGPrompt(self.window, L(@"Encrypt with AES-256"), L(@"Password. There is no way to recover it."), nil, L(@"Continue"), YES, ^(NSString *password) {
         MGPrompt(self.window, L(@"Repeat the password"), it->name, nil, L(@"Encrypt"), YES, ^(NSString *again) {
             if (![again isEqualToString:password]) { [self toast:L(@"The passwords differ.")]; return; }
-            [self run:L(@"Encrypting…") work:^NSString *(NSError **error) {
-                return [MGTools encrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Encrypted: %@. The original stays."), target.lastPathComponent] : nil;
-            }];
+            [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Encrypting…") work:^NSString *(NSError **error) {
+                BOOL good = [MGTools encrypt:here[0].path to:target password:password error:error];
+                done();
+                [self deliver:target];
+                return good ? [NSString stringWithFormat:L(@"Encrypted: %@. The original stays."), target.lastPathComponent] : nil;
+            }]; }];
         });
     });
 }
 
 - (void)decrypt:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
     if (![@[@"MGENC", @"NCENC"] containsObject:it->extension]) { [self toast:L(@"Select an .mgenc file.")]; return; }
-    NSString *path = it.path, *target = [MGFileOps freePathFor:path.stringByDeletingPathExtension];
+    NSString *target = [MGFileOps freePathFor:[[self deskFor:it->directory] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
     MGPrompt(self.window, L(@"Decrypt"), it->name, nil, L(@"Decrypt"), YES, ^(NSString *password) {
-        [self run:L(@"Decrypting…") work:^NSString *(NSError **error) {
-            return [MGTools decrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Decrypted: %@"), target.lastPathComponent] : nil;
-        }];
+        [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Decrypting…") work:^NSString *(NSError **error) {
+            BOOL good = [MGTools decrypt:here[0].path to:target password:password error:error];
+            done();
+            [self deliver:target];
+            return good ? [NSString stringWithFormat:L(@"Decrypted: %@"), target.lastPathComponent] : nil;
+        }]; }];
     });
 }
 
 #pragma mark Checksums and lists
 
 - (void)checksums:(id)sender {
-    NSArray<MGItem *> *targets = self.localTargets;
+    NSArray<MGItem *> *targets = self.toolTargets;
     if (!targets) return;
     NSMutableArray<MGItem *> *files = [NSMutableArray array];
     for (MGItem *it in targets) if (!it->isFolder) [files addObject:it];
     if (!files.count) { [self toast:L(@"Select files, not folders.")]; return; }
+    [self borrow:files then:^(NSArray<MGItem *> *here, MGBlock done) {
     [self toast:L(@"Calculating…") symbol:@"number" color:MGTheme.current.accent busy:YES];
     NSMutableArray<NSArray<NSString *> *> *rows = [NSMutableArray array];
     MGBackground(^{
-        for (MGItem *it in files) {
+        for (NSUInteger i = 0; i < here.count; i++) {
+            MGItem *it = files[i];
             NSString *md5;
             NSError *error;
-            NSString *sha = [MGTools sha256:it.path md5:&md5 error:&error];
+            NSString *sha = [MGTools sha256:here[i].path md5:&md5 error:&error];
             [rows addObject:sha ? @[it->name, sha, md5] : @[it->name, error.localizedDescription ?: @""]];
         }
+        done();
     }, ^{ [self hideToast]; [self showSums:rows of:files]; });
+    }];
 }
 
 /// A sum pasted from a web page says at once whether the file is right, and with many files which one it belongs to.
@@ -738,18 +783,21 @@ static NSString *Names(NSArray<NSString *> *paths) {
 }
 
 - (void)createManifest:(id)sender {
-    if (![self requireLocal:self.active] || self.active.place.found) return;
-    NSString *folder = self.active.path, *target = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:@"checksums.sha256"]];
-    [self run:L(@"Calculating…") work:^NSString *(NSError **error) {
-        NSInteger n = [MGTools createManifest:target forFolder:folder error:error];
+    if (![self allows:MGNeedCopy] || self.active.place.found) return;
+    NSString *folder = self.active.path, *target = [MGFileOps freePathFor:[[self deskFor:folder] stringByAppendingPathComponent:@"checksums.sha256"]];
+    [self borrowFolder:self.active then:^(NSString *here, MGBlock done) { [self run:L(@"Calculating…") work:^NSString *(NSError **error) {
+        NSInteger n = [MGTools createManifest:target forFolder:here error:error];
+        done();
+        [self deliver:target];
         return n < 0 ? nil : [NSString stringWithFormat:L(@"%@, files: %ld"), target.lastPathComponent, (long)n];
-    }];
+    }]; }];
 }
 
 - (void)verifyManifest:(id)sender {
-    MGItem *it = self.localFile;
+    MGItem *it = self.toolFile;
     if (!it) return;
-    NSString *path = it.path;
+    [self borrowFolder:it->isRemote && !self.active.place.found ? self.active : nil then:^(NSString *folder, MGBlock done) {
+    NSString *path = folder ? [folder stringByAppendingPathComponent:it->name] : it.path;
     __block NSUInteger ok;
     __block NSArray<NSString *> *changed, *gone;
     __block NSError *error;
@@ -759,6 +807,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
         NSError *e;
         NSArray *a, *b;
         read = [MGTools verifyManifest:path ok:&ok failed:&a missing:&b error:&e];
+        done();
         error = e; changed = a; gone = b;
     }, ^{
         if (!read) { [self refuse:error]; return; }
@@ -777,6 +826,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
             [MGButton title:L(@"Copy") run:^{ MGCopyText([[rows valueForKey:@"firstObject"] componentsJoinedByString:@"\n"]); }],
             [MGButton title:L(@"Close") run:^{ MGEndSheet(sheet); }]]);
     });
+    }];
 }
 
 - (void)exportList:(id)sender {
@@ -845,16 +895,19 @@ static NSString *Names(NSArray<NSString *> *paths) {
 
 - (void)diffFiles:(id)sender {
     MGItem *l = self.left.cursor, *r = self.right.cursor;
-    if (![self requireLocal:self.left] || ![self requireLocal:self.right]) return;
+    if (![self allows:MGNeedCopy in:self.left] || ![self allows:MGNeedCopy in:self.right]) return;
     if (!l || !r || l->isFolder || r->isFolder) { [self toast:L(@"Select a file in each panel.")]; return; }
-    NSString *left = l.path, *right = r.path;
+    // Of files on a server the window tells the address, not the copy that is read.
+    NSString *left = l->isRemote ? [(id)[MGSpaces of:l.path] addressOf:l.path] : l.path, *right = r->isRemote ? [(id)[MGSpaces of:r.path] addressOf:r.path] : r.path;
+    [self borrow:@[l] then:^(NSArray<MGItem *> *one, MGBlock done) { [self borrow:@[r] then:^(NSArray<MGItem *> *two, MGBlock doneToo) {
     __block NSError *error;
     __block MGDiff *diff;
-    MGBackground(^{ NSError *e; diff = [MGDiff from:left to:right error:&e]; error = e; }, ^{
+    MGBackground(^{ NSError *e; diff = [MGDiff from:one[0].path to:two[0].path error:&e]; error = e; done(); doneToo(); }, ^{
         if (error) [self refuse:error];
         else if (!diff) [self toast:L(@"The files are identical.")];
         else [self showDiff:diff from:left to:right];
     });
+    }]; }];
 }
 
 - (void)showDiff:(MGDiff *)diff from:(NSString *)left to:(NSString *)right {
@@ -884,7 +937,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
 }
 
 - (void)folderSizes:(id)sender {
-    if (![self requireLocal:self.active]) return;
+    if (![self allows:MGNeedCopy]) return;
     [self toast:L(@"Calculating folder sizes…")];
     [MGDirectory invalidateSizeOf:self.active.path];
     [self.active computeSizes];
@@ -893,7 +946,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
 #pragma mark Terminal
 
 - (void)terminalHere:(id)sender {
-    if (![self requireLocal:self.active]) return;
+    if (![self allows:MGNeedRealPath]) return;
     [NSWorkspace.sharedWorkspace openURLs:@[[NSURL fileURLWithPath:self.active.path]]
                  withApplicationAtURL:[NSURL fileURLWithPath:@"/System/Applications/Utilities/Terminal.app"]
                         configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:nil];
@@ -901,12 +954,19 @@ static NSString *Names(NSArray<NSString *> *paths) {
 
 - (void)runCommand:(NSString *)command {
     if ([command isEqualToString:@"cd"] || [command hasPrefix:@"cd "]) {
-        NSString *folder = [[command substringFromIndex:2] stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" \"'"]].stringByExpandingTildeInPath;
+        NSString *typed = [[command substringFromIndex:2] stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" \"'"]], *folder = typed.stringByExpandingTildeInPath;
         if (!folder.length) folder = NSHomeDirectory();
-        if (!folder.absolutePath && ![self requireLocal:self.active]) return;
-        [self.active go:folder.absolutePath ? folder : [self.active.path stringByAppendingPathComponent:folder]];
+        NSString *path = [MGServerSpace pathOfAddress:typed];
+        MGServerSpace *server = self.active.place.server;
+        if (path) folder = path;
+        else if (server && ![typed hasPrefix:@"~"] && typed.length) folder = [server outside:(folder.absolutePath ? folder : [[server inside:self.active.path] stringByAppendingPathComponent:folder]).stringByStandardizingPath];
+        else if (!folder.absolutePath) {
+            if (![self allows:MGNeedRealPath]) return;
+            folder = [self.active.path stringByAppendingPathComponent:folder];
+        }
+        [self.active go:folder];
         [self.active focusList];
-    } else if ([self requireLocal:self.active]) [MGProcess runInTerminal:command folder:self.active.path];
+    } else if ([self allows:MGNeedRealPath]) [MGProcess runInTerminal:command folder:self.active.path];
 }
 
 #pragma mark Panels and view
@@ -938,7 +998,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSMutableArray *saved = [[d stringArrayForKey:@"bookmarks"] mutableCopy] ?: [NSMutableArray array];
     NSString *path = self.active.path;
-    if ([saved containsObject:path]) [saved removeObject:path]; else if (self.active.place.space || [self requireLocal:self.active]) [saved addObject:path];
+    if ([saved containsObject:path]) [saved removeObject:path]; else [saved addObject:path];
     [d setObject:saved forKey:@"bookmarks"];
     [self placesChanged];
 }
@@ -983,7 +1043,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
     });
 }
 
-- (void)disconnect:(id)sender { [self.active go:NSHomeDirectory()]; }
+- (void)disconnect:(id)sender { MGServerSpace *server = self.active.place.server; if (server) [self leaveServer:server.key]; }
 - (void)openGitHub:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files"]]; }
 - (void)openBlog:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://margib.blogspot.com"]]; }
 - (void)openLinkedIn:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://www.linkedin.com/in/mariuszgibki"]]; }

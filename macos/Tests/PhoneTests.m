@@ -1308,17 +1308,17 @@ static void TestSpace(void) {
     EQUAL([MGPhoneSpace identityOf:[MGPhoneSpace keyOf:@"Ż/ó %1:2"]], @"Ż/ó %1:2");
     CHECK([[MGPhoneSpace keyOf:@"a/b"] rangeOfString:@"/"].location == NSNotFound);
 
-    NSArray<MGItem *> *top = [space list:key flat:NO];
+    NSArray<MGItem *> *top = [space list:key flat:NO cancelled:nil error:nil];
     EQUAL(Names(top), (@[@"All photos and videos", @"DCIM"]));
     int64_t all = 1000 + (30 << 20);
     for (int i = 0; i < 40; i++) all += 200000 + i * 1000;
     MGItem *album = Named(top, @"All photos and videos"), *dcim = Named(top, @"DCIM");
     CHECK(album->size == all && dcim->size == all && dcim->isFolder && dcim->isRemote && dcim->modified == 1750000000 + 39 * 86400, @"%lld %lld", album->size, all);
     CHECK([space isAlbum:album.path] && ![space isAlbum:key] && ![space above:key] && [[space above:album.path] isEqualToString:key] && [[space titleOf:album.path] isEqualToString:album->name] && [[space titleOf:key] isEqualToString:@"Test phone"]);
-    NSArray<MGItem *> *files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    NSArray<MGItem *> *files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(files.count == 43 && files[0]->isParent && [files[0].path isEqualToString:in(@"DCIM")] && [Named(files, @"Deep").path isEqualToString:in(@"DCIM/100APPLE/Deep")], @"%lu", files.count);
     CHECK(!Named(files, @"huge.mov")->sizeKnown && [Named(files, @"huge.mov").sizeText hasPrefix:@"> 4"] && ![space isQuick:Named(files, @"huge.mov")]);
-    CHECK([space list:in(@"DCIM/100APPLE") flat:YES].count == 43 && [space list:album.path flat:NO].count == 44 && [space list:in(@"DCIM/nothing") flat:NO].count == 1);
+    CHECK([space list:in(@"DCIM/100APPLE") flat:YES cancelled:nil error:nil].count == 43 && [space list:album.path flat:NO cancelled:nil error:nil].count == 44 && [space list:in(@"DCIM/nothing") flat:NO cancelled:nil error:nil].count == 1);
     CHECK([space photosOf:@[album]].count == 43 && [space photosOf:@[dcim]].count == 43 && [space photosOf:(@[Named(files, @"Deep"), Named(files, @"huge.mov")])].lastObject == huge);
     for (MGNeed need = MGNeedWrite; need <= MGNeedRealPath; need++) CHECK(need == MGNeedMove || [space refuses:need].length);
     CHECK(![space refuses:MGNeedMove]);
@@ -1333,16 +1333,16 @@ static void TestSpace(void) {
     below.base = @"DCIM/100APPLE";
     MGImport *i = Import(phone, @"copy", below, nil);
     CHECK(i.end == MGImportDone && [MGFileOps exists:P(@"copy/Deep/er/x.jpg")] && [MGFileOps exists:P(@"copy/DCIM/101APPLE/Film.MOV")], @"%@", FilesIn(@"copy"));
-    files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(Named(files, @"IMG_0003.HEIC")->copied && Named(files, @"IMG_0004.HEIC")->copied);
     [NSFileManager.defaultManager removeItemAtPath:P(@"copy/IMG_0003.HEIC") error:nil];
     Write(@"copy/IMG_0004.HEIC", @"something else");
-    files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(!Named(files, @"IMG_0003.HEIC")->copied && !Named(files, @"IMG_0004.HEIC")->copied && Named(files, @"IMG_0005.HEIC")->copied);
 
     // Looking at a file
     NSError *error = nil;
-    MGItem *one = Named(files, @"IMG_0003.HEIC"), *film = Named([space list:in(@"DCIM/101APPLE") flat:NO], @"Film.MOV");
+    MGItem *one = Named(files, @"IMG_0003.HEIC"), *film = Named([space list:in(@"DCIM/101APPLE") flat:NO cancelled:nil error:nil], @"Film.MOV");
     CHECK([space isQuick:one] && ![space isQuick:film]);
     CHECK([space fetch:one to:P(@"look/a.HEIC") cancelled:nil error:&error] && IsCopy(phone, one->handle, P(@"look/a.HEIC")), @"%@", error);
     CHECK([space fetch:film to:P(@"look/f.MOV") cancelled:nil error:&error] && IsCopy(phone, film->handle, P(@"look/f.MOV")), @"%@", error);
@@ -1354,7 +1354,7 @@ static void TestSpace(void) {
     CHECK(![space fetch:one to:P(@"look/c.HEIC") cancelled:nil error:&error] && error.localizedDescription.length);
     phone->now = MGPhoneAway;
     CHECK(![space fetch:film to:P(@"look/d.MOV") cancelled:nil error:&error] && [error.localizedDescription containsString:@"Test phone"], @"%@", error);
-    CHECK([space list:in(@"DCIM") flat:NO].count == 1 && [space.waits containsString:@"Connect the phone"]);
+    CHECK([space list:in(@"DCIM") flat:NO cancelled:nil error:nil].count == 1 && [space.waits containsString:@"Connect the phone"]);
     phone->now = MGPhoneReady;
     CHECK(!space.waits);
     EQUAL(FilesIn(@"look"), (@[@"a.HEIC", @"b.HEIC", @"f.MOV"]));   // nothing in part is left
@@ -1364,7 +1364,7 @@ static void TestSpace(void) {
     [phone add:@"Internal storage/DCIM/Camera/1.jpg" size:10 date:1];
     [phone add:@"Internal storage/Pictures/2.jpg" size:20 date:2];
     space = [[MGPhoneSpace alloc] initWithSource:phone];
-    top = [space list:space.key flat:NO];
+    top = [space list:space.key flat:NO cancelled:nil error:nil];
     EQUAL(Names(top), (@[@"All photos and videos", @"DCIM", @"Pictures"]));
     EQUAL([space above:Named(top, @"DCIM").path], space.key);
     EQUAL([space inside:Named(top, @"DCIM").path], @"Internal storage/DCIM");
@@ -1376,7 +1376,7 @@ static void TestLine(void) {
     MGFakePhone *phone = PhoneWith(60, 400 << 20);
     phone->slow = 0.01;
     MGPhoneSpace *space = [[MGPhoneSpace alloc] initWithSource:phone];
-    NSArray<MGItem *> *files = [space list:[space.key stringByAppendingPathComponent:@"DCIM/100APPLE"] flat:NO];
+    NSArray<MGItem *> *files = [space list:[space.key stringByAppendingPathComponent:@"DCIM/100APPLE"] flat:NO cancelled:nil error:nil];
     __block int looked = 0;
     __block double longest = 0;
     _Atomic(BOOL) over = NO, *isOver = &over;

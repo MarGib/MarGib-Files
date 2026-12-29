@@ -6,6 +6,7 @@
 #import <sys/stat.h>
 
 BOOL MGIsLost(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && (e.code == MGSftpLost || e.code == MGSftpNoServer); }
+BOOL MGIsCancelled(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && e.code == MGSftpCancelled; }
 static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && e.code == MGSftpMissing; }
 
 #define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)
@@ -84,6 +85,8 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
     if (site.port && site.port != UsualPort(site.protocol)) [address appendFormat:@":%ld", (long)site.port];
     return [@"server:" stringByAppendingString:[address stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.alphanumericCharacterSet]];
 }
+
++ (NSString *)unsafe:(NSString *)name { return [NSString stringWithFormat:L(@"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again."), name]; }
 
 + (instancetype)of:(MGSite *)site {
     NSString *key = [self keyOf:site];
@@ -510,7 +513,7 @@ enum { WorthResuming = 5 << 20 };
             else good = [self swap:l on:s error:&e];
         }
         if (good) return YES;
-        if (e.code == MGSftpRefused && l->replaces && !l->reached) e = MGError([NSString stringWithFormat:L(@"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again."), l->there.lastPathComponent]);
+        if (e.code == MGSftpRefused && l->replaces && !l->reached) e = MGError([MGServer unsafe:l->there.lastPathComponent]);
         if (s.stands) { [s removeFile:l->part error:nil]; l->part = nil; l->reached = 0; }
         FAIL(e);
     } arrived:arrived];
@@ -558,7 +561,8 @@ enum { WorthResuming = 5 << 20 };
 
 #pragma mark - FTP and FTPS
 
-@implementation MGFtpServer { BOOL _entered; }
+@implementation MGFtpServer { BOOL _entered; NSObject *_asking; }
+- (instancetype)init { if ((self = [super init])) _asking = [NSObject new]; return self; }
 
 - (BOOL)isConnected { return _entered; }
 - (BOOL)exactDates { return NO; }
@@ -567,7 +571,22 @@ enum { WorthResuming = 5 << 20 };
 /// The site with its password; the user is asked for one that is missing or wrong. nil when the server has refused before.
 - (MGSite *)ready:(NSError **)error {
     if (self.refused) NOTHING(self.refused);
-    [self password];
+    // Nobody has told the password yet, for example after a bookmark was clicked.
+    @synchronized (_asking) {
+        if (self.refused) NOTHING(self.refused);
+        void (^ask)(MGServer *, MGQuestion *) = MGServer.ask;
+        MGSite *site = self.site;
+        if (![self password] && site.user.length && ask) {
+            dispatch_semaphore_t said = dispatch_semaphore_create(0);
+            __block NSString *typed;
+            MGQuestion *q = [[MGQuestion alloc] initWithText:[NSString stringWithFormat:@"%@@%@'s password:", site.user, site.host]];
+            [q onAnswer:^(NSString *answer) { typed = answer; dispatch_semaphore_signal(said); }];
+            ask(self, q);
+            dispatch_semaphore_wait(said, DISPATCH_TIME_FOREVER);
+            if (!typed) NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:@{ NSLocalizedDescriptionKey: L(@"Cancelled") }]));
+            site.password = typed;
+        }
+    }
     return self.site;
 }
 

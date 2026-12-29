@@ -34,6 +34,8 @@
 /// Rebuilds the window in the current language and theme; tabs stay.
 - (void)rebuild;
 - (void)reloadBoth;
+/// A server was connected or left.
+- (void)serversChanged;
 /// Disks or bookmarks came or went.
 - (void)placesChanged;
 @property (nonatomic) BOOL showsCommandLine;
@@ -62,11 +64,14 @@
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
-- (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(MGSite *)site;
 - (void)runCommand:(NSString *)command;
-/// Selected files of a local panel; tells the user why when there are none.
-- (NSArray<MGItem *> *)localTargets;
-- (BOOL)requireLocal:(MGPanel *)panel;
+/// Selected files that a tool can have a copy of; tells the user why when there are none.
+- (NSArray<MGItem *> *)toolTargets;
+/// Says why not, when a folder does not take it.
+- (BOOL)allows:(MGNeed)need;
+- (BOOL)allows:(MGNeed)need in:(MGPanel *)panel;
+/// For good, after a question: a server has no Trash.
+- (void)deleteOnServer:(NSArray<MGItem *> *)items;
 /// The preview panel is open and the cursor is on another file of a phone.
 - (void)lookOn;
 - (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
