@@ -80,11 +80,21 @@ static NSString *lastSearch;
     return [MGTextFile isText:item.path];
 }
 
-+ (void)open:(NSString *)path editing:(BOOL)editing failed:(void (^)(NSError *))failed {
++ (void)open:(NSString *)path editing:(BOOL)editing failed:(void (^)(NSError *))failed { [self open:path editing:editing then:nil failed:failed]; }
+
++ (void)open:(NSString *)path line:(NSUInteger)line column:(NSUInteger)column length:(NSUInteger)length failed:(void (^)(NSError *))failed {
+    [self open:path editing:NO then:^(MGEditor *e) {
+        [e.window layoutIfNeeded];
+        [e->_code goToLine:line column:column length:length];
+    } failed:failed];
+}
+
++ (void)open:(NSString *)path editing:(BOOL)editing then:(void (^)(MGEditor *))then failed:(void (^)(NSError *))failed {
     if (!windows) windows = [NSMutableArray array];
     for (MGEditor *e in windows) if ([MGFileOps isSameFile:e->_path as:path]) {
         if (editing) [e edit:nil];
         [e.window makeKeyAndOrderFront:nil];
+        if (then) then(e);
         return;
     }
     __block MGTextFile *file;
@@ -100,6 +110,7 @@ static NSString *lastSearch;
         if (before && !editing) { [e.window setFrame:before.window.frame display:NO]; [before.window close]; }
         if (editing) [e edit:nil];
         [e.window makeKeyAndOrderFront:nil];
+        if (then) then(e);
     });
 }
 

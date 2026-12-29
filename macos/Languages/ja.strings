@@ -1284,3 +1284,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ はフォルダーの外を指すリンクのため、スキップしました。";
 "The repository of this version is not there any more." = "このバージョンのリポジトリはもう存在しません。";
 "This folder is a repository of its own, so its files are not in this version." = "このフォルダーは独立したリポジトリのため、そのファイルはこのバージョンに含まれていません。";
+"First %lu results. Search for more words or in a smaller folder." = "最初の %lu 件。語を増やすか、小さいフォルダーで検索してください。";
+"Only files kept in Git" = "Git のファイルのみ";
+"In the files of this version" = "このバージョンのファイル内";

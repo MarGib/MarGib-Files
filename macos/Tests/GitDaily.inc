@@ -1,5 +1,6 @@
 // Tests of what Git does every day: ways back, parts of files, changes that are put aside. Included by Git.inc.
 #import "MGGitCare.h"
+#import "MGGitFind.h"
 #import "MGGitShelf.h"
 #import "MGGitUndo.h"
 #import "MGProjects.h"
@@ -584,7 +585,74 @@ static void TestGitProjects(void) {
     CHECK([MGProjectState of:home program:program].kind == MGProjectQuiet && [MGProjectState of:[home stringByAppendingPathComponent:@"moved"] program:program].kind == MGProjectGone);
 }
 
+static void TestGitFind(void) {
+    NSString *f = @"git/find", *tiny = @"git/find/docs/x:y.txt";
+    MGGit *git = Repository(f);
+    NSString *root = git.place.root;
+    [NSFileManager.defaultManager createDirectoryAtPath:P(@"git/find/docs") withIntermediateDirectories:YES attributes:nil error:nil];
+    Write(tiny, @"Żółw idzie\nnic\n  a żÓŁW stoi\n");
+    Write(@"git/find/.gitignore", @"*.log\n");
+    Sh(f, @"add .");
+    Sh(f, @"commit -qm Second");
+    Write(@"git/find/docs/new.txt", @"żółw\n");
+    Write(@"git/find/passed.log", @"żółw\n");
+    Write(tiny, @"żółw\n");
+    NSString *past = [MGGitSpace pathOf:@"" in:root commit:[RunGit(f, @[@"rev-parse", @"HEAD"]) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet] called:@"main"];
+    [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    MGGitSpace.opens = ^MGGit *(NSString *r) { return git; };
+    __block NSError *error;
+    NSString *(^ask)(NSString *, NSString *, NSString *, NSUInteger) = ^(NSString *text, NSString *name, NSString *in, NSUInteger most) {
+        NSMutableArray *all = [NSMutableArray array];
+        NSError *e;
+        BOOL good = [MGGitFind find:text name:name in:in git:git most:most stop:nil found:^(NSArray<MGGitHit *> *hits) {
+            for (MGGitHit *h in hits) {
+                NSString *path = [h.item.path substringFromIndex:in.length + 1];
+                [all addObject:h.line ? [NSString stringWithFormat:@"%@:%lu:%lu:%@[%@]", path, h.line, h.column, h.text, [h.text substringWithRange:h.found]] : path];
+            }
+        } error:&e];
+        error = e;
+        return good ? [all componentsJoinedByString:@"|"] : [@"error " stringByAppendingFormat:@"%@ %@", e.localizedDescription, e.gitDetails];
+    };
+    NSString *docs = [root stringByAppendingPathComponent:@"docs"], *pastDocs = [past stringByAppendingPathComponent:@"docs"];
+    EQUAL(ask(@"żółw", @"", root, 99), @"docs/new.txt:1:1:żółw[żółw]|docs/x:y.txt:1:1:żółw[żółw]");
+    EQUAL(ask(@"żółw", @"", past, 99), @"docs/x:y.txt:1:1:Żółw idzie[Żółw]|docs/x:y.txt:3:5:a żÓŁW stoi[żÓŁW]");
+    EQUAL(ask(@"żółw", @"", past, 1), @"docs/x:y.txt:1:1:Żółw idzie[Żółw]");
+    EQUAL(ask(@"nic", @"", pastDocs, 99), @"x:y.txt:2:1:nic[nic]");
+    EQUAL(ask(@"żółw", @"new", docs, 99), @"new.txt:1:1:żółw[żółw]");
+    EQUAL(ask(@"--not-there", @"", root, 99), @"");
+    EQUAL(ask(@"", @"*.txt", docs, 99), @"new.txt|x:y.txt");
+    EQUAL(ask(@"", @"log", root, 99), @"");
+    EQUAL(ask(@"", @"*.txt", past, 99), @"a.txt|docs/x:y.txt");
+    EQUAL(ask(@"", @"", root, 2), @"docs/new.txt|.gitignore");
+    // Signs that mean something to a search are only signs here.
+    Write(@"git/find/signs.txt", @"a.*[b]+(c|d)\\{2}^$ straße\nabbbc\n");
+    for (NSString *part in @[@"a.*[b]+(c|D)\\{2}^$", @"[B]", @"\\{2}", @"^$", @"STRAßE", @".*"]) EQUAL([ask(part, @"signs", root, 99) componentsSeparatedByString:@":"][1], @"1");
+    CHECK([ask(@"b+", @"signs", root, 99) length] == 0);
+    // What was deleted is not found, and neither is what is no text.
+    [NSFileManager.defaultManager removeItemAtPath:P(tiny) error:nil];
+    EQUAL(ask(@"", @"x:y", root, 99), @"");
+    [[NSData dataWithBytes:"needle\0needle" length:13] writeToFile:P(@"git/find/raw.bin") atomically:NO];
+    EQUAL(ask(@"needle", @"", root, 99), @"");
+    // Only a part of a long line is shown.
+    NSString *much = [@"" stringByPaddingToLength:3 << 20 withString:@"ab " startingAtIndex:0];
+    Write(@"git/find/long.txt", [NSString stringWithFormat:@"\t%@needle%@\nneedle\n", [much substringToIndex:900], much]);
+    __block NSArray<MGGitHit *> *hits = @[];
+    CHECK([MGGitFind find:@"NEEDLE" name:nil in:root git:git most:99 stop:nil found:^(NSArray *some) { hits = [hits arrayByAddingObjectsFromArray:some]; } error:nil]);
+    CHECK(hits.count == 2 && hits[0].text.length == 301 && [hits[0].text hasPrefix:@"…"] && [[hits[0].text substringWithRange:hits[0].found] isEqualToString:@"needle"] && hits[0].column == 902 && hits[1].line == 2);
+    // Many, and an end in the middle.
+    Write(@"git/find/many.txt", [@"" stringByPaddingToLength:9 * 200000 withString:@"one line\n" startingAtIndex:0]);
+    __block NSUInteger count = 0;
+    CFAbsoluteTime begun = CFAbsoluteTimeGetCurrent();
+    CHECK([MGGitFind find:@"line" name:nil in:root git:git most:5000 stop:nil found:^(NSArray *some) { count += some.count; } error:nil] && count == 5000);
+    printf("5000 of 200000 lines: %.0f ms\n", (CFAbsoluteTimeGetCurrent() - begun) * 1000);
+    CHECK(CFAbsoluteTimeGetCurrent() - begun < 2);
+    CHECK(![MGGitFind find:@"line" name:nil in:root git:git most:5000 stop:^{ return YES; } found:^(NSArray *some) {} error:&error] && error);
+    MGGitSpace.opens = nil;
+    CHECK(![MGGitFind find:@"line" name:nil in:P(@"git") git:nil most:5000 stop:nil found:^(NSArray *some) {} error:&error] && error);
+}
+
 static void TestGitDaily(void) {
+    TestGitFind();
     TestGitProjects();
     TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf(); TestGitSpace(); TestGitSpaceTraps();
 }

@@ -17,6 +17,12 @@
 @property (class) MGGit *(^opens)(NSString *root);
 /// "" is the folder of the repository.
 - (NSString *)inside:(NSString *)path;
+/// The repository, when it still has this version. In the background.
+- (MGGit *)ready:(NSError **)error;
+/// Everything below a folder.
+- (NSArray<MGItem *> *)below:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
+/// An error of Git in the words of a panel.
++ (NSError *)said:(NSError *)error;
 /// Whether an item is what a file on the disk is. In the background.
 - (MGLikeness)item:(MGItem *)item like:(NSString *)file cancelled:(BOOL (^)(void))cancelled;
 @end

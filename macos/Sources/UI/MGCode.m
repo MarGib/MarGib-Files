@@ -605,9 +605,11 @@ static NSRange Within(NSRange a, NSRange b) { NSRange r = NSIntersectionRange(a,
     [_view scrollPoint:NSMakePoint(_wraps ? 0 : MAX(0, x), MAX(0, NSMinY(box) - seen.size.height / 3))];
     [self paint];
 }
-- (void)goToLine:(NSUInteger)line column:(NSUInteger)column {
+- (void)goToLine:(NSUInteger)line column:(NSUInteger)column { [self goToLine:line column:column length:0]; }
+- (void)goToLine:(NSUInteger)line column:(NSUInteger)column length:(NSUInteger)length {
     NSRange r = [_lines rangeOf:MIN(line ? line - 1 : 0, _lines.count - 1)];
-    _view.selectedRange = NSMakeRange(r.location + MIN(column ? column - 1 : 0, r.length), 0);
+    NSUInteger at = MIN(column ? column - 1 : 0, r.length);
+    _view.selectedRange = NSMakeRange(r.location + at, MIN(length, r.length - at));
     [self show:_view.selectedRange];
 }
 

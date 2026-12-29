@@ -119,6 +119,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
     [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
     MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
+    MGGitWindow.search = ^(NSString *folder, NSString *text, NSWindow *parent) { [me searchIn:folder for:text on:parent]; };
     MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
     MGEditor.titled = ^NSString *(NSString *path) {
         for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];

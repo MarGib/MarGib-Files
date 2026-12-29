@@ -26,6 +26,8 @@
 /// Scrolls so that a place can be seen well.
 - (void)show:(NSRange)range;
 - (void)goToLine:(NSUInteger)line column:(NSUInteger)column;
+/// Selects as much there.
+- (void)goToLine:(NSUInteger)line column:(NSUInteger)column length:(NSUInteger)length;
 
 // All of these are one step for Undo.
 - (void)change:(NSRange)range to:(NSString *)text select:(NSRange)selection name:(NSString *)name;

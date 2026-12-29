@@ -1286,3 +1286,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ is een koppeling die buiten de map leidt en is overgeslagen.";
 "The repository of this version is not there any more." = "De repository van deze versie is er niet meer.";
 "This folder is a repository of its own, so its files are not in this version." = "Deze map is een eigen repository, dus de bestanden ervan zitten niet in deze versie.";
+"First %lu results. Search for more words or in a smaller folder." = "Eerste %lu resultaten. Zoek op meer woorden of in een kleinere map.";
+"Only files kept in Git" = "Alleen bestanden in Git";
+"In the files of this version" = "In de bestanden van deze versie";

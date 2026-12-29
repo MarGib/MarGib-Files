@@ -30,6 +30,8 @@
 - (void)record:(MGAction *)action;
 /// Shows the files of a version in a panel of the main window.
 - (void)visit:(MGGitVersion *)version;
+/// Looks for a text in the files of a version.
+- (void)search:(NSString *)folder for:(NSString *)text;
 @end
 
 /// Parts next to each other. One of them takes what the others leave; the gaps can be dragged, and the widths are kept.

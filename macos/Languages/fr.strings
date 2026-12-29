@@ -1286,3 +1286,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ est un lien qui mène hors du dossier et a été ignoré.";
 "The repository of this version is not there any more." = "Le dépôt de cette version n’existe plus.";
 "This folder is a repository of its own, so its files are not in this version." = "Ce dossier est un dépôt à part, ses fichiers ne sont donc pas dans cette version.";
+"First %lu results. Search for more words or in a smaller folder." = "Les %lu premiers résultats. Cherchez plus de mots ou dans un dossier plus petit.";
+"Only files kept in Git" = "Seulement les fichiers suivis par Git";
+"In the files of this version" = "Dans les fichiers de cette version";

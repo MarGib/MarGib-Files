@@ -741,6 +741,14 @@ void MGBackground(MGBlock work, MGBlock done) {
     f.stringValue = f.toolTip = i < _rows[row].count ? _rows[row][i] : @"";
     f.alignment = [self.numbers containsIndex:i] ? NSTextAlignmentRight : NSTextAlignmentNatural;
     f.textColor = f.own = (self.color ? self.color(row, i) : nil) ?: NSColor.labelColor;
+    NSRange mark = self.marked ? self.marked(row, i) : NSMakeRange(0, 0);
+    if (mark.length && NSMaxRange(mark) <= f.stringValue.length) {
+        NSMutableParagraphStyle *line = [NSMutableParagraphStyle new];
+        line.lineBreakMode = NSLineBreakByTruncatingTail;
+        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:f.stringValue attributes:@{ NSFontAttributeName: f.font, NSParagraphStyleAttributeName: line }];
+        [text addAttributes:@{ NSBackgroundColorAttributeName: [MGTheme.current mark:MGTheme.current.warn part:0.35], NSForegroundColorAttributeName: MGTheme.current.text } range:mark];
+        f.attributedStringValue = text;
+    }
     return f;
 }
 @end

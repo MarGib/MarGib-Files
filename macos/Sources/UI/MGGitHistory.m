@@ -2,6 +2,7 @@
 #import "MGGitPanes.h"
 #import "MGGitLog.h"
 #import "MGGitPill.h"
+#import "MGGitSpace.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 
@@ -636,11 +637,11 @@ static CGFloat DateWidth(void) {
 
 - (BOOL)find { [self.host.window makeFirstResponder:_field]; return YES; }
 
-static NSString *KindName(MGGitSearch how) { return @[L(@"Description or author"), L(@"Changed text"), L(@"Number, branch or tag")][how]; }
+static NSString *KindName(MGGitSearch how) { return @[L(@"Description or author"), L(@"Changed text"), L(@"Number, branch or tag"), L(@"In the files of this version")][how]; }
 - (void)nameSearch {
     __weak MGGitHistory *me = self;
     NSMenu *menu = [NSMenu new];
-    for (MGGitSearch how = MGGitSearchWords; how <= MGGitSearchName; how++) MGGitItem(menu, KindName(how), nil, ^{ [me searchBy:how]; }).state = how == _how;
+    for (MGGitSearch how = MGGitSearchWords; how <= MGGitSearchFiles; how++) MGGitItem(menu, KindName(how), nil, ^{ [me searchBy:how]; }).state = how == _how;
     _field.searchMenuTemplate = menu;
     _field.placeholderString = KindName(_how);
     _field.accessibilityLabel = KindName(_how);
@@ -650,9 +651,17 @@ static NSString *KindName(MGGitSearch how) { return @[L(@"Description or author"
 
 - (void)searchSoon {
     NSUInteger turn = ++_turn;
-    if (!_field.stringValue.length) { [self stopSearch]; return; }
+    if (!_field.stringValue.length || _how == MGGitSearchFiles) { [self stopSearch]; return; }   // files wait for Return
     __weak MGGitHistory *me = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (_how == MGGitSearchWords ? 200 : 450) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ MGGitHistory *h = me; if (h && h->_turn == turn) [h startSearch]; });
+}
+/// In a window of its own, because files are found and not commits.
+- (void)searchFiles {
+    MGGitCommit *c = _shown.identifier.length ? _shown : nil;
+    NSString *commit = c.identifier ?: self.repo.status.commit, *text = _field.stringValue;
+    if (!commit || !text.length) { NSBeep(); return; }
+    NSString *name = c ? [MGGitVersion commit:c].name : [commit substringToIndex:7];
+    [self.host search:[MGGitSpace pathOf:_isFile ? _path.stringByDeletingLastPathComponent : _path ?: @"" in:self.repo.place.root commit:commit called:name] for:text];
 }
 - (BOOL)escape {
     if (!_field.stringValue.length && !_field.currentEditor) return NO;
@@ -742,6 +751,7 @@ static NSString *KindName(MGGitSearch how) { return @[L(@"Description or author"
 }
 - (BOOL)enter:(BOOL)back {
     if (!_field.currentEditor) return NO;
+    if (_how == MGGitSearchFiles) { [self searchFiles]; return YES; }
     if (![_searched isEqualToString:[_field.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]]) { ++_turn; [self startSearch]; return YES; }
     [self stepHit:back ? -1 : 1];
     return YES;

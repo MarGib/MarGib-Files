@@ -9,6 +9,7 @@
 #import "MGSidebar.h"
 #import "MGUI.h"
 
+@class MGGitHit;
 @interface MGMain : NSObject <NSApplicationDelegate, NSWindowDelegate, MGPanelOwner>
 @property (readonly) NSWindow *window;
 @property (readonly) MGPanel *left, *right, *active;
@@ -76,6 +77,7 @@
 - (void)look:(MGItem *)it;
 /// The preview panel is open and the cursor is on another file of a phone.
 - (void)lookOn;
+- (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *error))failed;
 /// A file from the list of a dialog; the panels stay as they are. nil closes it.
 - (void)preview:(MGItem *)it;
 - (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
@@ -84,6 +86,8 @@
 @end
 
 @interface MGMain (Dialogs)
+/// The window for searching. `folder` can be a version from the past; `text` is looked for at once.
+- (void)searchIn:(NSString *)folder for:(NSString *)text on:(NSWindow *)parent;
 - (void)syncQuietly:(BOOL)quietly;
 @end
 

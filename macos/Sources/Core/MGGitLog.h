@@ -18,7 +18,7 @@ enum { MGGitLanes = 12, MGGitColors = 6 };   // columns that are drawn; with mor
 - (void)take:(NSMutableData *)rows lanes:(NSMutableData *)lanes;
 @end
 
-typedef NS_ENUM(NSInteger, MGGitSearch) { MGGitSearchWords, MGGitSearchChanges, MGGitSearchName };
+typedef NS_ENUM(NSInteger, MGGitSearch) { MGGitSearchWords, MGGitSearchChanges, MGGitSearchName, MGGitSearchFiles };
 
 /// Belongs on the main thread. Set what is wanted, then read.
 @interface MGGitLog : NSObject
@@ -46,7 +46,7 @@ typedef NS_ENUM(NSInteger, MGGitSearch) { MGGitSearchWords, MGGitSearchChanges, 
 /// Nothing is said after this.
 - (void)stop;
 
-/// Looks in the same commits. `found` comes on the main thread with what is new, and `isDone` with the last ones.
+/// Looks in the same commits; not for `MGGitSearchFiles`. `found` comes on the main thread with what is new, and `isDone` with the last ones.
 - (void)find:(NSString *)text by:(MGGitSearch)how found:(void (^)(NSArray<NSString *> *commits, BOOL isDone, NSError *error))found;
 - (void)stopFinding;
 @end

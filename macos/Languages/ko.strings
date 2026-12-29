@@ -1284,3 +1284,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@은(는) 폴더 밖을 가리키는 링크이므로 건너뛰었습니다.";
 "The repository of this version is not there any more." = "이 버전의 저장소가 더 이상 없습니다.";
 "This folder is a repository of its own, so its files are not in this version." = "이 폴더는 별도의 저장소이므로 해당 파일은 이 버전에 없습니다.";
+"First %lu results. Search for more words or in a smaller folder." = "처음 %lu개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
+"Only files kept in Git" = "Git에 있는 파일만";
+"In the files of this version" = "이 버전의 파일에서";

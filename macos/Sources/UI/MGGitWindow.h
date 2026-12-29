@@ -17,6 +17,8 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory };
 @property (class, copy) void (^record)(MGAction *action);
 /// Shows the files of a version in a panel.
 @property (class, copy) void (^visit)(MGGitRepo *repo, MGGitVersion *version);
+/// The window that searches in the files of a version.
+@property (class, copy) void (^search)(NSString *folder, NSString *text, NSWindow *parent);
 @property (readonly) MGGitRepo *repo;
 @property (nonatomic) MGGitSheet page;
 @property (readonly) MGGitSide *side;

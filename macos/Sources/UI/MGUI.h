@@ -121,6 +121,8 @@ void MGBackground(MGBlock work, MGBlock done);
 /// The space key.
 @property (copy) void (^looked)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);
+/// What a search has found in a text.
+@property (copy) NSRange (^marked)(NSInteger row, NSUInteger column);
 /// A picture before each row; set it before the rows.
 @property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
 /// What an empty table says.

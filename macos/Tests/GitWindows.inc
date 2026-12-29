@@ -4,6 +4,8 @@
 #import "MGGitViews.h"
 #import "MGGitPanes.h"
 #import "MGGitProjects.h"
+#import "MGCode.h"
+#import "MGEditor.h"
 
 @interface MGMain (GitTest)
 - (NSView *)gitCard:(MGGitRepo *)repo at:(NSView *)pill;
@@ -124,6 +126,7 @@ static BOOL Allowed(NSString *action) { return [app validateMenuItem:GitItem(act
 static void TestGitReasons(MGGitRepo *repo, NSWindow *w, NSString *code);
 static void TestGitHistory(void);
 static void TestGitProjects(NSString *blog);
+static void TestGitFind(NSString *shop);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -302,10 +305,90 @@ static void TestGit(void) {
     [app reloadBoth];
     UNTIL(app.left.repo && Row(app.left, @"about.html")->sign);
     TestGitHistory();
+    TestGitFind(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
     UNTIL(!app.left.repo && !app.right.repo);
+}
+
+/// Lines of files that Git keeps: on the disk, in a folder from the past, and from the history.
+static void TestGitFind(NSString *shop) {
+    MGGrid *(^grid)(void) = ^{ return (MGGrid *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && !v.hiddenOrHasHiddenAncestor; }); };
+    NSArray<NSTextField *> *(^fields)(void) = ^{
+        NSMutableArray *all = [NSMutableArray array];
+        Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class] && ((NSTextField *)v).bezeled && !v.hiddenOrHasHiddenAncestor) [all addObject:v]; return NO; });
+        return all;
+    };
+    NSWindow *(^reader)(NSString *) = ^NSWindow *(NSString *name) { for (NSWindow *w in NSApp.windows) if (w.visible && [w.windowController isKindOfClass:MGEditor.class] && [w.title containsString:name]) return w; return nil; };
+    [app.left go:shop];
+    UNTIL(Row(app.left, @"index.html") && app.left.repo);
+    [app.left focusList];
+    Put(shop, @"draft.txt", @"nothing\n   The shop is OPEN on Sunday\n");
+    Send(@"search:");
+    UNTIL(Sheet());
+    NSButton *git = ButtonIn(Sheet(), @"Only files kept in Git");
+    CHECK(git && !git.state && fields().count == 3);
+    CheckFits(Sheet().contentView, @"searching in a repository");
+    [git performClick:nil];
+    fields()[1].stringValue = @"open";
+    Press(@"Search");
+    UNTIL(grid().rows.count == 2);
+    CHECK([grid().rows[0][0] isEqualToString:@"draft.txt"] && [grid().rows[1][0] isEqualToString:@"index.html"]);
+    CHECK([grid().rows[0][1] isEqualToString:@"2"] && [grid().rows[0][2] isEqualToString:@"The shop is OPEN on Sunday"]);
+    CheckFits(Sheet().contentView, @"lines that were found");
+    ShotOf(Sheet(), @"git-find");
+    grid().opened(0);
+    UNTIL(reader(@"draft.txt"));
+    MGCode *code = Find(reader(@"draft.txt").contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGCode.class]; });
+    UNTIL([[code.text substringWithRange:code.view.selectedRange] isEqualToString:@"OPEN"]);
+    [reader(@"draft.txt") close];
+    // Only a name: files, as in every other search.
+    fields()[1].stringValue = @"";
+    fields()[0].stringValue = @"*.html";
+    Press(@"Search");
+    UNTIL(grid().rows.count >= 2 && grid().rows[0].count == 4 && [grid().rows[0][2] hasSuffix:@"B"]);
+    // Lines go to the panel as files.
+    fields()[0].stringValue = @"";
+    fields()[1].stringValue = @"open";
+    Press(@"Search");
+    UNTIL(grid().rows.count == 2);
+    Press(@"Feed to panel");
+    UNTIL(!Sheet() && app.left.place.found.count == 2);
+    [app.left go:shop];
+    UNTIL(!app.left.place.found && Row(app.left, @"draft.txt"));
+    [NSFileManager.defaultManager removeItemAtPath:P(shop, @"draft.txt") error:nil];
+
+    // From the history, in the files of the first commits.
+    MGGitWindow *w = [MGGitWindow open:app.left.repo page:MGGitPageHistory path:nil];
+    UNTIL(Find(w.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitList.class] && ((MGGitList *)v).table.numberOfRows > 5; }));
+    NSSearchField *search = Find(w.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSearchField.class] && [((NSSearchField *)v).placeholderString isEqualToString:@"Description or author"]; });
+    NSInteger i = [search.searchMenuTemplate indexOfItemWithTitle:@"In the files of this version"];
+    CHECK(i == 3);
+    [search.searchMenuTemplate performActionForItemAtIndex:i];
+    CHECK([search.placeholderString isEqualToString:@"In the files of this version"]);
+    [w.window makeFirstResponder:search];
+    search.stringValue = @"SHOP";
+    CHECK([(id)[w valueForKey:@"history"] enter:NO]);
+    UNTIL(w.window.attachedSheet);
+    NSWindow *sheet = w.window.attachedSheet;
+    MGGrid *(^lines)(void) = ^{ return (MGGrid *)Find(sheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && !v.hiddenOrHasHiddenAncestor; }); };
+    UNTIL(lines().rows.count > 0);
+    CHECK([lines().rows[0][0] isEqualToString:@"index.html"] && !ButtonIn(sheet, @"Feed to panel") && !ButtonIn(sheet, @"Only files kept in Git"));
+    CheckFits(sheet.contentView, @"searching in a version");
+    ShotOf(sheet, @"git-find-version");
+    lines().opened(0);
+    UNTIL(reader(@"index.html"));
+    [reader(@"index.html") close];
+    [lines().table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+    [ButtonIn(sheet, @"Go to file") performClick:nil];
+    UNTIL([MGGitSpace at:app.active.path] && [app.active.cursor->name isEqualToString:@"index.html"]);
+    [w.window performClose:nil];
+    // The same from that panel.
+    Send(@"search:");
+    UNTIL(Sheet());
+    CHECK(!ButtonIn(Sheet(), @"Only files kept in Git") && !ButtonIn(Sheet(), @"Choose…"));
+    Press(@"Close");
 }
 
 /// "My Projects" in the sidebar.

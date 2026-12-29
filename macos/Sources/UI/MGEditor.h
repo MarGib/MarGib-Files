@@ -7,6 +7,8 @@
 + (BOOL)reads:(MGItem *)item;
 /// Opens a window, or brings forward the one that has this file. `failed` is called when it is no text.
 + (void)open:(NSString *)path editing:(BOOL)editing failed:(void (^)(NSError *error))failed;
+/// For reading, with a place selected that a search has found. Lines and columns start at 1.
++ (void)open:(NSString *)path line:(NSUInteger)line column:(NSUInteger)column length:(NSUInteger)length failed:(void (^)(NSError *error))failed;
 /// Closes the window that shows this file for reading. NO when there is none.
 + (BOOL)closeReading:(NSString *)path;
 /// The window of a file, a line for it, and how a file is called that is only a copy.

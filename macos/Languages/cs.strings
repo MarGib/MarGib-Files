@@ -1286,3 +1286,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ je odkaz vedoucí mimo složku a byl přeskočen.";
 "The repository of this version is not there any more." = "Repozitář této verze už neexistuje.";
 "This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";
+"First %lu results. Search for more words or in a smaller folder." = "Prvních %lu výsledků. Zadejte více slov nebo zvolte menší složku.";
+"Only files kept in Git" = "Jen soubory v Gitu";
+"In the files of this version" = "V souborech této verze";

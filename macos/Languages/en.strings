@@ -1286,3 +1286,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ is a link that leads out of the folder and was skipped.";
 "The repository of this version is not there any more." = "The repository of this version is not there any more.";
 "This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
+"First %lu results. Search for more words or in a smaller folder." = "First %lu results. Search for more words or in a smaller folder.";
+"In the files of this version" = "In the files of this version";
+"Only files kept in Git" = "Only files kept in Git";

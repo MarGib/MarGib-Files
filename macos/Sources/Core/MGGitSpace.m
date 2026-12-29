@@ -126,7 +126,8 @@ static NSError *Said(NSError *e) {
     return MGError(e.gitDetails.length ? e.gitDetails : L(@"Git could not do this."));
 }
 
-/// The repository, when it still has this version.
++ (NSError *)said:(NSError *)e { return e ? Said(e) : MGError(L(@"Git could not do this.")); }
+
 - (MGGit *)ready:(NSError **)error {
     @synchronized (self) {
         if (!_git && opens) _git = opens(_root);

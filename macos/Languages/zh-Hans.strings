@@ -1284,3 +1284,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@ 是指向文件夹外部的链接，已跳过。";
 "The repository of this version is not there any more." = "此版本的仓库已不存在。";
 "This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
+"First %lu results. Search for more words or in a smaller folder." = "前 %lu 个结果。请输入更多词语或选择更小的文件夹。";
+"Only files kept in Git" = "仅 Git 中的文件";
+"In the files of this version" = "在此版本的文件中";

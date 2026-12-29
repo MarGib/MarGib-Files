@@ -1286,3 +1286,6 @@
 "%@ is a link that leads out of the folder and was skipped." = "%@: посилання веде за межі папки, тому його пропущено.";
 "The repository of this version is not there any more." = "Репозиторію цієї версії вже немає.";
 "This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
+"First %lu results. Search for more words or in a smaller folder." = "Перші результати: %lu. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
+"Only files kept in Git" = "Лише файли в Git";
+"In the files of this version" = "У файлах цієї версії";

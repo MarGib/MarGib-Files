@@ -1,4 +1,5 @@
 #import <sys/stat.h>
+#import "MGGitFind.h"
 #import "MGGitSpace.h"
 #import "MGCarry.h"
 #import "MGServerWork.h"
@@ -111,6 +112,23 @@ NSString *MGShortcutText(NSMenuItem *item) {
     else if (server) [self roomFor:it->size then:^{ MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); }); }];
     else if (it->size > Largest || !it->sizeKnown) MGAlert(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText]);
     else MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the phone first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); });
+}
+
+/// The file of a line that was found, with the place selected. A version from the past gives a copy first.
+- (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *))failed {
+    NSString *path = hit.item.path;
+    void (^show)(NSString *) = ^(NSString *file) { [MGEditor open:file line:hit.line column:hit.column length:hit.length failed:failed]; };
+    if (!hit.item->isRemote) { show(path); return; }
+    __block MGItem *item;
+    __block NSError *error;
+    MGBackground(^{
+        NSError *e;
+        for (MGItem *it in [[MGGitSpace at:path] list:hit.item->directory flat:NO cancelled:nil error:&e]) if ([it->name isEqualToString:hit.item->name]) item = it;
+        error = e;
+    }, ^{
+        if (!item) { failed(error); return; }
+        [MGFetched.shared bring:item asked:YES then:^(NSString *file, NSError *e) { if (file) show(file); else if (e) failed(e); }];
+    });
 }
 
 /// The preview follows the cursor. What is large stays where it is until the user asks for it.
