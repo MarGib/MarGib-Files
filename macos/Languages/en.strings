@@ -1289,3 +1289,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "First %lu results. Search for more words or in a smaller folder.";
 "In the files of this version" = "In the files of this version";
 "Only files kept in Git" = "Only files kept in Git";
+"Git does not keep any version of this file yet." = "Git does not keep any version of this file yet.";
+"Who Changed the Lines" = "Who Changed the Lines";
+"Not committed yet" = "Not committed yet";

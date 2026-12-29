@@ -1287,3 +1287,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "前 %lu 个结果。请输入更多词语或选择更小的文件夹。";
 "Only files kept in Git" = "仅 Git 中的文件";
 "In the files of this version" = "在此版本的文件中";
+"Who Changed the Lines" = "谁更改了各行";
+"Not committed yet" = "尚未提交";
+"Git does not keep any version of this file yet." = "Git 尚未保存此文件的任何版本。";

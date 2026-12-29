@@ -1,5 +1,7 @@
 #import "MGGitSpace.h"
 #import "MGMain.h"
+#import "MGEditor.h"
+#import "MGFetched.h"
 #import "MGGitPill.h"
 #import "MGGitPanes.h"
 #import "MGGitViews.h"
@@ -187,6 +189,13 @@ static MGGitVersions *versions;
     }];
 }
 
+- (void)gitPeople:(id)sender {
+    MGItem *it = self.active.cursor;
+    void (^failed)(NSError *) = ^(NSError *error) { MGShowError(self.window, error); };
+    if (!it->isRemote) { [MGEditor openPeople:it.path failed:failed]; return; }
+    [MGFetched.shared bring:it asked:YES then:^(NSString *path, NSError *error) { if (path) [MGEditor openPeople:path failed:failed]; else if (error) failed(error); }];
+}
+
 - (void)gitHistory:(id)sender {
     MGGitRepo *repo = self.active.repo;
     NSString *path = [self gitPath:NULL];
@@ -285,6 +294,7 @@ static MGGitVersions *versions;
 - (BOOL)canGit:(NSString *)action {
     MGGitRepo *repo = self.active.repo;
     if ([action isEqualToString:@"gitInstall:"]) return YES;
+    if ([action isEqualToString:@"gitPeople:"]) { MGItem *it = self.active.cursor; return it && !it->isFolder && !it->isParent && (repo || [MGGitSpace at:it.path]); }
     if ([MGGitSpace at:self.active.path]) return [@[@"gitPast:", @"gitDiff:"] containsObject:action];
     if (!repo) return NO;
     if ([action isEqualToString:@"gitFetch:"]) return [MGGitWork can:MGGitAskServer of:repo];

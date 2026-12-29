@@ -46,6 +46,11 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property (readonly) NSArray<NSString *> *paths;
 @end
 
+@interface MGGitCommit ()
+/// From the words of "git blame".
++ (instancetype)facts:(NSDictionary<NSString *, NSString *> *)facts;
+@end
+
 @interface MGGitDiff ()
 @property BOOL isBinary;
 @property int64_t sizeBefore, sizeAfter;

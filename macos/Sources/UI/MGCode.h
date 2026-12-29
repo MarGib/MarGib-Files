@@ -1,5 +1,6 @@
 // A text with line numbers and coloured syntax, the current line, pairs of brackets and everything that was found, also beside the scroll bar.
 #import <Cocoa/Cocoa.h>
+#import "MGGitBlame.h"
 #import "MGLines.h"
 #import "MGText.h"
 #import "MGUI.h"
@@ -12,6 +13,11 @@
 @property (nonatomic) MGSyntax *syntax;
 @property (nonatomic) BOOL editable, numbers, colors, wraps, invisibles;
 @property (nonatomic) CGFloat size;
+/// Who wrote the lines, in a column of its own; nil without it. It is paler while it belongs to an older text.
+@property (nonatomic) MGGitBlame *people;
+@property (nonatomic) BOOL peopleAreOld;
+/// A click there on a line that is recorded.
+@property (copy) void (^person)(MGGitCommit *commit);
 /// One step of indentation: a tab or some spaces.
 @property (copy) NSString *step;
 /// After every change of the text, and of the selection.

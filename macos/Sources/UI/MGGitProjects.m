@@ -44,6 +44,7 @@ static BOOL IsOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:
 /// A panel or a window has looked already.
 - (void)repositoryChanged:(NSNotification *)n {
     MGGitRepo *repo = n.object;
+    if (!repo.look) { _next = 0; [self read]; return; }   // its folder is gone
     MGProjectState *state = [MGProjectState of:repo.status in:repo.place];
     if (!state || ![MGProjects.shared has:repo.place.root]) return;
     _states[repo.place.root] = state;
@@ -153,9 +154,9 @@ static NSString *WhyNot(NSError *e) {
             MGProjectState *state = [MGProjectState of:p.path program:program];
             dispatch_async(dispatch_get_main_queue(), ^{ self->_states[p.path] = state; [self show]; });
         }
-        [job endWithDetail:failed.count ? [NSString stringWithFormat:L(@"Not checked: %lu"), (unsigned long)failed.count] : L(@"All servers were checked.")];
         dispatch_async(dispatch_get_main_queue(), ^{
             self->_checking = nil;
+            [job endWithDetail:failed.count ? [NSString stringWithFormat:L(@"Not checked: %lu"), (unsigned long)failed.count] : L(@"All servers were checked.")];
             if (failed.count) MGShowText(app.window, L(@"Check All Servers"), [failed componentsJoinedByString:@"\n"]);
         });
     });

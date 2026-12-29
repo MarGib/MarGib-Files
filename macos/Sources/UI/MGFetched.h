@@ -6,6 +6,8 @@
 @property (class, readonly) MGFetched *shared;
 /// The file on this Mac, when it was already looked at.
 - (NSString *)known:(MGItem *)item;
+/// Where a file on this Mac came from; nil when it did not.
+- (NSString *)originOf:(NSString *)path;
 /// Brings it. `asked` when the user waits for just this file; otherwise the next file takes its place.
 /// `then` gets the path, or an error, or neither when it was given up. Main thread.
 - (void)bring:(MGItem *)item asked:(BOOL)asked then:(void (^)(NSString *path, NSError *error))then;

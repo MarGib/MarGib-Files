@@ -57,6 +57,16 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
     c->_identifier = identifier; c->_parents = parents; c->_author = _author; c->_mail = _mail; c->_subject = _subject; c->_time = _time;
     return c;
 }
++ (instancetype)facts:(NSDictionary<NSString *, NSString *> *)facts {
+    MGGitCommit *c = [self new];
+    c->_identifier = facts[@"id"];
+    c->_parents = @[];
+    c->_author = facts[@"author"] ?: @"";
+    c->_mail = [facts[@"author-mail"] stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"<>"]] ?: @"";
+    c->_subject = facts[@"summary"] ?: @"";
+    c->_time = facts[@"author-time"].longLongValue;
+    return c;
+}
 + (instancetype)changesOn:(NSString *)commit {
     MGGitCommit *c = [self new];
     c->_identifier = c->_author = c->_subject = @"";

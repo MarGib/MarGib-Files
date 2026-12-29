@@ -1,4 +1,5 @@
 #import "MGCode.h"
+#import "MGGitViews.h"
 #import "MGLocalization.h"
 
 @class MGCodeText;
@@ -92,6 +93,10 @@ static const CGFloat MGCodeSpacing = 1.15;
 @interface MGNumbers : NSView
 @property (weak) MGCode *code;
 - (CGFloat)width;
+/// The part of it that has the people.
+- (CGFloat)peopleWidth;
+/// What the tooltip says there.
+- (NSString *)personAt:(NSUInteger)line;
 @end
 @implementation MGNumbers { NSUInteger _from; }
 - (BOOL)isFlipped { return YES; }
@@ -103,8 +108,72 @@ static const CGFloat MGCodeSpacing = 1.15;
 - (CGFloat)width {
     NSUInteger digits = 2;
     for (NSUInteger n = self.code.lines.count; n > 99; n /= 10) digits++;
-    return ceil([@"0" sizeWithAttributes:[self look:YES]].width * digits) + 24;
+    return (self.code.numbers ? ceil([@"0" sizeWithAttributes:[self look:YES]].width * digits) + 24 : 1) + self.peopleWidth;
 }
+
+#pragma mark People
+
+enum { PeopleGap = 10, PeopleBar = 3 };
+- (NSDictionary *)peopleLook { return @{ NSFontAttributeName: [NSFont monospacedDigitSystemFontOfSize:MAX(9, self.code.size - 2) weight:NSFontWeightRegular], NSForegroundColorAttributeName: MGTheme.current.dim }; }
+- (NSDictionary *)initialsLook:(NSColor *)color { return @{ NSFontAttributeName: [NSFont systemFontOfSize:MAX(9, self.code.size - 2) weight:NSFontWeightSemibold], NSForegroundColorAttributeName: color }; }
+/// Only the day, always equally wide.
+static NSString *Day(time_t time) {
+    static NSDateFormatter *day;
+    static NSString *language;
+    if (![language isEqualToString:MGLanguage.current]) {
+        language = MGLanguage.current;
+        day = [NSDateFormatter new];
+        day.locale = [NSLocale localeWithLocaleIdentifier:language];
+        [day setLocalizedDateFormatFromTemplate:@"ddMMyyyy"];
+    }
+    return [day stringFromDate:[NSDate dateWithTimeIntervalSince1970:time]];
+}
+- (CGFloat)initialsWidth { return ceil([@"WW" sizeWithAttributes:[self initialsLook:NSColor.textColor]].width); }
+- (CGFloat)peopleWidth { return self.code.people ? PeopleBar + PeopleGap + self.initialsWidth + 6 + ceil([Day(0) sizeWithAttributes:self.peopleLook].width) + PeopleGap : 0; }
+- (NSString *)personAt:(NSUInteger)line {
+    MGGitCommit *c = [self.code.people commitOf:line];
+    if (c) return [NSString stringWithFormat:@"%@\n%@, %@", c.subject, c.author, MGGitWhen(c.time)];
+    return line < self.code.people.count ? L(@"Not committed yet") : nil;
+}
+/// A bar in the colour of the person along all lines, the words only where another commit begins.
+- (void)drawPeople:(CGFloat)base {
+    MGGitBlame *people = self.code.people;
+    MGTheme *theme = MGTheme.current;
+    CGFloat faded = self.code.peopleAreOld ? 0.35 : 1;
+    __block MGGitCommit *before;
+    __block BOOL first = YES;
+    [self visible:^(NSUInteger line, NSRect row, NSRect all) {
+        if (line >= people.count) return;
+        MGGitCommit *c = [people commitOf:line];
+        NSColor *color = c ? [theme lane:[MGGitPerson colorOf:c.mail]] : theme.warn;
+        [[color colorWithAlphaComponent:faded * (c ? 0.75 : 1)] set];
+        NSRectFillUsingOperation(NSMakeRect(4, all.origin.y, PeopleBar, all.size.height), NSCompositingOperationSourceOver);
+        if (c && (first || c != before)) {
+            NSString *letters = [MGGitPerson initials:c.author];
+            NSDictionary *look = [self initialsLook:[color colorWithAlphaComponent:faded]], *plain = self.peopleLook;
+            CGFloat left = PeopleBar + PeopleGap;
+            [letters drawAtPoint:NSMakePoint(left, row.origin.y + base - [look[NSFontAttributeName] ascender]) withAttributes:look];
+            NSMutableDictionary *pale = [plain mutableCopy];
+            pale[NSForegroundColorAttributeName] = [theme.dim colorWithAlphaComponent:theme.dim.alphaComponent * faded];
+            [Day(c.time) drawAtPoint:NSMakePoint(left + self.initialsWidth + 6, row.origin.y + base - [plain[NSFontAttributeName] ascender]) withAttributes:pale];
+        }
+        before = c;
+        first = NO;
+    }];
+}
+- (void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    for (NSTrackingArea *a in self.trackingAreas.copy) [self removeTrackingArea:a];
+    if (self.code.people) [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseMoved | NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil]];
+}
+- (BOOL)isOnPeople:(NSEvent *)event { return [self convertPoint:event.locationInWindow fromView:nil].x < self.peopleWidth; }
+- (void)mouseMoved:(NSEvent *)event {
+    NSUInteger line = [self isOnPeople:event] ? [self lineAt:event] : NSNotFound;
+    NSString *tip = line == NSNotFound ? nil : [self personAt:line];
+    if (tip != self.toolTip && ![tip isEqualToString:self.toolTip]) self.toolTip = tip;
+}
+- (void)mouseExited:(NSEvent *)event { self.toolTip = nil; }
+- (void)resetCursorRects { if (self.code.people) [self addCursorRect:NSMakeRect(0, 0, self.peopleWidth, self.bounds.size.height) cursor:NSCursor.pointingHandCursor]; }
 /// Calls `block` for every line that can be seen, with the place of its first row.
 - (void)visible:(void (^)(NSUInteger line, NSRect row, NSRect all))block {
     MGCode *code = self.code;
@@ -137,11 +206,13 @@ static const CGFloat MGCodeSpacing = 1.15;
     CGFloat height = [self.code.view.layoutManager defaultLineHeightForFont:font] * MGCodeSpacing, base = height + font.descender - font.leading;
     [self visible:^(NSUInteger line, NSRect row, NSRect all) {
         if (line == here) { [MGTheme.current.stripe set]; NSRectFillUsingOperation(NSMakeRect(0, all.origin.y, self.bounds.size.width, all.size.height), NSCompositingOperationSourceOver); }
+        if (!self.code.numbers) return;
         NSString *number = @(line + 1).stringValue;
         NSDictionary *look = line == here ? strong : plain;
         NSSize size = [number sizeWithAttributes:look];
         [number drawAtPoint:NSMakePoint(right - size.width, row.origin.y + base - [look[NSFontAttributeName] ascender]) withAttributes:look];
     }];
+    if (self.code.people) [self drawPeople:base];
     [MGTheme.current.border set];
     NSRectFillUsingOperation(NSMakeRect(self.bounds.size.width - 1, 0, 1, self.bounds.size.height), NSCompositingOperationSourceOver);
 }
@@ -161,8 +232,14 @@ static const CGFloat MGCodeSpacing = 1.15;
     self.code.view.selectedRange = NSMakeRange(start, [lines startOf:b + 1] - start);
     [self.window makeFirstResponder:self.code.view];
 }
-- (void)mouseDown:(NSEvent *)event { [self select:event first:YES]; }
-- (void)mouseDragged:(NSEvent *)event { [self.code.view autoscroll:event]; [self select:event first:NO]; }
+- (void)mouseDown:(NSEvent *)event {
+    if (![self isOnPeople:event]) { [self select:event first:YES]; return; }
+    _from = NSNotFound;
+    NSUInteger line = [self lineAt:event];
+    MGGitCommit *c = line == NSNotFound ? nil : [self.code.people commitOf:line];
+    if (c && self.code.person) self.code.person(c);
+}
+- (void)mouseDragged:(NSEvent *)event { if (_from == NSNotFound) return; [self.code.view autoscroll:event]; [self select:event first:NO]; }
 - (BOOL)isAccessibilityElement { return NO; }
 @end
 
@@ -277,8 +354,9 @@ enum { LongLine = 20000 };   // such a line is coloured only where it can be see
 
 - (void)layout {
     [super layout];
-    CGFloat side = _numbers ? _numbersView.width : 0;
-    _numbersView.hidden = !_numbers;
+    BOOL shown = _numbers || _people;
+    CGFloat side = shown ? _numbersView.width : 0;
+    _numbersView.hidden = !shown;
     _numbersView.frame = NSMakeRect(0, 0, side, self.bounds.size.height);
     _scroll.frame = NSMakeRect(side, 0, self.bounds.size.width - side, self.bounds.size.height);
     _marks.frame = NSMakeRect(self.bounds.size.width - 5, 0, 5, self.bounds.size.height);
@@ -314,6 +392,16 @@ enum { LongLine = 20000 };   // such a line is coloured only where it can be see
     [self refresh];
 }
 - (void)setNumbers:(BOOL)on { _numbers = on; [self refresh]; }
+- (void)setPeople:(MGGitBlame *)people {
+    BOOL same = !people == !_people;
+    _people = people;
+    if (same) { _numbersView.needsDisplay = YES; return; }
+    [self refresh];
+    [self layoutSubtreeIfNeeded];
+    [_numbersView updateTrackingAreas];
+    [self.window invalidateCursorRectsForView:_numbersView];
+}
+- (void)setPeopleAreOld:(BOOL)old { if (old != _peopleAreOld) { _peopleAreOld = old; _numbersView.needsDisplay = YES; } }
 - (void)setColors:(BOOL)on { _colors = on; [self refresh]; }
 - (void)setSyntax:(MGSyntax *)syntax { _syntax = _lines.syntax = syntax; [self refresh]; }
 - (void)setInvisibles:(BOOL)on { _invisibles = _layout.invisibles = on; _view.needsDisplay = YES; }

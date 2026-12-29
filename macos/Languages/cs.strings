@@ -1289,3 +1289,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "Prvních %lu výsledků. Zadejte více slov nebo zvolte menší složku.";
 "Only files kept in Git" = "Jen soubory v Gitu";
 "In the files of this version" = "V souborech této verze";
+"Git does not keep any version of this file yet." = "Git zatím neuchovává žádnou verzi tohoto souboru.";
+"Who Changed the Lines" = "Kdo změnil řádky";
+"Not committed yet" = "Zatím bez commitu";

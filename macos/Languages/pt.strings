@@ -1289,3 +1289,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "Primeiros %lu resultados. Busque mais palavras ou em uma pasta menor.";
 "Only files kept in Git" = "Só arquivos do Git";
 "In the files of this version" = "Nos arquivos desta versão";
+"Git does not keep any version of this file yet." = "O Git ainda não guarda nenhuma versão deste arquivo.";
+"Who Changed the Lines" = "Quem alterou as linhas";
+"Not committed yet" = "Ainda sem commit";

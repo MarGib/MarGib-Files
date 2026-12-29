@@ -55,6 +55,11 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
     return path && !access(path.fileSystemRepresentation, R_OK) ? path : nil;
 }
 
+- (NSString *)originOf:(NSString *)path {
+    for (NSString *key in _paths) if ([_paths[key] isEqualToString:path]) return [key substringToIndex:[key rangeOfString:@"\n" options:NSBackwardsSearch range:NSMakeRange(0, [key rangeOfString:@"\n" options:NSBackwardsSearch].location)].location];
+    return nil;
+}
+
 - (void)bring:(MGItem *)item asked:(BOOL)asked then:(void (^)(NSString *, NSError *))then {
     NSString *known = [self known:item], *key = Key(item);
     MGWaiting *same = _waiting[key];

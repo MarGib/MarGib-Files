@@ -1287,3 +1287,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "最初の %lu 件。語を増やすか、小さいフォルダーで検索してください。";
 "Only files kept in Git" = "Git のファイルのみ";
 "In the files of this version" = "このバージョンのファイル内";
+"Who Changed the Lines" = "行の変更者";
+"Not committed yet" = "まだコミットされていません";
+"Git does not keep any version of this file yet." = "Git はまだこのファイルのバージョンを保存していません。";

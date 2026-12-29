@@ -1,9 +1,13 @@
 #import "MGEditor.h"
 #import "MGCode.h"
 #import "MGFileOps.h"
+#import "MGGitSpace.h"
+#import "MGGitWindow.h"
+#import "MGGitPanes.h"
+#import "MGGitWork.h"
 #import "MGLocalization.h"
 
-enum { EditLimit = 50 << 20, ReadLimit = 100 << 20 };   // bytes
+enum { EditLimit = 50 << 20, ReadLimit = 100 << 20, PeopleLimit = 2 << 20, PeopleLines = 20000 };   // bytes
 
 @interface MGEditor ()
 - (BOOL)key:(NSEvent *)event;
@@ -64,6 +68,10 @@ enum { EditLimit = 50 << 20, ReadLimit = 100 << 20 };   // bytes
     NSUInteger _current, _anchor, _search;
     NSRange _scope;
     MGGrid *_list;
+    // Who wrote the lines
+    MGGitRepo *_repo;
+    BOOL _people;
+    NSUInteger _asking;
 }
 
 static NSMutableArray<MGEditor *> *windows;
@@ -114,6 +122,8 @@ static NSString *lastSearch;
     });
 }
 
++ (void)openPeople:(NSString *)path failed:(void (^)(NSError *))failed { [self open:path editing:NO then:^(MGEditor *e) { e->_people = YES; [e makeButtons]; [e askPeople]; } failed:failed]; }
+
 + (BOOL)closeReading:(NSString *)path {
     for (MGEditor *e in windows) if (!e->_code.editable && [e->_path isEqualToString:path]) { [e.window close]; return YES; }
     return NO;
@@ -124,6 +134,10 @@ static NSString *lastSearch;
 static NSString *(^titled)(NSString *);
 + (NSString *(^)(NSString *))titled { return titled; }
 + (void)setTitled:(NSString *(^)(NSString *))block { titled = [block copy]; }
+
+static NSString *(^origin)(NSString *);
++ (NSString *(^)(NSString *))origin { return origin; }
++ (void)setOrigin:(NSString *(^)(NSString *))block { origin = [block copy]; }
 
 + (BOOL)allSaved {
     for (MGEditor *e in windows)
@@ -194,9 +208,54 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     __weak MGEditor *me = self;
     code.changed = ^{ [me textChanged]; };
     code.moved = ^{ [me showPlace]; };
+    code.person = ^(MGGitCommit *commit) { [me showCommit:commit]; };
     _code = code;
     if (_bar) [self arrange];
     [self showPlace];
+    [self askPeople];
+}
+
+#pragma mark Who wrote the lines
+
+/// Looks for a repository, and asks Git when the column is wanted. What is there stays until the answer comes.
+- (void)askPeople {
+    if (_file.cut || _file.text.length > PeopleLimit || _code.lines.count > PeopleLines) { _people = NO; return; }
+    NSUInteger ticket = ++_asking;
+    NSString *path = origin && origin(_path) ? origin(_path) : _path;
+    MGGitSpace *past = [MGGitSpace at:path];
+    if (!past && ![path hasPrefix:@"/"]) return;
+    BOOL wanted = _people;
+    __block MGGitLook *look;
+    MGBackground(^{ look = [MGGitLook at:past ? past.root : path.stringByDeletingLastPathComponent]; }, ^{
+        if (ticket != self->_asking) return;
+        MGGitRepo *repo = look ? [MGGitRepo with:look] : nil;
+        BOOL news = !repo != !self->_repo;
+        self->_repo = repo;
+        if (news) [self makeButtons];
+        if (!repo || !wanted) return;
+        MGGit *git = repo.git;
+        if (!git) { [self showPeople:NO]; [MGGitWork howToInstallIn:self.window]; return; }
+        __block MGGitBlame *blame;
+        __block NSError *error;
+        MGBackground(^{ NSError *e; blame = [MGGitBlame of:path git:git error:&e]; error = e; }, ^{
+            if (ticket != self->_asking) return;
+            if (blame) { self->_code.people = blame; [self checkEdited]; return; }
+            [self showPeople:NO];
+            __weak MGEditor *me = self;
+            if ([error.domain isEqualToString:MGGitDomain] && (error.code == MGGitNotTrusted || error.code == MGGitNotOwner)) [MGGitWork explain:error of:repo in:self.window again:^{ [me showPeople:YES]; }];
+            else [self note:error.localizedDescription bad:NO];
+        });
+    });
+}
+- (void)showPeople:(BOOL)on {
+    _people = on;
+    if (on) [self askPeople]; else { _asking++; _code.people = nil; }
+    [self makeButtons];
+}
+- (void)togglePeople:(id)sender { [self showPeople:!_people]; }
+- (void)showCommit:(MGGitCommit *)commit {
+    MGGitWindow *w = [MGGitWindow open:_repo page:MGGitPageHistory path:nil];
+    [w.history go:commit.identifier];
 }
 
 - (void)arrange {
@@ -226,6 +285,12 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     [buttons addObject:[MGFlatButton title:nil symbol:@"magnifyingglass" tip:Tip(@"Find", @"⌘F") run:^{ [me showFind:nil]; }]];
     [buttons addObject:[MGFlatButton title:nil symbol:@"textformat.size" tip:L(@"How the text looks") run:nil]];
     __weak MGFlatButton *look = buttons.lastObject;
+    if (_repo) {
+        MGFlatButton *people = [MGFlatButton title:nil symbol:@"person.2" tip:L(@"Who Changed the Lines") run:^{ [me togglePeople:nil]; }];
+        people.buttonType = NSButtonTypeMomentaryChange;
+        people.state = _people;
+        [buttons insertObject:people atIndex:buttons.count - 1];
+    }
     __weak MGFlatButton *tidy = _code.editable ? buttons[1] : nil;
     look.block = ^{ [me open:[me lookMenu] under:look]; };
     tidy.block = ^{ [me open:[me tidyMenu] under:tidy]; };
@@ -515,6 +580,7 @@ static const Command commands[] = {
 - (void)checkEdited {
     NSString *text = _code.text;
     self.window.documentEdited = _file.coding != _savedCoding || _file.end != _savedEnd || text.length != _saved.length || ![text isEqualToString:_saved];
+    _code.peopleAreOld = self.window.documentEdited;
 }
 
 - (BOOL)write {
@@ -540,6 +606,7 @@ static const Command commands[] = {
     self.window.documentEdited = NO;
     [self showPlace];
     [self note:L(@"Saved") bad:NO];
+    if (_people) [self askPeople];
     return YES;
 }
 

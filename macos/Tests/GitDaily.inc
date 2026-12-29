@@ -651,8 +651,45 @@ static void TestGitFind(void) {
     CHECK(![MGGitFind find:@"line" name:nil in:P(@"git") git:nil most:5000 stop:nil found:^(NSArray *some) {} error:&error] && error);
 }
 
+static void TestGitBlame(void) {
+    NSString *f = @"git/blame", *file = @"git/blame/a b.txt";
+    MGGit *git = Repository(f);
+    NSString *root = git.place.root;
+    Write(file, @"one\ntwo\n");
+    Sh(f, @"add .");
+    RunGit(f, @[@"commit", @"-qm", @"Żółw: first"]);
+    NSString *first = [RunGit(f, @[@"rev-parse", @"HEAD"]) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet];
+    // Another person; a line with other spaces stays with the first one.
+    Write(file, @"one\n  two\n\tthree\nfour\n");
+    RunGit(f, @[@"-c", @"user.name=Ola Żak", @"-c", @"user.email=ola@example.com", @"commit", @"-qam", @"Second"]);
+    Write(file, @"zero\none\n  two\n\tthree\nfour");
+    NSString *path = [root stringByAppendingPathComponent:@"a b.txt"];
+    NSError *error;
+    MGGitBlame *b = [MGGitBlame of:path git:git error:&error];
+    CHECK(b.count == 5 && ![b commitOf:0] && ![b commitOf:5] && ![b commitOf:NSNotFound]);
+    EQUAL([b commitOf:1].identifier, first);
+    EQUAL([b commitOf:1].subject, @"Żółw: first");
+    CHECK([b commitOf:1] == [b commitOf:2] && [b commitOf:3] == [b commitOf:4] && [b commitOf:1].time > 1000000000);
+    EQUAL([b commitOf:3].author.precomposedStringWithCanonicalMapping, @"Ola Żak");
+    EQUAL([b commitOf:3].mail, @"ola@example.com");
+    // As it was in the past.
+    MGGitSpace.opens = ^MGGit *(NSString *r) { return git; };
+    b = [MGGitBlame of:[MGJoined([MGGitSpace pathOf:@"" in:root commit:first called:@"main"], @"a b.txt") copy] git:nil error:&error];
+    CHECK(b.count == 2 && [[b commitOf:1].identifier isEqualToString:first]);
+    MGGitSpace.opens = nil;
+    // What Git does not know.
+    Write(@"git/blame/new.txt", @"new\n");
+    CHECK(![MGGitBlame of:[root stringByAppendingPathComponent:@"new.txt"] git:git error:&error]);
+    EQUAL(error.localizedDescription, L(@"Git does not keep any version of this file yet."));
+    CHECK(![MGGitBlame of:P(@"git/elsewhere.txt") git:git error:&error] && error);
+    MGGit *empty = Repository(@"git/blame-empty");
+    (void)empty;
+    CHECK([MGGitBlame parse:[NSData data]].count == 0 && [MGGitBlame parse:[@"\tx\n\n\n000 1" dataUsingEncoding:NSUTF8StringEncoding]].count == 1);
+}
+
 static void TestGitDaily(void) {
     TestGitFind();
+    TestGitBlame();
     TestGitProjects();
     TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf(); TestGitSpace(); TestGitSpaceTraps();
 }

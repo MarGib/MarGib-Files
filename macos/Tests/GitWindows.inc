@@ -127,6 +127,7 @@ static void TestGitReasons(MGGitRepo *repo, NSWindow *w, NSString *code);
 static void TestGitHistory(void);
 static void TestGitProjects(NSString *blog);
 static void TestGitFind(NSString *shop);
+static void TestGitPeople(NSString *shop);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -306,6 +307,7 @@ static void TestGit(void) {
     UNTIL(app.left.repo && Row(app.left, @"about.html")->sign);
     TestGitHistory();
     TestGitFind(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
+    TestGitPeople(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
@@ -389,6 +391,73 @@ static void TestGitFind(NSString *shop) {
     UNTIL(Sheet());
     CHECK(!ButtonIn(Sheet(), @"Only files kept in Git") && !ButtonIn(Sheet(), @"Choose…"));
     Press(@"Close");
+}
+
+/// Who wrote the lines, in the window of a text.
+static void TestGitPeople(NSString *shop) {
+    [app.left go:shop];
+    UNTIL(Row(app.left, @"index.html") && app.left.repo);
+    Select(app.left, @[@"index.html"]);
+    CHECK([app canGit:@"gitPeople:"]);
+    Send(@"gitPeople:");
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"index.html")) && CodeIn(w).people);
+    MGCode *c = CodeIn(w);
+    NSUInteger lines = [c.text componentsSeparatedByString:@"\n"].count - 1;
+    CHECK(c.people.count == lines && [c.people commitOf:0].author.length);
+    NSButton *(^button)(void) = ^NSButton * {
+        for (NSTitlebarAccessoryViewController *t in w.titlebarAccessoryViewControllers) { id b = Find(t.view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [v.toolTip isEqualToString:@"Who Changed the Lines"]; }); if (b) return b; }
+        return nil;
+    };
+    CHECK([button() state] == NSControlStateValueOn);
+    NSView *side = [c valueForKey:@"numbersView"];
+    CGFloat wide = side.frame.size.width;
+    CHECK([[side performSelector:@selector(personAt:) withObject:0] containsString:[c.people commitOf:0].subject]);
+    // A new line belongs to nobody, and what is typed makes the column pale until it is saved.
+    [w.windowController performSelector:@selector(edit:) withObject:nil];
+    [c.view insertText:@"<!-- new -->\n" replacementRange:NSMakeRange(0, 0)];
+    CHECK(c.peopleAreOld && c.people.count == lines);
+    [w.windowController performSelector:@selector(saveDocument:) withObject:nil];
+    UNTIL(c.people.count == lines + 1);
+    CHECK(!c.peopleAreOld && ![c.people commitOf:0] && [c.people commitOf:1]);
+    ShotOf(w, @"git-people");
+    // Without numbers only the people.
+    c.numbers = NO;
+    [c layoutSubtreeIfNeeded];
+    CHECK(side.frame.size.width < wide && !side.hidden);
+    c.numbers = YES;
+    // A click goes to the commit.
+    [c layoutSubtreeIfNeeded];
+    CGFloat height = c.view.layoutManager.numberOfGlyphs ? [c.view.layoutManager lineFragmentRectForGlyphAtIndex:0 effectiveRange:NULL].size.height : 0;
+    NSPoint p = [side convertPoint:NSMakePoint(12, c.view.textContainerOrigin.y + height * 1.5) toView:nil];
+    NSString *wanted = [c.people commitOf:1].identifier;
+    [side mouseDown:[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:p modifierFlags:0 timestamp:0 windowNumber:w.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
+    MGGitWindow *g = [MGGitWindow windowOf:app.left.repo];
+    CHECK(g && g.page == MGGitPageHistory);
+    UNTIL([[[g valueForKey:@"history"] valueForKeyPath:@"shown.identifier"] isEqual:wanted]);
+    [g.window performClose:nil];
+    [button() performClick:nil];
+    CHECK(!c.people && [button() state] == NSControlStateValueOff);
+    [w close];
+    GitIn(shop, @"checkout -q -- index.html");
+    // A new file has nobody, and a folder outside has no such button.
+    Put(shop, @"fresh.txt", @"x\n");
+    [MGEditor openPeople:P(shop, @"fresh.txt") failed:nil];
+    UNTIL((w = WindowTitled(@"fresh.txt")) && [[[w.windowController valueForKey:@"note"] stringValue] isEqualToString:@"Git does not keep any version of this file yet."]);
+    [w close];
+    [NSFileManager.defaultManager removeItemAtPath:P(shop, @"fresh.txt") error:nil];
+    // The same for a version from the past.
+    NSString *first = [[GitIn(shop, @"rev-list --max-parents=0 HEAD") componentsSeparatedByString:@"\n"] firstObject];
+    [app.left go:[MGGitSpace pathOf:@"" in:app.left.repo.place.root commit:first called:nil]];
+    UNTIL([MGGitSpace at:app.left.path] && Row(app.left, @"index.html"));
+    Select(app.left, @[@"index.html"]);
+    CHECK([app canGit:@"gitPeople:"]);
+    Send(@"gitPeople:");
+    UNTIL((w = WindowTitled(@"index.html")) && CodeIn(w).people);
+    CHECK([[CodeIn(w).people commitOf:0].identifier isEqualToString:first]);
+    [w close];
+    [app.left go:shop];
+    UNTIL(app.left.repo);
 }
 
 /// "My Projects" in the sidebar.

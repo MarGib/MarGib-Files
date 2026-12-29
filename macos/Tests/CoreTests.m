@@ -1,5 +1,6 @@
 // Tests of everything below the interface. They work only inside a fresh temporary folder.
 //   ./build.sh test
+#import "MGGitBlame.h"
 #import "MGGitSpace.h"
 #import "MGDiff.h"
 #import "MGArchive.h"

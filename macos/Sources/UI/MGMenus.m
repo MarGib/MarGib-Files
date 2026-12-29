@@ -1,4 +1,5 @@
 #import "MGEditor.h"
+#import "MGGitSpace.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
@@ -52,7 +53,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
         @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
-        @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
+        @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
         @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
     return all[action];
@@ -262,6 +263,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Changes and Commit…"), @"gitWindow:", @"g", Cmd);
     Add(m, L(@"What Changed in This File"), @"gitDiff:", @"e", Cmd);
     Add(m, L(@"History of This Folder"), @"gitHistory:", @"j", Cmd);
+    Add(m, L(@"Who Changed the Lines"), @"gitPeople:", @"", 0);
     Add(m, L(@"This Folder from the Past…"), @"gitPast:", @"", 0);
     Add(m, L(@"Show Only Changed Files"), @"gitOnlyChanged:", @"", 0);
     Line(m);
@@ -342,10 +344,12 @@ static void AddTags(NSMenu *menu) {
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);
-        if (panel.repo) {
+        if (panel.repo || [MGGitSpace at:panel.path]) {
             NSMenu *git = Group(m, @"Git", @"arrow.triangle.branch");
             Add(git, L(@"What Changed in This File"), @"gitDiff:", @"", 0);
             Add(git, L(@"History of This Folder"), @"gitHistory:", @"", 0);
+            Add(git, L(@"Who Changed the Lines"), @"gitPeople:", @"", 0);
+            Add(git, L(@"This Folder from the Past…"), @"gitPast:", @"", 0);
             Add(git, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
             Line(git);
             Add(git, L(@"Restore Last Version…"), @"gitRestore:", @"", 0);

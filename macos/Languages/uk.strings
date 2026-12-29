@@ -1289,3 +1289,6 @@
 "First %lu results. Search for more words or in a smaller folder." = "Перші результати: %lu. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
 "Only files kept in Git" = "Лише файли в Git";
 "In the files of this version" = "У файлах цієї версії";
+"Git does not keep any version of this file yet." = "Git ще не зберігає жодної версії цього файлу.";
+"Who Changed the Lines" = "Хто змінив рядки";
+"Not committed yet" = "Ще не закомічено";
