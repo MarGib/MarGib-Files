@@ -300,7 +300,7 @@ Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `
 - Bestanden die wachtwoorden of sleutels kunnen bevatten en heel grote bestanden zijn niet aangevinkt en vermelden waarom. [Ignore] zet zo’n bestand in `.gitignore`. Klik met rechts op een bestand om alles met dezelfde extensie te negeren.
 - Heeft een bestand wijzigingen op meer plaatsen, dan heeft elk deel een vakje in de vergelijking. Alleen de aangevinkte worden vastgelegd, en het bestand op de schijf blijft zoals het is. [Correct the last commit] wijzigt de beschrijving en voegt de aangevinkte bestanden toe, zolang die commit niet op de server staat.
 - Het Git-venster noteert de toestand vóór elke bewerking. `Ctrl+Z` of [Undo] onder in het venster maakt de laatste ongedaan, ook na opnieuw starten, zolang die niet op de server staat. Je bestanden gaan niet verloren. Programma’s die alles in de repository tonen, laten één item meer zien, `refs/margib/undo`; het wordt nooit verzonden.
-- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Break Off and Return] brengt de toestand van ervoor terug.
+- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Abort and Return] brengt de toestand van ervoor terug.
 - [Put in Order] boven de geschiedenis wijzigt de volgorde, de beschrijvingen en het aantal commits die nog niet verzonden zijn. Voor die op de server is er [Revert Safely…]: dat maakt een nieuwe commit die de wijzigingen terugdraait.
 - **De opdrachtregel van Git** staat onder in het Git-venster (`Ctrl+L`). `Tab` neemt een suggestie over, `↑` gaat terug naar eerdere opdrachten. Vóór een opdracht waardoor iets verloren gaat, toont de app wat precies. Hier werkt alleen Git; pipes en andere programma’s horen in de Terminal.
 | `Ctrl+1` `Ctrl+2` | Wijzigingen of geschiedenis
@@ -314,7 +314,7 @@ Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `
 - Een commit blijft op je computer tot je hem verstuurt. Bestanden met mogelijk een wachtwoord of sleutel zijn niet aangevinkt.
 - Sommige repository’s voeren eigen programma’s uit. De app vraagt dit eerst: [Do you trust this repository?] Je kunt het vertrouwen intrekken in de instellingen.
 - Ontbreekt Git, dan toont het pad [Install Git]. Eén klik installeert het.
-- De app gebruikt de Git van het systeem en ziet je wachtwoord nooit. Laat GitHub Git niet binnen, kies dan [Log In with the Browser].
+- De app gebruikt de Git van het systeem en ziet je wachtwoord nooit. Laat GitHub Git niet binnen, kies dan [Sign In with the Browser].
 - Met een SSH-sleutel begint het adres van de repository met `git@github.com:`. Typ in de Terminal om het te wijzigen: `git remote set-url origin git@github.com:name/repository.git`
 > Schakelaars in {settings:}: [Show Git in folders] en [Files that Git ignores are pale].
 

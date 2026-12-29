@@ -18,6 +18,8 @@
 "A second one on another disk protects you when this disk breaks." = "Outra em outro disco protege você se este estragar.";
 "a typed command|undo" = "comando digitado";
 "A version from the past can only be read." = "Uma versão do passado só pode ser lida.";
+"Abort" = "Interromper";
+"Abort and Return" = "Interromper e voltar";
 "about {0} h {1} min" = "cerca de {0} h {1} min";
 "about {0} min" = "cerca de {0} min";
 "Add" = "Adicionar";
@@ -103,8 +105,6 @@
 "Branches" = "Ramos";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Entre estes commits há mesclagens de branches que se perderiam. Use Mesclar.";
 "Branches:" = "Ramos:";
-"Break Off" = "Interromper";
-"Break Off and Return" = "Interromper e voltar";
 "Bring Back" = "Trazer de volta";
 "bring back files as they were|git" = "restaurar arquivos";
 "Bring Them" = "Baixar";
@@ -548,6 +548,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Se o telefone sincroniza as fotos, por exemplo com o OneDrive, elas também podem sumir de lá. A cópia no disco fica.";
 "Ignore" = "Ignorar";
 "Ignore All {0}" = "Ignorar todos os {0}";
+"Ignore Spaces" = "Ignorar espaços";
 "ignored" = "ignorado";
 "In a table with the largest ones at the top" = "Em uma tabela, com os maiores no topo";
 "In Selection Only" = "Somente na seleção";
@@ -635,7 +636,6 @@
 "list, create or delete branches|git" = "listar, criar ou excluir ramos";
 "Location" = "Local";
 "Log In to GitHub…" = "Entrar no GitHub…";
-"Log In with the Browser" = "Entrar pelo navegador";
 "Logging in did not work." = "Não foi possível entrar.";
 "look at a version without a branch|git" = "ver uma versão sem ramo";
 "Look for new versions by itself" = "Buscar novas versões sozinho";
@@ -714,7 +714,7 @@
 "Name:" = "Nome:";
 "Network|menu" = "Rede";
 "New Branch" = "Novo ramo";
-"New Branch Here…" = "Novo ramo daqui…";
+"New Branch from Here…" = "Novo ramo daqui…";
 "New Branch…" = "Novo ramo…";
 "New file" = "Novo arquivo";
 "New File…" = "Novo Arquivo…";
@@ -1095,10 +1095,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Exibidos: {0}, Esc limpa o filtro · {1}";
 "Side by Side" = "Lado a lado";
 "Sidebar" = "Barra lateral";
+"Sign In with the Browser" = "Entrar pelo navegador";
 "Size" = "Tamanho";
 "Size of one part in MB:" = "Tamanho de cada parte em MB:";
 "Skip" = "Pular";
-"Skip Spaces" = "Ignorar espaços";
 "Skip these" = "Pular estes";
 "Skip verification" = "Pular a verificação";
 "Skipped, because it leads out of the folder: {0}" = "Ignorado, porque leva para fora da pasta: {0}";

@@ -300,7 +300,7 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 - Files that may hold passwords or keys, and very large ones, are not ticked and say why. [Ignore] writes such a file into `.gitignore`. Right-click a file to ignore all with the same ending.
 - When a file has changes in several places, each part has a box in the comparison. Only the checked ones are committed, and the file on the disk stays as it is. [Correct the last commit] changes its description and adds the files you tick, as long as it is not on the server.
 - The Git window writes down the state before each operation. `Ctrl+Z` or [Undo] below the window takes the last one back, also after a restart, as long as it is not on the server. Your files are not lost. Programs that show everything in the repository show one more entry, `refs/margib/undo`; it is never sent.
-- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Break Off and Return] brings back the state before.
+- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Abort and Return] brings back the state before.
 - [Put in Order] above the history changes the order, the descriptions and the number of commits that are not sent yet. For those on the server there is [Revert Safely…]: it makes a new commit that takes the changes back.
 - **The command line of Git** is at the bottom of the Git window (`Ctrl+L`). `Tab` takes a suggestion, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. It runs only Git; pipes and other programs belong in the Terminal.
 | `Ctrl+1` `Ctrl+2` | Changes, or history
@@ -314,7 +314,7 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 - A commit stays on your computer until you push it. Files that may hold a password or a key are not ticked.
 - Some repositories run programs of their own. The app asks about them first: [Do you trust this repository?] You can take your trust back in the settings.
 - If Git is missing, the path shows [Install Git]. One click installs it.
-- The app uses the Git of the system and never sees your password. When GitHub does not let Git in, choose [Log In with the Browser].
+- The app uses the Git of the system and never sees your password. When GitHub does not let Git in, choose [Sign In with the Browser].
 - With an SSH key the address of the repository begins with `git@github.com:`. To change it, type in the Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Switches in {settings:}: [Show Git in folders] and [Files that Git ignores are pale].
 

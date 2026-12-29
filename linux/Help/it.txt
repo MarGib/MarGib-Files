@@ -300,7 +300,7 @@ Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, p
 - I file che possono contenere password o chiavi, e quelli molto grandi, non sono selezionati e dicono perché. [Ignore] scrive il file in `.gitignore`. Fai clic destro su un file per ignorare tutti quelli con la stessa estensione.
 - Quando un file ha modifiche in più punti, ogni parte ha una casella nel confronto. Vengono registrate solo quelle selezionate e il file sul disco resta com’è. [Correct the last commit] cambia la sua descrizione e aggiunge i file selezionati, finché non è sul server.
 - La finestra Git annota lo stato prima di ogni operazione. `Ctrl+Z` o [Undo] in basso nella finestra annulla l’ultima, anche dopo un riavvio, finché non è sul server. I tuoi file non vanno persi. I programmi che mostrano tutto il repository mostrano una voce in più, `refs/margib/undo`; non viene mai inviata.
-- **Unire**: fai clic destro su un ramo e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
+- **Unire**: fai clic destro su un ramo e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Abort and Return] riporta allo stato di prima.
 - [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
 - **La riga di comando di Git** è in fondo alla finestra Git (`Ctrl+L`). `Tab` accetta un suggerimento, `↑` richiama i comandi precedenti. Prima di un comando che farebbe perdere qualcosa, l’app mostra che cosa esattamente. Qui funziona solo Git; pipe e altri programmi vanno nel Terminale.
 | `Ctrl+1` `Ctrl+2` | Modifiche o cronologia
@@ -314,7 +314,7 @@ Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, p
 - Un commit resta sul tuo computer finché non lo invii. I file che possono contenere una password o una chiave non sono selezionati.
 - Alcuni repository eseguono programmi propri. L’app prima chiede: [Do you trust this repository?] Puoi revocare la fiducia nelle impostazioni.
 - Se Git manca, il percorso mostra [Install Git]. Un clic lo installa.
-- L’app usa il Git del sistema e non vede mai la tua password. Se GitHub non dà accesso a Git, scegli [Log In with the Browser].
+- L’app usa il Git del sistema e non vede mai la tua password. Se GitHub non dà accesso a Git, scegli [Sign In with the Browser].
 - Con una chiave SSH l’indirizzo del repository comincia con `git@github.com:`. Per cambiarlo scrivi nel Terminale: `git remote set-url origin git@github.com:name/repository.git`
 > Opzioni in {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
 

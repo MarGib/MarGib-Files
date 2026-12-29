@@ -300,7 +300,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 - Soubory, které mohou obsahovat hesla nebo klíče, a velmi velké soubory nejsou zaškrtnuté a uvádějí proč. [Ignore] zapíše takový soubor do `.gitignore`. Pravým tlačítkem na souboru lze ignorovat všechny se stejnou příponou.
 - Když má soubor změny na více místech, má každá část v porovnání zaškrtávací políčko. Zapíšou se jen zaškrtnuté a soubor na disku zůstane, jak je. [Correct the last commit] změní jeho popis a přidá zaškrtnuté soubory, dokud není na serveru.
 - Okno Git si zapisuje stav před každou operací. `Ctrl+Z` nebo [Undo] dole v okně vrátí poslední z nich, i po restartu, dokud není na serveru. Vaše soubory se neztratí. Programy, které ukazují vše v repozitáři, ukážou o jednu položku víc, `refs/margib/undo`; nikdy se neodesílá.
-- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
+- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Abort and Return] vrátí předchozí stav.
 - [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
 - **Příkazový řádek Gitu** je dole v okně Git (`Ctrl+L`). `Tab` přijme návrh, `↑` se vrací k dřívějším příkazům. Před příkazem, kterým by se něco ztratilo, program ukáže, co přesně. Funguje tu jen Git; roury a jiné programy patří do Terminálu.
 | `Ctrl+1` `Ctrl+2` | Změny, nebo historie
@@ -314,7 +314,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 - Commit zůstane ve vašem počítači, dokud ho neodešlete. Soubory, které mohou obsahovat heslo nebo klíč, nejsou zaškrtnuté.
 - Některá úložiště spouštějí vlastní programy. Aplikace se nejdříve zeptá: [Do you trust this repository?] Důvěru můžete odebrat v nastavení.
 - Když Git chybí, u cesty je [Install Git]. Jedno kliknutí ho nainstaluje.
-- Aplikace používá Git systému a vaše heslo nikdy nevidí. Když GitHub Git nepustí, zvolte [Log In with the Browser].
+- Aplikace používá Git systému a vaše heslo nikdy nevidí. Když GitHub Git nepustí, zvolte [Sign In with the Browser].
 - S klíčem SSH začíná adresa úložiště na `git@github.com:`. Změníte ji v Terminálu příkazem: `git remote set-url origin git@github.com:name/repository.git`
 > Přepínače v {settings:}: [Show Git in folders] a [Files that Git ignores are pale].
 
