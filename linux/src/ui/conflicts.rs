@@ -42,7 +42,10 @@ fn row(c: &Conflict, folder: &Path, n: usize) -> (Vec<String>, &'static str) {
     let age = c.age();
     let cell = |time, size, is_folder: bool, newer| {
         let size = if is_folder { t("Folder").to_string() } else { size_text(size) };
-        let mark = if age == Ordering::Equal {
+        // The dates decide nothing between a file and a folder
+        let mark = if c.is_mixed() {
+            return format!("{}  {size}", date_text(time));
+        } else if age == Ordering::Equal {
             "same date"
         } else if age == newer {
             "Newer"
@@ -52,7 +55,7 @@ fn row(c: &Conflict, folder: &Path, n: usize) -> (Vec<String>, &'static str) {
         format!("{}  {size} · {}", date_text(time), t(mark).to_lowercase())
     };
     let texts = vec![name, cell(c.from_time, c.from_size, c.from_folder, Ordering::Greater), cell(c.to_time, c.to_size, c.to_folder, Ordering::Less)];
-    let kind = match (age, n % 2) {
+    let kind = match (if c.is_mixed() { Ordering::Equal } else { age }, n % 2) {
         (Ordering::Greater, 0) => "arrives even",
         (Ordering::Greater, _) => "arrives odd",
         (Ordering::Less, 0) => "stays even",
@@ -182,8 +185,16 @@ impl App {
                 gdk::Key::Return | gdk::Key::KP_Enter if !GtkWindowExt::focus(&window).is_some_and(|w| w.is::<gtk::Button>()) => window.emit_activate_default(),
                 gdk::Key::F3 => {
                     if let Some(app) = app.upgrade() {
-                        // The other window has to get the keys and the mouse
-                        window.set_modal(false);
+                        // The other window has to get the keys and the mouse, and when it closes this one goes on
+                        if window.is_modal() {
+                            window.set_modal(false);
+                            let own = window.downgrade();
+                            app.window.connect_is_active_notify(move |main| {
+                                if let Some(window) = own.upgrade().filter(|w| main.is_active() && w.is_visible()) {
+                                    window.present();
+                                }
+                            });
+                        }
                         app.show_both(&all[row]);
                     }
                 }

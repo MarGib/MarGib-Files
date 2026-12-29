@@ -192,7 +192,7 @@ progressbar.work progress { background: @good; }
 .rows columnview listview > row.changed:selected, .rows columnview listview > row.left:selected, .rows columnview listview > row.right:selected { font-weight: 700; }
 .rows columnview listview > row.arrives > cell:nth-child(3) label, .rows columnview listview > row.stays > cell:nth-child(4) label { color: @good; font-weight: 600; }
 .rows columnview listview > row.arrives:selected > cell:nth-child(3) label, .rows columnview listview > row.stays:selected > cell:nth-child(4) label { color: @selection_text; }
-.rows .choice { padding: 1px 10px; min-height: 0; font-size: 12px; }
+.rows .choice, .rows row:selected .choice { padding: 0 10px; min-height: 0; font-size: 12px; background: @input; border: 1px solid @control; border-radius: 6px; color: @text; }
 .code columnview { font-family: monospace; font-size: 12px; }
 .code columnview listview > row > cell { padding: 1px 6px; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
