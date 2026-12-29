@@ -672,6 +672,7 @@
 "The server does not answer. Check the address, the port and the network." = "Il server non risponde. Controlla indirizzo, porta e rete.";
 "The system could not install the new version." = "Il sistema non è riuscito a installare la nuova versione.";
 "The system did not give permission to install the new version." = "Il sistema non ha autorizzato l’installazione della nuova versione.";
+"The system does not tell which folders of this server are links, so nothing was done." = "Il sistema non indica quali cartelle di questo server sono collegamenti, quindi non è stato fatto nulla.";
 "The system has no codec for it: {0}." = "Nel sistema manca il codec necessario: {0}.";
 "The system is installing something else now. Try again in a moment." = "Il sistema sta installando altro. Riprova tra poco.";
 "The window goes on by itself, there is nothing to click." = "La finestra prosegue da sola, non serve cliccare nulla.";
@@ -701,6 +702,7 @@
 "This is not a ZIP archive." = "Questo non è un archivio ZIP.";
 "This is the only copy that the program knows about." = "Questa è l’unica copia che il programma conosce.";
 "This name is already there." = "Questo nome esiste già.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Questo server non distingue i collegamenti dalle cartelle. Se all’interno c’è un collegamento a un’altra cartella, verranno eliminati anche i file di quella cartella.";
 "This text is not correct." = "Questo testo contiene un errore.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Funziona solo con i file sul computer. Copiali prima dal telefono (F5).";
 "This year" = "Quest’anno";

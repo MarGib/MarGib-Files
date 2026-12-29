@@ -3,7 +3,7 @@
 use crate::disks::{is_built_in, is_near};
 use crate::folder::entries;
 use crate::names::exists;
-use crate::{Cancel, Error, Result, fail};
+use crate::{Cancel, Error, Result, fail, links};
 use rustix::fs::{Advice, AtFlags, CWD, Dir, FileType, Mode, OFlags, RenameFlags, Timespec, Timestamps, XattrFlags};
 use rustix::io::Errno;
 use std::collections::HashSet;
@@ -172,11 +172,7 @@ pub struct Copy {
 pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
     let info = from.symlink_metadata()?;
     if info.is_symlink() {
-        let target = std::fs::read_link(from)?;
-        if how.replace {
-            let _ = std::fs::remove_file(to);
-        }
-        return Ok(std::os::unix::fs::symlink(target, to)?);
+        return copy_link(from, &std::fs::read_link(from)?, to, how, false);
     }
     if !info.is_file() {
         return Err(Errno::OPNOTSUPP.into());
@@ -227,10 +223,19 @@ fn fill(from: &Path, source: &mut File, mut target: File, to: &Path, info: &std:
     Ok(())
 }
 
+/// Puts the same link in another place. One that is moved from a server is deleted there afterwards.
+pub fn copy_link(from: &Path, target: &Path, to: &Path, how: Copy, moves: bool) -> Result<()> {
+    if how.replace {
+        let _ = std::fs::remove_file(to);
+    }
+    links::make(target, to)?;
+    if moves { delete(from, &Cancel::default()) } else { Ok(()) }
+}
+
 /// To another disk: the original is deleted only after the copy was written there and compared with it.
 pub fn move_to_other_disk(from: &Path, to: &Path, replace: bool, cancel: &Cancel, progress: Progress) -> Result<()> {
     copy_file(from, to, Copy { replace, verify: true }, cancel, progress)?;
-    Ok(std::fs::remove_file(from)?)
+    delete(from, cancel)
 }
 
 /// A new name on the same disk; never replaces anything. See [`is_other_disk`].
@@ -253,6 +258,9 @@ pub fn make_empty_file(path: &Path) -> Result<()> {
 
 /// Deletes for good. A link is removed itself, never what it points to.
 pub fn delete(path: &Path, cancel: &Cancel) -> Result<()> {
+    if links::delete(path, cancel)? {
+        return Ok(());
+    }
     let is_folder = path.symlink_metadata()?.is_dir();
     let name = CString::new(path.as_os_str().as_bytes()).map_err(|_| Errno::INVAL)?;
     delete_entry(CWD, &name, is_folder, cancel)

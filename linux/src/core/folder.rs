@@ -5,7 +5,7 @@ use crate::place::{self, Place};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
-use crate::{Cancel, Error, Result};
+use crate::{Cancel, Error, Result, links};
 use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags, Statx, StatxFlags, statx};
 use std::borrow::Cow;
 use std::cmp::Ordering;
@@ -477,7 +477,7 @@ impl Folder {
                     continue;
                 }
             };
-            let names: Vec<_> = entries(&mut dir).flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
+            let names: Vec<_> = links::inside(&path.join(&at), &mut dir).into_iter().flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
             let Ok(fd) = dir.fd() else { continue };
             for (name, kind) in names {
                 if cancel.is_set() || list.items.len() > LIST_LIMIT {
