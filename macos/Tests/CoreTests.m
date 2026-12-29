@@ -334,6 +334,12 @@ static void TestLinksAndItself(void) {
                         for (MGStep *s in job.action.steps) CHECK(s->kind != MGStepTrashed && s->kind != MGStepMoved, @"%@ %@", what, way);
                     }
                 }
+                // A link onto the file that it leads to.
+                Write(out(@"own/file.txt"), @"only one"); link(out(@"own/file.txt"), in(@"file.txt"));
+                MGJob *onto = Transfer(@[in(@"file.txt")], out(@"own"), move.boolValue, conflict.integerValue);
+                CHECK([Read(out(@"own/file.txt")) isEqual:@"only one"], @"%@", what);
+                for (MGStep *s in onto.action.steps) CHECK(s->kind != MGStepTrashed, @"%@", what);
+                unlink(P(in(@"file.txt")).fileSystemRepresentation);
                 // 5. Empty files have no place on some disks, and must not be taken for one another.
                 Write(in(@"empty.txt"), @""); Write(out(@"other/empty.txt"), @""); Write(out(@"empties/one.txt"), @""); Write(out(@"empties/deeper/one.txt"), @"");
                 Transfer(@[out(@"empties/one.txt")], out(@"empties/deeper"), move.boolValue, conflict.integerValue);

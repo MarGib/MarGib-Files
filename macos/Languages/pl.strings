@@ -1249,3 +1249,5 @@
 "Folders" = "Foldery";
 "Try Again" = "Spróbuj ponownie";
 "%@ may be a link to another folder, so nothing in it was touched." = "Folder %@ może być łączem do innego folderu, dlatego nic w nim nie zostało ruszone.";
+"Move: %@?" = "Przenieść: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Na dysku sieciowym dowiązanie może wyglądać jak folder. Wtedy znikną też pliki, do których ono prowadzi.";

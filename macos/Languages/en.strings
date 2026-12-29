@@ -1249,3 +1249,5 @@
 "Folders" = "Folders";
 "Try Again" = "Try Again";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ may be a link to another folder, so nothing in it was touched.";
+"Move: %@?" = "Move: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too.";

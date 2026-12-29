@@ -1249,3 +1249,5 @@
 "Folders" = "Dossiers";
 "Try Again" = "Réessayer";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ est peut-être un lien vers un autre dossier : son contenu n’a pas été touché.";
+"Move: %@?" = "Déplacer : %@ ?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Sur un disque réseau, un lien peut ressembler à un dossier. Les fichiers vers lesquels il mène disparaissent alors aussi.";

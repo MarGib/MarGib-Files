@@ -1249,3 +1249,5 @@
 "Folders" = "Složky";
 "Try Again" = "Zkusit znovu";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ může být odkaz na jinou složku, proto se jejího obsahu nic nedotklo.";
+"Move: %@?" = "Přesunout: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Na síťovém disku může odkaz vypadat jako složka. Pak zmizí i soubory, na které vede.";

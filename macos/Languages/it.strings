@@ -1249,3 +1249,5 @@
 "Folders" = "Cartelle";
 "Try Again" = "Riprova";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ potrebbe essere un collegamento a un’altra cartella, quindi il contenuto non è stato toccato.";
+"Move: %@?" = "Spostare: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Su un disco di rete un collegamento può sembrare una cartella. In quel caso spariscono anche i file a cui porta.";

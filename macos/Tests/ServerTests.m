@@ -1,5 +1,6 @@
 // Tests of servers. Never a real one: the sshd of macOS on this Mac, with keys, settings and folders of the test's own.
 //   ./build.sh test-servers
+#import <sys/time.h>
 #import "MGCarry.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
@@ -559,6 +560,43 @@ static void TestCarrying(int port, int other) {
     [space.server disconnect];
 }
 
+/// One folder reached in two ways: over a link, by two connections, and as a folder of this Mac. Moving something onto itself loses
+/// nothing, whatever was answered about names that are taken.
+static void TestOntoItself(int port, int other) {
+    MGServer.ask = ^(MGServer *s, MGQuestion *q) { Yes(q); };
+    MGServerSpace *one = [MGServerSpace of:[MGServer of:SiteOf(port)]], *two = [MGServerSpace of:[MGServer of:SiteOf(other)]];
+    NSString *top = In(root, @"twice"), *real = In(top, @"real"), *alias = In(top, @"alias"), *far = In(top, @"far");
+    Folder(top); symlink("real", alias.fileSystemRepresentation);
+    NSArray<NSArray<NSString *> *> *ways = @[@[[one outside:alias], [one outside:real]], @[[one outside:real], [one outside:alias]], @[[one outside:real], [two outside:real]],
+                                             @[[one outside:real], real], @[real, [one outside:real]], @[[one outside:alias], real]];
+    for (NSArray<NSString *> *way in ways) for (NSNumber *c in @[@(MGConflictSkip), @(MGConflictReplace), @(MGConflictReplaceOlder), @(MGConflictKeepBoth)]) for (NSNumber *move in @[@YES, @NO]) {
+        Gone(real);
+        Folder(In(real, @"tree/empty")); Put(In(real, @"file.txt"), @"only one"); Put(In(real, @"tree/deep.txt"), @"deep"); Folder(In(real, @"bare"));
+        MGJob *job = Go(@[In(way[0], @"file.txt"), In(way[0], @"tree"), In(way[0], @"bare")], way[1], c.integerValue, move.boolValue);
+        NSString *what = [NSString stringWithFormat:@"%@ -> %@, %@, move %@: %@ %@", way[0], way[1], c, move, job.detail, Tree(real).allKeys];
+        CHECK([Text(In(real, @"file.txt")) isEqualToString:@"only one"] && [Text(In(real, @"tree/deep.txt")) isEqualToString:@"deep"], "%@", what);
+        CHECK([MGFileOps isFolder:In(real, @"tree/empty")] && [MGFileOps isFolder:In(real, @"bare")], "%@", what);
+        if (move.boolValue) CHECK(Tree(real).count == 5, "%@", what);
+        for (NSString *f in Tree(real)) CHECK(![f containsString:@".mg-"], "%@", what);
+    }
+    // A link onto the file that it leads to, and the file onto the link.
+    for (NSArray<NSString *> *way in @[@[[one outside:far], [one outside:real]], @[[one outside:far], [two outside:real]], @[[one outside:far], real], @[far, [one outside:real]], @[far, real]]) for (NSNumber *move in @[@YES, @NO]) {
+        Gone(real); Gone(far); Folder(real); Folder(far);
+        Put(In(real, @"file.txt"), @"only one");
+        symlink("../real/file.txt", In(far, @"file.txt").fileSystemRepresentation);
+        MGJob *job = Go(@[In(way[0], @"file.txt")], way[1], MGConflictReplace, move.boolValue);
+        CHECK([Text(In(real, @"file.txt")) isEqualToString:@"only one"], "%@ -> %@, move %@: %@", way[0], way[1], move, job.detail);
+        for (MGStep *s in job.action.steps) CHECK(![way[0] isEqualToString:far] || ![way[1] isEqualToString:real] || s->kind != MGStepTrashed, "%@", job.detail);
+    }
+    // Two folders that only look the same are two.
+    Gone(real); Gone(far); Folder(In(real, @"sub")); Folder(In(far, @"sub"));
+    for (NSString *f in @[real, far]) { Put(In(f, @"file.txt"), @"alike"); Put(In(f, @"sub/x"), @"alike"); }
+    for (NSString *f in @[@"file.txt", @"sub/x"]) for (NSString *side in @[real, far]) utimes(In(side, f).fileSystemRepresentation, (struct timeval[2]){ { 1700000000, 0 }, { 1700000000, 0 } });
+    MGJob *job = Go(@[In([one outside:far], @"file.txt"), In([one outside:far], @"sub")], [one outside:real], MGConflictReplace, YES);
+    CHECK(!job.errorCount && !Tree(far).count && [Text(In(real, @"sub/x")) isEqualToString:@"alike"], "%@ %@", job.detail, Tree(far));
+    [one.server disconnect]; [two.server disconnect];
+}
+
 int main(int count, const char **arguments) {
     int status;
     if (MGSshHelper(count, arguments, &status)) return status;
@@ -571,7 +609,7 @@ int main(int count, const char **arguments) {
             Run(@[@"/usr/bin/ssh-keygen", @"-q", @"-t", @"ed25519", @"-N", k[1], @"-f", In(root, k[0])]);
         Put(In(root, @"allowed"), [Text(In(root, @"user.pub")) stringByAppendingString:Text(In(root, @"locked.pub"))]);
         int port = Serve(@"host"), other = Serve(@"host2");
-        if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestCarrying(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
+        if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestOntoItself(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         TestPrompts(arguments[1]);
         TestSigningIn(port, other);
         TestPasswords();
@@ -583,6 +621,7 @@ int main(int count, const char **arguments) {
         [s close];
         Cut();
         TestCarrying(port, other);
+        TestOntoItself(port, other);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d server checks, %d failed\n", checks, failures);
