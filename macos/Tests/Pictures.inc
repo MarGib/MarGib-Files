@@ -193,6 +193,8 @@ static void ServerShot(void) {
 static void WindowShots(NSString *theme);
 static void CompareShots(void);
 
+static void GitShots(void);
+
 static void TakeScreenshots(void) {
     LookLikeDemo();
     LookActive();
@@ -202,6 +204,7 @@ static void TakeScreenshots(void) {
     [d setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) {   // only the pictures of servers
         DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot();
@@ -569,6 +572,36 @@ static void ServersHelpShot(void) {
     HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
     CloseSheet();
 }
+/// A folder of a repository, its changes, its history and a conflict.
+static void GitShots(void) {
+    NSWindow *w = DemoGit();
+    ShotOf(w, @"30-git-changes");
+    [w close];
+    [app.left go:P(home, @"Sites/blog")];
+    UNTIL([app.left.path hasSuffix:@"blog"] && Row(app.left, @"index.html") && Row(app.left, @"index.html")->sign);
+    Select(app.left, @[@"index.html"]);
+    Wait(0.5);
+    Shot(@"29-git-folder");
+    NSString *shop = P(home, @"Sites/shop");
+    if (!Exists(shop)) MakeHistory(shop.stringByDeletingLastPathComponent);
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:shop]];
+    [repo refresh:nil];
+    UNTIL(repo.status);
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageHistory path:nil];
+    [git.window setContentSize:NSMakeSize(1160, 640)];
+    UNTIL(git.history.list.count > 5);
+    git.history.list.selected = 3;
+    git.history.list.chosen();
+    Wait(1);
+    ShotOf(git.window, @"31-git-history");
+    [git.window close];
+    w = DemoConflict();
+    ShotOf(w, @"32-git-conflict");
+    [w close];
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+}
+
 static void ConflictHelpShot(void) {
     NSWindow *w = DemoConflict();
     HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
