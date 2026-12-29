@@ -19,6 +19,8 @@
 "a typed command|undo" = "입력한 명령";
 "A version from the past can only be read." = "과거 버전은 읽기만 할 수 있습니다.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "파일 .z01, .z02로 나뉜 ZIP 압축 파일은 열 수 없습니다. 먼저 만든 프로그램으로 합치세요.";
+"Abort" = "중단";
+"Abort and Return" = "중단하고 되돌리기";
 "about {0} h {1} min" = "약 {0}시간 {1}분";
 "about {0} min" = "약 {0}분";
 "Add" = "추가";
@@ -105,8 +107,6 @@
 "Branches" = "브랜치";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "이 커밋들 중에 브랜치 병합이 있어 사라지게 됩니다. 병합을 사용하세요.";
 "Branches:" = "브랜치:";
-"Break Off" = "중단";
-"Break Off and Return" = "중단하고 되돌리기";
 "Bring Back" = "되돌려 놓기";
 "bring back files as they were|git" = "파일을 이전 상태로 되돌리기";
 "Bring Them" = "가져오기";
@@ -558,6 +558,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "휴대전화가 OneDrive 등으로 사진을 동기화한다면 그곳에서도 사진이 사라질 수 있습니다. 디스크의 사본은 그대로 남습니다.";
 "Ignore" = "무시";
 "Ignore All {0}" = "모든 {0} 무시";
+"Ignore Spaces" = "공백 무시";
 "ignored" = "무시됨";
 "In a table with the largest ones at the top" = "큰 파일이 맨 위에 오는 표에서";
 "In Selection Only" = "선택 영역에서만";
@@ -646,7 +647,6 @@
 "list, create or delete branches|git" = "브랜치 보기, 만들기, 삭제";
 "Location" = "위치";
 "Log In to GitHub…" = "GitHub에 로그인…";
-"Log In with the Browser" = "브라우저로 로그인";
 "Logging in did not work." = "로그인하지 못했습니다.";
 "look at a version without a branch|git" = "브랜치 없이 버전 보기";
 "Look for new versions by itself" = "새 버전 자동 확인";
@@ -725,7 +725,7 @@
 "Name:" = "이름:";
 "Network|menu" = "네트워크";
 "New Branch" = "새 브랜치";
-"New Branch Here…" = "여기에서 새 브랜치…";
+"New Branch from Here…" = "여기에서 새 브랜치…";
 "New Branch…" = "새 브랜치…";
 "New file" = "새 파일";
 "New File…" = "새 파일…";
@@ -1115,10 +1115,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "표시됨: {0}, Esc로 필터 지우기 · {1}";
 "Side by Side" = "나란히 보기";
 "Sidebar" = "사이드바";
+"Sign In with the Browser" = "브라우저로 로그인";
 "Size" = "크기";
 "Size of one part in MB:" = "조각 하나의 크기(MB):";
 "Skip" = "건너뛰기";
-"Skip Spaces" = "공백 무시";
 "Skip these" = "이 파일들 건너뛰기";
 "Skip verification" = "확인 건너뛰기";
 "Smaller subtitles" = "자막 작게";

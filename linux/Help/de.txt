@@ -306,7 +306,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 - Dateien, die Passwörter oder Schlüssel enthalten können, und sehr große sind nicht markiert und sagen, warum. [Ignore] schreibt eine solche Datei in `.gitignore`. Ein Rechtsklick auf eine Datei ignoriert alle mit derselben Endung.
 - Hat eine Datei Änderungen an mehreren Stellen, hat jeder Teil im Vergleich ein Kästchen. Nur die markierten werden übernommen, und die Datei auf der Festplatte bleibt, wie sie ist. [Correct the last commit] ändert seine Beschreibung und fügt die markierten Dateien hinzu, solange er nicht auf dem Server ist.
 - Das Git-Fenster merkt sich den Zustand vor jedem Vorgang. `Ctrl+Z` oder [Undo] unten im Fenster macht den letzten rückgängig, auch nach einem Neustart, solange er nicht auf dem Server ist. Deine Dateien gehen nicht verloren. Programme, die alles im Repository zeigen, zeigen einen Eintrag mehr, `refs/margib/undo`; er wird nie gesendet.
-- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Break Off and Return] stellt den Stand davor wieder her.
+- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Abort and Return] stellt den Stand davor wieder her.
 - [Put in Order] über dem Verlauf ändert Reihenfolge, Beschreibungen und Zahl der Commits, die noch nicht gesendet sind. Für die auf dem Server gibt es [Revert Safely…]: Das legt einen neuen Commit an, der die Änderungen zurücknimmt.
 - **Die Befehlszeile von Git** ist unten im Git-Fenster (`Ctrl+L`). `Tab` übernimmt einen Vorschlag, `↑` holt frühere Befehle zurück. Vor einem Befehl, durch den etwas verloren ginge, zeigt das Programm genau, was. Hier läuft nur Git; Pipes und andere Programme gehören ins Terminal.
 | `Ctrl+1` `Ctrl+2` | Änderungen oder Verlauf
@@ -320,7 +320,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 - Ein Commit bleibt auf deinem Computer, bis du ihn sendest. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
 - Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen kannst du in den Einstellungen zurücknehmen.
 - Fehlt Git, steht beim Pfad [Install Git]. Ein Klick installiert es.
-- Die App verwendet das Git des Systems und sieht dein Passwort nie. Wenn GitHub Git nicht einlässt, wähle [Log In with the Browser].
+- Die App verwendet das Git des Systems und sieht dein Passwort nie. Wenn GitHub Git nicht einlässt, wähle [Sign In with the Browser].
 - Mit einem SSH-Schlüssel beginnt die Adresse des Repositorys mit `git@github.com:`. Zum Ändern gib im Terminal ein: `git remote set-url origin git@github.com:name/repository.git`
 > Schalter unter {settings:}: [Show Git in folders] und [Files that Git ignores are pale].
 

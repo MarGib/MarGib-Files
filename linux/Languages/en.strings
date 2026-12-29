@@ -19,6 +19,8 @@
 "a typed command|undo" = "a typed command";
 "A version from the past can only be read." = "A version from the past can only be read.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it.";
+"Abort" = "Abort";
+"Abort and Return" = "Abort and Return";
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
@@ -105,8 +107,6 @@
 "Branches" = "Branches";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Branches are joined among these commits, and that would be lost. Use Merge.";
 "Branches:" = "Branches:";
-"Break Off" = "Break Off";
-"Break Off and Return" = "Break Off and Return";
 "Bring Back" = "Bring Back";
 "bring back files as they were|git" = "bring back files as they were";
 "Bring Them" = "Bring Them";
@@ -558,6 +558,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.";
 "Ignore" = "Ignore";
 "Ignore All {0}" = "Ignore All {0}";
+"Ignore Spaces" = "Ignore Spaces";
 "ignored" = "ignored";
 "In a table with the largest ones at the top" = "In a table with the largest ones at the top";
 "In Selection Only" = "In Selection Only";
@@ -646,7 +647,6 @@
 "list, create or delete branches|git" = "list, create or delete branches";
 "Location" = "Location";
 "Log In to GitHub…" = "Log In to GitHub…";
-"Log In with the Browser" = "Log In with the Browser";
 "Logging in did not work." = "Logging in did not work.";
 "look at a version without a branch|git" = "look at a version without a branch";
 "Look for new versions by itself" = "Look for new versions by itself";
@@ -725,7 +725,7 @@
 "Name:" = "Name:";
 "Network|menu" = "Network";
 "New Branch" = "New Branch";
-"New Branch Here…" = "New Branch Here…";
+"New Branch from Here…" = "New Branch from Here…";
 "New Branch…" = "New Branch…";
 "New file" = "New file";
 "New File…" = "New File…";
@@ -1115,10 +1115,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Shown: {0}, Esc clears the filter · {1}";
 "Side by Side" = "Side by Side";
 "Sidebar" = "Sidebar";
+"Sign In with the Browser" = "Sign In with the Browser";
 "Size" = "Size";
 "Size of one part in MB:" = "Size of one part in MB:";
 "Skip" = "Skip";
-"Skip Spaces" = "Skip Spaces";
 "Skip these" = "Skip these";
 "Skip verification" = "Skip verification";
 "Smaller subtitles" = "Smaller subtitles";

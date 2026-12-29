@@ -306,7 +306,7 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 - Arquivos que podem conter senhas ou chaves, e os muito grandes, não ficam marcados e dizem por quê. [Ignore] escreve esse arquivo no `.gitignore`. Clique com o botão direito em um arquivo para ignorar todos com a mesma extensão.
 - Quando um arquivo tem alterações em vários lugares, cada parte tem uma caixa na comparação. Só as marcadas são registradas, e o arquivo no disco fica como está. [Correct the last commit] muda a descrição dele e adiciona os arquivos marcados, enquanto ele não estiver no servidor.
 - A janela do Git anota o estado antes de cada operação. `Ctrl+Z` ou [Undo] na parte de baixo da janela desfaz a última, mesmo depois de reiniciar, enquanto ela não estiver no servidor. Seus arquivos não se perdem. Programas que mostram tudo no repositório mostram uma entrada a mais, `refs/margib/undo`; ela nunca é enviada.
-- **Mesclar**: clique com o botão direito em um ramo e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Break Off and Return] traz de volta o estado anterior.
+- **Mesclar**: clique com o botão direito em um ramo e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Abort and Return] traz de volta o estado anterior.
 - [Put in Order] acima do histórico muda a ordem, as descrições e o número de commits ainda não enviados. Para os que estão no servidor existe [Revert Safely…]: cria um novo commit que desfaz as alterações.
 - **A linha de comando do Git** fica na parte de baixo da janela Git (`Ctrl+L`). `Tab` aceita uma sugestão, `↑` volta aos comandos anteriores. Antes de um comando que faria perder algo, o aplicativo mostra exatamente o quê. Aqui só o Git funciona; pipes e outros programas ficam para o Terminal.
 | `Ctrl+1` `Ctrl+2` | Alterações ou histórico
@@ -320,7 +320,7 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 - Um commit fica no seu computador até você enviá-lo. Arquivos que podem conter uma senha ou chave não vêm marcados.
 - Alguns repositórios executam programas próprios. O aplicativo pergunta antes: [Do you trust this repository?] Você pode retirar a confiança nos ajustes.
 - Se faltar o Git, o caminho mostra [Install Git]. Um clique o instala.
-- O aplicativo usa o Git do sistema e nunca vê sua senha. Se o GitHub não deixar o Git entrar, escolha [Log In with the Browser].
+- O aplicativo usa o Git do sistema e nunca vê sua senha. Se o GitHub não deixar o Git entrar, escolha [Sign In with the Browser].
 - Com uma chave SSH, o endereço do repositório começa com `git@github.com:`. Para mudá-lo, digite no Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Opções em {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
 

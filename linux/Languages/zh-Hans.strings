@@ -19,6 +19,8 @@
 "a typed command|undo" = "输入的命令";
 "A version from the past can only be read." = "过去的版本只能读取。";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "无法打开被切分为 .z01、.z02 文件的 ZIP 归档文件。请先用创建它的程序合并。";
+"Abort" = "中断";
+"Abort and Return" = "中断并返回";
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
@@ -105,8 +107,6 @@
 "Branches" = "分支";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "这些提交中包含分支合并，会因此丢失。请使用合并。";
 "Branches:" = "分支：";
-"Break Off" = "中断";
-"Break Off and Return" = "中断并返回";
 "Bring Back" = "取回";
 "bring back files as they were|git" = "把文件恢复原样";
 "Bring Them" = "获取";
@@ -558,6 +558,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "如果手机会同步照片（例如使用 OneDrive），云端的照片也可能随之消失。磁盘上的副本会保留。";
 "Ignore" = "忽略";
 "Ignore All {0}" = "忽略所有 {0}";
+"Ignore Spaces" = "忽略空格";
 "ignored" = "已忽略";
 "In a table with the largest ones at the top" = "在表格中，最大的排在最前";
 "In Selection Only" = "仅在所选内容中";
@@ -646,7 +647,6 @@
 "list, create or delete branches|git" = "查看、新建或删除分支";
 "Location" = "位置";
 "Log In to GitHub…" = "登录 GitHub…";
-"Log In with the Browser" = "通过浏览器登录";
 "Logging in did not work." = "登录失败。";
 "look at a version without a branch|git" = "不用分支查看某个版本";
 "Look for new versions by itself" = "自动检查新版本";
@@ -725,7 +725,7 @@
 "Name:" = "名称：";
 "Network|menu" = "网络";
 "New Branch" = "新建分支";
-"New Branch Here…" = "从此处新建分支…";
+"New Branch from Here…" = "从此处新建分支…";
 "New Branch…" = "新建分支…";
 "New file" = "新建文件";
 "New File…" = "新建文件…";
@@ -1115,10 +1115,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "显示：{0}，按 Esc 清除过滤 · {1}";
 "Side by Side" = "并排显示";
 "Sidebar" = "侧边栏";
+"Sign In with the Browser" = "通过浏览器登录";
 "Size" = "大小";
 "Size of one part in MB:" = "每个分卷的大小 (MB)：";
 "Skip" = "跳过";
-"Skip Spaces" = "忽略空格";
 "Skip these" = "跳过这些文件";
 "Skip verification" = "跳过验证";
 "Smaller subtitles" = "缩小字幕";
