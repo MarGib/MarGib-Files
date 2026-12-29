@@ -2,13 +2,15 @@
 
 use super::super::gitrows::Rows;
 use super::super::icons::Icon;
+use super::super::menu::{self, Choice, Entry};
 use super::super::player::clock;
 use super::Viewer;
 use super::thumbs::{self, HEIGHT, Thumbs, WIDTH};
+use gtk::gdk;
 use gtk::prelude::*;
 use margib_core::folder::kind_of;
 use margib_core::names::size_text;
-use margib_core::text::t;
+use margib_core::text::{t, tf};
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -88,6 +90,20 @@ impl Shelf {
                 viewer.go(selection.selected() as usize);
             }
         });
+        // Files that were chosen in the panel can be copied together
+        let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).propagation_phase(gtk::PropagationPhase::Capture).build();
+        let own = Rc::downgrade(&shelf);
+        click.connect_pressed(move |_, _, x, y| {
+            let Some(shelf) = own.upgrade() else { return };
+            let Some(viewer) = shelf.viewer.upgrade() else { return };
+            let count = viewer.album.borrow().as_ref().filter(|a| a.is_part()).map_or(0, |a| a.len());
+            if count > 1 {
+                let own = viewer.clone();
+                let copy = Choice { symbol: "copy", ..Choice::new(tf("Copy All ({0})", &[&count]), || false, move || own.copy_all()) };
+                menu::popup(&viewer.app, &shelf.view, Some((x, y)), vec![Entry::Choice(copy)]);
+            }
+        });
+        shelf.view.add_controller(click);
         shelf
     }
 

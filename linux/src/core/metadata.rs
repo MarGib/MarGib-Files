@@ -12,6 +12,7 @@ use std::path::Path;
 
 /// Cameras write their data near the beginning
 const LOOKED_AT: u64 = 4 << 20;
+pub const ORIENTATION: u32 = 0x0112;
 
 /// Names and values, as they are shown.
 pub type Rows = Vec<(String, String)>;
@@ -48,8 +49,8 @@ pub fn photo(path: &Path) -> Option<Photo> {
     File::open(path).ok()?.take(LOOKED_AT).read_to_end(&mut bytes).ok()?;
     let is_heif = format.name().is_some_and(|n| n.starts_with("heif"));
     let mut photo = Photo { size: (width, height), format: format.name().unwrap_or_default().to_uppercase(), ..Photo::default() };
-    if let Some(tiff) = find(&bytes) {
-        photo.read(&Tiff::of(tiff));
+    if let Some(tiff) = find(&bytes).and_then(Tiff::of) {
+        photo.read(&tiff);
     }
     if is_heif {
         // One name for three kinds of files
@@ -61,6 +62,13 @@ pub fn photo(path: &Path) -> Option<Photo> {
         photo.rows.push((t("Keywords").into(), words));
     }
     Some(photo)
+}
+
+/// Where a photo was taken, from its bytes.
+pub fn place(bytes: &[u8]) -> Option<(f64, f64)> {
+    let tiff = Tiff::of(find(bytes)?)?;
+    let entry = tiff.entries(tiff.number(4, 4)? as usize).find(|e| e.0 == 0x8825)?.1;
+    tiff.place(tiff.number(entry + 8, 4)? as usize)
 }
 
 /// "35.514200, 24.018000", as maps on the internet read it
@@ -86,7 +94,7 @@ fn keywords(bytes: &[u8]) -> String {
 
 /// Year, month, day, hour, minute and second on the clock of the camera, from the beginning of a photo.
 pub fn taken(bytes: &[u8]) -> Option<[i32; 6]> {
-    let tiff = Tiff::of(find(bytes)?);
+    let tiff = Tiff::of(find(bytes)?)?;
     let first = tiff.number(4, 4)? as usize;
     let more = tiff.entries(first).find(|e| e.0 == 0x8769).and_then(|e| tiff.number(e.1 + 8, 4))?;
     let entry = tiff.entries(more as usize).find(|e| e.0 == 0x9003)?.1;
@@ -99,18 +107,22 @@ pub fn taken(bytes: &[u8]) -> Option<[i32; 6]> {
     Some(all)
 }
 
+fn is_start(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"II*\0") || bytes.starts_with(b"MM\0*")
+}
+
 /// The data are a small TIFF file, in a TIFF by itself, and in other pictures behind the word "Exif".
-fn find(bytes: &[u8]) -> Option<&[u8]> {
-    let is_start = |b: &[u8]| b.starts_with(b"II*\0") || b.starts_with(b"MM\0*");
+pub fn find(bytes: &[u8]) -> Option<&[u8]> {
     if is_start(bytes) {
         return Some(bytes);
     }
     bytes.windows(4).enumerate().filter(|(_, w)| w.eq_ignore_ascii_case(b"exif")).find_map(|(at, _)| (at + 4..at + 16).map_while(|n| bytes.get(n..)).find(|b| is_start(b)))
 }
 
-struct Tiff<'a> {
-    bytes: &'a [u8],
-    is_big_first: bool,
+/// Numbers and texts with a table in front of them. Nothing in it can be trusted.
+pub struct Tiff<'a> {
+    pub bytes: &'a [u8],
+    pub is_big_first: bool,
 }
 
 enum Value {
@@ -119,18 +131,18 @@ enum Value {
 }
 
 impl<'a> Tiff<'a> {
-    fn of(bytes: &'a [u8]) -> Self {
-        Tiff { bytes, is_big_first: bytes[0] == b'M' }
+    pub fn of(bytes: &'a [u8]) -> Option<Self> {
+        is_start(bytes).then(|| Tiff { bytes, is_big_first: bytes[0] == b'M' })
     }
 
-    fn number(&self, at: usize, size: usize) -> Option<u32> {
+    pub fn number(&self, at: usize, size: usize) -> Option<u32> {
         let bytes = self.bytes.get(at..at.checked_add(size)?)?;
         let add = |all: u32, b: &u8| all << 8 | u32::from(*b);
         Some(if self.is_big_first { bytes.iter().fold(0, add) } else { bytes.iter().rev().fold(0, add) })
     }
 
     /// The entries of one directory: their numbers, and where they lie.
-    fn entries(&self, at: usize) -> impl Iterator<Item = (u32, usize)> + '_ {
+    pub fn entries(&self, at: usize) -> impl Iterator<Item = (u32, usize)> + '_ {
         let count = self.number(at, 2).unwrap_or(0) as usize;
         (0..count).map_while(move |n| {
             let entry = at + 2 + n * 12;
@@ -217,7 +229,7 @@ impl Photo {
         }
         // Five to eight lie on a side. What reads HEIF has turned them already.
         if !self.format.starts_with("HEIF")
-            && let Some(Value::Number(5.0..=8.0)) = find(0x0112)
+            && let Some(Value::Number(5.0..=8.0)) = find(ORIENTATION)
         {
             self.size = (self.size.1, self.size.0);
         }

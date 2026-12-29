@@ -156,6 +156,7 @@ static COMMANDS: &[Command] = &[
     command("redo", |_| "Redo", "Ctrl+Shift+Z Ctrl+Y", |a| a.undo(margib_core::history::Direction::Redo)).list_only(),
     command("cut", |_| "Cut", "Ctrl+X", |a| a.copy_to_clipboard(true)).list_only(),
     command("copy", |_| "Copy", "Ctrl+C", |a| a.copy_to_clipboard(false)).list_only(),
+    command("share", |_| "Share…", "Ctrl+Shift+S", |a| a.share_selected()).when(|a| !a.list().selected().is_empty()),
     command("copyImage", |_| "Copy Image", "", |a| a.copy_image()).when(|a| a.chosen_image().is_some()),
     command("paste", |_| "Paste", "Ctrl+V", |a| a.paste(false)).list_only(),
     command("pasteMove", |_| "Move Here", "Ctrl+Shift+V", |a| a.paste(true)).list_only(),
@@ -347,7 +348,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
     let mut add = |ids: &[&str]| list.extend(menu::entries(ids));
     match name {
         "File" => {
-            add(&["newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "-", "copyToOther", "moveToOther", "rename", "duplicate"]);
+            add(&["newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "rename", "duplicate"]);
             list.push(tag_menu(app));
             list.push(Entry::Line);
             for (symbol, title, ids) in [
@@ -432,7 +433,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
         return menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
     }
     let left = side == 0;
-    let mut list = menu::entries(&["openSelected", "quickLook", "edit", "-"]);
+    let mut list = menu::entries(&["openSelected", "quickLook", "edit", "share", "-"]);
     for (id, title) in
         [("copyToOther", if left { "Copy to Right Panel →" } else { "← Copy to Left Panel" }), ("moveToOther", if left { "Move to Right Panel →" } else { "← Move to Left Panel" })]
     {

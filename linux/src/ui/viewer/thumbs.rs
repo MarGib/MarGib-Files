@@ -3,8 +3,7 @@
 use super::super::media;
 use super::super::style::{background, spawn};
 use super::super::{frames, pictures};
-use gtk::prelude::*;
-use gtk::{gdk, gdk_pixbuf, glib, graphene, gsk};
+use gtk::{gdk, gdk_pixbuf, glib};
 use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -131,13 +130,5 @@ fn of_system(path: &Path, modified: i64) -> Option<gdk::Texture> {
 
 /// The middle of a picture, filling the whole place.
 pub fn fill(picture: &gdk::Texture) -> Option<gdk::Paintable> {
-    let (width, height) = (WIDTH as f32, HEIGHT as f32);
-    let scale = (width / picture.width() as f32).max(height / picture.height() as f32);
-    let (wide, high) = (picture.width() as f32 * scale, picture.height() as f32 * scale);
-    let snapshot = gtk::Snapshot::new();
-    let place = graphene::Rect::new(0.0, 0.0, width, height);
-    snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(place, 4.0));
-    snapshot.append_scaled_texture(picture, gsk::ScalingFilter::Trilinear, &graphene::Rect::new((width - wide) / 2.0, (height - high) / 2.0, wide, high));
-    snapshot.pop();
-    snapshot.to_paintable(Some(&graphene::Size::new(width, height)))
+    pictures::fill(picture, WIDTH, HEIGHT, 4.0)
 }

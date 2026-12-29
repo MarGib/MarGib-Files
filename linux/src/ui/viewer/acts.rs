@@ -51,7 +51,27 @@ impl Viewer {
         if is_fetched(&path) {
             return self.copy_image();
         }
-        self.say(&self.app.put_file(&path));
+        let told = self.app.put_file(&path);
+        let has_place = self.shown().facts.borrow().as_ref().is_some_and(|f| f.place.is_some());
+        self.say(if has_place { t("Copied the original, with the place where it was taken. Without it: Share") } else { &told });
+    }
+
+    /// Everything that the list shows.
+    pub(super) fn copy_all(self: &Rc<Self>) {
+        let paths: Vec<_> =
+            self.album.borrow().iter().flat_map(|a| (0..a.len()).filter_map(|n| a.get(n)).filter(|e| !e.is_gone).map(|e| e.path.clone()).collect::<Vec<_>>()).collect();
+        self.say(&self.app.put_files_on_clipboard(&paths));
+    }
+
+    pub(super) fn share(self: &Rc<Self>) {
+        self.open_share(false);
+    }
+
+    fn open_share(self: &Rc<Self>, by_mail: bool) {
+        self.set_full(false);
+        let own = self.clone();
+        let button = Some(&self.bar.share).filter(|b| b.is_visible()).unwrap_or(&self.bar.more);
+        self.app.share(self.window.upcast_ref(), Some(button), vec![self.shown().path()], by_mail, move |text| own.say(text));
     }
 
     // ── A new name ──
@@ -400,6 +420,11 @@ impl Viewer {
     }
 
     pub(super) fn show_more(self: &Rc<Self>) {
+        menu::popup(&self.app, &self.bar.more, None, self.entries(false)).set_position(gtk::PositionType::Top);
+    }
+
+    /// `is_at_picture`: opened with the right button.
+    pub(super) fn entries(self: &Rc<Self>, is_at_picture: bool) -> Vec<Entry> {
         let shown = self.shown();
         let path = shown.path();
         let entry = |title: &str, symbol, keys, act: fn(&Rc<Viewer>)| {
@@ -407,6 +432,20 @@ impl Viewer {
             Entry::Choice(Choice { symbol, keys, ..Choice::new(title, || false, move || act(&own)) })
         };
         let mut list = Vec::new();
+        if !is_fetched(&path) {
+            list.push(entry(t("Copy"), "copy", "Ctrl+C", Viewer::copy));
+        }
+        if is_at_picture {
+            list.push(entry(t("Copy Image"), "copy", "", Viewer::copy_image));
+            list.push(Entry::Line);
+        }
+        if is_at_picture || !self.bar.share.is_visible() {
+            list.push(entry(t("Share…"), "share", "S", Viewer::share));
+        }
+        if is_at_picture {
+            list.push(entry(t("Send by E-mail…"), "mail", "", |v| v.open_share(true)));
+        }
+        list.push(Entry::Line);
         if self.own_path().is_some() {
             list.push(entry(t("Copy to Other Panel"), "copyToOther", "F5", |v| v.transfer(false)));
             list.push(entry(t("Move to Other Panel"), "moveToOther", "F6", |v| v.transfer(true)));
@@ -443,7 +482,7 @@ impl Viewer {
                 },
             )));
         }
-        menu::popup(&self.app, &self.bar.more, None, list).set_position(gtk::PositionType::Top);
+        list
     }
 
     fn set_tag(self: &Rc<Self>, tag: u8) {

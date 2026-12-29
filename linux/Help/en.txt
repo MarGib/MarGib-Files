@@ -17,6 +17,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 The next start opens the same tabs, folders and files, even after a power cut.
 ^toggleSidebar: | Shows or hides the places on the left.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
+^foldPanel: | Folds the other panel to a narrow strip, so the active one has more room. A click on the strip opens it again.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
 ^customizeToolbar: | Chooses the buttons and their order. A right click on the buttons opens it too.
@@ -146,6 +147,29 @@ One window shows all files that exist on both sides, with date and size, and say
 - Hold the pointer over the time bar to see the picture at that moment.
 - **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more. The codecs are installed together with the app. When one is missing, the player says so, shows the command that adds it and opens the video in another program with one click.
 - **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Sorting photos, videos and music
+Open the first file with {quickLook:} and go through the whole folder in one window: look, give names, throw away. With several files marked, only those are shown.
+| `N` `B` | Next and previous file
+| `F2` `Enter` | Changes the name. [Save and Next] or `Tab` goes on to the next file. A name given before is offered with the next number.
+| `Del` | Moves the file to the Trash and shows the next one
+| `F5` `F6` | Copies or moves the file to the folder of the other panel
+| `Ctrl+Z` | Takes back the last step
+| `L` | Shows and hides the list of files
+| `Ctrl+I` | Shows the details: date, camera, lens, length, place
+| `+` `-` `0` | Larger, smaller, the whole picture
+- A photo or video that needs an addition from Ubuntu, such as HEIC, shows the button [Install]. After your password the file opens by itself.
+
+# share Sharing photos and files
+^share: | Prepares a copy and opens the place that you choose. You send it yourself: the app never sends or publishes anything.
+- The copy of a photo has no place and no data of the camera, and it is made smaller for sending. You can change both in the small window. Your own file stays as it is.
+- HEIC, RAW and TIFF become JPEG, so that everyone can open them.
+- **Messengers and pages:** the copy is already on the clipboard, so press `Ctrl+V` on the page. If that does not work, drag the picture from the small window to the page.
+- **E-mail:** Thunderbird gets the file as an attachment. For Gmail and Outlook.com the page opens and you paste the file.
+- [More Places…] changes the order, adds your own pages and programs, and sets what you use for e-mail.
+- The place stays in videos, and photos inside a shared folder keep all their data.
+- An iPhone takes no files over Bluetooth from a computer. Use the cable, e-mail or a messenger.
+- The copies lie in Pictures in the folder “To Send (MarGib Files)” and are deleted after a day.
 
 # editor Reading and editing text
 {space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.

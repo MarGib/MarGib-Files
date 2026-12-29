@@ -49,6 +49,7 @@ Maintainer: Mariusz Gibki <margib@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $needs, pkexec, polkitd
 Recommends: git, gvfs, gvfs-backends, gvfs-fuse$codecs, heif-gdk-pixbuf, libheif-plugin-libde265
+Suggests: gnome-bluetooth-sendto
 Section: utils
 Priority: optional
 Homepage: https://github.com/MarGib/MarGib-Files

@@ -2,7 +2,7 @@
 
 use super::super::addons;
 use super::super::editor::{Editor, LARGEST};
-use super::super::menu::{self, Choice, Entry};
+use super::super::menu;
 use super::super::pictures::{self, Pdf};
 use super::super::player::Player;
 use super::super::table::{Column, Table};
@@ -210,14 +210,7 @@ impl Viewer {
     }
 
     pub(super) fn show_menu(self: &Rc<Self>, picture: &gtk::Widget, at: (f64, f64)) {
-        let is_fetched = is_fetched(&self.shown().path.borrow());
-        let entry = |title: &'static str, keys, act: fn(&Rc<Viewer>)| {
-            let own = self.clone();
-            Entry::Choice(Choice { symbol: "copy", keys, ..Choice::new(t(title), || false, move || act(&own)) })
-        };
-        let image = entry("Copy Image", "", Viewer::copy_image);
-        let list = if is_fetched { vec![image] } else { vec![entry("Copy", "Ctrl+C", Viewer::copy), image] };
-        menu::popup(&self.app, picture, Some(at), list);
+        menu::popup(&self.app, picture, Some(at), self.entries(true));
     }
 
     fn play(self: &Rc<Self>, shown: &Rc<Shown>, is_audio: bool) {

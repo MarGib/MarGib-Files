@@ -202,7 +202,11 @@ impl App {
 
     /// Puts the file itself on the clipboard, for a folder, a messenger or a page. Returns what to tell the user.
     pub fn put_file(&self, path: &Path) -> String {
-        match self.window.clipboard().set_content(Some(&file_content(&[path.to_path_buf()], false))) {
+        self.put_files_on_clipboard(&[path.to_path_buf()])
+    }
+
+    pub fn put_files_on_clipboard(&self, paths: &[PathBuf]) -> String {
+        match self.window.clipboard().set_content(Some(&file_content(paths, false))) {
             Ok(()) => tf("Copied. Paste with {0}", &[&"Ctrl+V"]),
             Err(e) => e.to_string(),
         }
@@ -577,7 +581,7 @@ fn is_shift(drop: &gtk::DropTarget) -> bool {
 }
 
 /// Files in the forms that other programs understand.
-fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
+pub(super) fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
     let list: Vec<gio::File> = paths.iter().map(gio::File::for_path).collect();
     let addresses: Vec<String> = list.iter().map(|f| f.uri().to_string()).collect();
     let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses.join("\n"));

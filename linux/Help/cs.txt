@@ -17,6 +17,7 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 Příště se otevřou stejné karty, složky a soubory, i po výpadku proudu.
 ^toggleSidebar: | Zobrazí nebo skryje místa vlevo.
 ^togglePreview: | Zobrazí nebo skryje sloupec s obrázkem či textem aktuálního souboru.
+^foldPanel: | Sbalí druhý panel do úzkého pruhu, takže aktivní má víc místa. Kliknutím na pruh ho znovu otevřete.
 ^toggleKeyBar: | Zobrazí nebo skryje řádek kláves dole.
 ^switchToolbar: | Zobrazí nebo skryje tlačítka nahoře.
 ^customizeToolbar: | Vybere tlačítka a jejich pořadí. Otevře se i pravým tlačítkem myši na liště.
@@ -146,6 +147,29 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - Podržte ukazatel nad časovou osou a uvidíte obraz z toho místa.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS a další. Kodeky se instalují spolu s aplikací. Když některý chybí, přehrávač to oznámí, ukáže příkaz, který ho přidá, a jedním kliknutím otevře film v jiném programu.
 - **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Třídění fotek, videí a hudby
+Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom okně: prohlížejte, pojmenovávejte, vyhazujte. Je-li označeno více souborů, zobrazí se jen ty.
+| `N` `B` | Další a předchozí soubor
+| `F2` `Enter` | Změní název. [Save and Next] nebo `Tab` přejde na další soubor. Dříve zadaný název se nabídne s dalším číslem.
+| `Del` | Přesune soubor do koše a zobrazí další
+| `F5` `F6` | Zkopíruje nebo přesune soubor do složky druhého panelu
+| `Ctrl+Z` | Vrátí poslední krok
+| `L` | Zobrazí a skryje seznam souborů
+| `Ctrl+I` | Zobrazí podrobnosti: datum, fotoaparát, objektiv, délku, místo
+| `+` `-` `0` | Větší, menší, celý obrázek
+- Fotka nebo video, které potřebují doplněk z Ubuntu, například HEIC, zobrazí tlačítko [Install]. Po zadání hesla se soubor otevře sám.
+
+# share Sdílení fotek a souborů
+^share: | Připraví kopii a otevře zvolené místo. Odesíláte vy sami: aplikace nikdy nic neodesílá ani nezveřejňuje.
+- Kopie fotky neobsahuje místo ani údaje fotoaparátu a je pro odeslání zmenšená. Obojí můžete změnit v malém okně. Váš soubor zůstává beze změny.
+- HEIC, RAW a TIFF se změní na JPEG, aby je mohl otevřít každý.
+- **Komunikátory a stránky:** kopie už je ve schránce, stiskněte tedy na stránce `Ctrl+V`. Nefunguje-li to, přetáhněte obrázek z malého okna na stránku.
+- **E-mail:** Thunderbird dostane soubor jako přílohu. U Gmailu a Outlook.com se otevře stránka a soubor vložíte.
+- [More Places…] mění pořadí, přidává vlastní stránky a programy a určuje, čím posíláte e-maily.
+- Ve videích místo zůstává a fotky ve sdílené složce si ponechají všechny údaje.
+- iPhone nepřijímá z počítače soubory přes Bluetooth. Použijte kabel, e-mail nebo komunikátor.
+- Kopie leží v Obrázcích ve složce „K odeslání (MarGib Files)“ a po dni se smažou.
 
 # editor Čtení a úpravy textu
 {space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.

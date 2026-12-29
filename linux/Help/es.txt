@@ -17,6 +17,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras un corte de luz.
 ^toggleSidebar: | Muestra u oculta los lugares de la izquierda.
 ^togglePreview: | Muestra u oculta la columna con la imagen o el texto del archivo actual.
+^foldPanel: | Pliega el otro panel en una franja estrecha para que el activo tenga más espacio. Un clic en la franja lo vuelve a abrir.
 ^toggleKeyBar: | Muestra u oculta la fila de teclas de abajo.
 ^switchToolbar: | Muestra u oculta los botones de arriba.
 ^customizeToolbar: | Elige los botones y su orden. También se abre con un clic derecho en la barra.
@@ -146,6 +147,29 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - Mantén el puntero sobre la barra de tiempo para ver la imagen de ese momento.
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS y más. Los códecs se instalan junto con la app. Si falta alguno, el reproductor lo indica, muestra la orden que lo añade y abre la película en otro programa con un clic.
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Ordenar fotos, vídeos y música
+Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ventana: mira, pon nombres, desecha. Si hay varios archivos marcados, solo se muestran esos.
+| `N` `B` | Archivo siguiente y anterior
+| `F2` `Enter` | Cambia el nombre. [Save and Next] o `Tab` pasa al archivo siguiente. Un nombre ya usado se propone con el número siguiente.
+| `Del` | Mueve el archivo a la papelera y muestra el siguiente
+| `F5` `F6` | Copia o mueve el archivo a la carpeta del otro panel
+| `Ctrl+Z` | Deshace el último paso
+| `L` | Muestra y oculta la lista de archivos
+| `Ctrl+I` | Muestra los detalles: fecha, cámara, objetivo, duración, lugar
+| `+` `-` `0` | Más grande, más pequeña, imagen completa
+- Una foto o un vídeo que necesita un complemento de Ubuntu, como HEIC, muestra el botón [Install]. Tras tu contraseña, el archivo se abre solo.
+
+# share Compartir fotos y archivos
+^share: | Prepara una copia y abre el destino que elijas. El envío lo haces tú: la aplicación nunca envía ni publica nada.
+- La copia de una foto no lleva el lugar ni los datos de la cámara y se reduce para enviarla. Puedes cambiar ambas cosas en la ventana pequeña. Tu archivo se queda como está.
+- HEIC, RAW y TIFF pasan a JPEG para que todos puedan abrirlos.
+- **Mensajería y páginas:** la copia ya está en el portapapeles, así que pulsa `Ctrl+V` en la página. Si no funciona, arrastra la imagen de la ventana pequeña a la página.
+- **Correo:** Thunderbird recibe el archivo como adjunto. Para Gmail y Outlook.com se abre la página y pegas el archivo.
+- [More Places…] cambia el orden, añade tus propias páginas y programas y define qué usas para el correo.
+- En los vídeos el lugar se conserva, y las fotos de una carpeta compartida mantienen todos sus datos.
+- Un iPhone no acepta archivos de un ordenador por Bluetooth. Usa el cable, el correo o una aplicación de mensajería.
+- Las copias están en Imágenes, en la carpeta «Para enviar (MarGib Files)», y se borran al cabo de un día.
 
 # editor Leer y editar texto
 {space} o `F3` en un archivo de texto o de código lo abre al momento con números de línea y colores de sintaxis para 29 lenguajes. `Esc` o {space} lo cierra.

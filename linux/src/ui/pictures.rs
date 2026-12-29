@@ -2,7 +2,7 @@
 
 use futures_channel::oneshot;
 use gtk::prelude::*;
-use gtk::{cairo, gdk, gdk_pixbuf, glib};
+use gtk::{cairo, gdk, gdk_pixbuf, glib, graphene, gsk};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
@@ -42,6 +42,18 @@ pub fn load_bytes(bytes: &[u8], largest: i32) -> Option<(gdk::Texture, i32, i32)
     let picture = std::fs::write(&path, bytes).ok().and_then(|()| load(&path, largest));
     let _ = std::fs::remove_file(&path);
     picture
+}
+
+/// The middle of a picture, filling a place with round corners.
+pub fn fill(picture: &gdk::Texture, width: i32, height: i32, corner: f32) -> Option<gdk::Paintable> {
+    let (width, height) = (width as f32, height as f32);
+    let scale = (width / picture.width() as f32).max(height / picture.height() as f32);
+    let (wide, high) = (picture.width() as f32 * scale, picture.height() as f32 * scale);
+    let snapshot = gtk::Snapshot::new();
+    snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(graphene::Rect::new(0.0, 0.0, width, height), corner));
+    snapshot.append_scaled_texture(picture, gsk::ScalingFilter::Trilinear, &graphene::Rect::new((width - wide) / 2.0, (height - high) / 2.0, wide, high));
+    snapshot.pop();
+    snapshot.to_paintable(Some(&graphene::Size::new(width, height)))
 }
 
 struct Request {

@@ -264,7 +264,7 @@ fn arrows(list: &gtk::Box, open: Open, beside: Option<Beside>) -> gtk::EventCont
 
 /// GTK 4.14 forgets the pointer when a popover is hidden, but a late motion event makes it remember the popover again.
 /// Without its surface that would be a crash at the next layout, so it has to forget once more before the surface goes.
-fn new_popover(position: gtk::PositionType) -> gtk::Popover {
+pub(super) fn new_popover(position: gtk::PositionType) -> gtk::Popover {
     let popover = gtk::Popover::builder().has_arrow(false).position(position).css_classes(["menu"]).build();
     popover.connect_unrealize(|popover| {
         popover.set_sensitive(false);

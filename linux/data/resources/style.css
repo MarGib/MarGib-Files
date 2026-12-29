@@ -498,3 +498,23 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .strip upright { color: @text; }
 .key .target { font-size: 12.5px; color: @accent; }
 .hint { background: @popup; padding: 9px 14px; font-size: 12.5px; box-shadow: 0 4px 14px alpha(black, 0.3); }
+
+/* Sharing */
+popover.share > contents { padding: 13px 14px; }
+.share .heading { margin: 2px 2px -3px; }
+.tile { background: @surface; border: 1px solid @control; border-radius: 8px; padding: 6px; font-size: 12px; }
+.tile.low { padding: 6px 9px; min-height: 20px; }
+.tile:hover { background: @hover; }
+.tile:disabled { opacity: 0.45; }
+.tile icon { color: @accent; }
+.tile:focus-visible, .placerow .place:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+.mini { background: @surface; border-radius: 4px; box-shadow: 0 0 0 1px @border; }
+.pin { color: @warn; }
+.placelist { padding: 8px; }
+.placerow { padding: 1px 4px 1px 0; border-radius: 7px; }
+.placerow:drop(active) { box-shadow: 0 -2px 0 0 @accent; }
+.sharecard .good, .sharecard .warned { border-radius: 7px; padding: 6px 9px; background: alpha(@good, 0.13); }
+.sharecard .warned { background: alpha(@warn, 0.15); }
+.sharecard .good icon { color: @good; }
+.sharecard .warned icon { color: @warn; }
+.tiny { font-size: 12px; }

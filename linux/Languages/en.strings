@@ -4,12 +4,14 @@
 "+ {0} more" = "+ {0} more";
 "@@ next: line {0}" = "@@ next: line {0}";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
+"A document can contain the name of its author." = "A document can contain the name of its author.";
 "a file on one side, a folder on the other" = "a file on one side, a folder on the other";
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A file with this name is already here." = "A file with this name is already here.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
 "A name cannot contain “/”." = "A name cannot contain “/”.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "A new commit takes back everything that “{0}” has changed. The history keeps both.";
+"A program on this computer" = "A program on this computer";
 "A quotation mark has no other half." = "A quotation mark has no other half.";
 "A repository of its own" = "A repository of its own";
 "A search for a commit is under way (bisect). Finish it in the terminal." = "A search for a commit is under way (bisect). Finish it in the terminal.";
@@ -19,9 +21,13 @@
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
+"Add to my places" = "Add to my places";
 "Add to My Projects" = "Add to My Projects";
+"Add Your Own" = "Add Your Own";
+"Add Your Own…" = "Add Your Own…";
 "Added to .gitignore: {0}" = "Added to .gitignore: {0}";
 "Address" = "Address";
+"Address of the page, or a program" = "Address of the page, or a program";
 "After" = "After";
 "After: {0}" = "After: {0}";
 "After|version" = "After";
@@ -49,6 +55,7 @@
 "always with a commit of its own|git" = "always with a commit of its own";
 "and {0} more" = "and {0} more";
 "Another command is still running." = "Another command is still running.";
+"Another page" = "Another page";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Another program has begun something here that is not finished ({0}). Finish it in the terminal first.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?";
@@ -215,6 +222,7 @@
 "Copied" = "Copied";
 "copied" = "copied";
 "Copied and verified" = "Copied and verified";
+"Copied the original, with the place where it was taken. Without it: Share" = "Copied the original, with the place where it was taken. Without it: Share";
 "Copied to {0}: {1}" = "Copied to {0}: {1}";
 "Copied, but not verified." = "Copied, but not verified.";
 "Copied." = "Copied.";
@@ -222,6 +230,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copy" = "Copy";
 "Copy a part" = "Copy a part";
+"Copy All ({0})" = "Copy All ({0})";
 "Copy also what another disk already has ({0})" = "Copy also what another disk already has ({0})";
 "Copy and verify" = "Copy and verify";
 "Copy Identifier" = "Copy Identifier";
@@ -235,10 +244,12 @@
 "Copy selected" = "Copy selected";
 "Copy some now, the rest later" = "Copy some now, the rest later";
 "Copy the Code and Open the Browser" = "Copy the Code and Open the Browser";
+"Copy the files to this computer first." = "Copy the files to this computer first.";
 "Copy to Other Panel" = "Copy to Other Panel";
 "Copy to Right Panel →" = "Copy to Right Panel →";
 "Copy to the disk {0}" = "Copy to the disk {0}";
 "Copy to: {0}" = "Copy to: {0}";
+"Copy without place and camera data" = "Copy without place and camera data";
 "Copy:" = "Copy:";
 "Copying" = "Copying";
 "copying commits|undo" = "copying commits";
@@ -252,6 +263,8 @@
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
 "correction of a commit|undo" = "correction of a commit";
 "could not be checked" = "could not be checked";
+"Could not remove the data from {0}" = "Could not remove the data from {0}";
+"counting…" = "counting…";
 "Create" = "Create";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "create a branch and change to it|git" = "create a branch and change to it";
@@ -334,6 +347,7 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Disks fail too. A second copy on another disk protects your photos.";
 "Do you trust this repository?" = "Do you trust this repository?";
 "Documents" = "Documents";
+"Does not work? Drag it from here." = "Does not work? Drag it from here.";
 "Done" = "Done";
 "Done, Next File" = "Done, Next File";
 "Done. Git has nothing to say about it." = "Done. Git has nothing to say about it.";
@@ -342,11 +356,14 @@
 "Downloading MarGib Files {0}…" = "Downloading MarGib Files {0}…";
 "Downloads" = "Downloads";
 "Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Drag a button to its place, or press Ctrl+↑ and Ctrl+↓.";
+"Drag to change the order, or use Alt+↑ and Alt+↓." = "Drag to change the order, or use Alt+↑ and Alt+↓.";
 "Dragging copies; hold Shift to move." = "Dragging copies; hold Shift to move.";
 "Duplicate" = "Duplicate";
 "Duplicate Line" = "Duplicate Line";
 "Duration" = "Duration";
+"E-mail" = "E-mail";
 "E-mail address" = "E-mail address";
+"E-mail…" = "E-mail…";
 "Each its own color" = "Each its own color";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Each was read again from the disk and is identical to what the phone sent: {0}";
 "Edit" = "Edit";
@@ -494,6 +511,7 @@
 "Go to Line…" = "Go to Line…";
 "Goes on with copying from where it stopped" = "Goes on with copying from where it stopped";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there.";
+"Google Photos" = "Google Photos";
 "Go|menu" = "Go";
 "GPL-3.0 License" = "GPL-3.0 License";
 "Green" = "Green";
@@ -552,8 +570,10 @@
 "It is already on the server, so it cannot be undone." = "It is already on the server, so it cannot be undone.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
 "It is not known what will disappear." = "It is not known what will disappear.";
+"It needs a name, and an address that begins with https:// or a program from this computer." = "It needs a name, and an address that begins with https:// or a program from this computer.";
 "It stays on this computer until you push it." = "It stays on this computer until you push it.";
 "It was not among the confirmed files." = "It was not among the confirmed files.";
+"it will go as one ZIP" = "it will go as one ZIP";
 "Its name leads out of the folder, so it was not copied." = "Its name leads out of the folder, so it was not copied.";
 "Join Lines" = "Join Lines";
 "Join Parts (.001)" = "Join Parts (.001)";
@@ -583,6 +603,7 @@
 "Larger subtitles" = "Larger subtitles";
 "Last 30 days" = "Last 30 days";
 "Last Commit" = "Last Commit";
+"Last: {0}" = "Last: {0}";
 "Latest Commits" = "Latest Commits";
 "Lavender" = "Lavender";
 "Leave empty if you log in with a key." = "Leave empty if you log in with a key.";
@@ -617,7 +638,9 @@
 "look what is new on the server|git" = "look what is new on the server";
 "Looking for a new version…" = "Looking for a new version…";
 "lowercase" = "lowercase";
+"Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way.";
 "Make a second copy…" = "Make a second copy…";
+"Make Smaller" = "Make Smaller";
 "MarGib Files Help" = "MarGib Files Help";
 "MarGib Files is now version {0}." = "MarGib Files is now version {0}.";
 "MarGib Files Settings" = "MarGib Files Settings";
@@ -636,6 +659,7 @@
 "Merge keeps both histories. Mine on Top writes your commits that are not sent yet anew, and the history stays straight." = "Merge keeps both histories. Mine on Top writes your commits that are not sent yet anew, and the history stays straight.";
 "Merged: {0}" = "Merged: {0}";
 "merge|undo" = "merge";
+"Messengers" = "Messengers";
 "Metadata and EXIF…" = "Metadata and EXIF…";
 "Mine" = "Mine";
 "Mine Everywhere" = "Mine Everywhere";
@@ -649,6 +673,7 @@
 "modified {0}" = "modified {0}";
 "Month" = "Month";
 "More" = "More";
+"More Places…" = "More Places…";
 "more working folders for one repository|git" = "more working folders for one repository";
 "More…" = "More…";
 "Move" = "Move";
@@ -675,6 +700,8 @@
 "Mute (M)" = "Mute (M)";
 "My commands" = "My commands";
 "My Commands…" = "My Commands…";
+"My places" = "My places";
+"My places, in this order" = "My places, in this order";
 "My Projects" = "My Projects";
 "Name" = "Name";
 "Name before: {0}" = "Name before: {0}";
@@ -701,10 +728,10 @@
 "Next Conflict" = "Next Conflict";
 "Next difference" = "Next difference";
 "Next file (N)" = "Next file (N)";
-"Next film (N)" = "Next film (N)";
 "Next photo (N)" = "Next photo (N)";
 "Next Tab" = "Next Tab";
 "Next track (N)" = "Next track (N)";
+"Next video (N)" = "Next video (N)";
 "Next|found" = "Next";
 "No branches yet" = "No branches yet";
 "no changes" = "no changes";
@@ -728,8 +755,10 @@
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
+"not installed" = "not installed";
 "Not saved on the server" = "Not saved on the server";
 "not sent yet" = "not sent yet";
+"Notes and photos" = "Notes and photos";
 "Nothing changes. You can come back to this choice at any time." = "Nothing changes. You can come back to this choice at any time.";
 "Nothing disappears from the phone without your separate consent." = "Nothing disappears from the phone without your separate consent.";
 "Nothing found" = "Nothing found";
@@ -741,6 +770,7 @@
 "Nothing to redo." = "Nothing to redo.";
 "Nothing to undo." = "Nothing to undo.";
 "Nothing was installed, because the system did not get the password." = "Nothing was installed, because the system did not get the password.";
+"Nothing was shared. Without “Remove place and camera data” the file itself is taken." = "Nothing was shared. Without “Remove place and camera data” the file itself is taken.";
 "Now" = "Now";
 "Now choose the other commit from its menu." = "Now choose Compare in the menu of the other commit.";
 "of all branches|git" = "of all branches";
@@ -789,6 +819,7 @@
 "Or begin a new repository in this folder, with the files that are in it." = "Or begin a new repository in this folder, with the files that are in it.";
 "Orange" = "Orange";
 "Orange|icons" = "Orange";
+"Original|size" = "Original";
 "Other files" = "Other files";
 "Other Panel" = "Other Panel";
 "Output" = "Output";
@@ -802,6 +833,7 @@
 "Packed: {0} ({1})" = "Packed: {0} ({1})";
 "Packing…" = "Packing…";
 "Pages: {0}" = "Pages: {0}";
+"page|web" = "page";
 "Parent Folder" = "Parent Folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
@@ -812,6 +844,9 @@
 "Password:" = "Password:";
 "Paste" = "Paste";
 "Paste a checksum to compare:" = "Paste a checksum to compare:";
+"Paste it ({0}) or drag the video to the page." = "Paste it ({0}) or drag the video to the page.";
+"Paste it in the program: {0}" = "Paste it in the program: {0}";
+"Paste it on the page: {0}" = "Paste it on the page: {0}";
 "Path copied." = "Path copied.";
 "Pause" = "Pause";
 "Pause / resume" = "Pause / resume";
@@ -826,11 +861,14 @@
 "Photos and videos:" = "Photos and videos:";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
+"Photos in a folder keep all their data, also the place." = "Photos in a folder keep all their data, also the place.";
 "Photos only" = "Photos only";
 "Photos:" = "Photos:";
+"Photos: {0}" = "Photos: {0}";
 "Pictures" = "Pictures";
 "Pink|icons" = "Pink";
 "Places" = "Places";
+"Places for sharing" = "Places for sharing";
 "Plain FTP sends passwords unencrypted." = "Plain FTP sends passwords unencrypted.";
 "Plain Text" = "Plain Text";
 "Play / pause (Space)" = "Play / pause (Space)";
@@ -839,18 +877,22 @@
 "Position|playback" = "Position";
 "Postponed to the end: {0}. The program tries them again." = "Postponed to the end: {0}. The program tries them again.";
 "Prefix:" = "Prefix:";
+"Preparing the copy…" = "Preparing the copy…";
 "Press Space for Quick Look." = "Press Space for Quick Look.";
 "Press Space to see what is inside." = "Press Space to see what is inside.";
 "Previous" = "Previous";
 "Previous difference" = "Previous difference";
 "Previous file (B)" = "Previous file (B)";
-"Previous film (B)" = "Previous film (B)";
 "Previous photo (B)" = "Previous photo (B)";
 "Previous Tab" = "Previous Tab";
 "Previous track (B)" = "Previous track (B)";
+"Previous video (B)" = "Previous video (B)";
 "Probably files with a conflict: {0}" = "Probably files with a conflict: {0}";
+"program" = "program";
 "Program: {0}" = "Program: {0}";
+"Program…" = "Program…";
 "Protocol:" = "Protocol:";
+"Public, everyone can see" = "Public, everyone can see";
 "Pull" = "Pull";
 "Pulling changes…" = "Pulling changes…";
 "pull|undo" = "pull";
@@ -879,6 +921,7 @@
 "Reading the list of the phone…" = "Reading the list of the phone…";
 "Reading the list: {0} files" = "Reading the list: {0} files";
 "Reading…" = "Reading…";
+"Ready to paste: {0}" = "Ready to paste: {0}";
 "Reason" = "Reason";
 "Recent Descriptions" = "Recent Descriptions";
 "record the chosen changes|git" = "record the chosen changes";
@@ -897,6 +940,7 @@
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove from List" = "Remove from List";
 "Remove from My Projects" = "Remove from My Projects";
+"Remove place and camera data" = "Remove place and camera data";
 "Remove Repeated Lines" = "Remove Repeated Lines";
 "Remove Spaces at Line Ends" = "Remove Spaces at Line Ends";
 "Remove This Folder from Bookmarks" = "Remove This Folder from Bookmarks";
@@ -994,6 +1038,8 @@
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
 "Selected: {0}" = "Selected: {0}";
 "Selected: {0} of {1}" = "Selected: {0} of {1}";
+"Send Anyway" = "Send Anyway";
+"Send by E-mail…" = "Send by E-mail…";
 "send commits to the server|git" = "send commits to the server";
 "Sending changes…" = "Sending changes…";
 "Sent to {0}." = "Sent to {0}.";
@@ -1003,6 +1049,9 @@
 "Server: folder {0}" = "Server: folder {0}";
 "Servers" = "Servers";
 "Settings…" = "Settings…";
+"Share" = "Share";
+"Share (S)" = "Share (S)";
+"Share…" = "Share…";
 "Should these files really be committed? After a push, others can see them." = "Should these files really be committed? After a push, others can see them.";
 "Show" = "Show";
 "show a commit or a file in a version|git" = "show a commit or a file in a version";
@@ -1039,6 +1088,7 @@
 "Sidebar" = "Sidebar";
 "Size" = "Size";
 "Size of one part in MB:" = "Size of one part in MB:";
+"Skip" = "Skip";
 "Skip Spaces" = "Skip Spaces";
 "Skip these" = "Skip these";
 "Skip verification" = "Skip verification";
@@ -1093,6 +1143,7 @@
 "Tag: {0}" = "Tag: {0}";
 "Tags:" = "Tags:";
 "Tags|git" = "Tags";
+"Take away from my places" = "Take away from my places";
 "Take Both" = "Take Both";
 "Take Mine" = "Take Mine";
 "take out of the next commit|git" = "take out of the next commit";
@@ -1141,6 +1192,7 @@
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
+"The copy contains the place where it was taken" = "The copy contains the place where it was taken";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
@@ -1197,7 +1249,10 @@
 "The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "The phone was disconnected. Plug it in and copying continues by itself.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";
+"The place is recorded in {0} of {1} photos" = "The place is recorded in {0} of {1} photos";
 "The points to go back to of this program are sent as well." = "The points to go back to of this program are sent as well.";
+"The program could not be opened." = "The program could not be opened.";
+"The program does not remove the place from videos." = "The program does not remove the place from videos.";
 "The program finds photos and videos" = "The program finds photos and videos";
 "The program reads the files from the disk again and compares them with the phone." = "The program reads the files from the disk again and compares them with the phone.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "The question comes once for each computer. If you refused, unplug the cable and plug it in again.";
@@ -1217,6 +1272,7 @@
 "The server has not been checked yet" = "The server has not been checked yet";
 "The server has these commits already, so they are not changed any more. Use Merge." = "The server has these commits already, so they are not changed any more. Use Merge.";
 "The server was checked." = "The server was checked.";
+"The star adds a place or takes it away, up to six." = "The star adds a place or takes it away, up to six.";
 "The system could not install the new version." = "The system could not install the new version.";
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
@@ -1239,9 +1295,11 @@
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There are no unsent commits that can be put in order." = "There are no unsent commits that can be put in order.";
+"There are six already. Take one away first." = "There are six already. Take one away first.";
 "There is a link in place of a folder, and nothing is written through it." = "There is a link in place of a folder, and nothing is written through it.";
 "There is no command {0}." = "There is no command {0}.";
 "There is no command {0}. Did you mean {1}?" = "There is no command {0}. Did you mean {1}?";
+"There is no mail program on this computer. Choose a page in “More Places…”." = "There is no mail program on this computer. Choose a page in “More Places…”.";
 "There is no main or master branch in this repository." = "There is no main or master branch in this repository.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached.";
@@ -1311,8 +1369,10 @@
 "This is the only copy that the program knows about." = "This is the only copy that the program knows about.";
 "This is what was there at the last look at the server: {0}." = "This is what was there at the last look at the server: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "This line is only for commands of Git. Pipes and variables work in the Terminal.";
+"This message may not arrive" = "This message may not arrive";
 "This name is already taken." = "This name is already taken.";
 "This name is already there." = "This name is already there.";
+"This photo records where it was taken" = "This photo records where it was taken";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "This removes the data from which Git finds lost commits. The points to go back to of this program stay.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from.";
 "This repository has its own programs. Click to decide whether you trust it." = "This repository has its own programs. Click to decide whether you trust it.";
@@ -1323,6 +1383,7 @@
 "This version is not in the repository any more." = "This version is not in the repository any more.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "This version is not in the repository any more. The folder is shown as it is now: {0}";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date.";
+"This video records where it was made" = "This video records where it was made";
 "This works only with files on a disk. Copy them first (F5)." = "This works only with files on a disk. Copy them first (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "This works only with files on the computer. Copy them from the phone first (F5).";
 "This year" = "This year";
@@ -1335,6 +1396,8 @@
 "To copy: {0}" = "To copy: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "To log in with the browser, a small free program of GitHub is needed. Its name is gh.";
 "To open servers, open Terminal and enter this command:" = "To open servers, open Terminal and enter this command:";
+"To send" = "To send";
+"To Send (MarGib Files)" = "To Send (MarGib Files)";
 "together with {0}" = "together with {0}";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
@@ -1389,6 +1452,7 @@
 "Waiting for the server…" = "Waiting for the server…";
 "Wave" = "Wave";
 "What Changed in This File" = "What Changed in This File";
+"What do you use for e-mail?" = "What do you use for e-mail?";
 "What It Will Look Like" = "What It Will Look Like";
 "What to copy" = "What to copy";
 "What to do with the files on the phone" = "What to do with the files on the phone";
@@ -1439,8 +1503,10 @@
 "Your changes are still put aside." = "Your changes are still put aside.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Your changes in these files would be lost, so nothing was done. Commit them first.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Your changes that are not committed are put aside for this time and come back at the end.";
+"Your own" = "Your own";
 "Your own changes could not come back. They are still put aside in the Git window." = "Your own changes could not come back. They are still put aside in the Git window.";
 "Your own changes do not fit any more. Choose what stays." = "Your own changes do not fit any more. Choose what stays.";
+"Your photo is ready to paste" = "Your photo is ready to paste";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
@@ -1463,6 +1529,7 @@
 "{0} short" = "{0} short";
 "{0} stays free on the disk." = "{0} stays free on the disk.";
 "{0} when {1} began" = "{0} when {1} began";
+"{0} will become JPEG" = "{0} will become JPEG";
 "{0}, removed there" = "{0}, removed there";
 "{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "“Finish” in the sidebar goes on where it stopped.";

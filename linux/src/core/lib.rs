@@ -26,6 +26,7 @@ pub mod positions;
 pub mod projects;
 pub mod rename;
 pub mod search;
+pub mod share;
 pub mod signature;
 pub mod sites;
 pub mod sizes;

@@ -20,8 +20,8 @@ pub fn turn_title(kind: Option<Kind>, forward: bool) -> &'static str {
     match (kind, forward) {
         (Some(Kind::Img), true) => t("Next photo (N)"),
         (Some(Kind::Img), false) => t("Previous photo (B)"),
-        (Some(Kind::Video), true) => t("Next film (N)"),
-        (Some(Kind::Video), false) => t("Previous film (B)"),
+        (Some(Kind::Video), true) => t("Next video (N)"),
+        (Some(Kind::Video), false) => t("Previous video (B)"),
         (Some(Kind::Audio), true) => t("Next track (N)"),
         (Some(Kind::Audio), false) => t("Previous track (B)"),
         (_, true) => t("Next file (N)"),
@@ -45,6 +45,7 @@ pub struct Bar {
     pub trash: gtk::Button,
     pub to_panel: gtk::Button,
     pub list: gtk::ToggleButton,
+    pub share: gtk::Button,
     pub more: gtk::Button,
     pub edit: gtk::Button,
     pub reveal: gtk::Button,
@@ -72,12 +73,14 @@ impl Bar {
             trash: button("moveToTrash"),
             to_panel: button("toPanel"),
             list: gtk::ToggleButton::builder().child(&Icon::new("list", 17)).css_classes(["button"]).focus_on_click(false).valign(gtk::Align::Center).build(),
+            share: button("share"),
             more: button("more"),
             edit: words(t("Edit Text")),
             reveal: words(t("Show in Files")),
             open: words(t("Open")),
         };
         set_tip(&bar.more, t("More"));
+        set_tip(&bar.share, t("Share (S)"));
         set_tip(&bar.list, t("List of files (L)"));
         bar.name.set_tooltip_text(Some(t("Rename (F2)")));
         let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).valign(gtk::Align::Center).build();
@@ -89,7 +92,7 @@ impl Bar {
         for part in [bar.previous.upcast_ref::<gtk::Widget>(), bar.count.upcast_ref(), bar.next.upcast_ref(), about.upcast_ref()] {
             bar.plain.append(part);
         }
-        for part in [&bar.trash, &bar.to_panel, bar.list.upcast_ref(), &bar.edit, &bar.reveal, &bar.open, &bar.more] {
+        for part in [&bar.trash, &bar.to_panel, bar.list.upcast_ref(), &bar.share, &bar.edit, &bar.reveal, &bar.open, &bar.more] {
             bar.plain.append(part);
         }
         bar.root.append(&bar.plain);

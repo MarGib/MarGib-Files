@@ -4,12 +4,14 @@
 "+ {0} more" = "+ dalších {0}";
 "@@ next: line {0}" = "@@ dále: řádek {0}";
 "A disk that you connect now appears here by itself." = "Disk, který teď připojíte, se tu objeví sám.";
+"A document can contain the name of its author." = "Dokument může obsahovat jméno autora.";
 "a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
 "A file with this name has appeared in the meantime." = "Mezitím se objevil soubor s tímto názvem.";
 "A file with this name is already here." = "Soubor s tímto názvem už tady je.";
 "A folder cannot be put inside itself." = "Složku nelze vložit do ní samotné.";
 "A name cannot contain “/”." = "Název nesmí obsahovat „/“.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Nový commit vrátí vše, co změnil „{0}“. V historii zůstanou oba.";
+"A program on this computer" = "Program v tomto počítači";
 "A quotation mark has no other half." = "Chybí druhá uvozovka.";
 "A repository of its own" = "Samostatný repozitář";
 "A search for a commit is under way (bisect). Finish it in the terminal." = "Probíhá hledání commitu (bisect). Dokončete je v terminálu.";
@@ -19,9 +21,13 @@
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
+"Add to my places" = "Přidat do mých míst";
 "Add to My Projects" = "Přidat do Mých projektů";
+"Add Your Own" = "Přidat vlastní";
+"Add Your Own…" = "Přidat vlastní…";
 "Added to .gitignore: {0}" = "Přidáno do .gitignore: {0}";
 "Address" = "Adresa";
+"Address of the page, or a program" = "Adresa stránky nebo program";
 "After" = "Potom";
 "After: {0}" = "Následující: {0}";
 "After|version" = "Po";
@@ -49,6 +55,7 @@
 "always with a commit of its own|git" = "vždy s vlastním commitem";
 "and {0} more" = "a dalších {0}";
 "Another command is still running." = "Jiný příkaz ještě běží.";
+"Another page" = "Jiná stránka";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Jiný program tu začal něco, co není dokončené ({0}). Nejdříve to dokončete v terminálu.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Začal to jiný program. Vše se vrátí do předchozího stavu a co už bylo vyřešeno, zmizí.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Jiný program připravil změny i v dalších souborech a Git by je odložil spolu s těmito. Odložit všechny změny?";
@@ -215,6 +222,7 @@
 "Copied" = "Zkopírováno";
 "copied" = "zkopírovaná";
 "Copied and verified" = "Zkopírováno a ověřeno";
+"Copied the original, with the place where it was taken. Without it: Share" = "Zkopírován originál i s místem pořízení. Bez místa: Sdílet";
 "Copied to {0}: {1}" = "Zkopírováno do {0}: {1}";
 "Copied, but not verified." = "Zkopírováno, ale neověřeno.";
 "Copied." = "Zkopírováno.";
@@ -222,6 +230,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copy" = "Kopírovat";
 "Copy a part" = "Zkopírovat část";
+"Copy All ({0})" = "Kopírovat vše ({0})";
 "Copy also what another disk already has ({0})" = "Zkopírovat i to, co už je na jiném disku ({0})";
 "Copy and verify" = "Zkopírovat a ověřit";
 "Copy Identifier" = "Kopírovat identifikátor";
@@ -235,10 +244,12 @@
 "Copy selected" = "Kopírovat vybrané";
 "Copy some now, the rest later" = "Část zkopírovat teď, zbytek později";
 "Copy the Code and Open the Browser" = "Zkopírovat kód a otevřít prohlížeč";
+"Copy the files to this computer first." = "Nejprve soubory zkopírujte do tohoto počítače.";
 "Copy to Other Panel" = "Kopírovat do druhého panelu";
 "Copy to Right Panel →" = "Kopírovat do pravého panelu →";
 "Copy to the disk {0}" = "Zkopírovat na disk {0}";
 "Copy to: {0}" = "Kopírovat do: {0}";
+"Copy without place and camera data" = "Kopie bez místa a údajů fotoaparátu";
 "Copy:" = "Kopírování:";
 "Copying" = "Kopírování";
 "copying commits|undo" = "převzetí commitů";
@@ -252,6 +263,8 @@
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Správné: {0}\nZměněné: {1}\nChybějící: {2}";
 "correction of a commit|undo" = "oprava commitu";
 "could not be checked" = "nepodařilo se zkontrolovat";
+"Could not remove the data from {0}" = "Nepodařilo se odstranit údaje z {0}";
+"counting…" = "počítám…";
 "Create" = "Vytvořit";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "create a branch and change to it|git" = "založit větev a přejít na ni";
@@ -334,6 +347,7 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Disky se také kazí. Druhá kopie na jiném disku vaše fotky ochrání.";
 "Do you trust this repository?" = "Důvěřujete tomuto úložišti?";
 "Documents" = "Dokumenty";
+"Does not work? Drag it from here." = "Nefunguje to? Přetáhněte to odtud.";
 "Done" = "Hotovo";
 "Done, Next File" = "Hotovo, další soubor";
 "Done. Git has nothing to say about it." = "Hotovo. Git nic nevypsal.";
@@ -342,11 +356,14 @@
 "Downloading MarGib Files {0}…" = "Stahování MarGib Files {0}…";
 "Downloads" = "Stažené";
 "Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Přetáhněte tlačítko na jeho místo, nebo stiskněte Ctrl+↑ a Ctrl+↓.";
+"Drag to change the order, or use Alt+↑ and Alt+↓." = "Pořadí změníte přetažením nebo klávesami Alt+↑ a Alt+↓.";
 "Dragging copies; hold Shift to move." = "Přetažení kopíruje, s klávesou Shift přesouvá.";
 "Duplicate" = "Duplikovat";
 "Duplicate Line" = "Duplikovat řádek";
 "Duration" = "Délka";
+"E-mail" = "E-mail";
 "E-mail address" = "E-mailová adresa";
+"E-mail…" = "E-mail…";
 "Each its own color" = "Každá má svou barvu";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Každý byl znovu přečten z disku a je totožný s tím, co telefon poslal: {0}";
 "Edit" = "Upravit";
@@ -494,6 +511,7 @@
 "Go to Line…" = "Přejít na řádek…";
 "Goes on with copying from where it stopped" = "Pokračuje v kopírování od místa přerušení";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Zmizela ze serveru, ale Git její práci v hlavní větvi nenachází. Mohla tam být spojena do jednoho commitu.";
+"Google Photos" = "Fotky Google";
 "Go|menu" = "Otevřít";
 "GPL-3.0 License" = "Licence GPL-3.0";
 "Green" = "Zelená";
@@ -552,8 +570,10 @@
 "It is already on the server, so it cannot be undone." = "Už je to na serveru, takže to nelze vrátit zpět.";
 "It is no longer in the Trash." = "Už to není v koši.";
 "It is not known what will disappear." = "Není známo, co zmizí.";
+"It needs a name, and an address that begins with https:// or a program from this computer." = "Je potřeba název a adresa začínající https:// nebo program v tomto počítači.";
 "It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
 "It was not among the confirmed files." = "Nebyl mezi potvrzenými soubory.";
+"it will go as one ZIP" = "odejde jako jeden ZIP";
 "Its name leads out of the folder, so it was not copied." = "Název vede mimo složku, proto nebyl zkopírován.";
 "Join Lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
@@ -583,6 +603,7 @@
 "Larger subtitles" = "Větší titulky";
 "Last 30 days" = "Posledních 30 dní";
 "Last Commit" = "Poslední commit";
+"Last: {0}" = "Naposledy: {0}";
 "Latest Commits" = "Poslední commity";
 "Lavender" = "Levandule";
 "Leave empty if you log in with a key." = "Nechte prázdné, pokud se přihlašujete klíčem.";
@@ -617,7 +638,9 @@
 "look what is new on the server|git" = "zjistit, co je nového na serveru";
 "Looking for a new version…" = "Hledání nové verze…";
 "lowercase" = "malá písmena";
+"Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Schránky obvykle přijmou do 25 MB a příloha cestou naroste o třetinu.";
 "Make a second copy…" = "Udělat druhou kopii…";
+"Make Smaller" = "Zmenšit";
 "MarGib Files Help" = "Nápověda MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files má teď verzi {0}.";
 "MarGib Files Settings" = "Nastavení MarGib Files";
@@ -636,6 +659,7 @@
 "Merge keeps both histories. Mine on Top writes your commits that are not sent yet anew, and the history stays straight." = "Sloučit zachová obě historie. Moje navrch přepíše vaše dosud neodeslané commity a historie zůstane rovná.";
 "Merged: {0}" = "Sloučeno: {0}";
 "merge|undo" = "sloučení";
+"Messengers" = "Komunikátory";
 "Metadata and EXIF…" = "Metadata a EXIF…";
 "Mine" = "Moje";
 "Mine Everywhere" = "Všude moje";
@@ -649,6 +673,7 @@
 "modified {0}" = "změněno {0}";
 "Month" = "Měsíc";
 "More" = "Více";
+"More Places…" = "Další místa…";
 "more working folders for one repository|git" = "více pracovních složek pro jeden repozitář";
 "More…" = "Více…";
 "Move" = "Přesunout";
@@ -675,6 +700,8 @@
 "Mute (M)" = "Ztlumit (M)";
 "My commands" = "Moje příkazy";
 "My Commands…" = "Moje příkazy…";
+"My places" = "Moje místa";
+"My places, in this order" = "Moje místa v tomto pořadí";
 "My Projects" = "Moje projekty";
 "Name" = "Název";
 "Name before: {0}" = "Předchozí název: {0}";
@@ -701,10 +728,10 @@
 "Next Conflict" = "Další konflikt";
 "Next difference" = "Další rozdíl";
 "Next file (N)" = "Další soubor (N)";
-"Next film (N)" = "Další film (N)";
 "Next photo (N)" = "Další fotka (N)";
 "Next Tab" = "Další karta";
 "Next track (N)" = "Další skladba (N)";
+"Next video (N)" = "Další video (N)";
 "Next|found" = "Další";
 "No branches yet" = "Zatím žádné větve";
 "no changes" = "beze změn";
@@ -728,8 +755,10 @@
 "Not copied: {0}" = "Nezkopírováno: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "Not enough space: {0} needed, {1} free." = "Málo místa: potřeba {0}, volno {1}.";
+"not installed" = "nenainstalováno";
 "Not saved on the server" = "Na server neuloženo";
 "not sent yet" = "zatím neodesláno";
+"Notes and photos" = "Poznámky a fotky";
 "Nothing changes. You can come back to this choice at any time." = "Nic se nezmění. K této volbě se můžete kdykoli vrátit.";
 "Nothing disappears from the phone without your separate consent." = "Bez vašeho zvláštního souhlasu z telefonu nic nezmizí.";
 "Nothing found" = "Nic nenalezeno";
@@ -741,6 +770,7 @@
 "Nothing to redo." = "Není co opakovat.";
 "Nothing to undo." = "Není co vrátit.";
 "Nothing was installed, because the system did not get the password." = "Nic se nenainstalovalo, protože systém nedostal heslo.";
+"Nothing was shared. Without “Remove place and camera data” the file itself is taken." = "Nic nebylo sdíleno. Bez volby „Odstranit místo a údaje fotoaparátu“ se použije samotný soubor.";
 "Now" = "Nyní";
 "Now choose the other commit from its menu." = "Teď zvolte „Porovnat“ v nabídce druhého commitu.";
 "of all branches|git" = "všech větví";
@@ -789,6 +819,7 @@
 "Or begin a new repository in this folder, with the files that are in it." = "Nebo v této složce založte nový repozitář se soubory, které v ní jsou.";
 "Orange" = "Oranžová";
 "Orange|icons" = "Oranžové";
+"Original|size" = "Originál";
 "Other files" = "Jiné soubory";
 "Other Panel" = "Druhý panel";
 "Output" = "Výstup";
@@ -802,6 +833,7 @@
 "Packed: {0} ({1})" = "Zabaleno: {0} ({1})";
 "Packing…" = "Balení…";
 "Pages: {0}" = "Stránky: {0}";
+"page|web" = "stránka";
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
 "Part {0} is missing. Nothing was joined." = "Chybí část {0}. Nic nebylo spojeno.";
@@ -812,6 +844,9 @@
 "Password:" = "Heslo:";
 "Paste" = "Vložit";
 "Paste a checksum to compare:" = "Vložte součet k porovnání:";
+"Paste it ({0}) or drag the video to the page." = "Vložte video ({0}) nebo ho přetáhněte na stránku.";
+"Paste it in the program: {0}" = "Vložte v programu: {0}";
+"Paste it on the page: {0}" = "Vložte na stránce: {0}";
 "Path copied." = "Cesta zkopírována.";
 "Pause" = "Pozastavit";
 "Pause / resume" = "Pozastavit / pokračovat";
@@ -826,11 +861,14 @@
 "Photos and videos:" = "Fotky a videa:";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
+"Photos in a folder keep all their data, also the place." = "Fotky ve složce si ponechají všechny údaje, i místo.";
 "Photos only" = "Jen fotky";
 "Photos:" = "Fotky:";
+"Photos: {0}" = "Fotky: {0}";
 "Pictures" = "Obrázky";
 "Pink|icons" = "Růžové";
 "Places" = "Místa";
+"Places for sharing" = "Místa ke sdílení";
 "Plain FTP sends passwords unencrypted." = "Obyčejné FTP posílá hesla nešifrovaně.";
 "Plain Text" = "Prostý text";
 "Play / pause (Space)" = "Přehrát / pozastavit (mezerník)";
@@ -839,18 +877,22 @@
 "Position|playback" = "Pozice";
 "Postponed to the end: {0}. The program tries them again." = "Odloženo na konec: {0}. Program je zkusí znovu.";
 "Prefix:" = "Předpona:";
+"Preparing the copy…" = "Připravuje se kopie…";
 "Press Space for Quick Look." = "Mezerníkem otevřete náhled.";
 "Press Space to see what is inside." = "Mezerníkem zobrazíte obsah.";
 "Previous" = "Předchozí";
 "Previous difference" = "Předchozí rozdíl";
 "Previous file (B)" = "Předchozí soubor (B)";
-"Previous film (B)" = "Předchozí film (B)";
 "Previous photo (B)" = "Předchozí fotka (B)";
 "Previous Tab" = "Předchozí karta";
 "Previous track (B)" = "Předchozí skladba (B)";
+"Previous video (B)" = "Předchozí video (B)";
 "Probably files with a conflict: {0}" = "Pravděpodobně souborů s konfliktem: {0}";
+"program" = "program";
 "Program: {0}" = "Program: {0}";
+"Program…" = "Program…";
 "Protocol:" = "Protokol:";
+"Public, everyone can see" = "Veřejně, uvidí to všichni";
 "Pull" = "Stáhnout";
 "Pulling changes…" = "Stahování změn…";
 "pull|undo" = "stažení";
@@ -879,6 +921,7 @@
 "Reading the list of the phone…" = "Čtení seznamu telefonu…";
 "Reading the list: {0} files" = "Čtení seznamu, souborů: {0}";
 "Reading…" = "Čtení…";
+"Ready to paste: {0}" = "Připraveno k vložení: {0}";
 "Reason" = "Důvod";
 "Recent Descriptions" = "Nedávné popisy";
 "record the chosen changes|git" = "zapsat vybrané změny";
@@ -897,6 +940,7 @@
 "Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove from List" = "Odebrat ze seznamu";
 "Remove from My Projects" = "Odebrat z Mých projektů";
+"Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
 "Remove Repeated Lines" = "Odstranit opakované řádky";
 "Remove Spaces at Line Ends" = "Odstranit mezery na koncích řádků";
 "Remove This Folder from Bookmarks" = "Odebrat tuto složku ze záložek";
@@ -994,6 +1038,8 @@
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
+"Send Anyway" = "Přesto odeslat";
+"Send by E-mail…" = "Odeslat e-mailem…";
 "send commits to the server|git" = "odeslat commity na server";
 "Sending changes…" = "Odesílání změn…";
 "Sent to {0}." = "Odesláno do {0}.";
@@ -1003,6 +1049,9 @@
 "Server: folder {0}" = "Server: složka {0}";
 "Servers" = "Servery";
 "Settings…" = "Nastavení…";
+"Share" = "Sdílet";
+"Share (S)" = "Sdílet (S)";
+"Share…" = "Sdílet…";
 "Should these files really be committed? After a push, others can see them." = "Opravdu zapsat tyto soubory? Po odeslání je uvidí i ostatní.";
 "Show" = "Ukázat";
 "show a commit or a file in a version|git" = "ukázat commit nebo soubor v dané verzi";
@@ -1039,6 +1088,7 @@
 "Sidebar" = "Boční panel";
 "Size" = "Velikost";
 "Size of one part in MB:" = "Velikost jedné části v MB:";
+"Skip" = "Přeskočit";
 "Skip Spaces" = "Přeskočit mezery";
 "Skip these" = "Přeskočit tyto";
 "Skip verification" = "Přeskočit ověření";
@@ -1093,6 +1143,7 @@
 "Tag: {0}" = "Značka: {0}";
 "Tags:" = "Značky:";
 "Tags|git" = "Značky";
+"Take away from my places" = "Odebrat z mých míst";
 "Take Both" = "Vzít obojí";
 "Take Mine" = "Vzít moje";
 "take out of the next commit|git" = "vyjmout z příštího commitu";
@@ -1141,6 +1192,7 @@
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Obsah je stejný. Změnila se jen oprávnění nebo konce řádků.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
+"The copy contains the place where it was taken" = "Kopie obsahuje místo pořízení";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";
@@ -1197,7 +1249,10 @@
 "The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Telefon přestal odpovídat. Odpojte kabel, počkejte 5 sekund a znovu ho připojte. Nic se neztratilo.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Telefon byl odpojen. Připojte ho a kopírování bude samo pokračovat.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
+"The place is recorded in {0} of {1} photos" = "Místo je zapsáno v {0} z {1} fotek";
 "The points to go back to of this program are sent as well." = "Odešlou se i body návratu tohoto programu.";
+"The program could not be opened." = "Program se nepodařilo otevřít.";
+"The program does not remove the place from videos." = "Z videí program místo neodstraňuje.";
 "The program finds photos and videos" = "Program najde fotky a videa";
 "The program reads the files from the disk again and compares them with the phone." = "Program soubory z disku znovu přečte a porovná je s telefonem.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Otázka přijde jednou pro každý počítač. Pokud jste odmítli, odpojte kabel a znovu ho připojte.";
@@ -1217,6 +1272,7 @@
 "The server has not been checked yet" = "Server ještě nebyl zkontrolován";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Server už tyto commity má, proto se nemění. Použijte Sloučit.";
 "The server was checked." = "Server byl zkontrolován.";
+"The star adds a place or takes it away, up to six." = "Hvězdička místo přidá nebo odebere, nejvýše šest.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";
 "The system did not give permission to install the new version." = "Systém nepovolil instalaci nové verze.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Systém neříká, které složky tohoto serveru jsou odkazy, proto se nic neprovedlo.";
@@ -1239,9 +1295,11 @@
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There are no unsent commits that can be put in order." = "Nejsou tu žádné neodeslané commity k uspořádání.";
+"There are six already. Take one away first." = "Už jich je šest. Nejprve jedno odeberte.";
 "There is a link in place of a folder, and nothing is written through it." = "Na místě složky je odkaz a přes odkazy se nic nezapisuje.";
 "There is no command {0}." = "Příkaz {0} neexistuje.";
 "There is no command {0}. Did you mean {1}?" = "Příkaz {0} neexistuje. Měli jste na mysli {1}?";
+"There is no mail program on this computer. Choose a page in “More Places…”." = "V tomto počítači není poštovní program. Vyberte stránku v „Další místa…“.";
 "There is no main or master branch in this repository." = "V tomto repozitáři není větev main ani master.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Na adrese serveru už žádný repozitář není. Možná byl přesunut nebo smazán, nebo není připojen jeho disk.";
@@ -1311,8 +1369,10 @@
 "This is the only copy that the program knows about." = "Je to jediná kopie, o které program ví.";
 "This is what was there at the last look at the server: {0}." = "Podle poslední kontroly serveru: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Tento řádek je jen pro příkazy git. Roury a proměnné fungují v terminálu.";
+"This message may not arrive" = "Tato zpráva možná nedorazí";
 "This name is already taken." = "Tento název je už obsazený.";
 "This name is already there." = "Tento název už existuje.";
+"This photo records where it was taken" = "V této fotce je zapsáno, kde vznikla";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Odstraní data, podle kterých Git nachází ztracené commity. Body návratu tohoto programu zůstanou.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Toto úložiště má vlastní programy nebo nastavení, které Git spustí nebo použije. Povolte to, jen pokud víte, odkud složka pochází.";
 "This repository has its own programs. Click to decide whether you trust it." = "Toto úložiště má vlastní programy. Klikněte a rozhodněte, zda mu důvěřujete.";
@@ -1323,6 +1383,7 @@
 "This version is not in the repository any more." = "Tato verze už v repozitáři není.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Tato verze už v repozitáři není. Složka je zobrazena v nynějším stavu: {0}";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Tato verze Gitu zde měla známou chybu: nepřátelský repozitář mohl zapisovat mimo svou složku. Stahujte je jen od lidí, kterým důvěřujete, a udržujte systém aktuální.";
+"This video records where it was made" = "V tomto videu je zapsáno, kde vzniklo";
 "This works only with files on a disk. Copy them first (F5)." = "To funguje jen se soubory na disku. Nejprve je zkopírujte (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";
@@ -1335,6 +1396,8 @@
 "To copy: {0}" = "Ke zkopírování: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "K přihlášení přes prohlížeč je potřeba malý bezplatný program od GitHubu. Jmenuje se gh.";
 "To open servers, open Terminal and enter this command:" = "Chcete-li otevírat servery, otevřete Terminál a zadejte tento příkaz:";
+"To send" = "K odeslání";
+"To Send (MarGib Files)" = "K odeslání (MarGib Files)";
 "together with {0}" = "společně s {0}";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
@@ -1389,6 +1452,7 @@
 "Waiting for the server…" = "Čekání na server…";
 "Wave" = "Vlna";
 "What Changed in This File" = "Co se změnilo v tomto souboru";
+"What do you use for e-mail?" = "Čím posíláte e-maily?";
 "What It Will Look Like" = "Takhle to bude vypadat";
 "What to copy" = "Co zkopírovat";
 "What to do with the files on the phone" = "Co udělat se soubory v telefonu";
@@ -1439,8 +1503,10 @@
 "Your changes are still put aside." = "Vaše změny jsou stále odložené.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Vaše změny v těchto souborech by se ztratily, proto se nic nestalo. Nejdříve je commitněte.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Vaše nezapsané změny se zatím odloží a nakonec se vrátí.";
+"Your own" = "Vlastní";
 "Your own changes could not come back. They are still put aside in the Git window." = "Vaše změny se nemohly vrátit. Jsou stále odložené v okně Git.";
 "Your own changes do not fit any more. Choose what stays." = "Vaše změny už nesedí. Vyberte, co zůstane.";
+"Your photo is ready to paste" = "Fotka je připravena k vložení";
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";
 "{0} - files" = "{0} - soubory";
@@ -1463,6 +1529,7 @@
 "{0} short" = "Chybí {0}";
 "{0} stays free on the disk." = "Na disku zůstane volných {0}.";
 "{0} when {1} began" = "{0} při vzniku {1}";
+"{0} will become JPEG" = "{0} se změní na JPEG";
 "{0}, removed there" = "{0}, tam odstraněna";
 "{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "„Dokončit“ v postranním panelu pokračuje od místa přerušení.";

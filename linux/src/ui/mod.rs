@@ -51,6 +51,7 @@ mod queue;
 mod search;
 mod servers;
 mod settings;
+mod share;
 mod shortcuts;
 mod sidebar;
 mod split;
@@ -152,6 +153,7 @@ impl App {
     /// Called when the program has ended.
     pub fn finish() {
         phone::look::forget_fetched();
+        margib_core::share::tidy();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
 
@@ -214,6 +216,7 @@ impl App {
         app.activate(active, true);
         app.start_sidebar();
         app.start_updates();
+        glib::timeout_add_seconds_local_once(20, || drop(gtk::gio::spawn_blocking(margib_core::share::tidy)));
         app.find_git_program();
         app.start_phones();
         app

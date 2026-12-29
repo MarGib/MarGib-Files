@@ -330,6 +330,7 @@ impl Viewer {
         self.on(&self.bar.trash, |v| v.delete());
         self.on(&self.bar.to_panel, |v| v.transfer(true));
         self.on(&self.bar.undo, |v| v.undo(margib_core::history::Direction::Undo));
+        self.on(&self.bar.share, |v| v.share());
         self.on(&self.bar.more, |v| v.show_more());
         self.on(&self.bar.open, |v| v.app.open_file(&v.shown().path()));
         self.on(&self.bar.reveal, |v| v.app.reveal_path(&v.shown().path()));
@@ -584,6 +585,11 @@ impl Viewer {
         }
     }
 
+    /// In a narrow window the button gives its place to the name, and stands in the menu.
+    fn show_share(&self) {
+        self.bar.share.set_visible(!self.is_narrow.get() || self.shown().kind.is_none());
+    }
+
     fn toggle_list(self: &Rc<Self>) {
         let Some(kind) = self.kind().filter(|_| self.shown().kind.is_some()) else { return self.show_side() };
         let is_on = self.side.is_visible() && !self.wants_details.get();
@@ -622,6 +628,7 @@ impl Viewer {
         let path = shown.path();
         let may_change = path.is_absolute() && !is_fetched(&path) && place::of(&path).is_none();
         self.bar.show_kind(shown.kind.is_some(), may_change, has_look(&path), is_fetched(&path));
+        self.show_share();
         self.bar.show_name(&display_name(&path));
         self.show_target();
         self.show_place();
@@ -805,6 +812,7 @@ impl Viewer {
             glib::idle_add_local_once(move || {
                 if let Some(viewer) = own.upgrade().filter(|v| v.is_narrow.replace(width < NARROW) != (width < NARROW)) {
                     viewer.field.set_narrow(width < NARROW);
+                    viewer.show_share();
                     viewer.show_side();
                 }
             });
@@ -835,6 +843,8 @@ impl Viewer {
         if shown.player.get().is_some_and(|p| p.key(key, state)) {
             return true;
         }
+        // A text of the details that is marked is copied by its own field
+        let has_selection = focus.and_downcast_ref::<gtk::Label>().is_some_and(|l| l.selection_bounds().is_some());
         let plain = !state.intersects(Mods::CONTROL_MASK | Mods::ALT_MASK);
         if key == Key::Escape && self.window.is_fullscreen() {
             self.set_full(false);
@@ -849,7 +859,9 @@ impl Viewer {
         }
         match key {
             Key::F4 if plain && has_look(&shown.path.borrow()) && !is_fetched(&shown.path.borrow()) && editor.is_none() => self.edit_text(),
-            Key::c if mods == Mods::CONTROL_MASK && shown.picture.get().is_some() => self.copy(),
+            Key::c if mods == Mods::CONTROL_MASK && shown.kind.is_some() && !has_selection => self.copy(),
+            Key::s if mods.is_empty() && !editor.is_some_and(|e| e.is_typing()) => self.share(),
+            Key::s | Key::S if mods == Mods::CONTROL_MASK | Mods::SHIFT_MASK => self.share(),
             Key::Escape | Key::F3 => self.window.close(),
             Key::w if state.contains(Mods::CONTROL_MASK) => self.window.close(),
             Key::space if plain && !editor.is_some_and(|e| e.is_typing()) => self.window.close(),
