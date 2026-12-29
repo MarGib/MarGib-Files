@@ -978,3 +978,5 @@
 "Dates" = "Datas";
 "verified|photo" = "verificada";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ pode ser um link para outra pasta, por isso nada nela foi alterado.";
+"Move: %@?" = "Mover: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Em um disco de rede, um link pode parecer uma pasta. Nesse caso, os arquivos para os quais ele leva também somem.";

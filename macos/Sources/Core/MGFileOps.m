@@ -4,6 +4,7 @@
 #import <CoreServices/CoreServices.h>
 #import <copyfile.h>
 #import <fcntl.h>
+#import <sys/mount.h>
 #import <sys/stat.h>
 #import <sys/xattr.h>
 
@@ -34,6 +35,25 @@ NSError *MGPosixError(int code, NSString *path) {
     struct stat x, y;
     return !lstat(a.fileSystemRepresentation, &x) && !lstat(b.fileSystemRepresentation, &y)
         && x.st_dev == y.st_dev && x.st_ino == y.st_ino;
+}
+
++ (BOOL)mayBeElsewhere:(NSString *)path {
+    struct statfs *all, *disk = NULL;
+    size_t longest = 0;
+    const char *p = path.fileSystemRepresentation;
+    for (int i = getmntinfo(&all, MNT_NOWAIT) - 1; i >= 0; i--) {
+        size_t n = strlen(all[i].f_mntonname);
+        if (n > longest && !strncmp(p, all[i].f_mntonname, n) && (n == 1 || p[n] == '/')) { longest = n; disk = all + i; }
+    }
+    struct stat st;   // NFS tells links apart
+    return disk && !(disk->f_flags & MNT_LOCAL) && strncmp(disk->f_fstypename, "nfs", 3) && !lstat(p, &st) && S_ISDIR(st.st_mode);
+}
+
++ (MGTwins)make:(BOOL (^)(NSString *))make takeOther:(BOOL (^)(NSString *))other take:(BOOL (^)(NSString *))take {
+    NSString *name = [@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString];
+    if (!make(name)) return MGTwinsDoubt;
+    BOOL same = other(name), was = take(name);
+    return same == was ? MGTwinsDoubt : same ? MGTwinsYes : MGTwinsNo;
 }
 
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor {

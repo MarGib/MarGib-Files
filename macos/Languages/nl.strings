@@ -978,3 +978,5 @@
 "Dates" = "Datums";
 "verified|photo" = "gecontroleerd";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ is misschien een koppeling naar een andere map, dus de inhoud is niet aangeraakt.";
+"Move: %@?" = "Verplaatsen: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Op een netwerkschijf kan een koppeling eruitzien als een map. Dan verdwijnen ook de bestanden waarnaar die verwijst.";

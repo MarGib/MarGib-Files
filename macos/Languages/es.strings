@@ -978,3 +978,5 @@
 "Dates" = "Fechas";
 "verified|photo" = "comprobada";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ puede ser un enlace a otra carpeta, así que no se ha tocado nada de su contenido.";
+"Move: %@?" = "¿Mover: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "En un disco de red, un enlace puede parecer una carpeta. Entonces también desaparecen los archivos a los que lleva.";

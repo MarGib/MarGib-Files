@@ -82,11 +82,36 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
     NSMutableArray<MGItem *> *emptied;                   // folders whose files all go away with a move, each before those inside it
     NSMutableSet<NSString *> *made;                      // paths on this Mac that the plan has given away, without regard to capitals
     NSMutableArray<NSString *> *tops;                    // new things in folders that were there before: what Undo takes back
+    NSMutableDictionary<NSString *, NSNumber *> *twins;  // pairs of folders, and whether they are one
     int64_t bytes;
 }
 @end
 
 @implementation MGCarrier
+
+static BOOL MakeFolder(MGSide *side, NSString *path, NSError **error) {
+    if (side->space) return [side->space makeFolder:path error:error];
+    if (!mkdir(path.fileSystemRepresentation, 0700)) return YES;
+    if (error) *error = MGPosixError(errno, path.stringByDeletingLastPathComponent);
+    return NO;
+}
+static BOOL TakeFolder(MGSide *side, NSString *path) {
+    if (!side->space) return !rmdir(path.fileSystemRepresentation);
+    MGItem *it = [MGItem itemWithName:path.lastPathComponent directory:[side->space inside:path.stringByDeletingLastPathComponent] folder:YES];
+    return [side->space.server removeOne:it error:nil];
+}
+
+/// Whether an item stays because its name is taken by itself: two connections, or a link, can lead to one folder. Its original would
+/// be deleted after the copy, and that is the only one. Asked before anything is moved to a name that is taken.
+- (BOOL)stays:(MGItem *)it at:(NSString *)to {
+    NSString *from = it->directory, *there = to.stringByDeletingLastPathComponent, *pair = [NSString stringWithFormat:@"%@\n%@", from, there];
+    __block NSError *e;
+    if (!twins[pair]) twins[pair] = @([MGFileOps make:^BOOL(NSString *n) { NSError *x; BOOL good = MakeFolder(self->target, [there stringByAppendingPathComponent:n], &x); e = x; return good; }
+        takeOther:^BOOL(NSString *n) { return TakeFolder(self->source, [from stringByAppendingPathComponent:n]); } take:^BOOL(NSString *n) { return TakeFolder(self->target, [there stringByAppendingPathComponent:n]); }]);
+    MGTwins one = twins[pair].unsignedCharValue;
+    if (one == MGTwinsDoubt) [job report:e ?: MGPosixError(EACCES, there)];
+    return one != MGTwinsNo;
+}
 
 - (void)report:(NSString *)format, ... NS_FORMAT_FUNCTION(1, 2) {
     va_list list;
@@ -118,6 +143,7 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
     if (old && it->isFolder != old->isFolder) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
     if (!old || !it->isFolder) {
         if (old && (conflict == MGConflictSkip || (conflict == MGConflictReplaceOlder && old->modified >= it->modified))) return NO;
+        if (old && move && [self stays:it at:to]) return NO;
         if (!old) to = [self unused:to like:it];
         if (!old && !fresh) [tops addObject:to];
     }
@@ -131,6 +157,7 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
         bytes += it->size;
         return YES;
     }
+    if (old && move && [self stays:it at:to]) return NO;
     if (!old) { [folders addObject:to]; if (it->modified > 0) dates[to] = @(it->modified); }
     NSUInteger place = emptied.count;
     if (move) [emptied addObject:it];
@@ -190,6 +217,7 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
         if (![job proceed]) return;
         NSString *path = it.path, *to = [folder stringByAppendingPathComponent:[self nameOf:it]];
         if (oneServer && it->isFolder && ([folder isEqualToString:path] || [folder hasPrefix:[path stringByAppendingString:@"/"]])) { [self report:L(@"%@: cannot copy a folder into itself"), it->name]; continue; }
+        if (move && conflict == MGConflictKeepBoth && [target at:to] && [self stays:it at:to]) continue;
         // Of two files with one name that arrive together, from different folders, both stay.
         BOOL twice = [taken containsObject:Plain(to)];
         if (conflict == MGConflictKeepBoth || twice || (oneServer && [to isEqualToString:path])) {
@@ -368,7 +396,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
         NSString *path = it.path, *to = [folder stringByAppendingPathComponent:it->name];
         [tally now:it->name];
         if ([folder isEqualToString:path] || [folder hasPrefix:[path stringByAppendingString:@"/"]]) { [self report:L(@"%@: cannot copy a folder into itself"), it->name]; continue; }
-        if (![to isEqualToString:path]) [self rename:it to:to keep:conflict == MGConflictKeepBoth];
+        if (![to isEqualToString:path] && !([target at:to] && [self stays:it at:to])) [self rename:it to:to keep:conflict == MGConflictKeepBoth];
         [tally fileDone];
     }
 }
@@ -378,6 +406,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     MGServerSpace *space = target->space;
     MGItem *old = [target at:to];
     NSError *e;
+    if (old && !keep && [self stays:it at:to]) return NO;
     if (old && keep) {
         __weak MGSide *t = target;
         to = [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : to taken:^BOOL(NSString *p) { return [t at:p] != nil; }];
@@ -400,7 +429,15 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
         if (conflict == MGConflictSkip || (conflict == MGConflictReplaceOlder && old->modified >= it->modified)) return NO;
         // The old one steps aside until the new one has its name.
         NSString *aside = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.old", (unsigned long long)arc4random() << 32 | arc4random()]];
+        // A link in the place of the file that it leads to would lead to itself, and some servers do not say what is a link.
+        BOOL (^has)(void) = ^BOOL { return !it->size || it->isFolder || it->broken || [space.server start:[space inside:it.path] length:1 error:nil].length; };
+        if (!has()) { [job report:MGPosixError(EACCES, it.path)]; return NO; }
         if (![space rename:to to:aside error:&e]) { [job report:e]; return NO; }
+        if (!has()) {
+            [space rename:aside to:to error:nil];
+            [self report:L(@"%@: source and destination are the same"), it->name];
+            return NO;
+        }
         if (![space rename:it.path to:to error:&e]) { [space rename:aside to:to error:nil]; [job report:e]; return NO; }
         MGItem *gone = [MGItem itemWithName:aside.lastPathComponent directory:[space inside:aside.stringByDeletingLastPathComponent] folder:NO];
         if (![space.server removeOne:gone error:&e]) [job report:e];
@@ -517,6 +554,7 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
         c->conflict = conflict;
         c->source = [MGSide of:paths.firstObject];
         c->target = [MGSide of:folder];
+        c->twins = [NSMutableDictionary dictionary];
         c->files = [NSMutableArray array];
         c->folders = [NSMutableArray array];
         c->dates = [NSMutableDictionary dictionary];

@@ -978,3 +978,5 @@
 "Dates" = "Дати";
 "verified|photo" = "перевірена";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ може бути посиланням на іншу папку, тому її вміст не змінено.";
+"Move: %@?" = "Перемістити: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "На мережевому диску посилання може виглядати як папка. Тоді зникнуть і файли, на які воно веде.";

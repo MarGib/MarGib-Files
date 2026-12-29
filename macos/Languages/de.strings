@@ -978,3 +978,5 @@
 "Dates" = "Datum";
 "verified|photo" = "geprüft";
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ ist vielleicht ein Verweis auf einen anderen Ordner, daher blieb der Inhalt unberührt.";
+"Move: %@?" = "Bewegen: %@?";
+"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Auf einem Netzlaufwerk kann eine Verknüpfung wie ein Ordner aussehen. Dann verschwinden auch die Dateien, auf die sie verweist.";

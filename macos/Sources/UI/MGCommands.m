@@ -1,3 +1,4 @@
+#import <sys/stat.h>
 #import "MGCarry.h"
 #import "MGServerWork.h"
 #import "MGEditor.h"
@@ -303,11 +304,32 @@ static BOOL undoWaits;
 
 #pragma mark Copying and moving
 
+/// Their names below each other, but no more than eight.
+static NSString *Names(NSArray<NSString *> *paths) {
+    NSString *names = [[[paths valueForKey:@"lastPathComponent"] subarrayWithRange:NSMakeRange(0, MIN(paths.count, 8u))] componentsJoinedByString:@"\n"];
+    return paths.count > 8 ? [names stringByAppendingString:@"\n…"] : names;
+}
+
+/// What deleting folders of a network disk may mean; "" elsewhere.
+static NSString *Beware(NSArray<NSString *> *paths) {
+    for (NSString *p in paths) if ([MGFileOps mayBeElsewhere:p]) return [L(@"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too.") stringByAppendingString:@"\n\n"];
+    return @"";
+}
+
 /// So many are shown one by one before the question is only about "all of them".
 enum { MostClashes = 200 };
 
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     if (!paths.count) return;
+    // On one disk a folder only gets another name. Otherwise, what is in it is copied and then deleted there.
+    struct stat from, to;
+    NSString *beware = move ? Beware(paths) : @"";
+    BOOL renamed = beware.length && !lstat(paths[0].fileSystemRepresentation, &from) && !stat(folder.fileSystemRepresentation, &to) && from.st_dev == to.st_dev && ![MGTransfer conflictsOf:paths in:folder].count;
+    if (beware.length && !renamed) MGAsk(self.window, [NSString stringWithFormat:L(@"Move: %@?"), Describe(paths)], [beware stringByAppendingString:Names(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self transferNow:paths to:folder move:move]; });
+    else [self transferNow:paths to:folder move:move];
+}
+
+- (void)transferNow:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
     if ([MGCarry carries:paths to:folder]) { [self askServer:paths to:folder then:start]; return; }
     NSArray<NSString *> *conflicts = [MGTransfer conflictsOf:paths in:folder];
@@ -545,16 +567,10 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     });
 }
 
-/// Their names below each other, but no more than eight.
-static NSString *Names(NSArray<NSString *> *paths) {
-    NSString *names = [[[paths valueForKey:@"lastPathComponent"] subarrayWithRange:NSMakeRange(0, MIN(paths.count, 8u))] componentsJoinedByString:@"\n"];
-    return paths.count > 8 ? [names stringByAppendingString:@"\n…"] : names;
-}
-
 /// Many network disks and sticks have no Trash. Nothing is gone before the user has said so.
 - (void)offerWithoutTrash:(NSArray<NSString *> *)paths {
     MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), Describe(paths)],
-          [NSString stringWithFormat:@"%@ %@\n\n%@", L(@"This disk has no Trash."), L(@"This cannot be undone."), Names(paths)],
+          [NSString stringWithFormat:@"%@ %@\n\n%@%@", L(@"This disk has no Trash."), L(@"This cannot be undone."), Beware(paths), Names(paths)],
           @[L(@"Delete"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self remove:paths permanently:YES]; });
 }
 
@@ -581,7 +597,7 @@ static NSString *Names(NSArray<NSString *> *paths) {
     MGBlock start = ^{ [self remove:paths permanently:permanently]; };
     if (!permanently && ![NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"]) { start(); return; }
     NSString *names = Names(paths);
-    if (permanently) names = [names stringByAppendingFormat:@"\n\n%@", L(@"This cannot be undone.")];
+    if (permanently) names = [NSString stringWithFormat:@"%@%@\n\n%@", Beware(paths), names, L(@"This cannot be undone.")];
     MGAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?") : L(@"Move to Trash: %@?"), Describe(paths)], names,
           @[permanently ? L(@"Delete") : L(@"Move to Trash"), L(@"Cancel")], permanently, ^(NSInteger i) { if (!i) start(); });
 }
