@@ -61,6 +61,7 @@ public partial class MainWindow
                 foreach (var (name, free, total) in place.Storages.Where(s => s.Total > 0))
                 {
                     var bar = new ProgressBar { Value = 100.0 * (total - free) / total, Height = 5, Margin = new Thickness(0, 3, 0, 2) };
+                    System.Windows.Automation.AutomationProperties.SetName(bar, name);
                     bar.SetResourceReference(ForegroundProperty, bar.Value >= 90 ? "AccentRed" : "AccentBlue");
                     bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
                     info.Children.Add(bar);

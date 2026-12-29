@@ -122,7 +122,7 @@ internal sealed class FileRowPeer : AutomationPeer, ISelectionItemProvider, IInv
         _parent.List.SelectedItem = _item;
     }
 
-    protected override string GetNameCore() => _item.Name;
+    protected override string GetNameCore() => _item.IsParentEntry ? Services.LocalizationService.T("Parent Folder") : _item.Name;
     protected override string GetItemStatusCore()
     {
         var (sign, isIgnored) = _item.IsParentEntry ? default : _parent.List.GitMarks?.Invoke(_item) ?? default;

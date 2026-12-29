@@ -212,7 +212,9 @@ internal sealed class GitTidyWindow
             DockPanel.SetDock(note, Dock.Right);
             line.Children.Add(note);
             line.Children.Add(OneLine(Ui.Text(subject, "TextSecondary")));
-            _list.Items.Add(new ListBoxItem { Content = line, IsEnabled = false, Focusable = false });
+            var still = new ListBoxItem { Content = line, IsEnabled = false, Focusable = false };
+            AutomationProperties.SetName(still, $"{subject}, {note.Text}");
+            _list.Items.Add(still);
         }
         _list.SelectedIndex = row;
         ShowResult();

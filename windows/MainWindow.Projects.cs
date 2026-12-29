@@ -104,6 +104,7 @@ public partial class MainWindow
             dock.Children.Add(number);
             tip.Insert(1, T(text, count));
         }
+        string Name() => string.Join(", ", tip.Skip(1).Prepend(name));
         if (state is { } n)
         {
             // From the right end
@@ -114,7 +115,7 @@ public partial class MainWindow
         }
         if (isGone) tip.Add(T("This folder is not there now."));
         dock.Children.Add(RowContent(Symbols.Branch, name));
-        var row = AddRow(dock, path, string.Join("\n", tip), menu => AddMenuItem(menu, T("Remove from List"), () => { RemoveProject(path); return Task.CompletedTask; }));
+        var row = AddRow(dock, path, string.Join("\n", tip), menu => AddMenuItem(menu, T("Remove from List"), () => { RemoveProject(path); return Task.CompletedTask; }), Name());
         if (isGone) row.Opacity = 0.5;
     }
 

@@ -161,9 +161,9 @@ public partial class MainWindow
 
     private void AddRow(string icon, string label, string path, Action<ContextMenu>? more = null) => AddRow(RowContent(icon, label), path, path, more);
 
-    private Button AddRow(UIElement content, string path, string tip, Action<ContextMenu>? more)
+    private Button AddRow(UIElement content, string path, string tip, Action<ContextMenu>? more, string? name = null)
     {
-        var row = MakeRow(content, $"{tip}\n{T("Click: active panel • Alt+click: opposite panel")}");
+        var row = MakeRow(content, $"{tip}\n{T("Click: active panel • Alt+click: opposite panel")}", name);
         GoesTo(row, path, more);
         SidebarStack.Children.Add(row);
         return row;
@@ -186,12 +186,13 @@ public partial class MainWindow
         _sidebarRows.Add((row, path));
     }
 
-    private Button MakeRow(UIElement content, string tip) => new()
+    /// <param name="name">For a screen reader, when the words that are seen are not enough.</param>
+    private Button MakeRow(UIElement content, string tip, string? name = null)
     {
-        Content = content,
-        Style = (Style)FindResource("SidebarRow"),
-        ToolTip = tip
-    };
+        var row = new Button { Content = content, Style = (Style)FindResource("SidebarRow"), ToolTip = tip };
+        System.Windows.Automation.AutomationProperties.SetName(row, name ?? Controls.Ui.TextIn(content));
+        return row;
+    }
 
     private static UIElement RowContent(string icon, string label)
     {
@@ -228,6 +229,7 @@ public partial class MainWindow
             DockPanel.SetDock(number, Dock.Right);
             use.Children.Add(number);
             var bar = new ProgressBar { Value = percent, Height = 5, VerticalAlignment = VerticalAlignment.Center };
+            System.Windows.Automation.AutomationProperties.SetName(bar, d.Letter);
             bar.SetResourceReference(ForegroundProperty, percent >= 90 ? "AccentRed" : "AccentBlue");
             bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
             use.Children.Add(bar);
@@ -245,6 +247,7 @@ public partial class MainWindow
         if (canEject)
         {
             var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{T("Safely eject")} {d.Letter}" };
+            System.Windows.Automation.AutomationProperties.SetName(eject, (string)eject.ToolTip);
             eject.Click += async (_, e) => { e.Handled = true; await EjectDriveAsync(d.Root); };
             DockPanel.SetDock(eject, Dock.Right);
             dock.Children.Add(eject);

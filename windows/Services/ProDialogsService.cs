@@ -89,6 +89,7 @@ public static class ProDialogsService
             var left = Ui.Note(name);
             left.Margin = new Thickness(0, 5, 22, 5);
             var right = new System.Windows.Controls.TextBox { Text = value, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(0, 4, 0, 4), TextWrapping = TextWrapping.Wrap, FontSize = 12.5 };
+            System.Windows.Automation.AutomationProperties.SetName(right, name);
             Grid.SetRow(left, row);
             Grid.SetRow(right, row);
             Grid.SetColumn(right, 1);
@@ -148,7 +149,7 @@ public static class ProDialogsService
     {
         var macros = ProToolsService.LoadMacros();
         var win = Ui.Dialog(owner, T("My commands"), 660);
-        var list = new ListBox { Height = 210 };
+        var list = Ui.NamedAsWindow(new ListBox { Height = 210 });
         var name = Ui.Input();
         var command = Ui.Input();
         void Reload()

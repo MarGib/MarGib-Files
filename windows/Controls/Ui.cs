@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -155,10 +156,24 @@ internal static class Ui
         return g;
     }
 
+    /// <summary>A screen reader says the title of the window for a list that has no title of its own.</summary>
+    public static T NamedAsWindow<T>(T list) where T : FrameworkElement
+    {
+        list.SetBinding(AutomationProperties.NameProperty, new Binding("Title") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Window), 1) });
+        return list;
+    }
+
+    /// <summary>All words that are seen in it, for a screen reader.</summary>
+    public static string TextIn(object? content) => content is TextBlock text ? text.Text
+        : content is DependencyObject whole ? string.Join(", ", LogicalTreeHelper.GetChildren(whole).Cast<object>().Where(c => c is not Control).Select(TextIn).Where(t => t.Length > 0)) : "";
+
     /// <summary>A table; a width of 0 takes the rest of the place.</summary>
     public static DataGrid Table(params (string Title, string Property, double Width)[] columns)
     {
-        var grid = new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true };
+        var grid = NamedAsWindow(new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true });
+        var row = new MultiBinding { StringFormat = string.Join(", ", columns.Select((_, i) => $"{{{i}}}")) };
+        foreach (var (_, property, _) in columns) row.Bindings.Add(new Binding(property) { Mode = BindingMode.OneWay });
+        grid.RowStyle = new Style(typeof(DataGridRow), (Style)grid.FindResource(typeof(DataGridRow))) { Setters = { new Setter(AutomationProperties.NameProperty, row) } };
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         foreach (var (title, property, width) in columns)
         {
@@ -201,6 +216,7 @@ internal static class Ui
     {
         var box = new FrameworkElementFactory(typeof(CheckBox));
         box.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        box.SetBinding(AutomationProperties.NameProperty, new Binding("Name") { Mode = BindingMode.OneWay });
         box.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 0, 0));
         box.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
         if (isShown != null) box.SetBinding(UIElement.VisibilityProperty, new Binding(isShown) { Converter = new BooleanToVisibilityConverter() });

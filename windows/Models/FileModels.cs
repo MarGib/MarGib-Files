@@ -143,7 +143,9 @@ public sealed class TransferJob : INotifyPropertyChanged
     public ManualResetEventSlim PauseEvent { get; } = new(true);
 
     private bool _isPaused;
-    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); } }
+    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); OnPropertyChanged(nameof(PauseName)); } }
+    public string PauseName => Services.LocalizationService.T(IsPaused ? "Continue" : "Pause");
+    public string CancelName => Services.LocalizationService.T("Cancel");
     public string PauseGlyph => IsPaused ? "\uE768" : "\uE769"; // in Segoe MDL2 Assets
 
     private double _percent;

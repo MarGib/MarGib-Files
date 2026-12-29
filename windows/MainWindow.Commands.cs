@@ -505,6 +505,7 @@ public partial class MainWindow
             row.Children.Add(cap);
             row.Children.Add(text);
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
+            System.Windows.Automation.AutomationProperties.SetName(button, T(title));
             button.Click += async (_, _) => await command.Run();
             // Every key gets as much place as its text needs, and what is left is divided equally
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

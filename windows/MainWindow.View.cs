@@ -227,6 +227,8 @@ public partial class MainWindow
         BtnWinMin.ToolTip = T("Minimize");
         BtnWinMax.ToolTip = T("Zoom");
         BtnWinClose.ToolTip = T("Close");
+        foreach (FrameworkElement one in new FrameworkElement[] { BtnSidebarToggle, BtnLeftStar, BtnRightStar, TxtLeftFilter, TxtRightFilter, TxtCmdBar, BtnHideQueue, BtnWinMin, BtnWinMax, BtnWinClose })
+            System.Windows.Automation.AutomationProperties.SetName(one, (string)one.ToolTip);
         System.Windows.Automation.AutomationProperties.SetName(GridLeft, T("Left panel"));
         System.Windows.Automation.AutomationProperties.SetName(GridRight, T("Right panel"));
         foreach (var grid in new[] { GridLeft, GridRight })
