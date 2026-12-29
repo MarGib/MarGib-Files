@@ -604,8 +604,22 @@ static void TestSpeedLimit(void) {
     [MGJob limitSpeed:5];
     double seconds = take(16, 1 << 18);   // 4 MB
     CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);
-    // Two at the same time share it.
+    // Being a little late with every piece does not add up, and a longer pause gives nothing to catch up on.
     CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+    double own = 0;   // a busy computer sleeps longer than asked
+    for (int i = 0; i < 16; i++) {
+        CFAbsoluteTime nap = CFAbsoluteTimeGetCurrent();
+        usleep(30000);
+        own += CFAbsoluteTimeGetCurrent() - nap;
+        [job pace:1 << 18];
+    }
+    seconds = CFAbsoluteTimeGetCurrent() - began;
+    CHECK(seconds > 0.7 && seconds < MAX(0.8, own) + 0.3, @"%.2f s, %.2f s of it asleep", seconds, own);
+    usleep(400000);
+    seconds = take(8, 1 << 18);
+    CHECK(seconds > 0.35, @"%.2f s", seconds);
+    // Two at the same time share it.
+    began = CFAbsoluteTimeGetCurrent();
     dispatch_apply(2, DISPATCH_APPLY_AUTO, ^(size_t i) { take(8, 1 << 18); });
     seconds = CFAbsoluteTimeGetCurrent() - began;
     CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);

@@ -185,7 +185,7 @@ static BOOL WordAt(NSString *text, NSInteger i) {
 + (MGRanges *)find:(NSString *)what in:(NSString *)text range:(NSRange)range options:(MGFindOptions)options cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
     MGRanges *found = [MGRanges new];
     if (!what.length) return found;
-    BOOL words = options & MGFindWords;
+    BOOL words = (options & MGFindWords) != 0;
     if (options & MGFindPattern) {
         NSRegularExpression *pattern = [self pattern:what options:options error:error];
         if (!pattern) return nil;
