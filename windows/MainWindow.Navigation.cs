@@ -134,6 +134,12 @@ public partial class MainWindow
         grid.SetBusy("");
 
         var old = isLeft ? _leftItems : _rightItems;
+        if (tab.Place is ServerPlace { IsAway: true } && shown && old.Any(x => !x.IsParentEntry))
+        {
+            ShowAway(isLeft, true, message);
+            if (focusGrid) FocusGridRow(grid);
+            return;
+        }
         // The user may have sorted the list while the disk was being read
         if (shown && Sorting(isLeft) != (member, dir))
         {
@@ -152,6 +158,7 @@ public partial class MainWindow
             else PlaceCursor(grid, selectName ?? cursor, selectIndex ?? (shown ? index : null), shown && selectName == null ? scroll : null);
         }
         else if (selectName != null) PlaceCursor(grid, selectName, selectIndex, null);
+        ShowAway(isLeft, tab.Place is ServerPlace { IsAway: true });
         UpdatePanelFooter(isLeft);
         if (focusGrid) FocusGridRow(grid);
 
@@ -193,8 +200,9 @@ public partial class MainWindow
         if (grid.Items.Count == 0) return;
         int target = -1;
         if (!string.IsNullOrEmpty(name))
-            for (int i = 0; i < grid.Items.Count && target < 0; i++)
-                if (grid.Items[i].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) target = i;
+            for (int i = 0; i < grid.Items.Count; i++)
+                if (grid.Items[i].Name == name) { target = i; break; }
+                else if (target < 0 && grid.Items[i].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) target = i;
         if (scroll is { } offset) grid.ScrollOffset = offset;
         grid.SelectedIndex = target >= 0 ? target : index ?? 0;
     }

@@ -110,6 +110,9 @@ public sealed class ServerPlace : IPlace
 
     // ── Lists ──
 
+    /// <summary>There is no connection, and the place does not try to get one by itself.</summary>
+    public bool IsAway => _why != null;
+
     /// <summary>The user asks for it now, so the server may be asked for a login again.</summary>
     public void MayConnect() => _why = null;
 

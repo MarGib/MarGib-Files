@@ -137,6 +137,32 @@ public partial class MainWindow
         Add(T("Without a copy"), f.WithoutCopy, on => f.WithoutCopy = on);
     }
 
+    /// <summary>A server without a connection: what was seen last stays, dimmed, with a button that connects again.</summary>
+    private void ShowAway(bool isLeft, bool isAway, string why = "")
+    {
+        var bar = isLeft ? LeftMediaBar : RightMediaBar;
+        List(isLeft).Opacity = isAway && why.Length > 0 ? 0.45 : 1;
+        if (!isAway)
+        {
+            if (bar.Tag is not true) return;
+            bar.Tag = null;
+            RenderMediaBar(isLeft);
+            return;
+        }
+        bar.Tag = true;
+        bar.Children.Clear();
+        if (why.Length > 0)
+        {
+            var text = new TextBlock { Text = T("Connection interrupted"), ToolTip = why, FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 4) };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "AccentRed");
+            bar.Children.Add(text);
+        }
+        var again = new System.Windows.Controls.Button { Content = T("Connect again"), Style = (Style)FindResource("ActionButton"), Padding = new Thickness(12, 3, 12, 4), Margin = new Thickness(0, 0, 0, 4), FontSize = 12.5 };
+        again.Click += async (_, _) => await ReloadAsync(isLeft);
+        bar.Children.Add(again);
+        bar.Visibility = Visibility.Visible;
+    }
+
     // ── Copying and looking ──
 
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)

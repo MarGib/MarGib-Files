@@ -298,7 +298,7 @@
                             </Grid>
                         </DockPanel>
 
-                        <!-- Only above all photos and films of a phone -->
+                        <!-- Above all photos and films of a phone, and above a server without a connection -->
                         <WrapPanel x:Name="LeftMediaBar" Grid.Row="2" Margin="2,2,0,0" Visibility="Collapsed" />
 
                         <c:FileListView x:Name="GridLeft" Grid.Row="3" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"

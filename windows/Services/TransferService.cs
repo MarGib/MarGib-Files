@@ -117,6 +117,7 @@ public static class TransferService
         private readonly Func<List<DialogsService.Conflict>, DialogsService.ConflictResolution>? _onConflict;
         private readonly UndoAction _undo;
         private readonly Stopwatch _clock = new();
+        private readonly Pace _pace = new(() => SpeedLimitMbps);
         private DialogsService.ConflictResolution _answer = DialogsService.ConflictResolution.Replace;
         private HashSet<string>? _asked; // the files that the answer is about
         private long _total, _done, _lastReport;
@@ -295,8 +296,9 @@ public static class TransferService
                 void Progress(long bytes)
                 {
                     _job.PauseEvent.Wait(_job.Cts.Token);
-                    _done = before + bytes;
-                    Throttle();
+                    long more = before + bytes - _done;
+                    _done += more;
+                    _pace.Wait(more, _job.Cts.Token);
                     Report(name, false);
                 }
                 try
@@ -341,13 +343,6 @@ public static class TransferService
             _done += size;
             _filesDone++;
             Report(Path.GetFileName(path), _filesDone == _files);
-        }
-
-        private void Throttle()
-        {
-            if (SpeedLimitMbps <= 0) return;
-            double lag = _done / (1024.0 * 1024.0) / SpeedLimitMbps * 1000.0 - _clock.ElapsedMilliseconds;
-            if (lag > 10) Thread.Sleep((int)Math.Min(250, lag));
         }
 
         private void Report(string name, bool now)

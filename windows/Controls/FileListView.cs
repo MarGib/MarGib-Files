@@ -209,6 +209,7 @@ public sealed class FileListView : FrameworkElement
     }
     private string _busy = "";
 
+
     /// <summary>Redraws after properties of the entries changed.</summary>
     public void Refresh() => InvalidateVisual();
 
@@ -468,6 +469,14 @@ public sealed class FileListView : FrameworkElement
         {
             if (it.IsHidden) dc.PushOpacity(0.55);
             FileIcons.Draw(dc, it.FileKind, iconX, middle, icon, strong);
+            if (it.Handle is Servers.ServerEntry { IsBroken: true })
+            {
+                // An exclamation mark in the corner: a link that leads nowhere
+                var at = new Point(iconX + icon - 3, middle + icon / 2 - 4);
+                dc.DrawEllipse(Theme("AccentRed"), null, at, 5, 5);
+                dc.DrawLine(Line("BgPopup", 1.5), new Point(at.X, at.Y - 3), new Point(at.X, at.Y + 0.5));
+                dc.DrawEllipse(Theme("BgPopup"), null, new Point(at.X, at.Y + 2.8), 0.8, 0.8);
+            }
             if (it.IsHidden) dc.Pop();
         }
 

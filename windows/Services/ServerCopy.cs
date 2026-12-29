@@ -31,6 +31,7 @@ public sealed class ServerCopy
     private readonly UndoAction _undo;
     private readonly CancellationTokenSource _stop;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly Pace _pace = new(() => TransferService.SpeedLimitMbps);
     private readonly object _count = new();
     private readonly HashSet<string> _failed = new();
     private readonly Dictionary<string, Dictionary<string, ServerEntry>?> _there = new();
@@ -350,6 +351,7 @@ public sealed class ServerCopy
             _job.PauseEvent.Wait(Cancel);
             Interlocked.Add(ref before, bytes);
             Add(bytes, NameOf(s.From));
+            _pace.Wait(bytes, Cancel);
         }
         try
         {
@@ -374,9 +376,6 @@ public sealed class ServerCopy
             _job.SpeedText = $"{_done / Math.Max(0.1, _clock.Elapsed.TotalSeconds) / 1048576:0.0} MB/s";
             _job.DetailText = $"{_finished}/{_files} • {FileEntryItem.FormatBytes(_done)} / {FileEntryItem.FormatBytes(_total)} • {name}";
         }
-        if (TransferService.SpeedLimitMbps <= 0) return;
-        double lag = _done / 1048576.0 / TransferService.SpeedLimitMbps * 1000 - _clock.ElapsedMilliseconds;
-        if (lag > 10) Cancel.WaitHandle.WaitOne((int)Math.Min(250, lag));
     }
 
     private static readonly IOException Cut = new(T("The connection ended before the whole file arrived."));
