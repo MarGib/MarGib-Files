@@ -6,6 +6,7 @@ use super::style::{background, blocking, spawn};
 use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::clouds::{self, Choices, Cloud};
 use margib_core::connection;
 use margib_core::disks::{self, Space};
 use margib_core::names::{display_name, is_place, set_places, space_text};
@@ -30,12 +31,22 @@ const PHONE: &str = "photosFromPhone";
 /// A disk, a stick or a server. One that is not attached yet has no path.
 #[derive(Clone)]
 pub(super) struct Disk {
-    name: String,
+    pub(super) name: String,
     path: Option<PathBuf>,
     symbol: &'static str,
     volume: Option<gio::Volume>,
     mount: Option<gio::Mount>,
     space: Option<Space>,
+    /// Of an account from the settings of the system
+    cloud: Option<Cloud>,
+}
+
+/// A cloud with its row. Only one that is attached like a disk has the size of the account.
+pub(super) struct CloudRow {
+    pub cloud: Cloud,
+    pub disk: Disk,
+    /// The room on this computer, where the files of the others lie
+    room_here: Option<i64>,
 }
 
 pub struct Sidebar {
@@ -43,6 +54,9 @@ pub struct Sidebar {
     list: gtk::Box,
     rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
     disks: RefCell<Vec<Disk>>,
+    pub(super) clouds: RefCell<Vec<CloudRow>>,
+    /// What the user has added and hidden
+    pub(super) cloud_choices: RefCell<Option<Choices>>,
     /// Asked for only when the window is on the screen, because the system may take a while to begin with it
     volumes: OnceCell<gio::VolumeMonitor>,
     /// A phone on the cable that shares nothing
@@ -53,12 +67,22 @@ impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
-        Sidebar { root, list, rows: Default::default(), disks: RefCell::new(vec![Disk::system()]), volumes: Default::default(), charging: Cell::default() }
+        Sidebar {
+            root,
+            list,
+            rows: Default::default(),
+            disks: RefCell::new(vec![Disk::system()]),
+            clouds: Default::default(),
+            cloud_choices: Default::default(),
+            volumes: Default::default(),
+            charging: Cell::default(),
+        }
     }
 }
 
+/// Also an account of a cloud, which the system reaches like a server.
 fn is_server(disk: &Disk) -> bool {
-    disk.symbol == "network"
+    disk.symbol == "network" || disk.cloud.is_some()
 }
 
 impl App {
@@ -170,7 +194,7 @@ impl App {
 
 impl Disk {
     fn system() -> Self {
-        Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None }
+        Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None, cloud: None }
     }
 
     /// Of a phone
@@ -225,9 +249,18 @@ impl Sidebar {
 
     /// The symbol and the name of the disk, server or phone that holds a folder.
     pub fn place_of(&self, path: &Path) -> (&'static str, String) {
+        if let Some(cloud) = self.cloud_with(path) {
+            return ("cloud", cloud.1);
+        }
         let best = self.disk_with(path);
         let disk = self.disks.borrow().iter().find(|d| d.path.is_some() && d.path == best).map(|d| (d.symbol, d.name.clone()));
         disk.unwrap_or_else(|| ("gitHistory", place::of(path).map(|p| p.name()).unwrap_or_default()))
+    }
+
+    /// The folder and the name of the cloud that holds a folder.
+    pub fn cloud_with(&self, path: &Path) -> Option<(PathBuf, String)> {
+        let clouds = self.clouds.borrow();
+        clouds.iter().find_map(|c| Some((c.disk.path.clone().filter(|p| path.starts_with(p))?, c.disk.name.clone())))
     }
 
     /// The disk that holds a folder.
@@ -260,6 +293,17 @@ impl Sidebar {
         let (phones, disks): (Vec<_>, Vec<_>) = disks.iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         disks.into_iter().chain(servers).map(&entry).chain([Entry::Line]).chain(phones.into_iter().map(&entry)).collect()
+    }
+}
+
+impl CloudRow {
+    /// For the explanation of its row.
+    fn about(&self) -> Vec<String> {
+        let account = Some(self.cloud.account.clone()).filter(|a| !a.is_empty());
+        let folder = self.disk.path.as_ref().map(|p| sites::address_of(p).unwrap_or_else(|| p.display().to_string()));
+        let room = (self.disk.path.is_some() && self.disk.space.is_none()).then(|| t("How much is free in the account is not known.").to_string());
+        let here = self.room_here.map(|free| tf("On this computer {0} are free.", &[&space_text(free, None)]));
+        [account, folder, room, here].into_iter().flatten().collect()
     }
 }
 
@@ -331,21 +375,29 @@ impl App {
         }
     }
 
-    /// Asks the disks in the background, because a sleeping one can take seconds to answer.
     fn read_disks(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move { app.look_at_disks().await });
+    }
+
+    /// Asks the disks in the background, because a sleeping one can take seconds to answer.
+    pub(super) async fn look_at_disks(self: &Rc<Self>) {
         let volumes = self.volumes();
         let mut found = vec![Disk::system()];
         let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
             let root = mount.as_ref().map(|m| m.root());
-            let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(phone::address_of)).unwrap_or_default();
+            let address = root.clone().or_else(|| volume.as_ref()?.activation_root()).map(|r| r.uri().to_string()).unwrap_or_default();
             let away = root.as_ref().is_some_and(|r| !r.is_native());
             let is_phone = phone::is_phone(&address);
             let path = if is_phone { Some(self.phone_folder(&name, &address)) } else { root.and_then(|r| r.path()) };
             if mount.is_some() && path.is_none() || found.iter().any(|d| path.is_some() && d.path == path) {
                 return;
             }
+            let cloud = volume.as_ref().and_then(|_| clouds::of_address(&address)).map(|c| Cloud { path: path.clone(), ..c });
             let symbol = if is_phone {
                 PHONE
+            } else if cloud.is_some() {
+                "cloud"
             } else if away {
                 "network"
             } else if removable {
@@ -353,7 +405,7 @@ impl App {
             } else {
                 "disk"
             };
-            found.push(Disk { name, path, symbol, volume, mount, space: None });
+            found.push(Disk { name, path, symbol, volume, mount, space: None, cloud });
         };
         for volume in volumes.volumes() {
             let removable = volume.can_eject() || volume.drive().is_some_and(|d| d.is_removable());
@@ -365,23 +417,61 @@ impl App {
         // A server is called as the user has called it
         let sites = sites::load();
         for server in found.iter_mut().filter(|d| is_server(d)) {
-            if let Some(mount) = &server.mount {
-                server.name = servers::mount_name(&sites, mount);
-            }
+            server.name = match (&server.cloud, &server.mount) {
+                (Some(cloud), _) => cloud.service.clone(),
+                (None, Some(mount)) => servers::mount_name(&sites, mount),
+                _ => continue,
+            };
         }
+        self.name_places(&found);
+        let asked: Vec<_> = found.iter().map(|d| (d.asked_path(), d.cloud.is_some())).collect();
+        let has_phone = found.iter().any(|d| d.symbol == PHONE);
+        let own = self.cloud_choices(|c| c.own.clone());
+        let look = move || {
+            let space = |(path, is_cloud): (Option<PathBuf>, bool)| if is_cloud { clouds::space(&path?) } else { space_of(&path?) };
+            let spaces: Vec<_> = asked.into_iter().map(space).collect();
+            let folders = clouds::find(&glib::home_dir(), &glib::user_config_dir(), &disks::mounts(), &own);
+            let rooms: Vec<_> = folders.iter().map(|c| c.path.as_ref().and_then(|p| if c.is_disk { clouds::space(p) } else { disks::space(p) })).collect();
+            (spaces, folders.into_iter().zip(rooms).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() })
+        };
+        let (spaces, folders, charging) = blocking(look).await.unwrap_or_default();
+        self.sidebar.charging.set(charging);
+        found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
+        self.join_clouds(&mut found, folders);
+        self.name_places(&found);
+        *self.sidebar.disks.borrow_mut() = found;
+        self.build_sidebar();
+        (0..2).filter(|side| clouds::around(&self.panel(*side).path()).is_some()).for_each(|side| {
+            self.show_head(side);
+            self.show_footer(side);
+        });
+    }
+
+    /// The names of servers for the way above the list.
+    fn name_places(self: &Rc<Self>, found: &[Disk]) {
         set_places(found.iter().filter(|d| is_server(d)).filter_map(|d| Some((d.path.clone()?, d.name.clone()))).collect());
         (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
-        let app = self.clone();
-        spawn(async move {
-            let paths: Vec<_> = found.iter().map(Disk::asked_path).collect();
-            let has_phone = found.iter().any(|d| d.symbol == PHONE);
-            let look = move || (paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() });
-            let (spaces, charging) = blocking(look).await.unwrap_or_default();
-            app.sidebar.charging.set(charging);
-            found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
-            *app.sidebar.disks.borrow_mut() = found;
-            app.build_sidebar();
+    }
+
+    /// Folders and accounts in one list, each with its name.
+    fn join_clouds(&self, found: &mut [Disk], folders: Vec<(Cloud, Option<Space>)>) {
+        let mut spaces: Vec<(Option<PathBuf>, Option<Space>)> = folders.iter().map(|(c, space)| (c.path.clone(), *space)).collect();
+        let mut clouds: Vec<Cloud> = folders.into_iter().map(|f| f.0).chain(found.iter().filter_map(|d| d.cloud.clone())).collect();
+        clouds::sort(&mut clouds);
+        clouds::set_found(&clouds);
+        let rows = clouds::names(&clouds).into_iter().zip(clouds).map(|(name, cloud)| {
+            let room = spaces.iter_mut().find(|s| s.0.is_some() && s.0 == cloud.path).and_then(|s| s.1.take());
+            // An account, or the disk that the program of the cloud has attached
+            let disk = match found.iter_mut().find(|d| d.cloud.as_ref() == Some(&cloud) || d.path.is_some() && d.path == cloud.path) {
+                Some(disk) => {
+                    disk.name = name;
+                    Disk { symbol: "cloud", space: disk.space.filter(|_| disk.cloud.is_some()).or(room), ..disk.clone() }
+                }
+                None => Disk { name, path: cloud.path.clone(), symbol: "cloud", volume: None, mount: None, space: room.filter(|_| cloud.is_disk), cloud: None },
+            };
+            CloudRow { room_here: room.filter(|_| !cloud.is_disk).map(|r| r.free), cloud, disk }
         });
+        *self.sidebar.clouds.borrow_mut() = rows.collect();
     }
 
     pub fn build_sidebar(self: &Rc<Self>) {
@@ -417,12 +507,9 @@ impl App {
             bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
         }
         self.show_projects();
-        let clouds: Vec<PathBuf> = disks::CLOUDS.iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
-        if !clouds.is_empty() {
-            bar.heading(t("Cloud"));
-            clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));
-        }
-        let disks = bar.disks.borrow().clone();
+        let attached = self.show_clouds();
+        let mut disks = bar.disks.borrow().clone();
+        disks.retain(|d| d.cloud.is_none() && (d.path.is_none() || !attached.contains(&d.path)));
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         bar.heading(t("Phones"));
@@ -430,7 +517,7 @@ impl App {
         line.append(&Icon::new(PHONE, 17));
         line.append(&label(t("Photo Import"), "name"));
         self.row(&line, t("Copy photos and videos…"), None, |app, _| app.import_photos(None));
-        phones.iter().for_each(|d| self.disk_row(d));
+        phones.iter().for_each(|d| self.disk_row(d, None));
         if phones.is_empty()
             && let Some(maker) = bar.charging.get()
         {
@@ -450,10 +537,10 @@ impl App {
             self.row(&line, t("Goes on with copying from where it stopped"), None, move |app, _| app.show_task(&unfinished));
         }
         bar.heading(t("Disks"));
-        disks.iter().for_each(|d| self.disk_row(d));
+        disks.iter().for_each(|d| self.disk_row(d, None));
         if !servers.is_empty() {
             bar.heading(t("Servers"));
-            servers.iter().for_each(|d| self.disk_row(d));
+            servers.iter().for_each(|d| self.disk_row(d, None));
         }
         bar.mark(&self.panel(self.active()).path());
     }
@@ -537,7 +624,19 @@ impl App {
         row
     }
 
-    fn disk_row(self: &Rc<Self>, disk: &Disk) {
+    /// The heading and the rows of all clouds that are not hidden. Gives back their folders.
+    fn show_clouds(self: &Rc<Self>) -> Vec<Option<PathBuf>> {
+        let clouds = self.sidebar.clouds.borrow();
+        let shown: Vec<_> = clouds.iter().filter(|c| !self.cloud_choices(|choices| choices.hides(&c.cloud))).collect();
+        if !shown.is_empty() {
+            let heading = self.sidebar.heading(t("Clouds"));
+            self.add_menu(&heading, |app| vec![app.add_cloud_entry()]);
+        }
+        shown.iter().for_each(|c| self.disk_row(&c.disk, Some(c)));
+        clouds.iter().map(|c| c.disk.path.clone()).collect()
+    }
+
+    fn disk_row(self: &Rc<Self>, disk: &Disk, cloud: Option<&CloudRow>) {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         let icon = Icon::new(disk.symbol, 17);
         icon.set_valign(gtk::Align::Start);
@@ -572,9 +671,18 @@ impl App {
             eject
         });
         let own = disk.clone();
-        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), eject.as_ref(), move |app, side| app.open_disk(side, &own));
-        let own = disk.clone();
-        self.add_menu(&row, move |app| app.disk_menu(&own));
+        let mut tip = cloud.map(CloudRow::about).unwrap_or_default();
+        tip.push(t("Click: active panel • Alt+click: opposite panel").into());
+        let row = self.row(&line, &tip.join("\n"), eject.as_ref(), move |app, side| app.open_disk(side, &own));
+        if cloud.is_some() && disk.path.is_none() {
+            row.add_css_class("gone");
+        }
+        let (own, cloud) = (disk.clone(), cloud.map(|c| c.cloud.clone()));
+        self.add_menu(&row, move |app| {
+            let mut entries = app.disk_menu(&own);
+            entries.extend(cloud.iter().map(|c| app.hide_cloud_entry(c)));
+            entries
+        });
         if let Some(path) = &disk.path {
             let own = path.clone();
             self.accept_files(&row, move |_, _| Some(own.clone()));

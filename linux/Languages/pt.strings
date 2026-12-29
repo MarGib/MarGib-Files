@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "Enquanto isso, apareceu um arquivo com este nome.";
 "A file with this name is already here." = "Já existe um arquivo com este nome aqui.";
 "A folder cannot be put inside itself." = "Uma pasta não pode ser colocada dentro de si própria.";
+"A folder that was not found" = "Uma pasta que não foi encontrada";
 "A name cannot contain “/”." = "Um nome não pode conter “/”.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Um novo commit desfaz tudo o que “{0}” mudou. O histórico mantém os dois.";
 "A program on this computer" = "Um programa neste computador";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "cerca de {0} h {1} min";
 "about {0} min" = "cerca de {0} min";
 "Add" = "Adicionar";
+"Add a Cloud Folder…" = "Adicionar pasta da nuvem…";
 "Add to my places" = "Adicionar aos meus destinos";
 "Add to My Projects" = "Adicionar a Meus projetos";
 "Add Your Own" = "Adicionar o seu";
@@ -181,7 +183,8 @@
 "Close Tab" = "Fechar Aba";
 "Close the window of the file manager or the photo program that shows the phone." = "Feche a janela do gerenciador de arquivos ou do programa de fotos que mostra o telefone.";
 "Close Window" = "Fechar Janela";
-"Cloud" = "Nuvem";
+"Clouds" = "Nuvens";
+"Clouds in the sidebar" = "Nuvens na barra lateral";
 "Color of the theme" = "Cor do tema";
 "Color tag" = "Etiqueta de cor";
 "Column with attributes" = "Coluna com atributos";
@@ -530,12 +533,14 @@
 "Green|icons" = "Verde";
 "Group" = "Grupo";
 "Help" = "Ajuda";
+"Hidden clouds come back in Settings." = "As nuvens ocultas voltam nos Ajustes.";
 "Hidden files are not shown." = "Os arquivos ocultos não estão visíveis.";
 "Hidden files are shown." = "Os arquivos ocultos estão visíveis.";
 "Hidden files that differ and were skipped: {0}" = "Arquivos ocultos diferentes e ignorados: {0}";
 "Hide Command Line" = "Ocultar Linha de Comando";
 "Hide Function Keys" = "Ocultar Teclas de Função";
 "Hide Hidden Files" = "Não Mostrar Arquivos Ocultos";
+"Hide in the Sidebar" = "Ocultar na barra lateral";
 "Hide Preview" = "Ocultar Pré-visualização";
 "Hide Sidebar" = "Ocultar Barra Lateral";
 "Hide the queue" = "Ocultar a fila";
@@ -547,6 +552,7 @@
 "History of This File" = "Histórico deste arquivo";
 "Holds something that looks like a key" = "Contém algo que parece uma chave";
 "Home" = "Início";
+"How much is free in the account is not known." = "Não se sabe quanto espaço resta na conta.";
 "I do not trust it" = "Não confio";
 "I Have an SSH Key" = "Tenho uma chave SSH";
 "I trust it" = "Confio";
@@ -798,6 +804,7 @@
 "On the Server" = "No servidor";
 "on the server|branch" = "no servidor";
 "On This Computer" = "Neste computador";
+"On this computer {0} are free." = "Neste computador há {0} livres.";
 "One Column" = "Uma coluna";
 "one line for each commit|git" = "uma linha por commit";
 "One side has deleted the file, and the other one has changed it." = "Um lado excluiu o arquivo, e o outro o alterou.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Remover dos Favoritos";
 "Remove from List" = "Remover da lista";
 "Remove from My Projects" = "Remover de Meus projetos";
+"Remove from the Sidebar" = "Remover da barra lateral";
 "Remove place and camera data" = "Remover local e dados da câmera";
 "Remove Repeated Lines" = "Remover linhas repetidas";
 "Remove Spaces at Line Ends" = "Remover espaços no fim das linhas";
@@ -1076,6 +1084,7 @@
 "Server:" = "Servidor:";
 "Server: folder {0}" = "Servidor: pasta {0}";
 "Servers" = "Servidores";
+"Service:" = "Serviço:";
 "Settings…" = "Ajustes…";
 "Share" = "Compartilhar";
 "Share (S)" = "Compartilhar (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "{0} após descompactar";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} em relação a {1}: commits novos {2}, faltando {3}";
 "{0} files have a verified copy" = "Arquivos com cópia verificada: {0}";
+"{0} free in the account" = "{0} livres na conta";
 "{0} free, everything fits" = "{0} livres, cabe tudo";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} mudou nesse meio-tempo. Veja as alterações e escolha as partes de novo.";
 "{0} has everything from {1} already." = "{0} já tem tudo de {1}.";

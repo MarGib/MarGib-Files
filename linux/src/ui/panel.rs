@@ -18,7 +18,7 @@ use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::{Cancel, disks, sites, sizes};
+use margib_core::{Cancel, clouds, disks, sites, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -911,6 +911,14 @@ impl App {
     }
 
     /// Path, tabs and buttons above the list.
+    /// After the clouds were found: the way above the list and the line below it may name one.
+    pub fn show_drive(self: &Rc<Self>, side: usize) {
+        let is_cloud = self.sidebar.cloud_with(&self.panel(side).path()).is_some();
+        if let Some(icon) = self.panel(side).drive.child().and_downcast::<Icon>() {
+            icon.set_symbol(if is_cloud { "cloud" } else { "disk" });
+        }
+    }
+
     pub fn show_head(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let path = panel.path();
@@ -928,7 +936,14 @@ impl App {
             parts.truncate(at + 1);
             parts[at].0 = t("Home").into();
         }
-        // So does a server
+        // So does a cloud
+        if let Some((folder, name)) = self.sidebar.cloud_with(&path)
+            && let Some(at) = parts.iter().position(|p| p.1 == folder)
+        {
+            parts.truncate(at + 1);
+            parts[at].0 = name;
+        }
+        // And a server
         if let Some(at) = parts.iter().position(|p| is_place(&p.1)) {
             parts.truncate(at + 1);
             parts[at].0 = display_name(&parts[at].1);
@@ -941,6 +956,7 @@ impl App {
         }
         parts.reverse();
         panel.path_bar.show(parts);
+        self.show_drive(side);
         panel.back.set_sensitive(!panel.tab().back.is_empty());
         panel.forward.set_sensitive(!panel.tab().forward.is_empty());
         panel.up.set_sensitive(folder_above(&path).is_some());
@@ -1165,9 +1181,17 @@ impl App {
                 return app.panel(side).free.set_text(&tf("{0} after unpacking", &[&size_text(about.unpacked)]));
             }
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
-            let free = background(move || space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?)).await;
+            let cloud = clouds::around(&folder.path);
+            let look = move || match cloud {
+                Some(true) => clouds::space(&path?),
+                // The size of the disk in this computer says nothing about the account
+                Some(false) => None,
+                None => space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?),
+            };
+            let free = background(look).await;
             if app.panel(side).state.borrow().folder.path == folder.path {
-                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&space_text(f.free, None)])).unwrap_or_default());
+                let words = if cloud.is_some() { "{0} free in the account" } else { "Free {0}" };
+                app.panel(side).free.set_text(&free.map(|f| tf(words, &[&space_text(f.free, None)])).unwrap_or_default());
             }
         });
     }

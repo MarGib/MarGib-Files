@@ -208,8 +208,12 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 > 开启 iCloud 照片后，部分原件仅存于 iCloud，无法通过数据线读取。请先在手机上下载。
 
 # cloud 云端文件
-Google Drive、Dropbox、OneDrive、Nextcloud 和 MEGA 的文件夹位于您的主文件夹中时，会显示在侧边栏中。
+侧边栏显示在这台电脑上运行其程序的云盘：Google Drive、OneDrive、Dropbox、Nextcloud、ownCloud、MEGA 和 pCloud，以及由 rclone 连接的内容。它们的文件夹可以位于任何位置。
 由该服务的程序保持文件夹为最新状态。MarGib Files 会像处理其他文件夹一样处理它。
+- Ubuntu 设置中的帐户也会显示。单击即可连接。
+- 只有在云盘提供剩余空间时才会显示。这台电脑的剩余空间可在该行的提示中查看。
+- 右键单击云盘可将其隐藏。右键单击标题 [Clouds] 可添加未找到的文件夹。两者也可在“设置”中进行。
+> Ubuntu 26.04 不再自行连接 Google Drive。免费程序 rclone 可以做到。
 
 == 整理文件
 # search 搜索

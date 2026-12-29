@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "在此期间出现了同名文件。";
 "A file with this name is already here." = "这里已有同名文件。";
 "A folder cannot be put inside itself." = "无法将文件夹放入其自身中。";
+"A folder that was not found" = "未找到的文件夹";
 "A name cannot contain “/”." = "名称不能包含“/”。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新的提交会撤回“{0}”所做的全部更改。两者都保留在历史中。";
 "A program on this computer" = "此电脑上的程序";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
+"Add a Cloud Folder…" = "添加云盘文件夹…";
 "Add to my places" = "添加到我的位置";
 "Add to My Projects" = "添加到我的项目";
 "Add Your Own" = "添加自定义";
@@ -181,7 +183,8 @@
 "Close Tab" = "关闭标签页";
 "Close the window of the file manager or the photo program that shows the phone." = "请关闭正在显示手机内容的文件管理器或照片程序的窗口。";
 "Close Window" = "关闭窗口";
-"Cloud" = "云端";
+"Clouds" = "云盘";
+"Clouds in the sidebar" = "侧边栏中的云盘";
 "Color of the theme" = "主题颜色";
 "Color tag" = "颜色标签";
 "Column with attributes" = "属性列";
@@ -530,12 +533,14 @@
 "Green|icons" = "绿色";
 "Group" = "组";
 "Help" = "帮助";
+"Hidden clouds come back in Settings." = "隐藏的云盘可在“设置”中恢复。";
 "Hidden files are not shown." = "隐藏文件未显示。";
 "Hidden files are shown." = "隐藏文件已显示。";
 "Hidden files that differ and were skipped: {0}" = "存在差异但已跳过的隐藏文件：{0}";
 "Hide Command Line" = "隐藏命令行";
 "Hide Function Keys" = "隐藏功能键";
 "Hide Hidden Files" = "隐藏隐藏文件";
+"Hide in the Sidebar" = "在侧边栏中隐藏";
 "Hide Preview" = "隐藏预览";
 "Hide Sidebar" = "隐藏侧边栏";
 "Hide the queue" = "隐藏队列";
@@ -547,6 +552,7 @@
 "History of This File" = "此文件的历史记录";
 "Holds something that looks like a key" = "包含看起来像密钥的内容";
 "Home" = "主文件夹";
+"How much is free in the account is not known." = "无法得知帐户的剩余空间。";
 "I do not trust it" = "我不信任";
 "I Have an SSH Key" = "我有 SSH 密钥";
 "I trust it" = "我信任";
@@ -798,6 +804,7 @@
 "On the Server" = "服务器上";
 "on the server|branch" = "在服务器上";
 "On This Computer" = "此计算机上";
+"On this computer {0} are free." = "这台电脑剩余 {0}。";
 "One Column" = "单列";
 "one line for each commit|git" = "每个提交一行";
 "One side has deleted the file, and the other one has changed it." = "一方删除了该文件，另一方修改了它。";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "从书签中移除";
 "Remove from List" = "从列表中移除";
 "Remove from My Projects" = "从我的项目中移除";
+"Remove from the Sidebar" = "从侧边栏中移除";
 "Remove place and camera data" = "移除地点和相机数据";
 "Remove Repeated Lines" = "删除重复行";
 "Remove Spaces at Line Ends" = "删除行尾空格";
@@ -1076,6 +1084,7 @@
 "Server:" = "服务器：";
 "Server: folder {0}" = "服务器：文件夹 {0}";
 "Servers" = "服务器";
+"Service:" = "服务：";
 "Settings…" = "设置…";
 "Share" = "共享";
 "Share (S)" = "共享 (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "解压后 {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} 相对于 {1}：新提交 {2}，缺少 {3}";
 "{0} files have a verified copy" = "{0} 个文件有经验证的副本";
+"{0} free in the account" = "帐户剩余 {0}";
 "{0} free, everything fits" = "可用 {0}，可容纳全部内容";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} 在此期间已更改。请查看更改并重新选择部分。";
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";

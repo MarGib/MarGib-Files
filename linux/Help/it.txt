@@ -208,8 +208,12 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
 # cloud File nel cloud
-Google Drive, Dropbox, OneDrive, Nextcloud e MEGA sono nella barra laterale quando la loro cartella si trova nella tua cartella Home.
+La barra laterale mostra i cloud i cui programmi funzionano su questo computer: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA e pCloud, e anche ciò che rclone ha collegato. Le loro cartelle possono trovarsi ovunque.
 Il programma del servizio tiene aggiornata questa cartella. MarGib Files la usa come qualsiasi altra.
+- Ci sono anche gli account delle impostazioni di Ubuntu. Un clic collega un account.
+- Lo spazio libero si vede solo se il cloud lo comunica. Quanto è libero su questo computer è nella descrizione della riga.
+- Un clic destro su un cloud lo nasconde. Un clic destro sul titolo [Clouds] aggiunge una cartella che non è stata trovata. Entrambi sono anche nelle Impostazioni.
+> Ubuntu 26.04 non collega più Google Drive da solo. Può farlo il programma gratuito rclone.
 
 == Ordine nei file
 # search Cercare

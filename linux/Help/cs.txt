@@ -208,8 +208,12 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud Soubory v cloudu
-Google Drive, Dropbox, OneDrive, Nextcloud a MEGA jsou v bočním panelu, když je jejich složka ve vaší domovské složce.
+Boční panel ukazuje cloudy, jejichž programy na tomto počítači pracují: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA a pCloud, a také to, co připojil rclone. Jejich složky mohou být kdekoli.
 O aktuálnost této složky se stará program dané služby. MarGib Files s ní pracuje jako s každou jinou.
+- Jsou tam i účty z nastavení Ubuntu. Kliknutí účet připojí.
+- Volné místo je vidět, jen když ho cloud sděluje. Kolik je volných v tomto počítači, říká nápověda u řádku.
+- Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
+> Ubuntu 26.04 už samo Google Drive nepřipojuje. Umí to bezplatný program rclone.
 
 == Pořádek v souborech
 # search Hledání

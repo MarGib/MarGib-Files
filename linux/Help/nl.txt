@@ -208,8 +208,12 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud Bestanden in de cloud
-Google Drive, Dropbox, OneDrive, Nextcloud en MEGA staan in de navigatiekolom als hun map in je persoonlijke map staat.
+De navigatiekolom toont de clouds waarvan het programma op deze computer werkt: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA en pCloud, en ook wat rclone heeft gekoppeld. Hun mappen kunnen overal staan.
 Het programma van de dienst houdt die map bij. MarGib Files werkt ermee zoals met elke andere map.
+- Ook accounts uit de instellingen van Ubuntu staan er. Een klik koppelt er een.
+- Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
+- Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
+> Ubuntu 26.04 koppelt Google Drive niet meer zelf. Het gratis programma rclone kan dat wel.
 
 == Orde in je bestanden
 # search Zoeken

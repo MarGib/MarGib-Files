@@ -98,15 +98,6 @@ pub fn is_near(path: &Path) -> bool {
     true
 }
 
-/// Folders of programs that keep files in a cloud
-pub const CLOUDS: [&str; 5] = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"];
-
-/// Whether a cloud looks after the path. Second accounts add something to the name: `Dropbox (Work)`.
-pub fn is_cloud(path: &Path) -> bool {
-    let has = |name: &str| CLOUDS.iter().any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
-    path.components().any(|c| c.as_os_str().to_str().is_some_and(has))
-}
-
 /// Whether there is a folder. For servers it is believed, because they may not answer.
 pub fn is_folder(path: &Path) -> bool {
     !is_near(path) || path.is_dir()

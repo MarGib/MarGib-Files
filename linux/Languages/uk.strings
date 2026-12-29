@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A file with this name is already here." = "Файл із такою назвою вже є тут.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
+"A folder that was not found" = "Папка, яку не знайдено";
 "A name cannot contain “/”." = "Назва не може містити «/».";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Новий коміт скасує все, що змінив «{0}». В історії залишаться обидва.";
 "A program on this computer" = "Програма на цьому комп’ютері";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "близько {0} год {1} хв";
 "about {0} min" = "близько {0} хв";
 "Add" = "Додати";
+"Add a Cloud Folder…" = "Додати папку хмари…";
 "Add to my places" = "Додати до моїх місць";
 "Add to My Projects" = "Додати до Моїх проєктів";
 "Add Your Own" = "Додати своє";
@@ -181,7 +183,8 @@
 "Close Tab" = "Закрити вкладку";
 "Close the window of the file manager or the photo program that shows the phone." = "Закрийте вікно файлового менеджера або програми для фото, яке показує телефон.";
 "Close Window" = "Закрити вікно";
-"Cloud" = "Хмара";
+"Clouds" = "Хмари";
+"Clouds in the sidebar" = "Хмари на боковій панелі";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
@@ -530,12 +533,14 @@
 "Green|icons" = "Зелені";
 "Group" = "Група";
 "Help" = "Довідка";
+"Hidden clouds come back in Settings." = "Приховані хмари можна повернути в Параметрах.";
 "Hidden files are not shown." = "Приховані файли не показано.";
 "Hidden files are shown." = "Приховані файли показано.";
 "Hidden files that differ and were skipped: {0}" = "Пропущені приховані файли, які відрізняються: {0}";
 "Hide Command Line" = "Сховати командний рядок";
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
+"Hide in the Sidebar" = "Приховати на боковій панелі";
 "Hide Preview" = "Сховати перегляд";
 "Hide Sidebar" = "Сховати бокову панель";
 "Hide the queue" = "Сховати чергу";
@@ -547,6 +552,7 @@
 "History of This File" = "Історія цього файлу";
 "Holds something that looks like a key" = "Містить щось схоже на ключ";
 "Home" = "Домівка";
+"How much is free in the account is not known." = "Невідомо, скільки вільного місця в обліковому записі.";
 "I do not trust it" = "Не довіряю";
 "I Have an SSH Key" = "Я маю ключ SSH";
 "I trust it" = "Довіряю";
@@ -798,6 +804,7 @@
 "On the Server" = "На сервері";
 "on the server|branch" = "на сервері";
 "On This Computer" = "На цьому комп’ютері";
+"On this computer {0} are free." = "На цьому комп’ютері вільно {0}.";
 "One Column" = "Один стовпець";
 "one line for each commit|git" = "один рядок на коміт";
 "One side has deleted the file, and the other one has changed it." = "Одна сторона видалила файл, а інша його змінила.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Вилучити із закладок";
 "Remove from List" = "Прибрати зі списку";
 "Remove from My Projects" = "Прибрати з Моїх проєктів";
+"Remove from the Sidebar" = "Прибрати з бокової панелі";
 "Remove place and camera data" = "Вилучити місце та дані камери";
 "Remove Repeated Lines" = "Видалити повторені рядки";
 "Remove Spaces at Line Ends" = "Видалити пробіли в кінцях рядків";
@@ -1076,6 +1084,7 @@
 "Server:" = "Сервер:";
 "Server: folder {0}" = "Сервер: папка {0}";
 "Servers" = "Сервери";
+"Service:" = "Служба:";
 "Settings…" = "Параметри…";
 "Share" = "Поділитися";
 "Share (S)" = "Поділитися (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "після розпакування {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} порівняно з {1}: нових комітів {2}, бракує {3}";
 "{0} files have a verified copy" = "Файли з перевіреною копією: {0}";
+"{0} free in the account" = "{0} вільно в обліковому записі";
 "{0} free, everything fits" = "{0} вільно, усе поміститься";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Файл {0} тим часом змінився. Перегляньте зміни й виберіть частини знову.";
 "{0} has everything from {1} already." = "{0} вже має все з {1}.";

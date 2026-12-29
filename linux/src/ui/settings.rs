@@ -107,6 +107,9 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             row("Tooltip delay:", &choices(delays, &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(400))),
         ],
     ));
+    let (own, place_of_rows) = (app.clone(), scroll.clone());
+    let again = move || fill(&own, &place_of_rows);
+    cards.append(&card("Clouds in the sidebar", &super::clouds::settings_rows(app, again)));
     let mut git =
         vec![switch(app, "Show Git in folders", now.git, |o, on| o.git = on), switch(app, "Files that Git ignores are pale", now.git_ignored, |o, on| o.git_ignored = on)];
     git.extend(app.git.trusted.folders().into_iter().map(|folder| trusted_row(app, folder, scroll)));

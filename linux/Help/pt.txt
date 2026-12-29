@@ -208,8 +208,12 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
-Google Drive, Dropbox, OneDrive, Nextcloud e MEGA ficam na barra lateral quando a pasta deles está na sua pasta pessoal.
+A barra lateral mostra as nuvens cujos programas funcionam neste computador: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA e pCloud, e também o que o rclone conectou. As pastas delas podem ficar em qualquer lugar.
 O programa do serviço mantém essa pasta atualizada. O MarGib Files trabalha com ela como com qualquer outra.
+- As contas das configurações do Ubuntu também estão lá. Um clique conecta uma conta.
+- O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
+- Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
+> O Ubuntu 26.04 não conecta mais o Google Drive sozinho. O programa gratuito rclone consegue.
 
 == Ordem nos arquivos
 # search Buscar

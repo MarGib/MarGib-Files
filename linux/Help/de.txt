@@ -208,8 +208,12 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud Dateien in der Cloud
-Google Drive, Dropbox, OneDrive, Nextcloud und MEGA stehen in der Seitenleiste, wenn ihr Ordner in deinem persönlichen Ordner liegt.
+Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Computer laufen: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA und pCloud, dazu alles, was rclone eingebunden hat. Ihre Ordner können überall liegen.
 Das Programm des Dienstes hält diesen Ordner aktuell. MarGib Files arbeitet damit wie mit jedem anderen Ordner.
+- Auch Konten aus den Einstellungen von Ubuntu stehen dort. Ein Klick verbindet sie.
+- Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
+- Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
+> Ubuntu 26.04 bindet Google Drive nicht mehr selbst ein. Das kostenlose Programm rclone kann es.
 
 == Ordnung in den Dateien
 # search Suchen

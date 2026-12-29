@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "Un fichier de ce nom est apparu entre-temps.";
 "A file with this name is already here." = "Un fichier de ce nom est déjà ici.";
 "A folder cannot be put inside itself." = "Un dossier ne peut pas être placé dans lui-même.";
+"A folder that was not found" = "Un dossier qui n’a pas été trouvé";
 "A name cannot contain “/”." = "Un nom ne peut pas contenir « / ».";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Un nouveau commit annule tout ce que « {0} » a modifié. L’historique garde les deux.";
 "A program on this computer" = "Un programme de cet ordinateur";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "environ {0} h {1} min";
 "about {0} min" = "environ {0} min";
 "Add" = "Ajouter";
+"Add a Cloud Folder…" = "Ajouter un dossier de cloud…";
 "Add to my places" = "Ajouter à mes destinations";
 "Add to My Projects" = "Ajouter à Mes projets";
 "Add Your Own" = "Ajouter le vôtre";
@@ -181,7 +183,8 @@
 "Close Tab" = "Fermer l’onglet";
 "Close the window of the file manager or the photo program that shows the phone." = "Fermez la fenêtre du gestionnaire de fichiers ou du programme de photos qui affiche le téléphone.";
 "Close Window" = "Fermer la fenêtre";
-"Cloud" = "Cloud";
+"Clouds" = "Clouds";
+"Clouds in the sidebar" = "Clouds dans la barre latérale";
 "Color of the theme" = "Couleur du thème";
 "Color tag" = "Tag de couleur";
 "Column with attributes" = "Colonne des attributs";
@@ -530,12 +533,14 @@
 "Green|icons" = "Vert";
 "Group" = "Groupe";
 "Help" = "Aide";
+"Hidden clouds come back in Settings." = "Les clouds masqués se rétablissent dans les Réglages.";
 "Hidden files are not shown." = "Les fichiers cachés ne sont pas affichés.";
 "Hidden files are shown." = "Les fichiers cachés sont affichés.";
 "Hidden files that differ and were skipped: {0}" = "Fichiers cachés différents et ignorés : {0}";
 "Hide Command Line" = "Masquer la ligne de commande";
 "Hide Function Keys" = "Masquer les touches de fonction";
 "Hide Hidden Files" = "Masquer les fichiers cachés";
+"Hide in the Sidebar" = "Masquer dans la barre latérale";
 "Hide Preview" = "Masquer l’aperçu";
 "Hide Sidebar" = "Masquer la barre latérale";
 "Hide the queue" = "Masquer la file d’attente";
@@ -547,6 +552,7 @@
 "History of This File" = "Historique de ce fichier";
 "Holds something that looks like a key" = "Contient quelque chose qui ressemble à une clé";
 "Home" = "Départ";
+"How much is free in the account is not known." = "L’espace libre sur le compte n’est pas connu.";
 "I do not trust it" = "Je ne lui fais pas confiance";
 "I Have an SSH Key" = "J’ai une clé SSH";
 "I trust it" = "Je lui fais confiance";
@@ -798,6 +804,7 @@
 "On the Server" = "Sur le serveur";
 "on the server|branch" = "sur le serveur";
 "On This Computer" = "Sur cet ordinateur";
+"On this computer {0} are free." = "Sur cet ordinateur, {0} sont libres.";
 "One Column" = "Une colonne";
 "one line for each commit|git" = "une ligne par commit";
 "One side has deleted the file, and the other one has changed it." = "Un côté a supprimé le fichier, l’autre l’a modifié.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Retirer des signets";
 "Remove from List" = "Retirer de la liste";
 "Remove from My Projects" = "Retirer de Mes projets";
+"Remove from the Sidebar" = "Retirer de la barre latérale";
 "Remove place and camera data" = "Retirer le lieu et les données de l’appareil";
 "Remove Repeated Lines" = "Supprimer les lignes répétées";
 "Remove Spaces at Line Ends" = "Supprimer les espaces en fin de ligne";
@@ -1076,6 +1084,7 @@
 "Server:" = "Serveur :";
 "Server: folder {0}" = "Serveur : dossier {0}";
 "Servers" = "Serveurs";
+"Service:" = "Service :";
 "Settings…" = "Réglages…";
 "Share" = "Partager";
 "Share (S)" = "Partager (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "{0} après décompression";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} par rapport à {1} : nouveaux commits {2}, manquants {3}";
 "{0} files have a verified copy" = "Fichiers avec une copie vérifiée : {0}";
+"{0} free in the account" = "{0} libres sur le compte";
 "{0} free, everything fits" = "{0} de libre, tout rentre";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} a changé entre-temps. Regardez les changements et choisissez de nouveau les parties.";
 "{0} has everything from {1} already." = "{0} a déjà tout de {1}.";

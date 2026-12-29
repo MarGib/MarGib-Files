@@ -208,8 +208,12 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud Pliki w chmurze
-Dysk Google, Dropbox, OneDrive, Nextcloud i MEGA są na pasku bocznym, gdy ich folder leży w folderze domowym.
+Pasek boczny pokazuje chmury, których programy działają na tym komputerze: Dysk Google, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA i pCloud, a także to, co podłączył rclone. Ich foldery mogą leżeć gdziekolwiek.
 O aktualność tego folderu dba program danej usługi. MarGib Files pracuje na nim jak na każdym innym.
+- Są tam też konta z ustawień Ubuntu. Kliknięcie podłącza konto.
+- Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
+- Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
+> Ubuntu 26.04 samo nie podłącza już Dysku Google. Potrafi to bezpłatny program rclone.
 
 == Porządek w plikach
 # search Wyszukiwanie

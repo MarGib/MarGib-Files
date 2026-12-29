@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "Er is intussen een bestand met deze naam verschenen.";
 "A file with this name is already here." = "Er is hier al een bestand met deze naam.";
 "A folder cannot be put inside itself." = "Een map kan niet in zichzelf worden geplaatst.";
+"A folder that was not found" = "Een map die niet is gevonden";
 "A name cannot contain “/”." = "Een naam mag geen “/” bevatten.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Een nieuwe commit draait alles terug wat “{0}” heeft gewijzigd. De geschiedenis behoudt beide.";
 "A program on this computer" = "Een programma op deze computer";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "ongeveer {0} u {1} min";
 "about {0} min" = "ongeveer {0} min";
 "Add" = "Voeg toe";
+"Add a Cloud Folder…" = "Cloudmap toevoegen…";
 "Add to my places" = "Aan mijn plaatsen toevoegen";
 "Add to My Projects" = "Toevoegen aan Mijn projecten";
 "Add Your Own" = "Eigen plaats toevoegen";
@@ -181,7 +183,8 @@
 "Close Tab" = "Sluit tabblad";
 "Close the window of the file manager or the photo program that shows the phone." = "Sluit het venster van het bestandsbeheer of het fotoprogramma dat de telefoon toont.";
 "Close Window" = "Sluit venster";
-"Cloud" = "Cloud";
+"Clouds" = "Clouds";
+"Clouds in the sidebar" = "Clouds in de navigatiekolom";
 "Color of the theme" = "Kleur van het thema";
 "Color tag" = "Kleurlabel";
 "Column with attributes" = "Kolom met attributen";
@@ -530,12 +533,14 @@
 "Green|icons" = "Groen";
 "Group" = "Groep";
 "Help" = "Help";
+"Hidden clouds come back in Settings." = "Verborgen clouds zet je terug in de Instellingen.";
 "Hidden files are not shown." = "Verborgen bestanden zijn onzichtbaar.";
 "Hidden files are shown." = "Verborgen bestanden zijn zichtbaar.";
 "Hidden files that differ and were skipped: {0}" = "Overgeslagen verborgen bestanden die verschillen: {0}";
 "Hide Command Line" = "Verberg opdrachtregel";
 "Hide Function Keys" = "Verberg functietoetsen";
 "Hide Hidden Files" = "Verberg verborgen bestanden";
+"Hide in the Sidebar" = "Verbergen in de navigatiekolom";
 "Hide Preview" = "Verberg voorvertoning";
 "Hide Sidebar" = "Verberg navigatiekolom";
 "Hide the queue" = "Verberg de wachtrij";
@@ -547,6 +552,7 @@
 "History of This File" = "Geschiedenis van dit bestand";
 "Holds something that looks like a key" = "Bevat iets dat op een sleutel lijkt";
 "Home" = "Thuismap";
+"How much is free in the account is not known." = "Hoeveel er vrij is in het account, is niet bekend.";
 "I do not trust it" = "Ik vertrouw hem niet";
 "I Have an SSH Key" = "Ik heb een SSH-sleutel";
 "I trust it" = "Ik vertrouw hem";
@@ -798,6 +804,7 @@
 "On the Server" = "Op de server";
 "on the server|branch" = "op de server";
 "On This Computer" = "Op deze computer";
+"On this computer {0} are free." = "Op deze computer is {0} vrij.";
 "One Column" = "Eén kolom";
 "one line for each commit|git" = "één regel per commit";
 "One side has deleted the file, and the other one has changed it." = "De ene kant heeft het bestand verwijderd, de andere heeft het gewijzigd.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Verwijder uit bladwijzers";
 "Remove from List" = "Uit de lijst verwijderen";
 "Remove from My Projects" = "Uit Mijn projecten verwijderen";
+"Remove from the Sidebar" = "Verwijderen uit de navigatiekolom";
 "Remove place and camera data" = "Plaats en cameragegevens verwijderen";
 "Remove Repeated Lines" = "Dubbele regels verwijderen";
 "Remove Spaces at Line Ends" = "Spaties aan regeleinden verwijderen";
@@ -1076,6 +1084,7 @@
 "Server:" = "Server:";
 "Server: folder {0}" = "Server: map {0}";
 "Servers" = "Servers";
+"Service:" = "Dienst:";
 "Settings…" = "Instellingen…";
 "Share" = "Delen";
 "Share (S)" = "Delen (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "{0} na uitpakken";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} tegenover {1}: nieuwe commits {2}, ontbrekend {3}";
 "{0} files have a verified copy" = "Bestanden met een gecontroleerde kopie: {0}";
+"{0} free in the account" = "{0} vrij in het account";
 "{0} free, everything fits" = "{0} vrij, alles past";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} is intussen veranderd. Bekijk de wijzigingen en kies de delen opnieuw.";
 "{0} has everything from {1} already." = "{0} heeft alles van {1} al.";

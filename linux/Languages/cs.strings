@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "Mezitím se objevil soubor s tímto názvem.";
 "A file with this name is already here." = "Soubor s tímto názvem už tady je.";
 "A folder cannot be put inside itself." = "Složku nelze vložit do ní samotné.";
+"A folder that was not found" = "Složka, která nebyla nalezena";
 "A name cannot contain “/”." = "Název nesmí obsahovat „/“.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Nový commit vrátí vše, co změnil „{0}“. V historii zůstanou oba.";
 "A program on this computer" = "Program v tomto počítači";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
+"Add a Cloud Folder…" = "Přidat složku cloudu…";
 "Add to my places" = "Přidat do mých míst";
 "Add to My Projects" = "Přidat do Mých projektů";
 "Add Your Own" = "Přidat vlastní";
@@ -181,7 +183,8 @@
 "Close Tab" = "Zavřít kartu";
 "Close the window of the file manager or the photo program that shows the phone." = "Zavřete okno správce souborů nebo programu na fotky, který ukazuje telefon.";
 "Close Window" = "Zavřít okno";
-"Cloud" = "Cloud";
+"Clouds" = "Cloudy";
+"Clouds in the sidebar" = "Cloudy v bočním panelu";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
@@ -530,12 +533,14 @@
 "Green|icons" = "Zelené";
 "Group" = "Skupina";
 "Help" = "Nápověda";
+"Hidden clouds come back in Settings." = "Skryté cloudy vrátíte v Nastavení.";
 "Hidden files are not shown." = "Skryté soubory nejsou zobrazeny.";
 "Hidden files are shown." = "Skryté soubory jsou zobrazeny.";
 "Hidden files that differ and were skipped: {0}" = "Přeskočené skryté soubory, které se liší: {0}";
 "Hide Command Line" = "Skrýt příkazový řádek";
 "Hide Function Keys" = "Skrýt funkční klávesy";
 "Hide Hidden Files" = "Nezobrazovat skryté soubory";
+"Hide in the Sidebar" = "Skrýt v bočním panelu";
 "Hide Preview" = "Skrýt náhled";
 "Hide Sidebar" = "Skrýt boční panel";
 "Hide the queue" = "Skrýt frontu";
@@ -547,6 +552,7 @@
 "History of This File" = "Historie tohoto souboru";
 "Holds something that looks like a key" = "Obsahuje něco, co vypadá jako klíč";
 "Home" = "Domů";
+"How much is free in the account is not known." = "Není známo, kolik místa na účtu zbývá.";
 "I do not trust it" = "Nedůvěřuji";
 "I Have an SSH Key" = "Mám klíč SSH";
 "I trust it" = "Důvěřuji";
@@ -798,6 +804,7 @@
 "On the Server" = "Na serveru";
 "on the server|branch" = "na serveru";
 "On This Computer" = "V tomto počítači";
+"On this computer {0} are free." = "V tomto počítači je volných {0}.";
 "One Column" = "Jeden sloupec";
 "one line for each commit|git" = "jeden řádek na commit";
 "One side has deleted the file, and the other one has changed it." = "Jedna strana soubor smazala, druhá ho změnila.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove from List" = "Odebrat ze seznamu";
 "Remove from My Projects" = "Odebrat z Mých projektů";
+"Remove from the Sidebar" = "Odebrat z bočního panelu";
 "Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
 "Remove Repeated Lines" = "Odstranit opakované řádky";
 "Remove Spaces at Line Ends" = "Odstranit mezery na koncích řádků";
@@ -1076,6 +1084,7 @@
 "Server:" = "Server:";
 "Server: folder {0}" = "Server: složka {0}";
 "Servers" = "Servery";
+"Service:" = "Služba:";
 "Settings…" = "Nastavení…";
 "Share" = "Sdílet";
 "Share (S)" = "Sdílet (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "po rozbalení {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} oproti {1}: nové commity {2}, chybějící {3}";
 "{0} files have a verified copy" = "Soubory s ověřenou kopií: {0}";
+"{0} free in the account" = "{0} volných na účtu";
 "{0} free, everything fits" = "{0} volných, vše se vejde";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} se mezitím změnil. Prohlédněte si změny a vyberte části znovu.";
 "{0} has everything from {1} already." = "{0} už má vše z {1}.";

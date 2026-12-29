@@ -6,6 +6,7 @@ mod archives;
 mod badge;
 mod bars;
 mod clone;
+mod clouds;
 mod code;
 mod columns;
 mod commands;

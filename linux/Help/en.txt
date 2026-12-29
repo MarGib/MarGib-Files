@@ -208,8 +208,12 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
-Google Drive, Dropbox, OneDrive, Nextcloud and MEGA are in the sidebar when their folder is in your home folder.
+The sidebar lists the clouds whose programs work on this computer: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA and pCloud, and also what rclone has attached. Their folders can lie anywhere.
 The program of the service keeps that folder up to date. MarGib Files works with it as with any other folder.
+- Accounts from the settings of Ubuntu are there too. A click attaches one.
+- Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
+- A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
+> Ubuntu 26.04 no longer attaches Google Drive by itself. The free program rclone can do it.
 
 == Order in your files
 # search Searching

@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A file with this name is already here." = "A file with this name is already here.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
+"A folder that was not found" = "A folder that was not found";
 "A name cannot contain “/”." = "A name cannot contain “/”.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "A new commit takes back everything that “{0}” has changed. The history keeps both.";
 "A program on this computer" = "A program on this computer";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
+"Add a Cloud Folder…" = "Add a Cloud Folder…";
 "Add to my places" = "Add to my places";
 "Add to My Projects" = "Add to My Projects";
 "Add Your Own" = "Add Your Own";
@@ -181,7 +183,8 @@
 "Close Tab" = "Close Tab";
 "Close the window of the file manager or the photo program that shows the phone." = "Close the window of the file manager or the photo program that shows the phone.";
 "Close Window" = "Close Window";
-"Cloud" = "Cloud";
+"Clouds" = "Clouds";
+"Clouds in the sidebar" = "Clouds in the sidebar";
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
 "Column with attributes" = "Column with attributes";
@@ -530,12 +533,14 @@
 "Green|icons" = "Green";
 "Group" = "Group";
 "Help" = "Help";
+"Hidden clouds come back in Settings." = "Hidden clouds come back in Settings.";
 "Hidden files are not shown." = "Hidden files are not shown.";
 "Hidden files are shown." = "Hidden files are shown.";
 "Hidden files that differ and were skipped: {0}" = "Hidden files that differ and were skipped: {0}";
 "Hide Command Line" = "Hide Command Line";
 "Hide Function Keys" = "Hide Function Keys";
 "Hide Hidden Files" = "Hide Hidden Files";
+"Hide in the Sidebar" = "Hide in the Sidebar";
 "Hide Preview" = "Hide Preview";
 "Hide Sidebar" = "Hide Sidebar";
 "Hide the queue" = "Hide the queue";
@@ -547,6 +552,7 @@
 "History of This File" = "History of This File";
 "Holds something that looks like a key" = "Holds something that looks like a key";
 "Home" = "Home";
+"How much is free in the account is not known." = "How much is free in the account is not known.";
 "I do not trust it" = "I do not trust it";
 "I Have an SSH Key" = "I Have an SSH Key";
 "I trust it" = "I trust it";
@@ -798,6 +804,7 @@
 "On the Server" = "On the Server";
 "on the server|branch" = "on the server";
 "On This Computer" = "On This Computer";
+"On this computer {0} are free." = "On this computer {0} are free.";
 "One Column" = "One Column";
 "one line for each commit|git" = "one line for each commit";
 "One side has deleted the file, and the other one has changed it." = "One side has deleted the file, and the other one has changed it.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove from List" = "Remove from List";
 "Remove from My Projects" = "Remove from My Projects";
+"Remove from the Sidebar" = "Remove from the Sidebar";
 "Remove place and camera data" = "Remove place and camera data";
 "Remove Repeated Lines" = "Remove Repeated Lines";
 "Remove Spaces at Line Ends" = "Remove Spaces at Line Ends";
@@ -1076,6 +1084,7 @@
 "Server:" = "Server:";
 "Server: folder {0}" = "Server: folder {0}";
 "Servers" = "Servers";
+"Service:" = "Service:";
 "Settings…" = "Settings…";
 "Share" = "Share";
 "Share (S)" = "Share (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "{0} after unpacking";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} against {1}: new commits {2}, missing {3}";
 "{0} files have a verified copy" = "{0} files have a verified copy";
+"{0} free in the account" = "{0} free in the account";
 "{0} free, everything fits" = "{0} free, everything fits";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
 "{0} has everything from {1} already." = "{0} has everything from {1} already.";

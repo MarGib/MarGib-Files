@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "W międzyczasie pojawił się plik o tej nazwie.";
 "A file with this name is already here." = "Plik o tej nazwie już tu jest.";
 "A folder cannot be put inside itself." = "Folderu nie można umieścić w nim samym.";
+"A folder that was not found" = "Folder, którego nie znaleziono";
 "A name cannot contain “/”." = "Nazwa nie może zawierać znaku „/”.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Nowe zatwierdzenie cofnie wszystko, co zmieniło „{0}”. W historii zostaną oba.";
 "A program on this computer" = "Program na tym komputerze";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "około {0} godz. {1} min";
 "about {0} min" = "około {0} min";
 "Add" = "Dodaj";
+"Add a Cloud Folder…" = "Dodaj folder chmury…";
 "Add to my places" = "Dodaj do moich miejsc";
 "Add to My Projects" = "Dodaj do Moich projektów";
 "Add Your Own" = "Dodaj własne";
@@ -181,7 +183,8 @@
 "Close Tab" = "Zamknij kartę";
 "Close the window of the file manager or the photo program that shows the phone." = "Zamknij okno menedżera plików lub programu do zdjęć, który pokazuje telefon.";
 "Close Window" = "Zamknij okno";
-"Cloud" = "Chmura";
+"Clouds" = "Chmury";
+"Clouds in the sidebar" = "Chmury na pasku bocznym";
 "Color of the theme" = "Kolor motywu";
 "Color tag" = "Etykieta koloru";
 "Column with attributes" = "Kolumna z atrybutami";
@@ -530,12 +533,14 @@
 "Green|icons" = "Zielone";
 "Group" = "Grupa";
 "Help" = "Pomoc";
+"Hidden clouds come back in Settings." = "Ukryte chmury przywrócisz w Ustawieniach.";
 "Hidden files are not shown." = "Ukryte pliki nie są widoczne.";
 "Hidden files are shown." = "Ukryte pliki są widoczne.";
 "Hidden files that differ and were skipped: {0}" = "Pominięte ukryte, które się różnią: {0}";
 "Hide Command Line" = "Ukryj wiersz poleceń";
 "Hide Function Keys" = "Ukryj klawisze funkcyjne";
 "Hide Hidden Files" = "Nie pokazuj ukrytych plików";
+"Hide in the Sidebar" = "Ukryj na pasku bocznym";
 "Hide Preview" = "Ukryj podgląd";
 "Hide Sidebar" = "Ukryj pasek boczny";
 "Hide the queue" = "Ukryj kolejkę";
@@ -547,6 +552,7 @@
 "History of This File" = "Historia tego pliku";
 "Holds something that looks like a key" = "Zawiera coś, co wygląda na klucz";
 "Home" = "Folder domowy";
+"How much is free in the account is not known." = "Nie wiadomo, ile miejsca zostało na koncie.";
 "I do not trust it" = "Nie ufam";
 "I Have an SSH Key" = "Mam klucz SSH";
 "I trust it" = "Ufam";
@@ -798,6 +804,7 @@
 "On the Server" = "Na serwerze";
 "on the server|branch" = "na serwerze";
 "On This Computer" = "Na tym komputerze";
+"On this computer {0} are free." = "Na tym komputerze jest wolne {0}.";
 "One Column" = "Jedna kolumna";
 "one line for each commit|git" = "jeden wiersz na zatwierdzenie";
 "One side has deleted the file, and the other one has changed it." = "Jedna strona usunęła ten plik, a druga go zmieniła.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "Usuń z zakładek";
 "Remove from List" = "Usuń z listy";
 "Remove from My Projects" = "Usuń z Moich projektów";
+"Remove from the Sidebar" = "Usuń z paska bocznego";
 "Remove place and camera data" = "Usuń miejsce i dane aparatu";
 "Remove Repeated Lines" = "Usuń powtórzone wiersze";
 "Remove Spaces at Line Ends" = "Usuń spacje na końcach wierszy";
@@ -1076,6 +1084,7 @@
 "Server:" = "Serwer:";
 "Server: folder {0}" = "Serwer: folder {0}";
 "Servers" = "Serwery";
+"Service:" = "Usługa:";
 "Settings…" = "Ustawienia…";
 "Share" = "Udostępnij";
 "Share (S)" = "Udostępnij (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "po rozpakowaniu {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} względem {1}: nowe zatwierdzenia {2}, brakujące {3}";
 "{0} files have a verified copy" = "Pliki ze sprawdzoną kopią: {0}";
+"{0} free in the account" = "{0} wolne na koncie";
 "{0} free, everything fits" = "{0} wolne, wszystko się zmieści";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Plik {0} zmienił się w międzyczasie. Obejrzyj zmiany i wybierz fragmenty ponownie.";
 "{0} has everything from {1} already." = "{0} ma już wszystko z {1}.";

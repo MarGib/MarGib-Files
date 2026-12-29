@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "この間に同じ名前のファイルが作成されました。";
 "A file with this name is already here." = "同じ名前のファイルがすでにあります。";
 "A folder cannot be put inside itself." = "フォルダーをそれ自身の中に入れることはできません。";
+"A folder that was not found" = "見つからなかったフォルダー";
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新しいコミットで「{0}」の変更をすべて打ち消します。履歴には両方が残ります。";
 "A program on this computer" = "このコンピューターのプログラム";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "約{0}時間{1}分";
 "about {0} min" = "約{0}分";
 "Add" = "追加";
+"Add a Cloud Folder…" = "クラウドのフォルダーを追加…";
 "Add to my places" = "よく使う共有先に追加";
 "Add to My Projects" = "マイプロジェクトに追加";
 "Add Your Own" = "独自に追加";
@@ -181,7 +183,8 @@
 "Close Tab" = "タブを閉じる";
 "Close the window of the file manager or the photo program that shows the phone." = "スマートフォンを表示しているファイルマネージャーや写真プログラムのウィンドウを閉じてください。";
 "Close Window" = "ウィンドウを閉じる";
-"Cloud" = "クラウド";
+"Clouds" = "クラウド";
+"Clouds in the sidebar" = "サイドバーのクラウド";
 "Color of the theme" = "テーマの色";
 "Color tag" = "カラータグ";
 "Column with attributes" = "属性の列";
@@ -530,12 +533,14 @@
 "Green|icons" = "グリーン";
 "Group" = "グループ";
 "Help" = "ヘルプ";
+"Hidden clouds come back in Settings." = "非表示にしたクラウドは「設定」で元に戻せます。";
 "Hidden files are not shown." = "隠しファイルを表示していません。";
 "Hidden files are shown." = "隠しファイルを表示しています。";
 "Hidden files that differ and were skipped: {0}" = "内容が異なるがスキップした隠しファイル: {0}";
 "Hide Command Line" = "コマンドラインを非表示";
 "Hide Function Keys" = "ファンクションキーを非表示";
 "Hide Hidden Files" = "隠しファイルを表示しない";
+"Hide in the Sidebar" = "サイドバーに表示しない";
 "Hide Preview" = "プレビューを非表示";
 "Hide Sidebar" = "サイドバーを非表示";
 "Hide the queue" = "キューを非表示";
@@ -547,6 +552,7 @@
 "History of This File" = "このファイルの履歴";
 "Holds something that looks like a key" = "キーのようなものが含まれています";
 "Home" = "ホーム";
+"How much is free in the account is not known." = "アカウントの空き容量はわかりません。";
 "I do not trust it" = "信頼しない";
 "I Have an SSH Key" = "SSH鍵を使う";
 "I trust it" = "信頼する";
@@ -798,6 +804,7 @@
 "On the Server" = "サーバー上";
 "on the server|branch" = "サーバー上";
 "On This Computer" = "このコンピューター上";
+"On this computer {0} are free." = "このコンピューターの空き容量は {0} です。";
 "One Column" = "1列で表示";
 "one line for each commit|git" = "1 コミット 1 行";
 "One side has deleted the file, and the other one has changed it." = "片方がファイルを削除し、もう片方が変更しました。";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "ブックマークから削除";
 "Remove from List" = "リストから外す";
 "Remove from My Projects" = "マイプロジェクトから外す";
+"Remove from the Sidebar" = "サイドバーから取り除く";
 "Remove place and camera data" = "場所とカメラの情報を削除";
 "Remove Repeated Lines" = "重複する行を削除";
 "Remove Spaces at Line Ends" = "行末の空白を削除";
@@ -1076,6 +1084,7 @@
 "Server:" = "サーバー:";
 "Server: folder {0}" = "サーバー: フォルダー{0}";
 "Servers" = "サーバー";
+"Service:" = "サービス：";
 "Settings…" = "設定…";
 "Share" = "共有";
 "Share (S)" = "共有 (S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "展開後 {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{1}に対する{0}: 新しいコミット {2}、不足 {3}";
 "{0} files have a verified copy" = "検証済みのコピーがあるファイル: {0}";
+"{0} free in the account" = "アカウントの空き容量 {0}";
 "{0} free, everything fits" = "空き{0}、すべて収まります";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0}はその間に変更されました。変更を確認して、もう一度部分を選択してください。";
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";

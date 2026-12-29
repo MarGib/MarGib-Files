@@ -9,6 +9,7 @@
 "A file with this name has appeared in the meantime." = "그사이에 같은 이름의 파일이 생겼습니다.";
 "A file with this name is already here." = "같은 이름의 파일이 이미 있습니다.";
 "A folder cannot be put inside itself." = "폴더를 자기 자신 안에 넣을 수 없습니다.";
+"A folder that was not found" = "찾지 못한 폴더";
 "A name cannot contain “/”." = "이름에는 “/”를 쓸 수 없습니다.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "새 커밋이 “{0}”의 모든 변경을 되돌립니다. 기록에는 둘 다 남습니다.";
 "A program on this computer" = "이 컴퓨터의 프로그램";
@@ -22,6 +23,7 @@
 "about {0} h {1} min" = "약 {0}시간 {1}분";
 "about {0} min" = "약 {0}분";
 "Add" = "추가";
+"Add a Cloud Folder…" = "클라우드 폴더 추가…";
 "Add to my places" = "내 공유 대상에 추가";
 "Add to My Projects" = "내 프로젝트에 추가";
 "Add Your Own" = "직접 추가";
@@ -181,7 +183,8 @@
 "Close Tab" = "탭 닫기";
 "Close the window of the file manager or the photo program that shows the phone." = "휴대전화를 표시하고 있는 파일 관리자나 사진 프로그램의 창을 닫으세요.";
 "Close Window" = "창 닫기";
-"Cloud" = "클라우드";
+"Clouds" = "클라우드";
+"Clouds in the sidebar" = "사이드바의 클라우드";
 "Color of the theme" = "테마 색상";
 "Color tag" = "색상 태그";
 "Column with attributes" = "속성 열";
@@ -530,12 +533,14 @@
 "Green|icons" = "초록색";
 "Group" = "그룹";
 "Help" = "도움말";
+"Hidden clouds come back in Settings." = "숨긴 클라우드는 설정에서 다시 표시할 수 있습니다.";
 "Hidden files are not shown." = "숨김 파일을 표시하지 않습니다.";
 "Hidden files are shown." = "숨김 파일을 표시합니다.";
 "Hidden files that differ and were skipped: {0}" = "서로 다르지만 건너뛴 숨김 파일: {0}";
 "Hide Command Line" = "명령줄 숨기기";
 "Hide Function Keys" = "기능 키 숨기기";
 "Hide Hidden Files" = "숨김 파일 숨기기";
+"Hide in the Sidebar" = "사이드바에서 숨기기";
 "Hide Preview" = "미리보기 숨기기";
 "Hide Sidebar" = "사이드바 숨기기";
 "Hide the queue" = "대기열 숨기기";
@@ -547,6 +552,7 @@
 "History of This File" = "이 파일의 기록";
 "Holds something that looks like a key" = "키처럼 보이는 내용이 있음";
 "Home" = "홈";
+"How much is free in the account is not known." = "계정에 남은 공간은 알 수 없습니다.";
 "I do not trust it" = "신뢰하지 않음";
 "I Have an SSH Key" = "SSH 키가 있음";
 "I trust it" = "신뢰함";
@@ -798,6 +804,7 @@
 "On the Server" = "서버";
 "on the server|branch" = "서버에 있음";
 "On This Computer" = "이 컴퓨터";
+"On this computer {0} are free." = "이 컴퓨터에는 {0}가 남아 있습니다.";
 "One Column" = "한 열로";
 "one line for each commit|git" = "커밋마다 한 줄";
 "One side has deleted the file, and the other one has changed it." = "한쪽은 파일을 삭제했고 다른 쪽은 변경했습니다.";
@@ -965,6 +972,7 @@
 "Remove from Bookmarks" = "책갈피에서 제거";
 "Remove from List" = "목록에서 제거";
 "Remove from My Projects" = "내 프로젝트에서 제거";
+"Remove from the Sidebar" = "사이드바에서 제거";
 "Remove place and camera data" = "장소와 카메라 정보 제거";
 "Remove Repeated Lines" = "중복된 행 제거";
 "Remove Spaces at Line Ends" = "행 끝의 공백 제거";
@@ -1076,6 +1084,7 @@
 "Server:" = "서버:";
 "Server: folder {0}" = "서버: 폴더 {0}";
 "Servers" = "서버";
+"Service:" = "서비스:";
 "Settings…" = "설정…";
 "Share" = "공유";
 "Share (S)" = "공유(S)";
@@ -1571,6 +1580,7 @@
 "{0} after unpacking" = "압축을 풀면 {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{1} 대비 {0}: 새 커밋 {2}, 없는 커밋 {3}";
 "{0} files have a verified copy" = "확인된 사본이 있는 파일: {0}개";
+"{0} free in the account" = "계정에 {0} 사용 가능";
 "{0} free, everything fits" = "{0} 사용 가능, 모두 들어갑니다";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "그사이 {0} 파일이 변경되었습니다. 변경 사항을 확인하고 부분을 다시 선택하세요.";
 "{0} has everything from {1} already." = "{0}에 {1}의 내용이 이미 모두 있습니다.";

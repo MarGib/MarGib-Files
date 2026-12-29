@@ -3,6 +3,7 @@
 pub mod album;
 pub mod archives;
 pub mod checksums;
+pub mod clouds;
 pub mod codepage;
 pub mod connection;
 pub mod crypt;
