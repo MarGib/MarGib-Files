@@ -413,6 +413,7 @@
 "Now" = "Ahora";
 "Older than a year" = "De hace más de un año";
 "on another disk" = "en otro disco";
+"One-time code:" = "Código de un solo uso:";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a la izquierda: {0} · a la derecha: {1} (verde) · distintos: {2} (azul = más reciente)";
 "Open" = "Abrir";
 "Open folders that differ inside with a double click." = "Abre con doble clic las carpetas distintas por dentro.";
@@ -438,6 +439,7 @@
 "part of a name or *.jpg" = "parte del nombre o *.jpg";
 "Part {0} is missing. Nothing was joined." = "Falta la parte {0}. No se ha unido nada.";
 "Parts created: {0}" = "Partes creadas: {0}";
+"Password of the key:" = "Contraseña de la clave:";
 "Password. There is no way to recover it." = "Contraseña. No hay forma de recuperarla.";
 "Password:" = "Contraseña:";
 "Paste" = "Pegar";

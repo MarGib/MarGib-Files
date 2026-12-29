@@ -413,6 +413,7 @@
 "Now" = "Now";
 "Older than a year" = "Older than a year";
 "on another disk" = "on another disk";
+"One-time code:" = "One-time code:";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "Open" = "Open";
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
@@ -438,6 +439,7 @@
 "part of a name or *.jpg" = "part of a name or *.jpg";
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
 "Parts created: {0}" = "Parts created: {0}";
+"Password of the key:" = "Password of the key:";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
 "Paste" = "Paste";

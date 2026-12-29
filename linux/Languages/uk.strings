@@ -413,6 +413,7 @@
 "Now" = "Зараз";
 "Older than a year" = "Старші за рік";
 "on another disk" = "на іншому диску";
+"One-time code:" = "Одноразовий код:";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "Open" = "Відкрити";
 "Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
@@ -438,6 +439,7 @@
 "part of a name or *.jpg" = "частина назви або *.jpg";
 "Part {0} is missing. Nothing was joined." = "Бракує частини {0}. Нічого не об’єднано.";
 "Parts created: {0}" = "Створено частин: {0}";
+"Password of the key:" = "Пароль ключа:";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
 "Paste" = "Вставити";

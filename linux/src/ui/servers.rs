@@ -137,9 +137,22 @@ impl App {
         let operation = gio::MountOperation::new();
         let (app, name, is_saved) = (self.clone(), name.to_string(), login.is_some());
         let (login, tried) = (RefCell::new(login), Cell::new(false));
-        operation.connect_ask_password(move |operation, _, user, _, flags| {
+        operation.connect_ask_password(move |operation, question, user, _, flags| {
             // Otherwise the default handler would refuse in the meantime
             operation.stop_signal_emission_by_name("ask-password");
+            let is_key = is_one_of(question, &KEY);
+            if is_key || is_one_of(question, &CODE) {
+                // A password in the form is the one of the account. Without an answer the next key comes, and at last the account
+                let is_left_out = is_key && login.borrow().as_ref().is_some_and(|l| !l.password.is_empty());
+                let (app, operation, name) = (app.clone(), operation.clone(), name.clone());
+                return spawn(async move {
+                    let prompt = t(if is_key { "Password of the key:" } else { "One-time code:" });
+                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false).await };
+                    operation.set_password(typed.as_deref());
+                    operation.set_password_save(gio::PasswordSave::Never);
+                    operation.reply(if typed.is_some() { gio::MountOperationResult::Handled } else { gio::MountOperationResult::Aborted });
+                });
+            }
             let again = tried.replace(true);
             if again && is_saved {
                 is_wrong.set(true);
@@ -214,6 +227,19 @@ impl App {
             None => self.toast(t("No server is connected.")),
         }
     }
+}
+
+/// The system asks for these with the same signal as for the password of an account, and only the words differ.
+const KEY: [&str; 2] = ["Authentication Required\nEnter passphrase for secure key for “%s” on “%s”:", "Authentication Required\nEnter passphrase for secure key for “%s”:"];
+const CODE: [&str; 2] = ["Enter verification code for %s on %s", "Enter verification code for %s"];
+
+fn is_one_of(question: &str, texts: &[&str]) -> bool {
+    let fits = |text: &str| {
+        text.split('%')
+            .enumerate()
+            .all(|(n, part)| question.contains(if n == 0 { part } else { part.trim_start_matches(|c: char| c.is_ascii_digit() || c == '$').trim_start_matches('s') }))
+    };
+    texts.iter().any(|text| fits(text) || fits(&glib::dgettext(Some("gvfs"), *text)))
 }
 
 /// Why a server was not reached. The words of the system are added when they say more than that.

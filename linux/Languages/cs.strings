@@ -413,6 +413,7 @@
 "Now" = "Nyní";
 "Older than a year" = "Starší než rok";
 "on another disk" = "na jiném disku";
+"One-time code:" = "Jednorázový kód:";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
 "Open" = "Otevřít";
 "Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
@@ -438,6 +439,7 @@
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
 "Part {0} is missing. Nothing was joined." = "Chybí část {0}. Nic nebylo spojeno.";
 "Parts created: {0}" = "Vytvořené části: {0}";
+"Password of the key:" = "Heslo klíče:";
 "Password. There is no way to recover it." = "Heslo. Nelze ho obnovit.";
 "Password:" = "Heslo:";
 "Paste" = "Vložit";

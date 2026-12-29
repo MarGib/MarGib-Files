@@ -413,6 +413,7 @@
 "Now" = "Nu";
 "Older than a year" = "Ouder dan een jaar";
 "on another disk" = "op een andere schijf";
+"One-time code:" = "Eenmalige code:";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
 "Open" = "Open";
 "Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
@@ -438,6 +439,7 @@
 "part of a name or *.jpg" = "deel van een naam of *.jpg";
 "Part {0} is missing. Nothing was joined." = "Deel {0} ontbreekt. Er is niets samengevoegd.";
 "Parts created: {0}" = "Gemaakte delen: {0}";
+"Password of the key:" = "Wachtwoord van de sleutel:";
 "Password. There is no way to recover it." = "Wachtwoord. Het kan niet worden hersteld.";
 "Password:" = "Wachtwoord:";
 "Paste" = "Plak";
