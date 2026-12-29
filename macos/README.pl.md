@@ -36,8 +36,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | Dyski | Woluminy |
 | Atrybuty R, H, S, A | R (tylko do odczytu), H (ukryty), L (dowiązanie), X (wykonywalny) |
 | Etykiety kolorów zapisane w aplikacji | Tagi Findera |
-| Pyta o konflikty plik po pliku albo raz o wszystkie | Pokazuje wszystkie konflikty w jednym oknie |
-| PowerShell | Terminal |
+| Windows Terminal lub PowerShell | Terminal |
 | Odtwarza to, co Windows | Odtwarza to, co macOS, a także MKV, WebM i proste AVI. DivX, Xvid i WMV otwierają się w innej aplikacji |
 
 Zaszyfrowane pliki są takie same na obu systemach. [Format (po angielsku)](../windows/Samples/README.md)

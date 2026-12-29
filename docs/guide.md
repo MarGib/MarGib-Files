@@ -57,12 +57,12 @@ This guide describes every function. The versions for all three systems have the
 </details>
 
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
-- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
+- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Drag its edge to change the width. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
 - **Above each panel:** back, forward, the disk button, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
 
-The next start opens the same tabs, folders and files, even after a power cut.
+The next start opens the same tabs, folders and files, with the same sorting, even after a power cut.
 
 ## 2. Moving around
 
@@ -78,9 +78,10 @@ The next start opens the same tabs, folders and files, even after a power cut.
 | Type a path | `⌘L` / `Ctrl+L` |
 | Swap the panels | `⌘U` / `Ctrl+U` |
 | Choose a disk for a panel | the disk button next to the path. Left panel: `⌥F1` / `Alt+F1`, right panel: `⌥F2` / `Alt+F2`; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
+| Sort from the keyboard | `⌃1` to `⌃6` / `Ctrl+1` to `Ctrl+6` |
 | Stop waiting for a disk or server that does not answer | `Esc` |
 
-**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. The same key returns to the normal view.
+**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest video in a whole disk folder. The same key or `Esc` returns to the normal view.
 
 ![All files from subfolders in one list](../windows/screenshots/22-subfolders.png)
 
@@ -107,11 +108,11 @@ If nothing is marked, commands work on the row with the cursor.
 2. Select files or folders in the source panel.
 3. Press `F5` to copy or `F6` to move.
 
-You can also drag files between the panels, or to and from Finder, File Explorer and Files on Ubuntu. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and these programs too.
+You can also drag files between the panels, or to and from Finder, File Explorer and Files on Ubuntu. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Hold the files over a tab for a moment and it opens. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and these programs too.
 
 ![Transfer queue](../windows/screenshots/03-transfers.png)
 
-Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. A small bar appears in the Dock or on the taskbar, and **macOS** adds a speed graph. On **Windows** and **Ubuntu** you can limit the copying speed in the settings.
+Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. A small bar appears in the Dock or on the taskbar, and **macOS** adds a speed graph. You can limit the copying speed in the settings.
 
 - The computer does not fall asleep while files are being copied.
 - Jobs to the same external or network disk wait for each other, because that is faster than doing them at once.
@@ -129,25 +130,25 @@ The app shows the date and size of both files and marks the newer one. You choos
 |---|---|
 | **Keep both** | The arriving file gets a number, such as "report (1).pdf" |
 | **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin, and undo brings it back |
-| **Replace only older** (**Windows:** **Only older**) | Only files older than the arriving ones are replaced |
-| **Skip** | The existing file stays as it is |
+| **Replace only files that are older** | Only files older than the arriving ones are replaced |
+| **Skip these** | The existing files stay as they are |
 
-The window on **macOS** and **Ubuntu** covers all conflicts at once. On **Windows** you decide file by file, or tick **Do the same with all other files**.
+One window covers all conflicts at once, also those inside folders, before anything is copied.
 
 ## 6. Creating, renaming, deleting, undoing
 
 - **New folder:** `F7`. **New file:** `Shift+F4`.
-- **Rename:** `F2`. **Duplicate in the same folder:** `⌘D` / `Ctrl+D`.
+- **Rename:** `F2`. With many marked files it opens [Rename Many Files](#15-renaming-many-files). **Duplicate in the same folder:** `⌘D` / `Ctrl+D`.
 - **Trash or Recycle Bin:** `F8`. **Delete permanently:** `⇧F8`; this always asks and cannot be undone.
-- **Undo and redo:** `⌘Z` and `⇧⌘Z`, or `Ctrl+Z` and `Ctrl+Shift+Z`. Undo covers copying, moving, renaming, also of many files, new files and folders and the Trash or Recycle Bin.
+- **Undo and redo:** `⌘Z` and `⇧⌘Z`, or `Ctrl+Z` and `Ctrl+Shift+Z`. Undo covers copying, moving, renaming, also of many files, new files and folders, packing and unpacking, and the Trash or Recycle Bin.
 
 ---
 
 ## 7. Quick Look and the preview pane
 
-**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `Space` or `Esc` closes it.
+**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window.
 
-**Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, dimensions and dates.
+**Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, or a frame of a video, and a table with the size, dimensions and dates.
 
 ![Preview pane in the light theme](../windows/screenshots/04-light-preview.png)
 
@@ -161,17 +162,17 @@ Press `Space` or `F3` on a sound or video file.
 |---|---|---|---|
 | Video | MP4, MOV, M4V, 3GP; MKV, WebM and some AVI through the app's own reader | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, if Windows has the codec | MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more |
 | Subtitles from the folder | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | The same | The same |
-| Subtitles and sound tracks inside the file | Yes | No | Yes |
-| Picture under the pointer on the timeline | Yes | No | No |
+| Subtitles and sound tracks inside the file | Yes | Yes | Yes |
+| Picture under the pointer on the timeline | Yes | Yes | Yes |
 | Continues where you stopped | Yes | Yes | Yes |
 | Sound spectrum | Yes | Yes | Yes |
-| Speed, rotation, full screen | Yes | Yes; some films cannot be rotated | Yes |
+| Speed, rotation, full screen | Yes | Yes; some videos cannot be rotated | Yes |
 
 <img src="../macos/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
 
 - **Music** is shown as moving bars, a wave or both. Choose in the row of buttons.
-- **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** and **Ubuntu** also a language or sound), and `G` / `H` to shift subtitles by half a second.
-- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs. On **Ubuntu** the codecs are packages of the system that `apt` installs together with the app; when one is missing, the player shows the command that adds it.
+- **Subtitles** load by themselves when they lie next to the video and have a similar name. Press `C` to choose another file, a language or a sound track, and `G` / `H` to shift subtitles by half a second.
+- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid videos, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs. On **Ubuntu** the codecs are packages of the system that `apt` installs together with the app; when one is missing, the player shows the command that adds it.
 
 ## 9. Reading and editing text
 
@@ -192,8 +193,8 @@ Press `Space` or `F3` on a sound or video file.
 [All keys of the editor](shortcuts.md#text-editor)
 
 - **Search** can match case, whole words and regular expressions, and can list all matches. On **macOS** and **Ubuntu** it can also stay inside the selected lines. Matches are marked in the text and beside the scroll bar. Select a word to see how often it occurs.
-- **Tidying** is under **Tidy Up** on macOS and Ubuntu (there a magic wand) and **Text** on Windows. It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
-- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS these are behind the button with two letters, on Windows under **View**, and on Ubuntu they have their own buttons on the right, with the statistics under **Tidy Up**.
+- **Tidying** is under **Tidy Up** (on Ubuntu a magic wand). It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
+- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS and Windows these are behind the button **Aa**, and on Ubuntu they have their own buttons on the right, with the statistics under **Tidy Up**.
 - **The bottom row** shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them; on **Windows** the encoding and line ends can be changed only while editing. Saving keeps the encoding and line ends of the file unless you change them. When a letter does not exist in the encoding, the app says so and offers UTF-8.
 - **Large files:** up to 50 MB can be edited. Larger ones open for reading only, and at most the first 100 MB are shown.
 
@@ -218,9 +219,9 @@ Use a cable. Some cables only charge; then try another one.
 
 - **iPhone:** unlock it and tap **Trust**.
 - **Android on Windows and Ubuntu:** in the notification about USB choose **File transfer**.
-- **Android on macOS:** in the same notification choose **Transfer photos (PTP)**. The Mac then shows only the photos and films in the folders DCIM and Pictures. For the other folders use Windows or Ubuntu.
+- **Android on macOS:** in the same notification choose **Transfer photos (PTP)**. The Mac then shows only the photos and videos in the folders DCIM and Pictures. For the other folders use Windows or Ubuntu.
 
-### Copying photos and films
+### Copying photos and videos
 
 | macOS | Windows |
 |---|---|
@@ -233,7 +234,7 @@ Use a cable. Some cables only charge; then try another one.
 
 </details>
 
-1. Choose the folders, photos or films or both, and the dates.
+1. Choose the folders, photos or videos or both, and the dates.
 2. Choose the target folder and its **Folder layout**, for example by year and month. The window shows at once whether everything fits.
 3. Click **Copy and verify**. You can hide the window and go on working.
 
@@ -257,13 +258,13 @@ With iCloud Photos on, some originals are only in iCloud and cannot be read over
 
 ### The phone in a panel
 
-Click the phone in the sidebar, and it opens in the panel like a disk, with its folders. **All photos and videos** (**Windows:** **All photos and films**) puts everything in one list with filters. On **macOS** and **Ubuntu** a green check mark there means that the file already has a copy on the computer.
+Click the phone in the sidebar, and it opens in the panel like a disk, with its folders. **All photos and videos** puts everything in one list with filters. On **macOS** and **Ubuntu** a green check mark there means that the file already has a copy on the computer.
 
 `Space` shows a file and `F5` copies it to the other panel, with the same verification. Commands that would change something on the phone are switched off.
 
 | macOS | Windows |
 |---|---|
-| ![A phone in a panel on macOS](../macos/screenshots/27-phone-panel.png) | ![All photos and films of a phone on Windows](../windows/screenshots/27-phone-panel.png) |
+| ![A phone in a panel on macOS](../macos/screenshots/27-phone-panel.png) | ![All photos and videos of a phone on Windows](../windows/screenshots/27-phone-panel.png) |
 
 <details>
 <summary><b>A phone in a panel on Ubuntu</b></summary>
@@ -290,15 +291,16 @@ To save space, iCloud Drive, OneDrive and similar services keep some files only 
 
 <img src="../windows/screenshots/10-search.png" width="720" alt="Search window">
 
+- The search starts in the active folder; you can type or choose another one.
 - Enter a part of the name or a pattern such as `*.pdf`, a text from inside the files, or both.
 - Text is searched in files up to 2 MB.
-- **Go to file** opens the folder of the result. **Feed to panel** puts all results into the panel, where you can copy, rename or delete them like ordinary files.
+- `Space` shows the file of a result. **Go to file** opens the folder of the result. **Feed to panel** puts all results into the panel, where you can copy, rename or delete them like ordinary files.
 
 The list ends at 5,000 results.
 
 ## 13. Comparing and synchronizing
 
-**Compare panels** (`⌘K` / `Ctrl+K`) colors the differences. Green files exist only on one side. For files with the same name but another size or date, the newer one is blue.
+**Compare panels** (`⌘K` / `Ctrl+K`) colors the differences. Green files exist only on one side. For files with the same name but another size or date, the newer one is blue. The contents of folders that are on both sides are not compared here; synchronizing does that.
 
 ![Two compared folders](../macos/screenshots/02-compare.png)
 
@@ -309,11 +311,14 @@ The list ends at 5,000 results.
 > [!WARNING]
 > Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin, and undo brings them back. Network and some USB disks have none, so check the list first.
 
-- The comparison covers the opened folders. Files inside a subfolder that exists on both sides are not compared, even when the app says that both sides have the same files; open that subfolder in both panels.
+- Folders that are on both sides are checked inside, on every level. One that differs has its own row with the number of differences. A double click opens it in both panels, where you can synchronize it.
+- Files are compared by name, size and date, not by their contents.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is right.
+- The app does not follow links to folders. The window says how many links and hidden files that differ it left out, and names folders that it could not read.
 - Synchronizing never deletes a file that is missing on the other side.
 - **Check for Differences Every 60 s** repeats the check and shows the list when something has changed. It never copies without your confirmation.
 
-**Compare text files:** select one file in each panel and choose **Commands → Compare Text Files**.
+**Compare text files:** select one file in each panel and choose **Commands → Compare Text Files**. Both texts stand side by side, and buttons lead from one difference to the next.
 
 <img src="../macos/screenshots/17-text-compare.png" width="600" alt="Comparing two text files">
 
@@ -323,7 +328,7 @@ The list ends at 5,000 results.
 
 <img src="../windows/screenshots/16-duplicates.png" width="700" alt="Duplicates">
 
-You can move the extra copies to the Trash or Recycle Bin; the app makes sure that one copy of each file stays.
+You can move the extra copies to the Trash or Recycle Bin; the app makes sure that one copy of each file stays. The window says how much space that frees.
 
 **Calculate folder sizes** (menu **Commands**) fills in the sizes of folders, and the bars show what takes the most space.
 
@@ -339,7 +344,7 @@ Select files and choose **Commands → Rename Many Files…** (`⇧⌘M` / `Ctrl
 | Prefix | `Trip_` | `Trip_IMG_12.jpg` |
 | Prefix with counter `[C]` | `Trip_[C]_` | `Trip_01_IMG_12.jpg` |
 
-The list shows every new name before you confirm. It can also remove diacritics (`ą` → `a`). Names that would collide are refused, and undo brings the old names back.
+The list shows every new name before you confirm. It can also remove diacritics (`ą` → `a`). Upper and lower case count as the same when searching. Names that would collide are refused, and undo brings the old names back.
 
 ## 16. Color tags
 
@@ -352,7 +357,7 @@ Right-click a file and choose a color, or use **File → Color tag**. On **macOS
 Menu **File → Archive and Encryption**.
 
 - **Pack** the selected files. The archive is created in the same folder. Files from several folders, for example from search results, go into one archive; when two have the same name, they keep their folders.
-- **Unpack** into a new folder named after the archive. On **Windows** and **Ubuntu** it appears in the other panel.
+- **Unpack** into a new folder named after the archive. It appears in the other panel.
 - **Browse inside** and take out only the files that you need.
 
 ## 18. Encryption
@@ -366,12 +371,12 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 ## 19. Splitting and joining
 
-**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. When a part in the middle is missing, the app names it and joins nothing. On **Windows** and **Ubuntu** the parts and the joined file appear in the other panel.
+**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. When a part in the middle is missing, the app names it and joins nothing. The parts and the joined file appear in the other panel.
 
 ## 20. Checksums, metadata, file lists
 
-- **Checksums** shows SHA-256 and MD5, for example to compare a download with the value given by its author.
-- **Create .sha256 manifest** writes the checksums of files into one list. **Verify** checks later whether any file has changed or disappeared. Good for archives and backup disks.
+- **Checksums** shows SHA-256 and MD5, for example to compare a download with the value given by its author. With many marked files it shows a list; paste a sum, and the app says which file it fits.
+- **Create .sha256 manifest** writes the checksums of files into one list. **Verify** checks later whether any file has changed or disappeared, and names each one. Good for archives and backup disks.
 - **Metadata and EXIF** shows dimensions, camera, lens, exposure and the date a photo was taken.
 - **Export file list** saves the contents of the panel as CSV, Markdown or plain text.
 
@@ -388,7 +393,7 @@ The password is **saved only if you choose it**: on **macOS** in the Keychain, o
 ## 22. Command line and your own commands
 
 - **Command line** under the panels: `cd folder` changes the folder in the panel, everything else runs in Terminal (**macOS**, **Ubuntu**) or in the Windows command prompt, in the current folder.
-- **Terminal here** opens Terminal or PowerShell in the current folder.
+- **Terminal Here** opens the terminal in the current folder. On **Windows** it is Windows Terminal when it is installed, and PowerShell otherwise.
 - **My Commands** keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*` on **macOS** and **Ubuntu** or `tree {dir}` on **Windows**.
 
 Commands run with your own rights, so add only those that you understand.
@@ -409,8 +414,8 @@ Commands run with your own rights, so add only those that you understand.
 | Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes | Yes |
 | Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes | Yes |
 | Switching off the search for new versions | Yes | Yes | Yes |
-| Copy buffer | Yes | – | – |
-| Copying speed limit | – | Yes | Yes |
+| Copying speed limit | Yes | Yes | Yes |
+| Buttons of the toolbar and their order (**View → Customize Toolbar…**) | Yes | Yes | Yes |
 
 ### Themes
 
@@ -419,7 +424,7 @@ Commands run with your own rights, so add only those that you understand.
 | Light | Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender |
 | Dark | Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange |
 | In between | Sahara |
-| Like your computer | **System** on macOS, **Like Windows** on Windows, **Like the system** on Ubuntu |
+| Like your computer | **Like the system** |
 
 Choose one in the settings or in **View → Theme**. All windows take its colors, including the text editor, the player and the settings.
 
@@ -451,7 +456,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | Disks of the panels | `Ctrl+F1` and `Ctrl+F2`, because `Alt+F1` and `Alt+F2` belong to Ubuntu |
 | Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
 | FTP, SFTP and SMB | Work through a component of the system (GVfs). Passwords are in the keyring, and the certificate of an FTPS server has to be accepted at every connection |
-| Films and music | The codecs are packages of the system, installed together with the app |
+| Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
 | Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |

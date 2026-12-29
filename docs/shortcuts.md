@@ -41,6 +41,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Action | macOS | Windows | Ubuntu |
 |---|---|---|---|
 | Quick Look, reading text, player | `Space`, `⌘Y`, `F3` | `Space`, `F3` | `Space`, `F3` |
+| Next / previous file in Quick Look and the player | `N` / `B` | `N` / `B` | `N` / `B` |
 | Edit text | `F4` | `F4` | `F4` |
 | New file | `⇧F4` | `Shift+F4` | `Shift+F4` |
 | New folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` | `F7`, `Ctrl+Shift+N` |
@@ -75,16 +76,16 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Preview pane | `⌥⌘P` | `Ctrl+Q` | `Ctrl+Q` |
 | Sidebar | `F9`, `⌃⌘S` | `F9`, `Ctrl+Shift+L` | `F9`, `Ctrl+Shift+L` |
 | Hidden files | `⇧⌘.` | `Ctrl+H` | `Ctrl+H` |
-| Command line | `⌥⌘L` | – | – |
-| Toolbar | `⌥⌘T` | – | – |
-| Sort | `⌃⌘1` to `⌃⌘6` | column header | column header |
+| Command line | `⌥⌘L` | `Ctrl+F9` | `Ctrl+F9` |
+| Toolbar | `⌥⌘T` | `Ctrl+Shift+F9` | `Ctrl+Shift+F9` |
+| Sort by a column | `⌃1` to `⌃6`, `⌃⌘1` to `⌃⌘6` | `Ctrl+1` to `Ctrl+6` | `Ctrl+1` to `Ctrl+6` |
 | Refresh | `⌘R` | `Ctrl+R`, `Ctrl+F5` | `Ctrl+R`, `Ctrl+F5` |
 | Full screen | `⌃⌘F` | `F11` | `F11` |
 | Settings | `⌘,` | `Ctrl+,` | `Ctrl+,` |
 | Help | `F1`, `⌘?` | `F1` | `F1` |
 | List of shortcuts | `⇧F1` | `Shift+F1` | `Shift+F1` |
 
-On a Mac the Windows habits `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` and `⌃W` work in the panels too.
+On a Mac the shortcuts of the Windows version work in the panels too, with `⌃` for `Ctrl`, for example `⌃C`, `⌃V`, `⌃T`, `⌃F` and `⌃⇧M`.
 
 On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work on all systems also without a number pad.
 

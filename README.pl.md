@@ -78,7 +78,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
-| **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
+| **Porządek** | Porównywanie i synchronizacja folderów ze sprawdzaniem wszystkich podfolderów, porównywanie plików tekstowych obok siebie, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
@@ -96,7 +96,7 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 
 ### Bez zgadywania, gdy plik już istnieje
 
-Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. **Na wszystkich systemach;** macOS i Ubuntu pokazują wszystkie konflikty w jednym oknie, a Windows pyta o każdy plik albo raz o wszystkie.
+Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. Jedno okno obejmuje wszystkie naraz. **Na wszystkich systemach.**
 
 <img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu na macOS">
 
@@ -108,7 +108,7 @@ Poluzowany kabel, zamknięty program albo zanik prądu tylko wstrzymuje kopiowan
 
 ### Odtwarzacz, który sam znajduje napisy
 
-Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. **Na wszystkich systemach;** macOS i Ubuntu czytają też napisy i ścieżki dźwiękowe z wnętrza plików MKV.
+Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. Czyta też napisy i ścieżki dźwiękowe z wnętrza plików MKV i MP4. **Na wszystkich systemach.**
 
 ![Odtwarzacz na macOS](macos/screenshots/09-player.png)
 
