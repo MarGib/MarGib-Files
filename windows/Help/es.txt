@@ -246,10 +246,14 @@ Haz clic derecho en un archivo y elige un color. Solo MarGib Files muestra estas
 ^exportList: | Guarda la lista de archivos como CSV, Markdown o texto sin formato.
 
 == Herramientas y red
-# zip Archivos ZIP
+# zip Archivos comprimidos
 ^pack: | Crea un ZIP en la misma carpeta. Los archivos de varias carpetas, por ejemplo de los resultados de una búsqueda, van a un solo ZIP.
-^unpack: | Descomprime en una carpeta nueva con el nombre del ZIP.
-^browseArchive: | Muestra el contenido. Saca solo lo que necesites.
+^unpack: | Descomprime en el otro panel. Los archivos reciben su propia carpeta, salvo que dentro ya haya solo una.
+^browseArchive: | Muestra el archivo comprimido en el panel como una carpeta. `Enter` sobre él hace lo mismo.
+- Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB y archivos comprimidos en varias partes. Los nuevos son siempre ZIP.
+- Dentro ves los archivos con `F3` y `Space`, y `F5` descomprime los marcados en el otro panel. También se abre uno dentro de otro. El contenido no se puede cambiar.
+- El signo al final de la ruta hace más: descomprime todo o ejecuta [Test Archive]. Si los nombres antiguos tienen letras equivocadas, elige el idioma en [Letters in Names].
+- La contraseña se recuerda solo mientras el archivo comprimido está abierto y nunca se guarda.
 
 # encrypt Cifrado
 ^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.

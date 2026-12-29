@@ -246,10 +246,14 @@ Fai clic con il tasto destro su un file e scegli un colore. Solo MarGib Files mo
 ^exportList: | Salva l’elenco dei file come CSV, Markdown o testo semplice.
 
 == Strumenti e rete
-# zip Archivi ZIP
+# zip Archivi
 ^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
-^unpack: | Estrae in una nuova cartella con il nome dell’archivio.
-^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
+^unpack: | Estrae nell’altro pannello. I file ricevono una cartella propria, a meno che l’archivio non ne contenga già una sola.
+^browseArchive: | Mostra l’archivio nel pannello come una cartella. `Enter` su un archivio fa lo stesso.
+- Apre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e gli archivi in più parti. I nuovi archivi sono sempre ZIP.
+- All’interno guardi i file con `F3` e `Space`, e `F5` estrae quelli segnati nell’altro pannello. Si apre anche un archivio dentro un archivio. Il contenuto non si può modificare.
+- Il segno alla fine del percorso fa di più: estrae tutto o avvia [Test Archive]. Se i vecchi nomi hanno lettere sbagliate, scegli la lingua in [Letters in Names].
+- Una password viene ricordata solo finché l’archivio è aperto e non viene mai salvata.
 
 # encrypt Crittografia
 ^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.

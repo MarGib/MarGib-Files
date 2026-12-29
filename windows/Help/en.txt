@@ -246,10 +246,14 @@ Right-click a file and choose a color. Only MarGib Files shows these tags; the f
 ^exportList: | Saves the list of files as CSV, Markdown or plain text.
 
 == Tools and network
-# zip ZIP archives
+# zip Archives
 ^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
-^unpack: | Unpacks into a new folder with the name of the archive.
-^browseArchive: | Shows what is inside. Take out only what you need.
+^unpack: | Unpacks to the other panel. The files get a folder of their own, unless the archive already holds just one.
+^browseArchive: | Shows the archive in the panel like a folder. `Enter` on an archive does the same.
+- It opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB and archives in several parts. New archives are always ZIP.
+- Inside you look at files with `F3` and `Space`, and `F5` unpacks the marked ones to the other panel. An archive in an archive opens too. Nothing inside can be changed.
+- The sign at the end of the path has more: it unpacks everything or runs [Test Archive]. If old names have wrong letters, choose the language in [Letters in Names].
+- A password is remembered only while the archive is open, and it is never saved.
 
 # encrypt Encryption
 ^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.

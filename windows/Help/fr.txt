@@ -246,10 +246,14 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 ^exportList: | Enregistre la liste des fichiers en CSV, Markdown ou texte brut.
 
 == Outils et réseau
-# zip Archives ZIP
+# zip Archives
 ^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
-^unpack: | Décompresse dans un nouveau dossier portant le nom de l’archive.
-^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut.
+^unpack: | Décompresse dans l’autre panneau. Les fichiers reçoivent leur propre dossier, sauf si l’archive n’en contient déjà qu’un.
+^browseArchive: | Montre l’archive dans le panneau comme un dossier. `Enter` sur une archive fait de même.
+- Ouvre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB et les archives en plusieurs parties. Les nouvelles archives sont toujours en ZIP.
+- À l’intérieur, `F3` et `Space` affichent les fichiers, et `F5` décompresse ceux qui sont marqués dans l’autre panneau. Une archive dans une archive s’ouvre aussi. Le contenu ne peut pas être modifié.
+- Le signe au bout du chemin en fait plus : il décompresse tout ou lance [Test Archive]. Si d’anciens noms ont de mauvaises lettres, choisissez la langue dans [Letters in Names].
+- Un mot de passe n’est retenu que tant que l’archive est ouverte et n’est jamais enregistré.
 
 # encrypt Chiffrement
 ^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.

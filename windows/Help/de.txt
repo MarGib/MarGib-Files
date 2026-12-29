@@ -246,10 +246,14 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 ^exportList: | Sichert die Dateiliste als CSV, Markdown oder reinen Text.
 
 == Werkzeuge und Netzwerk
-# zip ZIP-Archive
+# zip Archive
 ^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
-^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
-^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
+^unpack: | Entpackt in den anderen Bereich. Die Dateien bekommen einen eigenen Ordner, außer das Archiv enthält schon genau einen.
+^browseArchive: | Zeigt das Archiv im Bereich wie einen Ordner. `Enter` auf einem Archiv macht dasselbe.
+- Es öffnet ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB und Archive in mehreren Teilen. Neue Archive sind immer ZIP.
+- Darin siehst du Dateien mit `F3` und `Space` an, und `F5` entpackt die markierten in den anderen Bereich. Auch ein Archiv im Archiv lässt sich öffnen. Der Inhalt lässt sich nicht ändern.
+- Das Zeichen am Ende des Pfads kann mehr: Es entpackt alles oder startet [Test Archive]. Haben alte Namen falsche Buchstaben, wähle die Sprache unter [Letters in Names].
+- Ein Passwort bleibt nur im Speicher, solange das Archiv geöffnet ist, und wird nie gespeichert.
 
 # encrypt Verschlüsseln
 ^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.

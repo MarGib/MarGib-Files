@@ -246,10 +246,14 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 ^exportList: | Zapisuje listę plików jako CSV, Markdown lub zwykły tekst.
 
 == Narzędzia i sieć
-# zip Archiwa ZIP
+# zip Archiwa
 ^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
-^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
-^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+^unpack: | Rozpakowuje do drugiego panelu. Pliki dostają własny folder, chyba że w archiwum jest już tylko jeden.
+^browseArchive: | Pokazuje archiwum w panelu jak folder. To samo robi `Enter` na archiwum.
+- Otwiera ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB oraz archiwa w kilku częściach. Nowe archiwa to zawsze ZIP.
+- W środku oglądasz pliki klawiszami `F3` i `Space`, a `F5` rozpakowuje zaznaczone do drugiego panelu. Archiwum w archiwum też się otwiera. Zawartości nie można zmieniać.
+- Znacznik na końcu ścieżki ma więcej: rozpakowuje wszystko albo uruchamia [Test Archive]. Jeśli stare nazwy mają złe litery, wybierz język w [Letters in Names].
+- Hasło jest pamiętane tylko, dopóki archiwum jest otwarte, i nigdy nie jest zapisywane.
 
 # encrypt Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.

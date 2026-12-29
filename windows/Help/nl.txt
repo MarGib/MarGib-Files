@@ -246,10 +246,14 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 ^exportList: | Bewaart de bestandenlijst als CSV, Markdown of gewone tekst.
 
 == Gereedschap en netwerk
-# zip ZIP-archieven
+# zip Archieven
 ^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
-^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
-^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
+^unpack: | Pakt uit in het andere paneel. De bestanden krijgen een eigen map, tenzij er in het archief al precies één zit.
+^browseArchive: | Toont het archief in het paneel als een map. `Enter` op een archief doet hetzelfde.
+- Het opent ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB en archieven in meerdere delen. Nieuwe archieven zijn altijd ZIP.
+- Binnenin bekijk je bestanden met `F3` en `Space`, en `F5` pakt de gemarkeerde uit in het andere paneel. Een archief in een archief gaat ook open. De inhoud kan niet worden gewijzigd.
+- Het teken aan het eind van het pad kan meer: het pakt alles uit of start [Test Archive]. Hebben oude namen verkeerde letters, kies dan de taal in [Letters in Names].
+- Een wachtwoord wordt alleen onthouden zolang het archief open is en wordt nooit opgeslagen.
 
 # encrypt Versleuteling
 ^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
