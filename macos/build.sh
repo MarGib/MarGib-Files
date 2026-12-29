@@ -153,8 +153,8 @@ run_phone() {
     mkdir -p build
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
-    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem,MGLine,MGSpace,MGPhoneSpace,MGErase,MGPhone}.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -o $out
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
     for part in {0..18}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
@@ -165,8 +165,8 @@ run_phone() {
 # Servers of the test's own on this Mac: the sshd of macOS with keys made for it, and a program in the place of ssh that asks for a password.
 run_servers() {
     mkdir -p build
-    clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/{MGSsh,MGSftp,MGItem,MGLine,MGFileOps,MGLocalization}.m Tests/ServerTests.m \
-        -framework Cocoa -o build/server-tests
+    clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/server-tests
     ./build/server-tests ../shared/ssh-prompts.json
 }
 

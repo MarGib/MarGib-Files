@@ -2,6 +2,8 @@
 #import "MGRemote.h"
 #import "MGSftp.h"
 
+@class MGJob;
+
 /// One file on its way to or from a server.
 @interface MGLoad : NSObject {
 @public
@@ -22,8 +24,12 @@
 @property (readonly) MGJob *job;
 /// When every byte travels twice, over this Mac, each way counts for a half.
 @property double weight;
+/// The way here of files that go on to another server: it counts bytes, and no files.
+- (instancetype)half;
 /// NO when the job is to stop. Waits while it is paused, and as long as the speed limit asks for.
 - (BOOL)moved:(int64_t)bytes;
+/// The same without waiting, for those that wait elsewhere.
+- (void)passed:(int64_t)bytes;
 - (void)now:(NSString *)name;
 - (void)fileDone;
 @end

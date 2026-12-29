@@ -20,6 +20,7 @@ static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomai
     double _done;
     NSUInteger _files, _filesDone;
     CFAbsoluteTime _shown;
+    MGTally *_whole;
 }
 - (instancetype)initWithJob:(MGJob *)job bytes:(int64_t)bytes files:(NSUInteger)files {
     if (!(self = [super init])) return nil;
@@ -37,18 +38,26 @@ static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomai
     _job.doneFiles = _filesDone;
     _job.fraction = _bytes ? MAX(0, MIN(1, _done / _bytes)) : _files ? (double)_filesDone / _files : 0;
 }
+- (instancetype)half {
+    MGTally *t = [MGTally new];
+    t->_job = _job;
+    t->_whole = self;
+    return t;
+}
+- (void)passed:(int64_t)bytes {
+    if (_whole) { [_whole passed:bytes]; return; }
+    os_unfair_lock_lock(&_lock);
+    _done += bytes * _weight;
+    [self show];
+    os_unfair_lock_unlock(&_lock);
+}
 - (BOOL)moved:(int64_t)bytes {
-    if (bytes) {
-        os_unfair_lock_lock(&_lock);
-        _done += bytes * _weight;
-        [self show];
-        os_unfair_lock_unlock(&_lock);
-        if (bytes > 0) [_job pace:bytes];
-    }
+    if (bytes) [self passed:bytes];
+    if (bytes > 0) [_job pace:bytes];
     return [_job proceed];
 }
 - (void)now:(NSString *)name { _job.current = name; }
-- (void)fileDone { os_unfair_lock_lock(&_lock); _filesDone++; [self show]; os_unfair_lock_unlock(&_lock); }
+- (void)fileDone { if (_whole) return; os_unfair_lock_lock(&_lock); _filesDone++; [self show]; os_unfair_lock_unlock(&_lock); }
 @end
 
 @interface MGSftpServer : MGServer
@@ -244,6 +253,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 @implementation MGSftpServer {
     NSArray<MGSftpLine *> *_lines;   // one for looking and for small things, two for copying
     _Atomic(NSUInteger) _jobs;
+    NSMutableDictionary<NSString *, NSData *> *_odd;
     _Atomic(NSUInteger) _era;        // goes up when the user disconnects
 }
 
@@ -280,6 +290,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
             if (e.code == MGSftpWrongLogin || e.code == MGSftpChangedKey || e.code == MGSftpUnknownKey) self.refused = e;
             NOTHING(e);
         }
+        @synchronized (self) { if (_odd) [new shareNamesWith:_odd]; else _odd = new.odd; }
         if (new.password) site.password = new.password;
         if (_era != era) { [new close]; NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil])); }
         return line->sftp = new;
@@ -379,11 +390,10 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 
 /// A connection for a job, however long it takes: tries again after 2, 5, 15 and 30 seconds, and then waits for the user. nil when the job has
 /// ended, or when the server does not let anybody in.
-- (MGSftp *)line:(NSUInteger)which notThis:(MGSftp *)dead job:(MGJob *)job {
+- (MGSftp *)line:(NSUInteger)which notThis:(MGSftp *)dead job:(MGJob *)job era:(NSUInteger)era {
     static const int pauses[] = { 0, 2, 5, 15, 30 };
     BOOL (^stop)(void) = ^BOOL { return job.state == MGJobCancelled; };
     MGSftpLine *line = _lines[which];
-    NSUInteger era = _era;
     // One thread goes for a new connection, the others wait here for what it brings.
     @synchronized (line->retry) {
         for (NSUInteger n = 0;; n++) {
@@ -410,13 +420,13 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 /// `work` does one file. What was interrupted goes on where it was.
 - (void)loads:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally work:(BOOL (^)(MGSftp *s, MGLoad *load, BOOL (^moved)(int64_t), NSError **error))work arrived:(void (^)(MGLoad *))arrived {
     MGJob *job = tally.job;
-    NSUInteger which = 1 + _jobs++ % 2;
+    NSUInteger which = 1 + _jobs++ % 2, era = _era;
     __block _Atomic(BOOL) over = NO;
     [self many:loads.count do:^(NSUInteger i) {
         MGLoad *load = loads[i];
         MGSftp *s = nil;
         while (!over && [job proceed]) {
-            if (!(s = [self line:which notThis:s job:job])) { over = YES; return; }
+            if (!(s = [self line:which notThis:s job:job era:era])) { over = YES; return; }
             [tally now:(load->here ?: load->there).lastPathComponent];
             int64_t before = load->reached;
             __block int64_t counted = before;
@@ -450,14 +460,11 @@ enum { WorthResuming = 5 << 20 };
         if (l->reached >= WorthResuming && [s facts:&f of:l->there follow:YES error:nil] && f.size == l->size && f.modified == l->modified) from = l->reached;
         if (from != l->reached) moved(from - l->reached);
         l->reached = from;
-        int fd = open(l->here.fileSystemRepresentation, O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW | (from ? 0 : O_TRUNC), 0600);
+        int fd = open(l->here.fileSystemRepresentation, O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW | (from ? 0 : O_TRUNC), l->mode > 0 ? (l->mode & 0777) | 0600 : 0666);
         if (fd < 0) FAIL(MGPosixError(errno, l->here));
         BOOL good = [s read:l->there from:from into:fd moved:moved reached:&l->reached error:error];
         if (good && ftruncate(fd, l->reached)) { good = NO; if (error) *error = MGPosixError(errno, l->here); }
         if (good) {
-            mode_t mask = umask(0);
-            umask(mask);
-            fchmod(fd, (0666 | (l->mode > 0 ? l->mode & 0111 : 0)) & ~mask);
             struct timespec times[2] = { { 0, UTIME_NOW }, { l->modified, 0 } };
             if (l->modified > 0) futimens(fd, times);
         }
@@ -532,7 +539,7 @@ enum { WorthResuming = 5 << 20 };
 - (BOOL)copies { return _lines[0]->sftp.copies; }
 
 - (BOOL)copy:(NSString *)from to:(NSString *)to size:(int64_t)size tally:(MGTally *)tally error:(NSError **)error {
-    MGSftp *s = [self line:1 notThis:nil job:tally.job];
+    MGSftp *s = [self line:1 notThis:nil job:tally.job era:_era];
     if (!s) return NO;
     NSString *part = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.part", (unsigned long long)arc4random() << 32 | arc4random()]];
     MGSftpFacts f = {0}, now = {0};

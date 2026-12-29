@@ -32,6 +32,7 @@ typedef NS_OPTIONS(uint8_t, MGAttributes) {
     BOOL isFolder, isParent, isRemote, isPackage, sizeKnown, marked;
     BOOL inCloud;            // a file whose content is not on this Mac
     BOOL broken;             // a link that leads nowhere
+    int mode;                // the rights of a file on a server, -1 when it does not tell
     BOOL copied;             // a file of a phone that has a copy on a disk
     id handle;               // what the space of this file knows it by, until the next list
     NSString *leads;         // the path, when it is not the folder with the name

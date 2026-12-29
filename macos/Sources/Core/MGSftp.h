@@ -37,7 +37,10 @@ typedef struct {
 /// The server can copy by itself.
 @property (readonly) BOOL copies;
 
-/// Paths are texts everywhere. A name that is no text is shown with "�", and this connection remembers its bytes.
+/// Names that are no text, with their bytes. Connections to one server share them.
+@property (readonly) NSMutableDictionary<NSString *, NSData *> *odd;
+- (void)shareNamesWith:(NSMutableDictionary<NSString *, NSData *> *)odd;
+/// Paths are texts everywhere. A name that is no text is shown with "�", and `odd` remembers its bytes.
 - (NSString *)realPath:(NSString *)path error:(NSError **)error;
 /// Hands over the entries as they come, about a hundred at a time. Links to folders are folders, with the mark of a link.
 - (BOOL)list:(NSString *)path part:(void (^)(NSArray<MGItem *> *items))part cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;

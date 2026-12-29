@@ -1,13 +1,16 @@
 // Tests of servers. Never a real one: the sshd of macOS on this Mac, with keys, settings and folders of the test's own.
 //   ./build.sh test-servers
+#import "MGCarry.h"
 #import "MGFileOps.h"
-#import "MGSftp.h"
+#import "MGHistory.h"
+#import "MGServerSpace.h"
 #import <arpa/inet.h>
 #import <signal.h>
 #import <spawn.h>
 #import <sys/socket.h>
 #import <sys/stat.h>
 #import <sys/wait.h>
+#import <utime.h>
 #include "Checks.inc"
 
 extern char **environ;
@@ -347,6 +350,198 @@ static void TestContent(int port) {
     CHECK(!wrong, "%d", wrong);
 }
 
+#pragma mark Copying as the panels do it
+
+static MGSite *SiteOf(int port) {
+    MGSite *site = [MGSite new];
+    site.protocol = @"SFTP"; site.host = @"127.0.0.1"; site.port = port; site.user = NSUserName();
+    return site;
+}
+static MGJob *Finished(MGJob *(^start)(void (^done)(MGJob *)), BOOL (^during)(MGJob *)) {
+    __block BOOL done = NO;
+    MGJob *job = start(^(MGJob *j) { done = YES; });
+    while (!done) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]]; if (during && during(job)) during = nil; }
+    return job;
+}
+static MGJob *Go(NSArray<NSString *> *paths, NSString *folder, MGConflict conflict, BOOL move) {
+    return Finished(^(void (^done)(MGJob *)) { return [MGTransfer transfer:paths to:folder move:move conflict:conflict completion:done]; }, nil);
+}
+static BOOL Undo(MGJob *job, BOOL undo) {
+    __block BOOL done = NO, good = NO;
+    [MGTransfer perform:job.action undo:undo completion:^(MGJob *j, MGAction *worked, MGAction *failed) { done = YES; good = !failed.steps.count && worked.steps.count; }];
+    while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
+    return good;
+}
+/// Every path below a folder with what is in the file.
+static NSDictionary *Tree(NSString *folder) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:folder]) {
+        BOOL inside;
+        [NSFileManager.defaultManager fileExistsAtPath:In(folder, f) isDirectory:&inside];
+        all[f] = inside ? @"/" : [NSData dataWithContentsOfFile:In(folder, f)] ?: @"?";
+    }
+    return all;
+}
+static void Folder(NSString *path) { [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:YES attributes:nil error:nil]; }
+static void Gone(NSString *path) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; }
+
+static void TestCarrying(int port, int other) {
+    MGServer.ask = ^(MGServer *s, MGQuestion *q) { Yes(q); };
+    MGServerSpace *space = [MGServerSpace of:[MGServer of:SiteOf(port)]], *second = [MGServerSpace of:[MGServer of:SiteOf(other)]];
+    CHECK(space != second && [MGServer withKey:space.key] == space.server && !space.server.isConnected && !MGServer.connected.count);
+    NSError *e;
+    CHECK([[space.server enter:nil error:&e] isEqualToString:NSHomeDirectory()] && MGServer.connected.count == 1, "%@", e.description);
+    NSString *here = In(root, @"here"), *there = In(root, @"there"), *t = [space outside:there];
+    Folder(here); Folder(there);
+
+    // There and back: names, content, dates and rights stay.
+    NSString *tree = In(here, @"tree ż");
+    Folder(In(tree, @"a/b/c")); Folder(In(tree, @"empty"));
+    for (int i = 0; i < 500; i++) Put(In(tree, ([NSString stringWithFormat:@"a/%d.txt", i])), [NSString stringWithFormat:@"%d", i * i]);
+    Put(In(tree, @"a/b/c/run.sh"), @"echo"); chmod(In(tree, @"a/b/c/run.sh").fileSystemRepresentation, 0755);
+    Put(In(tree, @"nothing"), @""); Put(In(tree, @".hidden"), @"h");
+    Noise(In(tree, @"big"), 9 << 20);
+    symlink("a/1.txt", In(tree, @"link").fileSystemRepresentation);
+    struct utimbuf old = { 1000000000, 1000000000 };
+    utime(In(tree, @"a/7.txt").fileSystemRepresentation, &old); utime(In(tree, @"a/b").fileSystemRepresentation, &old);
+    double start = Now();
+    MGJob *job = Go(@[tree], t, MGConflictSkip, NO);
+    double up = Now() - start;
+    CHECK(!job.errorCount && [Tree(In(there, @"tree ż")) isEqual:Tree(tree)] && job.doneFiles == 505 && job.doneBytes == job.totalBytes && !job.action.steps.count, "%@, %lu files", job.detail, job.doneFiles);
+    Folder(In(here, @"back"));
+    start = Now();
+    job = Go(@[[t stringByAppendingPathComponent:@"tree ż"]], In(here, @"back"), MGConflictSkip, NO);
+    double down = Now() - start;
+    struct stat a, b;
+    NSString *back = In(here, @"back/tree ż");
+    CHECK(!job.errorCount && [Tree(back) isEqual:Tree(tree)] && job.action.steps.count == 1, "%@", job.detail);
+    CHECK(!stat(In(back, @"a/7.txt").fileSystemRepresentation, &a) && a.st_mtime == 1000000000 && !stat(In(back, @"a/b/c/run.sh").fileSystemRepresentation, &b) && (b.st_mode & 0777) == 0755, "%o", b.st_mode);
+    CHECK(!stat(In(there, @"tree ż/a/7.txt").fileSystemRepresentation, &a) && a.st_mtime == 1000000000 && (a.st_mode & 0777) == 0644, "%o", a.st_mode);
+    printf("505 files of 9 MB: up %.2f s, down %.2f s\n", up, down);
+    CHECK(Undo(job, YES) && ![NSFileManager.defaultManager fileExistsAtPath:back]);
+    CHECK([space measure:[t stringByAppendingPathComponent:@"tree ż"] cancelled:nil] > 9 << 20 && [space freeAt:t] > 0);
+    CHECK([space list:[t stringByAppendingPathComponent:@"tree ż"] flat:YES cancelled:nil error:&e].count == 506);   // with ".."
+
+    // Accents that the server writes in another way stay one name.
+    NSString *apart = @"e\u0301te\u0301";
+    Folder(In(there, apart)); Folder(In(here, @"n/été")); Put(In(here, @"n/été/ż.txt"), @"z");
+    CHECK(!Go(@[In(here, @"n/été")], t, MGConflictSkip, NO).errorCount && Tree(In(there, apart)).count == 1 && !Go(@[In(here, @"n/été/ż.txt")], [t stringByAppendingPathComponent:apart], MGConflictReplace, NO).errorCount);
+
+    // What is in the way
+    Folder(In(here, @"x/d")); Put(In(here, @"x/d/one"), @"new one"); Put(In(here, @"x/d/two"), @"new two"); Put(In(here, @"x/d/three"), @"new three");
+    Folder(In(there, @"d")); Put(In(there, @"d/one"), @"old"); Put(In(there, @"d/two"), @"old"); chmod(In(there, @"d/one").fileSystemRepresentation, 0600);
+    struct utimbuf late = { time(NULL) + 5000, time(NULL) + 5000 };
+    utime(In(there, @"d/two").fileSystemRepresentation, &late);
+    NSArray<NSArray<MGItem *> *> *clashes = [MGCarry clashesOf:@[In(here, @"x/d")] in:t most:9 error:&e];
+    CHECK(clashes.count == 2 && [clashes[0][0]->name isEqualToString:@"one"] && clashes[0][1]->size == 3 && [clashes[0][1].path hasPrefix:space.key], "%lu", clashes.count);
+    CHECK(!Go(@[In(here, @"x/d")], t, MGConflictSkip, NO).errorCount && [Text(In(there, @"d/one")) isEqualToString:@"old"] && [Text(In(there, @"d/three")) isEqualToString:@"new three"]);
+    utime(In(there, @"d/one").fileSystemRepresentation, &old);
+    CHECK(!Go(@[In(here, @"x/d")], t, MGConflictReplaceOlder, NO).errorCount && [Text(In(there, @"d/one")) isEqualToString:@"new one"] && [Text(In(there, @"d/two")) isEqualToString:@"old"]);
+    CHECK(!stat(In(there, @"d/one").fileSystemRepresentation, &a) && (a.st_mode & 0777) == 0600, "%o", a.st_mode);
+    CHECK(!Go(@[In(here, @"x/d")], t, MGConflictKeepBoth, NO).errorCount && [Text(In(there, @"d (1)/two")) isEqualToString:@"new two"]);
+    CHECK(!Go(@[In(here, @"x/d")], t, MGConflictReplace, NO).errorCount && [Text(In(there, @"d/two")) isEqualToString:@"new two"]);
+    Put(In(here, @"x/d/one"), @"mine");
+    job = Go(@[[t stringByAppendingPathComponent:@"d/one"]], In(here, @"x/d"), MGConflictReplace, NO);
+    CHECK(!job.errorCount && [Text(In(here, @"x/d/one")) isEqualToString:@"new one"] && Undo(job, YES) && [Text(In(here, @"x/d/one")) isEqualToString:@"mine"], "%@", job.detail);
+    Put(In(here, @"d"), @"a file");
+    CHECK(Go(@[In(here, @"d")], t, MGConflictReplace, NO).errorCount == 1 && Tree(In(there, @"d")).count == 3);
+
+    // Moving
+    job = Go(@[In(here, @"x/d")], [t stringByAppendingPathComponent:@"tree ż/empty"], MGConflictSkip, YES);
+    CHECK(!job.errorCount && !Tree(In(here, @"x")).count && Tree(In(there, @"tree ż/empty/d")).count == 3 && job.action.steps.count == 1, "%@", job.detail);
+    for (MGStep *s in job.action.steps) Gone(s->to);
+    job = Go(@[[t stringByAppendingPathComponent:@"tree ż/empty/d"]], In(here, @"x"), MGConflictSkip, YES);
+    CHECK(!job.errorCount && Tree(In(here, @"x/d")).count == 3 && !Tree(In(there, @"tree ż/empty")).count && !job.action.steps.count, "%@", job.detail);
+    job = Go(@[[t stringByAppendingPathComponent:@"d"], [t stringByAppendingPathComponent:@"d (1)"]], [t stringByAppendingPathComponent:@"tree ż/empty"], MGConflictSkip, YES);
+    CHECK(!job.errorCount && Tree(In(there, @"tree ż/empty")).count == 8 && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"d")] && job.action.steps.count == 2, "%@", job.detail);
+    CHECK(Undo(job, YES) && Tree(In(there, @"d")).count == 3 && Undo(job, NO) && Undo(job, YES));
+    // Into a folder that has the same files: those that must stay stay where they were.
+    job = Go(@[[t stringByAppendingPathComponent:@"d (1)"]], [t stringByAppendingPathComponent:@"d"], MGConflictReplace, YES);
+    CHECK(!job.errorCount && Tree(In(there, @"d/d (1)")).count == 3, "%@", job.detail);
+    CHECK([space rename:[t stringByAppendingPathComponent:@"d/d (1)"] to:[t stringByAppendingPathComponent:@"d/d"] error:&e]);
+    Put(In(there, @"d/d/one"), @"replaced"); Put(In(there, @"d/d/four"), @"4");
+    job = Go(@[[t stringByAppendingPathComponent:@"d/d"]], t, MGConflictReplace, YES);
+    CHECK(!job.errorCount && [Text(In(there, @"d/one")) isEqualToString:@"replaced"] && [Text(In(there, @"d/four")) isEqualToString:@"4"] && Tree(In(there, @"d")).count == 4, "%@ %@", job.detail, [Tree(In(there, @"d")).allKeys componentsJoinedByString:@","]);
+    CHECK(Go(@[t], [t stringByAppendingPathComponent:@"d"], MGConflictSkip, YES).errorCount == 1 && Go(@[t], [t stringByAppendingPathComponent:@"d"], MGConflictSkip, NO).errorCount == 1);
+
+    // Copies on the server, and from one server to another one
+    job = Go(@[[t stringByAppendingPathComponent:@"tree ż"]], [t stringByAppendingPathComponent:@"d"], MGConflictSkip, NO);
+    CHECK(!job.errorCount && [Tree(In(there, @"d/tree ż")) isEqual:Tree(In(there, @"tree ż"))], "%@", job.detail);
+    CHECK(!Go(@[[t stringByAppendingPathComponent:@"d/one"]], [t stringByAppendingPathComponent:@"d"], MGConflictSkip, NO).errorCount && [Text(In(there, @"d/one (1)")) isEqualToString:@"replaced"]);
+    Folder(In(root, @"third"));
+    job = Go(@[[t stringByAppendingPathComponent:@"tree ż"]], [second outside:In(root, @"third")], MGConflictSkip, NO);
+    CHECK(!job.errorCount && [Tree(In(root, @"third/tree ż")) isEqual:Tree(In(there, @"tree ż"))] && job.doneBytes == job.totalBytes, "%@ %lld of %lld", job.detail, job.doneBytes, job.totalBytes);
+    job = Go(@[[second outside:In(root, @"third/tree ż")]], [t stringByAppendingPathComponent:@"d"], MGConflictReplace, YES);
+    CHECK(!job.errorCount && !Tree(In(root, @"third")).count && [Tree(In(there, @"d/tree ż")) isEqual:Tree(In(there, @"tree ż"))], "%@", job.detail);
+
+    // New things, undone while they are empty
+    job = [MGJob new];
+    CHECK([space makeFolder:[t stringByAppendingPathComponent:@"new"] error:&e]);
+    [job.action created:[t stringByAppendingPathComponent:@"new"]];
+    CHECK(Undo(job, YES) && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"new")] && Undo(job, NO));
+    Put(In(there, @"new/x"), @"full");
+    CHECK(!Undo(job, YES) && [Text(In(there, @"new/x")) isEqualToString:@"full"]);
+
+    // Refusals say which file, and the others go on. A link to a folder is not followed, and deleting takes only the link.
+    chmod(In(there, @"d/two").fileSystemRepresentation, 0);
+    Folder(In(here, @"some"));
+    job = Go(@[[t stringByAppendingPathComponent:@"d/one"], [t stringByAppendingPathComponent:@"d/two"], [t stringByAppendingPathComponent:@"d/three"]], In(here, @"some"), MGConflictSkip, NO);
+    CHECK(job.errorCount == 1 && [job.detail containsString:@"two"] && Tree(In(here, @"some")).count == 2, "%@", job.detail);
+    Folder(In(there, @"closed/in")); Put(In(there, @"closed/in/f"), @"f"); chmod(In(there, @"closed/in").fileSystemRepresentation, 0500);
+    symlink("../../d", In(there, @"closed/way").fileSystemRepresentation);
+    NSArray<MGItem *> *(^chosen)(NSString *) = ^(NSString *name) { return [[space list:t flat:NO cancelled:nil error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, id x) { return [it->name isEqualToString:name]; }]]; };
+    job = Finished(^(void (^done)(MGJob *)) { return [MGCarry remove:chosen(@"closed") completion:done]; }, nil);
+    CHECK(job.errorCount == 1 && [job.detail containsString:@"f"] && [Text(In(there, @"closed/in/f")) isEqualToString:@"f"], "%@", job.detail);
+    chmod(In(there, @"closed/in").fileSystemRepresentation, 0700);
+    start = Now();
+    for (NSString *name in @[@"closed", @"tree ż"]) job = Finished(^(void (^done)(MGJob *)) { return [MGCarry remove:chosen(name) completion:done]; }, nil);
+    CHECK(!job.errorCount && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"tree ż")] && Tree(In(there, @"d")).count > 4, "%@", job.detail);
+    printf("deleted in %.2f s\n", Now() - start);
+
+    // The connection breaks in the middle, and nobody has to do anything.
+    Noise(In(here, @"large"), 60 << 20);
+    for (int round = 0; round < 2; round++) {
+        NSArray *what = round ? @[[t stringByAppendingPathComponent:@"large"]] : @[In(here, @"large")];
+        NSString *to = round ? In(here, @"some") : t;
+        __block int64_t cutAt = 0;
+        job = Finished(^(void (^done)(MGJob *)) { return [MGTransfer transfer:what to:to move:NO conflict:MGConflictSkip completion:done]; }, ^BOOL(MGJob *j) { if (j.doneBytes < 10 << 20) return NO; cutAt = j.doneBytes; Cut(); return YES; });
+        CHECK(!job.errorCount && cutAt && Same(In(here, @"large"), round ? In(here, @"some/large") : In(there, @"large")) && job.doneBytes == 60 << 20, "%@, cut at %lld", job.detail, cutAt);
+    }
+    // Cancelled: nothing of it stays.
+    Gone(In(there, @"large"));
+    job = Finished(^(void (^done)(MGJob *)) { return [MGTransfer transfer:@[In(here, @"large")] to:t move:NO conflict:MGConflictSkip completion:done]; }, ^BOOL(MGJob *j) { if (j.doneBytes < 10 << 20) return NO; [j cancel]; return YES; });
+    CHECK(job.state == MGJobCancelled && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"large")]);
+    // Disconnected by the user: the job ends, and says why.
+    job = Finished(^(void (^done)(MGJob *)) { return [MGTransfer transfer:@[In(here, @"large")] to:t move:NO conflict:MGConflictSkip completion:done]; }, ^BOOL(MGJob *j) { if (j.doneBytes < 10 << 20) return NO; [space.server disconnect]; return YES; });
+    CHECK(job.state == MGJobFailed && job.errorCount == 1 && !space.server.isConnected, "%@", job.detail);
+    // Looking again connects again.
+    CHECK([space list:t flat:NO cancelled:nil error:&e] && space.server.isConnected, "%@", e.description);
+    Cut();
+    CHECK([space rename:[t stringByAppendingPathComponent:@"d/one"] to:[t stringByAppendingPathComponent:@"d/uno"] error:&e], "%@", e.description);
+    for (NSString *place in @[here, there, root]) for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:place]) CHECK(![f.lastPathComponent hasPrefix:@".mg-"] || [f hasSuffix:@".part"], "%@", f);
+
+    // For the viewer
+    NSData *some = [space.server start:In(here, @"large") length:100 error:&e];
+    CHECK(some.length == 100, "%@", e.description);
+    MGItem *it = [space.server itemAt:In(here, @"large") error:&e];
+    it->directory = [space outside:it->directory];
+    CHECK([space fetch:it to:In(root, @"cache/large") cancelled:nil error:&e] && Same(In(root, @"cache/large"), In(here, @"large")), "%@", e.description);
+    CHECK(![space fetch:it to:In(root, @"cache/no") cancelled:^BOOL { return YES; } error:&e] && !Text(In(root, @"cache/no")));
+    [space.server disconnect]; [second.server disconnect];
+
+    // Refused once is refused until the user tries again: servers lock out whoever goes on.
+    Use(@"known2", @"stranger");
+    __block int asked = 0;
+    MGServer.ask = ^(MGServer *s, MGQuestion *q) { asked++; Yes(q); };
+    CHECK(![space list:t flat:NO cancelled:nil error:&e] && e.code == MGSftpWrongLogin, "%@", e.description);
+    int first = asked;
+    CHECK(![space list:t flat:NO cancelled:nil error:&e] && asked == first && Go(@[In(here, @"d")], t, MGConflictSkip, NO).errorCount == 1 && asked == first);
+    Use(@"known2", @"user");
+    [space forget];
+    CHECK([space list:t flat:NO cancelled:nil error:&e], "%@", e.description);
+    [space.server disconnect];
+}
+
 int main(int count, const char **arguments) {
     int status;
     if (MGSshHelper(count, arguments, &status)) return status;
@@ -359,6 +554,7 @@ int main(int count, const char **arguments) {
             Run(@[@"/usr/bin/ssh-keygen", @"-q", @"-t", @"ed25519", @"-N", k[1], @"-f", In(root, k[0])]);
         Put(In(root, @"allowed"), [Text(In(root, @"user.pub")) stringByAppendingString:Text(In(root, @"locked.pub"))]);
         int port = Serve(@"host"), other = Serve(@"host2");
+        if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestCarrying(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         TestPrompts(arguments[1]);
         TestSigningIn(port, other);
         TestPasswords();
@@ -368,6 +564,8 @@ int main(int count, const char **arguments) {
         TestFolders(s);
         TestContent(port);
         [s close];
+        Cut();
+        TestCarrying(port, other);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d server checks, %d failed\n", checks, failures);

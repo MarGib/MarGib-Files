@@ -48,14 +48,14 @@ static MGSftpFacts GetFacts(Reader *r) {
 }
 
 /// What came back for a request. `type` is `Lost` when nothing will come any more.
-@interface MGReply : NSObject {
+@interface MGSftpReply : NSObject {
 @public
     uint8_t type;
     NSData *body;
     dispatch_semaphore_t came;
 }
 @end
-@implementation MGReply
+@implementation MGSftpReply
 @end
 
 #pragma mark Errors
@@ -81,7 +81,7 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
     MGSsh *_ssh;
     int _file;
     NSLock *_writing;
-    NSMutableDictionary<NSNumber *, MGReply *> *_waiting;
+    NSMutableDictionary<NSNumber *, MGSftpReply *> *_waiting;
     uint32_t _last;
     BOOL _over, _statvfs;
     dispatch_queue_t _reader;
@@ -130,7 +130,7 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
     s->_most = UsualPiece;
     s->_reader = dispatch_queue_create("sftp", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INITIATED, 0));
 
-    MGReply *hello = [MGReply new];
+    MGSftpReply *hello = [MGSftpReply new];
     hello->came = dispatch_semaphore_create(0);
     s->_waiting[@(-1)] = hello;
     [s listen];
@@ -171,7 +171,7 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
     if (limits) {
         NSMutableData *d = [NSMutableData data];
         PutText(d, "limits@openssh.com");
-        MGReply *a = [s ask:EXTENDED with:d];
+        MGSftpReply *a = [s ask:EXTENDED with:d];
         if (a->type == EXTENDED_REPLY) {
             Reader l = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
             Get64(&l);
@@ -192,9 +192,9 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
 
 /// Nothing comes any more: whoever waits is told.
 - (void)end {
-    NSArray<MGReply *> *left;
+    NSArray<MGSftpReply *> *left;
     @synchronized (_waiting) { _over = YES; left = _waiting.allValues; [_waiting removeAllObjects]; }
-    for (MGReply *a in left) { a->type = Lost; dispatch_semaphore_signal(a->came); }
+    for (MGSftpReply *a in left) { a->type = Lost; dispatch_semaphore_signal(a->came); }
 }
 
 static BOOL ReadAll(int fd, uint8_t *bytes, size_t length) {
@@ -230,7 +230,7 @@ static BOOL ReadAll(int fd, uint8_t *bytes, size_t length) {
                 Reader r = { body.bytes, (const uint8_t *)body.bytes + 4, NO };
                 number = @(Get32(&r));
             }
-            MGReply *a;
+            MGSftpReply *a;
             @synchronized (s->_waiting) { a = s->_waiting[number]; [s->_waiting removeObjectForKey:number]; }
             if (!a) continue;
             a->body = head[4] == VERSION ? body : [body subdataWithRange:NSMakeRange(4, body.length - 4)];
@@ -259,8 +259,8 @@ static BOOL ReadAll(int fd, uint8_t *bytes, size_t length) {
 }
 
 /// Sends a request and does not wait. `came` of the answer is signalled.
-- (MGReply *)start:(uint8_t)type with:(NSData *)body more:(const void *)more length:(NSUInteger)length came:(dispatch_semaphore_t)came {
-    MGReply *a = [MGReply new];
+- (MGSftpReply *)start:(uint8_t)type with:(NSData *)body more:(const void *)more length:(NSUInteger)length came:(dispatch_semaphore_t)came {
+    MGSftpReply *a = [MGSftpReply new];
     a->came = came ?: dispatch_semaphore_create(0);
     uint32_t number;
     @synchronized (_waiting) {
@@ -278,13 +278,13 @@ static BOOL ReadAll(int fd, uint8_t *bytes, size_t length) {
     return a;
 }
 
-- (MGReply *)ask:(uint8_t)type with:(NSData *)body {
-    MGReply *a = [self start:type with:body more:NULL length:0 came:nil];
+- (MGSftpReply *)ask:(uint8_t)type with:(NSData *)body {
+    MGSftpReply *a = [self start:type with:body more:NULL length:0 came:nil];
     dispatch_semaphore_wait(a->came, DISPATCH_TIME_FOREVER);
     return a;
 }
 
-static NSInteger CodeOf(MGReply *a, NSString **said) {
+static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
     if (a->type == Lost) return MGSftpLost;
     if (a->type != STATUS) return 0;
     Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
@@ -334,6 +334,8 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
     return shown;
 }
 
+- (void)shareNamesWith:(NSMutableDictionary<NSString *, NSData *> *)odd { _odd = odd; }
+
 #pragma mark Looking
 
 - (NSData *)path:(NSString *)path {
@@ -343,7 +345,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
 }
 
 - (NSString *)realPath:(NSString *)path error:(NSError **)error {
-    MGReply *a = [self ask:REALPATH with:[self path:path.length ? path : @"."]];
+    MGSftpReply *a = [self ask:REALPATH with:[self path:path.length ? path : @"."]];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
     if (a->type != NAME) NOTHING(Problem(code ?: MGSftpFailure, path, said));
@@ -353,7 +355,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
 }
 
 - (BOOL)facts:(MGSftpFacts *)facts of:(NSString *)path follow:(BOOL)follow error:(NSError **)error {
-    MGReply *a = [self ask:follow ? STAT : LSTAT with:[self path:path]];
+    MGSftpReply *a = [self ask:follow ? STAT : LSTAT with:[self path:path]];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
     if (a->type != ATTRS) FAIL(Problem(code ?: MGSftpFailure, path, said));
@@ -369,6 +371,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
     it->modified = f.modified;
     if (it->isFolder) it->kind = MGKindRemoteFolder;
     else { it->size = f.size; it->sizeKnown = f.hasSize; }
+    it->mode = f.hasMode && !MGSftpIsLink(f) ? (int)(f.mode & 07777) : -1;
     if (MGSftpIsLink(f)) it->attributes |= MGAttrLink;
     if ([name hasPrefix:@"."]) it->attributes |= MGAttrHidden;
     if (f.hasMode && !(f.mode & 0222) && !MGSftpIsLink(f)) it->attributes |= MGAttrReadOnly;
@@ -378,7 +381,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
 }
 
 - (NSData *)open:(uint8_t)how with:(NSData *)body path:(NSString *)path error:(NSError **)error {
-    MGReply *a = [self ask:how with:body];
+    MGSftpReply *a = [self ask:how with:body];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
     if (a->type != HANDLE) NOTHING(Problem(code ?: MGSftpFailure, path, said));
@@ -392,13 +395,13 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
     NSData *handle = [self open:OPENDIR with:[self path:path] path:path error:error];
     if (!handle) return NO;
     // Several requests are on their way at the same time, more and more of them: a far server would otherwise make every hundred files wait.
-    NSMutableArray<MGReply *> *asked = [NSMutableArray array];
+    NSMutableArray<MGSftpReply *> *asked = [NSMutableArray array];
     NSInteger code = 0;
     NSString *said;
     BOOL ended = NO, stopped = NO;
     for (NSUInteger most = 1; !ended && !(stopped = cancelled && cancelled()); most = MIN(most * 2, 16)) {
         while (asked.count < most) [asked addObject:[self start:READDIR with:handle more:NULL length:0 came:nil]];
-        MGReply *a = asked.firstObject;
+        MGSftpReply *a = asked.firstObject;
         while (dispatch_semaphore_wait(a->came, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 20)) && !(stopped = cancelled && cancelled()));
         if (stopped) break;
         [asked removeObjectAtIndex:0];
@@ -417,10 +420,10 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
             if (MGSftpIsLink(f)) [links addObject:it];
         }
         // Where the links lead, all at once
-        NSMutableArray<MGReply *> *targets = [NSMutableArray array];
+        NSMutableArray<MGSftpReply *> *targets = [NSMutableArray array];
         for (MGItem *it in links) [targets addObject:[self start:STAT with:[self path:it.path] more:NULL length:0 came:nil]];
         for (NSUInteger i = 0; i < links.count; i++) {
-            MGReply *t = targets[i];
+            MGSftpReply *t = targets[i];
             dispatch_semaphore_wait(t->came, DISPATCH_TIME_FOREVER);
             if (t->type != ATTRS) { links[i]->broken = YES; continue; }
             Reader x = { t->body.bytes, (const uint8_t *)t->body.bytes + t->body.length, NO };
@@ -442,7 +445,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
     NSMutableData *d = [NSMutableData data];
     PutText(d, "statvfs@openssh.com");
     PutData(d, [self bytesOf:path]);
-    MGReply *a = [self ask:EXTENDED with:d];
+    MGSftpReply *a = [self ask:EXTENDED with:d];
     if (a->type != EXTENDED_REPLY) return -1;
     Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
     Get64(&r);
@@ -466,7 +469,7 @@ static NSInteger CodeOf(MGReply *a, NSString **said) {
     return Problem(code ?: MGSftpFailure, path, said);
 }
 
-- (BOOL)done:(MGReply *)a path:(NSString *)path taken:(NSString *)taken folder:(NSString *)folder error:(NSError **)error {
+- (BOOL)done:(MGSftpReply *)a path:(NSString *)path taken:(NSString *)taken folder:(NSString *)folder error:(NSError **)error {
     NSString *said;
     NSInteger code = CodeOf(a, &said);
     if (a->type == STATUS && !code) return YES;
@@ -546,10 +549,10 @@ static void PutFacts(NSMutableData *d, uint32_t mode, time_t modified) {
 typedef struct { int64_t at; uint32_t length; } Piece;
 
 /// Keeps many pieces on their way. `next` says which one follows, `begin` asks for it and `end` takes the answer: 0, or an error code.
-- (NSInteger)pieces:(BOOL (^)(Piece *piece))next begin:(MGReply *(^)(Piece piece))begin end:(NSInteger (^)(Piece *piece, MGReply *answer))end
+- (NSInteger)pieces:(BOOL (^)(Piece *piece))next begin:(MGSftpReply *(^)(Piece piece))begin end:(NSInteger (^)(Piece *piece, MGSftpReply *answer))end
               moved:(BOOL (^)(int64_t))moved from:(int64_t)offset reached:(int64_t *)reached {
     // Answers are taken in the order of the requests, so all before the first one that is open has arrived.
-    NSMutableArray<MGReply *> *asked = [NSMutableArray array];
+    NSMutableArray<MGSftpReply *> *asked = [NSMutableArray array];
     NSMutableData *open = [NSMutableData data];
     int64_t whole = offset;
     NSInteger code = 0;
@@ -562,7 +565,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
             [asked addObject:begin(p)];
         }
         if (!asked.count) break;
-        MGReply *a = asked[0];
+        MGSftpReply *a = asked[0];
         while (dispatch_semaphore_wait(a->came, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10))) if (!moved(0)) { code = MGSftpCancelled; break; }
         if (code) break;
         memcpy(&p, open.bytes, sizeof p);
@@ -585,7 +588,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
     NSData *handle = [self opened:path how:ReadIt mode:0 error:error];
     if (!handle) return NO;
     MGSftpFacts f = {0};
-    MGReply *a = [self ask:FSTAT with:handle];
+    MGSftpReply *a = [self ask:FSTAT with:handle];
     if (a->type == ATTRS) { Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO }; f = GetFacts(&r); }
     __block int64_t at = offset;
     __block BOOL ended = NO;
@@ -598,12 +601,12 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         *p = (Piece){ at, f.size ? (uint32_t)MIN((int64_t)most, f.size - at) : most };
         at += p->length;
         return YES;
-    } begin:^MGReply *(Piece p) {
+    } begin:^MGSftpReply *(Piece p) {
         NSMutableData *d = [NSMutableData dataWithData:handle];
         Put64(d, (uint64_t)p.at);
         Put32(d, p.length);
         return [self start:READ with:d more:NULL length:0 came:nil];
-    } end:^NSInteger(Piece *p, MGReply *answer) {
+    } end:^NSInteger(Piece *p, MGSftpReply *answer) {
         if (answer->type == DATA) {
             Reader r = { answer->body.bytes, (const uint8_t *)answer->body.bytes + answer->body.length, NO };
             NSData *bytes = GetData(&r);
@@ -648,7 +651,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         NSMutableData *d = [NSMutableData dataWithData:handle];
         Put64(d, all.length);
         Put32(d, (uint32_t)MIN(length - all.length, _most));
-        MGReply *a = [self ask:READ with:d];
+        MGSftpReply *a = [self ask:READ with:d];
         if (a->type != DATA) { code = CodeOf(a, NULL) ?: MGSftpFailure; break; }
         Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
         NSData *piece = GetData(&r);
@@ -673,12 +676,12 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         *p = (Piece){ at, (uint32_t)MIN((int64_t)most, st.st_size - at) };
         at += p->length;
         return YES;
-    } begin:^MGReply *(Piece p) {
+    } begin:^MGSftpReply *(Piece p) {
         ssize_t n;
         while ((n = pread(file, buffer.mutableBytes, p.length, p.at)) < 0 && errno == EINTR);
         if (n != (ssize_t)p.length) {   // unreadable, or it became shorter meanwhile
             local = n < 0 ? errno : EIO;
-            MGReply *none = [MGReply new];
+            MGSftpReply *none = [MGSftpReply new];
             none->came = dispatch_semaphore_create(1);
             none->type = Lost;
             return none;
@@ -687,7 +690,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         Put64(d, (uint64_t)p.at);
         Put32(d, p.length);
         return [self start:WRITE with:d more:buffer.bytes length:p.length came:nil];
-    } end:^NSInteger(Piece *p, MGReply *answer) { return CodeOf(answer, &said) ?: answer->type == STATUS ? CodeOf(answer, NULL) : MGSftpFailure; } moved:moved from:offset reached:reached];
+    } end:^NSInteger(Piece *p, MGSftpReply *answer) { return CodeOf(answer, &said) ?: answer->type == STATUS ? CodeOf(answer, NULL) : MGSftpFailure; } moved:moved from:offset reached:reached];
     if (local) FAIL(MGPosixError(local, path));
     if (code) FAIL(Problem(code, path, said));
     return YES;
@@ -698,7 +701,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
     NSData *handle = [self opened:path how:WriteIt | (offset ? 0 : Create | Exclusive) mode:offset ? 0 : 0600 error:error];
     if (!handle) return NO;
     BOOL good = [self send:file into:handle path:path from:offset moved:moved reached:reached error:error];
-    MGReply *closed = [self ask:CLOSE with:handle];
+    MGSftpReply *closed = [self ask:CLOSE with:handle];
     return good && [self done:closed path:path taken:nil folder:nil error:error];   // a full disk may tell it only here
 }
 
@@ -706,7 +709,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
     NSData *handle = [self opened:path how:WriteIt | Empty | Create mode:0 error:error];
     if (!handle) return NO;
     BOOL good = [self send:file into:handle path:path from:0 moved:moved reached:NULL error:error];
-    MGReply *closed = [self ask:CLOSE with:handle];
+    MGSftpReply *closed = [self ask:CLOSE with:handle];
     return good && [self done:closed path:path taken:nil folder:nil error:error];
 }
 
@@ -729,7 +732,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         if (!code && !moved(MIN(portion, size - at))) code = MGSftpCancelled;
     }
     [self ask:CLOSE with:source];
-    MGReply *closed = [self ask:CLOSE with:target];
+    MGSftpReply *closed = [self ask:CLOSE with:target];
     if (!code) code = CodeOf(closed, &said);
     if (code) FAIL(Problem(code, from, said));
     return YES;
