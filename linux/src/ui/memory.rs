@@ -14,11 +14,13 @@ unsafe extern "C" {
 
 /// Called when the window is there: large pieces go straight back to the system, and new threads share what the
 /// others have. Earlier the many threads that draw the first picture would wait for each other.
+/// A list of thousands of files and what draws a picture of the window stay below the limit: taking them from the system
+/// each time costs more than reading the list.
 pub fn start() {
     const TRIM_THRESHOLD: i32 = -1;
     const MMAP_THRESHOLD: i32 = -3;
     const ARENA_MAX: i32 = -8;
-    for (option, value) in [(TRIM_THRESHOLD, 256 << 10), (MMAP_THRESHOLD, 256 << 10), (ARENA_MAX, 2)] {
+    for (option, value) in [(TRIM_THRESHOLD, 4 << 20), (MMAP_THRESHOLD, 4 << 20), (ARENA_MAX, 4)] {
         mallopt(option, value);
     }
 }
