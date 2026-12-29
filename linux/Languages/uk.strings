@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Прибрати злиті гілки";
 "Clean Up Merged Branches…" = "Прибрати злиті гілки…";
 "Clear finished" = "Прибрати завершені";
+"Click the strip or press Shift+F9 to bring it back." = "Натисніть смужку або Shift+F9, щоб повернути її.";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
 "Clone" = "Клонувати";
 "Clone Repository" = "Клонувати репозиторій";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Копіювати на іншу панель";
 "Copy to Right Panel →" = "Копіювати на праву панель →";
 "Copy to the disk {0}" = "Скопіювати на диск {0}";
+"Copy to: {0}" = "Копіювати до: {0}";
 "Copy:" = "Копіювання:";
 "Copying" = "Копіювання";
 "copying commits|undo" = "перенесення комітів";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Усе вирішено. Завершіть кнопкою вгорі.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Приклади: *.jpg   фото?.png   >10MB   <50KB";
 "Exit Full Screen" = "Вийти з повноекранного режиму";
+"Expand Panel" = "Розгорнути панель";
+"Expand Panel {0}" = "Розгорнути панель {0}";
 "Export File List…" = "Експортувати список файлів…";
 "Exposure" = "Витримка";
 "Ext" = "Розш.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Перші результати: {0}. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
+"Fold Other Panel" = "Згорнути іншу панель";
+"Fold This Panel" = "Згорнути цю панель";
 "Folder" = "Папка";
 "folder" = "папка";
 "Folder layout" = "Структура папок";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Кольори синтаксису";
 "System disk" = "Системний диск";
 "Tabs to Spaces" = "Табуляції на пробіли";
+"Tabs: {0}" = "Вкладки: {0}";
 "Tag: {0}" = "Тег: {0}";
 "Tags:" = "Теги:";
 "Tags|git" = "Теги";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "Усюди інше";
 "The other panel shows the same folder." = "Друга панель показує ту саму папку.";
 "The Other|side" = "Інше";
+"The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone did not answer in time." = "Телефон не відповів вчасно.";
 "The phone did not delete it." = "Телефон його не видалив.";

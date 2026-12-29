@@ -16,6 +16,7 @@ mod editor;
 mod files;
 mod find;
 mod fit;
+mod fold;
 mod frames;
 mod git;
 mod gitconflict;
@@ -98,6 +99,7 @@ pub struct App {
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
     mine: projects::Mine,
+    fold: fold::Fold,
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
@@ -183,6 +185,7 @@ impl App {
             sidebar: Default::default(),
             mine: Default::default(),
             preview: Default::default(),
+            fold: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
             prompt: label("", "prompt"),
@@ -284,8 +287,8 @@ impl App {
         body.set_vexpand(true);
         body.append(&self.sidebar.root);
         body.append(&middle);
-        self.let_sidebar_be_resized(&body, &middle);
         body.append(&self.preview.root);
+        self.let_sides_be_resized(&body, &middle);
 
         self.prompt.set_max_width_chars(28);
         self.command_line.append(&self.prompt);
@@ -314,6 +317,7 @@ impl App {
         }
         let overlay = gtk::Overlay::builder().child(&all).build();
         overlay.add_overlay(&self.toast);
+        self.let_panels_fold(&middle, &overlay);
         self.window.set_child(Some(&overlay));
         self.place_window();
         let app = self.clone();
@@ -402,6 +406,10 @@ impl App {
     }
 
     pub fn activate(self: &Rc<Self>, side: usize, focus: bool) {
+        // The cursor is never in a panel that cannot be seen
+        if self.fold.side() == Some(side) {
+            self.fold_panel(None, false);
+        }
         let is_other = self.active.replace(side) != side;
         for (n, panel) in self.panels.iter().enumerate() {
             panel.set_active(n == side);
@@ -496,6 +504,7 @@ impl App {
         let o = self.options();
         self.sidebar.root.set_visible(o.sidebar);
         self.preview.root.set_visible(o.preview);
+        self.hide_hint();
         self.toolbar.set_visible(o.toolbar);
         self.command_line.set_visible(o.command_line);
         self.key_bar.set_visible(o.key_bar);
@@ -534,6 +543,7 @@ impl App {
     }
 
     fn build_key_bar(self: &Rc<Self>) {
+        self.forget_targets();
         while let Some(child) = self.key_bar.first_child() {
             self.key_bar.remove(&child);
         }
@@ -542,11 +552,15 @@ impl App {
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
             line.append(&label(plain(title), "name"));
+            if self.fold.side().is_some() && matches!(id, "copyToOther" | "moveToOther") {
+                line.append(&self.target_label());
+            }
             let button = gtk::Button::builder().child(&line).css_classes(["key"]).hexpand(true).focusable(false).build();
             let app = self.clone();
             button.connect_clicked(move |_| command.run(&app));
             self.key_bar.append(&button);
         }
+        self.show_strip();
         self.show_refusals();
     }
 

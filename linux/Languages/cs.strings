@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Uklidit sloučené větve";
 "Clean Up Merged Branches…" = "Uklidit sloučené větve…";
 "Clear finished" = "Vymazat dokončené";
+"Click the strip or press Shift+F9 to bring it back." = "Kliknutím na proužek nebo klávesami Shift+F9 ho vrátíte.";
 "Click: active panel • Alt+click: opposite panel" = "Klik: aktivní panel • Alt+klik: druhý panel";
 "Clone" = "Klonovat";
 "Clone Repository" = "Klonovat repozitář";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Kopírovat do druhého panelu";
 "Copy to Right Panel →" = "Kopírovat do pravého panelu →";
 "Copy to the disk {0}" = "Zkopírovat na disk {0}";
+"Copy to: {0}" = "Kopírovat do: {0}";
 "Copy:" = "Kopírování:";
 "Copying" = "Kopírování";
 "copying commits|undo" = "převzetí commitů";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Vše je vyřešeno. Dokončete to tlačítkem nahoře.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Příklady: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Ukončit režim celé obrazovky";
+"Expand Panel" = "Rozbalit panel";
+"Expand Panel {0}" = "Rozbalit panel {0}";
 "Export File List…" = "Exportovat seznam souborů…";
 "Exposure" = "Expozice";
 "Ext" = "Příp.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Prvních {0} výsledků. Zadejte více slov nebo zvolte menší složku.";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
+"Fold Other Panel" = "Sbalit druhý panel";
+"Fold This Panel" = "Sbalit tento panel";
 "Folder" = "Složka";
 "folder" = "složka";
 "Folder layout" = "Uspořádání složek";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Barvy syntaxe";
 "System disk" = "Systémový disk";
 "Tabs to Spaces" = "Tabulátory na mezery";
+"Tabs: {0}" = "Karty: {0}";
 "Tag: {0}" = "Značka: {0}";
 "Tags:" = "Značky:";
 "Tags|git" = "Značky";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "Všude druhé";
 "The other panel shows the same folder." = "Druhý panel ukazuje stejnou složku.";
 "The Other|side" = "Druhé";
+"The panel “{0}” is folded to this strip." = "Panel „{0}“ je sbalený do tohoto proužku.";
 "The passwords differ." = "Hesla se liší.";
 "The phone did not answer in time." = "Telefon neodpověděl včas.";
 "The phone did not delete it." = "Telefon ho nesmazal.";

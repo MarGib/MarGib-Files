@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Samengevoegde branches opruimen";
 "Clean Up Merged Branches…" = "Samengevoegde branches opruimen…";
 "Clear finished" = "Wis voltooide";
+"Click the strip or press Shift+F9 to bring it back." = "Klik op de strook of druk op Shift+F9 om het terug te halen.";
 "Click: active panel • Alt+click: opposite panel" = "Klik: actief paneel • Alt+klik: ander paneel";
 "Clone" = "Klonen";
 "Clone Repository" = "Repository klonen";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Kopieer naar ander paneel";
 "Copy to Right Panel →" = "Kopieer naar rechterpaneel →";
 "Copy to the disk {0}" = "Naar de schijf {0} kopiëren";
+"Copy to: {0}" = "Kopiëren naar: {0}";
 "Copy:" = "Kopieer:";
 "Copying" = "Kopiëren";
 "copying commits|undo" = "overnemen van commits";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Alles is opgelost. Rond af met de knop bovenaan.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Voorbeelden: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Schakel schermvullende weergave uit";
+"Expand Panel" = "Paneel uitklappen";
+"Expand Panel {0}" = "Paneel {0} uitklappen";
 "Export File List…" = "Exporteer bestandenlijst…";
 "Exposure" = "Belichting";
 "Ext" = "Ext.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Eerste {0} resultaten. Zoek op meer woorden of in een kleinere map.";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
+"Fold Other Panel" = "Andere paneel inklappen";
+"Fold This Panel" = "Dit paneel inklappen";
 "Folder" = "Map";
 "folder" = "map";
 "Folder layout" = "Mapindeling";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Syntaxiskleuren";
 "System disk" = "Systeemschijf";
 "Tabs to Spaces" = "Tabs naar spaties";
+"Tabs: {0}" = "Tabbladen: {0}";
 "Tag: {0}" = "Tag: {0}";
 "Tags:" = "Tags:";
 "Tags|git" = "Tags";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "Overal andere";
 "The other panel shows the same folder." = "Het andere paneel toont dezelfde map.";
 "The Other|side" = "Andere";
+"The panel “{0}” is folded to this strip." = "Het paneel ‘{0}’ is ingeklapt tot deze strook.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "The phone did not answer in time." = "De telefoon antwoordde niet op tijd.";
 "The phone did not delete it." = "De telefoon heeft het niet verwijderd.";

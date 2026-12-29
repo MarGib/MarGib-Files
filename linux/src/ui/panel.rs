@@ -83,6 +83,7 @@ pub struct Panel {
     find: gtk::Button,
     star: gtk::Button,
     new_tab: gtk::Button,
+    fold: gtk::Button,
     pub path_bar: PathBar,
     path_field: gtk::Entry,
     pub filter: gtk::Entry,
@@ -209,6 +210,7 @@ impl Panel {
             find: button("filter"),
             star: button("bookmark"),
             new_tab: button("plus"),
+            fold: button(if name == "left" { "foldLeft" } else { "toPanel" }),
             path_bar: Default::default(),
             path_field: field("path"),
             filter: field("filter"),
@@ -237,7 +239,7 @@ impl Panel {
         {
             top.append(part);
         }
-        for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref()] {
+        for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref(), panel.fold.upcast_ref()] {
             top.append(part);
         }
         let foot = gtk::Box::builder().css_classes(["foot"]).spacing(10).build();
@@ -259,6 +261,16 @@ impl Panel {
             panel.root.append(part);
         }
         panel
+    }
+
+    pub fn tab_count(&self) -> usize {
+        self.state.borrow().tabs.len()
+    }
+    pub fn show_fold(&self, on: bool) {
+        self.fold.set_visible(on);
+    }
+    pub fn stop_counting(&self) {
+        self.state.borrow().counting.cancel();
     }
 
     fn tab(&self) -> Ref<'_, Tab> {
@@ -339,6 +351,7 @@ impl Panel {
             }
         }
         set_tip(&self.star, t("Bookmarks"));
+        set_tip(&self.fold, &format!("{} (Shift+F9)", t("Fold This Panel")));
         self.chips.iter().zip(CHIPS).for_each(|(chip, title)| chip.set_label(t(title)));
         self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
         let mut state = self.state.borrow_mut();
@@ -370,6 +383,8 @@ impl App {
         panel.other.connect_clicked(move |_| app.navigate(1 - side, &app.panel(side).path()));
         on(&panel.star, |a, side| a.show_bookmarks(side));
         on(&panel.new_tab, |a, side| a.add_tab(side, None));
+        let app = self.clone();
+        panel.fold.connect_clicked(move |_| app.fold_panel(Some(side), false));
 
         let app = self.clone();
         panel.path_bar.connect(move |click| {
@@ -813,6 +828,9 @@ impl App {
             self.show_git_tools();
         }
         self.show_tabs(side);
+        if self.fold.side() == Some(side) {
+            self.show_strip();
+        }
         if side == self.active() {
             self.show_place();
         }
@@ -941,7 +959,11 @@ impl App {
     fn count(self: &Rc<Self>, side: usize, folder: SharedFolder, asked: bool) {
         let cancel = Cancel::default();
         self.panel(side).state.borrow_mut().counting = cancel.clone();
-        if !folder.items.iter().any(|i| i.is_folder && !i.is_parent && (asked || i.size() < 0)) || !(asked || disks::is_worth_counting(&folder.path)) {
+        // Sizes that nobody sees wait until the panel comes back
+        if self.fold.side() == Some(side)
+            || !folder.items.iter().any(|i| i.is_folder && !i.is_parent && (asked || i.size() < 0))
+            || !(asked || disks::is_worth_counting(&folder.path))
+        {
             return;
         }
         let app = self.clone();
@@ -982,6 +1004,11 @@ impl App {
             panel.list.refresh();
         }
         self.show_footer(side);
+    }
+
+    pub fn count_again(self: &Rc<Self>, side: usize) {
+        let folder = self.panel(side).state.borrow().folder.clone();
+        self.count(side, folder, false);
     }
 
     pub fn count_sizes(self: &Rc<Self>) {
@@ -1240,7 +1267,8 @@ impl App {
         }
         self.reload(0);
         self.reload(1);
-        self.activate(1 - self.active(), true); // the cursor stays with the folder it was in
+        // The cursor stays with the folder it was in, unless that one has gone into the strip
+        self.activate(if self.fold.side().is_some() { self.active() } else { 1 - self.active() }, true);
     }
 
     // ── Path and filter ──
@@ -1316,6 +1344,7 @@ impl App {
     }
 
     pub fn compare_panels(self: &Rc<Self>) {
+        self.fold_panel(None, false);
         self.comparing.set(!self.comparing.get());
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
         if !self.comparing.get() {

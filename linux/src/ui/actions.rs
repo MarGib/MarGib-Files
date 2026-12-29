@@ -104,6 +104,9 @@ impl App {
             }
             dialogs::info(parent, &job.title, &text);
         }
+        if errors.is_empty() && job.number.load(std::sync::atomic::Ordering::Relaxed) > 0 {
+            self.tell_arrived(&job.target, job.sources.len(), moves);
+        }
         self.queue.remove_later(job.clone(), !errors.is_empty());
         self.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
         job

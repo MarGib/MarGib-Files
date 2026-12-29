@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Clean Up Merged Branches";
 "Clean Up Merged Branches…" = "Clean Up Merged Branches…";
 "Clear finished" = "Clear finished";
+"Click the strip or press Shift+F9 to bring it back." = "Click the strip or press Shift+F9 to bring it back.";
 "Click: active panel • Alt+click: opposite panel" = "Click: active panel • Alt+click: opposite panel";
 "Clone" = "Clone";
 "Clone Repository" = "Clone Repository";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Copy to Other Panel";
 "Copy to Right Panel →" = "Copy to Right Panel →";
 "Copy to the disk {0}" = "Copy to the disk {0}";
+"Copy to: {0}" = "Copy to: {0}";
 "Copy:" = "Copy:";
 "Copying" = "Copying";
 "copying commits|undo" = "copying commits";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Everything is solved. Finish it with the button at the top.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Examples: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "Exit Full Screen";
+"Expand Panel" = "Expand Panel";
+"Expand Panel {0}" = "Expand Panel {0}";
 "Export File List…" = "Export File List…";
 "Exposure" = "Exposure";
 "Ext" = "Ext";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "First {0} results. Search for more words or in a smaller folder.";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
+"Fold Other Panel" = "Fold Other Panel";
+"Fold This Panel" = "Fold This Panel";
 "Folder" = "Folder";
 "folder" = "folder";
 "Folder layout" = "Folder layout";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Syntax Colors";
 "System disk" = "System disk";
 "Tabs to Spaces" = "Tabs to Spaces";
+"Tabs: {0}" = "Tabs: {0}";
 "Tag: {0}" = "Tag: {0}";
 "Tags:" = "Tags:";
 "Tags|git" = "Tags";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "The Other Everywhere";
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The Other|side" = "The Other|side";
+"The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
 "The passwords differ." = "The passwords differ.";
 "The phone did not answer in time." = "The phone did not answer in time.";
 "The phone did not delete it." = "The phone did not delete it.";

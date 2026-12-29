@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "병합된 브랜치 정리";
 "Clean Up Merged Branches…" = "병합된 브랜치 정리…";
 "Clear finished" = "완료된 항목 지우기";
+"Click the strip or press Shift+F9 to bring it back." = "띠를 클릭하거나 Shift+F9를 누르면 다시 펼쳐집니다.";
 "Click: active panel • Alt+click: opposite panel" = "클릭: 활성 패널 • Alt+클릭: 반대쪽 패널";
 "Clone" = "복제";
 "Clone Repository" = "저장소 복제";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "다른 패널로 복사";
 "Copy to Right Panel →" = "오른쪽 패널로 복사 →";
 "Copy to the disk {0}" = "디스크 {0}에 복사";
+"Copy to: {0}" = "복사 위치: {0}";
 "Copy:" = "복사:";
 "Copying" = "복사 중";
 "copying commits|undo" = "커밋 복사";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "모두 해결되었습니다. 위의 버튼으로 마치세요.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "예: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "전체 화면 종료";
+"Expand Panel" = "패널 펼치기";
+"Expand Panel {0}" = "패널 {0} 펼치기";
 "Export File List…" = "파일 목록 내보내기…";
 "Exposure" = "노출";
 "Ext" = "확장자";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "처음 {0}개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
 "Fjord" = "피오르";
 "Focal length" = "초점 거리";
+"Fold Other Panel" = "다른 패널 접기";
+"Fold This Panel" = "이 패널 접기";
 "Folder" = "폴더";
 "folder" = "폴더";
 "Folder layout" = "폴더 구성";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "구문 색상";
 "System disk" = "시스템 디스크";
 "Tabs to Spaces" = "탭을 공백으로 변환";
+"Tabs: {0}" = "탭: {0}";
 "Tag: {0}" = "태그: {0}";
 "Tags:" = "태그:";
 "Tags|git" = "태그";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "모두 상대 것";
 "The other panel shows the same folder." = "다른 패널이 같은 폴더를 표시하고 있습니다.";
 "The Other|side" = "상대 것";
+"The panel “{0}” is folded to this strip." = "‘{0}’ 패널이 이 띠로 접혀 있습니다.";
 "The passwords differ." = "암호가 서로 다릅니다.";
 "The phone did not answer in time." = "휴대전화가 제시간에 응답하지 않았습니다.";
 "The phone did not delete it." = "휴대전화가 이 파일을 삭제하지 않았습니다.";

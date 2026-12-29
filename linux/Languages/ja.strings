@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "マージ済みブランチを整理";
 "Clean Up Merged Branches…" = "マージ済みブランチを整理…";
 "Clear finished" = "完了した項目を消去";
+"Click the strip or press Shift+F9 to bring it back." = "帯をクリックするか Shift+F9 を押すと元に戻ります。";
 "Click: active panel • Alt+click: opposite panel" = "クリック: アクティブなパネル • Alt+クリック: 反対側のパネル";
 "Clone" = "クローン";
 "Clone Repository" = "リポジトリをクローン";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "反対側のパネルにコピー";
 "Copy to Right Panel →" = "右のパネルにコピー →";
 "Copy to the disk {0}" = "ディスク「{0}」にコピー";
+"Copy to: {0}" = "コピー先: {0}";
 "Copy:" = "コピー:";
 "Copying" = "コピー中";
 "copying commits|undo" = "コミットのコピー";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "すべて解決しました。上のボタンで完了してください。";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "例: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "全画面表示を解除";
+"Expand Panel" = "パネルを開く";
+"Expand Panel {0}" = "パネル {0} を開く";
 "Export File List…" = "ファイル一覧を書き出す…";
 "Exposure" = "露出";
 "Ext" = "拡張子";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "最初の {0} 件。語を増やすか、小さいフォルダーで検索してください。";
 "Fjord" = "フィヨルド";
 "Focal length" = "焦点距離";
+"Fold Other Panel" = "もう一方のパネルを折りたたむ";
+"Fold This Panel" = "このパネルを折りたたむ";
 "Folder" = "フォルダー";
 "folder" = "フォルダー";
 "Folder layout" = "フォルダーの構成";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "構文の色分け";
 "System disk" = "システムディスク";
 "Tabs to Spaces" = "タブを空白に変換";
+"Tabs: {0}" = "タブ: {0}";
 "Tag: {0}" = "タグ: {0}";
 "Tags:" = "タグ:";
 "Tags|git" = "タグ";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "すべて相手側";
 "The other panel shows the same folder." = "もう一方のパネルも同じフォルダーを表示しています。";
 "The Other|side" = "相手側";
+"The panel “{0}” is folded to this strip." = "パネル「{0}」はこの帯に折りたたまれています。";
 "The passwords differ." = "パスワードが一致しません。";
 "The phone did not answer in time." = "スマートフォンが時間内に応答しませんでした。";
 "The phone did not delete it." = "スマートフォンがこのファイルを削除しませんでした。";

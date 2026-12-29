@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Posprzątaj scalone gałęzie";
 "Clean Up Merged Branches…" = "Posprzątaj scalone gałęzie…";
 "Clear finished" = "Wyczyść ukończone";
+"Click the strip or press Shift+F9 to bring it back." = "Kliknij pasek albo naciśnij Shift+F9, żeby wrócił.";
 "Click: active panel • Alt+click: opposite panel" = "Kliknij: aktywny panel • Alt+klik: drugi panel";
 "Clone" = "Klonuj";
 "Clone Repository" = "Klonuj repozytorium";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Kopiuj do drugiego panelu";
 "Copy to Right Panel →" = "Kopiuj do prawego panelu →";
 "Copy to the disk {0}" = "Skopiuj na dysk {0}";
+"Copy to: {0}" = "Kopiuj do: {0}";
 "Copy:" = "Kopiowanie:";
 "Copying" = "Kopiowanie";
 "copying commits|undo" = "przeniesienie zatwierdzeń";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Wszystko rozwiązane. Dokończ przyciskiem na górze.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Przykłady: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Wyłącz pełny ekran";
+"Expand Panel" = "Rozwiń panel";
+"Expand Panel {0}" = "Rozwiń panel {0}";
 "Export File List…" = "Eksportuj listę plików…";
 "Exposure" = "Ekspozycja";
 "Ext" = "Rozsz.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Pierwszych wyników: {0}. Zawęź szukanie: wpisz więcej słów albo wybierz mniejszy folder.";
 "Fjord" = "Fiord";
 "Focal length" = "Ogniskowa";
+"Fold Other Panel" = "Zwiń drugi panel";
+"Fold This Panel" = "Zwiń ten panel";
 "Folder" = "Folder";
 "folder" = "folder";
 "Folder layout" = "Układ folderów";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Kolory składni";
 "System disk" = "Dysk systemowy";
 "Tabs to Spaces" = "Tabulatory na spacje";
+"Tabs: {0}" = "Karty: {0}";
 "Tag: {0}" = "Etykieta: {0}";
 "Tags:" = "Etykiety:";
 "Tags|git" = "Etykiety";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "Wszędzie drugie";
 "The other panel shows the same folder." = "Drugi panel pokazuje ten sam folder.";
 "The Other|side" = "Drugie";
+"The panel “{0}” is folded to this strip." = "Panel „{0}” jest zwinięty do tego paska.";
 "The passwords differ." = "Hasła są różne.";
 "The phone did not answer in time." = "Telefon nie odpowiedział na czas.";
 "The phone did not delete it." = "Telefon go nie usunął.";

@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "清理已合并的分支";
 "Clean Up Merged Branches…" = "清理已合并的分支…";
 "Clear finished" = "清除已完成项";
+"Click the strip or press Shift+F9 to bring it back." = "点击窄条或按 Shift+F9 可将其恢复。";
 "Click: active panel • Alt+click: opposite panel" = "单击：活动面板 • Alt+单击：另一侧面板";
 "Clone" = "克隆";
 "Clone Repository" = "克隆仓库";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "复制到另一面板";
 "Copy to Right Panel →" = "复制到右侧面板 →";
 "Copy to the disk {0}" = "复制到磁盘 {0}";
+"Copy to: {0}" = "复制到：{0}";
 "Copy:" = "复制：";
 "Copying" = "正在复制";
 "copying commits|undo" = "复制提交";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "已全部解决。请用上方的按钮完成。";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "示例：*.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "退出全屏";
+"Expand Panel" = "展开面板";
+"Expand Panel {0}" = "展开面板 {0}";
 "Export File List…" = "导出文件列表…";
 "Exposure" = "曝光";
 "Ext" = "扩展名";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "前 {0} 个结果。请输入更多词语或选择更小的文件夹。";
 "Fjord" = "峡湾";
 "Focal length" = "焦距";
+"Fold Other Panel" = "收起另一个面板";
+"Fold This Panel" = "收起此面板";
 "Folder" = "文件夹";
 "folder" = "文件夹";
 "Folder layout" = "文件夹结构";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "语法颜色";
 "System disk" = "系统磁盘";
 "Tabs to Spaces" = "制表符转换为空格";
+"Tabs: {0}" = "标签页：{0}";
 "Tag: {0}" = "标签：{0}";
 "Tags:" = "标签：";
 "Tags|git" = "标签";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "全部采用对方的";
 "The other panel shows the same folder." = "另一个面板显示的是同一个文件夹。";
 "The Other|side" = "对方的";
+"The panel “{0}” is folded to this strip." = "面板“{0}”已收起为此窄条。";
 "The passwords differ." = "两次输入的密码不一致。";
 "The phone did not answer in time." = "手机未及时响应。";
 "The phone did not delete it." = "手机未删除该文件。";

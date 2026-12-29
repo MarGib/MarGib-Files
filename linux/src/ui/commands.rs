@@ -168,6 +168,7 @@ static COMMANDS: &[Command] = &[
     // View
     command("togglePreview", |a| if a.options().preview { "Hide Preview" } else { "Show Preview" }, "Ctrl+Q", |a| a.change(|o| o.preview ^= true)),
     command("toggleSidebar", |a| if a.options().sidebar { "Hide Sidebar" } else { "Show Sidebar" }, "F9 Ctrl+Shift+L", |a| a.change(|o| o.sidebar ^= true)),
+    command("foldPanel", |a| if a.is_folded() { "Expand Panel" } else { "Fold Other Panel" }, "Shift+F9", |a| a.toggle_fold()),
     command("toggleCommandLine", |a| if a.options().command_line { "Hide Command Line" } else { "Show Command Line" }, "Ctrl+F9", |a| a.change(|o| o.command_line ^= true)),
     command("toggleKeyBar", |a| if a.options().key_bar { "Hide Function Keys" } else { "Show Function Keys" }, "", |a| a.change(|o| o.key_bar ^= true)),
     command(
@@ -392,7 +393,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "focusFilter",
         ]),
         "View|menu" => {
-            add(&["toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-", "toggleFlat"]);
+            add(&["toggleSidebar", "togglePreview", "foldPanel", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-", "toggleFlat"]);
             let by = menu::entries(&["sortName", "sortExt", "sortSize", "sortModified", "sortKind", "sortMode"]);
             list.extend([Entry::Group("sort", t("Sort by").into(), by), Entry::Line, theme_menu(app), icon_menu(app), language_menu(app), Entry::Line]);
             list.extend(menu::entries(&["refresh", "-", "switchToolbar", "customizeToolbar", "-", "switchFullScreen"]));

@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Nettoyer les branches fusionnées";
 "Clean Up Merged Branches…" = "Nettoyer les branches fusionnées…";
 "Clear finished" = "Effacer les terminés";
+"Click the strip or press Shift+F9 to bring it back." = "Clique sur la bande ou appuie sur Shift+F9 pour le retrouver.";
 "Click: active panel • Alt+click: opposite panel" = "Clic : panneau actif • Alt+clic : autre panneau";
 "Clone" = "Cloner";
 "Clone Repository" = "Cloner un dépôt";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Copier dans l’autre panneau";
 "Copy to Right Panel →" = "Copier dans le panneau droit →";
 "Copy to the disk {0}" = "Copier sur le disque {0}";
+"Copy to: {0}" = "Copier vers : {0}";
 "Copy:" = "Copie :";
 "Copying" = "Copie";
 "copying commits|undo" = "reprise de commits";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Tout est résolu. Terminez avec le bouton en haut.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Exemples : *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "Quitter le plein écran";
+"Expand Panel" = "Déplier le panneau";
+"Expand Panel {0}" = "Déplier le panneau {0}";
 "Export File List…" = "Exporter la liste des fichiers…";
 "Exposure" = "Exposition";
 "Ext" = "Ext.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Les {0} premiers résultats. Cherchez plus de mots ou dans un dossier plus petit.";
 "Fjord" = "Fjord";
 "Focal length" = "Focale";
+"Fold Other Panel" = "Replier l’autre panneau";
+"Fold This Panel" = "Replier ce panneau";
 "Folder" = "Dossier";
 "folder" = "dossier";
 "Folder layout" = "Organisation des dossiers";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Couleurs de syntaxe";
 "System disk" = "Disque système";
 "Tabs to Spaces" = "Tabulations en espaces";
+"Tabs: {0}" = "Onglets : {0}";
 "Tag: {0}" = "Étiquette : {0}";
 "Tags:" = "Étiquettes :";
 "Tags|git" = "Étiquettes";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "L’autre partout";
 "The other panel shows the same folder." = "L’autre panneau affiche le même dossier.";
 "The Other|side" = "L’autre";
+"The panel “{0}” is folded to this strip." = "Le panneau « {0} » est replié dans cette bande.";
 "The passwords differ." = "Les mots de passe sont différents.";
 "The phone did not answer in time." = "Le téléphone n’a pas répondu à temps.";
 "The phone did not delete it." = "Le téléphone ne l’a pas supprimé.";

@@ -15,10 +15,12 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-const WIDTH: i32 = 204;
-const NARROWEST: i32 = 160;
-const WIDEST: i32 = 420;
-/// Between the sidebar and the panels
+/// The sidebar and the preview: the setting, and the least, the first and the largest width
+const EDGES: [(&str, [i32; 3]); 2] = [("sidebarWidth", [160, 204, 420]), ("previewWidth", [225, 300, 1200])];
+/// The preview next to a folded panel. Without it the list stays as wide as it was.
+const WIDE_PREVIEW: &str = "previewWide";
+const NARROWEST_LIST: i32 = 320;
+/// Between them and the panels
 const GAP: i32 = 7;
 
 /// The picture of phones, which have a part of the sidebar for themselves
@@ -49,30 +51,32 @@ pub struct Sidebar {
 impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let root =
-            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(WIDTH).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
+        let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
         Sidebar { root, list, rows: Default::default(), disks: RefCell::new(vec![Disk::system()]), volumes: Default::default(), charging: Cell::default() }
     }
 }
 
 impl App {
-    /// The gap next to the sidebar moves with the mouse; a double click brings the first width back.
-    pub(super) fn let_sidebar_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
-        let root = &self.sidebar.root;
-        root.set_margin_end(GAP);
-        root.set_width_request(self.settings.borrow().number("sidebarWidth", WIDTH.into(), NARROWEST.into(), WIDEST.into()) as i32);
+    /// The gaps next to the sidebar and the preview move with the mouse; a double click brings the first width back.
+    pub(super) fn let_sides_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
+        let sides = [self.sidebar.root.clone().upcast::<gtk::Widget>(), self.preview.root.clone().upcast()];
+        sides[0].set_margin_end(GAP);
+        sides[1].set_margin_start(GAP);
+        for (side, (key, limits)) in sides.iter().zip(EDGES) {
+            side.set_width_request(self.settings.borrow().number(key, limits[1].into(), limits[0].into(), limits[2].into()) as i32);
+        }
         // Only the gap itself has no child under it
-        let is_gap = glib::clone!(
-            #[weak]
-            root,
-            #[upgrade_or]
-            false,
-            move |x: f64| {
+        let gaps = sides.each_ref().map(|s| s.downgrade());
+        let own = gaps.clone();
+        let gap_at = move |x: f64| {
+            (0..2).find(|n| {
+                let Some(side) = gaps[*n].upgrade().filter(|s| s.is_mapped() && s.is_child_visible()) else { return false };
                 // With its padding, which its own width leaves out
-                let end = root.parent().and_then(|p| root.compute_bounds(&p)).map_or(0.0, |b| b.x() + b.width()) as f64;
-                root.is_mapped() && root.is_child_visible() && (end..=end + GAP as f64).contains(&x)
-            }
-        );
+                let Some(place) = side.parent().and_then(|p| side.compute_bounds(&p)) else { return false };
+                let begin = f64::from(if *n == 0 { place.x() + place.width() } else { place.x() - GAP as f32 });
+                (begin..=begin + f64::from(GAP)).contains(&x)
+            })
+        };
         let set = glib::clone!(
             #[weak(rename_to = app)]
             self,
@@ -80,51 +84,82 @@ impl App {
             body,
             #[weak]
             panels,
-            move |width: i32| {
-                // Too wide a sidebar would leave the window
-                let preview = if app.options().preview { app.preview.root.measure(gtk::Orientation::Horizontal, -1).0 } else { 0 };
-                let room = body.width() - panels.measure(gtk::Orientation::Horizontal, -1).0 - preview - GAP;
-                let width = width.min(room).clamp(NARROWEST, WIDEST);
-                app.sidebar.root.set_width_request(width);
-                app.settings.borrow_mut().set("sidebarWidth", width.to_string());
+            move |edge: usize, width: i32| {
+                let (key, limits) = EDGES[edge];
+                // Too wide a side would leave the window
+                let other = &sides[1 - edge];
+                let taken = if other.is_mapped() && other.is_child_visible() { other.measure(gtk::Orientation::Horizontal, -1).0 } else { 0 };
+                let room = body.width() - panels.measure(gtk::Orientation::Horizontal, -1).0 - taken - GAP;
+                let width = width.min(room);
+                let key = if edge == 1 && app.fold.side().is_some() {
+                    // Next to a folded panel it has a width of its own, and no other limit
+                    body.queue_allocate();
+                    WIDE_PREVIEW
+                } else {
+                    sides[edge].set_width_request(width.clamp(limits[0], limits[2]));
+                    key
+                };
+                app.settings.borrow_mut().set(key, width.max(limits[0]).to_string());
                 app.save_soon();
             }
         );
 
         let motion = gtk::EventControllerMotion::new();
-        let over = is_gap.clone();
+        let over = gap_at.clone();
         motion.connect_motion(move |motion, x, _| {
             if let Some(body) = motion.widget() {
-                body.set_cursor(over(x).then(|| gdk::Cursor::from_name("col-resize", None)).flatten().as_ref());
+                body.set_cursor(over(x).and_then(|_| gdk::Cursor::from_name("col-resize", None)).as_ref());
             }
         });
         body.add_controller(motion);
 
         let double = gtk::GestureClick::new();
-        let (over, set_first) = (is_gap.clone(), set.clone());
+        let (over, set_first, app) = (gap_at.clone(), set.clone(), Rc::downgrade(self));
         double.connect_pressed(move |_, times, x, _| {
-            if times == 2 && over(x) {
-                set_first(WIDTH);
+            let Some(edge) = over(x).filter(|_| times == 2) else { return };
+            if let Some(app) = app.upgrade().filter(|a| edge == 1 && a.fold.side().is_some()) {
+                app.settings.borrow_mut().set(WIDE_PREVIEW, "");
+                app.preview.root.queue_resize();
+                app.save_soon();
+            } else {
+                set_first(edge, EDGES[edge].1[1]);
             }
         });
         body.add_controller(double);
 
         let drag = gtk::GestureDrag::new();
-        let first = Rc::new(Cell::new(WIDTH));
+        let first = Rc::new(Cell::new((0, 0)));
         let begins = first.clone();
-        let sidebar = root.downgrade();
-        drag.connect_drag_begin(move |drag, x, _| {
-            if !is_gap(x) {
+        drag.connect_drag_begin(move |drag, x, _| match gap_at(x) {
+            Some(edge) => begins.set((edge, own[edge].upgrade().and_then(|s| s.compute_bounds(&s)).map_or(0, |b| b.width() as i32))),
+            None => {
                 drag.set_state(gtk::EventSequenceState::Denied);
             }
-            begins.set(sidebar.upgrade().map_or(WIDTH, |s| s.width_request()));
         });
         drag.connect_drag_update(move |_, by, _| {
             if by != 0.0 {
-                set(first.get() + by as i32);
+                let (edge, width) = first.get();
+                set(edge, if edge == 0 { width + by as i32 } else { width - by as i32 });
+            }
+        });
+        let app = Rc::downgrade(self);
+        // Sharp also in its new size
+        drag.connect_drag_end(move |_, by, _| {
+            if let Some(app) = app.upgrade().filter(|a| by != 0.0 && a.options().preview) {
+                app.show_preview();
             }
         });
         body.add_controller(drag);
+
+        // What a folded panel leaves goes to the preview, and the list stays as wide as it was
+        let (app, panels) = (Rc::downgrade(self), panels.clone());
+        body.connect_share(move |both| {
+            let app = app.upgrade()?;
+            let preview = app.preview.root.measure(gtk::Orientation::Horizontal, -1).0;
+            let wide = app.settings.borrow().number(WIDE_PREVIEW, 0.0, 0.0, f64::MAX) as i32;
+            let wanted = (wide > 0).then(|| (both - wide - GAP - split::GAP - split::STRIP).max(NARROWEST_LIST));
+            panels.keep((both > 0).then_some((both - preview, wanted)))
+        });
     }
 }
 
@@ -181,6 +216,13 @@ impl Sidebar {
         for (row, _) in rows.iter() {
             if Some(row) == marked.as_ref() { row.add_css_class("current") } else { row.remove_css_class("current") }
         }
+    }
+
+    /// The symbol and the name of the disk, server or phone that holds a folder.
+    pub fn place_of(&self, path: &Path) -> (&'static str, String) {
+        let best = self.disk_with(path);
+        let disk = self.disks.borrow().iter().find(|d| d.path.is_some() && d.path == best).map(|d| (d.symbol, d.name.clone()));
+        disk.unwrap_or_else(|| ("gitHistory", place::of(path).map(|p| p.name()).unwrap_or_default()))
     }
 
     /// The disk that holds a folder.

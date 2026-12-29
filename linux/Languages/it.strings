@@ -155,6 +155,7 @@
 "Clean Up Merged Branches" = "Ripulisci i branch uniti";
 "Clean Up Merged Branches…" = "Ripulisci i branch uniti…";
 "Clear finished" = "Rimuovi completati";
+"Click the strip or press Shift+F9 to bring it back." = "Fai clic sulla striscia o premi Shift+F9 per riaverlo.";
 "Click: active panel • Alt+click: opposite panel" = "Clic: pannello attivo • Alt+clic: altro pannello";
 "Clone" = "Clona";
 "Clone Repository" = "Clona repository";
@@ -231,6 +232,7 @@
 "Copy to Other Panel" = "Copia nell’altro pannello";
 "Copy to Right Panel →" = "Copia nel pannello destro →";
 "Copy to the disk {0}" = "Copia sul disco {0}";
+"Copy to: {0}" = "Copia in: {0}";
 "Copy:" = "Copia:";
 "Copying" = "Copia";
 "copying commits|undo" = "copia di commit";
@@ -366,6 +368,8 @@
 "Everything is solved. Finish it with the button at the top." = "Tutto è risolto. Concludi con il pulsante in alto.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Esempi: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Esci da modalità a tutto schermo";
+"Expand Panel" = "Espandi il pannello";
+"Expand Panel {0}" = "Espandi il pannello {0}";
 "Export File List…" = "Esporta elenco file…";
 "Exposure" = "Esposizione";
 "Ext" = "Est.";
@@ -414,6 +418,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Primi {0} risultati. Cerca più parole o in una cartella più piccola.";
 "Fjord" = "Fiordo";
 "Focal length" = "Lunghezza focale";
+"Fold Other Panel" = "Riduci l’altro pannello";
+"Fold This Panel" = "Riduci questo pannello";
 "Folder" = "Cartella";
 "folder" = "cartella";
 "Folder layout" = "Struttura delle cartelle";
@@ -1060,6 +1066,7 @@
 "Syntax Colors" = "Colori della sintassi";
 "System disk" = "Disco di sistema";
 "Tabs to Spaces" = "Tabulazioni in spazi";
+"Tabs: {0}" = "Schede: {0}";
 "Tag: {0}" = "Etichetta: {0}";
 "Tags:" = "Etichette:";
 "Tags|git" = "Etichette";
@@ -1147,6 +1154,7 @@
 "The Other Everywhere" = "Ovunque l’altra";
 "The other panel shows the same folder." = "L’altro pannello mostra la stessa cartella.";
 "The Other|side" = "L’altra";
+"The panel “{0}” is folded to this strip." = "Il pannello “{0}” è ridotto a questa striscia.";
 "The passwords differ." = "Le password sono diverse.";
 "The phone did not answer in time." = "Il telefono non ha risposto in tempo.";
 "The phone did not delete it." = "Il telefono non lo ha eliminato.";
