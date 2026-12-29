@@ -35,6 +35,7 @@ pub mod theme;
 pub mod transfer;
 pub mod trash;
 pub mod twins;
+pub mod unsent;
 pub mod update;
 
 use std::sync::Arc;

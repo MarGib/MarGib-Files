@@ -5,7 +5,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::*;
 use margib_core::theme::{self, Color, Kind, Theme};
 use margib_core::transfer::{Choice, Job, Source};
-use margib_core::{Cancel, archive, files, sizes, trash};
+use margib_core::{Cancel, archive, files, sizes, textfile, trash, unsent};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -555,4 +555,20 @@ fn order_is_kept_in_settings() {
         }
     }
     assert_eq!(Sort::read("", true), None);
+}
+
+#[test]
+fn a_draft_waits_for_its_server() {
+    let place = place("draft");
+    let path = place.write("two\nlines.txt", "there");
+    let before = textfile::modified(&path);
+    let draft = unsent::Draft::new(&path, b"mine", before).unwrap();
+    assert!(!draft.is_there());
+    // As after the next start of the program
+    let left = unsent::left().into_iter().find(|d| d.path == path).unwrap();
+    assert_eq!((fs::read(left.file()).unwrap(), left.before), (b"mine".to_vec(), before));
+    left.send(&path).unwrap();
+    assert!(left.is_there());
+    left.discard();
+    assert!(!draft.file().exists() && unsent::left().iter().all(|d| d.path != path));
 }

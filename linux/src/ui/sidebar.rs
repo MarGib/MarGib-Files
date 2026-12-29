@@ -6,6 +6,7 @@ use super::style::{background, spawn};
 use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::connection;
 use margib_core::disks::{self, Space};
 use margib_core::names::{display_name, is_place, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
@@ -251,12 +252,18 @@ impl App {
         let app = self.clone();
         volumes.connect_mount_added(move |_, mount| {
             app.toast(&format!("{}: {}", t("Connected"), servers::mount_name(&sites::load(), mount)));
+            if let Some(path) = mount.root().path() {
+                app.server_back(&path);
+            }
             d();
         });
         let app = self.clone();
         volumes.connect_mount_removed(move |_, mount| {
             app.toast(&format!("{}: {}", t("Disconnected"), servers::mount_name(&sites::load(), mount)));
-            app.leave(mount.root().path());
+            match mount.root().path() {
+                Some(path) if connection::server_with(&path).is_some() => app.server_gone(&path),
+                path => app.leave(path),
+            }
             e();
         });
         changed();
@@ -579,6 +586,7 @@ impl App {
         let Some(mount) = disk.mount.clone() else { return };
         // A panel that shows the disk would keep it in use
         self.leave(disk.path.clone());
+        disk.path.iter().for_each(|path| self.forget_server(path));
         let (app, name, is_server) = (self.clone(), disk.name.clone(), is_server(disk));
         spawn(async move {
             let ask = gtk::MountOperation::new(Some(&app.window));

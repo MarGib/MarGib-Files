@@ -114,8 +114,8 @@ pub struct Refusal {
     pub is_final: bool,
 }
 
-/// Connects a server again, in the thread of the job.
-pub type Connect = Box<dyn Fn(&Path) -> std::result::Result<(), Refusal> + Send + Sync>;
+/// Connects a server again, in the thread of the job. The user is asked for a password only after pressing the button.
+pub type Connect = Box<dyn Fn(&Path, bool) -> std::result::Result<(), Refusal> + Send + Sync>;
 
 /// Seconds before each attempt to connect again
 const PAUSES: [u64; 4] = [2, 5, 15, 30];
@@ -741,12 +741,16 @@ impl Run<'_> {
     }
 
     fn connect_again(&self, servers: &HashSet<PathBuf>) -> Result<()> {
+        let mut asks = false;
         loop {
             let mut why = String::new();
-            for seconds in PAUSES {
+            for (n, seconds) in PAUSES.into_iter().enumerate() {
+                let asks = asks && n == 0;
                 self.job.say(t("The connection was interrupted. Connecting again…").into());
-                self.rest(Some(Duration::from_secs(seconds)))?;
-                match servers.iter().try_for_each(|s| self.connect(s)) {
+                if !asks {
+                    self.rest(Some(Duration::from_secs(seconds)))?;
+                }
+                match servers.iter().try_for_each(|s| self.connect(s, asks)) {
                     Ok(()) => return Ok(()),
                     Err(refusal) => {
                         why = refusal.why;
@@ -761,17 +765,18 @@ impl Run<'_> {
             (state.paused, state.is_cut_off) = (true, true);
             drop(state);
             self.rest(None)?;
+            asks = true;
         }
     }
 
-    fn connect(&self, server: &Path) -> std::result::Result<(), Refusal> {
+    fn connect(&self, server: &Path, asks: bool) -> std::result::Result<(), Refusal> {
         match connection::contact(server) {
             Contact::Here => return Ok(()),
             Contact::Silent => connection::cut(server),
             Contact::Gone => {}
         }
         if let Some(connect) = &self.job.connect {
-            connect(server)?;
+            connect(server, asks)?;
         }
         // Some servers count as attached all the time
         let silent = || Refusal { why: t("The server does not answer. Check the address, the port and the network.").into(), is_final: false };

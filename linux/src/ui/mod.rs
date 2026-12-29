@@ -36,6 +36,7 @@ pub mod style;
 mod table;
 mod toolbar;
 mod tools;
+mod unsent;
 mod update;
 mod viewer;
 
@@ -85,6 +86,7 @@ pub struct App {
     works: tools::Works,
     updates: update::Updates,
     phones: phone::Phones,
+    servers: servers::Servers,
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
@@ -117,6 +119,11 @@ impl App {
             app.show_in_tab(app.active(), folder);
         }
         app.window.present();
+    }
+
+    /// For work in other threads that needs the window.
+    fn running() -> Option<Rc<App>> {
+        APP.with(|a| a.get().cloned())
     }
 
     /// Called when the program has ended.
@@ -163,6 +170,7 @@ impl App {
             works: Default::default(),
             updates: Default::default(),
             phones,
+            servers: Default::default(),
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
@@ -180,6 +188,7 @@ impl App {
         app.start_sidebar();
         app.start_updates();
         app.start_phones();
+        app.offer_unsent();
         app
     }
 

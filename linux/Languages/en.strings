@@ -97,12 +97,14 @@
 "Comparing contents…" = "Comparing contents…";
 "Comparison off." = "Comparison off.";
 "Connect" = "Connect";
+"Connect again" = "Connect again";
 "Connect the phone with a cable" = "Connect the phone with a cable";
 "Connect the phone “{0}”. This folder then opens by itself." = "Connect the phone “{0}”. This folder then opens by itself.";
 "Connect to a Windows share" = "Connect to a Windows share";
 "Connect to a Windows Share (SMB)…" = "Connect to a Windows Share (SMB)…";
 "Connected" = "Connected";
 "Connecting…" = "Connecting…";
+"Connection interrupted" = "Connection interrupted";
 "Continued at {0}" = "Continued at {0}";
 "Continue…" = "Continue…";
 "Coordinates" = "Coordinates";
@@ -321,6 +323,7 @@
 "Large file, without colors" = "Large file, without colors";
 "Larger subtitles" = "Larger subtitles";
 "Last 30 days" = "Last 30 days";
+"Later" = "Later";
 "Lavender" = "Lavender";
 "Leave empty if you log in with a key." = "Leave empty if you log in with a key.";
 "Leave one copy in every group." = "Leave one copy in every group.";
@@ -532,6 +535,7 @@
 "Save as UTF-8" = "Save as UTF-8";
 "Save As…" = "Save As…";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
+"Saved on the server: {0}" = "Saved on the server: {0}";
 "Saved: {0}" = "Saved: {0}";
 "Save…" = "Save…";
 "Saving replaces those changes." = "Saving replaces those changes.";
@@ -555,6 +559,7 @@
 "Select one file." = "Select one file.";
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
 "Selected: {0}" = "Selected: {0}";
+"Send" = "Send";
 "Sepia" = "Sepia";
 "Server:" = "Server:";
 "Servers" = "Servers";
@@ -567,6 +572,7 @@
 "Show Preview" = "Show Preview";
 "Show Sidebar" = "Show Sidebar";
 "Show Spaces and Line Ends" = "Show Spaces and Line Ends";
+"Show the file" = "Show the file";
 "Show the list" = "Show the list";
 "Show the report" = "Show the report";
 "Show This Folder in the Other Panel" = "Show This Folder in the Other Panel";
@@ -624,6 +630,7 @@
 "The chosen folders have no such files from this time." = "The chosen folders have no such files from this time.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The connection was interrupted. Connecting again…" = "The connection was interrupted. Connecting again…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "The connection was lost. The file is safe, but it may be called now: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
@@ -669,6 +676,7 @@
 "The program reads the files from the disk again and compares them with the phone." = "The program reads the files from the disk again and compares them with the phone.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "The question comes once for each computer. If you refused, unplug the cable and plug it in again.";
 "The same word: {0}" = "The same word: {0}";
+"The server asks for a password or a code." = "The server asks for a password or a code.";
 "The server did not accept the user or the password." = "The server did not accept the user or the password.";
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
 "The system could not install the new version." = "The system could not install the new version.";
@@ -718,6 +726,7 @@
 "Toolbar icons:" = "Toolbar icons:";
 "Tooltip delay:" = "Tooltip delay:";
 "Transfers" = "Transfers";
+"Try again" = "Try again";
 "Two files would be named {0}." = "Two files would be named {0}.";
 "Typing filters the list" = "Typing filters the list";
 "Ubuntu cannot play this file by itself." = "Ubuntu cannot play this file by itself.";
@@ -772,6 +781,7 @@
 "You have one copy now." = "You have one copy now.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
+"Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
@@ -788,6 +798,7 @@
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” was changed on this computer, and the changes have not reached the server {1}.";
 "← Copy to Left Panel" = "← Copy to Left Panel";
 "← Move to Left Panel" = "← Move to Left Panel";
 "← to left" = "← to left";

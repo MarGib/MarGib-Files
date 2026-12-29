@@ -97,12 +97,14 @@
 "Comparing contents…" = "Порівняння вмісту…";
 "Comparison off." = "Порівняння вимкнено.";
 "Connect" = "Під’єднатися";
+"Connect again" = "З’єднатися знову";
 "Connect the phone with a cable" = "Під’єднайте телефон кабелем";
 "Connect the phone “{0}”. This folder then opens by itself." = "Під’єднайте телефон «{0}». Ця папка тоді відкриється сама.";
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
 "Connect to a Windows Share (SMB)…" = "Під’єднатися до спільної папки Windows (SMB)…";
 "Connected" = "Підключено";
 "Connecting…" = "Під’єднання…";
+"Connection interrupted" = "З’єднання перервано";
 "Continued at {0}" = "Продовжено з {0}";
 "Continue…" = "Далі…";
 "Coordinates" = "Координати";
@@ -321,6 +323,7 @@
 "Large file, without colors" = "Великий файл, без кольорів";
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
+"Later" = "Пізніше";
 "Lavender" = "Лаванда";
 "Leave empty if you log in with a key." = "Залиште порожнім, якщо входите за ключем.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
@@ -532,6 +535,7 @@
 "Save as UTF-8" = "Зберегти як UTF-8";
 "Save As…" = "Зберегти як…";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
+"Saved on the server: {0}" = "Збережено на сервері: {0}";
 "Saved: {0}" = "Збережено: {0}";
 "Save…" = "Зберегти…";
 "Saving replaces those changes." = "Збереження замінить ці зміни.";
@@ -555,6 +559,7 @@
 "Select one file." = "Виберіть один файл.";
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
 "Selected: {0}" = "Виділено: {0}";
+"Send" = "Надіслати";
 "Sepia" = "Сепія";
 "Server:" = "Сервер:";
 "Servers" = "Сервери";
@@ -567,6 +572,7 @@
 "Show Preview" = "Показати перегляд";
 "Show Sidebar" = "Показати бокову панель";
 "Show Spaces and Line Ends" = "Показувати пробіли й кінці рядків";
+"Show the file" = "Показати файл";
 "Show the list" = "Показати список";
 "Show the report" = "Показати звіт";
 "Show This Folder in the Other Panel" = "Показати цю папку на іншій панелі";
@@ -624,6 +630,7 @@
 "The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The connection was interrupted. Connecting again…" = "З’єднання перервано. З’єднуюся знову…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "З’єднання розірвано. Файл у безпеці, але тепер він може називатися: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
@@ -669,6 +676,7 @@
 "The program reads the files from the disk again and compares them with the phone." = "Програма ще раз прочитає файли з диска й порівняє їх із телефоном.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Запитання з’являється раз для кожного комп’ютера. Якщо ви відмовили, від’єднайте кабель і підключіть знову.";
 "The same word: {0}" = "Те саме слово: {0}";
+"The server asks for a password or a code." = "Сервер запитує пароль або код.";
 "The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
@@ -718,6 +726,7 @@
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";
 "Transfers" = "Передавання";
+"Try again" = "Спробувати ще";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "Typing filters the list" = "Введення фільтрує список";
 "Ubuntu cannot play this file by itself." = "Ubuntu не може саме відтворити цей файл.";
@@ -772,6 +781,7 @@
 "You have one copy now." = "Тепер у вас є одна копія.";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
+"Your version stayed on the computer: {0}" = "Ваша версія залишилася на комп’ютері: {0}";
 "Zoom" = "Масштабувати";
 "{0}   Esc cancels" = "{0}   Esc скасовує";
 "{0} - files" = "{0} - файли";
@@ -788,6 +798,7 @@
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";
 "← to left" = "← ліворуч";

@@ -97,12 +97,14 @@
 "Comparing contents…" = "Porovnávání obsahu…";
 "Comparison off." = "Porovnání vypnuto.";
 "Connect" = "Připojit";
+"Connect again" = "Znovu připojit";
 "Connect the phone with a cable" = "Připojte telefon kabelem";
 "Connect the phone “{0}”. This folder then opens by itself." = "Připojte telefon „{0}“. Tato složka se pak otevře sama.";
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
 "Connect to a Windows Share (SMB)…" = "Připojit ke sdílené složce Windows (SMB)…";
 "Connected" = "Připojeno";
 "Connecting…" = "Připojování…";
+"Connection interrupted" = "Spojení přerušeno";
 "Continued at {0}" = "Pokračuje se od {0}";
 "Continue…" = "Pokračovat…";
 "Coordinates" = "Souřadnice";
@@ -321,6 +323,7 @@
 "Large file, without colors" = "Velký soubor, bez barev";
 "Larger subtitles" = "Větší titulky";
 "Last 30 days" = "Posledních 30 dní";
+"Later" = "Později";
 "Lavender" = "Levandule";
 "Leave empty if you log in with a key." = "Nechte prázdné, pokud se přihlašujete klíčem.";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
@@ -532,6 +535,7 @@
 "Save as UTF-8" = "Uložit jako UTF-8";
 "Save As…" = "Uložit jako…";
 "Save changes to “{0}”?" = "Uložit změny v „{0}“?";
+"Saved on the server: {0}" = "Uloženo na serveru: {0}";
 "Saved: {0}" = "Uloženo: {0}";
 "Save…" = "Uložit…";
 "Saving replaces those changes." = "Uložením se tyto změny přepíšou.";
@@ -555,6 +559,7 @@
 "Select one file." = "Vyberte jeden soubor.";
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
+"Send" = "Odeslat";
 "Sepia" = "Sépie";
 "Server:" = "Server:";
 "Servers" = "Servery";
@@ -567,6 +572,7 @@
 "Show Preview" = "Zobrazit náhled";
 "Show Sidebar" = "Zobrazit boční panel";
 "Show Spaces and Line Ends" = "Zobrazit mezery a konce řádků";
+"Show the file" = "Zobrazit soubor";
 "Show the list" = "Zobrazit seznam";
 "Show the report" = "Zobrazit zprávu";
 "Show This Folder in the Other Panel" = "Zobrazit tuto složku v druhém panelu";
@@ -624,6 +630,7 @@
 "The chosen folders have no such files from this time." = "Vybrané složky neobsahují žádné takové soubory z tohoto období.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
+"The connection was interrupted. Connecting again…" = "Spojení se přerušilo. Připojuji znovu…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "Spojení se přerušilo. Soubor je v bezpečí, ale teď se možná jmenuje: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";
@@ -669,6 +676,7 @@
 "The program reads the files from the disk again and compares them with the phone." = "Program soubory z disku znovu přečte a porovná je s telefonem.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Otázka přijde jednou pro každý počítač. Pokud jste odmítli, odpojte kabel a znovu ho připojte.";
 "The same word: {0}" = "Stejné slovo: {0}";
+"The server asks for a password or a code." = "Server žádá heslo nebo kód.";
 "The server did not accept the user or the password." = "Server nepřijal uživatele nebo heslo.";
 "The server does not answer. Check the address, the port and the network." = "Server neodpovídá. Zkontrolujte adresu, port a síť.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";
@@ -718,6 +726,7 @@
 "Toolbar icons:" = "Ikony panelu nástrojů:";
 "Tooltip delay:" = "Prodleva popisků:";
 "Transfers" = "Přenosy";
+"Try again" = "Zkusit znovu";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
 "Typing filters the list" = "Psaním se filtruje seznam";
 "Ubuntu cannot play this file by itself." = "Ubuntu tento soubor samo přehrát neumí.";
@@ -772,6 +781,7 @@
 "You have one copy now." = "Teď máte jednu kopii.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
+"Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";
 "{0} - files" = "{0} - soubory";
@@ -788,6 +798,7 @@
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "Soubor „{0}“ byl v tomto počítači změněn a změny se nedostaly na server {1}.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";
 "← Move to Left Panel" = "← Přesunout do levého panelu";
 "← to left" = "← doleva";

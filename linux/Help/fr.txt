@@ -249,7 +249,8 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 - Si l’app ne peut pas vérifier le certificat d’un serveur FTPS, l’app montre son empreinte et demande. Votre mot de passe n’est envoyé qu’après votre accord.
 - SFTP se connecte avec un mot de passe, une clé ou un agent SSH, et connaît les noms de votre fichier `~/.ssh/config`. Avec une clé, laissez le mot de passe vide. À la première connexion, l’app montre l’empreinte de la clé du serveur.
 - Saisissez ou collez une adresse comme `sftp://user@server/folder` dans le champ du chemin pour l’ouvrir. Un signet vers un serveur se connecte tout seul.
-- L’éditeur enregistre directement sur le serveur. Si quelqu’un y a modifié le fichier entre-temps, l’app demande quoi faire.
+- Si la connexion est coupée, l’app se reconnecte d’elle-même et la copie continue. Avec SFTP et les partages Windows, un gros fichier reprend là où il s’est arrêté, avec FTP il recommence au début. [Connect again] au-dessus de la liste le fait tout de suite.
+- L’éditeur enregistre directement sur le serveur. Si quelqu’un y a modifié le fichier entre-temps, l’app demande quoi faire. Si les modifications ne peuvent pas être envoyées, elles restent sur cet ordinateur et l’app propose de les envoyer à nouveau, même après un redémarrage.
 - Un serveur n’a pas de corbeille. Ce que vous y supprimez ou remplacez ne revient pas.
 
 # commands Ligne de commande

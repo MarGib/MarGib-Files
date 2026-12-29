@@ -11,15 +11,17 @@ use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::lines::{self, Tool};
-use margib_core::names::{grouped, size_text};
+use margib_core::names::{display_name, grouped, size_text};
 use margib_core::sites;
 use margib_core::syntax::{Language, detect};
 use margib_core::text::{t, tf};
 use margib_core::textfile::{self, ENCODINGS, Encoding, LineEnd, TextFile};
 use margib_core::theme::Color;
+use margib_core::unsent::Draft;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 /// Larger files are shown only in part, and only for reading.
@@ -84,6 +86,8 @@ pub struct Editor {
     /// The part of the text to search, kept by marks so it moves with changes
     within: RefCell<Option<(gtk::TextMark, gtk::TextMark)>>,
     wait: Cell<u32>,
+    /// What the server does not have yet
+    draft: RefCell<Option<Arc<Draft>>>,
 }
 
 fn tool_button(symbol: &str, title: &str, keys: &str) -> gtk::Button {
@@ -149,6 +153,7 @@ impl Editor {
             found: Default::default(),
             within: Default::default(),
             wait: Default::default(),
+            draft: Default::default(),
             file: RefCell::new(file),
         });
         editor.build();
@@ -400,20 +405,12 @@ impl Editor {
             let file = self.file.borrow();
             (file.modified, file.encoding, file.line_end)
         };
-        let path = self.path.clone();
-        let now = background(move || textfile::modified(&path)).await;
         let on_server = sites::address_of(&self.path).is_some();
-        let is_replaced = now.is_some() && now != before;
+        let path = self.path.clone();
+        // The one on a server is compared when it is replaced
+        let is_replaced = !on_server && background(move || textfile::modified(&path)).await.is_some_and(|now| Some(now) != before);
         let text = self.view.text();
-        if is_replaced && on_server {
-            match self.ask_about_server().await {
-                Some(true) => {}
-                Some(false) => return self.save_elsewhere(text.into()).await,
-                None => return false,
-            }
-        } else if is_replaced
-            && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await
-        {
+        if is_replaced && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await {
             return false;
         }
         if encoding.encode(&text).is_none() {
@@ -427,6 +424,12 @@ impl Editor {
             encoding = Encoding::Utf8;
         }
         let path = self.path.clone();
+        if on_server {
+            let (own, text) = (path.clone(), text.clone());
+            if let Ok(draft) = background(move || Draft::new(&own, &textfile::bytes(&text, encoding, line_end)?, before)).await {
+                return self.send(draft, encoding).await;
+            }
+        }
         // What is typed while a slow disk writes would be taken for saved
         self.view.set_editable(false);
         let saved = background(move || textfile::save(&path, &text, encoding, line_end)).await;
@@ -436,11 +439,7 @@ impl Editor {
                 let mut file = self.file.borrow_mut();
                 (file.modified, file.encoding) = (modified, encoding);
                 drop(file);
-                self.view.buffer().set_modified(false);
-                self.show_status();
-                self.say(&tf("Saved: {0}", &[&title]));
-                self.app.viewers.borrow().iter().for_each(|v| v.describe(""));
-                (0..2).for_each(|side| self.app.reload(side));
+                self.saved(&title);
                 true
             }
             Err(e) => {
@@ -450,40 +449,34 @@ impl Editor {
         }
     }
 
-    /// Somebody else changed the file on the server: true replaces it, false saves under another name. Enter does nothing.
-    async fn ask_about_server(&self) -> Option<bool> {
-        let (window, content) = dialogs::frame(&self.window, t("Somebody has changed this file on the server"), 460);
-        window.set_modal(true);
-        content.append(&dialogs::text(t("Saving replaces those changes.")));
-        let (answer, receiver) = dialogs::Answer::new(&window);
-        let made = dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Save As…"), "button", Some(false)), (t("Overwrite"), "danger", Some(true))]);
-        window.set_default_widget(Some(&made[0]));
-        window.present();
-        made[0].grab_focus();
-        receiver.await.ok()
+    /// Whether the server has the text now. Until then it waits on this computer as well.
+    async fn send(self: &Rc<Self>, draft: Draft, encoding: Encoding) -> bool {
+        let draft = Arc::new(draft);
+        if let Some(old) = self.draft.replace(Some(draft.clone())) {
+            old.discard();
+        }
+        self.view.set_editable(false);
+        let sent = self.app.send_draft(&self.window, &draft).await;
+        self.view.set_editable(self.editing.get());
+        let Some(path) = sent else { return false };
+        self.draft.take();
+        // Under another name it is another file, and the window stays with its own
+        if path == self.path {
+            let own = path.clone();
+            let modified = self.app.work_at(&path, move || textfile::modified(&own)).await;
+            let mut file = self.file.borrow_mut();
+            (file.modified, file.encoding) = (modified, encoding);
+        }
+        self.saved(&display_name(&path));
+        true
     }
 
-    /// The window stays with its file, whose newer version is on the server.
-    async fn save_elsewhere(&self, text: String) -> bool {
-        let dialog = gtk::FileDialog::builder().title(t("Save As…")).initial_name(self.name()).build();
-        let Some(path) = dialog.save_future(Some(&self.window)).await.ok().and_then(|f| f.path()) else { return false };
-        let (encoding, line_end) = {
-            let file = self.file.borrow();
-            (file.encoding, file.line_end)
-        };
-        let name = margib_core::names::display_name(&path);
-        match background(move || textfile::save(&path, &text, encoding, line_end)).await {
-            Ok(_) => {
-                self.view.buffer().set_modified(false);
-                self.say(&tf("Saved: {0}", &[&name]));
-                (0..2).for_each(|side| self.app.reload(side));
-                true
-            }
-            Err(e) => {
-                dialogs::info(&self.window, &name, &e.to_string());
-                false
-            }
-        }
+    fn saved(&self, name: &str) {
+        self.view.buffer().set_modified(false);
+        self.show_status();
+        self.say(&tf("Saved: {0}", &[&name]));
+        self.app.viewers.borrow().iter().for_each(|v| v.describe(""));
+        (0..2).for_each(|side| self.app.reload(side));
     }
 
     pub fn is_changed(&self) -> bool {
@@ -504,7 +497,12 @@ impl Editor {
         made[2].grab_focus();
         match receiver.await {
             Ok(true) => self.save().await,
-            Ok(false) => true,
+            Ok(false) => {
+                if let Some(draft) = self.draft.take() {
+                    draft.discard();
+                }
+                true
+            }
             Err(_) => false,
         }
     }

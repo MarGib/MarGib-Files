@@ -249,7 +249,8 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - Als de app het certificaat van een FTPS-server niet kan controleren, toont de app de vingerafdruk en vraagt ze het je. Je wachtwoord wordt pas verstuurd als je akkoord gaat.
 - SFTP logt in met een wachtwoord, een sleutel of een SSH-agent, en kent de namen uit je bestand `~/.ssh/config`. Laat het wachtwoord leeg bij een sleutel. Bij de eerste verbinding toont de app de vingerafdruk van de sleutel van de server.
 - Typ of plak een adres zoals `sftp://user@server/folder` in het padveld om het te openen. Een bladwijzer naar een server maakt zelf verbinding.
-- De editor bewaart direct op de server. Als iemand het bestand daar intussen heeft gewijzigd, vraagt de app wat er moet gebeuren.
+- Valt de verbinding weg, dan verbindt de app zelf opnieuw en gaat het kopiëren door. Via SFTP en bij Windows-shares gaat een groot bestand verder waar het stopte, via FTP begint het opnieuw. [Connect again] boven de lijst doet het meteen.
+- De editor bewaart direct op de server. Als iemand het bestand daar intussen heeft gewijzigd, vraagt de app wat er moet gebeuren. Lukt het verzenden van de wijzigingen niet, dan blijven ze op deze computer en biedt de app aan ze opnieuw te verzenden, ook na een herstart.
 - Een server heeft geen Prullenbak. Wat je daar verwijdert of vervangt, komt niet terug.
 
 # commands Opdrachtregel

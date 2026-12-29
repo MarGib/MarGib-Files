@@ -97,12 +97,14 @@
 "Comparing contents…" = "Inhoud wordt vergeleken…";
 "Comparison off." = "Vergelijking uit.";
 "Connect" = "Verbind";
+"Connect again" = "Opnieuw verbinden";
 "Connect the phone with a cable" = "Sluit de telefoon aan met een kabel";
 "Connect the phone “{0}”. This folder then opens by itself." = "Sluit de telefoon “{0}” aan. Deze map gaat dan vanzelf open.";
 "Connect to a Windows share" = "Verbind met een Windows-share";
 "Connect to a Windows Share (SMB)…" = "Verbind met Windows-share (SMB)…";
 "Connected" = "Verbonden";
 "Connecting…" = "Verbinden…";
+"Connection interrupted" = "Verbinding verbroken";
 "Continued at {0}" = "Hervat bij {0}";
 "Continue…" = "Verder…";
 "Coordinates" = "Coördinaten";
@@ -321,6 +323,7 @@
 "Large file, without colors" = "Groot bestand, zonder kleuren";
 "Larger subtitles" = "Grotere ondertitels";
 "Last 30 days" = "Laatste 30 dagen";
+"Later" = "Later";
 "Lavender" = "Lavendel";
 "Leave empty if you log in with a key." = "Laat leeg als je met een sleutel inlogt.";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
@@ -532,6 +535,7 @@
 "Save as UTF-8" = "Opslaan als UTF-8";
 "Save As…" = "Bewaren als…";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
+"Saved on the server: {0}" = "Op de server bewaard: {0}";
 "Saved: {0}" = "Bewaard: {0}";
 "Save…" = "Opslaan…";
 "Saving replaces those changes." = "Bewaren overschrijft die wijzigingen.";
@@ -555,6 +559,7 @@
 "Select one file." = "Selecteer één bestand.";
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
 "Selected: {0}" = "Geselecteerd: {0}";
+"Send" = "Versturen";
 "Sepia" = "Sepia";
 "Server:" = "Server:";
 "Servers" = "Servers";
@@ -567,6 +572,7 @@
 "Show Preview" = "Toon voorvertoning";
 "Show Sidebar" = "Toon navigatiekolom";
 "Show Spaces and Line Ends" = "Spaties en regeleinden tonen";
+"Show the file" = "Bestand tonen";
 "Show the list" = "Lijst tonen";
 "Show the report" = "Rapport tonen";
 "Show This Folder in the Other Panel" = "Toon deze map in het andere paneel";
@@ -624,6 +630,7 @@
 "The chosen folders have no such files from this time." = "De gekozen mappen hebben geen zulke bestanden uit deze periode.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
+"The connection was interrupted. Connecting again…" = "De verbinding is verbroken. Er wordt opnieuw verbonden…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "De verbinding is verbroken. Het bestand is veilig, maar heet nu misschien: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copy differs from the file on the phone." = "De kopie verschilt van het bestand op de telefoon.";
@@ -669,6 +676,7 @@
 "The program reads the files from the disk again and compares them with the phone." = "Het programma leest de bestanden opnieuw van de schijf en vergelijkt ze met de telefoon.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "De vraag komt één keer per computer. Hebt u geweigerd, koppel de kabel dan los en sluit hem weer aan.";
 "The same word: {0}" = "Hetzelfde woord: {0}";
+"The server asks for a password or a code." = "De server vraagt om een wachtwoord of een code.";
 "The server did not accept the user or the password." = "De server heeft de gebruiker of het wachtwoord niet geaccepteerd.";
 "The server does not answer. Check the address, the port and the network." = "De server antwoordt niet. Controleer het adres, de poort en het netwerk.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
@@ -718,6 +726,7 @@
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";
 "Transfers" = "Overdrachten";
+"Try again" = "Probeer opnieuw";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";
 "Ubuntu cannot play this file by itself." = "Ubuntu kan dit bestand niet zelf afspelen.";
@@ -772,6 +781,7 @@
 "You have one copy now." = "Je hebt nu één kopie.";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
+"Your version stayed on the computer: {0}" = "Jouw versie is op de computer gebleven: {0}";
 "Zoom" = "Vergroot/verklein";
 "{0}   Esc cancels" = "{0}   Esc annuleert";
 "{0} - files" = "{0} - bestanden";
@@ -788,6 +798,7 @@
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in regel {1} bestaat niet in {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” is op deze computer gewijzigd, en de wijzigingen hebben de server {1} niet bereikt.";
 "← Copy to Left Panel" = "← Kopieer naar linkerpaneel";
 "← Move to Left Panel" = "← Verplaats naar linkerpaneel";
 "← to left" = "← naar links";

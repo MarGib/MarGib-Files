@@ -97,12 +97,14 @@
 "Comparing contents…" = "Inhalte werden verglichen …";
 "Comparison off." = "Vergleich ausgeschaltet.";
 "Connect" = "Verbinden";
+"Connect again" = "Erneut verbinden";
 "Connect the phone with a cable" = "Verbinde das Telefon mit einem Kabel";
 "Connect the phone “{0}”. This folder then opens by itself." = "Schließe das Telefon „{0}“ an. Dieser Ordner öffnet sich dann von selbst.";
 "Connect to a Windows share" = "Mit Windows-Freigabe verbinden";
 "Connect to a Windows Share (SMB)…" = "Mit Windows-Freigabe verbinden (SMB) …";
 "Connected" = "Verbunden";
 "Connecting…" = "Verbindung wird hergestellt …";
+"Connection interrupted" = "Verbindung unterbrochen";
 "Continued at {0}" = "Fortgesetzt bei {0}";
 "Continue…" = "Weiter…";
 "Coordinates" = "Koordinaten";
@@ -321,6 +323,7 @@
 "Large file, without colors" = "Große Datei, ohne Farben";
 "Larger subtitles" = "Größere Untertitel";
 "Last 30 days" = "Letzte 30 Tage";
+"Later" = "Später";
 "Lavender" = "Lavendel";
 "Leave empty if you log in with a key." = "Leer lassen, wenn du dich mit einem Schlüssel anmeldest.";
 "Leave one copy in every group." = "Lass in jeder Gruppe eine Kopie übrig.";
@@ -532,6 +535,7 @@
 "Save as UTF-8" = "Als UTF-8 speichern";
 "Save As…" = "Sichern unter …";
 "Save changes to “{0}”?" = "Änderungen an „{0}“ sichern?";
+"Saved on the server: {0}" = "Auf dem Server gespeichert: {0}";
 "Saved: {0}" = "Gesichert: {0}";
 "Save…" = "Speichern …";
 "Saving replaces those changes." = "Beim Sichern werden diese Änderungen ersetzt.";
@@ -555,6 +559,7 @@
 "Select one file." = "Wähle eine Datei aus.";
 "Selected {0} ({1}) · {2}" = "Ausgewählt: {0} ({1}) · {2}";
 "Selected: {0}" = "Ausgewählt: {0}";
+"Send" = "Senden";
 "Sepia" = "Sepia";
 "Server:" = "Server:";
 "Servers" = "Server";
@@ -567,6 +572,7 @@
 "Show Preview" = "Vorschau einblenden";
 "Show Sidebar" = "Seitenleiste einblenden";
 "Show Spaces and Line Ends" = "Leerzeichen und Zeilenenden anzeigen";
+"Show the file" = "Datei zeigen";
 "Show the list" = "Liste zeigen";
 "Show the report" = "Bericht zeigen";
 "Show This Folder in the Other Panel" = "Diesen Ordner im anderen Bereich zeigen";
@@ -624,6 +630,7 @@
 "The chosen folders have no such files from this time." = "In den gewählten Ordnern gibt es keine solchen Dateien aus dieser Zeit.";
 "The computer does not fall asleep while files are being copied." = "Der Computer schläft nicht ein, solange kopiert wird.";
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
+"The connection was interrupted. Connecting again…" = "Die Verbindung wurde unterbrochen. Neuer Versuch…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "Die Verbindung ist abgebrochen. Die Datei ist sicher, heißt jetzt aber vielleicht: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen. Das macht das Synchronisieren.";
 "The copy differs from the file on the phone." = "Die Kopie unterscheidet sich von der Datei auf dem Telefon.";
@@ -669,6 +676,7 @@
 "The program reads the files from the disk again and compares them with the phone." = "Das Programm liest die Dateien noch einmal vom Laufwerk und vergleicht sie mit dem Telefon.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Die Frage kommt einmal je Computer. Wenn du abgelehnt hast, ziehe das Kabel ab und stecke es wieder ein.";
 "The same word: {0}" = "Gleiches Wort: {0}";
+"The server asks for a password or a code." = "Der Server fragt nach einem Passwort oder einem Code.";
 "The server did not accept the user or the password." = "Der Server hat den Benutzer oder das Passwort nicht akzeptiert.";
 "The server does not answer. Check the address, the port and the network." = "Der Server antwortet nicht. Prüfen Sie Adresse, Port und Netzwerk.";
 "The system could not install the new version." = "Das System konnte die neue Version nicht installieren.";
@@ -718,6 +726,7 @@
 "Toolbar icons:" = "Symbole der Symbolleiste:";
 "Tooltip delay:" = "Verzögerung für Tipps:";
 "Transfers" = "Übertragungen";
+"Try again" = "Erneut versuchen";
 "Two files would be named {0}." = "Zwei Dateien würden {0} heißen.";
 "Typing filters the list" = "Tippen filtert die Liste";
 "Ubuntu cannot play this file by itself." = "Ubuntu kann diese Datei nicht selbst abspielen.";
@@ -772,6 +781,7 @@
 "You have one copy now." = "Du hast jetzt eine Kopie.";
 "You have the newest version, {0}." = "Du hast die neueste Version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Du hast Version {0}. Ordner, Tabs, Design und Einstellungen bleiben.";
+"Your version stayed on the computer: {0}" = "Deine Version ist auf dem Computer geblieben: {0}";
 "Zoom" = "Zoomen";
 "{0}   Esc cancels" = "{0}   Esc bricht ab";
 "{0} - files" = "{0} - Dateien";
@@ -788,6 +798,7 @@
 "“{0}” already contains:" = "„{0}“ enthält bereits:";
 "“{0}” already exists." = "„{0}“ existiert bereits.";
 "“{0}” in line {1} does not exist in {2}." = "„{0}“ in Zeile {1} gibt es in {2} nicht.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "„{0}“ wurde auf diesem Computer geändert, und die Änderungen sind nicht auf dem Server {1} angekommen.";
 "← Copy to Left Panel" = "← In den linken Bereich kopieren";
 "← Move to Left Panel" = "← In den linken Bereich bewegen";
 "← to left" = "← nach links";
