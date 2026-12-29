@@ -11,7 +11,7 @@ static NSTimeInterval Now(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
 
 /// Starts a program without a terminal of its own, so nothing can ask in the one this program was started from, and as the
 /// head of a group, so that its helpers can be stopped together with it. The three ends are for input, output and errors.
-static pid_t Start(NSString *program, NSArray<NSString *> *arguments, NSDictionary<NSString *, NSString *> *surroundings, NSString *folder, BOOL hasInput, int ends[3], int *problem) {
+static pid_t Start(NSString *program, NSArray<NSString *> *arguments, NSDictionary<NSString *, NSString *> *surroundings, NSString *folder, BOOL hasInput, BOOL joins, int ends[3], int *problem) {
     int pipes[3][2] = { { -1, -1 }, { -1, -1 }, { -1, -1 } };
     for (int i = hasInput ? 0 : 1; i < 3; i++) if (pipe(pipes[i])) *problem = errno;
     for (int i = 0; i < 6; i++) if (pipes[i / 2][i % 2] >= 0) fcntl(pipes[i / 2][i % 2], F_SETFD, FD_CLOEXEC);
@@ -33,7 +33,7 @@ static pid_t Start(NSString *program, NSArray<NSString *> *arguments, NSDictiona
     if (hasInput) posix_spawn_file_actions_adddup2(&actions, pipes[0][0], 0);
     else posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
     posix_spawn_file_actions_adddup2(&actions, pipes[1][1], 1);
-    posix_spawn_file_actions_adddup2(&actions, pipes[2][1], 2);
+    posix_spawn_file_actions_adddup2(&actions, pipes[joins ? 1 : 2][1], 2);
     char **argv = calloc(arguments.count + 2, sizeof *argv), **envp = calloc(surroundings.count + 1, sizeof *envp);
     argv[0] = strdup(program.fileSystemRepresentation);
     for (NSUInteger i = 0; i < arguments.count; i++) argv[i + 1] = strdup(arguments[i].UTF8String);
@@ -196,10 +196,10 @@ static NSString *tooOld;
 /// Only for the question whether a repository can be trusted.
 - (MGGitAnswer *)runUnchecked:(NSError **)error {
     // A colon divides the folders that Git may not enter, so there it is asked where it would work.
-    if (MGHas(_folder.stringByDeletingLastPathComponent, @":")) {
+    if (MGHas((_top ?: _folder).stringByDeletingLastPathComponent, @":")) {
         MGGitAnswer *top = [self start:_git.program.path arguments:[self line:@[@"rev-parse", @"--show-toplevel"]] error:error];
         if (!top) return nil;
-        if (top.code || ![(MGBefore(MGUTF8(top.output), @"\n") ?: @"") isEqualToString:_folder]) {
+        if (top.code || ![(MGBefore(MGUTF8(top.output), @"\n") ?: @"") isEqualToString:_top ?: _folder]) {
             if (error) *error = top.problem;
             return nil;
         }
@@ -212,9 +212,9 @@ static NSString *tooOld;
     NSMutableData *input = [NSMutableData dataWithData:_input ?: NSData.data];
     for (NSString *name in _names) { const char *text = name.UTF8String; [input appendBytes:text length:strlen(text) + 1]; }
     int ends[3], problem = 0;
-    NSMutableDictionary *surroundings = Surroundings(program, _folder, _changes);
+    NSMutableDictionary *surroundings = Surroundings(program, _top ?: _folder, _changes);
     [surroundings addEntriesFromDictionary:_surroundings];
-    pid_t pid = Start(program, arguments, surroundings, _folder, _names || _input, ends, &problem);
+    pid_t pid = Start(program, arguments, surroundings, _folder, _names || _input, _joinsErrors, ends, &problem);
     if (problem) { if (error) *error = MGPosixError(problem, program); return nil; }
 
     MGGitAnswer *answer = [MGGitAnswer new];

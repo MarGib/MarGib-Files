@@ -261,10 +261,8 @@ static NSString *Escaped(NSString *line) {
     NSString *own = branch ? _remoteOf[branch] : nil;
     return own && _first[own] ? own : _first[@"origin"] ? @"origin" : _names.firstObject;
 }
-- (MGGitAddress *)addressFor:(NSString *)branch {
-    NSString *remote = [self remoteFor:branch];
-    return [MGGitAddress address:remote ? _first[remote] : nil];
-}
+- (MGGitAddress *)addressOfRemote:(NSString *)remote { return [MGGitAddress address:remote ? _first[remote] : nil]; }
+- (MGGitAddress *)addressFor:(NSString *)branch { return [self addressOfRemote:[self remoteFor:branch]]; }
 - (BOOL)upstreamOf:(NSString *)branch remote:(NSString **)remote name:(NSString **)name {
     NSString *own = branch ? _remoteOf[branch] : nil, *there = own && _first[own] ? MGAfter(_mergeOf[branch], @"refs/heads/") : nil;
     if (!there) return NO;

@@ -893,6 +893,7 @@ static void TestGitStop(void) {
 
 #include "GitDaily.inc"
 #include "GitJoin.inc"
+#include "GitTyped.inc"
 
 static void TestGit(void) {
     gitScript = [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:@"Tests/git-alone.sh"];
@@ -900,5 +901,6 @@ static void TestGit(void) {
     if (![MGGitProgram at:gitScript]) { printf("skipped: work with repositories needs Git\n"); return; }
     TestGitPlaces(); TestGitTrust(); TestGitHooks(); TestGitNames(); TestGitCommit(); TestGitDiff(); TestGitRestore(); TestGitBranches(); TestGitManyInTheWay(); TestGitPast(); TestGitServer(); TestGitStop();
     TestGitJoin();
+    TestGitTyped();
     TestGitDaily();
 }

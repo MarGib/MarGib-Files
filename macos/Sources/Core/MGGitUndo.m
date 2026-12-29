@@ -54,11 +54,16 @@ static NSArray<NSString *> *Names(void) { return MGWords(@"commit amend pull mer
 - (BOOL)movesFiles { return _what >= MGGitDidPull && _what <= MGGitDidMove; }
 @end
 
+NSDictionary<NSString *, NSString *> *MGGitOwnName(void) {
+    return @{ @"GIT_AUTHOR_NAME": @"MarGib Files", @"GIT_AUTHOR_EMAIL": @"margib-files@localhost", @"GIT_COMMITTER_NAME": @"MarGib Files", @"GIT_COMMITTER_EMAIL": @"margib-files@localhost" };
+}
+
 @implementation MGGit (Undo)
 
 /// The last entry; "" for none.
 - (NSString *)chain:(NSError **)error { return [self targetOf:Chain error:error]; }
 
+/// A commit without files that keeps others alive.
 - (NSString *)write:(NSData *)words parents:(NSArray<NSString *> *)parents error:(NSError **)error {
     NSData *tree = [[self act:MGWords(@"hash-object -t tree -w --stdin")] run:error];
     if (!tree) return nil;
@@ -66,8 +71,7 @@ static NSArray<NSString *> *Names(void) { return MGWords(@"commit amend pull mer
     for (NSString *parent in [NSOrderedSet orderedSetWithArray:parents]) [command addObjectsFromArray:@[@"-p", parent]];
     MGGitCall *call = [self act:command];
     call.input = words;
-    // The name of the user belongs to the work of the user.
-    call.surroundings = @{ @"GIT_AUTHOR_NAME": @"MarGib Files", @"GIT_AUTHOR_EMAIL": @"margib-files@localhost", @"GIT_COMMITTER_NAME": @"MarGib Files", @"GIT_COMMITTER_EMAIL": @"margib-files@localhost" };
+    call.surroundings = MGGitOwnName();
     NSData *name = [call run:error];
     return name ? MGTrimmed(MGUTF8(name)) : nil;
 }
@@ -102,6 +106,23 @@ static NSArray<NSString *> *Names(void) { return MGWords(@"commit amend pull mer
     if ([after isEqualToString:before] && !copy && (done || !self.place.unfinished)) [self moveChain:earlier from:point.identifier error:nil];
     else if (done) [self end:point after:after error:nil];
     return done;
+}
+
+- (int)recordTyped:(NSString *)reference before:(NSString *)before copy:(NSString *)copy error:(NSError **)error by:(int (^)(void))work ending:(BOOL (^)(NSString **after, NSString **kept, NSString **more))ending {
+    NSString *last = [self chain:error], *earlier = last.length ? last : last ? [self beginning:error] : nil;
+    if (!earlier) return -1;
+    MGGitPoint *point = [MGGitPoint new];
+    point.what = MGGitDidTyped; point.reference = reference; point.before = before; point.kept = copy; point.more = @""; point.earlier = earlier;
+    point.time = time(NULL);
+    if (![self add:point error:error] || ![self moveChain:point.identifier from:last error:error]) return -1;
+    int code = work();
+    // Whatever the command has said, something may have changed.
+    NSString *after = nil, *kept = copy, *more = @"", *identifier = point.identifier;
+    if (!ending(&after, &kept, &more)) return code;
+    if (!after) { [self moveChain:earlier from:identifier error:nil]; return code; }
+    point.kept = kept; point.more = more;
+    [self end:point after:after error:nil];
+    return code;
 }
 
 - (BOOL)end:(MGGitPoint *)point after:(NSString *)after error:(NSError **)error {
@@ -164,6 +185,7 @@ static NSArray<NSString *> *Names(void) { return MGWords(@"commit amend pull mer
 
 - (MGGitWayBack)wayBack:(MGGitPoint *)point error:(NSError **)error {
     if (point.what == MGGitDidDropShelved) return MGGitWayFree;
+    if (point.what == MGGitDidTyped && point.after) return [self wayBeforeTyped:point error:error];
     NSString *branch = self.branch, *now = [self targetOf:point.reference error:error];
     if (!now) return MGGitWayUnknown;
     BOOL isHere = [point.reference isEqualToString:branch.length ? [@"refs/heads/" stringByAppendingString:branch] : @"HEAD"];
@@ -207,6 +229,7 @@ static NSArray<NSString *> *Names(void) { return MGWords(@"commit amend pull mer
                     && [[self act:@[@"config", @"--local", [NSString stringWithFormat:@"branch.%@.merge", name], branch]] run:error];
             break;
         }
+        case MGGitDidTyped: done = point.after ? [self goBeforeTyped:point error:error] : [[self act:@[@"reset", @"--quiet", @"--keep", point.before, @"--"]] run:error] != nil; break;
         case MGGitDidDropShelved: done = point.kept && [[self act:@[@"stash", @"store", @"--quiet", @"-m", point.more, point.kept]] run:error]; break;
         // Keeps changes that are not recorded, or refuses and touches nothing.
         default: done = [[self act:@[@"reset", @"--quiet", @"--keep", point.before, @"--"]] run:error] != nil;

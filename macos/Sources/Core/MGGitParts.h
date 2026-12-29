@@ -74,6 +74,8 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 /// program cannot send Git to another repository.
 @interface MGGitCall : NSObject
 @property NSString *folder;
+/// Of the repository, when `folder` is one inside of it.
+@property NSString *top;
 @property NSArray<NSString *> *arguments;
 /// Goes to the input, where any number of paths fits.
 @property NSArray<NSString *> *names;
@@ -89,6 +91,8 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property (copy) MGGitProgress progress;
 /// Takes the output piece by piece, instead of keeping it. Git waits as long as this does.
 @property (copy) void (^received)(const char *bytes, NSUInteger length);
+/// Errors come the same way, in the order in which everything was written.
+@property BOOL joinsErrors;
 /// What Git has printed. Anything but success is an error.
 - (NSData *)run:(NSError **)error;
 /// For commands that say something with their code.
@@ -115,6 +119,7 @@ extern NSString *const MGGitLogFormat;
 - (MGGitSent)send:(NSArray<NSString *> *)what stop:(MGGitStop)stop progress:(MGGitProgress)progress error:(NSError **)error;
 @end
 
+@class MGGitPoint;
 @interface MGGit (Halfway)
 /// The folder of this program inside of the one of Git.
 - (NSString *)ownFolder:(NSError **)error;
@@ -122,6 +127,9 @@ extern NSString *const MGGitLogFormat;
 - (BOOL)finishShelf:(NSError **)error;
 /// Takes away everything that came from the entry. Its files had no other changes, or Git would have refused.
 - (BOOL)abortShelf:(NSError **)error;
+/// The operation of this program that is still open, and what has to be done when it is over.
+@property (readonly) MGGitPoint *openPoint;
+- (NSInteger)afterAll:(MGGitPoint *)point;
 - (NSArray<MGGitCommit *> *)log:(NSArray<NSString *> *)what error:(NSError **)error;
 @end
 
@@ -135,6 +143,18 @@ extern NSString *const MGGitLogFormat;
 - (int64_t)sizeOf:(NSString *)path in:(NSString *)version;
 @end
 
+@interface MGGit (Typing)
+/// Whether a typed command can be taken back, and how it is.
+- (NSInteger)wayBeforeTyped:(MGGitPoint *)point error:(NSError **)error;
+- (BOOL)goBeforeTyped:(MGGitPoint *)point error:(NSError **)error;
+@end
+@interface MGGit (Chain)
+/// What a typed command changes is known only at its end: `ending` tells it, and leaves `after` empty when there is nothing to
+/// go back to. Returns the code of `work`, or -1 when nothing was run.
+- (int)recordTyped:(NSString *)reference before:(NSString *)before copy:(NSString *)copy error:(NSError **)error by:(int (^)(void))work ending:(BOOL (^)(NSString **after, NSString **kept, NSString **more))ending;
+- (NSString *)write:(NSData *)words parents:(NSArray<NSString *> *)parents error:(NSError **)error;
+@end
+
 @interface MGGit (Calls)
 /// A command that gets these paths through its input.
 - (MGGitCall *)act:(NSString *)command on:(NSArray<NSString *> *)paths;
@@ -144,6 +164,9 @@ extern NSString *const MGGitLogFormat;
 
 /// Options that keep Git from running programs for a comparison.
 extern NSString *const MGGitDiffOptions;
+
+/// What this program records for itself has its name, because the name of the user belongs to the work of the user.
+NSDictionary<NSString *, NSString *> *MGGitOwnName(void);
 
 /// The words of a line of options.
 NSArray<NSString *> *MGWords(NSString *text);

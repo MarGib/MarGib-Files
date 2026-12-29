@@ -59,6 +59,7 @@ typedef NS_ENUM(NSInteger, MGGitServer) { MGGitServerNone, MGGitServerGitHub, MG
 /// The remote that belongs to a branch, then "origin", then the first.
 - (NSString *)remoteFor:(NSString *)branch;
 - (MGGitAddress *)addressFor:(NSString *)branch;
+- (MGGitAddress *)addressOfRemote:(NSString *)remote;
 /// The branch of the server that a branch follows; NO for none.
 - (BOOL)upstreamOf:(NSString *)branch remote:(NSString **)remote name:(NSString **)name;
 @end
