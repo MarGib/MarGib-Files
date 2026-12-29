@@ -17,6 +17,8 @@ typedef NS_ENUM(NSInteger, MGGitAsk) { MGGitAskServer, MGGitGet, MGGitSend };
 + (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *result))then;
 /// `again` is what failed; it is done once more when the user has removed the cause.
 + (void)explain:(NSError *)error of:(MGGitRepo *)repo in:(NSWindow *)window again:(MGBlock)again;
+/// The same for a repository that is not here yet.
++ (void)explain:(NSError *)error clone:(NSString *)address in:(NSWindow *)window again:(MGBlock)again;
 + (void)switchTo:(MGGitBranch *)branch of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;
 /// Here, or where `commit` is; `place` is how that is called.
 + (void)newBranchAt:(NSString *)commit called:(NSString *)place of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;

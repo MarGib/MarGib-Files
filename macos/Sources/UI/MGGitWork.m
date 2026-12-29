@@ -96,6 +96,18 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
     }
 }
 
++ (void)explain:(NSError *)error clone:(NSString *)address in:(NSWindow *)window again:(MGBlock)again {
+    BOOL login = [error.domain isEqualToString:MGGitDomain] && error.code == MGGitLogin, key = [error.domain isEqualToString:MGGitDomain] && error.code == MGGitServerKey;
+    if (!address || (!login && !key)) { [self explain:error of:nil in:window again:again]; return; }
+    MGGitAddress *server = [MGGitAddress address:address];
+    // gh signs in over https only. For ssh it is the key that is missing.
+    if (login && server.kind == MGGitServerGitHub && [address hasPrefix:@"https:"]) { [self signInFor:nil in:window error:error again:again]; return; }
+    NSString *command = [@"git ls-remote " stringByAppendingString:[MGProcess quote:address]];
+    Say(window, error, login ? [NSString stringWithFormat:L(@"The server %@ did not let Git in."), server.name] : L(@"The key of this server is not known yet."),
+        [NSString stringWithFormat:@"%@\n\n%@", L(@"Try it once in Terminal, where Git can ask you:"), command],
+        @[@[L(@"Copy the Command"), ^{ MGCopyText(command); }], @[L(@"Terminal"), ^{ [self terminalIn:NSHomeDirectory()]; }]]);
+}
+
 #pragma mark Commands
 
 + (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then {

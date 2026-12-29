@@ -687,7 +687,73 @@ static void TestGitBlame(void) {
     CHECK([MGGitBlame parse:[NSData data]].count == 0 && [MGGitBlame parse:[@"\tx\n\n\n000 1" dataUsingEncoding:NSUTF8StringEncoding]].count == 1);
 }
 
+static void TestGitClone(void) {
+    MGGitWrong wrong;
+    for (NSString *good in @[@"https://github.com/a/b.git", @"https://me@example.com/b", @"ssh://git@host:22/a/b", @"git@github.com:a/b.git"]) { EQUAL([MGGitClone address:good wrong:&wrong], good); CHECK(!wrong); }
+    EQUAL([MGGitClone address:@" git clone 'https://github.com/a/b' \n" wrong:NULL], @"https://github.com/a/b");
+    for (NSString *bad in @[@"", @"ext::sh -c touch", @"--upload-pack=x", @"-u", @"file:///etc", @"/tmp/x", @"http://a/b", @"git://a/b", @"https://a", @"https://-x/b", @"me@-oProxy:b", @"a:b", @"https://a/b c", @"fd::17/foo", @"https://a/x::y", @"@h:x", @"https:///x"])
+        CHECK(![MGGitClone address:bad wrong:&wrong] && wrong == MGGitNoAddress, @"%@", bad);
+    for (NSString *open in @[@"https://me:secret@example.com/b", [NSString stringWithFormat:@"https://ghp_%@@github.com/a/b", [@"" stringByPaddingToLength:36 withString:@"a1B2" startingAtIndex:0]]])
+        CHECK(![MGGitClone address:open wrong:&wrong] && wrong == MGGitHasPassword, @"%@", open);
+    EQUAL([MGGitClone nameOf:@"https://github.com/a/b.git/"], @"b");
+    EQUAL([MGGitClone nameOf:@"git@h:b.git"], @"b");
+    EQUAL([MGGitClone nameOf:@"https://h/a/.."], @"");
+    CHECK([MGGitClone isLikely:@"https://github.com/a/b"] && [MGGitClone isLikely:@"git@h:b"] && ![MGGitClone isLikely:@"https://github.com/a/b/issues"] && ![MGGitClone isLikely:@"https://example.com/a/b"] && ![MGGitClone isLikely:nil]);
+
+    // A server on this Mac: a program called ssh that starts what Git asks for right here.
+    NSString *source = Repository(@"git/clone/source").place.root, *tools = P(@"git/clone/tools"), *path = NSProcessInfo.processInfo.environment[@"PATH"];
+    MGGitProgram *program = MGGitProgram.find;
+    Write(@"git/clone/tools/ssh", [NSString stringWithFormat:@"#!/bin/sh\nfor last; do :; done\ncase \"$*\" in *denied*) echo 'me@denied: Permission denied (publickey).' >&2; exit 255;; *slow*) exec sleep 20;; esac\neval \"exec %@/$last\"\n", program.path.stringByDeletingLastPathComponent]);
+    chmod(P(@"git/clone/tools/ssh").fileSystemRepresentation, 0755);
+    setenv("PATH", [NSString stringWithFormat:@"%@:%@", tools, path].UTF8String, 1);
+    NSString *to = P(@"git/clone/new: ż");
+    NSError *error;
+    __block NSUInteger steps = 0;
+    __block NSError *failure;
+    BOOL (^get)(NSString *, MGGitStop) = ^BOOL(NSString *address, MGGitStop stop) {
+        NSError *e;
+        BOOL done = [MGGitClone clone:address to:to program:program stop:stop progress:^(MGGitStep step, int percent) { steps++; } error:&e];
+        failure = e;
+        return done;
+    };
+    CHECK(get([@"me@test:" stringByAppendingString:source], nil), @"%@", failure.gitDetails);
+    CHECK(steps > 0);
+    EQUAL([MGGitPlace find:to].root.stringByStandardizingPath.precomposedStringWithCanonicalMapping, to.stringByStandardizingPath.precomposedStringWithCanonicalMapping);
+    EQUAL(Sh(@"git/clone/new: ż", @"rev-parse HEAD"), Sh(@"git/clone/source", @"rev-parse HEAD"));
+    // What is there stays as it is.
+    CHECK(!get([@"me@test:" stringByAppendingString:source], nil) && [MGGitPlace find:to]);
+    [NSFileManager.defaultManager removeItemAtPath:to error:nil];
+    // When it does not work out nothing is left.
+    CHECK(!get(@"me@denied:/x", nil) && failure.code == MGGitLogin && ![MGFileOps exists:to], @"%@", failure);
+    CHECK(!get(source, nil) && ![MGFileOps exists:to]);   // a folder of this Mac is no server
+    CHECK(!get(@"ext::touch %GMARK", nil) && ![MGFileOps exists:to]);
+    CFAbsoluteTime begun = CFAbsoluteTimeGetCurrent();
+    CHECK(!get(@"me@slow:/x", ^BOOL { return CFAbsoluteTimeGetCurrent() - begun > 0.3; }) && failure.code == MGGitCancelled && ![MGFileOps exists:to]);
+    CHECK(CFAbsoluteTimeGetCurrent() - begun < 6);
+
+    // Submodules are not brought by themselves, and only from servers.
+    Sh(@"git/clone/source", [NSString stringWithFormat:@"-c protocol.file.allow=always submodule --quiet add me@test:%@ inside", Repository(@"git/clone/part").place.root]);
+    Sh(@"git/clone/source", @"commit -qm Parts");
+    CHECK(get([@"me@test:" stringByAppendingString:source], nil), @"%@", failure.gitDetails);
+    MGGit *git = [[MGGit alloc] initWithPlace:[MGGitPlace find:to] program:program trust:MGGitTrust.shared];
+    CHECK(git.hasSubmodules && ![[NSFileManager.defaultManager contentsOfDirectoryAtPath:[to stringByAppendingPathComponent:@"inside"] error:nil] count]);
+    CHECK([git getSubmodules:nil progress:nil error:&error], @"%@", error.gitDetails);
+    CHECK([[NSFileManager.defaultManager contentsOfDirectoryAtPath:[to stringByAppendingPathComponent:@"inside"] error:nil] count] > 1);
+    setenv("PATH", path.UTF8String, 1);
+
+    // A new one, with the files that are there.
+    Write(@"git/clone/begun: ż/file", @"mine");
+    NSString *folder = P(@"git/clone/begun: ż"), *taken;
+    CHECK([MGGitClone create:folder program:program taken:&taken error:&error] && !taken, @"%@", error.gitDetails);
+    BOOL detached;
+    EQUAL([[MGGitPlace find:folder] head:&detached], @"main");
+    EQUAL(Read(@"git/clone/begun: ż/file"), @"mine");
+    CHECK(![MGGitClone create:folder program:program taken:&taken error:&error] && [taken isEqualToString:[MGGitPlace find:folder].root]);
+    CHECK(![[[MGGit alloc] initWithPlace:[MGGitPlace find:folder] program:program trust:MGGitTrust.shared] hasSubmodules]);
+}
+
 static void TestGitDaily(void) {
+    TestGitClone();
     TestGitFind();
     TestGitBlame();
     TestGitProjects();

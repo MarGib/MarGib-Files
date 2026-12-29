@@ -128,6 +128,7 @@ static void TestGitHistory(void);
 static void TestGitProjects(NSString *blog);
 static void TestGitFind(NSString *shop);
 static void TestGitPeople(NSString *shop);
+static void TestGitBegin(NSString *shop);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -307,6 +308,7 @@ static void TestGit(void) {
     UNTIL(app.left.repo && Row(app.left, @"about.html")->sign);
     TestGitHistory();
     TestGitFind(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
+    TestGitBegin(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitPeople(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitProjects(blog);
     [app.left go:left];
@@ -391,6 +393,92 @@ static void TestGitFind(NSString *shop) {
     UNTIL(Sheet());
     CHECK(!ButtonIn(Sheet(), @"Only files kept in Git") && !ButtonIn(Sheet(), @"Choose…"));
     Press(@"Close");
+}
+
+/// Cloning, and beginning a repository.
+static void TestGitBegin(NSString *shop) {
+    NSString *folder = P(NSHomeDirectory(), @"Clones"), *tools = P(NSHomeDirectory(), @"CloneTools"), *path = NSProcessInfo.processInfo.environment[@"PATH"];
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    Put(tools, @"ssh", [NSString stringWithFormat:@"#!/bin/sh\nfor last; do :; done\ncase \"$*\" in *denied*) echo 'Permission denied (publickey).' >&2; exit 255;; esac\neval \"exec %@/$last\"\n", MGGitProgram.find.path.stringByDeletingLastPathComponent]);
+    chmod(P(tools, @"ssh").fileSystemRepresentation, 0755);
+    setenv("PATH", [NSString stringWithFormat:@"%@:%@", tools, path].UTF8String, 1);
+    NSArray<NSTextField *> *(^fields)(void) = ^{
+        NSMutableArray *all = [NSMutableArray array];
+        Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class] && ((NSTextField *)v).bezeled) [all addObject:v]; return NO; });
+        return all;
+    };
+    void (^type)(NSUInteger, NSString *) = ^(NSUInteger i, NSString *text) { fields()[i].stringValue = text; [fields()[i].delegate controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:fields()[i]]]; };
+    // Beside the repository of the panel, not inside of it.
+    [app.left go:shop];
+    UNTIL(app.left.repo && Row(app.left, @"index.html"));
+    [app.left focusList];
+    Send(@"cloneRepository:");
+    UNTIL(Sheet());
+    CHECK([fields()[1].stringValue.stringByExpandingTildeInPath.lastPathComponent isEqualToString:@"Past"]);
+    Press(@"Cancel");
+    UNTIL(!Sheet());
+    [app.left go:folder];
+    UNTIL([app.left.path isEqualToString:folder] && !app.left.repo);
+    Send(@"cloneRepository:");
+    UNTIL(Sheet());
+    CHECK(fields().count == 3 && [fields()[1].stringValue.stringByExpandingTildeInPath isEqualToString:folder]);
+    CheckFits(Sheet().contentView, @"cloning");
+    // What cannot work is said in the window.
+    Press(@"Clone");
+    CHECK(Holds(Sheet().contentView, @"https:// or ssh://"));
+    type(0, @"https://me:secret@example.com/x");
+    Press(@"Clone");
+    CHECK(Holds(Sheet().contentView, @"Take the password out"));
+    CheckFits(Sheet().contentView, @"cloning, with a long message");
+    // The name follows the address, until there is another one.
+    type(0, @"https://github.com/alex/shop.git");
+    CHECK([fields()[2].stringValue isEqualToString:@"shop"] && !Holds(Sheet().contentView, @"Take the password out"));
+    ShotOf(Sheet(), @"git-clone");
+    fields()[2].stringValue = @"";
+    Press(@"Clone");
+    CHECK(Holds(Sheet().contentView, @"Enter a name."));
+    fields()[2].stringValue = @"my shop";
+    type(0, [@"git clone me@test:" stringByAppendingString:shop]);
+    CHECK([fields()[2].stringValue isEqualToString:@"my shop"]);
+    Press(@"Clone");
+    UNTIL([app.left.path.lastPathComponent isEqualToString:@"my shop"] && Row(app.left, @"index.html") && app.left.repo);
+    CHECK(!Sheet());
+    // Its name is taken now.
+    [app.left go:folder];
+    UNTIL([app.left.path isEqualToString:folder] && Row(app.left, @"my shop"));
+    Send(@"cloneRepository:");
+    UNTIL(Sheet());
+    type(0, [@"me@test:" stringByAppendingString:shop]);
+    fields()[2].stringValue = @"my shop";
+    Press(@"Clone");
+    CHECK(Holds(Sheet().contentView, @"already exists"));
+    // The server says no: nothing is left, and the command for Terminal is there.
+    type(0, @"me@denied:x/other.git");
+    fields()[2].stringValue = @"other";
+    Press(@"Clone");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"git ls-remote"));
+    CHECK(![MGFileOps exists:P(folder, @"other")]);
+    Press(@"Close");
+    UNTIL(!Sheet());
+    // A new one, where files are already.
+    Put(folder, @"notes/a.txt", @"a");
+    [app.left go:P(folder, @"notes")];
+    UNTIL([app.left.path.lastPathComponent isEqualToString:@"notes"] && Row(app.left, @"a.txt"));
+    Send(@"cloneRepository:");
+    UNTIL(Sheet());
+    Press(@"Create Here");
+    UNTIL(app.left.repo && [app.left.repo.branch isEqualToString:@"main"]);
+    CHECK(Row(app.left, @"a.txt"));
+    Send(@"cloneRepository:");
+    UNTIL(Sheet());
+    type(1, P(folder, @"notes"));
+    Press(@"Create Here");
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"already belongs"));
+    Press(@"OK");
+    UNTIL(!Sheet());
+    setenv("PATH", path.UTF8String, 1);
+    [app.left go:shop];
+    UNTIL(app.left.repo && Row(app.left, @"index.html"));
 }
 
 /// Who wrote the lines, in the window of a text.
