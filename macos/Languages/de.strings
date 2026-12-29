@@ -1347,7 +1347,7 @@
 "This commit joins two branches, so it cannot be corrected here." = "Dieser Commit verbindet zwei Branches und kann hier nicht korrigiert werden.";
 "May hold passwords or keys" = "Enthält vielleicht Passwörter oder Schlüssel";
 "Holds something that looks like a key" = "Enthält etwas, das wie ein Schlüssel aussieht";
-"Large file, %@. GitHub takes up to 100 MB." = "Große Datei, %@. GitHub nimmt bis zu 100 MB an.";
+"Large file, %@. GitHub takes up to 100 MB." = "Große Datei, %@. GitHub erlaubt 100 MB.";
 "Ignore All %@" = "Alle %@ ignorieren";
 "Added to .gitignore: %@" = "Zu .gitignore hinzugefügt: %@";
 "Correct Commit (%lu)" = "Commit korrigieren (%lu)";

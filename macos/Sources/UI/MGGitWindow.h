@@ -31,6 +31,7 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory, MGG
 @property (readonly) NSArray<MGGitBranch *> *references;
 @property (readonly) BOOL isBusy;
 - (void)switchTo:(MGGitBranch *)branch;
+- (void)sayDone:(NSString *)text;
 /// Takes the last operation back.
 - (void)undo;
 /// Goes to the search of branches, wherever it is now.

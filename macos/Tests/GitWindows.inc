@@ -523,7 +523,7 @@ static void TestGitDaily(void) {
     NSUInteger at = row(@"access.txt");
     NSRect r = [list.table rectOfRow:at];
     CHECK(!list.touched(at, NSMakePoint(60, 5), r.size));
-    CHECK(list.touched(at, NSMakePoint(r.size.width - 20, r.size.height - 8), r.size));
+    CHECK(list.touched(at, NSMakePoint(r.size.width - 20, 12), r.size));
     UNTIL(row(@"access.txt") < 0 && row(@".gitignore") >= 0);
     CHECK([[NSString stringWithContentsOfFile:P(folder, @".gitignore") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"/access.txt\n"]);
     NSMenu *menu = list.menuFor(row(@"debug.log"));
@@ -779,6 +779,12 @@ static void TestGitProjects(NSString *blog) {
     CHECK(cell(@"number 6") && !cell(@"number 7") && cell(@"More…"));
     for (MGProjectRow *r in Sidebar().projects.copy) if (r.run) r.run();
     CHECK(cell(@"number 8") && cell(@"Fewer"));
+    // Fifty of them cost the window nothing that could be felt.
+    for (int i = 9; i < 50; i++) [MGProjects.shared add:[NSString stringWithFormat:@"/nowhere/number %d", i]];
+    double took = Milliseconds(^{ [NSNotificationCenter.defaultCenter postNotificationName:MGProjectsChanged object:MGProjects.shared]; });
+    printf("fifty projects shown in %.1f ms\n", took);
+    CHECK(took < 30);
+    for (int i = 9; i < 50; i++) [MGProjects.shared remove:[NSString stringWithFormat:@"/nowhere/number %d", i]];
     for (int i = 0; i < 9; i++) [MGProjects.shared remove:[NSString stringWithFormat:@"/nowhere/number %d", i]];
     CHECK(!cell(@"Fewer"));
     // Without Git there are none; the list stays.
@@ -993,6 +999,37 @@ static void TestGitWords(NSString *code) {
             ShotOf(w, [NSString stringWithFormat:@"%@-git-%@-%@", code, page ? @"history" : @"changes", width]);
         }
     }
+    // Warnings, a long description, and what waits aside
+    Put(app.left.path, @"later.txt", @"1");
+    GitIn(app.left.path, @"stash push -q -u -m Later -- later.txt");
+    Put(app.left.path, @"access.txt", [@"AKIA" stringByAppendingString:@"ABCDEFGHIJKLMNOP\n"]);
+    Put(app.left.path, @"server.pem", @"1");
+    [NSFileManager.defaultManager createFileAtPath:P(app.left.path, @"film.mov") contents:nil attributes:nil];
+    truncate(P(app.left.path, @"film.mov").fileSystemRepresentation, 120 * 1000 * 1000);
+    git.page = MGGitPageChanges;
+    UNTIL(git.changes.list.count == 9 && git.shelved.count == 1);
+    [message insertText:[@"" stringByPaddingToLength:75 withString:@"long " startingAtIndex:0] replacementRange:NSMakeRange(0, message.string.length)];
+    for (NSNumber *width in @[@900, @1240]) {
+        [w setContentSize:NSMakeSize(width.doubleValue, width.intValue == 900 ? 560 : 760)];
+        for (MGGitSheet page = MGGitPageChanges; page <= MGGitPageAside; page += 2) {
+            git.page = page;
+            UNTIL(page == MGGitPageChanges || git.aside.files.count == 1);
+            [git sayDone:L(@"The commit is corrected.")];
+            [w layoutIfNeeded];
+            CheckFits(w.contentView, [NSString stringWithFormat:@"%@, Git, %@, %@ wide", code, page ? @"put aside" : @"warnings", width]);
+            ShotOf(w, [NSString stringWithFormat:@"%@-git-%@-%@", code, page ? @"aside" : @"warnings", width]);
+        }
+    }
+    git.page = MGGitPageChanges;
+    [(NSButton *)Find(git.changes.center, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:L(@"Put Aside")]; }) performClick:nil];
+    UNTIL(w.attachedSheet != nil);
+    CheckFits(w.attachedSheet.contentView, [code stringByAppendingString:@", putting aside"]);
+    ShotOf(w.attachedSheet, [code stringByAppendingString:@"-git-put-aside"]);
+    [ButtonIn(w.attachedSheet, L(@"Cancel")) performClick:nil];
+    UNTIL(!w.attachedSheet);
+    for (NSString *name in @[@"access.txt", @"server.pem", @"film.mov"]) [NSFileManager.defaultManager removeItemAtPath:P(app.left.path, name) error:nil];
+    GitIn(app.left.path, @"stash drop -q");
+    UNTIL(git.changes.list.count == 6 && !git.shelved.count);
     [MGGitCompare open:repo from:MGGitVersion.last to:MGGitVersion.disk paths:nil file:@"index.html"];
     UNTIL(MGGitCompare.current.diff.added == 3);
     NSWindow *differences = MGGitCompare.current.window;

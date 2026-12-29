@@ -197,12 +197,13 @@
     if (warning) r.size.height = MGTheme.rowHeight;
     MGGitTick(NSMakeRect(r.origin.x + 3, floor(NSMidY(r) - Box / 2), Box, Box), self.repo.parts[_files[row].path] ? NSControlStateValueMixed : [self isTicked:row], how.letters);
     BOOL prepared = !warning && _files[row].isPartlyPrepared;
-    how.frame = NSMakeRect(r.origin.x + 27, r.origin.y, r.size.width - 27 - (prepared ? 20 : 0), r.size.height);
+    NSRect button = [self ignoreIn:whole row:row];
+    how.frame = NSMakeRect(r.origin.x + 27, r.origin.y, (warning ? NSMinX(button) - 8 - r.origin.x : r.size.width - (prepared ? 20 : 0)) - 27, r.size.height);
     MGGitFile(_files[row], how);
     NSColor *tone = how.letters ?: [theme ink:theme.warn];
     if (prepared) MGGitSymbol(@"exclamationmark.triangle", NSMakeRect(NSMaxX(r) - 14, r.origin.y, 14, r.size.height), 11, tone);
     if (!warning) return;
-    NSRect button = [self ignoreIn:whole row:row], line = NSMakeRect(r.origin.x + 27, button.origin.y, NSMinX(button) - r.origin.x - 27 - 8, button.size.height);
+    NSRect line = NSMakeRect(r.origin.x + 27, NSMaxY(r) - 2, r.size.width - 27, NSMaxY(whole) - NSMaxY(r) - 2);
     MGGitSymbol(@"exclamationmark.triangle", NSMakeRect(line.origin.x - 1, line.origin.y, 14, line.size.height), 10, tone);
     MGGitCut(warning, NSMakeRect(line.origin.x + 19, line.origin.y, line.size.width - 19, line.size.height), MGTheme.digits, tone, NSLineBreakByTruncatingTail);
     NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(button, 0.5, 0.5) xRadius:5 yRadius:5];
@@ -222,11 +223,11 @@
         default: return nil;
     }
 }
-/// The button in the second line of a row.
+/// The button at the end of a row with a warning.
 - (NSRect)ignoreIn:(NSRect)r row:(NSUInteger)row {
     if (![self warningOf:row]) return NSZeroRect;
-    CGFloat wide = ceil([L(@"Ignore") sizeWithAttributes:@{ NSFontAttributeName: MGTheme.digits }].width) + 16, high = MIN(18, r.size.height - MGTheme.rowHeight);
-    return NSMakeRect(NSMaxX(r) - wide, MGTheme.rowHeight - 1, wide, high);
+    CGFloat wide = ceil([L(@"Ignore") sizeWithAttributes:@{ NSFontAttributeName: MGTheme.digits }].width) + 16, high = MIN(18, MGTheme.rowHeight - 4);
+    return NSMakeRect(NSMaxX(r) - wide, r.origin.y + floor((MGTheme.rowHeight - high) / 2) + 1, wide, high);
 }
 - (NSString *)spokenFile:(NSUInteger)row {
     if (row >= _files.count) return nil;
