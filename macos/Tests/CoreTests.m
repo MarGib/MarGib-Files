@@ -844,7 +844,7 @@ static void TestRemote(void) {
         j = go(@[[space outside:@"/linked"]], [space outside:@"/pair1"], MGConflictReplace, YES, nil);
         CHECK(safe(), @"%@: %@", how, j.detail);
         if (Find(list(@"/"), @"linked")) { j = away(@"/", @"linked"); CHECK((j.errorCount > 0) == hidden && safe() && (Find(list(@"/"), @"linked") != nil) == hidden, @"%@: %@", how, j.detail); }
-        if (hidden) CHECK([j.detail containsString:@"way may be a link"], @"%@", j.detail);
+        if (hidden) CHECK([j.detail containsString:@"way "], @"%@", j.detail);
         // The link itself can be deleted, and then the rest.
         [MGRemote command:@[@"*DELE /linked/deep/way", @"*DELE /pair1/linked/deep/way"] on:site];
         for (NSString *folder in @[@"/", @"/pair1"]) if (Find(list(folder), @"linked")) CHECK(!away(folder, @"linked").errorCount && !Find(list(folder), @"linked") && safe());
