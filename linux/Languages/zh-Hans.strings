@@ -1167,6 +1167,7 @@
 "The server did not let Git in." = "服务器拒绝了 Git 的访问。";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "服务器拒绝了 Git 的访问。请在终端中登录一次，例如运行 git fetch。";
 "The server does not answer. Check the address, the port and the network." = "服务器没有响应。请检查地址、端口和网络。";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "服务器不支持加密。密码没有发送。如果要不加密连接，请选择 FTP 而不是 FTPS。";
 "The server has changes that you do not have yet. Pull them first." = "服务器上有您尚未获得的更改。请先拉取。";
 "The server has not been checked yet" = "尚未检查服务器";
 "The server has these commits already, so they are not changed any more. Use Merge." = "服务器上已有这些提交，因此不再更改。请使用合并。";
@@ -1386,6 +1387,7 @@
 "Your changes are still put aside." = "您的更改仍处于搁置状态。";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "您在这些文件中的更改会丢失，因此未执行任何操作。请先提交。";
 "Your changes that are not committed are put aside for this time and come back at the end." = "未提交的更改会暂时搁置，结束时取回。";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "您对“{0}”所做的更改将从这台电脑上删除。服务器上的文件保持不变。";
 "Your own changes could not come back. They are still put aside in the Git window." = "您的更改未能取回，仍搁置在 Git 窗口中。";
 "Your own changes do not fit any more. Choose what stays." = "您的更改不再吻合。请选择保留哪些内容。";
 "Your version stayed on the computer: {0}" = "您的版本保留在这台电脑上：{0}";

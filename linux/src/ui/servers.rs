@@ -240,8 +240,8 @@ impl App {
         let file = gio::File::for_uri(address);
         let note = asks.then(|| self.show_note(t("Connecting…")));
         let is_wrong = Rc::new(Cell::new(false));
-        let used = Rc::new(RefCell::new(login.clone()));
-        let operation = self.answers(address, name, login, asks, is_wrong.clone(), used.clone());
+        let used = Rc::new(RefCell::new(None));
+        let operation = self.answers(address, name, login.clone(), asks, is_wrong.clone(), used.clone());
         let result = file.mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&operation)).await;
         note.into_iter().for_each(|n| self.hide_note(n));
         let why = match result {
@@ -254,13 +254,13 @@ impl App {
                         add_place(root, name.into());
                     }
                     if let Some(server) = server_with(&path) {
-                        let login = used.take().unwrap_or_else(|| Login { user: String::new(), password: String::new(), keep: false, is_anonymous: false });
+                        let login = used.take().or(login).unwrap_or_else(|| Login { user: String::new(), password: String::new(), keep: false, is_anonymous: false });
                         self.servers.logins.borrow_mut().insert(server, Some(login));
                     }
                     self.hear(&path);
                     return Ok(path);
                 }
-                None => glib::Error::new(gio::IOErrorEnum::NotSupported, ""),
+                None => glib::Error::new(gio::IOErrorEnum::NotMounted, ""),
             },
         };
         if is_wrong.get() {
@@ -270,9 +270,16 @@ impl App {
             return Err(Failure::GaveUp);
         }
         // Ubuntu has these packages from the beginning, but they can be removed
-        if why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::NotMounted) {
+        let is_unknown = !gio::Vfs::default().supported_uri_schemes().iter().any(|s| address.starts_with(&format!("{s}:")));
+        if is_unknown || why.matches(gio::IOErrorEnum::NotMounted) {
             let command = "sudo apt install gvfs-backends gvfs-fuse";
             return Err(Failure::Refused(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:"))));
+        }
+        // Before the login it is the answer to the wish for encryption. Some servers say that the login has to be first
+        if address.starts_with("ftps:") && used.borrow().is_none() && (why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::PermissionDenied)) {
+            return Err(Failure::Refused(
+                t("The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS.").into(),
+            ));
         }
         // Only the words tell that the key has changed: the error is the same as for a broken connection
         const REFUSED: &str = "Host key verification failed";

@@ -1167,6 +1167,7 @@
 "The server did not let Git in." = "The server did not let Git in.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "The server did not let Git in. Log in once in the terminal, for example with git fetch.";
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "The server has changes that you do not have yet. Pull them first.";
 "The server has not been checked yet" = "The server has not been checked yet";
 "The server has these commits already, so they are not changed any more. Use Merge." = "The server has these commits already, so they are not changed any more. Use Merge.";
@@ -1386,6 +1387,7 @@
 "Your changes are still put aside." = "Your changes are still put aside.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Your changes in these files would be lost, so nothing was done. Commit them first.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Your changes that are not committed are put aside for this time and come back at the end.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Your own changes could not come back. They are still put aside in the Git window.";
 "Your own changes do not fit any more. Choose what stays." = "Your own changes do not fit any more. Choose what stays.";
 "Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";

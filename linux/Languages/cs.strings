@@ -1167,6 +1167,7 @@
 "The server did not let Git in." = "Server Git nevpustil.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Server Git nevpustil. Přihlaste se jednou v terminálu, například příkazem git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Server neodpovídá. Zkontrolujte adresu, port a síť.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Server nenabízí šifrování. Žádné heslo nebylo odesláno. Pokud se chcete připojit bez šifrování, zvolte FTP místo FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "Na serveru jsou změny, které ještě nemáte. Nejdříve je stáhněte.";
 "The server has not been checked yet" = "Server ještě nebyl zkontrolován";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Server už tyto commity má, proto se nemění. Použijte Sloučit.";
@@ -1386,6 +1387,7 @@
 "Your changes are still put aside." = "Vaše změny jsou stále odložené.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Vaše změny v těchto souborech by se ztratily, proto se nic nestalo. Nejdříve je commitněte.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Vaše nezapsané změny se zatím odloží a nakonec se vrátí.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vaše změny v souboru „{0}“ se z tohoto počítače smažou. Soubor na serveru zůstane, jak je.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Vaše změny se nemohly vrátit. Jsou stále odložené v okně Git.";
 "Your own changes do not fit any more. Choose what stays." = "Vaše změny už nesedí. Vyberte, co zůstane.";
 "Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";

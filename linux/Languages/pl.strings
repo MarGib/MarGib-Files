@@ -1167,6 +1167,7 @@
 "The server did not let Git in." = "Serwer nie wpuścił Gita.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Serwer nie wpuścił Gita. Zaloguj się raz w terminalu, na przykład poleceniem git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Serwer nie odpowiada. Sprawdź adres, port i sieć.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Serwer nie obsługuje szyfrowania. Hasło nie zostało wysłane. Jeśli chcesz połączyć się bez szyfrowania, wybierz FTP zamiast FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "Na serwerze są zmiany, których jeszcze nie masz. Najpierw je pobierz.";
 "The server has not been checked yet" = "Serwer nie był jeszcze sprawdzany";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Te zatwierdzenia są już na serwerze, więc się ich nie zmienia. Użyj Połącz.";
@@ -1386,6 +1387,7 @@
 "Your changes are still put aside." = "Twoje zmiany są nadal odłożone.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Twoje zmiany w tych plikach zostałyby utracone, więc nic nie zrobiono. Najpierw je zatwierdź.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Twoje niezatwierdzone zmiany zostaną na ten czas odłożone i na końcu wrócą.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Twoje zmiany w pliku „{0}” zostaną usunięte z tego komputera. Plik na serwerze zostaje taki, jaki jest.";
 "Your own changes could not come back. They are still put aside in the Git window." = "Twoje zmiany nie mogły wrócić. Są nadal odłożone w oknie Git.";
 "Your own changes do not fit any more. Choose what stays." = "Twoje zmiany już nie pasują. Wybierz, co zostanie.";
 "Your version stayed on the computer: {0}" = "Twoja wersja została na komputerze: {0}";

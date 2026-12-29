@@ -3,7 +3,8 @@
 //! `MARGIB_DISK` is the same folder on this computer, when the server is this one.
 
 use margib_core::transfer::{Job, Source};
-use margib_core::{Cancel, files, links};
+use margib_core::unsent::Draft;
+use margib_core::{Cancel, files, links, textfile};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -90,4 +91,25 @@ fn links_to_folders_are_never_entered() {
     is_safe();
     files::delete(&server, &Cancel::default()).unwrap();
     fs::remove_dir_all(&here).unwrap();
+}
+
+/// FTP servers without the command for rights refuse to set them, and that is not a reason to lose the text.
+#[test]
+#[ignore = "needs a server"]
+fn a_text_is_saved_on_a_server() {
+    let folder = PathBuf::from(std::env::var_os("MARGIB_SERVER").expect("MARGIB_SERVER")).join(format!("text {}", std::process::id()));
+    fs::create_dir(&folder).unwrap();
+    let file = folder.join("page.html");
+    fs::write(&file, "old").unwrap();
+    let draft = Draft::new(&file, "new and longer".as_bytes(), textfile::modified(&file)).unwrap();
+    draft.send(&file).unwrap();
+    assert!(draft.is_there());
+    draft.discard();
+    assert_eq!(fs::read(&file).unwrap(), b"new and longer");
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+
+    // What really fails is told
+    assert!(files::replace_whole(&folder.join("missing/page.html"), b"new").is_err());
+    fs::remove_file(&file).unwrap();
+    fs::remove_dir(&folder).unwrap();
 }
