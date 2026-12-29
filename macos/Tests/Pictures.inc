@@ -513,7 +513,7 @@ static void TakeHelpPictures(NSString *code) {
     [phone fill];
     [app photosFrom:phone];
     ShowRoom(300LL << 30);
-    HelpShot(PhoneWindow(), nil, NSMakeSize(560, 660), @"phone");
+    HelpShot(PhoneWindow(), nil, NSMakeSize(720, 566), @"phone");
     [PhoneWindow() performClose:nil];
     [app.left go:P(left, @"Trip")];
     UNTIL([app.left.path hasSuffix:@"Trip"]);
