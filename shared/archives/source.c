@@ -180,3 +180,17 @@ Secret *add_secret(Source *s) {
     memset(&more[s->secret_count], 0, sizeof *more);
     return &more[s->secret_count++];
 }
+
+size_t to_utf16(const uint8_t **text, uint8_t to[4]) {
+    const uint8_t *p = *text;
+    int more = *p < 0x80 ? 0 : *p >> 5 == 6 ? 1 : *p >> 4 == 14 ? 2 : *p >> 3 == 30 ? 3 : -1;
+    if (more < 0) return 0;
+    uint32_t c = more ? *p & (0x3f >> more) : *p;
+    for (p++; more; more--, p++) {
+        if ((*p & 0xc0) != 0x80) return 0;
+        c = c << 6 | (*p & 0x3f);
+    }
+    *text = p;
+    put32(to, c > 0xffff ? (0xd800 + ((c - 0x10000) >> 10)) | (0xdc00 + ((c - 0x10000) & 0x3ff)) << 16 : c);
+    return c > 0xffff ? 4 : 2;
+}

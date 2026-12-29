@@ -626,3 +626,89 @@
  	/* Set up a more descriptive format name. */
          archive_string_empty(&zip->format_name);
  	archive_string_sprintf(&zip->format_name, "ZIP %d.%d (%s)",
+--- a/libarchive/archive_write_set_format_zip.c
++++ b/libarchive/archive_write_set_format_zip.c
+@@ -180,6 +180,8 @@
+ 	int init_default_conversion;
+ 	enum encryption encryption_type;
+ 	short threads;
++	/* MarGib Files: the data are compressed already. */
++	int is_ready;
+ 
+ #define ZIP_FLAG_AVOID_ZIP64 1
+ #define ZIP_FLAG_FORCE_ZIP64 2
+@@ -1357,7 +1359,7 @@
+ 		zip->written_bytes += slink_size;
+ 	}
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ #ifdef HAVE_ZLIB_H
+ 	case COMPRESSION_DEFLATE:
+ 		zip->stream.deflate.zalloc = Z_NULL;
+@@ -1508,9 +1510,11 @@
+ 	struct zip *zip = a->format_data;
+ 	int ret;
+ 
+-	if ((int64_t)s > zip->entry_uncompressed_limit)
+-		s = (size_t)zip->entry_uncompressed_limit;
+-	zip->entry_uncompressed_written += s;
++	if (!zip->is_ready) {
++		if ((int64_t)s > zip->entry_uncompressed_limit)
++			s = (size_t)zip->entry_uncompressed_limit;
++		zip->entry_uncompressed_written += s;
++	}
+ 
+ 	if (s == 0) return 0;
+ 
+@@ -1540,7 +1544,7 @@
+ 		}
+ 	}
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ 	case COMPRESSION_STORE:
+ 		if (zip->tctx_valid || zip->cctx_valid) {
+ 			const uint8_t *rb = (const uint8_t *)buff;
+@@ -1840,6 +1844,8 @@
+ 		return ARCHIVE_FATAL;
+ 	}
+ 
++	if (zip->is_ready)
++		return (s);
+ 	zip->entry_uncompressed_limit -= s;
+ 	if (!zip->cctx_valid || zip->aes_vendor != AES_VENDOR_AE_2)
+ 		zip->entry_crc32 =
+@@ -1856,7 +1862,7 @@
+ 	char finishing;
+ #endif
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ #ifdef HAVE_ZLIB_H
+ 	case COMPRESSION_DEFLATE:
+ 		for (;;) {
+@@ -2531,3 +2537,23 @@
+ 	archive_hmac_sha1_cleanup(&hctx);
+ 	return (1);
+ }
++
++/* MarGib Files: from now on the data come compressed, and before the end of
++ * each entry its checksum and its real size. */
++void archive_write_zip_set_ready(struct archive *);
++void archive_write_zip_set_sums(struct archive *, uint32_t, int64_t);
++
++void
++archive_write_zip_set_ready(struct archive *_a)
++{
++	((struct zip *)((struct archive_write *)_a)->format_data)->is_ready = 1;
++}
++
++void
++archive_write_zip_set_sums(struct archive *_a, uint32_t crc32, int64_t size)
++{
++	struct zip *zip = ((struct archive_write *)_a)->format_data;
++
++	zip->entry_crc32 = crc32;
++	zip->entry_uncompressed_written = size;
++}

@@ -80,6 +80,9 @@ typedef struct {
 int rar_layer(Source *s, const Password *password);
 int seven_layer(Source *s, const Password *password);
 
+// One letter of UTF-8 as two or four bytes, little endian; 0 when it is not UTF-8
+size_t to_utf16(const uint8_t **text, uint8_t to[4]);
+
 static inline uint16_t le16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static inline uint32_t le32(const uint8_t *p) { return le16(p) | (uint32_t)le16(p + 2) << 16; }
 static inline uint64_t le64(const uint8_t *p) { return le32(p) | (uint64_t)le32(p + 4) << 32; }

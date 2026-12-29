@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the program that reads archives: shared/archives/build.sh <file to make>
+# Builds the program that reads and makes archives: shared/archives/build.sh <file to make>
 # libarchive is fetched from its own release and checked; it goes into the program, because the one of Ubuntu 24.04
 # never ends on some damaged files. The rest are libraries that every Ubuntu has and updates by itself.
 # Needs: a C compiler, curl, patch, and the packages zlib1g-dev libbz2-dev liblzma-dev libzstd-dev libssl-dev.
@@ -29,8 +29,8 @@ cd "$work"
 
 options="-O2 -DNDEBUG -DHAVE_CONFIG_H -Ilibarchive -ffunction-sections -fdata-sections -fvisibility=hidden -fPIE -fstack-protector-strong -fstack-clash-protection -D_FORTIFY_SOURCE=3 ${CFLAGS:-}"
 # shellcheck disable=SC2086
-ls libarchive/*.c | grep -vE 'windows|_disk|archive_write|xxhash|parse_date|version_details' | xargs -P "$(nproc)" -n 4 "$cc" $options -c
+ls libarchive/*.c | grep -vE 'windows|_disk|xxhash|parse_date|version_details' | xargs -P "$(nproc)" -n 4 "$cc" $options -c
 "${AR:-ar}" rcs libread.a *.o
 # shellcheck disable=SC2086
-"$cc" $options -std=gnu11 -Wall -Wextra -o "$target" "$here"/helper.c "$here"/source.c "$here"/crypto.c "$here"/rar.c "$here"/seven.c libread.a \
-  -pie -Wl,--gc-sections,--as-needed,-z,relro,-z,now,-z,noexecstack ${STRIP--s} -lz -lbz2 -llzma -lzstd -lcrypto
+"$cc" $options -std=gnu11 -Wall -Wextra -o "$target" "$here"/helper.c "$here"/source.c "$here"/crypto.c "$here"/rar.c "$here"/seven.c "$here"/pack.c "$here"/deflate.c "$here"/seven-pack.c libread.a \
+  -pie -Wl,--gc-sections,--as-needed,-z,relro,-z,now,-z,noexecstack ${STRIP--s} -lz -lbz2 -llzma -lzstd -lcrypto -pthread

@@ -1,12 +1,13 @@
-# Reading archives
+# Reading and making archives
 
 One small program in C, the same on the three systems. MarGib Files starts it as a separate process to list, read and
 test archives: ZIP (also AES and ZIP64), 7z, RAR 3, 4, 5 and 7, TAR with its compressions, single `.gz`, `.bz2`, `.xz`, `.zst`, `.lz`,
-`.lzma` and `.Z` files, ISO 9660, CAB, LHA, CPIO and DEB.
+`.lzma` and `.Z` files, ISO 9660, CAB, LHA, CPIO and DEB. It also makes ZIP, 7z and TAR.
 
 It is separate because damaged and harmful archives are common. The program can end it at any time, a crash does not close
 the window, and it cannot write: when it starts to read an archive, it has given up the right to open or make any file.
-On Linux it may take at most 1 GB of memory.
+On Linux it may take at most 1 GB of memory for that. While it makes an archive, it opens no files either: the contents come
+through the standard input and the archive leaves through the standard output.
 
 | File | What it does |
 |---|---|
@@ -14,6 +15,9 @@ On Linux it may take at most 1 GB of memory.
 | `source.c` | all parts of an archive as one, decrypted while it is read |
 | `rar.c` | passwords and parts of RAR: makes one plain archive of them, only in memory |
 | `seven.c` | passwords of 7z, the same way |
+| `pack.c` | making ZIP and TAR with libarchive |
+| `seven-pack.c` | writing 7z: LZMA2 of liblzma on all processors, with a compressed header |
+| `deflate.c` | the compression of ZIP and TAR.GZ on all processors |
 | `crypto.c` | AES, SHA and HMAC from the system: OpenSSL, CommonCrypto or CNG |
 | `libarchive.patch` | what libarchive 3.8.12 lacks, see below |
 | `build.sh` | builds it on Linux |
@@ -27,7 +31,10 @@ On Linux it may take at most 1 GB of memory.
 
 No code of unRAR was used or read: its licence does not go together with the GPL. RAR archives can be read, never made.
 
-The patch gives the program the sums from the headers and corrects this:
+For making archives the patch lets the writer of ZIP take data that are compressed already, with their sum and size. libarchive
+alone uses one processor and is about three times slower.
+
+For reading it gives the program the sums from the headers and corrects this:
 
 - solid archives of RAR 3 and 4 were not supported;
 - filters inside of data compressed with PPMd (RAR 3 and 4) were not supported;
@@ -39,7 +46,7 @@ Deflate64, ZIP cut into `.z01` files, ARJ, ACE, discs with UDF only.
 
 ## Protocol
 
-`read-archive list`, `read` or `test`. The password and names go through the standard input, never as arguments.
+`read-archive list`, `read`, `test` or `pack` (its frames are below). The password and names go through the standard input, never as arguments.
 Everything is in frames, both ways: one byte for the kind, four for the length of the rest (little endian), the rest.
 
 To the program:
@@ -72,6 +79,31 @@ Codes: 0 well, 1 not an archive, 2 damaged, 3 needs a password, 4 wrong password
 8 too many entries (over 1 000 000, or names over 256 MB).
 
 When nothing comes for 30 seconds, end the process: the archive is damaged. `linux/src/core/archives` is an example of the other side.
+
+## Making an archive
+
+`read-archive pack` takes these frames. The archive goes to the standard output as it is, without frames.
+
+| Kind | Rest |
+|---|---|
+| `P` | password, UTF-8, before `O`; only for ZIP, which is then encrypted with AES-256 |
+| `O` | format (0 ZIP, 1 7z, 2 TAR.GZ, 3 TAR.XZ, 4 TAR.ZST), strength (0 fast, 1 normal, 2 strong) |
+| `E` | an entry: 40 bytes, name, target of a link |
+| `D` | the next bytes of its content |
+| `Q` | the end |
+
+The 40 bytes are those of the list. Used are: kind (0, 1 and 2), permissions, size, time, both lengths, and of the flags only 16:
+the content is compressed already (a photo, a video, an archive), so it is stored as it is. Names are UTF-8 with `/`. After `E` of a file
+there have to come exactly as many bytes as its size says. When a file turns out shorter or cannot be read, end the process and begin
+again without that file. In 7z put the stored files last: those before them are compressed together, 64 MB at a time.
+
+The standard output must be a file that can be read and moved in for 7z, because the beginning is written at the end.
+
+The process ends with 0 when all is well. Otherwise the code is the number of the error in the system (28 on Linux: the disk is full),
+or 1 when there is none, and the standard error says it in English. Then delete the file.
+
+Write the archive under a temporary name, read it back with `test`, see that every entry is well and none is missing, and
+only then give it its name.
 
 ## Rules for writing files
 
