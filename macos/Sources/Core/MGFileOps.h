@@ -11,12 +11,18 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)isFolder:(NSString *)path;
 /// Both paths lead to the same file on disk, however they are spelled.
 + (BOOL)isSameFile:(NSString *)a as:(NSString *)b;
-/// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 /// Whether two folders are one, however they are reached: over a link, over another connection, or as a disk of this Mac. Numbers of
-/// files and paths cannot tell that. A new empty folder is made in one of them, and taken away through the other one, where that
-/// works only when it is the same. A connection that breaks meanwhile leaves an empty folder behind, never a file with another name.
+/// files and paths cannot tell that. A new empty folder is made in one of them, and the other one is asked for it. A connection that breaks meanwhile leaves an empty folder behind, never a file with another name.
 typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
-+ (MGTwins)make:(BOOL (^)(NSString *name))make takeOther:(BOOL (^)(NSString *name))other take:(BOOL (^)(NSString *name))take;
++ (MGTwins)make:(BOOL (^)(NSString *name))make other:(MGTwins (^)(NSString *name))other take:(BOOL (^)(NSString *name))take;
+/// The answer of a folder of this Mac for `other`. macOS remembers what is on a network disk, and says for a while that something new is
+/// not there without asking the server. Only making something always reaches it.
++ (MGTwins)folder:(NSString *)folder has:(NSString *)name;
+/// Takes such an empty folder away.
++ (BOOL)take:(NSString *)folder;
+/// On a disk of another computer, so what macOS says about it may be old.
++ (BOOL)isFar:(NSString *)path;
+/// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;

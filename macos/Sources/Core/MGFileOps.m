@@ -4,6 +4,7 @@
 #import <CoreServices/CoreServices.h>
 #import <copyfile.h>
 #import <fcntl.h>
+#import <sys/mount.h>
 #import <sys/stat.h>
 #import <sys/xattr.h>
 
@@ -36,11 +37,34 @@ NSError *MGPosixError(int code, NSString *path) {
         && x.st_dev == y.st_dev && x.st_ino == y.st_ino;
 }
 
-+ (MGTwins)make:(BOOL (^)(NSString *))make takeOther:(BOOL (^)(NSString *))other take:(BOOL (^)(NSString *))take {
++ (MGTwins)make:(BOOL (^)(NSString *))make other:(MGTwins (^)(NSString *))other take:(BOOL (^)(NSString *))take {
     NSString *name = [@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString];
     if (!make(name)) return MGTwinsDoubt;
-    BOOL same = other(name), was = take(name);
-    return same == was ? MGTwinsDoubt : same ? MGTwinsYes : MGTwinsNo;
+    MGTwins same = other(name);
+    BOOL was = take(name);
+    return same == MGTwinsNo && !was ? MGTwinsDoubt : same;
+}
+
++ (BOOL)isFar:(NSString *)path {
+    struct statfs disk;
+    return !statfs(path.fileSystemRepresentation, &disk) && !(disk.f_flags & MNT_LOCAL);
+}
+
++ (BOOL)take:(NSString *)folder {
+    BOOL gone = !rmdir(folder.fileSystemRepresentation);
+    int code = errno;
+    // Where a disk has no place for what macOS notes about a folder, that is a file of its own.
+    if ([self isFar:folder.stringByDeletingLastPathComponent]) unlink([folder.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@"._" stringByAppendingString:folder.lastPathComponent]].fileSystemRepresentation);
+    errno = code;
+    return gone;
+}
+
++ (MGTwins)folder:(NSString *)folder has:(NSString *)name {
+    NSString *path = [folder stringByAppendingPathComponent:name];
+    if (![self isFar:folder]) return [self take:path] ? MGTwinsYes : errno == ENOENT ? MGTwinsNo : MGTwinsDoubt;
+    if (mkdir(path.fileSystemRepresentation, 0700)) return errno == EEXIST ? MGTwinsYes : MGTwinsDoubt;
+    [self take:path];
+    return MGTwinsNo;
 }
 
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor {
