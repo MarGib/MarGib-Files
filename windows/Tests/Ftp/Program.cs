@@ -6,7 +6,7 @@ using MarGibFiles.Services;
 namespace MarGibFiles.Tests;
 
 /// <summary>Copies to a server that stands in this program. Whatever happens on the way, the old file stays until the new one is whole.</summary>
-internal static class Program
+internal static partial class Program
 {
     private const string Old = "the old page";
     private static readonly string Folder = Path.Combine(Path.GetTempPath(), "margib-ftp-" + System.Diagnostics.Process.GetCurrentProcess().Id);
@@ -21,7 +21,7 @@ internal static class Program
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             try { check.Invoke(null, null); passed++; }
             catch (TargetInvocationException ex) { failed++; Console.WriteLine($"error: {check.Name}: {ex.InnerException!.Message}"); }
-        Directory.Delete(Folder, true);
+        FileSystemService.DeleteItems(new[] { new FileEntryItem { FullPath = Folder, IsDirectory = true } }, forever: true); // .NET stops at a link
         Console.WriteLine($"{passed} checks passed, {failed} failed.");
         return failed == 0 ? 0 : 1;
     }
