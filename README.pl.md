@@ -161,6 +161,7 @@ Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu
 | ![Zmiana nazw na Ubuntu](linux/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw | ![Szukanie na Ubuntu](linux/screenshots/10-search.png)<br>Szukanie po nazwie i tekście |
 | ![Synchronizacja na Ubuntu](linux/screenshots/11-sync.png)<br>Synchronizacja folderów | ![Edytor tekstu na Ubuntu](linux/screenshots/14-editor.png)<br>Tekst i kod |
 | ![Odtwarzacz na Ubuntu](linux/screenshots/09-player.png)<br>Odtwarzacz z napisami | ![Muzyka na Ubuntu](linux/screenshots/26-sound.png)<br>Muzyka z ruchomymi słupkami |
+| ![Folder repozytorium Git na Ubuntu](linux/screenshots/29-git-folder.png)<br>Repozytorium Git w panelu | ![Zmiany w oknie Git na Ubuntu](linux/screenshots/30-git-changes.png)<br>Zmiany i zatwierdzanie |
 
 </details>
 

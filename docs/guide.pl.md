@@ -550,6 +550,8 @@ Aplikacja nigdy nie pyta o hasło, bo Git loguje się tak samo jak w terminalu. 
 - **Ten folder z przeszłości…** otwiera w panelu folder taki, jaki był w starszej wersji. Można go przeglądać, przeszukiwać i kopiować z niego, a na dysku nic się nie zmienia.
 - **Pokaż tylko zmienione pliki** zbiera je w panelu na jednej liście. W oknie szukania **Tylko pliki zapisane w Git** pomija to, co Git ignoruje.
 
+![Dwie wersje pliku obok siebie na Ubuntu](../linux/screenshots/33-git-compare.png)
+
 ### Łączenie i konflikty
 
 Kliknij gałąź prawym przyciskiem, aby połączyć ją ze swoją. Z Gitem 2.38 lub nowszym okno z góry mówi, w których plikach będzie konflikt.

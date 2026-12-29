@@ -161,6 +161,7 @@ Seven light, seven dark and one in between, or simply the look of your system. E
 | ![Renaming on Ubuntu](linux/screenshots/05-multi-rename.png)<br>Renaming many files | ![Searching on Ubuntu](linux/screenshots/10-search.png)<br>Searching by name and text |
 | ![Synchronizing on Ubuntu](linux/screenshots/11-sync.png)<br>Synchronizing folders | ![Text editor on Ubuntu](linux/screenshots/14-editor.png)<br>Text and code |
 | ![Player on Ubuntu](linux/screenshots/09-player.png)<br>Player with subtitles | ![Music on Ubuntu](linux/screenshots/26-sound.png)<br>Music with moving bars |
+| ![A folder of a Git repository on Ubuntu](linux/screenshots/29-git-folder.png)<br>A Git repository in the panel | ![Changes in the Git window on Ubuntu](linux/screenshots/30-git-changes.png)<br>Changes and commit |
 
 </details>
 

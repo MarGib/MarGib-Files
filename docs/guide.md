@@ -550,6 +550,8 @@ The app never asks for your password, because Git signs in as it does in a termi
 - **This Folder from the Past…** opens the folder in a panel as it was in an older version. You can look, search and copy from it; nothing on the disk changes.
 - **Show Only Changed Files** puts them into one list in the panel. In the search window, **Only files kept in Git** leaves out what Git ignores.
 
+![Two versions of a file side by side on Ubuntu](../linux/screenshots/33-git-compare.png)
+
 ### Merging and conflicts
 
 Right-click a branch to merge it with yours. With Git 2.38 or newer the window tells beforehand which files will have a conflict.

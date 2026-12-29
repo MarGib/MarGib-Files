@@ -8,6 +8,13 @@ The Ubuntu version of MarGib Files, written in Rust with GTK 4. It needs Ubuntu 
 
 ![MarGib Files on Ubuntu](screenshots/01-dual-pane.png)
 
+With a Git repository in the left panel, and the history in the Git window:
+
+| | |
+|---|---|
+| ![A folder of a Git repository on Ubuntu](screenshots/29-git-folder.png)<br>Branch and changed files in the panel | ![History with a graph of the branches on Ubuntu](screenshots/31-git-history.png)<br>History with a graph of the branches |
+| ![Two versions of a file side by side on Ubuntu](screenshots/33-git-compare.png)<br>Two versions side by side | ![A merge with a conflict on Ubuntu](screenshots/32-git-conflict.png)<br>A merge stopped by a conflict |
+
 ## Installing
 
 Install the package in the terminal, which also brings everything the player and the servers need:

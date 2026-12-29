@@ -8,6 +8,13 @@ Wersja MarGib Files na Ubuntu, napisana w języku Rust z GTK 4. Wymaga Ubuntu 24
 
 ![MarGib Files na Ubuntu](screenshots/01-dual-pane.png)
 
+Z repozytorium Git w lewym panelu i z historią w oknie Git:
+
+| | |
+|---|---|
+| ![Folder repozytorium Git na Ubuntu](screenshots/29-git-folder.png)<br>Gałąź i zmienione pliki w panelu | ![Historia z wykresem gałęzi na Ubuntu](screenshots/31-git-history.png)<br>Historia z wykresem gałęzi |
+| ![Dwie wersje pliku obok siebie na Ubuntu](screenshots/33-git-compare.png)<br>Dwie wersje obok siebie | ![Scalanie z konfliktem na Ubuntu](screenshots/32-git-conflict.png)<br>Scalanie zatrzymane przez konflikt |
+
 ## Instalacja
 
 Zainstaluj pakiet w terminalu. Polecenie dołączy też wszystko, czego potrzebują odtwarzacz i serwery:
