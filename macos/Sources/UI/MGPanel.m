@@ -920,6 +920,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 [self showStatus];
                 [self showFreeSpace];
                 [self measureNewFolders];
+                if (server) [self->_owner panelChangedFolder:self];   // connected again
                 return;
             }
             [self arrive:place with:items hidden:hidden record:record select:name keep:keep];

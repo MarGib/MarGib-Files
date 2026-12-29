@@ -2962,7 +2962,7 @@ static void TestServer(void) {
     UNTIL(again.hiddenOrHasHiddenAncestor && server.isConnected);
 
     // The sidebar and the list of disks know the server; leaving it sends the panels home.
-    CHECK([[[Sidebar() valueForKey:@"servers"] valueForKey:@"key"] isEqual:@[space.key]]);
+    UNTIL([[[Sidebar() valueForKey:@"servers"] valueForKey:@"key"] isEqual:@[space.key]]);
     NSMenu *disks = [app disksMenuForPanel:app.right];
     CHECK([disks.itemArray.lastObject.title hasPrefix:@"Test"] && disks.itemArray.lastObject.state == NSControlStateValueOn);
     Send(@"disconnect:");
