@@ -1,4 +1,4 @@
-//! What the program remembers: settings, bookmarks, color tags, own commands and servers.
+//! What the program remembers: settings, bookmarks, color tags and own commands.
 
 use crate::names::exists;
 use gtk::glib;
@@ -165,47 +165,6 @@ pub fn macros() -> Vec<(String, String)> {
 
 pub fn save_macros(list: &[(String, String)]) {
     write_lines("macros.ini", list.iter().map(|(name, command)| format!("{}|{command}", name.replace('|', " "))));
-}
-
-#[derive(Clone, Default, PartialEq, Debug)]
-pub struct Site {
-    pub name: String,
-    pub protocol: String,
-    pub host: String,
-    pub port: u16,
-    pub user: String,
-    pub folder: String,
-}
-
-impl Site {
-    /// The address in the form that the system opens.
-    pub fn address(&self) -> String {
-        let (scheme, usual) = match self.protocol.as_str() {
-            "SFTP" => ("sftp", 22),
-            "FTPS" => ("ftps", 990),
-            _ => ("ftp", 21),
-        };
-        // FTP with encryption that starts on the usual port is another scheme
-        let scheme = if scheme == "ftps" && self.port != 990 { "ftpes" } else { scheme };
-        let usual = if scheme == "ftpes" { 21 } else { usual };
-        let user = if self.user.is_empty() { String::new() } else { format!("{}@", glib::Uri::escape_string(&self.user, None::<&str>, false)) };
-        let port = if self.port == usual { String::new() } else { format!(":{}", self.port) };
-        format!("{scheme}://{user}{}{port}/", self.host)
-    }
-}
-
-pub fn sites() -> Vec<Site> {
-    let site = |line: String| {
-        let p: Vec<&str> = line.splitn(6, '|').collect();
-        let [name, protocol, host, port, user, folder] = p.try_into().ok()?;
-        Some(Site { name: name.into(), protocol: protocol.into(), host: host.into(), port: port.parse().ok()?, user: user.into(), folder: folder.into() })
-    };
-    read_lines("sites.ini").into_iter().filter_map(site).collect()
-}
-
-pub fn save_sites(sites: &[Site]) {
-    let clean = |s: &str| s.replace('|', " ");
-    write_lines("sites.ini", sites.iter().map(|s| format!("{}|{}|{}|{}|{}|{}", clean(&s.name), s.protocol, clean(&s.host), s.port, clean(&s.user), s.folder)));
 }
 
 /// Files that this program keeps for itself but can lose without harm.

@@ -42,22 +42,22 @@ Unlock it, connect the cable and tap **Trust**. Try another cable, because some 
 Pull down the notifications, tap the one about USB and choose **File transfer** on Windows and Ubuntu, or **Transfer photos (PTP)** on a Mac. Try another cable too, because some only charge.
 
 **On a Mac I do not see all folders of my Android phone.**
-Over PTP the phone shows a Mac only the photos and films in DCIM and Pictures. Windows and Ubuntu show the other folders too.
+Over PTP the phone shows a Mac only the photos and videos in DCIM and Pictures. Windows and Ubuntu show the other folders too.
 
 **Can I free space on the phone with the app?**
 Not yet. This version only copies and never deletes or changes anything on the phone.
 
 **Copying from the phone was interrupted.**
-Nothing is lost. Connect the phone again, and copying goes on in the middle of the same file. If the program was closed, start it again; on macOS and Ubuntu click **Finish** in the sidebar if copying does not start by itself. [More](guide.md#copying-photos-and-films)
+Nothing is lost. Connect the phone again, and copying goes on in the middle of the same file. If the program was closed, start it again; on macOS and Ubuntu click **Finish** in the sidebar if copying does not start by itself. [More](guide.md#copying-photos-and-videos)
 
 **Some photos were not copied.**
 The report at the end gives the reason. With iCloud Photos and **Optimize iPhone Storage** on, the original can be only in iCloud. Download it on the phone first or take it from iCloud.
 
-**A film does not play.**
-The app uses the decoders of your system. On a Mac most DivX and Xvid films, DTS sound, VP8 and WMV need another program, and on Windows a codec can be missing, for example HEVC, which the Microsoft Store has. On Ubuntu the codecs come with the app when you install it with `apt`; when one is missing, the player shows the command that adds it. The player offers to open such a film in another program.
+**A video does not play.**
+The app uses the decoders of your system. On a Mac most DivX and Xvid videos, DTS sound, VP8 and WMV need another program, and on Windows a codec can be missing, for example HEVC, which the Microsoft Store has. On Ubuntu the codecs come with the app when you install it with `apt`; when one is missing, the player shows the command that adds it. The player offers to open such a video in another program.
 
 **Subtitles do not appear.**
-Put them in the same folder, with a name like the film: `Film.mkv` and `Film.srt`. Press `C` to choose a file yourself.
+Put them in the same folder, with a name like the video: `Film.mkv` and `Film.srt`. Press `C` to choose a file yourself.
 
 ## Network
 

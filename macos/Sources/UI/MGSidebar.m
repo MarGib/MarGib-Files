@@ -116,9 +116,9 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     NSMutableArray<MGSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house.fill", home)];
     for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures", @"Music", @"Movies"]) {
         NSString *path = [home stringByAppendingPathComponent:e];
-        if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], MGFolderSymbol(home, e), path)];
+        if ([fm fileExistsAtPath:path]) [spots addObject:Spot(MGDisplayName(path), MGFolderSymbol(home, e), path)];
     }
-    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot([fm displayNameAtPath:@"/Applications"], MGFolderSymbol(@"/", @"Applications"), @"/Applications")];
+    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot(MGDisplayName(@"/Applications"), MGFolderSymbol(@"/", @"Applications"), @"/Applications")];
     section(L(@"Places"), spots);
 
     spots = [NSMutableArray array];
@@ -313,7 +313,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->imports ? L(@"Copy photos and films…") : s->phone ? s->title : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    cell.toolTip = s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
     NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
@@ -398,7 +398,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         return item;
     };
     if (_spots[row]->unfinished) return;
-    if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
+    if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and videos…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
     if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));

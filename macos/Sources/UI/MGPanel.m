@@ -18,6 +18,16 @@ static NSColor *IconColor(MGItem *it) {
     return [theme colorForKind:it->kind];
 }
 
+/// The title of the column that the list is sorted by stands out.
+static void Embolden(NSTableColumn *c, BOOL sorted) {
+    NSMutableParagraphStyle *line = [NSMutableParagraphStyle new];
+    line.alignment = c.headerCell.alignment;
+    line.lineBreakMode = NSLineBreakByTruncatingTail;
+    c.headerCell.attributedStringValue = [[NSAttributedString alloc] initWithString:c.title attributes:@{
+        NSFontAttributeName: [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:sorted ? NSFontWeightBold : NSFontWeightRegular],
+        NSForegroundColorAttributeName: NSColor.headerTextColor, NSParagraphStyleAttributeName: line }];
+}
+
 static NSNotificationName const IconReady = @"MGIconReady";
 
 /// The icon of a file, already drawn in the size of the list.
@@ -64,11 +74,19 @@ static NSImage *IconOver(MGItem *it, NSColor *over) {
 }
 NSImage *MGIconFor(MGItem *it) { return IconOver(it, nil); }
 
+/// The folders of a home, in the language of the application; macOS may speak another one.
+static NSString *HomeName(NSString *path) {
+    if ([path isEqualToString:@"/Applications"]) return L(@"Applications|folder");
+    if (![path.stringByDeletingLastPathComponent isEqualToString:NSHomeDirectory()]) return nil;
+    return @{ @"Desktop": L(@"Desktop|folder"), @"Downloads": L(@"Downloads|folder"), @"Documents": L(@"Documents|folder"), @"Pictures": L(@"Pictures|folder"),
+              @"Music": L(@"Music|folder"), @"Movies": L(@"Movies|folder") }[path.lastPathComponent];
+}
+
 /// The name as the Finder shows it. Disks are not asked: a server that does not answer would hold up the whole window.
 NSString *MGDisplayName(NSString *path) {
     id<MGSpace> space = [MGSpaces of:path];
     if (space) return [space titleOf:path];
-    return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : [NSFileManager.defaultManager displayNameAtPath:path];
+    return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : HomeName(path) ?: [NSFileManager.defaultManager displayNameAtPath:path];
 }
 
 @implementation MGPlace
@@ -271,7 +289,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 }
                 break;
             }
-            case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
+            case ColExtension: DrawText(it->extension.lowercaseString, cell, digits, dim, NSTextAlignmentLeft); break;
             case ColSize:
                 if (it->sizeRatio > 0.06) {   // less would look like a speck
                     // A line under the number, never behind it. The longest belongs to the largest file.
@@ -312,6 +330,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (void)openCursor;
 - (BOOL)stopGoing;
 - (BOOL)stopFiltering;
+- (BOOL)leaveFlat;
 - (void)tableGotFocus;
 - (void)plainClick;
 /// The name in full when its column cuts it.
@@ -403,21 +422,25 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (void)keyDown:(NSEvent *)event {
     // Windows habits: the Ctrl shortcuts of the original work next to the Command ones of the menus.
-    static const struct { unichar key; const char *action; } control[] = {
-        { 'h', "toggleHidden:" }, { 'q', "togglePreview:" }, { 'f', "focusFilter:" }, { 'r', "refresh:" }, { 'd', "duplicate:" },
-        { 't', "newTab:" }, { 'w', "closeTab:" }, { 'a', "selectAll:" }, { 'c', "copy:" }, { 'x', "cut:" }, { 'v', "paste:" },
-        { 'm', "multiRename:" }, { 'l', "editPath:" },
+    static const struct { unichar key; BOOL shift; const char *action; } control[] = {
+        { 'h', NO, "toggleHidden:" }, { 'q', NO, "togglePreview:" }, { 'f', NO, "focusFilter:" }, { 'r', NO, "refresh:" }, { 'd', NO, "duplicate:" },
+        { 't', NO, "newTab:" }, { 'w', NO, "closeTab:" }, { 'a', NO, "selectAll:" }, { 'c', NO, "copy:" }, { 'x', NO, "cut:" }, { 'v', NO, "paste:" },
+        { 'l', NO, "editPath:" }, { 'b', NO, "toggleFlat:" }, { 'i', NO, "metadata:" }, { 'k', NO, "comparePanels:" }, { 'o', NO, "openSelected:" }, { 'u', NO, "swapPanels:" },
+        { 'z', NO, "undo:" }, { 'y', NO, "redo:" }, { ',', NO, "settings:" }, { '=', NO, "sameFolder:" }, { NSF5FunctionKey, NO, "refresh:" }, { NSF9FunctionKey, NO, "toggleCommandLine:" },
+        { 'n', YES, "newFolder:" }, { 't', YES, "reopenTab:" }, { 'z', YES, "redo:" }, { 'v', YES, "pasteMove:" }, { 'c', YES, "copyPath:" }, { 'f', YES, "search:" },
+        { 'm', YES, "multiRename:" }, { 'k', YES, "syncFolders:" }, { 'i', YES, "photosFromPhone:" }, { 'l', YES, "toggleSidebar:" }, { NSF9FunctionKey, YES, "switchToolbar:" },
     };
+    static const MGSortKey orders[] = { MGSortName, MGSortExtension, MGSortSize, MGSortModified, MGSortKind, MGSortAttributes };
     NSEventModifierFlags flags = event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl);
     BOOL shift = flags & NSEventModifierFlagShift;
     unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers.lowercaseString characterAtIndex:0] : 0;
     if ((flags & ~NSEventModifierFlagShift) == NSEventModifierFlagControl) {
         if (key == NSTabCharacter || key == NSBackTabCharacter) { [self.panel nextTab:shift ? -1 : 1]; return; }
-        if (shift && key == 'f') { [NSApp sendAction:@selector(search:) to:nil from:self]; return; }
+        if (!shift && key >= '1' && key <= '6') { [self.panel sortBy:orders[key - '1']]; return; }
         for (size_t i = 0; i < sizeof control / sizeof *control; i++)
-            if (control[i].key == key && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
+            if (control[i].key == key && control[i].shift == shift && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
     }
-    if (!flags && key == 0x1b && ([self.panel stopGoing] || [self.panel stopFiltering])) return;
+    if (!flags && key == 0x1b && ([self.panel stopGoing] || [self.panel stopFiltering] || [self.panel leaveFlat])) return;
     if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
     if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
     if ([self typeIntoFilter:event]) return;
@@ -518,7 +541,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (tab.sorted) { _sortKey = tab.sortKey; _ascending = tab.ascending; return; }
     NSInteger key = [NSUserDefaults.standardUserDefaults integerForKey:@"sortKey"];
     _sortKey = key >= MGSortKind && key <= MGSortAttributes ? key : MGSortModified;
-    _ascending = _sortKey != MGSortModified && _sortKey != MGSortSize;
+    _ascending = _sortKey == MGSortModified ? [NSUserDefaults.standardUserDefaults boolForKey:@"sortOldest"] : _sortKey != MGSortSize;
 }
 
 - (void)build {
@@ -535,7 +558,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _disk = [MGNeonButton symbol:@"internaldrive" tip:[(isLeft ? L(@"Disk of the Left Panel…") : L(@"Disk of the Right Panel…")) stringByAppendingString:isLeft ? @" (⌥F1)" : @" (⌥F2)"] run:^{ [me showDisks]; }];
     _crumbs = [MGPathBar new];
     _crumbs.clicked = ^(NSUInteger index) { [me crumbClicked:index]; };
-    _crumbs.doubleClicked = ^{ [me editPath]; };
+    _crumbs.emptyClicked = ^{ [me editPath]; };
     _pathField = MGField(@"", nil, 60);
     _pathField.target = self;
     _pathField.action = @selector(pathEntered:);
@@ -557,24 +580,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
     _tabBar = [MGTabs new];
     _tabBar.chosen = ^(NSInteger tab) { [me selectTab:tab]; [me focusList]; };
+    _tabBar.dropped = ^NSDragOperation(NSInteger tab, id<NSDraggingInfo> info, BOOL done) { return [me drop:info on:tab done:done]; };
     _tabBar.closed = ^(NSInteger tab) { [me closeTab:tab]; };
     _tabBar.menuFor = ^(NSInteger tab) { return [me menuForTab:tab]; };
-
-    NSMutableArray<NSView *> *chips = [NSMutableArray array];
-    for (NSString *title in @[L(@"Photos"), L(@"Videos"), L(@"Over 1 GB"), L(@"Without a copy")]) {
-        NSButton *chip = [NSButton buttonWithTitle:title target:self action:@selector(chipChanged:)];
-        chip.buttonType = NSButtonTypePushOnPushOff;
-        chip.bezelStyle = NSBezelStyleAccessoryBar;
-        chip.controlSize = NSControlSizeSmall;
-        chip.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-        chip.refusesFirstResponder = YES;
-        [chips addObject:chip];
-    }
-    _chips = chips.copy;
-    [chips addObject:MGSpacer()];
-    _chipRow = MGRow(chips);
-    _chipRow.spacing = 6;
-    _chipRow.hidden = YES;
 
     _table = [MGTable new];
     _table.panel = self;
@@ -600,6 +608,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         c.title = titles[i];
         c.width = widths[i] * (i ? MGTheme.font.pointSize / 13 : 1);
         if (i == ColSize) c.headerCell.alignment = NSTextAlignmentRight;
+        Embolden(c, YES);   // the widest it gets
         c.minWidth = i ? MAX(34, MGTitleWidth(c) + (i == ColAttributes ? 0 : SortArrow)) : 90;
         [_table addTableColumn:c];
     }
@@ -629,7 +638,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _frame.cornerRadius = 12;
     _frame.borderWidth = 1;
     _frame.fillColor = theme.background;
-    NSStackView *all = MGColumn(@[navigation, _tabBar, _chipRow, scroll, footer]);
+    NSStackView *all = MGColumn(@[navigation, _tabBar, scroll, footer]);
     all.spacing = 4;
     all.detachesHiddenViews = YES;
     all.edgeInsets = NSEdgeInsetsMake(6, 1, 6, 1);
@@ -917,7 +926,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     id<MGSpace> space = place.space;
     if (space != _space) { [space enter]; [_space leave]; _space = space; }
     if (!keep) { for (NSButton *chip in _chips) chip.state = NSControlStateValueOff; }
-    _chipRow.hidden = ![space isAlbum:place.path];
+    [self showChips:[space isAlbum:place.path]];
     _listedHidden = hidden;
     if (!keep) { _filter.stringValue = @""; [self showFilterField:NO]; }
     [self show:items select:name keep:keep];
@@ -980,12 +989,17 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGPlace *place = self.place;
     if (place.site || place.space) { _free.stringValue = @""; _free.toolTip = nil; return; }
     NSString *path = place.path;
-    __block NSString *free;
+    __block NSString *free, *shorter;
     __weak MGPanel *me = self;
-    MGBackground(^{ free = [MGDirectory freeSpaceText:path]; }, ^{
+    MGBackground(^{
+        int64_t room = 0;
+        [MGDirectory spaceAt:path free:&room];
+        shorter = MGFormatSpace(room, 0);
+        free = [MGDirectory freeSpaceText:path];
+    }, ^{
         MGPanel *panel = me;
         if (!panel || panel.place.site || panel.place.space || ![panel.path isEqualToString:path]) return;
-        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
+        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), shorter] : @"";
         if (![panel->_free.stringValue isEqualToString:text]) panel->_free.stringValue = text;
         panel->_free.toolTip = free;
     });
@@ -1002,7 +1016,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
         for (NSString *part in place.path.pathComponents) {
             BOOL root = !path.length;
             path = [path stringByAppendingPathComponent:part];
-            if (root) symbols[@0] = space ? space.symbol : place.site ? @"network" : @"internaldrive";
+            if (root) symbols[@0] = space ? space.symbol : place.site ? @"network" : nil;   // the button before the path shows the disk
             else if (!place.site && [path isEqualToString:home]) symbols[@(titles.count)] = @"house";
             [titles addObject:space ? [space titleOf:path] : !root ? part : place.site ? place.title : MGDisplayName(@"/")];
         }
@@ -1079,6 +1093,29 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSMutableArray *paths = [NSMutableArray array];
     for (MGTab *t in _tabs) [paths addObject:t.place.site ? NSHomeDirectory() : t.place.path];
     return paths;
+}
+
+/// Made for the first phone that is shown, not for everyone who never connects one.
+- (void)showChips:(BOOL)shown {
+    _chipRow.hidden = !shown;
+    if (!shown || _chipRow) return;
+    NSMutableArray<NSView *> *chips = [NSMutableArray array];
+    for (NSString *title in @[L(@"Photos"), L(@"Videos"), L(@"Over 1 GB"), L(@"Without a copy")]) {
+        NSButton *chip = [NSButton buttonWithTitle:title target:self action:@selector(chipChanged:)];
+        chip.buttonType = NSButtonTypePushOnPushOff;
+        chip.bezelStyle = NSBezelStyleAccessoryBar;
+        chip.controlSize = NSControlSizeSmall;
+        chip.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        chip.refusesFirstResponder = YES;
+        [chips addObject:chip];
+    }
+    _chips = chips.copy;
+    [chips addObject:MGSpacer()];
+    _chipRow = MGRow(chips);
+    _chipRow.spacing = 6;
+    NSStackView *all = (NSStackView *)_tabBar.superview;
+    [all insertArrangedSubview:_chipRow atIndex:[all.arrangedSubviews indexOfObject:_tabBar] + 1];
+    [_chipRow.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-16].active = YES;
 }
 
 - (void)showTabs {
@@ -1268,6 +1305,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     return _filter.stringValue.length > 0;
 }
 - (BOOL)stopFiltering { if (!self.isFiltered) return NO; [self setFilter:@""]; return YES; }
+- (BOOL)leaveFlat { if (!self.place.flat) return NO; [self toggleFlat]; return YES; }
 - (void)chipChanged:(id)sender { [self filterChanged]; [self focusList]; }
 
 - (void)filterChanged {
@@ -1327,6 +1365,18 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     return row >= 0 && row < (NSInteger)_items.count ? _items[row] : nil;
 }
 
+- (MGItem *)step:(NSInteger)by from:(NSString *)path to:(BOOL (^)(MGItem *))fits {
+    NSInteger row = [_items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it.path isEqualToString:path]; }], count = _items.count;
+    if (row == NSNotFound) return nil;
+    for (row += by; row >= 0 && row < count; row += by) {
+        if (_items[row]->isParent || !fits(_items[row])) continue;
+        [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+        [_table scrollRowToVisible:row];
+        return _items[row];
+    }
+    return nil;
+}
+
 - (NSArray<MGItem *> *)targets {
     NSMutableArray *result = [NSMutableArray array];
     BOOL marks = NO;
@@ -1352,7 +1402,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSArray<MGItem *> *targets = self.targets;
     for (MGItem *it in targets) chosen += it->size;
     NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, MGFormatBytes(total)];
-    if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
+    if (targets.count > 1) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
     if (self.isFiltered) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
     BOOL filtered = self.isFiltered;
@@ -1383,9 +1433,14 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 }
 
 - (void)showSortArrow {
-    for (NSTableColumn *c in _table.tableColumns)
-        [_table setIndicatorImage:columnSort[c.identifier.integerValue] == _sortKey ? [NSImage imageNamed:_ascending ? @"NSAscendingSortIndicator" : @"NSDescendingSortIndicator"] : nil
-                    inTableColumn:c];
+    NSImageSymbolConfiguration *look = [[NSImageSymbolConfiguration configurationWithPointSize:8 weight:NSFontWeightBold]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:MGTheme.current.accent]];
+    for (NSTableColumn *c in _table.tableColumns) {
+        BOOL on = columnSort[c.identifier.integerValue] == _sortKey;
+        Embolden(c, on);
+        [_table setIndicatorImage:on ? [MGSymbol(_ascending ? @"chevron.up" : @"chevron.down", nil) imageWithSymbolConfiguration:look] : nil inTableColumn:c];
+    }
+    _table.headerView.needsDisplay = YES;
 }
 
 - (void)selectMatching:(BOOL (^)(MGItem *))test {
@@ -1597,16 +1652,29 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSString *folder = [self dropFolder:row operation:operation];
     if (!folder || self.place.space) return NSDragOperationNone;
     if ([folder isEqualToString:self.path]) [t setDropRow:-1 dropOperation:NSTableViewDropOn];
-    if (!_dragFolders || _drag != info.draggingSequenceNumber) {   // once for each drag, not for every step of the mouse
-        _drag = info.draggingSequenceNumber;
-        NSMutableSet *folders = [NSMutableSet set];
-        for (NSURL *u in [self urlsOf:info]) [folders addObject:u.path.stringByDeletingLastPathComponent];
-        _dragFolders = folders;
-    }
-    if (!self.place.site && [_dragFolders containsObject:folder]) return NSDragOperationNone;
-    // Copy unless Shift or Command is held. The mask alone cannot tell: both sides allow everything.
-    BOOL move = NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand);
-    return move && !self.place.site ? NSDragOperationMove : NSDragOperationCopy;
+    if (!self.place.site && [[self foldersOf:info] containsObject:folder]) return NSDragOperationNone;
+    return MGMovesNow() && !self.place.site ? NSDragOperationMove : NSDragOperationCopy;
+}
+
+/// Copy unless Shift or Command is held. The mask alone cannot tell: both sides allow everything.
+static BOOL MGMovesNow(void) { return (NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand)) != 0; }
+
+/// Where the files that are being dragged are now.
+- (NSSet<NSString *> *)foldersOf:(id<NSDraggingInfo>)info {
+    if (_dragFolders && _drag == info.draggingSequenceNumber) return _dragFolders;   // once for each drag, not for every step of the mouse
+    _drag = info.draggingSequenceNumber;
+    NSMutableSet *folders = [NSMutableSet set];
+    for (NSURL *u in [self urlsOf:info]) [folders addObject:u.path.stringByDeletingLastPathComponent];
+    return _dragFolders = folders;
+}
+
+/// Files dropped on a tab go to its folder. Servers and phones have to be opened first.
+- (NSDragOperation)drop:(id<NSDraggingInfo>)info on:(NSInteger)index done:(BOOL)done {
+    MGPlace *place = _tabs[index].place;
+    if (!place.isLocalFolder || [[self foldersOf:info] containsObject:place.path] || !_dragFolders.count) return NSDragOperationNone;
+    BOOL move = MGMovesNow();
+    if (done) [_owner panel:self dropped:[[self urlsOf:info] valueForKey:@"path"] to:place.path move:move];
+    return move ? NSDragOperationMove : NSDragOperationCopy;
 }
 
 - (NSArray<NSURL *> *)urlsOf:(id<NSDraggingInfo>)info {
@@ -1617,8 +1685,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSString *folder = [self dropFolder:row operation:operation];
     NSArray *paths = [[self urlsOf:info] valueForKey:@"path"];
     if (!folder || !paths.count) return NO;
-    BOOL move = NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand);
-    [_owner panel:self dropped:paths to:folder move:move && !self.place.site];
+    [_owner panel:self dropped:paths to:folder move:MGMovesNow() && !self.place.site];
     return YES;
 }
 @end

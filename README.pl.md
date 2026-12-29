@@ -32,9 +32,9 @@ Napisany natywnie dla każdego systemu.
 
 | System | Plik | Instalacja |
 |---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2,6 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1,3 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
-| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1,6 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2,7 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1,7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -78,7 +78,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
-| **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
+| **Porządek** | Porównywanie i synchronizacja folderów ze sprawdzaniem wszystkich podfolderów, porównywanie plików tekstowych obok siebie, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
@@ -96,7 +96,7 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 
 ### Bez zgadywania, gdy plik już istnieje
 
-Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. **Na wszystkich systemach;** macOS i Ubuntu pokazują wszystkie konflikty w jednym oknie, a Windows pyta o każdy plik albo raz o wszystkie.
+Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. Jedno okno obejmuje wszystkie naraz. **Na wszystkich systemach.**
 
 <img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu na macOS">
 
@@ -108,7 +108,7 @@ Poluzowany kabel, zamknięty program albo zanik prądu tylko wstrzymuje kopiowan
 
 ### Odtwarzacz, który sam znajduje napisy
 
-Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. **Na wszystkich systemach;** macOS i Ubuntu czytają też napisy i ścieżki dźwiękowe z wnętrza plików MKV.
+Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. Czyta też napisy i ścieżki dźwiękowe z wnętrza plików MKV i MP4. **Na wszystkich systemach.**
 
 ![Odtwarzacz na macOS](macos/screenshots/09-player.png)
 

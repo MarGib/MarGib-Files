@@ -2,11 +2,12 @@
 
 use crate::disks::space;
 use crate::files::write_whole;
-use crate::folder::{entries, open_dir, with_path};
-use crate::names::{free_path, size_text, sort_key};
+use crate::folder::{open_dir, with_path};
+use crate::names::{exists, free_path, size_text, sort_key};
 use crate::text::tf;
-use crate::{Cancel, Error, Result, fail, sizes};
+use crate::{Cancel, Error, Result, fail, links, sizes};
 use gtk::glib;
+use rustix::fs::FileType;
 use rustix::io::Errno;
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
@@ -80,7 +81,7 @@ pub fn pack(paths: &[PathBuf], target: &Path, cancel: &Cancel) -> Result<Vec<Str
         for path in &chosen {
             let name = path.file_name().unwrap_or_default();
             let name = if count[name] > 1 { path.strip_prefix(&common).unwrap_or(path) } else { Path::new(name) };
-            work.add(path, &name.to_string_lossy())?;
+            work.add(path, &name.to_string_lossy(), true)?;
         }
         skipped = work.skipped;
         Ok(work.zip.finish().map_err(error_of)?.flush()?)
@@ -112,7 +113,7 @@ impl Packing<'_> {
     }
 
     /// An error ends the packing; a file that cannot be read is only left out.
-    fn add(&mut self, path: &Path, name: &str) -> Result<()> {
+    fn add(&mut self, path: &Path, name: &str, may_be_link: bool) -> Result<()> {
         self.cancel.check()?;
         let info = match path.symlink_metadata() {
             Ok(info) => info,
@@ -122,11 +123,17 @@ impl Packing<'_> {
             return Ok(());
         }
         let options = SimpleFileOptions::default().last_modified_time(time_of(info.mtime())).unix_permissions(info.mode() & 0o777).system(System::Unix);
-        if info.is_dir() {
+        // A link of a server looks like a folder
+        let link = if may_be_link { links::target(path) } else { Ok(None) };
+        let link = match link {
+            Ok(link) => link.filter(|_| !info.is_file()),
+            Err(e) => return self.skip(path, e),
+        };
+        if info.is_dir() && link.is_none() {
             return self.add_folder(path, name, options);
         }
-        if info.is_symlink() {
-            let result = std::fs::read_link(path).map_err(Error::from).and_then(|to| self.zip.add_symlink(name, to.to_string_lossy(), options).map_err(error_of));
+        if let Some(link) = link.map(Ok).or_else(|| info.is_symlink().then(|| std::fs::read_link(path).map_err(Error::from))) {
+            let result = link.and_then(|to| self.zip.add_symlink(name, to.to_string_lossy(), options).map_err(error_of));
             return self.note(path, result);
         }
         if !info.is_file() {
@@ -146,14 +153,14 @@ impl Packing<'_> {
     fn add_folder(&mut self, path: &Path, name: &str, options: SimpleFileOptions) -> Result<()> {
         let result = self.zip.add_directory(name, options).map_err(error_of);
         self.note(path, result)?;
-        let mut inside: Vec<_> = match open_dir(path).and_then(|mut dir| entries(&mut dir).map(|e| Ok(e?.0)).collect::<Result<Vec<_>>>()) {
-            Ok(names) => names.into_iter().map(|n| (OsStr::from_bytes(n.to_bytes()).to_os_string(), Vec::new())).collect(),
+        let mut inside: Vec<_> = match open_dir(path).and_then(|mut dir| links::inside(path, &mut dir).into_iter().collect::<Result<Vec<_>>>()) {
+            Ok(names) => names.into_iter().map(|(n, kind)| (OsStr::from_bytes(n.to_bytes()).to_os_string(), Vec::new(), kind)).collect(),
             Err(e) => return self.skip(path, e),
         };
-        inside.iter_mut().for_each(|(name, key)| sort_key(&name.to_string_lossy(), key));
+        inside.iter_mut().for_each(|(name, key, _)| sort_key(&name.to_string_lossy(), key));
         inside.sort_by(|a, b| a.1.cmp(&b.1));
-        for (child, _) in inside {
-            self.add(&path.join(&child), &format!("{name}/{}", child.to_string_lossy()))?;
+        for (child, _, kind) in inside {
+            self.add(&path.join(&child), &format!("{name}/{}", child.to_string_lossy()), kind == FileType::Symlink)?;
         }
         Ok(())
     }
@@ -197,6 +204,29 @@ pub struct Entry {
     pub size: i64,
     pub packed: i64,
     pub is_folder: bool,
+}
+
+#[derive(Default)]
+pub struct Unpacked {
+    /// What was not there before; not what lies in a folder that is in it already
+    pub made: HashSet<PathBuf>,
+    /// Why something was left out
+    pub skipped: Vec<String>,
+}
+
+impl Unpacked {
+    fn make_folders(&mut self, folder: &Path) -> Result<()> {
+        let first = folder.ancestors().take_while(|f| !exists(f)).last().map(Path::to_path_buf);
+        std::fs::create_dir_all(folder)?;
+        first.into_iter().for_each(|f| self.add(f));
+        Ok(())
+    }
+
+    fn add(&mut self, place: PathBuf) {
+        if !place.ancestors().any(|a| self.made.contains(a)) {
+            self.made.insert(place);
+        }
+    }
 }
 
 pub struct Archive {
@@ -266,27 +296,28 @@ impl Archive {
 
     /// Unpacks everything or only some entries. Existing files stay: new ones get a free name next to them.
     /// Gives back what had to be left out, with the reason.
-    pub fn unpack(&mut self, folder: &Path, only: Option<&HashSet<usize>>, cancel: &Cancel) -> Result<Vec<String>> {
+    pub fn unpack(&mut self, folder: &Path, only: Option<&HashSet<usize>>, cancel: &Cancel) -> Result<Unpacked> {
         let chosen: Vec<usize> = (0..self.zip.len()).filter(|i| only.is_none_or(|o| o.contains(i))).collect();
         let needed = chosen.iter().filter_map(|i| self.zip.by_index_data(*i).ok()).fold(0u64, |all, e| all.saturating_add(e.size()));
         cancel.expect(needed);
-        std::fs::create_dir_all(folder)?;
+        let mut done = Unpacked::default();
+        done.make_folders(folder)?;
         if let Some(space) = space(folder).filter(|s| (s.free as u64) < needed) {
             let _ = std::fs::remove_dir(folder); // only when it is empty
             return Err(Error::Text(tf("Not enough space: {0} needed, {1} free.", &[&size_text(needed.min(i64::MAX as u64) as i64), &size_text(space.free)])));
         }
-        let (mut skipped, mut links) = (Vec::new(), Vec::new());
+        let mut links = Vec::new();
         let mut buffer = vec![0; CHUNK];
         for index in chosen {
             cancel.check()?;
             let name = self.name(index);
             let Some(inside) = safe_path(&name) else {
-                skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&name]));
+                done.skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&name]));
                 continue;
             };
-            match self.unpack_one(index, &name, &inside, folder, &mut links, &mut buffer, cancel) {
+            match self.unpack_one(index, &name, &inside, folder, &mut done, &mut links, &mut buffer, cancel) {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
-                Err(e) => skipped.push(format!("{name}: {e}")),
+                Err(e) => done.skipped.push(format!("{name}: {e}")),
                 Ok(()) => {}
             }
         }
@@ -295,22 +326,34 @@ impl Archive {
             let place = free_path(folder.join(&inside));
             if !stays_inside(&inside, &target) {
                 let link = format!("{} → {}", inside.display(), target.display());
-                skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&link]));
+                done.skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&link]));
             } else if let Err(e) = std::os::unix::fs::symlink(&target, &place) {
-                skipped.push(with_path(&place, e.into()));
+                done.skipped.push(with_path(&place, e.into()));
+            } else {
+                done.add(place);
             }
         }
-        Ok(skipped)
+        Ok(done)
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn unpack_one(&mut self, index: usize, name: &str, inside: &Path, folder: &Path, links: &mut Vec<(PathBuf, PathBuf)>, buffer: &mut [u8], cancel: &Cancel) -> Result<()> {
+    fn unpack_one(
+        &mut self,
+        index: usize,
+        name: &str,
+        inside: &Path,
+        folder: &Path,
+        unpacked: &mut Unpacked,
+        links: &mut Vec<(PathBuf, PathBuf)>,
+        buffer: &mut [u8],
+        cancel: &Cancel,
+    ) -> Result<()> {
         let place = folder.join(inside);
         if name.ends_with('/') {
-            return Ok(std::fs::create_dir_all(place)?);
+            return unpacked.make_folders(&place);
         }
         if let Some(parent) = place.parent() {
-            std::fs::create_dir_all(parent)?;
+            unpacked.make_folders(parent)?;
         }
         let mut entry = self.zip.by_index(index).map_err(error_of)?;
         let size = entry.size();
@@ -348,6 +391,7 @@ impl Archive {
         if let Some(time) = entry.last_modified().filter(|_| result.is_ok()).and_then(local) {
             let _ = file.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(time.to_unix().max(0) as u64));
         }
+        unpacked.add(place);
         Ok(())
     }
 }

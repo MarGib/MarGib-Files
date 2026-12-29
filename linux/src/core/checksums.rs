@@ -10,7 +10,7 @@ use std::fmt::Write;
 use std::fs::File;
 use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn hash(path: &Path, kind: MessageDigest, cancel: &Cancel) -> Result<String> {
     let failed = |e: openssl::error::ErrorStack| Error::Text(e.to_string());
@@ -39,9 +39,24 @@ pub fn sha256(path: &Path, cancel: &Cancel) -> Result<String> {
     hash(path, MessageDigest::sha256(), cancel)
 }
 
-/// SHA-256 and MD5, counted at the same time.
+/// SHA-256 and MD5 of a file.
 pub fn both(path: &Path, cancel: &Cancel) -> Result<(String, String)> {
     cancel.expect(path.metadata()?.len() * 2);
+    count_both(path, cancel)
+}
+
+/// The same for many files. One that cannot be read does not stop the others.
+pub fn of_files(files: &[PathBuf], cancel: &Cancel) -> Result<Vec<Result<(String, String)>>> {
+    cancel.expect(files.iter().filter_map(|f| f.metadata().ok()).map(|m| m.len() * 2).sum());
+    let one = |file: &PathBuf| match count_both(file, cancel) {
+        Err(Error::Cancelled) => Err(Error::Cancelled),
+        sums => Ok(sums),
+    };
+    files.iter().map(one).collect()
+}
+
+/// Both are counted at the same time.
+fn count_both(path: &Path, cancel: &Cancel) -> Result<(String, String)> {
     std::thread::scope(|scope| {
         let md5 = scope.spawn(|| hash(path, MessageDigest::md5(), cancel));
         let sha = sha256(path, cancel)?;

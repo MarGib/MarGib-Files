@@ -57,12 +57,12 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 </details>
 
 - **Dwa panele.** Jeden jest aktywny i ma kolorową ramkę. Polecenia działają w aktywnym panelu, a kopiowanie odbywa się do drugiego. Aktywny panel zmienia `Tab` albo kliknięcie.
-- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
+- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Szerokość paska zmienisz, przeciągając jego krawędź. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
 - **Nad każdym panelem:** wstecz, dalej, przycisk dysku, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
 - **Pod każdym panelem:** liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 - **Klawisze funkcyjne** na dole pokazują najczęstsze polecenia i można je klikać.
 
-Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po nagłym wyłączeniu.
+Następne uruchomienie otwiera te same karty, foldery i pliki, z tym samym sortowaniem, nawet po nagłym wyłączeniu.
 
 ## 2. Poruszanie się
 
@@ -78,9 +78,10 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po nagłym 
 | Wpisać ścieżkę | `⌘L` / `Ctrl+L` |
 | Zamienić panele miejscami | `⌘U` / `Ctrl+U` |
 | Wybrać dysk dla panelu | przycisk dysku przy ścieżce. Lewy panel: `⌥F1` / `Alt+F1`, prawy: `⌥F2` / `Alt+F2`; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
+| Sortować z klawiatury | od `⌃1` do `⌃6` / od `Ctrl+1` do `Ctrl+6` |
 | Przestać czekać na dysk lub serwer, który nie odpowiada | `Esc` |
 
-**Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Ten sam skrót przywraca zwykły widok.
+**Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Ten sam skrót albo `Esc` przywraca zwykły widok.
 
 ![Wszystkie pliki z podfolderów na jednej liście](../windows/screenshots/22-subfolders.png)
 
@@ -107,11 +108,11 @@ Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 2. Zaznacz pliki lub foldery w panelu źródłowym.
 3. Naciśnij `F5`, żeby skopiować, albo `F6`, żeby przenieść.
 
-Możesz też przeciągać pliki między panelami oraz do i z Findera, Eksploratora plików i Plików na Ubuntu. Przeciąganie kopiuje, a z `Shift` (na **macOS** także `⌘`) przenosi. Kopiowanie i wklejanie przez `⌘C` i `⌘V` albo `Ctrl+C` i `Ctrl+V` działa też między aplikacją a tymi programami.
+Możesz też przeciągać pliki między panelami oraz do i z Findera, Eksploratora plików i Plików na Ubuntu. Przeciąganie kopiuje, a z `Shift` (na **macOS** także `⌘`) przenosi. Przytrzymaj pliki przez chwilę nad kartą, a się otworzy. Kopiowanie i wklejanie przez `⌘C` i `⌘V` albo `Ctrl+C` i `Ctrl+V` działa też między aplikacją a tymi programami.
 
 ![Kolejka transferów](../windows/screenshots/03-transfers.png)
 
-Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, liczbę plików, czas do końca, bieżący plik oraz przyciski **pauzy** i **anulowania**. Mały pasek pojawia się w Docku lub na pasku zadań, a **macOS** dodaje wykres prędkości. Na **Windows** i **Ubuntu** prędkość kopiowania można ograniczyć w ustawieniach.
+Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, liczbę plików, czas do końca, bieżący plik oraz przyciski **pauzy** i **anulowania**. Mały pasek pojawia się w Docku lub na pasku zadań, a **macOS** dodaje wykres prędkości. Prędkość kopiowania można ograniczyć w ustawieniach.
 
 - Komputer nie zasypia, dopóki trwa kopiowanie.
 - Zadania na tym samym dysku zewnętrznym lub sieciowym czekają na swoją kolej, bo tak jest szybciej niż naraz.
@@ -129,25 +130,25 @@ Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 |---|---|
 | **Zachowaj oba** | Kopiowany plik dostaje numer, na przykład „raport (1).pdf” |
 | **Zastąp** | Kopiowany plik zajmuje miejsce starego, a stary trafia do Kosza i cofnięcie go przywraca |
-| **Zastąp tylko starsze** (**Windows:** **Tylko starsze**) | Zastępowane są tylko pliki starsze od kopiowanych |
-| **Pomiń** | Istniejący plik zostaje bez zmian |
+| **Zastąp tylko pliki, które są starsze** | Zastępowane są tylko pliki starsze od kopiowanych |
+| **Pomiń te** | Istniejące pliki zostają bez zmian |
 
-Na **macOS** i **Ubuntu** jedno okno obejmuje wszystkie konflikty naraz. Na **Windows** decydujesz plik po pliku albo zaznaczasz **Zrób tak samo z pozostałymi plikami**.
+Jedno okno obejmuje wszystkie konflikty naraz, także te w folderach, zanim cokolwiek się skopiuje.
 
 ## 6. Tworzenie, zmiana nazw, usuwanie, cofanie
 
 - **Nowy folder:** `F7`. **Nowy plik:** `Shift+F4`.
-- **Zmiana nazwy:** `F2`. **Duplikat w tym samym folderze:** `⌘D` / `Ctrl+D`.
+- **Zmiana nazwy:** `F2`. Przy wielu zaznaczonych plikach otwiera okno [Zmień wiele nazw](#15-zmiana-wielu-nazw). **Duplikat w tym samym folderze:** `⌘D` / `Ctrl+D`.
 - **Kosz:** `F8`. **Trwałe usunięcie:** `⇧F8`; aplikacja zawsze o nie pyta i nie można go cofnąć.
-- **Cofnij i ponów:** `⌘Z` i `⇧⌘Z` albo `Ctrl+Z` i `Ctrl+Shift+Z`. Cofanie obejmuje kopiowanie, przenoszenie, zmianę nazwy, także wielu plików naraz, nowe pliki i foldery oraz Kosz.
+- **Cofnij i ponów:** `⌘Z` i `⇧⌘Z` albo `Ctrl+Z` i `Ctrl+Shift+Z`. Cofanie obejmuje kopiowanie, przenoszenie, zmianę nazwy, także wielu plików naraz, nowe pliki i foldery, pakowanie i rozpakowanie oraz Kosz.
 
 ---
 
 ## 7. Szybki przegląd i panel podglądu
 
-**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. Zamyka go `Spacja` lub `Esc`.
+**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno.
 
-**Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz lub tekst, wymiary i daty.
+**Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz, tekst lub klatkę filmu oraz tabelę z rozmiarem, wymiarami i datami.
 
 ![Panel podglądu w jasnym motywie](../windows/screenshots/04-light-preview.png)
 
@@ -161,8 +162,8 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 |---|---|---|---|
 | Wideo | MP4, MOV, M4V, 3GP oraz MKV, WebM i część AVI przez własny czytnik aplikacji | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, jeśli Windows ma kodek | MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS i inne |
 | Napisy z folderu | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | Takie same | Takie same |
-| Napisy i ścieżki dźwięku z pliku | Tak | Nie | Tak |
-| Klatka z miejsca pod wskaźnikiem na osi czasu | Tak | Nie | Nie |
+| Napisy i ścieżki dźwięku z pliku | Tak | Tak | Tak |
+| Klatka z miejsca pod wskaźnikiem na osi czasu | Tak | Tak | Tak |
 | Wznawianie tam, gdzie przerwano | Tak | Tak | Tak |
 | Widmo dźwięku | Tak | Tak | Tak |
 | Prędkość, obrót, pełny ekran | Tak | Tak; niektórych filmów nie da się obrócić | Tak |
@@ -170,7 +171,7 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 <img src="../macos/screenshots/26-sound.png" width="620" alt="Odtwarzacz z ruchomymi słupkami dźwięku">
 
 - **Muzykę** widać jako ruchome słupki, falę albo jedno i drugie. Wybierasz to w rzędzie przycisków.
-- **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** i **Ubuntu** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik, język lub ścieżkę dźwięku, a `G` / `H` przesuwa napisy o pół sekundy.
 - **To, czego system nie dekoduje**, otwiera się jednym kliknięciem w innym programie. Na **macOS** to większość filmów DivX i Xvid, DTS i VP8 oraz WMV, a na **Windows** zależy to od zainstalowanych kodeków. Na **Ubuntu** kodeki są pakietami systemu, które `apt` instaluje razem z aplikacją, a gdy jakiegoś brakuje, odtwarzacz pokazuje polecenie, które go doda.
 
 ## 9. Czytanie i edycja tekstu
@@ -192,8 +193,8 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 [Wszystkie klawisze edytora](shortcuts.pl.md#edytor-tekstu)
 
 - **Szukanie** może uwzględniać wielkość liter, całe słowa i wyrażenia regularne oraz pokazać listę wszystkich trafień. Na **macOS** i **Ubuntu** może też ograniczyć się do zaznaczonych wierszy. Trafienia są zaznaczone w tekście i przy pasku przewijania. Zaznacz słowo, aby zobaczyć, ile razy występuje.
-- **Porządkowanie** jest pod przyciskiem **Porządkuj** na macOS i Ubuntu (tam z różdżką), a **Tekst** na Windows. Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
-- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS są pod przyciskiem z dwiema literami, na Windows pod przyciskiem **Widok**, a na Ubuntu mają własne przyciski po prawej, a statystyka jest pod **Porządkuj**.
+- **Porządkowanie** jest pod przyciskiem **Porządkuj** (na Ubuntu z różdżką). Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
+- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS i Windows są pod przyciskiem **Aa**, a na Ubuntu mają własne przyciski po prawej, a statystyka jest pod **Porządkuj**.
 - **Dolny pasek** pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić; na **Windows** kodowanie i końce wierszy można zmienić tylko podczas edycji. Zapis zachowuje kodowanie i końce wierszy pliku, chyba że je zmienisz. Gdy jakiejś litery nie ma w kodowaniu, aplikacja o tym powie i zaproponuje UTF-8.
 - **Duże pliki:** edytować można pliki do 50 MB. Większe otwierają się tylko do czytania i widać z nich najwyżej pierwsze 100 MB.
 
@@ -234,7 +235,7 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 </details>
 
 1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
-2. Wybierz folder docelowy i **Układ folderów** (**Windows:** **Porządek w folderze**), na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
+2. Wybierz folder docelowy i **Układ folderów**, na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
 3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
 
 **Każda kopia jest sprawdzana:** aplikacja jeszcze raz czyta ją z dysku i porównuje z tym, co wysłał telefon. **Pokaż raport** wymienia każdy plik, także te, których nie udało się skopiować, razem z powodem. Pliki, które już są w folderze, nie kopiują się drugi raz, więc import można powtarzać w każdej chwili.
@@ -290,15 +291,16 @@ Na **Ubuntu** nie ma takich plików. Foldery Google Drive, Dropbox, OneDrive, Ne
 
 <img src="../windows/screenshots/10-search.png" width="720" alt="Okno szukania">
 
+- Szukanie zaczyna się w aktywnym folderze; możesz wpisać lub wybrać inny.
 - Wpisz część nazwy lub wzorzec, na przykład `*.pdf`, tekst z wnętrza plików albo jedno i drugie.
 - Tekst jest szukany w plikach do 2 MB.
-- **Przejdź do pliku** otwiera folder wyniku. **Pokaż w panelu** umieszcza wszystkie wyniki w panelu, gdzie można je kopiować, zmieniać im nazwy i usuwać jak zwykłe pliki.
+- `Spacja` pokazuje plik z wyniku. **Przejdź do pliku** otwiera folder wyniku. **Pokaż w panelu** umieszcza wszystkie wyniki w panelu, gdzie można je kopiować, zmieniać im nazwy i usuwać jak zwykłe pliki.
 
 Lista kończy się na 5000 wyników.
 
 ## 13. Porównywanie i synchronizacja
 
-**Porównaj panele** (`⌘K` / `Ctrl+K`) koloruje różnice. Zielone pliki są tylko po jednej stronie. Gdy pliki mają tę samą nazwę, ale inny rozmiar lub datę, nowszy jest niebieski.
+**Porównaj panele** (`⌘K` / `Ctrl+K`) koloruje różnice. Zielone pliki są tylko po jednej stronie. Gdy pliki mają tę samą nazwę, ale inny rozmiar lub datę, nowszy jest niebieski. Zawartości folderów, które są po obu stronach, tu się nie porównuje; robi to synchronizacja.
 
 ![Dwa porównane foldery](../macos/screenshots/02-compare.png)
 
@@ -309,11 +311,14 @@ Lista kończy się na 5000 wyników.
 > [!WARNING]
 > Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
 
-- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane, nawet gdy aplikacja pisze, że po obu stronach są takie same pliki; otwórz ten podfolder w obu panelach.
+- Foldery, które są po obu stronach, są sprawdzane w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic. Podwójne kliknięcie otwiera go w obu panelach i tam możesz go zsynchronizować.
+- Pliki są porównywane według nazwy, rozmiaru i daty, a nie zawartości.
+- Dwa pliki z tą samą datą i innym rozmiarem nie są zaznaczone, bo nie wiadomo, który jest dobry.
+- Aplikacja nie wchodzi w dowiązania do folderów. Okno podaje, ile pominęło dowiązań i różniących się plików ukrytych, i wymienia foldery, których nie udało się odczytać.
 - Synchronizacja nigdy nie usuwa pliku, którego nie ma po drugiej stronie.
 - **Sprawdzaj różnice co 60 s** powtarza sprawdzanie i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje bez Twojej zgody.
 
-**Porównywanie plików tekstowych:** zaznacz po jednym pliku w każdym panelu i wybierz **Polecenia → Porównaj pliki tekstowe**.
+**Porównywanie plików tekstowych:** zaznacz po jednym pliku w każdym panelu i wybierz **Polecenia → Porównaj pliki tekstowe**. Oba teksty stoją obok siebie, a przyciski prowadzą od jednej różnicy do następnej.
 
 <img src="../macos/screenshots/17-text-compare.png" width="600" alt="Porównanie dwóch plików tekstowych">
 
@@ -323,7 +328,7 @@ Lista kończy się na 5000 wyników.
 
 <img src="../windows/screenshots/16-duplicates.png" width="700" alt="Duplikaty">
 
-Zbędne kopie możesz przenieść do Kosza, a aplikacja pilnuje, żeby została jedna kopia każdego pliku.
+Zbędne kopie możesz przenieść do Kosza, a aplikacja pilnuje, żeby została jedna kopia każdego pliku. Okno mówi, ile miejsca się zwolni.
 
 **Oblicz rozmiary folderów** (menu **Polecenia**) uzupełnia rozmiary folderów, a paski pokazują, co zajmuje najwięcej miejsca.
 
@@ -339,7 +344,7 @@ Zaznacz pliki i wybierz **Polecenia → Zmień wiele nazw…** (`⇧⌘M` / `Ctr
 | Przedrostek | `Wakacje_` | `Wakacje_IMG_12.jpg` |
 | Przedrostek z licznikiem `[C]` | `Wakacje_[C]_` | `Wakacje_01_IMG_12.jpg` |
 
-Lista pokazuje każdą nową nazwę, zanim zatwierdzisz. Możesz też usunąć polskie znaki (`ą` → `a`). Aplikacja nie dopuszcza dwóch takich samych nazw, a cofnięcie przywraca stare.
+Lista pokazuje każdą nową nazwę, zanim zatwierdzisz. Wielkość liter przy szukaniu nie ma znaczenia. Możesz też usunąć polskie znaki (`ą` → `a`). Aplikacja nie dopuszcza dwóch takich samych nazw, a cofnięcie przywraca stare.
 
 ## 16. Kolorowe etykiety
 
@@ -352,7 +357,7 @@ Kliknij plik prawym przyciskiem i wybierz kolor albo użyj **Plik → Etykieta k
 Menu **Plik → Archiwa i szyfrowanie**.
 
 - **Spakuj** zaznaczone pliki. Archiwum powstaje w tym samym folderze. Pliki z różnych folderów, na przykład z wyników szukania, trafiają do jednego archiwum; gdy dwa mają tę samą nazwę, zachowują swoje foldery.
-- **Rozpakuj** do nowego folderu o nazwie archiwum. Na **Windows** i **Ubuntu** pojawia się on w drugim panelu.
+- **Rozpakuj** do nowego folderu o nazwie archiwum. Pojawia się on w drugim panelu.
 - **Przeglądaj** zawartość i wyjmij tylko potrzebne pliki.
 
 ## 18. Szyfrowanie
@@ -366,12 +371,12 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 ## 19. Dzielenie i łączenie
 
-**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Gdy brakuje części w środku, aplikacja poda jej nazwę i niczego nie połączy. Na **Windows** i **Ubuntu** części i połączony plik pojawiają się w drugim panelu.
+**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Gdy brakuje części w środku, aplikacja poda jej nazwę i niczego nie połączy. Części i połączony plik pojawiają się w drugim panelu.
 
 ## 20. Sumy kontrolne, metadane, listy plików
 
-- **Sumy kontrolne** pokazują SHA-256 i MD5, na przykład do porównania pobranego pliku z wartością podaną przez autora.
-- **Utwórz listę .sha256** zapisuje sumy plików na jednej liście. **Sprawdź** pokazuje później, czy któryś plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopiami.
+- **Sumy kontrolne** pokazują SHA-256 i MD5, na przykład do porównania pobranego pliku z wartością podaną przez autora. Przy wielu zaznaczonych plikach widać listę; wklej sumę, a aplikacja powie, do którego pliku pasuje.
+- **Utwórz listę .sha256** zapisuje sumy plików na jednej liście. **Sprawdź** pokazuje później, czy któryś plik się zmienił lub zniknął, i wymienia każdy z nich. Dobre dla archiwów i dysków z kopiami.
 - **Metadane i EXIF** pokazują wymiary, aparat, obiektyw, ekspozycję i datę wykonania zdjęcia.
 - **Eksportuj listę plików** zapisuje zawartość panelu jako CSV, Markdown lub zwykły tekst.
 
@@ -381,14 +386,14 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 - **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Sieć → Serwery FTP, FTPS i SFTP…** `F5` pobiera lub wysyła pliki i całe foldery. Pliki o tych samych nazwach są zastępowane dopiero po pytaniu. Na **macOS** i **Windows** przenoszenie nie jest obsługiwane: skopiuj, sprawdź, a potem usuń oryginały.
 - **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`. Na **Ubuntu** otwiera się w panelu, tak jak FTP.
-- **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`.
+- **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`. Na **Ubuntu** aplikacja ostrzega, zanim usunie lub przeniesie tam folder: taki serwer nie odróżnia dowiązań od folderów, a gdy w folderze jest dowiązanie do innego folderu, znikną też pliki z tamtego. Zgódź się tylko wtedy, gdy wiesz, że w środku nie ma dowiązań.
 
 Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy. Gdy **Windows** nie zna certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. **Ubuntu** też pyta, i to przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. Zwykły FTP wysyła hasła bez szyfrowania, więc wybieraj FTPS lub SFTP, gdy serwer je ma.
 
 ## 22. Wiersz poleceń i własne polecenia
 
 - **Wiersz poleceń** pod panelami: `cd folder` zmienia folder w panelu, a wszystko inne działa w Terminalu (**macOS**, **Ubuntu**) lub w wierszu poleceń Windows, w bieżącym folderze.
-- **Terminal tutaj** (**Windows:** **PowerShell tutaj**) otwiera Terminal lub PowerShell w bieżącym folderze.
+- **Terminal tutaj** otwiera terminal w bieżącym folderze. Na **Windows** to Windows Terminal, jeśli jest zainstalowany, a w przeciwnym razie PowerShell.
 - **Moje polecenia** przechowują polecenia, których często używasz. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*` na **macOS** i **Ubuntu** albo `tree {dir}` na **Windows**.
 
 Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozumiesz.
@@ -409,8 +414,8 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak | Tak |
 | Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak | Tak |
 | Wyłączenie szukania nowych wersji | Tak | Tak | Tak |
-| Bufor kopiowania | Tak | – | – |
-| Limit prędkości kopiowania | – | Tak | Tak |
+| Limit prędkości kopiowania | Tak | Tak | Tak |
+| Przyciski paska narzędzi i ich kolejność (**Widok → Dostosuj pasek narzędzi…**) | Tak | Tak | Tak |
 
 ### Motywy
 
@@ -419,7 +424,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Jasne | Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda |
 | Ciemne | Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange |
 | Pośredni | Sahara |
-| Taki jak komputer | **Systemowy** na macOS, **Jak w Windows** na Windows, **Jak w systemie** na Ubuntu |
+| Taki jak komputer | **Jak w systemie** |
 
 Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory mają wszystkie okna, także edytor tekstu, odtwarzacz i ustawienia.
 

@@ -11,6 +11,17 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)isFolder:(NSString *)path;
 /// Both paths lead to the same file on disk, however they are spelled.
 + (BOOL)isSameFile:(NSString *)a as:(NSString *)b;
+/// Whether two folders are one, however they are reached: over a link, over another connection, or as a disk of this Mac. Numbers of
+/// files and paths cannot tell that. A new empty folder is made in one of them, and the other one is asked for it. A connection that breaks meanwhile leaves an empty folder behind, never a file with another name.
+typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
++ (MGTwins)make:(BOOL (^)(NSString *name))make other:(MGTwins (^)(NSString *name))other take:(BOOL (^)(NSString *name))take;
+/// The answer of a folder of this Mac for `other`. macOS remembers what is on a network disk, and says for a while that something new is
+/// not there without asking the server. Only making something always reaches it.
++ (MGTwins)folder:(NSString *)folder has:(NSString *)name;
+/// Takes such an empty folder away.
++ (BOOL)take:(NSString *)folder;
+/// On a disk of another computer, so what macOS says about it may be old.
++ (BOOL)isFar:(NSString *)path;
 /// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
@@ -26,9 +37,11 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)write:(NSData *)data to:(NSString *)path error:(NSError **)error;
 /// Copies one file with its metadata, through a temporary file, so a failed copy never damages `to`.
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error;
-/// Moves to Trash, or deletes for good when `permanently`. Returns the number of removed items and the first error.
+/// NO when files of this disk can only be deleted for good.
++ (BOOL)hasTrash:(NSString *)path;
+/// Moves to Trash, or deletes for good when `permanently`. Returns what is still there because its disk has no Trash, and the first other error.
 /// What went to the Trash is noted in `action`, which may be nil.
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error;
++ (NSArray<NSString *> *)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error;
 /// Returns the new path in the Trash, or nil.
 + (NSString *)trash:(NSString *)path error:(NSError **)error;
 /// Straight into the Trash of iCloud Drive; nil when the file is not there or the move fails.

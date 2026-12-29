@@ -30,6 +30,8 @@ pub struct Options {
     pub tip_delay: u32,
     pub columns: [f64; 5],
     pub hidden_buttons: Vec<String>,
+    /// The order of the toolbar, empty for the first one
+    pub button_order: Vec<String>,
     pub code: CodeOptions,
 }
 
@@ -47,9 +49,22 @@ impl CodeOptions {
     pub const SIZE: f64 = 13.0;
 }
 
+/// Versions before 3.2.4 wrote down every setting, chosen or not. Those that still have the old start value get the new one, once.
+pub fn upgrade(s: &mut Settings) {
+    if s.text("startValues").is_none() {
+        for (key, old) in [("attributes", "1"), ("tooltipDelay", "1800")] {
+            if s.text(key) == Some(old) {
+                s.set(key, "");
+            }
+        }
+        s.set("startValues", "1");
+    }
+}
+
 impl Options {
     pub fn load(s: &Settings) -> Self {
         let text = |key: &str, otherwise: &str| s.text(key).unwrap_or(otherwise).to_string();
+        let list = |key: &str| text(key, "").split(',').filter(|b| !b.is_empty()).map(str::to_string).collect();
         let mut columns = WIDTHS;
         for (width, saved) in columns.iter_mut().zip(text("columns", "").split(',')).skip(1) {
             *width = saved.parse().ok().filter(|w| (36.0..=400.0).contains(w)).unwrap_or(*width);
@@ -65,7 +80,7 @@ impl Options {
             typing_filters: s.flag("typingFilters", true),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
-            attributes: s.flag("attributes", true),
+            attributes: s.flag("attributes", false),
             sidebar: s.flag("sidebar", true),
             preview: s.flag("preview", false),
             command_line: s.flag("commandLine", true),
@@ -73,9 +88,10 @@ impl Options {
             toolbar: s.flag("toolbar", true),
             speed_limit: s.number("speedLimit", 0.0, 0.0, 10_000.0),
             font_size: s.number("fontSize", 12.0, 10.0, 20.0),
-            tip_delay: s.number("tooltipDelay", 1800.0, 100.0, 10_000.0) as u32,
+            tip_delay: s.number("tooltipDelay", 400.0, 100.0, 10_000.0) as u32,
             columns,
-            hidden_buttons: text("hiddenButtons", "").split(',').filter(|b| !b.is_empty()).map(str::to_string).collect(),
+            hidden_buttons: list("hiddenButtons"),
+            button_order: list("toolbarOrder"),
             code: CodeOptions {
                 numbers: s.flag("editorNumbers", true),
                 colors: s.flag("editorColors", true),
@@ -93,36 +109,46 @@ impl Options {
         o
     }
 
+    /// Writes what the user has chosen. What was never touched stays out, so a later version may start with something better.
     pub fn save(&self, s: &mut Settings) {
-        for (key, value) in [("theme2", &self.theme), ("lang", &self.language), ("toolbarIcons", &self.icons), ("defaultSort", &self.default_sort)] {
-            s.set(key, value);
+        for ((key, value), (_, start)) in self.values().into_iter().zip(Options::load(&Settings::default()).values()) {
+            if value != start || s.text(key).is_some() {
+                s.set(key, value);
+            }
         }
-        for (key, value) in [
-            ("hidden", self.hidden),
-            ("confirmDelete", self.confirm_delete),
-            ("foldersFirst", self.folders_first),
-            ("typingFilters", self.typing_filters),
-            ("autoSizes", self.auto_sizes),
-            ("checkUpdates", self.check_updates),
-            ("attributes", self.attributes),
-            ("sidebar", self.sidebar),
-            ("preview", self.preview),
-            ("commandLine", self.command_line),
-            ("keyBar", self.key_bar),
-            ("toolbar", self.toolbar),
-            ("editorNumbers", self.code.numbers),
-            ("editorColors", self.code.colors),
-            ("editorWrap", self.code.wrap),
-            ("editorSpaces", self.code.spaces),
-        ] {
-            s.set_flag(key, value);
-        }
-        s.set("speedLimit", self.speed_limit.to_string());
-        s.set("fontSize", self.font_size.to_string());
-        s.set("editorSize", self.code.size.to_string());
-        s.set("tooltipDelay", self.tip_delay.to_string());
-        s.set("columns", self.columns.map(|c| c.round().to_string()).join(","));
-        s.set("hiddenButtons", self.hidden_buttons.join(","));
+    }
+
+    fn values(&self) -> [(&'static str, String); 27] {
+        let flag = |on: bool| if on { "1" } else { "0" }.to_string();
+        [
+            ("theme2", self.theme.clone()),
+            ("lang", self.language.clone()),
+            ("toolbarIcons", self.icons.clone()),
+            ("defaultSort", self.default_sort.clone()),
+            ("hidden", flag(self.hidden)),
+            ("confirmDelete", flag(self.confirm_delete)),
+            ("foldersFirst", flag(self.folders_first)),
+            ("typingFilters", flag(self.typing_filters)),
+            ("autoSizes", flag(self.auto_sizes)),
+            ("checkUpdates", flag(self.check_updates)),
+            ("attributes", flag(self.attributes)),
+            ("sidebar", flag(self.sidebar)),
+            ("preview", flag(self.preview)),
+            ("commandLine", flag(self.command_line)),
+            ("keyBar", flag(self.key_bar)),
+            ("toolbar", flag(self.toolbar)),
+            ("editorNumbers", flag(self.code.numbers)),
+            ("editorColors", flag(self.code.colors)),
+            ("editorWrap", flag(self.code.wrap)),
+            ("editorSpaces", flag(self.code.spaces)),
+            ("speedLimit", self.speed_limit.to_string()),
+            ("fontSize", self.font_size.to_string()),
+            ("editorSize", self.code.size.to_string()),
+            ("tooltipDelay", self.tip_delay.to_string()),
+            ("columns", self.columns.map(|c| c.round().to_string()).join(",")),
+            ("hiddenButtons", self.hidden_buttons.join(",")),
+            ("toolbarOrder", self.button_order.join(",")),
+        ]
     }
 
     /// The order of folders that are opened for the first time.
@@ -135,5 +161,97 @@ impl Options {
             _ => (By::Modified, true),
         };
         Sort { by, descending, folders_first: self.folders_first }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+    use tinyjson::JsonValue;
+
+    /// The same values on every system, from a file they share.
+    #[test]
+    fn start_values_are_the_shared_ones() {
+        let file: JsonValue = include_str!("../../tests/data/start-values.json").parse().unwrap();
+        let start = Options::load(&Settings::default()).values();
+        let mut seen = 0;
+        for value in file["values"].get::<Vec<_>>().unwrap() {
+            let one = value.get::<HashMap<String, JsonValue>>().unwrap();
+            // Git comes with the next version
+            let Some(key) = one["stored"]["linux"].get::<HashMap<String, JsonValue>>().map(|s| s["key"].get::<String>().unwrap()).filter(|k| !k.starts_with("git")) else {
+                continue;
+            };
+            let wanted = one.get("value").unwrap_or_else(|| &one["perSystem"]["linux"]);
+            let wanted = match wanted {
+                JsonValue::Boolean(on) => if *on { "1" } else { "0" }.to_string(),
+                JsonValue::Number(n) => n.to_string(),
+                JsonValue::String(text) => text.clone(),
+                _ => panic!("{key}"),
+            };
+            let place = |key: &str| key == "width" || key == "height";
+            if !place(key) {
+                assert_eq!(start.iter().find(|v| v.0 == key).map(|v| &v.1), Some(&wanted), "{key}");
+                seen += 1;
+            }
+        }
+        assert!(seen > 18, "{seen}");
+        let bar: Vec<_> = super::super::commands::KEY_BAR.iter().map(|k| k.0).collect();
+        let shared = file["values"].get::<Vec<JsonValue>>().unwrap().iter().find(|v| v["id"].get::<String>().unwrap() == "keyBar").unwrap();
+        let shared: Vec<_> = shared["value"].get::<Vec<JsonValue>>().unwrap().iter().map(|k| k.get::<String>().unwrap().as_str()).collect();
+        assert_eq!(bar, shared);
+    }
+
+    #[test]
+    fn own_choices_win() {
+        let mut settings = Settings::default();
+        settings.set("attributes", "1");
+        settings.set("tooltipDelay", "1800");
+        let options = Options::load(&settings);
+        assert!(options.attributes && options.tip_delay == 1800);
+    }
+
+    #[test]
+    fn only_choices_are_written() {
+        let mut settings = Settings::default();
+        let mut options = Options::load(&settings);
+        options.save(&mut settings);
+        assert_eq!(settings.text("preview"), None);
+        // Chosen, and then changed back: that is a choice as well
+        for on in [true, false] {
+            options.preview = on;
+            options.save(&mut settings);
+            assert_eq!(settings.flag("preview", !on), on);
+        }
+        assert_eq!(settings.text("preview"), Some("0"));
+        assert_eq!(settings.text("fontSize"), None);
+    }
+
+    #[test]
+    fn old_start_values_go_once() {
+        let file: JsonValue = include_str!("../../tests/data/start-values.json").parse().unwrap();
+        let mut settings = Settings::default();
+        settings.set("fontSize", "15");
+        let text = |v: &JsonValue| v.get::<bool>().map_or_else(|| v.stringify().unwrap(), |on| if *on { "1" } else { "0" }.into());
+        let mut keys = Vec::new();
+        for change in file["upgrade"]["changes"].get::<Vec<JsonValue>>().unwrap().iter().filter(|c| c["system"].get::<String>().unwrap() == "linux") {
+            let key = if change["id"].get::<String>().unwrap() == "attributesShown" { "attributes" } else { "tooltipDelay" };
+            settings.set(key, text(&change["from"]));
+            keys.push(key);
+        }
+        assert_eq!(keys.len(), 2);
+        upgrade(&mut settings);
+        let options = Options::load(&settings);
+        assert!(!options.attributes && options.tip_delay == 400 && options.font_size == 15.0);
+        // Put back by the user, it stays
+        settings.set("attributes", "1");
+        settings.set("tooltipDelay", "800");
+        upgrade(&mut settings);
+        assert!(Options::load(&settings).attributes);
+        // Another value was the user's own from the beginning
+        let mut own = Settings::default();
+        own.set("tooltipDelay", "800");
+        upgrade(&mut own);
+        assert_eq!(Options::load(&own).tip_delay, 800);
     }
 }

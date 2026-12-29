@@ -210,8 +210,8 @@ public static class RemoteClientService
         if (name is "." or ".." || name.IndexOf('/') >= 0) return null;
         return new FileEntryItem
         {
-            Name = name, FullPath = folder.TrimEnd('/') + "/" + name, IsRemote = true, IsDirectory = isFolder, SizeBytes = size, Modified = time,
-            Extension = isFolder ? "" : Path.GetExtension(SafeName(name)).TrimStart('.').ToUpperInvariant(),
+            Name = name, FullPath = folder.TrimEnd('/') + "/" + name, IsRemote = true, IsDirectory = isFolder, SizeBytes = isFolder ? -1 : size, Modified = time,
+            Extension = isFolder ? "" : Path.GetExtension(SafeName(name)).TrimStart('.').ToLowerInvariant(),
             AttributesText = isLink ? "→" : ""
         };
     }

@@ -11,6 +11,7 @@ pub mod files;
 pub mod folder;
 pub mod history;
 pub mod lines;
+pub mod links;
 pub mod manual;
 pub mod metadata;
 pub mod names;

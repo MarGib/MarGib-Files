@@ -21,7 +21,7 @@ This page is for developers and for those who like details. To use the app, see 
 
 | Folder | Contents |
 |---|---|
-| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, films, FTP. No windows |
+| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, videos, FTP. No windows |
 | [`Sources/UI`](Sources/UI) | Windows, panels, menus, themes, player, editor |
 | [`Help`](Help) | The manual: a text per language and its pictures |
 | [`Languages`](Languages) | One file per language and [the rules for translators](Languages/README.md) |
@@ -36,8 +36,7 @@ This page is for developers and for those who like details. To use the app, see 
 | Drives | Volumes |
 | Attributes R, H, S, A | R (read-only), H (hidden), L (link), X (executable) |
 | Color tags kept by the app | Finder tags |
-| PowerShell | Terminal |
-| Asks about conflicts file by file, or once for all | Shows all conflicts in one window |
+| Windows Terminal or PowerShell | Terminal |
 | Plays what Windows can play | Plays what macOS can play, and MKV, WebM and simple AVI. DivX, Xvid and WMV open in another app |
 
 Encrypted files are the same on both systems. [The format](../windows/Samples/README.md)
@@ -55,7 +54,7 @@ Measured on an Apple M5 with macOS 27:
 | Change the tab | 15 ms |
 | Leave a disk that does not answer | 20 ms |
 
-A folder with 100,000 files that was not seen before opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core. The disk image takes 2.6 MB, about half of it for the pictures of the manual.
+A folder with 100,000 files that was not seen before opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core. The disk image takes 2.7 MB, about half of it for the pictures of the manual.
 
 ## Build from source
 

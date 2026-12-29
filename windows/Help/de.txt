@@ -9,9 +9,9 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 
 # window Das Fenster
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `Tab` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein. Zieh an ihrem Rand, um die Breite zu ändern; ein Doppelklick stellt die übliche wieder her.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
-| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
+| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um. `Ctrl+1` … `Ctrl+6` tun dasselbe mit der Tastatur.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
 | Unterste Zeile | Die häufigsten Befehle mit ihren Tasten, auch zum Anklicken.
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
@@ -19,6 +19,7 @@ Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem
 ^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
 ^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
 ^switchToolbar: | Blendet die Tasten oben ein oder aus.
+^customizeToolbar: | Wählt die Schaltflächen und ihre Reihenfolge. Auch ein Rechtsklick auf die Leiste öffnet das Fenster.
 ^switchFullScreen: | Nutzt den ganzen Bildschirm.
 ^performClose: | Schließt das Fenster.
 
@@ -27,7 +28,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^newFolder: | Erstellt einen Ordner im aktiven Bereich.
 ^search: | Sucht Dateien nach Namen oder nach Text im Inhalt.
 ^siteManager: | Öffnet einen Server: FTP, FTPS oder SFTP.
-^photosFromPhone: | Kopiert Fotos und Filme von iPhone, Android-Telefon oder Kamera.
+^photosFromPhone: | Kopiert Fotos und Videos von iPhone, Android-Telefon oder Kamera.
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
 ^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
 ^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
@@ -35,7 +36,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^unpack: | Entpackt das Archiv in einen neuen Ordner.
 ^checksums: | Zeigt SHA-256 und MD5 einer Datei.
 ^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
-^terminalHere: | Öffnet PowerShell im aktuellen Ordner.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
 ^toggleHidden: | Zeigt oder verbirgt versteckte Dateien.
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 ^togglePreview: | Öffnet die Vorschau neben der Liste.
@@ -91,29 +92,29 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
 ^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
 ^copyPath: | Kopiert den Pfad der Datei als Text.
-**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Explorer und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen.
+**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Explorer und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen. Halt die Dateien kurz über einen Tab, und er öffnet sich.
 - Der Computer schläft nicht ein, solange Dateien kopiert werden.
 - Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
 - Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.
 - Beim Bewegen auf ein anderes Volume verschwinden die Originale erst, wenn die Kopien dort sicher gespeichert sind. Fehlender Platz wird vor dem Kopieren gemeldet.
 
 # conflict Wenn eine Datei schon existiert
-Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist. [Do the same with all other files] beantwortet auch die übrigen.
+Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Größe, und sagt, welche neuer ist.
 | [Keep both] | Die ankommende Datei erhält einen neuen Namen.
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
-| [Only older] | Neuere Dateien bleiben, wie sie sind.
-| [Skip] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
+| [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
 | [Cancel] | Es wird nichts kopiert.
 > Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
 
 # create Erstellen, umbenennen, löschen
 ^newFolder: | Erstellt einen Ordner.
 ^newFile: | Erstellt eine leere Textdatei.
-^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt.
+^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren ausgewählten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
-^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
+^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück. Auch Packen und Entpacken: Was dabei entstand, kommt in den Papierkorb.
 ^redo: | Führt das Zurückgenommene wieder aus.
 
 == Hineinschauen
@@ -122,6 +123,7 @@ Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist
 ^view: | Zeigt den Text einer Datei. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
+- `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -136,9 +138,11 @@ Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist
 | `C` | Untertitel
 | `G` `H` | Untertitel eine halbe Sekunde früher oder später
 | `F` | Vollbild
+| `N` `B` | Nächste Datei, vorige Datei
 | `Esc` | Schließt den Player
+- Halt den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI und WMV, soweit dieses Windows einen Decoder dafür hat. Fehlt er, sagt der Player das und öffnet den Film mit einem Klick in einem anderen Programm.
-- **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Untertitel in MKV- und MP4-Filmen und weitere Tonspuren stehen im Menü unter `C`.
 
 # editor Texteditor
 ^edit: | Öffnet eine Textdatei zum Ändern. {space} und {view:} zeigen sie nur, mit denselben Zeilennummern und Farben; dort beginnt `F4` oder [Edit] die Bearbeitung an derselben Stelle.
@@ -155,7 +159,7 @@ Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Größerer, kleinerer, normaler Text.
 Die Suche kann Groß- und Kleinschreibung, ganze Wörter oder einen regulären Ausdruck beachten. Ein ausgewähltes Wort zeigt seine anderen Stellen und deren Anzahl.
 
-[View|menu] schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Text] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
+**Aa** schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Tidy Up] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
 
 Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert sie. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat oder ein Buchstabe in der Kodierung fehlt. Dateien über 50 MB lassen sich nur ansehen, gezeigt werden die ersten 100 MB.
 
@@ -163,15 +167,15 @@ Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert s
 # phone Fotos vom Telefon
 1. Verbinde das Telefon mit einem Kabel. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Dateiübertragung“ wählen.
 2. Wähle [Photos from a Phone…]. Das Fenster sagt, was noch fehlt, und geht von selbst weiter.
-3. Wähle Ordner, Zeitraum, [Photos only] oder [Films only] und den Platz für die Kopien. [All files] zeigt eine Tabelle, in der du einzelne Dateien wählen kannst.
+3. Wähle Ordner, Zeitraum, [Photos only] oder [Videos only] und den Platz für die Kopien. [All files] zeigt eine Tabelle, in der du einzelne Dateien wählen kannst.
 4. Klicke auf [Copy and verify]. Die Fenster funktionieren währenddessen wie immer, und dieses Fenster darf ausgeblendet werden.
-^photosFromPhone: | Kopiert Fotos und Filme von Telefon, Kamera oder Speicherkarte.
+^photosFromPhone: | Kopiert Fotos und Videos von Telefon, Kamera oder Speicherkarte.
 - Jede Kopie wird noch einmal vom Datenträger gelesen und mit dem verglichen, was das Telefon gesendet hat. Was schon im Ordner ist, wird nicht noch einmal kopiert.
 - Löst sich das Kabel oder schließt du das Programm oder den Computer, geht das Kopieren später mitten in derselben Datei weiter.
 - Reicht der Platz nicht, schlägt das Fenster einen anderen Datenträger vor oder einen Teil jetzt und den Rest später.
 @changes - Um das Telefon freizugeben, wähle am Ende [Delete files with a verified copy from the phone]. Das Programm fragt noch einmal. Das lässt sich nicht rückgängig machen.
-@changes - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, `F6` löscht dort nach geprüfter Kopie und deiner Zustimmung auch, und die `Leertaste` zeigt eine Vorschau. [All photos and films] ist eine Liste mit den größten oben.
-@copies - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, und die `Leertaste` zeigt eine Vorschau. Dort wird nichts gelöscht oder geändert. [All photos and films] ist eine Liste mit den größten oben.
+@changes - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, `F6` löscht dort nach geprüfter Kopie und deiner Zustimmung auch, und die `Leertaste` zeigt eine Vorschau. [All photos and videos] ist eine Liste mit den größten oben.
+@copies - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, und die `Leertaste` zeigt eine Vorschau. Dort wird nichts gelöscht oder geändert. [All photos and videos] ist eine Liste mit den größten oben.
 @changes - `F5` und `F6` bringen Dateien auch auf ein Android-Telefon, und `F2`, `F4`, `F7` und `F8` funktionieren dort ebenfalls. Jede gesendete Datei wird zurückgelesen und verglichen. Eine ersetzte Datei bleibt 30 Tage auf dem Computer. Was `F8` auf dem Telefon löscht, kommt nicht zurück; deshalb zeigt das Programm zuerst, welche Dateien eine geprüfte Kopie haben.
 - Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“. Löschen lassen sich Dateien eines iPhones nur auf dem iPhone.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
@@ -195,7 +199,9 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
-- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+- Versteckte Dateien bleiben außen vor, solange die Bereiche sie nicht zeigen. Das Fenster nennt, wie viele davon sich unterscheiden.
+- Ordner, die es auf beiden Seiten gibt, werden auch innen geprüft, auf jeder Ebene. Ein Ordner mit Unterschieden hat eine eigene Zeile mit ihrer Anzahl; ein Doppelklick öffnet ihn in beiden Bereichen.
+- Zwei Dateien mit gleichem Datum und verschiedener Größe sind nicht angehakt, denn niemand weiß, welche die gute ist.
 
 # space Duplikate und Ordnergrößen
 ^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer.
@@ -204,7 +210,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 
 # renaming Viele Dateien umbenennen
 ^multiRename: | Markiere zuerst die Dateien. Die Liste zeigt jeden neuen Namen, bevor sich etwas ändert.
-| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`. Groß- und Kleinschreibung spielt keine Rolle.
 | [Prefix:] | `Trip_` ergibt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Ein Zähler: `Trip_[C]_` ergibt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Für Server und Geräte, die solche Buchstaben nicht mögen.
@@ -227,7 +233,7 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehrt.
 
 # checksums Prüfsummen und Teilen
-^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen.
+^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen. Bei mehreren ausgewählten Dateien erscheint eine Liste; füg eine Summe ein, um die passende Datei zu finden.
 ^createManifest: | Schreibt die Prüfsummen der Dateien in eine Liste.
 ^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten.
 ^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter.
@@ -243,14 +249,14 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft in der Eingabeaufforderung.
-^terminalHere: | Öffnet PowerShell im aktuellen Ordner.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
 ^macros: | Bewahrt Befehle auf, die du oft brauchst. `{dir}` steht für den aktuellen Ordner, zum Beispiel `tree {dir}`.
 > Befehle laufen mit deinen eigenen Rechten. Füge nur solche hinzu, die du verstehst.
 
 == Die App
 # settings Einstellungen
 ^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die von Windows, bis du eine andere wählst.
-| [Theme] | Wie Windows; hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel; dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange; dazwischen: Sahara.
+| [Theme] | Wie das System; hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel; dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange; dazwischen: Sahara.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.
@@ -260,6 +266,7 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 
 # keys Alle Tastaturkurzbefehle
+^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
 
 # updates Neue Versionen

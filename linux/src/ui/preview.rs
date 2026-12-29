@@ -1,14 +1,16 @@
 //! The pane on the right that shows the selected file. Files are read in the background, and only as much as is shown.
 
-use super::App;
 use super::pictures::{self, Pdf};
+use super::player::clock;
 use super::style::spawn;
+use super::{App, frames, label, memory};
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, gdk_pixbuf, gio, glib};
+use margib_core::disks::is_near;
 use margib_core::documents::Rtf;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, readable, size_text};
-use margib_core::text::t;
+use margib_core::text::{language, t};
 use margib_core::textfile;
 use margib_core::theme::Kind;
 use std::cell::Cell;
@@ -20,10 +22,14 @@ const WIDTH: i32 = 300;
 const LARGEST_PICTURE: i32 = 560;
 const TEXT_BYTES: u64 = 16 << 10;
 
+/// What the table says about a file. A fact that is not known takes its line away.
+const FACTS: [&str; 6] = ["Kind", "Size", "Dimensions", "Duration", "Created", "Modified"];
+type Facts = [Option<String>; FACTS.len()];
+
 pub struct Preview {
     pub root: gtk::Box,
     title: gtk::Label,
-    about: gtk::Label,
+    facts: gtk::Grid,
     picture: gtk::Picture,
     text: gtk::Label,
     scroll: gtk::ScrolledWindow,
@@ -32,26 +38,28 @@ pub struct Preview {
 
 impl Default for Preview {
     fn default() -> Self {
-        let wrapped = |class| gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes([class]).build();
+        let title = gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes(["filename"]).build();
+        // Long names wrap instead of making the pane wider
+        title.set_max_width_chars(1);
         let text = gtk::Label::builder().xalign(0.0).yalign(0.0).selectable(false).css_classes(["previewtext"]).build();
+        let facts = gtk::Grid::builder().column_spacing(12).row_spacing(4).build();
+        for row in 0..FACTS.len() as i32 {
+            facts.attach(&label("", "small"), 0, row, 1, 1);
+            facts.attach(&label("", "value"), 1, row, 1, 1);
+        }
         let preview = Preview {
-            root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "preview"]).spacing(6).margin_start(7).build(),
-            title: wrapped("name"),
-            about: wrapped("small"),
+            root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "preview"]).spacing(8).margin_start(7).build(),
+            title,
+            facts,
             picture: gtk::Picture::builder().content_fit(gtk::ContentFit::ScaleDown).valign(gtk::Align::Start).build(),
             scroll: gtk::ScrolledWindow::builder().vexpand(true).child(&text).build(),
             text,
             load: Cell::new(0),
         };
-        for part in [preview.title.upcast_ref::<gtk::Widget>(), preview.about.upcast_ref(), preview.picture.upcast_ref(), preview.scroll.upcast_ref()] {
+        for part in [preview.title.upcast_ref::<gtk::Widget>(), preview.facts.upcast_ref(), preview.picture.upcast_ref(), preview.scroll.upcast_ref()] {
             preview.root.append(part);
         }
         preview.root.set_width_request(WIDTH);
-        for label in [&preview.title, &preview.about] {
-            // Long names wrap instead of making the pane wider
-            label.set_max_width_chars(1);
-            label.set_hexpand(false);
-        }
         preview
     }
 }
@@ -67,61 +75,129 @@ impl App {
         }
         let folder = self.list().folder();
         let Some(n) = self.list().current().filter(|i| !folder.items[*i as usize].is_parent) else {
-            preview.title.set_text("");
-            preview.about.set_text("");
+            preview.title.set_visible(false);
+            preview.show_facts(&Facts::default());
             return preview.show(None, t("Nothing selected"));
         };
         let item = &folder.items[n as usize];
         let path = folder.path_of(item);
+        preview.title.set_visible(true);
         preview.title.set_text(&path.file_name().unwrap_or_default().to_string_lossy());
-        preview.about.set_text(&format!("{} • {}\n{}", size_text(item.size().max(0)), date_text(item.modified), readable(&path)));
+        preview.title.set_tooltip_text(Some(&readable(&path)));
         let is_folder = item.is_folder;
+        let is_far = folder.place.is_some();
+        let size = (item.size() >= 0).then(|| size_text(item.size()));
+        let mut facts = [kind_text(&path, is_folder), size, None, None, None, Some(date_text(item.modified))];
+        preview.show_facts(&facts);
         let app = self.clone();
         spawn(async move {
             glib::timeout_future(Duration::from_millis(60)).await;
             if app.preview.load.get() != load {
                 return;
             }
-            let (picture, text) = if is_folder {
-                (None, None)
-            } else {
-                match app.local_file(&folder, n, false).await {
-                    Some(path) => read(&path).await,
-                    None => (None, None),
+            if !is_far {
+                let own = path.clone();
+                [facts[2], facts[4]] = gio::spawn_blocking(move || look_into(&own)).await.unwrap_or_default();
+                if app.preview.load.get() != load {
+                    return;
                 }
-            };
+                app.preview.show_facts(&facts);
+            }
+            if kind_of(&path) == Kind::Video {
+                // A film is more work, so it waits until the cursor rests
+                glib::timeout_future(Duration::from_millis(150)).await;
+                if app.preview.load.get() != load {
+                    return;
+                }
+            }
+            let mut found = Found::default();
+            if !is_folder && let Some(path) = app.local_file(&folder, n, false).await {
+                found = read(&path).await;
+            }
             if app.preview.load.get() == load {
+                let Found { picture, text, size, length } = found;
+                if size.is_some() || length > 0.0 {
+                    facts[2] = size.map(|(width, height)| format!("{width} × {height}"));
+                    facts[3] = (length > 0.0).then(|| clock(length));
+                    app.preview.show_facts(&facts);
+                }
                 let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
                 // Lines of a file stay as they are
                 app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });
                 app.preview.show(picture.as_ref(), text);
+                memory::tidy_soon();
             }
         });
     }
 }
 
-async fn read(path: &Path) -> (Option<gdk::Texture>, Option<String>) {
+/// The size of a picture in points, and when the file was created. Only the beginning of a picture is read.
+fn look_into(path: &Path) -> [Option<String>; 2] {
+    let size = (kind_of(path) == Kind::Img).then(|| gdk_pixbuf::Pixbuf::file_info(path)).flatten();
+    let created = path.metadata().and_then(|m| m.created()).ok().and_then(|c| c.duration_since(std::time::UNIX_EPOCH).ok());
+    [size.map(|(_, width, height)| format!("{width} × {height}")), created.map(|c| date_text(c.as_secs() as i64))]
+}
+
+/// In the words of the system, such as "JPEG image", when the program speaks its language.
+fn kind_text(path: &Path, is_folder: bool) -> Option<String> {
+    if is_folder {
+        return Some(t("folder").into());
+    }
+    let ending = path.extension()?.to_string_lossy().to_uppercase();
+    let (kind, is_unsure) = gio::content_type_guess(Some(path), None::<&[u8]>);
+    let system = glib::language_names().first().map_or("en".into(), |l| l.split(['_', '.', '@']).next().unwrap_or("").replace('C', "en"));
+    let words = (!is_unsure && system == language()).then(|| gio::content_type_get_description(&kind).into());
+    Some(words.unwrap_or(ending))
+}
+
+/// What is shown below the facts, and what a film adds to them.
+#[derive(Default)]
+struct Found {
+    picture: Option<gdk::Texture>,
+    text: Option<String>,
+    size: Option<(i32, i32)>,
+    length: f64,
+}
+
+async fn read(path: &Path) -> Found {
     let own: PathBuf = path.into();
-    match kind_of(path) {
+    if kind_of(path) == Kind::Video {
+        let look = gio::spawn_blocking(move || is_near(&own).then(|| frames::look(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten();
+        return look.map_or(Found::default(), |l| Found { picture: Some(l.picture), size: l.size, length: l.length, ..Found::default() });
+    }
+    let (picture, text) = match kind_of(path) {
         Kind::Img => (gio::spawn_blocking(move || pictures::load(&own, LARGEST_PICTURE)).await.ok().flatten().map(|p| p.0), None),
         Kind::Pdf => match Pdf::open(own).await {
             Some(pdf) => (pdf.draw(0, LARGEST_PICTURE).await, None),
             None => (None, None),
         },
-        Kind::Video | Kind::Audio | Kind::Zip => (None, None),
+        Kind::Audio | Kind::Zip | Kind::Video => (None, None),
         _ => {
             if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("rtf")) {
                 let read = move || std::fs::read(&own).ok().and_then(|bytes| Rtf::read(&bytes));
-                return (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()));
+                (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()))
+            } else {
+                let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
+                (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))
             }
-            let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
-            (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))
         }
-    }
+    };
+    Found { picture, text, ..Found::default() }
 }
 
 impl Preview {
+    fn show_facts(&self, facts: &Facts) {
+        for (row, (name, fact)) in (0..).zip(FACTS.iter().zip(facts)) {
+            for (column, text) in [Some(t(name)), fact.as_deref()].into_iter().enumerate() {
+                if let Some(label) = self.facts.child_at(column as i32, row).and_downcast::<gtk::Label>() {
+                    label.set_text(text.unwrap_or_default());
+                    label.set_visible(fact.is_some());
+                }
+            }
+        }
+    }
+
     fn show(&self, picture: Option<&gdk::Texture>, text: &str) {
         self.picture.set_paintable(picture);
         self.picture.set_visible(picture.is_some());

@@ -329,13 +329,27 @@ static NSMutableArray<MGPlayer *> *windows;
 + (void)open:(NSString *)path {
     if (!windows) windows = [NSMutableArray array];
     for (MGPlayer *p in windows) if ([p->_path isEqualToString:path] && !p->_closed) { [p.window makeKeyAndOrderFront:nil]; return; }
-    MGPlayer *p = [[self alloc] initWithPath:path];
+    MGPlayer *p = [[self alloc] initWithPath:path window:nil];
     [windows addObject:p];
     [p.window makeKeyAndOrderFront:nil];
 }
 
-- (instancetype)initWithPath:(NSString *)path {
-    MGPlayerWindow *w = [[MGPlayerWindow alloc] initWithContentRect:NSMakeRect(0, 0, 960, 540)
+static NSString *(^beside)(NSString *, NSInteger);
++ (NSString *(^)(NSString *, NSInteger))beside { return beside; }
++ (void)setBeside:(NSString *(^)(NSString *, NSInteger))block { beside = [block copy]; }
+
+- (void)step:(NSInteger)by {
+    NSString *path = beside ? beside(_path, by) : nil;
+    if (!path) { NSBeep(); return; }
+    for (MGPlayer *p in windows) if (p != self && !p->_closed && [p->_path isEqualToString:path]) { [p.window makeKeyAndOrderFront:nil]; return; }
+    // The window goes on, so that full screen stays.
+    MGPlayerWindow *w = (MGPlayerWindow *)self.window;
+    [self finish];
+    [windows addObject:[[MGPlayer alloc] initWithPath:path window:w]];
+}
+
+- (instancetype)initWithPath:(NSString *)path window:(MGPlayerWindow *)old {
+    MGPlayerWindow *w = old ?: [[MGPlayerWindow alloc] initWithContentRect:NSMakeRect(0, 0, 960, 540)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
           backing:NSBackingStoreBuffered defer:YES];
     if (!(self = [super initWithWindow:w])) return nil;
@@ -393,8 +407,10 @@ static NSMutableArray<MGPlayer *> *windows;
         [_controls.bottomAnchor constraintEqualToAnchor:_stage.bottomAnchor],
         [_subtitle.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor], [_subtitle.widthAnchor constraintLessThanOrEqualToAnchor:_stage.widthAnchor constant:-60]]];
     w.contentView = _stage;
-    [w setContentSize:_sound ? NSMakeSize(760, 340) : NSMakeSize(960, 540)];
-    [w center];
+    if (!old) {
+        [w setContentSize:_sound ? NSMakeSize(760, 340) : NSMakeSize(960, 540)];
+        [w center];
+    }
     _timer = [NSTimer timerWithTimeInterval:_sound ? 1 / 60.0 : 0.1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
     [NSRunLoop.mainRunLoop addTimer:_timer forMode:NSRunLoopCommonModes];
     if (InCloud(path)) [self waitForCloud]; else [self load];
@@ -430,7 +446,7 @@ static NSMutableArray<MGPlayer *> *windows;
             s->_bar = [MGProgressBar new];
             [s->_bar.widthAnchor constraintEqualToConstant:380].active = YES;
             [s->_bar.heightAnchor constraintEqualToConstant:8].active = YES;
-            [s message:@"film" text:L(@"Finding every picture of the film…") views:@[s->_bar]];
+            [s message:@"film" text:L(@"Finding every picture of the video…") views:@[s->_bar]];
         }
         s->_bar.fraction = part;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), look);
@@ -645,14 +661,13 @@ static NSMutableArray<MGPlayer *> *windows;
     _time = MGLabel(@"0:00 / 0:00", MGTheme.current.text);
     _time.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
     [_time setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NSNumber *loud = [NSUserDefaults.standardUserDefaults objectForKey:@"volume"];
-    _volume = [NSSlider sliderWithValue:loud ? loud.doubleValue : 1 minValue:0 maxValue:1 target:self action:@selector(volume:)];
+    _volume = [NSSlider sliderWithValue:[NSUserDefaults.standardUserDefaults doubleForKey:@"volume"] minValue:0 maxValue:1 target:self action:@selector(volume:)];
     _volume.accessibilityLabel = L(@"Volume|sound");
     [_volume.widthAnchor constraintEqualToConstant:80].active = YES;
     _play = [MGButton symbol:@"pause.fill" tip:L(@"Play / pause (Space)") run:^{ [me togglePlay]; }];
     _mute = [MGButton symbol:@"speaker.wave.2.fill" tip:L(@"Mute (M)") run:^{ [me mute]; }];
     _speed = [NSPopUpButton new];
-    for (NSString *s in @[@"0.5×", @"0.75×", @"1×", @"1.25×", @"1.5×", @"2×"]) [_speed addItemWithTitle:s];
+    for (NSString *s in @[@"0.5×", @"0.75×", @"1×", @"1.25×", @"1.5×", @"2×"]) [_speed addItemWithTitle:MGDecimal(s)];
     [_speed selectItemAtIndex:2];
     _speed.target = self;
     _speed.action = @selector(speed:);
@@ -982,7 +997,7 @@ static NSMutableArray<MGPlayer *> *windows;
     [self showControls];
 }
 - (void)speed:(id)sender {
-    _rate = _speed.titleOfSelectedItem.floatValue;
+    _rate = [_speed.titleOfSelectedItem stringByReplacingOccurrencesOfString:@"," withString:@"."].floatValue;
     if (_player.rate > 0) _player.rate = _rate;
 }
 
@@ -1007,6 +1022,8 @@ static NSMutableArray<MGPlayer *> *windows;
         case 'R': [self rotate:-1]; break;
         case 'f': if (_videoView) [self.window toggleFullScreen:nil]; break;
         case 'm': [self mute]; break;
+        case 'n': [self step:1]; break;
+        case 'b': [self step:-1]; break;
         case 0x1B: if (self.window.styleMask & NSWindowStyleMaskFullScreen) [self.window toggleFullScreen:nil]; else [self.window close]; break;
         default: return nil;
     }
@@ -1015,7 +1032,8 @@ static NSMutableArray<MGPlayer *> *windows;
 
 - (void)closeTab:(id)sender { [self.window performClose:sender]; }
 
-- (void)windowWillClose:(NSNotification *)n {
+- (void)windowWillClose:(NSNotification *)n { [self finish]; }
+- (void)finish {
     if (_closed) return;
     [self rememberPosition];
     _closed = YES;

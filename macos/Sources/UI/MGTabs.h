@@ -6,6 +6,8 @@
 @property (nonatomic) NSInteger selected;
 @property (copy) void (^chosen)(NSInteger tab);
 @property (copy) void (^closed)(NSInteger tab);
+/// What would happen to files let go over a tab; with `done` they are.
+@property (copy) NSDragOperation (^dropped)(NSInteger tab, id<NSDraggingInfo> info, BOOL done);
 @property (copy) NSMenu *(^menuFor)(NSInteger tab);
 - (NSRect)rectOfTab:(NSInteger)tab;
 - (NSRect)crossOfTab:(NSInteger)tab;

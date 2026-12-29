@@ -90,7 +90,9 @@ public partial class MainWindow
         if (isNew) RememberPlace(isLeft);
         _known.TryGetValue(key, out var known);
         if (known != null && (known.Hidden != _showHidden || flat)) known = null;
-        var (member, dir) = !isNew ? Sorting(isLeft) : known != null ? (known.Member, known.Direction) : PhoneInPanel.IsMedia(tab.Path) ? ("SizeBytes", SortDirection.Descending) : ParseSortPreset(_defaultSort);
+        (string Member, SortDirection Direction, string Cursor)? before = known == null && isNew && !flat && _lastTime.TryGetValue(key, out var last) ? last : null;
+        if (before is { } start) { _lastTime.Remove(key); selectName ??= start.Cursor; }
+        var (member, dir) = !isNew ? Sorting(isLeft) : known != null ? (known.Member, known.Direction) : before is { } b ? (b.Member, b.Direction) : PhoneInPanel.IsMedia(tab.Path) ? ("SizeBytes", SortDirection.Descending) : ParseSortPreset(_defaultSort);
 
         bool shown = !isNew;
         if (isNew && known != null)
@@ -147,14 +149,14 @@ public partial class MainWindow
         view.Waiting = false;
         grid.SetBusy("");
 
-        var before = isLeft ? _leftItems : _rightItems;
+        var old = isLeft ? _leftItems : _rightItems;
         // The user may have sorted the list while the disk was being read
         if (shown && Sorting(isLeft) != (member, dir))
         {
             (member, dir) = Sorting(isLeft);
             items.Sort(Order(member, dir));
         }
-        if (!shown || message.Length > 0 || !await Task.Run(() => SameContent(before, items)))
+        if (!shown || message.Length > 0 || !await Task.Run(() => SameContent(old, items)))
         {
             if (load != view.Load) return;
             var kept = shown ? new HashSet<string>(grid.SelectedItems.Select(x => x.Name), StringComparer.OrdinalIgnoreCase) : null;
@@ -244,6 +246,16 @@ public partial class MainWindow
             rows -= oldest.Value.Items.Count;
             _known.Remove(oldest.Key);
         }
+    }
+
+    /// <summary>The order and the cursor of the tabs when the program was closed, until each of them is shown.</summary>
+    private readonly Dictionary<string, (string Member, SortDirection Direction, string Cursor)> _lastTime = new(StringComparer.OrdinalIgnoreCase);
+
+    private (string Member, SortDirection Direction, string? Cursor)? LastPlace(bool isLeft, PanelTabState tab, bool isShown)
+    {
+        if (isShown && View(isLeft).Key.Equals(tab.Path, StringComparison.OrdinalIgnoreCase)) return (Sorting(isLeft).Member, Sorting(isLeft).Direction, List(isLeft).SelectedItem?.Name);
+        if (_known.TryGetValue(tab.Path, out var known)) return (known.Member, known.Direction, known.Cursor);
+        return _lastTime.TryGetValue(tab.Path, out var last) ? last : null;
     }
 
     /// <summary>Keeps the cursor and the order of the folder that is about to leave the screen.</summary>
@@ -351,7 +363,7 @@ public partial class MainWindow
     /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
     private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
     {
-        if (!_autoSizes || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0)) return;
+        if (!_autoSizes || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes < 0)) return;
         var cts = new CancellationTokenSource();
         View(isLeft).Sizes = cts;
         var ct = cts.Token;

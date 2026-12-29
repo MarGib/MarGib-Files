@@ -6,7 +6,7 @@ using MarGibFiles.Services;
 namespace MarGibFiles.Tests;
 
 /// <summary>Copies to a server that stands in this program. Whatever happens on the way, the old file stays until the new one is whole.</summary>
-internal static class Program
+internal static partial class Program
 {
     private const string Old = "the old page";
     private static readonly string Folder = Path.Combine(Path.GetTempPath(), "margib-ftp-" + System.Diagnostics.Process.GetCurrentProcess().Id);
@@ -20,7 +20,7 @@ internal static class Program
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             try { check.Invoke(null, null); passed++; }
             catch (TargetInvocationException ex) { failed++; Console.WriteLine($"error: {check.Name}: {ex.InnerException!.Message}"); }
-        Directory.Delete(Folder, true);
+        FileSystemService.DeleteItems(new[] { new FileEntryItem { FullPath = Folder, IsDirectory = true } }, forever: true); // .NET stops at a link
         Console.WriteLine($"{passed} checks passed, {failed} failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -90,7 +90,7 @@ internal static class Program
             Directory.CreateDirectory(to);
             File.WriteAllText(Path.Combine(to, "same.txt"), Old);
             // The answer "replace all" is about the file that was there
-            TransferService.RunLocalCopyOrMoveAsync(TwoPages(), to, isMove, _ => { }, () => { }, (_, _) => (DialogsService.ConflictResolution.Replace, true)).Wait();
+            TransferService.RunLocalCopyOrMoveAsync(TwoPages(), to, isMove, _ => { }, () => { }, _ => DialogsService.ConflictResolution.Replace).Wait();
             Same("a b", string.Join(" ", Directory.GetFiles(to).Select(File.ReadAllText).OrderBy(x => x)), isMove ? "both moved" : "both copied");
         }
     }
@@ -113,7 +113,7 @@ internal static class Program
             string to = Path.Combine(Folder, "sets" + isMove);
             Directory.CreateDirectory(to);
             // Nothing was there, so "skip" is about nothing
-            TransferService.RunLocalCopyOrMoveAsync(folders, to, isMove, _ => { }, () => { }, (_, _) => (DialogsService.ConflictResolution.Skip, true)).Wait();
+            TransferService.RunLocalCopyOrMoveAsync(folders, to, isMove, _ => { }, () => { }, _ => DialogsService.ConflictResolution.Skip).Wait();
             Same("a b", File.ReadAllText(Path.Combine(to, "set", "same.txt")) + " " + File.ReadAllText(Path.Combine(to, "set (1)", "same.txt")), isMove ? "moved" : "copied");
         }
     }

@@ -32,13 +32,49 @@ impl Renamed {
     }
 }
 
+/// Capital and small letters count as the same, as in the search.
+fn replace_all(text: &str, find: &str, replace: &str) -> String {
+    let find: Vec<char> = find.to_lowercase().chars().collect();
+    // How many bytes of the beginning match
+    let found = |text: &str| {
+        let mut n = 0;
+        for (at, c) in text.char_indices() {
+            if n == find.len() {
+                return Some(at);
+            }
+            for small in c.to_lowercase() {
+                if find.get(n) != Some(&small) {
+                    return None;
+                }
+                n += 1;
+            }
+        }
+        (n == find.len()).then_some(text.len())
+    };
+    let (mut made, mut rest) = (String::with_capacity(text.len()), text);
+    while let Some(c) = rest.chars().next() {
+        let length = match found(rest) {
+            Some(length) => {
+                made.push_str(replace);
+                length
+            }
+            None => {
+                made.push(c);
+                c.len_utf8()
+            }
+        };
+        rest = &rest[length..];
+    }
+    made
+}
+
 /// What the rules make of the names; endings of files stay as they are.
 pub fn plan(files: &[(PathBuf, bool)], rules: &Rules) -> Vec<Renamed> {
     let digits = files.len().to_string().len().max(2);
     let one = |(n, (path, is_folder)): (usize, &(PathBuf, bool))| {
         let old = display_name(path);
         let (stem, ending) = if *is_folder { (old.as_str(), "") } else { split_name(&old) };
-        let stem = if rules.find.is_empty() { stem.to_string() } else { stem.replace(&rules.find, &rules.replace) };
+        let stem = if rules.find.is_empty() { stem.to_string() } else { replace_all(stem, &rules.find, &rules.replace) };
         let stem = rules.prefix.replace("[C]", &format!("{:0digits$}", n + 1)) + &stem;
         let stem = if rules.plain_letters { strip_diacritics(&stem) } else { stem };
         Renamed { from: path.clone(), is_folder: *is_folder, name: stem + ending }

@@ -9,9 +9,9 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 
 # window Het venster
 | Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `Tab` of een klik wisselt van paneel.
-| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `Alt` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
+| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `Alt` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem. Sleep de rand om de breedte te wijzigen; dubbelklikken herstelt de gewone breedte.
 | Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
-| Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
+| Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om. `Ctrl+1` … `Ctrl+6` doen hetzelfde met het toetsenbord.
 | Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.
 | Onderste rij | De meest gebruikte opdrachten met hun toetsen. Je kunt erop klikken.
 De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een stroomstoring.
@@ -19,6 +19,7 @@ De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een st
 ^togglePreview: | Toont of verbergt de kolom met het beeld of de tekst van het huidige bestand.
 ^toggleKeyBar: | Toont of verbergt de rij toetsen onderaan.
 ^switchToolbar: | Toont of verbergt de knoppen bovenaan.
+^customizeToolbar: | Kiest de knoppen en hun volgorde. Rechtsklikken op de balk opent dit ook.
 ^switchFullScreen: | Gebruikt het hele scherm.
 ^performClose: | Sluit het venster.
 
@@ -92,7 +93,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
 ^copyPath: | Kopieert het pad van het bestand als tekst.
-**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Bestanden. Slepen kopieert; houd `Shift` ingedrukt om te verplaatsen.
+**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Bestanden. Slepen kopieert; houd `Shift` ingedrukt om te verplaatsen. Houd de bestanden even boven een tabblad en het gaat open.
 - De computer gaat niet in de slaapstand zolang er wordt gekopieerd.
 - Overdrachten op dezelfde externe schijf of netwerkschijf wachten op elkaar, want dat is sneller.
 - Wat voor het annuleren al was gekopieerd, blijft in de doelmap staan.
@@ -110,19 +111,20 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 # create Aanmaken, hernoemen, wissen
 ^newFolder: | Maakt een map.
 ^newFile: | Maakt een leeg tekstbestand.
-^rename: | Wijzigt de naam. De extensie blijft buiten de selectie.
+^rename: | Wijzigt de naam. De extensie blijft buiten de selectie. Bij meerdere geselecteerde bestanden wijzigen alle namen tegelijk.
 ^duplicate: | Maakt een kopie in dezelfde map.
 ^moveToTrash: | Verplaatst bestanden naar de Prullenbak. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
 ^deleteForever: | Verwijdert zonder Prullenbak. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
-^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan.
+^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan. Ook inpakken en uitpakken: wat daarbij ontstond, gaat naar de Prullenbak.
 ^redo: | Doet opnieuw wat ongedaan was gemaakt.
 
 == Bekijken
 # preview Snelle weergave en voorvertoning
 ^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
-^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
+^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums. Een film toont een van zijn beelden.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
+- `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -137,7 +139,9 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `C` | Ondertitels
 | `G` `H` | Ondertitels een halve seconde eerder of later
 | `F` | Volledig scherm
+| `N` `B` | Volgend bestand, vorig bestand
 | `Esc` | Sluit de speler
+- Houd de aanwijzer boven de tijdbalk om het beeld op dat moment te zien.
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS en meer. De codecs worden samen met de app geïnstalleerd. Ontbreekt er een, dan meldt de speler dat, toont hij de opdracht die hem toevoegt en opent hij de film met één klik in een ander programma.
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,7 +199,9 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^toggleAutoSync: | Herhaalt de controle elke 60 seconden en toont de lijst als er iets is veranderd. Er wordt nooit vanzelf gekopieerd.
 ^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de Prullenbak.
-- Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+- Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster zegt hoeveel ervan verschillen.
+- Mappen die aan beide kanten bestaan, worden vanbinnen gecontroleerd, op elk niveau. Een map die verschilt heeft een eigen rij met het aantal verschillen; een dubbelklik opent hem in beide panelen.
+- Twee bestanden met dezelfde datum en een andere grootte zijn niet aangevinkt, want niemand weet welke de goede is.
 
 # space Duplicaten en mapgroottes
 ^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de Prullenbak; van elk bestand blijft altijd één exemplaar over.
@@ -204,7 +210,7 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 
 # renaming Veel bestanden hernoemen
 ^multiRename: | Markeer eerst de bestanden. De lijst toont elke nieuwe naam voordat er iets verandert.
-| [Find:] / [Replace with:] | `IMG_` en `Rome ` maken `Rome 12.jpg` van `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` en `Rome ` maken `Rome 12.jpg` van `IMG_12.jpg`. Hoofdletters en kleine letters gelden als gelijk.
 | [Prefix:] | `Trip_` maakt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Een teller: `Trip_[C]_` maakt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Voor servers en apparaten die zulke letters niet verdragen.
@@ -227,7 +233,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 # checksums Controlesommen en splitsen
-^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren.
+^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren. Bij meerdere geselecteerde bestanden verschijnt een lijst; plak een controlesom en het bijbehorende bestand wordt gevonden.
 ^createManifest: | Schrijft de controlesommen van de bestanden in een lijst.
 ^verifyManifest: | Controleert later of een bestand is veranderd of ontbreekt. Handig voor archieven en reservekopieën.
 ^splitFile: | Knipt een groot bestand in delen van de opgegeven grootte: .001, .002 enzovoort.
@@ -260,6 +266,7 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 ^toggleDark: | Wisselt tussen een licht en een donker thema.
 
 # keys Alle toetscombinaties
+^shortcuts: | Dezelfde lijst in een eigen venster, met zoekveld.
 @keys
 
 # updates Nieuwe versies

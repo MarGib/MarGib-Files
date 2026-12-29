@@ -31,7 +31,7 @@ internal static class Symbols
         ["undo"] = "", ["redo"] = "", ["cut"] = "", ["copy"] = "", ["paste"] = "", ["pasteMove"] = "", ["copyPath"] = "",
         ["selectAll"] = "", ["selectPattern"] = "", ["deselectPattern"] = "", ["invertSelection"] = "", ["focusFilter"] = "",
         ["toggleSidebar"] = "", ["toggleCommandLine"] = "", ["toggleKeyBar"] = "", ["toggleFlat"] = "", ["sort"] = "",
-        ["theme"] = "", ["icons"] = "", ["language"] = "", ["refresh"] = "", ["switchToolbar"] = "", ["toolbar"] = "", ["switchFullScreen"] = "",
+        ["theme"] = "", ["icons"] = "", ["language"] = "", ["refresh"] = "", ["switchToolbar"] = "", ["customizeToolbar"] = "", ["switchFullScreen"] = "",
         ["goBack"] = "", ["goForward"] = "", ["goUp"] = "", ["goHome"] = "", ["editPath"] = "", ["leftDisk"] = "", ["rightDisk"] = "",
         ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
         ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",

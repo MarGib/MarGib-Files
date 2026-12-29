@@ -793,6 +793,17 @@ internal static class PhoneChecks
         Check.Same(@"Films\2026", PhonePlace.FolderOf(job, file, date));
     }
 
+    public static void OneFolderForVideos()
+    {
+        string target = Path.Combine(Path.GetTempPath(), "videos " + Guid.NewGuid().ToString("N"));
+        Check.Same("Filmy", PhonePlace.VideosFolderIn(target, "Filmy"));
+        Directory.CreateDirectory(target + "\\Wideo");
+        Check.Same("Wideo", PhonePlace.VideosFolderIn(target, "Filmy"));
+        Directory.CreateDirectory(target + "\\Filmy");
+        Check.Same("Filmy", PhonePlace.VideosFolderIn(target, "Filmy"));
+        Directory.Delete(target, true);
+    }
+
     public static void Units()
     {
         PhoneFile File(string path, int size = 10) => new() { Path = path, Name = path.Substring(path.LastIndexOf('/') + 1), Size = size, Modified = new DateTime(2026, 1, 1) };

@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Спочатку виберіть файл або папку.";
 "Select one file." = "Виберіть один файл.";
 "Reading the folder…" = "Читання папки…";
-"“%@” already contains:" = "«%@» уже містить:";
 "Keep both" = "Залишити обидва";
 "Replace" = "Замінити";
 "Skip these" = "Пропустити ці";
@@ -180,13 +179,11 @@
 "Download: %@" = "Завантаження: %@";
 "Upload: %@" = "Надсилання: %@";
 "Replace files on the server?" = "Замінити файли на сервері?";
-"Open the folder of the file first." = "Спочатку відкрийте папку файлу.";
 "Copied: %@" = "Скопійовано: %@";
 "Cut. Paste moves the files." = "Вирізано. Вставлення перемістить файли.";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "Path copied." = "Шлях скопійовано.";
 "New file" = "Новий файл";
-"new.txt" = "новий.txt";
 "New folder" = "Нова папка";
 "Deleted: %@" = "Видалено: %@";
 "Moved to Trash: %@" = "Переміщено в Смітник: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Клавіші";
 "Keyboard shortcuts" = "Клавіатурні скорочення";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "На MacBook утримуйте fn для F1–F12, якщо в Системних параметрах › Клавіатура не вибрано інше.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "Скорочення з Ctrl із версії для Windows (Ctrl+H, Q, F, R, D, T, W) також працюють на панелях.";
 "Dragging copies; hold Shift or ⌘ to move." = "Перетягування копіює; щоб перемістити, утримуйте Shift або ⌘.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "Після";
 "Two files would be named %@." = "Два файли мали б назву %@.";
 "%lu of %lu names change" = "Зміниться назв: %lu з %lu";
+"Extensions stay as they are." = "Розширення залишаються без змін.";
 "Find:" = "Знайти:";
 "Replace with:" = "Замінити на:";
 "Prefix:" = "Префікс:";
 "Rename|many" = "Перейменувати";
 "Renamed: %lu" = "Перейменовано: %lu";
 "Synchronization needs a local folder in both panels." = "Для синхронізації на обох панелях потрібна локальна папка.";
+"differs inside: %lu" = "відмінностей усередині: %lu";
+"could not be checked" = "не вдалося перевірити";
+"a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
+"Links to folders that were skipped: %lu" = "Пропущені посилання на папки: %lu";
+"In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
+"Folders that differ inside open with a double click." = "Папки з відмінностями всередині відкриваються подвійним клацанням.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Вміст спільних папок (%lu) не порівняно. Це зробить синхронізація.";
+"Comparing folders…" = "Порівняння папок…";
+"Folders checked: %@" = "Перевірені папки: %@";
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
 "→ to right" = "→ праворуч";
 "← to left" = "← ліворуч";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Елементів: %lu. Куди: %@";
 "Unpack selected" = "Розпакувати вибрані";
 "Unpack all" = "Розпакувати всі";
-"Protocol" = "Протокол";
-"Server" = "Сервер";
-"User" = "Користувач";
 "any name" = "будь-яка назва";
 "Name:" = "Назва:";
 "Protocol:" = "Протокол:";
@@ -300,7 +303,6 @@
 "User:" = "Користувач:";
 "Password:" = "Пароль:";
 "Folder:" = "Папка:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Двічі клацніть збережений сервер, щоб заповнити форму. SFTP відкривається в Терміналі. Звичайний FTP надсилає паролі без шифрування.";
 "Remember in the Keychain" = "Запам’ятати у В’язці";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS зберігає пароль зашифрованим. Після оновлення MarGib Files може запитати дозвіл.";
 "FTP, FTPS and SFTP sites" = "Сервери FTP, FTPS і SFTP";
@@ -320,7 +322,6 @@
 "Language:" = "Мова:";
 "Text size:" = "Розмір тексту:";
 "Sort new folders by:" = "Сортувати нові папки за:";
-"Copy buffer:" = "Буфер копіювання:";
 "Tooltip delay:" = "Затримка підказок:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Бракує: %@. Нічого не об’єднано.";
 "Created" = "Створено";
 "Permissions" = "Дозволи";
-"IMAGE" = "ЗОБРАЖЕННЯ";
 "Dimensions" = "Розміри";
 "Color profile" = "Колірний профіль";
 "Date taken" = "Дата знімання";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Готово (%@)";
 
 /* Themes */
-"System|theme" = "Системна";
+"Like the system" = "Як у системі";
 "Light|theme" = "Світла";
 "Dark|theme" = "Темна";
 "Dark Ocean" = "Dark Ocean";
@@ -537,12 +537,9 @@
 "Nothing found" = "Нічого не знайдено";
 "No saved sites yet" = "Збережених серверів ще немає";
 "will be merged" = "буде об’єднано";
-"arriving|newer" = "новий";
-"existing|newer" = "наявний";
-"same date" = "та сама дата";
+"newer" = "новіший";
 "Arriving" = "Надходить";
 "Already there" = "Уже є";
-"Newer" = "Новіший";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Замінені файли потрапляють у Смітник, а ⌘Z повертає їх.";
 "Nothing matches the filter" = "Фільтру нічого не відповідає";
 "This folder is empty" = "Ця папка порожня";
@@ -582,7 +579,7 @@
 "Phone" = "Телефон";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
-"Copy photos and films…" = "Копіювати фото й відео…";
+"Copy photos and videos…" = "Копіювати фото й відео…";
 "Connected: %@" = "Під’єднано: %@";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Black or white" = "Чорні або білі";
@@ -610,7 +607,7 @@
 "Choose…" = "Вибрати…";
 "Where to" = "Куди";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "На цьому телефоні ввімкнено Фото iCloud. Оригінали, які є лише в iCloud, не можна скопіювати через кабель.";
-"Photos and films: %@ · %@" = "Фото й відео: %@ · %@";
+"Photos and videos: %@ · %@" = "Фото й відео: %@ · %@";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "Waiting for a phone" = "Очікування телефона";
 "Not copied: %@" = "Не скопійовано: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "Перемістити в «Програми»";
 "Another MarGib Files is still open. Quit it and try again." = "Ще один MarGib Files досі відкрито. Завершіть його й спробуйте знову.";
 "MarGib Files could not be moved." = "Не вдалося перемістити MarGib Files.";
-"This film contains %@, which macOS cannot play." = "Цей фільм містить %@, а macOS не може це відтворити.";
-"This film is damaged or not complete." = "Цей фільм пошкоджений або неповний.";
-"Finding every picture of the film…" = "Пошук усіх кадрів фільму…";
+"This video contains %@, which macOS cannot play." = "Цей фільм містить %@, а macOS не може це відтворити.";
+"This video is damaged or not complete." = "Цей фільм пошкоджений або неповний.";
+"Finding every picture of the video…" = "Пошук усіх кадрів фільму…";
 "MarGib Files Help" = "Довідка MarGib Files";
 "Author and License" = "Автор і ліцензія";
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
@@ -753,7 +750,7 @@
 "Older than a year" = "Старші за рік";
 "Pause" = "Призупинити";
 "Photos and videos" = "Фото й відео";
-"Photos and videos apart" = "Фото й відео окремо";
+"Photos and videos separately" = "Фото й відео окремо";
 "Photos only" = "Лише фото";
 "Photos:" = "Фото:";
 "Photos|folder" = "Фото";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "Що зробити з файлами в телефоні";
 "You have one copy now." = "Тепер у вас є одна копія.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Ця версія нічого не видаляє з телефону. Ви можете видалити їх у самому телефоні.";
+
+/* The same on every system */
+"Changes of the file" = "Зміни у файлі";
+"Choose a folder…" = "Вибрати папку…";
+"Copying speed limit:" = "Обмеження швидкості копіювання:";
+"Date, oldest first" = "Дата, спершу найстаріші";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Двічі клацніть збережений сервер, щоб з’єднатися. SFTP відкривається в Терміналі. Звичайний FTP надсилає паролі без шифрування.";
+"Hidden files that differ and were skipped: %lu" = "Пропущені приховані файли, які відрізняються: %lu";
+"Lines that differ: %lu" = "Відмінні рядки: %lu";
+"Next difference" = "Наступна відмінність";
+"No limit" = "Без обмеження";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Один із дисків не має Смітника. Замінені файли видаляються назавжди.";
+"Paste a checksum to compare:" = "Вставте суму для порівняння:";
+"Previous difference" = "Попередня відмінність";
+"Show equal lines: %lu" = "Показати однакові рядки: %lu";
+"Sort by: %@" = "Сортувати за: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "Скорочення з Ctrl із версії для Windows також працюють на панелях.";
+"The checksums differ." = "Контрольні суми різні.";
+"The checksums match." = "Контрольні суми збігаються.";
+"The files are long, so only their beginning is compared." = "Файли довгі, тому порівнюється лише їхній початок.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "Текст однаковий. Відрізняються лише кодування або кінці рядків.";
+"This disk has no Trash." = "Цей диск не має Смітника.";
+"Will be freed: %@" = "Звільниться: %@";
+"added|line" = "доданий";
+"changed|file" = "змінено";
+"further on: line %lu" = "далі: рядок %lu";
+"missing|file" = "відсутній";
+"removed|line" = "вилучений";
+"Desktop|folder" = "Робочий стіл";
+"Downloads|folder" = "Завантаження";
+"Documents|folder" = "Документи";
+"Pictures|folder" = "Зображення";
+"Music|folder" = "Музика";
+"Movies|folder" = "Фільми";
+"Applications|folder" = "Програми";
+"same date" = "та сама дата";
+"Files that already exist: %@" = "Файли, які вже існують: %@";
+"same date, other size" = "та сама дата, інший розмір";

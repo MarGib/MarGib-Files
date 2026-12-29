@@ -12,8 +12,8 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 !window
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `⇥` o un clic cambia il pannello attivo.
 | Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `⌥` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
-| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
-| Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
+| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere. Un clic accanto permette di scriverne un altro.
+| Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine. `⌃1` … `⌃6` fanno lo stesso dalla tastiera.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
 | Riga in basso | I comandi più comuni con i loro tasti. Puoi farci clic.
 Il prossimo avvio apre le stesse schede, cartelle e file, anche dopo un’interruzione di corrente.
@@ -53,7 +53,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 | `⌫` | Sale di una cartella.
 | `⇥` | Cambia pannello.
 | `Home` `End` | Prima e ultima riga.
-| `Esc` | Smette di aspettare un disco o un server che non risponde.
+| `Esc` | Smette di aspettare un disco o un server che non risponde. Chiude anche l’elenco di tutte le sottocartelle.
 ^openSelected: | Apre la cartella o il file sotto il cursore.
 ^goBack: | Torna alla cartella precedente.
 ^goForward: | Va di nuovo avanti.
@@ -100,7 +100,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 ^paste: | Copia in questa cartella i file ricordati.
 ^pasteMove: | Sposta in questa cartella i file ricordati.
 ^copyPath: | Copia il percorso del file come testo.
-**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche dal Finder e verso di esso. Trascinare copia; tieni premuto `⇧` o `⌘` per spostare.
+**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche dal Finder e verso di esso. Trascinare copia; tieni premuto `⇧` o `⌘` per spostare. Tieni i file un momento sopra una scheda e si apre.
 - Il Mac non va in stop mentre copia.
 - I trasferimenti sullo stesso disco esterno o di rete si aspettano, perché così è più veloce.
 - Ciò che è stato copiato prima dell’annullamento resta nella cartella di destinazione.
@@ -119,16 +119,16 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 # create square.and.pencil Creare, rinominare, eliminare
 ^newFolder: | Crea una cartella.
 ^newFile: | Crea un file di testo vuoto.
-^rename: | Cambia il nome. L’estensione resta fuori dalla selezione.
+^rename: | Cambia il nome. L’estensione resta fuori dalla selezione. Con più file selezionati cambia tutti i nomi insieme.
 ^duplicate: | Crea una copia nella stessa cartella.
-^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma.
+^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma. Su un disco senza Cestino chiede prima di eliminare per sempre.
 ^deleteForever: | Elimina senza passare dal Cestino. Chiede sempre e non si può annullare.
 ^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino.
 ^redo: | Ripete ciò che è stato annullato.
 
 == Guardare dentro
 # preview eye Visualizzazione rapida e anteprima
-^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude. `N` e `B` passano al file successivo e al precedente.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
@@ -143,6 +143,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `,` `.` | Un fotogramma indietro o avanti
 | `↑` `↓` | Più forte, più piano
 | `M` | Toglie l’audio
+| `N` `B` | File successivo, precedente
 | `R` `⇧R` | Ruota l’immagine
 | `C` | Sottotitoli e tracce audio
 | `G` `H` | Sottotitoli mezzo secondo prima o dopo
@@ -196,7 +197,7 @@ Per risparmiare spazio, alcuni file sono solo sul server. Accanto al nome hanno 
 !search
 ^search: | Cerca nella cartella attiva e in tutto ciò che contiene.
 - Inserisci una parte del nome o un modello come `*.pdf`, un testo contenuto nei file, o entrambi. Il testo viene cercato nei file fino a 2 MB.
-- [Go to file] apre la cartella del risultato.
+- [Go to file] apre la cartella del risultato. `Spazio` lo mostra senza lasciare l’elenco.
 - [Feed to panel] mostra tutti i risultati nel pannello. Lì puoi copiarli, rinominarli o eliminarli come file normali.
 - L’elenco si ferma a 5000 risultati.
 
@@ -206,19 +207,21 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 ^comparePanels: | Colora le differenze tra le due cartelle.
 ^syncFolders: | Elenca che cosa verrà copiato e in quale direzione. Togli la spunta a ciò che non vuoi, poi conferma.
 ^toggleAutoSync: | Ripete il controllo ogni 60 secondi e mostra l’elenco se qualcosa è cambiato. Non copia mai da solo.
-^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello.
+^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello. I pulsanti portano da una differenza alla successiva.
 - La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
-- I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
+- Le cartelle presenti su entrambi i lati vengono controllate a ogni profondità ed elencate con il numero di differenze. Un doppio clic apre la cartella in entrambi i pannelli.
+- I file con la stessa data ma dimensione diversa sono nell’elenco senza spunta, perché non si sa quale sia quello giusto.
+- I file nascosti vengono saltati finché i pannelli non li mostrano. La finestra dice quanti di essi sono diversi.
 
 # space chart.pie Duplicati e dimensioni delle cartelle
-^findDuplicates: | Confronta il contenuto dei file nei due pannelli, non solo i nomi. Le copie in più possono andare nel Cestino; una copia di ogni file resta sempre.
+^findDuplicates: | Confronta il contenuto dei file nei due pannelli, non solo i nomi. Le copie in più possono andare nel Cestino; una copia di ogni file resta sempre. La finestra dice quanto spazio si libera.
 ^folderSizes: | Riempie le dimensioni di tutte le cartelle. Le barre mostrano che cosa occupa più spazio.
 > Per controllare un intero albero di cartelle, attiva prima [All Files in Subfolders] {toggleFlat:}.
 
 # renaming character.cursor.ibeam Rinominare molti file
 !rename
 ^multiRename: | Prima segna i file. L’elenco mostra ogni nuovo nome prima che cambi qualcosa.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` trasformano `IMG_12.jpg` in `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` trasformano `IMG_12.jpg` in `Rome 12.jpg`. Maiuscole e minuscole sono considerate uguali.
 | [Prefix:] | `Trip_` dà `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un contatore: `Trip_[C]_` dà `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Per server e dispositivi che non amano queste lettere.
@@ -231,7 +234,7 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 == Strumenti e rete
 # zip archivebox Archivi ZIP
 ^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
-^unpack: | Estrae in una nuova cartella con il nome dell’archivio.
+^unpack: | Estrae nell’altro pannello, in una nuova cartella con il nome dell’archivio.
 ^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
 
 # encrypt lock Crittografia
@@ -241,15 +244,15 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 I file crittografati qui si aprono nella versione per Windows e viceversa.
 
 # checksums checkmark.seal Checksum e divisione
-^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download.
+^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download. Con più file selezionati mostra un elenco. Incolla una somma e dice a quale file appartiene.
 ^createManifest: | Scrive i checksum dei file in un elenco.
-^verifyManifest: | Controlla in seguito se un file è cambiato o manca. Utile per archivi e dischi di backup.
-^splitFile: | Divide un file grande in parti della dimensione indicata: .001, .002 e così via.
+^verifyManifest: | Controlla in seguito se un file è cambiato o manca. Utile per archivi e dischi di backup. Li elenca per nome.
+^splitFile: | Divide un file grande in parti della dimensione indicata: .001, .002 e così via. Le parti appaiono nell’altro pannello.
 ^joinFiles: | Riunisce le parti. Seleziona la prima, .001.
 
 # servers network Server
 !servers
-^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale.
+^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale. Un clic mostra i dati di un sito, un doppio clic si collega.
 ^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Chiude la connessione.
 - {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
@@ -265,18 +268,18 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 # settings gearshape Impostazioni
 !settings
 ^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito. La lingua è quella del Mac finché non ne scegli un’altra.
-| [Theme] | Sistema segue il Mac. Chiari: Chiaro, Samurai, Bambù, Sakura, Seppia, Fiordo, Lavanda. Scuri: Scuro, Oceano scuro, Dracula, Solarized Dark, Contrasto elevato, Matrix, Orange. Intermedio: Sahara.
+| [Theme] | «Come il sistema» segue il Mac. Chiari: Chiaro, Samurai, Bambù, Sakura, Seppia, Fiordo, Lavanda. Scuri: Scuro, Oceano scuro, Dracula, Solarized Dark, Contrasto elevato, Matrix, Orange. Intermedio: Sahara.
 | [Language] | Cambia subito tutta l’app, compreso questo aiuto.
 | [Typing filters the list] | Disattivato: la scrittura salta a un nome.
 | [Calculate folder sizes automatically] | Da disattivare con dischi di rete lenti.
 | [Ask before moving to Trash] | All’inizio è disattivato, perché {undo:} riporta indietro i file.
-| [Copy buffer] | 1 MB va bene per la maggior parte dei dischi.
+| [Copying speed limit:] | Lascia spazio agli altri su un disco o una rete lenti. All’inizio senza limite.
 ^toggleHidden: | Mostra i file che macOS nasconde.
 ^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
 
 # keys keyboard Tutte le abbreviazioni da tastiera
 @keys
-Funzionano anche le abitudini della versione per Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` e `⌃W`.
+Funzionano anche le scorciatoie della versione Windows, con `⌃` al posto di Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Lo stesso elenco in una piccola finestra con un campo di ricerca.
 
 # updates arrow.down.app Nuove versioni

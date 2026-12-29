@@ -3,15 +3,18 @@
 use super::App;
 use super::label;
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::table::{Table, column, number};
 use super::tools::{bottom, button, close_button, field, wide_frame};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::Cancel;
+use margib_core::disks::is_folder;
+use margib_core::folder::kind_of;
 use margib_core::names::{date_text, size_text};
 use margib_core::search::{self, Found, MOST};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -32,15 +35,15 @@ struct Search {
     feed: gtk::Button,
     root: RefCell<PathBuf>,
     found: RefCell<Arc<Mutex<Vec<Found>>>>,
-    /// How many results are in the table
-    shown: Cell<usize>,
+    /// What the results in the table are; their list itself is locked while the rows are made
+    kinds: RefCell<Vec<Kind>>,
     running: RefCell<Cancel>,
 }
 
 pub fn show(app: &Rc<App>) {
     let side = app.active();
     let (window, content) = wide_frame(app, t("Search files"), 920, 600);
-    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 135)];
+    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)];
     let (go, feed) = (button(t("Go to file"), "button", || ()), button(t("Feed to panel"), "button", || ()));
     let search = Rc::new(Search {
         app: app.clone(),
@@ -55,15 +58,28 @@ pub fn show(app: &Rc<App>) {
         feed,
         root: RefCell::default(),
         found: RefCell::default(),
-        shown: Cell::new(0),
+        kinds: RefCell::default(),
         running: RefCell::default(),
     });
     let first = gtk::Box::builder().spacing(14).homogeneous(true).build();
     first.append(&field(t("part of a name or *.jpg"), &search.name));
     first.append(&field(t("text inside files (optional)"), &search.text));
     content.append(&first);
-    content.append(&field(t("Folder"), &search.place));
+    let place = gtk::Box::builder().spacing(8).build();
+    place.append(&field(t("Folder"), &search.place));
+    let own = Rc::downgrade(&search);
+    let choose = button(t("Choose…"), "button", move || {
+        if let Some(search) = own.upgrade() {
+            search.choose_folder();
+        }
+    });
+    choose.set_valign(gtk::Align::End);
+    choose.add_css_class("beside");
+    place.append(&choose);
+    content.append(&place);
     content.append(&search.table.root);
+    let own = Rc::downgrade(&search);
+    search.table.add_icons(move |row| own.upgrade()?.kinds.borrow().get(row).copied());
     search.allow(false);
 
     let own = Rc::downgrade(&search);
@@ -122,6 +138,19 @@ impl Search {
         self.feed.set_sensitive(on);
     }
 
+    fn choose_folder(self: &Rc<Self>) {
+        let dialog = gtk::FileDialog::builder().title(t("Folder")).build();
+        let near = self.app.full_path(self.side, &self.place.text());
+        let own = self.clone();
+        spawn(async move {
+            let near = background(move || is_folder(&near).then_some(near)).await;
+            dialog.set_initial_folder(near.map(gio::File::for_path).as_ref());
+            if let Some(path) = dialog.select_folder_future(own.window.upgrade().as_ref()).await.ok().and_then(|f| f.path()) {
+                own.place.set_text(&path.to_string_lossy());
+            }
+        });
+    }
+
     fn path_of(&self, row: usize) -> Option<PathBuf> {
         let found = self.found.borrow();
         let found = found.lock().unwrap();
@@ -140,7 +169,7 @@ impl Search {
         self.running.replace(cancel.clone());
         self.found.replace(found.clone());
         self.root.replace(root.clone());
-        self.shown.set(0);
+        self.kinds.take();
         self.table.set([]);
         self.allow(false);
         self.note.set_text(t("Searching…"));
@@ -172,13 +201,15 @@ impl Search {
     fn show_new(&self, is_end: bool) {
         let found = self.found.borrow();
         let mut found = found.lock().unwrap();
-        let mut before = self.shown.replace(found.len());
+        let mut before = self.kinds.borrow().len();
         let selected = self.table.selected().first().filter(|_| is_end).map(|row| found[*row].path.clone());
         if is_end {
             search::sort(&mut found);
             self.table.set([]);
             before = 0;
+            self.kinds.take();
         }
+        self.kinds.borrow_mut().extend(found[before..].iter().map(|f| if f.info.is_folder() { Kind::Dir } else { kind_of(&f.path) }));
         let root = self.root.borrow();
         self.table.add(found[before..].iter().map(|f| {
             let folder = f.path.parent().map(|p| root.join(p)).unwrap_or_default();

@@ -91,6 +91,11 @@ impl Order {
         path
     }
 
+    /// The folder for films in a target that was used before. Each version of the program and each language had its own name.
+    pub fn films_in(target: &Path) -> Option<&'static str> {
+        ["Filmy", "Videos", "Wideo", "Films"].into_iter().find(|name| target.join(name).is_dir())
+    }
+
     /// A folder that was used before keeps its order: the older version made only months.
     pub fn found_in(target: &Path) -> Option<Folders> {
         let is_month = |n: &str| n.len() == 7 && n.as_bytes()[4] == b'-' && n[..4].parse::<u32>().is_ok() && n[5..].parse::<u32>().is_ok();
@@ -143,5 +148,15 @@ mod tests {
         assert_eq!(below.folder(&item, None, false), PathBuf::from("Camera/_"));
         assert_eq!(Order::from_text(&below.to_text()), below);
         assert_eq!(["a:b.jpg", "..", "x. ", "\u{1}"].map(safe_name), ["a_b.jpg", "_", "x", "_"]);
+    }
+
+    #[test]
+    fn a_folder_for_films_in_another_language_is_used() {
+        let target = std::env::temp_dir().join(format!("margib-films-{}", std::process::id()));
+        std::fs::create_dir_all(target.join("Photos")).unwrap();
+        assert_eq!(Order::films_in(&target), None);
+        std::fs::create_dir(target.join("Wideo")).unwrap();
+        assert_eq!(Order::films_in(&target), Some("Wideo"));
+        std::fs::remove_dir_all(&target).unwrap();
     }
 }

@@ -32,9 +32,9 @@ Written natively for each system.
 
 | System | File | Installation |
 |---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2.6 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1.3 MB | None, [one portable file](docs/installation.md#windows) |
-| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.6 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2.7 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1.4 MB | None, [one portable file](docs/installation.md#windows) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -45,7 +45,7 @@ I use macOS, Windows and Linux, and on each of them I had to work with files in 
 
 On the Mac I liked how the space bar shows a file at once. Windows and Ubuntu do not have that out of the box. There are many file managers, but I did not find one that had everything I needed.
 
-Then comes the day to tidy up. Files are spread over many computers with different systems, and among them are hundreds of films from a phone, with names that say nothing. I wanted to look into each one with the space bar, close it, give it a proper name and go on, usually without another player, and in the same way on every computer.
+Then comes the day to tidy up. Files are spread over many computers with different systems, and among them are hundreds of videos from a phone, with names that say nothing. I wanted to look into each one with the space bar, close it, give it a proper name and go on, usually without another player, and in the same way on every computer.
 
 That is why I built MarGib Files. It looks and works alike on all three systems, with the same main shortcuts: `F5` copies, `Space` shows a file, and where the Mac has `⌘`, the others usually have `Ctrl`. If you know it on one computer, you can sit down at any other and know what to do. On Windows you do not even install it, you just run one file. And it is free, for everyone.
 
@@ -62,11 +62,11 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 
 **The same on Windows:**
 
-![MarGib Files on Windows: two panels, filtering, comparing, renaming, films, music, text editor and themes](windows/screenshots/preview.gif)
+![MarGib Files on Windows: two panels, filtering, comparing, renaming, videos, music, text editor and themes](windows/screenshots/preview.gif)
 
 **And on Ubuntu:**
 
-![MarGib Files on Ubuntu: two panels, filtering, comparing, copying, films, music, text editor and themes](linux/screenshots/preview.gif)
+![MarGib Files on Ubuntu: two panels, filtering, comparing, copying, videos, music, text editor and themes](linux/screenshots/preview.gif)
 
 ## What it can do
 
@@ -78,7 +78,7 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 | **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
 | **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
-| **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
+| **Order** | Compare and synchronize folders, with a check of all subfolders, compare text files side by side, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
@@ -96,7 +96,7 @@ Speed, current file, files done and left, remaining time. Pause and continue whe
 
 ### No guessing when a file already exists
 
-Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. **On all systems;** macOS and Ubuntu show all conflicts in one window, Windows asks file by file or once for all.
+Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. One window covers all of them. **On all systems.**
 
 <img src="macos/screenshots/12-conflict.png" width="620" alt="Conflict window on macOS">
 
@@ -108,7 +108,7 @@ A loose cable, a closed program or a power cut only pauses the copy: it goes on 
 
 ### A player that finds the subtitles
 
-It resumes where you stopped and loads subtitles that lie next to the film. **On all systems;** macOS and Ubuntu also read subtitles and sound tracks from inside MKV files.
+It resumes where you stopped and loads subtitles that lie next to the video. It also reads subtitles and sound tracks from inside MKV and MP4 files. **On all systems.**
 
 ![Player on macOS](macos/screenshots/09-player.png)
 

@@ -41,6 +41,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Działanie | macOS | Windows | Ubuntu |
 |---|---|---|---|
 | Szybki przegląd, czytanie tekstu, odtwarzacz | `Spacja`, `⌘Y`, `F3` | `Spacja`, `F3` | `Spacja`, `F3` |
+| Następny / poprzedni plik w szybkim przeglądzie i odtwarzaczu | `N` / `B` | `N` / `B` | `N` / `B` |
 | Edycja tekstu | `F4` | `F4` | `F4` |
 | Nowy plik | `⇧F4` | `Shift+F4` | `Shift+F4` |
 | Nowy folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` | `F7`, `Ctrl+Shift+N` |
@@ -75,16 +76,16 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Panel podglądu | `⌥⌘P` | `Ctrl+Q` | `Ctrl+Q` |
 | Pasek boczny | `F9`, `⌃⌘S` | `F9`, `Ctrl+Shift+L` | `F9`, `Ctrl+Shift+L` |
 | Ukryte pliki | `⇧⌘.` | `Ctrl+H` | `Ctrl+H` |
-| Wiersz poleceń | `⌥⌘L` | – | – |
-| Pasek narzędzi | `⌥⌘T` | – | – |
-| Sortowanie | od `⌃⌘1` do `⌃⌘6` | nagłówek kolumny | nagłówek kolumny |
+| Wiersz poleceń | `⌥⌘L` | `Ctrl+F9` | `Ctrl+F9` |
+| Pasek narzędzi | `⌥⌘T` | `Ctrl+Shift+F9` | `Ctrl+Shift+F9` |
+| Sortowanie według kolumny | od `⌃1` do `⌃6`, od `⌃⌘1` do `⌃⌘6` | od `Ctrl+1` do `Ctrl+6` | od `Ctrl+1` do `Ctrl+6` |
 | Odśwież | `⌘R` | `Ctrl+R`, `Ctrl+F5` | `Ctrl+R`, `Ctrl+F5` |
 | Pełny ekran | `⌃⌘F` | `F11` | `F11` |
 | Ustawienia | `⌘,` | `Ctrl+,` | `Ctrl+,` |
 | Pomoc | `F1`, `⌘?` | `F1` | `F1` |
 | Lista skrótów | `⇧F1` | `Shift+F1` | `Shift+F1` |
 
-Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
+Na Macu w panelach działają też skróty z wersji na Windows, z klawiszem `⌃` zamiast `Ctrl`, na przykład `⌃C`, `⌃V`, `⌃T`, `⌃F` i `⌃⇧M`.
 
 Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają na wszystkich systemach także bez bloku numerycznego.
 

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -59,6 +61,21 @@ internal static class Ui
     public static TextBlock Note(string text) => Text(text, "TextSecondary", 12);
 
     public static TextBox Input(string text = "", double width = double.NaN) => new() { Text = text, Width = width, MinHeight = 28, Padding = new Thickness(6, 4, 6, 4) };
+
+    /// <summary>Puts the word "Search" into an empty field.</summary>
+    public static Grid Search(TextBox field)
+    {
+        string word = T("Search");
+        System.Windows.Automation.AutomationProperties.SetName(field, word);
+        var hint = Note(word);
+        hint.Margin = new Thickness(10, 6, 0, 0);
+        hint.IsHitTestVisible = false;
+        field.TextChanged += (_, _) => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var box = new Grid();
+        box.Children.Add(field);
+        box.Children.Add(hint);
+        return box;
+    }
 
     /// <summary>A label with a field below it.</summary>
     public static StackPanel Field(string label, FrameworkElement field, double top = 10)
@@ -133,17 +150,49 @@ internal static class Ui
         var grid = new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true };
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         foreach (var (title, property, width) in columns)
-            grid.Columns.Add(new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true });
+        {
+            var column = new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true };
+            column.ElementStyle = new Style(typeof(TextBlock), column.ElementStyle) { Setters = { new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis) } };
+            grid.Columns.Add(column);
+            if (property is not ("Size" or "SizeText" or "SizeDisplay" or "Packed")) continue;
+            // Numbers are compared more easily when they end in one line
+            column.ElementStyle = new Style(typeof(TextBlock), column.ElementStyle) { Setters = { new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right) } };
+            column.HeaderStyle = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), (Style)grid.FindResource(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader))) { Setters = { new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right) } };
+        }
         return grid;
     }
 
+    /// <summary>The icon of the file before the name in a column. The rows say the kind of the file in "FileKind".</summary>
+    public static void AddIcons(DataGrid grid, int column = 0)
+    {
+        var plain = (DataGridTextColumn)grid.Columns[column];
+        var icon = new FrameworkElementFactory(typeof(FileIcon));
+        icon.SetBinding(FileIcon.KindProperty, new Binding("FileKind"));
+        icon.SetBinding(FileIcon.IsChosenProperty, new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DataGridRow), 1) });
+        var name = new FrameworkElementFactory(typeof(TextBlock));
+        name.SetBinding(TextBlock.TextProperty, plain.Binding);
+        name.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+        name.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        var both = new FrameworkElementFactory(typeof(DockPanel));
+        both.AppendChild(icon);
+        both.AppendChild(name);
+        grid.Columns[column] = new DataGridTemplateColumn { Header = plain.Header, Width = plain.Width, CellTemplate = new DataTemplate { VisualTree = both }, SortMemberPath = plain.SortMemberPath, ClipboardContentBinding = plain.Binding };
+    }
+
+    public static string? AskFolder(string selected)
+    {
+        using var dialog = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = selected, ShowNewFolderButton = true };
+        return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
+    }
+
     /// <summary>A column of check boxes that react to the first click.</summary>
-    public static void AddCheckColumn(DataGrid grid, string property, Action? changed = null)
+    public static void AddCheckColumn(DataGrid grid, string property, Action? changed = null, string? isShown = null)
     {
         var box = new FrameworkElementFactory(typeof(CheckBox));
         box.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         box.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 0, 0));
         box.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+        if (isShown != null) box.SetBinding(UIElement.VisibilityProperty, new Binding(isShown) { Converter = new BooleanToVisibilityConverter() });
         if (changed != null) box.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, _) => changed()));
         grid.Columns.Insert(0, new DataGridTemplateColumn { Header = "", Width = 40, CellTemplate = new DataTemplate { VisualTree = box } });
     }
@@ -153,6 +202,24 @@ internal static class Ui
         var b = Button(window, T("Cancel"), window.Close);
         b.IsCancel = true;
         return b;
+    }
+
+    /// <summary>Works in the background. A window with a way to cancel comes only when it takes a moment.</summary>
+    /// <returns>Null after "Cancel".</returns>
+    public static async Task<T?> WaitAsync<T>(Window owner, string title, string note, Func<CancellationToken, T> work) where T : class
+    {
+        var stop = new CancellationTokenSource();
+        var task = Task.Run(() => work(stop.Token));
+        if (await Task.WhenAny(task, Task.Delay(400)) != task)
+        {
+            var win = Dialog(owner, title, 420);
+            win.Content = Rows(null, Text(note), new System.Windows.Controls.ProgressBar { Height = 6, IsIndeterminate = true, Margin = new Thickness(0, 12, 0, 0) }, Bottom(null, Cancel(win)));
+            _ = task.ContinueWith(_ => win.Close(), TaskScheduler.FromCurrentSynchronizationContext());
+            win.ShowDialog();
+            // A disk that does not answer is not waited for
+            if (!task.IsCompleted) { stop.Cancel(); return null; }
+        }
+        return await task;
     }
 
     public static Button Close(Window window) => Button(window, T("Close"), window.Close);

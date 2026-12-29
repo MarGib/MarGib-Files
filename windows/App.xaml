@@ -300,8 +300,8 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" /></Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
-                                <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -315,7 +315,6 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BorderControl}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -651,15 +650,14 @@
         </Style>
 
         <Style TargetType="DataGridRow">
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{DynamicResource BgTabHover}" />
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource ButtonBg}" />
-                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                    <Setter Property="Background" Value="{DynamicResource SelectionBg}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -679,7 +677,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>

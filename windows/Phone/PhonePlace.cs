@@ -26,6 +26,10 @@ public static class PhonePlace
         return Reserved.Contains(stem, StringComparer.OrdinalIgnoreCase) ? "_" + text : text;
     }
 
+    /// <summary>The folder for videos: one that another computer or an older version has already made there, so that there are never two.</summary>
+    public static string VideosFolderIn(string target, string name) =>
+        new[] { name, "Filmy", "Videos", "Wideo", "Films" }.FirstOrDefault(n => Directory.Exists(Path.Combine(target, n))) ?? name;
+
     /// <summary>The folder, from the target one, without the name.</summary>
     public static string FolderOf(PhoneJob job, PhoneFile file, DateTime taken)
     {

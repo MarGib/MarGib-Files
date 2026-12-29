@@ -36,8 +36,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | Dyski | Woluminy |
 | Atrybuty R, H, S, A | R (tylko do odczytu), H (ukryty), L (dowiązanie), X (wykonywalny) |
 | Etykiety kolorów zapisane w aplikacji | Tagi Findera |
-| Pyta o konflikty plik po pliku albo raz o wszystkie | Pokazuje wszystkie konflikty w jednym oknie |
-| PowerShell | Terminal |
+| Windows Terminal lub PowerShell | Terminal |
 | Odtwarza to, co Windows | Odtwarza to, co macOS, a także MKV, WebM i proste AVI. DivX, Xvid i WMV otwierają się w innej aplikacji |
 
 Zaszyfrowane pliki są takie same na obu systemach. [Format (po angielsku)](../windows/Samples/README.md)
@@ -55,7 +54,7 @@ Zmierzone na Apple M5 z macOS 27:
 | Zmiana karty | 15 ms |
 | Wyjście z dysku, który nie odpowiada | 20 ms |
 
-Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2,6 MB, z czego około połowy zajmują zdjęcia instrukcji.
+Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2,7 MB, z czego około połowy zajmują zdjęcia instrukcji.
 
 ## Budowanie ze źródeł
 

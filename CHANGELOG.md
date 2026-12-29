@@ -2,6 +2,69 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.4
+
+The three versions now have the same functions and the same look: each function in the best form that one of them had.
+
+### On all systems
+
+- **Important fix: a file is never replaced by itself.** When both panels led to the same place in different ways, for example through a link or a network drive, moving a file with `F6` and **Replace** put it in the Trash, or deleted it for good where there is no Trash. Now the file stays. Please update before you move files between such folders.
+- **Synchronizing looks into the folders that are on both sides,** on every level and in the background. A folder that differs inside has its own row with the number of differences, and a double click opens it in both panels. Before, the app could wrongly say that both sides have the same files when only files in subfolders differed.
+- **"The same files" is said only when everything was checked.** Hidden files that differ, links that were not followed and folders that could not be read are named. **Compare Panels** says when the contents of common folders were not compared.
+- **Two files with the same date and different sizes are not ticked** when synchronizing, because nobody knows which one is right.
+- **One window asks about all files that already exist,** also those inside folders, and marks the newer one.
+- **Checksums of many files at once.** Paste a sum, and the app says which file it fits. A check of a list names every file that changed or is missing.
+- `N` and `B` go to the next and the previous file in Quick Look and in the player.
+- `F2` with many marked files opens the window for renaming many files, which finds text in any letter case.
+- Files held over a tab open it, and files can be dropped on a tab.
+- Search can start in another folder.
+- Sizes are written the way your language writes them: "540.7 KB" in English, "540,7 KB" in Polish.
+- Windows with lists have one size, icons of files and numbers aligned to the right.
+- Photos and videos copied from a phone to separate folders use the folder for videos that is already there, also one made on another system.
+- New installations start with the same settings on all systems. What you have set yourself stays as it is.
+
+### macOS
+
+- **Two texts side by side.** Comparing marks the differences down to the word, and buttons lead from one to the next.
+- **The shortcuts of Windows and Ubuntu work with `⌃` too.** `⌃1` to `⌃6` sort, `Esc` leaves the list of all subfolders, and a click beside the path lets you type one.
+- A limit of the copying speed, on disks, servers and from a phone.
+- Unpacked, split and joined files appear in the other panel. Several files of a ZIP can be taken out together.
+- On a disk without a Trash the app asks before it deletes for good.
+- Moving with `F6` works on WebDAV disks. Before, the original stayed and the app showed an error.
+- Saved servers are a list with their addresses, and a double click connects.
+- Folders in the sidebar are named in the language of the app.
+
+### Windows
+
+- **Important fix: moving a link to a folder with `F6` no longer moves the files of the folder it leads to.** It happened when the target was on another disk or already had a folder with this name. Now the link is skipped, and the app says so.
+- **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is deleted or moved, and **Cancel** is the default.
+- Moving a folder onto itself in two ways no longer deletes its empty subfolders, and the search for duplicates no longer shows one file as two.
+- **Subtitles and sound tracks from inside a video,** a picture over the time bar and a button that starts from the beginning.
+- **All conflicts in one window** instead of one question after another.
+- `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar.
+- The preview pane shows a table with data about the file and a frame of a video.
+- A window with all shortcuts and a search (`Shift+F1`), and toolbar buttons in the order you choose.
+- Packing and unpacking can be undone.
+- The next start brings back the sorting, the file under the cursor and the active panel. The width of the sidebar can be changed.
+- The text editor has the same two buttons as on macOS, **Tidy Up** and **Aa**.
+- **Terminal Here** opens Windows Terminal when it is installed.
+
+### Ubuntu
+
+- **Important fix: deleting or moving a folder on an SFTP or FTP server no longer reaches outside of it.** When the folder held a link to another folder, the files of that other folder were deleted too. Now only the link is removed. Update before you delete or move folders from a server. Folders on the disks of the computer were not affected.
+- **Windows shares (SMB) do not tell links from folders.** The app now warns before a folder there is deleted or moved, and **Cancel** is the default. If you agree, it may still follow a link to another folder.
+- Moving files from one server to another works.
+- A picture over the time bar of the player, and a frame of a video in the preview pane, with a table of data about the file.
+- `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar. When typing does not filter, a letter jumps to a name.
+- A window with all shortcuts and a search (`Shift+F1`), and toolbar buttons in the order you choose.
+- Packing and unpacking can be undone.
+- The next start brings back the sorting, the file under the cursor and the active panel. The width of the sidebar can be changed.
+
+### Known issues
+
+- **macOS:** on a network drive, a link made on the server can look like an ordinary folder. Moving such a folder to another disk, or deleting it for good, can then also take the files of the folder it leads to. A warning before that comes in 3.2.5.
+- **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
+
 ## 3.2.3
 
 ### On all systems
@@ -9,7 +72,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - **Photos from a phone have a window of their own.** Choose folders, dates and the target, and see at once whether everything fits. Copying runs in the background.
 - **Every copy from a phone is verified.** It is read again from the disk and compared with what the phone sent. A report lists each file, also those that could not be copied, and why.
 - **Copying from a phone survives any interruption:** a pulled cable, a missing disk, a closed program or a power cut. It goes on in the middle of the same file. A list of files that the phone gave only in part, or empty, is asked for again and never taken for the truth.
-- **A phone opens in a panel like a disk,** with its folders and with all photos and films in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
+- **A phone opens in a panel like a disk,** with its folders and with all photos and videos in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
 - **Nothing on the phone is deleted or changed.** This version only copies.
 - **The list of disks** next to the path marks the disk of the panel and shows current free space.
 - **Tabs** close with a cross, the middle mouse button or a menu, which can also close the others and open again the one closed last.
@@ -24,7 +87,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### Windows
 
 - `Shift+Space` marks a file and moves on. `+`, `−` and `*` work on every keyboard, also without a number pad.
-- When Windows cannot show a HEVC film or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
+- When Windows cannot show an HEVC video or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
 - A new list of checksums no longer replaces the one that is already in the folder.
 - The list of disks opens in the panel whose button was clicked.
 
@@ -36,11 +99,14 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### Known limits
 
 - Copying from a phone was tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone.
-- On macOS an Android phone shows only the photos and films in its folders DCIM and Pictures.
+- On macOS an Android phone shows only the photos and videos in its folders DCIM and Pictures.
 
 ### Known issues
 
-- **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. The correction is planned for 3.2.4.
+- **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. Corrected in 3.2.4.
+- **Ubuntu:** deleting or moving a folder on an SFTP, FTP or SMB server also deletes the files of folders that it links to. Versions 3.2.1 and 3.2.2 do the same. Corrected in 3.2.4 for SFTP and FTP; for SMB the app warns first.
+- **Windows:** moving a link to a folder to another disk, or onto a folder with the same name, moves the files of the folder it leads to. Versions 3.2.1 and 3.2.2 do the same. Corrected in 3.2.4.
+- **All systems:** when both panels lead to the same place in different ways, moving a file onto itself with **Replace** puts it in the Trash, or deletes it for good where there is no Trash. Corrected in 3.2.4.
 
 ## 3.2.2
 
@@ -66,7 +132,7 @@ The first release under the name MarGib Files, for macOS, Windows and Ubuntu. Th
 - Transfer queue with speed, file counts, time left and pause. The computer stays awake until the copy is done.
 - A copy gets its final name only when it is complete. When files move to another disk, the originals go only after the copies have been checked. Too little space is reported before copying starts.
 - Undo and redo for copying, moving, renaming, new files and the Trash or Recycle Bin, replaced files included.
-- Photos and films from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
+- Photos and videos from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
 - Quick Look and a preview pane.
 - One window for reading and editing text and code: line numbers, syntax colors for 29 languages, find and replace with the number of matches and a list of them, regular expressions, sorting and cleaning of lines, JSON and XML formatting, a choice of encoding and line ends. Files up to 50 MB can be edited. The editor warns when another program has changed the file.
 - Player that resumes where you stopped, with moving sound bars on a decibel scale and subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.

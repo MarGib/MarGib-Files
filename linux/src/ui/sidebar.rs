@@ -3,17 +3,23 @@
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::{background, spawn};
-use super::{App, icon_button, label, phone, servers, set_tip};
+use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, is_place, set_places, size_text};
+use margib_core::names::{display_name, is_place, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+
+const WIDTH: i32 = 204;
+const NARROWEST: i32 = 160;
+const WIDEST: i32 = 420;
+/// Between the sidebar and the panels
+const GAP: i32 = 7;
 
 /// The picture of phones, which have a part of the sidebar for themselves
 const PHONE: &str = "photosFromPhone";
@@ -43,8 +49,82 @@ pub struct Sidebar {
 impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(204).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
+        let root =
+            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(WIDTH).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
         Sidebar { root, list, rows: Default::default(), disks: RefCell::new(vec![Disk::system()]), volumes: Default::default(), charging: Cell::default() }
+    }
+}
+
+impl App {
+    /// The gap next to the sidebar moves with the mouse; a double click brings the first width back.
+    pub(super) fn let_sidebar_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
+        let root = &self.sidebar.root;
+        root.set_margin_end(GAP);
+        root.set_width_request(self.settings.borrow().number("sidebarWidth", WIDTH.into(), NARROWEST.into(), WIDEST.into()) as i32);
+        // Only the gap itself has no child under it
+        let is_gap = glib::clone!(
+            #[weak]
+            root,
+            #[upgrade_or]
+            false,
+            move |x: f64| {
+                // With its padding, which its own width leaves out
+                let end = root.parent().and_then(|p| root.compute_bounds(&p)).map_or(0.0, |b| b.x() + b.width()) as f64;
+                root.is_mapped() && root.is_child_visible() && (end..=end + GAP as f64).contains(&x)
+            }
+        );
+        let set = glib::clone!(
+            #[weak(rename_to = app)]
+            self,
+            #[weak]
+            body,
+            #[weak]
+            panels,
+            move |width: i32| {
+                // Too wide a sidebar would leave the window
+                let preview = if app.options().preview { app.preview.root.measure(gtk::Orientation::Horizontal, -1).0 } else { 0 };
+                let room = body.width() - panels.measure(gtk::Orientation::Horizontal, -1).0 - preview - GAP;
+                let width = width.min(room).clamp(NARROWEST, WIDEST);
+                app.sidebar.root.set_width_request(width);
+                app.settings.borrow_mut().set("sidebarWidth", width.to_string());
+                app.save_soon();
+            }
+        );
+
+        let motion = gtk::EventControllerMotion::new();
+        let over = is_gap.clone();
+        motion.connect_motion(move |motion, x, _| {
+            if let Some(body) = motion.widget() {
+                body.set_cursor(over(x).then(|| gdk::Cursor::from_name("col-resize", None)).flatten().as_ref());
+            }
+        });
+        body.add_controller(motion);
+
+        let double = gtk::GestureClick::new();
+        let (over, set_first) = (is_gap.clone(), set.clone());
+        double.connect_pressed(move |_, times, x, _| {
+            if times == 2 && over(x) {
+                set_first(WIDTH);
+            }
+        });
+        body.add_controller(double);
+
+        let drag = gtk::GestureDrag::new();
+        let first = Rc::new(Cell::new(WIDTH));
+        let begins = first.clone();
+        let sidebar = root.downgrade();
+        drag.connect_drag_begin(move |drag, x, _| {
+            if !is_gap(x) {
+                drag.set_state(gtk::EventSequenceState::Denied);
+            }
+            begins.set(sidebar.upgrade().map_or(WIDTH, |s| s.width_request()));
+        });
+        drag.connect_drag_update(move |_, by, _| {
+            if by != 0.0 {
+                set(first.get() + by as i32);
+            }
+        });
+        body.add_controller(drag);
     }
 }
 
@@ -65,7 +145,7 @@ impl Disk {
 }
 
 fn free_text(space: Space) -> String {
-    tf("Free {0}", &[&size_text(space.free)])
+    tf("Free {0}", &[&space_text(space.free, None)])
 }
 
 pub fn space_of(path: &Path) -> Option<Space> {
@@ -143,6 +223,7 @@ impl App {
             if frames.get() < 2 {
                 return glib::ControlFlow::Continue;
             }
+            memory::start();
             app.watch_disks();
             glib::ControlFlow::Break
         });
@@ -292,7 +373,7 @@ impl App {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         line.append(&Icon::new(PHONE, 17));
         line.append(&label(t("Photo Import"), "name"));
-        self.row(&line, t("Copy photos and films…"), |app, _| app.import_photos(None));
+        self.row(&line, t("Copy photos and videos…"), |app, _| app.import_photos(None));
         phones.iter().for_each(|d| self.disk_row(d));
         if phones.is_empty()
             && let Some(maker) = bar.charging.get()
@@ -387,8 +468,8 @@ impl App {
             line.append(&bar);
             line.append(&gtk::Label::builder().label(format!("{:.0}%", part * 100.0)).css_classes(["small"]).build());
             info.append(&line);
-            info.append(&label(&format!("{} / {}", size_text(space.used), size_text(space.total)), "small"));
-            info.append(&label(&format!("{} {}", size_text(space.free), t("free")), "small"));
+            info.append(&label(&format!("{} / {}", space_text(space.used, Some(space.total)), space_text(space.total, None)), "small"));
+            info.append(&label(&free_text(space), "small"));
         }
         line.append(&info);
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
@@ -416,11 +497,8 @@ impl App {
         let (app, own) = (self.clone(), row.downgrade());
         click.connect_pressed(move |_, _, x, y| {
             if let Some(row) = own.upgrade() {
-                // The explanation of the row would cover the menu
-                row.set_has_tooltip(false);
                 let app = app.clone();
                 menu::popup(&app, &row, Some((x, y)), entries(&app)).connect_closed(move |_| {
-                    row.set_has_tooltip(true);
                     app.list().grab_focus();
                 });
             }
@@ -442,7 +520,7 @@ impl App {
         let mut entries = self.places_to_open(move |app, side| app.open_disk(side, &own));
         if disk.symbol == PHONE {
             let (app, own) = (self.clone(), disk.address());
-            entries.push(Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and films…"), || false, move || app.import_photos(own.as_deref())) }));
+            entries.push(Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and videos…"), || false, move || app.import_photos(own.as_deref())) }));
         }
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
             let (app, own) = (self.clone(), disk.clone());

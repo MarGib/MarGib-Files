@@ -38,13 +38,7 @@ public static class HelpService
         root.ColumnDefinitions.Add(new ColumnDefinition());
 
         var search = new TextBox { MinHeight = 30, Margin = new Thickness(0, 0, 0, 8) };
-        System.Windows.Automation.AutomationProperties.SetName(search, T("Search"));
-        var searchHint = Ui.Note(T("Search"));
-        searchHint.Margin = new Thickness(10, 6, 0, 0);
-        searchHint.IsHitTestVisible = false;
-        var searchBox = new Grid();
-        searchBox.Children.Add(search);
-        searchBox.Children.Add(searchHint);
+        var searchBox = Ui.Search(search);
 
         var contents = new StackPanel();
         var side = new DockPanel { Margin = new Thickness(12, 14, 8, 10) };
@@ -77,7 +71,6 @@ public static class HelpService
         void ShowContents()
         {
             string[] words = search.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            searchHint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             contents.Children.Clear();
             rows.Clear();
             string group = "";
@@ -229,7 +222,7 @@ public static class HelpService
                 int colon = line.IndexOfAny(new[] { ':', '*' });
                 var c = owner.FindCommand(line.Substring(1, colon - 1));
                 if (c == null) continue; // a command that this version does not have
-                var name = new List<Inline> { new Run(c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
+                var name = new List<Inline> { new Run(all ? c.WholeTitle : c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
                 if (all) Row(name, string.Join("   ", c.AllKeys.Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
                 else
                 {

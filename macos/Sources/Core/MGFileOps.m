@@ -4,6 +4,7 @@
 #import <CoreServices/CoreServices.h>
 #import <copyfile.h>
 #import <fcntl.h>
+#import <sys/mount.h>
 #import <sys/stat.h>
 #import <sys/xattr.h>
 
@@ -34,6 +35,36 @@ NSError *MGPosixError(int code, NSString *path) {
     struct stat x, y;
     return !lstat(a.fileSystemRepresentation, &x) && !lstat(b.fileSystemRepresentation, &y)
         && x.st_dev == y.st_dev && x.st_ino == y.st_ino;
+}
+
++ (MGTwins)make:(BOOL (^)(NSString *))make other:(MGTwins (^)(NSString *))other take:(BOOL (^)(NSString *))take {
+    NSString *name = [@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString];
+    if (!make(name)) return MGTwinsDoubt;
+    MGTwins same = other(name);
+    BOOL was = take(name);
+    return same == MGTwinsNo && !was ? MGTwinsDoubt : same;
+}
+
++ (BOOL)isFar:(NSString *)path {
+    struct statfs disk;
+    return !statfs(path.fileSystemRepresentation, &disk) && !(disk.f_flags & MNT_LOCAL);
+}
+
++ (BOOL)take:(NSString *)folder {
+    BOOL gone = !rmdir(folder.fileSystemRepresentation);
+    int code = errno;
+    // Where a disk has no place for what macOS notes about a folder, that is a file of its own.
+    if ([self isFar:folder.stringByDeletingLastPathComponent]) unlink([folder.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@"._" stringByAppendingString:folder.lastPathComponent]].fileSystemRepresentation);
+    errno = code;
+    return gone;
+}
+
++ (MGTwins)folder:(NSString *)folder has:(NSString *)name {
+    NSString *path = [folder stringByAppendingPathComponent:name];
+    if (![self isFar:folder]) return [self take:path] ? MGTwinsYes : errno == ENOENT ? MGTwinsNo : MGTwinsDoubt;
+    if (mkdir(path.fileSystemRepresentation, 0700)) return errno == EEXIST ? MGTwinsYes : MGTwinsDoubt;
+    [self take:path];
+    return MGTwinsNo;
 }
 
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor {
@@ -194,17 +225,24 @@ static BOOL IsRefusal(NSError *e) {
     return nil;
 }
 
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
-    NSUInteger removed = 0;
++ (BOOL)hasTrash:(NSString *)path {
+    NSError *error;
+    return [NSFileManager.defaultManager URLForDirectory:NSTrashDirectory inDomain:NSUserDomainMask appropriateForURL:[NSURL fileURLWithPath:path] create:NO error:&error]
+        || error.code != NSFeatureUnsupportedError;
+}
+
++ (NSArray<NSString *> *)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
+    NSMutableArray *homeless = [NSMutableArray array];
     NSError *first = nil;
     for (NSString *path in paths) {
         NSError *e = nil;
         NSString *trash = permanently ? nil : [self trash:path error:&e];
         if (trash) [action trashed:path to:trash];
-        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) removed++;
+        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) continue;
+        if (!permanently && [e.domain isEqualToString:NSCocoaErrorDomain] && e.code == NSFeatureUnsupportedError) [homeless addObject:path];
         else first = first ?: e;
     }
     if (error) *error = first;
-    return removed;
+    return homeless;
 }
 @end

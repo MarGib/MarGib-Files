@@ -1,5 +1,6 @@
 // Tests of everything below the interface. They work only inside a fresh temporary folder.
 //   ./build.sh test
+#import "MGDiff.h"
 #import "MGArchive.h"
 #import "MGDirectory.h"
 #import "MGFileOps.h"
@@ -35,7 +36,7 @@ static MGJob *Transfer(NSArray<NSString *> *paths, NSString *to, BOOL move, MGCo
     NSMutableArray *full = [NSMutableArray array];
     for (NSString *p in paths) [full addObject:P(p)];
     __block BOOL done = NO;
-    MGJob *job = [MGTransfer transfer:full to:P(to) move:move conflict:conflict bufferKB:256 completion:^(MGJob *j) { done = YES; }];
+    MGJob *job = [MGTransfer transfer:full to:P(to) move:move conflict:conflict completion:^(MGJob *j) { done = YES; }];
     while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
     return job;
 }
@@ -137,6 +138,17 @@ static void TestCopy(void) {
     // The three answers to a conflict.
     Write(@"c/src/one.txt", @"newer");
     EQUAL([MGTransfer conflictsOf:@[P(@"c/src")] in:P(@"c/dst")], @[@"src"]);
+    // Files deep in folders that become one are told with their way; a folder that only gets new files is one line.
+    for (NSString *f in @[@"t/a/Trip/same.jpg", @"t/a/Trip/in/deep.jpg", @"t/a/Trip/new.jpg", @"t/a/Music/new.mp3", @"t/a/x.txt", @"t/b/Trip/same.jpg", @"t/b/Trip/in/deep.jpg", @"t/b/Trip/other.jpg", @"t/b/Music/old.mp3", @"t/b/x.txt"]) {
+        [NSFileManager.defaultManager createDirectoryAtPath:P(f).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"x" writeToFile:P(f) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    }
+    NSArray *arriving = @[P(@"t/a/Trip"), P(@"t/a/Music"), P(@"t/a/x.txt")];
+    NSMutableArray *there = [NSMutableArray array];
+    for (NSArray *clash in [MGTransfer clashesOf:arriving in:P(@"t/b") most:99]) [there addObject:clash[1]];
+    EQUAL(there, (@[P(@"t/b/Trip/in/deep.jpg"), P(@"t/b/Trip/same.jpg"), P(@"t/b/Music"), P(@"t/b/x.txt")]));
+    CHECK([MGTransfer clashesOf:arriving in:P(@"t/b") most:2].count == 2, "no more than asked for");
+    EQUAL([MGTransfer clashesOf:arriving in:P(@"t/a") most:99], @[]);
     Transfer(@[@"c/src"], @"c/dst", NO, MGConflictSkip);
     EQUAL(Read(@"c/dst/src/one.txt"), @"one");
     Transfer(@[@"c/src/one.txt"], @"c/dst/src", NO, MGConflictKeepBoth);
@@ -200,6 +212,46 @@ static void TestCopy(void) {
     CheckNoTemporaryFiles();
 }
 
+/// Two folders that hold the same at the top and differ deep inside.
+static void TestInside(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    void (^put)(NSString *, NSString *, int) = ^(NSString *at, NSString *text, int later) {
+        [fm createDirectoryAtPath:P(at).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [text writeToFile:P(at) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1700000000 + later] } ofItemAtPath:P(at) error:nil];
+    };
+    MGInside *(^look)(BOOL) = ^(BOOL hidden) { return [MGDirectory inside:P(@"in/a") and:P(@"in/b") showHidden:hidden cancelled:nil seen:nil]; };
+    for (NSString *side in @[@"in/a", @"in/b"]) for (NSString *f in @[@"same.txt", @"x/y/z/deep.txt", @"x/two.txt", @".git/config"]) put([side stringByAppendingPathComponent:f], @"1", 0);
+    MGInside *i = look(YES);
+    CHECK(!i.differs && !i->hidden && !i->links, "the same");
+    put(@"in/a/x/y/z/deep.txt", @"2", 1);
+    CHECK(look(YES)->different == 0, "two seconds are no difference");
+    put(@"in/a/x/y/z/deep.txt", @"2", 3);
+    CHECK(look(YES)->different == 1, "another date three folders down");
+    put(@"in/b/x/two.txt", @"12", 0);                     // another size
+    put(@"in/a/only/1.txt", @"1", 0); put(@"in/a/only/2.txt", @"1", 0);   // a folder that is missing counts once
+    put(@"in/a/kind", @"1", 0); put(@"in/b/kind/x", @"1", 0);
+    put(@"in/b/fresh.txt", @"1", 0);
+    CHECK(look(YES)->different == 5, "%lu", look(YES)->different);
+    // Hidden files, and everything inside a hidden folder
+    put(@"in/a/.git/config", @"22", 0); put(@"in/a/.git/new", @"1", 0); put(@"in/b/.dot", @"1", 0);
+    CHECK(look(YES)->different == 8 && !look(YES)->hidden, "%lu", look(YES)->different);
+    CHECK(look(NO)->different == 5 && look(NO)->hidden == 3, "%lu %lu", look(NO)->different, look(NO)->hidden);
+    // The same name in two ways of writing
+    put(@"in/a/za\u017c\u00f3.txt", @"1", 0); put(@"in/b/zaz\u0307o\u0301.txt", @"1", 0);
+    put(@"in/a/Big.txt", @"1", 0); put(@"in/b/big.TXT", @"1", 0);
+    CHECK(look(NO)->different == 5, "%lu", look(NO)->different);
+    // A link to the folder above would never end
+    for (NSString *side in @[@"in/a", @"in/b"]) symlink("..", P([side stringByAppendingPathComponent:@"x/up"]).fileSystemRepresentation);
+    i = look(NO);
+    CHECK(i->different == 5 && i->links == 1 && !i->unread, "%lu %lu", i->different, i->links);
+    chmod(P(@"in/b/x/y").fileSystemRepresentation, 0);
+    i = look(NO);
+    chmod(P(@"in/b/x/y").fileSystemRepresentation, 0755);
+    CHECK(i->unread && i.differs && i->different == 4, "%lu", i->different);
+    CHECK(![MGDirectory inside:P(@"in/a") and:P(@"in/b") showHidden:NO cancelled:^BOOL { return YES; } seen:nil], "cancelled");
+}
+
 static void TestMove(void) {
     Write(@"m/a/x.txt", @"x"); Write(@"m/a/sub/y.txt", @"y"); MakeFolder(@"m/b");
     EQUAL(@(Transfer(@[@"m/a"], @"m/b", YES, MGConflictSkip).state), @(MGJobDone));
@@ -225,6 +277,78 @@ static MGAction *Perform(MGAction *action, BOOL undo, BOOL expected) {
     while (!finished) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
     CHECK((job.state == MGJobDone) == expected, @"%@", job.detail);
     return rest;
+}
+
+/// A link is one small file, wherever it leads, and a file that is reached in two ways is still one file. Neither may cost
+/// anything, on one disk or between two.
+static void TestLinksAndItself(void) {
+    NSArray<NSArray<NSString *> *> *disks = @[@[@"", @"l/here"], @[@"ExFAT", @"l/exfat"], @[@"MS-DOS FAT32", @"l/fat"], @[@"Case-sensitive APFS", @"l/case"]];
+    for (NSArray<NSString *> *disk in disks) {
+        NSString *there = disk[1], *image = [P(there) stringByAppendingPathExtension:@"dmg"];
+        MakeFolder(there);
+        if (disk[0].length && ([MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"create", @"-size", @"60m", @"-fs", disk[0], @"-volname", @"MGLINKS", image] folder:nil input:nil].status
+            || [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", image, @"-nobrowse", @"-mountpoint", P(there)] folder:nil input:nil].status)) { fprintf(stderr, "skipped: no disk image\n"); continue; }
+        NSString *(^at)(NSString *) = ^(NSString *path) { return [there stringByAppendingPathComponent:path]; };
+        BOOL (^isLink)(NSString *) = ^BOOL(NSString *path) { struct stat st; return !lstat(P(path).fileSystemRepresentation, &st) && S_ISLNK(st.st_mode); };
+        void (^link)(NSString *, NSString *) = ^(NSString *to, NSString *path) { unlink(P(path).fileSystemRepresentation); CHECK(!symlink(P(to).fileSystemRepresentation, P(path).fileSystemRepresentation), @"%@", path); };
+        for (NSNumber *conflict in @[@(MGConflictSkip), @(MGConflictReplace), @(MGConflictReplaceOlder), @(MGConflictKeepBoth)]) {
+            for (NSNumber *move in @[@NO, @YES]) {
+                NSString *what = [NSString stringWithFormat:@"%@ %@ %@", there, conflict, move];
+                NSString *n = [NSString stringWithFormat:@"%@%@", conflict, move], *from = [NSString stringWithFormat:@"l/from%@-%@", disk[1].lastPathComponent, n], *to = at(n);
+                NSString *(^in)(NSString *) = ^(NSString *name) { return [from stringByAppendingPathComponent:name]; };
+                NSString *(^out)(NSString *) = ^(NSString *name) { return [to stringByAppendingPathComponent:name]; };
+                // 1. A link to a folder, where a folder of that name is already, also deep inside of a folder.
+                Write(in(@"real/photo.jpg"), @"photo"); Write(in(@"real/deep/more.jpg"), @"more");
+                link(in(@"real"), in(@"trip"));
+                MakeFolder(in(@"album")); link(in(@"real"), in(@"album/trip")); Write(in(@"album/own.txt"), @"own");
+                Write(out(@"trip/theirs.txt"), @"theirs"); Write(out(@"album/trip/theirs.txt"), @"theirs");
+                Transfer(@[in(@"trip"), in(@"album")], to, move.boolValue, conflict.integerValue);
+                CHECK([Read(in(@"real/photo.jpg")) isEqual:@"photo"] && [Read(in(@"real/deep/more.jpg")) isEqual:@"more"], @"%@", what);
+                CHECK([Read(out(@"trip/theirs.txt")) isEqual:@"theirs"] && [Read(out(@"album/trip/theirs.txt")) isEqual:@"theirs"], @"%@", what);
+                CHECK(![MGFileOps exists:P(out(@"trip/photo.jpg"))] && ![MGFileOps exists:P(out(@"album/trip/photo.jpg"))], @"%@", what);
+                CHECK(isLink(in(@"trip")) || (move.boolValue && conflict.integerValue == MGConflictKeepBoth && isLink(out(@"trip (1)"))), @"%@", what);
+                // 2. With a free name the link itself goes, and nothing else.
+                link(in(@"real"), in(@"free"));
+                Transfer(@[in(@"free")], to, move.boolValue, conflict.integerValue);
+                CHECK(isLink(out(@"free")) && isLink(in(@"free")) == !move.boolValue && [Read(in(@"real/photo.jpg")) isEqual:@"photo"], @"%@", what);
+                // 3. A real folder, where a link of that name leads elsewhere: nothing goes through it.
+                Write(in(@"way/a.txt"), @"a"); Write(out(@"elsewhere/b.txt"), @"b");
+                link(out(@"elsewhere"), out(@"way"));
+                Transfer(@[in(@"way")], to, move.boolValue, conflict.integerValue);
+                CHECK(isLink(out(@"way")) && ![MGFileOps exists:P(out(@"elsewhere/a.txt"))] && [Read(out(@"elsewhere/b.txt")) isEqual:@"b"], @"%@", what);
+                CHECK([Read(in(@"way/a.txt")) isEqual:@"a"] || [Read(out(@"way (1)/a.txt")) isEqual:@"a"], @"%@", what);
+                // 4. The same folder in both panels: through a link, and with other capitals.
+                Write(out(@"same/file.txt"), @"only one"); Write(out(@"same/folder/x.txt"), @"x");
+                link(out(@"same"), out(@"alias"));
+                for (NSString *way in @[@"alias", @"SAME"]) {
+                    if (![MGFileOps exists:P(out(way))]) continue;   // a disk where capitals matter
+                    for (NSString *start in @[@"same", way]) {
+                        NSString *end = [start isEqualToString:way] ? @"same" : way;
+                        struct stat before, after;
+                        lstat(P(out(@"same/file.txt")).fileSystemRepresentation, &before);
+                        CHECK(![MGTransfer conflictsOf:@[P(out([start stringByAppendingPathComponent:@"file.txt"]))] in:P(out(end))].count, @"%@", what);
+                        MGJob *job = Transfer(@[out([start stringByAppendingPathComponent:@"file.txt"]), out([start stringByAppendingPathComponent:@"folder"])], out(end), move.boolValue, conflict.integerValue);
+                        lstat(P(out(@"same/file.txt")).fileSystemRepresentation, &after);
+                        CHECK([Read(out(@"same/file.txt")) isEqual:@"only one"] && [Read(out(@"same/folder/x.txt")) isEqual:@"x"] && before.st_ino == after.st_ino, @"%@ %@", what, way);
+                        for (MGStep *s in job.action.steps) CHECK(s->kind != MGStepTrashed && s->kind != MGStepMoved, @"%@ %@", what, way);
+                    }
+                }
+                // A link onto the file that it leads to.
+                Write(out(@"own/file.txt"), @"only one"); link(out(@"own/file.txt"), in(@"file.txt"));
+                MGJob *onto = Transfer(@[in(@"file.txt")], out(@"own"), move.boolValue, conflict.integerValue);
+                CHECK([Read(out(@"own/file.txt")) isEqual:@"only one"], @"%@", what);
+                for (MGStep *s in onto.action.steps) CHECK(s->kind != MGStepTrashed, @"%@", what);
+                unlink(P(in(@"file.txt")).fileSystemRepresentation);
+                // 5. Empty files have no place on some disks, and must not be taken for one another.
+                Write(in(@"empty.txt"), @""); Write(out(@"other/empty.txt"), @""); Write(out(@"empties/one.txt"), @""); Write(out(@"empties/deeper/one.txt"), @"");
+                Transfer(@[out(@"empties/one.txt")], out(@"empties/deeper"), move.boolValue, conflict.integerValue);
+                CHECK([MGFileOps exists:P(out(@"empties/deeper/one.txt"))], @"%@", what);
+                if (move.boolValue && conflict.integerValue == MGConflictReplace) CHECK(![MGFileOps exists:P(out(@"empties/one.txt"))], @"%@", what);
+            }
+        }
+        if (disk[0].length) [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", P(there), @"-force"] folder:nil input:nil];
+    }
+    CheckNoTemporaryFiles();
 }
 
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
@@ -279,9 +403,9 @@ static void TestOtherVolume(void) {
     MakeFolder(@"disk/one"); MakeFolder(@"disk/two");
     __block int finished = 0;
     BOOL waited = NO;
-    NSArray<MGJob *> *jobs = @[[MGTransfer transfer:@[P(@"v/folder/sub")] to:P(@"disk/one") move:NO conflict:MGConflictSkip bufferKB:64 completion:^(MGJob *j) { finished++; }],
-                               [MGTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/two") move:NO conflict:MGConflictSkip bufferKB:64 completion:^(MGJob *j) { finished++; }],
-                               [MGTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/one") move:NO conflict:MGConflictSkip bufferKB:64 completion:^(MGJob *j) { finished++; }]];
+    NSArray<MGJob *> *jobs = @[[MGTransfer transfer:@[P(@"v/folder/sub")] to:P(@"disk/one") move:NO conflict:MGConflictSkip completion:^(MGJob *j) { finished++; }],
+                               [MGTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/two") move:NO conflict:MGConflictSkip completion:^(MGJob *j) { finished++; }],
+                               [MGTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/one") move:NO conflict:MGConflictSkip completion:^(MGJob *j) { finished++; }]];
     while (finished < 3) {
         for (MGJob *j in jobs) waited |= j.waiting;
         [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.0002]];
@@ -299,14 +423,14 @@ static void TestOtherVolume(void) {
 
     // Cancel in the middle.
     __block BOOL done = NO;
-    job = [MGTransfer transfer:@[P(@"v/folder")] to:P(@"disk") move:YES conflict:MGConflictSkip bufferKB:64 completion:^(MGJob *j) { done = YES; }];
+    job = [MGTransfer transfer:@[P(@"v/folder")] to:P(@"disk") move:YES conflict:MGConflictSkip completion:^(MGJob *j) { done = YES; }];
     [job cancel];
     while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
     EQUAL(@(job.state), @(MGJobCancelled));
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CheckNoTemporaryFiles();
     done = NO;
-    job = [MGTransfer transfer:@[P(@"v/many")] to:P(@"disk") move:YES conflict:MGConflictSkip bufferKB:64 completion:^(MGJob *j) { done = YES; }];
+    job = [MGTransfer transfer:@[P(@"v/many")] to:P(@"disk") move:YES conflict:MGConflictSkip completion:^(MGJob *j) { done = YES; }];
     while (!done && job.fraction < 0.3) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.0005]];
     [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", mount, @"-force"] folder:nil input:nil];
     while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
@@ -409,8 +533,9 @@ static void TestFileOps(void) {
     unlink(P(@"o/b (1).txt").fileSystemRepresentation); unlink(P(@"o/b (3).txt").fileSystemRepresentation); unlink(P(@"o/.hidden").fileSystemRepresentation); rmdir(P(@"o/Version 1.2").fileSystemRepresentation);
     Write(@"o/keep/inside.txt", @"inside");
     symlink("keep", P(@"o/link").fileSystemRepresentation);
-    EQUAL(@([MGFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES action:nil error:&error]), @1);
+    EQUAL(([MGFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES action:nil error:&error]), (@[]));
     EQUAL(Read(@"o/keep/inside.txt"), @"inside");
+    CHECK([MGFileOps hasTrash:P(@"o")]);
 }
 
 static void TestTools(void) {
@@ -419,15 +544,16 @@ static void TestTools(void) {
     EQUAL([MGTools sha256:P(@"t/abc.txt") md5:&md5 error:nil], @"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     EQUAL(md5, @"900150983cd24fb0d6963f7d28e17f72");
 
-    NSUInteger ok, failed, missing;
+    NSUInteger ok;
+    NSArray<NSString *> *failed, *missing;
     Write(@"t/other.txt", @"other");
     EQUAL(@([MGTools createManifest:P(@"t/checksums.sha256") forFolder:P(@"t") error:nil]), @2);
     [[@"\uFEFF" stringByAppendingString:[Read(@"t/checksums.sha256") stringByReplacingOccurrencesOfString:@"\n" withString:@"\r\n"]]
         writeToFile:P(@"t/windows.sha256") atomically:NO encoding:NSUTF8StringEncoding error:nil];
-    CHECK([MGTools verifyManifest:P(@"t/windows.sha256") ok:&ok failed:&failed missing:&missing error:nil] && ok == 2 && !failed && !missing);
+    CHECK([MGTools verifyManifest:P(@"t/windows.sha256") ok:&ok failed:&failed missing:&missing error:nil] && ok == 2 && !failed.count && !missing.count);
     Write(@"t/abc.txt", @"changed");
     unlink(P(@"t/other.txt").fileSystemRepresentation);
-    CHECK([MGTools verifyManifest:P(@"t/checksums.sha256") ok:&ok failed:&failed missing:&missing error:nil] && !ok && failed == 1 && missing == 1);
+    CHECK([MGTools verifyManifest:P(@"t/checksums.sha256") ok:&ok failed:&failed missing:&missing error:nil] && !ok && failed.count == 1 && missing.count == 1);
 
     NSMutableData *blob = [NSMutableData dataWithLength:(3 << 20) + 7];
     arc4random_buf(blob.mutableBytes, blob.length);
@@ -506,9 +632,85 @@ static void TestTools(void) {
     EQUAL(@(encoding), @(NSWindowsCP1250StringEncoding));
 
     Write(@"t/l.txt", @"1\n2\n3\n"); Write(@"t/r.txt", @"1\nX\n3\n");
-    CHECK([[MGTools differenceBetween:P(@"t/l.txt") and:P(@"t/r.txt") error:nil] containsString:@"\n-2\n+X\n"]);
-    CHECK(![MGTools differenceBetween:P(@"t/l.txt") and:P(@"t/l.txt") error:nil]);
+    NSError *error = nil;
+    MGDiff *diff = [MGDiff from:P(@"t/l.txt") to:P(@"t/r.txt") error:&error];
+    EQUAL([[diff.lines valueForKey:@"text"] componentsJoinedByString:@","], @"1,2,X,3");
+    EQUAL([[diff.lines valueForKey:@"kind"] componentsJoinedByString:@","], @"0,2,1,0");
+    CHECK(diff.different == 1 && !diff.isCut && diff.lines[1].old == 2 && !diff.lines[1].new && diff.lines[2].new == 2 && diff.lines[3].old == 3 && [diff partnerOf:1] == 2 && [diff partnerOf:2] == 1);
+    CHECK(![MGDiff from:P(@"t/l.txt") to:P(@"t/l.txt") error:&error] && !error);
+    // Other encodings and ends of lines are no differences of the text, but the files are not identical either.
+    Write(@"t/utf8.txt", @"zażółć\ngęślą\n");
+    [[@"zażółć\r\ngęślą\r\n" dataUsingEncoding:NSWindowsCP1250StringEncoding] writeToFile:P(@"t/1250.txt") atomically:NO];
+    CHECK(![MGDiff from:P(@"t/utf8.txt") to:P(@"t/1250.txt") error:&error] && error);
+    [[@"zażółć\r\njaźń\r\n" dataUsingEncoding:NSUTF16StringEncoding] writeToFile:P(@"t/utf16.txt") atomically:NO];
+    diff = [MGDiff from:P(@"t/utf8.txt") to:P(@"t/utf16.txt") error:nil];
+    CHECK(diff.different == 1 && [diff.lines.firstObject.text isEqualToString:@"zażółć"] && [diff.lines.lastObject.text isEqualToString:@"jaźń"], @"%@", [diff.lines valueForKey:@"text"]);
+    // A file without lines, one without the last end of line, and one that is no text.
+    Write(@"t/none.txt", @""); Write(@"t/noend.txt", @"1\n2\n3\n4");
+    EQUAL(@([MGDiff from:P(@"t/none.txt") to:P(@"t/l.txt") error:nil].different), @3);
+    EQUAL(@([MGDiff from:P(@"t/l.txt") to:P(@"t/noend.txt") error:nil].different), @1);
+    error = nil;
+    CHECK(![MGDiff from:P(@"t/l.txt") to:P(@"t/blob") error:&error] && [error.localizedDescription containsString:@"blob"]);
+    NSIndexSet *gone, *new;
+    CHECK([MGDiff words:@"int width = 10;" to:@"int height = 10;" removed:&gone added:&new] && gone.count == 5 && gone.firstIndex == 4 && new.count == 6 && new.firstIndex == 4);
+    CHECK(![MGDiff words:@"alpha beta" to:@"1 + 2 = 3" removed:&gone added:&new]);
+    // Many lines take no time.
+    NSMutableString *long1 = [NSMutableString string], *long2 = [NSMutableString string];
+    for (int i = 0; i < 60000; i++) { [long1 appendFormat:@"line %d\n", i]; [long2 appendFormat:@"line %d%s\n", i, i % 1000 ? "" : " changed"]; }
+    Write(@"t/long1.txt", long1); Write(@"t/long2.txt", long2);
+    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+    EQUAL(@([MGDiff from:P(@"t/long1.txt") to:P(@"t/long2.txt") error:nil].different), @60);
+    CHECK(CFAbsoluteTimeGetCurrent() - began < 2, @"%.1f s", CFAbsoluteTimeGetCurrent() - began);
 }
+
+/// The limit holds for everything together, and another one works at once. A busy computer sleeps far longer than asked, so every call is
+/// compared with the time at which it had to end, and not all of them together with a clock.
+static void TestSpeedLimit(void) {
+    MGJob *job = [MGJob new];
+    job.state = MGJobRunning;
+    double (^take)(int, int64_t) = ^(int pieces, int64_t size) {
+        CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+        for (int i = 0; i < pieces; i++) [job pace:size];
+        return CFAbsoluteTimeGetCurrent() - began;
+    };
+    CHECK(MGJob.speedLimit == 0 && take(1000, 1 << 20) < 0.05);
+    [MGJob limitSpeed:5];
+    __block CFAbsoluteTime until = 0;
+    __block int early = 0, behind = 0, slept = 0;
+    // 256 KB, which is 0.05 s. Says how late it ended. Being a little late is made good, a longer pause gives nothing to catch up on.
+    double (^piece)(void) = ^{
+        CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+        until = (until > began - 0.25 ? until : began) + 0.05;
+        [job pace:1 << 18];
+        CFAbsoluteTime ended = CFAbsoluteTimeGetCurrent();
+        if (ended < until - 0.005) early++;
+        if (until <= began) { behind++; slept += ended - began > 0.04; }
+        return ended - until;
+    };
+    double late = 9;
+    for (int i = 0; i < 16; i++) { double now = piece(); if (i >= 8) late = MIN(late, now); }
+    CHECK(!early && late < 0.5, @"%d too early, %.3f s late", early, late);
+    // Whoever is late because of other work does not wait on top of it.
+    for (int i = 0; i < 16; i++) { usleep(60000); piece(); }
+    CHECK(!early && slept * 2 <= behind, @"%d too early, %d of %d waited", early, slept, behind);
+    usleep(400000);
+    double seconds = take(8, 1 << 18);
+    CHECK(seconds > 0.35, @"%.2f s", seconds);
+    // Two at the same time share it.
+    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+    dispatch_apply(2, DISPATCH_APPLY_AUTO, ^(size_t i) { take(8, 1 << 18); });
+    seconds = CFAbsoluteTimeGetCurrent() - began;
+    CHECK(seconds > 0.7, @"%.2f s", seconds);
+    // Without a limit the one that waits goes on, instead of 10 or 50 seconds.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [MGJob limitSpeed:0]; });
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
+    [MGJob limitSpeed:1];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [job cancel]; });
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
+    [MGJob limitSpeed:0];
+    CHECK(MGJob.speedLimit == 0);
+}
+
 
 static void TestSearchAndDuplicates(void) {
     Write(@"s/a/Report.txt", @"The Quick Fox"); Write(@"s/a/b/report2.md", @"żółta łódź"); Write(@"s/c.log", @"nothing");
@@ -536,6 +738,11 @@ static void TestCompare(void) {
     [MGDirectory compare:l with:r uniqueLeft:&ul uniqueRight:&ur different:&different];
     CHECK(ul == 1 && ur == 0 && different == 1);
     CHECK(Find(l, @"Mod")->compare == MGCompareNewer && Find(r, @"mod")->compare == MGCompareDifferent && Find(l, @"same")->compare == MGCompareNone);
+    // Of the same date but another size: neither is newer.
+    SetDate(@"p/l/Mod", 1700000001);
+    l = [MGDirectory list:P(@"p/l") showHidden:NO error:nil];
+    [MGDirectory compare:l with:r uniqueLeft:&ul uniqueRight:&ur different:&different];
+    CHECK(different == 1 && Find(l, @"Mod")->compare == MGCompareDifferent && Find(r, @"mod")->compare == MGCompareDifferent);
 }
 
 static void TestArchive(void) {
@@ -546,11 +753,11 @@ static void TestArchive(void) {
     NSMutableDictionary *sizes = [NSMutableDictionary dictionary];
     for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil]) sizes[e.name.precomposedStringWithCanonicalMapping] = @(e.size);
     EQUAL(sizes, (@{ @"zażółć [1].txt": @4, @"-dash": @4, @"sub/": @0, @"sub/deep.txt": @4 }));
-    CHECK([MGArchive unpack:P(@"z/a.zip") entry:nil to:P(@"z/out") error:&error], @"%@", error);
+    CHECK([MGArchive unpack:P(@"z/a.zip") entries:nil to:P(@"z/out") error:&error], @"%@", error);
     EQUAL(Read(@"z/out/zażółć [1].txt"), @"text");
     EQUAL(Read(@"z/out/sub/deep.txt"), @"deep");
     for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil])
-        if ([e.name containsString:@"["]) CHECK([MGArchive unpack:P(@"z/a.zip") entry:e.name to:P(@"z/one") error:&error], @"%@", error);
+        if ([e.name containsString:@"["]) CHECK([MGArchive unpack:P(@"z/a.zip") entries:@[e.name] to:P(@"z/one") error:&error], @"%@", error);
     EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"z/one") error:nil].count), @1);
     CHECK(![MGArchive entriesOf:P(@"z/in/-dash") error:&error]);
 
@@ -561,14 +768,14 @@ static void TestArchive(void) {
     CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt"), P(@"zm/b/c"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/inner.zip") error:nil]);
     EQUAL([[[MGArchive entriesOf:P(@"zm/inner.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"c/", @"c/one.TXT", @"one.txt"]));
     CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/paths.zip") error:nil]);
-    CHECK([MGArchive unpack:P(@"zm/paths.zip") entry:nil to:P(@"zm/out") error:nil]);
+    CHECK([MGArchive unpack:P(@"zm/paths.zip") entries:nil to:P(@"zm/out") error:nil]);
     EQUAL(Read(@"zm/out/a/one.txt"), @"1");
     EQUAL(Read(@"zm/out/b/c/one.TXT"), @"3");
     CHECK(![MGArchive pack:(@[P(@"zm/missing")]) to:P(@"zm/none.zip") error:nil] && ![MGFileOps exists:P(@"zm/none.zip")]);
     // An archive that tries to climb out of the folder.
     [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", @"import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w'); z.writestr('../escaped.txt','x'); z.close()", P(@"z/evil.zip")] folder:nil input:nil];
     if ([MGFileOps exists:P(@"z/evil.zip")]) {
-        [MGArchive unpack:P(@"z/evil.zip") entry:nil to:P(@"z/evil") error:nil];
+        [MGArchive unpack:P(@"z/evil.zip") entries:nil to:P(@"z/evil") error:nil];
         CHECK(![MGFileOps exists:P(@"z/escaped.txt")]);
     }
 }
@@ -817,7 +1024,7 @@ static void TestUndo(void) {
     CheckUndo(Transfer(all, @"undo/b", YES, MGConflictSkip).action, before);        // some files stay behind
 
     MGAction *action = [MGAction title:@"delete"];
-    EQUAL(@([MGFileOps remove:@[P(@"undo/a/sub"), P(@"undo/b/one.txt")] permanently:NO action:action error:nil]), @2);
+    EQUAL(([MGFileOps remove:@[P(@"undo/a/sub"), P(@"undo/b/one.txt")] permanently:NO action:action error:nil]), (@[]));
     CheckUndo(action, before);
 
     // Undo never replaces what appeared meanwhile, and can be tried again afterwards.
@@ -854,6 +1061,21 @@ static void TestFileCount(void) {
 }
 
 static void TestUpdate(void) {
+    NSString *language = MGLanguage.current;
+    for (NSArray *l in @[@[@"pl", @"540,7 KB", @"1,5"], @[@"en", @"540.7 KB", @"1.5"], @[@"uk", @"540,7 KB", @"1,5"]]) {
+        MGLanguage.current = l[0];
+        EQUAL(MGFormatBytes(553677), l[1]);
+        EQUAL(MGFormatSpace(1536LL << 20, 15LL << 30), l[2]);
+        MGItem *sized = [MGItem itemWithName:@"a" directory:@"/" folder:NO];
+        sized->size = 553677; sized->sizeKnown = YES;
+        CHECK([[MGTools export:@[sized] format:@"md"] containsString:@"| 540.7 KB |"], "the list is the same in every language");
+        CHECK([MGTools item:sized matches:@">0,5MB"] && [MGTools item:sized matches:@">0.5MB"] && ![MGTools item:sized matches:@">0,6MB"], "a size with a comma");
+    }
+    MGLanguage.current = @"en";
+    MGItem *folder = [MGItem itemWithName:@"f" directory:@"/" folder:YES];
+    EQUAL(folder.sizeText, @"");   // not counted yet
+    folder->sizeKnown = YES;
+    EQUAL(folder.sizeText, @"0 B");
     EQUAL(MGFormatSpace(1536LL << 20, 0), @"1.5 GB");
     EQUAL(MGFormatSpace(908LL << 30, 926LL << 30), @"908");
     EQUAL(MGFormatSpace(1000LL << 30, 0), @"1.0 TB");
@@ -861,6 +1083,7 @@ static void TestUpdate(void) {
     EQUAL(MGFormatSpace(12LL << 40, 0), @"12.0 TB");
     EQUAL(MGFormatSpace(0, 15LL << 30), @"0.0");
     EQUAL(MGFormatSpace(15LL << 30, 0), @"15.0 GB");
+    MGLanguage.current = language;
     int64_t free = -1;
     CHECK([MGDirectory spaceAt:NSTemporaryDirectory() free:&free] > free && free > 0 && ![MGDirectory spaceAt:@"/no/such/place" free:&free] && !free);
     CHECK(MGCompareVersions(@"3.1", @"3.1.0") == NSOrderedSame && MGCompareVersions(@"3.2", @"3.10") == NSOrderedAscending && MGCompareVersions(@"4", @"3.9.9") == NSOrderedDescending);
@@ -1151,7 +1374,8 @@ int main(void) {
         TestLargeListing();
         TestUndo();
         TestTree();
-        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
+        TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);

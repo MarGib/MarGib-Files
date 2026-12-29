@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Binding = System.Windows.Data.Binding;
@@ -24,10 +25,10 @@ namespace MarGibFiles.Controls;
 /// <summary>Everything that the settings window changes.</summary>
 public sealed record AppSetup
 {
-    public string Theme = "system", Language = "en", Icons = "color", DefaultSort = "date_desc";
+    public string Theme = "", Language = "", Icons = "", DefaultSort = "";
     public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, Attributes;
-    public double SpeedLimit, FontSize = 12;
-    public int TooltipDelayMs = 1800;
+    public double SpeedLimit, FontSize;
+    public int TooltipDelayMs;
 }
 
 /// <summary>The settings, in the same groups as on macOS. The window stays open while the work goes on, and every change applies at once.</summary>
@@ -43,7 +44,7 @@ internal sealed class SettingsWindow : Window
     {
         (_read, _apply, _icons) = (read, apply, icons);
         Owner = owner;
-        Width = 760;
+        Width = 820;
         MaxHeight = SystemParameters.WorkArea.Height;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -97,7 +98,7 @@ internal sealed class SettingsWindow : Window
             Row(T("Language:"), Choice("language", SupportedLanguages.Select(l => (l.Code, l.DisplayName)), now.Language, (s, v) => s.Language = v)),
             Row(T("Text size:"), TextSize(now.FontSize))));
         cards.Children.Add(Card(T("File list"),
-            Row(T("Sort new folders by:"), Choice("sort", new[] { ("date_desc", T("Date, newest first")), ("date_asc", T("Date, oldest first")), ("name_asc", T("Name")), ("ext_asc", T("Ext")), ("size_desc", T("Size")) }, now.DefaultSort, (s, v) => s.DefaultSort = v)),
+            Row(T("Sort new folders by:"), Choice("sort", StartValues.Sorts.Zip(new[] { "Date, newest first", "Date, oldest first", "Name", "Ext", "Size" }, (id, title) => (id, T(title))), now.DefaultSort, (s, v) => s.DefaultSort = v)),
             Switch("Folders before files", now.FoldersFirst, (s, on) => s.FoldersFirst = on),
             Switch("Show hidden files", now.ShowHidden, (s, on) => s.ShowHidden = on),
             Switch("Column with attributes", now.Attributes, (s, on) => s.Attributes = on),
@@ -105,8 +106,8 @@ internal sealed class SettingsWindow : Window
             Switch("Typing filters the list", now.TypingFilters, (s, on) => s.TypingFilters = on)));
         cards.Children.Add(Card(T("Operations"),
             Switch("Ask before moving to Recycle Bin", now.ConfirmDelete, (s, on) => s.ConfirmDelete = on),
-            Row(T("Copying speed limit:"), Choice("limit", new double[] { 0, 1, 5, 10, 25, 50, 100, 200 }.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
-            Row(T("Tooltip delay:"), Choice("delay", new[] { 400, 800, 1800, 3000 }.Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v)),
+            Row(T("Copying speed limit:"), Choice("limit", StartValues.SpeedLimits.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
+            Row(T("Tooltip delay:"), Choice("delay", StartValues.TooltipDelays.Union(new[] { now.TooltipDelayMs }).OrderBy(x => x).Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v)),
             Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on)));
 
         var scroll = new ScrollViewer { Content = cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
@@ -236,7 +237,7 @@ internal sealed class SettingsWindow : Window
             tile.Checked += (_, _) => Change(s => s.Theme = id);
             var name = Ui.Text(ThemeService.Title(id), id == selected ? "TextPrimary" : "TextSecondary", 11, bold: id == selected);
             name.TextAlignment = TextAlignment.Center;
-            var both = new StackPanel { Width = 86, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+            var both = new StackPanel { Width = 93, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
             both.Children.Add(tile);
             both.Children.Add(name);
             both.MouseLeftButtonUp += (_, _) => tile.IsChecked = true;

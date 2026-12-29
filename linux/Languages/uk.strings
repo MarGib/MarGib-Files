@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ ще {0}";
 "A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
+"a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A name cannot contain “/”." = "Назва не може містити «/».";
@@ -110,7 +111,7 @@
 "Copy and verify" = "Копіювати й перевірити";
 "Copy only the photos" = "Скопіювати лише фото";
 "Copy Path" = "Копіювати шлях";
-"Copy photos and films…" = "Копіювати фото й відео…";
+"Copy photos and videos…" = "Копіювати фото й відео…";
 "Copy selected" = "Копіювати вибрані";
 "Copy some now, the rest later" = "Частину скопіювати зараз, решту пізніше";
 "Copy to Other Panel" = "Копіювати на іншу панель";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Триває копіювання з {0}. Воно продовжиться, коли ви знову відкриєте програму.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Правильних: {0}\nЗмінених: {1}\nВідсутніх: {2}";
+"could not be checked" = "не вдалося перевірити";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Created" = "Створено";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Скасувати вибір за шаблоном…";
 "Desktop" = "Робочий стіл";
 "Details" = "Подробиці";
+"differs inside: {0}" = "відрізняється всередині: {0}";
 "Dimensions" = "Розміри";
 "Direction" = "Напрямок";
 "Disconnect" = "Від’єднатися";
@@ -165,8 +168,11 @@
 "Don’t save" = "Не зберігати";
 "Downloading MarGib Files {0}…" = "Завантаження MarGib Files {0}…";
 "Downloads" = "Завантаження";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Перетягніть кнопку на її місце або натисніть Ctrl+↑ і Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Перетягування копіює, з клавішею Shift переміщує.";
 "Duplicate" = "Дублювати";
 "Duplicate Line" = "Дублювати рядок";
+"Duration" = "Тривалість";
 "Each its own color" = "Кожна має свій колір";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Кожен прочитано з диска ще раз, і він такий самий, як надіслав телефон: {0}";
 "Edit" = "Редагувати";
@@ -211,6 +217,7 @@
 "files: {0}" = "файли: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Файли: {0}, папки: {1}, разом {2}";
 "files: {0}, {1}" = "файли: {0}, {1}";
+"Filter the list" = "Фільтрувати список";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Фільтр: частина назви, *.jpg, >10MB, <50KB";
 "Filter|command" = "Фільтрувати";
 "Find" = "Знайти";
@@ -233,7 +240,6 @@
 "Format XML" = "Форматувати XML";
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
-"free" = "вільно";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
 "Free {0}" = "Вільно {0}";
 "Freed on the phone" = "Звільниться в телефоні";
@@ -261,6 +267,7 @@
 "Help" = "Довідка";
 "Hidden files are not shown." = "Приховані файли не показано.";
 "Hidden files are shown." = "Приховані файли показано.";
+"Hidden files that differ and were skipped: {0}" = "Пропущені приховані файли, які відрізняються: {0}";
 "Hide Command Line" = "Сховати командний рядок";
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
@@ -277,6 +284,7 @@
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
 "In this folder" = "У цій папці";
+"In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
@@ -290,9 +298,11 @@
 "Join Parts (.001)" = "З’єднати частини (.001)";
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
 "Joining…" = "З’єднання…";
+"Jump to a name" = "Перейти до назви";
 "Keep both" = "Залишити обидва";
 "Keep on the phone" = "Залишити в телефоні";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
+"Keys" = "Клавіші";
 "Kind" = "Тип";
 "Language" = "Мова";
 "Language:" = "Мова:";
@@ -303,6 +313,7 @@
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
+"letters" = "літери";
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
@@ -311,6 +322,7 @@
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
 "Lines that differ: {0}" = "Відмінні рядки: {0}";
 "Lines: {0}" = "Рядки: {0}";
+"Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
 "Looking for a new version…" = "Пошук нової версії…";
 "lowercase" = "малі літери";
@@ -388,6 +400,7 @@
 "Older than a year" = "Старші за рік";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "Open" = "Відкрити";
+"Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
 "Open in another program" = "Відкрити в іншій програмі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
@@ -422,7 +435,7 @@
 "Photo Import" = "Імпорт фото";
 "Photos" = "Фото";
 "Photos and videos" = "Фото й відео";
-"Photos and videos apart" = "Фото й відео окремо";
+"Photos and videos separately" = "Фото й відео окремо";
 "Photos and videos together" = "Фото й відео разом";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
@@ -481,6 +494,7 @@
 "Replaced files go to the Trash." = "Замінені файли потраплять до Кошика.";
 "Replaced: {0}" = "Замінено: {0}";
 "Report" = "Звіт";
+"Restore Defaults" = "Відновити типові";
 "Result" = "Результат";
 "Resume" = "Продовжити";
 "Retry failed" = "Повторити невдалі";
@@ -492,6 +506,7 @@
 "Sakura" = "Сакура";
 "Same as another file" = "Такий самий, як інший файл";
 "same date" = "та сама дата";
+"same date, different size" = "та сама дата, інший розмір";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
@@ -585,6 +600,8 @@
 "The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "З’єднання розірвано. Файл у безпеці, але тепер він може називатися: {0}";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
@@ -631,6 +648,7 @@
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
+"The system does not tell which folders of this server are links, so nothing was done." = "Система не повідомляє, які папки цього сервера є посиланнями, тому нічого не зроблено.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
 "The system is installing something else now. Try again in a moment." = "Система зараз встановлює щось інше. Спробуйте ще раз за мить.";
 "The window goes on by itself, there is nothing to click." = "Вікно продовжить само, нічого натискати не треба.";
@@ -660,6 +678,8 @@
 "This is not a ZIP archive." = "Це не архів ZIP.";
 "This is the only copy that the program knows about." = "Це єдина копія, про яку знає програма.";
 "This name is already there." = "Така назва вже існує.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде видалено.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде переміщено.";
 "This text is not correct." = "Цей текст містить помилку.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Це працює лише з файлами на комп’ютері. Спочатку скопіюйте їх із телефона (F5).";
 "This year" = "Цей рік";
@@ -698,6 +718,7 @@
 "Verify the copies again" = "Перевірити копії ще раз";
 "Verifying the copy" = "Перевірка копії";
 "Videos" = "Відео";
+"Videos|folder" = "Відео";
 "Videos only" = "Лише відео";
 "Videos:" = "Відео:";
 "View" = "Перегляд";
@@ -713,6 +734,7 @@
 "What’s New" = "Що нового";
 "Where to" = "Куди";
 "Whole Words" = "Цілі слова";
+"Will be freed: {0}" = "Звільниться: {0}";
 "Without a copy" = "Без копії";
 "Without verification you cannot free up space on the phone." = "Без перевірки не можна звільнити місце в телефоні.";
 "Words: {0}" = "Слова: {0}";

@@ -48,7 +48,7 @@ public partial class MainWindow
     private void AddPhones()
     {
         AddHeading(T("Phones"));
-        var import = MakeRow(RowContent(IconPhone, T("Photo Import")), T("Copy photos and films…"));
+        var import = MakeRow(RowContent(IconPhone, T("Photo Import")), T("Copy photos and videos…"));
         import.Click += (_, _) => ImportPhotos(null);
         SidebarStack.Children.Add(import);
         foreach (var device in _phones)
@@ -63,7 +63,7 @@ public partial class MainWindow
                     bar.SetResourceReference(ForegroundProperty, bar.Value >= 90 ? "AccentRed" : "AccentBlue");
                     bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
                     info.Children.Add(bar);
-                    var left = Controls.Ui.Text((place.Storages.Count > 1 ? name + ": " : "") + $"{FileEntryItem.FormatBytes(free)} {T("free")}", "TextSecondary", 11);
+                    var left = Controls.Ui.Text((place.Storages.Count > 1 ? name + ": " : "") + T("Free {0}", FileEntryItem.FormatSpace(free)), "TextSecondary", 11);
                     info.Children.Add(left);
                 }
             else info.Children.Add(Controls.Ui.Text(T("does not share its files yet"), "AccentAmber", 11));
@@ -73,7 +73,7 @@ public partial class MainWindow
             dock.Children.Add(icon);
             dock.Children.Add(info);
             var row = MakeRow(dock, place != null ? T("Click: active panel • Alt+click: opposite panel") : T("Click to see how to connect the phone"));
-            if (place != null) GoesTo(row, PhoneInPanel.PathOf(place.Serial));
+            if (place != null) GoesTo(row, PhoneInPanel.PathOf(place.Serial), menu => AddMenuItem(menu, T("Copy photos and videos…"), () => { ImportPhotos(device.Id); return Task.CompletedTask; }));
             else row.Click += (_, _) => ImportPhotos(device.Id);
             SidebarStack.Children.Add(row);
         }
@@ -110,7 +110,7 @@ public partial class MainWindow
             bar.Children.Add(b);
         }
         Add(T("Photos"), f.Photos, on => f.Photos = on);
-        Add(T("Films"), f.Films, on => f.Films = on);
+        Add(T("Videos|phone"), f.Films, on => f.Films = on);
         Add("> 1 GB", f.Large, on => f.Large = on);
         Add(T("Without a copy"), f.WithoutCopy, on => f.WithoutCopy = on);
     }
@@ -162,10 +162,9 @@ public partial class MainWindow
     private CancellationTokenSource? _fetching;
 
     /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>
-    private async Task LookIntoPlaceAsync(IPlace place, FileEntryItem item)
+    private async Task<string?> FetchFromPlaceAsync(Window window, IPlace place, FileEntryItem item)
     {
-        if (item.IsDirectory) return;
-        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(this, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return;
+        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(window, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return null;
         _fetching?.Cancel();
         var cancel = _fetching = new CancellationTokenSource();
         _toastTimer.Stop();
@@ -174,11 +173,11 @@ public partial class MainWindow
         string? file = null, why = null;
         try { (_, file, why) = (await place.FetchAsync(new[] { item }, (done, all) => ((IProgress<(long, long)>)progress).Report((done, all)), cancel.Token))[0]; }
         catch (OperationCanceledException) { }
-        if (_fetching != cancel) return;
+        if (_fetching != cancel) return null;
         _fetching = null;
         ToastBorder.Visibility = Visibility.Collapsed;
-        if (file != null) QuickLookService.Show(this, file);
-        else if (why != null) ShowToast(why);
+        if (why != null) ShowToast(why);
+        return file;
     }
 
     private void SayFetching(FileEntryItem item, long done, long all)

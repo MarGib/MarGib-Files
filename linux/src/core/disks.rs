@@ -112,10 +112,15 @@ pub fn is_folder(path: &Path) -> bool {
     !is_near(path) || path.is_dir()
 }
 
+/// The folder of a server. All servers are one disk for the system.
+fn server_of(path: &Path) -> Option<PathBuf> {
+    let at = path.components().position(|c| c.as_os_str() == "gvfs")?;
+    Some(path.components().take(at + 2).collect())
+}
+
 /// Whether the server of a path is attached. Asks only the folder with all servers, which is in this computer.
 pub fn is_attached(path: &Path) -> bool {
-    let Some(at) = path.components().position(|c| c.as_os_str() == "gvfs") else { return true };
-    let server: PathBuf = path.components().take(at + 2).collect();
+    let Some(server) = server_of(path) else { return true };
     let all = server.parent().and_then(|p| std::fs::read_dir(p).ok());
     all.is_some_and(|list| list.flatten().any(|e| e.path() == server))
 }
@@ -139,7 +144,7 @@ pub fn disk_of(path: &Path) -> Option<u64> {
 /// Whether a file can get to the other place with only a new name.
 pub fn same_disk(path: &Path, target: &Path) -> bool {
     let folder = |p: &Path| p.parent().and_then(disk_of);
-    folder(path).is_some_and(|d| folder(target) == Some(d))
+    folder(path).is_some_and(|d| folder(target) == Some(d)) && server_of(path) == server_of(target)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

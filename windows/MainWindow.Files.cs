@@ -53,17 +53,29 @@ public partial class MainWindow
     private async Task RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
     {
         TransferJob? job = null;
+        if (isMove && !await MayMoveAsync(sources)) return;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
-            askAboutConflicts ? (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)) : null);
+            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(this, dest, list)) : null);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();
         if (job == null) return;
         if (job.Errors.Count > 0) ShowErrors(job);
         RemoveJobLater(job);
+    }
+
+    /// <summary>
+    /// Asks before files in folders of a server in the network are moved one by one: links there look like folders. A folder
+    /// that only gets a new path goes with its links as they are.
+    /// </summary>
+    private async Task<bool> MayMoveAsync(List<TransferService.Source> sources)
+    {
+        bool isBlind = await Task.Run(() => sources.Exists(s => s.IsDirectory && SafeCopy.IsFar(s.Path)
+            && (!string.Equals(Path.GetPathRoot(s.Path), Path.GetPathRoot(s.Target), StringComparison.OrdinalIgnoreCase) || Directory.Exists(SafeCopy.Long(s.Target)) || File.Exists(SafeCopy.Long(s.Target)))));
+        return !isBlind || DialogsService.ShowConfirm(this, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
     }
 
     private void ShowErrors(TransferJob job)
@@ -115,9 +127,7 @@ public partial class MainWindow
 
     private void Grid_DragOver(object sender, DragEventArgs e)
     {
-        var target = sender is FileListView grid ? DropTarget(grid, e) : null;
-        e.Effects = !e.Data.GetDataPresent(DataFormats.FileDrop) || target == null ? DragDropEffects.None
-            : e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey) ? DragDropEffects.Move : DragDropEffects.Copy;
+        e.Effects = EffectOf(e, sender is FileListView grid ? DropTarget(grid, e) : null);
         e.Handled = true;
     }
 
@@ -135,7 +145,29 @@ public partial class MainWindow
     private async Task HandleDropAsync(FileListView grid, DragEventArgs e)
     {
         string? dest = DropTarget(grid, e);
-        if (dest == null || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
+        if (dest != null) await DropAsync(dest, e);
+    }
+
+    /// <summary>A place outside the lists, such as a tab or a row of the sidebar, takes files that are dropped on it.</summary>
+    private void AcceptFiles(FrameworkElement target, string? dest)
+    {
+        target.AllowDrop = true;
+        void Over(object sender, DragEventArgs e)
+        {
+            e.Effects = EffectOf(e, dest);
+            e.Handled = true;
+        }
+        target.DragEnter += Over;
+        target.DragOver += Over;
+        target.Drop += async (_, e) => { e.Handled = true; if (dest != null) await DropAsync(dest, e); };
+    }
+
+    private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !e.Data.GetDataPresent(DataFormats.FileDrop) || dest == null ? DragDropEffects.None
+        : e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey) ? DragDropEffects.Move : DragDropEffects.Copy;
+
+    private async Task DropAsync(string dest, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
         bool isMove = e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey);
         // Letting go over the same folder is a slip of the hand, not a wish for a second copy
         paths = paths.Where(p => !IsIn(p, dest) && !p.TrimEnd('\\').Equals(dest.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -234,16 +266,14 @@ public partial class MainWindow
     {
         if (ActiveTab.Place != null) { ShowToast(T("This works on local folders only.")); return; }
         if (ActiveTab.IsRemote) return;
-        string? name = AskName(T("New file"), T("Name:"), "notes.txt");
+        string? name = AskName(T("New file"), T("Name:"), T(StartValues.NewFile) + StartValues.NewFileExtension);
         if (name == null) { FocusGridRow(ActiveGrid); return; }
         string path = Path.Combine(ActiveTab.Path, name);
         try
         {
-            if (!File.Exists(path))
-            {
-                using (new FileStream(path, FileMode.CreateNew)) { }
-                Record($"{T("New file")}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path });
-            }
+            if (File.Exists(path) || Directory.Exists(path)) { ShowToast(AlreadyExists(name)); await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name); return; }
+            using (new FileStream(path, FileMode.CreateNew)) { }
+            Record($"{T("New file")}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path });
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
             EditorService.OpenEditor(this, path);
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
@@ -262,7 +292,7 @@ public partial class MainWindow
     private async void BtnF7MkDir_Click(object sender, RoutedEventArgs e)
     {
         if (IsRefused(PlaceAction.NewFolder) || ActiveTab.IsRemote && ActiveTab.Place == null) return;
-        string? name = AskName(T("New folder"), T("Name:"), T("New folder"));
+        string? name = AskName(T("New folder"), T("Name:"), T(StartValues.NewFolder));
         if (name == null) { FocusGridRow(ActiveGrid); return; }
         if (ActiveTab.Place is { } place) { await ChangePlaceAsync(place, () => place.NewFolderAsync(ActiveTab.Path, name), name); return; }
         string path = Path.Combine(ActiveTab.Path, name);
@@ -336,7 +366,9 @@ public partial class MainWindow
             ? T("Delete permanently: {0}?\nThis cannot be undone.", what)
             : T("Move to the Recycle Bin: {0}?", what);
         if (forever && !hasBin) question += "\n\n" + T("This disk has no Recycle Bin.");
-        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever)) { FocusGridRow(ActiveGrid); return; }
+        bool isBlind = forever && items.Exists(i => i.IsDirectory) && SafeCopy.IsFar(folder);
+        if (isBlind) question += "\n\n" + T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.");
+        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind)) { FocusGridRow(ActiveGrid); return; }
 
         using var work = BeginFileWork();
         if (work == null) return;

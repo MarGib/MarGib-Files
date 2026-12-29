@@ -5,7 +5,7 @@ use crate::place::{self, Place};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
-use crate::{Cancel, Error, Result};
+use crate::{Cancel, Error, Result, links};
 use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags, Statx, StatxFlags, statx};
 use std::borrow::Cow;
 use std::cmp::Ordering;
@@ -15,8 +15,8 @@ use std::ops::Range;
 use std::os::fd::{AsFd, BorrowedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, AtomicU8, Ordering::Relaxed};
+use std::sync::{Arc, LazyLock};
 
 /// Files from many folders are listed only up to this number.
 pub const LIST_LIMIT: usize = 200_000;
@@ -106,6 +106,22 @@ pub struct Sort {
     pub by: By,
     pub descending: bool,
     pub folders_first: bool,
+}
+
+const LETTERS: [(By, &str); 6] = [(By::Name, "n"), (By::Extension, "e"), (By::Size, "s"), (By::Modified, "m"), (By::Kind, "k"), (By::Mode, "a")];
+
+impl Sort {
+    /// As the settings have it: a letter, and a minus when the order is descending.
+    pub fn write(self) -> String {
+        let letter = LETTERS.iter().find(|l| l.0 == self.by).map_or("", |l| l.1);
+        letter.to_string() + if self.descending { "-" } else { "" }
+    }
+
+    pub fn read(text: &str, folders_first: bool) -> Option<Sort> {
+        let letter = text.trim_end_matches('-');
+        let by = LETTERS.iter().find(|l| l.1 == letter)?.0;
+        Some(Sort { by, descending: letter != text, folders_first })
+    }
 }
 
 impl Folder {
@@ -342,7 +358,7 @@ fn kind_of_extension(extension: &str) -> Kind {
         "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
         "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
         | "php" | "lua" | "pl" | "vue" | "kt" | "swift" | "m" => Kind::Code,
-        "txt" | "md" | "ini" | "log" | "cfg" | "conf" | "env" | "toml" => Kind::Text,
+        "txt" | "md" | "ini" | "log" | "cfg" | "conf" | "env" | "toml" | "srt" | "vtt" | "ass" | "ssa" | "sub" => Kind::Text,
         "lnk" | "url" | "desktop" => Kind::Link,
         _ => Kind::Other,
     }
@@ -378,6 +394,8 @@ pub fn entries(dir: &mut Dir) -> impl Iterator<Item = Result<(std::ffi::CString,
 
 /// Large folders are described by several threads, because most of the time goes to asking about each file.
 const SHARE: usize = 2000;
+/// Asking the system for this number reads several files, so it is done once.
+static THREADS: LazyLock<usize> = LazyLock::new(|| std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
 
 fn describe_all(items: &mut [Item], texts: &[u8], fd: BorrowedFd, cancel: &Cancel) {
     let work = |part: &mut [Item]| {
@@ -390,7 +408,7 @@ fn describe_all(items: &mut [Item], texts: &[u8], fd: BorrowedFd, cancel: &Cance
             describe(item, texts, &look(fd, name).unwrap_or_default());
         }
     };
-    let threads = (items.len() / SHARE + 1).min(std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
+    let threads = (items.len() / SHARE + 1).min(*THREADS);
     let share = items.len().div_ceil(threads).max(1);
     std::thread::scope(|scope| {
         let mut parts = items.chunks_mut(share);
@@ -459,7 +477,7 @@ impl Folder {
                     continue;
                 }
             };
-            let names: Vec<_> = entries(&mut dir).flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
+            let names: Vec<_> = links::inside(&path.join(&at), &mut dir).into_iter().flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
             let Ok(fd) = dir.fd() else { continue };
             for (name, kind) in names {
                 if cancel.is_set() || list.items.len() > LIST_LIMIT {
@@ -489,6 +507,14 @@ pub struct Differences {
     pub only_left: usize,
     pub only_right: usize,
     pub different: usize,
+    /// Folders that are on both sides; what is in them was not compared
+    pub folders: usize,
+}
+
+impl Differences {
+    pub fn is_none(&self) -> bool {
+        self.only_left + self.only_right + self.different == 0
+    }
 }
 
 /// Marks what differs between two folders.
@@ -503,10 +529,16 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
             count.only_left += 1;
             continue;
         };
-        if a.is_folder || b.is_folder || same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+        if a.is_folder && b.is_folder {
+            count.folders += 1;
             continue;
         }
-        let mark = |this: &Item, other: &Item| this.set_compared(if this.modified > other.modified { Compared::Newer } else { Compared::Different });
+        let is_one_kind = a.is_folder == b.is_folder;
+        if is_one_kind && same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+            continue;
+        }
+        let is_newer = |this: &Item, other: &Item| is_one_kind && this.modified > other.modified && !same_time(this.modified, other.modified);
+        let mark = |this: &Item, other: &Item| this.set_compared(if is_newer(this, other) { Compared::Newer } else { Compared::Different });
         mark(a, b);
         mark(b, a);
         count.different += 1;
@@ -521,8 +553,12 @@ pub fn clear_compared(folder: &Folder) {
 }
 
 /// FAT keeps time in steps of 2 seconds.
+pub fn same_time(a: i64, b: i64) -> bool {
+    a.abs_diff(b) <= 2
+}
+
 pub fn same_time_and_size(time_a: i64, size_a: i64, time_b: i64, size_b: i64) -> bool {
-    size_a == size_b && (time_a - time_b).abs() <= 2
+    size_a == size_b && same_time(time_a, time_b)
 }
 
 /// "rwxr-xr--"

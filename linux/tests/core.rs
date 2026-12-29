@@ -5,7 +5,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::*;
 use margib_core::theme::{self, Color, Kind, Theme};
 use margib_core::transfer::{Choice, Job, Source};
-use margib_core::{Cancel, files, sizes, trash};
+use margib_core::{Cancel, archive, files, sizes, trash};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -89,6 +89,10 @@ fn sizes_and_names_are_written_well() {
     assert_eq!(size_text(999), "999 B");
     assert_eq!(size_text(348_672), "340.5 KB");
     assert_eq!(size_text(3 << 30), "3.00 GB");
+    // The room on a disk: what is used has the unit of the whole disk
+    let gb = 1 << 30;
+    assert_eq!((space_text(390 * gb, None), space_text(1000 * gb, None), space_text(gb * 15 / 2, None)), ("390 GB".into(), "1.0 TB".into(), "7.5 GB".into()));
+    assert_eq!((space_text(536 * gb, Some(926 * gb)), space_text(gb / 2, Some(2048 * gb))), ("536".into(), "0.0".into()));
     assert_eq!(grouped(1_234_567), "1\u{a0}234\u{a0}567");
     assert_eq!(duration_text(3723.4), "1:02:03");
     assert_eq!(split_name("a.tar.gz"), ("a", ".tar.gz"));
@@ -190,6 +194,33 @@ fn moving_merges_folders() {
 }
 
 #[test]
+fn a_file_never_replaces_itself() {
+    use std::os::unix::fs::symlink;
+    for moves in [true, false] {
+        for hard in [true, false] {
+            let place = place(&format!("itself-{moves}-{hard}"));
+            let file = place.write("real/sub/file", "precious");
+            if hard {
+                std::fs::hard_link(&file, place.path("real/other")).unwrap();
+            }
+            symlink("real", place.path("door")).unwrap();
+            symlink("real/sub/file", place.path("file")).unwrap();
+            // The file through a link, the folder with it, and a link to the file itself
+            for (from, to) in [("door/sub/file", "real/sub"), ("door/sub", "real"), ("real/sub/file", "door/sub"), ("file", "real/sub")] {
+                transfer(&[place.path(from)], &place.path(to), moves, Choice::Replace);
+                assert_eq!(place.read("real/sub/file"), "precious", "{from}, {moves}, {hard}");
+                assert!(!file.is_symlink());
+            }
+            // A link to a folder where a folder has its name
+            place.write("there/door/own", "own");
+            assert_eq!(transfer(&[place.path("door")], &place.path("there"), moves, Choice::Replace), [""; 0]);
+            assert_eq!((place.read("there/door/own"), place.read("real/sub/file")), ("own".into(), "precious".into()));
+            assert_eq!(place.path("door").is_symlink(), !moves);
+        }
+    }
+}
+
+#[test]
 fn a_folder_does_not_go_into_itself() {
     let p = place("itself");
     p.write("d/x", "x");
@@ -212,10 +243,17 @@ fn another_disk_gets_a_checked_copy() {
     fs::create_dir_all(&there).unwrap();
     let big = "0123456789".repeat(300_000);
     let file = p.write("big", &big);
-    let errors = transfer(std::slice::from_ref(&file), &there, true, Choice::Replace);
+    // A link goes without what it leads to
+    p.write("far/file", "1");
+    fs::create_dir_all(p.path("tree/inside")).unwrap();
+    symlink("../../far", p.path("tree/inside/link")).unwrap();
+    symlink(".", p.path("tree/round")).unwrap();
+    let errors = transfer(&[file.clone(), p.path("tree")], &there, true, Choice::Replace);
     let copied = fs::read_to_string(there.join("big"));
-    let gone = !exists(&file);
+    let gone = !exists(&file) && !exists(&p.path("tree"));
+    let links = there.join("tree/inside/link").is_symlink() && there.join("tree/round").is_symlink();
     fs::remove_dir_all(&there).unwrap();
+    assert!(links && p.read("far/file") == "1");
     assert!(errors.is_empty() && gone && copied.unwrap() == big, "{errors:?}");
 }
 
@@ -436,4 +474,36 @@ fn folders_of_one_name_from_different_places_stay_apart() {
             }
         }
     }
+}
+
+#[test]
+fn packing_and_unpacking_can_be_undone() {
+    let p = place("undo-zip");
+    let file = p.write("in/a/b.txt", "text");
+    let zip = p.path("in.zip");
+    archive::pack(&[p.path("in")], &zip, &Cancel::default()).unwrap();
+    history::record("pack", vec![Step::Made { to: zip.clone(), bin: None }]);
+    let made = archive::Archive::open(&zip).unwrap().unpack(&p.path("out"), None, &Cancel::default()).unwrap().made;
+    history::record("unpack", made.into_iter().map(|to| Step::Made { to, bin: None }).collect());
+    let there = || (zip.exists(), p.path("out/in/a/b.txt").exists());
+    let run = |direction, wanted| {
+        assert!(history::run(direction).1);
+        assert_eq!(there(), wanted);
+    };
+    run(Direction::Undo, (true, false));
+    run(Direction::Undo, (false, false));
+    run(Direction::Redo, (true, false));
+    run(Direction::Redo, (true, true));
+    assert!(file.exists());
+}
+
+#[test]
+fn order_is_kept_in_settings() {
+    for by in [By::Name, By::Extension, By::Size, By::Modified, By::Kind, By::Mode] {
+        for descending in [false, true] {
+            let sort = Sort { by, descending, folders_first: true };
+            assert_eq!(Sort::read(&sort.write(), true), Some(sort));
+        }
+    }
+    assert_eq!(Sort::read("", true), None);
 }

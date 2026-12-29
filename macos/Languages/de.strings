@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Wähle zuerst eine Datei oder einen Ordner aus.";
 "Select one file." = "Wähle eine Datei aus.";
 "Reading the folder…" = "Ordner wird gelesen …";
-"“%@” already contains:" = "„%@“ enthält bereits:";
 "Keep both" = "Beide behalten";
 "Replace" = "Ersetzen";
 "Skip these" = "Überspringen";
@@ -180,13 +179,11 @@
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Dateien auf dem Server ersetzen?";
-"Open the folder of the file first." = "Öffne zuerst den Ordner der Datei.";
 "Copied: %@" = "Kopiert: %@";
 "Cut. Paste moves the files." = "Ausgeschnitten. Einsetzen bewegt die Dateien.";
 "There are no files on the clipboard." = "In der Zwischenablage sind keine Dateien.";
 "Path copied." = "Pfad kopiert.";
 "New file" = "Neue Datei";
-"new.txt" = "neu.txt";
 "New folder" = "Neuer Ordner";
 "Deleted: %@" = "Gelöscht: %@";
 "Moved to Trash: %@" = "Im Papierkorb: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Tasten";
 "Keyboard shortcuts" = "Tastaturkurzbefehle";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Halte auf einem MacBook für F1–F12 die Taste fn gedrückt, sofern unter Systemeinstellungen › Tastatur nichts anderes eingestellt ist.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "Die Strg-Kurzbefehle der Windows-Version (Strg+H, Q, F, R, D, T, W) funktionieren in den Bereichen ebenfalls.";
 "Dragging copies; hold Shift or ⌘ to move." = "Ziehen kopiert; mit gedrückter Umschalttaste oder ⌘ wird bewegt.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "Nachher";
 "Two files would be named %@." = "Zwei Dateien würden %@ heißen.";
 "%lu of %lu names change" = "%lu von %lu Namen werden geändert";
+"Extensions stay as they are." = "Endungen bleiben unverändert.";
 "Find:" = "Suchen:";
 "Replace with:" = "Ersetzen durch:";
 "Prefix:" = "Präfix:";
 "Rename|many" = "Umbenennen";
 "Renamed: %lu" = "Umbenannt: %lu";
 "Synchronization needs a local folder in both panels." = "Zum Synchronisieren muss in beiden Bereichen ein lokaler Ordner geöffnet sein.";
+"differs inside: %lu" = "Unterschiede darin: %lu";
+"could not be checked" = "konnte nicht geprüft werden";
+"a file on one side, a folder on the other" = "auf einer Seite Datei, auf der anderen Ordner";
+"Links to folders that were skipped: %lu" = "Übersprungene Verweise auf Ordner: %lu";
+"In what was checked there are no differences." = "Im Geprüften gibt es keine Unterschiede.";
+"Folders that differ inside open with a double click." = "Ordner mit Unterschieden öffnest du mit einem Doppelklick.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Der Inhalt der gemeinsamen Ordner (%lu) wurde nicht verglichen. Das macht die Synchronisierung.";
+"Comparing folders…" = "Ordner werden verglichen…";
+"Folders checked: %@" = "Geprüfte Ordner: %@";
 "Both folders hold the same files." = "Beide Ordner enthalten dieselben Dateien.";
 "→ to right" = "→ nach rechts";
 "← to left" = "← nach links";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Einträge: %lu. Ziel: %@";
 "Unpack selected" = "Auswahl entpacken";
 "Unpack all" = "Alles entpacken";
-"Protocol" = "Protokoll";
-"Server" = "Server";
-"User" = "Benutzer";
 "any name" = "beliebiger Name";
 "Name:" = "Name:";
 "Protocol:" = "Protokoll:";
@@ -300,7 +303,6 @@
 "User:" = "Benutzer:";
 "Password:" = "Passwort:";
 "Folder:" = "Ordner:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Ein Doppelklick auf einen gesicherten Server füllt das Formular aus. SFTP öffnet sich im Terminal. Einfaches FTP überträgt Passwörter unverschlüsselt.";
 "Remember in the Keychain" = "Im Schlüsselbund merken";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS bewahrt das Passwort verschlüsselt auf. Nach einem Update von MarGib Files fragt es eventuell nach der Erlaubnis.";
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- und SFTP-Server";
@@ -320,7 +322,6 @@
 "Language:" = "Sprache:";
 "Text size:" = "Textgröße:";
 "Sort new folders by:" = "Ordner sortieren nach:";
-"Copy buffer:" = "Kopierpuffer:";
 "Tooltip delay:" = "Verzögerung für Tipps:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Es fehlt: %@. Nichts wurde zusammengefügt.";
 "Created" = "Erstellt";
 "Permissions" = "Rechte";
-"IMAGE" = "BILD";
 "Dimensions" = "Abmessungen";
 "Color profile" = "Farbprofil";
 "Date taken" = "Aufnahmedatum";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Fertig (%@)";
 
 /* Themes */
-"System|theme" = "System";
+"Like the system" = "Wie das System";
 "Light|theme" = "Hell";
 "Dark|theme" = "Dunkel";
 "Dark Ocean" = "Dunkler Ozean";
@@ -537,12 +537,9 @@
 "Nothing found" = "Nichts gefunden";
 "No saved sites yet" = "Noch keine gespeicherten Server";
 "will be merged" = "werden zusammengeführt";
-"arriving|newer" = "der neue";
-"existing|newer" = "der vorhandene";
-"same date" = "gleiches Datum";
+"newer" = "neuer";
 "Arriving" = "Kommt hinzu";
 "Already there" = "Bereits vorhanden";
-"Newer" = "Neuer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Ersetzte Dateien kommen in den Papierkorb, ⌘Z holt sie zurück.";
 "Nothing matches the filter" = "Nichts passt zum Filter";
 "This folder is empty" = "Dieser Ordner ist leer";
@@ -582,7 +579,7 @@
 "Phone" = "Telefon";
 "Photos from a phone" = "Fotos vom Telefon";
 "Photos from a Phone…" = "Fotos vom Telefon …";
-"Copy photos and films…" = "Fotos und Filme kopieren …";
+"Copy photos and videos…" = "Fotos und Filme kopieren …";
 "Connected: %@" = "Verbunden: %@";
 "Toolbar icons:" = "Symbole der Symbolleiste:";
 "Black or white" = "Schwarz oder weiß";
@@ -610,7 +607,7 @@
 "Choose…" = "Wählen …";
 "Where to" = "Wohin";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "Auf diesem Telefon ist iCloud-Fotos aktiv. Originale, die nur in iCloud liegen, lassen sich nicht über das Kabel kopieren.";
-"Photos and films: %@ · %@" = "Fotos und Filme: %@ · %@";
+"Photos and videos: %@ · %@" = "Fotos und Filme: %@ · %@";
 "There are no photos on this phone." = "Auf diesem Telefon sind keine Fotos.";
 "Waiting for a phone" = "Warten auf ein Telefon";
 "Not copied: %@" = "Nicht kopiert: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "In „Programme“ bewegen";
 "Another MarGib Files is still open. Quit it and try again." = "Ein anderes MarGib Files ist noch geöffnet. Beende es und versuche es erneut.";
 "MarGib Files could not be moved." = "MarGib Files konnte nicht bewegt werden.";
-"This film contains %@, which macOS cannot play." = "Dieser Film enthält %@, was macOS nicht abspielen kann.";
-"This film is damaged or not complete." = "Dieser Film ist beschädigt oder unvollständig.";
-"Finding every picture of the film…" = "Alle Bilder des Films werden gesucht…";
+"This video contains %@, which macOS cannot play." = "Dieser Film enthält %@, was macOS nicht abspielen kann.";
+"This video is damaged or not complete." = "Dieser Film ist beschädigt oder unvollständig.";
+"Finding every picture of the video…" = "Alle Bilder des Films werden gesucht…";
 "MarGib Files Help" = "MarGib Files Hilfe";
 "Author and License" = "Autor und Lizenz";
 "GPL-3.0 License" = "GPL-3.0-Lizenz";
@@ -753,7 +750,7 @@
 "Older than a year" = "Älter als ein Jahr";
 "Pause" = "Anhalten";
 "Photos and videos" = "Fotos und Videos";
-"Photos and videos apart" = "Fotos und Videos getrennt";
+"Photos and videos separately" = "Fotos und Videos getrennt";
 "Photos only" = "Nur Fotos";
 "Photos:" = "Fotos:";
 "Photos|folder" = "Fotos";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "Was mit den Dateien auf dem Telefon geschehen soll";
 "You have one copy now." = "Du hast jetzt eine Kopie.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Diese Version löscht nichts vom Telefon. Du kannst die Dateien am Telefon selbst löschen.";
+
+/* The same on every system */
+"Changes of the file" = "Änderungen der Datei";
+"Choose a folder…" = "Ordner wählen …";
+"Copying speed limit:" = "Tempolimit beim Kopieren:";
+"Date, oldest first" = "Datum, älteste zuerst";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Ein Doppelklick auf einen gespeicherten Server verbindet. SFTP öffnet sich im Terminal. Einfaches FTP überträgt Passwörter unverschlüsselt.";
+"Hidden files that differ and were skipped: %lu" = "Übersprungene versteckte Dateien, die sich unterscheiden: %lu";
+"Lines that differ: %lu" = "Verschiedene Zeilen: %lu";
+"Next difference" = "Nächster Unterschied";
+"No limit" = "Kein Limit";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Eines der Volumes hat keinen Papierkorb. Ersetzte Dateien werden endgültig gelöscht.";
+"Paste a checksum to compare:" = "Prüfsumme zum Vergleichen einfügen:";
+"Previous difference" = "Vorheriger Unterschied";
+"Show equal lines: %lu" = "Gleiche Zeilen zeigen: %lu";
+"Sort by: %@" = "Sortieren nach: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "Die Strg-Kurzbefehle der Windows-Version funktionieren in den Bereichen ebenfalls.";
+"The checksums differ." = "Die Prüfsummen sind verschieden.";
+"The checksums match." = "Die Prüfsummen stimmen überein.";
+"The files are long, so only their beginning is compared." = "Die Dateien sind lang, deshalb wird nur ihr Anfang verglichen.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "Der Text ist gleich. Nur die Kodierung oder die Zeilenenden sind anders.";
+"This disk has no Trash." = "Dieses Volume hat keinen Papierkorb.";
+"Will be freed: %@" = "Wird frei: %@";
+"added|line" = "hinzugefügt";
+"changed|file" = "geändert";
+"further on: line %lu" = "weiter bei Zeile %lu";
+"missing|file" = "fehlt";
+"removed|line" = "entfernt";
+"Desktop|folder" = "Schreibtisch";
+"Downloads|folder" = "Downloads";
+"Documents|folder" = "Dokumente";
+"Pictures|folder" = "Bilder";
+"Music|folder" = "Musik";
+"Movies|folder" = "Filme";
+"Applications|folder" = "Programme";
+"same date" = "gleiches Datum";
+"Files that already exist: %@" = "Dateien, die es schon gibt: %@";
+"same date, other size" = "gleiches Datum, andere Größe";
