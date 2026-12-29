@@ -555,7 +555,10 @@ static NSWindow *DemoConflict(void) {
     [repo refresh:nil];
     MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageConflicts path:@"menu.js"];
     [git.window setContentSize:NSMakeSize(1160, 640)];
-    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && git.conflicts.result && !git.isBusy);
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && !git.isBusy);
+    git.conflicts.list.selected = 1;
+    git.conflicts.list.chosen();
+    UNTIL(git.conflicts.result != nil);
     Wait(0.5);
     return git.window;
 }
@@ -566,10 +569,16 @@ static void ServersHelpShot(void) {
     HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
     CloseSheet();
 }
+static void ConflictHelpShot(void) {
+    NSWindow *w = DemoConflict();
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
+    [w close];
+}
 static void TakeHelpPictures(NSString *code) {
     MGLanguage.current = code;
     Look(@"Dark");
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) { ServersHelpShot(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_CONFLICT"]) { ConflictHelpShot(); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
     HelpShot(app.window, nil, NSMakeSize(1120, 640), @"window");
     PretendUpdate(MGUpdateAvailable);
@@ -625,9 +634,7 @@ static void TakeHelpPictures(NSString *code) {
     NSWindow *w = DemoGit();
     HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
     [w close];
-    w = DemoConflict();
-    HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
-    [w close];
+    ConflictHelpShot();
     w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
     Drop(w);

@@ -292,13 +292,13 @@ take_screenshots() {
 
 # One small film per picture, a second for every language; nothing takes less space.
 take_help_pictures() {
-    local folder width=1360
+    local folder width=1328   # as large as the page shows them on a sharp screen
     folder=$(mktemp -d)
     MG_HELP="$folder" take_screenshots
     for series in "$folder"/*; do
         ffmpeg -v error -y -framerate 1 -start_number 0 -i "$series/%d.png" \
-            -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p" \
-            -c:v libx265 -preset veryslow -tune ssim -crf 33 -x265-params "log-level=none:keyint=99:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0" \
+            -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p10le" \
+            -c:v libx265 -preset veryslow -tune ssim -crf 38 -x265-params "log-level=none:keyint=99:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0:rd=6:rskip=0:limit-refs=0:tskip=1:b-intra=1:me=star:subme=7:aq-mode=0" \
             -tag:v hvc1 -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -movflags +faststart -map_metadata -1 "Help/$(basename "$series").mp4" &
     done
     wait
