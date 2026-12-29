@@ -4,7 +4,7 @@ use crate::disks::{disk_of, is_built_in, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{entries, open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{display_name, duration_text, exists, free_name, size_text};
+use crate::names::{display_name, duration_text, exists, free_name, numbered, size_text};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, sizes, store, trash};
 use gtk::glib;
@@ -69,6 +69,35 @@ pub struct State {
     pub failed: bool,
 }
 
+/// Something in the list of transfers.
+pub trait Work: Send + Sync {
+    fn title(&self) -> &str;
+    fn state(&self) -> State;
+    fn pause(&self, pause: bool);
+    fn cancel(&self);
+    /// It goes on by itself when the program starts again
+    fn is_resumed_later(&self) -> bool {
+        false
+    }
+}
+
+impl Work for Job {
+    fn title(&self) -> &str {
+        &self.title
+    }
+    fn state(&self) -> State {
+        self.state.lock().unwrap().clone()
+    }
+    fn pause(&self, pause: bool) {
+        self.state.lock().unwrap().paused = pause;
+        self.changed.notify_all();
+    }
+    fn cancel(&self) {
+        self.cancel.cancel();
+        self.changed.notify_all();
+    }
+}
+
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
 pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
 
@@ -93,20 +122,6 @@ impl Job {
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
         Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
-    }
-
-    pub fn state(&self) -> State {
-        self.state.lock().unwrap().clone()
-    }
-
-    pub fn pause(&self, pause: bool) {
-        self.state.lock().unwrap().paused = pause;
-        self.changed.notify_all();
-    }
-
-    pub fn cancel(&self) {
-        self.cancel.cancel();
-        self.changed.notify_all();
     }
 
     fn say(&self, detail: String) {
@@ -265,6 +280,14 @@ impl Run<'_> {
             return crate::fail("A folder cannot be put inside itself.");
         }
         let first = self.tasks.len();
+        // Two folders that arrive with one name stay apart
+        if is_folder {
+            let is_arriving = |path: &Path| self.tasks.iter().any(|t| t.to.as_os_str().eq_ignore_ascii_case(path));
+            if is_arriving(&to) {
+                let free = numbered(&to).find(|p| !exists(p) && !is_arriving(p));
+                to = free.unwrap_or(to);
+            }
+        }
         // On the same disk a folder that is not there yet only gets a new path
         let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
         self.add(source.from.clone(), to, info);

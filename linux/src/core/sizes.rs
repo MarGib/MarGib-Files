@@ -70,7 +70,8 @@ pub fn count(folder: &Folder, again: bool, cancel: &Cancel) {
     let work = || {
         while let Some(item) = waiting.get(next.fetch_add(1, Ordering::Relaxed)) {
             let path = folder.path_of(item);
-            let Ok(size) = of_tree(&path, cancel) else { return };
+            let size = folder.place.as_ref().map_or_else(|| of_tree(&path, cancel), |p| p.size(&path, cancel));
+            let Ok(size) = size else { return };
             item.set_size(size);
             KNOWN.lock().unwrap().insert(path, size);
         }

@@ -9,6 +9,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::disks::is_near;
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
+use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::transfer::{Choice, Conflict, Job, Source};
 use margib_core::{Cancel, files, sizes, store, trash};
@@ -48,6 +49,9 @@ impl App {
     }
 
     fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
+        if paths.first().is_some_and(|p| !p.is_absolute()) {
+            return self.copy_from_place(paths, target, moves);
+        }
         let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
         if !sources.is_empty() {
             self.run_transfer(sources, target, moves, true);
@@ -100,7 +104,8 @@ impl App {
         let app = self.clone();
         source.connect_prepare(move |_, _, _| {
             let list = &app.panel(side).list;
-            if !list.may_drag() {
+            // Other programs cannot read the paths of a phone
+            if !list.may_drag() || !list.folder().path.is_absolute() {
                 return None;
             }
             let folder = list.folder();
@@ -125,6 +130,10 @@ impl App {
         let app = self.clone();
         drop.connect_drop(move |drop, value, x, y| {
             let (Ok(files), Some(target)) = (value.get::<gdk::FileList>(), target(x, y)) else { return false };
+            if let Some(why) = place::of(&target).and_then(|p| p.refuses(Wish::Write)) {
+                app.toast(why);
+                return false;
+            }
             // Letting go over the same folder is a slip of the hand, not a wish for a second copy
             let paths: Vec<_> = files.files().iter().filter_map(|f| f.path()).filter(|p| p.parent() != Some(&target) && *p != target).collect();
             app.put_files(paths, target, is_shift(drop));
@@ -220,6 +229,9 @@ impl App {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
+                    if !is_folder && app.active() == side {
+                        app.view_selected(true);
+                    }
                 }
                 Err(e) => dialogs::info(&app.window, title, &e.to_string()),
             }

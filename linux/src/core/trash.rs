@@ -32,7 +32,7 @@ fn find(path: &Path) -> Option<Bin> {
         return Some(Bin { folder: glib::user_data_dir().join("Trash"), top: None });
     }
     // Servers keep no Trash
-    let Mount { point, kind, read_only } = mount_of(folder)?;
+    let Mount { point, kind, read_only, .. } = mount_of(folder)?;
     let system = SYSTEM.iter().any(|s| point.starts_with(s)) && !point.starts_with("/run/media");
     let server = kind.starts_with("fuse.") || kind.starts_with("nfs") || kind == "cifs" || kind == "smb3";
     if read_only || system || server {
