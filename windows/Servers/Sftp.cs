@@ -17,6 +17,7 @@ public sealed class Sftp : IServerFiles
     private const uint ForReading = 1, ForWriting = 2, Creating = 8, OnlyNew = 32;
 
     private readonly Stream _in, _out;
+    private readonly IDisposable? _carrier;
     private readonly Dictionary<uint, Answer> _waiting = new();
     private readonly Dictionary<string, string> _extensions = new(StringComparer.Ordinal);
     private readonly object _sending = new();
@@ -25,9 +26,10 @@ public sealed class Sftp : IServerFiles
     private bool _isLost;
 
     /// <summary>Waits for the greeting of the server. An <see cref="IOException"/> means that there was none.</summary>
-    public Sftp(Stream from, Stream to)
+    /// <param name="carrier">Ends together with the connection.</param>
+    public Sftp(Stream from, Stream to, IDisposable? carrier = null)
     {
-        (_in, _out) = (from, to);
+        (_in, _out, _carrier) = (from, to, carrier);
         Send(new Packet(Init).Number(3));
         var hello = ReadPacket() ?? throw new ServerException(ServerTrouble.Lost);
         if (hello.Byte() != Version) throw new ServerException(ServerTrouble.NoSftp);
@@ -53,6 +55,7 @@ public sealed class Sftp : IServerFiles
     public void Dispose()
     {
         Lose();
+        _carrier?.Dispose();
         try { _out.Dispose(); } catch (IOException) { }
         _in.Dispose();
     }

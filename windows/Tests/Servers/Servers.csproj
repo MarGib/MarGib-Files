@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Checks of the connection to a server over SSH: see README.md in the folder above -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MarGibFiles.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="PresentationCore;PresentationFramework;WindowsBase;System.Xaml" />
+    <Reference Include="System.Web.Extensions;System.Management;System.Numerics" />
+    <None Include="..\..\..\shared\ssh-prompts.json" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\MarGibFiles.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -14,7 +14,7 @@ namespace MarGibFiles.Services;
 /// The ssh program of Windows, which knows the keys, the agent and the settings of the user. What it has to ask comes to
 /// this program: ssh starts it once more as its helper, and that one hands the question over and prints the answer.
 /// </summary>
-internal static class Ssh
+public static class Ssh
 {
     private const string PipeVariable = "MARGIB_FILES_ASK";
 
@@ -25,7 +25,8 @@ internal static class Ssh
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "OpenSSH", "ssh.exe")
     }.FirstOrDefault(File.Exists);
 
-    /// <param name="answer">Gets each question of ssh and gives the answer, or null to give up.</param>
+    /// <param name="answer">Gets each question of ssh and gives the answer. Null means that the user gave up, and then nothing more is sent to the server.</param>
+    /// <exception cref="OperationCanceledException">Stopped, or given up by the user.</exception>
     /// <param name="more">Further settings, used only by the checks.</param>
     public static IServerFiles Connect(string host, int port, string user, Func<string, string?> answer, CancellationToken cancel, params string[] more)
     {
@@ -33,7 +34,13 @@ internal static class Ssh
         string name = "MarGibFiles-" + Guid.NewGuid().ToString("N");
         using var helper = new Helper();
         using var ended = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        using var questions = new Questions(name, answer, ended.Token);
+        using var questions = new Questions(name, q =>
+        {
+            string? text = answer(q);
+            // Without an answer ssh would send an empty password
+            if (text == null) ended.Cancel();
+            return text;
+        }, ended.Token);
 
         var arguments = new List<string>
         {
@@ -52,46 +59,15 @@ internal static class Ssh
 
         var process = new ChildProcess(ssh, arguments, helper.Folder, environment);
         using var stop = ended.Token.Register(process.Dispose);
-        try { return new Connection(process, new Sftp(process.Output, process.Input)); }
+        try { return new Sftp(process.Output, process.Input, process); }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
-            cancel.ThrowIfCancellationRequested();
+            ended.Token.ThrowIfCancellationRequested();
             string said = process.Said();
             process.Dispose();
             var why = ex is ServerException { Trouble: ServerTrouble.NoSftp } ? ServerTrouble.NoSftp : SshTalk.WhyEnded(said);
             throw new ServerException(why, said.Trim(), ex);
         }
-    }
-
-    /// <summary>The files of a server together with the ssh that carries them.</summary>
-    private sealed class Connection : IServerFiles
-    {
-        private readonly ChildProcess _process;
-        private readonly Sftp _files;
-        public Connection(ChildProcess process, Sftp files) => (_process, _files) = (process, files);
-
-        public void Dispose()
-        {
-            _process.Dispose();
-            _files.Dispose();
-        }
-
-        public bool IsAlive => _files.IsAlive;
-        public string FullPath(string path, CancellationToken cancel) => _files.FullPath(path, cancel);
-        public List<ServerEntry> List(string folder, CancellationToken cancel) => _files.List(folder, cancel);
-        public ServerEntry? Look(string path, CancellationToken cancel) => _files.Look(path, cancel);
-        public string RealPath(string path, CancellationToken cancel) => _files.RealPath(path, cancel);
-        public void NewFolder(string path) => _files.NewFolder(path);
-        public void Rename(string from, string to) => _files.Rename(from, to);
-        public void DeleteFile(string path) => _files.DeleteFile(path);
-        public void DeleteFolder(string path) => _files.DeleteFolder(path);
-        public void Read(string path, long from, long size, Stream to, Action<int> got, CancellationToken cancel) => _files.Read(path, from, size, to, got, cancel);
-        public void Write(string path, Stream from, long at, Action<int> sent, CancellationToken cancel) => _files.Write(path, from, at, sent, cancel);
-        public bool Replace(string from, string to) => _files.Replace(from, to);
-        public bool SetRights(string path, int rights) => _files.SetRights(path, rights);
-        public void SetTime(string path, DateTime modified) => _files.SetTime(path, modified);
-        public bool CopyInside(string from, string to, CancellationToken cancel) => _files.CopyInside(from, to, cancel);
-        public long FreeSpace(string folder) => _files.FreeSpace(folder);
     }
 
     // ── Questions ──
@@ -147,22 +123,19 @@ internal static class Ssh
             var first = Next();
             Task.Factory.StartNew(() =>
             {
-                try
-                {
-                    for (var pipe = first; ; pipe = Next())
-                        using (pipe)
+                for (var pipe = first; !token.IsCancellationRequested; pipe = Next())
+                    using (pipe)
+                        try
                         {
                             pipe.WaitForConnectionAsync(token).GetAwaiter().GetResult();
                             using var from = new BinaryReader(pipe, Encoding.UTF8, true);
                             using var to = new BinaryWriter(pipe, Encoding.UTF8, true);
-                            string? text = answer(from.ReadString());
-                            to.Write(text != null);
-                            to.Write(text ?? "");
+                            if (answer(from.ReadString()) is not { } text) return;
+                            to.Write(text);
                             to.Flush();
                             pipe.WaitForPipeDrain();
                         }
-                }
-                catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException) { }
+                        catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException) { }
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
             NamedPipeServerStream Next() => new(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, rights);
@@ -186,7 +159,6 @@ internal static class Ssh
             using var from = new BinaryReader(pipe, Encoding.UTF8, true);
             to.Write(string.Join(" ", arguments));
             to.Flush();
-            if (!from.ReadBoolean()) return 1;
             var answer = Encoding.UTF8.GetBytes(from.ReadString() + "\n");
             using var output = Console.OpenStandardOutput();
             output.Write(answer, 0, answer.Length);
