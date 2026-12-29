@@ -9,7 +9,7 @@ use gtk::glib;
 use gtk::prelude::*;
 use margib_core::diff::{self, Kind, Row};
 use margib_core::folder::kind_of;
-use margib_core::names::{date_text, display_name, size_text};
+use margib_core::names::{date_text, display_name, readable, size_text};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind as FileKind;
 use margib_core::transfer::Source;
@@ -125,7 +125,7 @@ impl App {
         }
         let (window, content) = wide_frame(self, t("Synchronize folders"), 920, 600);
         window.set_modal(true);
-        let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
+        let paths = label(&format!("{}   ⇄   {}", readable(left), readable(right)), "small");
         paths.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         content.append(&paths);
         let table = Table::new(
@@ -239,7 +239,7 @@ impl App {
     fn show_texts(self: &Rc<Self>, left: &Path, right: &Path, rows: Vec<Row>, cells: Vec<Vec<String>>) {
         let title = format!("{} ↔ {}", display_name(left), display_name(right));
         let (window, content) = wide_frame(self, &title, 1080, 640);
-        let (l, r) = (left.display().to_string(), right.display().to_string());
+        let (l, r) = (readable(left), readable(right));
         let table = Table::new(&title, &[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
         table.root.add_css_class("code");
         table.set_kinds(
@@ -294,7 +294,7 @@ impl App {
         let checks: Vec<bool> = groups.iter().flat_map(|g| (0..g.len()).map(|n| n > 0)).collect();
         let twins: Rc<Vec<(usize, Twin)>> = Rc::new(groups.into_iter().enumerate().flat_map(|(n, g)| g.into_iter().map(move |t| (n, t))).collect());
         table.set(twins.iter().map(|(group, f)| {
-            let folder = f.path.parent().unwrap_or(&f.path).display().to_string();
+            let folder = readable(f.path.parent().unwrap_or(&f.path));
             vec![(group + 1).to_string(), display_name(&f.path), folder, size_text(f.size), date_text(f.modified)]
         }));
         let own = twins.clone();
