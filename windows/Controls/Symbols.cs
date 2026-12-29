@@ -46,11 +46,21 @@ internal static class Symbols
 
     public const string Branch = "M6,3 A2.6,2.6 0 1,0 6,8.2 A2.6,2.6 0 1,0 6,3 M6,8.2 V15.8 M6,15.8 A2.6,2.6 0 1,0 6,21 A2.6,2.6 0 1,0 6,15.8 M18,3 A2.6,2.6 0 1,0 18,8.2 A2.6,2.6 0 1,0 18,3 M18,8.2 C18,13 6,11 6,15.8";
 
-    static Symbols() => (Shapes["gitBranch"], Shapes["foldPanel"]) = (Geometry.Parse(Branch), Geometry.Parse("M3,4 H21 V20 H3 Z M16,4 V20 M6.5,12 H12.5 M10,9.5 L12.5,12 L10,14.5"));
+    static Symbols()
+    {
+        foreach (var (id, shape) in new[]
+        {
+            ("gitBranch", Branch), ("foldPanel", "M3,4 H21 V20 H3 Z M16,4 V20 M6.5,12 H12.5 M10,9.5 L12.5,12 L10,14.5"),
+            ("pencil", "M4,20 L5,15.5 L16.5,4 L20,7.5 L8.5,19 Z M14,6.5 L17.5,10"), ("back", "M14.5,5 L7.5,12 L14.5,19"), ("forward", "M9.5,5 L16.5,12 L9.5,19"), ("toPanel", "M4,12 H15.5 M10.5,7 L15.5,12 L10.5,17 M19.5,5.5 V18.5"),
+            ("list", "M4,5 H9 V10 H4 Z M4,14 H9 V19 H4 Z M12.5,7.5 H20 M12.5,16.5 H20"), ("more", "M5.5,11.6 A0.5,0.5 0 1,0 5.51,11.6 M12,11.6 A0.5,0.5 0 1,0 12.01,11.6 M18.5,11.6 A0.5,0.5 0 1,0 18.51,11.6"),
+            ("share", "M6,9.5 A2.5,2.5 0 1,0 6,14.5 A2.5,2.5 0 1,0 6,9.5 M17.5,3.5 A2.5,2.5 0 1,0 17.5,8.5 A2.5,2.5 0 1,0 17.5,3.5 M17.5,15.5 A2.5,2.5 0 1,0 17.5,20.5 A2.5,2.5 0 1,0 17.5,15.5 M8.2,10.8 L15.3,7.1 M8.2,13.2 L15.3,16.9"),
+            ("mail", "M3.5,6 H20.5 V18 H3.5 Z M3.5,6.5 L12,13 L20.5,6.5")
+        }) Shapes[id] = Geometry.Parse(shape);
+    }
 
     public static void Learn(string id, Geometry shape) => Shapes[id] = shape;
 
-    public static UIElement? Of(string id, MenuItem row)
+    public static UIElement? Of(string id, System.Windows.Controls.Control row)
     {
         if (Shapes.TryGetValue(id, out var shape))
         {

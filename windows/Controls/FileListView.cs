@@ -264,17 +264,16 @@ public sealed class FileListView : FrameworkElement
         OnSelectionChanged();
     }
 
-    /// <summary>Moves the cursor to the next or the previous file, past the folders. What is marked stays marked.</summary>
-    public FileEntryItem? StepFile(bool forward)
+    /// <summary>Moves the cursor to a file. What is marked stays marked.</summary>
+    public void PointTo(string path)
     {
-        int by = forward ? 1 : -1, i = _focus + by;
-        while (i >= 0 && i < _items.Count && (_items[i].IsDirectory || _items[i].IsParentEntry)) i += by;
-        if (i < 0 || i >= _items.Count) return null;
+        int i = 0;
+        while (i < _items.Count && _items[i].FullPath != path) i++;
+        if (i == _items.Count || i == _focus) return;
         if (!IsMarking) SelectOnly(i);
         _focus = _anchor = i;
         ScrollToRow(i);
         InvalidateVisual();
-        return _items[i];
     }
 
     public void ScrollToRow(int index)

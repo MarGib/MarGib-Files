@@ -47,21 +47,22 @@ public partial class MainWindow
     private static string NothingSelected => T("Select files or folders first.");
 
     /// <summary>Puts a job into the queue and completes when it ends. Problems with single files are shown together at the end.</summary>
-    private async Task RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
+    private async Task<TransferJob?> RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
     {
         TransferJob? job = null;
-        if (isMove && !await MayMoveAsync(sources)) return;
+        if (isMove && !await MayMoveAsync(sources)) return null;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
-            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(this, dest, list)) : null);
+            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(Front, dest, list)) : null);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();
-        if (job == null) return;
+        if (job == null) return null;
         if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(dest, sources.Count, isMove);
         RemoveJobLater(job);
+        return job;
     }
 
     /// <summary>
@@ -72,7 +73,7 @@ public partial class MainWindow
     {
         bool isBlind = await Task.Run(() => sources.Exists(s => s.IsDirectory && SafeCopy.IsFar(s.Path)
             && (!string.Equals(Path.GetPathRoot(s.Path), Path.GetPathRoot(s.Target), StringComparison.OrdinalIgnoreCase) || Directory.Exists(SafeCopy.Long(s.Target)) || File.Exists(SafeCopy.Long(s.Target)))));
-        return !isBlind || DialogsService.ShowConfirm(this, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
+        return !isBlind || DialogsService.ShowConfirm(Front, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
     }
 
     private void ShowErrors(TransferJob job)
@@ -80,7 +81,7 @@ public partial class MainWindow
         const int shown = 12;
         string text = string.Join("\n\n", job.Errors.Take(shown));
         if (job.Errors.Count > shown) text += $"\n\n… +{job.Errors.Count - shown}";
-        DialogsService.ShowInfo(this, job.Title, text, "⚠", "#F59E0B");
+        DialogsService.ShowInfo(Front, job.Title, text, "⚠", "#F59E0B");
     }
 
     private async void RemoveJobLater(TransferJob job)
@@ -314,6 +315,7 @@ public partial class MainWindow
             else
             {
                 SafeCopy.Rename(item.FullPath, target);
+                Naming.Moved(item.FullPath, target);
                 Record($"{T("Rename")}: {old} → {name}", new UndoStep { Kind = UndoStepKind.Moved, From = item.FullPath, To = target, IsDirectory = item.IsDirectory });
             }
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
@@ -388,7 +390,7 @@ public partial class MainWindow
             : $"{T("In the Recycle Bin")}: {what}   (Ctrl+Z)");
     }
 
-    private static void RecordTrashed(List<FileEntryItem> deleted, string what)
+    internal static void RecordTrashed(List<FileEntryItem> deleted, string what)
     {
         var action = new UndoAction { Title = $"{T("Delete")}: {what}" };
         foreach (var it in deleted) action.Steps.Add(new UndoStep { Kind = UndoStepKind.Trashed, From = it.FullPath, IsDirectory = it.IsDirectory });

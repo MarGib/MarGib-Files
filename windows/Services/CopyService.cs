@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -32,10 +34,14 @@ internal static class CopyService
     }
 
     /// <summary>The file itself, for a folder, a messenger or a page.</summary>
-    public static string File(string path)
+    public static string File(string path) => Files(new[] { path });
+
+    public static string Files(IEnumerable<string> paths)
     {
         var data = new DataObject();
-        data.SetFileDropList(new StringCollection { path });
+        var list = new StringCollection();
+        list.AddRange(paths.ToArray());
+        data.SetFileDropList(list);
         return Put(data, cut: false) ?? Done;
     }
 

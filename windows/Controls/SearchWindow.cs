@@ -45,10 +45,10 @@ internal static class SearchWindow
 
     /// <param name="folder">Of a disk, of a server, or of a version.</param>
     /// <param name="isInGit">Whether the choice of files that Git keeps is worth showing.</param>
-    /// <param name="fetch">Gives a file that can be looked at.</param>
+    /// <param name="host">Gives a file that can be looked at.</param>
     /// <param name="words">Looked for at once.</param>
     /// <returns>The file to go to, or all results to show in the panel.</returns>
-    public static (string? GoTo, List<FileEntryItem>? Results) Show(Window owner, string folder, bool isInGit, Func<Window, FileEntryItem, Task<string?>> fetch, string words = "")
+    public static (string? GoTo, List<FileEntryItem>? Results) Show(Window owner, string folder, bool isInGit, IPreviewHost host, string words = "")
     {
         string? goTo = null;
         List<FileEntryItem>? toPanel = null;
@@ -165,7 +165,24 @@ internal static class SearchWindow
         {
             if (table.SelectedItem is not Found it || it.Item.IsRemote && it.Item.IsDirectory) return;
             int length = asked.Length;
-            if (await fetch(win, it.Item) is { } path && win.IsVisible) QuickLookWindow.Show(win, path, at: it.Line > 0 ? (it.Line, it.Column, length) : null);
+            var rows = table.Items.OfType<Found>().Select(f => f.Item).Distinct().ToList();
+            var shown = table;
+            var files = it.Item.IsDirectory ? null : new PreviewFiles
+            {
+                Folder = folder, IsFlat = true, Rows = rows, All = rows, Selected = shown.SelectedItems.OfType<Found>().Select(f => f.Item).Distinct().ToList(), Current = it.Item,
+                PointTo = entry =>
+                {
+                    if (entry.Item.FullPath != entry.Path)
+                    {
+                        (entry.Item.FullPath, entry.Item.Name) = (entry.Path, entry.Name);
+                        shown.Items.Refresh();
+                    }
+                    if (shown.Items.OfType<Found>().FirstOrDefault(f => f.Item == entry.Item) is not { } row || shown.SelectedItems.Count > 1) return;
+                    shown.SelectedItem = row;
+                    shown.ScrollIntoView(row);
+                }
+            };
+            if (await host.FetchAsync(win, it.Item) is { } path && win.IsVisible) QuickLookWindow.Show(win, path, at: it.Line > 0 ? (it.Line, it.Column, length) : null, files: files, host: host);
         }
         go = Ui.Button(win, T("Go to file"), Go);
         feed = Ui.Button(win, T("Feed to panel"), () =>

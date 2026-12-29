@@ -79,23 +79,9 @@ public static class ProDialogsService
     public static void ShowMetadataDialog(Window owner, string path, string? address = null)
     {
         var win = Ui.Dialog(owner, $"{T("Metadata and EXIF…").TrimEnd('…')} — {Path.GetFileName(path)}", 620);
-        var table = new Grid();
-        table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        table.ColumnDefinitions.Add(new ColumnDefinition());
-        foreach (var (name, value) in ProToolsService.ReadMetadata(path, address))
-        {
-            int row = table.RowDefinitions.Count;
-            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var left = Ui.Note(name);
-            left.Margin = new Thickness(0, 5, 22, 5);
-            var right = new System.Windows.Controls.TextBox { Text = value, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(0, 4, 0, 4), TextWrapping = TextWrapping.Wrap, FontSize = 12.5 };
-            System.Windows.Automation.AutomationProperties.SetName(right, name);
-            Grid.SetRow(left, row);
-            Grid.SetRow(right, row);
-            Grid.SetColumn(right, 1);
-            table.Children.Add(left);
-            table.Children.Add(right);
-        }
+        var facts = FileFacts.Read(path, Album.KindOf(new FileEntryItem { Name = path, Extension = Path.GetExtension(path) }), address == null ? null : DirectoryReader.ParentOf(address));
+        var table = new StackPanel { Children = { FactsView.Table(new[] { (T("Name"), Path.GetFileName(path)) }.Concat(facts.File).Concat(facts.Rows), 0, 12.5) } };
+        if (facts.Place is { } place) table.Children.Add(FactsView.Place(win, place, 12.5));
         win.Content = Ui.Rows(null, table, Ui.Bottom(null, Ui.Button(win, T("Close"), win.Close, main: true)));
         win.ShowDialog();
     }

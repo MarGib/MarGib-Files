@@ -33,6 +33,8 @@ public sealed class UndoStep
 
 public sealed class UndoAction
 {
+    /// <summary>Stays the same when it is undone and done again. Zero until it is recorded.</summary>
+    public int Id { get; set; }
     public string Title { get; set; } = "";
     public List<UndoStep> Steps { get; } = new();
 }
@@ -44,12 +46,17 @@ public static class HistoryService
     private static readonly object Sync = new();
     private static readonly List<UndoAction> UndoStack = new();
     private static readonly List<UndoAction> RedoStack = new();
+    private static int _lastId;
+
+    /// <summary>What would be undone or done again now; zero when there is nothing.</summary>
+    public static int Last(bool isUndo) { lock (Sync) return (isUndo ? UndoStack : RedoStack).LastOrDefault()?.Id ?? 0; }
 
     public static void Record(UndoAction action)
     {
         if (action.Steps.Count == 0) return;
         lock (Sync)
         {
+            action.Id = ++_lastId;
             UndoStack.Add(action);
             if (UndoStack.Count > MaxDepth) UndoStack.RemoveAt(0);
             RedoStack.Clear();
@@ -75,7 +82,7 @@ public static class HistoryService
 
         return Task.Run(() =>
         {
-            var done = new UndoAction { Title = action.Title };
+            var done = new UndoAction { Id = action.Id, Title = action.Title };
             string error = "";
             int failed = 0;
             foreach (var step in isUndo ? Enumerable.Reverse(action.Steps) : action.Steps)
@@ -137,6 +144,7 @@ public static class HistoryService
         bool sameDisk = string.Equals(Path.GetPathRoot(from), Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase);
         if (isFolder || sameDisk) SafeCopy.Rename(from, to);
         else SafeCopy.Move(from, to, replace: false, null, CancellationToken.None);
+        Naming.Moved(from, to);
     }
 
     private static void ToRecycleBin(string path, bool isFolder)

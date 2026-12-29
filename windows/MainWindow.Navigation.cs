@@ -203,6 +203,7 @@ public partial class MainWindow
             message = T("This folder is empty.");
         if (isNew) ClearFilter(isLeft);
         ShowItems(isLeft, isNew, message);
+        FolderShown?.Invoke();
     }
 
     private static void PlaceCursor(FileListView grid, string? name, int? index, double? scroll)

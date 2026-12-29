@@ -76,15 +76,32 @@ public static class ProToolsService
 
     public static void SetTag(string fullPath, string colorName)
     {
-        var map = LoadTags();
+        // A new one, because a folder may be read in the background right now
+        var map = new Dictionary<string, string>(LoadTags(), StringComparer.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(colorName)) map.Remove(fullPath);
         else map[fullPath] = colorName;
+        SaveTags(map);
+    }
+
+    private static void SaveTags(Dictionary<string, string> map)
+    {
+        _tagsCache = map;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(TagsPath)!);
             File.WriteAllLines(TagsPath, map.Select(kv => $"{kv.Key}|{kv.Value}"), Encoding.UTF8);
         }
         catch { }
+    }
+
+    /// <summary>The file has another name now.</summary>
+    public static void MoveTag(string from, string to)
+    {
+        if (!LoadTags().TryGetValue(from, out string? color)) return;
+        var map = new Dictionary<string, string>(LoadTags(), StringComparer.OrdinalIgnoreCase);
+        map.Remove(from);
+        map[to] = color;
+        SaveTags(map);
     }
 
     // #10 Strip Polish diacritics to ASCII
@@ -227,45 +244,6 @@ public static class ProToolsService
             string folder = file.FullPath.Substring(0, file.FullPath.Length - file.Name.Length);
             return Places.Of(folder) is ServerPlace place ? (question => place.Server.Do(question), folder, place.Inside(folder)) : (null, folder, folder);
         }
-    }
-
-    public static List<(string Name, string Value)> ReadMetadata(string path, string? address = null)
-    {
-        var file = new FileInfo(path);
-        var list = new List<(string, string)>
-        {
-            (T("Name"), file.Name), (T("Folder"), address == null ? file.DirectoryName ?? "" : DirectoryReader.ParentOf(address)), (T("Size"), $"{FileEntryItem.FormatBytes(file.Length)} ({file.Length:N0} B)"),
-            (T("Created"), file.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Modified"), file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Attr"), file.Attributes.ToString())
-        };
-        if (!(file.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".tif" or ".tiff" or ".gif" or ".heic" or ".webp")) return list;
-        try
-        {
-            using var stream = File.OpenRead(path);
-            var frame = System.Windows.Media.Imaging.BitmapFrame.Create(stream, System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation | System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile, System.Windows.Media.Imaging.BitmapCacheOption.None);
-            list.Add((T("Dimensions"), $"{frame.PixelWidth} × {frame.PixelHeight} px, {frame.DpiX:0} dpi"));
-            if (frame.Metadata is not System.Windows.Media.Imaging.BitmapMetadata data) return list;
-
-            object? Tag(int id)
-            {
-                foreach (string root in new[] { "/app1/ifd/exif/", "/ifd/exif/", "/app1/ifd/", "/ifd/" })
-                    try { if (data.GetQuery($"{root}{{ushort={id}}}") is { } v) return v; }
-                    catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or IOException) { }
-                return null;
-            }
-            static double? Ratio(object? v) => v is ulong u && (u >> 32) != 0 ? (double)(u & 0xFFFFFFFF) / (u >> 32) : null;
-            void Put(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) list.Add((name, value!.Trim('\0', ' '))); }
-
-            Put(T("Date taken"), Tag(0x9003) as string);
-            Put(T("Camera make"), Tag(0x010F) as string);
-            Put(T("Camera model"), Tag(0x0110) as string);
-            Put(T("Lens"), Tag(0xA434) as string);
-            if (Ratio(Tag(0x829A)) is { } time and > 0) Put(T("Exposure"), time < 1 ? $"1/{1 / time:0} s" : $"{time:0.#} s");
-            if (Ratio(Tag(0x829D)) is { } f and > 0) Put(T("Aperture"), $"f/{f:0.0}");
-            if (Tag(0x8827) is ushort iso) Put("ISO", iso.ToString());
-            if (Ratio(Tag(0x920A)) is { } mm and > 0) Put(T("Focal length"), $"{mm:0.#} mm");
-        }
-        catch (Exception ex) when (ex is NotSupportedException or IOException or FileFormatException or ArgumentException or OverflowException or System.Runtime.InteropServices.COMException) { } // damaged, or no codec
-        return list;
     }
 
     // #15 Custom Macros (Label|Command)

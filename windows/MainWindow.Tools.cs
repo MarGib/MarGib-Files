@@ -69,16 +69,6 @@ public partial class MainWindow
 
     // ── Looking ──
 
-    private async void BtnQuickLook_Click(object sender, RoutedEventArgs e) => await LookAsync();
-
-    private async Task LookAsync()
-    {
-        var (grid, place) = (ActiveGrid, ActiveTab.Place);
-        if (grid.SelectedItem is not { IsParentEntry: false } item || place != null && item.IsDirectory) return;
-        Task<string?> Fetch(Window window, FileEntryItem file) => place == null ? Task.FromResult<string?>(file.FullPath) : FetchFromPlaceAsync(window, place, file);
-        if (await Fetch(this, item) is { } path) QuickLookWindow.Show(this, path, step: grid.StepFile, fetch: Fetch);
-    }
-
     private void MiReveal_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
@@ -345,8 +335,7 @@ public partial class MainWindow
 
     private async Task SearchInAsync(Window owner, bool isLeft, string folder, string words = "")
     {
-        Task<string?> Fetch(Window window, FileEntryItem file) => Places.Of(file.FullPath) is { } place ? FetchFromPlaceAsync(window, place, file) : Task.FromResult<string?>(file.FullPath);
-        var (file, results) = SearchWindow.Show(owner, folder, HasHistory, Fetch, words);
+        var (file, results) = SearchWindow.Show(owner, folder, HasHistory, this, words);
         if (file == null && results == null) return;
         if (owner != this) Activate();
         if (file != null)

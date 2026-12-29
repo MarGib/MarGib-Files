@@ -20,8 +20,9 @@ internal static class ShellFile
         return SHGetFileInfo(name, 0x80, out var info, Marshal.SizeOf<FileInfoOfShell>(), 0x410) != IntPtr.Zero ? info.TypeName : ending;
     }
 
-    /// <summary>A frame of a film as Explorer shows it, or null, and what Windows knows about the film.</summary>
-    public static BitmapSource? Frame(string path, int size, out string dimensions, out string duration)
+    /// <summary>A picture of the content as Explorer shows it, such as a frame of a film, or null, and what Windows knows about the film.</summary>
+    /// <param name="isCloudOnly">Only what is on this computer already is taken, and the file stays in the cloud.</param>
+    public static BitmapSource? Frame(string path, int size, out string dimensions, out string duration, bool isCloudOnly = false)
     {
         dimensions = duration = "";
         IntPtr bitmap = IntPtr.Zero;
@@ -30,14 +31,14 @@ internal static class ShellFile
         {
             var id = typeof(IShellItemImageFactory).GUID;
             SHCreateItemFromParsingName(path, IntPtr.Zero, ref id, out item);
-            if (item is IShellItem2 about)
+            if (!isCloudOnly && item is IShellItem2 about)
             {
                 uint Fact(int number) => about.GetUInt32(new FactOfShell("64440491-4C8B-11D1-8B70-080036B11A03", number), out uint value) == 0 ? value : 0;
                 var (width, height) = (Fact(3), Fact(4));
                 if (width > 0 && height > 0) dimensions = Fact(99) is 90 or 270 ? $"{height} × {width}" : $"{width} × {height}"; // films of phones are often turned
                 if (about.GetUInt64(new FactOfShell("64440490-4C8B-11D1-8B70-080036B11A03", 3), out ulong ticks) == 0 && ticks > 0) duration = Controls.PlayerView.Clock(ticks / 1e7);
             }
-            if (((IShellItemImageFactory)item).GetImage(new SizeOfImage { Width = size, Height = size }, 0x9, out bitmap) != 0) return null; // a picture of the content and never an icon, also a larger one
+            if (((IShellItemImageFactory)item).GetImage(new SizeOfImage { Width = size, Height = size }, isCloudOnly ? 0x19 : 0x9, out bitmap) != 0) return null; // a picture of the content and never an icon, also a larger one
             var picture = Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             picture.Freeze();
             return picture;

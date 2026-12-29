@@ -8,6 +8,7 @@
 "a file on one side, a folder on the other" = "bestand aan de ene kant, map aan de andere";
 "A file that belongs to it has no verified copy." = "Een bestand dat erbij hoort, heeft geen gecontroleerde kopie.";
 "A file with this name has appeared in the meantime." = "Er is intussen een bestand met deze naam verschenen.";
+"A file with this name is already here." = "Er is hier al een bestand met deze naam.";
 "A folder cannot be put inside itself." = "Een map kan niet in zichzelf worden geplaatst.";
 "A gallery with a cloud" = "Een galerij met een cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Een naam mag geen \\ / : * ? \" < > | bevatten en niet op een punt eindigen.";
@@ -32,6 +33,7 @@
 "After the author of the last commit in the branch" = "Naar de auteur van de laatste commit in de branch";
 "After|versions" = "Na";
 "Agree only when you know where this folder comes from." = "Ga alleen akkoord als je weet waar deze map vandaan komt.";
+"Album" = "Album";
 "All Branches" = "Alle branches";
 "All Branches…" = "Alle branches…";
 "All changes ({0})" = "Alle wijzigingen ({0})";
@@ -52,6 +54,7 @@
 "already on the server" = "al op de server";
 "Already there" = "Al aanwezig";
 "also from before a file was renamed|git" = "ook van vóór het hernoemen";
+"Also rename: {0}" = "Ook hernoemen: {0}";
 "always with a commit of its own|git" = "altijd met een eigen commit";
 "An update is being installed. Try again after the restart." = "Er wordt een update geïnstalleerd. Probeer het opnieuw na de herstart.";
 "and {0} more" = "en nog {0}";
@@ -68,6 +71,7 @@
 "Appearance" = "Weergave";
 "Archive and Encryption" = "Archief en versleuteling";
 "Arriving" = "Inkomend";
+"Artist" = "Artiest";
 "As on the phone" = "Zoals op de telefoon";
 "as one change that is not recorded yet|git" = "als één nog niet vastgelegde wijziging";
 "As {0}. It stays on this computer until you push it." = "Als {0}. Blijft op deze computer tot je het verstuurt.";
@@ -110,6 +114,7 @@
 "Camera" = "Camera";
 "Camera make" = "Cameramerk";
 "Camera model" = "Cameramodel";
+"Camera or phone" = "Camera of telefoon";
 "Cancel" = "Annuleer";
 "Cancel transfer and quit" = "Annuleer overdracht en stop";
 "Cancelled" = "Geannuleerd";
@@ -215,7 +220,9 @@
 "Continue" = "Ga door";
 "Continued at {0}" = "Hervat bij {0}";
 "copied" = "gekopieerd";
+"Copied" = "Gekopieerd";
 "copied and verified" = "gekopieerd en gecontroleerd";
+"Copied the original, with the place where it was taken. Without it: Share" = "Origineel gekopieerd, met de plaats van opname. Zonder plaats: Delen";
 "Copied to {0}: {1}" = "Gekopieerd naar {0}: {1}";
 "copied, stays on the phone: {0}" = "gekopieerd, blijft op de telefoon: {0}";
 "Copied." = "Gekopieerd.";
@@ -224,6 +231,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copied|files" = "Gekopieerd";
 "Copy" = "Kopieer";
+"Copy All ({0})" = "Alles kopiëren ({0})";
 "Copy and verify" = "Kopieer en controleer";
 "Copy first" = "Eerst kopiëren";
 "Copy Identifier" = "Kenmerk kopiëren";
@@ -267,6 +275,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "Geknipt: {0}. Plak met Ctrl+V.";
 "Dark" = "Donker";
 "Dark Ocean" = "Dark Ocean";
+"Data rate" = "Bitsnelheid";
 "Date taken" = "Opnamedatum";
 "Date, newest first" = "Datum, nieuwste eerst";
 "Date, oldest first" = "Datum, oudste eerst";
@@ -323,6 +332,7 @@
 "Deselect by pattern" = "Deselecteer op patroon";
 "Deselect by Pattern…" = "Deselecteer op patroon…";
 "Desktop" = "Bureaublad";
+"Details" = "Details";
 "Difference {0} of {1}" = "Verschil {0} van {1}";
 "Differences" = "Verschillen";
 "Differences: {0}" = "Verschillen: {0}";
@@ -398,6 +408,7 @@
 "Fewer" = "Minder";
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
+"Files" = "Bestanden";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
 "Files of This Version" = "Bestanden van deze versie";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Bestanden op een iPhone kunnen alleen op de iPhone zelf worden verwijderd. Vanuit Windows ziet het programma niet of iCloud-foto’s aanstaat, en dan zouden ze van al je apparaten verdwijnen.";
@@ -455,10 +466,12 @@
 "Format {0}" = "Maak {0} op";
 "Forward" = "Vooruit";
 "Found: {0}" = "Gevonden: {0}";
+"Frames" = "Beelden";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Vrije software: je mag het voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven onder dezelfde licentie. Zonder garantie.";
 "Free {0}" = "Vrij {0}";
 "freed {0}" = "{0} vrijgemaakt";
 "Frees {0}. The program asks once more before it deletes." = "Maakt {0} vrij. Het programma vraagt het nog een keer voordat het verwijdert.";
+"Frequency" = "Frequentie";
 "From a phone" = "Van een telefoon";
 "from all servers|git" = "van alle servers";
 "from another version|git" = "uit een andere versie";
@@ -468,6 +481,7 @@
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- en SFTP-servers";
 "FTP, FTPS and SFTP Sites…" = "FTP-, FTPS- en SFTP-servers…";
 "Full screen (F)" = "Volledig scherm (F)";
+"Genre" = "Genre";
 "get commits and take them over|git" = "commits ophalen en overnemen";
 "Get {0} from the Microsoft Store" = "Haal {0} uit de Microsoft Store";
 "Git" = "Git";
@@ -519,6 +533,7 @@
 "History|Git" = "Geschiedenis";
 "Holds something that looks like a key" = "Bevat iets dat op een sleutel lijkt";
 "Home" = "Thuismap";
+"Ideas:" = "Ideeën:";
 "Identifier, Branch or Tag" = "Kenmerk, branch of tag";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Als de telefoon zijn foto’s synchroniseert, bijvoorbeeld met OneDrive, kunnen ze ook daar verdwijnen. De kopie op de schijf blijft.";
 "Ignore" = "Negeren";
@@ -562,9 +577,11 @@
 "Keep the File" = "Bestand houden";
 "Keyboard Shortcuts" = "Toetscombinaties";
 "Keys" = "Toetsen";
+"Keywords" = "Trefwoorden";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
+"Languages of the sound" = "Talen van het geluid";
 "Large file, {0}. GitHub takes up to 100 MB." = "Groot bestand, {0}. GitHub accepteert tot 100 MB.";
 "Large repository" = "Grote repository";
 "Larger subtitles" = "Grotere ondertitels";
@@ -578,6 +595,7 @@
 "Leave Out" = "Weglaten";
 "left out|Git" = "weggelaten";
 "Left panel" = "Linkerpaneel";
+"Length" = "Duur";
 "Lens" = "Lens";
 "less than a minute" = "minder dan een minuut";
 "letters" = "letters";
@@ -596,8 +614,10 @@
 "Link to a folder, skipped." = "Koppeling naar een map, overgeslagen.";
 "Links that were skipped: {0}" = "Overgeslagen koppelingen: {0}";
 "Links to files work only for GitHub." = "Koppelingen naar bestanden werken alleen voor GitHub.";
+"List of files (L)" = "Bestandslijst (L)";
 "list or change servers|git" = "servers tonen of wijzigen";
 "list, create or delete branches|git" = "branches tonen, maken of verwijderen";
+"Location" = "Locatie";
 "Log In to GitHub…" = "Aanmelden bij GitHub…";
 "Log In with a Browser" = "Aanmelden in de browser";
 "look at a version without a branch|git" = "een versie zonder branch bekijken";
@@ -633,7 +653,9 @@
 "missing on the other side" = "ontbreekt aan de andere kant";
 "Missing: {0}. Nothing was joined." = "Ontbreekt: {0}. Er is niets samengevoegd.";
 "Modified" = "Gewijzigd";
+"modified {0}" = "gewijzigd {0}";
 "Month" = "Maand";
+"More" = "Meer";
 "more working folders for one repository|git" = "meer werkmappen voor één repository";
 "More…" = "Meer…";
 "Move" = "Verplaats";
@@ -648,6 +670,7 @@
 "Move to Recycle Bin" = "Naar Prullenbak verplaatsen";
 "Move to Right Panel →" = "Verplaats naar rechterpaneel →";
 "Move to the Recycle Bin: {0}?" = "Naar de Prullenbak verplaatsen: {0}?";
+"Move to {0}" = "Verplaatsen naar {0}";
 "Move {0} onto It…" = "{0} erbovenop plaatsen…";
 "Move:" = "Verplaats:";
 "Moved onto {0}." = "Op {0} geplaatst.";
@@ -672,6 +695,7 @@
 "New Folder" = "Nieuwe map";
 "New folder" = "Nieuwe map";
 "New Folder…" = "Nieuwe map…";
+"New name" = "Nieuwe naam";
 "New Repository" = "Nieuwe repository";
 "New Tab" = "Nieuw tabblad";
 "New Tag…" = "Nieuwe tag…";
@@ -681,7 +705,11 @@
 "Next" = "Volgende";
 "Next Conflict" = "Volgend conflict";
 "Next difference" = "Volgend verschil";
+"Next file (N)" = "Volgend bestand (N)";
+"Next photo (N)" = "Volgende foto (N)";
 "Next Tab" = "Volgend tabblad";
+"Next track (N)" = "Volgend nummer (N)";
+"Next video (N)" = "Volgende video (N)";
 "Next:" = "Volgende:";
 "Next…" = "Volgende…";
 "No changes" = "Geen wijzigingen";
@@ -808,6 +836,7 @@
 "Plain FTP sends passwords unencrypted." = "Gewone FTP verstuurt wachtwoorden onversleuteld.";
 "Plain text" = "Platte tekst";
 "Play / pause (Space)" = "Speel af / pauzeer (spatie)";
+"Play the Next Track Afterwards" = "Daarna het volgende nummer afspelen";
 "Plug it straight into the computer. If it is charging and nothing happens here, the cable may not carry data. Try another one." = "Steek hem direct in de computer. Als de telefoon oplaadt en hier niets gebeurt, geeft de kabel misschien geen gegevens door. Probeer een andere.";
 "Port:" = "Poort:";
 "Position|playback" = "Positie";
@@ -819,7 +848,11 @@
 "Press Space to see what is inside." = "Druk op Spatie om de inhoud te zien.";
 "Previous" = "Vorige";
 "Previous difference" = "Vorig verschil";
+"Previous file (B)" = "Vorig bestand (B)";
+"Previous photo (B)" = "Vorige foto (B)";
 "Previous Tab" = "Vorig tabblad";
+"Previous track (B)" = "Vorig nummer (B)";
+"Previous video (B)" = "Vorige video (B)";
 "Previous:" = "Vorige:";
 "Probably files with a conflict: {0}" = "Waarschijnlijk bestanden met conflict: {0}";
 "Programs of this repository" = "Programma’s van deze repository";
@@ -843,6 +876,7 @@
 "put changes aside for later|git" = "wijzigingen opzijzetten";
 "Put in Order" = "Ordenen";
 "Put Unsent Commits in Order" = "Niet-verzonden commits ordenen";
+"Quality" = "Kwaliteit";
 "Quick Look" = "Snelle weergave";
 "Quit" = "Stop";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
@@ -854,6 +888,8 @@
 "Receiving…" = "Ontvangen…";
 "Recent Descriptions" = "Recente beschrijvingen";
 "record the chosen changes|git" = "gekozen wijzigingen vastleggen";
+"Recorded" = "Opgenomen";
+"recorded {0}" = "opgenomen {0}";
 "Red" = "Rood";
 "Redo" = "Opnieuw";
 "Red|icons" = "Rood";
@@ -871,10 +907,12 @@
 "Remove spaces at the ends of lines" = "Verwijder spaties aan regeleinden";
 "Remove This Folder from Bookmarks" = "Verwijder deze map uit bladwijzers";
 "Rename" = "Hernoem";
+"Rename (F2)" = "Hernoemen (F2)";
 "rename a branch|git" = "een branch hernoemen";
 "Rename many files" = "Hernoem veel bestanden";
 "Rename Many Files…" = "Hernoem veel bestanden…";
 "rename or move a file|git" = "een bestand hernoemen of verplaatsen";
+"Renamed." = "Hernoemd.";
 "Renamed: {0}" = "Hernoemd: {0}";
 "renamed|Git" = "hernoemd";
 "Rename|many" = "Hernoem";
@@ -921,12 +959,14 @@
 "Same text with other line ends: {0}" = "Zelfde tekst met andere regeleinden: {0}";
 "Samurai" = "Samoerai";
 "Save" = "Bewaar";
+"Save and Next" = "Opslaan en volgende";
 "Save anyway" = "Bewaar toch";
 "Save as UTF-8" = "Bewaar als UTF-8";
 "Save as…" = "Opslaan als…";
 "Save Changes as a Patch…" = "Wijzigingen als patch opslaan…";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
 "Save This Version As…" = "Deze versie opslaan als…";
+"saved in the file" = "opgeslagen in het bestand";
 "Saved on the phone: {0}" = "Opgeslagen op de telefoon: {0}";
 "Saved on the server: {0}" = "Op de server bewaard: {0}";
 "Saved: {0}" = "Bewaard: {0}";
@@ -959,6 +999,7 @@
 "Selected: {0}" = "Geselecteerd: {0}";
 "Selected: {0} of {1}" = "Gekozen: {0} van {1}";
 "Send" = "Versturen";
+"Send by E-mail…" = "Versturen per e-mail…";
 "send commits to the server|git" = "commits naar de server verzenden";
 "Sending…" = "Versturen…";
 "Sepia" = "Sepia";
@@ -968,8 +1009,12 @@
 "Servers" = "Servers";
 "Servers of this kind do not tell exact dates." = "Dit soort servers geeft geen exacte datums.";
 "Settings…" = "Instellingen…";
+"Share (S)" = "Delen (S)";
+"Share…" = "Delen…";
 "Should these files really be committed? After a push, others can see them." = "Deze bestanden echt vastleggen? Na het verzenden kunnen anderen ze zien.";
+"Show" = "Tonen";
 "show a commit or a file in a version|git" = "een commit of een bestand in een versie tonen";
+"Show All" = "Alles tonen";
 "Show All ({0})" = "Alles tonen ({0})";
 "Show Command Line" = "Toon opdrachtregel";
 "Show Details" = "Details tonen";
@@ -1020,6 +1065,7 @@
 "Sort from A to Z" = "Sorteer van A tot Z";
 "Sort from Z to A" = "Sorteer van Z tot A";
 "Sort new folders by:" = "Sorteer nieuwe mappen op:";
+"Sound" = "Geluid";
 "Sound: {0}" = "Geluid: {0}";
 "Space freed on the phone" = "Komt vrij op de telefoon";
 "Spaces to tabs" = "Spaties naar tabs";
@@ -1043,6 +1089,7 @@
 "Subtitles 0.5 s later (H)" = "Ondertitels 0,5 s later (H)";
 "Subtitles and languages (C)" = "Ondertitels en talen (C)";
 "Subtitles from a file…" = "Ondertitels uit bestand…";
+"Subtitles inside" = "Ondertitels in het bestand";
 "Subtitles shifted by {0} s" = "Ondertiteling {0} s verschoven";
 "Suggestions" = "Suggesties";
 "Swap Panels" = "Verwissel panelen";
@@ -1065,6 +1112,7 @@
 "Take the Other" = "Andere nemen";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Haal het wachtwoord uit het adres. Git zou het in een leesbaar bestand bewaren en vraagt er zelf om.";
 "Taken" = "Gemaakt op";
+"taken {0}" = "gemaakt {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier";
 "Text" = "Tekst";
@@ -1131,6 +1179,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "De geïnstalleerde Git ({0}) is te oud. Versie 2.26 of nieuwer is nodig.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "De sleutel van de server {0} is niet dezelfde als eerst. Een andere computer doet zich misschien voor als deze server, of de eigenaar heeft de sleutel gewijzigd. Vraag het de eigenaar voordat je verbindt.";
 "The largest files:" = "De grootste bestanden:";
+"The last change was made outside of this window. Undo it in the panel." = "De laatste wijziging was buiten dit venster. Maak die ongedaan in het paneel.";
 "The last operation was interrupted." = "De laatste bewerking is onderbroken.";
 "The link is copied, but this version was not pushed yet." = "De koppeling is gekopieerd, maar deze versie is nog niet verstuurd.";
 "The link is copied." = "De koppeling is gekopieerd.";
@@ -1141,6 +1190,7 @@
 "The old file is on the server under the name {0}." = "Het oude bestand staat op de server onder de naam {0}.";
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Nu de oudste bestanden: {0}. De rest, {1}, kun je naar een andere schijf kopiëren.";
 "The Other Everywhere" = "Overal andere";
+"The other panel shows the same folder." = "Het andere paneel toont dezelfde map.";
 "The Other|side" = "Andere";
 "The panel “{0}” is folded to this strip." = "Het paneel ‘{0}’ is ingeklapt tot deze strook.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
@@ -1246,6 +1296,8 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Deze schijf heeft de indeling FAT32, waar ze niet op passen, dus blijven ze op de telefoon. Kies een schijf met exFAT of NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Dit bestand is intussen op de telefoon gewijzigd. Jouw versie ernaast opslaan?";
+"This file is being copied now." = "Dit bestand wordt nu gekopieerd.";
+"This file is no longer here." = "Dit bestand is hier niet meer.";
 "This file is only in the cloud. Open it to download it." = "Dit bestand staat alleen in de cloud. Open het om het te downloaden.";
 "This file is too large for colors." = "Dit bestand is te groot voor kleuren.";
 "This file is too large to be compared: {0}" = "Dit bestand is te groot om te vergelijken: {0}";
@@ -1292,6 +1344,7 @@
 "throw changes away|git" = "wijzigingen weggooien";
 "Tidy Up" = "Opruimen";
 "tidying up commits|undo" = "opruimen van commits";
+"Title" = "Titel";
 "To copy: {0}" = "Te kopiëren: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Kies “Bestandsoverdracht” in de melding over USB om hier ruimte op de telefoon vrij te maken.";
 "To pull: {0}" = "Op te halen: {0}";
@@ -1301,6 +1354,7 @@
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";
+"Track" = "Nummer";
 "Transfers" = "Overdrachten";
 "Trust" = "Vertrouwen";
 "Trust this certificate" = "Dit certificaat vertrouwen";
@@ -1308,6 +1362,7 @@
 "Try Again" = "Opnieuw proberen";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "type a command, for example status or log" = "typ een opdracht, bijvoorbeeld status of log";
+"Type a name." = "Typ een naam.";
 "Typing filters the list" = "Typen filtert de lijst";
 "Undo" = "Herstel";
 "undo a commit with a new one|git" = "een commit terugdraaien met een nieuwe";
@@ -1331,6 +1386,7 @@
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "Update gedownload. Het wordt geïnstalleerd zodra het kopiëren klaar is en vensters gesloten zijn.";
 "Upload: {0}" = "Upload: {0}";
 "UPPERCASE" = "HOOFDLETTERS";
+"Use: {0}" = "Gebruik: {0}";
 "User:" = "Gebruiker:";
 "Valid until" = "Geldig tot";
 "verified" = "gecontroleerd";
@@ -1338,6 +1394,7 @@
 "Verify .sha256 Manifest" = "Controleer lijst .sha256";
 "Verify the copies" = "Controleer de kopieën";
 "Verifying the copy" = "Kopie controleren";
+"Video codec" = "Videocodec";
 "Videos" = "Video’s";
 "Videos larger than 4 GB: {0}" = "Video’s groter dan 4 GB: {0}";
 "Videos only" = "Alleen video’s";
@@ -1430,6 +1487,7 @@
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} names change" = "Namen die veranderen: {0} van {1}";
 "{0} on {1}" = "{0} op {1}";
+"{0} per second" = "{0} per seconde";
 "{0} short" = "{0} te weinig";
 "{0} stays free on the disk." = "Er blijft {0} vrij op de schijf.";
 "{0}, files: {1}" = "{0}, bestanden: {1}";

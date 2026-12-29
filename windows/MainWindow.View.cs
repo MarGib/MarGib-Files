@@ -335,6 +335,7 @@ public partial class MainWindow
         _panelShare = Number("panelShare", 0.5, 0.05, 0.95);
         _previewWidth = Number("previewWidth", PreviewWidth, NarrowestPreview, 5000);
         _pictureShare = Number("pictureShare", -0.6, -0.95, 0.95);
+        (PreviewOptions.PhotoList, PreviewOptions.FilmList, PreviewOptions.MusicList, PreviewOptions.PlayNext) = (Flag("photoList", true), Flag("filmList", true), Flag("musicList", true), Flag("playNext", false));
         _foldHints = (int)Number("foldHints", 0, 0, FoldHints);
         _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
         _showPreviewPane = Flag("preview", StartValues.Preview);
@@ -403,7 +404,8 @@ public partial class MainWindow
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"active={(_leftActive ? "left" : "right")}",
-            $"foldedPanel={_folded switch { true => "left", false => "right", _ => "" }}", $"foldHints={_foldHints}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
+            $"foldedPanel={_folded switch { true => "left", false => "right", _ => "" }}", $"foldHints={_foldHints}",
+            $"photoList={Flag(PreviewOptions.PhotoList)}", $"filmList={Flag(PreviewOptions.FilmList)}", $"musicList={Flag(PreviewOptions.MusicList)}", $"playNext={Flag(PreviewOptions.PlayNext)}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
             $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "toolbarOrder=" + string.Join(",", _toolbarOrder),

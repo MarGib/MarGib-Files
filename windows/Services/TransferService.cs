@@ -18,6 +18,10 @@ namespace MarGibFiles.Services;
 public static class TransferService
 {
     public static ObservableCollection<TransferJob> Jobs { get; } = new();
+
+    /// <summary>Whether a copy or a move that has not ended works on this file.</summary>
+    public static bool Uses(string path) => Jobs.Any(j => !j.IsDone && !j.IsFailed && j.Sources.Contains(path, StringComparer.OrdinalIgnoreCase));
+
     public static double SpeedLimitMbps { get; set; } = 0; // 0 = unlimited
 
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> DriveLocks = new(StringComparer.OrdinalIgnoreCase);
@@ -85,7 +89,7 @@ public static class TransferService
             : Bare(T("Copy:"));
         string what = sources.Count == 1 ? Path.GetFileName(sources[0].Path) : sources.Count.ToString();
         string where = Path.GetFileName(destFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : destFolder;
-        var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}" };
+        var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}", Sources = sources.ConvertAll(s => s.Path) };
         onJobAdded(job);
 
         // Its own thread: the request to stay awake belongs to a thread, and a long copy should not hold one of the pool
@@ -163,6 +167,7 @@ public static class TransferService
 
             if (_isMove) _entered.ForEach(RemoveEmptyFolders);
             if (_undo.Steps.Count > 0) HistoryService.Record(_undo);
+            _job.UndoId = _undo.Id;
 
             _job.Percent = 100;
             string count = $"{_filesDone}/{_files} • {FileEntryItem.FormatBytes(_done)}";

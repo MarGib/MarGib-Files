@@ -8,6 +8,7 @@
 "a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
 "A file that belongs to it has no verified copy." = "Файл, який до нього належить, не має перевіреної копії.";
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
+"A file with this name is already here." = "Файл із такою назвою вже є тут.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A gallery with a cloud" = "Галерея з хмарою";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Назва не може містити \\ / : * ? \" < > | або закінчуватися крапкою.";
@@ -32,6 +33,7 @@
 "After the author of the last commit in the branch" = "За автором останнього коміту в гілці";
 "After|versions" = "Після";
 "Agree only when you know where this folder comes from." = "Погоджуйтеся, лише якщо знаєте, звідки ця папка.";
+"Album" = "Альбом";
 "All Branches" = "Усі гілки";
 "All Branches…" = "Усі гілки…";
 "All changes ({0})" = "Усі зміни ({0})";
@@ -52,6 +54,7 @@
 "already on the server" = "уже на сервері";
 "Already there" = "Уже є";
 "also from before a file was renamed|git" = "також до перейменування файлу";
+"Also rename: {0}" = "Перейменувати також: {0}";
 "always with a commit of its own|git" = "завжди з окремим комітом";
 "An update is being installed. Try again after the restart." = "Встановлюється оновлення. Спробуйте після перезапуску.";
 "and {0} more" = "і ще {0}";
@@ -68,6 +71,7 @@
 "Appearance" = "Оформлення";
 "Archive and Encryption" = "Архів і шифрування";
 "Arriving" = "Надходить";
+"Artist" = "Виконавець";
 "As on the phone" = "Як у телефоні";
 "as one change that is not recorded yet|git" = "як одна ще не зафіксована зміна";
 "As {0}. It stays on this computer until you push it." = "Як {0}. Лишається на цьому комп’ютері, доки не надішлете.";
@@ -110,6 +114,7 @@
 "Camera" = "Камера";
 "Camera make" = "Виробник камери";
 "Camera model" = "Модель камери";
+"Camera or phone" = "Камера або телефон";
 "Cancel" = "Скасувати";
 "Cancel transfer and quit" = "Скасувати передавання і завершити";
 "Cancelled" = "Скасовано";
@@ -215,7 +220,9 @@
 "Continue" = "Продовжити";
 "Continued at {0}" = "Продовжено з {0}";
 "copied" = "скопійована";
+"Copied" = "Скопійовано";
 "copied and verified" = "скопійовано й перевірено";
+"Copied the original, with the place where it was taken. Without it: Share" = "Скопійовано оригінал разом із місцем зйомки. Без місця: Поділитися";
 "Copied to {0}: {1}" = "Скопійовано до {0}: {1}";
 "copied, stays on the phone: {0}" = "скопійовано, залишається в телефоні: {0}";
 "Copied." = "Скопійовано.";
@@ -224,6 +231,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
 "Copied|files" = "Скопійовані";
 "Copy" = "Копіювати";
+"Copy All ({0})" = "Копіювати всі ({0})";
 "Copy and verify" = "Копіювати й перевірити";
 "Copy first" = "Спочатку скопіювати";
 "Copy Identifier" = "Копіювати ідентифікатор";
@@ -267,6 +275,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "Вирізано: {0}. Вставте через Ctrl+V.";
 "Dark" = "Темна";
 "Dark Ocean" = "Dark Ocean";
+"Data rate" = "Швидкість даних";
 "Date taken" = "Дата знімання";
 "Date, newest first" = "Дата, спочатку найновіші";
 "Date, oldest first" = "Дата, спершу найстаріші";
@@ -323,6 +332,7 @@
 "Deselect by pattern" = "Скасувати вибір за шаблоном";
 "Deselect by Pattern…" = "Скасувати вибір за шаблоном…";
 "Desktop" = "Робочий стіл";
+"Details" = "Подробиці";
 "Difference {0} of {1}" = "Відмінність {0} з {1}";
 "Differences" = "Відмінності";
 "Differences: {0}" = "Відмінності: {0}";
@@ -398,6 +408,7 @@
 "Fewer" = "Менше";
 "File" = "Файл";
 "File list" = "Список файлів";
+"Files" = "Файли";
 "Files are still being copied." = "Файли ще копіюються.";
 "Files of This Version" = "Файли цієї версії";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Файли з iPhone можна видалити лише в самому iPhone. З Windows програма не бачить, чи ввімкнено Фото iCloud, а тоді вони зникли б з усіх ваших пристроїв.";
@@ -455,10 +466,12 @@
 "Format {0}" = "Форматувати {0}";
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
+"Frames" = "Кадри";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
 "Free {0}" = "Вільно {0}";
 "freed {0}" = "звільнено {0}";
 "Frees {0}. The program asks once more before it deletes." = "Звільнить {0}. Перед видаленням програма запитає ще раз.";
+"Frequency" = "Частота";
 "From a phone" = "З телефона";
 "from all servers|git" = "з усіх серверів";
 "from another version|git" = "з іншої версії";
@@ -468,6 +481,7 @@
 "FTP, FTPS and SFTP sites" = "Сервери FTP, FTPS і SFTP";
 "FTP, FTPS and SFTP Sites…" = "Сервери FTP, FTPS і SFTP…";
 "Full screen (F)" = "На весь екран (F)";
+"Genre" = "Жанр";
 "get commits and take them over|git" = "отримати коміти й прийняти їх";
 "Get {0} from the Microsoft Store" = "Отримати {0} з Microsoft Store";
 "Git" = "Git";
@@ -519,6 +533,7 @@
 "History|Git" = "Історія";
 "Holds something that looks like a key" = "Містить щось схоже на ключ";
 "Home" = "Домівка";
+"Ideas:" = "Ідеї:";
 "Identifier, Branch or Tag" = "Ідентифікатор, гілка або мітка";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
 "Ignore" = "Ігнорувати";
@@ -562,9 +577,11 @@
 "Keep the File" = "Залишити файл";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
 "Keys" = "Клавіші";
+"Keywords" = "Ключові слова";
 "Kind" = "Тип";
 "Language" = "Мова";
 "Language:" = "Мова:";
+"Languages of the sound" = "Мови звуку";
 "Large file, {0}. GitHub takes up to 100 MB." = "Великий файл, {0}. GitHub приймає до 100 МБ.";
 "Large repository" = "Великий репозиторій";
 "Larger subtitles" = "Більші субтитри";
@@ -578,6 +595,7 @@
 "Leave Out" = "Пропустити";
 "left out|Git" = "пропущено";
 "Left panel" = "Ліва панель";
+"Length" = "Тривалість";
 "Lens" = "Об’єктив";
 "less than a minute" = "менше хвилини";
 "letters" = "літери";
@@ -596,8 +614,10 @@
 "Link to a folder, skipped." = "Посилання на папку, пропущено.";
 "Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "Links to files work only for GitHub." = "Посилання на файли працюють лише для GitHub.";
+"List of files (L)" = "Список файлів (L)";
 "list or change servers|git" = "показати або змінити сервери";
 "list, create or delete branches|git" = "показати, створити або видалити гілки";
+"Location" = "Місце";
 "Log In to GitHub…" = "Увійти до GitHub…";
 "Log In with a Browser" = "Увійти в браузері";
 "look at a version without a branch|git" = "переглянути версію без гілки";
@@ -633,7 +653,9 @@
 "missing on the other side" = "немає з іншого боку";
 "Missing: {0}. Nothing was joined." = "Бракує: {0}. Нічого не об’єднано.";
 "Modified" = "Змінено";
+"modified {0}" = "змінено {0}";
 "Month" = "Місяць";
+"More" = "Більше";
 "more working folders for one repository|git" = "кілька робочих папок для одного репозиторію";
 "More…" = "Більше…";
 "Move" = "Перемістити";
@@ -648,6 +670,7 @@
 "Move to Recycle Bin" = "Перемістити до Кошика";
 "Move to Right Panel →" = "Перемістити на праву панель →";
 "Move to the Recycle Bin: {0}?" = "Перемістити до Кошика: {0}?";
+"Move to {0}" = "Перемістити до {0}";
 "Move {0} onto It…" = "Перенести {0} на неї…";
 "Move:" = "Переміщення:";
 "Moved onto {0}." = "Перенесено на {0}.";
@@ -672,6 +695,7 @@
 "New Folder" = "Нова папка";
 "New folder" = "Нова папка";
 "New Folder…" = "Нова папка…";
+"New name" = "Нова назва";
 "New Repository" = "Новий репозиторій";
 "New Tab" = "Нова вкладка";
 "New Tag…" = "Нова мітка…";
@@ -681,7 +705,11 @@
 "Next" = "Наступне";
 "Next Conflict" = "Наступний конфлікт";
 "Next difference" = "Наступна відмінність";
+"Next file (N)" = "Наступний файл (N)";
+"Next photo (N)" = "Наступне фото (N)";
 "Next Tab" = "Наступна вкладка";
+"Next track (N)" = "Наступна композиція (N)";
+"Next video (N)" = "Наступне відео (N)";
 "Next:" = "Наступні:";
 "Next…" = "Далі…";
 "No changes" = "Без змін";
@@ -808,6 +836,7 @@
 "Plain FTP sends passwords unencrypted." = "Звичайний FTP надсилає паролі без шифрування.";
 "Plain text" = "Звичайний текст";
 "Play / pause (Space)" = "Відтворити / призупинити (пробіл)";
+"Play the Next Track Afterwards" = "Потім відтворювати наступну";
 "Plug it straight into the computer. If it is charging and nothing happens here, the cable may not carry data. Try another one." = "Під’єднайте його просто до комп’ютера. Якщо телефон заряджається, а тут нічого не відбувається, кабель, можливо, не передає даних. Спробуйте інший.";
 "Port:" = "Порт:";
 "Position|playback" = "Позиція";
@@ -819,7 +848,11 @@
 "Press Space to see what is inside." = "Натисніть Пробіл, щоб побачити вміст.";
 "Previous" = "Попереднє";
 "Previous difference" = "Попередня відмінність";
+"Previous file (B)" = "Попередній файл (B)";
+"Previous photo (B)" = "Попереднє фото (B)";
 "Previous Tab" = "Попередня вкладка";
+"Previous track (B)" = "Попередня композиція (B)";
+"Previous video (B)" = "Попереднє відео (B)";
 "Previous:" = "Попередні:";
 "Probably files with a conflict: {0}" = "Імовірно файлів з конфліктом: {0}";
 "Programs of this repository" = "Програми цього репозиторію";
@@ -843,6 +876,7 @@
 "put changes aside for later|git" = "відкласти зміни на потім";
 "Put in Order" = "Упорядкувати";
 "Put Unsent Commits in Order" = "Упорядкувати ненадіслані коміти";
+"Quality" = "Якість";
 "Quick Look" = "Швидкий перегляд";
 "Quit" = "Вийти";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
@@ -854,6 +888,8 @@
 "Receiving…" = "Отримання…";
 "Recent Descriptions" = "Останні описи";
 "record the chosen changes|git" = "зафіксувати вибрані зміни";
+"Recorded" = "Записано";
+"recorded {0}" = "записано {0}";
 "Red" = "Червоний";
 "Redo" = "Повторити дію";
 "Red|icons" = "Червоні";
@@ -871,10 +907,12 @@
 "Remove spaces at the ends of lines" = "Вилучити пробіли в кінцях рядків";
 "Remove This Folder from Bookmarks" = "Вилучити цю папку із закладок";
 "Rename" = "Назвати";
+"Rename (F2)" = "Перейменувати (F2)";
 "rename a branch|git" = "перейменувати гілку";
 "Rename many files" = "Перейменувати багато файлів";
 "Rename Many Files…" = "Перейменувати багато файлів…";
 "rename or move a file|git" = "перейменувати або перемістити файл";
+"Renamed." = "Перейменовано.";
 "Renamed: {0}" = "Перейменовано: {0}";
 "renamed|Git" = "перейменовано";
 "Rename|many" = "Перейменувати";
@@ -921,12 +959,14 @@
 "Same text with other line ends: {0}" = "Той самий текст з іншими кінцями рядків: {0}";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
+"Save and Next" = "Зберегти й далі";
 "Save anyway" = "Усе одно зберегти";
 "Save as UTF-8" = "Зберегти як UTF-8";
 "Save as…" = "Зберегти як…";
 "Save Changes as a Patch…" = "Зберегти зміни як латку…";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
 "Save This Version As…" = "Зберегти цю версію як…";
+"saved in the file" = "збережено у файлі";
 "Saved on the phone: {0}" = "Збережено на телефоні: {0}";
 "Saved on the server: {0}" = "Збережено на сервері: {0}";
 "Saved: {0}" = "Збережено: {0}";
@@ -959,6 +999,7 @@
 "Selected: {0}" = "Виділено: {0}";
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
 "Send" = "Надіслати";
+"Send by E-mail…" = "Надіслати поштою…";
 "send commits to the server|git" = "надіслати коміти на сервер";
 "Sending…" = "Надсилання…";
 "Sepia" = "Сепія";
@@ -968,8 +1009,12 @@
 "Servers" = "Сервери";
 "Servers of this kind do not tell exact dates." = "Сервери цього типу не повідомляють точних дат.";
 "Settings…" = "Параметри…";
+"Share (S)" = "Поділитися (S)";
+"Share…" = "Поділитися…";
 "Should these files really be committed? After a push, others can see them." = "Справді записати ці файли? Після надсилання їх побачать інші.";
+"Show" = "Показати";
 "show a commit or a file in a version|git" = "показати коміт або файл у певній версії";
+"Show All" = "Показати всі";
 "Show All ({0})" = "Показати все ({0})";
 "Show Command Line" = "Показати командний рядок";
 "Show Details" = "Показати подробиці";
@@ -1020,6 +1065,7 @@
 "Sort from A to Z" = "Сортувати від А до Я";
 "Sort from Z to A" = "Сортувати від Я до А";
 "Sort new folders by:" = "Сортувати нові папки за:";
+"Sound" = "Звук";
 "Sound: {0}" = "Звук: {0}";
 "Space freed on the phone" = "Звільниться в телефоні";
 "Spaces to tabs" = "Пробіли на табуляції";
@@ -1043,6 +1089,7 @@
 "Subtitles 0.5 s later (H)" = "Субтитри на 0,5 с пізніше (H)";
 "Subtitles and languages (C)" = "Субтитри й мови (C)";
 "Subtitles from a file…" = "Субтитри з файлу…";
+"Subtitles inside" = "Субтитри у файлі";
 "Subtitles shifted by {0} s" = "Субтитри зсунуто на {0} с";
 "Suggestions" = "Підказки";
 "Swap Panels" = "Поміняти панелі місцями";
@@ -1065,6 +1112,7 @@
 "Take the Other" = "Взяти інше";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Приберіть пароль з адреси. Git зберіг би його у файлі, який може прочитати будь-хто, і сам про нього запитає.";
 "Taken" = "Знято";
+"taken {0}" = "знято {0}";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
 "Text" = "Текст";
@@ -1131,6 +1179,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "Установлений Git ({0}) застарий. Потрібна версія 2.26 або новіша.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "Ключ сервера {0} не такий, як раніше. Інший комп’ютер може видавати себе за цей сервер, або власник змінив ключ. Запитайте власника, перш ніж з’єднуватися.";
 "The largest files:" = "Найбільші файли:";
+"The last change was made outside of this window. Undo it in the panel." = "Останню зміну зроблено поза цим вікном. Скасуйте її на панелі.";
 "The last operation was interrupted." = "Останню операцію було перервано.";
 "The link is copied, but this version was not pushed yet." = "Посилання скопійовано, але цю версію ще не надіслано.";
 "The link is copied." = "Посилання скопійовано.";
@@ -1141,6 +1190,7 @@
 "The old file is on the server under the name {0}." = "Старий файл є на сервері під назвою {0}.";
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Зараз найстаріші файли: {0}. Решту, {1}, можна скопіювати на інший диск.";
 "The Other Everywhere" = "Усюди інше";
+"The other panel shows the same folder." = "Друга панель показує ту саму папку.";
 "The Other|side" = "Інше";
 "The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
 "The passwords differ." = "Паролі відрізняються.";
@@ -1246,6 +1296,8 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Цей диск не має Кошика. Замінені файли неможливо повернути.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Цей диск має формат FAT32, у який вони не вміщуються, тож залишаться в телефоні. Виберіть диск з exFAT або NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Тим часом цей файл змінився на телефоні. Зберегти вашу версію поруч?";
+"This file is being copied now." = "Цей файл зараз копіюється.";
+"This file is no longer here." = "Цього файлу тут уже немає.";
 "This file is only in the cloud. Open it to download it." = "Цей файл лише в хмарі. Відкрийте його, щоб завантажити.";
 "This file is too large for colors." = "Цей файл завеликий для кольорів.";
 "This file is too large to be compared: {0}" = "Цей файл завеликий для порівняння: {0}";
@@ -1292,6 +1344,7 @@
 "throw changes away|git" = "відкинути зміни";
 "Tidy Up" = "Упорядкувати";
 "tidying up commits|undo" = "впорядкування комітів";
+"Title" = "Назва";
 "To copy: {0}" = "Скопіювати: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Щоб звільнити телефон тут, виберіть «Передавання файлів» у його повідомленні про USB.";
 "To pull: {0}" = "Отримати: {0}";
@@ -1301,6 +1354,7 @@
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";
+"Track" = "Номер";
 "Transfers" = "Передавання";
 "Trust" = "Довіряю";
 "Trust this certificate" = "Довіряти цьому сертифікату";
@@ -1308,6 +1362,7 @@
 "Try Again" = "Спробувати ще раз";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "type a command, for example status or log" = "введіть команду, наприклад status або log";
+"Type a name." = "Введіть назву.";
 "Typing filters the list" = "Введення фільтрує список";
 "Undo" = "Скасувати дію";
 "undo a commit with a new one|git" = "скасувати коміт новим";
@@ -1331,6 +1386,7 @@
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "Оновлення завантажено. Воно встановиться після завершення копіювання та закриття вікон.";
 "Upload: {0}" = "Надсилання: {0}";
 "UPPERCASE" = "ВЕЛИКІ ЛІТЕРИ";
+"Use: {0}" = "Використати: {0}";
 "User:" = "Користувач:";
 "Valid until" = "Дійсний до";
 "verified" = "перевірена";
@@ -1338,6 +1394,7 @@
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
 "Verify the copies" = "Перевірити копії";
 "Verifying the copy" = "Перевірка копії";
+"Video codec" = "Кодек відео";
 "Videos" = "Відео";
 "Videos larger than 4 GB: {0}" = "Відео, більші за 4 ГБ: {0}";
 "Videos only" = "Лише відео";
@@ -1430,6 +1487,7 @@
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
 "{0} on {1}" = "{0} на {1}";
+"{0} per second" = "{0} за секунду";
 "{0} short" = "Бракує {0}";
 "{0} stays free on the disk." = "На диску залишиться вільно {0}.";
 "{0}, files: {1}" = "{0}, файлів: {1}";

@@ -33,7 +33,7 @@ internal sealed class PlayerView : Grid, IDisposable
     private static SpectrumView.Kind _kind;
 
     private readonly Window _window;
-    private readonly string _path;
+    private string _path;
     private readonly bool _isAudio;
     private readonly Action _openElsewhere;
     private readonly Grid _stage = new();
@@ -42,7 +42,7 @@ internal sealed class PlayerView : Grid, IDisposable
     private readonly Slider _sound = new() { Maximum = 1, Width = 90, IsMoveToPointEnabled = true, Focusable = false, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _now = Ui.Text("0:00", size: 12), _length = Ui.Text("0:00", "TextSecondary", 12);
     private readonly TextBlock _words, _message;
-    private readonly Button _play, _mute, _speedButton, _again;
+    private readonly Button _play, _mute, _speedButton, _again, _previous, _next;
     private readonly DispatcherTimer _timer = new();
     private readonly DispatcherTimer _hide = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private readonly SpectrumView? _spectrum;
@@ -62,14 +62,15 @@ internal sealed class PlayerView : Grid, IDisposable
     private Popup? _still;
     private FilmFrames? _frames;
 
-    public PlayerView(Window window, string path, bool isAudio, Action openElsewhere)
+    /// <param name="deckPlace">Where the buttons are. Those of the file before stay there until this moment.</param>
+    /// <param name="turn">Goes to the next (true) or the previous file.</param>
+    public PlayerView(Window window, string path, bool isAudio, Action openElsewhere, Decorator deckPlace, Action<bool> turn)
     {
         _window = window;
         _path = path;
         _isAudio = isAudio;
         _openElsewhere = openElsewhere;
         RowDefinitions.Add(new RowDefinition());
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Children.Add(_stage);
         if (isAudio)
@@ -94,9 +95,14 @@ internal sealed class PlayerView : Grid, IDisposable
         _mute = MakeButton(SoundSign, T("Mute (M)"), () => Mute(!_isMuted));
         _speedButton = MakeButton("1×", T("Speed"), ShowSpeeds);
         var left = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+        _previous = MakeButton("\uE892", "", () => turn(false));
+        _next = MakeButton("\uE893", "", () => turn(true));
+        ShowTurns("", false, false);
+        left.Children.Add(_previous);
         left.Children.Add(MakeButton("−10", "←", () => Move(-10)));
         left.Children.Add(_play);
         left.Children.Add(MakeButton("+10", "→", () => Move(10)));
+        left.Children.Add(_next);
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         right.Children.Add(_speedButton);
         if (_spectrum != null)
@@ -115,7 +121,7 @@ internal sealed class PlayerView : Grid, IDisposable
             Button? words = null;
             words = MakeButton(SubtitleSign, T("Subtitles and languages (C)"), () => ShowSubtitleMenu(words!));
             right.Children.Add(words);
-            right.Children.Add(MakeButton(FullScreenSign, T("Full screen (F)"), () => FullScreen(!_isFullScreen)));
+            right.Children.Add(MakeButton(FullScreenSign, T("Full screen (F)"), () => FullScreenAsked?.Invoke(!_isFullScreen)));
         }
         right.Children.Add(_mute);
         right.Children.Add(_sound);
@@ -143,9 +149,7 @@ internal sealed class PlayerView : Grid, IDisposable
         _deck.VerticalAlignment = VerticalAlignment.Bottom;
         _deck.SetResourceReference(Border.BackgroundProperty, "BgCard");
         _deck.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
-        SetRow(_deck, 2);
-        SetZIndex(_deck, 1);
-        Children.Add(_deck);
+        deckPlace.Child = _deck;
 
         // Films of phones are usually HEVC, which only the second way plays
         string type = Path.GetExtension(path).ToLowerInvariant();
@@ -184,7 +188,7 @@ internal sealed class PlayerView : Grid, IDisposable
             _deck.Visibility = Visibility.Collapsed;
             _window.Cursor = System.Windows.Input.Cursors.None;
         };
-        _stage.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) FullScreen(!_isFullScreen); };
+        _stage.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2 && !_isAudio) FullScreenAsked?.Invoke(!_isFullScreen); };
         System.Windows.Point last = default;
         window.PreviewMouseMove += _onMouse = (_, e) =>
         {
@@ -195,8 +199,25 @@ internal sealed class PlayerView : Grid, IDisposable
         };
     }
 
-    /// <summary>The player takes the whole screen, or gives it back.</summary>
-    public event Action<bool>? FullScreenChanged;
+    /// <summary>The user wants the whole screen, or gives it back.</summary>
+    public event Action<bool>? FullScreenAsked;
+
+    /// <summary>It plays, or cannot.</summary>
+    public event Action? StateChanged;
+    public event Action? Ended;
+    public bool IsFailed => _isFailed;
+
+    /// <summary>The buttons can lie on the picture.</summary>
+    public bool AllowsOverlay => _media.AllowsOverlay;
+
+    /// <summary>The buttons to the files beside this one. An empty kind has none.</summary>
+    public void ShowTurns(string kind, bool canGoBack, bool canGoOn)
+    {
+        _previous.Visibility = _next.Visibility = kind.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        (_previous.IsEnabled, _next.IsEnabled) = (canGoBack, canGoOn);
+        PreviewBar.Tell(_previous, PreviewBar.TurnTitle(kind, false));
+        PreviewBar.Tell(_next, PreviewBar.TurnTitle(kind, true));
+    }
 
     private static string KindTitle => _kind switch { SpectrumView.Kind.Bars => T("Bars"), SpectrumView.Kind.Wave => T("Wave"), _ => T("Both|spectrum") };
 
@@ -223,7 +244,14 @@ internal sealed class PlayerView : Grid, IDisposable
     {
         IPlayback media = _isNative ? new NativePlayback(_path, _voice < 0 ? -1 : _tracks!.StreamOf(_voice), _tracks?.Voices.Count ?? 0) : new WpfPlayback(_path, isFilm: !_isAudio);
         media.Failed += reason => { if (media == _media) OnFailed(reason); }; // one that is closed may still complain
-        media.Ended += () => { _isPlaying = false; ShowPlaying(); ShowDeck(); };
+        media.Ended += () =>
+        {
+            if (media != _media) return;
+            _isPlaying = false;
+            ShowPlaying();
+            ShowDeck();
+            Ended?.Invoke();
+        };
         if (_isAudio) media.View.Visibility = Visibility.Hidden;
         _stage.Children.Insert(0, media.View);
         media.Volume = _volume;
@@ -256,6 +284,7 @@ internal sealed class PlayerView : Grid, IDisposable
             _isPlaying = true;
             _media = Open();
             ShowPlaying();
+            StateChanged?.Invoke();
         });
         _stage.Children.Add(place);
     }
@@ -302,6 +331,7 @@ internal sealed class PlayerView : Grid, IDisposable
         Background = null;
         _stage.Children.Clear();
         _stage.Children.Add(note);
+        StateChanged?.Invoke();
     }
 
     private void Tick()
@@ -334,6 +364,7 @@ internal sealed class PlayerView : Grid, IDisposable
                 _isShowing = false;
                 _now.Text = Clock(now);
             }
+            if (now > 0 && _stage.Background != null && _place > 0) _stage.Background = null;
             if (now > _returnTo + 2) _losses = 0;
             if (now > 0) _place = now;
             _length.Text = Clock(duration);
@@ -345,6 +376,15 @@ internal sealed class PlayerView : Grid, IDisposable
     }
 
     private void ShowPlaying() => _play.Content = _isPlaying ? PauseSign : PlaySign;
+
+    /// <summary>The buttons, after a file that could not be played can be.</summary>
+    public void ShowDeckIn(Decorator place) => place.Child = _deck;
+
+    /// <summary>Plays, waits, or changes between them.</summary>
+    public void Play(bool? on)
+    {
+        if (on != _isPlaying) Toggle();
+    }
 
     private void Toggle()
     {
@@ -398,7 +438,7 @@ internal sealed class PlayerView : Grid, IDisposable
     }
 
     /// <summary>A short note between the buttons.</summary>
-    private void Say(string text)
+    public void Say(string text)
     {
         _message.Text = text;
         _again.Visibility = Visibility.Collapsed;
@@ -408,23 +448,53 @@ internal sealed class PlayerView : Grid, IDisposable
 
     // ── Full screen ──
 
-    public bool IsFullScreen => _isFullScreen;
-
-    public void FullScreen(bool on)
+    /// <summary>The window has the whole screen now, or not any more.</summary>
+    public void ShowFullScreen(bool on)
     {
-        if (_isAudio || on == _isFullScreen) return;
         _isFullScreen = on;
-        // It is so already when the film before this one was
-        if (_window.WindowStyle == WindowStyle.None != on)
-        {
-            _window.WindowState = WindowState.Normal;
-            _window.WindowStyle = on ? WindowStyle.None : WindowStyle.SingleBorderWindow;
-            _window.ResizeMode = on ? ResizeMode.NoResize : ResizeMode.CanResize;
-            if (on) _window.WindowState = WindowState.Maximized;
-        }
-        SetRow(_deck, on && _media.AllowsOverlay ? 0 : 2);
-        FullScreenChanged?.Invoke(on);
         ShowDeck();
+    }
+
+    // ── A new name while it plays ──
+
+    /// <summary>Lets go of the file, and keeps what is needed to go on: the place, the pause, the speed, the turn and the subtitles.</summary>
+    public void Release()
+    {
+        if (_isFailed) return;
+        (_returnTo, _isResumed) = (_media.Duration > TimeSpan.Zero ? _media.Position.TotalSeconds : _returnTo, false);
+        HideStill();
+        if (_media.AllowsOverlay && _stage.ActualWidth >= 1 && _stage.ActualHeight >= 1)
+        {
+            // The last picture stays on the screen
+            double dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            var still = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(_stage.ActualWidth * dip), (int)(_stage.ActualHeight * dip), 96 * dip, 96 * dip, PixelFormats.Pbgra32);
+            still.Render(_stage);
+            _stage.Background = new ImageBrush(still);
+        }
+        _stage.Children.Remove(_media.View);
+        _media.Dispose();
+        _media = new NoPlayback();
+    }
+
+    /// <summary>Goes on after <see cref="Release"/>, under the name that the file has now.</summary>
+    public void GoOn(string path)
+    {
+        _path = path;
+        if (_isFailed) return;
+        _media = Open();
+        if (!_media.Rotate(_angle)) _angle = 0;
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>The file has another name, and the player did not mind.</summary>
+    public string FilePath
+    {
+        set
+        {
+            _path = value;
+            HideStill();
+            _tracks?.Follow(value);
+        }
     }
 
     /// <summary>In full screen the buttons come back when the mouse moves, and leave again soon after.</summary>
@@ -516,7 +586,7 @@ internal sealed class PlayerView : Grid, IDisposable
         _isPlaying = true;
         ShowPlaying();
         if (!_media.Rotate(_angle)) _angle = 0;
-        SetRow(_deck, _isFullScreen && _media.AllowsOverlay ? 0 : 2);
+        StateChanged?.Invoke();
     }
 
     private void Shift(double by)
@@ -585,7 +655,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     public void OnKey(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && _isFullScreen) { e.Handled = true; FullScreen(false); return; }
+        if (e.Key == Key.Escape && _isFullScreen) { e.Handled = true; FullScreenAsked?.Invoke(false); return; }
         if (_isFailed || (Keyboard.Modifiers & ~ModifierKeys.Shift) != 0) return;
         bool shift = Keyboard.Modifiers == ModifierKeys.Shift;
         double duration = _media.Duration.TotalSeconds;
@@ -611,7 +681,7 @@ internal sealed class PlayerView : Grid, IDisposable
             case Key.Down: ChangeVolume(-0.05); break;
             case Key.M: Mute(!_isMuted); break;
             case Key.R when !_isAudio: Rotate(shift ? 270 : 90); break;
-            case Key.F when !_isAudio: FullScreen(!_isFullScreen); break;
+            case Key.F when !_isAudio: FullScreenAsked?.Invoke(!_isFullScreen); break;
             case Key.G when !_isAudio: Shift(-0.5); break;
             case Key.H when !_isAudio: Shift(0.5); break;
             case Key.C when !_isAudio: ShowDeck(); ShowSubtitleMenu(_play); break;
@@ -632,5 +702,7 @@ internal sealed class PlayerView : Grid, IDisposable
         double duration = _media.Duration.TotalSeconds;
         if (duration > 0) PlaybackPositions.Set(_path, _media.Position.TotalSeconds, duration);
         _media.Dispose();
+        // The buttons stay on the screen until the next file has its own
+        (_media, _isFailed) = (new NoPlayback(), true);
     }
 }

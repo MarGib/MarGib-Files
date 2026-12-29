@@ -205,6 +205,13 @@ public static class FileSystemService
 
     private static readonly ConcurrentDictionary<string, bool> FastDriveCache = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Not in the network, and not a disk that only pretends to be one, behind which there is a cloud.</summary>
+    public static bool IsOnOwnDisk(string path)
+    {
+        try { return !SafeCopy.IsFar(path) && new DriveInfo(Path.GetPathRoot(path)!).VolumeLabel.IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) < 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
     public static bool IsFastLocalDrive(string path)
     {
         try

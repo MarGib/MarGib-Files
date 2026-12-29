@@ -225,6 +225,22 @@ internal static class PlaybackPositions
         bool keep = seconds > 20 && seconds < duration - 20;
         if (!keep && before == 0) return;
         if (keep) lines.Insert(0, key + seconds.ToString("0.0", CultureInfo.InvariantCulture));
+        Write(lines);
+    }
+
+    /// <summary>The file has another name now.</summary>
+    public static void Move(string from, string to)
+    {
+        string old = KeyOf(from) + "=", now = KeyOf(to) + "=";
+        var lines = Read();
+        int at = lines.FindIndex(l => l.StartsWith(old, StringComparison.Ordinal));
+        if (at < 0) return;
+        lines[at] = now + lines[at].Substring(old.Length);
+        Write(lines);
+    }
+
+    private static void Write(List<string> lines)
+    {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);

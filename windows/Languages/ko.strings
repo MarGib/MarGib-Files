@@ -8,6 +8,7 @@
 "a file on one side, a folder on the other" = "한쪽은 파일, 다른 쪽은 폴더";
 "A file that belongs to it has no verified copy." = "함께 속한 파일에 확인된 사본이 없습니다.";
 "A file with this name has appeared in the meantime." = "그사이에 같은 이름의 파일이 생겼습니다.";
+"A file with this name is already here." = "같은 이름의 파일이 이미 있습니다.";
 "A folder cannot be put inside itself." = "폴더를 자기 자신 안에 넣을 수 없습니다.";
 "A gallery with a cloud" = "클라우드가 있는 갤러리";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "이름에는 \\ / : * ? \" < > | 문자를 쓸 수 없으며 마침표로 끝날 수 없습니다.";
@@ -32,6 +33,7 @@
 "After the author of the last commit in the branch" = "브랜치의 마지막 커밋 작성자 기준";
 "After|versions" = "이후";
 "Agree only when you know where this folder comes from." = "이 폴더의 출처를 아는 경우에만 동의하세요.";
+"Album" = "앨범";
 "All Branches" = "모든 브랜치";
 "All Branches…" = "모든 브랜치…";
 "All changes ({0})" = "모든 변경 사항 ({0})";
@@ -52,6 +54,7 @@
 "already on the server" = "이미 서버에 있음";
 "Already there" = "이미 있음";
 "also from before a file was renamed|git" = "파일 이름을 바꾸기 전 것까지";
+"Also rename: {0}" = "함께 이름 변경: {0}";
 "always with a commit of its own|git" = "항상 별도 커밋으로";
 "An update is being installed. Try again after the restart." = "업데이트를 설치하는 중입니다. 다시 시작한 후 시도하세요.";
 "and {0} more" = "외 {0}개";
@@ -68,6 +71,7 @@
 "Appearance" = "모양";
 "Archive and Encryption" = "압축 및 암호화";
 "Arriving" = "복사할 파일";
+"Artist" = "아티스트";
 "As on the phone" = "휴대전화와 동일";
 "as one change that is not recorded yet|git" = "아직 커밋하지 않은 하나의 변경으로";
 "As {0}. It stays on this computer until you push it." = "{0}(으)로 커밋합니다. 푸시하기 전까지 이 컴퓨터에만 있습니다.";
@@ -110,6 +114,7 @@
 "Camera" = "카메라";
 "Camera make" = "카메라 제조사";
 "Camera model" = "카메라 모델";
+"Camera or phone" = "카메라 또는 휴대폰";
 "Cancel" = "취소";
 "Cancel transfer and quit" = "전송을 취소하고 종료";
 "Cancelled" = "취소됨";
@@ -215,7 +220,9 @@
 "Continue" = "계속";
 "Continued at {0}" = "{0}부터 이어서 재생";
 "copied" = "복사됨";
+"Copied" = "복사함";
 "copied and verified" = "복사 및 확인됨";
+"Copied the original, with the place where it was taken. Without it: Share" = "촬영 장소가 포함된 원본을 복사했습니다. 장소 없이: 공유";
 "Copied to {0}: {1}" = "{0}(으)로 복사함: {1}";
 "copied, stays on the phone: {0}" = "복사됨, 휴대전화에 남음: {0}";
 "Copied." = "복사했습니다.";
@@ -224,6 +231,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "복사함: {0}. Ctrl+V로 붙여넣으세요.";
 "Copied|files" = "복사됨";
 "Copy" = "복사";
+"Copy All ({0})" = "모두 복사({0})";
 "Copy and verify" = "복사하고 확인";
 "Copy first" = "먼저 복사";
 "Copy Identifier" = "식별자 복사";
@@ -267,6 +275,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "잘라냄: {0}. Ctrl+V로 붙여넣으세요.";
 "Dark" = "다크";
 "Dark Ocean" = "어두운 바다";
+"Data rate" = "비트 전송률";
 "Date taken" = "촬영 날짜";
 "Date, newest first" = "날짜, 최신순";
 "Date, oldest first" = "날짜, 오래된 순";
@@ -323,6 +332,7 @@
 "Deselect by pattern" = "패턴으로 선택 해제";
 "Deselect by Pattern…" = "패턴으로 선택 해제…";
 "Desktop" = "바탕 화면";
+"Details" = "세부사항";
 "Difference {0} of {1}" = "차이 {0}/{1}";
 "Differences" = "차이";
 "Differences: {0}" = "차이: {0}";
@@ -398,6 +408,7 @@
 "Fewer" = "접기";
 "File" = "파일";
 "File list" = "파일 목록";
+"Files" = "파일";
 "Files are still being copied." = "파일을 아직 복사하고 있습니다.";
 "Files of This Version" = "이 버전의 파일";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "iPhone의 파일은 iPhone에서만 삭제할 수 있습니다. Windows에서는 iCloud 사진이 켜져 있는지 알 수 없으며, 켜져 있으면 모든 기기에서 사라지게 됩니다.";
@@ -455,10 +466,12 @@
 "Format {0}" = "{0} 형식 정리";
 "Forward" = "앞으로";
 "Found: {0}" = "찾음: {0}";
+"Frames" = "프레임";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "자유 소프트웨어입니다. 어떤 목적으로든 사용하고, 코드를 살펴보고 수정하고, 같은 라이선스로 배포할 수 있습니다. 보증은 제공되지 않습니다.";
 "Free {0}" = "{0} 사용 가능";
 "freed {0}" = "{0} 확보됨";
 "Frees {0}. The program asks once more before it deletes." = "{0}이(가) 확보됩니다. 삭제하기 전에 한 번 더 묻습니다.";
+"Frequency" = "주파수";
 "From a phone" = "휴대전화에서";
 "from all servers|git" = "모든 서버에서";
 "from another version|git" = "다른 버전에서";
@@ -468,6 +481,7 @@
 "FTP, FTPS and SFTP sites" = "FTP, FTPS 및 SFTP 사이트";
 "FTP, FTPS and SFTP Sites…" = "FTP, FTPS 및 SFTP 사이트…";
 "Full screen (F)" = "전체 화면 (F)";
+"Genre" = "장르";
 "get commits and take them over|git" = "커밋을 받아서 합치기";
 "Get {0} from the Microsoft Store" = "Microsoft Store에서 {0} 받기";
 "Git" = "Git";
@@ -519,6 +533,7 @@
 "History|Git" = "기록";
 "Holds something that looks like a key" = "키처럼 보이는 내용이 있음";
 "Home" = "홈";
+"Ideas:" = "제안:";
 "Identifier, Branch or Tag" = "식별자, 브랜치 또는 태그";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "휴대전화가 OneDrive 등으로 사진을 동기화한다면 그곳에서도 사진이 사라질 수 있습니다. 디스크의 사본은 그대로 남습니다.";
 "Ignore" = "무시";
@@ -562,9 +577,11 @@
 "Keep the File" = "파일 유지";
 "Keyboard Shortcuts" = "키보드 단축키";
 "Keys" = "키";
+"Keywords" = "키워드";
 "Kind" = "종류";
 "Language" = "언어";
 "Language:" = "언어:";
+"Languages of the sound" = "음성 언어";
 "Large file, {0}. GitHub takes up to 100 MB." = "큰 파일, {0}. GitHub은 100MB까지 허용합니다.";
 "Large repository" = "큰 저장소";
 "Larger subtitles" = "자막 크게";
@@ -578,6 +595,7 @@
 "Leave Out" = "제외";
 "left out|Git" = "제외됨";
 "Left panel" = "왼쪽 패널";
+"Length" = "길이";
 "Lens" = "렌즈";
 "less than a minute" = "1분 미만";
 "letters" = "문자 키";
@@ -596,8 +614,10 @@
 "Link to a folder, skipped." = "폴더 링크이므로 건너뛰었습니다.";
 "Links that were skipped: {0}" = "건너뛴 링크: {0}";
 "Links to files work only for GitHub." = "파일 링크는 GitHub에서만 작동합니다.";
+"List of files (L)" = "파일 목록 (L)";
 "list or change servers|git" = "서버 보기 또는 변경";
 "list, create or delete branches|git" = "브랜치 보기, 만들기, 삭제";
+"Location" = "위치";
 "Log In to GitHub…" = "GitHub에 로그인…";
 "Log In with a Browser" = "브라우저로 로그인";
 "look at a version without a branch|git" = "브랜치 없이 버전 보기";
@@ -633,7 +653,9 @@
 "missing on the other side" = "다른 쪽에 없음";
 "Missing: {0}. Nothing was joined." = "누락됨: {0}. 아무것도 합치지 않았습니다.";
 "Modified" = "수정한 날짜";
+"modified {0}" = "수정 {0}";
 "Month" = "월";
+"More" = "더 보기";
 "more working folders for one repository|git" = "저장소 하나에 여러 작업 폴더";
 "More…" = "더 보기…";
 "Move" = "이동";
@@ -648,6 +670,7 @@
 "Move to Recycle Bin" = "휴지통으로 이동";
 "Move to Right Panel →" = "오른쪽 패널로 이동 →";
 "Move to the Recycle Bin: {0}?" = "휴지통으로 이동할까요: {0}?";
+"Move to {0}" = "{0}(으)로 이동";
 "Move {0} onto It…" = "{0}을(를) 이 위로 옮기기…";
 "Move:" = "이동:";
 "Moved onto {0}." = "{0} 위로 옮겼습니다.";
@@ -672,6 +695,7 @@
 "New Folder" = "새로운 폴더";
 "New folder" = "새로운 폴더";
 "New Folder…" = "새로운 폴더…";
+"New name" = "새 이름";
 "New Repository" = "새 저장소";
 "New Tab" = "새로운 탭";
 "New Tag…" = "새 태그…";
@@ -681,7 +705,11 @@
 "Next" = "다음";
 "Next Conflict" = "다음 충돌";
 "Next difference" = "다음 차이점";
+"Next file (N)" = "다음 파일 (N)";
+"Next photo (N)" = "다음 사진 (N)";
 "Next Tab" = "다음 탭";
+"Next track (N)" = "다음 곡 (N)";
+"Next video (N)" = "다음 동영상 (N)";
 "Next:" = "다음:";
 "Next…" = "다음…";
 "No changes" = "변경 사항 없음";
@@ -808,6 +836,7 @@
 "Plain FTP sends passwords unencrypted." = "일반 FTP는 암호를 암호화하지 않고 보냅니다.";
 "Plain text" = "일반 텍스트";
 "Play / pause (Space)" = "재생/일시 정지 (스페이스)";
+"Play the Next Track Afterwards" = "이어서 다음 곡 재생";
 "Plug it straight into the computer. If it is charging and nothing happens here, the cable may not carry data. Try another one." = "컴퓨터에 직접 연결하세요. 충전은 되는데 여기에 변화가 없다면 데이터를 전송하지 않는 케이블일 수 있습니다. 다른 케이블을 사용해 보세요.";
 "Port:" = "포트:";
 "Position|playback" = "위치";
@@ -819,7 +848,11 @@
 "Press Space to see what is inside." = "내용을 보려면 스페이스바를 누르세요.";
 "Previous" = "이전";
 "Previous difference" = "이전 차이";
+"Previous file (B)" = "이전 파일 (B)";
+"Previous photo (B)" = "이전 사진 (B)";
 "Previous Tab" = "이전 탭";
+"Previous track (B)" = "이전 곡 (B)";
+"Previous video (B)" = "이전 동영상 (B)";
 "Previous:" = "이전:";
 "Probably files with a conflict: {0}" = "충돌이 예상되는 파일: {0}";
 "Programs of this repository" = "이 저장소의 프로그램";
@@ -843,6 +876,7 @@
 "put changes aside for later|git" = "변경 사항을 나중을 위해 보관";
 "Put in Order" = "정리";
 "Put Unsent Commits in Order" = "보내지 않은 커밋 정리";
+"Quality" = "품질";
 "Quick Look" = "빠른 보기";
 "Quit" = "종료";
 "Quitting cancels the transfer. Files copied so far stay." = "종료하면 전송이 취소됩니다. 지금까지 복사한 파일은 남습니다.";
@@ -854,6 +888,8 @@
 "Receiving…" = "받는 중…";
 "Recent Descriptions" = "최근 설명";
 "record the chosen changes|git" = "고른 변경 사항 커밋";
+"Recorded" = "녹화 날짜";
+"recorded {0}" = "녹화 {0}";
 "Red" = "빨간색";
 "Redo" = "다시 실행";
 "Red|icons" = "빨간색";
@@ -871,10 +907,12 @@
 "Remove spaces at the ends of lines" = "행 끝의 공백 제거";
 "Remove This Folder from Bookmarks" = "이 폴더를 책갈피에서 제거";
 "Rename" = "이름 변경";
+"Rename (F2)" = "이름 변경 (F2)";
 "rename a branch|git" = "브랜치 이름 바꾸기";
 "Rename many files" = "여러 파일 이름 변경";
 "Rename Many Files…" = "여러 파일 이름 변경…";
 "rename or move a file|git" = "파일 이름 바꾸기 또는 옮기기";
+"Renamed." = "이름을 변경했습니다.";
 "Renamed: {0}" = "이름 변경함: {0}";
 "renamed|Git" = "이름 변경됨";
 "Rename|many" = "일괄 변경";
@@ -921,12 +959,14 @@
 "Same text with other line ends: {0}" = "줄 끝만 다른 같은 텍스트: {0}";
 "Samurai" = "사무라이";
 "Save" = "저장";
+"Save and Next" = "저장 후 다음";
 "Save anyway" = "그래도 저장";
 "Save as UTF-8" = "UTF-8로 저장";
 "Save as…" = "다른 이름으로 저장…";
 "Save Changes as a Patch…" = "변경 사항을 패치로 저장…";
 "Save changes to “{0}”?" = "“{0}”의 변경 사항을 저장하시겠습니까?";
 "Save This Version As…" = "이 버전을 다른 이름으로 저장…";
+"saved in the file" = "파일에 저장되어 있음";
 "Saved on the phone: {0}" = "휴대전화에 저장됨: {0}";
 "Saved on the server: {0}" = "서버에 저장됨: {0}";
 "Saved: {0}" = "저장함: {0}";
@@ -959,6 +999,7 @@
 "Selected: {0}" = "선택됨: {0}";
 "Selected: {0} of {1}" = "선택됨: {0}/{1}";
 "Send" = "보내기";
+"Send by E-mail…" = "이메일로 보내기…";
 "send commits to the server|git" = "커밋을 서버로 보내기";
 "Sending…" = "푸시하는 중…";
 "Sepia" = "세피아";
@@ -968,8 +1009,12 @@
 "Servers" = "서버";
 "Servers of this kind do not tell exact dates." = "이 종류의 서버는 정확한 날짜를 알려 주지 않습니다.";
 "Settings…" = "설정…";
+"Share (S)" = "공유(S)";
+"Share…" = "공유…";
 "Should these files really be committed? After a push, others can see them." = "이 파일들을 정말 커밋할까요? 푸시하면 다른 사람이 볼 수 있습니다.";
+"Show" = "보기";
 "show a commit or a file in a version|git" = "커밋이나 특정 버전의 파일 보기";
+"Show All" = "모두 보기";
 "Show All ({0})" = "모두 보기 ({0})";
 "Show Command Line" = "명령줄 보기";
 "Show Details" = "세부사항 보기";
@@ -1020,6 +1065,7 @@
 "Sort from A to Z" = "오름차순 정렬";
 "Sort from Z to A" = "내림차순 정렬";
 "Sort new folders by:" = "새 폴더 정렬 기준:";
+"Sound" = "소리";
 "Sound: {0}" = "소리: {0}";
 "Space freed on the phone" = "휴대전화에서 확보되는 공간";
 "Spaces to tabs" = "공백을 탭으로 변환";
@@ -1043,6 +1089,7 @@
 "Subtitles 0.5 s later (H)" = "자막 0.5초 느리게 (H)";
 "Subtitles and languages (C)" = "자막 및 언어 (C)";
 "Subtitles from a file…" = "파일에서 자막 불러오기…";
+"Subtitles inside" = "내장 자막";
 "Subtitles shifted by {0} s" = "자막을 {0}초 이동함";
 "Suggestions" = "제안";
 "Swap Panels" = "패널 바꾸기";
@@ -1065,6 +1112,7 @@
 "Take the Other" = "상대 것 사용";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "주소에서 암호를 빼세요. Git이 누구나 읽을 수 있는 파일에 저장하게 됩니다. 필요하면 Git이 직접 묻습니다.";
 "Taken" = "촬영일";
+"taken {0}" = "촬영 {0}";
 "Terminal" = "터미널";
 "Terminal Here" = "여기에서 터미널 열기";
 "Text" = "텍스트";
@@ -1131,6 +1179,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "설치된 Git({0})이 너무 오래되었습니다. 버전 2.26 이상이 필요합니다.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "서버 {0}의 키가 이전과 다릅니다. 다른 컴퓨터가 이 서버인 것처럼 가장하고 있거나 소유자가 키를 바꾼 것일 수 있습니다. 연결하기 전에 소유자에게 확인하세요.";
 "The largest files:" = "가장 큰 파일:";
+"The last change was made outside of this window. Undo it in the panel." = "마지막 변경은 이 창 밖에서 이루어졌습니다. 패널에서 실행 취소하세요.";
 "The last operation was interrupted." = "마지막 작업이 중단되었습니다.";
 "The link is copied, but this version was not pushed yet." = "링크를 복사했지만 이 버전은 아직 푸시되지 않았습니다.";
 "The link is copied." = "링크를 복사했습니다.";
@@ -1141,6 +1190,7 @@
 "The old file is on the server under the name {0}." = "이전 파일은 서버에 {0}(이)라는 이름으로 있습니다.";
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "지금은 가장 오래된 파일: {0}. 나머지 {1}은(는) 다른 디스크에 복사할 수 있습니다.";
 "The Other Everywhere" = "모두 상대 것";
+"The other panel shows the same folder." = "다른 패널이 같은 폴더를 표시하고 있습니다.";
 "The Other|side" = "상대 것";
 "The panel “{0}” is folded to this strip." = "‘{0}’ 패널이 이 띠로 접혀 있습니다.";
 "The passwords differ." = "암호가 서로 다릅니다.";
@@ -1246,6 +1296,8 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "이 디스크에는 휴지통이 없습니다. 바꾼 파일은 되돌릴 수 없습니다.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "이 디스크는 FAT32 형식이라 이 파일들을 저장할 수 없어 휴대전화에 남습니다. exFAT 또는 NTFS 디스크를 선택하세요.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "그사이 휴대전화에서 이 파일이 변경되었습니다. 내 버전을 그 옆에 저장할까요?";
+"This file is being copied now." = "이 파일은 지금 복사 중입니다.";
+"This file is no longer here." = "이 파일은 더 이상 여기에 없습니다.";
 "This file is only in the cloud. Open it to download it." = "이 파일은 클라우드에만 있습니다. 열면 다운로드됩니다.";
 "This file is too large for colors." = "이 파일은 너무 커서 색상을 표시할 수 없습니다.";
 "This file is too large to be compared: {0}" = "이 파일은 너무 커서 비교할 수 없습니다: {0}";
@@ -1292,6 +1344,7 @@
 "throw changes away|git" = "변경 사항 버리기";
 "Tidy Up" = "정리";
 "tidying up commits|undo" = "커밋 정리";
+"Title" = "제목";
 "To copy: {0}" = "복사할 파일: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "여기서 휴대전화의 공간을 확보하려면 USB 알림에서 “파일 전송”을 선택하세요.";
 "To pull: {0}" = "풀 대기: {0}";
@@ -1301,6 +1354,7 @@
 "Toolbar Icons" = "도구 막대 아이콘";
 "Toolbar icons:" = "도구 막대 아이콘:";
 "Tooltip delay:" = "도움말 풍선 지연 시간:";
+"Track" = "트랙 번호";
 "Transfers" = "전송";
 "Trust" = "신뢰";
 "Trust this certificate" = "이 인증서 신뢰";
@@ -1308,6 +1362,7 @@
 "Try again" = "다시 시도";
 "Two files would be named {0}." = "두 파일의 이름이 {0}(으)로 같아집니다.";
 "type a command, for example status or log" = "명령 입력(예: status, log)";
+"Type a name." = "이름을 입력하세요.";
 "Typing filters the list" = "입력하면 목록 필터링";
 "Undo" = "실행 취소";
 "undo a commit with a new one|git" = "새 커밋으로 커밋 취소";
@@ -1331,6 +1386,7 @@
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "업데이트를 다운로드했습니다. 복사가 끝나고 열린 창을 닫으면 설치됩니다.";
 "Upload: {0}" = "업로드: {0}";
 "UPPERCASE" = "대문자";
+"Use: {0}" = "사용: {0}";
 "User:" = "사용자:";
 "Valid until" = "만료일";
 "verified" = "확인됨";
@@ -1338,6 +1394,7 @@
 "Verify .sha256 Manifest" = ".sha256 체크섬 목록 검증";
 "Verify the copies" = "사본 확인";
 "Verifying the copy" = "사본 확인 중";
+"Video codec" = "비디오 코덱";
 "Videos" = "동영상";
 "Videos larger than 4 GB: {0}" = "4GB보다 큰 동영상: {0}";
 "Videos only" = "동영상만";
@@ -1430,6 +1487,7 @@
 "{0} of {1}" = "{0} / {1}";
 "{0} of {1} names change" = "이름 {1}개 중 {0}개가 바뀝니다";
 "{0} on {1}" = "{1}의 {0}";
+"{0} per second" = "초당 {0}";
 "{0} short" = "{0} 부족";
 "{0} stays free on the disk." = "디스크에 {0}이(가) 남습니다.";
 "{0}, files: {1}" = "{0}, 파일: {1}";

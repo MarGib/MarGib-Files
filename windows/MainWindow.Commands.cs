@@ -349,12 +349,14 @@ public partial class MainWindow
         return item;
     }
 
-    private MenuItem TagMenu()
+    private MenuItem TagMenu() => MakeTagMenu(SetTag);
+
+    internal static MenuItem MakeTagMenu(Action<string> choose)
     {
-        var menu = Group("tags", "Color tag");
+        var menu = new MenuItem { Header = T("Color tag"), Tag = "tags" };
         foreach (var (name, color) in new[] { ("Red", "#EF4444"), ("Orange", "#F59E0B"), ("Green", "#22C55E"), ("Blue", "#3B82F6"), ("Purple", "#A855F7") })
-            menu.Items.Add(Choice(T(name), () => false, () => SetTag(name), Symbols.Dot(Symbols.Stripes(color), 11)));
-        menu.Items.Add(Choice(T("None|tag"), () => false, () => SetTag(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
+            menu.Items.Add(Choice(T(name), () => false, () => choose(name), Symbols.Dot(Symbols.Stripes(color), 11)));
+        menu.Items.Add(Choice(T("None|tag"), () => false, () => choose(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
         return menu;
     }
 

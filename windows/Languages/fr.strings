@@ -8,6 +8,7 @@
 "a file on one side, a folder on the other" = "fichier d’un côté, dossier de l’autre";
 "A file that belongs to it has no verified copy." = "Un fichier qui va avec lui n’a pas de copie vérifiée.";
 "A file with this name has appeared in the meantime." = "Un fichier de ce nom est apparu entre-temps.";
+"A file with this name is already here." = "Un fichier de ce nom est déjà ici.";
 "A folder cannot be put inside itself." = "Un dossier ne peut pas être placé dans lui-même.";
 "A gallery with a cloud" = "Une galerie avec nuage";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Un nom ne peut pas contenir \\ / : * ? \" < > | ni finir par un point.";
@@ -32,6 +33,7 @@
 "After the author of the last commit in the branch" = "D’après l’auteur du dernier commit de la branche";
 "After|versions" = "Après";
 "Agree only when you know where this folder comes from." = "N’acceptez que si vous savez d’où vient ce dossier.";
+"Album" = "Album";
 "All Branches" = "Toutes les branches";
 "All Branches…" = "Toutes les branches…";
 "All changes ({0})" = "Tous les changements ({0})";
@@ -52,6 +54,7 @@
 "already on the server" = "déjà sur le serveur";
 "Already there" = "Déjà en place";
 "also from before a file was renamed|git" = "même avant le renommage du fichier";
+"Also rename: {0}" = "Renommer aussi : {0}";
 "always with a commit of its own|git" = "toujours avec un commit à part";
 "An update is being installed. Try again after the restart." = "Une mise à jour est en cours d’installation. Réessayez après le redémarrage.";
 "and {0} more" = "et {0} de plus";
@@ -68,6 +71,7 @@
 "Appearance" = "Apparence";
 "Archive and Encryption" = "Archives et chiffrement";
 "Arriving" = "Arrive";
+"Artist" = "Artiste";
 "As on the phone" = "Comme sur le téléphone";
 "as one change that is not recorded yet|git" = "comme une seule modification pas encore enregistrée";
 "As {0}. It stays on this computer until you push it." = "En tant que {0}. Reste sur cet ordinateur jusqu’à l’envoi.";
@@ -110,6 +114,7 @@
 "Camera" = "Appareil photo";
 "Camera make" = "Marque de l’appareil";
 "Camera model" = "Modèle de l’appareil";
+"Camera or phone" = "Appareil ou téléphone";
 "Cancel" = "Annuler";
 "Cancel transfer and quit" = "Annuler le transfert et quitter";
 "Cancelled" = "Annulé";
@@ -215,7 +220,9 @@
 "Continue" = "Continuer";
 "Continued at {0}" = "Reprise à {0}";
 "copied" = "copiée";
+"Copied" = "Copié";
 "copied and verified" = "copié et vérifié";
+"Copied the original, with the place where it was taken. Without it: Share" = "Original copié, avec le lieu de prise de vue. Sans le lieu : Partager";
 "Copied to {0}: {1}" = "Copié dans {0} : {1}";
 "copied, stays on the phone: {0}" = "copié, reste sur le téléphone : {0}";
 "Copied." = "Copié.";
@@ -224,6 +231,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Copié : {0}. Collez avec Ctrl+V.";
 "Copied|files" = "Copiés";
 "Copy" = "Copier";
+"Copy All ({0})" = "Tout copier ({0})";
 "Copy and verify" = "Copier et vérifier";
 "Copy first" = "Copier d’abord";
 "Copy Identifier" = "Copier l’identifiant";
@@ -267,6 +275,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "Coupé : {0}. Collez avec Ctrl+V.";
 "Dark" = "Sombre";
 "Dark Ocean" = "Océan sombre";
+"Data rate" = "Débit";
 "Date taken" = "Date de prise de vue";
 "Date, newest first" = "Date, plus récents d’abord";
 "Date, oldest first" = "Date, plus anciens d’abord";
@@ -323,6 +332,7 @@
 "Deselect by pattern" = "Désélectionner par motif";
 "Deselect by Pattern…" = "Désélectionner par motif…";
 "Desktop" = "Bureau";
+"Details" = "Détails";
 "Difference {0} of {1}" = "Différence {0} sur {1}";
 "Differences" = "Différences";
 "Differences: {0}" = "Différences : {0}";
@@ -398,6 +408,7 @@
 "Fewer" = "Moins";
 "File" = "Fichier";
 "File list" = "Liste des fichiers";
+"Files" = "Fichiers";
 "Files are still being copied." = "Des fichiers sont encore en cours de copie.";
 "Files of This Version" = "Fichiers de cette version";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Les fichiers d’un iPhone ne peuvent être supprimés que sur l’iPhone lui-même. Depuis Windows, le programme ne voit pas si Photos iCloud est activé, et ils disparaîtraient alors de tous vos appareils.";
@@ -455,10 +466,12 @@
 "Format {0}" = "Mettre en forme {0}";
 "Forward" = "Suivant";
 "Found: {0}" = "Trouvés : {0}";
+"Frames" = "Images";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Logiciel libre : vous pouvez l’utiliser à toute fin, consulter son code, le modifier et le transmettre sous la même licence. Sans garantie.";
 "Free {0}" = "Libre : {0}";
 "freed {0}" = "{0} libérés";
 "Frees {0}. The program asks once more before it deletes." = "Libère {0}. Le programme demande encore une fois avant de supprimer.";
+"Frequency" = "Fréquence";
 "From a phone" = "D’un téléphone";
 "from all servers|git" = "de tous les serveurs";
 "from another version|git" = "depuis une autre version";
@@ -468,6 +481,7 @@
 "FTP, FTPS and SFTP sites" = "Serveurs FTP, FTPS et SFTP";
 "FTP, FTPS and SFTP Sites…" = "Serveurs FTP, FTPS et SFTP…";
 "Full screen (F)" = "Plein écran (F)";
+"Genre" = "Genre";
 "get commits and take them over|git" = "récupérer des commits et les intégrer";
 "Get {0} from the Microsoft Store" = "Obtenir {0} dans le Microsoft Store";
 "Git" = "Git";
@@ -519,6 +533,7 @@
 "History|Git" = "Historique";
 "Holds something that looks like a key" = "Contient quelque chose qui ressemble à une clé";
 "Home" = "Départ";
+"Ideas:" = "Idées :";
 "Identifier, Branch or Tag" = "Identifiant, branche ou étiquette";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Si le téléphone synchronise ses photos, par exemple avec OneDrive, elles peuvent aussi y disparaître. La copie sur le disque reste.";
 "Ignore" = "Ignorer";
@@ -562,9 +577,11 @@
 "Keep the File" = "Garder le fichier";
 "Keyboard Shortcuts" = "Raccourcis clavier";
 "Keys" = "Touches";
+"Keywords" = "Mots-clés";
 "Kind" = "Type";
 "Language" = "Langue (Language)";
 "Language:" = "Langue :";
+"Languages of the sound" = "Langues du son";
 "Large file, {0}. GitHub takes up to 100 MB." = "Gros fichier, {0}. GitHub accepte jusqu’à 100 Mo.";
 "Large repository" = "Grand dépôt";
 "Larger subtitles" = "Sous-titres plus grands";
@@ -578,6 +595,7 @@
 "Leave Out" = "Écarter";
 "left out|Git" = "laissé de côté";
 "Left panel" = "Panneau gauche";
+"Length" = "Durée";
 "Lens" = "Objectif";
 "less than a minute" = "moins d’une minute";
 "letters" = "lettres";
@@ -596,8 +614,10 @@
 "Link to a folder, skipped." = "Lien vers un dossier, ignoré.";
 "Links that were skipped: {0}" = "Liens ignorés : {0}";
 "Links to files work only for GitHub." = "Les liens vers les fichiers ne marchent que pour GitHub.";
+"List of files (L)" = "Liste des fichiers (L)";
 "list or change servers|git" = "afficher ou modifier les serveurs";
 "list, create or delete branches|git" = "afficher, créer ou supprimer des branches";
+"Location" = "Lieu";
 "Log In to GitHub…" = "Se connecter à GitHub…";
 "Log In with a Browser" = "Se connecter dans le navigateur";
 "look at a version without a branch|git" = "voir une version sans branche";
@@ -633,7 +653,9 @@
 "missing on the other side" = "absent de l’autre côté";
 "Missing: {0}. Nothing was joined." = "Manquant : {0}. Rien n’a été assemblé.";
 "Modified" = "Modifié";
+"modified {0}" = "modifié le {0}";
 "Month" = "Mois";
+"More" = "Plus";
 "more working folders for one repository|git" = "plusieurs dossiers de travail pour un dépôt";
 "More…" = "Plus…";
 "Move" = "Déplacer";
@@ -648,6 +670,7 @@
 "Move to Recycle Bin" = "Placer dans la Corbeille";
 "Move to Right Panel →" = "Déplacer dans le panneau droit →";
 "Move to the Recycle Bin: {0}?" = "Mettre à la Corbeille : {0} ?";
+"Move to {0}" = "Déplacer vers {0}";
 "Move {0} onto It…" = "Déplacer {0} dessus…";
 "Move:" = "Déplacement :";
 "Moved onto {0}." = "Déplacé sur {0}.";
@@ -672,6 +695,7 @@
 "New Folder" = "Nouveau dossier";
 "New folder" = "Nouveau dossier";
 "New Folder…" = "Nouveau dossier…";
+"New name" = "Nouveau nom";
 "New Repository" = "Nouveau dépôt";
 "New Tab" = "Nouvel onglet";
 "New Tag…" = "Nouvelle étiquette…";
@@ -681,7 +705,11 @@
 "Next" = "Suivant";
 "Next Conflict" = "Conflit suivant";
 "Next difference" = "Différence suivante";
+"Next file (N)" = "Fichier suivant (N)";
+"Next photo (N)" = "Photo suivante (N)";
 "Next Tab" = "Onglet suivant";
+"Next track (N)" = "Morceau suivant (N)";
+"Next video (N)" = "Vidéo suivante (N)";
 "Next:" = "Suivant :";
 "Next…" = "Suivant…";
 "No changes" = "Aucune modification";
@@ -808,6 +836,7 @@
 "Plain FTP sends passwords unencrypted." = "Le FTP simple envoie les mots de passe en clair.";
 "Plain text" = "Texte brut";
 "Play / pause (Space)" = "Lecture / pause (Espace)";
+"Play the Next Track Afterwards" = "Lire ensuite le morceau suivant";
 "Plug it straight into the computer. If it is charging and nothing happens here, the cable may not carry data. Try another one." = "Branchez-le directement à l’ordinateur. Si le téléphone se charge et que rien ne se passe ici, le câble ne transmet peut-être pas de données. Essayez-en un autre.";
 "Port:" = "Port :";
 "Position|playback" = "Position";
@@ -819,7 +848,11 @@
 "Press Space to see what is inside." = "Appuyez sur Espace pour voir le contenu.";
 "Previous" = "Précédent";
 "Previous difference" = "Différence précédente";
+"Previous file (B)" = "Fichier précédent (B)";
+"Previous photo (B)" = "Photo précédente (B)";
 "Previous Tab" = "Onglet précédent";
+"Previous track (B)" = "Morceau précédent (B)";
+"Previous video (B)" = "Vidéo précédente (B)";
 "Previous:" = "Précédent :";
 "Probably files with a conflict: {0}" = "Fichiers probablement en conflit : {0}";
 "Programs of this repository" = "Programmes de ce dépôt";
@@ -843,6 +876,7 @@
 "put changes aside for later|git" = "mettre des modifications de côté";
 "Put in Order" = "Ranger";
 "Put Unsent Commits in Order" = "Ranger les commits non envoyés";
+"Quality" = "Qualité";
 "Quick Look" = "Coup d’œil";
 "Quit" = "Quitter";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitter annule le transfert. Les fichiers déjà copiés sont conservés.";
@@ -854,6 +888,8 @@
 "Receiving…" = "Réception…";
 "Recent Descriptions" = "Descriptions récentes";
 "record the chosen changes|git" = "enregistrer les modifications choisies";
+"Recorded" = "Enregistré";
+"recorded {0}" = "enregistré le {0}";
 "Red" = "Rouge";
 "Redo" = "Rétablir";
 "Red|icons" = "Rouge";
@@ -871,10 +907,12 @@
 "Remove spaces at the ends of lines" = "Supprimer les espaces en fin de ligne";
 "Remove This Folder from Bookmarks" = "Retirer ce dossier des signets";
 "Rename" = "Renommer";
+"Rename (F2)" = "Renommer (F2)";
 "rename a branch|git" = "renommer une branche";
 "Rename many files" = "Renommer plusieurs fichiers";
 "Rename Many Files…" = "Renommer plusieurs fichiers…";
 "rename or move a file|git" = "renommer ou déplacer un fichier";
+"Renamed." = "Renommé.";
 "Renamed: {0}" = "Renommés : {0}";
 "renamed|Git" = "renommé";
 "Rename|many" = "Renommer";
@@ -921,12 +959,14 @@
 "Same text with other line ends: {0}" = "Même texte avec d’autres fins de ligne : {0}";
 "Samurai" = "Samouraï";
 "Save" = "Enregistrer";
+"Save and Next" = "Enregistrer et suivant";
 "Save anyway" = "Enregistrer quand même";
 "Save as UTF-8" = "Enregistrer en UTF-8";
 "Save as…" = "Enregistrer sous…";
 "Save Changes as a Patch…" = "Enregistrer les modifications comme correctif…";
 "Save changes to “{0}”?" = "Enregistrer les modifications de « {0} » ?";
 "Save This Version As…" = "Enregistrer cette version sous…";
+"saved in the file" = "enregistré dans le fichier";
 "Saved on the phone: {0}" = "Enregistré sur le téléphone : {0}";
 "Saved on the server: {0}" = "Enregistré sur le serveur : {0}";
 "Saved: {0}" = "Enregistré : {0}";
@@ -959,6 +999,7 @@
 "Selected: {0}" = "Sélection : {0}";
 "Selected: {0} of {1}" = "Sélection : {0} sur {1}";
 "Send" = "Envoyer";
+"Send by E-mail…" = "Envoyer par e-mail…";
 "send commits to the server|git" = "envoyer des commits au serveur";
 "Sending…" = "Envoi…";
 "Sepia" = "Sépia";
@@ -968,8 +1009,12 @@
 "Servers" = "Serveurs";
 "Servers of this kind do not tell exact dates." = "Les serveurs de ce type ne donnent pas de dates exactes.";
 "Settings…" = "Réglages…";
+"Share (S)" = "Partager (S)";
+"Share…" = "Partager…";
 "Should these files really be committed? After a push, others can see them." = "Faut-il vraiment enregistrer ces fichiers ? Une fois envoyés, d’autres pourront les voir.";
+"Show" = "Afficher";
 "show a commit or a file in a version|git" = "montrer un commit ou un fichier dans une version";
+"Show All" = "Tout afficher";
 "Show All ({0})" = "Tout afficher ({0})";
 "Show Command Line" = "Afficher la ligne de commande";
 "Show Details" = "Afficher les détails";
@@ -1020,6 +1065,7 @@
 "Sort from A to Z" = "Trier de A à Z";
 "Sort from Z to A" = "Trier de Z à A";
 "Sort new folders by:" = "Trier les dossiers par :";
+"Sound" = "Son";
 "Sound: {0}" = "Son : {0}";
 "Space freed on the phone" = "Place libérée sur le téléphone";
 "Spaces to tabs" = "Espaces en tabulations";
@@ -1043,6 +1089,7 @@
 "Subtitles 0.5 s later (H)" = "Sous-titres 0,5 s plus tard (H)";
 "Subtitles and languages (C)" = "Sous-titres et langues (C)";
 "Subtitles from a file…" = "Sous-titres depuis un fichier…";
+"Subtitles inside" = "Sous-titres intégrés";
 "Subtitles shifted by {0} s" = "Sous-titres décalés de {0} s";
 "Suggestions" = "Suggestions";
 "Swap Panels" = "Échanger les panneaux";
@@ -1065,6 +1112,7 @@
 "Take the Other" = "Prendre l’autre";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Retirez le mot de passe de l’adresse. Git le garderait dans un fichier lisible par tous et le demande lui-même.";
 "Taken" = "Prise le";
+"taken {0}" = "prise le {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal ici";
 "Text" = "Texte";
@@ -1131,6 +1179,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "Le Git installé ({0}) est trop ancien. Il faut la version 2.26 ou plus récente.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "La clé du serveur {0} n’est plus la même. Un autre ordinateur se fait peut-être passer pour ce serveur, ou son propriétaire a changé la clé. Demandez-lui avant de vous connecter.";
 "The largest files:" = "Les plus gros fichiers :";
+"The last change was made outside of this window. Undo it in the panel." = "La dernière modification a été faite hors de cette fenêtre. Annule-la dans le panneau.";
 "The last operation was interrupted." = "La dernière opération a été interrompue.";
 "The link is copied, but this version was not pushed yet." = "Le lien est copié, mais cette version n’a pas encore été envoyée.";
 "The link is copied." = "Le lien est copié.";
@@ -1141,6 +1190,7 @@
 "The old file is on the server under the name {0}." = "L’ancien fichier se trouve sur le serveur sous le nom {0}.";
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Maintenant les fichiers les plus anciens : {0}. Le reste, {1}, pourra être copié sur un autre disque.";
 "The Other Everywhere" = "L’autre partout";
+"The other panel shows the same folder." = "L’autre panneau affiche le même dossier.";
 "The Other|side" = "L’autre";
 "The panel “{0}” is folded to this strip." = "Le panneau « {0} » est replié dans cette bande.";
 "The passwords differ." = "Les mots de passe sont différents.";
@@ -1246,6 +1296,8 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Ce disque n’a pas de Corbeille. Les fichiers remplacés ne peuvent pas être récupérés.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Ce disque est au format FAT32, qui ne peut pas les contenir : ils restent sur le téléphone. Choisissez un disque en exFAT ou NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Ce fichier a changé entre-temps sur le téléphone. Enregistrer votre version à côté ?";
+"This file is being copied now." = "Ce fichier est en cours de copie.";
+"This file is no longer here." = "Ce fichier n’est plus ici.";
 "This file is only in the cloud. Open it to download it." = "Ce fichier est uniquement dans le cloud. Ouvrez-le pour le télécharger.";
 "This file is too large for colors." = "Ce fichier est trop grand pour les couleurs.";
 "This file is too large to be compared: {0}" = "Ce fichier est trop gros pour être comparé : {0}";
@@ -1292,6 +1344,7 @@
 "throw changes away|git" = "abandonner les modifications";
 "Tidy Up" = "Mettre en ordre";
 "tidying up commits|undo" = "rangement des commits";
+"Title" = "Titre";
 "To copy: {0}" = "À copier : {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Pour libérer le téléphone ici, choisissez « Transfert de fichiers » dans sa notification USB.";
 "To pull: {0}" = "À récupérer : {0}";
@@ -1301,6 +1354,7 @@
 "Toolbar Icons" = "Icônes de la barre d’outils";
 "Toolbar icons:" = "Icônes de la barre d’outils :";
 "Tooltip delay:" = "Délai des bulles d’aide :";
+"Track" = "Numéro";
 "Transfers" = "Transferts";
 "Trust" = "Faire confiance";
 "Trust this certificate" = "Faire confiance à ce certificat";
@@ -1308,6 +1362,7 @@
 "Try Again" = "Réessayer";
 "Two files would be named {0}." = "Deux fichiers s’appelleraient {0}.";
 "type a command, for example status or log" = "tapez une commande, par exemple status ou log";
+"Type a name." = "Saisis un nom.";
 "Typing filters the list" = "La saisie filtre la liste";
 "Undo" = "Annuler l’action";
 "undo a commit with a new one|git" = "annuler un commit par un nouveau";
@@ -1331,6 +1386,7 @@
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "Mise à jour téléchargée. Elle sera installée après la fin des copies et la fermeture des fenêtres.";
 "Upload: {0}" = "Envoi : {0}";
 "UPPERCASE" = "MAJUSCULES";
+"Use: {0}" = "Utiliser : {0}";
 "User:" = "Utilisateur :";
 "Valid until" = "Valable jusqu’au";
 "verified" = "vérifiée";
@@ -1338,6 +1394,7 @@
 "Verify .sha256 Manifest" = "Vérifier une liste .sha256";
 "Verify the copies" = "Vérifier les copies";
 "Verifying the copy" = "Vérification de la copie";
+"Video codec" = "Codec vidéo";
 "Videos" = "Vidéos";
 "Videos larger than 4 GB: {0}" = "Vidéos de plus de 4 Go : {0}";
 "Videos only" = "Vidéos seules";
@@ -1430,6 +1487,7 @@
 "{0} of {1}" = "{0} sur {1}";
 "{0} of {1} names change" = "Noms modifiés : {0} sur {1}";
 "{0} on {1}" = "{0} sur {1}";
+"{0} per second" = "{0} par seconde";
 "{0} short" = "Il manque {0}";
 "{0} stays free on the disk." = "Il restera {0} de libre sur le disque.";
 "{0}, files: {1}" = "{0}, fichiers : {1}";
