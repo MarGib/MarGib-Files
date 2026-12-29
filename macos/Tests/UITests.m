@@ -1174,15 +1174,20 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
     }
     return self;
 }
-/// As a phone of three years looks. Nothing of it can be read.
+/// As an Android phone of three years looks on a Mac: photos and films from two folders. Nothing of it can be read.
 - (void)fill {
     now = MGPhoneReady;
     [list removeAllObjects];
-    const struct { const char *folder, *name; int count; int64_t size; } sorts[] = {
-        { "DCIM/Camera", "%lld.jpg", 6200, 4100000 }, { "DCIM/Camera", "%lld.mp4", 310, 390000000 }, { "DCIM/Screenshots", "Screenshot_%lld.png", 840, 900000 },
-        { "Android/media/com.whatsapp/WhatsApp Images", "IMG-%lld.jpg", 2100, 260000 }, { "Download", "scan-%lld.jpg", 47, 1700000 } };
-    for (int s = 0; s < 5; s++) for (int i = 0; i < sorts[s].count; i++)
-        [list addObject:[MGPhoto path:[@(sorts[s].folder) stringByAppendingFormat:[@"/" stringByAppendingString:@(sorts[s].name)], 1000000LL + i] size:sorts[s].size + i * 977 % 300000 date:1700000000 + (time_t)i * 80000000 / sorts[s].count]];
+    const struct { const char *folder, *name, *ending; int count; int64_t size; } sorts[] = {
+        { "DCIM/Camera", "", "jpg", 6200, 4100000 }, { "DCIM/Camera", "", "mp4", 310, 390000000 }, { "DCIM/Screenshots", "Screenshot_", "png", 840, 900000 },
+        { "Pictures/Messages", "IMG_", "jpg", 2100, 260000 }, { "Pictures/Scans", "Scan_", "jpg", 47, 1700000 } };
+    NSDateFormatter *stamp = [NSDateFormatter new];
+    stamp.dateFormat = @"yyyyMMdd_HHmmss";
+    for (int s = 0; s < 5; s++) for (int i = 0; i < sorts[s].count; i++) {
+        time_t date = 1700000000 + (time_t)(i + 1) * 80000000 / sorts[s].count - s * 7000;
+        NSString *name = [NSString stringWithFormat:@"%s/%s%@.%s", sorts[s].folder, sorts[s].name, [stamp stringFromDate:[NSDate dateWithTimeIntervalSince1970:date]], sorts[s].ending];
+        [list addObject:[MGPhoto path:name size:sorts[s].size + i * 977 % 300000 date:date]];
+    }
     list = list.mutableCopy;   // another list, as after another look
 }
 - (NSString *)identity { return @"demo"; }
@@ -1191,7 +1196,7 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
     for (MGPhoto *p in list) if ([p->path isEqualToString:path]) return @[p];
     return @[];
 }
-- (NSString *)name { return @"iPhone"; }
+- (NSString *)name { return @"Alex’s phone"; }
 - (MGPhoneState)state { return now; }
 - (NSArray *)photos { return list; }
 - (BOOL)usesCloud { return cloud; }
@@ -1382,12 +1387,12 @@ static void TestPhonePanel(void) {
     bar.opened(key, NO);
     UNTIL([app.left.path isEqualToString:key] && !app.left.items.count);
     NSView *hint = [app.left valueForKey:@"hint"];
-    CHECK(!hint.hidden && Find(hint, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue containsString:@"Connect the phone “iPhone”"]; }));
+    CHECK(!hint.hidden && Find(hint, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue containsString:@"Connect the phone “Alex’s phone”"]; }));
     phone->now = MGPhoneReady;
     changed();
     UNTIL(app.left.items.count == 2);
     CHECK(hint.hidden && [names() isEqual:(@[@"All photos and videos", @"DCIM"])] && phone->opened == 1);
-    CHECK([app.window.title isEqualToString:@"iPhone"] && [[[bar valueForKey:@"spots"] objectAtIndex:Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; }) ? ((NSTableView *)Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; })).selectedRow : 0] valueForKey:@"phone"] == phone);
+    CHECK([app.window.title isEqualToString:@"Alex’s phone"] && [[[bar valueForKey:@"spots"] objectAtIndex:Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; }) ? ((NSTableView *)Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; })).selectedRow : 0] valueForKey:@"phone"] == phone);
     CHECK([app.left.tabPaths containsObject:key]);
     [app.left up];
     Wait(0.1);
@@ -1533,7 +1538,7 @@ static void TestPhonePanel(void) {
     CHECK([[bar valueForKeyPath:@"spots.title"] containsObject:@"100APPLE"]);
     Send(@"toggleBookmark:");
     NSMenu *disks = [app disksMenuForPanel:app.left];
-    CHECK([disks.itemArray.lastObject.title isEqualToString:@"iPhone"] && disks.itemArray.lastObject.state && disks.itemArray[disks.numberOfItems - 2].separatorItem);
+    CHECK([disks.itemArray.lastObject.title isEqualToString:@"Alex’s phone"] && disks.itemArray.lastObject.state && disks.itemArray[disks.numberOfItems - 2].separatorItem);
     [app.left newTab:app.left.path];
     UNTIL(app.left.tabCount == 2 && app.left.items.count == 31);
     [app.left closeTab];
