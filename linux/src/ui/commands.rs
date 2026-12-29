@@ -8,6 +8,7 @@ use super::style::{self, ICON_STYLES, rgba};
 use gtk::gdk;
 use gtk::prelude::*;
 use margib_core::archives;
+use margib_core::disks::is_near;
 use margib_core::folder::By;
 use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
@@ -36,7 +37,13 @@ impl Command {
     pub fn run(&self, app: &Rc<App>) {
         match self.refusal(app) {
             Some(why) => app.toast(why),
-            None if self.can_run(app) => (self.run)(app),
+            None if self.can_run(app) => {
+                // “/” brings the selection back
+                if matches!(self.id, "copyToOther" | "moveToOther" | "pack" | "moveToTrash" | "deleteForever" | "rename" | "multiRename" | "selectAll" | "invertSelection") {
+                    app.keep_selection(app.active());
+                }
+                (self.run)(app)
+            }
             None => {}
         }
     }
@@ -54,7 +61,9 @@ impl Command {
             "syncFolders" | "toggleAutoSync" | "diffFiles" | "findDuplicates" => refuses(own, Wish::RealPath).or_else(|| refuses(other, Wish::RealPath)),
             "unpack" | "browseArchive" | "openOutside" | "toggleFlat" | "search" | "copy" | "copyPath" if app.archive_of(own).is_some() => None,
             "duplicate" | "pack" | "unpack" | "browseArchive" | "splitFile" | "joinFiles" | "encrypt" | "decrypt" | "metadata" | "exportList" | "checksums" | "createManifest"
-            | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" => refuses(own, Wish::RealPath),
+            | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" | "properties" => {
+                refuses(own, Wish::RealPath)
+            }
             "reopenTab" if !app.panel(own).has_closed_tab() => Some(t("No tab was closed yet.")),
             _ => None,
         }
@@ -73,6 +82,11 @@ impl Command {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "copyImage" => "copy",
+            "selectType" => "selectPattern",
+            "deselectType" => "deselectPattern",
+            "restoreSelection" => "undo",
+            "properties" => "metadata",
+            "renameOnly" => "rename",
             "openOutside" => "share",
             "browseArchive" => "openSelected",
             "gitInstall" => "gitWindow",
@@ -134,9 +148,11 @@ static COMMANDS: &[Command] = &[
     command("moveToOther", |_| "Move to Other Panel", "F6", |a| a.transfer(true)),
     // One name in its own window, many by one rule
     command("rename", |_| "Rename…", "F2", |a| if a.list().selected().len() > 1 { super::multirename::show(a) } else { a.rename() }),
+    command("renameOnly", |_| "Rename…", "Shift+F6", |a| a.rename()),
     command("duplicate", |_| "Duplicate", "Ctrl+D", |a| a.duplicate()),
-    command("pack", |_| "Pack…", "", |a| a.pack()),
-    command("unpack", |_| "Unpack", "", |a| a.unpack()),
+    // Ubuntu keeps Alt+F5 and Alt+F7 for its windows. The space hides them in menus, on other desktops they work
+    command("pack", |_| "Pack…", " Alt+F5", |a| a.pack()),
+    command("unpack", |_| "Unpack", "Alt+F9", |a| a.unpack()),
     command("browseArchive", |_| "Open Archive", "", |a| a.open_archive()),
     command("openOutside", |_| "Open in Another Program", "", |a| a.open_outside()),
     command("splitFile", |_| "Split File…", "", |a| a.split_file()),
@@ -149,6 +165,7 @@ static COMMANDS: &[Command] = &[
     command("createManifest", |_| "Create .sha256 Manifest", "", |a| a.create_sum_list()),
     command("verifyManifest", |_| "Verify .sha256 Manifest", "", |a| a.verify_sum_list()),
     command("revealInFinder", |_| "Show in Files", "", |a| a.reveal()),
+    command("properties", |_| "Properties", "Alt+Enter", |a| a.show_properties()).when(|a| is_near(&a.panel(a.active()).path())),
     command("moveToTrash", |_| "Move to Trash", "F8 Del", |a| a.delete(false)).list_only(),
     command("deleteForever", |_| "Delete Permanently…", "Shift+F8 Shift+Del", |a| a.delete(true)).list_only(),
     command("settings", |_| "Settings…", "Ctrl+,", super::settings::show),
@@ -170,6 +187,9 @@ static COMMANDS: &[Command] = &[
     command("selectPattern", |_| "Select by Pattern…", "", |a| a.select_by_pattern(true)),
     command("deselectPattern", |_| "Deselect by Pattern…", "", |a| a.select_by_pattern(false)),
     command("invertSelection", |_| "Invert Selection", "", |a| a.list().select_where(|_, _, was| !was)),
+    command("selectType", |_| "Select This Type", "Alt++", |a| a.select_type(true)).list_only(),
+    command("deselectType", |_| "Deselect This Type", "Alt+-", |a| a.select_type(false)).list_only(),
+    command("restoreSelection", |_| "Restore Selection", "/", |a| a.restore_selection()).list_only(),
     command("focusFilter", |_| "Filter|command", "Ctrl+F", |a| a.open_filter(a.active(), "")),
     // View
     command("togglePreview", |a| if a.options().preview { "Hide Preview" } else { "Show Preview" }, "Ctrl+Q", |a| a.change(|o| o.preview ^= true)),
@@ -225,8 +245,8 @@ static COMMANDS: &[Command] = &[
     command("nextTab", |_| "Next Tab", "Ctrl+Tab", |a| a.step_tab(true)),
     command("previousTab", |_| "Previous Tab", "Ctrl+Shift+Tab", |a| a.step_tab(false)),
     // Commands
-    command("search", |_| "Search Files…", "Ctrl+Shift+F", super::search::show),
-    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M", super::multirename::show),
+    command("search", |_| "Search Files…", "Ctrl+Shift+F Alt+F7", super::search::show),
+    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", super::multirename::show),
     command("comparePanels", |_| "Compare Panels", "Ctrl+K", |a| a.compare_panels()),
     command("syncFolders", |_| "Synchronize Folders…", "Ctrl+Shift+K", |a| a.synchronize(false)),
     command("toggleAutoSync", |_| "Check for Differences Every 60 s", "", |a| a.toggle_auto_sync()).on(App::is_checking),
@@ -296,6 +316,9 @@ pub fn show_keys(keys: &str) -> String {
 type Mods = gdk::ModifierType;
 
 fn parse_keys(keys: &str) -> Option<(gdk::Key, Mods)> {
+    if keys.is_empty() {
+        return None;
+    }
     let mut mods = Mods::empty();
     let mut key = None;
     for part in keys.split('+') {
@@ -311,6 +334,11 @@ fn parse_keys(keys: &str) -> Option<(gdk::Key, Mods)> {
             "↑" => key = Some(gdk::Key::Up),
             "," => key = Some(gdk::Key::comma),
             "=" => key = Some(gdk::Key::equal),
+            "-" => key = Some(gdk::Key::minus),
+            "/" => key = Some(gdk::Key::slash),
+            "Enter" => key = Some(gdk::Key::Return),
+            // What is left of "Alt++"
+            "" => key = Some(gdk::Key::plus),
             name if name.len() == 1 => key = gdk::Key::from_name(name.to_lowercase()),
             name => key = gdk::Key::from_name(name),
         }
@@ -325,6 +353,9 @@ pub fn plain_key(key: gdk::Key, code: u32) -> gdk::Key {
         gdk::Key::KP_Delete => gdk::Key::Delete,
         gdk::Key::KP_Enter => gdk::Key::Return,
         gdk::Key::KP_Insert => gdk::Key::Insert,
+        gdk::Key::KP_Add => gdk::Key::plus,
+        gdk::Key::KP_Subtract => gdk::Key::minus,
+        gdk::Key::KP_Divide => gdk::Key::slash,
         key => key.to_lower(),
     };
     // Letters with accents, where a French keyboard has digits
@@ -353,7 +384,9 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
     let mut add = |ids: &[&str]| list.extend(menu::entries(ids));
     match name {
         "File" => {
-            add(&["newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "rename", "duplicate"]);
+            add(&["newTab", "newFolder", "newFile", "-", "openSelected"]);
+            list.push(app.open_with_menu());
+            list.extend(menu::entries(&["quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "rename", "duplicate"]));
             list.push(tag_menu(app));
             list.push(Entry::Line);
             for (symbol, title, ids) in [
@@ -369,6 +402,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
                 "metadata",
                 "exportList",
                 "revealInFinder",
+                "properties",
                 "-",
                 "moveToTrash",
                 "deleteForever",
@@ -395,6 +429,9 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "selectPattern",
             "deselectPattern",
             "invertSelection",
+            "selectType",
+            "deselectType",
+            "restoreSelection",
             "-",
             "focusFilter",
         ]),
@@ -439,6 +476,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     }
     let left = side == 0;
     let mut list = menu::entries(&["openSelected"]);
+    list.push(app.open_with_menu());
     let (folder, name) = (app.list().folder(), app.list().current());
     let name = name.map(|i| &folder.items[i as usize]).filter(|i| !i.is_folder).map(|i| folder.raw_name(i));
     match name {
@@ -461,7 +499,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     if app.has_history() {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
     }
-    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash"]));
+    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash", "-", "properties"]));
     list
 }
 

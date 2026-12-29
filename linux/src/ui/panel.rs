@@ -13,7 +13,8 @@ use margib_core::archives::{is_archive_name, place as archives};
 use margib_core::connection::server_with;
 pub use margib_core::folder::Sort;
 use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents, kind_of};
-use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
+use margib_core::names::{display_name, folder_above, grouped, is_place, now, readable, size_text, space_text};
+use margib_core::patterns::Patterns;
 use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
@@ -37,7 +38,12 @@ pub struct Tab {
     forward: Vec<PathBuf>,
     /// How the folder was sorted and what was under the cursor when the program ended, until the tab is opened
     last: Option<(Sort, Option<OsString>)>,
+    /// What was selected before the last change of the whole selection
+    kept: Option<Selection>,
 }
+
+/// Numbers of the selected items, with the folder as it was then
+pub type Selection = (SharedFolder, Vec<u32>);
 
 impl Tab {
     fn new(path: PathBuf) -> Self {
@@ -513,6 +519,7 @@ impl App {
     fn list_event(self: &Rc<Self>, side: usize, event: Event) {
         match event {
             Event::Selection => self.show_selected(side),
+            Event::Clearing => self.keep_selection(side),
             Event::Focus => {
                 if self.active() != side {
                     self.activate(side, false);
@@ -554,6 +561,7 @@ impl App {
                 let before = std::mem::replace(&mut tab.path, path.to_path_buf());
                 tab.back.push(before);
                 tab.forward.clear();
+                tab.kept = None;
             }
         }
         self.open(side, cursor);
@@ -566,6 +574,7 @@ impl App {
             let tab = &mut state.tabs[n];
             let Some(path) = (if back { tab.back.pop() } else { tab.forward.pop() }) else { return };
             let before = std::mem::replace(&mut tab.path, path);
+            tab.kept = None;
             if back {
                 tab.forward.push(before.clone())
             } else {
@@ -989,9 +998,9 @@ impl App {
         let panel = self.panel(side);
         let s = panel.state.borrow();
         let text = panel.filter.text();
-        let pattern = Pattern::new(&text, true);
-        let is_filtered = !matches!(pattern, Pattern::Nothing) || panel.has_chip();
-        let fits = |item: &Item| item.is_parent || panel.passes_chips(item) && (matches!(pattern, Pattern::Nothing) || pattern.matches(&s.folder.name(item), item.size()));
+        let pattern = Patterns::filter(&text, now());
+        let is_filtered = !pattern.is_empty() || panel.has_chip();
+        let fits = |item: &Item| item.is_parent || panel.passes_chips(item) && pattern.fit(&s.folder.name(item), item);
         let rows: Vec<u32> = if is_filtered { s.order.iter().copied().filter(|i| fits(&s.folder.items[*i as usize])).collect() } else { s.order.clone() };
         let nothing = is_filtered && rows.iter().all(|i| s.folder.items[*i as usize].is_parent) && !s.folder.is_empty();
         let message = if nothing { t("Nothing matches the filter.") } else { &s.message };
@@ -1335,6 +1344,13 @@ impl App {
         });
         over.connect_leave(move |_| held.set(held.get() + 1));
         tab.add_controller(over);
+    }
+
+    /// Puts a selection away for the tab and gives back the one before.
+    pub fn exchange_selection(&self, side: usize, fresh: Option<Selection>) -> Option<Selection> {
+        let mut s = self.panel(side).state.borrow_mut();
+        let n = s.tab;
+        std::mem::replace(&mut s.tabs[n].kept, fresh)
     }
 
     fn go_to_tab(self: &Rc<Self>, side: usize, n: usize) {

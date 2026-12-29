@@ -1,5 +1,6 @@
 //! "*.jpg; *.png; !copy*; >10MB; <7d": which files are meant.
 
+use crate::folder::Item;
 use crate::names::folded;
 use gtk::glib;
 use std::borrow::Cow;
@@ -70,16 +71,28 @@ impl Patterns {
 
     /// One of the names, all of the limits and none of the exclusions. A size or date that is not known fits no limit.
     pub fn matches(&self, name: &str, size: Option<i64>, modified: Option<i64>) -> bool {
-        if self.is_empty() {
-            return self.is_filter;
-        }
+        if self.is_empty() { self.is_filter } else { self.names_fit(name) && self.limits_fit(size, modified) }
+    }
+
+    /// The size of a folder counts only when it is known.
+    pub fn fit(&self, name: &str, item: &Item) -> bool {
+        self.matches(name, Some(item.size()).filter(|s| *s >= 0), Some(item.modified))
+    }
+
+    /// Whether names alone do not decide.
+    pub fn has_limits(&self) -> bool {
+        !self.limits.is_empty()
+    }
+
+    pub fn limits_fit(&self, size: Option<i64>, modified: Option<i64>) -> bool {
         let is_in = |limit: &Limit| {
             let value = if limit.of_size { size } else { modified.map(|m| self.now - m) };
             value.is_some_and(|v| if limit.above { v > limit.value } else { v < limit.value })
         };
-        if self.limits.iter().any(|(excludes, limit)| is_in(limit) == *excludes) {
-            return false;
-        }
+        !self.limits.iter().any(|(excludes, limit)| is_in(limit) == *excludes)
+    }
+
+    pub fn names_fit(&self, name: &str) -> bool {
         if self.names.is_empty() {
             return true;
         }

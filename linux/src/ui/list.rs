@@ -47,6 +47,8 @@ pub const WIDTHS: [f64; 5] = [0.0, 58.0, 80.0, 126.0, 78.0];
 pub enum Event {
     /// Other rows are selected, or the cursor has moved
     Selection,
+    /// Several rows were selected, and only one will be
+    Clearing,
     Sort(By),
     Activate,
     /// The number of the item that was clicked with the middle button
@@ -393,6 +395,13 @@ impl FileList {
         let handler = self.imp().handler.borrow().clone();
         if let Some(handler) = handler {
             handler(event);
+        }
+    }
+
+    /// Several marked rows are about to become one, which may be a slip of the hand.
+    fn tell_clearing(&self) {
+        if self.is_marking() {
+            self.tell(Event::Clearing);
         }
     }
 
@@ -839,6 +848,9 @@ impl FileList {
             _ => return glib::Propagation::Proceed,
         };
         let target = target.min(count - 1);
+        if !shift && !ctrl && !self.imp().state.borrow().marking {
+            self.tell_clearing();
+        }
         self.change(|s| {
             if shift {
                 s.select_range(target, ctrl);
@@ -871,6 +883,9 @@ impl FileList {
             return self.tell(Event::Activate);
         }
         let (shift, ctrl) = (state.contains(gdk::ModifierType::SHIFT_MASK), state.contains(gdk::ModifierType::CONTROL_MASK));
+        if !shift && !ctrl && !self.imp().state.borrow().is_selected(row) {
+            self.tell_clearing();
+        }
         let later = self.change(|s| {
             if shift {
                 s.select_range(row, ctrl);
@@ -901,6 +916,7 @@ impl FileList {
         if let Some((row, true)) = self.imp().press.take()
             && self.row_at(x, y) == Some(row)
         {
+            self.tell_clearing();
             self.change(|s| s.select_only(row));
             self.tell(Event::Selection);
         }

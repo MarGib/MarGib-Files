@@ -102,15 +102,6 @@ fn sizes_and_names_are_written_well() {
 }
 
 #[test]
-fn patterns_match() {
-    let fits = |pattern: &str, name: &str, size| Pattern::new(pattern, false).matches(name, size);
-    assert!(fits("*.JPG", "photo.jpg", 0) && !fits("*.jpg", "photo.jpg.txt", 0));
-    assert!(fits("a*b*c", "aXbXbXc", 0) && fits("?.txt", "ż.txt", 0) && !fits("?.txt", "ab.txt", 0));
-    assert!(fits(">10MB", "x", 11 << 20) && !fits(">10MB", "x", 9 << 20) && fits("<1,5 KB", "x", 1000));
-    assert!(Pattern::new("ŻÓ", true).matches("dużó", 0) && !Pattern::new("", true).matches("x", 0));
-}
-
-#[test]
 fn a_folder_is_read_and_sorted() {
     let p = place("read");
     for (name, text) in [("b2.txt", "22"), ("b10.txt", "4444"), ("a.zip", "1"), (".hidden", ""), ("Dir/inside.txt", "123456")] {

@@ -1,7 +1,8 @@
 //! Looks for files by a part of the name, a pattern, or a text inside.
 
 use crate::folder::{Folder, Info, Item, look, open_dir};
-use crate::names::{Pattern, path_key};
+use crate::names::{now, path_key};
+use crate::patterns::Patterns;
 use crate::place;
 use crate::textfile::{self, looks_like_text};
 use crate::{Cancel, Result, links};
@@ -37,7 +38,7 @@ pub struct Hit {
 
 struct Work<'a> {
     root: &'a Path,
-    name: Option<Pattern>,
+    name: Patterns,
     text: String,
     cancel: &'a Cancel,
     found: &'a Mutex<Vec<Found>>,
@@ -50,7 +51,7 @@ struct Work<'a> {
 pub fn find(root: &Path, name: &str, text: &str, cancel: &Cancel, found: &Mutex<Vec<Found>>) {
     let work = Work {
         root,
-        name: (!name.trim().is_empty()).then(|| Pattern::new(name, true)),
+        name: Patterns::filter(name, now()),
         text: text.to_lowercase(),
         cancel,
         found,
@@ -107,19 +108,12 @@ impl Work<'_> {
             if self.cancel.is_set() {
                 return Vec::new();
             }
-            let early = self.name.as_ref().is_none_or(|p| matches!(p, Pattern::Bigger(_) | Pattern::Smaller(_)) || p.matches(&own.to_string_lossy(), 0));
+            let early = self.name.names_fit(&own.to_string_lossy());
             if !early || is_folder && !self.text.is_empty() {
                 continue;
             }
             let Ok(info) = look(fd.as_fd(), &name) else { continue };
-            // A size is asked about files only
-            let size = if info.is_folder() { i64::MIN } else { info.size };
-            let fits = match &self.name {
-                Some(p @ Pattern::Bigger(_)) => p.matches("", size),
-                Some(p @ Pattern::Smaller(_)) => !info.is_folder() && p.matches("", size),
-                _ => true,
-            };
-            if fits && (self.text.is_empty() || self.has_text(&full.join(own), &info)) {
+            if self.name.limits_fit((!info.is_folder()).then_some(info.size), Some(info.modified)) && (self.text.is_empty() || self.has_text(&full.join(own), &info)) {
                 let mut found = self.found.lock().unwrap();
                 if found.len() >= MOST {
                     return Vec::new();
@@ -150,13 +144,10 @@ impl Work<'_> {
 
 /// The same by names alone in a place that knows all its files, such as an archive.
 pub fn find_in_place(root: &Path, name: &str, cancel: &Cancel, found: &Mutex<Vec<Found>>) -> Result<()> {
-    let pattern = Pattern::new(name, true);
+    let pattern = Patterns::filter(name, now());
     let Some(place) = place::of(root) else { return Ok(()) };
     let list = place.everything(&[root.to_path_buf()], cancel)?;
-    let fits = |item: &&Item| match &pattern {
-        Pattern::Bigger(_) | Pattern::Smaller(_) if item.is_folder => false,
-        p => p.matches(&list.path_of(item).file_name().unwrap_or_default().to_string_lossy(), item.size()),
-    };
+    let fits = |item: &&Item| pattern.fit(&list.path_of(item).file_name().unwrap_or_default().to_string_lossy(), item);
     let below = |item: &Item| Some(list.path_of(item).strip_prefix(root).ok()?.to_path_buf()).filter(|p| !p.as_os_str().is_empty());
     let info = |item: &Item| Info { mode: item.mode, size: item.size(), modified: item.modified, is_link: item.is_link };
     let all = list.items.iter().filter(fits).filter_map(|i| Some(Found { path: below(i)?, info: info(i), hit: None }));

@@ -11,7 +11,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::archives::place as archives;
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
-use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
+use margib_core::names::{display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
@@ -481,20 +481,7 @@ impl App {
         });
     }
 
-    // ── Selection and tags ──
-
-    pub fn select_by_pattern(self: &Rc<Self>, on: bool) {
-        let app = self.clone();
-        spawn(async move {
-            let title = t(if on { "Select by pattern" } else { "Deselect by pattern" });
-            let yes = t(if on { "Select" } else { "Deselect" });
-            let Some(text) = dialogs::ask(&app.window, title, t("Examples: *.jpg   photo?.png   >10MB   <50KB"), "*.*", yes, -1, |_| None).await else { return };
-            // People who come from other programs mean every file by this
-            let pattern = Pattern::new(if text == "*.*" { "*" } else { &text }, false);
-            app.list().select_where(|folder, item, was| if pattern.matches(&folder.name(item), item.size()) { on } else { was });
-            app.list().grab_focus();
-        });
-    }
+    // ── Tags ──
 
     pub fn set_tag(self: &Rc<Self>, tag: u8) {
         let paths = self.selected_paths();
@@ -527,37 +514,6 @@ impl App {
         spawn(async move {
             if let Err(e) = gio::AppInfo::launch_default_for_uri_future(&address, Some(&context)).await {
                 app.toast(&if e.matches(gio::IOErrorEnum::NotSupported) { t("No program is set for this kind of file.").to_string() } else { e.message().to_string() });
-            }
-        });
-    }
-
-    /// The file manager of the system, with the file marked in it.
-    pub fn reveal(self: &Rc<Self>) {
-        let folder = self.list().folder();
-        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
-        self.reveal_path(&item.map_or_else(|| folder.path.clone(), |i| folder.path_of(i)));
-    }
-
-    pub fn reveal_path(self: &Rc<Self>, path: &Path) {
-        let (app, path) = (self.clone(), path.to_path_buf());
-        spawn(async move {
-            let shown = async {
-                let bus = gio::bus_get_future(gio::BusType::Session).await?;
-                let what = (vec![gio::File::for_path(&path).uri().to_string()], String::new()).to_variant();
-                bus.call_future(
-                    Some("org.freedesktop.FileManager1"),
-                    "/org/freedesktop/FileManager1",
-                    "org.freedesktop.FileManager1",
-                    "ShowItems",
-                    Some(&what),
-                    None,
-                    gio::DBusCallFlags::NONE,
-                    5000,
-                )
-                .await
-            };
-            if shown.await.is_err() {
-                app.open_file(path.parent().unwrap_or(&path));
             }
         });
     }

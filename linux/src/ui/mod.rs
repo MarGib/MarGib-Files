@@ -39,6 +39,7 @@ mod media;
 mod memory;
 mod menu;
 mod multirename;
+mod openwith;
 mod options;
 mod pack;
 mod panel;
@@ -52,6 +53,7 @@ mod preview;
 mod projects;
 mod queue;
 mod search;
+mod select;
 mod servers;
 mod settings;
 mod share;
@@ -690,7 +692,12 @@ impl App {
     /// Whether the key was for the window; the other ones go on to what has the focus.
     fn key(self: &Rc<Self>, key: gdk::Key, typed: gdk::Key, state: gdk::ModifierType) -> bool {
         use gdk::ModifierType as Mods;
-        let mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        let mut mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        // These signs count, not the keys, because they need Shift on some keyboards and on others not
+        let is_sign = matches!(key, gdk::Key::plus | gdk::Key::minus | gdk::Key::slash);
+        if is_sign && (mods - Mods::SHIFT_MASK - Mods::ALT_MASK).is_empty() {
+            mods -= Mods::SHIFT_MASK;
+        }
         let side = self.active();
         let panel = &self.panels[side];
         let typing = gtk::prelude::RootExt::focus(&self.window).is_some_and(|w| w.is::<gtk::Text>());
@@ -727,7 +734,7 @@ impl App {
             // Also without the numeric keypad, which many laptops do not have
             _ if sign == Some('+') => self.select_by_pattern(true),
             _ if sign == Some('-') => self.select_by_pattern(false),
-            _ if sign == Some('*') => panel.list.select_where(|_, _, was| !was),
+            _ if sign == Some('*') => commands::find("invertSelection").into_iter().for_each(|c| c.run(self)),
             gdk::Key::F10 if mods.is_empty() => self.menus.open(self, 0),
             gdk::Key::Menu => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Escape if panel.has_filter() => self.close_filter(side),
