@@ -180,6 +180,8 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
 - Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
+- [All files] montre toutes les photos et vidéos dans un seul tableau. Cherchez dans les noms, filtrez par taille, date, dossier ou [Without a copy] et cochez des fichiers un par un. `Espace` montre un fichier.
+- [Choose…] à côté du téléphone prend des photos dans un dossier, par exemple sur une carte mémoire.
 - Un Mac n’affiche que les photos et les films d’un téléphone. Un téléphone Android les affiche une fois « Transfert de photos (PTP) » choisi.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
@@ -252,11 +254,14 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 
 # servers network Serveurs
 !servers
-^siteManager: | Enregistre des serveurs et les ouvre. FTP et FTPS s’ouvrent dans le panneau, SFTP dans Terminal. Un clic affiche les données d’un site, un double-clic s’y connecte.
+^siteManager: | Enregistre des serveurs et les ouvre dans le panneau : FTP, FTPS et SFTP. Un clic affiche les données d’un serveur, un double-clic s’y connecte.
 ^connectSMB: | Ouvre un dossier partagé Windows : `\\server\share` ou `smb://server/share`.
 ^disconnect: | Met fin à la connexion.
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
 - Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the Keychain]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
+- Un serveur fonctionne comme n’importe quel dossier : vous pouvez y renommer, chercher, comparer, synchroniser et ouvrir des archives. Il n’a pas de corbeille : le programme demande donc avant de supprimer, et c’est irréversible.
+- Ouvrez un fichier du serveur, modifiez-le et enregistrez : le programme le renvoie. La version précédente reste sur ce Mac.
+- Si la connexion est coupée, la copie attend, se reconnecte et reprend au milieu du fichier.
 
 # commands terminal Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd folder` change de dossier, tout le reste s’exécute dans Terminal.

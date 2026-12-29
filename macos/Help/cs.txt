@@ -180,6 +180,8 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 4. Klikněte na [Copy and verify]. Z telefonu nic nezmizí.
 ^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
 - Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. `Mezerník` soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
+- [All files] ukáže všechny fotky a videa v jedné tabulce. Hledejte v názvech, filtrujte podle velikosti, data, složky nebo [Without a copy] a označujte jednotlivé soubory. `Mezerník` soubor ukáže.
+- [Choose…] vedle telefonu vezme fotky ze složky, například z paměťové karty.
 - Mac z telefonu ukazuje jen fotky a filmy. Telefon s Androidem je ukáže, když zvolíte „Přenos fotek (PTP)“.
 - Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
 - Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
@@ -252,11 +254,14 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 
 # servers network Servery
 !servers
-^siteManager: | Ukládá servery a otevírá je. FTP a FTPS se otevřou v panelu, SFTP v Terminálu. Kliknutí ukáže údaje serveru, dvojklik připojí.
+^siteManager: | Ukládá servery a otevírá je v panelu: FTP, FTPS a SFTP. Kliknutí ukáže údaje serveru, dvojité kliknutí se připojí.
 ^connectSMB: | Otevře sdílenou složku Windows: `\\server\složka` nebo `smb://server/složka`.
 ^disconnect: | Ukončí připojení.
 - {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.
 - Hesla se ukládají, jen když zvolíte [Remember in the Keychain]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
+- Server funguje jako každá jiná složka: můžete na něm přejmenovávat, hledat, porovnávat, synchronizovat a otevírat archivy. Nemá koš, proto se program před smazáním zeptá a vrátit to nejde.
+- Otevřete soubor na serveru, změňte ho a uložte: program ho pošle zpět. Předchozí verze zůstane na tomto Macu.
+- Když se spojení přeruší, kopírování počká, znovu se připojí a pokračuje uprostřed souboru.
 
 # commands terminal Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Terminálu.

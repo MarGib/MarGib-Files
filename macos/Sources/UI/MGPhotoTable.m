@@ -124,12 +124,16 @@
 - (const uint32_t *)members:(uint32_t)unit { return _album->members + _album->units[unit].first; }
 - (MGPhoto *)firstOf:(uint32_t)unit { return _album.photos[[self members:unit][0]]; }
 
-/// 0: nothing of it has a copy, or not all.
+/// 0: nothing of it has a copy, or not all. 1: checked. 2: copied. 3: on another disk.
 - (int)copyOf:(uint32_t)unit {
     const uint8_t *marks = _target.marks;
     if (!marks) return 0;
-    int all = 1;
-    for (uint32_t k = 0; k < _album->units[unit].count; k++) { int m = marks[[self members:unit][k]]; if (!m) return 0; all = MAX(all, m); }
+    int all = 0;
+    for (uint32_t k = 0; k < _album->units[unit].count; k++) {
+        uint32_t i = [self members:unit][k];
+        if (!marks[i]) return 0;
+        all = MAX(all, marks[i] == 2 ? 3 : [_target.checked containsIndex:i] ? 1 : 2);
+    }
     return all;
 }
 
@@ -268,7 +272,7 @@
     } else if ([id isEqualToString:@"folder"]) text = _album.folders[_album->folderOf[[self members:unit][0]]].title;
     else if ([id isEqualToString:@"date"]) text = u.date ? MGFormatDate(u.date) : @"";
     else if ([id isEqualToString:@"size"]) text = MGFormatBytes(u.size);
-    else { int copy = [self copyOf:unit]; text = copy == 1 ? L(@"copied|photo") : copy ? L(@"on another disk") : @""; }
+    else { int copy = [self copyOf:unit]; text = copy == 1 ? L(@"verified|photo") : copy == 2 ? L(@"copied|photo") : copy ? L(@"on another disk") : @""; }
     cell.textField.stringValue = cell.textField.toolTip = text;
     return cell;
 }

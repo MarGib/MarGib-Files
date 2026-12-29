@@ -976,3 +976,4 @@
 "A folder with photos, for example on a memory card" = "Папка з фото, наприклад на карті пам’яті";
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "Диск із фото не під’єднано. Під’єднайте його, і копіювання продовжиться саме.";
 "Dates" = "Дати";
+"verified|photo" = "перевірена";

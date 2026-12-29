@@ -34,6 +34,8 @@
 - (void)match:(MGAlbum *)album cancelled:(BOOL (^)(void))cancelled;
 /// For every photo of the album: 0 is new, 1 is in the folder, 2 is on another disk.
 @property (readonly) const uint8_t *marks;
+/// Photos whose copy in the folder was read again and compared.
+@property (readonly) NSIndexSet *checked;
 @end
 
 typedef NS_ENUM(NSInteger, MGWanted) { MGWantAll, MGWantPhotos, MGWantFilms };

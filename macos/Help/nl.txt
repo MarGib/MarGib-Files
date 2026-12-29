@@ -180,6 +180,8 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
+- [All files] toont alle foto’s en video’s in één tabel. Zoek in de namen, filter op grootte, datum, map of [Without a copy] en vink losse bestanden aan. `Spatie` toont een bestand.
+- [Choose…] naast de telefoon neemt foto’s uit een map, bijvoorbeeld van een geheugenkaart.
 - Een Mac toont van een telefoon alleen foto’s en films. Een Android-telefoon toont ze zodra je “Foto’s overzetten (PTP)” kiest.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
@@ -252,11 +254,14 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 
 # servers network Servers
 !servers
-^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal. Eén klik toont de gegevens van een site, dubbelklikken maakt verbinding.
+^siteManager: | Bewaart servers en opent ze in het paneel: FTP, FTPS en SFTP. Eén klik toont de gegevens van een server, een dubbelklik maakt verbinding.
 ^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
 ^disconnect: | Verbreekt de verbinding.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
 - Wachtwoorden worden alleen bewaard als je [Remember in the Keychain] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
+- Een server werkt als elke andere map: je kunt er namen wijzigen, zoeken, vergelijken, synchroniseren en archieven openen. Hij heeft geen prullenmand, dus het programma vraagt het voor het verwijderen, en dat is niet terug te draaien.
+- Open een bestand op de server, wijzig en bewaar het: het programma stuurt het terug. De vorige versie blijft op deze Mac.
+- Valt de verbinding weg, dan wacht het kopiëren, maakt het opnieuw verbinding en gaat het midden in het bestand verder.
 
 # commands terminal Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in Terminal uitgevoerd.

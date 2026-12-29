@@ -180,6 +180,8 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
 - Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
+- [All files] zeigt alle Fotos und Videos in einer Tabelle. Suche in den Namen, filtere nach Größe, Datum, Ordner oder [Without a copy] und wähle einzelne Dateien. Die `Leertaste` zeigt eine Datei.
+- [Choose…] neben dem Telefon nimmt Fotos aus einem Ordner, zum Beispiel von einer Speicherkarte.
 - Ein Mac zeigt von einem Telefon nur Fotos und Filme. Ein Android-Telefon zeigt sie, sobald du „Fotos übertragen (PTP)“ wählst.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
@@ -252,11 +254,14 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 
 # servers network Server
 !servers
-^siteManager: | Sichert Server und öffnet sie. FTP und FTPS öffnen sich im Bereich, SFTP im Terminal. Ein Klick zeigt die Daten eines Servers, ein Doppelklick verbindet.
+^siteManager: | Sichert Server und öffnet sie im Bereich: FTP, FTPS und SFTP. Ein Klick zeigt die Daten eines Servers, ein Doppelklick verbindet.
 ^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
 ^disconnect: | Beendet die Verbindung.
 - {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
 - Passwörter werden nur gesichert, wenn du [Remember in the Keychain] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
+- Ein Server verhält sich wie jeder andere Ordner: Du kannst dort umbenennen, suchen, vergleichen, synchronisieren und Archive öffnen. Er hat keinen Papierkorb. Deshalb fragt das Programm vor dem Löschen, und das lässt sich nicht widerrufen.
+- Öffne eine Datei auf dem Server, ändere und sichere sie: Das Programm schickt sie zurück. Die bisherige Version bleibt auf diesem Mac.
+- Bricht die Verbindung ab, wartet das Kopieren, verbindet sich neu und geht mitten in der Datei weiter.
 
 # commands terminal Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd folder` wechselt den Ordner, alles andere läuft im Terminal.

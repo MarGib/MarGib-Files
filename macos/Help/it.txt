@@ -180,6 +180,8 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 4. Fai clic su [Copy and verify]. Dal telefono non sparisce nulla.
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
 - Fai clic sul telefono nella barra laterale per aprirlo nel pannello come un disco. `Spazio` mostra un file e `F5` lo copia nell’altro pannello. Un segno di spunta verde in “Tutte le foto e i video” significa che la copia è ancora sul computer.
+- [All files] mostra tutte le foto e i video in un’unica tabella. Cerca nei nomi, filtra per dimensione, data, cartella o [Without a copy] e seleziona singoli file. `Spazio` mostra un file.
+- [Choose…] accanto al telefono prende le foto da una cartella, per esempio da una scheda di memoria.
 - Un Mac mostra solo le foto e i filmati di un telefono. Un telefono Android li mostra dopo aver scelto “Trasferimento foto (PTP)”.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
 - Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
@@ -252,11 +254,14 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 
 # servers network Server
 !servers
-^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale. Un clic mostra i dati di un sito, un doppio clic si collega.
+^siteManager: | Salva i server e li apre nel pannello: FTP, FTPS e SFTP. Un clic mostra i dati di un server, un doppio clic si collega.
 ^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Chiude la connessione.
 - {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
 - Le password vengono salvate solo se scegli [Remember in the Keychain]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
+- Un server funziona come qualsiasi altra cartella: puoi rinominare, cercare, confrontare, sincronizzare e aprire archivi. Non ha un Cestino, quindi il programma chiede prima di eliminare, e non si può annullare.
+- Apri un file sul server, modificalo e salvalo: il programma lo rimanda indietro. La versione precedente resta su questo Mac.
+- Se la connessione cade, la copia aspetta, si ricollega e riprende a metà del file.
 
 # commands terminal Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd folder` cambia cartella, tutto il resto viene eseguito in Terminale.

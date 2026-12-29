@@ -691,6 +691,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
             c->checkedNow = YES;
             c->checkedTime = after->date;
             c->checkedOn = [_disk attachmentOf:path];
+            [self.journal checked:c];   // without this line it only counts as copied
             self.verified++;
         }
         return wrong;

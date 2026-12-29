@@ -976,3 +976,4 @@
 "A folder with photos, for example on a memory card" = "Ein Ordner mit Fotos, zum Beispiel auf einer Speicherkarte";
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "Das Laufwerk mit den Fotos ist nicht verbunden. Schließe es an, dann geht das Kopieren von selbst weiter.";
 "Dates" = "Datum";
+"verified|photo" = "geprüft";
