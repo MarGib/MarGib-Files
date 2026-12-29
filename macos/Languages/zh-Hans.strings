@@ -1189,7 +1189,6 @@
 "%@ was not saved on the server." = "%@ 未保存到服务器。";
 "A server has no Trash." = "服务器没有废纸篓。";
 "A server has no Trash: what is replaced there cannot be brought back." = "服务器没有废纸篓：在那里被替换的内容无法恢复。";
-"Changes that have not reached the server" = "尚未到达服务器的更改";
 "Connect Again" = "重新连接";
 "Connection" = "连接";
 "Delete checked…" = "删除已勾选项…";

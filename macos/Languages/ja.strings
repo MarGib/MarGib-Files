@@ -1189,7 +1189,6 @@
 "%@ was not saved on the server." = "%@はサーバーに保存されませんでした。";
 "A server has no Trash." = "サーバーにはゴミ箱がありません。";
 "A server has no Trash: what is replaced there cannot be brought back." = "サーバーにはゴミ箱がないため、置き換えたものは元に戻せません。";
-"Changes that have not reached the server" = "サーバーに届いていない変更";
 "Connect Again" = "再接続";
 "Connection" = "接続";
 "Delete checked…" = "チェックした項目を削除…";

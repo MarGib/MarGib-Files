@@ -1189,7 +1189,6 @@
 "%@ was not saved on the server." = "%@이(가) 서버에 저장되지 않았습니다.";
 "A server has no Trash." = "서버에는 휴지통이 없습니다.";
 "A server has no Trash: what is replaced there cannot be brought back." = "서버에는 휴지통이 없어 그곳에서 대치한 항목은 되돌릴 수 없습니다.";
-"Changes that have not reached the server" = "서버에 전달되지 않은 변경 사항";
 "Connect Again" = "다시 연결";
 "Connection" = "연결";
 "Delete checked…" = "선택한 항목 삭제…";
