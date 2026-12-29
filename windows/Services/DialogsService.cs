@@ -81,6 +81,33 @@ public static class DialogsService
         return result;
     }
 
+    /// <summary>Somebody else changed the file on the server. True to replace it, false for another name, null to leave it.</summary>
+    public static bool? AskAboutChanged(Window owner, string name, string server)
+    {
+        bool? result = null;
+        var win = Ui.Dialog(owner, T("{0} on {1}", name, server), 520);
+        var replace = Ui.Danger(Ui.Button(win, T("Overwrite"), () => { result = true; win.Close(); }));
+        var other = Ui.Button(win, T("Save as…"), () => { result = false; win.Close(); });
+        var cancel = Ui.Cancel(win);
+        cancel.IsDefault = true;
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("Somebody has changed this file on the server.")), Ui.Bottom(null, replace, other, cancel));
+        win.Loaded += (_, _) => cancel.Focus();
+        win.ShowDialog();
+        return result;
+    }
+
+    /// <summary>True to send it now, false to show where it is, null to ask again another time.</summary>
+    public static bool? AskAboutUnsent(Window owner, string name, string server)
+    {
+        bool? result = null;
+        var win = Ui.Dialog(owner, T("Not saved on the server"), 540);
+        var show = Ui.Button(win, T("Show the file"), () => { result = false; win.Close(); });
+        var send = Ui.Button(win, T("Send"), () => { result = true; win.Close(); }, main: true);
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("“{0}” was changed on this computer, and the changes have not reached the server {1}.", name, server)), Ui.Bottom(null, show, Ui.Cancel(win), send));
+        win.ShowDialog();
+        return result;
+    }
+
     /// <summary>Shows the certificate of a server that Windows cannot verify. Enter does not accept it.</summary>
     public static bool AskToTrust(Window owner, UnknownCertificateException certificate)
     {
@@ -156,7 +183,7 @@ public static class DialogsService
     }
 
     /// <summary>Shows all files that would be replaced and asks once for all of them.</summary>
-    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list)
+    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list, bool isOnServer = false, bool isRough = false)
     {
         var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
         var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 245), (T("Already there"), nameof(Conflict.There), 245));
@@ -173,195 +200,32 @@ public static class DialogsService
         }
         var older = Ui.Check(T("Replace only files that are older"), false);
         older.Margin = new Thickness(0, 14, 0, 0);
-        var note = Ui.Note(T(FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
+        if (isRough)
+        {
+            older.IsEnabled = false;
+            older.ToolTip = T("Servers of this kind do not tell exact dates.");
+            ToolTipService.SetShowOnDisabled(older, true);
+        }
+        var note = Ui.Note(T(isOnServer ? "A server has no Recycle Bin. Replaced files cannot be brought back." : FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
         note.Margin = new Thickness(0, 10, 0, 0);
 
         var chosen = ConflictResolution.Cancel;
         Button Choose(string text, ConflictResolution r, bool main = false) => Ui.Button(win, text, () => { chosen = r; win.DialogResult = true; }, main);
         var both = Choose(T("Keep both"), ConflictResolution.KeepBoth, main: true);
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\')) is { Length: > 0 } name ? name : folder)), table, older, note,
+        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder)), table, older, note,
             Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip these"), ConflictResolution.Skip), Choose(T("Replace"), ConflictResolution.Replace), both));
         win.Loaded += (_, _) => both.Focus();
         win.ShowDialog();
         return chosen == ConflictResolution.Replace && older.IsChecked == true ? ConflictResolution.ReplaceOlder : chosen;
     }
 
-    /// <returns>True to replace, false to leave out the files that exist, null to cancel.</returns>
-    public static bool? ShowReplaceOnServer(Window owner, string names)
-    {
-        bool? result = null;
-        var win = Ui.Dialog(owner, T("Replace files on the server?"), 560);
-        win.Content = Ui.Rows(null, MessageRow(win, "?", "AccentAmber", names), Ui.Bottom(null, Ui.Cancel(win),
-            Ui.Button(win, T("Skip these"), () => { result = false; win.Close(); }), Ui.Button(win, T("Replace"), () => { result = true; win.Close(); }, main: true)));
-        win.ShowDialog();
-        return result;
-    }
-
-    // ── Servers ──
-
-    public static (RemoteSite? Site, string? Password) ShowSiteManager(Window owner)
-    {
-        var sites = RemoteClientService.LoadSites();
-        RemoteSite? chosen = null;
-        string? password = null;
-        var win = Ui.Dialog(owner, T("FTP, FTPS and SFTP sites"), 740);
-
-        var site = new FrameworkElementFactory(typeof(StackPanel));
-        foreach (var (property, size, strength) in new[] { (nameof(RemoteSite.Name), 12.0, 1.0), (nameof(RemoteSite.Address), 11.0, 0.8) })
-        {
-            var text = new FrameworkElementFactory(typeof(TextBlock));
-            text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(property));
-            text.SetValue(TextBlock.FontSizeProperty, size);
-            text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
-            text.SetValue(UIElement.OpacityProperty, strength);
-            site.AppendChild(text);
-        }
-        var list = new ListBox { ItemTemplate = new DataTemplate { VisualTree = site }, Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
-        var name = Ui.Input();
-        var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, StartValues.Protocol);
-        var host = Ui.Input();
-        var port = Ui.Input("21");
-        var user = Ui.Input();
-        var secret = new PasswordBox { MinHeight = 28 };
-        var keep = Ui.Check(T("Remember in the Credential Manager of Windows"), false);
-        var folder = Ui.Input("/");
-        var warning = Ui.Note(T("Plain FTP sends passwords unencrypted."));
-        warning.SetResourceReference(TextBlock.ForegroundProperty, "AccentAmber");
-        warning.Margin = new Thickness(0, 8, 0, 0);
-
-        void ShowProtocol()
-        {
-            string p = (string)protocol.SelectedValue;
-            bool sftp = p == "SFTP";
-            secret.IsEnabled = keep.IsEnabled = !sftp;
-            warning.Visibility = p == "FTPS" ? Visibility.Collapsed : Visibility.Visible;
-            warning.Text = T(sftp ? "SFTP opens in a terminal, which asks for the password itself." : "Plain FTP sends passwords unencrypted.");
-            if (port.Text is "21" or "22" or "") port.Text = sftp ? "22" : "21";
-        }
-        protocol.SelectionChanged += (_, _) => ShowProtocol();
-
-        void Fill(RemoteSite s)
-        {
-            name.Text = s.Name; protocol.SelectedValue = s.Protocol; host.Text = s.Host; port.Text = s.Port.ToString(); user.Text = s.Username; folder.Text = s.RemotePath;
-            string? saved = CredentialStore.Read(s);
-            secret.Password = saved ?? "";
-            keep.IsChecked = saved != null;
-        }
-
-        void Reload(string? select)
-        {
-            list.Items.Clear();
-            foreach (var s in sites.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)) list.Items.Add(s);
-            list.SelectedItem = sites.FirstOrDefault(x => x.Name == select);
-        }
-
-        RemoteSite? Read()
-        {
-            string address = host.Text.Trim();
-            int slashes = address.IndexOf("://", StringComparison.Ordinal);
-            if (slashes >= 0) address = address.Substring(slashes + 3);
-            address = address.TrimEnd('/');
-            string p = (string)protocol.SelectedValue;
-            if (address.Length == 0 || address.IndexOfAny(new[] { ' ', '/', '"', '\\' }) >= 0 || address.StartsWith("-", StringComparison.Ordinal)) { host.Focus(); return null; }
-            string path = folder.Text.Trim();
-            return new RemoteSite
-            {
-                Name = name.Text.Trim().Length > 0 ? name.Text.Trim() : address,
-                Protocol = p, Host = address,
-                Port = int.TryParse(port.Text, out int n) && n is > 0 and < 65536 ? n : p == "SFTP" ? 22 : 21,
-                Username = user.Text.Trim().Length > 0 ? user.Text.Trim() : "anonymous",
-                RemotePath = path.StartsWith("/", StringComparison.Ordinal) ? path : "/" + path
-            };
-        }
-
-        void Save(RemoteSite s)
-        {
-            foreach (var old in sites.Where(x => x.Name.Equals(s.Name, StringComparison.OrdinalIgnoreCase)).ToList())
-            {
-                sites.Remove(old);
-                CredentialStore.Delete(old);
-            }
-            sites.Add(s);
-            RemoteClientService.SaveSites(sites);
-            KeepPassword(s);
-        }
-
-        void KeepPassword(RemoteSite s)
-        {
-            if (keep.IsChecked == true && s.Protocol != "SFTP" && secret.Password.Length > 0) CredentialStore.Write(s, secret.Password);
-            else CredentialStore.Delete(s);
-        }
-
-        void Connect()
-        {
-            if (Read() is not { } s) return;
-            if (sites.Any(x => x.Name.Equals(s.Name, StringComparison.OrdinalIgnoreCase))) Save(s);
-            chosen = s;
-            password = secret.Password;
-            win.DialogResult = true;
-        }
-
-        list.SelectionChanged += (_, _) => { if (list.SelectedItem is RemoteSite s) Fill(s); };
-        list.MouseDoubleClick += (_, _) => { if (list.SelectedItem != null) Connect(); };
-
-        var form = new StackPanel();
-        form.Children.Add(Ui.Field(T("Name:"), name, 0));
-        var line = new Grid();
-        foreach (double w in new[] { 1.1, 2.4, 0.9 }) line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) });
-        int column = 0;
-        foreach (var part in new[] { Ui.Field(T("Protocol:"), protocol), Ui.Field(T("Server:"), host), Ui.Field(T("Port:"), port) })
-        {
-            if (column > 0) part.Margin = new Thickness(10, 10, 0, 0);
-            Grid.SetColumn(part, column++);
-            line.Children.Add(part);
-        }
-        form.Children.Add(line);
-        form.Children.Add(Ui.Field(T("User:"), user));
-        form.Children.Add(Ui.Field(T("Password:"), secret));
-        form.Children.Add(keep);
-        form.Children.Add(Ui.Field(T("Folder:"), folder));
-        form.Children.Add(warning);
-
-        var both = new Grid();
-        both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
-        both.ColumnDefinitions.Add(new ColumnDefinition());
-        both.Children.Add(list);
-        Grid.SetColumn(form, 1);
-        both.Children.Add(form);
-        var none = Ui.Note(T("No saved sites yet"));
-        none.HorizontalAlignment = HorizontalAlignment.Center;
-        none.VerticalAlignment = VerticalAlignment.Center;
-        none.IsHitTestVisible = false;
-        none.TextAlignment = TextAlignment.Center;
-        none.MaxWidth = 170;
-        none.Margin = new Thickness(0, 0, 18, 0);
-        both.Children.Add(none);
-
-        void ShowEmpty() => none.Visibility = sites.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        var remove = Ui.Button(win, T("Remove"), () =>
-        {
-            if (list.SelectedItem is not RemoteSite s) return;
-            sites.Remove(s);
-            CredentialStore.Delete(s);
-            RemoteClientService.SaveSites(sites);
-            Reload(null);
-            ShowEmpty();
-        });
-        var save = Ui.Button(win, T("Save"), () => { if (Read() is { } s) { Save(s); Reload(s.Name); ShowEmpty(); } });
-        win.Content = Ui.Rows(null, both, Ui.Bottom(null, remove, save, Ui.Cancel(win), Ui.Button(win, T("Connect"), Connect, main: true)));
-        ShowProtocol();
-        Reload(null);
-        ShowEmpty();
-        win.Loaded += (_, _) => (sites.Count > 0 ? (UIElement)list : host).Focus();
-        win.ShowDialog();
-        return (chosen, password);
-    }
-
     // ── Names of many files ──
 
-    public static int ShowMultiRenameDialog(Window owner, List<FileEntryItem> items)
+    /// <param name="later">Gets the names for files of a server, which are renamed after the window has closed.</param>
+    /// <param name="there">The names that a server has in this folder.</param>
+    public static int ShowMultiRenameDialog(Window owner, List<FileEntryItem> items, List<(FileEntryItem Item, string NewName)>? later = null, HashSet<string>? there = null)
     {
-        var files = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
+        var files = items.Where(i => !i.IsParentEntry).ToList();
         if (files.Count == 0) return 0;
         int renamed = 0;
         var win = Ui.Dialog(owner, T("Rename many files"), 920, 600);
@@ -387,8 +251,9 @@ public static class DialogsService
             int number = 1, digits = Math.Max(2, files.Count.ToString().Length);
             return files.Select(it =>
             {
-                string old = Path.GetFileName(it.FullPath.TrimEnd('\\'));
-                string stem = it.IsDirectory ? old : Path.GetFileNameWithoutExtension(old), ext = it.IsDirectory ? "" : Path.GetExtension(old);
+                string old = NameOf(it);
+                int dot = it.IsDirectory ? -1 : old.LastIndexOf('.');
+                string stem = dot < 0 ? old : old.Substring(0, dot), ext = dot < 0 ? "" : old.Substring(dot);
                 if (find.Text.Length > 0) stem = Regex.Replace(stem, Regex.Escape(find.Text), _ => replace.Text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 stem = prefix.Text.Replace("[C]", (number++).ToString(new string('0', digits))) + stem;
                 if (strip.IsChecked == true) stem = ProToolsService.StripDiacritics(stem);
@@ -398,7 +263,8 @@ public static class DialogsService
 
         var apply = Ui.Button(win, T("Rename|many"), () =>
         {
-            var plan = Plan().Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
+            var plan = Plan().Where(p => p.NewName != NameOf(p.Item)).ToList();
+            if (later != null) { later.AddRange(plan); win.DialogResult = true; return; }
             (renamed, var errors) = RenameAll(plan);
             if (errors.Count > 0) ShowInfo(win, T("Rename many files"), string.Join("\n\n", errors.Take(12)), "⚠", "#F59E0B");
             win.DialogResult = true;
@@ -407,9 +273,9 @@ public static class DialogsService
         void Refresh()
         {
             var plan = Plan();
-            table.ItemsSource = plan.Select(p => new { Name = Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName, p.Item.FileKind }).ToList();
-            var changes = plan.Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
-            string? problem = FindRenameProblem(changes);
+            table.ItemsSource = plan.Select(p => new { Name = NameOf(p.Item), p.NewName, p.Item.FileKind }).ToList();
+            var changes = plan.Where(p => p.NewName != NameOf(p.Item)).ToList();
+            string? problem = FindRenameProblem(changes, there);
             note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count) + ". " + T("Extensions stay as they are.");
             note.SetResourceReference(TextBlock.ForegroundProperty, problem != null ? "AccentRed" : "TextSecondary");
             apply.IsEnabled = problem == null && changes.Count > 0;
@@ -423,14 +289,21 @@ public static class DialogsService
         return renamed;
     }
 
+    private static string NameOf(FileEntryItem item) => item.FullPath.TrimEnd('\\').Substring(item.FullPath.TrimEnd('\\').LastIndexOfAny(new[] { '\\', '/' }) + 1);
+
     /// <summary>Two files with the same new name, a name already taken by another file, or a name that Windows does not accept.</summary>
-    private static string? FindRenameProblem(List<(FileEntryItem Item, string NewName)> plan)
+    private static string? FindRenameProblem(List<(FileEntryItem Item, string NewName)> plan, HashSet<string>? there)
     {
         var leaving = new HashSet<string>(plan.Select(p => p.Item.FullPath), StringComparer.OrdinalIgnoreCase);
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (it, name) in plan)
         {
             if (name.Trim().Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return T("A name cannot contain \\ / : * ? \" < > | or end with a dot.");
+            if (there != null)
+            {
+                if (!taken.Add(it.FullPath.Substring(0, it.FullPath.LastIndexOf('/') + 1) + name) || there.Contains(name) && !plan.Exists(p => NameOf(p.Item) == name)) return T("Two files would be named {0}.", name);
+                continue;
+            }
             string target = Path.Combine(Path.GetDirectoryName(it.FullPath)!, name);
             if (!taken.Add(target) || (!leaving.Contains(target) && (File.Exists(target) || Directory.Exists(target)))) return T("Two files would be named {0}.", name);
         }

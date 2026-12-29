@@ -61,6 +61,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ServerQuestions.Listen();
+        ServerDraft.Sent = OnDraftSent;
 
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
         _autoSyncTimer.Tick += async (_, _) =>
@@ -103,7 +105,7 @@ public partial class MainWindow : Window
         EditorOptions.Changed += () => SavePreferences();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
-        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); });
         Closing += (_, e) =>
         {
             var phone = PhoneTasks.All.Find(t => t.IsRunning);
@@ -115,7 +117,8 @@ public partial class MainWindow : Window
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); }
+            System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); }
         };
         StateChanged += (_, _) =>
         {
@@ -143,6 +146,7 @@ public partial class MainWindow : Window
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
+            _ = ServerDraft.OfferLeftAsync(this);
 
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
@@ -215,7 +219,7 @@ public partial class MainWindow : Window
     {
         _leftActive = isLeft;
         UpdateActiveBorder();
-        await NavigateAsync(isLeft, part.Target, ActiveTab.RemoteSite, ActiveTab.SessionPassword);
+        await NavigateAsync(isLeft, part.Target);
         FocusGridRow(ActiveGrid);
     }
 
@@ -223,13 +227,6 @@ public partial class MainWindow : Window
     {
         var result = new List<PathPart>();
         if (tab.Place != null) return tab.Place.Parts(tab.Path).Select(p => new PathPart(p.Name, p.Path)).ToList();
-        if (tab.IsRemote)
-        {
-            result.Add(new PathPart(tab.RemoteSite!.Host, "/"));
-            string at = "";
-            foreach (string part in tab.Path.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)) result.Add(new PathPart(part, at += "/" + part));
-            return result;
-        }
         string root = Path.GetPathRoot(tab.Path) ?? "";
         if (root.Length == 0) return result;
         result.Add(new PathPart(root.TrimEnd('\\'), root));
@@ -264,7 +261,7 @@ public partial class MainWindow : Window
         var tabs = isLeft ? _leftTabs : _rightTabs;
         int idx = isLeft ? _leftTabIdx : _rightTabIdx;
         bar.Visibility = tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        string shown = string.Join("|", tabs.Select(x => x.Title)) + "|" + idx;
+        string shown = string.Join("|", tabs.Select(x => x.Label)) + "|" + idx;
         if (bar.Tag as string == shown) return;
         bar.Tag = shown;
         bar.Children.Clear();
@@ -274,14 +271,14 @@ public partial class MainWindow : Window
         {
             int cap = i;
             var close = new Button { Style = (Style)FindResource("TabClose"), ToolTip = $"{T("Close Tab")} (Ctrl+W)" };
-            System.Windows.Automation.AutomationProperties.SetName(close, $"{T("Close Tab")}: {tabs[i].Title}");
+            System.Windows.Automation.AutomationProperties.SetName(close, $"{T("Close Tab")}: {tabs[i].Label}");
             close.Click += async (_, e) =>
             {
                 e.Handled = true; // the tab itself would be shown otherwise
                 await CloseTabAsync(isLeft, cap);
             };
             var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-            content.Children.Add(new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(new TextBlock { Text = tabs[i].Label, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
             content.Children.Add(close);
             var btn = new Button
             {
@@ -302,8 +299,8 @@ public partial class MainWindow : Window
             {
                 if (e.ChangedButton == MouseButton.Middle) await CloseTabAsync(isLeft, cap);
             };
-            System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Title);
-            AcceptFiles(btn, tabs[i].RemoteSite == null ? tabs[i].Path : null);
+            System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Label);
+            AcceptFiles(btn, tabs[i].Path);
             if (i != idx) OpenWhenHeld(btn, isLeft, cap);
             btn.MouseRightButtonUp += (_, e) =>
             {
@@ -492,14 +489,14 @@ public partial class MainWindow : Window
         (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
-        if (tab.IsRemote) { free.Text = tab.Place != null ? tab.Place.Footer(tab.Path) : tab.RemoteSite!.Protocol; return; }
+        if (tab.Place != null) { free.Text = tab.Place.Footer(tab.Path); return; }
         string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
         if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
 
     private async void Grid_ItemMiddleClicked(object? sender, FileEntryItem item)
     {
-        if (item.IsDirectory && (!item.IsRemote || Tab(ReferenceEquals(sender, GridLeft)).Place != null)) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
+        if (item.IsDirectory) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
     }
 
     private void Grid_ColumnsResized(object? sender, EventArgs e)
@@ -538,12 +535,11 @@ public partial class MainWindow : Window
         var bookmarks = PowerFeaturesService.LoadBookmarks();
         foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
         if (bookmarks.Count > 0) menu.Items.Add(new Separator());
-        if (tab.RemoteSite == null)
-            AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
-            {
-                ToggleBookmark(tab.Path);
-                return Task.CompletedTask;
-            });
+        AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
+        {
+            ToggleBookmark(tab.Path);
+            return Task.CompletedTask;
+        });
         menu.IsOpen = true;
     }
 
@@ -560,6 +556,7 @@ public partial class MainWindow : Window
     {
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
         if (!tab.IsRemote) FileSystemService.ForgetSizesIn(tab.Path);
+        (tab.Place as ServerPlace)?.MayConnect();
         await RefreshPanelAsync(isLeft);
     }
 
@@ -597,16 +594,7 @@ public partial class MainWindow : Window
             await RefreshPanelAsync(isLeft, focusGrid: true, selectName: above.Select);
             return;
         }
-        string leavingName = tab.IsRemote ? tab.Path.TrimEnd('/').Split('/').Last() : Path.GetFileName(tab.Path.TrimEnd('\\'));
-        if (tab.IsRemote)
-        {
-            string trimmed = tab.Path.TrimEnd('/');
-            int idx = trimmed.LastIndexOf('/');
-            tab.BackStack.Push(tab.Path);
-            tab.Path = idx <= 0 ? "/" : trimmed.Substring(0, idx);
-            await RefreshPanelAsync(isLeft, focusGrid: true, selectName: leavingName);
-            return;
-        }
+        string leavingName = Path.GetFileName(tab.Path.TrimEnd('\\'));
         var p = Directory.GetParent(tab.Path);
         if (p != null)
         {
@@ -653,7 +641,8 @@ public partial class MainWindow : Window
         string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
         grid.Focus();
         if (path.Length == 0) return;
-        if (tab.RemoteSite != null || Places.Of(path) != null) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
+        if (tab.Place is ServerPlace && path[0] == '/') path = ((ServerPlace)tab.Place).PathOf(path);
+        if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
         string? select = null;
         if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
@@ -704,11 +693,14 @@ public partial class MainWindow : Window
         {
             var item = AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => Go(d.Root), FreeText(d));
             item.Tag = d.Root;
-            item.IsChecked = tab is { IsRemote: false, Place: null } && tab.Path.StartsWith(d.Root, StringComparison.OrdinalIgnoreCase);
+            item.IsChecked = !tab.IsRemote && tab.Path.StartsWith(d.Root, StringComparison.OrdinalIgnoreCase);
         }
         if (Places.Phones.Any()) menu.Items.Add(new Separator());
         foreach (var phone in Places.Phones)
             AddMenuItem(menu, phone.Title, () => Go(PhoneInPanel.PathOf(phone.Serial))).IsChecked = tab.Place == phone;
+        if (Places.Servers.Any()) menu.Items.Add(new Separator());
+        foreach (var server in Places.Servers)
+            AddMenuItem(menu, server.Title, () => Go(server.Home)).IsChecked = tab.Place == server;
         menu.IsOpen = true;
 
         // The menu is there at once with what is known, and the numbers come when the disks answer
@@ -738,7 +730,7 @@ public partial class MainWindow : Window
         if (item.IsParentEntry) { await GoUpAsync(isLeft); return; }
         if (item.IsDirectory)
         {
-            await NavigateAsync(isLeft, item.FullPath, tab.RemoteSite, tab.SessionPassword);
+            await NavigateAsync(isLeft, item.FullPath);
             FocusGridRow(grid);
             return;
         }
@@ -747,8 +739,8 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
+        if (tab.Place is ServerPlace server) { await OpenFromServerAsync(server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
-        if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
     }

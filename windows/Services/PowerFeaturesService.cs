@@ -116,9 +116,11 @@ public static class PowerFeaturesService
                 Show(false);
             };
             timer.Start();
-            await Task.Run(() => FindFiles(root, wantedName, wantedText, found, mine.Token));
+            string problem = await Task.Run(() => FindFiles(root, wantedName, wantedText, found, mine.Token));
             timer.Stop();
-            if (ReferenceEquals(running, mine)) Show(true);
+            if (!ReferenceEquals(running, mine)) return;
+            Show(true);
+            if (problem.Length > 0) hint.Text = problem;
         }
 
         void Go()
@@ -139,7 +141,7 @@ public static class PowerFeaturesService
         table.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter) { e.Handled = true; Go(); }
-            else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; QuickLookWindow.Show(win, it.FullPath); }
+            else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; if (!it.IsRemote) QuickLookWindow.Show(win, it.FullPath); }
         };
         win.Closed += (_, _) => running?.Cancel();
         var where = new DockPanel();
@@ -156,21 +158,27 @@ public static class PowerFeaturesService
     }
 
     /// <summary>Walks a tree of folders with one system call per folder; the text of files is read only when the name fits.</summary>
-    internal static void FindFiles(string root, string name, string text, List<FileEntryItem> found, CancellationToken cancel)
+    /// <returns>Why the search could not be done, or came only to a part of the folders.</returns>
+    internal static string FindFiles(string root, string name, string text, List<FileEntryItem> found, CancellationToken cancel)
     {
         bool pattern = name.IndexOfAny(new[] { '*', '?', '<', '>' }) >= 0;
         var probe = new FileEntryItem();
         var tags = ProToolsService.LoadTags();
         var queue = new Queue<string>();
-        queue.Enqueue(root.TrimEnd('\\') + "\\");
+        bool isFirst = true;
+        queue.Enqueue(DirectoryReader.Slashed(root));
         while (queue.Count > 0)
         {
             string folder = queue.Dequeue();
-            foreach (var e in DirectoryReader.TryRead(folder))
+            List<DirectoryEntry> entries;
+            try { entries = isFirst ? DirectoryReader.Read(folder) : DirectoryReader.TryRead(folder); }
+            catch (System.ComponentModel.Win32Exception ex) { return ex.Message; }
+            isFirst = false;
+            foreach (var e in entries)
             {
-                if (cancel.IsCancellationRequested || found.Count >= MaxResults) return;
+                if (cancel.IsCancellationRequested || found.Count >= MaxResults) return "";
                 string path = folder + e.Name;
-                if (e.IsDirectory && !e.IsLink && !e.Name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)) queue.Enqueue(path + "\\");
+                if (e.IsDirectory && !e.IsLink && !e.Name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)) queue.Enqueue(DirectoryReader.Slashed(path));
                 probe.Name = e.Name;
                 probe.SizeBytes = e.Size;
                 if (name.Length > 0 && !(pattern ? ProToolsService.MatchesPattern(probe, name) : e.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
@@ -179,12 +187,14 @@ public static class PowerFeaturesService
                 lock (found) found.Add(item);
             }
         }
+        return "";
     }
 
     private static bool Contains(string path, string text)
     {
         try
         {
+            if (Places.Of(path) is ServerPlace place) return place.Bytes(path, MaxTextSize) is var all && TextFiles.Decode(all, all.Length).Text.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
             using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var bytes = new byte[file.Length];
             int count = 0, n;
@@ -235,7 +245,7 @@ public static class PowerFeaturesService
         {
             // Nothing is chosen when it is not known which file is the good one
             Found = d, IsSelected = d.Reason is DifferenceReason.Missing or DifferenceReason.Newer,
-            Source = new TransferService.Source(Path.Combine(d.IsToRight ? left : right, d.Name), Path.Combine(d.IsToRight ? right : left, d.Name), d.From.IsDirectory)
+            Source = new TransferService.Source(DirectoryReader.Slashed(d.IsToRight ? left : right) + d.Name, DirectoryReader.Slashed(d.IsToRight ? right : left) + d.Name, d.From.IsDirectory)
         }).ToList();
 
         var win = Ui.Dialog(owner, T("Synchronize folders"), 920, 600);
@@ -261,7 +271,7 @@ public static class PowerFeaturesService
         table.PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) e.Handled = Open(); };
         string notes = string.Join("\n", new[]
         {
-            T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back."),
+            T(DirectoryReader.IsAddress(left) || DirectoryReader.IsAddress(right) ? "Files that are replaced on a server cannot be brought back." : "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back."),
             rows.Any(r => r.Found.Reason == DifferenceReason.Inside) ? T("Open folders that differ inside with a double click.") : "",
             LeftOut(found)
         }.Where(line => line.Length > 0));

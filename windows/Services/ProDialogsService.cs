@@ -30,8 +30,10 @@ public static class ProDialogsService
         public string FileKind => FileEntryItem.KindOf(Path.GetExtension(Name));
     }
 
-    public static void ShowZipBrowser(Window owner, string archive, string target)
+    public static void ShowZipBrowser(Window owner, string archive, string target, string? address = null)
     {
+        // The files go to a temporary folder first when the target is a server
+        string Shown(string folder) => address == null ? folder : DirectoryReader.Slashed(address) + folder.Substring(target.Length).TrimStart('\\');
         List<ZipRow> rows;
         using (var zip = ZipFile.OpenRead(archive))
             rows = zip.Entries.Where(e => e.Name.Length > 0).OrderBy(e => e.FullName, ProToolsService.NaturalSortComparer.Instance)
@@ -41,7 +43,7 @@ public static class ProDialogsService
         var table = Ui.Table((T("Name"), "Name", 0), (T("Size"), "Size", 100), (T("Packed"), "Packed", 130));
         Ui.AddIcons(table);
         table.ItemsSource = rows;
-        var note = Ui.Note(T("Entries: {0}. Target: {1}", rows.Count, target));
+        var note = Ui.Note(T("Entries: {0}. Target: {1}", rows.Count, address ?? target));
 
         async Task Unpack(bool all)
         {
@@ -56,7 +58,7 @@ public static class ProDialogsService
                 string folder = all ? Path.Combine(target, Path.GetFileNameWithoutExtension(archive)) : target;
                 if (all && (Directory.Exists(folder) || File.Exists(folder))) folder = TransferService.FreeName(folder);
                 var skipped = await Task.Run(() => ZipService.Unpack(archive, folder, wanted == null ? null : e => wanted.Contains(e.FullName)));
-                note.Text = T("Unpacked to: {0}", folder);
+                note.Text = T("Unpacked to: {0}", Shown(folder));
                 if (skipped.Count > 0) DialogsService.ShowInfo(win, T("Unpack"), string.Join("\n", skipped.Take(12)), "⚠", "#F59E0B");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -74,13 +76,13 @@ public static class ProDialogsService
 
     // ── Metadata ──
 
-    public static void ShowMetadataDialog(Window owner, string path)
+    public static void ShowMetadataDialog(Window owner, string path, string? address = null)
     {
         var win = Ui.Dialog(owner, $"{T("Metadata and EXIF…").TrimEnd('…')} — {Path.GetFileName(path)}", 620);
         var table = new Grid();
         table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         table.ColumnDefinitions.Add(new ColumnDefinition());
-        foreach (var (name, value) in ProToolsService.ReadMetadata(path))
+        foreach (var (name, value) in ProToolsService.ReadMetadata(path, address))
         {
             int row = table.RowDefinitions.Count;
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -108,7 +110,7 @@ public static class ProDialogsService
         public string Kind { get; set; } = "";
     }
 
-    public static void ShowDiffDialog(Window owner, string leftFile, string rightFile)
+    public static void ShowDiffDialog(Window owner, string leftFile, string rightFile, string leftTitle, string rightTitle)
     {
         string[] left, right;
         try
@@ -128,7 +130,7 @@ public static class ProDialogsService
         var table = new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 8, 0, 0), ItemsSource = rows, SelectionMode = DataGridSelectionMode.Single, GridLinesVisibility = DataGridGridLinesVisibility.None, FontFamily = new System.Windows.Media.FontFamily("Consolas") };
         table.AlternatingRowBackground = System.Windows.Media.Brushes.Transparent;
         VirtualizingPanel.SetVirtualizationMode(table, VirtualizationMode.Recycling);
-        foreach (var (title, property, width) in new[] { ("", "LeftNumber", 46.0), (leftFile, "Left", 0), ("", "RightNumber", 46), (rightFile, "Right", 0) })
+        foreach (var (title, property, width) in new[] { ("", "LeftNumber", 46.0), (leftTitle, "Left", 0), ("", "RightNumber", 46), (rightTitle, "Right", 0) })
             table.Columns.Add(new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), CanUserSort = false });
         var style = new Style(typeof(DataGridRow), (Style)owner.FindResource(typeof(DataGridRow)));
         foreach (var (kind, brush) in new[] { ("changed", "CmpUniqueBg"), ("left", "CmpDiffBg"), ("right", "CmpNewerBg") })
@@ -238,7 +240,7 @@ public static class ProDialogsService
         var chosen = new List<FileEntryItem>();
         var rows = groups.SelectMany((g, i) => g.Select((it, k) => new DuplicateRow
         {
-            Group = i + 1, Name = Path.GetFileName(it.FullPath), Folder = it.Folder, SizeDisplay = it.SizeDisplay, ModifiedDisplay = it.ModifiedDisplay, Item = it, IsSelected = k > 0
+            Group = i + 1, Name = it.FullPath.Substring(it.FullPath.LastIndexOfAny(new[] { '\\', '/' }) + 1), Folder = it.Folder, SizeDisplay = it.SizeDisplay, ModifiedDisplay = it.ModifiedDisplay, Item = it, IsSelected = k > 0
         })).ToList();
         var win = Ui.Dialog(owner, T("Files with identical content"), 920, 600);
         var table = Ui.Table((T("Group"), "Group", 70), (T("Name"), "Name", 240), (T("Folder"), "Folder", 0), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));

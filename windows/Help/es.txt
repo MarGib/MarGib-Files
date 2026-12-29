@@ -240,12 +240,18 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 ^joinFiles: | Vuelve a unir las partes. Selecciona la primera, .001.
 
 # servers Servidores
-^siteManager: | Guarda servidores y los abre. FTP y FTPS se abren en el panel, SFTP en Terminal.
+^siteManager: | Guarda servidores y los abre en el panel: FTP, FTPS y SFTP.
 ^connectSMB: | Abre una carpeta compartida de Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Termina la conexión.
 - {copyToOther:} descarga y sube archivos y carpetas enteras. Los archivos del servidor con el mismo nombre solo se reemplazan tras una pregunta.
+- En un servidor trabajas como en un disco: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` y `Space`, y también buscar, comparar, sumas de comprobación y ZIP. Las etiquetas de color, Terminal y la línea de comandos solo funcionan en discos.
+- En un servidor no hay papelera de reciclaje. Lo que elimines o reemplaces allí no se recupera.
+- `Enter` descarga un archivo y lo abre en su programa. Cada vez que guardas, vuelve al servidor. Si alguien ha cambiado allí el archivo entretanto, la app pregunta qué hacer. Los cambios que no se pudieron enviar se quedan en el equipo, y la app ofrece enviarlos más tarde.
 - Las contraseñas solo se guardan si eliges [Remember in the Credential Manager of Windows]. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
 - Si Windows no puede comprobar el certificado de un servidor FTPS, la app muestra su huella y pregunta. La contraseña solo se envía cuando lo aceptas.
+- SFTP entra con contraseña, con clave o con un agente SSH, y conoce los nombres de tu archivo `.ssh\config`. Con una clave, deja la contraseña vacía. En la primera conexión la app muestra la huella de la clave del servidor.
+- Si se corta la conexión, la lista se queda, y [Connect again] la recupera. La copia se vuelve a conectar sola y continúa.
+- SFTP se ha comprobado en Windows 11. Si en Windows 10 no funciona la contraseña, entra con una clave.
 
 # commands Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd carpeta` cambia de carpeta, todo lo demás se ejecuta en el Símbolo del sistema.

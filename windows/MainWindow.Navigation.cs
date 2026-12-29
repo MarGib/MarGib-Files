@@ -52,19 +52,19 @@ public partial class MainWindow
     private PanelTabState Tab(bool isLeft) => isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
     private FileListView List(bool isLeft) => isLeft ? GridLeft : GridRight;
     private (string Member, SortDirection Direction) Sorting(bool isLeft) => isLeft ? (_leftSortMember, _leftSortDir) : (_rightSortMember, _rightSortDir);
-    private static string KeyOf(PanelTabState tab) => tab.RemoteSite != null ? $"{tab.RemoteSite.Host}:{tab.RemoteSite.Port}{tab.Path}" : tab.Path;
+    /// <summary>For the lists that are known. On servers "a" and "A" are two folders, although the keys are compared without capital letters.</summary>
+    private static string KeyOf(PanelTabState tab) => tab.Place is ServerPlace ? $"{tab.Path}|{tab.Path.GetHashCode()}" : tab.Path;
 
-    private async Task NavigateAsync(bool isLeft, string path, RemoteSite? remote = null, string? password = null, bool recordHistory = true)
+    private async Task NavigateAsync(bool isLeft, string path, bool recordHistory = true)
     {
         var tab = Tab(isLeft);
-        if (recordHistory && tab.RemoteSite == null && remote == null && tab.Path.Length > 0 && !string.Equals(tab.Path, path, StringComparison.OrdinalIgnoreCase))
+        if (recordHistory && tab.Path.Length > 0 && !string.Equals(tab.Path, path, tab.IsRemote ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
         {
             tab.BackStack.Push(tab.Path);
             tab.ForwardStack.Clear();
         }
         tab.Path = path;
-        tab.RemoteSite = remote;
-        tab.SessionPassword = password;
+        (tab.Place as ServerPlace)?.MayConnect();
         await RefreshPanelAsync(isLeft);
     }
 
@@ -109,35 +109,19 @@ public partial class MainWindow
         _ = ShowBusyLaterAsync(isLeft, load, tab.Path);
         List<FileEntryItem> items;
         string message = "";
-        if (tab.Place is { } place)
+        if (tab.Place is { } place && !flat)
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
-            items.Sort(Order(member, dir));
-        }
-        else if (tab.IsRemote)
-        {
-            try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
-            catch (UnknownCertificateException ex)
-            {
-                if (load != view.Load) return;
-                if (DialogsService.AskToTrust(this, ex))
-                {
-                    Certificates.Trust(ex);
-                    await RefreshPanelAsync(isLeft, focusGrid, selectName, selectIndex);
-                    return;
-                }
-                message = ex.Message;
-                items = new();
-            }
-            catch (Exception ex) { message = ex.Message; items = new(); }
+            if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
         else if (flat)
         {
             var order = Order(member, dir);
             string folder = tab.Path;
-            items = await Task.Run(() => { var all = FileSystemService.ListFlat(folder, _showHidden, () => load != view.Load); all.Sort(order); return all; });
+            try { items = await Task.Run(() => { var all = FileSystemService.ListFlat(folder, _showHidden, () => load != view.Load); all.Sort(order); return all; }); }
+            catch (System.ComponentModel.Win32Exception ex) { (items, message) = (new(), ex.Message); }
         }
         else
         {
@@ -150,6 +134,12 @@ public partial class MainWindow
         grid.SetBusy("");
 
         var old = isLeft ? _leftItems : _rightItems;
+        if (tab.Place is ServerPlace { IsAway: true } && shown && old.Any(x => !x.IsParentEntry))
+        {
+            ShowAway(isLeft, true, message);
+            if (focusGrid) FocusGridRow(grid);
+            return;
+        }
         // The user may have sorted the list while the disk was being read
         if (shown && Sorting(isLeft) != (member, dir))
         {
@@ -168,6 +158,7 @@ public partial class MainWindow
             else PlaceCursor(grid, selectName ?? cursor, selectIndex ?? (shown ? index : null), shown && selectName == null ? scroll : null);
         }
         else if (selectName != null) PlaceCursor(grid, selectName, selectIndex, null);
+        ShowAway(isLeft, tab.Place is ServerPlace { IsAway: true });
         UpdatePanelFooter(isLeft);
         if (focusGrid) FocusGridRow(grid);
 
@@ -189,7 +180,7 @@ public partial class MainWindow
         view.Tab = tab;
         view.Path = tab.Path;
         view.IsResults = false;
-        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems);
+        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
@@ -209,8 +200,9 @@ public partial class MainWindow
         if (grid.Items.Count == 0) return;
         int target = -1;
         if (!string.IsNullOrEmpty(name))
-            for (int i = 0; i < grid.Items.Count && target < 0; i++)
-                if (grid.Items[i].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) target = i;
+            for (int i = 0; i < grid.Items.Count; i++)
+                if (grid.Items[i].Name == name) { target = i; break; }
+                else if (target < 0 && grid.Items[i].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) target = i;
         if (scroll is { } offset) grid.ScrollOffset = offset;
         grid.SelectedIndex = target >= 0 ? target : index ?? 0;
     }
@@ -385,9 +377,9 @@ public partial class MainWindow
     {
         (isLeft ? BtnLeftBack : BtnRightBack).IsEnabled = tab.BackStack.Count > 0;
         (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
-        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.Place != null ? tab.Place.Above(tab.Path) != null : tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
+        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.Place != null ? tab.Place.Above(tab.Path) != null : Path.GetPathRoot(tab.Path) != tab.Path;
         var star = isLeft ? LeftStarIcon : RightStarIcon;
-        bool marked = tab.RemoteSite == null && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
+        bool marked = PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
         if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
         else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
     }

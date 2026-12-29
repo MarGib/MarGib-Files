@@ -240,12 +240,18 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 ^joinFiles: | Junta as partes de novo. Selecione a primeira, .001.
 
 # servers Servidores
-^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
+^siteManager: | Salva servidores e os abre no painel: FTP, FTPS e SFTP.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
+- Em um servidor você trabalha como em um disco: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` e `Space`, e também busca, comparação, somas de verificação e ZIP. As etiquetas de cor, o Terminal e a linha de comando só funcionam em discos.
+- Um servidor não tem Lixeira. O que você exclui ou substitui lá não volta.
+- `Enter` baixa um arquivo e o abre no programa dele. Cada vez que você salva, ele volta para o servidor. Se alguém alterou o arquivo lá nesse meio-tempo, o aplicativo pergunta o que fazer. As alterações que não puderam ser enviadas ficam no computador, e o aplicativo oferece enviá-las mais tarde.
 - As senhas só são salvas se você escolher [Remember in the Credential Manager of Windows]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
 - Quando o Windows não consegue verificar o certificado de um servidor FTPS, o aplicativo mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
+- O SFTP entra com senha, chave ou um agente SSH e conhece os nomes do seu arquivo `.ssh\config`. Com uma chave, deixe a senha vazia. Na primeira conexão o aplicativo mostra a impressão digital da chave do servidor.
+- Quando a conexão cai, a lista fica, e [Connect again] a traz de volta. A cópia se reconecta sozinha e continua.
+- O SFTP foi verificado no Windows 11. Se a senha não funcionar no Windows 10, entre com uma chave.
 
 # commands Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Prompt de Comando.

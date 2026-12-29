@@ -35,6 +35,8 @@ public partial class MainWindow
         public string WholeTitle => (Id.StartsWith("sort", StringComparison.Ordinal) ? T("Sort by") + ": " : "") + Title().TrimEnd('…');
         public Func<Task> Run = () => Task.CompletedTask;
         public Func<bool>? IsOn;
+        /// <summary>Needs a folder that other programs can open, and is grey elsewhere.</summary>
+        public bool OnDiskOnly;
         /// <summary>The same keys mean something else while a text is being typed.</summary>
         public bool NotWhileTyping;
     }
@@ -98,7 +100,7 @@ public partial class MainWindow
         Add("edit", "Edit Text", "F4", () => BtnF4Edit_Click(this, none));
         Add("copyToOther", "Copy to Other Panel", "F5", () => StartTransferAsync(false));
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
-        Add("rename", "Rename…", "F2", () => (!ActiveTab.IsRemote && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
+        Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
         Add("pack", "Pack to ZIP…", "", () => BtnPackZip_Click(this, none));
         Add("unpack", "Unpack", "", () => BtnUnpackZip_Click(this, none));
@@ -159,7 +161,7 @@ public partial class MainWindow
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
         Add("rightDisk", "Disk of the Right Panel…", "Alt+F2", () => ShowDriveMenu(false));
         Add("switchPanel", "Other Panel", "Tab", SwitchPanel, notWhileTyping: true);
-        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => ActiveTab.IsRemote ? Task.CompletedTask : NavigateAsync(!_leftActive, ActiveTab.Path));
+        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => NavigateAsync(!_leftActive, ActiveTab.Path));
         Add("swapPanels", "Swap Panels", "Ctrl+U", SwapPanelsAsync);
         Add("nextTab", "Next Tab", "Ctrl+Tab", () => StepTabAsync(1));
         Add("previousTab", "Previous Tab", "Ctrl+Shift+Tab", () => StepTabAsync(-1));
@@ -176,6 +178,7 @@ public partial class MainWindow
         Add("folderSizes", "Calculate Folder Sizes", "", () => BtnFolderSizes_Click(this, none));
         Add("terminalHere", "Terminal Here", "", () => BtnTerminal_Click(this, none));
         Add("macros", "My Commands…", "", () => BtnMacros_Click(this, none));
+        foreach (string id in new[] { "terminalHere", "macros", "revealInFinder" }) _commands[id].OnDiskOnly = true;
 
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
@@ -275,14 +278,23 @@ public partial class MainWindow
             menu.Items.Add(it switch { "-" => new Separator(), string id => ItemFor(_commands[id]), _ => it });
     }
 
-    private static MenuItem ItemFor(Command c)
+    private MenuItem ItemFor(Command c)
     {
         var item = new MenuItem { Header = c.Title(), InputGestureText = ShowKeys(c.KeyText), Tag = c, IsChecked = c.IsOn?.Invoke() == true };
         item.Click += async (_, _) => await c.Run();
+        AllowItem(item, c);
         return item;
     }
 
-    private static void UpdateItems(ItemsControl menu)
+    private void AllowItem(MenuItem item, Command c)
+    {
+        if (!c.OnDiskOnly) return;
+        item.IsEnabled = !ActiveTab.IsRemote;
+        item.ToolTip = item.IsEnabled ? null : T("This works on local folders only.");
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(item, true);
+    }
+
+    private void UpdateItems(ItemsControl menu)
     {
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
@@ -290,6 +302,7 @@ public partial class MainWindow
             {
                 item.Header = c.Title();
                 item.IsChecked = c.IsOn?.Invoke() == true;
+                AllowItem(item, c);
             }
             else if (item.Tag is Func<bool> isOn) item.IsChecked = isOn();
             UpdateItems(item);

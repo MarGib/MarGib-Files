@@ -240,12 +240,18 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 ^joinFiles: | Składa części z powrotem. Zaznacz pierwszą, .001.
 
 # servers Serwery
-^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
+^siteManager: | Zapisuje serwery i otwiera je w panelu: FTP, FTPS i SFTP.
 ^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
 ^disconnect: | Kończy połączenie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
+- Na serwerze pracujesz tak jak na dysku: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` i `Space`, a także szukanie, porównywanie, sumy kontrolne i ZIP. Kolorowe etykiety, Terminal i wiersz poleceń działają tylko na dyskach.
+- Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
+- `Enter` pobiera plik i otwiera go w jego programie. Każdy zapis wraca na serwer. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na komputerze, a aplikacja proponuje wysłać je później.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the Credential Manager of Windows]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
 - Gdy Windows nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
+- SFTP loguje się hasłem, kluczem lub przez agenta SSH i zna nazwy z Twojego pliku `.ssh\config`. Przy kluczu zostaw hasło puste. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera.
+- Gdy połączenie się zerwie, lista zostaje, a [Connect again] ją przywraca. Kopiowanie samo łączy się ponownie i trwa dalej.
+- SFTP sprawdzono na Windows 11. Jeśli na Windows 10 hasło nie działa, zaloguj się kluczem.
 
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Wierszu polecenia.

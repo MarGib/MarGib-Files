@@ -121,7 +121,7 @@ public partial class MainWindow
         var tabs = isLeft ? _leftTabs : _rightTabs;
         var now = Tab(isLeft);
         int index = (isLeft ? _leftTabIdx : _rightTabIdx) + 1; // next to the tab it comes from
-        tabs.Insert(index, path != null ? new PanelTabState { Path = path } : new PanelTabState { Path = now.Path, RemoteSite = now.RemoteSite, SessionPassword = now.SessionPassword });
+        tabs.Insert(index, new PanelTabState { Path = path ?? now.Path });
         if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }
@@ -138,7 +138,7 @@ public partial class MainWindow
     /// <summary>Everything in subfolders as one list; the second time the ordinary folder returns.</summary>
     private async Task ToggleFlatAsync()
     {
-        if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
+        if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         var view = View(_leftActive);
         view.IsFlat = !view.IsFlat;
         await RefreshPanelAsync(_leftActive, focusGrid: true);
@@ -166,7 +166,7 @@ public partial class MainWindow
 
     private void UpdateTitle()
     {
-        string name = ActiveTab.RemoteSite != null ? ActiveTab.RemoteSite.Name : ActiveTab.Label;
+        string name = ActiveTab.Label;
         TxtTitle.Text = TxtCmdFolder.Text = name;
         Title = $"{name} — MarGib Files";
     }
@@ -393,7 +393,7 @@ public partial class MainWindow
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {
             // Servers need a password, so their tabs are not opened again
-            var local = tabs.Where(t => t.RemoteSite == null).ToList();
+            var local = tabs.Where(t => t.Place is not ServerPlace).ToList();
             if (local.Count == 0) continue;
             int now = Math.Max(0, local.IndexOf(tabs[index]));
             lines.Add($"{key}={local[now].Path}");

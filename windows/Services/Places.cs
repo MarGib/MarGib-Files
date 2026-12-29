@@ -51,6 +51,12 @@ public interface IPlace
     /// </summary>
     Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel);
 
+    /// <summary>A question for the user when a file is so large that it takes time to come here; null for others.</summary>
+    string? AskBeforeFetching(FileEntryItem item);
+
+    /// <summary>The beginning of a file, where this is quicker than the whole one; null elsewhere.</summary>
+    Task<byte[]?> StartOfAsync(FileEntryItem item, int size, CancellationToken cancel);
+
     // ── What can be done ──
 
     /// <summary>Null when it can be done, otherwise a sentence that says why not.</summary>
@@ -59,8 +65,8 @@ public interface IPlace
     /// <summary>The place copies with a method of its own, which only it can do well.</summary>
     bool CopiesItself { get; }
 
-    /// <summary>Copies to a folder of a disk with that method, and gives back when all is done.</summary>
-    Task CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove);
+    /// <summary>Copies with that method, and gives back when all is done. Null when the place shows by itself how it went.</summary>
+    Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove);
 
     // Each of these throws an IOException with a sentence for the user when it cannot be done
 
@@ -68,6 +74,7 @@ public interface IPlace
     Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove);
     Task RenameAsync(FileEntryItem item, string name);
     Task NewFolderAsync(string path, string name);
+    Task NewFileAsync(string path, string name);
 
     /// <summary>Asks and deletes. True when the user wants to copy the files first.</summary>
     Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items);
@@ -83,10 +90,24 @@ public static class Places
     /// <summary>The place that a path belongs to, and null for a folder of a disk.</summary>
     public static IPlace? Of(string path)
     {
-        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return null;
+        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null;
         string id = PhoneInPanel.IdOf(path);
         return Known.TryGetValue(id, out var place) ? place : Known[id] = new PhoneInPanel(id);
     }
+
+    /// <summary>The place of a server, with the name that the user gave it.</summary>
+    internal static ServerPlace ServerOf(RemoteSite site)
+    {
+        string id = Server.IdOf(site);
+        if (Known.TryGetValue(id, out var known)) return (ServerPlace)known;
+        var saved = SavedServers.Load().Find(s => Server.IdOf(s) == id) ?? site;
+        var place = new ServerPlace(id, new Server(saved, CredentialStore.Read(saved)));
+        Known[id] = place;
+        return place;
+    }
+
+    /// <summary>Servers that are connected.</summary>
+    internal static IEnumerable<ServerPlace> Servers => Known.Values.OfType<ServerPlace>().Where(p => p.Server.IsOpen);
 
     internal static IEnumerable<PhoneInPanel> Phones => Known.Values.OfType<PhoneInPanel>();
 }

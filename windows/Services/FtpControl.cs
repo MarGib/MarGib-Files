@@ -17,23 +17,44 @@ internal sealed class FtpControl : IDisposable
     private TcpClient? _client;
     private Stream? _stream;
     private bool _isRefused;
+    private string _said = "";
+    private readonly object _line = new();
 
     public FtpControl(RemoteSite site, string? password) => (_site, _password) = (site, password ?? "");
 
-    /// <summary>Gives a file the rights of another one, such as "rwxr-xr-x". False when the server does not do it.</summary>
-    public bool SetRights(string path, string rights)
+    /// <summary>False when the server does not do it.</summary>
+    public bool SetRights(string path, int rights)
     {
         int slash = path.LastIndexOf('/');
-        int Digit(int at) => (rights[at] == 'r' ? 4 : 0) + (rights[at + 1] == 'w' ? 2 : 0) + (rights[at + 2] is 'x' or 's' or 't' ? 1 : 0);
-        int special = (char.ToLowerInvariant(rights[2]) == 's' ? 4 : 0) + (char.ToLowerInvariant(rights[5]) == 's' ? 2 : 0) + (char.ToLowerInvariant(rights[8]) == 't' ? 1 : 0);
-        string mode = $"{(special > 0 ? special.ToString() : "")}{Digit(0)}{Digit(3)}{Digit(6)}";
         // Servers take only a name here, not a whole path
-        return Say("CWD " + (slash <= 0 ? "/" : path.Substring(0, slash)), $"SITE CHMOD {mode} {path.Substring(slash + 1)}");
+        return Say("CWD " + (slash <= 0 ? "/" : path.Substring(0, slash)), $"SITE CHMOD {Convert.ToString(rights, 8)} {path.Substring(slash + 1)}") == true;
     }
 
-    private bool Say(params string[] commands)
+    /// <summary>Null when the server cannot be asked.</summary>
+    public bool? IsFolder(string path) => Say("CWD " + path);
+
+    /// <summary>Where the server is after going into a folder. Null when it does not tell.</summary>
+    public string? PlaceOf(string folder)
     {
-        if (_isRefused) return false;
+        lock (_line)
+        {
+            if (SayNow(new[] { "CWD " + folder, "PWD" }) != true) return null;
+            // The answer is 257 "/a folder" and any other words, with each " in the name written twice
+            string said = Encoding.UTF8.GetString(Encoding.GetEncoding(28591).GetBytes(_said));
+            int from = said.IndexOf('"'), to = said.LastIndexOf('"');
+            return to > from ? said.Substring(from + 1, to - from - 1).Replace("\"\"", "\"") : null;
+        }
+    }
+
+    /// <summary>Whether the server did all of it. Null without a connection.</summary>
+    private bool? Say(params string[] commands)
+    {
+        lock (_line) return SayNow(commands);
+    }
+
+    private bool? SayNow(string[] commands)
+    {
+        if (_isRefused) return null;
         for (int attempt = 0; ; attempt++)
         {
             bool wasOpen = _stream != null;
@@ -49,7 +70,7 @@ internal sealed class FtpControl : IDisposable
                 // During a long file the server may have closed a connection that was silent
                 if (wasOpen && attempt == 0) continue;
                 _isRefused = true;
-                return false;
+                return null;
             }
         }
     }
@@ -96,7 +117,7 @@ internal sealed class FtpControl : IDisposable
             if (next != '\n') { line.Append((char)next); continue; }
             string text = line.ToString();
             line.Clear();
-            if (text.Length >= 4 && text[3] == ' ' && int.TryParse(text.Substring(0, 3), out int number)) return number;
+            if (text.Length >= 4 && text[3] == ' ' && int.TryParse(text.Substring(0, 3), out int number)) { _said = text; return number; }
         }
     }
 

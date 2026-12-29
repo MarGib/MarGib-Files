@@ -1,0 +1,113 @@
+{
+  "about": "What ssh asks through SSH_ASKPASS and what it says when it ends. Every system tests its own recognition against this file; the program does not read it. Texts marked recorded come from OpenSSH 9.6 on 2026-12-28, the others from its source or documentation. Order matters: the first matching kind wins, hostkey before all others. A long path of a key is cut, so a passphrase is recognised by its beginning. Newer OpenSSH writes \"key fingerprint is: SHA256:…\" with a colon and without a full stop; the fingerprint is the text from SHA256: to the next space, line end or full stop.",
+  "version": 1,
+  "prompts": [
+    {
+      "kind": "hostkey",
+      "recorded": true,
+      "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
+      "keyType": "ED25519",
+      "text": "The authenticity of host '[127.0.0.1]:2222 ([127.0.0.1]:2222)' can't be established.\nED25519 key fingerprint is SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? "
+    },
+    {
+      "kind": "hostkey",
+      "recorded": true,
+      "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
+      "keyType": "ED25519",
+      "text": "The authenticity of host '[127.0.0.1]:2223 ([127.0.0.1]:2223)' can't be established.\nED25519 key fingerprint is SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk.\nThis host key is known by the following other names/addresses:\n    /tmp/s/kh:1: [127.0.0.1]:2222\nAre you sure you want to continue connecting (yes/no/[fingerprint])? "
+    },
+    {
+      "kind": "hostkey",
+      "recorded": false,
+      "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
+      "keyType": "ECDSA",
+      "text": "The authenticity of host 'password.example.org (192.0.2.7)' can't be established.\nECDSA key fingerprint is SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk.\nAre you sure you want to continue connecting (yes/no)? "
+    },
+    {
+      "kind": "hostkey",
+      "recorded": false,
+      "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
+      "keyType": "ED25519",
+      "text": "The authenticity of host '[127.0.0.1]:2222 ([127.0.0.1]:2222)' can't be established.\nED25519 key fingerprint is: SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? "
+    },
+    {
+      "kind": "password",
+      "recorded": true,
+      "text": "probny@127.0.0.1's password: "
+    },
+    {
+      "kind": "password",
+      "recorded": true,
+      "text": "(probny@127.0.0.1) Password: "
+    },
+    {
+      "kind": "password",
+      "recorded": false,
+      "text": "Password: "
+    },
+    {
+      "kind": "passphrase",
+      "recorded": true,
+      "key": "uk",
+      "text": "Enter passphrase for key 'uk': "
+    },
+    {
+      "kind": "passphrase",
+      "recorded": false,
+      "key": "C:\\Users\\Jan/.ssh/id_ed25519",
+      "text": "Enter passphrase for key 'C:\\Users\\Jan/.ssh/id_ed25519': "
+    },
+    {
+      "kind": "passphrase",
+      "recorded": false,
+      "text": "Enter passphrase for key 'C:\\Users\\Jan Kowalski\\Documents\\keys\\very-long-na"
+    },
+    {
+      "kind": "other",
+      "recorded": false,
+      "text": "(probny@127.0.0.1) Verification code: "
+    },
+    {
+      "kind": "other",
+      "recorded": false,
+      "text": "(probny@127.0.0.1) New password: "
+    }
+  ],
+  "ends": [
+    {
+      "kind": "changedKey",
+      "recorded": true,
+      "text": "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\nHost key for [127.0.0.1]:2222 has changed and you have requested strict checking.\nHost key verification failed."
+    },
+    {
+      "kind": "refusedByUser",
+      "recorded": true,
+      "text": "Host key verification failed."
+    },
+    {
+      "kind": "wrongLogin",
+      "recorded": true,
+      "text": "probny@127.0.0.1: Permission denied (publickey,password)."
+    },
+    {
+      "kind": "noAnswer",
+      "recorded": true,
+      "text": "ssh: connect to host 127.0.0.1 port 2299: Connection refused"
+    },
+    {
+      "kind": "noAnswer",
+      "recorded": true,
+      "text": "ssh: Could not resolve hostname nie-ma-takiego.invalid: Name or service not known"
+    },
+    {
+      "kind": "noAnswer",
+      "recorded": true,
+      "text": "Timeout, server 127.0.0.1 not responding."
+    },
+    {
+      "kind": "noSftp",
+      "recorded": false,
+      "text": "subsystem request failed on channel 0"
+    }
+  ]
+}

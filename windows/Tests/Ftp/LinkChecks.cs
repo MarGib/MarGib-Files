@@ -137,19 +137,21 @@ internal static partial class Program
         }
     }
 
+    private static int Alike(params FileEntryItem[] files) => ProToolsService.SameContent(files.Select(f => new FileSum(f, "sum", "", null))).Count;
+
     public static void OneFileOnTwoWaysIsNoDuplicate()
     {
         string root = Tree(), other = Path.Combine(root, "other");
         void Check(string way)
         {
             FileEntryItem[] List(string folder) => new[] { new FileEntryItem { Name = "precious.txt", FullPath = Path.Combine(folder, "precious.txt"), SizeBytes = 1 } };
-            Same("0", ProToolsService.FindDuplicatesInPanelsAsync(List(other), List(way)).Result.Count.ToString(), "duplicates, " + way);
+            Same("0", Alike(List(other)[0], List(way)[0]).ToString(), "duplicates, " + way);
         }
         Check(Path.Combine(root, "way"));
         WithOtherDisk(other, Check);
         if (Far(other) is { } far) Check(far);
         File.Copy(Path.Combine(other, "precious.txt"), Path.Combine(root, "to", "precious.txt"));
-        Same("1", ProToolsService.FindDuplicatesInPanelsAsync(new[] { new FileEntryItem { FullPath = Path.Combine(other, "precious.txt"), SizeBytes = 1 } }, new[] { new FileEntryItem { FullPath = Path.Combine(root, "to", "precious.txt"), SizeBytes = 1 } }).Result.Count.ToString(), "real duplicates");
+        Same("1", Alike(new FileEntryItem { FullPath = Path.Combine(other, "precious.txt"), SizeBytes = 1 }, new FileEntryItem { FullPath = Path.Combine(root, "to", "precious.txt"), SizeBytes = 1 }).ToString(), "real duplicates");
         Untouched(root, "after looking");
     }
 

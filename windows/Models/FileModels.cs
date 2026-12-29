@@ -10,7 +10,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string FullPath { get; set; } = string.Empty;
-    public string Folder => System.IO.Path.GetDirectoryName(FullPath) ?? "";
+    public string Folder => Services.DirectoryReader.IsAddress(FullPath) ? Services.DirectoryReader.ParentOf(FullPath) : System.IO.Path.GetDirectoryName(FullPath) ?? "";
     public string Extension { get; set; } = string.Empty;
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }
@@ -134,6 +134,10 @@ public sealed class TransferJob : INotifyPropertyChanged
     public string Operation { get; set; } = "Copy"; // Copy, Move, Delete, Upload, Download
     public string Title { get; set; } = string.Empty;
     public CancellationTokenSource Cts { get; } = new();
+    /// <summary>How many files arrived.</summary>
+    public int Finished { get; set; }
+    /// <summary>Why the connection does not come back.</summary>
+    public string LastProblem { get; set; } = "";
     /// <summary>Files that could not be transferred, each with the reason.</summary>
     public List<string> Errors { get; } = new();
     public ManualResetEventSlim PauseEvent { get; } = new(true);
@@ -169,7 +173,7 @@ public sealed class PanelTabState
     private string _path = string.Empty;
     public string Path { get => _path; set { _path = value; Place = Services.Places.Of(value); } }
 
-    /// <summary>Set when the tab shows something else than a folder of a disk or a server.</summary>
+    /// <summary>Set when the tab shows something else than a folder of a disk.</summary>
     public Services.IPlace? Place { get; private set; }
     public System.Collections.Generic.Stack<string> BackStack { get; } = new();
     public System.Collections.Generic.Stack<string> ForwardStack { get; } = new();
@@ -178,8 +182,5 @@ public sealed class PanelTabState
         : System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is string n && n.Length > 0
             ? n
             : Path;
-    public string Title => RemoteSite != null ? "🌐 " + RemoteSite.Host : Label;
-    public RemoteSite? RemoteSite { get; set; }
-    public string? SessionPassword { get; set; }
-    public bool IsRemote => RemoteSite != null || Place != null;
+    public bool IsRemote => Place != null;
 }

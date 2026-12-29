@@ -10,14 +10,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>MarGibFiles</AssemblyName>
     <RootNamespace>MarGibFiles</RootNamespace>
+    <StartupObject>MarGibFiles.Program</StartupObject>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>MarGib Files</AssemblyTitle>
     <Product>MarGib Files</Product>
-    <Version>3.2.4</Version>
-    <AssemblyVersion>3.2.4.0</AssemblyVersion>
-    <FileVersion>3.2.4.0</FileVersion>
-    <InformationalVersion>3.2.4</InformationalVersion>
+    <Version>3.2.5</Version>
+    <AssemblyVersion>3.2.5.0</AssemblyVersion>
+    <FileVersion>3.2.5.0</FileVersion>
+    <InformationalVersion>3.2.5</InformationalVersion>
     <!-- No symbols: the program would carry the folder names of the computer it was built on -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

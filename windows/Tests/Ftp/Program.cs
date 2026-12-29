@@ -14,6 +14,7 @@ internal static partial class Program
 
     private static int Main()
     {
+        ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         Directory.CreateDirectory(Folder);
         File.WriteAllText(Path.Combine(Folder, "page.html"), New);
         int failed = 0, passed = 0;
@@ -31,7 +32,15 @@ internal static partial class Program
         before?.Invoke(job);
         string path = Path.Combine(Folder, "page.html");
         var item = new FileEntryItem { Name = "page.html", FullPath = path, SizeBytes = new FileInfo(path).Length };
-        RemoteClientService.CopyAsync(new RemoteSite { Protocol = server.Certificate != null ? "FTPS" : "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p", false, new List<FileEntryItem> { item }, folder, job, _ => true).Wait();
+        Copy(server, false, new List<FileEntryItem> { item }, folder, job);
+        return job;
+    }
+
+    private static TransferJob Copy(FtpServer server, bool isFromThere, List<FileEntryItem> items, string target, TransferJob? job = null, DialogsService.ConflictResolution answer = DialogsService.ConflictResolution.Replace)
+    {
+        job ??= new TransferJob { Title = "x" };
+        var there = new Server(new RemoteSite { Protocol = server.Certificate != null ? "FTPS" : "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p");
+        ServerCopy.RunAsync(job, isFromThere ? there : null, isFromThere ? null : there, items, target, false, (_, _) => answer, _ => false).Wait();
         return job;
     }
 
@@ -66,9 +75,7 @@ internal static partial class Program
     {
         using var server = new FtpServer();
         server.Put("/same.txt", Old);
-        var site = new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true };
-        var job = new TransferJob { Title = "x" };
-        RemoteClientService.CopyAsync(site, "p", false, TwoPages(), "/", job, _ => true).Wait();
+        var job = Copy(server, false, TwoPages(), "/");
         Same("", string.Join(" ", job.Errors), "errors");
         Same("a b", string.Join(" ", server.Files.Keys.Select(server.Get).OrderBy(x => x)), "both files");
 
@@ -77,7 +84,7 @@ internal static partial class Program
         var remote = new[] { "/x/same.txt", "/y/same.txt" }.Select(p => new FileEntryItem { Name = "same.txt", FullPath = p, SizeBytes = 1 }).ToList();
         string here = Path.Combine(Folder, "down");
         Directory.CreateDirectory(here);
-        RemoteClientService.CopyAsync(site, "p", true, remote, here, job = new TransferJob { Title = "x" }, _ => true).Wait();
+        job = Copy(server, true, remote, here);
         Same("", string.Join(" ", job.Errors), "errors");
         Same("x y", string.Join(" ", Directory.GetFiles(here).Select(File.ReadAllText).OrderBy(x => x)), "both files here");
     }
@@ -106,7 +113,7 @@ internal static partial class Program
             folders.Add(new FileEntryItem { Name = "set", FullPath = path, IsDirectory = true });
         }
         using var server = new FtpServer();
-        RemoteClientService.CopyAsync(new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p", false, folders, "/", new TransferJob { Title = "x" }, _ => true).Wait();
+        Copy(server, false, folders, "/");
         Same("/set (1)/same.txt=b /set/same.txt=a", string.Join(" ", server.Files.Keys.Where(k => k.EndsWith("same.txt")).OrderBy(k => k, StringComparer.Ordinal).Select(k => k + "=" + server.Get(k))), "on the server");
         foreach (bool isMove in new[] { false, true })
         {
@@ -180,7 +187,7 @@ internal static partial class Program
     {
         using var server = new FtpServer { Certificate = FtpServer.NewCertificate() };
         server.Put("/page.html", Old, "-rwxr-x--x");
-        if (Send(server).Errors.Count == 0) throw new Exception("an unknown certificate was accepted");
+        if (!Send(server).IsFailed) throw new Exception("an unknown certificate was accepted");
         OnlyThePage(server, Old, "with an unknown certificate");
         using var sha = System.Security.Cryptography.SHA256.Create();
         typeof(Certificates).GetField("_trusted", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null,

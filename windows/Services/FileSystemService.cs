@@ -22,7 +22,7 @@ public static class FileSystemService
     public static List<FileEntryItem> ListFlat(string folder, bool showHidden, Func<bool> cancelled)
     {
         var list = new List<FileEntryItem> { new() { Name = "..", FullPath = folder, IsDirectory = true, IsParentEntry = true } };
-        string root = folder.TrimEnd('\\') + "\\";
+        string root = DirectoryReader.Slashed(folder);
         var tags = ProToolsService.LoadTags();
         var stack = new Stack<string>();
         stack.Push(root);
@@ -36,7 +36,7 @@ public static class FileSystemService
                 string full = at + e.Name;
                 if (e.IsDirectory)
                 {
-                    if (!e.IsLink) stack.Push(full + "\\");
+                    if (!e.IsLink) stack.Push(DirectoryReader.Slashed(full));
                     continue;
                 }
                 var it = MakeItem(e, full, tags);
@@ -124,6 +124,7 @@ public static class FileSystemService
 
     internal static FileEntryItem MakeItem(in DirectoryEntry e, string fullPath, Dictionary<string, string> tags)
     {
+        if (DirectoryReader.IsAddress(fullPath)) return ServerPlace.ItemOf(e, fullPath);
         bool dir = e.IsDirectory;
         long size = e.Size;
         if (dir && !DirSizeCache.TryGetValue(fullPath, out size)) size = -1;
@@ -214,13 +215,30 @@ public static class FileSystemService
         catch { return false; }
     }
 
+    public static long SizeOfTree(FileEntryItem folder, CancellationToken cancel)
+    {
+        long sum = 0;
+        var stack = new Stack<string>();
+        stack.Push(DirectoryReader.Slashed(folder.FullPath));
+        while (stack.Count > 0 && !cancel.IsCancellationRequested)
+        {
+            string at = stack.Pop();
+            foreach (var e in DirectoryReader.TryRead(at))
+            {
+                if (!e.IsDirectory) sum += Math.Max(0, e.Size);
+                else if (!e.IsLink) stack.Push(DirectoryReader.Slashed(at + e.Name));
+            }
+        }
+        return sum;
+    }
+
     public static Task CalculateFolderSizesAsync(
         IEnumerable<FileEntryItem> entries,
         CancellationToken ct = default,
         Action? onBatchUpdated = null,
         bool force = false)
     {
-        var dirs = entries.Where(e => e.IsDirectory && !e.IsParentEntry && !e.IsRemote).ToList();
+        var dirs = entries.Where(e => e.IsDirectory && !e.IsParentEntry && (!e.IsRemote || DirectoryReader.IsAddress(e.FullPath))).ToList();
         if (dirs.Count == 0) return Task.CompletedTask;
 
         return Task.Run(() =>
@@ -250,18 +268,8 @@ public static class FileSystemService
                     continue;
                 }
 
-                long sum = 0;
-                var stack = new Stack<string>();
-                stack.Push(d.FullPath + "\\");
-                while (stack.Count > 0 && !ct.IsCancellationRequested)
-                {
-                    string cur = stack.Pop();
-                    foreach (var e in DirectoryReader.TryRead(cur))
-                    {
-                        if (!e.IsDirectory) sum += e.Size;
-                        else if (!e.IsLink) stack.Push(cur + e.Name + "\\");
-                    }
-                }
+                if (d.Handle is Servers.ServerEntry { IsLink: true }) continue;
+                long sum = SizeOfTree(d, ct);
 
                 if (ct.IsCancellationRequested) break;
                 DirSizeCache[d.FullPath] = sum;
@@ -294,7 +302,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -309,7 +317,7 @@ public static class FileSystemService
             else if (kv.Value.IsDirectory && r.IsDirectory) folders++; // what is in them is not compared here
             else
             {
-                bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);
+                bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = isRough && kv.Value.SizeBytes == r.SizeBytes || FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);
                 if (isOneKind && isSameTime && kv.Value.SizeBytes == r.SizeBytes) continue;
                 kv.Value.CompareTag = r.CompareTag = "diff";
                 if (isOneKind && !isSameTime) (kv.Value.Modified > r.Modified ? kv.Value : r).CompareTag = "newer";
@@ -395,6 +403,6 @@ public static class FileSystemService
         return Hex(sha.ComputeHash(fs));
     });
 
-    private static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+    internal static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
 
 }

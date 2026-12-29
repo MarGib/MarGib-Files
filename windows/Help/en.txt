@@ -240,12 +240,18 @@ Files encrypted here open in the version for macOS, and the other way round.
 ^joinFiles: | Puts the parts together again. Select the first one, .001.
 
 # servers Servers
-^siteManager: | Saves sites and opens them. FTP and FTPS open in the panel, SFTP in Terminal.
+^siteManager: | Saves servers and opens them in the panel: FTP, FTPS and SFTP.
 ^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
 ^disconnect: | Ends the connection.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
+- On a server you work as on a disk: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` and `Space`, and also searching, comparing, checksums and ZIP. Color tags, Terminal and the command line work only on disks.
+- A server has no Recycle Bin. What you delete or replace there does not come back.
+- `Enter` downloads a file and opens it in its program. Every save goes back to the server. If somebody has changed the file there in the meantime, the app asks what to do. Changes that could not be sent stay on the computer, and the app offers to send them later.
 - Passwords are saved only if you choose [Remember in the Credential Manager of Windows]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
 - When Windows cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
+- SFTP logs in with a password, a key or an SSH agent, and it knows the names from your file `.ssh\config`. With a key leave the password empty. On the first connection the app shows the fingerprint of the server's key.
+- When the connection breaks, the list stays, and [Connect again] brings it back. Copying connects again by itself and goes on.
+- SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
 
 # commands Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Command Prompt.

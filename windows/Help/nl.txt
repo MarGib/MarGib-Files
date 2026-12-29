@@ -240,12 +240,18 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 ^joinFiles: | Voegt de delen weer samen. Selecteer het eerste, .001.
 
 # servers Servers
-^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal.
+^siteManager: | Bewaart servers en opent ze in het paneel: FTP, FTPS en SFTP.
 ^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
 ^disconnect: | Verbreekt de verbinding.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
+- Op een server werk je zoals op een schijf: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` en `Space`, en ook zoeken, vergelijken, controlesommen en ZIP. Kleurlabels, Terminal en de opdrachtregel werken alleen op schijven.
+- Een server heeft geen Prullenbak. Wat je daar verwijdert of vervangt, komt niet terug.
+- `Enter` downloadt een bestand en opent het in zijn programma. Elke keer dat je opslaat, gaat het terug naar de server. Heeft iemand het bestand daar intussen gewijzigd, dan vraagt de app wat er moet gebeuren. Wijzigingen die niet verstuurd konden worden, blijven op de computer, en de app biedt aan ze later te versturen.
 - Wachtwoorden worden alleen bewaard als je [Remember in the Credential Manager of Windows] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
 - Als Windows het certificaat van een FTPS-server niet kan controleren, toont de app de vingerafdruk en vraagt ze het je. Je wachtwoord wordt pas verstuurd als je akkoord gaat.
+- SFTP logt in met een wachtwoord, een sleutel of een SSH-agent, en kent de namen uit je bestand `.ssh\config`. Laat het wachtwoord leeg bij een sleutel. Bij de eerste verbinding toont de app de vingerafdruk van de sleutel van de server.
+- Valt de verbinding weg, dan blijft de lijst staan, en [Connect again] haalt hem terug. Kopiëren verbindt vanzelf opnieuw en gaat verder.
+- SFTP is gecontroleerd op Windows 11. Werkt een wachtwoord op Windows 10 niet, log dan in met een sleutel.
 
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Opdrachtprompt uitgevoerd.

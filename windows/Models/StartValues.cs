@@ -5,7 +5,7 @@ namespace MarGibFiles.Models;
 /// <summary>What somebody finds who starts the program for the first time. The same on every system: shared/start-values.json.</summary>
 public static class StartValues
 {
-    public const string Theme = "system", ToolbarIcons = "color", Sort = "date_desc", Pattern = "*.*", Protocol = "FTPS", NewFile = "New file", NewFileExtension = ".txt", NewFolder = "New folder";
+    public const string Theme = "system", ToolbarIcons = "color", Sort = "date_desc", Pattern = "*.*", Protocol = "SFTP", NewFile = "New file", NewFileExtension = ".txt", NewFolder = "New folder";
     public const bool Toolbar = true, Sidebar = true, KeyBar = true, CommandLine = true, Preview = false, Attributes = false, HiddenFiles = false, FoldersFirst = true, FolderSizes = true,
         TypingFilters = true, AskBeforeTrash = false, CheckUpdates = true, EditorNumbers = true, EditorColors = true, EditorWraps = false, EditorMarks = false;
     public const int TooltipDelay = 400, SplitMegabytes = 10;

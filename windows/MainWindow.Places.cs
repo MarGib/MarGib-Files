@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -79,6 +80,27 @@ public partial class MainWindow
         }
     }
 
+    // ── Servers that are connected ──
+
+    private void AddServers()
+    {
+        if (!Places.Servers.Any()) return;
+        AddHeading(T("Servers"));
+        foreach (var server in Places.Servers)
+        {
+            var dock = new DockPanel();
+            var leave = new System.Windows.Controls.Button { Content = "✕", Style = (Style)FindResource("QuietButton"), Height = 18, Margin = new Thickness(0, -2, 0, -2), ToolTip = T("Disconnect") };
+            System.Windows.Automation.AutomationProperties.SetName(leave, T("Disconnect") + " " + server.Title);
+            leave.Click += async (_, e) => { e.Handled = true; await DisconnectAsync(server); };
+            DockPanel.SetDock(leave, Dock.Right);
+            dock.Children.Add(leave);
+            dock.Children.Add(RowContent(IconNetwork, server.Title));
+            var row = MakeRow(dock, $"{server.PathOf("/")}\n{T("Click: active panel • Alt+click: opposite panel")}");
+            GoesTo(row, server.Home, menu => AddMenuItem(menu, T("Disconnect"), () => DisconnectAsync(server)));
+            SidebarStack.Children.Add(row);
+        }
+    }
+
     // ── All photos and films ──
 
     /// <summary>What the buttons above the list of all photos and films let through; nothing chosen shows everything.</summary>
@@ -115,17 +137,51 @@ public partial class MainWindow
         Add(T("Without a copy"), f.WithoutCopy, on => f.WithoutCopy = on);
     }
 
+    /// <summary>A server without a connection: what was seen last stays, dimmed, with a button that connects again.</summary>
+    private void ShowAway(bool isLeft, bool isAway, string why = "")
+    {
+        var bar = isLeft ? LeftMediaBar : RightMediaBar;
+        List(isLeft).Opacity = isAway && why.Length > 0 ? 0.45 : 1;
+        if (!isAway)
+        {
+            if (bar.Tag is not true) return;
+            bar.Tag = null;
+            RenderMediaBar(isLeft);
+            return;
+        }
+        bar.Tag = true;
+        bar.Children.Clear();
+        if (why.Length > 0)
+        {
+            var text = new TextBlock { Text = T("Connection interrupted"), ToolTip = why, FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 12, 4) };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "AccentRed");
+            bar.Children.Add(text);
+        }
+        var again = new System.Windows.Controls.Button { Content = T("Connect again"), Style = (Style)FindResource("ActionButton"), Padding = new Thickness(12, 3, 12, 4), Margin = new Thickness(0, 0, 0, 4), FontSize = 12.5 };
+        again.Click += async (_, _) => await ReloadAsync(isLeft);
+        bar.Children.Add(again);
+        bar.Visibility = Visibility.Visible;
+    }
+
     // ── Copying and looking ──
 
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
     {
-        if (OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
+        if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
-        try { await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove); }
+        if (place is ServerPlace) QueueBorder.Visibility = Visibility.Visible;
+        try
+        {
+            if (await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove) is { } job)
+            {
+                if (job.Errors.Count > 0) ShowErrors(job);
+                RemoveJobLater(job);
+            }
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
         FileSystemService.InvalidateFolderSize(Tab(!isLeft).Path);
-        await RefreshPanelAsync(!isLeft);
+        await Task.WhenAll(RefreshPanelAsync(!isLeft), isMove && place is ServerPlace ? RefreshPanelAsync(isLeft) : Task.CompletedTask);
     }
 
     // ── Changing ──
@@ -133,6 +189,7 @@ public partial class MainWindow
     /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
     private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
     {
+        if (isMove && !await MayMoveAsync(items.Select(i => new TransferService.Source(i.FullPath, to, i.IsDirectory)).ToList())) return;
         QueueBorder.Visibility = Visibility.Visible;
         try
         {
@@ -164,7 +221,7 @@ public partial class MainWindow
     /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>
     private async Task<string?> FetchFromPlaceAsync(Window window, IPlace place, FileEntryItem item)
     {
-        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(window, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return null;
+        if (place.AskBeforeFetching(item) is { } question && !DialogsService.ShowConfirm(window, item.Name, question, yes: T("Fetch for the preview"))) return null;
         _fetching?.Cancel();
         var cancel = _fetching = new CancellationTokenSource();
         _toastTimer.Stop();
@@ -178,6 +235,26 @@ public partial class MainWindow
         ToastBorder.Visibility = Visibility.Collapsed;
         if (why != null) ShowToast(why);
         return file;
+    }
+
+    /// <summary>Opens a file of a server in the program that Windows has for it, and every save goes back.</summary>
+    private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
+    {
+        if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
+        // What Windows would start, and not open
+        if ((Environment.GetEnvironmentVariable("PATHEXT") + ";.lnk;.url;.ps1;.scr;.msi;.reg;.hta;.jar;.appref-ms;.pif;.msc;.chm").Split(';').Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
+            && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+        draft.Watch();
+        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
+        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+    }
+
+    /// <summary>A file was saved on its server, from the editor or from another program.</summary>
+    private void OnDraftSent(ServerDraft draft)
+    {
+        ShowToast(T("Saved on the server: {0}", draft.Name));
+        foreach (bool isLeft in new[] { true, false })
+            if (Tab(isLeft).Place == draft.Place && draft.Place.Above(draft.Address)?.Path.TrimEnd('/') == Tab(isLeft).Path.TrimEnd('/')) _ = RefreshPanelAsync(isLeft);
     }
 
     private void SayFetching(FileEntryItem item, long done, long all)
