@@ -328,6 +328,7 @@
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
+"Files of This Version" = "Bestanden van deze versie";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Bestanden op een iPhone kunnen alleen op de iPhone zelf worden verwijderd. Vanuit Windows ziet het programma niet of iCloud-foto’s aanstaat, en dan zouden ze van al je apparaten verdwijnen.";
 "Files on an iPhone cannot be changed over the cable." = "Bestanden op een iPhone kunnen niet via de kabel worden gewijzigd.";
 "Files on Disk, Now" = "Bestanden op schijf, nu";
@@ -360,6 +361,7 @@
 "First line: {0} characters" = "Eerste regel: {0} tekens";
 "First {0} must come from the server. Go on?" = "Eerst moet {0} van de server komen. Doorgaan?";
 "First {0} results" = "Eerste {0} resultaten";
+"First {0} results. Search for more words or in a smaller folder." = "Eerste {0} resultaten. Zoek op meer woorden of in een kleinere map.";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
 "Folder" = "Map";
@@ -483,6 +485,7 @@
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
 "Like the system" = "Zoals het systeem";
+"Line" = "Regel";
 "Line number, from 1 to {0}:" = "Regelnummer, van 1 tot {0}:";
 "Line numbers" = "Regelnummers";
 "Line {0}, column {1}" = "Regel {0}, kolom {1}";
@@ -569,6 +572,7 @@
 "None|tag" = "Geen";
 "Normal text size" = "Normale tekstgrootte";
 "not chosen|Git" = "niet gekozen";
+"Not committed yet" = "Nog niet gecommit";
 "Not connected. Refresh the panel to connect." = "Niet verbonden. Vernieuw het paneel om te verbinden.";
 "Not copied" = "Niet gekopieerd";
 "not copied yet" = "nog niet gekopieerd";
@@ -595,6 +599,7 @@
 "On the Server" = "Op de server";
 "On This Computer" = "Op deze computer";
 "One Column" = "Eén kolom";
+"Only files kept in Git" = "Alleen bestanden in Git";
 "only in the cloud|file" = "alleen in de cloud";
 "Only in the selection" = "Alleen in de selectie";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
@@ -692,6 +697,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
 "Read only" = "Alleen lezen";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
+"Reading…" = "Lezen…";
 "Reason" = "Reden";
 "Receiving…" = "Ontvangen…";
 "Recent Descriptions" = "Recente beschrijvingen";
@@ -868,6 +874,7 @@
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Haal het wachtwoord uit het adres. Git zou het in een leesbaar bestand bewaren en vraagt er zelf om.";
 "Taken" = "Gemaakt op";
 "Terminal Here" = "Terminal hier";
+"Text" = "Tekst";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
 "Texts larger than {0} cannot be edited on a server." = "Teksten groter dan {0} zijn op een server niet te bewerken.";
@@ -1101,6 +1108,7 @@
 "What to do with the files on the phone" = "Wat te doen met de bestanden op de telefoon";
 "What was copied stays, and you can finish later. End copying now?" = "Wat gekopieerd is blijft, en je kunt het later afmaken. Nu stoppen met kopiëren?";
 "Where to" = "Waarheen";
+"Who Changed the Lines" = "Wie de regels wijzigde";
 "Who records the changes?" = "Wie maakt de commit?";
 "Whole Repository" = "Hele repository";
 "Whole words" = "Hele woorden";

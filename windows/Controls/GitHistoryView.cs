@@ -282,9 +282,10 @@ internal sealed class GitHistoryView
         top.Children.Add(field);
 
         foreach (var (kind, title) in new[] { (GitSearchKind.Words, T("Words and Author")), (GitSearchKind.Content, T("Changed Text")), (GitSearchKind.Name, T("Identifier, Branch or Tag")) }) _kind.Items.Add(new ComboBoxItem { Content = title, Tag = kind });
+        _kind.Items.Add(new ComboBoxItem { Content = T("Files of This Version") });
         _kind.SelectedIndex = 0;
         AutomationProperties.SetName(_kind, T("Search in the History"));
-        _kind.SelectionChanged += (_, _) => { ForgetSearch(); if (_search.Text.Length > 0) _ = SearchOrStepAsync(1); };
+        _kind.SelectionChanged += (_, _) => { ForgetSearch(); if (_search.Text.Length > 0) OnSearchText(); };
         Button Sign(string text, string hint, Action action)
         {
             var b = Ui.Button(_window, text, action);
@@ -411,7 +412,10 @@ internal sealed class GitHistoryView
     }
 
     /// <summary>Reads everything again and keeps the chosen commit.</summary>
-    public void Reload() => _ = LoadAsync(Chosen.FirstOrDefault()?.Id);
+    public void Reload() => _ = LoadAsync(_wanted ?? Chosen.FirstOrDefault()?.Id);
+
+    /// <summary>The commit to choose when the reading that goes on now comes to it.</summary>
+    private string? _wanted;
 
     private async Task LoadAsync(string? select)
     {
@@ -419,14 +423,17 @@ internal sealed class GitHistoryView
         int load = ++_load;
         _reader?.Dispose();
         _reader = null;
+        _wanted = select;
         ForgetSearch();
         var scope = Scope;
+        // Who wants more rows waits for the first ones, or rows would be lost between the two
+        var beginning = new TaskCompletionSource<bool>();
+        _reading = beginning.Task;
         try
         {
             var reader = await Task.Run(() => repository.Log(scope));
             if (load != _load) { reader.Dispose(); return; }
             _reader = reader;
-            _reading = null;
             string head = _state.Status?.Commit ?? "";
             _lanes = new GitLanes(head);
             _look = new GitLogLook { Names = _look.Names, HasGraph = scope.HasGraph };
@@ -436,15 +443,19 @@ internal sealed class GitHistoryView
             _places.Clear();
             _children.Clear();
             Add(first);
+            beginning.SetResult(true);
             ShowUncommitted();
             _empty.Text = _rows.Count == 0 ? T("There is no history yet.") : "";
             _empty.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (_rows.Count == 0) { Clear(T("There is no history yet.")); return; }
             if (select == null || !await GoToAsync(select, false)) _list.SelectedIndex = _rows[0].Commit == null && _rows.Count > 1 ? 1 : 0;
+            if (load != _load) return;
+            _wanted = null;
             Loaded?.Invoke();
         }
         catch (GitException ex) when (load == _load) { _rows.Clear(); Clear(GitService.TextOf(_state, ex)); }
         catch (Exception ex) when (ex is GitException or IOException) { }
+        finally { beginning.TrySetResult(false); }
     }
 
     private void Add(List<GitCommit> commits)
@@ -525,7 +536,8 @@ internal sealed class GitHistoryView
     private List<string>? _hits;
     private int _hit = -1;
 
-    private GitSearchKind Kind => (GitSearchKind)((ComboBoxItem)_kind.SelectedItem).Tag;
+    /// <summary>Null looks in the files of the chosen version, in a window of its own, because files are found and not commits.</summary>
+    private GitSearchKind? Kind => (GitSearchKind?)((ComboBoxItem)_kind.SelectedItem).Tag;
 
     private void OnSearchText()
     {
@@ -533,7 +545,7 @@ internal sealed class GitHistoryView
         _searchRow.Visibility = _search.Text.Trim().Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Looking for changed lines takes long, so it begins with Enter
         if (_search.Text.Trim().Length == 0) return;
-        if (Kind == GitSearchKind.Content) { _count.Text = T("Press Enter."); return; }
+        if (Kind is null or GitSearchKind.Content) { _count.Text = T("Press Enter."); return; }
         _wait.Tick -= OnWait;
         _wait.Tick += OnWait;
         _wait.Start();
@@ -557,6 +569,13 @@ internal sealed class GitHistoryView
     private async Task SearchOrStepAsync(int by)
     {
         _wait.Stop();
+        if (Kind == null)
+        {
+            string words = _search.Text.Trim();
+            string? id = Commit?.Id ?? _state.Status?.Commit;
+            if (words.Length > 0 && id != null) (_window.Owner as MainWindow)?.SearchVersion(_window, new GitPast(_state.Place.Root, id, Commit?.Date.ToString("d") ?? id.Substring(0, 7)), words);
+            return;
+        }
         if (_searching != null && _hits == null || _search.Text.Trim().Length == 0) return;
         if (_hits == null && !await SearchAsync()) return;
         if (_hits is not { Count: > 0 } hits) return;
@@ -572,7 +591,7 @@ internal sealed class GitHistoryView
         if (_state.Repository is not { } repository) return false;
         using var cancel = new CancellationTokenSource();
         _searching = cancel;
-        var (scope, kind, text, found) = (Scope, Kind, _search.Text, _look.Found);
+        var (scope, kind, text, found) = (Scope, Kind!.Value, _search.Text, _look.Found);
         _stopSearch.Visibility = kind == GitSearchKind.Content ? Visibility.Visible : Visibility.Collapsed;
         _count.Text = T("Searching…");
         var waiting = new List<string>();

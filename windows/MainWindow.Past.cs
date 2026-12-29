@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 using MarGibFiles.Controls;
 using MarGibFiles.Git;
@@ -35,6 +36,20 @@ public partial class MainWindow
         Activate();
         await ShowVersionAsync(!_leftActive, state.Place.Root, commit, label, folder);
     }
+
+    /// <summary>From a window that waits for an answer, such as the preview, too.</summary>
+    internal async void OpenCommit(Window from, GitState state, string id)
+    {
+        if (OpenGitWindow(state) is not { } window) return;
+        window.ShowCommit(id);
+        // Such a window switches off all others. The one it belongs to stays so, because closing it would close both
+        for (Window? w = from; w != null; w = w.Owner) if (w == window) return;
+        EnableWindow(new System.Windows.Interop.WindowInteropHelper(window).Handle, true);
+        await System.Windows.Threading.Dispatcher.Yield();
+        window.Activate();
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool EnableWindow(IntPtr window, bool isOn);
 
     private async Task ShowVersionAsync(bool isLeft, string root, string commit, string label, string folder)
     {

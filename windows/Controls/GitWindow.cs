@@ -442,6 +442,13 @@ internal sealed partial class GitWindow : Window
         _history.Show(new GitLogScope { Path = path, IsFile = isFile });
     }
 
+    /// <summary>In the history of all branches, wherever it is.</summary>
+    public void ShowCommit(string id)
+    {
+        Open(Page.History, false);
+        _history.Show(new GitLogScope(), id);
+    }
+
     public void ShowBranches()
     {
         OpenLeft(true);

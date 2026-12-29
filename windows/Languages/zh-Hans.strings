@@ -286,6 +286,7 @@
 "File" = "文件";
 "File list" = "文件列表";
 "Files are still being copied." = "文件仍在复制中。";
+"Files of This Version" = "此版本的文件";
 "Files on Disk, Now" = "磁盘上的当前文件";
 "Files on the disk, now" = "磁盘上的当前文件";
 "Files over {0} can only be viewed." = "超过 {0} 的文件只能查看。";
@@ -307,6 +308,7 @@
 "Finish…" = "完成操作…";
 "First line: {0} characters" = "首行：{0} 个字符";
 "First {0} results" = "前 {0} 个结果";
+"First {0} results. Search for more words or in a smaller folder." = "前 {0} 个结果。请输入更多词语或选择更小的文件夹。";
 "Fjord" = "峡湾";
 "Focal length" = "焦距";
 "Folder" = "文件夹";
@@ -420,6 +422,7 @@
 "Light / dark" = "浅色／深色";
 "Like the system" = "跟随系统";
 "Like Windows" = "跟随 Windows";
+"Line" = "行";
 "Line number, from 1 to {0}:" = "行号，1 到 {0}：";
 "Line numbers" = "行号";
 "Line {0}, column {1}" = "第 {0} 行，第 {1} 列";
@@ -503,6 +506,7 @@
 "None|tag" = "无";
 "Normal text size" = "正常文本大小";
 "not chosen|Git" = "未选择";
+"Not committed yet" = "尚未提交";
 "Not copied" = "未复制";
 "Not copied: {0}" = "未复制：{0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
@@ -524,6 +528,7 @@
 "On the Server" = "服务器上";
 "On This Computer" = "此计算机上";
 "One Column" = "单栏";
+"Only files kept in Git" = "仅 Git 中的文件";
 "only in the cloud|file" = "仅在云端";
 "Only in the selection" = "仅在所选内容中";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "仅左侧：{0} · 仅右侧：{1}（绿色）· 不同：{2}（蓝色为较新）";
@@ -612,6 +617,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "退出会取消传输。已复制的文件会保留。";
 "Read only" = "只读";
 "Reading the list of photos…" = "正在读取照片列表…";
+"Reading…" = "正在读取…";
 "Reason" = "原因";
 "Receiving…" = "正在接收…";
 "Recent Descriptions" = "最近的描述";
@@ -927,6 +933,7 @@
 "What to copy" = "要复制的内容";
 "What to do with the files on the phone" = "如何处理手机上的文件";
 "Where to" = "目标位置";
+"Who Changed the Lines" = "谁更改了各行";
 "Who records the changes?" = "由谁记录更改？";
 "Whole Repository" = "整个仓库";
 "Whole words" = "全字匹配";

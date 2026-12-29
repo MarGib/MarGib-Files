@@ -27,7 +27,7 @@ namespace MarGibFiles.Controls;
 /// Shows and edits a text with line numbers and colors. Only the rows on the screen are drawn, so the size of the
 /// file does not matter. Letters stand in cells of equal width; Chinese signs and emoji take two of them.
 /// </summary>
-internal sealed class CodeView : FrameworkElement
+internal sealed partial class CodeView : FrameworkElement
 {
     private const double BarSize = 12, MarkStrip = 12, Inset = 8;
     private const int LongestColored = 20_000, MostColored = 6_000_000;
@@ -296,6 +296,7 @@ internal sealed class CodeView : FrameworkElement
         _row = Math.Ceiling(_font.Height * _size * 1.18 * _dip) / _dip;
         _gutter = _diff != null ? _diffSide == Side.Both ? (_diffDigits * 2 + 2) * _cell + Inset * 3 : (_diffDigits + 2) * _cell + Inset * 2 : _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
         if (_diff != null && _hasBoxes) _gutter += BoxRoom;
+        _gutter += PeopleWidth;
         int perRow = Math.Max(10, (int)((width - _gutter - BarSize - Inset) / _cell));
         if (_areRowsKnown && (!_wrap || perRow == _perRow)) return;
         _perRow = perRow;
@@ -567,6 +568,7 @@ internal sealed class CodeView : FrameworkElement
             dc.PushClip(new RectangleGeometry(new Rect(_gutter - 2, 0, Math.Max(0, width - _gutter + 2), height)));
             DrawRow(dc, line, from, to, y, pair);
             dc.Pop();
+            if (_people != null && _diff == null && (part == 0 || row == first)) DrawPerson(dc, line, row == first, y);
             if (_numbers && part == 0 && _diff == null)
                 DrawPlain(dc, (line + 1).ToString(CultureInfo.InvariantCulture), _gutter - Inset * 2 - _cell, y, Theme(line == _text.Caret.Line ? "TextPrimary" : "TextSecondary"), true);
             part++;
@@ -987,6 +989,7 @@ internal sealed class CodeView : FrameworkElement
         base.OnMouseDown(e);
         Focus();
         var at = e.GetPosition(this);
+        if (e.ChangedButton == MouseButton.Left && ClickPerson(at)) { e.Handled = true; return; }
         var p = PlaceAt(at);
         if (IsBoxAt(at) && e.ChangedButton == MouseButton.Left) { e.Handled = true; BoxWanted?.Invoke(p.Line); return; }
         if (GapAt(at) is { } gap && e.ChangedButton == MouseButton.Left) { e.Handled = true; GapClicked?.Invoke(gap); return; }
@@ -1029,7 +1032,8 @@ internal sealed class CodeView : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Cursor = GapAt(e.GetPosition(this)) != null || IsBoxAt(e.GetPosition(this)) ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
+        PointAtPeople(e.GetPosition(this));
+        Cursor = GapAt(e.GetPosition(this)) != null || e.GetPosition(this).X < PeopleWidth || IsBoxAt(e.GetPosition(this)) ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
         if (IsMouseCaptured) DragTo(e.GetPosition(this));
     }
 

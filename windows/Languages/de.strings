@@ -328,6 +328,7 @@
 "File" = "Datei";
 "File list" = "Dateiliste";
 "Files are still being copied." = "Es werden noch Dateien kopiert.";
+"Files of This Version" = "Dateien dieser Version";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Dateien auf einem iPhone lassen sich nur auf dem iPhone selbst löschen. Unter Windows sieht das Programm nicht, ob iCloud-Fotos eingeschaltet ist, und dann würden sie von allen deinen Geräten verschwinden.";
 "Files on an iPhone cannot be changed over the cable." = "Dateien auf einem iPhone können nicht über das Kabel geändert werden.";
 "Files on Disk, Now" = "Dateien auf dem Datenträger, jetzt";
@@ -360,6 +361,7 @@
 "First line: {0} characters" = "Erste Zeile: {0} Zeichen";
 "First {0} must come from the server. Go on?" = "Zuerst müssen {0} vom Server geladen werden. Fortfahren?";
 "First {0} results" = "Erste {0} Ergebnisse";
+"First {0} results. Search for more words or in a smaller folder." = "Die ersten {0} Ergebnisse. Suche nach mehr Wörtern oder in einem kleineren Ordner.";
 "Fjord" = "Fjord";
 "Focal length" = "Brennweite";
 "Folder" = "Ordner";
@@ -483,6 +485,7 @@
 "Light" = "Hell";
 "Light / dark" = "Hell / dunkel";
 "Like the system" = "Wie das System";
+"Line" = "Zeile";
 "Line number, from 1 to {0}:" = "Zeilennummer von 1 bis {0}:";
 "Line numbers" = "Zeilennummern";
 "Line {0}, column {1}" = "Zeile {0}, Spalte {1}";
@@ -569,6 +572,7 @@
 "None|tag" = "Keine";
 "Normal text size" = "Normale Textgröße";
 "not chosen|Git" = "nicht ausgewählt";
+"Not committed yet" = "Noch nicht committet";
 "Not connected. Refresh the panel to connect." = "Nicht verbunden. Aktualisiere den Bereich, um dich zu verbinden.";
 "Not copied" = "Nicht kopiert";
 "not copied yet" = "noch nicht kopiert";
@@ -595,6 +599,7 @@
 "On the Server" = "Auf dem Server";
 "On This Computer" = "Auf diesem Computer";
 "One Column" = "Eine Spalte";
+"Only files kept in Git" = "Nur Dateien in Git";
 "only in the cloud|file" = "nur in der Cloud";
 "Only in the selection" = "Nur in der Auswahl";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Nur links: {0} · nur rechts: {1} (grün) · verschieden: {2} (blau ist neuer)";
@@ -692,6 +697,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "Beim Beenden wird die Übertragung abgebrochen. Bereits kopierte Dateien bleiben erhalten.";
 "Read only" = "Nur lesen";
 "Reading the list of photos…" = "Fotoliste wird gelesen …";
+"Reading…" = "Wird gelesen…";
 "Reason" = "Grund";
 "Receiving…" = "Empfangen…";
 "Recent Descriptions" = "Letzte Beschreibungen";
@@ -868,6 +874,7 @@
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Nimm das Passwort aus der Adresse. Git würde es in einer lesbaren Datei speichern und fragt selbst danach.";
 "Taken" = "Aufgenommen";
 "Terminal Here" = "Terminal hier öffnen";
+"Text" = "Text";
 "text inside files (optional)" = "Text in Dateien (optional)";
 "Text size:" = "Textgröße:";
 "Texts larger than {0} cannot be edited on a server." = "Texte über {0} lassen sich auf einem Server nicht bearbeiten.";
@@ -1101,6 +1108,7 @@
 "What to do with the files on the phone" = "Was mit den Dateien auf dem Telefon geschieht";
 "What was copied stays, and you can finish later. End copying now?" = "Was kopiert ist, bleibt, und du kannst später weitermachen. Das Kopieren jetzt abbrechen?";
 "Where to" = "Wohin";
+"Who Changed the Lines" = "Wer die Zeilen geändert hat";
 "Who records the changes?" = "Wer macht den Commit?";
 "Whole Repository" = "Ganzes Repository";
 "Whole words" = "Ganze Wörter";

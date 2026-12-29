@@ -96,10 +96,15 @@ public sealed class PastPlace : ServerPlace
         return answers;
     }, cancel);
 
+    /// <summary>Where the files that were looked at come from. One content can stand in several versions; the last one counts.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Origins = new(StringComparer.OrdinalIgnoreCase);
+    public static string? OriginOf(string file) => Origins.TryGetValue(file, out string? path) ? path : null;
+
     private string Fetch(FileEntryItem item, Action<long, long> progress, CancellationToken cancel)
     {
         string inside = Inside(item.FullPath);
         string folder = Path.Combine(Looked, _files.MarkOf(inside)), file = Path.Combine(folder, PhonePlace.SafeName(item.Name));
+        Origins[file] = item.FullPath;
         if (File.Exists(file)) return file;
         Directory.CreateDirectory(folder);
         string part = file + "." + Guid.NewGuid().ToString("N").Substring(0, 8) + SafeCopy.PartSuffix;

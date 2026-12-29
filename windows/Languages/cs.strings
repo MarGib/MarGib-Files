@@ -328,6 +328,7 @@
 "File" = "Soubor";
 "File list" = "Seznam souborů";
 "Files are still being copied." = "Soubory se ještě kopírují.";
+"Files of This Version" = "Soubory této verze";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Soubory v iPhonu lze smazat jen přímo v iPhonu. Program z Windows nevidí, zda jsou zapnuté Fotky na iCloudu, a pak by zmizely ze všech vašich zařízení.";
 "Files on an iPhone cannot be changed over the cable." = "Soubory v iPhonu nelze měnit přes kabel.";
 "Files on Disk, Now" = "Soubory na disku, nyní";
@@ -360,6 +361,7 @@
 "First line: {0} characters" = "První řádek: {0} znaků";
 "First {0} must come from the server. Go on?" = "Nejdřív je třeba stáhnout ze serveru {0}. Pokračovat?";
 "First {0} results" = "Prvních {0} výsledků";
+"First {0} results. Search for more words or in a smaller folder." = "Prvních {0} výsledků. Zadejte více slov nebo zvolte menší složku.";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
 "Folder" = "Složka";
@@ -483,6 +485,7 @@
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
 "Like the system" = "Jako systém";
+"Line" = "Řádek";
 "Line number, from 1 to {0}:" = "Číslo řádku od 1 do {0}:";
 "Line numbers" = "Čísla řádků";
 "Line {0}, column {1}" = "Řádek {0}, sloupec {1}";
@@ -569,6 +572,7 @@
 "None|tag" = "Žádná";
 "Normal text size" = "Běžná velikost textu";
 "not chosen|Git" = "nevybrán";
+"Not committed yet" = "Zatím bez commitu";
 "Not connected. Refresh the panel to connect." = "Nepřipojeno. Připojíte se obnovením panelu.";
 "Not copied" = "Nezkopírované";
 "not copied yet" = "zatím nezkopírovaný";
@@ -595,6 +599,7 @@
 "On the Server" = "Na serveru";
 "On This Computer" = "V tomto počítači";
 "One Column" = "Jeden sloupec";
+"Only files kept in Git" = "Jen soubory v Gitu";
 "only in the cloud|file" = "jen v cloudu";
 "Only in the selection" = "Jen ve výběru";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
@@ -692,6 +697,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
 "Read only" = "Jen pro čtení";
 "Reading the list of photos…" = "Načítání seznamu fotek…";
+"Reading…" = "Čtení…";
 "Reason" = "Důvod";
 "Receiving…" = "Přijímání…";
 "Recent Descriptions" = "Nedávné popisy";
@@ -868,6 +874,7 @@
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Odstraňte heslo z adresy. Git by je uložil do souboru, který si může kdokoli přečíst, a sám se na ně zeptá.";
 "Taken" = "Pořízeno";
 "Terminal Here" = "Terminal zde";
+"Text" = "Text";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "Texts larger than {0} cannot be edited on a server." = "Texty větší než {0} nelze na serveru upravovat.";
@@ -1101,6 +1108,7 @@
 "What to do with the files on the phone" = "Co udělat se soubory v telefonu";
 "What was copied stays, and you can finish later. End copying now?" = "Co je zkopírované, zůstane a zbytek můžete dokončit později. Zastavit teď kopírování?";
 "Where to" = "Kam";
+"Who Changed the Lines" = "Kdo změnil řádky";
 "Who records the changes?" = "Kdo dělá commit?";
 "Whole Repository" = "Celý repozitář";
 "Whole words" = "Celá slova";

@@ -328,6 +328,7 @@
 "File" = "Файл";
 "File list" = "Список файлів";
 "Files are still being copied." = "Файли ще копіюються.";
+"Files of This Version" = "Файли цієї версії";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Файли з iPhone можна видалити лише в самому iPhone. З Windows програма не бачить, чи ввімкнено Фото iCloud, а тоді вони зникли б з усіх ваших пристроїв.";
 "Files on an iPhone cannot be changed over the cable." = "Файли на iPhone не можна змінювати через кабель.";
 "Files on Disk, Now" = "Файли на диску, зараз";
@@ -360,6 +361,7 @@
 "First line: {0} characters" = "Перший рядок: {0} символів";
 "First {0} must come from the server. Go on?" = "Спочатку треба завантажити із сервера {0}. Продовжити?";
 "First {0} results" = "Перші {0} результатів";
+"First {0} results. Search for more words or in a smaller folder." = "Перші результати: {0}. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
 "Folder" = "Папка";
@@ -483,6 +485,7 @@
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
+"Line" = "Рядок";
 "Line number, from 1 to {0}:" = "Номер рядка, від 1 до {0}:";
 "Line numbers" = "Номери рядків";
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
@@ -569,6 +572,7 @@
 "None|tag" = "Немає";
 "Normal text size" = "Звичайний розмір тексту";
 "not chosen|Git" = "не вибрано";
+"Not committed yet" = "Ще не закомічено";
 "Not connected. Refresh the panel to connect." = "Немає з’єднання. Оновіть панель, щоб з’єднатися.";
 "Not copied" = "Не скопійовані";
 "not copied yet" = "ще не скопійовано";
@@ -595,6 +599,7 @@
 "On the Server" = "На сервері";
 "On This Computer" = "На цьому комп’ютері";
 "One Column" = "Одна колонка";
+"Only files kept in Git" = "Лише файли в Git";
 "only in the cloud|file" = "лише в хмарі";
 "Only in the selection" = "Лише у виділенні";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
@@ -692,6 +697,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
 "Read only" = "Лише для читання";
 "Reading the list of photos…" = "Читання списку фото…";
+"Reading…" = "Читання…";
 "Reason" = "Причина";
 "Receiving…" = "Отримання…";
 "Recent Descriptions" = "Останні описи";
@@ -868,6 +874,7 @@
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Приберіть пароль з адреси. Git зберіг би його у файлі, який може прочитати будь-хто, і сам про нього запитає.";
 "Taken" = "Знято";
 "Terminal Here" = "Термінал тут";
+"Text" = "Текст";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "Texts larger than {0} cannot be edited on a server." = "Тексти, більші за {0}, не можна редагувати на сервері.";
@@ -1101,6 +1108,7 @@
 "What to do with the files on the phone" = "Що зробити з файлами в телефоні";
 "What was copied stays, and you can finish later. End copying now?" = "Скопійоване залишиться, а решту можна завершити пізніше. Зупинити копіювання зараз?";
 "Where to" = "Куди";
+"Who Changed the Lines" = "Хто змінив рядки";
 "Who records the changes?" = "Хто робить коміт?";
 "Whole Repository" = "Увесь репозиторій";
 "Whole words" = "Цілі слова";

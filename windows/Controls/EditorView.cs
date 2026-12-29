@@ -34,7 +34,7 @@ namespace MarGibFiles.Controls;
 /// A text for looking at and for changing. It opens for looking, where Space and Esc close the window;
 /// F4 begins editing in the same place. Nothing is ever changed before that.
 /// </summary>
-internal sealed class EditorView : DockPanel
+internal sealed partial class EditorView : DockPanel
 {
     private const int SearchedAtOnce = 1_500_000;
 
@@ -52,6 +52,8 @@ internal sealed class EditorView : DockPanel
     private bool _isSending;
 
     public bool WasSaved { get; private set; }
+    /// <summary>What to select when the file is there; the line counts from one.</summary>
+    public (int Line, int Column, int Length)? GoesTo;
     /// <summary>Keys are not typed into anything, so they can mean something else.</summary>
     public bool IsOnlyRead => !_edits && _view.IsKeyboardFocusWithin;
     private TextDocument Text => _view.Document;
@@ -107,6 +109,7 @@ internal sealed class EditorView : DockPanel
         _view.ContextMenuOpening += (_, _) => FillContextMenu(_view.ContextMenu);
         Loaded += async (_, _) => { _view.Focus(); await LoadAsync(); };
         window.Activated += LookAtDisk;
+        _view.CommitWanted += OpenCommit;
         window.Closing += OnClosing;
     }
 
@@ -116,6 +119,7 @@ internal sealed class EditorView : DockPanel
         _window.Activated -= LookAtDisk;
         _window.Closing -= OnClosing;
         _stop.Cancel();
+        _left.Cancel();
     }
 
     private Button Flat(Action action)
@@ -147,7 +151,7 @@ internal sealed class EditorView : DockPanel
         {
             Add(T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{_path}\""), "");
             Add(T("Open"), OpenElsewhere, "");
-            Add(T("Edit"), BeginEditing, "F4", true);
+            if (Origin == null) Add(T("Edit"), BeginEditing, "F4", true); // what is typed into a copy of a version would be lost
         }
         _view.IsReadOnly = !_edits;
         _encodingButton.IsHitTestVisible = _endsButton.IsHitTestVisible = _edits;
@@ -163,7 +167,7 @@ internal sealed class EditorView : DockPanel
 
     private void BeginEditing()
     {
-        if (_edits || !_isLoaded) return;
+        if (_edits || !_isLoaded || Origin != null) return;
         if (_isCut) { DialogsService.ShowInfo(_window, _name, T("Files over {0} can only be viewed.", FileEntryItem.FormatBytes(EditorService.LargestEdited))); return; }
         _edits = true;
         MakeButtons();
@@ -200,8 +204,15 @@ internal sealed class EditorView : DockPanel
             if (_isCut && _edits) { _edits = false; MakeButtons(); }
             Notice(_isBeginning ? T("The first {0} are shown.", FileEntryItem.FormatBytes(EditorService.LargestShown)) : _view.IsTooLargeForColors ? T("This file is too large for colors.") : "");
             if (again) { text.MoveTo(place); _view.Settle(); }
+            else if (GoesTo is var (line, column, length))
+            {
+                text.Select(new Place(line - 1, column), new Place(line - 1, column + length));
+                _view.UpdateLayout();
+                _view.Settle(inMiddle: true);
+            }
             RunSearch(false);
             ShowStatus();
+            await OfferPeopleAsync();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -246,6 +257,7 @@ internal sealed class EditorView : DockPanel
             Text.MarkSaved();
             WasSaved = true;
             ShowStatus();
+            if (_view.People != null) _ = ShowPeopleAsync();
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -429,6 +441,7 @@ internal sealed class EditorView : DockPanel
         yield return Item(T("Colors of the code"), () => Set(() => EditorOptions.ShowsColors = _view.ShowsColors = !_view.ShowsColors), "", _view.ShowsColors);
         yield return Item(T("Wrap lines"), () => Set(() => EditorOptions.Wraps = _view.Wraps = !_view.Wraps), "", _view.Wraps);
         yield return Item(T("Spaces, tabs and ends of lines"), () => Set(() => EditorOptions.ShowsMarks = _view.ShowsMarks = !_view.ShowsMarks), "", _view.ShowsMarks);
+        if (_inGit != null) yield return Item(T("Who Changed the Lines"), () => { if (_view.People != null) _view.People = null; else _ = ShowPeopleAsync(); }, "", _view.People != null);
         yield return new Separator();
         yield return Item(T("Larger text"), () => _view.TextSize++, "Ctrl++");
         yield return Item(T("Smaller text"), () => _view.TextSize--, "Ctrl+−");

@@ -328,6 +328,7 @@
 "File" = "File";
 "File list" = "File list";
 "Files are still being copied." = "Files are still being copied.";
+"Files of This Version" = "Files of This Version";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices.";
 "Files on an iPhone cannot be changed over the cable." = "Files on an iPhone cannot be changed over the cable.";
 "Files on Disk, Now" = "Files on Disk, Now";
@@ -360,6 +361,7 @@
 "First line: {0} characters" = "First line: {0} characters";
 "First {0} must come from the server. Go on?" = "First {0} must come from the server. Go on?";
 "First {0} results" = "First {0} results";
+"First {0} results. Search for more words or in a smaller folder." = "First {0} results. Search for more words or in a smaller folder.";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
 "Folder" = "Folder";
@@ -483,6 +485,7 @@
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
+"Line" = "Line";
 "Line number, from 1 to {0}:" = "Line number, from 1 to {0}:";
 "Line numbers" = "Line numbers";
 "Line {0}, column {1}" = "Line {0}, column {1}";
@@ -569,6 +572,7 @@
 "None|tag" = "None";
 "Normal text size" = "Normal text size";
 "not chosen|Git" = "not chosen";
+"Not committed yet" = "Not committed yet";
 "Not connected. Refresh the panel to connect." = "Not connected. Refresh the panel to connect.";
 "Not copied" = "Not copied";
 "not copied yet" = "not copied yet";
@@ -595,6 +599,7 @@
 "On the Server" = "On the Server";
 "On This Computer" = "On This Computer";
 "One Column" = "One Column";
+"Only files kept in Git" = "Only files kept in Git";
 "only in the cloud|file" = "only in the cloud";
 "Only in the selection" = "Only in the selection";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
@@ -692,6 +697,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
 "Read only" = "Read only";
 "Reading the list of photos…" = "Reading the list of photos…";
+"Reading…" = "Reading…";
 "Reason" = "Reason";
 "Receiving…" = "Receiving…";
 "Recent Descriptions" = "Recent Descriptions";
@@ -868,6 +874,7 @@
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself.";
 "Taken" = "Taken";
 "Terminal Here" = "Terminal Here";
+"Text" = "Text";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "Texts larger than {0} cannot be edited on a server." = "Texts larger than {0} cannot be edited on a server.";
@@ -1101,6 +1108,7 @@
 "What to do with the files on the phone" = "What to do with the files on the phone";
 "What was copied stays, and you can finish later. End copying now?" = "What was copied stays, and you can finish later. End copying now?";
 "Where to" = "Where to";
+"Who Changed the Lines" = "Who Changed the Lines";
 "Who records the changes?" = "Who records the changes?";
 "Whole Repository" = "Whole Repository";
 "Whole words" = "Whole words";

@@ -34,22 +34,24 @@ internal sealed class QuickLookWindow : Window
     private PlayerView? _player;
     private string _path = "", _kind = "";
     private int _turns;
+    private (int Line, int Column, int Length)? _at;
     private bool _wasSaved;
 
     /// <param name="step">Moves the cursor of the list to the next (true) or the previous file.</param>
     /// <param name="fetch">Where that file is on this computer; null when it could not come here.</param>
+    /// <param name="at">A place in a text to go to; its line counts from one.</param>
     /// <returns>True when a text was saved.</returns>
-    public static bool Show(Window owner, string path, bool edits = false, Func<bool, FileEntryItem?>? step = null, Func<Window, FileEntryItem, Task<string?>>? fetch = null, Func<Window, Task>? send = null, string? title = null)
+    public static bool Show(Window owner, string path, bool edits = false, Func<bool, FileEntryItem?>? step = null, Func<Window, FileEntryItem, Task<string?>>? fetch = null, Func<Window, Task>? send = null, string? title = null, (int Line, int Column, int Length)? at = null)
     {
         if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
-        var win = new QuickLookWindow(owner, path, edits, step, fetch, send, title);
+        var win = new QuickLookWindow(owner, path, edits, step, fetch, send, title, at);
         win.ShowDialog();
         return win._wasSaved;
     }
 
-    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch, Func<Window, Task>? send, string? title)
+    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch, Func<Window, Task>? send, string? title, (int Line, int Column, int Length)? at)
     {
-        (Owner, WindowStartupLocation, _step, _fetch, _send, _title) = (owner, WindowStartupLocation.CenterOwner, step, fetch, send, title);
+        (Owner, WindowStartupLocation, _step, _fetch, _send, _title, _at) = (owner, WindowStartupLocation.CenterOwner, step, fetch, send, title, at);
         SetResourceReference(FontFamilyProperty, "TextFont");
         SetResourceReference(BackgroundProperty, "BgPrimary");
         SetResourceReference(ForegroundProperty, "TextPrimary");
@@ -139,7 +141,8 @@ internal sealed class QuickLookWindow : Window
         if (edits || !isFolder && !IsRichText(path) && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
         {
             (MinWidth, MinHeight) = (720, 360);
-            Content = _text = new EditorView(this, path, edits, _send, _title);
+            Content = _text = new EditorView(this, path, edits, _send, _title) { GoesTo = _at };
+            _at = null;
             return;
         }
         (MinWidth, MinHeight) = (520, 300);

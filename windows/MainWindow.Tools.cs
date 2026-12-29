@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using MarGibFiles.Controls;
+using MarGibFiles.Git;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Services;
@@ -331,8 +332,18 @@ public partial class MainWindow
     private async void BtnSearch_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
-        bool isLeft = _leftActive;
-        var (file, results) = PowerFeaturesService.ShowSearchDialog(this, ActiveTab.Path);
+        await SearchInAsync(this, _leftActive, ActiveTab.Path);
+    }
+
+    /// <summary>Looks for a text in all files of a version; what is found opens in the panel next to the active one.</summary>
+    internal void SearchVersion(Window owner, GitPast past, string words) => _ = SearchInAsync(owner, !_leftActive, past.PathOf(""), words);
+
+    private async Task SearchInAsync(Window owner, bool isLeft, string folder, string words = "")
+    {
+        Task<string?> Fetch(Window window, FileEntryItem file) => Places.Of(file.FullPath) is { } place ? FetchFromPlaceAsync(window, place, file) : Task.FromResult<string?>(file.FullPath);
+        var (file, results) = SearchWindow.Show(owner, folder, HasHistory, Fetch, words);
+        if (file == null && results == null) return;
+        if (owner != this) Activate();
         if (file != null)
         {
             await NavigateAsync(isLeft, DirectoryReader.IsAddress(file) ? DirectoryReader.ParentOf(file) + "/" : Path.GetDirectoryName(file)!);

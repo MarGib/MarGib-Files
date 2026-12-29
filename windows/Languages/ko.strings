@@ -286,6 +286,7 @@
 "File" = "파일";
 "File list" = "파일 목록";
 "Files are still being copied." = "파일을 아직 복사하고 있습니다.";
+"Files of This Version" = "이 버전의 파일";
 "Files on Disk, Now" = "디스크의 현재 파일";
 "Files on the disk, now" = "디스크의 현재 파일";
 "Files over {0} can only be viewed." = "{0}보다 큰 파일은 보기만 할 수 있습니다.";
@@ -307,6 +308,7 @@
 "Finish…" = "완료하기…";
 "First line: {0} characters" = "첫 줄: {0}자";
 "First {0} results" = "처음 {0}개 결과";
+"First {0} results. Search for more words or in a smaller folder." = "처음 {0}개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
 "Fjord" = "피오르";
 "Focal length" = "초점 거리";
 "Folder" = "폴더";
@@ -420,6 +422,7 @@
 "Light / dark" = "라이트/다크";
 "Like the system" = "시스템 설정";
 "Like Windows" = "Windows 설정";
+"Line" = "줄";
 "Line number, from 1 to {0}:" = "행 번호, 1부터 {0}까지:";
 "Line numbers" = "행 번호";
 "Line {0}, column {1}" = "{0}행, {1}열";
@@ -503,6 +506,7 @@
 "None|tag" = "없음";
 "Normal text size" = "보통 텍스트 크기";
 "not chosen|Git" = "선택 안 됨";
+"Not committed yet" = "아직 커밋되지 않음";
 "Not copied" = "복사 안 됨";
 "Not copied: {0}" = "복사하지 못함: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}의 공간이 부족합니다. 필요: {1}, 사용 가능: {2}. 아무것도 복사하지 않았습니다.";
@@ -524,6 +528,7 @@
 "On the Server" = "서버";
 "On This Computer" = "이 컴퓨터";
 "One Column" = "한 열";
+"Only files kept in Git" = "Git에 있는 파일만";
 "only in the cloud|file" = "클라우드에만 있음";
 "Only in the selection" = "선택 영역에서만";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "왼쪽만: {0} · 오른쪽만: {1}(초록색) · 다름: {2}(파란색이 더 최신)";
@@ -612,6 +617,7 @@
 "Quitting cancels the transfer. Files copied so far stay." = "종료하면 전송이 취소됩니다. 지금까지 복사한 파일은 남습니다.";
 "Read only" = "읽기 전용";
 "Reading the list of photos…" = "사진 목록을 읽는 중…";
+"Reading…" = "읽는 중…";
 "Reason" = "이유";
 "Receiving…" = "받는 중…";
 "Recent Descriptions" = "최근 설명";
@@ -927,6 +933,7 @@
 "What to copy" = "복사할 항목";
 "What to do with the files on the phone" = "휴대전화의 파일 처리 방법";
 "Where to" = "대상 위치";
+"Who Changed the Lines" = "줄을 변경한 사람";
 "Who records the changes?" = "누가 변경 사항을 기록합니까?";
 "Whole Repository" = "전체 저장소";
 "Whole words" = "전체 단어";
