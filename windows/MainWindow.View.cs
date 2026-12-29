@@ -155,7 +155,7 @@ public partial class MainWindow
 
     private void UpdateTitle()
     {
-        string name = ActiveTab.IsRemote ? ActiveTab.RemoteSite!.Name : ActiveTab.Label;
+        string name = ActiveTab.RemoteSite != null ? ActiveTab.RemoteSite.Name : ActiveTab.Label;
         TxtTitle.Text = name;
         Title = $"{name} — MarGib Files";
     }
@@ -368,7 +368,7 @@ public partial class MainWindow
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {
             // Servers need a password, so their tabs are not opened again
-            var local = tabs.Where(t => !t.IsRemote).ToList();
+            var local = tabs.Where(t => t.RemoteSite == null).ToList();
             if (local.Count == 0) continue;
             int now = Math.Max(0, local.IndexOf(tabs[index]));
             lines.Add($"{key}={local[now].Path}");

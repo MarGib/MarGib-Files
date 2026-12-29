@@ -19,7 +19,7 @@ public partial class MainWindow
     {
         int load = ++_previewLoad;
         if (!_showPreviewPane) return;
-        if (item == null || item.IsParentEntry || item.IsRemote)
+        if (item == null || item.IsParentEntry || item.IsRemote && ActiveTab.Place == null)
         {
             TxtPreviewTitle.Text = TxtPreviewMeta.Text = "";
             ShowPreview(null, null);
@@ -28,6 +28,18 @@ public partial class MainWindow
 
         TxtPreviewTitle.Text = item.Name;
         TxtPreviewMeta.Text = $"{item.SizeDisplay} • {item.ModifiedDisplay}\n{item.FullPath}";
+        if (ActiveTab.Place is { } place)
+        {
+            // Only pictures that come quickly, and only when the cursor stays on them
+            ShowPreview(null, item.IsDirectory ? "" : T("Press Space for Quick Look."));
+            if (item.FileKind != "img" || item.SizeBytes > PhoneInPanel.SmallFile) return;
+            await Task.Delay(300);
+            if (load != _previewLoad) return;
+            var (_, file, why) = (await place.FetchAsync(new[] { item }, (_, _) => { }, default))[0];
+            var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, 560, out _)) : null;
+            if (load == _previewLoad) ShowPreview(picture, picture == null ? why ?? T("Press Space for Quick Look.") : null);
+            return;
+        }
         await Task.Delay(60); // holding an arrow key does not read every file on the way
         if (load != _previewLoad) return;
 

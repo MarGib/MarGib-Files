@@ -5,14 +5,14 @@ use super::{icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::text::t;
-use margib_core::transfer::{Job, State};
+use margib_core::transfer::{State, Work};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
 struct Row {
-    job: Arc<Job>,
+    job: Arc<dyn Work>,
     root: gtk::Box,
     sign: Icon,
     percent: gtk::Label,
@@ -70,13 +70,13 @@ fn remove(rows: &RefCell<Vec<Row>>, root: &gtk::Box, which: impl Fn(&Row) -> boo
 }
 
 impl Row {
-    fn new(job: Arc<Job>) -> Self {
+    fn new(job: Arc<dyn Work>) -> Self {
         let root = gtk::Box::builder().spacing(12).css_classes(["job"]).build();
         let sign = Icon::new("arrow", 18);
         root.append(&sign);
         let middle = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).build();
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        let title = label(&job.title, "jobtitle");
+        let title = label(job.title(), "jobtitle");
         title.set_hexpand(true);
         let (speed, percent, detail) = (label("", "small"), label("", "percent"), label("", "small"));
         line.append(&title);
@@ -150,12 +150,17 @@ impl Queue {
         self.rows.borrow().iter().any(|r| !r.job.state().finished)
     }
 
+    /// Whether something would be lost when the program ends now.
+    pub fn is_lost_at_end(&self) -> bool {
+        self.rows.borrow().iter().any(|r| !r.job.state().finished && !r.job.is_resumed_later())
+    }
+
     pub fn cancel_all(&self) {
-        self.rows.borrow().iter().for_each(|r| r.job.cancel());
+        self.rows.borrow().iter().filter(|r| !r.job.is_resumed_later()).for_each(|r| r.job.cancel());
     }
 
     /// Shows a job. A short one is over before the queue would appear.
-    pub fn add(&self, job: Arc<Job>) {
+    pub fn add(&self, job: Arc<dyn Work>) {
         let row = Row::new(job.clone());
         row.update();
         self.list.prepend(&row.root);
@@ -191,7 +196,7 @@ impl Queue {
     }
 
     /// Finished jobs leave by themselves; those with problems stay longer.
-    pub fn remove_later(&self, job: Arc<Job>, problems: bool) {
+    pub fn remove_later(&self, job: Arc<dyn Work>, problems: bool) {
         let (rows, root) = (self.rows.clone(), self.root.clone());
         glib::timeout_add_local_once(Duration::from_secs(if problems { 60 } else { 15 }), move || remove(&rows, &root, |row| Arc::ptr_eq(&row.job, &job)));
     }

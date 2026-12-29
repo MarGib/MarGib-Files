@@ -58,7 +58,7 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 
 - **Dwa panele.** Jeden jest aktywny i ma kolorową ramkę. Polecenia działają w aktywnym panelu, a kopiowanie odbywa się do drugiego. Aktywny panel zmienia `Tab` albo kliknięcie.
 - **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
-- **Nad każdym panelem:** wstecz, dalej, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
+- **Nad każdym panelem:** wstecz, dalej, przycisk dysku, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
 - **Pod każdym panelem:** liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 - **Klawisze funkcyjne** na dole pokazują najczęstsze polecenia i można je klikać.
 
@@ -72,11 +72,12 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po nagłym 
 | Przejść folder wyżej | `⌫` / `Backspace` albo kliknięcie wcześniejszej części ścieżki |
 | Wrócić i pójść dalej | strzałki nad panelem |
 | Mieć folder pod ręką | gwiazdka nad panelem dodaje go do zakładek |
-| Pracować w kilku folderach | `⌘T` / `Ctrl+T` otwiera kartę |
+| Pracować w kilku folderach | `⌘T` / `Ctrl+T` otwiera kartę, a krzyżyk na niej lub środkowy przycisk myszy ją zamyka |
+| Przywrócić zamkniętą kartę | `⇧⌘T` / `Ctrl+Shift+T` albo prawy przycisk myszy na karcie |
 | Mieć ten sam folder w obu panelach | `⌥⌘→` / `Ctrl+=` |
 | Wpisać ścieżkę | `⌘L` / `Ctrl+L` |
 | Zamienić panele miejscami | `⌘U` / `Ctrl+U` |
-| Wybrać dysk dla panelu (**Windows**, **Ubuntu**) | `Alt+F1` dla lewego, `Alt+F2` dla prawego; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
+| Wybrać dysk dla panelu | przycisk dysku przy ścieżce. Lewy panel: `⌥F1` / `Alt+F1`, prawy: `⌥F2` / `Alt+F2`; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
 | Przestać czekać na dysk lub serwer, który nie odpowiada | `Esc` |
 
 **Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Ten sam skrót przywraca zwykły widok.
@@ -93,10 +94,10 @@ Kliknięcie nagłówka kolumny sortuje listę. Foldery są przed plikami; można
 
 **Zaznaczanie kilku plików:**
 
-- `Insert` (na **macOS** i **Ubuntu** także `⇧Spacja`) zaznacza plik i przechodzi wiersz niżej.
+- `Insert` albo `⇧Spacja` zaznacza plik i przechodzi wiersz niżej.
 - Kliknięcie z `⌘` lub `Ctrl` dodaje pojedyncze pliki, a z `Shift` cały zakres.
 - `+` zaznacza według wzorca: `*.jpg`, `foto?.png`, `>10MB`, `<50KB`. `−` odznacza według wzorca.
-- `*` odwraca zaznaczenie. Na **Windows** `+`, `−` i `*` to klawisze bloku numerycznego; te same polecenia są w menu **Edycja**.
+- `*` odwraca zaznaczenie. Te same polecenia są w menu **Edycja**.
 
 Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 
@@ -126,7 +127,7 @@ Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 
 | Wybór | Wynik |
 |---|---|
-| **Zachowaj oba** | Kopiowany plik dostaje nową nazwę |
+| **Zachowaj oba** | Kopiowany plik dostaje numer, na przykład „raport (1).pdf” |
 | **Zastąp** | Kopiowany plik zajmuje miejsce starego, a stary trafia do Kosza i cofnięcie go przywraca |
 | **Zastąp tylko starsze** (**Windows:** **Tylko starsze**) | Zastępowane są tylko pliki starsze od kopiowanych |
 | **Pomiń** | Istniejący plik zostaje bez zmian |
@@ -209,31 +210,71 @@ JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C
 
 ## 10. Zdjęcia z telefonu lub karty
 
-Menu **Polecenia → Zdjęcia z telefonu…** (`⇧⌘I` / `Ctrl+Shift+I`) albo kliknięcie telefonu na pasku bocznym.
+Menu **Polecenia → Zdjęcia z telefonu…** (`⇧⌘I` / `Ctrl+Shift+I`) albo **Import zdjęć** na pasku bocznym.
 
-### iPhone, telefon z Androidem, aparat
+### Podłączenie telefonu
+
+Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
+
+- **iPhone:** odblokuj go i stuknij **Zaufaj**.
+- **Android na Windows i Ubuntu:** w powiadomieniu o USB wybierz **Przesyłanie plików**.
+- **Android na macOS:** w tym samym powiadomieniu wybierz **Przesyłanie zdjęć (PTP)**. Mac pokazuje wtedy tylko zdjęcia i filmy z folderów DCIM i Pictures. Do pozostałych folderów użyj Windows lub Ubuntu.
+
+### Kopiowanie zdjęć i filmów
 
 | macOS | Windows |
 |---|---|
 | ![Zdjęcia z telefonu na macOS](../macos/screenshots/07-phone.png) | ![Zdjęcia z telefonu na Windows](../windows/screenshots/07-phone.png) |
 
-1. Podłącz telefon kablem.
-   - **iPhone:** odblokuj go i stuknij **Zaufaj**.
-   - **Android:** w powiadomieniu o USB wybierz **Przesyłanie zdjęć (PTP)**.
-2. Wybierz folder docelowy i, jeśli chcesz, **Osobny folder na każdy miesiąc**.
-3. Rozpocznij kopiowanie.
+<details>
+<summary><b>Zdjęcia z telefonu na Ubuntu</b></summary>
 
-Aplikacja kopiuje oryginały. Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili. Gdy kabel się poluzuje albo telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
+<img src="../linux/screenshots/07-phone.png" width="560" alt="Zdjęcia z telefonu na Ubuntu">
+
+</details>
+
+1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
+2. Wybierz folder docelowy i **Układ folderów** (**Windows:** **Porządek w folderze**), na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
+3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
+
+**Każda kopia jest sprawdzana:** aplikacja jeszcze raz czyta ją z dysku i porównuje z tym, co wysłał telefon. **Pokaż raport** wymienia każdy plik, także te, których nie udało się skopiować, razem z powodem. Pliki, które już są w folderze, nie kopiują się drugi raz, więc import można powtarzać w każdej chwili.
+
+**Po przerwie** kopiowanie rusza od środka tego samego pliku:
+
+| Co się stało | Co zrobić |
+|---|---|
+| Kabel się poluzował albo telefon się zablokował | Podłącz lub odblokuj telefon, a kopiowanie ruszy samo |
+| Dysk z kopiami został odłączony | Podłącz go ponownie |
+| Program został zamknięty albo zabrakło prądu | Uruchom program, gdy podłączone są ten sam telefon i dysk. Na **Windows** kopiowanie ruszy samo; na **macOS** i **Ubuntu** kliknij **Dokończ** na pasku bocznym, jeśli nie ruszy |
 
 ![Odłączony telefon tylko wstrzymuje kopiowanie](../macos/screenshots/08-phone-away.png)
 
-Na końcu dostajesz listę plików, których nie udało się skopiować, z powodem. Najczęstszy: przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel.
+**W telefonie nic się nie usuwa ani nie zmienia.** Ta wersja tylko kopiuje.
 
-Na iPhonie opcja **Zachowaj oryginały** w **Ustawienia → Aplikacje → Zdjęcia** wyłącza przerabianie zdjęć dla komputerów. Kopiowanie jest wtedy także szybsze.
+> Sprawdzone na prawdziwym telefonie z Androidem (Samsung Galaxy S25 Ultra) na Windows. Na macOS i Ubuntu dotąd tylko w testach na udawanym telefonie, a na żadnym systemie jeszcze nie na prawdziwym iPhonie. Zanim samodzielnie usuniesz zdjęcia z telefonu, zajrzyj do raportu i otwórz kilka kopii.
+
+Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Najpierw pobierz je w telefonie. Na iPhonie opcja **Zachowaj oryginały** w **Ustawienia → Aplikacje → Zdjęcia** wyłącza przerabianie zdjęć dla komputerów. Kopiowanie jest wtedy także szybsze.
+
+### Telefon w panelu
+
+Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi folderami. **Wszystkie zdjęcia i filmy** to jedna lista z filtrami. Na **macOS** i **Ubuntu** zielony znaczek oznacza w niej, że plik ma już kopię na komputerze.
+
+`Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu, z takim samym sprawdzeniem. Polecenia, które zmieniłyby coś w telefonie, są wyłączone.
+
+| macOS | Windows |
+|---|---|
+| ![Telefon w panelu na macOS](../macos/screenshots/27-phone-panel.png) | ![Wszystkie zdjęcia i filmy telefonu na Windows](../windows/screenshots/27-phone-panel.png) |
+
+<details>
+<summary><b>Telefon w panelu na Ubuntu</b></summary>
+
+![Telefon w panelu na Ubuntu](../linux/screenshots/27-phone-panel.png)
+
+</details>
 
 ### Karta pamięci, dysk USB, folder aparatu
 
-Na **Windows** to samo okno kopiuje z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **Ubuntu** proponuje karty pamięci z folderem aparatu (`DCIM`). Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
+Na **Windows** i **Ubuntu** okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
 
 ## 11. Pliki, które są tylko w chmurze
 
@@ -268,7 +309,7 @@ Lista kończy się na 5000 wyników.
 > [!WARNING]
 > Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
 
-- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane; otwórz ten podfolder w obu panelach.
+- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane, nawet gdy aplikacja pisze, że po obu stronach są takie same pliki; otwórz ten podfolder w obu panelach.
 - Synchronizacja nigdy nie usuwa pliku, którego nie ma po drugiej stronie.
 - **Sprawdzaj różnice co 60 s** powtarza sprawdzanie i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje bez Twojej zgody.
 
@@ -401,7 +442,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 
 **Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Na **Ubuntu** pojawia się pasek taki jak na Macu, a nowa wersja instaluje się bez hasła. Foldery i ustawienia zostają. Szczegóły: [macOS](installation.pl.md#aktualizacja), [Windows](installation.pl.md#aktualizacja-1), [Ubuntu](installation.pl.md#aktualizacja-2)
 
-> Po każdej aktualizacji macOS znów pyta o dostęp do folderów, bo aplikacja nie ma płatnego podpisu Apple.
+> Od wersji 3.2.3 aktualizacja na macOS zachowuje dostęp do folderów. Po aktualizacji ze starszej wersji macOS zapyta o nie jeszcze raz.
 
 ## 25. Co jest inne na Ubuntu
 

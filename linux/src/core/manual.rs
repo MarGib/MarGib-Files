@@ -1,6 +1,9 @@
 //! Reads the manual. Its text is one file per language, in the same format as on macOS and Windows:
 //! `== Group`, `# id Title`, `- point`, `1. step`, `> tip`, `| keys | meaning`, and `^command: | meaning`,
 //! where the program fills in the name and the keys of the command, so they are always right.
+//! Lines after `@deletes` are shown only when the program deletes files from phones.
+
+use crate::phone::DELETES;
 
 pub struct Topic {
     pub id: &'static str,
@@ -35,6 +38,9 @@ pub enum Piece {
     KeysOf(&'static str),
 }
 
+/// In front of a line that is about deleting files from a phone
+const DELETING: &str = "@deletes ";
+
 pub fn topics(text: &'static str) -> Vec<Topic> {
     let (mut topics, mut group): (Vec<Topic>, _) = (Vec::new(), "");
     for line in text.lines().filter(|l| !l.is_empty()) {
@@ -44,7 +50,11 @@ pub fn topics(text: &'static str) -> Vec<Topic> {
             let (id, title) = head.split_once(' ').unwrap_or((head, head));
             topics.push(Topic { id, title, group, lines: Vec::new() });
         } else if let Some(topic) = topics.last_mut() {
-            topic.lines.push(read(line));
+            match line.strip_prefix(DELETING) {
+                None => topic.lines.push(read(line)),
+                Some(line) if DELETES => topic.lines.push(read(line)),
+                Some(_) => {}
+            }
         }
     }
     topics
