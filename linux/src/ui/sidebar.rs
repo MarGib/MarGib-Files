@@ -8,7 +8,7 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::connection;
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, is_place, set_places, space_text};
+use margib_core::names::{display_name, is_place, readable, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
@@ -440,7 +440,7 @@ impl App {
 
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
-        let tip = sites::address_of(path).unwrap_or_else(|| path.display().to_string());
+        let tip = readable(path);
         self.path_row(symbol, name, path, &tip, None, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {

@@ -5,7 +5,7 @@ use crate::disks::{disk_of, is_attached, is_built_in, is_near, same_disk, space}
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, size_text};
+use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, readable, size_text};
 use crate::place::Place;
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, links, sizes, store, trash};
@@ -513,7 +513,7 @@ impl Run<'_> {
     fn check_room(&self, needed: i64) -> Result<()> {
         match space(&self.job.target) {
             Some(space) if needed > space.free => {
-                let values: [&dyn std::fmt::Display; 3] = [&self.job.target.display(), &size_text(needed), &size_text(space.free)];
+                let values: [&dyn std::fmt::Display; 3] = [&readable(&self.job.target), &size_text(needed), &size_text(space.free)];
                 Err(Error::Text(tf("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", &values)))
             }
             _ => Ok(()),
@@ -916,7 +916,7 @@ impl Turn {
         let (busy, freed) = &*BUSY;
         let mut busy = busy.lock().unwrap();
         if busy.contains(&disk) {
-            job.say(format!("{} {}", t("Waiting for"), job.target.display()));
+            job.say(format!("{} {}", t("Waiting for"), readable(&job.target)));
         }
         while !busy.insert(disk) {
             if job.cancel.is_set() {
