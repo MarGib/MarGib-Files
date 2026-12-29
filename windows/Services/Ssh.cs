@@ -60,9 +60,9 @@ public static class Ssh
         // waiting, the other two cannot. Without it ssh takes 2 KB at a time, and sending is several times slower
         environment["c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE"] = Convert.ToBase64String(new byte[] { 0, 0, 0, 0, 2, 3, 3, 0 });
 
-        var process = new ChildProcess(ssh, arguments, helper.Folder, environment);
+        var process = ChildProcess.OpenHelper(ssh, arguments, helper.Folder, environment);
         using var stop = ended.Token.Register(process.Dispose);
-        try { return new Sftp(process.Output, process.Input, process); }
+        try { return new Sftp(process.Output!, process.Input, process); }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
             ended.Token.ThrowIfCancellationRequested();

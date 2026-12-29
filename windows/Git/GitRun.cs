@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using Microsoft.Win32;
+using MarGibFiles.Services;
 
 namespace MarGibFiles.Git;
 
@@ -30,7 +31,9 @@ public enum GitReason
     /// <summary>A merge or something like it was begun in another program.</summary>
     Unfinished,
     /// <summary>Files would lose changes that are not recorded.</summary>
-    WouldOverwrite
+    WouldOverwrite,
+    /// <summary>A file is not what the user has seen any more.</summary>
+    ChangedMeanwhile
 }
 
 /// <summary>Why something did not work. The window has the words for each reason, and the words of Git are only details.</summary>
@@ -44,6 +47,7 @@ public sealed class GitException : Exception
     public GitException(GitReason reason, string details = "") : base(details) => Reason = reason;
     public GitException(List<GitFound> found) : this(GitReason.NotTrusted) => Found = found;
     public GitException(List<string> files, string details) : this(GitReason.WouldOverwrite, details) => Files = files;
+    internal static GitException Changed(string path) => new(GitReason.ChangedMeanwhile) { Files = { path } };
     public GitException(Unfinished unfinished) : this(GitReason.Unfinished) => Unfinished = unfinished;
 }
 
@@ -236,8 +240,14 @@ internal sealed class GitCall
     /// <summary>One command refuses to take every path as it is.</summary>
     public bool IsLiteral = true;
 
+    /// <summary>There is no repository yet.</summary>
+    public bool IsOutside;
+
     public CancellationToken Cancel = CancellationToken.None;
     public Action<GitProgress>? OnProgress;
+
+    /// <summary>Added to the environment.</summary>
+    public readonly Dictionary<string, string> More = new();
 
     public GitCall(GitRepository repository, string folder, GitAccess access, IEnumerable<string> arguments) =>
         (_repository, _folder, _access, _arguments) = (repository, folder, access, arguments.ToList());
@@ -251,9 +261,25 @@ internal sealed class GitCall
     }
 
     /// <summary>For a command that reads questions, one in a line.</summary>
-    public GitCall Send(string text)
+    public GitCall Send(string text) => Send(System.Text.Encoding.UTF8.GetBytes(text));
+
+    public GitCall Send(byte[] bytes)
     {
-        _input.AddRange(System.Text.Encoding.UTF8.GetBytes(text));
+        _input.AddRange(bytes);
+        return this;
+    }
+
+    /// <summary>Prepares files in a list of its own instead of the usual one.</summary>
+    public GitCall In(string index)
+    {
+        More["GIT_INDEX_FILE"] = index;
+        return this;
+    }
+
+    /// <summary>What the program writes down for itself never carries the name of the user.</summary>
+    public GitCall AsProgram()
+    {
+        foreach (string who in new[] { "AUTHOR", "COMMITTER" }) (More[$"GIT_{who}_NAME"], More[$"GIT_{who}_EMAIL"]) = ("MarGib Files", "margib-files@localhost");
         return this;
     }
 
@@ -290,23 +316,33 @@ internal sealed class GitCall
     }
 
     /// <summary>Starts Git and leaves its output to be read little by little.</summary>
-    internal ChildProcess Open()
+    /// <param name="answers">Git gets its questions one by one.</param>
+    internal ChildProcess Open(bool answers = false)
     {
         _repository.Check(_access);
         CheckAbove();
         var git = _repository.Program;
-        try { return ChildProcess.Open(git.Path, Line(_arguments), _folder, Surroundings); }
+        try { return ChildProcess.Open(git.Path, Line(_arguments), _folder, Surroundings, answers); }
         catch (Win32Exception ex) { throw new IOException(ex.Message, ex); }
     }
 
     private void CheckAbove()
     {
+        if (IsOutside) return;
         string above = Path.GetDirectoryName(_folder) ?? "";
         // A semicolon divides the folders that Git may not enter, and it never stops at the top of a disk
         if (above.Contains(";") || above.Length == 3 && (Directory.Exists(above + ".git") || File.Exists(above + ".git"))) CheckTop();
     }
 
-    private Dictionary<string, string> Surroundings => _repository.Program.Environment(Path.GetDirectoryName(_folder) ?? "", _access == GitAccess.Look);
+    private Dictionary<string, string> Surroundings
+    {
+        get
+        {
+            var all = _repository.Program.Environment(IsOutside ? "" : Path.GetDirectoryName(_folder) ?? "", _access == GitAccess.Look);
+            foreach (var pair in More) all[pair.Key] = pair.Value;
+            return all;
+        }
+    }
 
     private string Line(IEnumerable<string> arguments)
     {

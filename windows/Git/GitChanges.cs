@@ -78,7 +78,7 @@ public sealed class GitDiff
     }
 
     /// <summary>"@@ -12,7 +12,9 @@", where a missing length is one line.</summary>
-    private static (int, int, int, int)? Part(string line)
+    internal static (int, int, int, int)? Part(string line)
     {
         var words = line.Split(' ');
         if (words.Length < 4 || words[0] != "@@") return null;
@@ -133,6 +133,8 @@ public enum GitDoubt
 {
     /// <summary>It may hold a password or a key.</summary>
     Secret,
+    /// <summary>Something in it looks like a key.</summary>
+    Key,
     Large,
     /// <summary>A repository of its own, or a folder with very many files.</summary>
     Folder
@@ -209,8 +211,8 @@ public sealed partial class GitRepository
         {
             if (added.Count > 0) Act(new[] { "add", "--intent-to-add" }.Concat(FromInput).ToArray()).SendPaths(added).Run();
             // Without the first option Git makes up an address from the name of the computer
-            Act(new[] { "-c", "user.useConfigOnly=true", "commit", "--quiet", "--only", "--cleanup=whitespace", "--message=" + message.Replace("\r\n", "\n") }.Concat(FromInput).ToArray())
-                .SendPaths(changes.SelectMany(c => c.Paths)).Run();
+            Recorded(GitOperation.Commit, () => Act(new[] { "-c", "user.useConfigOnly=true", "commit", "--quiet", "--only", "--cleanup=whitespace", "--message=" + message.Replace("\r\n", "\n") }.Concat(FromInput).ToArray())
+                .SendPaths(changes.SelectMany(c => c.Paths)).Run());
         }
         catch
         {

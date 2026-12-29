@@ -110,4 +110,75 @@ public sealed class GitComparison
             i = last - 1;
         }
     }
+
+    // ── Parts that can be chosen one by one ──
+
+    /// <summary>Changes with no more than a few equal lines between them, which are shown together, as numbers of rows.</summary>
+    private List<(int From, int To)> Groups()
+    {
+        var groups = new List<(int From, int To)>();
+        foreach (var (from, to, isSame) in Parts())
+            if (isSame) continue;
+            // As long as nothing between two changes is hidden
+            else if (groups.Count > 0 && from - groups[groups.Count - 1].To <= 2 * Around + 1) groups[groups.Count - 1] = (groups[groups.Count - 1].From, to);
+            else groups.Add((from, to));
+        return groups;
+    }
+
+    /// <summary>The first line of each part: in the old version, or in the new one where nothing went.</summary>
+    public List<(int? Old, int? New)> Starts() =>
+        Groups().Select(g => _rows[g.From] is var r && r.Left >= 0 ? ((int?)r.Left + 1, (int?)null) : (null, r.Right + 1)).ToList();
+
+    /// <summary>The first version with only some parts of the second one. Every other byte stays as it was.</summary>
+    internal static byte[] Choose(byte[] before, byte[] after, ICollection<int> parts)
+    {
+        List<byte[]> left = Cut(before), right = Cut(after);
+        // One sign for a byte, because only the lines and what they are equal to matter
+        static string Text(byte[] bytes) => System.Text.Encoding.GetEncoding(28591).GetString(bytes);
+        var comparison = new GitComparison(Text(before), Text(after), false);
+        var lines = new List<byte[]>();
+        int at = 0, part = 0;
+        void Same(int end)
+        {
+            for (; at < end; at++) lines.Add(left[comparison._rows[at].Left]);
+        }
+        foreach (var (from, to) in comparison.Groups())
+        {
+            Same(from);
+            bool isChosen = parts.Contains(part++);
+            for (; at < to; at++)
+            {
+                var row = comparison._rows[at];
+                if (row.IsSame) lines.Add(left[row.Left]);
+                else if (!isChosen) { if (row.Left >= 0) lines.Add(left[row.Left]); }
+                else if (row.Right >= 0) lines.Add(right[row.Right]);
+            }
+        }
+        Same(comparison._rows.Count);
+        // A last line without an end can stand in the middle now
+        var all = new List<byte>();
+        byte[] end = left.Concat(right).FirstOrDefault(l => l[l.Length - 1] == '\n') is { Length: > 1 } first && first[first.Length - 2] == '\r' ? new[] { (byte)'\r', (byte)'\n' } : new[] { (byte)'\n' };
+        for (int i = 0; i < lines.Count; i++)
+        {
+            all.AddRange(lines[i]);
+            if (i < lines.Count - 1 && lines[i][lines[i].Length - 1] is not ((byte)'\n' or (byte)'\r')) all.AddRange(end);
+        }
+        return all.ToArray();
+    }
+
+    /// <summary>The same lines as <see cref="TextCompare.LinesOf"/>, with their ends.</summary>
+    private static List<byte[]> Cut(byte[] bytes)
+    {
+        var lines = new List<byte[]>();
+        for (int from = 0, i = 0; i < bytes.Length; i++)
+        {
+            bool isEnd = bytes[i] == '\n' || bytes[i] == '\r' && (i + 1 == bytes.Length || bytes[i + 1] != '\n');
+            if (!isEnd && i < bytes.Length - 1) continue;
+            var line = new byte[i + 1 - from];
+            Array.Copy(bytes, from, line, 0, line.Length);
+            lines.Add(line);
+            from = i + 1;
+        }
+        return lines;
+    }
 }

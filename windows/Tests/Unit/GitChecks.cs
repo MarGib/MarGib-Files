@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using MarGibFiles.Git;
+using MarGibFiles.Services;
 
 namespace MarGibFiles.Tests;
 
@@ -107,9 +108,9 @@ internal sealed class GitFolder : IDisposable, IGitBin
 /// <summary>Work with real repositories. Every one is made by the check itself in a temporary folder.</summary>
 internal static class GitChecks
 {
-    private static string Listed(GitStatus status) => string.Join(", ", status.Changes.Select(c => c.Letter + " " + c.Path));
+    internal static string Listed(GitStatus status) => string.Join(", ", status.Changes.Select(c => c.Letter + " " + c.Path));
 
-    private static GitException Fails(Action action, string what = "")
+    internal static GitException Fails(Action action, string what = "")
     {
         try { action(); }
         catch (GitException ex) { return ex; }
@@ -123,7 +124,7 @@ internal static class GitChecks
         return "";
     }
 
-    private static void With(Action<GitFolder> check)
+    internal static void With(Action<GitFolder> check)
     {
         if (GitFolder.Program == null)
         {
@@ -134,10 +135,10 @@ internal static class GitChecks
         check(folder);
     }
 
-    private static void Same(string expected, string actual) => Check.Same(expected, actual);
+    internal static void Same(string expected, string actual) => Check.Same(expected, actual);
     private static string TextOf(byte[]? bytes) => bytes == null ? "none" : Encoding.UTF8.GetString(bytes);
 
-    private static List<GitCommit> Log(GitRepository r, string path, bool isFile, int skip)
+    internal static List<GitCommit> Log(GitRepository r, string path, bool isFile, int skip)
     {
         using var reader = r.Log(new GitLogScope { Path = path, IsFile = isFile });
         return reader.Read(int.MaxValue).Skip(skip).ToList();

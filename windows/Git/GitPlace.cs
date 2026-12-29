@@ -53,7 +53,7 @@ public sealed class GitPlace : IEquatable<GitPlace>
     /// <summary>Data shared with other working folders of the same repository: settings, history, hooks.</summary>
     public readonly string Common;
 
-    private GitPlace(string root, string own, string common) => (Root, Own, Common) = (root, own, common);
+    internal GitPlace(string root, string own, string common) => (Root, Own, Common) = (root, own, common);
 
     public bool Equals(GitPlace? other) => other != null && Same(Root, other.Root) && Same(Own, other.Own) && Same(Common, other.Common);
     public override bool Equals(object? obj) => Equals(obj as GitPlace);

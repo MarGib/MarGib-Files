@@ -71,14 +71,27 @@ public sealed partial class GitRepository
         return all;
     }
 
+    /// <summary>Folders with repositories inside of a folder, as long as its list of files stays the same.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (long Time, long Size, string[] Paths)> KnownLinks = new(StringComparer.OrdinalIgnoreCase);
+
     private List<GitPlace> Links(string root)
     {
+        if (GitPlace.At(root) is not { } place) return new();
+        var index = new FileInfo(Path.Combine(place.Own, "index"));
+        var (time, size) = index.Exists ? (index.LastWriteTimeUtc.Ticks, index.Length) : (0, 0);
+        // Two changes in one moment could not be told apart
+        bool isSettled = DateTime.UtcNow.Ticks - time > TimeSpan.TicksPerSecond;
+        if (!KnownLinks.TryGetValue(root, out var known) || (known.Time, known.Size) != (time, size) || !isSettled) KnownLinks[root] = known = (isSettled ? time : -1, size, ReadLinks(root));
+        return known.Paths.Select(p => GitPlace.At(Path.Combine(root, p))).OfType<GitPlace>().ToList();
+    }
+
+    private string[] ReadLinks(string root)
+    {
         var list = new GitCall(this, root, GitAccess.Look, new[] { "ls-files", "--stage", "-z" }).RunUnchecked();
-        var found = new List<GitPlace>();
+        var found = new List<string>();
         foreach (string line in list.Text.Split('\0'))
-            if (line.StartsWith("160000 ", StringComparison.Ordinal) && line.IndexOf('\t') is > 0 and var tab
-                && GitPlace.At(Path.Combine(root, line.Substring(tab + 1).Replace('/', '\\'))) is { } place) found.Add(place);
-        return found;
+            if (line.StartsWith("160000 ", StringComparison.Ordinal) && line.IndexOf('\t') is > 0 and var tab) found.Add(line.Substring(tab + 1).Replace('/', '\\'));
+        return found.ToArray();
     }
 
     /// <summary>Nothing may be recorded or switched in the middle of a merge that another program has begun.</summary>

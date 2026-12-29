@@ -190,7 +190,41 @@ public sealed partial class GitRepository
     public void CreateTag(string name, string at, string words)
     {
         if (!IsTagName(name)) throw new GitException(GitReason.Unknown);
-        if (words.Trim().Length == 0) Act("tag", name, at).Run();
-        else Act("-c", "user.useConfigOnly=true", "tag", "--annotate", "--message=" + words.Replace("\r\n", "\n"), name, at).Run();
+        if (words.Trim().Length == 0) Act("tag", "--no-sign", name, at).Run();
+        else Act("-c", "user.useConfigOnly=true", "tag", "--no-sign", "--annotate", "--message=" + words.Replace("\r\n", "\n"), name, at).Run();
+    }
+
+    /// <summary>Commits that would be found nowhere any more without this branch.</summary>
+    public List<GitCommit> OnlyIn(GitReference branch) =>
+        GitCommit.Parse(Ask("log", "-z", "--no-show-signature", "--no-color", "--encoding=UTF-8", "--format=" + GitCommit.Fields, branch.Full, "--not", "--exclude=" + branch.Full, "--glob=refs/heads/*", "--remotes", "--tags", "HEAD", "--").Run().Text);
+
+    /// <summary>Removes a branch of this computer, with a way back. Whether something is lost has to be asked before.</summary>
+    public void DeleteBranch(GitReference branch)
+    {
+        CheckFinished();
+        if (branch.IsCurrent || branch.Kind != GitReferenceKind.Branch || CommitAt(branch.Full) != branch.Commit) throw new GitException(GitReason.Unknown);
+        string more = Place.Config.Upstream(branch.Name) is var (remote, to) ? $"{remote}\n{HeadsStart}{to}" : "";
+        RecordedAt(GitOperation.DeleteBranch, branch.Full, branch.Commit, null, more, () => Act("branch", "--quiet", "-D", branch.Name).Run());
+    }
+
+    /// <summary>Branches whose work is in the main one, and those that were removed from the server; only of the first ones nothing gets lost.</summary>
+    public List<(GitReference Branch, bool IsMerged)> OldBranches(GitReferences all)
+    {
+        if (MainOf(all) is not { } main) return new();
+        HashSet<string> Lines(params string[] arguments) => new(Ask(arguments).Run().Text.Split('\n'));
+        var merged = Lines("for-each-ref", "--merged=" + main.Full, "--format=%(refname)", "refs/heads");
+        // Those that are open in another folder
+        var open = Lines("for-each-ref", "--format=%(if)%(worktreepath)%(then)%(refname)%(end)", "refs/heads");
+        return all.Branches.Where(b => !b.IsCurrent && b.Name != main.Name && !open.Contains(b.Full) && (b.IsGone || merged.Contains(b.Full))).Select(b => (b, merged.Contains(b.Full))).ToList();
+    }
+
+    /// <summary>Only on this computer, with a way back.</summary>
+    public void DeleteTag(GitReference tag)
+    {
+        string id = TargetOf(tag.Full) ?? throw new GitException(GitReason.Unknown), before = CommitAt(tag.Full) ?? throw new GitException(GitReason.Unknown);
+        // A tag with words is a thing of its own, which Git would throw away
+        string more = id == before ? "" : id;
+        if (more.Length > 0) Act("update-ref", KeptTags + more, more).Run();
+        RecordedAt(GitOperation.DeleteTag, tag.Full, before, null, more, () => Act("tag", "--delete", tag.Name).Run());
     }
 }

@@ -23,7 +23,7 @@ public sealed partial class GitRepository
             {
                 case "!": throw new GitException(parts[2].Contains("(fetch first)") || parts[2].Contains("(non-fast-forward)") ? GitReason.Behind : GitReason.Refused, parts[2]);
                 case "=": return false;
-                case " " or "*" or "+": return true;
+                case " " or "*" or "+" or "-": return true;
             }
         }
         return null;
@@ -56,7 +56,7 @@ public sealed partial class GitRepository
         Fetch(cancel, onProgress);
         cancel.ThrowIfCancellationRequested();
         // From here on it is not stopped, so files are never left half changed
-        Act("merge", "--quiet", "--ff-only", "--no-stat", "@{upstream}").Run();
+        Recorded(GitOperation.Pull, () => Act("merge", "--quiet", "--ff-only", "--no-stat", "@{upstream}").Run());
     }
 
     /// <summary>Sends commits of the present branch. What the server has and this computer has not is never overwritten.</summary>
@@ -64,10 +64,23 @@ public sealed partial class GitRepository
     public bool Push(CancellationToken cancel, Action<GitProgress>? onProgress = null)
     {
         if (Target() is not { } target) throw new GitException(GitReason.NoServer);
-        var arguments = new List<string> { "push", "--porcelain", "--progress", "--no-recurse-submodules" };
-        if (target.IsNew) arguments.Add("--set-upstream");
-        arguments.AddRange(new[] { "--", target.Remote, "HEAD:refs/heads/" + target.Branch });
-        var call = Act(arguments.ToArray());
+        return Send(target.IsNew ? new[] { "--set-upstream" } : new string[0], target.Remote, "HEAD:refs/heads/" + target.Branch, cancel, onProgress);
+    }
+
+    /// <summary>Removes a branch from the server. The name is the one there, without the name of the server.</summary>
+    public void DeleteOnServer(string remote, string name, CancellationToken cancel, Action<GitProgress>? onProgress = null) =>
+        Send(new[] { "--delete" }, remote, "refs/heads/" + name, cancel, onProgress);
+
+    /// <returns>False when the server had the tag already.</returns>
+    public bool SendTag(string name, CancellationToken cancel, Action<GitProgress>? onProgress = null)
+    {
+        if (Place.Config.RemoteFor(Branch()) is not { } remote) throw new GitException(GitReason.NoServer);
+        return Send(new string[0], remote.Name, $"refs/tags/{name}:refs/tags/{name}", cancel, onProgress);
+    }
+
+    private bool Send(string[] how, string remote, string what, CancellationToken cancel, Action<GitProgress>? onProgress)
+    {
+        var call = Act(new[] { "push", "--porcelain", "--progress", "--no-recurse-submodules" }.Concat(how).Concat(new[] { "--", remote, what }).ToArray());
         (call.Cancel, call.OnProgress) = (cancel, onProgress);
         var answer = call.Answer();
         try
