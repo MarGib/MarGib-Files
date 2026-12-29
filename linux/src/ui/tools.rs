@@ -2,14 +2,14 @@
 
 use super::dialogs::{self, Answer};
 use super::panel::Cursor;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::table::{Table, column, number};
 use super::{App, label};
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gio, glib};
 use margib_core::archive::{self, Archive, Unpacked};
 use margib_core::history::{self, Step};
-use margib_core::names::{display_name, exists, free_path, size_text};
+use margib_core::names::{display_name, exists, free_path, readable, size_text};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, Error, Result, checksums};
 use std::cell::RefCell;
@@ -102,7 +102,7 @@ impl App {
             }
             glib::ControlFlow::Continue
         });
-        let result = gio::spawn_blocking(move || run(&cancel)).await;
+        let result = blocking(move || run(&cancel)).await;
         self.works.borrow_mut().retain(|w| w.0 != number);
         self.hide_note(number);
         match result {
@@ -186,7 +186,7 @@ impl App {
             app.refresh_both(app.active(), Cursor::default()).await;
             let Some(Unpacked { made, skipped }) = done else { return };
             remember(&name, made);
-            app.toast(&tf("Unpacked to: {0}", &[&target.display()]));
+            app.toast(&tf("Unpacked to: {0}", &[&readable(&target)]));
             if !skipped.is_empty() {
                 dialogs::info(&app.window, title, &list_of_problems(&skipped));
             }
@@ -206,10 +206,10 @@ impl App {
 
     fn show_archive(self: &Rc<Self>, path: &Path, target: &Path, entries: Vec<archive::Entry>) {
         let (window, content) = wide_frame(self, &display_name(path), 780, 540);
-        let table = Table::new(&[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
+        let table = Table::new(&display_name(path), &[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
         table.set(entries.iter().map(|e| vec![e.name.clone(), size_text(e.size), size_text(e.packed)]));
         content.append(&table.root);
-        let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &target.display()]), "small");
+        let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &readable(&target)]), "small");
         let indexes: Vec<usize> = entries.iter().map(|e| e.index).collect();
         let cancel = Cancel::default();
         let unpack = {
@@ -234,12 +234,12 @@ impl App {
                         target
                     };
                     let place = folder.clone();
-                    let done = gio::spawn_blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
+                    let done = blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
                     window.child().iter().for_each(|c| c.set_sensitive(true));
                     match done {
                         Ok(Ok(Unpacked { made, skipped })) => {
                             remember(&name, made);
-                            note.set_text(&tf("Unpacked to: {0}", &[&folder.display()]));
+                            note.set_text(&tf("Unpacked to: {0}", &[&readable(&folder)]));
                             if !skipped.is_empty() {
                                 dialogs::info(&window, t("Unpack"), &list_of_problems(&skipped));
                             }
@@ -314,7 +314,7 @@ impl App {
             let names: Vec<_> = files.iter().map(|f| display_name(f)).collect();
             let Some(sums) = app.work(t("Checksums"), t("Calculating…"), move |cancel| checksums::of_files(&files, cancel)).await else { return };
             let (window, content) = wide_frame(&app, t("Checksums"), 1080, 480);
-            let table = Table::new(&[column(t("Name"), 0), column("SHA-256", 520), column("MD5", 270)], true);
+            let table = Table::new(t("Checksums"), &[column(t("Name"), 0), column("SHA-256", 520), column("MD5", 270)], true);
             table.root.add_css_class("sums");
             table.set(names.iter().zip(&sums).map(|(name, sums)| match sums {
                 Ok((sha, md5)) => vec![name.clone(), sha.clone(), md5.clone()],

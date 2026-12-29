@@ -48,10 +48,15 @@ fn paint(cell: &gtk::Label, item: &gtk::ListItem, kinds: &RefCell<Vec<&'static s
 }
 
 impl Table {
-    pub fn new(columns: &[Column], many: bool) -> Self {
+    pub fn new(name: &str, columns: &[Column], many: bool) -> Self {
         let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection: gtk::SelectionModel = if many { gtk::MultiSelection::new(Some(rows.clone())).upcast() } else { gtk::SingleSelection::new(Some(rows.clone())).upcast() };
         let view = gtk::ColumnView::builder().model(&selection).hexpand(true).vexpand(true).build();
+        super::set_name(&view, name);
+        // The rows are in a list of their own inside of it
+        if let Some(list) = view.last_child() {
+            super::set_name(&list, name);
+        }
         let kinds: Rc<RefCell<Vec<&'static str>>> = Rc::default();
         let mut all = Vec::with_capacity(columns.len());
         for (n, column) in columns.iter().enumerate() {
@@ -148,6 +153,10 @@ impl Table {
             if let Some(check) = item.child().and_downcast::<gtk::CheckButton>() {
                 check.set_active(is_on);
                 check.set_visible(has(row));
+                if let Some(texts) = item.item().and_downcast::<glib::BoxedAnyObject>() {
+                    let texts = texts.borrow::<Row>();
+                    check.update_property(&[gtk::accessible::Property::Label(&texts.join(" "))]);
+                }
                 shown.borrow_mut().insert(row, check);
             }
         });
@@ -250,9 +259,8 @@ impl Table {
 
     /// Space on a row; the table would only select it.
     pub fn on_space(&self, run: impl Fn(usize) + 'static) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let selection = self.selection.downgrade();
-        keys.connect_key_pressed(move |_, key, _, state| {
+        let keys = super::keys::first(move |key, _, state| {
             if key != gdk::Key::space || state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK) {
                 return glib::Propagation::Proceed;
             }

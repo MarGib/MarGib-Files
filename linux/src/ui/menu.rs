@@ -11,6 +11,8 @@ use std::rc::Rc;
 
 pub enum Entry {
     Line,
+    /// Something of another form above the rows
+    Head(gtk::Widget),
     Command(&'static Command),
     /// A command under another name
     Renamed(&'static Command, &'static str),
@@ -27,6 +29,7 @@ pub struct Choice {
     pub run: Rc<dyn Fn()>,
     /// The menu stays open, for choosing several things
     pub stays: bool,
+    pub can: bool,
     pub keys: &'static str,
     /// Stands at the right end of the row. It can get another text while the menu is open.
     pub note: Option<gtk::Label>,
@@ -34,7 +37,7 @@ pub struct Choice {
 
 impl Choice {
     pub fn new(title: impl Into<String>, is_on: impl Fn() -> bool + 'static, run: impl Fn() + 'static) -> Self {
-        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, keys: "", note: None }
+        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "", note: None }
     }
 }
 
@@ -104,17 +107,22 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
             line_waits = list.first_child().is_some();
             continue;
         }
+        if let Entry::Head(head) = &entry {
+            list.append(head);
+            continue;
+        }
         if std::mem::take(&mut line_waits) {
             list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         }
         let none = Icon::new("", 15).upcast::<gtk::Widget>();
         let is_group = matches!(entry, Entry::Group(..));
         let row = match entry {
-            Entry::Line => continue,
+            Entry::Line | Entry::Head(_) => continue,
             Entry::Command(command) | Entry::Renamed(command, _) => {
                 let title = if let Entry::Renamed(_, title) = entry { t(title) } else { command.title(app) };
                 let row = row(Icon::new(command.symbol(), 15).upcast(), title, &commands::show_keys(command.first_key()), false);
                 row.mark.set_opacity(if command.is_on(app) { 1.0 } else { 0.0 });
+                row.button.set_sensitive(command.can_run(app));
                 if let Some(why) = command.refusal(app) {
                     row.button.set_sensitive(false);
                     row.button.set_tooltip_text(Some(why));
@@ -134,6 +142,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 };
                 let row = row(symbol, &choice.title, &commands::show_keys(choice.keys), false);
                 row.mark.set_opacity(if (choice.is_on)() { 1.0 } else { 0.0 });
+                row.button.set_sensitive(choice.can);
                 if let (Some(note), Some(line)) = (&choice.note, row.button.child().and_downcast::<gtk::Box>()) {
                     note.add_css_class("keys");
                     line.append(note);
@@ -385,6 +394,12 @@ impl Bar {
             });
         }
         *self.buttons.borrow_mut() = buttons;
+        app.show_git_tools();
+    }
+
+    /// Shows or hides the name of a menu.
+    pub fn show(&self, name: &str, on: bool) {
+        self.buttons.borrow().iter().filter(|(own, _)| *own == name).for_each(|(_, button)| button.set_visible(on));
     }
 
     pub fn open(&self, app: &Rc<App>, n: usize) {
@@ -395,8 +410,10 @@ impl Bar {
         let Some((name, button)) = self.buttons.borrow().get(n).cloned() else { return };
         let next = app.clone();
         let beside = move |forward| {
-            let count = next.menus.buttons.borrow().len();
-            next.menus.open(&next, (n + if forward { 1 } else { count - 1 }) % count);
+            let shown: Vec<_> = next.menus.buttons.borrow().iter().map(|(_, button)| button.get_visible()).collect();
+            let step = if forward { 1 } else { shown.len() - 1 };
+            let nearest = (1..=shown.len()).map(|by| (n + by * step) % shown.len()).find(|n| shown[*n]);
+            next.menus.open(&next, nearest.unwrap_or(n));
         };
         show(app, &self.popover, commands::menu(app, name), self.sub.clone(), Some(Rc::new(beside)));
         if let Some(place) = button.compute_bounds(&self.widget) {

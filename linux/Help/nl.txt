@@ -89,6 +89,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 ^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
 ^moveToOther: | Verplaatst ze daarheen.
 ^copy: | Onthoudt de bestanden. Je kunt ze hier of in Bestanden plakken.
+^copyImage: | Onthoudt alleen wat er op de afbeelding te zien is, zonder naam en cameragegevens, voor programma’s die geen bestanden aannemen.
 ^cut: | Onthoudt de bestanden om ze te verplaatsen.
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
@@ -125,6 +126,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums. Een film toont een van zijn beelden.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
 - `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
+- `Ctrl+C` kopieert de getoonde foto als bestand. Met de rechtermuisknop is er ook [Copy Image].
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -159,7 +161,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Grotere, kleinere of normale tekst
 - **Zoeken** kan letten op hoofdletters, hele woorden en reguliere expressies, binnen de geselecteerde regels blijven en alle plaatsen in een lijst tonen. Selecteer een woord om te zien hoe vaak het voorkomt.
 - [Tidy Up] sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `Ctrl+Z` maakt elke stap ongedaan.
-- De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knop met twee letters bevat regelnummers, regelafbreking en statistieken.
+- De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knoppen rechts schakelen regelnummers, kleuren, regelafbreking en de tekens voor spaties. [Statistics] staat in het menu [Tidy Up].
 - Bestanden tot 50 MB kun je bewerken, grotere openen om te lezen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
 
 == Foto’s en cloud
@@ -253,6 +255,45 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - De editor bewaart direct op de server. Als iemand het bestand daar intussen heeft gewijzigd, vraagt de app wat er moet gebeuren. Lukt het verzenden van de wijzigingen niet, dan blijven ze op deze computer en biedt de app aan ze opnieuw te verzenden, ook na een herstart.
 - Een server heeft geen Prullenbak. Wat je daar verwijdert of vervangt, komt niet terug.
 
+# git Git
+Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `main ●5 ↑2`: 5 gewijzigde bestanden en 2 commits om te versturen. `↓` staat voor commits om op te halen. Klik erop om de server te controleren, op te halen, te versturen of van branch te wisselen.
+| `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
+| `!` | Een conflict: Git kon twee versies niet samenvoegen. Het Git-venster toont ze allebei en jij kiest wat blijft.
+^gitWindow: | Toont de wijzigingen, commit wat je aanvinkt en bevat de geschiedenis en de branches. `Ctrl+Enter` maakt de commit.
+^gitDiff: | Toont het geselecteerde bestand zoals het nu is naast de versie uit de laatste commit.
+^gitHistory: | Toont de commits voor het geselecteerde bestand of de map.
+^gitPast: | Toont de map zoals die in een oudere versie was. Je kunt erin bladeren, zoeken en eruit kopiëren. Op de schijf verandert niets.
+^gitChanged: | Toont alleen de gewijzigde bestanden in het paneel.
+^gitFetch: | Vraagt de server of er iets nieuws is. Je bestanden veranderen niet.
+^gitPull: | Haalt nieuwe commits van de server op.
+^gitPush: | Verstuurt je commits naar de server.
+^gitLink: | Kopieert het adres van het bestand op GitHub, om het naar iemand te sturen.
+^gitRestore: | Gaat terug naar de versie uit de laatste commit. De huidige gaat naar de prullenbak.
+^gitClone: | Downloadt een repository van het adres, of maakt een nieuwe in de huidige map.
+^gitProject: | Zet de repository in de navigatiekolom, met het aantal gewijzigde bestanden en nog te verzenden commits.
+- **Het Git-venster** heeft links de branches en tags, in het midden de geschiedenis als grafiek en rechts de gekozen commit. Klik met rechts op een branch, commit of bestand om te zien wat ermee kan.
+- [Put Aside for Later…] zet wijzigingen opzij (in Git: `stash`) en brengt de bestanden terug naar de laatste commit. Ze wachten links onder [Put Aside|git] (Ctrl+3), en [Bring Back] haalt ze terug. Bij het wisselen van branch wordt hetzelfde aangeboden als bestanden in de weg staan.
+- Bestanden die wachtwoorden of sleutels kunnen bevatten en heel grote bestanden zijn niet aangevinkt en vermelden waarom. [Ignore] zet zo’n bestand in `.gitignore`. Klik met rechts op een bestand om alles met dezelfde extensie te negeren.
+- Heeft een bestand wijzigingen op meer plaatsen, dan heeft elk deel een vakje in de vergelijking. Alleen de aangevinkte worden vastgelegd, en het bestand op de schijf blijft zoals het is. [Correct the last commit] wijzigt de beschrijving en voegt de aangevinkte bestanden toe, zolang die commit niet op de server staat.
+- Het Git-venster noteert de toestand vóór elke bewerking. `Ctrl+Z` of [Undo] onder in het venster maakt de laatste ongedaan, ook na opnieuw starten, zolang die niet op de server staat. Je bestanden gaan niet verloren. Programma’s die alles in de repository tonen, laten één item meer zien, `refs/margib/undo`; het wordt nooit verzonden.
+- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Break Off and Return] brengt de toestand van ervoor terug.
+- [Put in Order] boven de geschiedenis wijzigt de volgorde, de beschrijvingen en het aantal commits die nog niet verzonden zijn. Voor die op de server is er [Revert Safely…]: dat maakt een nieuwe commit die de wijzigingen terugdraait.
+- **De opdrachtregel van Git** staat onder in het Git-venster (`Ctrl+L`). `Tab` neemt een suggestie over, `↑` gaat terug naar eerdere opdrachten. Vóór een opdracht waardoor iets verloren gaat, toont de app wat precies. Hier werkt alleen Git; pipes en andere programma’s horen in de Terminal.
+| `Ctrl+1` `Ctrl+2` | Wijzigingen of geschiedenis
+| `Ctrl+F` `Ctrl+Shift+F` | Zoekt in de geschiedenis of in de branches
+| `F6` | Gaat naar het volgende deel van het venster
+- [Side by Side] vergelijkt twee willekeurige commits, branches of tags, of een daarvan met de bestanden op de schijf. Gelijke regels zijn ingeklapt.
+| `Enter` `Shift+Enter` | Volgend of vorig verschil
+| `Space` | Klapt de regels onder de cursor uit
+- [Who Changed the Lines] in het voorbeeld toont naast elke regel wie die het laatst wijzigde en wanneer. Klik om de commit te zien.
+- [Only files kept in Git] in het zoekvenster laat weg wat Git negeert. Het zoekveld van de geschiedenis vindt ook tekst in de bestanden van een versie.
+- Een commit blijft op je computer tot je hem verstuurt. Bestanden met mogelijk een wachtwoord of sleutel zijn niet aangevinkt.
+- Sommige repository’s voeren eigen programma’s uit. De app vraagt dit eerst: [Do you trust this repository?] Je kunt het vertrouwen intrekken in de instellingen.
+- Ontbreekt Git, dan toont het pad [Install Git]. Eén klik installeert het.
+- De app gebruikt de Git van het systeem en ziet je wachtwoord nooit. Laat GitHub Git niet binnen, kies dan [Log In with the Browser].
+- Met een SSH-sleutel begint het adres van de repository met `git@github.com:`. Typ in de Terminal om het te wijzigen: `git remote set-url origin git@github.com:name/repository.git`
+> Schakelaars in {settings:}: [Show Git in folders] en [Files that Git ignores are pale].
+
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Terminal uitgevoerd.
 ^terminalHere: | Opent de Terminal in de huidige map.
@@ -292,7 +333,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op.
 **Een film speelt niet af.** Voeg de codecs toe met de opdracht die de speler toont, of gebruik zijn knop die de film in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
-**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.
+**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert en met die van je Git-repository’s.
 
 # about Auteur en licentie
 @about

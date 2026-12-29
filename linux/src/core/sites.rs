@@ -143,6 +143,10 @@ mod tests {
         assert_eq!(of("/run/user/1000/gvfs/ftp:host=%5B::1%5D,port=2121,user=anonymous").as_deref(), Some("ftp://[::1]:2121"));
         assert_eq!(of("/run/user/1000/gvfs/smb-share:domain=firm,server=nas,share=my%20files,user=jan/a").as_deref(), Some("smb://firm;jan@nas/my%20files/a"));
         assert!(of("/home/jan/gvfs").is_none() && of("/home/jan/gvfs/a").is_none() && of("/run/user/1000/gvfs/mtp:host=Pixel/DCIM").is_none());
+        // People read it without the signs of addresses
+        let shown = |p: &str| crate::names::readable(Path::new(p));
+        assert_eq!(shown("/run/user/1000/gvfs/ftp:host=example.org,port=2121,user=jan/www/zdjęcia 1/50%.jpg"), "ftp://jan@example.org:2121/www/zdjęcia 1/50%.jpg");
+        assert_eq!(shown("/home/jan/gvfs/a b"), "/home/jan/gvfs/a b");
         assert_eq!(host_of("sftp://jan@example.org:2222/a@b"), "example.org:2222");
         assert!(is_address("sftp://nas") && !is_address("sftp://") && !is_address("/sftp://nas"));
     }

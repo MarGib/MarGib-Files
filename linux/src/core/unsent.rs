@@ -1,7 +1,7 @@
 //! Changes of files on servers that wait in this computer until the server has them.
 
 use crate::textfile::Stamp;
-use crate::{Result, files, names};
+use crate::{Result, connection, files, names};
 use gtk::glib;
 use std::ffi::OsString;
 use std::fs;
@@ -64,7 +64,7 @@ impl Draft {
 
     /// Sends it to the server under this path.
     pub fn send(&self, to: &Path) -> Result<()> {
-        files::replace_whole(to, &fs::read(self.file())?)
+        files::replace_whole(to, &fs::read(self.file())?).map_err(|e| connection::reason(to, e))
     }
 
     pub fn discard(&self) {

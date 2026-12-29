@@ -89,6 +89,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^copyToOther: | Copie les fichiers marqués dans le dossier de l’autre panneau.
 ^moveToOther: | Les y déplace.
 ^copy: | Retient les fichiers. Vous pouvez les coller ici ou dans Fichiers.
+^copyImage: | Retient seulement ce que montre l’image, sans son nom ni les données de l’appareil, pour les programmes qui n’acceptent pas de fichiers.
 ^cut: | Retient les fichiers pour les déplacer.
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
@@ -125,6 +126,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates. Un film montre une de ses images.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
 - `N` et `B` passent au fichier suivant et au précédent dans la même fenêtre. `Ctrl+→` `Ctrl+←` aussi, et pour les images les flèches seules.
+- `Ctrl+C` copie la photo affichée, comme fichier. Le clic droit propose aussi [Copy Image].
 
 # player Lecteur
 {space} ou `F3` sur un fichier audio ou vidéo ouvre le lecteur. Il reprend là où vous vous étiez arrêté la dernière fois.
@@ -159,7 +161,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texte plus grand, plus petit ou normal
 - **La recherche** peut respecter les majuscules, les mots entiers et les expressions régulières, rester dans les lignes sélectionnées et montrer tous les endroits en liste. Sélectionnez un mot pour voir combien de fois il apparaît.
 - [Tidy Up] trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `Ctrl+Z` annule chaque étape.
-- La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Le bouton aux deux lettres contient les numéros de ligne, le retour à la ligne et les statistiques.
+- La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Les boutons à droite activent les numéros de ligne, les couleurs, le retour à la ligne et les signes des espaces. [Statistics] se trouve dans le menu [Tidy Up].
 - Les fichiers jusqu’à 50 Mo peuvent être modifiés, les plus grands s’ouvrent en lecture. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
 
 == Photos et cloud
@@ -253,6 +255,45 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 - L’éditeur enregistre directement sur le serveur. Si quelqu’un y a modifié le fichier entre-temps, l’app demande quoi faire. Si les modifications ne peuvent pas être envoyées, elles restent sur cet ordinateur et l’app propose de les envoyer à nouveau, même après un redémarrage.
 - Un serveur n’a pas de corbeille. Ce que vous y supprimez ou remplacez ne revient pas.
 
+# git Git
+Quand le dossier appartient à un dépôt Git, le chemin montre sa branche, par exemple `main ●5 ↑2` : 5 fichiers modifiés et 2 commits à envoyer. `↓` indique les commits à récupérer. Cliquez dessus pour vérifier le serveur, récupérer, envoyer ou changer de branche.
+| `M` `N` `R` | Un fichier modifié, nouveau ou renommé. `•` signale un dossier contenant des modifications.
+| `!` | Un conflit : Git n’a pas pu réunir deux versions. La fenêtre Git montre les deux, et vous choisissez ce qui reste.
+^gitWindow: | Montre les modifications, valide celles que vous cochez et contient l’historique et les branches. `Ctrl+Enter` valide.
+^gitDiff: | Montre le fichier sélectionné tel qu’il est, à côté de sa version du dernier commit.
+^gitHistory: | Liste les commits qui concernent le fichier ou le dossier sélectionné.
+^gitPast: | Montre le dossier tel qu’il était dans une version plus ancienne. On peut y naviguer, y chercher et en copier des fichiers. Rien ne change sur le disque.
+^gitChanged: | N’affiche dans le panneau que les fichiers modifiés.
+^gitFetch: | Demande au serveur s’il y a du nouveau. Vos fichiers ne changent pas.
+^gitPull: | Récupère les nouveaux commits du serveur.
+^gitPush: | Envoie vos commits au serveur.
+^gitLink: | Copie l’adresse du fichier sur GitHub, pour l’envoyer à quelqu’un.
+^gitRestore: | Revient à la version du dernier commit. La version actuelle va à la corbeille.
+^gitClone: | Télécharge un dépôt depuis son adresse, ou en crée un nouveau dans le dossier actuel.
+^gitProject: | Place le dépôt dans la barre latérale, avec le nombre de fichiers modifiés et de commits à envoyer.
+- **La fenêtre Git** montre à gauche les branches et les étiquettes, au milieu l’historique sous forme de graphe et à droite le commit choisi. Un clic droit sur une branche, un commit ou un fichier montre ce qu’on peut en faire.
+- [Put Aside for Later…] met les changements de côté (dans Git : `stash`) et ramène les fichiers au dernier commit. Ils attendent à gauche sous [Put Aside|git] (Ctrl+3), et [Bring Back] les rend. Le changement de branche propose la même chose quand des fichiers gênent.
+- Les fichiers qui contiennent peut-être des mots de passe ou des clés, et les très gros, ne sont pas cochés et disent pourquoi. [Ignore] inscrit un tel fichier dans `.gitignore`. Un clic droit sur un fichier permet d’ignorer tous ceux qui ont la même extension.
+- Quand un fichier a changé à plusieurs endroits, chaque partie a une case dans la comparaison. Seules les parties cochées sont enregistrées, et le fichier sur le disque reste tel quel. [Correct the last commit] change sa description et ajoute les fichiers cochés, tant qu’il n’est pas sur le serveur.
+- La fenêtre Git note l’état avant chaque opération. `Ctrl+Z` ou [Undo] en bas de la fenêtre annule la dernière, même après un redémarrage, tant qu’elle n’est pas sur le serveur. Vos fichiers ne sont pas perdus. Les programmes qui montrent tout le dépôt affichent une entrée de plus, `refs/margib/undo` ; elle n’est jamais envoyée.
+- **Fusionner** : faites un clic droit sur une branche et réunissez-la à la vôtre. La fenêtre indique à l’avance quels fichiers seront en conflit. En cas de conflit, choisissez [Take Mine], [Take the Other] ou [Take Both], ou écrivez vous-même le résultat. [Break Off and Return] rétablit l’état d’avant.
+- [Put in Order] au-dessus de l’historique change l’ordre, les descriptions et le nombre des commits pas encore envoyés. Pour ceux du serveur, il y a [Revert Safely…] : un nouveau commit annule les changements.
+- **La ligne de commande de Git** est en bas de la fenêtre Git (`Ctrl+L`). `Tab` accepte une suggestion, `↑` revient aux commandes précédentes. Avant une commande qui ferait perdre quelque chose, l’application montre quoi exactement. Seul Git s’exécute ici ; les tubes et les autres programmes vont dans le Terminal.
+| `Ctrl+1` `Ctrl+2` | Modifications ou historique
+| `Ctrl+F` `Ctrl+Shift+F` | Cherche dans l’historique ou parmi les branches
+| `F6` | Passe à la partie suivante de la fenêtre
+- [Side by Side] compare deux commits, branches ou étiquettes au choix, ou l’un d’eux avec les fichiers du disque. Les lignes identiques sont repliées.
+| `Enter` `Shift+Enter` | Différence suivante ou précédente
+| `Space` | Déplie les lignes sous le curseur
+- [Who Changed the Lines] dans l’aperçu montre à côté de chaque ligne qui l’a changée en dernier et quand. Cliquez pour voir le commit.
+- [Only files kept in Git] dans la fenêtre de recherche laisse de côté ce que Git ignore. Le champ de recherche de l’historique trouve aussi un texte dans les fichiers d’une version.
+- Un commit reste sur votre ordinateur jusqu’à son envoi. Les fichiers qui peuvent contenir un mot de passe ou une clé ne sont pas cochés.
+- Certains dépôts lancent leurs propres programmes. L’application demande d’abord : [Do you trust this repository?] Vous pouvez retirer votre confiance dans les réglages.
+- Si Git manque, le chemin affiche [Install Git]. Un clic l’installe.
+- L’application utilise le Git du système et ne voit jamais votre mot de passe. Si GitHub ne laisse pas entrer Git, choisissez [Log In with the Browser].
+- Avec une clé SSH, l’adresse du dépôt commence par `git@github.com:`. Pour la changer, tapez dans le Terminal : `git remote set-url origin git@github.com:name/repository.git`
+> Options dans {settings:} : [Show Git in folders] et [Files that Git ignores are pale].
+
 # commands Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd dossier` change de dossier, tout le reste s’exécute dans le Terminal.
 ^terminalHere: | Ouvre le Terminal dans le dossier actuel.
@@ -292,7 +333,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Ajoutez les codecs avec la commande que montre le lecteur, ou utilisez son bouton qui ouvre le film dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
-**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.
+**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez et à ceux de vos dépôts Git.
 
 # about Auteur et licence
 @about

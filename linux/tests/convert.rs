@@ -1,6 +1,6 @@
 //! Checks of encryption, parts, comparing, duplicates, metadata and lists.
 
-use margib_core::diff::{Kind, compare};
+use margib_core::diff::{Kind, compare, words};
 use margib_core::folder::{By, Folder, Sort};
 use margib_core::twins::{self, Reason};
 use margib_core::{Cancel, crypt, export, metadata, parts};
@@ -376,4 +376,20 @@ fn list_of_files() {
     assert_eq!(csv.lines().count(), 4);
     assert!(made("list.md").contains("| c\\|d.md |"));
     assert!(made("list.txt").lines().any(|l| l.ends_with("  a \"b\".txt")));
+}
+
+#[test]
+fn words_that_differ_are_found() {
+    let marked = |left: &str, right: &str| {
+        words(left, right).map(|parts| {
+            let of = |text: &str, parts: &[std::ops::Range<usize>]| parts.iter().map(|p| text[p.clone()].to_string()).collect::<Vec<_>>().join("|");
+            (of(left, &parts[0]), of(right, &parts[1]))
+        })
+    };
+    let both = |a: &str, b: &str| Some((a.to_string(), b.to_string()));
+    assert_eq!(marked("<h1>Mój blog</h1>", "<h1>Blog Alex</h1>"), both("Mój blog", "Blog Alex"));
+    assert_eq!(marked("let a = 1;", "let a = 12;"), both("1", "12"));
+    assert_eq!(marked("a b c", "a b c d"), both("", " d"));
+    assert_eq!(marked("wholly different", "Zażółć gęślą jaźń"), None);
+    assert_eq!(marked("x", &"x".repeat(5000)), None);
 }

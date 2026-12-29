@@ -5,7 +5,8 @@ use crate::disks::{disk_of, is_attached, is_built_in, is_near, same_disk, space}
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, size_text};
+use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, readable, size_text};
+use crate::place::Place;
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, links, sizes, store, trash};
 use gtk::glib;
@@ -17,8 +18,10 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
-use std::sync::{Condvar, LazyLock, Mutex, mpsc};
+use std::sync::{Arc, Condvar, LazyLock, Mutex, mpsc};
 use std::time::{Duration, Instant};
+
+mod bring;
 
 /// In KB/s, 0 means no limit. Works at once, also for jobs under way.
 static SPEED_LIMIT: AtomicU32 = AtomicU32::new(0);
@@ -127,6 +130,8 @@ pub struct Job {
     pub target: PathBuf,
     pub cancel: Cancel,
     ask: Option<Ask>,
+    /// Where the files come from when they are on no disk
+    place: Option<Arc<dyn Place>>,
     connect: Option<Connect>,
     /// Grows as long as something happens
     beat: AtomicU32,
@@ -150,11 +155,17 @@ impl Job {
             target: target.to_path_buf(),
             cancel: Cancel::default(),
             ask,
+            place: None,
             connect: None,
             beat: AtomicU32::new(0),
             state: Mutex::new(state),
             changed: Condvar::new(),
         }
+    }
+
+    /// Copies files out of a place.
+    pub fn from_place(place: Arc<dyn Place>, sources: Vec<Source>, target: &Path, ask: Option<Ask>) -> Self {
+        Job { place: Some(place), ..Job::new(sources, target, false, ask) }
     }
 
     /// Without it the job gives up everything on a server that goes away.
@@ -341,6 +352,18 @@ fn is_whole(folder: &Path) -> Result<()> {
 
 impl Run<'_> {
     fn everything(&mut self) -> Result<String> {
+        let result = if let Some(place) = &self.job.place { self.bring(&**place) } else { self.copy() };
+        // When the job says that it is done, a stick can be pulled out
+        if !is_built_in(&self.job.target)
+            && let Ok(folder) = std::fs::File::open(&self.job.target)
+        {
+            let _ = rustix::fs::syncfs(&folder);
+        }
+        result?;
+        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done - self.lost)))
+    }
+
+    fn copy(&mut self) -> Result<()> {
         for source in &self.job.sources {
             self.plan(source)?;
         }
@@ -353,14 +376,7 @@ impl Run<'_> {
         let result = self.work(&mut tasks, choice);
         self.delete_originals(&tasks);
         self.finish_folders(&tasks);
-        // When the job says that it is done, a stick can be pulled out
-        if !is_built_in(&self.job.target)
-            && let Ok(folder) = std::fs::File::open(&self.job.target)
-        {
-            let _ = rustix::fs::syncfs(&folder);
-        }
-        result?;
-        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done - self.lost)))
+        result
     }
 
     fn work(&mut self, tasks: &mut [Task], choice: Choice) -> Result<()> {
@@ -384,7 +400,7 @@ impl Run<'_> {
             match result {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
-                    self.errors.push(with_path(&task.from, e));
+                    self.errors.push(with_path(&task.from, connection::reason(&task.to, e)));
                     self.lost += (before + task.size - self.done).clamp(0, task.size);
                 }
                 Ok(()) => self.files_done += !task.is_folder() as usize,
@@ -491,9 +507,13 @@ impl Run<'_> {
             last = Some((folder, free));
             needed += if free { 0 } else { task.size };
         }
+        self.check_room(needed)
+    }
+
+    fn check_room(&self, needed: i64) -> Result<()> {
         match space(&self.job.target) {
             Some(space) if needed > space.free => {
-                let values: [&dyn std::fmt::Display; 3] = [&self.job.target.display(), &size_text(needed), &size_text(space.free)];
+                let values: [&dyn std::fmt::Display; 3] = [&readable(&self.job.target), &size_text(needed), &size_text(space.free)];
                 Err(Error::Text(tf("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", &values)))
             }
             _ => Ok(()),
@@ -522,6 +542,10 @@ impl Run<'_> {
                 to_time: there.mtime(),
             });
         }
+        self.choose(conflicts)
+    }
+
+    fn choose(&self, conflicts: Vec<Conflict>) -> Result<Choice> {
         let choice = match &self.job.ask {
             Some(ask) if !conflicts.is_empty() => ask(conflicts),
             _ => Choice::Replace,
@@ -557,24 +581,50 @@ impl Run<'_> {
 
     fn do_file(&mut self, task: &Task, choice: Choice) -> Result<()> {
         let moves = self.job.moves;
-        let mut to = task.to.clone();
+        let landed = self.land(Some(task), &task.to, task.info.mtime(), task.meets_old, choice, |run, to, replace| run.put(task, to, replace))?;
+        let Some(to) = landed else { return Ok(()) };
+        if moves {
+            store::move_tags(&task.from, &to);
+            self.undo.push(Step::Moved { from: task.from.clone(), to });
+        } else {
+            self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
+        }
+        Ok(())
+    }
+
+    /// Finds the name under which a file arrives, puts aside what it replaces, and lets `put` write it there. Nothing
+    /// when the file is left out. `task` is there when the file comes from a disk or a server.
+    fn land(
+        &mut self,
+        task: Option<&Task>,
+        to: &Path,
+        modified: i64,
+        meets_old: bool,
+        choice: Choice,
+        put: impl FnOnce(&mut Self, &Path, bool) -> Result<()>,
+    ) -> Result<Option<PathBuf>> {
+        let mut to = to.to_path_buf();
         let mut replace = false;
         if let Ok(there) = to.symlink_metadata() {
             // What came during the job was not part of the question, so it stays
-            let choice = if task.meets_old { choice } else { Choice::KeepBoth };
-            let older_only = choice == Choice::ReplaceOlder && task.info.mtime() <= there.mtime();
-            if choice == Choice::Skip || older_only || is_same_file(&task.from, &to) {
-                return Ok(());
+            let choice = if meets_old { choice } else { Choice::KeepBoth };
+            let older_only = choice == Choice::ReplaceOlder && modified <= there.mtime();
+            if choice == Choice::Skip || older_only || task.is_some_and(|task| is_same_file(&task.from, &to)) {
+                return Ok(None);
             }
-            if choice == Choice::KeepBoth || there.is_dir() || self.leads_to(task, &there) {
+            if choice == Choice::KeepBoth || there.is_dir() || task.is_some_and(|task| self.leads_to(task, &there)) {
                 to = free_name(&to);
             } else {
                 replace = true;
             }
         }
         // One file can be on two disks for the system, when a server is this computer or a disk is attached twice
-        if replace && task.info.dev() != task.to.symlink_metadata()?.dev() && self.is_itself(&task.from, &to)? {
-            return Ok(());
+        if replace
+            && let Some(task) = task
+            && task.info.dev() != to.symlink_metadata()?.dev()
+            && self.is_itself(&task.from, &to)?
+        {
+            return Ok(None);
         }
         // The file that is replaced waits in the Trash where its disk has one, otherwise it is swapped in one step
         let mut kept = None;
@@ -584,23 +634,21 @@ impl Run<'_> {
             replace = false;
         }
         // Without a Trash nothing would bring the file back if it was the one that is being moved
-        if replace && moves && self.is_itself(&task.from, &to)? {
-            return Ok(());
+        if replace
+            && self.job.moves
+            && let Some(task) = task
+            && self.is_itself(&task.from, &to)?
+        {
+            return Ok(None);
         }
-        if let Err(e) = self.put(task, &to, replace) {
+        if let Err(e) = put(self, &to, replace) {
             // What was put aside comes back
             if kept.is_some_and(|bin| trash::restore(&bin, &to).is_ok()) {
                 self.undo.pop();
             }
             return Err(e);
         }
-        if moves {
-            store::move_tags(&task.from, &to);
-            self.undo.push(Step::Moved { from: task.from.clone(), to });
-        } else {
-            self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
-        }
-        Ok(())
+        Ok(Some(to))
     }
 
     /// Whether a link would take the place of the file that it leads to. With a server nobody can tell, so any file stays.
@@ -683,7 +731,7 @@ impl Run<'_> {
             let mut was_asked = false;
             let deleted = self.keep(from, || if std::mem::replace(&mut was_asked, true) && !links::is_there(from)? { Ok(()) } else { files::delete(from, &Cancel::default()) });
             if let Err(e) = deleted {
-                self.errors.push(with_path(from, e));
+                self.errors.push(with_path(from, connection::reason(from, e)));
             }
         }
     }
@@ -868,7 +916,7 @@ impl Turn {
         let (busy, freed) = &*BUSY;
         let mut busy = busy.lock().unwrap();
         if busy.contains(&disk) {
-            job.say(format!("{} {}", t("Waiting for"), job.target.display()));
+            job.say(format!("{} {}", t("Waiting for"), readable(&job.target)));
         }
         while !busy.insert(disk) {
             if job.cancel.is_set() {

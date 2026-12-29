@@ -3,6 +3,8 @@
 
 use super::code::{CodeView, Span};
 use super::find::{self, Found, Query};
+use super::git::Desk;
+use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::menu::{Choice, Entry, popup};
 use super::options::CodeOptions;
@@ -10,6 +12,9 @@ use super::style::{background, spawn};
 use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
+use margib_core::Cancel;
+use margib_core::git::past::{self, Seen};
+use margib_core::git::{self, Repository, blame};
 use margib_core::lines::{self, Tool};
 use margib_core::names::{display_name, grouped, size_text};
 use margib_core::sites;
@@ -64,6 +69,8 @@ pub struct Editor {
     save: gtk::Button,
     /// Tools that change the text
     changing: gtk::Box,
+    /// Who changed the lines. Shown for a file in a repository.
+    people: gtk::ToggleButton,
     place: gtk::Label,
     note: gtk::Label,
     encoding: gtk::Button,
@@ -134,6 +141,7 @@ impl Editor {
             edit: gtk::Button::builder().css_classes(["button"]).focusable(false).valign(gtk::Align::Center).build(),
             save: gtk::Button::builder().label(t("Save")).css_classes(["primary"]).focusable(false).valign(gtk::Align::Center).visible(false).build(),
             changing: gtk::Box::builder().visible(false).build(),
+            people: gtk::ToggleButton::builder().child(&Icon::new("person", 18)).css_classes(["toggle"]).focusable(false).visible(false).build(),
             place: label("", "status"),
             note: label("", "status"),
             encoding: status_button(),
@@ -141,7 +149,7 @@ impl Editor {
             bar: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["findbar"]).spacing(6).visible(false).build(),
             replace_row: gtk::Box::builder().spacing(4).visible(false).build(),
             find: field(t("Find")),
-            with: field(t("Replace with:").trim_end_matches([':', ' ', '\u{A0}'])),
+            with: field(t("Replace with:").trim_end_matches([':', '：', ' ', '\u{A0}'])),
             count: label("", "status"),
             same_case: toggle("Aa", t("Match Case")),
             whole_words: toggle("ab|", t("Whole Words")),
@@ -205,6 +213,9 @@ impl Editor {
             tools.append(part);
         }
         tools.append(&gtk::Box::builder().hexpand(true).build());
+        set_tip(&self.people, t("Who Changed the Lines"));
+        tools.append(&self.people);
+        self.offer_people();
         type Switch = fn(&mut CodeOptions) -> &mut bool;
         let switches: [(&str, &str, Switch); 4] = [
             ("numbers", "Line Numbers", |o| &mut o.numbers),
@@ -287,9 +298,8 @@ impl Editor {
                 }
             });
         }
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, state| {
+        let keys = super::keys::first(move |key, _, state| {
             let used = own.upgrade().is_some_and(|editor| editor.editing.get() && editor.typing_key(key, mods_of(state)));
             if used { glib::Propagation::Stop } else { glib::Propagation::Proceed }
         });
@@ -308,6 +318,60 @@ impl Editor {
             _ => glib::Propagation::Proceed,
         });
         scroll.add_controller(wheel);
+    }
+
+    /// A version of the past has people too. Its file here is only a copy.
+    fn place_in_git(&self) -> (PathBuf, Option<Seen>) {
+        match past::seen(&self.app.origin_of(&self.path)) {
+            Some(seen) => (seen.root.join(&seen.inside), Some(seen)),
+            None => (self.path.clone(), None),
+        }
+    }
+
+    fn offer_people(self: &Rc<Self>) {
+        let file = self.file.borrow();
+        if !self.app.options().git || !self.app.has_git() || file.is_cut || file.text.len() > blame::LARGEST || file.text.lines().count() > blame::LONGEST {
+            return;
+        }
+        let (own, (path, _)) = (Rc::downgrade(self), self.place_in_git());
+        spawn(async move {
+            let is_in_git = background(move || path.parent().and_then(git::find).is_some()).await;
+            if let Some(editor) = own.upgrade() {
+                editor.people.set_visible(is_in_git);
+            }
+        });
+        let own = Rc::downgrade(self);
+        self.people.connect_toggled(move |button| {
+            if let Some(editor) = own.upgrade() {
+                if button.is_active() { editor.show_people() } else { editor.view.set_blame(None) }
+            }
+        });
+        let own = Rc::downgrade(self);
+        self.view.on_blame(move |id| {
+            if let Some(editor) = own.upgrade() {
+                let (app, id, root) = (editor.app.clone(), id.to_string(), editor.place_in_git().0);
+                spawn(async move {
+                    if let Some(repo) = app.repo_in(&root).await {
+                        GitWindow::open(&app, &repo, Page::Commit(id));
+                    }
+                });
+            }
+        });
+    }
+
+    fn show_people(self: &Rc<Self>) {
+        let (editor, (path, seen)) = (self.clone(), self.place_in_git());
+        spawn(async move {
+            let Some(repo) = editor.app.repo_in(&path).await else { return editor.people.set_active(false) };
+            let Some(inside) = repo.place.relative(&path) else { return };
+            let title = t("Who Changed the Lines");
+            let look = move |r: &Repository, cancel: &Cancel| r.blame(seen.as_ref().map(|s| s.id.as_str()), &inside, cancel);
+            match editor.app.run_git(&Desk::Main, &repo, title, Some(t("Reading…")), look).await {
+                Some(blame) if editor.people.is_active() => editor.view.set_blame(Some(blame)),
+                Some(_) => {}
+                None => editor.people.set_active(false),
+            }
+        });
     }
 
     fn name(&self) -> String {
@@ -471,8 +535,11 @@ impl Editor {
         true
     }
 
-    fn saved(&self, name: &str) {
+    fn saved(self: &Rc<Self>, name: &str) {
         self.view.buffer().set_modified(false);
+        if self.view.has_blame() {
+            self.show_people();
+        }
         self.show_status();
         self.say(&tf("Saved: {0}", &[&name]));
         self.app.viewers.borrow().iter().for_each(|v| v.describe(""));
@@ -824,9 +891,8 @@ impl Editor {
             }
         });
         for (entry, replaces) in [(&self.find, false), (&self.with, true)] {
-            let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
             let own = Rc::downgrade(self);
-            keys.connect_key_pressed(move |_, key, _, state| {
+            let keys = super::keys::first(move |key, _, state| {
                 let Some(editor) = own.upgrade().filter(|_| matches!(key, gdk::Key::Return | gdk::Key::KP_Enter)) else { return glib::Propagation::Proceed };
                 if replaces {
                     editor.replace_one()
@@ -848,10 +914,12 @@ impl Editor {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
             if let (Some(row), Some(text)) = (item.child().and_downcast::<gtk::Label>(), item.item().and_downcast::<gtk::StringObject>()) {
                 row.set_text(&text.string());
+                item.set_accessible_label(&text.string());
             }
         });
         let list = gtk::ListView::new(Some(gtk::NoSelection::new(Some(self.result_lines.clone()))), Some(factory));
         list.set_single_click_activate(true);
+        super::set_name(&list, t("Search results"));
         let own = Rc::downgrade(self);
         list.connect_activate(move |_, n| {
             if let Some(editor) = own.upgrade() {
@@ -884,6 +952,17 @@ impl Editor {
 
     fn query(&self) -> Query {
         Query { text: self.find.text().into(), same_case: self.same_case.is_active(), whole_words: self.whole_words.is_active(), is_regex: self.is_regex.is_active() }
+    }
+
+    /// Marks a place that was found elsewhere, and shows the others like it.
+    pub fn show_found(self: &Rc<Self>, line: u32, column: usize, length: usize) {
+        let buffer = self.view.buffer();
+        let Some(mut at) = buffer.iter_at_line(line.saturating_sub(1) as i32) else { return };
+        at.forward_chars(column as i32);
+        let start = at.offset();
+        self.view.open_at(&(start..start + length as i32));
+        self.open_find(false);
+        self.view.grab_focus();
     }
 
     fn open_find(self: &Rc<Self>, replace: bool) {

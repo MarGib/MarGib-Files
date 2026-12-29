@@ -3,7 +3,8 @@
 use super::App;
 use super::dialogs;
 use super::panel::Cursor;
-use super::style::{background, spawn};
+use super::pictures;
+use super::style::{background, blocking, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{is_near, same_disk};
@@ -11,8 +12,9 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict, Job, Refusal, Source};
-use margib_core::{Cancel, files, links, sites, sizes, store, trash};
+use margib_core::theme::Kind;
+use margib_core::transfer::{Ask, Choice, Conflict, Job, Refusal, Source};
+use margib_core::{Cancel, connection, files, links, sites, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
@@ -62,6 +64,21 @@ impl App {
     /// Without questions existing files are replaced through the Trash.
     pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
         let app = self.clone();
+        spawn(async move {
+            if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
+                let own = sources.clone();
+                let goes_in = move || own.iter().any(|s| links::is_silent(&s.from) && s.from.is_dir() && (exists(&s.to) || !same_disk(&s.from, &s.to)));
+                let question = t("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.");
+                if background(goes_in).await && !dialogs::confirm_unlikely(&app.window, t("Move"), question, t("Move")).await {
+                    return;
+                }
+            }
+            app.run_job(moves, move |ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+        });
+    }
+
+    pub fn run_job(self: &Rc<Self>, moves: bool, make: impl FnOnce(Ask) -> Job + 'static) {
+        let app = self.clone();
         let (side, row) = (self.active(), self.list().cursor());
         let window = glib::SendWeakRef::from(self.window.downgrade());
         let ask = move |list: Vec<Conflict>| {
@@ -91,18 +108,10 @@ impl App {
             receiver.recv().unwrap_or(Err(Refusal { why: String::new(), is_final: true }))
         };
         spawn(async move {
-            if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
-                let own = sources.clone();
-                let goes_in = move || own.iter().any(|s| links::is_silent(&s.from) && s.from.is_dir() && (exists(&s.to) || !same_disk(&s.from, &s.to)));
-                let question = t("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.");
-                if background(goes_in).await && !dialogs::confirm_unlikely(&app.window, t("Move"), question, t("Move")).await {
-                    return;
-                }
-            }
-            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)).connecting(Box::new(connect)));
+            let job = Arc::new(make(Box::new(ask)).connecting(Box::new(connect)));
             app.queue.add(job.clone());
             let work = job.clone();
-            let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
+            let errors = blocking(move || work.run()).await.unwrap_or_default();
             if !errors.is_empty() {
                 const SHOWN: usize = 12;
                 let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
@@ -177,6 +186,42 @@ impl App {
         });
     }
 
+    /// The only selected file, when it is a picture.
+    pub fn chosen_image(&self) -> Option<u32> {
+        let [n] = self.list().selected()[..] else { return None };
+        (self.list().folder().items[n as usize].kind == Kind::Img).then_some(n)
+    }
+
+    pub fn copy_image(self: &Rc<Self>) {
+        let Some(n) = self.chosen_image() else { return };
+        let (app, folder) = (self.clone(), self.list().folder());
+        spawn(async move {
+            if let Some(path) = app.local_file(&folder, n, true).await {
+                app.toast(&app.put_image(&path).await);
+            }
+        });
+    }
+
+    /// Puts the file itself on the clipboard, for a folder, a messenger or a page. Returns what to tell the user.
+    pub fn put_file(&self, path: &Path) -> String {
+        match self.window.clipboard().set_content(Some(&file_content(&[path.to_path_buf()], false))) {
+            Ok(()) => tf("Copied. Paste with {0}", &[&"Ctrl+V"]),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    /// Puts only what is seen on the clipboard, without the name and the data of the camera. Returns what to tell the user.
+    pub async fn put_image(&self, path: &Path) -> String {
+        let path = path.to_path_buf();
+        match background(move || pictures::whole(&path)).await {
+            Some(picture) => {
+                self.window.clipboard().set_texture(&picture);
+                tf("Copied. Paste with {0}", &[&"Ctrl+V"])
+            }
+            None => t("There is no preview for this kind of file.").into(),
+        }
+    }
+
     pub fn paste(self: &Rc<Self>, moves: bool) {
         let app = self.clone();
         spawn(async move {
@@ -248,7 +293,13 @@ impl App {
                 return dialogs::info(&app.window, title, &refusal.why);
             }
             let new = path.clone();
-            match app.work_at(&folder, move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
+            match app
+                .work_at(&folder, move || {
+                    let result = if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) };
+                    result.map_err(|e| connection::reason(&new, e))
+                })
+                .await
+            {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
@@ -298,7 +349,7 @@ impl App {
                 return dialogs::info(&app.window, t("Rename"), &refusal.why);
             }
             let (own, new) = (path.clone(), to.clone());
-            match app.work_at(&folder, move || files::rename(&own, &new)).await {
+            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e))).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -396,7 +447,7 @@ impl App {
                 sizes::forget(&path);
                 sizes::forget_in(&path);
                 if let Err(e) = result {
-                    errors.push(margib_core::folder::with_path(&path, e));
+                    errors.push(margib_core::folder::with_path(&path, connection::reason(&path, e)));
                 }
             }
             history::record(title, steps);
@@ -415,7 +466,7 @@ impl App {
     pub fn undo(self: &Rc<Self>, direction: Direction) {
         let app = self.clone();
         spawn(async move {
-            let Ok((message, changed)) = gio::spawn_blocking(move || history::run(direction)).await else { return };
+            let Ok((message, changed)) = blocking(move || history::run(direction)).await else { return };
             app.toast(&message);
             if changed {
                 app.refresh_both(app.active(), Cursor::default()).await;
@@ -503,10 +554,13 @@ impl App {
 
     /// The terminal of the system in the folder of the active panel, with a command or without.
     pub fn terminal(self: &Rc<Self>, command: &str) {
-        let folder = self.panel(self.active()).path();
-        let there = folder.clone();
+        self.terminal_in(&self.panel(self.active()).path(), command);
+    }
+
+    pub fn terminal_in(self: &Rc<Self>, folder: &Path, command: &str) {
         // After the command the shell stays open, so its output can be read
         let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
+        let (folder, there) = (folder.to_path_buf(), folder.to_path_buf());
         let start = move || {
             let mut candidates: Vec<Vec<&str>> = vec![
                 vec!["xdg-terminal-exec"],

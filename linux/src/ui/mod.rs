@@ -1,30 +1,49 @@
 //! The main window.
 
 mod actions;
+mod badge;
 mod bars;
+mod clone;
 mod code;
+mod columns;
 mod commands;
 mod compare;
 mod convert;
 mod dialogs;
+mod diff;
 mod editor;
+mod files;
 mod find;
 mod fit;
 mod frames;
+mod git;
+mod gitconflict;
+mod githistory;
+mod gitjoin;
+mod gitline;
+mod gitrows;
+mod gitsetup;
+mod gitshelf;
+mod gitside;
+mod gittidy;
+mod gitwindow;
 mod help;
 mod icons;
+mod keys;
 mod list;
 mod memory;
 mod menu;
 mod multirename;
 mod options;
 mod panel;
+mod past;
 mod pathbar;
 mod phone;
 mod pictures;
 mod playback;
 mod player;
 mod preview;
+mod projects;
 mod queue;
 mod search;
 mod servers;
@@ -38,12 +57,14 @@ mod toolbar;
 mod tools;
 mod unsent;
 mod update;
+mod versions;
 mod viewer;
 
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use icons::Icon;
 use list::FileList;
+use margib_core::Cancel;
 use margib_core::store::Settings;
 use margib_core::text::{self, plain, t};
 use margib_core::transfer;
@@ -66,6 +87,8 @@ pub struct App {
     save_waits: Cell<bool>,
     known: RefCell<panel::Known>,
     comparing: Cell<bool>,
+    /// Contents that are being compared for the panels
+    contents: RefCell<Cancel>,
 
     title: gtk::Label,
     toolbar: fit::Fit,
@@ -73,6 +96,7 @@ pub struct App {
     tips: RefCell<Vec<(gtk::Button, &'static str)>>,
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
+    mine: projects::Mine,
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
@@ -91,6 +115,8 @@ pub struct App {
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
     help: RefCell<Option<Rc<help::Help>>>,
+    git: git::State,
+    versions: RefCell<Option<Rc<versions::Versions>>>,
 }
 
 thread_local! {
@@ -105,6 +131,18 @@ pub fn icon_button(symbol: &str, size: i32, class: &str) -> gtk::Button {
 pub fn set_tip(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>), text: &str) {
     widget.set_tooltip_text(Some(text));
     widget.update_property(&[gtk::accessible::Property::Label(text)]);
+}
+
+/// What a screen reader says about something without a title of its own.
+pub fn set_name(widget: &impl IsA<gtk::Accessible>, name: &str) {
+    widget.update_property(&[gtk::accessible::Property::Label(name)]);
+}
+
+/// A row of a list, with the name that a screen reader says.
+pub fn add_row(list: &gtk::ListBox, child: &impl IsA<gtk::Widget>, name: &str) {
+    let row = gtk::ListBoxRow::builder().child(child).build();
+    set_name(&row, name);
+    list.append(&row);
 }
 
 pub fn label(text: &str, class: &str) -> gtk::Label {
@@ -154,11 +192,13 @@ impl App {
             save_waits: Default::default(),
             known: Default::default(),
             comparing: Default::default(),
+            contents: Default::default(),
             title: label("", "title"),
             toolbar: fit::Fit::new(false),
             tips: RefCell::default(),
             tools: Default::default(),
             sidebar: Default::default(),
+            mine: Default::default(),
             preview: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
@@ -175,6 +215,8 @@ impl App {
             settings_window: Default::default(),
             viewers: Default::default(),
             help: Default::default(),
+            git: Default::default(),
+            versions: Default::default(),
         });
         app.build_window();
         app.apply_language();
@@ -187,6 +229,7 @@ impl App {
         app.activate(active, true);
         app.start_sidebar();
         app.start_updates();
+        app.find_git_program();
         app.start_phones();
         app.offer_unsent();
         app
@@ -292,6 +335,12 @@ impl App {
         overlay.add_overlay(&self.toast);
         self.window.set_child(Some(&overlay));
         self.place_window();
+        let app = self.clone();
+        self.window.connect_is_active_notify(move |window| {
+            if window.is_active() {
+                app.refresh_repos();
+            }
+        });
     }
 
     /// The window gets its last size, but never one that does not fit on the screen.
@@ -380,10 +429,27 @@ impl App {
             self.panels[side].list.grab_focus();
         }
         self.show_place();
+        self.show_tools();
         if is_other {
             self.show_preview();
             self.save_soon();
         }
+    }
+
+    /// The place of a hidden button stays, so the other ones never move under the pointer.
+    fn show_tool(&self, id: &str, on: bool) {
+        for (_, button, _) in self.tools.borrow().iter().filter(|(own, ..)| *own == id) {
+            button.set_opacity(if on { 1.0 } else { 0.0 });
+            button.set_can_target(on);
+        }
+    }
+
+    /// Buttons of commands that cannot be used now are gray.
+    fn show_tools(&self) {
+        for (id, button, _) in self.tools.borrow().iter() {
+            button.set_sensitive(commands::find(id).is_some_and(|c| c.can_run(self)));
+        }
+        self.show_git_tools();
     }
 
     /// The title and the marked row of the sidebar follow the active panel.
@@ -418,12 +484,12 @@ impl App {
         }
         transfer::set_speed_limit(now.speed_limit);
         style::set_code_size(now.code.size);
-        if now.theme != before.theme {
-            style::apply(&now.theme);
-        }
         if now.language != before.language {
             text::set_language(&now.language);
             self.apply_language();
+        }
+        if now.theme != before.theme || now.language != before.language {
+            style::apply(&now.theme);
         }
         self.apply_options();
         if now.preview != before.preview || now.language != before.language {
@@ -434,6 +500,9 @@ impl App {
             (0..2).for_each(|side| self.set_sort(side, now.sort()));
         } else if now.folders_first != before.folders_first {
             (0..2).for_each(|side| self.set_sort(side, panel::Sort { folders_first: now.folders_first, ..self.panels[side].sort() }));
+        }
+        if now.git != before.git || now.git_ignored != before.git_ignored {
+            (0..2).for_each(|side| self.find_repo(side));
         }
         if now.hidden != before.hidden || now.auto_sizes != before.auto_sizes {
             (0..2).for_each(|side| self.reload(side));
@@ -468,8 +537,12 @@ impl App {
             set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
         }
         self.command.set_placeholder_text(Some(t("Command, or cd folder")));
+        self.command.update_property(&[gtk::accessible::Property::Label(t("Command, or cd folder"))]);
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
+            if panel.is_empty() {
+                self.show_rows(n);
+            }
             self.show_head(n);
             panel.list.update_property(&[gtk::accessible::Property::Label(t(if n == 0 { "Left panel" } else { "Right panel" }))]);
             self.show_footer(n);
@@ -570,10 +643,10 @@ impl App {
     }
 
     fn watch_keys(self: &Rc<Self>) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let app = self.clone();
-        keys.connect_key_pressed(move |_, key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
+        let keys = keys::first(move |key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
         self.window.add_controller(keys);
+        keys::watch(&self.window);
     }
 
     /// Whether the key was for the window; the other ones go on to what has the focus.

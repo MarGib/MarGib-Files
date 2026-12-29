@@ -1,7 +1,7 @@
 //! Windows that compare: two folders, two texts, and files with the same content.
 
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::table::{Table, column, number};
 use super::tools::{bottom, button, cancel_button, close_button, wide_frame};
 use super::{App, dialogs, label};
@@ -9,7 +9,7 @@ use gtk::glib;
 use gtk::prelude::*;
 use margib_core::diff::{self, Kind, Row};
 use margib_core::folder::kind_of;
-use margib_core::names::{date_text, display_name, size_text};
+use margib_core::names::{date_text, display_name, readable, size_text};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind as FileKind;
 use margib_core::transfer::Source;
@@ -84,7 +84,7 @@ impl App {
             spawn(async move {
                 let own = cancel.clone();
                 let run = move || twins::differences(&l, &r, hidden, Some(Instant::now() + LONGEST_CHECK), &own);
-                let found = gtk::gio::spawn_blocking(run).await.ok().and_then(Result::ok);
+                let found = blocking(run).await.ok().and_then(Result::ok);
                 app.checking.quiet.take();
                 let Some(found) = found.filter(|_| !cancel.is_set() && !app.checking.is_shown.get() && app.window.is_active()) else { return };
                 let now = keys(&found.list);
@@ -125,10 +125,14 @@ impl App {
         }
         let (window, content) = wide_frame(self, t("Synchronize folders"), 920, 600);
         window.set_modal(true);
-        let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
+        let paths = label(&format!("{}   ⇄   {}", readable(left), readable(right)), "small");
         paths.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         content.append(&paths);
-        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 230), number(t("Size"), 85), column(t("Modified"), 140)], true);
+        let table = Table::new(
+            t("Synchronize folders"),
+            &[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 230), number(t("Size"), 85), column(t("Modified"), 140)],
+            true,
+        );
         table.set(list.iter().map(|d| {
             vec![
                 d.name.clone(),
@@ -233,9 +237,10 @@ impl App {
     }
 
     fn show_texts(self: &Rc<Self>, left: &Path, right: &Path, rows: Vec<Row>, cells: Vec<Vec<String>>) {
-        let (window, content) = wide_frame(self, &format!("{} ↔ {}", display_name(left), display_name(right)), 1080, 640);
-        let (l, r) = (left.display().to_string(), right.display().to_string());
-        let table = Table::new(&[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
+        let title = format!("{} ↔ {}", display_name(left), display_name(right));
+        let (window, content) = wide_frame(self, &title, 1080, 640);
+        let (l, r) = (readable(left), readable(right));
+        let table = Table::new(&title, &[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
         table.root.add_css_class("code");
         table.set_kinds(
             rows.iter()
@@ -284,12 +289,12 @@ impl App {
     fn show_duplicates(self: &Rc<Self>, title: &str, groups: Vec<Vec<Twin>>) {
         let (window, content) = wide_frame(self, title, 920, 600);
         window.set_modal(true);
-        let table = Table::new(&[column(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)], true);
+        let table = Table::new(title, &[column(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)], true);
         // The first one of each group stays, unless the user says otherwise
         let checks: Vec<bool> = groups.iter().flat_map(|g| (0..g.len()).map(|n| n > 0)).collect();
         let twins: Rc<Vec<(usize, Twin)>> = Rc::new(groups.into_iter().enumerate().flat_map(|(n, g)| g.into_iter().map(move |t| (n, t))).collect());
         table.set(twins.iter().map(|(group, f)| {
-            let folder = f.path.parent().unwrap_or(&f.path).display().to_string();
+            let folder = readable(f.path.parent().unwrap_or(&f.path));
             vec![(group + 1).to_string(), display_name(&f.path), folder, size_text(f.size), date_text(f.modified)]
         }));
         let own = twins.clone();

@@ -1,9 +1,9 @@
 //! Servers: the list of saved ones, and connecting. The system attaches them, so a panel shows them like any folder.
 
 use super::panel::Cursor;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::tools::field;
-use super::{App, dialogs, label};
+use super::{App, dialogs, label, set_name};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -250,7 +250,7 @@ impl App {
                 Some(path) => {
                     let address = address.to_string();
                     let top = move || gio::File::for_uri(&address).find_enclosing_mount(gio::Cancellable::NONE).ok()?.root().path();
-                    if let Some(root) = gio::spawn_blocking(top).await.ok().flatten() {
+                    if let Some(root) = blocking(top).await.ok().flatten() {
                         add_place(root, name.into());
                     }
                     if let Some(server) = server_with(&path) {
@@ -530,6 +530,7 @@ async fn choose(app: &Rc<App>, failed: Option<Failed>) -> Option<(Site, String)>
     window.set_modal(true);
     let (sender, receiver) = oneshot::channel();
     let list = gtk::ListBox::builder().css_classes(["sites"]).build();
+    set_name(&list, t("FTP, FTPS and SFTP sites"));
     let form = Rc::new(Form {
         window: window.clone(),
         sites: RefCell::new(sites::load()),
@@ -661,7 +662,7 @@ impl Form {
             let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
             row.append(&label(&site.name, "name"));
             row.append(&label(&format!("{}  {}", site.protocol, site.host), "small"));
-            self.list.append(&row);
+            super::add_row(&self.list, &row, &format!("{} {} {}", site.name, site.protocol, site.host));
         }
         let at = selected.and_then(|name| self.sites.borrow().iter().position(|s| s.name == name));
         if let Some(row) = at.and_then(|n| self.list.row_at_index(n as i32)) {

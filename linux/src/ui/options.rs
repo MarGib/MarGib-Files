@@ -30,6 +30,10 @@ pub struct Options {
     pub tip_delay: u32,
     pub columns: [f64; 5],
     pub hidden_buttons: Vec<String>,
+    /// The branch above the list and the signs in it
+    pub git: bool,
+    /// Names that Git ignores are pale
+    pub git_ignored: bool,
     /// The order of the toolbar, empty for the first one
     pub button_order: Vec<String>,
     pub code: CodeOptions,
@@ -92,6 +96,8 @@ impl Options {
             columns,
             hidden_buttons: list("hiddenButtons"),
             button_order: list("toolbarOrder"),
+            git: s.flag("git", true),
+            git_ignored: s.flag("gitIgnored", true),
             code: CodeOptions {
                 numbers: s.flag("editorNumbers", true),
                 colors: s.flag("editorColors", true),
@@ -118,7 +124,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 27] {
+    fn values(&self) -> [(&'static str, String); 29] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -137,6 +143,8 @@ impl Options {
             ("commandLine", flag(self.command_line)),
             ("keyBar", flag(self.key_bar)),
             ("toolbar", flag(self.toolbar)),
+            ("git", flag(self.git)),
+            ("gitIgnored", flag(self.git_ignored)),
             ("editorNumbers", flag(self.code.numbers)),
             ("editorColors", flag(self.code.colors)),
             ("editorWrap", flag(self.code.wrap)),

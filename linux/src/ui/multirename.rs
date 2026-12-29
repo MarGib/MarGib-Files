@@ -4,10 +4,9 @@ use super::App;
 use super::dialogs;
 use super::label;
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::table::{Table, column};
 use super::tools::{bottom, button, cancel_button, field, list_of_problems, wide_frame};
-use gtk::gio;
 use gtk::prelude::*;
 use margib_core::folder::kind_of;
 use margib_core::names::display_name;
@@ -42,7 +41,7 @@ pub fn show(app: &Rc<App>) {
     content.append(&fields);
     let plain = gtk::CheckButton::builder().label(t("Remove diacritics (ą → a)")).build();
     content.append(&plain);
-    let table = Table::new(&[column(t("Now"), 0), column(t("After"), 0)], false);
+    let table = Table::new(t("Rename many files"), &[column(t("Now"), 0), column(t("After"), 0)], false);
     content.append(&table.root);
     let note = label("", "small");
 
@@ -63,7 +62,7 @@ pub fn show(app: &Rc<App>) {
             let (app, plan) = (app.clone(), plan());
             window.child().iter().for_each(|c| c.set_sensitive(false));
             spawn(async move {
-                let done = gio::spawn_blocking(move || rename::run(&plan)).await;
+                let done = blocking(move || rename::run(&plan)).await;
                 window.close();
                 let Ok((count, errors)) = done else { return };
                 app.refresh_both(side, Cursor::default()).await;

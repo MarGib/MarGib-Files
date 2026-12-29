@@ -19,7 +19,9 @@ use std::rc::Rc;
 pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::Window, gtk::Box) {
     let window = gtk::Window::builder().transient_for(parent).title(title).default_width(width).resizable(false).css_classes(["dialog"]).build();
     let bar = gtk::CenterBox::builder().css_classes(["dialogbar"]).build();
-    bar.set_center_widget(Some(&label(title, "dialogtitle")));
+    let name = label(title, "dialogtitle");
+    window.bind_property("title", &name, "label").build();
+    bar.set_center_widget(Some(&name));
     let close = icon_button("close", 15, "small");
     set_tip(&close, t("Close"));
     bar.set_end_widget(Some(&close));
@@ -39,6 +41,7 @@ pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::W
         glib::Propagation::Stop
     });
     window.add_controller(keys);
+    super::keys::watch(&window);
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).css_classes(["dialogbody"]).build();
     window.set_child(Some(&content));
     (window, content)
@@ -155,6 +158,7 @@ pub async fn ask(
         content.append(&text(prompt));
     }
     let field = gtk::Entry::builder().text(suggestion).css_classes(["field"]).build();
+    field.update_property(&[gtk::accessible::Property::Label(if prompt.is_empty() { title } else { prompt })]);
     content.append(&field);
     let problem = label("", "problem");
     problem.set_visible(false);

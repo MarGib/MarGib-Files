@@ -1,7 +1,7 @@
 //! Looks for new versions on GitHub, tells about them in a bar above the panels, and installs one after a single click.
 
 use super::icons::Icon;
-use super::style::spawn;
+use super::style::{background, blocking, spawn};
 use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -87,7 +87,7 @@ fn session() -> soup::Session {
 async fn fetch(address: &str, largest: usize, progress: impl Fn(f64) -> bool) -> Result<Vec<u8>, String> {
     if address.starts_with('/') {
         let path = PathBuf::from(address);
-        let read = gio::spawn_blocking(move || std::fs::read(path)).await;
+        let read = blocking(move || std::fs::read(path)).await;
         return read.ok().and_then(Result::ok).ok_or_else(unreachable);
     }
     let message = soup::Message::new("GET", address).map_err(|_| unreachable())?;
@@ -119,6 +119,18 @@ fn is_half_installed() -> bool {
     let output = std::process::Command::new("dpkg-query").args(["--show", "--showformat=${db:Status-Status}", "margib-files"]).output();
     let status = output.map(|o| o.stdout).unwrap_or_default();
     [&b"half-installed"[..], b"unpacked", b"half-configured", b"triggers-awaited", b"triggers-pending"].contains(&status.as_slice())
+}
+
+/// Waits for the end of another installation, before asking for a password that could not be used yet. `tell` shows
+/// the sentence and says whether anybody still wants to wait. True when the system is free.
+pub async fn is_system_free(tell: impl Fn(&str) -> bool) -> bool {
+    while background(is_system_installing).await {
+        if !tell(t("The system is installing something now. The installation follows by itself.")) {
+            return false;
+        }
+        glib::timeout_future(BUSY).await;
+    }
+    true
 }
 
 impl App {
@@ -191,7 +203,7 @@ impl App {
         // Opened during an installation, it would take that for an interrupted one
         let mut quiet = 0;
         let is_broken = loop {
-            match gio::spawn_blocking(|| is_half_installed().then(is_system_installing)).await.unwrap_or(None) {
+            match blocking(|| is_half_installed().then(is_system_installing)).await.unwrap_or(None) {
                 None => break false,
                 Some(false) if quiet == 3 => break true,
                 Some(is_working) => quiet = if is_working { 0 } else { quiet + 1 },
@@ -328,7 +340,7 @@ impl App {
         let (place, [file, sign], own_mark) = (folder.clone(), files.clone(), mark.clone());
         let kept = move || std::fs::read(file).is_ok_and(|package| signature::is_signed(&package, &own_mark));
         let mut package = None;
-        if !gio::spawn_blocking(kept).await.unwrap_or(false) {
+        if !blocking(kept).await.unwrap_or(false) {
             let progress = |part| {
                 own.progress.set_fraction(part);
                 go_on().is_ok()
@@ -349,7 +361,7 @@ impl App {
             };
             write().map_err(|e: std::io::Error| e.to_string())
         };
-        gio::spawn_blocking(keep).await.map_err(|_| untrusted())??;
+        blocking(keep).await.map_err(|_| untrusted())??;
 
         let mut rounds = 0;
         loop {
@@ -359,7 +371,7 @@ impl App {
                 glib::timeout_future(Duration::from_millis(500)).await;
                 continue;
             }
-            let is_busy = gio::spawn_blocking(is_system_installing).await.unwrap_or(false);
+            let is_busy = blocking(is_system_installing).await.unwrap_or(false);
             go_on()?;
             if !is_busy {
                 self.set_update_state(State::Installing);

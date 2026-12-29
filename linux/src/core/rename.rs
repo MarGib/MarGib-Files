@@ -4,7 +4,7 @@ use crate::folder::with_path;
 use crate::history::{self, Step};
 use crate::names::{display_name, exists, name_problem, split_name, strip_diacritics};
 use crate::text::{t, tf};
-use crate::{Result, files, sizes, store};
+use crate::{Result, connection, files, sizes, store};
 use std::collections::HashSet;
 use std::path::PathBuf;
 
@@ -115,7 +115,7 @@ pub fn run(plan: &[Renamed]) -> (usize, Vec<String>) {
                 true
             }
             Err(e) => {
-                errors.push(with_path(&from, e));
+                errors.push(with_path(&from, connection::reason(&from, e)));
                 false
             }
         }

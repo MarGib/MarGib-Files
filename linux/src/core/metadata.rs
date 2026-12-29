@@ -2,7 +2,7 @@
 
 use crate::Result;
 use crate::folder::mode_text;
-use crate::names::{date_text_long, display_name, grouped, size_text};
+use crate::names::{date_text_long, display_name, grouped, readable, size_text};
 use crate::text::t;
 use gtk::gdk_pixbuf::Pixbuf;
 use std::fs::File;
@@ -17,7 +17,7 @@ pub fn read(path: &Path) -> Result<Vec<(String, String)>> {
     let info = path.metadata()?;
     let mut list = vec![
         (t("Name").into(), display_name(path)),
-        (t("Folder").into(), path.parent().unwrap_or(path).display().to_string()),
+        (t("Folder").into(), readable(path.parent().unwrap_or(path))),
         (t("Size").into(), format!("{} ({} B)", size_text(info.len() as i64), grouped(info.len() as i64))),
     ];
     let created = info.created().ok().and_then(|c| c.duration_since(std::time::UNIX_EPOCH).ok());

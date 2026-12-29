@@ -89,6 +89,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 ^copyToOther: | Copia i file segnati nella cartella dell’altro pannello.
 ^moveToOther: | Li sposta lì.
 ^copy: | Ricorda i file. Puoi incollarli qui o in File.
+^copyImage: | Memorizza solo ciò che si vede nell’immagine, senza nome né dati della fotocamera, per i programmi che non accettano file.
 ^cut: | Ricorda i file per spostarli.
 ^paste: | Copia in questa cartella i file ricordati.
 ^pasteMove: | Sposta in questa cartella i file ricordati.
@@ -125,6 +126,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date. Un film mostra uno dei suoi fotogrammi.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
 - `N` e `B` passano al file successivo e al precedente nella stessa finestra. Lo fanno anche `Ctrl+→` `Ctrl+←` e, con le immagini, le sole frecce.
+- `Ctrl+C` copia la foto mostrata come file. Con il tasto destro c’è anche [Copy Image].
 
 # player Lettore
 {space} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
@@ -159,7 +161,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Testo più grande, più piccolo o normale
 - **La ricerca** può distinguere le maiuscole, cercare parole intere ed espressioni regolari, restare nelle righe selezionate e mostrare tutti i punti in un elenco. Seleziona una parola per vedere quante volte compare.
 - [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `Ctrl+Z` annulla ogni passo.
-- La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. Il pulsante con due lettere contiene numeri di riga, a capo automatico e statistiche.
+- La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. I pulsanti a destra attivano numeri di riga, colori, a capo automatico e segni degli spazi. [Statistics] è nel menu [Tidy Up].
 - Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
 
 == Foto e cloud
@@ -253,6 +255,45 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 - L’editor salva direttamente sul server. Se nel frattempo qualcuno ha modificato il file, l’app chiede cosa fare. Se le modifiche non si possono inviare, restano su questo computer e l’app propone di inviarle di nuovo, anche dopo un riavvio.
 - Sul server non c’è il Cestino. Ciò che elimini o sostituisci lì non si recupera.
 
+# git Git
+Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, per esempio `main ●5 ↑2`: 5 file modificati e 2 commit da inviare. `↓` indica i commit da scaricare. Fai clic per controllare il server, scaricare, inviare o cambiare ramo.
+| `M` `N` `R` | Un file modificato, nuovo o rinominato. `•` indica una cartella con modifiche all’interno.
+| `!` | Un conflitto: Git non è riuscito a unire due versioni. La finestra Git le mostra entrambe e scegli tu che cosa resta.
+^gitWindow: | Mostra le modifiche, registra quelle selezionate e contiene la cronologia e i rami. `Ctrl+Enter` esegue il commit.
+^gitDiff: | Mostra il file selezionato com’è ora accanto alla versione dell’ultimo commit.
+^gitHistory: | Elenca i commit che riguardano il file o la cartella selezionata.
+^gitPast: | Mostra la cartella com’era in una versione precedente. Puoi sfogliarla, cercarvi e copiarne i file. Sul disco non cambia nulla.
+^gitChanged: | Mostra nel pannello solo i file modificati.
+^gitFetch: | Chiede al server se c’è qualcosa di nuovo. I tuoi file non cambiano.
+^gitPull: | Scarica i nuovi commit dal server.
+^gitPush: | Invia i tuoi commit al server.
+^gitLink: | Copia l’indirizzo del file su GitHub, per mandarlo a qualcuno.
+^gitRestore: | Torna alla versione dell’ultimo commit. Quella attuale va nel Cestino.
+^gitClone: | Scarica un repository dal suo indirizzo o ne crea uno nuovo nella cartella attuale.
+^gitProject: | Mette il repository nella barra laterale, con il numero di file modificati e di commit da inviare.
+- **La finestra Git** ha a sinistra i rami e le etichette, al centro la cronologia disegnata come grafico e a destra il commit scelto. Fai clic destro su un ramo, un commit o un file per vedere che cosa si può fare.
+- [Put Aside for Later…] mette da parte le modifiche (in Git: `stash`) e riporta i file all’ultimo commit. Aspettano a sinistra in [Put Aside|git] (Ctrl+3), e [Bring Back] le restituisce. Il cambio di branch propone lo stesso quando dei file sono d’intralcio.
+- I file che possono contenere password o chiavi, e quelli molto grandi, non sono selezionati e dicono perché. [Ignore] scrive il file in `.gitignore`. Fai clic destro su un file per ignorare tutti quelli con la stessa estensione.
+- Quando un file ha modifiche in più punti, ogni parte ha una casella nel confronto. Vengono registrate solo quelle selezionate e il file sul disco resta com’è. [Correct the last commit] cambia la sua descrizione e aggiunge i file selezionati, finché non è sul server.
+- La finestra Git annota lo stato prima di ogni operazione. `Ctrl+Z` o [Undo] in basso nella finestra annulla l’ultima, anche dopo un riavvio, finché non è sul server. I tuoi file non vanno persi. I programmi che mostrano tutto il repository mostrano una voce in più, `refs/margib/undo`; non viene mai inviata.
+- **Unire**: fai clic destro su un ramo e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
+- [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
+- **La riga di comando di Git** è in fondo alla finestra Git (`Ctrl+L`). `Tab` accetta un suggerimento, `↑` richiama i comandi precedenti. Prima di un comando che farebbe perdere qualcosa, l’app mostra che cosa esattamente. Qui funziona solo Git; pipe e altri programmi vanno nel Terminale.
+| `Ctrl+1` `Ctrl+2` | Modifiche o cronologia
+| `Ctrl+F` `Ctrl+Shift+F` | Cerca nella cronologia o tra i rami
+| `F6` | Passa alla parte successiva della finestra
+- [Side by Side] confronta due commit, rami o etichette qualsiasi, oppure uno di essi con i file sul disco. Le righe uguali sono ripiegate.
+| `Enter` `Shift+Enter` | Differenza successiva o precedente
+| `Space` | Apre le righe sotto il cursore
+- [Who Changed the Lines] nell’anteprima mostra accanto a ogni riga chi l’ha modificata per ultimo e quando. Fai clic per vedere il commit.
+- [Only files kept in Git] nella finestra di ricerca esclude ciò che Git ignora. Il campo di ricerca della cronologia trova anche un testo nei file di una versione.
+- Un commit resta sul tuo computer finché non lo invii. I file che possono contenere una password o una chiave non sono selezionati.
+- Alcuni repository eseguono programmi propri. L’app prima chiede: [Do you trust this repository?] Puoi revocare la fiducia nelle impostazioni.
+- Se Git manca, il percorso mostra [Install Git]. Un clic lo installa.
+- L’app usa il Git del sistema e non vede mai la tua password. Se GitHub non dà accesso a Git, scegli [Log In with the Browser].
+- Con una chiave SSH l’indirizzo del repository comincia con `git@github.com:`. Per cambiarlo scrivi nel Terminale: `git remote set-url origin git@github.com:name/repository.git`
+> Opzioni in {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
+
 # commands Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Terminale.
 ^terminalHere: | Apre il Terminale nella cartella attuale.
@@ -292,7 +333,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Aggiungi i codec con il comando mostrato dal lettore, oppure usa il suo pulsante che apre il film in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
-**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.
+**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu e a quelli dei tuoi repository Git.
 
 # about Autore e licenza
 @about

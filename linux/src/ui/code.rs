@@ -1,13 +1,21 @@
 //! A field with text: numbers of lines, colors of the language, and marks for everything that was found.
 //! Only lines on the screen are colored, so a large file opens as fast as a small one.
 
+use super::icons::draw_symbol;
 use super::options::CodeOptions;
+use super::past::day;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, gsk, pango};
+use margib_core::diff::Part;
+use margib_core::git::blame::Blame;
+use margib_core::git::branches::{color_of, initials};
+use margib_core::git::changes::Kind;
+use margib_core::names::date_text;
 use margib_core::syntax::{Language, ROLES, Role, State, color};
-use margib_core::theme::Color;
+use margib_core::text::t;
+use margib_core::theme::{Color, Colors};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ops::Range;
 
@@ -23,6 +31,49 @@ struct Line {
     painted: bool,
 }
 
+/// What a line of a comparison is, and its numbers before and after.
+#[derive(Clone)]
+pub struct Row {
+    pub kind: Kind,
+    pub old: Option<usize>,
+    pub new: Option<usize>,
+    /// The words that differ from the other version of the line
+    pub words: Vec<Part>,
+    /// What the language was in the middle of before this line. Without it the lines above say so.
+    pub before: Option<State>,
+}
+
+/// Lines of a conflict: of one side, of the other one, and those where nothing is chosen yet.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Band {
+    Mine,
+    Other,
+    Open,
+}
+
+/// Behind a line that was added, removed or left out.
+fn tint(c: &Colors, kind: Kind) -> Option<Color> {
+    match kind {
+        Kind::Same | Kind::Missing => None,
+        Kind::Gap => Some(c.stripe),
+        Kind::Added => Some(c.line(c.good)),
+        Kind::Removed => Some(c.line(c.bad)),
+    }
+}
+
+/// The background of a line. Slanting lines stand where the other version has something and this one has nothing.
+fn fill_row(snapshot: &gtk::Snapshot, c: &Colors, kind: Kind, area: &graphene::Rect) {
+    if kind == Kind::Missing {
+        const STEP: f32 = 7.0;
+        let (from, to) = (graphene::Point::new(0.0, 0.0), graphene::Point::new(STEP, STEP));
+        let (light, dark) = (rgba(c.bg), rgba(c.stripe));
+        let stops = [(0.0, light), (0.5, light), (0.5, dark), (1.0, dark)].map(|(at, color)| gsk::ColorStop::new(at, color));
+        snapshot.append_repeating_linear_gradient(area, &from, &to, &stops);
+    } else if let Some(fill) = tint(c, kind) {
+        snapshot.append_color(&rgba(fill), area);
+    }
+}
+
 mod imp {
     use super::*;
 
@@ -31,6 +82,8 @@ mod imp {
         pub(super) lines: RefCell<Vec<Line>>,
         pub(super) language: Cell<Option<&'static Language>>,
         pub(super) tags: OnceCell<Vec<gtk::TextTag>>,
+        /// Words that differ have the color of texts, because their background is stronger
+        pub(super) plain: OnceCell<gtk::TextTag>,
         pub(super) theme: Cell<&'static str>,
         pub(super) paint_waits: Cell<bool>,
         pub(super) numbers: Numbers,
@@ -38,6 +91,17 @@ mod imp {
         pub(super) same_words: RefCell<Vec<Span>>,
         pub(super) brackets: RefCell<Vec<Span>>,
         pub(super) spaces: Cell<bool>,
+        pub(super) has_numbers: Cell<bool>,
+        /// Lines left out are not a part of the text, and stand back behind it
+        pub(super) quiet: OnceCell<gtk::TextTag>,
+        pub(super) rows: RefCell<Option<Vec<Row>>>,
+        /// The rows are only one of the two versions
+        pub(super) is_side: Cell<bool>,
+        /// The lines of the difference that the user has come to
+        pub(super) current: RefCell<Range<usize>>,
+        pub(super) bands: RefCell<Vec<(Range<usize>, Band)>>,
+        /// Who changed the lines, next to their numbers
+        pub(super) blame: RefCell<Option<Blame>>,
         pub(super) scroll: RefCell<Option<(gtk::Adjustment, glib::SignalHandlerId)>>,
     }
 
@@ -131,6 +195,12 @@ impl Default for CodeView {
     }
 }
 
+/// Left of the numbers of a comparison, and the room for its signs.
+const ROW_GAP: i32 = 12;
+const SIGN_WIDTH: i32 = 24;
+/// Around the names of people
+const PEOPLE_GAP: i32 = 16;
+
 const OPENING: &str = "([{";
 const CLOSING: &str = ")]}";
 
@@ -144,9 +214,16 @@ impl CodeView {
         self.set_top_margin(6);
         self.set_bottom_margin(6);
         imp.numbers.imp().view.set(Some(self));
+        self.set_up_numbers();
         let buffer = self.buffer();
         let tags = ROLES.iter().filter_map(|role| buffer.create_tag(Some(role.name()), &[])).collect();
         let _ = imp.tags.set(tags);
+        if let Some(plain) = buffer.create_tag(Some("plain"), &[]) {
+            let _ = imp.plain.set(plain);
+        }
+        if let Some(quiet) = buffer.create_tag(Some("quiet"), &[]) {
+            let _ = imp.quiet.set(quiet);
+        }
         imp.lines.replace(vec![Line::default()]);
 
         let changed = |act: fn(&CodeView, i32, i32, i32)| {
@@ -213,8 +290,109 @@ impl CodeView {
     pub fn set_look(&self, o: &CodeOptions) {
         self.set_wrap_mode(if o.wrap { gtk::WrapMode::WordChar } else { gtk::WrapMode::None });
         self.imp().spaces.set(o.spaces);
-        self.set_gutter(gtk::TextWindowType::Left, o.numbers.then_some(&self.imp().numbers));
+        self.imp().has_numbers.set(o.numbers);
+        self.show_numbers();
         self.queue_draw();
+    }
+
+    fn show_numbers(&self) {
+        let imp = self.imp();
+        let is_there = imp.has_numbers.get() || imp.blame.borrow().is_some();
+        self.set_gutter(gtk::TextWindowType::Left, is_there.then_some(&imp.numbers));
+        imp.numbers.queue_resize();
+        imp.numbers.queue_draw();
+    }
+
+    /// The column with the people who changed the lines.
+    pub fn set_blame(&self, blame: Option<Blame>) {
+        self.imp().numbers.set_has_tooltip(blame.is_some());
+        self.imp().numbers.set_cursor_from_name(blame.is_some().then_some("pointer"));
+        self.imp().blame.replace(blame);
+        self.show_numbers();
+    }
+
+    pub fn has_blame(&self) -> bool {
+        self.imp().blame.borrow().is_some()
+    }
+
+    fn set_up_numbers(&self) {
+        let numbers = &self.imp().numbers;
+        let view = self.downgrade();
+        numbers.connect_query_tooltip(move |_, _, y, _, tip| {
+            let Some(view) = view.upgrade() else { return false };
+            let blame = view.imp().blame.borrow();
+            let Some(blame) = blame.as_ref() else { return false };
+            let line = view.line_at(y.into());
+            let text = match blame.commit(line) {
+                Some(c) => format!("{}\n{} <{}>\n{}", c.subject, c.author, c.email, date_text(c.time)),
+                None if line < blame.lines.len() => t("Not committed yet").into(),
+                None => return false,
+            };
+            tip.set_text(Some(&text));
+            true
+        });
+    }
+
+    /// A click on the column gives the identifier of the commit.
+    pub fn on_blame(&self, run: impl Fn(&str) + 'static) {
+        let click = gtk::GestureClick::new();
+        let view = self.downgrade();
+        click.connect_released(move |_, _, _, y| {
+            let Some(view) = view.upgrade() else { return };
+            let id = view.imp().blame.borrow().as_ref().and_then(|b| b.commit(view.line_at(y)).map(|c| c.id.clone()));
+            if let Some(id) = id {
+                run(&id);
+            }
+        });
+        self.imp().numbers.add_controller(click);
+    }
+
+    /// The text shows a comparison: each line has two numbers, a sign and a color.
+    pub fn set_rows(&self, rows: Vec<Row>) {
+        self.imp().rows.replace(Some(rows));
+        self.forget_colors(false);
+        self.set_gutter(gtk::TextWindowType::Left, Some(&self.imp().numbers));
+        self.imp().numbers.queue_resize();
+        self.queue_draw();
+    }
+
+    /// The same for one of two versions next to each other: one number, and room where the other one has more lines.
+    pub fn set_side(&self, rows: Vec<Row>) {
+        self.imp().is_side.set(true);
+        self.set_rows(rows);
+    }
+
+    pub fn set_bands(&self, bands: Vec<(Range<usize>, Band)>) {
+        self.imp().bands.replace(bands);
+        self.queue_draw();
+    }
+
+    pub fn set_current(&self, lines: Range<usize>) {
+        self.imp().current.replace(lines);
+        self.imp().numbers.queue_draw();
+    }
+
+    /// The line at a height inside of the window.
+    pub fn line_at(&self, y: f64) -> usize {
+        self.line_at_y(self.window_to_buffer_coords(gtk::TextWindowType::Widget, 0, y as i32).1).0.line() as usize
+    }
+
+    /// Brings a line to the upper part of the window.
+    pub fn show_line(&self, line: usize) {
+        let buffer = self.buffer();
+        if let Some(at) = buffer.iter_at_line(line as i32) {
+            buffer.place_cursor(&at);
+            self.follow_cursor();
+        }
+    }
+
+    /// Brings a line to the top.
+    pub fn show_from(&self, line: usize) {
+        let buffer = self.buffer();
+        if let Some(at) = buffer.iter_at_line(line as i32) {
+            buffer.place_cursor(&at);
+            self.scroll_to_mark(&buffer.get_insert(), 0.0, true, 0.0, 0.0);
+        }
     }
 
     /// None for a text without colors.
@@ -292,13 +470,21 @@ impl CodeView {
             for (tag, role) in tags.iter().zip(ROLES) {
                 tag.set_foreground_rgba(Some(&rgba(theme.code(role))));
             }
+            if let Some(plain) = imp.plain.get() {
+                plain.set_foreground_rgba(Some(&rgba(theme.color.text)));
+            }
+            if let Some(quiet) = imp.quiet.get() {
+                quiet.set_foreground_rgba(Some(&rgba(theme.color.dim)));
+            }
         }
         let buffer = self.buffer();
         let area = self.visible_lines();
         let mut lines = imp.lines.borrow_mut();
         let last = (area.end as usize + 20).min(lines.len());
         let first = (area.start as usize).saturating_sub(20);
-        if let Some(language) = imp.language.get() {
+        let rows = imp.rows.borrow();
+        let row_at = |n: usize| rows.as_ref().and_then(|r| r.get(n));
+        if let Some(language) = imp.language.get().filter(|_| row_at(0).is_none_or(|r| r.before.is_none())) {
             // From the first line that is not known, but only as far as the screen
             let mut pieces = Vec::new();
             for n in 0..last {
@@ -324,17 +510,29 @@ impl CodeView {
             let Some(start) = buffer.iter_at_line(n as i32) else { continue };
             let mut end = start;
             end.forward_line();
-            for tag in tags {
+            for tag in tags.iter().chain(imp.plain.get()).chain(imp.quiet.get()) {
                 buffer.remove_tag(tag, &start, &end);
             }
+            if let (Some(Kind::Gap), Some(quiet)) = (row_at(n).map(|r| r.kind), imp.quiet.get()) {
+                buffer.apply_tag(quiet, &start, &end);
+                continue;
+            }
             let Some(language) = imp.language.get() else { continue };
-            let before = if n > 0 { lines[n - 1].end.clone() } else { State::None };
+            let known = row_at(n).and_then(|r| r.before.clone());
+            let before = known.unwrap_or_else(|| if n > 0 { lines[n - 1].end.clone() } else { State::None });
             let mut pieces = Vec::new();
             color(language, &self.line_text(n as i32), before, &mut pieces);
             for piece in pieces {
                 let at = |index: usize| buffer.iter_at_line_index(n as i32, index as i32);
                 if let (Some(from), Some(to)) = (at(piece.start), at(piece.end)) {
                     buffer.apply_tag(&tags[piece.role as usize], &from, &to);
+                }
+            }
+            if let (Some(row), Some(plain)) = (row_at(n), imp.plain.get()) {
+                for word in &row.words {
+                    if let (Some(from), Some(to)) = (buffer.iter_at_line_index(n as i32, word.start as i32), buffer.iter_at_line_index(n as i32, word.end as i32)) {
+                        buffer.apply_tag(plain, &from, &to);
+                    }
                 }
             }
         }
@@ -426,9 +624,49 @@ impl CodeView {
         let c = &theme.color;
         let buffer = self.buffer();
         let screen = self.visible_rect();
+        for (lines, band) in imp.bands.borrow().iter().filter(|b| !b.0.is_empty()) {
+            let at = |line: usize| buffer.iter_at_line(line as i32).map(|at| self.line_yrange(&at));
+            let (Some((top, _)), Some((last, height))) = (at(lines.start), at(lines.end - 1)) else { continue };
+            let fill = c.line(if *band == Band::Mine { c.accent } else { c.warn });
+            snapshot.append_color(&rgba(fill), &graphene::Rect::new(screen.x() as f32, top as f32, screen.width() as f32, (last + height - top) as f32));
+        }
+        if let Some(rows) = imp.rows.borrow().as_ref() {
+            for line in self.visible_lines() {
+                let Some(row) = rows.get(line as usize) else { break };
+                if let Some(at) = buffer.iter_at_line(line).filter(|_| row.kind != Kind::Same) {
+                    let (y, height) = self.line_yrange(&at);
+                    fill_row(snapshot, c, row.kind, &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+                }
+                let fill = rgba(c.words(if row.kind == Kind::Added { c.good } else { c.bad }));
+                for word in &row.words {
+                    let at = |index: usize| buffer.iter_at_line_index(line, index as i32).map(|i| i.offset());
+                    let (Some(from), Some(to)) = (at(word.start), at(word.end)) else { continue };
+                    for area in self.areas(&(from..to)) {
+                        snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, 3.0));
+                        snapshot.append_color(&fill, &area);
+                        snapshot.pop();
+                    }
+                }
+            }
+            let selected = self.selection();
+            for span in imp.found.borrow().iter() {
+                for area in self.areas(span).into_iter().filter(|a| a.y() < (screen.y() + screen.height()) as f32 && a.y() + a.height() > screen.y() as f32) {
+                    let area = gsk::RoundedRect::from_rect(area, 3.0);
+                    snapshot.push_rounded_clip(&area);
+                    snapshot.append_color(&rgba(c.found()), area.bounds());
+                    snapshot.pop();
+                    if *span == selected {
+                        snapshot.append_border(&area, &[2.0; 4], &[rgba(c.accent); 4]);
+                    }
+                }
+            }
+            return;
+        }
         let cursor = buffer.iter_at_mark(&buffer.get_insert());
         let (y, height) = self.line_yrange(&cursor);
-        snapshot.append_color(&rgba(c.stripe), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+        if !imp.bands.borrow().iter().any(|b| b.0.contains(&(cursor.line() as usize))) {
+            snapshot.append_color(&rgba(c.stripe), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+        }
 
         let first = self.line_at_y(screen.y()).0.offset();
         let mut last = self.line_at_y(screen.y() + screen.height()).0;
@@ -494,11 +732,70 @@ impl CodeView {
     // ── Numbers of lines ──
 
     fn numbers_width(&self) -> i32 {
+        if let Some(rows) = self.imp().rows.borrow().as_ref() {
+            let last = rows.iter().rev().find_map(|r| r.old.max(r.new)).unwrap_or(0);
+            return self.number_columns() * (self.width_of_number(last) + ROW_GAP) + SIGN_WIDTH;
+        }
         let digits = self.buffer().line_count().to_string().len().max(3);
-        self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22
+        let numbers = if self.imp().has_numbers.get() { self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22 } else { 0 };
+        numbers + if self.has_blame() { self.create_pango_layout(Some("WW 2026-12-28")).pixel_size().0 + PEOPLE_GAP } else { 0 }
+    }
+
+    fn number_columns(&self) -> i32 {
+        if self.imp().is_side.get() { 1 } else { 2 }
+    }
+
+    fn width_of_number(&self, number: usize) -> i32 {
+        self.create_pango_layout(Some(&"0".repeat(number.to_string().len().max(3)))).pixel_size().0
+    }
+
+    fn draw_rows(&self, snapshot: &gtk::Snapshot, rows: &[Row]) {
+        let theme = theme();
+        let c = &theme.color;
+        let layout = self.create_pango_layout(None);
+        let width = self.imp().numbers.width() as f32;
+        let is_side = self.imp().is_side.get();
+        let column = (width - SIGN_WIDTH as f32) / self.number_columns() as f32;
+        let current = self.imp().current.borrow();
+        snapshot.append_color(&rgba(c.bg), &graphene::Rect::new(0.0, 0.0, width, self.imp().numbers.height() as f32));
+        let buffer = self.buffer();
+        for line in self.visible_lines() {
+            let (Some(at), Some(row)) = (buffer.iter_at_line(line), rows.get(line as usize)) else { break };
+            let (top, height) = self.line_yrange(&at);
+            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1 as f32;
+            let area = graphene::Rect::new(0.0, y, width, height as f32);
+            fill_row(snapshot, c, row.kind, &area);
+            if current.contains(&(line as usize)) {
+                snapshot.append_color(&rgba(c.accent), &graphene::Rect::new(0.0, y, 3.0, height as f32));
+            }
+            if row.kind == Kind::Gap && row.before.is_some() {
+                draw_symbol(snapshot, "down", width - 19.0, y + height as f32 / 2.0 - 6.5, 13.0, &rgba(c.dim));
+            }
+            let sign = match row.kind {
+                Kind::Added => Some(("+", c.good)),
+                Kind::Removed => Some(("−", c.bad)),
+                Kind::Same | Kind::Gap | Kind::Missing => None,
+            };
+            let number = |n: Option<usize>| n.map(|n| (n.to_string(), c.dim)).unwrap_or_else(|| (String::new(), c.dim));
+            let sign = sign.map_or_else(|| (String::new(), c.dim), |(s, color)| (s.to_string(), color));
+            let numbers = if is_side { [number(row.old.or(row.new)), number(None)] } else { [number(row.old), number(row.new)] };
+            let [first, second] = numbers;
+            for (right, (text, color)) in [(column, first), (2.0 * column, second), (width - 4.0, sign)] {
+                if !text.is_empty() {
+                    layout.set_text(&text);
+                    snapshot.save();
+                    snapshot.translate(&graphene::Point::new(right - layout.pixel_size().0 as f32, y));
+                    snapshot.append_layout(&layout, &rgba(color));
+                    snapshot.restore();
+                }
+            }
+        }
     }
 
     fn draw_numbers(&self, snapshot: &gtk::Snapshot) {
+        if let Some(rows) = self.imp().rows.borrow().as_ref() {
+            return self.draw_rows(snapshot, rows);
+        }
         let theme = theme();
         let c = &theme.color;
         let width = self.imp().numbers.width() as f32;
@@ -507,9 +804,35 @@ impl CodeView {
         let buffer = self.buffer();
         let cursor = buffer.iter_at_mark(&buffer.get_insert()).line();
         let layout = self.create_pango_layout(None);
-        for line in self.visible_lines() {
+        let blame = self.imp().blame.borrow();
+        // Lines that were typed since then have moved the others
+        let is_old = buffer.is_modified();
+        let lines = self.visible_lines();
+        for line in lines.clone() {
             let Some(at) = buffer.iter_at_line(line) else { break };
-            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, self.line_yrange(&at).0).1;
+            let (top, high) = self.line_yrange(&at);
+            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1;
+            if let Some(commit) = blame.as_ref().and_then(|b| b.commit(line as usize)) {
+                let shade = |color: Color| if is_old { rgba(c.surface.mix(color, 0.4)) } else { rgba(color) };
+                let own = theme.lane(color_of(&commit.email));
+                snapshot.append_color(&shade(own), &graphene::Rect::new(0.0, y as f32, 3.0, high as f32));
+                let is_first = line == lines.start || line == 0 || blame.as_ref().and_then(|b| b.commit(line as usize - 1)).is_none_or(|b| b.id != commit.id);
+                if is_first {
+                    let mut x = 9.0;
+                    for (text, color) in [(initials(&commit.author), own), (day(commit.time), c.dim)] {
+                        layout.set_text(&text);
+                        snapshot.save();
+                        snapshot.translate(&graphene::Point::new(x, y as f32));
+                        snapshot.append_layout(&layout, &shade(color));
+                        snapshot.restore();
+                        layout.set_text("WW ");
+                        x += layout.size().0 as f32 / pango::SCALE as f32;
+                    }
+                }
+            }
+            if !self.imp().has_numbers.get() {
+                continue;
+            }
             layout.set_text(&(line + 1).to_string());
             snapshot.save();
             snapshot.translate(&graphene::Point::new(width - 12.0 - layout.pixel_size().0 as f32, y as f32));
@@ -544,6 +867,12 @@ impl CodeView {
         self.select(span);
         self.jump_to_cursor();
         self.scroll_mark_onscreen(&self.buffer().get_insert());
+    }
+
+    /// The same in a text that is not on the screen yet.
+    pub fn open_at(&self, span: &Span) {
+        self.select(span);
+        self.follow_cursor();
     }
 
     /// Whether the cursor was already on the screen. At once and not in an animation, which misses: lines on the way

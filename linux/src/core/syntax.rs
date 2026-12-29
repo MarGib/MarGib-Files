@@ -258,7 +258,7 @@ impl Language {
 }
 
 fn table() -> &'static Table {
-    // Patterns belong to one thread; colors are only needed in that of the window
+    // Patterns belong to one thread. They are needed in that of the window, and in the one that compares versions.
     thread_local!(static TABLE: &'static Table = Box::leak(Box::new(Table::read())));
     TABLE.with(|t| *t)
 }

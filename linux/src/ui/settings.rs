@@ -8,7 +8,7 @@ use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 use margib_core::names::decimal;
-use margib_core::text::{LANGUAGES, language, plain, t};
+use margib_core::text::{LANGUAGES, language, plain, t, tf};
 use margib_core::theme::{self, Theme};
 use std::rc::Rc;
 
@@ -107,6 +107,10 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             row("Tooltip delay:", &choices(delays, &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(400))),
         ],
     ));
+    let mut git =
+        vec![switch(app, "Show Git in folders", now.git, |o, on| o.git = on), switch(app, "Files that Git ignores are pale", now.git_ignored, |o, on| o.git_ignored = on)];
+    git.extend(app.git.trusted.folders().into_iter().map(|folder| trusted_row(app, folder, scroll)));
+    cards.append(&card("Git", &git));
     scroll.set_child(Some(&cards));
     let scroll = scroll.clone();
     glib::idle_add_local_once(move || scroll.vadjustment().set_value(place));
@@ -136,6 +140,24 @@ fn row(title: &'static str, control: &(impl IsA<gtk::Widget> + IsA<gtk::Accessib
     control.set_valign(gtk::Align::Center);
     control.update_property(&[gtk::accessible::Property::Label(plain(title))]);
     line.append(control);
+    line.upcast()
+}
+
+/// A repository whose programs Git may run, until this is taken back.
+fn trusted_row(app: &Rc<App>, folder: String, scroll: &gtk::ScrolledWindow) -> gtk::Widget {
+    let line = gtk::Box::builder().spacing(16).css_classes(["settingsrow"]).build();
+    let name = label(&tf("Trusted: {0}", &[&folder]), "name");
+    name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    name.set_tooltip_text(Some(&folder));
+    name.set_hexpand(true);
+    line.append(&name);
+    let (app, scroll) = (app.clone(), scroll.clone());
+    line.append(&super::tools::button(t("Remove"), "button", move || {
+        app.git.trusted.remove(&folder);
+        app.refresh_repos();
+        let (app, scroll) = (app.clone(), scroll.clone());
+        glib::idle_add_local_once(move || fill(&app, &scroll));
+    }));
     line.upcast()
 }
 

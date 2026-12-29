@@ -15,7 +15,7 @@ use margib_core::phone::task::memo;
 use margib_core::phone::{Item, Trouble};
 use margib_core::place::{self, Place};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict};
+use margib_core::transfer::{Choice, Conflict, Job};
 use margib_core::{Cancel, Error, Result};
 use std::collections::VecDeque;
 use std::fs::{self, File};
@@ -104,6 +104,20 @@ fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, can
 }
 
 impl App {
+    /// Where a file that was fetched comes from.
+    pub fn origin_of(&self, path: &Path) -> PathBuf {
+        self.phones.fetched.borrow().files.iter().find(|f| f.1 == path).map_or_else(|| path.into(), |f| f.0.0.clone())
+    }
+
+    /// The same for a file that is known only by its path.
+    pub async fn one_local_file(self: &Rc<Self>, path: &Path) -> Option<PathBuf> {
+        let Some(place) = place::of(path) else { return Some(path.into()) };
+        let own = path.to_path_buf();
+        let folder = background(move || place.everything(&[own], &Cancel::default())).await.ok()?;
+        let n = folder.items.iter().position(|i| folder.path_of(i) == path)?;
+        self.local_file(&folder.into(), n as u32, true).await
+    }
+
     /// The current file of the list as a file of this computer. One from a phone is fetched first.
     pub async fn local_file(self: &Rc<Self>, folder: &SharedFolder, n: u32, is_asked: bool) -> Option<PathBuf> {
         let item = &folder.items[n as usize];
@@ -125,7 +139,7 @@ impl App {
         if known.as_ref().is_some_and(|k| exists(k)) {
             return known;
         }
-        let name = display_name(&path);
+        let (name, is_near) = (display_name(&path), place.is_near());
         if !place.is_quick(size, kind_of(&path)) {
             if !is_asked {
                 return None;
@@ -162,7 +176,8 @@ impl App {
             fetch(&*place, &folder, n, &own, cancel)
         };
         let is_here = if is_asked {
-            self.work(&name, t("Fetching from the phone…"), move |cancel| {
+            let note = if is_near { t("Reading…") } else { t("Fetching from the phone…") };
+            self.work(&name, note, move |cancel| {
                 cancel.expect(size as u64);
                 run(cancel)
             })
@@ -182,7 +197,14 @@ impl App {
     /// F5 on a phone: names and folders stay as they are, and existing files are asked about first.
     /// F6 does the same, and asks at the end whether the files may go.
     pub fn copy_from_place(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
-        let Some(phone) = paths.first().and_then(|p| self.phones.place(p)) else { return };
+        let Some(first) = paths.first() else { return };
+        let Some(phone) = self.phones.place(first) else {
+            if let Some(place) = place::of(first) {
+                let sources = paths.into_iter().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
+                self.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+            }
+            return;
+        };
         let address = phone.address();
         if paths.contains(&Path::new(phone.key()).join(MEDIA)) {
             // For all photos there is a window that sorts them

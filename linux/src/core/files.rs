@@ -2,7 +2,7 @@
 
 use crate::disks::{is_built_in, is_near};
 use crate::folder::entries;
-use crate::names::{exists, free_name};
+use crate::names::{exists, free_name, readable};
 use crate::sites::address_of;
 use crate::text::tf;
 use crate::{Cancel, Error, Result, fail, links};
@@ -140,7 +140,7 @@ pub(crate) fn rename_new(from: &Path, to: &Path) -> rustix::io::Result<()> {
 }
 
 /// A temporary name next to the target. The longest names leave no room for more letters.
-fn part_path(to: &Path) -> PathBuf {
+pub(crate) fn part_path(to: &Path) -> PathBuf {
     let mut name = to.file_name().unwrap_or_default().to_os_string();
     name.push(PART);
     if name.len() > 255 {
@@ -438,7 +438,7 @@ pub fn is_hidden_same(a: &Path, b: &Path) -> Result<bool> {
             _ => std::thread::sleep(Duration::from_secs(1)),
         }
     }
-    Err(Error::Text(tf("The connection was lost. The file is safe, but it may be called now: {0}", &[&aside.display()])))
+    Err(Error::Text(tf("The connection was lost. The file is safe, but it may be called now: {0}", &[&readable(&aside)])))
 }
 
 /// Whether reading it could wait forever.

@@ -1,22 +1,23 @@
 //! Opening and refreshing folders in the panels.
 
 use super::fit::Fit;
-use super::list::{Event, FileList, Place};
+use super::list::{Event, FileList, Place, sign_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::{App, commands, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::connection::server_with;
 pub use margib_core::folder::Sort;
-use margib_core::folder::{By, Folder, Item, SharedFolder, clear_compared, compare};
+use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
 use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
+use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::{Cancel, disks, place, sites, sizes};
+use margib_core::{Cancel, disks, sites, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -57,7 +58,8 @@ struct State {
     /// The place on the screen: its path, and whether it shows all files from subfolders
     shown: Option<(PathBuf, bool)>,
     flat: bool,
-    results: bool,
+    /// The name of a list of found files, when one is shown in place of the folder
+    results: Option<&'static str>,
     /// Grows with every opening, so late answers are recognized
     load: u64,
     waiting: bool,
@@ -77,15 +79,20 @@ pub struct Panel {
     forward: gtk::Button,
     up: gtk::Button,
     drive: gtk::Button,
+    /// Shows the folder in the other panel
+    other: gtk::Button,
     find: gtk::Button,
     star: gtk::Button,
     new_tab: gtk::Button,
-    path_bar: PathBar,
+    pub path_bar: PathBar,
     path_field: gtk::Entry,
     pub filter: gtk::Entry,
     /// Above all photos of a phone: what to show
     chips: [gtk::ToggleButton; 4],
     chips_bar: gtk::Box,
+    /// About a version of the past
+    note_bar: gtk::Box,
+    note: [gtk::Label; 2],
     /// Above the last list of a server that went away
     away: gtk::Box,
     away_text: gtk::Label,
@@ -94,6 +101,7 @@ pub struct Panel {
     status: gtk::Label,
     free: gtk::Label,
     state: RefCell<State>,
+    pub git: super::git::Link,
 }
 
 /// A folder seen before: its rows and where the cursor was.
@@ -183,7 +191,7 @@ impl Panel {
             message: String::new(),
             shown: None,
             flat: false,
-            results: false,
+            results: None,
             load: 0,
             waiting: false,
             reading: Cancel::default(),
@@ -202,6 +210,7 @@ impl Panel {
             forward: button("forward"),
             up: button("up"),
             drive: button("disk"),
+            other: button(if name == "left" { "otherRight" } else { "otherLeft" }),
             find: button("filter"),
             star: button("bookmark"),
             new_tab: button("plus"),
@@ -210,6 +219,8 @@ impl Panel {
             filter: field("filter"),
             chips: CHIPS.map(|_| gtk::ToggleButton::builder().css_classes(["chip"]).focusable(false).build()),
             chips_bar: gtk::Box::builder().css_classes(["chips"]).spacing(6).visible(false).build(),
+            note_bar: gtk::Box::builder().css_classes(["past"]).spacing(8).visible(false).build(),
+            note: ["strong", ""].map(|class| label("", class)),
             away: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
             away_text: label("", "problem"),
             connect: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
@@ -217,21 +228,21 @@ impl Panel {
             status: label("", "status"),
             free: label("", "status"),
             state: RefCell::new(state),
+            git: Default::default(),
         };
         panel.path_field.set_hexpand(true);
         panel.filter.set_width_chars(14);
         panel.filter.set_max_width_chars(14);
+        let way = Fit::generous();
+        way.set_hexpand(true);
+        way.append(&panel.path_bar);
+        way.append(&panel.other);
         // Without much room the name of the folder matters more than the arrows
         let top = Fit::new(true);
         top.add_css_class("pathline");
-        for part in [
-            panel.back.upcast_ref::<gtk::Widget>(),
-            panel.forward.upcast_ref(),
-            panel.up.upcast_ref(),
-            panel.drive.upcast_ref(),
-            panel.path_bar.upcast_ref(),
-            panel.path_field.upcast_ref(),
-        ] {
+        for part in
+            [panel.back.upcast_ref::<gtk::Widget>(), panel.forward.upcast_ref(), panel.up.upcast_ref(), panel.drive.upcast_ref(), way.upcast_ref(), panel.path_field.upcast_ref()]
+        {
             top.append(part);
         }
         for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref()] {
@@ -245,9 +256,24 @@ impl Panel {
         let tabs = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::External).vscrollbar_policy(gtk::PolicyType::Never).child(&panel.tabs_view).build();
         panel.tabs_bar.bind_property("visible", &tabs, "visible").sync_create().build();
         panel.chips.iter().for_each(|c| panel.chips_bar.append(c));
+        panel.note_bar.append(&Icon::new("gitHistory", 15));
+        // The author and the date stay readable next to a long subject
+        panel.note[0].set_max_width_chars(40);
+        for part in &panel.note {
+            part.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            panel.note_bar.append(part);
+        }
         panel.away.append(&panel.away_text);
         panel.away.append(&panel.connect);
-        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.chips_bar.upcast_ref(), panel.away.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+        for part in [
+            tabs.upcast_ref::<gtk::Widget>(),
+            top.upcast_ref(),
+            panel.chips_bar.upcast_ref(),
+            panel.note_bar.upcast_ref(),
+            panel.away.upcast_ref(),
+            panel.list.upcast_ref(),
+            foot.upcast_ref(),
+        ] {
             panel.root.append(part);
         }
         panel
@@ -312,12 +338,29 @@ impl Panel {
         set("Cursors", last.iter().map(cursor).collect::<Vec<_>>().join("/"));
     }
 
+    /// The path, or in its place the field where one is written.
+    fn show_way(&self, on: bool) {
+        self.path_bar.parent().inspect(|way| way.set_visible(on));
+    }
+
+    /// There is a sentence in place of the list.
+    pub fn is_empty(&self) -> bool {
+        !self.state.borrow().message.is_empty()
+    }
+
     pub fn apply_language(&self, app: &App) {
         self.away_text.set_text(t("Connection interrupted"));
         self.connect.set_label(t("Connect again"));
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
-        for (button, id) in [(&self.back, "goBack"), (&self.forward, "goForward"), (&self.up, "goUp"), (&self.drive, disk), (&self.find, "focusFilter"), (&self.new_tab, "newTab")]
-        {
+        for (button, id) in [
+            (&self.back, "goBack"),
+            (&self.forward, "goForward"),
+            (&self.up, "goUp"),
+            (&self.drive, disk),
+            (&self.other, "sameFolder"),
+            (&self.find, "focusFilter"),
+            (&self.new_tab, "newTab"),
+        ] {
             if let Some(command) = commands::find(id) {
                 set_tip(button, &command.tip(app));
             }
@@ -325,6 +368,11 @@ impl Panel {
         set_tip(&self.star, t("Bookmarks"));
         self.chips.iter().zip(CHIPS).for_each(|(chip, title)| chip.set_label(t(title)));
         self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
+        let mut state = self.state.borrow_mut();
+        if state.results.is_none() && state.folder.error.is_none() && !state.message.is_empty() {
+            state.message = t("This folder is empty.").to_string();
+        }
+        drop(state);
         self.list.queue_draw();
     }
 }
@@ -358,7 +406,10 @@ impl App {
         on(&panel.forward, |a, side| a.go_forward(side));
         on(&panel.up, |a, side| a.go_up(side));
         on(&panel.drive, |a, side| a.show_disks(side));
-        on(&panel.find, |a, side| if a.panel(side).filter.get_visible() { a.close_filter(side) } else { a.open_filter(side, "") });
+        on(&panel.find, |a, side| if a.panel(side).has_filter() { a.close_filter(side) } else { a.open_filter(side, "") });
+        let app = self.clone();
+        // Which panel is active does not matter, and does not change
+        panel.other.connect_clicked(move |_| app.navigate(1 - side, &app.panel(side).path()));
         on(&panel.star, |a, side| a.show_bookmarks(side));
         on(&panel.new_tab, |a, side| a.add_tab(side, None));
 
@@ -369,6 +420,7 @@ impl App {
                 // The name of the folder ends the list of all files inside
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
+                Click::Branch(place) => app.show_repo_menu(side, place),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
                     let entry = |(name, path): (String, PathBuf)| {
@@ -568,7 +620,7 @@ impl App {
             if s.shown.as_ref().is_some_and(|(shown, _)| *shown != path) {
                 s.flat = false;
             }
-            let is_new = s.results || s.shown.as_ref() != Some(&(path.clone(), s.flat));
+            let is_new = s.results.is_some() || s.shown.as_ref() != Some(&(path.clone(), s.flat));
             let last = s.tabs[s.tab].last.take();
             (path, s.flat, is_new, s.load, s.reading.clone(), last)
         };
@@ -605,6 +657,7 @@ impl App {
         let before = panel.state.borrow().folder.clone();
         let own = path.clone();
         let source = place::of(&path);
+        let of_past = source.clone();
         let done = Arc::new(AtomicUsize::new(0));
         if source.as_ref().is_some_and(|p| p.is_media(&path)) {
             self.tell_count(side, load, done.clone());
@@ -643,6 +696,11 @@ impl App {
         panel.set_away(None);
         panel.state.borrow_mut().waiting = false;
         panel.list.set_busy("");
+        if folder.error.is_some()
+            && let Some(now) = of_past.and_then(|p| p.instead(&path))
+        {
+            return self.leave_past(side, now);
+        }
 
         if !shown || !same {
             // The list may have been sorted while the disk was being read
@@ -668,6 +726,7 @@ impl App {
             panel.list.go_to(cursor.name.as_deref(), panel.list.cursor(), None);
         }
         self.show_footer(side);
+        self.find_repo(side);
         if flat {
             panel.state.borrow_mut().monitor = None;
             return;
@@ -695,6 +754,17 @@ impl App {
         if is_new {
             self.save_soon();
         }
+    }
+
+    /// The version is gone, for example after its branch was deleted long ago.
+    fn leave_past(self: &Rc<Self>, side: usize, path: PathBuf) {
+        self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        {
+            let mut state = self.panel(side).state.borrow_mut();
+            let n = state.tab;
+            state.tabs[n].path = path;
+        }
+        self.open(side, Cursor::default());
     }
 
     /// The server of the folder did not come back.
@@ -740,7 +810,7 @@ impl App {
     }
 
     /// Files found by searching, in place of the folder. Going up or refreshing brings the folder back.
-    pub fn show_results(self: &Rc<Self>, side: usize, list: Folder) {
+    pub fn show_results(self: &Rc<Self>, side: usize, list: Folder, name: &'static str) {
         self.cancel_opening(side);
         self.remember_place(side);
         let panel = self.panel(side);
@@ -755,7 +825,7 @@ impl App {
         }
         let order = list.order(sort);
         self.show_folder(side, &path, false, SharedFolder::new(list), order, sort, true);
-        panel.state.borrow_mut().results = true;
+        panel.state.borrow_mut().results = Some(name);
         panel.list.go_to(None, 0, None);
         self.show_head(side);
         self.show_footer(side);
@@ -774,7 +844,7 @@ impl App {
             };
             (s.folder, s.order, s.sort) = (folder, order, sort);
             s.shown = Some((path.to_path_buf(), flat));
-            s.results = false;
+            s.results = None;
         }
         if is_new {
             panel.filter.set_visible(false);
@@ -783,8 +853,9 @@ impl App {
             panel.chips_bar.set_visible(place::of(path).is_some_and(|p| p.is_media(path)));
         }
         if self.comparing.get() {
-            self.compare_now();
+            self.compare_now(false);
         }
+        self.guess_repo(side, path);
         self.show_rows(side);
         self.show_head(side);
     }
@@ -809,8 +880,9 @@ impl App {
         if place::of(&path).is_some() {
             parts.iter_mut().for_each(|p| p.0 = display_name(&p.1));
         }
-        if panel.state.borrow().results {
-            parts.insert(0, (t("Search results").into(), path.clone()));
+        let results = panel.state.borrow().results;
+        if let Some(name) = results {
+            parts.insert(0, (t(name).into(), path.clone()));
         } else if panel.is_flat() {
             parts.insert(0, (t("All Files in Subfolders").into(), path.clone()));
         }
@@ -822,6 +894,17 @@ impl App {
         if let Some(icon) = panel.star.child().and_downcast::<Icon>() {
             icon.set_filled(store::is_bookmark(&path));
         }
+        let note = place::of(&path).and_then(|p| p.note());
+        panel.note_bar.set_visible(note.is_some());
+        if let Some((first, rest)) = note {
+            panel.note[0].set_text(&first);
+            panel.note[1].set_text(&rest);
+            panel.note_bar.set_tooltip_text(Some(&format!("{first}\n{rest}")));
+        }
+        if self.repo_of(side).is_none() {
+            panel.path_bar.set_badge(self.past_badge(side), "");
+            self.show_git_tools();
+        }
         self.show_tabs(side);
         if side == self.active() {
             self.show_place();
@@ -829,7 +912,7 @@ impl App {
     }
 
     /// Rows in order, without those that the filter hides.
-    fn show_rows(self: &Rc<Self>, side: usize) {
+    pub fn show_rows(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let s = panel.state.borrow();
         let text = panel.filter.text();
@@ -852,7 +935,7 @@ impl App {
     fn remember_place(&self, side: usize) {
         let panel = self.panel(side);
         let state = panel.state.borrow();
-        if let Some((path, false)) = state.shown.as_ref().filter(|_| !state.results)
+        if let Some((path, false)) = state.shown.as_ref().filter(|_| state.results.is_none())
             && let Some(known) = self.known.borrow_mut().folders.get_mut(path)
         {
             known.place = panel.list.place();
@@ -936,7 +1019,7 @@ impl App {
             let ready = {
                 let mut s = app.panel(side).state.borrow_mut();
                 s.refresh_waits = false;
-                s.monitor.is_some() && !s.waiting && !s.results
+                s.monitor.is_some() && !s.waiting && s.results.is_none()
             };
             if ready {
                 app.reload(side);
@@ -959,7 +1042,7 @@ impl App {
                 glib::timeout_future(Duration::from_millis(250)).await; // passing quickly through folders starts no counting
             }
             let (counted, stop) = (folder.clone(), cancel.clone());
-            let work = gio::spawn_blocking(move || sizes::count(&counted, asked, &stop));
+            let work = blocking(move || sizes::count(&counted, asked, &stop));
             let finished = Rc::new(Cell::new(false));
             let (done, watcher, stop) = (finished.clone(), app.clone(), cancel.clone());
             glib::timeout_add_local(Duration::from_millis(450), move || {
@@ -1038,7 +1121,9 @@ impl App {
                 tf("Folders: {0}, files: {1} · {2}", &[&folders, &files, &total])
             }
         };
-        panel.status.set_text(&text);
+        let is_fixed = s.folder.place.as_ref().is_some_and(|p| p.refuses(Wish::Write).is_some() && p.refuses(Wish::Delete).is_some());
+        let more = if is_fixed { Some(t("Read only").to_string()) } else { self.git_footer(side) };
+        panel.status.set_text(&(text + &more.map(|more| format!(" · {more}")).unwrap_or_default()));
         if side == self.active() {
             self.show_preview();
         }
@@ -1057,9 +1142,16 @@ impl App {
             if item.has_copy {
                 lines.push(t("Copied and verified").into());
             }
+            if item.compared() == Compared::LineEnds {
+                lines.push(t("The same text with other line ends").into());
+            }
             return lines.join("\n");
         }
         lines.push(format!("{}: {}", t("Permissions"), margib_core::folder::mode_text(item.mode)));
+        let sign = sign_name(item.mark());
+        if !sign.is_empty() {
+            lines.push(format!("Git: {}", t(sign)));
+        }
         if item.is_link
             && disks::is_near(&folder.path)
             && let Ok(target) = std::fs::read_link(folder.path_of(item))
@@ -1247,7 +1339,7 @@ impl App {
 
     pub fn edit_path(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
-        panel.path_bar.set_visible(false);
+        panel.show_way(false);
         panel.path_field.set_visible(true);
         panel.path_field.set_text(&panel.path().to_string_lossy());
         panel.path_field.grab_focus();
@@ -1255,7 +1347,7 @@ impl App {
 
     fn hide_path_field(&self, side: usize) {
         self.panel(side).path_field.set_visible(false);
-        self.panel(side).path_bar.set_visible(true);
+        self.panel(side).show_way(true);
     }
 
     fn end_path_edit(&self, side: usize) {
@@ -1319,30 +1411,71 @@ impl App {
         self.comparing.set(!self.comparing.get());
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
         if !self.comparing.get() {
+            self.contents.borrow().cancel();
             folders.iter().for_each(|f| clear_compared(f));
             self.toast(t("Comparison off."));
         } else if folders[0].path == folders[1].path {
             self.comparing.set(false);
             self.toast(t("Both panels show the same folder."));
         } else {
-            let d = compare(&folders[0], &folders[1]);
-            let mut found = match d.folders {
-                0 if d.is_none() => t("Both panels hold the same files.").to_string(),
-                _ if d.is_none() => t("In what was checked there are no differences.").to_string(),
-                _ => tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different]),
-            };
-            if d.folders > 0 {
-                found = format!("{found}\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
-            }
-            self.toast(&found);
+            self.compare_now(true);
         }
         (0..2).for_each(|side| self.panel(side).list.refresh());
     }
 
-    fn compare_now(&self) {
+    /// Dates and sizes at once, and contents in the background where a version of the past has no dates of its own.
+    fn compare_now(self: &Rc<Self>, tells: bool) {
+        self.contents.borrow().cancel();
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
-        compare(&folders[0], &folders[1]);
+        let mut found = compare(&folders[0], &folders[1]);
         (0..2).for_each(|side| self.panel(side).list.refresh());
+        if found.open.is_empty() {
+            if tells {
+                self.tell_differences(&found, 0);
+            }
+            return;
+        }
+        let cancel = Cancel::default();
+        self.contents.replace(cancel.clone());
+        let (app, open) = (self.clone(), std::mem::take(&mut found.open));
+        spawn(async move {
+            let (own, pairs, stop) = (folders.clone(), open.clone(), cancel.clone());
+            let likeness = background(move || compare_contents(&own[0], &own[1], &pairs, &stop)).await;
+            if cancel.is_set() {
+                return;
+            }
+            let mut line_ends = 0;
+            for ((a, b), like) in open.into_iter().zip(likeness) {
+                let state = match like {
+                    Likeness::Same => continue,
+                    Likeness::LineEnds => Compared::LineEnds,
+                    Likeness::Different => Compared::Different,
+                };
+                found.different += usize::from(like == Likeness::Different);
+                line_ends += usize::from(like == Likeness::LineEnds);
+                folders[0].items[a as usize].set_compared(state);
+                folders[1].items[b as usize].set_compared(state);
+            }
+            (0..2).for_each(|side| app.panel(side).list.refresh());
+            if tells {
+                app.tell_differences(&found, line_ends);
+            }
+        });
+    }
+
+    fn tell_differences(self: &Rc<Self>, d: &Differences, line_ends: usize) {
+        let mut text = match d.folders {
+            0 if d.is_none() => t("Both panels hold the same files.").to_string(),
+            _ if d.is_none() => t("In what was checked there are no differences.").to_string(),
+            _ => tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different]),
+        };
+        if d.folders > 0 {
+            text += &format!("\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
+        }
+        if line_ends > 0 {
+            text += &format!("\n{}", tf("Same text with other line ends: {0}", &[&line_ends]));
+        }
+        self.toast(&text);
     }
 
     // ── Bookmarks and disks ──

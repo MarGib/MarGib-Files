@@ -2,7 +2,7 @@
 
 use super::pictures::{self, Pdf};
 use super::player::clock;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::{App, frames, label, memory};
 use gtk::prelude::*;
 use gtk::{gdk, gdk_pixbuf, gio, glib};
@@ -99,7 +99,7 @@ impl App {
                 return;
             }
             let own = path.clone();
-            let on_server = !is_far && !gio::spawn_blocking(move || is_near(&own)).await.unwrap_or(true);
+            let on_server = !is_far && !blocking(move || is_near(&own)).await.unwrap_or(true);
             if on_server {
                 // Servers are asked only about the file where the cursor rests
                 glib::timeout_future(Duration::from_millis(240)).await;
@@ -109,7 +109,7 @@ impl App {
             }
             if !is_far {
                 let own = path.clone();
-                [facts[2], facts[4]] = gio::spawn_blocking(move || look_into(&own)).await.unwrap_or_default();
+                [facts[2], facts[4]] = blocking(move || look_into(&own)).await.unwrap_or_default();
                 if app.preview.load.get() != load {
                     return;
                 }
@@ -179,11 +179,11 @@ struct Found {
 async fn read(path: &Path) -> Found {
     let own: PathBuf = path.into();
     if kind_of(path) == Kind::Video {
-        let look = gio::spawn_blocking(move || is_near(&own).then(|| frames::look(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten();
+        let look = blocking(move || is_near(&own).then(|| frames::look(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten();
         return look.map_or(Found::default(), |l| Found { picture: Some(l.picture), size: l.size, length: l.length, ..Found::default() });
     }
     let (picture, text) = match kind_of(path) {
-        Kind::Img => (gio::spawn_blocking(move || pictures::load(&own, LARGEST_PICTURE)).await.ok().flatten().map(|p| p.0), None),
+        Kind::Img => (blocking(move || pictures::load(&own, LARGEST_PICTURE)).await.ok().flatten().map(|p| p.0), None),
         Kind::Pdf => match Pdf::open(own).await {
             Some(pdf) => (pdf.draw(0, LARGEST_PICTURE).await, None),
             None => (None, None),
@@ -192,9 +192,9 @@ async fn read(path: &Path) -> Found {
         _ => {
             if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("rtf")) {
                 let read = move || std::fs::read(&own).ok().and_then(|bytes| Rtf::read(&bytes));
-                (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()))
+                (None, blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()))
             } else {
-                let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
+                let file = blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
                 (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))
             }
         }

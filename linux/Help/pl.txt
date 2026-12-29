@@ -89,6 +89,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 ^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
 ^moveToOther: | Przenosi je tam.
 ^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Plikach.
+^copyImage: | Zapamiętuje tylko to, co widać na zdjęciu, bez nazwy i danych aparatu, dla programów, które nie przyjmują plików.
 ^cut: | Zapamiętuje pliki do przeniesienia.
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
 ^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
@@ -125,6 +126,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty. Film pokazuje jedną ze swoich klatek.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
 - `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
+- `Ctrl+C` kopiuje oglądane zdjęcie jako plik. Pod prawym przyciskiem myszy jest też [Copy Image].
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -159,7 +161,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy lub zwykły tekst
 - **Szukanie** może rozróżniać wielkie i małe litery, brać całe słowa i wyrażenia regularne, ograniczyć się do zaznaczonych wierszy i pokazać wszystkie miejsca na liście. Zaznacz słowo, aby zobaczyć, ile razy występuje.
 - [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `Ctrl+Z` cofa każdy krok.
-- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
+- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przyciski po prawej włączają numery wierszy, kolory, zawijanie i znaki odstępów. [Statistics] jest w menu [Tidy Up].
 - Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
 
 == Zdjęcia i chmura
@@ -253,6 +255,45 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - Edytor zapisuje od razu na serwerze. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na tym komputerze, a aplikacja proponuje je wysłać ponownie, także po ponownym uruchomieniu.
 - Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
+# git Git
+Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na przykład `main ●5 ↑2`: 5 zmienionych plików i 2 zatwierdzenia do wysłania. `↓` oznacza zatwierdzenia do pobrania. Kliknij, aby sprawdzić serwer, pobrać, wysłać lub zmienić gałąź.
+| `M` `N` `R` | Plik zmieniony, nowy lub ze zmienioną nazwą. `•` oznacza folder ze zmianami w środku.
+| `!` | Konflikt: Git nie umiał połączyć dwóch wersji. Okno Git pokazuje obie, a Ty wybierasz, co zostaje.
+^gitWindow: | Pokazuje zmiany, zatwierdza te, które zaznaczysz, i przechowuje historię oraz gałęzie. `Ctrl+Enter` zatwierdza.
+^gitDiff: | Pokazuje zaznaczony plik w obecnej postaci obok wersji z ostatniego zatwierdzenia.
+^gitHistory: | Wymienia zatwierdzenia, które dotyczyły zaznaczonego pliku lub folderu.
+^gitPast: | Pokazuje folder takim, jaki był w starszej wersji. Można go przeglądać, przeszukiwać i kopiować z niego. Na dysku nic się nie zmienia.
+^gitChanged: | Pokazuje w panelu tylko zmienione pliki.
+^gitFetch: | Pyta serwer, czy jest coś nowego. Nie zmienia Twoich plików.
+^gitPull: | Pobiera nowe zatwierdzenia z serwera.
+^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
+^gitLink: | Kopiuje adres pliku na GitHubie, aby komuś go wysłać.
+^gitRestore: | Wraca do wersji z ostatniego zatwierdzenia. Obecna trafia do Kosza.
+^gitClone: | Pobiera repozytorium spod podanego adresu albo zakłada nowe w bieżącym folderze.
+^gitProject: | Dodaje repozytorium do paska bocznego, z liczbą zmienionych plików i zatwierdzeń do wysłania.
+- **Okno Git** ma po lewej gałęzie i etykiety, w środku historię narysowaną jako wykres, a po prawej wybrane zatwierdzenie. Kliknij prawym przyciskiem gałąź, zatwierdzenie lub plik, aby zobaczyć, co można z nim zrobić.
+- [Put Aside for Later…] odkłada zmiany (w Gicie: `stash`) i przywraca pliki do ostatniego zatwierdzenia. Zmiany czekają po lewej w [Put Aside|git] (Ctrl+3), a [Bring Back] je zwraca. Zmiana gałęzi proponuje to samo, gdy przeszkadzają jej pliki.
+- Pliki, które mogą zawierać hasła lub klucze, oraz bardzo duże nie są zaznaczone i mówią dlaczego. [Ignore] dopisuje taki plik do `.gitignore`. Prawy przycisk na pliku pozwala ignorować wszystkie z tą samą końcówką.
+- Gdy plik ma zmiany w kilku miejscach, każdy fragment ma w porównaniu pole wyboru. Zatwierdzone zostaną tylko zaznaczone, a plik na dysku się nie zmienia. [Correct the last commit] zmienia jego opis i dodaje zaznaczone pliki, dopóki nie ma go na serwerze.
+- Okno Git zapisuje stan sprzed każdej operacji. `Ctrl+Z` albo [Undo] na dole okna cofa ostatnią z nich, także po ponownym uruchomieniu, dopóki nie ma jej na serwerze. Twoje pliki nie przepadają. Programy, które pokazują wszystko w repozytorium, pokażą jeden wpis więcej, `refs/margib/undo`; nigdy nie jest wysyłany.
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
+- **Wiersz poleceń Git** jest na dole okna Git (`Ctrl+L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, program pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.
+| `Ctrl+1` `Ctrl+2` | Zmiany albo historia
+| `Ctrl+F` `Ctrl+Shift+F` | Szuka w historii albo wśród gałęzi
+| `F6` | Przechodzi do następnej części okna
+- [Side by Side] porównuje dowolne dwa zatwierdzenia, gałęzie lub etykiety albo jedno z nich z plikami na dysku. Jednakowe wiersze są zwinięte.
+| `Enter` `Shift+Enter` | Następna lub poprzednia różnica
+| `Space` | Rozwija wiersze pod kursorem
+- [Who Changed the Lines] w podglądzie pokazuje przy każdym wierszu, kto i kiedy zmienił go ostatnio. Kliknij, aby zobaczyć zatwierdzenie.
+- [Only files kept in Git] w oknie szukania pomija to, co Git ignoruje. Pole szukania w historii umie też znaleźć tekst w plikach wybranej wersji.
+- Zatwierdzenie zostaje na Twoim komputerze, dopóki go nie wyślesz. Pliki, w których może być hasło lub klucz, nie są zaznaczone.
+- Niektóre repozytoria uruchamiają własne programy. Aplikacja najpierw o nie pyta: [Do you trust this repository?] Zaufanie możesz cofnąć w ustawieniach.
+- Gdy brakuje Gita, przy ścieżce widać [Install Git]. Jedno kliknięcie go instaluje.
+- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Log In with the Browser].
+- Z kluczem SSH adres repozytorium zaczyna się od `git@github.com:`. Aby go zmienić, wpisz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
+> Przełączniki w {settings:}: [Show Git in folders] oraz [Files that Git ignores are pale].
+
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.
 ^terminalHere: | Otwiera Terminal w bieżącym folderze.
@@ -292,7 +333,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Dodaj kodeki poleceniem, które pokazuje odtwarzacz, albo użyj przycisku, który otwiera film w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz, i z serwerami Twoich repozytoriów Git.
 
 # about Autor i licencja
 @about

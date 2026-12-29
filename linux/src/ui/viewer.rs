@@ -1,14 +1,15 @@
 //! Shows a file large without opening its program: pictures, PDF, text, and what fills a folder.
 
 use super::editor::{Editor, LARGEST};
+use super::menu::{self, Choice, Entry};
 use super::phone::look::is_fetched;
 use super::pictures::{self, Pdf};
 use super::player::Player;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::table::{Column, Table};
 use super::{App, dialogs, icons, label, memory};
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib, graphene};
+use gtk::{gdk, glib, graphene};
 use margib_core::Cancel;
 use margib_core::documents::{self, Align, Look, Rtf};
 use margib_core::folder::kind_of;
@@ -39,11 +40,16 @@ pub struct Viewer {
     info: gtk::Label,
     /// How many times it was asked what the file is; only the last answer counts
     described: Cell<u32>,
+    /// What the line below said before a short message took its place
+    before: RefCell<Option<glib::GString>>,
+    is_picture: Cell<bool>,
     editor: OnceCell<Rc<Editor>>,
     player: OnceCell<Rc<Player>>,
     bar: gtk::Box,
     closed: Cancel,
     may_close: Cell<bool>,
+    /// Where to go in the text when it is there: the line, the signs before the place, its length
+    place: Cell<Option<(u32, usize, usize)>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Default)]
@@ -81,6 +87,15 @@ impl App {
         let old: Vec<_> = self.viewers.borrow().iter().filter(|v| !v.editor.get().is_some_and(|e| e.is_editing())).cloned().collect();
         old.iter().for_each(|v| v.window.close());
         Viewer::open(self, path, edit, from);
+    }
+
+    /// Shows a text at a line, with a place in it marked: the line, how many signs are before the place, its length.
+    pub fn view_at(self: &Rc<Self>, path: &Path, place: Option<(u32, usize, usize)>) {
+        self.view_file(path, false);
+        if let Some(viewer) = self.viewers.borrow().iter().find(|v| v.path == path) {
+            viewer.place.set(place);
+            viewer.go_to_place();
+        }
     }
 
     /// Space, F3 and F4 on the list.
@@ -142,11 +157,14 @@ impl Viewer {
             body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
             info: label("", "status"),
             described: Cell::new(0),
+            before: RefCell::default(),
+            is_picture: Cell::default(),
             editor: OnceCell::new(),
             player: OnceCell::new(),
             bar: gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build(),
             closed: Cancel::default(),
             may_close: Cell::new(false),
+            place: Cell::default(),
         });
         viewer.content.append(&viewer.body);
         viewer.fill_bar();
@@ -266,13 +284,51 @@ impl Viewer {
             use std::os::unix::fs::MetadataExt;
             let size = if file.is_dir() { String::new() } else { size_text(file.len() as i64) };
             let parts = [size, more, date_text_long(file.mtime())];
+            own.before.take();
             own.info.set_text(&parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("   •   "));
         });
     }
 
+    /// A short message in the line below the picture.
+    fn say(self: &Rc<Self>, text: &str) {
+        self.before.borrow_mut().get_or_insert_with(|| self.info.text());
+        self.info.set_text(text);
+        let (own, text) = (Rc::downgrade(self), text.to_string());
+        glib::timeout_add_local_once(Duration::from_secs(3), move || {
+            if let Some(own) = own.upgrade().filter(|v| v.info.text() == text)
+                && let Some(before) = own.before.take()
+            {
+                own.info.set_text(&before);
+            }
+        });
+    }
+
+    fn copy_image(self: &Rc<Self>) {
+        let own = self.clone();
+        spawn(async move { own.say(&own.app.put_image(&own.path).await) });
+    }
+
+    /// The file itself. One that was fetched from a phone or from the past lies here only for a moment, so there it is the picture.
+    fn copy(self: &Rc<Self>) {
+        if is_fetched(&self.path) {
+            return self.copy_image();
+        }
+        self.say(&self.app.put_file(&self.path));
+    }
+
+    fn show_menu(self: &Rc<Self>, picture: &gtk::Picture, at: (f64, f64)) {
+        let entry = |title: &'static str, keys, act: Act| {
+            let own = self.clone();
+            Entry::Choice(Choice { symbol: "copy", keys, ..Choice::new(t(title), || false, move || act(&own)) })
+        };
+        let image = entry("Copy Image", "", Viewer::copy_image);
+        let list = if is_fetched(&self.path) { vec![image] } else { vec![entry("Copy", "Ctrl+C", Viewer::copy), image] };
+        menu::popup(&self.app, picture, Some(at), list);
+    }
+
     fn watch(self: &Rc<Self>) {
         let own = Rc::downgrade(self);
-        self.keys.connect_key_pressed(move |_, key, code, state| {
+        super::keys::listen(&self.keys, move |key, code, state| {
             let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
             let key = super::commands::plain_key(key, code);
             let editor = viewer.editor.get();
@@ -282,6 +338,11 @@ impl Viewer {
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
             if key == gdk::Key::F4 && plain && has_look(&viewer.path) && !is_fetched(&viewer.path) && editor.is_none() {
                 spawn(async move { viewer.show_file(true).await });
+                return glib::Propagation::Stop;
+            }
+            let is_copy = key == gdk::Key::c && state.contains(gdk::ModifierType::CONTROL_MASK) && !state.intersects(gdk::ModifierType::ALT_MASK | gdk::ModifierType::SHIFT_MASK);
+            if is_copy && viewer.is_picture.get() {
+                viewer.copy();
                 return glib::Propagation::Stop;
             }
             if let Some(forward) = viewer.turn_of(key, state) {
@@ -363,14 +424,24 @@ impl Viewer {
     }
 
     async fn show_file(self: &Rc<Self>, edit: bool) {
+        self.is_picture.set(false);
         let kind = kind_of(&self.path);
         if kind == Kind::Img && !edit {
             let (path, largest) = (self.path.clone(), self.app.screen().width() * self.window.scale_factor());
-            let picture = gio::spawn_blocking(move || pictures::load(&path, largest)).await.ok().flatten();
+            let picture = blocking(move || pictures::load(&path, largest)).await.ok().flatten();
             if let Some((texture, width, height)) = picture {
                 self.describe(&format!("{width} × {height}"));
                 self.arrows.set(Arrows::All);
                 let picture = gtk::Picture::builder().paintable(&texture).content_fit(gtk::ContentFit::ScaleDown).css_classes(["picture"]).build();
+                self.is_picture.set(true);
+                let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+                let (own, shown) = (Rc::downgrade(self), picture.downgrade());
+                click.connect_pressed(move |_, _, x, y| {
+                    if let (Some(viewer), Some(picture)) = (own.upgrade(), shown.upgrade()) {
+                        viewer.show_menu(&picture, (x, y));
+                    }
+                });
+                picture.add_controller(click);
                 return self.set_body(&picture);
             }
         }
@@ -395,7 +466,7 @@ impl Viewer {
             return;
         }
         let path = self.path.clone();
-        let Ok(read) = gio::spawn_blocking(move || textfile::read(&path, LARGEST, None)).await else { return };
+        let Ok(read) = blocking(move || textfile::read(&path, LARGEST, None)).await else { return };
         if self.closed.is_set() {
             return;
         }
@@ -411,6 +482,7 @@ impl Viewer {
                     editor.set_editing(true);
                 }
                 let _ = self.editor.set(editor);
+                self.go_to_place();
                 // The editor has a button for that of its own
                 if has_look(&self.path)
                     && let Some(button) = self.info.next_sibling()
@@ -424,20 +496,30 @@ impl Viewer {
         }
     }
 
+    /// As soon as the text is there.
+    fn go_to_place(&self) {
+        if let Some(editor) = self.editor.get()
+            && let Some((line, column, length)) = self.place.take()
+        {
+            editor.show_found(line, column, length);
+        }
+    }
+
     /// A table of values as a table, and RTF with its look. Editing shows what is really in the file.
     async fn show_document(self: &Rc<Self>) -> bool {
         const LARGEST: u64 = 10 << 20;
         let (path, is_rtf) = (self.path.clone(), ending(&self.path) == "rtf");
         if is_rtf {
             let read = move || std::fs::read(&path).ok().and_then(|bytes| Rtf::read(&bytes));
-            let Some(document) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
+            let Some(document) = blocking(read).await.ok().flatten() else { return false };
             let page = paper(&document);
+            super::set_name(&page, &display_name(&self.path));
             self.set_body(&gtk::ScrolledWindow::builder().child(&page).build());
             page.grab_focus();
             return true;
         }
         let read = move || textfile::read(&path, LARGEST, None).ok().map(|f| (documents::table(&f.text), f.is_cut));
-        let Some((mut rows, is_cut)) = gio::spawn_blocking(read).await.ok().flatten().filter(|t| t.0.len() > 1) else { return false };
+        let Some((mut rows, is_cut)) = blocking(read).await.ok().flatten().filter(|t| t.0.len() > 1) else { return false };
         let width = rows.iter().map(Vec::len).max().unwrap_or(0).min(MOST_COLUMNS);
         let head = rows.remove(0);
         let mut columns: Vec<_> = (0..width)
@@ -457,7 +539,7 @@ impl Viewer {
             last.width = 0;
         }
         self.describe(&if is_cut { tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]) } else { format!("{} × {}", grouped(rows.len() as i64), width) });
-        let table = Table::new(&columns, false);
+        let table = Table::new(&display_name(&self.path), &columns, false);
         table.set(rows);
         self.set_body(&table.root);
         table.focus();
@@ -486,10 +568,11 @@ impl Viewer {
             .bottom_margin(12)
             .css_classes(["code"])
             .build();
+        super::set_name(&text, &display_name(&self.path));
         self.set_body(&gtk::ScrolledWindow::builder().child(&text).build());
         let count = Arc::new(Mutex::new(Contents::default()));
         let (path, own, stop) = (self.path.clone(), count.clone(), self.closed.clone());
-        let work = gio::spawn_blocking(move || Contents::count(&own, &path, &stop));
+        let work = blocking(move || Contents::count(&own, &path, &stop));
         let done = Rc::new(Cell::new(false));
         let show = {
             let (text, count, done) = (text.clone(), count.clone(), done.clone());

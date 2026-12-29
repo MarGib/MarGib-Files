@@ -1,10 +1,11 @@
 //! ZIP archives: packing, looking inside, unpacking.
 
+use crate::codepage::CodePage;
 use crate::disks::space;
 use crate::files::write_whole;
 use crate::folder::{open_dir, with_path};
 use crate::names::{exists, free_path, size_text, sort_key};
-use crate::text::tf;
+use crate::text::{language, system_language, tf};
 use crate::{Cancel, Error, Result, fail, links, sizes};
 use gtk::glib;
 use rustix::fs::FileType;
@@ -231,6 +232,43 @@ impl Unpacked {
 
 pub struct Archive {
     zip: ZipArchive<BufReader<File>>,
+    names: Vec<String>,
+}
+
+/// The names of all entries. Those without the mark of Unicode are read in one code page for the whole archive.
+fn names_of(zip: &ZipArchive<BufReader<File>>) -> Vec<String> {
+    let entries: Vec<_> = (0..zip.len()).map(|i| zip.by_index_data(i).ok()).collect();
+    let mut names = Vec::with_capacity(entries.len());
+    let mut old = Vec::new();
+    for entry in &entries {
+        let Some(entry) = entry else {
+            names.push(String::new());
+            continue;
+        };
+        let raw = entry.name_raw();
+        let name = entry.name().map_or_else(|_| String::from_utf8_lossy(raw).into_owned(), |n| n.into_owned());
+        // Many programs write Unicode and forget to mark it
+        names.push(match std::str::from_utf8(raw) {
+            _ if raw.is_ascii() || !CodePage::is_last(&name, raw) => name,
+            Ok(unicode) => unicode.into(),
+            Err(_) => {
+                old.push((names.len(), raw));
+                name
+            }
+        });
+    }
+    if !old.is_empty() {
+        let raw: Vec<_> = old.iter().map(|o| o.1).collect();
+        let page = CodePage::of(&raw, &[system_language(), language()]);
+        old.iter().for_each(|(at, raw)| names[*at] = page.read(raw));
+    }
+    // Some programs for Windows write their own separator
+    for (name, entry) in names.iter_mut().zip(&entries) {
+        if name.contains('\\') && entry.as_ref().is_some_and(|e| e.system() != System::Unix) {
+            *name = name.replace('\\', "/");
+        }
+    }
+    names
 }
 
 /// The path below the folder of unpacking, or None for one that leads out of it, a known trick of harmful archives.
@@ -265,17 +303,10 @@ impl Archive {
     pub fn open(path: &Path) -> Result<Self> {
         let file = File::open(path)?;
         match ZipArchive::new(BufReader::with_capacity(CHUNK, file)) {
-            Ok(zip) => Ok(Archive { zip }),
+            Ok(zip) => Ok(Archive { names: names_of(&zip), zip }),
             Err(ZipError::Io(e)) if e.raw_os_error().is_some() => Err(e.into()),
             Err(_) => fail("This is not a ZIP archive."),
         }
-    }
-
-    fn name(&self, index: usize) -> String {
-        let Ok(entry) = self.zip.by_index_data(index) else { return String::new() };
-        let name = entry.name().map_or_else(|_| String::from_utf8_lossy(entry.name_raw()).into_owned(), |n| n.into_owned());
-        // Some programs for Windows write their own separator
-        if entry.system() == System::Unix { name } else { name.replace('\\', "/") }
     }
 
     /// Everything inside, in the order of names.
@@ -283,7 +314,7 @@ impl Archive {
         let mut list: Vec<(Vec<u8>, Entry)> = (0..self.zip.len())
             .filter_map(|index| {
                 let e = self.zip.by_index_data(index).ok()?;
-                let name = self.name(index);
+                let name = self.names[index].clone();
                 let mut key = Vec::new();
                 sort_key(&name, &mut key);
                 let is_folder = name.ends_with('/');
@@ -310,7 +341,7 @@ impl Archive {
         let mut buffer = vec![0; CHUNK];
         for index in chosen {
             cancel.check()?;
-            let name = self.name(index);
+            let name = self.names[index].clone();
             let Some(inside) = safe_path(&name) else {
                 done.skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&name]));
                 continue;

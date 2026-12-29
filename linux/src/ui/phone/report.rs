@@ -65,7 +65,7 @@ pub fn show(parent: &gtk::Window, outcome: &Arc<Outcome>, only_failed: bool) {
     let (window, content) = frame(parent, t("Report"), 860);
     window.set_resizable(true);
     window.set_default_height(480);
-    let table = Table::new(&[column(t("Name"), 0), number(t("Size"), 90), column(t("Result"), 210), column(t("Details"), 300)], false);
+    let table = Table::new(t("Report"), &[column(t("Name"), 0), number(t("Size"), 90), column(t("Result"), 210), column(t("Details"), 300)], false);
     let all = Rc::new(lines(outcome));
     let kinds: Vec<usize> = (0..KINDS.len()).filter(|k| all.iter().any(|l| l.kind == *k)).collect();
     let titles: Vec<&str> = std::iter::once(t("All files")).chain(kinds.iter().map(|k| t(KINDS[*k]))).collect();

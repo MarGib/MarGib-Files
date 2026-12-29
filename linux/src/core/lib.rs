@@ -2,6 +2,7 @@
 
 pub mod archive;
 pub mod checksums;
+pub mod codepage;
 pub mod connection;
 pub mod crypt;
 pub mod diff;
@@ -10,6 +11,7 @@ pub mod documents;
 pub mod export;
 pub mod files;
 pub mod folder;
+pub mod git;
 pub mod history;
 pub mod lines;
 pub mod links;
@@ -20,6 +22,7 @@ pub mod parts;
 pub mod phone;
 pub mod place;
 pub mod positions;
+pub mod projects;
 pub mod rename;
 pub mod search;
 pub mod signature;
