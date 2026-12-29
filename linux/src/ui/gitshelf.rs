@@ -6,10 +6,10 @@ use super::diff::DiffPane;
 use super::files::{File, Files};
 use super::git::{Desk, Repo};
 use super::gitwindow::{GitWindow, Page};
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::tools::button;
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib, pango};
+use gtk::{gdk, glib, pango};
 use margib_core::Cancel;
 use margib_core::git::Repository;
 use margib_core::git::shelf::{Shelved, Unshelved};
@@ -186,7 +186,7 @@ impl Shelf {
         let Some(repository) = self.app.repository(&self.repo) else { return };
         let (own, number) = (self.clone(), self.show_number.get());
         spawn(async move {
-            let Ok(files) = gio::spawn_blocking(move || repository.files_of_shelved(&entry)).await else { return };
+            let Ok(files) = blocking(move || repository.files_of_shelved(&entry)).await else { return };
             if own.show_number.get() != number {
                 return;
             }
@@ -202,7 +202,7 @@ impl Shelf {
         let (own, number) = (self.clone(), self.diff_number.get());
         spawn(async move {
             let asked = change.clone();
-            let Ok(result) = gio::spawn_blocking(move || repository.diff_of_shelved(&entry, &asked)).await else { return };
+            let Ok(result) = blocking(move || repository.diff_of_shelved(&entry, &asked)).await else { return };
             if own.diff_number.get() == number {
                 match result {
                     Ok(diff) => own.diff.show(&change, &diff, false),

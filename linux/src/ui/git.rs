@@ -7,7 +7,7 @@ use super::dialogs::{self, Answer};
 use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::tools::{button, field};
 use super::versions::{Asked, End, Versions};
 use super::{App, label};
@@ -299,7 +299,7 @@ impl App {
                 let place = git::find(&path)?;
                 Some((place.relative(&path)?, place.glance(), place))
             };
-            let found = gio::spawn_blocking(look).await.ok().flatten();
+            let found = blocking(look).await.ok().flatten();
             if app.panel(side).git.number.get() != number {
                 return;
             }
@@ -429,7 +429,7 @@ impl App {
         let is_slow = repo.slow_since.get().is_some_and(|time| time.elapsed() < SLOW);
         let look =
             move || (repository.place.glance(), if is_slow { repository.status_of(&folder) } else { repository.status(&folder) }, repository.refs(), repository.place.unfinished());
-        let Ok((glance, status, refs, unfinished)) = gio::spawn_blocking(look).await else { return };
+        let Ok((glance, status, refs, unfinished)) = blocking(look).await else { return };
         repo.glance.replace(glance);
         repo.unfinished.set(unfinished);
         repo.guard.set(match &status {
@@ -471,7 +471,7 @@ impl App {
         let (app, inside, number) = (self.clone(), link.inside.borrow().clone(), link.number.get());
         spawn(async move {
             let ask = move || repository.ignored(&inside, folder.items.iter().filter(|i| !i.is_parent).map(|i| folder.raw_name(i).to_os_string()));
-            let Ok(Ok(names)) = gio::spawn_blocking(ask).await else { return };
+            let Ok(Ok(names)) = blocking(ask).await else { return };
             let link = &app.panel(side).git;
             if link.number.get() == number && *link.ignored.borrow() != names {
                 link.ignored.replace(names);
@@ -564,7 +564,7 @@ impl App {
             let is_over = Rc::new(Cell::new(false));
             let number = note.map(|note| self.show_work(desk, note, &cancel, &is_over));
             let (run, own, stop) = (run.clone(), repository.clone(), cancel.clone());
-            let result = gio::spawn_blocking(move || run(&own, &stop)).await;
+            let result = blocking(move || run(&own, &stop)).await;
             is_over.set(true);
             if let Some(number) = number {
                 self.hide_work(desk, number);

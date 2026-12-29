@@ -7,7 +7,7 @@ use super::gitrows::{CommitRow, Content, Hit, Line, Mark, Rows, Sort, words};
 use super::gitside::Place;
 use super::gitwindow::{GitWindow, Page};
 use super::menu::{self, Choice, Entry};
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::tools::button;
 use super::versions::{Asked, End};
 use super::{App, dialogs, icon_button, label, set_tip};
@@ -614,7 +614,7 @@ impl History {
                 let page = log.next(count)?;
                 Ok::<_, Problem>((page, log))
             };
-            let Ok(answer) = gio::spawn_blocking(read).await else { return };
+            let Ok(answer) = blocking(read).await else { return };
             if history.number.get() != number {
                 return;
             }
@@ -840,7 +840,7 @@ impl History {
             }
             let own = commit.clone();
             let ask = move || (repository.message(&own), repository.files_of(&own), repository.is_sent(&own.id));
-            let Ok((message, files, is_sent)) = gio::spawn_blocking(ask).await else { return };
+            let Ok((message, files, is_sent)) = blocking(ask).await else { return };
             if history.show_number.get() != number {
                 return;
             }
@@ -885,7 +885,7 @@ impl History {
         let (history, number) = (self.clone(), self.diff_number.get());
         spawn(async move {
             let asked = change.clone();
-            let Ok(result) = gio::spawn_blocking(move || repository.diff_in(&commit, &asked)).await else { return };
+            let Ok(result) = blocking(move || repository.diff_in(&commit, &asked)).await else { return };
             if history.diff_number.get() == number {
                 match result {
                     Ok(diff) => history.diff.show(&change, &diff, false),
@@ -1290,7 +1290,7 @@ fn about_row(commit: &Commit, marks: &[Mark]) -> String {
 /// As long as people write it.
 async fn write_file(owner: &Rc<GitWindow>, title: &str, path: PathBuf, bytes: Vec<u8>) {
     let to = path.clone();
-    match gio::spawn_blocking(move || std::fs::write(to, bytes)).await {
+    match blocking(move || std::fs::write(to, bytes)).await {
         Ok(Ok(())) => owner.say(&tf("Saved: {0}", &[&path.file_name().unwrap_or_default().to_string_lossy()])),
         Ok(Err(e)) => dialogs::info(&owner.window, title, &e.to_string()),
         Err(_) => {}

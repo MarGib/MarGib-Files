@@ -1,7 +1,7 @@
 //! Windows that compare: two folders, two texts, and files with the same content.
 
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::table::{Table, column, number};
 use super::tools::{bottom, button, cancel_button, close_button, wide_frame};
 use super::{App, dialogs, label};
@@ -84,7 +84,7 @@ impl App {
             spawn(async move {
                 let own = cancel.clone();
                 let run = move || twins::differences(&l, &r, hidden, Some(Instant::now() + LONGEST_CHECK), &own);
-                let found = gtk::gio::spawn_blocking(run).await.ok().and_then(Result::ok);
+                let found = blocking(run).await.ok().and_then(Result::ok);
                 app.checking.quiet.take();
                 let Some(found) = found.filter(|_| !cancel.is_set() && !app.checking.is_shown.get() && app.window.is_active()) else { return };
                 let now = keys(&found.list);

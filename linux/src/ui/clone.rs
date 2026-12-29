@@ -2,11 +2,11 @@
 
 use super::git::{Desk, Way, counter, tell};
 use super::projects::short_problem;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::tools::{bottom, button, cancel_button, field};
 use super::{App, dialogs, label};
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gio, glib};
 use margib_core::Cancel;
 use margib_core::git::address::Address;
 use margib_core::git::clone::{self, Refusal};
@@ -151,7 +151,7 @@ impl App {
         let look = folder.clone();
         let Some(open) = self.repository_at() else { return };
         let wants = move || git::find(&look).map(open).filter(Repository::wants_submodules);
-        if let Some(repository) = gio::spawn_blocking(wants).await.ok().flatten() {
+        if let Some(repository) = blocking(wants).await.ok().flatten() {
             self.offer_submodules(side, repository).await;
         }
     }
@@ -182,7 +182,7 @@ impl App {
     async fn git_work(self: &Rc<Self>, note: &str, run: impl FnOnce(&Cancel, &mut dyn FnMut(Progress)) -> git::Result<()> + Send + 'static) -> git::Result<()> {
         let (cancel, is_over) = (Cancel::default(), Rc::new(Cell::new(false)));
         let number = self.show_work(&Desk::Main, note, &cancel, &is_over);
-        let result = gio::spawn_blocking(move || run(&cancel, &mut counter(&cancel))).await;
+        let result = blocking(move || run(&cancel, &mut counter(&cancel))).await;
         is_over.set(true);
         self.hide_work(&Desk::Main, number);
         result.unwrap_or(Err(Problem::Cancelled))
@@ -209,7 +209,7 @@ impl App {
         spawn(async move {
             let title = t("New Repository");
             let to = folder.clone();
-            match gio::spawn_blocking(move || clone::create(git, &to)).await {
+            match blocking(move || clone::create(git, &to)).await {
                 Ok(Ok(())) => {
                     app.navigate(side, &folder);
                     app.toast(t("The repository is ready. Your first commit begins its history."));

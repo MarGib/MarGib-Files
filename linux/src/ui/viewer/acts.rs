@@ -3,9 +3,8 @@
 use super::super::actions;
 use super::super::menu::{self, Choice, Entry};
 use super::super::panel::Cursor;
-use super::super::style::rgba;
+use super::super::style::{blocking, rgba};
 use super::*;
-use gtk::gio;
 use margib_core::album;
 use margib_core::history::{self, Direction};
 use margib_core::names::{name_problem, split_name};
@@ -294,7 +293,7 @@ impl Viewer {
                 player.close();
             }
             let note = format!("{}: {what}", t(if has_trash { "Move to Trash" } else { "Delete" }));
-            let (number, errors) = gio::spawn_blocking(move || actions::remove(note, paths, !has_trash)).await.unwrap_or_default();
+            let (number, errors) = blocking(move || actions::remove(note, paths, !has_trash)).await.unwrap_or_default();
             let gone = path.clone();
             if background(move || margib_core::names::exists(&gone)).await {
                 own.show_current();
@@ -372,7 +371,7 @@ impl Viewer {
         }
         let own = self.clone();
         spawn(async move {
-            let Ok((message, changed)) = gio::spawn_blocking(move || history::run(direction)).await else { return };
+            let Ok((message, changed)) = blocking(move || history::run(direction)).await else { return };
             if changed {
                 own.follow_undo(number, is_undo);
                 own.refresh_panels();

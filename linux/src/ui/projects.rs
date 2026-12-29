@@ -2,10 +2,10 @@
 
 use super::git::{Desk, Repo};
 use super::menu::{Choice, Entry};
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::{App, label};
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gio, glib};
 use margib_core::disks::is_built_in;
 use margib_core::git::address::Address;
 use margib_core::git::status::Status;
@@ -206,7 +206,7 @@ impl App {
             for path in list.into_iter().map(|p| p.path) {
                 let Some(open) = app.repository_at() else { break };
                 let own = path.clone();
-                if let Ok(state) = gio::spawn_blocking(move || look(&own, open)).await {
+                if let Ok(state) = blocking(move || look(&own, open)).await {
                     has_changed |= app.mine.states.borrow_mut().insert(path, state) != Some(state);
                 }
             }

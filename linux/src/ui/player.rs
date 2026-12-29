@@ -6,7 +6,7 @@ use super::icons::Icon;
 use super::media::About;
 use super::menu::{self, Choice, Entry};
 use super::playback::{self, Event, Playback};
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::viewer::{Viewer, turn_title};
 use super::{App, addons, label, set_tip};
 use gtk::prelude::*;
@@ -388,7 +388,7 @@ impl Player {
                 player.said.set(Instant::now() + Duration::from_secs(60));
             }
         });
-        let ready = gio::spawn_blocking(playback::prepare).await.unwrap_or(Ok(()));
+        let ready = blocking(playback::prepare).await.unwrap_or(Ok(()));
         // The window may be closed already
         if self.root.root().is_none() {
             return;

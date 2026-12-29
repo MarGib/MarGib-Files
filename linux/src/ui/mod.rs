@@ -236,7 +236,7 @@ impl App {
         app.activate(active, true);
         app.start_sidebar();
         app.start_updates();
-        glib::timeout_add_seconds_local_once(20, || drop(gtk::gio::spawn_blocking(margib_core::share::tidy)));
+        glib::timeout_add_seconds_local_once(20, || drop(style::blocking(margib_core::share::tidy)));
         app.find_git_program();
         app.start_phones();
         app.offer_unsent();

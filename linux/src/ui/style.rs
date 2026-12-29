@@ -6,7 +6,9 @@ use margib_core::text;
 use margib_core::theme::{Color, Theme};
 use std::borrow::Cow;
 use std::cell::RefCell;
+use std::pin::Pin;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 /// How the icons of the toolbar are colored; the last ones share one color.
 pub const ICON_STYLES: [(&str, &str, u32); 9] = [
@@ -151,13 +153,26 @@ pub fn icon_color(style: &str, own: u32) -> Option<gdk::RGBA> {
 
 /// Runs something in the main loop without waiting for it.
 pub fn spawn(work: impl Future<Output = ()> + 'static) {
-    glib::spawn_future_local(work);
+    // In a box all work is one kind of work, otherwise the program holds the same code hundreds of times
+    glib::spawn_future_local(Box::pin(work) as Pin<Box<dyn Future<Output = ()>>>);
 }
 
 /// Waits for something that may take long without stopping the windows. Everything that asks a disk goes this way,
 /// because a server that has become silent answers only after minutes.
 pub async fn background<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
-    gtk::gio::spawn_blocking(work).await.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    blocking(work).await.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+/// The same for work that begins at once, also when nobody waits for it yet.
+pub fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> impl Future<Output = std::thread::Result<T>> {
+    let place = Arc::new(Mutex::new(None));
+    let result = place.clone();
+    let work: Box<dyn FnOnce() + Send> = Box::new(move || {
+        let done = work();
+        *place.lock().unwrap() = Some(done);
+    });
+    let running = gio::spawn_blocking(work);
+    async move { running.await.map(|()| result.lock().unwrap().take().expect("The work is done")) }
 }
 
 /// The symbol at the beginning of a field for searching.

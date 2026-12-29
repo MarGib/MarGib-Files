@@ -15,7 +15,7 @@ mod zoom;
 use super::editor::Editor;
 use super::phone::look::is_fetched;
 use super::player::Player;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::{App, dialogs, label, memory};
 use acts::Deed;
 use bar::Bar;

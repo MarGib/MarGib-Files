@@ -12,12 +12,12 @@ use super::gitside::{Place, Side};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::pathbar::{Click, PathBar};
-use super::style::{icon_color, spawn};
+use super::style::{blocking, icon_color, spawn};
 use super::tools::button;
 use super::versions::{Asked, End};
 use super::{App, dialogs, label, set_tip};
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, glib};
 use margib_core::Cancel;
 use margib_core::git::Repository;
 use margib_core::git::branches::Branch;
@@ -143,7 +143,7 @@ impl GitWindow {
             own.window.present();
             // Git may remember what it has looked at, so that it is quick from now on
             if let Some(repository) = app.repository(&repo) {
-                let _ = gio::spawn_blocking(move || repository.refresh()).await;
+                let _ = blocking(move || repository.refresh()).await;
             }
             app.refresh_repo(&repo);
         });
@@ -892,7 +892,7 @@ impl GitWindow {
                     repository.shelved().unwrap_or_default(),
                 ))
             };
-            let Ok(Ok((changes, doubts, author, target, last, last_commit, template, shelved))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((changes, doubts, author, target, last, last_commit, template, shelved))) = blocking(read).await else { return };
             if own.list_number.get() != number {
                 return;
             }
@@ -1093,7 +1093,7 @@ impl GitWindow {
         let (own, number) = (self.clone(), self.diff_number.get());
         spawn(async move {
             let asked = change.clone();
-            let Ok(result) = gio::spawn_blocking(move || repository.diff(&asked)).await else { return };
+            let Ok(result) = blocking(move || repository.diff(&asked)).await else { return };
             if own.diff_number.get() != number {
                 return;
             }

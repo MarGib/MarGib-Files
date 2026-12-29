@@ -5,7 +5,7 @@ use super::{Kept, Source, address_of, erase, group_title, is_phone, keep, kept, 
 use crate::ui::dialogs::{self, frame};
 use crate::ui::icons::Icon;
 use crate::ui::servers::titled;
-use crate::ui::style::{background, spawn};
+use crate::ui::style::{background, blocking, spawn};
 use crate::ui::{App, label};
 use futures_channel::mpsc;
 use gtk::prelude::*;
@@ -743,7 +743,7 @@ impl Window {
         let (sender, mut parts) = mpsc::unbounded::<Vec<Item>>();
         let (work_line, work_cancel) = (line.clone(), cancel.clone());
         let is_phone = source.is_phone;
-        let work = gio::spawn_blocking(move || scan::read(&work_line, is_phone, &work_cancel, &mut |items| drop(sender.unbounded_send(items))));
+        let work = blocking(move || scan::read(&work_line, is_phone, &work_cancel, &mut |items| drop(sender.unbounded_send(items))));
         spawn(async move {
             let mut shown = std::time::Instant::now();
             while let Ok(items) = parts.recv().await {

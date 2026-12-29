@@ -9,7 +9,6 @@ use super::super::set_name;
 use super::super::table::{Column, Table};
 use super::pages::{Contents, MOST_COLUMNS, ending, paper, pdf_view};
 use super::*;
-use gtk::gio;
 use margib_core::documents::{self, Rtf};
 use margib_core::names::grouped;
 use margib_core::textfile;
@@ -119,7 +118,7 @@ impl Viewer {
             Some(ready) => ready,
             None => {
                 let (path, largest) = (shown.path(), self.largest());
-                let Some((picture, width, height)) = gio::spawn_blocking(move || pictures::load(&path, largest)).await.ok().flatten() else { return false };
+                let Some((picture, width, height)) = blocking(move || pictures::load(&path, largest)).await.ok().flatten() else { return false };
                 Ready { picture, size: (width, height) }
             }
         };
@@ -194,7 +193,7 @@ impl Viewer {
                 continue;
             }
             let largest = self.largest();
-            let read = gio::spawn_blocking(move || pictures::load_aside(&path, largest)).await.ok().flatten();
+            let read = blocking(move || pictures::load_aside(&path, largest)).await.ok().flatten();
             if let Some((picture, width, height)) = read {
                 self.keep(id, Ready { picture, size: (width, height) });
             }
@@ -302,7 +301,7 @@ impl Viewer {
             return;
         }
         let own = path.clone();
-        let Ok(read) = gio::spawn_blocking(move || textfile::read(&own, LARGEST, None)).await else { return };
+        let Ok(read) = blocking(move || textfile::read(&own, LARGEST, None)).await else { return };
         if shown.closed.is_set() {
             return;
         }
@@ -335,7 +334,7 @@ impl Viewer {
         let is_rtf = ending(&path) == "rtf";
         if is_rtf {
             let read = move || std::fs::read(&path).ok().and_then(|bytes| Rtf::read(&bytes));
-            let Some(document) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
+            let Some(document) = blocking(read).await.ok().flatten() else { return false };
             if shown.closed.is_set() {
                 return true;
             }
@@ -346,7 +345,7 @@ impl Viewer {
             return true;
         }
         let read = move || textfile::read(&path, LARGEST, None).ok().map(|f| (documents::table(&f.text), f.is_cut));
-        let Some((mut rows, is_cut)) = gio::spawn_blocking(read).await.ok().flatten().filter(|t| t.0.len() > 1) else { return false };
+        let Some((mut rows, is_cut)) = blocking(read).await.ok().flatten().filter(|t| t.0.len() > 1) else { return false };
         if shown.closed.is_set() {
             return true;
         }
@@ -437,7 +436,7 @@ impl Viewer {
         self.set_body(shown, &gtk::ScrolledWindow::builder().child(&text).build());
         let count = Arc::new(Mutex::new(Contents::default()));
         let (path, own, stop) = (shown.path(), count.clone(), shown.closed.clone());
-        let work = gio::spawn_blocking(move || Contents::count(&own, &path, &stop));
+        let work = blocking(move || Contents::count(&own, &path, &stop));
         let done = Rc::new(Cell::new(false));
         let show = {
             let (text, count, done) = (text.clone(), count.clone(), done.clone());

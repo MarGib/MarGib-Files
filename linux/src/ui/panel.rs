@@ -4,7 +4,7 @@ use super::fit::Fit;
 use super::list::{Event, FileList, Place, sign_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::{App, commands, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
@@ -1065,7 +1065,7 @@ impl App {
                 glib::timeout_future(Duration::from_millis(250)).await; // passing quickly through folders starts no counting
             }
             let (counted, stop) = (folder.clone(), cancel.clone());
-            let work = gio::spawn_blocking(move || sizes::count(&counted, asked, &stop));
+            let work = blocking(move || sizes::count(&counted, asked, &stop));
             let finished = Rc::new(Cell::new(false));
             let (done, watcher, stop) = (finished.clone(), app.clone(), cancel.clone());
             glib::timeout_add_local(Duration::from_millis(450), move || {

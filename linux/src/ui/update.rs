@@ -1,7 +1,7 @@
 //! Looks for new versions on GitHub, tells about them in a bar above the panels, and installs one after a single click.
 
 use super::icons::Icon;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -76,7 +76,7 @@ fn session() -> soup::Session {
 async fn fetch(address: &str, largest: usize, progress: impl Fn(f64) -> bool) -> Result<Vec<u8>, String> {
     if address.starts_with('/') {
         let path = PathBuf::from(address);
-        let read = gio::spawn_blocking(move || std::fs::read(path)).await;
+        let read = blocking(move || std::fs::read(path)).await;
         return read.ok().and_then(Result::ok).ok_or_else(unreachable);
     }
     let message = soup::Message::new("GET", address).map_err(|_| unreachable())?;
@@ -181,7 +181,7 @@ impl App {
         // Opened during an installation, it would take that for an interrupted one
         let mut quiet = 0;
         let is_broken = loop {
-            match gio::spawn_blocking(|| is_half_installed().then(is_installing)).await.unwrap_or(None) {
+            match blocking(|| is_half_installed().then(is_installing)).await.unwrap_or(None) {
                 None => break false,
                 Some(false) if quiet == 3 => break true,
                 Some(is_working) => quiet = if is_working { 0 } else { quiet + 1 },
@@ -309,7 +309,7 @@ impl App {
         self.set_update_state(State::Checking);
         let folder = glib::user_cache_dir().join("margib-files").join("update");
         let place = folder.clone();
-        let files = gio::spawn_blocking(move || {
+        let files = blocking(move || {
             if !signature::is_signed(&package, &mark) {
                 return Err(untrusted());
             }

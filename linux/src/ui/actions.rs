@@ -4,7 +4,7 @@ use super::App;
 use super::dialogs;
 use super::panel::Cursor;
 use super::pictures;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{is_near, same_disk};
@@ -118,7 +118,7 @@ impl App {
         let job = Arc::new(make(Box::new(ask)).connecting(Box::new(connect)));
         self.queue.add(job.clone());
         let work = job.clone();
-        let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
+        let errors = blocking(move || work.run()).await.unwrap_or_default();
         if !errors.is_empty() {
             const SHOWN: usize = 12;
             let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
@@ -467,7 +467,7 @@ impl App {
     pub fn undo(self: &Rc<Self>, direction: Direction) {
         let app = self.clone();
         spawn(async move {
-            let Ok((message, changed)) = gio::spawn_blocking(move || history::run(direction)).await else { return };
+            let Ok((message, changed)) = blocking(move || history::run(direction)).await else { return };
             app.toast(&message);
             if changed {
                 app.refresh_both(app.active(), Cursor::default()).await;

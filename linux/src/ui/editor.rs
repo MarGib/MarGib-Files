@@ -914,6 +914,7 @@ impl Editor {
             let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
             if let (Some(row), Some(text)) = (item.child().and_downcast::<gtk::Label>(), item.item().and_downcast::<gtk::StringObject>()) {
                 row.set_text(&text.string());
+                item.set_accessible_label(&text.string());
             }
         });
         let list = gtk::ListView::new(Some(gtk::NoSelection::new(Some(self.result_lines.clone()))), Some(factory));

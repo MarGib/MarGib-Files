@@ -1,6 +1,8 @@
-//! Puts texts, styles and pictures into one compressed block inside the program.
+//! Puts texts, styles and pictures into one compressed block inside the program, and makes the program smaller.
 
 fn main() {
+    // The places that the system corrects at the start are written in short
+    println!("cargo:rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
     let mut list = String::from("<gresources><gresource prefix=\"/io/github/margib/MarGibFiles\">\n");
     for (folder, inside, ending) in [("Languages", "", "strings"), ("Help", "help/", "txt"), ("data/resources", "", "")] {
         println!("cargo:rerun-if-changed={folder}");
