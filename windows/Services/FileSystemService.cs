@@ -366,6 +366,10 @@ public static class FileSystemService
     {
         string full = SafeCopy.Long(path);
         var attributes = File.GetAttributes(full);
+        // A server may show a link as a plain folder and still delete only the link, and a folder with something in it stays
+        if (isFolder && SafeCopy.IsFar(path))
+            try { Directory.Delete(full, recursive: false); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         // A link is removed itself; what it points to belongs to another place
         if (isFolder && (attributes & FileAttributes.ReparsePoint) == 0)
             foreach (var e in DirectoryReader.Read(path)) DeleteForever(Path.Combine(path, e.Name), e.IsDirectory);

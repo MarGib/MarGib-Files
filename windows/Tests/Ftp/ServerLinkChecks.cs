@@ -19,7 +19,7 @@ internal static partial class Program
         return server;
     }
 
-    private static Server Reach(FtpServer server) => new(new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p");
+    private static Server Reach(FtpServer server, string host = "127.0.0.1") => new(new RemoteSite { Protocol = "FTP", Host = host, Port = server.Port, Username = "u", PassiveMode = true }, "p");
     private static void Untouched(FtpServer server, string what) => Same("p b", server.Get("/other/precious.txt") + " " + server.Get("/other/deep/b.txt"), what + ", the other folder");
 
     private static List<string> Remove(FtpServer server, string path)
@@ -32,13 +32,13 @@ internal static partial class Program
         return errors;
     }
 
-    private static TransferJob MoveThere(FtpServer server, string path, string target, bool isInside)
+    private static TransferJob MoveThere(FtpServer server, string path, string target, bool isInside, bool isMove = true)
     {
         var there = Reach(server);
         int slash = path.LastIndexOf('/');
         var e = there.Do(f => f.List(path.Substring(0, slash + 1))).Find(x => x.Name == path.Substring(slash + 1))!;
         var job = new TransferJob { Title = "x" };
-        ServerCopy.RunAsync(job, there, isInside ? there : null, new[] { new FileEntryItem { Name = e.Name, FullPath = path, IsDirectory = e.IsFolder, SizeBytes = e.Size, Handle = e } }, target, true, (_, _) => DialogsService.ConflictResolution.Replace, _ => true).Wait();
+        ServerCopy.RunAsync(job, there, isInside ? there : null, new[] { new FileEntryItem { Name = e.Name, FullPath = path, IsDirectory = e.IsFolder, SizeBytes = e.Size, Handle = e } }, target, isMove, (_, _) => DialogsService.ConflictResolution.Replace, _ => true).Wait();
         return job;
     }
 
@@ -69,18 +69,24 @@ internal static partial class Program
 
     public static void AFileOnAServerIsNotMovedOntoItself()
     {
-        foreach (bool refuses in new[] { false, true })
-        {
-            using var server = LinkedServer(false);
-            server.RefusesReplacing = refuses;
-            MoveThere(server, "/other/precious.txt", "/way", true);
-            Untouched(server, "through a link");
-            // One server saved twice
-            var job = new TransferJob { Title = "x" };
-            var item = new FileEntryItem { Name = "precious.txt", FullPath = "/other/precious.txt", SizeBytes = 1 };
-            ServerCopy.RunAsync(job, Reach(server), Reach(server), new[] { item }, "/other", true, (_, _) => DialogsService.ConflictResolution.Replace, _ => true).Wait();
-            Untouched(server, "from the same server");
-        }
+        foreach (bool hides in new[] { false, true })
+            foreach (bool refuses in new[] { false, true })
+                foreach (bool isMove in new[] { true, false })
+                {
+                    using var server = LinkedServer(hides);
+                    server.RefusesReplacing = refuses;
+                    MoveThere(server, "/other/precious.txt", "/way", true, isMove);
+                    Untouched(server, $"through a link, move {isMove}, hidden {hides}");
+                    MoveThere(server, "/way/precious.txt", "/other", true, isMove);
+                    Untouched(server, $"out of a link, move {isMove}, hidden {hides}");
+                    foreach (string host in new[] { "127.0.0.1", "localhost" })
+                    {
+                        var job = new TransferJob { Title = "x" };
+                        var item = new FileEntryItem { Name = "precious.txt", FullPath = "/other/precious.txt", SizeBytes = 1 };
+                        ServerCopy.RunAsync(job, Reach(server), Reach(server, host), new[] { item }, "/other", isMove, (_, _) => DialogsService.ConflictResolution.Replace, _ => true).Wait();
+                        Untouched(server, $"from the same server as {host}, move {isMove}, hidden {hides}");
+                    }
+                }
     }
 
     public static void AFolderIsSentIntoOneWithALink()

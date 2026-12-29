@@ -198,13 +198,36 @@ public static class ProToolsService
         File.WriteAllText(outPath, sb.ToString(), Encoding.UTF8);
     }
 
-    /// <summary>Files with the same content in both panels: first by size, then by checksum.</summary>
     /// <summary>Files that could be the same, because they have the same size.</summary>
     public static List<FileEntryItem> SameSize(IEnumerable<FileEntryItem> items) => items.Where(x => !x.IsDirectory && (!x.IsRemote || DirectoryReader.IsAddress(x.FullPath)) && !x.IsCloudOnly && x.SizeBytes > 0)
         .GroupBy(x => x.FullPath, StringComparer.Ordinal).Select(g => g.First()).GroupBy(x => x.SizeBytes).Where(g => g.Count() > 1).SelectMany(g => g).ToList();
 
-    public static List<List<FileEntryItem>> SameContent(IEnumerable<FileSum> sums) => sums.Where(s => s.Problem == null)
-        .GroupBy(s => (s.Item.SizeBytes, s.Sha256)).Where(g => g.Count() > 1).Select(g => g.Select(s => s.Item).ToList()).OrderByDescending(g => g[0].SizeBytes).ToList();
+    /// <summary>Files with the same content. One file on two ways is not a duplicate, and deleting it would delete the only one.</summary>
+    public static List<List<FileEntryItem>> SameContent(IEnumerable<FileSum> sums)
+    {
+        var known = new Dictionary<(string, string), bool>();
+        return sums.Where(s => s.Problem == null).GroupBy(s => (s.Item.SizeBytes, s.Sha256)).Where(g => g.Count() > 1).Select(g =>
+        {
+            var files = new List<FileEntryItem>();
+            foreach (var s in g) if (!files.Exists(f => IsOne(f, s.Item))) files.Add(s.Item);
+            return files;
+        }).Where(g => g.Count > 1).OrderByDescending(g => g[0].SizeBytes).ToList();
+
+        bool IsOne(FileEntryItem a, FileEntryItem b)
+        {
+            if (!a.IsRemote && !b.IsRemote) return SafeCopy.IsSame(a.FullPath, b.FullPath);
+            if (a.Name != b.Name) return false;
+            var (p, q) = (Way(a), Way(b));
+            if (known.TryGetValue((p.Folder, q.Folder), out bool isOne)) return isOne;
+            return known[(p.Folder, q.Folder)] = SameFolder.Is(p.Side, p.Inside, q.Side, q.Inside);
+        }
+
+        static (SameFolder.Side? Side, string Folder, string Inside) Way(FileEntryItem file)
+        {
+            string folder = file.FullPath.Substring(0, file.FullPath.Length - file.Name.Length);
+            return Places.Of(folder) is ServerPlace place ? (question => place.Server.Do(question), folder, place.Inside(folder)) : (null, folder, folder);
+        }
+    }
 
     public static List<(string Name, string Value)> ReadMetadata(string path, string? address = null)
     {

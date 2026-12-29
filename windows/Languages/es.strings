@@ -836,6 +836,8 @@
 "This cannot be undone on a server." = "En un servidor esto no se puede deshacer.";
 "This folder is no longer on the server." = "Esta carpeta ya no está en el servidor.";
 "This is a program from a server. Start it on this computer?" = "Es un programa de un servidor. ¿Iniciarlo en este equipo?";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Este servidor no distingue los enlaces de las carpetas. Si dentro hay un enlace a otra carpeta, también se eliminarán los archivos de esa otra carpeta.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Este servidor no distingue los enlaces de las carpetas. Si dentro hay un enlace a otra carpeta, también se moverán los archivos de esa otra carpeta.";
 "This server lets nobody in to files over SFTP." = "Este servidor no da acceso a los archivos por SFTP.";
 "Waiting for the server…" = "Esperando al servidor…";
 "Windows has no OpenSSH client." = "En Windows falta el cliente OpenSSH.";

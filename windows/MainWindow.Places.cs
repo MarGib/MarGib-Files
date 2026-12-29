@@ -189,6 +189,7 @@ public partial class MainWindow
     /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
     private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
     {
+        if (isMove && !await MayMoveAsync(items.Select(i => new TransferService.Source(i.FullPath, to, i.IsDirectory)).ToList())) return;
         QueueBorder.Visibility = Visibility.Visible;
         try
         {

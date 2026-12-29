@@ -30,10 +30,12 @@ internal static partial class Program
         return new FileEntryItem { Name = e.Name, FullPath = path, IsDirectory = e.IsFolder, SizeBytes = e.Size, Modified = e.Modified, Handle = e };
     }
 
-    private static TransferJob MoveRow(Server server, string path, Server? to, string target)
+    private static Server OtherName(SftpServer files) => new(new RemoteSite { Protocol = "SFTP", Host = "other-name", Port = 22 }, null, _ => Speak(files));
+
+    private static TransferJob MoveRow(Server server, string path, Server? to, string target, bool isMove = true)
     {
         var job = new TransferJob { Title = "x" };
-        ServerCopy.RunAsync(job, server, to, new[] { Row(server, path) }, target, true, (_, _) => Answer.Replace, _ => true).Wait();
+        ServerCopy.RunAsync(job, server, to, new[] { Row(server, path) }, target, isMove, (_, _) => Answer.Replace, _ => true).Wait();
         return job;
     }
 
@@ -80,18 +82,43 @@ internal static partial class Program
 
     public static void AFileIsNotMovedOntoItself()
     {
-        foreach (bool canReplace in new[] { true, false })
-        {
-            var files = Linked(false, canReplace);
-            var server = Open(files);
-            MoveRow(server, "/other/precious.txt", server, "/way");
-            Untouched(files, "through a link");
-            MoveRow(server, "/other/precious.txt", Open(files), "/other");
-            Untouched(files, "one server saved twice");
-            files.Link("/to/precious.txt", "/other/precious.txt");
-            MoveRow(server, "/to/precious.txt", server, "/other");
-            Untouched(files, "a link onto its file");
-        }
+        foreach (bool hides in new[] { false, true })
+            foreach (bool canReplace in new[] { true, false })
+                foreach (bool isMove in new[] { true, false })
+                {
+                    var files = Linked(hides, canReplace);
+                    var server = Open(files);
+                    string before = files.Names;
+                    void Check(string what) { Untouched(files, $"{what}, move {isMove}, hidden {hides}"); Same(before, files.Names, "on the server, " + what); }
+                    MoveRow(server, "/other/precious.txt", server, "/way", isMove); Check("through a link");
+                    MoveRow(server, "/way/precious.txt", server, "/other", isMove); Check("out of a link");
+                    MoveRow(server, "/other/precious.txt", Open(files), "/other", isMove); Check("one server saved twice");
+                    MoveRow(server, "/other/precious.txt", OtherName(files), "/other", isMove); Check("one server under two names");
+                    MoveRow(server, "/other/precious.txt", OtherName(files), "/way", isMove); Check("two names and a link");
+                    files.Link("/to/precious.txt", "/other/precious.txt"); before = files.Names;
+                    if (isMove) { MoveRow(server, "/to/precious.txt", server, "/other"); Check("a link onto its file"); }
+                }
+    }
+
+    public static void AFolderIsNotMovedOntoItself()
+    {
+        var files = Linked(false);
+        files.Folder("/other/empty");
+        string before = files.Names;
+        Same(1, MoveRow(Open(files), "/other", OtherName(files), "/").Errors.Count, "errors");
+        Same(before, files.Names, "on the server");
+        Untouched(files, "one server under two names");
+    }
+
+    public static void ADiskAndAServerAreTold()
+    {
+        var files = Linked(false);
+        var server = Open(files);
+        Same(false, SameFolder.Is(null, Folder, q => server.Do(q), "/other"), "a disk and a server");
+        Same(false, SameFolder.Is(q => server.Do(q), "/other", q => server.Do(q), "/to"), "two folders");
+        Same(true, SameFolder.Is(q => server.Do(q), "/other", q => server.Do(q), "/way"), "one folder");
+        Same("", string.Join(" ", Directory.GetFileSystemEntries(Folder, "*" + SafeCopy.PartSuffix)), "left on the disk");
+        Untouched(files, "after looking");
     }
 
     public static void ReplacingAFolderWithALinkInIt()

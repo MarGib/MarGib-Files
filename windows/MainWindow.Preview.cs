@@ -70,20 +70,14 @@ public partial class MainWindow
             if (item.IsDirectory || text != null) return;
             if (kind == "img" && ext != "svg") image = Pictures.Load(path, 560, out facts[2]);
             else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, 560);
-            else if (kind == "video" && !IsFar(path)) image = ShellFile.Frame(path, 560, out facts[2], out facts[3]);
+            // A film on a server would have to be read in part before one frame of it is known
+            else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, 560, out facts[2], out facts[3]);
             else if (kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg") text = ReadTextStart(path);
         });
         if (load != _previewLoad) return;
 
         ShowFacts(facts);
         ShowPreview(image, image != null ? null : text ?? T(item.IsDirectory ? "Press Space to see what is inside." : "Press Space for Quick Look."));
-    }
-
-    /// <summary>A film on a server would have to be read in part before one frame of it is known.</summary>
-    private static bool IsFar(string path)
-    {
-        try { return path.StartsWith(@"\\", StringComparison.Ordinal) || new DriveInfo(Path.GetPathRoot(path)!).DriveType == DriveType.Network; }
-        catch (ArgumentException) { return true; }
     }
 
     /// <summary>A small table. What is not known takes no line.</summary>

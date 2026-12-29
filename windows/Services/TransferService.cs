@@ -120,6 +120,7 @@ public static class TransferService
         private readonly Pace _pace = new(() => SpeedLimitMbps);
         private DialogsService.ConflictResolution _answer = DialogsService.ConflictResolution.Replace;
         private HashSet<string>? _asked; // the files that the answer is about
+        private readonly List<string> _entered = new(); // folders whose files go one by one
         private long _total, _done, _lastReport;
         private int _files, _filesDone;
 
@@ -160,8 +161,7 @@ public static class TransferService
                 }
             }
 
-            if (_isMove)
-                foreach (var s in _sources.Where(s => s.IsDirectory)) RemoveEmptyFolders(s.Path);
+            if (_isMove) _entered.ForEach(RemoveEmptyFolders);
             if (_undo.Steps.Count > 0) HistoryService.Record(_undo);
 
             _job.Percent = 100;
@@ -202,11 +202,15 @@ public static class TransferService
                 return;
             }
 
+            // The same folder on another way: all its files are there, and tidying up after a move would take its empty folders
+            if (Directory.Exists(SafeCopy.Long(target)) && SafeCopy.IsSame(s.Path, target)) { _job.Errors.Add($"{s.Path}\n{T("Both panels show the same folder.")}"); return; }
+
             // Its files belong to the place it leads to. Moving them would empty a folder that nobody has chosen
             if (_isMove && SafeCopy.IsLink(s.Path)) { _job.Errors.Add($"{s.Path}\n{T("Link to a folder, skipped.")}"); return; }
 
             var stack = new Stack<(string From, string To)>();
             stack.Push((s.Path, target));
+            _entered.Add(s.Path);
             while (stack.Count > 0)
             {
                 _job.Cts.Token.ThrowIfCancellationRequested();
@@ -274,7 +278,7 @@ public static class TransferService
             else if (File.Exists(SafeCopy.Long(to)))
             {
                 // Through a link or another letter of a disk the target can be the file itself, and replacing would delete it
-                if (SafeCopy.IsSameFile(from, to)) throw new IOException(T("Both panels show the same folder."));
+                if (SafeCopy.IsSame(from, to)) throw new IOException(T("Both panels show the same folder."));
                 // A file that came after the question is not replaced by an answer that was not about it
                 switch (_asked?.Contains(to) == false ? DialogsService.ConflictResolution.KeepBoth : _answer)
                 {
@@ -395,7 +399,7 @@ public static class TransferService
         {
             try
             {
-                if (!Directory.Exists(SafeCopy.Long(folder)) || SafeCopy.IsLink(folder)) return;
+                if (!Directory.Exists(SafeCopy.Long(folder))) return;
                 foreach (var e in DirectoryReader.TryRead(folder))
                     if (e.IsDirectory && !e.IsLink) RemoveEmptyFolders(Path.Combine(folder, e.Name));
                 Directory.Delete(SafeCopy.Long(folder), recursive: false); // refuses when something is still inside
