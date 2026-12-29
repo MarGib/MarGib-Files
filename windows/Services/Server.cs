@@ -24,7 +24,10 @@ public sealed class Server
     private string? _password;
     private bool _asksEachTime;
 
-    public Server(RemoteSite site, string? password = null) => (Site, _password) = (site, string.IsNullOrEmpty(password) ? null : password);
+    private readonly Func<CancellationToken, IServerFiles>? _connect;
+
+    /// <param name="connect">Another way to connect, used only by the checks.</param>
+    public Server(RemoteSite site, string? password = null, Func<CancellationToken, IServerFiles>? connect = null) => (Site, _password, _connect) = (site, string.IsNullOrEmpty(password) ? null : password, connect);
 
     public RemoteSite Site { get; private set; }
     public bool IsSftp => Site.Protocol == "SFTP";
@@ -122,7 +125,10 @@ public sealed class Server
     private IServerFiles Connect(CancellationToken cancel)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, Closing);
-        var files = IsSftp ? ConnectSsh(stop.Token) : ConnectFtp(stop.Token);
+        IServerFiles Once() => _connect != null ? _connect(stop.Token) : IsSftp ? ConnectSsh(stop.Token) : ConnectFtp(stop.Token);
+        IServerFiles files;
+        try { files = Once(); }
+        catch (ServerException ex) when (ex.Trouble == ServerTrouble.Lost) { files = Once(); } // broken just now, and not a server that is away
         lock (_all) _all.Add(files);
         return files;
     }

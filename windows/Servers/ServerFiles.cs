@@ -69,9 +69,8 @@ public interface IServerFiles : IDisposable
     /// <summary>Puts a file in the place of another one, which stays whole until then. False when the server cannot do this safely.</summary>
     bool Replace(string from, string to);
 
-    /// <summary>False when the server does not do it.</summary>
-    bool SetRights(string path, int rights);
-    void SetTime(string path, DateTime modified);
+    /// <summary>The rights, unless they are below zero, and the time of a file. False when it did not get the rights.</summary>
+    bool SetAbout(string path, int rights, DateTime modified);
 
     /// <summary>Copies on the server itself. False when it cannot, and then nothing was changed.</summary>
     bool CopyInside(string from, string to, CancellationToken cancel);

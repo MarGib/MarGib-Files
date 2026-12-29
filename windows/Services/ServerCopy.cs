@@ -296,7 +296,7 @@ public sealed class ServerCopy
     private void Each(ConcurrentQueue<Step>[] queues, Action<Step> work)
     {
         if (queues.All(q => q.IsEmpty)) return;
-        int hands = Math.Min(queues.Sum(q => q.Count), new[] { _from, _to }.Any(l => l is { Server.IsSftp: false }) ? 2 : 8);
+        int hands = Math.Min(queues.Sum(q => q.Count), new[] { _from, _to }.Any(l => l is { Server.IsSftp: false }) ? 2 : 24);
         Exception? end = null;
         void Take(int hand)
         {
@@ -430,8 +430,7 @@ public sealed class ServerCopy
             Cancel.ThrowIfCancellationRequested();
             string whole = part;
             int rights = old is { Rights: >= 0 } ? old.Rights : _to!.Server.IsSftp ? NewFile : -1;
-            bool hasRights = rights < 0 || _to!.Do(f => f.SetRights(whole, rights));
-            _to!.Do(f => f.SetTime(whole, s.Source.Modified));
+            bool hasRights = _to!.Do(f => f.SetAbout(whole, rights, s.Source.Modified));
             if (!s.Replaces) _to.Do(f => f.Rename(whole, real), f => { if (f.Look(whole) != null) f.Rename(whole, real); });
             else if (!_to.Do(f => f.Replace(whole, real), f => f.Look(whole) == null || f.Replace(whole, real))) PutStraight(whole, real);
             if (!hasRights && s.Replaces) Fail("", $"{s.To}\n{T("The file was replaced, but its permissions on the server may be different now.")}");

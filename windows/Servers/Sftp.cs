@@ -178,7 +178,7 @@ public sealed class Sftp : IServerFiles
         try
         {
             var line = new Queue<(Answer Answer, int Size)>();
-            var part = new byte[_writePiece];
+            var part = new byte[from.CanSeek ? (int)Math.Min(_writePiece, Math.Max(1, from.Length - from.Position)) : _writePiece];
             for (int size = 1; size > 0 || line.Count > 0;)
             {
                 while (size > 0 && line.Count < Ahead)
@@ -210,12 +210,15 @@ public sealed class Sftp : IServerFiles
         return true;
     }
 
-    public bool SetRights(string path, int rights) => Try(new Packet(SetStat).Text(path).Rights(rights));
-
-    public void SetTime(string path, DateTime modified)
+    public bool SetAbout(string path, int rights, DateTime modified)
     {
         uint seconds = (uint)Math.Max(0, Math.Min(uint.MaxValue, (modified.ToUniversalTime() - Epoch).TotalSeconds));
-        Try(new Packet(SetStat).Text(path).Number(8).Number(seconds).Number(seconds));
+        bool hasTime = modified > DateTime.MinValue;
+        if (rights < 0 && !hasTime) return true;
+        var about = new Packet(SetStat).Text(path).Number((rights < 0 ? 0u : 4u) | (hasTime ? 8u : 0u));
+        if (rights >= 0) about.Number((uint)rights);
+        if (hasTime) about.Number(seconds).Number(seconds);
+        return Try(about) || rights < 0;
     }
 
     public bool CopyInside(string from, string to, CancellationToken cancel)

@@ -8,7 +8,7 @@ using MarGibFiles.Services;
 namespace MarGibFiles.Tests;
 
 /// <summary>The files of a server: first the language that is spoken with it alone, then the whole way through the ssh of Windows.</summary>
-internal static class Program
+internal static partial class Program
 {
     private static readonly string Folder = Path.Combine(Path.GetTempPath(), "margib servers " + Process.GetCurrentProcess().Id);
 
@@ -17,6 +17,7 @@ internal static class Program
         Console.OutputEncoding = Encoding.UTF8;
         Directory.CreateDirectory(Folder);
         if (args.Length == 2 && args[0] == "speed") { Speed(int.Parse(args[1])); return 0; }
+        ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         int failed = 0, passed = 0;
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => args.Length == 0 || args.Contains(m.Name)))
             try
@@ -217,8 +218,7 @@ internal static class Program
             Same(true, files.Replace("/part", "/page"));
             Same("/page", server.Names);
             Same("new", server.Get("/page"));
-            Same(true, files.SetRights("/page", Convert.ToInt32("751", 8)));
-            files.SetTime("/page", new DateTime(2026, 5, 6, 7, 8, 9));
+            Same(true, files.SetAbout("/page", Convert.ToInt32("751", 8), new DateTime(2026, 5, 6, 7, 8, 9)));
             var now = files.Look("/page")!;
             Same("751", Convert.ToString(now.Rights, 8));
             Same(new DateTime(2026, 5, 6, 7, 8, 9), now.Modified);

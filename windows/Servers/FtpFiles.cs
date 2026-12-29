@@ -275,16 +275,17 @@ internal sealed class FtpFiles : IServerFiles
         return true;
     }
 
-    /// <summary>True also when the server cannot change rights but gives every new file the same ones.</summary>
-    public bool SetRights(string path, int rights)
+    /// <summary>
+    /// The rights are also right when the server cannot change them but gives every new file the same ones. For the time
+    /// there is no command that all servers know.
+    /// </summary>
+    public bool SetAbout(string path, int rights, DateTime modified)
     {
-        if (_control.SetRights(path, rights)) return true;
+        if (rights < 0 || _control.SetRights(path, rights)) return true;
         _givenRights ??= Look(path)?.Rights ?? -1;
         return _givenRights == rights;
     }
 
-    /// <summary>There is no command for it that all servers know.</summary>
-    public void SetTime(string path, DateTime modified) { }
     public bool CopyInside(string from, string to, CancellationToken cancel) => false;
     public long FreeSpace(string folder) => -1;
 

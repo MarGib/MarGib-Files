@@ -28,6 +28,10 @@ internal sealed class SftpServer
     /// <summary>The connection breaks after so many bytes of files, in both directions together.</summary>
     public long BreaksAfter = long.MaxValue;
 
+    /// <summary>After so many further requests the connection breaks once. The last of them is done, but nobody learns it.</summary>
+    public int BreaksIn = int.MaxValue;
+    public long FreeBlocks = 500;
+
     /// <summary>From here on it takes questions and never answers.</summary>
     public volatile bool IsSilent;
     public long Room = long.MaxValue;
@@ -126,6 +130,7 @@ internal sealed class SftpServer
                 byte[] answer;
                 lock (Files) answer = Answer(kind, id, packet);
                 if (_moved > BreaksAfter) return;
+                if (BreaksIn != int.MaxValue && BreaksIn-- <= 0) { BreaksIn = int.MaxValue; return; }
                 line.Add((DateTime.UtcNow.AddMilliseconds(Delay), answer));
             }
         }
@@ -251,7 +256,7 @@ internal sealed class SftpServer
                     {
                         case "posix-rename@openssh.com": return Move(p.Text(), p.Text(), true);
                         case "limits@openssh.com": return new Out().Byte(201).Number(id).Long(256 << 10).Long(255 << 10).Long(255 << 10).Long(1000).ToArray();
-                        case "statvfs@openssh.com": return new Out().Byte(201).Number(id).Long(4096).Long(4096).Long(1000).Long(600).Long(500).Long(1).Long(1).Long(1).Long(1).Long(0).Long(255).ToArray();
+                        case "statvfs@openssh.com": return new Out().Byte(201).Number(id).Long(4096).Long(4096).Long(1000).Long(600).Long(FreeBlocks).Long(1).Long(1).Long(1).Long(1).Long(0).Long(255).ToArray();
                         default:
                             var source = handles[p.Text()].File!;
                             p.Long(); p.Long();
