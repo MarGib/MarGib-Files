@@ -152,7 +152,7 @@
 "Check All Servers" = "Перевірити всі сервери";
 "Check for Differences Every 60 s" = "Шукати відмінності кожні 60 с";
 "Check for Updates…" = "Перевірити оновлення…";
-"Check the Server" = "Перевірити сервер";
+"Check Server" = "Перевірити сервер";
 "Checking the server…" = "Перевірка сервера…";
 "Checking…" = "Перевірка…";
 "Checksums" = "Контрольні суми";
@@ -245,7 +245,7 @@
 "Copy first" = "Спочатку скопіювати";
 "Copy Identifier" = "Копіювати ідентифікатор";
 "Copy Image" = "Копіювати зображення";
-"Copy Link to the File" = "Копіювати посилання на файл";
+"Copy Link to File" = "Копіювати посилання на файл";
 "Copy more" = "Скопіювати ще";
 "Copy Name" = "Копіювати назву";
 "Copy Output" = "Копіювати результат";
@@ -546,7 +546,7 @@
 "Hide the window" = "Сховати вікно";
 "Hide Toolbar" = "Сховати панель інструментів";
 "High Contrast" = "Високий контраст";
-"History of the File or Folder" = "Історія файлу або папки";
+"History of File or Folder" = "Історія файлу або папки";
 "History of This File" = "Історія цього файлу";
 "History|Git" = "Історія";
 "Holds something that looks like a key" = "Містить щось схоже на ключ";
@@ -818,10 +818,10 @@
 "Open in the Editor" = "Відкрити в редакторі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
 "Open on GitHub" = "Відкрити на GitHub";
+"Open Repository Page" = "Відкрити сторінку репозиторію";
 "Open the folder" = "Відкрити папку";
 "Open the Microsoft Store" = "Відкрити Microsoft Store";
 "Open the optional features of Windows" = "Відкрити додаткові компоненти Windows";
-"Open the Page of the Repository" = "Відкрити сторінку репозиторію";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
 "Opening…" = "Відкривання…";
 "Operations" = "Операції";
@@ -906,14 +906,12 @@
 "Protected with a password" = "Захищено паролем";
 "Protocol:" = "Протокол:";
 "Public, everyone can see" = "Публічно, бачать усі";
-"Pull from the Server" = "Отримати із сервера";
 "Pull|Git" = "Отримати";
 "pull|undo" = "отримання";
 "Purple" = "Фіолетовий";
 "Purple|icons" = "Фіолетові";
 "Push Branch" = "Надіслати гілку";
 "Push Tag" = "Надіслати мітку";
-"Push to the Server" = "Надіслати на сервер";
 "Push|Git" = "Надіслати";
 "Put All Aside" = "Відкласти все";
 "Put Aside" = "Відкласти";
@@ -1498,8 +1496,8 @@
 "Wave" = "Хвиля";
 "Were in the folder before: {0}" = "Були в папці раніше: {0}";
 "Were there before" = "Уже були там";
+"What Changed in This File" = "Що змінилося в цьому файлі";
 "What do you use for e-mail?" = "Чим ви надсилаєте пошту?";
-"What Has Changed in This File" = "Що змінилося в цьому файлі";
 "What have you changed?" = "Що змінено?";
 "What It Will Look Like" = "Ось як це виглядатиме";
 "What to copy" = "Що копіювати";

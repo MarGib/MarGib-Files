@@ -152,7 +152,7 @@
 "Check All Servers" = "Controlla tutti i server";
 "Check for Differences Every 60 s" = "Controlla le differenze ogni 60 s";
 "Check for Updates…" = "Verifica aggiornamenti…";
-"Check the Server" = "Controlla il server";
+"Check Server" = "Controlla il server";
 "Checking the server…" = "Controllo del server…";
 "Checking…" = "Verifica in corso…";
 "Checksums" = "Checksum";
@@ -245,7 +245,7 @@
 "Copy first" = "Prima copia";
 "Copy Identifier" = "Copia identificatore";
 "Copy Image" = "Copia immagine";
-"Copy Link to the File" = "Copia link al file";
+"Copy Link to File" = "Copia link al file";
 "Copy more" = "Copia altro";
 "Copy Name" = "Copia nome";
 "Copy Output" = "Copia risultato";
@@ -546,7 +546,7 @@
 "Hide the window" = "Nascondi la finestra";
 "Hide Toolbar" = "Nascondi barra strumenti";
 "High Contrast" = "Contrasto elevato";
-"History of the File or Folder" = "Cronologia del file o della cartella";
+"History of File or Folder" = "Cronologia del file o della cartella";
 "History of This File" = "Cronologia di questo file";
 "History|Git" = "Cronologia";
 "Holds something that looks like a key" = "Contiene qualcosa che sembra una chiave";
@@ -818,10 +818,10 @@
 "Open in the Editor" = "Apri nell’editor";
 "Open in the Other Panel" = "Apri nell’altro pannello";
 "Open on GitHub" = "Apri su GitHub";
+"Open Repository Page" = "Apri la pagina del repository";
 "Open the folder" = "Apri la cartella";
 "Open the Microsoft Store" = "Apri Microsoft Store";
 "Open the optional features of Windows" = "Apri le funzionalità facoltative di Windows";
-"Open the Page of the Repository" = "Apri la pagina del repository";
 "Opening “{0}”…   Esc cancels" = "Apertura di “{0}”…   Esc annulla";
 "Opening…" = "Apertura…";
 "Operations" = "Operazioni";
@@ -906,14 +906,12 @@
 "Protected with a password" = "Protetto da password";
 "Protocol:" = "Protocollo:";
 "Public, everyone can see" = "Pubblico, visibile a tutti";
-"Pull from the Server" = "Scarica dal server";
 "Pull|Git" = "Scarica";
 "pull|undo" = "ricezione";
 "Purple" = "Viola";
 "Purple|icons" = "Viola";
 "Push Branch" = "Invia branch";
 "Push Tag" = "Invia tag";
-"Push to the Server" = "Invia al server";
 "Push|Git" = "Invia";
 "Put All Aside" = "Metti da parte tutto";
 "Put Aside" = "Metti da parte";
@@ -1498,8 +1496,8 @@
 "Wave" = "Onda";
 "Were in the folder before: {0}" = "Erano già nella cartella: {0}";
 "Were there before" = "C’erano già";
+"What Changed in This File" = "Cosa è cambiato in questo file";
 "What do you use for e-mail?" = "Che cosa usi per l’e-mail?";
-"What Has Changed in This File" = "Cosa è cambiato in questo file";
 "What have you changed?" = "Cosa hai modificato?";
 "What It Will Look Like" = "Come apparirà";
 "What to copy" = "Cosa copiare";

@@ -152,7 +152,7 @@
 "Check All Servers" = "Vérifier tous les serveurs";
 "Check for Differences Every 60 s" = "Vérifier les différences toutes les 60 s";
 "Check for Updates…" = "Rechercher les mises à jour…";
-"Check the Server" = "Vérifier le serveur";
+"Check Server" = "Vérifier le serveur";
 "Checking the server…" = "Vérification du serveur…";
 "Checking…" = "Vérification…";
 "Checksums" = "Sommes de contrôle";
@@ -245,7 +245,7 @@
 "Copy first" = "Copier d’abord";
 "Copy Identifier" = "Copier l’identifiant";
 "Copy Image" = "Copier l’image";
-"Copy Link to the File" = "Copier le lien vers le fichier";
+"Copy Link to File" = "Copier le lien vers le fichier";
 "Copy more" = "Copier autre chose";
 "Copy Name" = "Copier le nom";
 "Copy Output" = "Copier le résultat";
@@ -546,7 +546,7 @@
 "Hide the window" = "Masquer la fenêtre";
 "Hide Toolbar" = "Masquer la barre d’outils";
 "High Contrast" = "Contraste élevé";
-"History of the File or Folder" = "Historique du fichier ou du dossier";
+"History of File or Folder" = "Historique du fichier ou du dossier";
 "History of This File" = "Historique de ce fichier";
 "History|Git" = "Historique";
 "Holds something that looks like a key" = "Contient quelque chose qui ressemble à une clé";
@@ -818,10 +818,10 @@
 "Open in the Editor" = "Ouvrir dans l’éditeur";
 "Open in the Other Panel" = "Ouvrir dans l’autre panneau";
 "Open on GitHub" = "Ouvrir sur GitHub";
+"Open Repository Page" = "Ouvrir la page du dépôt";
 "Open the folder" = "Ouvrir le dossier";
 "Open the Microsoft Store" = "Ouvrir le Microsoft Store";
 "Open the optional features of Windows" = "Ouvrir les fonctionnalités facultatives de Windows";
-"Open the Page of the Repository" = "Ouvrir la page du dépôt";
 "Opening “{0}”…   Esc cancels" = "Ouverture de « {0} »…   Échap annule";
 "Opening…" = "Ouverture…";
 "Operations" = "Opérations";
@@ -906,14 +906,12 @@
 "Protected with a password" = "Protégé par un mot de passe";
 "Protocol:" = "Protocole :";
 "Public, everyone can see" = "Public, visible par tous";
-"Pull from the Server" = "Récupérer du serveur";
 "Pull|Git" = "Récupérer";
 "pull|undo" = "récupération";
 "Purple" = "Violet";
 "Purple|icons" = "Violet";
 "Push Branch" = "Envoyer la branche";
 "Push Tag" = "Envoyer l’étiquette";
-"Push to the Server" = "Envoyer au serveur";
 "Push|Git" = "Envoyer";
 "Put All Aside" = "Tout mettre de côté";
 "Put Aside" = "Mettre de côté";
@@ -1498,8 +1496,8 @@
 "Wave" = "Onde";
 "Were in the folder before: {0}" = "Étaient déjà dans le dossier : {0}";
 "Were there before" = "Étaient déjà là";
+"What Changed in This File" = "Ce qui a changé dans ce fichier";
 "What do you use for e-mail?" = "Qu’utilisez-vous pour vos e-mails ?";
-"What Has Changed in This File" = "Ce qui a changé dans ce fichier";
 "What have you changed?" = "Qu’avez-vous modifié ?";
 "What It Will Look Like" = "Voici le résultat";
 "What to copy" = "Que copier";

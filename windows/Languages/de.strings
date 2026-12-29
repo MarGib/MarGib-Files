@@ -152,7 +152,7 @@
 "Check All Servers" = "Alle Server prüfen";
 "Check for Differences Every 60 s" = "Alle 60 s auf Unterschiede prüfen";
 "Check for Updates…" = "Nach Updates suchen …";
-"Check the Server" = "Server prüfen";
+"Check Server" = "Server prüfen";
 "Checking the server…" = "Server wird geprüft…";
 "Checking…" = "Wird geprüft …";
 "Checksums" = "Prüfsummen";
@@ -245,7 +245,7 @@
 "Copy first" = "Zuerst kopieren";
 "Copy Identifier" = "Kennung kopieren";
 "Copy Image" = "Bild kopieren";
-"Copy Link to the File" = "Link zur Datei kopieren";
+"Copy Link to File" = "Link zur Datei kopieren";
 "Copy more" = "Mehr kopieren";
 "Copy Name" = "Namen kopieren";
 "Copy Output" = "Ausgabe kopieren";
@@ -546,7 +546,7 @@
 "Hide the window" = "Fenster ausblenden";
 "Hide Toolbar" = "Symbolleiste ausblenden";
 "High Contrast" = "Hoher Kontrast";
-"History of the File or Folder" = "Verlauf der Datei oder des Ordners";
+"History of File or Folder" = "Verlauf der Datei oder des Ordners";
 "History of This File" = "Verlauf dieser Datei";
 "History|Git" = "Verlauf";
 "Holds something that looks like a key" = "Enthält etwas, das wie ein Schlüssel aussieht";
@@ -818,10 +818,10 @@
 "Open in the Editor" = "Im Editor öffnen";
 "Open in the Other Panel" = "Im anderen Bereich öffnen";
 "Open on GitHub" = "Auf GitHub öffnen";
+"Open Repository Page" = "Seite des Repositorys öffnen";
 "Open the folder" = "Ordner öffnen";
 "Open the Microsoft Store" = "Microsoft Store öffnen";
 "Open the optional features of Windows" = "Optionale Features von Windows öffnen";
-"Open the Page of the Repository" = "Seite des Repositorys öffnen";
 "Opening “{0}”…   Esc cancels" = "„{0}“ wird geöffnet…   Esc bricht ab";
 "Opening…" = "Wird geöffnet …";
 "Operations" = "Vorgänge";
@@ -906,14 +906,12 @@
 "Protected with a password" = "Mit Passwort geschützt";
 "Protocol:" = "Protokoll:";
 "Public, everyone can see" = "Öffentlich, alle können es sehen";
-"Pull from the Server" = "Vom Server holen";
 "Pull|Git" = "Holen";
 "pull|undo" = "Holen";
 "Purple" = "Lila";
 "Purple|icons" = "Violett";
 "Push Branch" = "Branch senden";
 "Push Tag" = "Tag senden";
-"Push to the Server" = "Zum Server senden";
 "Push|Git" = "Senden";
 "Put All Aside" = "Alle beiseitelegen";
 "Put Aside" = "Beiseitelegen";
@@ -1498,8 +1496,8 @@
 "Wave" = "Welle";
 "Were in the folder before: {0}" = "Waren schon vorher im Ordner: {0}";
 "Were there before" = "Waren schon vorher da";
+"What Changed in This File" = "Was sich in dieser Datei geändert hat";
 "What do you use for e-mail?" = "Womit schreibst du E-Mails?";
-"What Has Changed in This File" = "Was sich in dieser Datei geändert hat";
 "What have you changed?" = "Was wurde geändert?";
 "What It Will Look Like" = "So wird es aussehen";
 "What to copy" = "Was kopieren";

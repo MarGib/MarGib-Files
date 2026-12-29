@@ -37,7 +37,7 @@ internal static class GitMenu
         menu.Items.Add(branches);
         if (undo != null) menu.Items.Add(undo);
         menu.Items.Add(new Separator());
-        if (state.Address.Page is { } page) menu.Items.Add(Item(T(state.Address.Kind == ServerKind.GitHub ? "Open on GitHub" : "Open the Page of the Repository"), () => GitService.OpenPage(page)));
+        if (state.Address.Page is { } page) menu.Items.Add(Item(T(state.Address.Kind == ServerKind.GitHub ? "Open on GitHub" : "Open Repository Page"), () => GitService.OpenPage(page)));
         menu.Items.Add(Item(T("Terminal Here"), () => GitService.OpenTerminal(owner, state.Place.Root)));
         menu.IsOpen = true;
     }
@@ -84,14 +84,14 @@ internal static class GitMenu
             var buttons = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(-3, 9, -3, 2) };
             var advice = GitAdvisor.For(status, state.Place.Unfinished, true);
             bool canPush = ahead > 0 || status != null && GitAdvisor.IsNewBranch(status);
-            foreach (var (title, hint, isOn, isMain, action) in new (string, string, bool, bool, Func<Task>)[]
+            foreach (var (title, isOn, isMain, action) in new (string, bool, bool, Func<Task>)[]
             {
-                (T("Check|Git"), T("Check the Server"), true, false, () => GitService.FetchAsync(owner, state)),
-                (behind > 0 ? $"{T("Pull|Git")} {behind}" : T("Pull|Git"), T("Pull from the Server"), behind > 0, advice == GitAdvice.Pull, () => GitService.PullAsync(owner, state)),
-                (ahead > 0 ? $"{T("Push|Git")} {ahead}" : T("Push|Git"), T("Push to the Server"), canPush, advice is GitAdvice.Push or GitAdvice.PushBranch, () => GitService.PushAsync(owner, state))
+                (T("Check|Git"), true, false, () => GitService.FetchAsync(owner, state)),
+                (behind > 0 ? $"{T("Pull|Git")} {behind}" : T("Pull|Git"), behind > 0, advice == GitAdvice.Pull, () => GitService.PullAsync(owner, state)),
+                (ahead > 0 ? $"{T("Push|Git")} {ahead}" : T("Push|Git"), canPush, advice is GitAdvice.Push or GitAdvice.PushBranch, () => GitService.PushAsync(owner, state))
             })
             {
-                var button = new Button { Content = title, IsEnabled = isOn, Style = (Style)owner.FindResource(isMain ? "PrimaryButton" : "ActionButton"), Margin = new Thickness(3, 0, 3, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5, ToolTip = hint };
+                var button = new Button { Content = title, IsEnabled = isOn, Style = (Style)owner.FindResource(isMain ? "PrimaryButton" : "ActionButton"), Margin = new Thickness(3, 0, 3, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5 };
                 button.Click += async (_, _) => { menu.IsOpen = false; await action(); };
                 buttons.Children.Add(button);
             }
