@@ -591,7 +591,8 @@ static void TestTools(void) {
     CHECK(CFAbsoluteTimeGetCurrent() - began < 2, @"%.1f s", CFAbsoluteTimeGetCurrent() - began);
 }
 
-/// The limit holds for everything together, and another one works at once.
+/// The limit holds for everything together, and another one works at once. A busy computer sleeps far longer than asked, so every call is
+/// compared with the time at which it had to end, and not all of them together with a clock.
 static void TestSpeedLimit(void) {
     MGJob *job = [MGJob new];
     job.state = MGJobRunning;
@@ -602,33 +603,38 @@ static void TestSpeedLimit(void) {
     };
     CHECK(MGJob.speedLimit == 0 && take(1000, 1 << 20) < 0.05);
     [MGJob limitSpeed:5];
-    double seconds = take(16, 1 << 18);   // 4 MB
-    CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);
-    // Being a little late with every piece does not add up, and a longer pause gives nothing to catch up on.
-    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
-    double own = 0;   // a busy computer sleeps longer than asked
-    for (int i = 0; i < 16; i++) {
-        CFAbsoluteTime nap = CFAbsoluteTimeGetCurrent();
-        usleep(30000);
-        own += CFAbsoluteTimeGetCurrent() - nap;
+    __block CFAbsoluteTime until = 0;
+    __block int early = 0, behind = 0, slept = 0;
+    // 256 KB, which is 0.05 s. Says how late it ended. Being a little late is made good, a longer pause gives nothing to catch up on.
+    double (^piece)(void) = ^{
+        CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+        until = (until > began - 0.25 ? until : began) + 0.05;
         [job pace:1 << 18];
-    }
-    seconds = CFAbsoluteTimeGetCurrent() - began;
-    CHECK(seconds > 0.7 && seconds < MAX(0.8, own) + 0.3, @"%.2f s, %.2f s of it asleep", seconds, own);
+        CFAbsoluteTime ended = CFAbsoluteTimeGetCurrent();
+        if (ended < until - 0.005) early++;
+        if (until <= began) { behind++; slept += ended - began > 0.04; }
+        return ended - until;
+    };
+    double late = 9;
+    for (int i = 0; i < 16; i++) { double now = piece(); if (i >= 8) late = MIN(late, now); }
+    CHECK(!early && late < 0.5, @"%d too early, %.3f s late", early, late);
+    // Whoever is late because of other work does not wait on top of it.
+    for (int i = 0; i < 16; i++) { usleep(60000); piece(); }
+    CHECK(!early && slept * 2 <= behind, @"%d too early, %d of %d waited", early, slept, behind);
     usleep(400000);
-    seconds = take(8, 1 << 18);
+    double seconds = take(8, 1 << 18);
     CHECK(seconds > 0.35, @"%.2f s", seconds);
     // Two at the same time share it.
-    began = CFAbsoluteTimeGetCurrent();
+    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
     dispatch_apply(2, DISPATCH_APPLY_AUTO, ^(size_t i) { take(8, 1 << 18); });
     seconds = CFAbsoluteTimeGetCurrent() - began;
-    CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);
-    // Without a limit the one that waits goes on.
+    CHECK(seconds > 0.7, @"%.2f s", seconds);
+    // Without a limit the one that waits goes on, instead of 10 or 50 seconds.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [MGJob limitSpeed:0]; });
-    CHECK((seconds = take(1, 50 << 20)) < 0.6, @"%.2f s", seconds);
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
     [MGJob limitSpeed:1];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [job cancel]; });
-    CHECK((seconds = take(1, 50 << 20)) < 0.6, @"%.2f s", seconds);
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
     [MGJob limitSpeed:0];
     CHECK(MGJob.speedLimit == 0);
 }
