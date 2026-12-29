@@ -1102,7 +1102,7 @@ static void MeasureHistory(void) {
     GitIn(folder, @"reset -q --hard main");
     WatchStalls();
     [app.left go:folder];
-    UNTIL(app.left.repo.status);
+    UNTIL([app.left.path isEqualToString:folder] && app.left.repo.status);
     __block MGGitWindow *git;
     stall = 0;
     double first = Milliseconds(^{ git = [MGGitWindow open:app.left.repo page:MGGitPageHistory path:nil]; UNTIL(git.history.list.count > 100); [git.window displayIfNeeded]; });

@@ -2,6 +2,24 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.3.0
+
+### macOS
+
+- **Git without a terminal.** In a folder of a repository the branch stands next to the path, and changed files carry a sign. A click on the branch shows everything that can be done with it.
+- **A window for the daily work:** choose files or only parts of them, see the changes with every changed word marked, commit, send and get. Differences on both sides are never joined without a question.
+- **History with a graph of the branches.** Search by description, author, changed text or number, compare any two versions, see who changed a line, and look through a folder as it was in an older version.
+- **Merging with a preview.** The window says beforehand which files will have a conflict. Both versions stand side by side with the result below, and one button brings back the state before.
+- **Commits that are not sent yet can be put in order**, joined and reworded. For the others there is a safe way back that makes a new commit. Old branches are cleaned up in one list.
+- **Undo works in Git too**, and changes can be put aside for later.
+- **A line for Git commands** (`⌘L`) with suggestions. Before a command that would lose something it shows what exactly, and says how to get it back.
+- Clone a repository or make a new one, keep your projects in the sidebar with the number of changes, and sign in to GitHub in the browser. The app never asks for a password.
+- A repository with programs of its own runs them only after you say that you trust it.
+- **Names with national letters in old ZIP archives** are read and unpacked correctly.
+- **Copy Image** puts the picture itself on the clipboard. In Quick Look `⌘C` copies the file.
+- Buttons, fields and lists have names for VoiceOver.
+- The app also speaks Japanese, Chinese and Korean. The manual has a chapter about Git, with new pictures.
+
 ## 3.2.5
 
 ### macOS
