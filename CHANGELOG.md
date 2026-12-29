@@ -36,6 +36,8 @@ The three versions now have the same functions and the same look: each function 
 ### Windows
 
 - **Important fix: moving a link to a folder with `F6` no longer moves the files of the folder it leads to.** It happened when the target was on another disk or already had a folder with this name. Now the link is skipped, and the app says so.
+- **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is deleted or moved, and **Cancel** is the default.
+- Moving a folder onto itself in two ways no longer deletes its empty subfolders, and the search for duplicates no longer shows one file as two.
 - **Subtitles and sound tracks from inside a video,** a picture over the time bar and a button that starts from the beginning.
 - **All conflicts in one window** instead of one question after another.
 - `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar.
