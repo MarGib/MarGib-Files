@@ -72,6 +72,10 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property NSArray<NSString *> *arguments;
 /// Goes to the input, where any number of paths fits.
 @property NSArray<NSString *> *names;
+/// Goes there as it is, instead of names.
+@property NSData *input;
+/// For Git alone, such as another list of prepared files.
+@property NSDictionary<NSString *, NSString *> *surroundings;
 @property BOOL changes;       // NO: only reads, and leaves no trace
 @property BOOL notLiteral;    // for the one command that refuses to take every path as it is
 @property NSTimeInterval limit;
@@ -106,6 +110,13 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 - (MGGitDiff *)diff:(MGGitChange *)change options:(NSArray<NSString *> *)options versions:(NSArray<NSString *> *)versions error:(NSError **)error;
 /// 0 when there is no such file in the version.
 - (int64_t)sizeOf:(NSString *)path in:(NSString *)version;
+@end
+
+@interface MGGit (Calls)
+/// A command that gets these paths through its input.
+- (MGGitCall *)act:(NSString *)command on:(NSArray<NSString *> *)paths;
+/// What stands under the whole name of a reference: "" for nothing, nil for an error.
+- (NSString *)targetOf:(NSString *)reference error:(NSError **)error;
 @end
 
 /// Options that keep Git from running programs for a comparison.

@@ -1,9 +1,9 @@
 #import "MGGitParts.h"
+#import "MGGitUndo.h"
 #import <sys/stat.h>
 
 /// Without the last option Git runs programs from the settings of repositories inside of this one.
 static NSString *const Status = @"status --porcelain=v2 -z --branch --untracked-files=normal --ignore-submodules=dirty";
-static NSString *const FromInput = @"--pathspec-from-file=- --pathspec-file-nul";
 NSString *const MGGitDiffOptions = @"diff --no-ext-diff --no-textconv --no-color --find-renames --ignore-submodules=dirty --submodule=short";
 static const NSTimeInterval Limit = 10;
 static const NSUInteger MostNew = 10000;        // new files are listed one by one only up to this number
@@ -308,14 +308,13 @@ static NSString *TextOf(const char *line, NSUInteger length) { return MGUTF8([NS
     if (!changes.count || !MGTrimmed(message).length) { if (error) *error = MGGitError(MGGitUnknown, nil); return NO; }
     NSMutableArray *new = [NSMutableArray array], *all = [NSMutableArray array];
     for (MGGitChange *c in changes) { [all addObjectsFromArray:c.paths]; if (c.isUntracked) [new addObject:c.path]; }
-    MGGitCall *(^with)(NSString *, NSArray *, NSArray *) = ^(NSString *command, NSArray *more, NSArray *names) {
-        MGGitCall *call = [self act:[[MGWords(command) arrayByAddingObjectsFromArray:more] arrayByAddingObjectsFromArray:MGWords(FromInput)]];
-        call.names = names;
-        return call;
-    };
-    BOOL done = !new.count || [with(@"add --intent-to-add", @[], new) run:error];
-    if (done) done = [with(@"-c user.useConfigOnly=true commit --quiet --only --cleanup=whitespace", @[[@"--message=" stringByAppendingString:message]], all) run:error] != nil;
-    if (!done && new.count) [with(@"reset --quiet", @[], new) run:nil];
+    if (new.count && ![[self act:@"add --intent-to-add" on:new] run:error]) { [[self act:@"reset --quiet" on:new] run:nil]; return NO; }
+    BOOL done = [self record:MGGitDidCommit more:nil error:error by:^BOOL(NSError **e) {
+        MGGitCall *call = [self act:@"-c user.useConfigOnly=true commit --quiet --only --cleanup=whitespace" on:all];
+        call.arguments = [call.arguments arrayByAddingObject:[@"--message=" stringByAppendingString:message]];
+        return [call run:e] != nil;
+    }];
+    if (!done && new.count) [[self act:@"reset --quiet" on:new] run:nil];
     return done;
 }
 
@@ -352,9 +351,7 @@ static NSString *TextOf(const char *line, NSUInteger length) { return MGUTF8([NS
         else done = NO;
     }
     if (done) {
-        MGGitCall *call = [self act:[MGWords(@"restore --source=HEAD --staged --worktree") arrayByAddingObjectsFromArray:MGWords(FromInput)]];
-        call.names = names;
-        done = [call run:error] != nil;
+        done = [[self act:@"restore --source=HEAD --staged --worktree" on:names] run:error] != nil;
     }
     if (done) return moved;
     // Git may have put back some files before it gave up; the work of the user goes before them.

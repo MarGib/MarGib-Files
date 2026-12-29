@@ -57,7 +57,7 @@ static pid_t Start(NSString *program, NSArray<NSString *> *arguments, NSDictiona
     return *problem ? -1 : pid;
 }
 
-static NSDictionary *Surroundings(NSString *program, NSString *folder, BOOL changes) {
+static NSMutableDictionary *Surroundings(NSString *program, NSString *folder, BOOL changes) {
     NSMutableDictionary *all = NSProcessInfo.processInfo.environment.mutableCopy;
     for (NSString *name in all.allKeys) if ([name hasPrefix:@"GIT_"]) [all removeObjectForKey:name];
     all[@"GIT_TERMINAL_PROMPT"] = @"0";
@@ -209,10 +209,12 @@ static NSString *tooOld;
 
 - (MGGitAnswer *)start:(NSString *)program arguments:(NSArray *)arguments error:(NSError **)error {
     if (_stop && _stop()) { if (error) *error = MGGitError(MGGitCancelled, nil); return nil; }
-    NSMutableData *input = [NSMutableData data];
+    NSMutableData *input = [NSMutableData dataWithData:_input ?: NSData.data];
     for (NSString *name in _names) { const char *text = name.UTF8String; [input appendBytes:text length:strlen(text) + 1]; }
     int ends[3], problem = 0;
-    pid_t pid = Start(program, arguments, Surroundings(program, _folder, _changes), _folder, _names != nil, ends, &problem);
+    NSMutableDictionary *surroundings = Surroundings(program, _folder, _changes);
+    [surroundings addEntriesFromDictionary:_surroundings];
+    pid_t pid = Start(program, arguments, surroundings, _folder, _names || _input, ends, &problem);
     if (problem) { if (error) *error = MGPosixError(problem, program); return nil; }
 
     MGGitAnswer *answer = [MGGitAnswer new];
@@ -301,6 +303,15 @@ static NSString *tooOld;
     return call;
 }
 - (MGGitCall *)ask:(NSArray *)arguments { return [self call:arguments in:_place.root]; }
+- (MGGitCall *)act:(NSString *)command on:(NSArray<NSString *> *)paths {
+    MGGitCall *call = [self act:[MGWords(command) arrayByAddingObjectsFromArray:MGWords(@"--pathspec-from-file=- --pathspec-file-nul")]];
+    call.names = paths;
+    return call;
+}
+- (NSString *)targetOf:(NSString *)reference error:(NSError **)error {
+    MGGitAnswer *answer = [[self ask:@[@"rev-parse", @"--verify", @"--quiet", @"--end-of-options", reference]] answer:error];
+    return !answer ? nil : answer.code ? @"" : MGTrimmed(MGUTF8(answer.output));
+}
 - (MGGitCall *)act:(NSArray *)arguments { MGGitCall *call = [self ask:arguments]; call.changes = YES; return call; }
 
 - (BOOL)check:(BOOL)change error:(NSError **)error {

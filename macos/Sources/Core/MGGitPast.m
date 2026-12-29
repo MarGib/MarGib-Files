@@ -1,4 +1,5 @@
 #import "MGGitParts.h"
+#import "MGGitUndo.h"
 #import <sys/stat.h>
 
 @interface MGGit (Writing)
@@ -51,6 +52,11 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
     return all;
 }
 
+- (MGGitCommit *)called:(NSString *)identifier parents:(NSArray<NSString *> *)parents {
+    MGGitCommit *c = [MGGitCommit new];
+    c->_identifier = identifier; c->_parents = parents; c->_author = _author; c->_mail = _mail; c->_subject = _subject; c->_time = _time;
+    return c;
+}
 + (instancetype)changesOn:(NSString *)commit {
     MGGitCommit *c = [self new];
     c->_identifier = c->_author = c->_subject = @"";
@@ -329,7 +335,7 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
     if (![self fetch:stop progress:progress error:error]) return NO;
     if (stop && stop()) { if (error) *error = MGGitError(MGGitCancelled, nil); return NO; }
     // From here on it is not stopped, so files are never left half changed.
-    return [[self act:@[@"merge", @"--quiet", @"--ff-only", @"--no-stat", @"@{upstream}"]] run:error] != nil;
+    return [self record:MGGitDidPull more:nil error:error by:^BOOL(NSError **e) { return [[self act:@[@"merge", @"--quiet", @"--ff-only", @"--no-stat", @"@{upstream}"]] run:e] != nil; }];
 }
 
 + (MGGitSent)parsePush:(NSString *)output reason:(MGGitReason *)reason {

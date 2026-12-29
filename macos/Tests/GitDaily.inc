@@ -1,0 +1,421 @@
+// Tests of what Git does every day: ways back, parts of files, changes that are put aside. Included by Git.inc.
+#import "MGGitCare.h"
+#import "MGGitShelf.h"
+#import "MGGitUndo.h"
+
+/// Everything that a step back may not change: files, what is prepared, branches.
+static NSString *Everything(NSString *folder) {
+    NSMutableString *all = [NSMutableString string];
+    for (NSString *name in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(folder) error:nil] sortedArrayUsingSelector:@selector(compare:)]) {
+        NSData *bytes = [NSData dataWithContentsOfFile:[P(folder) stringByAppendingPathComponent:name]];
+        if (bytes) [all appendFormat:@"%@: %@\n", name, [bytes base64EncodedStringWithOptions:0]];
+    }
+    return [all stringByAppendingFormat:@"%@\n%@", RunGit(folder, @[@"for-each-ref", @"--format=%(refname) %(objectname)", @"refs/heads", @"refs/tags", @"refs/remotes"]), RunGit(folder, @[@"status", @"--porcelain=v2", @"--branch"])];
+}
+static void ForgetTheRest(NSString *folder) { Sh(folder, @"reflog expire --expire=now --all"); Sh(folder, @"gc -q --prune=now"); }
+static MGGitPoint *LastPoint(MGGit *git, MGGitWayBack expected) {
+    NSError *error;
+    MGGitWayBack way = MGGitWayUnknown;
+    MGGitPoint *point = [git lastPoint:&way error:&error];
+    CHECK(!error && way == expected, @"%ld, not %ld, %@", (long)way, (long)expected, error);
+    return point;
+}
+/// Takes the last thing back, and gives the description of what is gone.
+static NSString *UndoLast(MGGit *git) {
+    NSError *error;
+    NSString *message;
+    MGGitPoint *point = [git lastPoint:NULL error:&error];
+    BOOL done = point && [git undo:point message:&message error:&error];
+    CHECK(done, @"%@ %@", error, error.gitDetails);
+    return message;
+}
+static NSArray<MGGitChange *> *Without(NSArray<MGGitChange *> *changes, NSString *path) {
+    return [changes filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"path != %@", path]];
+}
+static void TrustAll(MGGit *git) { NSError *error; if (![git check:YES error:&error]) [git trust:error.gitFound]; }
+
+static void TestGitUndo(void) {
+    NSString *f = @"git/undo";
+    MGGit *git = Repository(f);
+    CHECK(!LastPoint(git, MGGitWayUnknown));
+    Write(@"git/undo/a.txt", @"changed\n");
+    Write(@"git/undo/ż.txt", @"new\n");
+    Write(@"git/undo/other.txt", @"prepared by another program\n");
+    Sh(f, @"add other.txt");
+    NSString *before = Everything(f);
+    NSArray *chosen = Without(Changes(git), @"other.txt");
+    Commit(git, @"Zażółć\n\nMore words", chosen);
+    MGGitPoint *point = LastPoint(git, MGGitWayFree);
+    CHECK(point.what == MGGitDidCommit && [point.reference isEqualToString:@"refs/heads/main"] && llabs(point.time - time(NULL)) < 60);
+    ForgetTheRest(f);
+    EQUAL(UndoLast(git), @"Zażółć\n\nMore words");
+    EQUAL(Everything(f), before);
+    CHECK(!LastPoint(git, MGGitWayUnknown));
+    CHECK(![git undo:point message:NULL error:nil]);   // only the last one, and only once
+
+    // A hook that refuses leaves nothing behind.
+    Program(@"git/undo/.git/hooks/pre-commit", @"exit 1");
+    TrustAll(git);
+    CHECK(![git commit:chosen message:@"No" error:nil] && !LastPoint(git, MGGitWayUnknown));
+    EQUAL(Everything(f), before);
+    unlink(P(@"git/undo/.git/hooks/pre-commit").UTF8String);
+    HasRun();
+
+    // Another program went on, so nothing is taken back.
+    Commit(git, @"Again", chosen);
+    RunGit(f, @[@"commit", @"-q", @"--allow-empty", @"-m", @"By hand"]);
+    point = LastPoint(git, MGGitWayChanged);
+    before = Everything(f);
+    CHECK(![git undo:point message:NULL error:nil]);
+    EQUAL(Everything(f), before);
+    // The history of the user shows nothing of all this.
+    CHECK(Past(git, @"", NO).count == 3 && ![RunGit(f, @[@"log", @"--format=%an %cn"]) containsString:@"MarGib"]);
+    CHECK([Sh(f, @"log -1 --format=%an,%ae refs/margib/undo") isEqualToString:@"MarGib Files,margib-files@localhost"]);
+
+    // An entry of a kind that is not known yet ends the list.
+    NSString *tree = Sh(f, @"rev-parse refs/margib/undo^{tree}");
+    Sh(f, [NSString stringWithFormat:@"update-ref refs/margib/undo %@", RunGit(f, @[@"commit-tree", tree, @"-p", @"refs/margib/undo", @"-p", @"HEAD", @"-m", @"{\"v\":2,\"op\":\"later\",\"ref\":\"x\",\"before\":\"y\"}"])]);
+    CHECK([git points:nil].count == 0 && !LastPoint(git, MGGitWayUnknown));
+}
+
+static void TestGitUndoServer(void) {
+    MGGit *one = Repository(@"git/u1");
+    Sh(@"git", @"init -q --bare undo.git");
+    Sh(@"git/undo.git", @"symbolic-ref HEAD refs/heads/main");
+    Sh(@"git/u1", @"remote add origin ../undo.git");
+    CHECK([one push:nil progress:nil error:nil] == MGGitSentDone);
+    Sh(@"git", @"clone -q undo.git u2");
+    Author(@"git/u2");
+    MGGit *two = Open(@"git/u2");
+    Write(@"git/u1/b.txt", @"b\n");
+    Commit(one, @"More", Changes(one));
+    LastPoint(one, MGGitWayFree);
+    CHECK([one push:nil progress:nil error:nil] == MGGitSentDone);
+    CHECK(![one undo:LastPoint(one, MGGitWaySent) message:NULL error:nil]);
+
+    // Work that is not recorded yet stays.
+    Write(@"git/u2/a.txt", @"not recorded\n");
+    CHECK([two fetch:nil progress:nil error:nil]);
+    NSString *before = Everything(@"git/u2");
+    CHECK([two pull:nil progress:nil error:nil] && LastPoint(two, MGGitWayFree).what == MGGitDidPull);
+    CHECK(!UndoLast(two));
+    EQUAL(Everything(@"git/u2"), before);
+    // With nothing new there is nothing to take back.
+    CHECK([two pull:nil progress:nil error:nil] && [two pull:nil progress:nil error:nil] && [two points:nil].count == 1);
+    // A file that would be lost: Git refuses and nothing changes.
+    Write(@"git/u2/b.txt", @"worked on\n");
+    MGGitPoint *point = LastPoint(two, MGGitWayFree);
+    before = Everything(@"git/u2");
+    CHECK(![two undo:point message:NULL error:nil]);
+    EQUAL(Everything(@"git/u2"), before);
+    EQUAL(LastPoint(two, MGGitWayFree).identifier, point.identifier);
+    // Nothing of it goes to the server.
+    [two push:nil progress:nil error:nil];
+    CHECK(![Sh(@"git/undo.git", @"for-each-ref") containsString:@"margib"]);
+}
+
+static void TestGitUndoChain(void) {
+    NSString *f = @"git/chain";
+    MGGit *git = Repository(f);
+    for (int i = 0; i < 45; i++) {
+        Write(@"git/chain/a.txt", [NSString stringWithFormat:@"%d\n", i]);
+        Commit(git, [NSString stringWithFormat:@"Change %d", i], Changes(git));
+    }
+    CHECK([git points:nil].count == 20);
+    NSInteger kept = Sh(f, @"rev-list --count --first-parent refs/margib/undo").integerValue;
+    CHECK(kept >= 20 && kept <= 41, @"%ld", (long)kept);
+    ForgetTheRest(f);
+    for (int i = 44; i >= 25; i--) EQUAL(UndoLast(git), ([NSString stringWithFormat:@"Change %d", i]));
+    EQUAL(Read(@"git/chain/a.txt"), @"44\n");
+    CHECK(Past(git, @"", NO).count == 26);
+
+    // As if the program was killed before it wrote how the operation ended.
+    f = @"git/broken";
+    git = Repository(f);
+    Write(@"git/broken/a.txt", @"changed\n");
+    NSString *before = Everything(f);
+    Commit(git, @"Broken off", Changes(git));
+    NSString *words = [Sh(f, @"log -1 --format=%B refs/margib/undo") stringByReplacingOccurrencesOfString:@"\"after\"" withString:@"\"none\""];
+    NSArray<NSString *> *parents = [Sh(f, @"log -1 --format=%P refs/margib/undo") componentsSeparatedByString:@" "];
+    NSString *entry = RunGit(f, @[@"commit-tree", Sh(f, @"rev-parse refs/margib/undo^{tree}"), @"-p", parents[0], @"-p", parents[1], @"-m", words]);
+    Sh(f, [@"update-ref refs/margib/undo " stringByAppendingString:entry]);
+    CHECK(!LastPoint(git, MGGitWayBroken).after);
+    EQUAL(UndoLast(git), @"Broken off");
+    EQUAL(Everything(f), before);
+    CHECK(!LastPoint(git, MGGitWayUnknown));
+}
+
+static MGGitPatch *PatchOf(MGGit *git, NSString *path, NSArray<NSNumber *> *parts) {
+    MGGitPatch *patch = [git patch:ChangeOf(Changes(git), path) error:nil];
+    CHECK(patch, @"%@", path);
+    NSMutableIndexSet *chosen = [NSMutableIndexSet indexSet];
+    for (NSNumber *part in parts) { [chosen addIndex:part.unsignedIntegerValue]; CHECK(part.unsignedIntegerValue < patch.count); }
+    patch.chosen = chosen;
+    return patch;
+}
+/// Ninety lines that come again and again, so a part could land at a wrong place.
+static NSString *Repeating(NSIndexSet *changed, BOOL more, NSString *end) {
+    NSMutableArray *lines = [NSMutableArray array];
+    for (int n = 0; n < 90; n++) {
+        [lines addObject:[changed containsIndex:n / 30] && n % 30 == 15 ? [NSString stringWithFormat:@"żółw %d", n / 30] : @[@"a", @"b", @"c", @"d", @"e"][n % 5]];
+        if (more && n == 5) [lines addObjectsFromArray:@[@"new", @"a", @"b", @"c", @"d", @"e"]];
+    }
+    return [lines componentsJoinedByString:end];
+}
+
+static void TestGitParts(void) {
+    NSString *f = @"git/parts";
+    MGGit *git = Repository(f);
+    NSArray *ends = @[@[@"\n", @"\n"], @[@"\r\n", @"\r\n"], @[@"\n", @""]];
+    for (NSArray<NSString *> *end in ends) {
+        NSString *base = [Repeating(nil, NO, end[0]) stringByAppendingString:end[1]];
+        Write(@"git/parts/ł ą.txt", base);
+        Write(@"git/parts/b.txt", base);
+        Sh(f, @"add -A");
+        Sh(f, @"commit -q --allow-empty -m Before");
+        NSMutableIndexSet *some = [NSMutableIndexSet indexSetWithIndex:1], *others = [NSMutableIndexSet indexSetWithIndex:0];
+        [some addIndex:2];
+        [others addIndex:2];
+        NSString *after = [NSString stringWithFormat:@"%@%@end", Repeating(some, YES, end[0]), end[1]];
+        Write(@"git/parts/ł ą.txt", after);
+        Write(@"git/parts/b.txt", [Repeating(others, NO, end[0]) stringByAppendingString:end[1]]);
+        Write(@"git/parts/new.txt", @"new\n");
+        NSArray *whole = @[ChangeOf(Changes(git), @"new.txt")];
+        NSString *before = Everything(f);
+        CHECK(PatchOf(git, @"ł ą.txt", @[]).count == 4 && ![git patch:whole[0] error:nil]);
+        NSUInteger old, new;
+        [PatchOf(git, @"ł ą.txt", @[]) first:1 old:&old new:&new];
+        MGGitDiff *shown = [git diff:ChangeOf(Changes(git), @"ł ą.txt") error:nil];
+        NSUInteger gap = [shown.lines indexOfObjectPassingTest:^BOOL(MGDiffLine *l, NSUInteger i, BOOL *stop) { return l.kind == MGLineGap; }];
+        NSUInteger first = [shown.lines indexOfObjectPassingTest:^BOOL(MGDiffLine *l, NSUInteger i, BOOL *stop) { return i > gap && l.kind != MGLineSame; }];
+        CHECK(shown.lines[first].old == old && shown.lines[first].new == new, @"%lu %lu", (unsigned long)old, (unsigned long)new);
+        for (NSArray *parts in @[@[@0], @[@1], @[@2], @[@3], @[@0, @2], @[@1, @3], @[@0, @1, @2, @3]]) {
+            NSError *error;
+            NSArray *some = @[PatchOf(git, @"ł ą.txt", parts), PatchOf(git, @"b.txt", @[@1])];
+            CHECK([git commit:whole parts:some message:@"Parts" amend:NO error:&error], @"%@ %@", error, error.gitDetails);
+            EQUAL(Read(@"git/parts/ł ą.txt"), after);
+            // What is left is just the rest.
+            NSArray<MGGitChange *> *left = Changes(git);
+            CHECK(left.count == (parts.count == 4 ? 1 : 2), @"%@", left);
+            for (MGGitChange *c in left) CHECK(!c.isPartlyPrepared && !c.isUntracked);
+            // The same put together by hand from what is shown, line by line.
+            NSString *(^version)(NSString *) = ^(NSString *name) { return MGUTF8([git content:@"ł ą.txt" in:name most:1 << 20]); };
+            NSArray *signs = @[@"new", @"żółw 1", @"żółw 2", @"end"];
+            for (NSUInteger n = 0; n < 4; n++) CHECK([version(@"HEAD") containsString:signs[n]] == [parts containsObject:@(n)], @"%@ %lu", parts, (unsigned long)n);
+            NSArray<NSString *> *lines = MGSplit(version(@"HEAD^"), @"\n", NSUIntegerMax);
+            NSMutableArray *made = [NSMutableArray array];
+            NSUInteger at = 1, part = 0;
+            for (MGDiffLine *line in shown.lines) {
+                if (line.kind == MGLineGap) { part++; continue; }
+                if (line.old) { [made addObjectsFromArray:[lines subarrayWithRange:NSMakeRange(at - 1, line.old - at)]]; at = line.old + 1; }
+                BOOL isChosen = [parts containsObject:@(part)];
+                if (line.kind == MGLineSame || (line.kind == MGLineAdded) == isChosen) [made addObject:line.text];
+            }
+            [made addObjectsFromArray:[lines subarrayWithRange:NSMakeRange(at - 1, lines.count - at + 1)]];
+            NSString *(^plain)(NSString *) = ^(NSString *text) { return MGTrimmed([text stringByReplacingOccurrencesOfString:@"\r" withString:@""]); };
+            EQUAL(plain(version(@"HEAD")), plain([made componentsJoinedByString:@"\n"]));
+            CHECK(!THERE(@"git/parts/.git/margib-index"));
+            UndoLast(git);
+            EQUAL(Everything(f), before);
+        }
+        Sh(f, @"add -A");
+        Sh(f, @"commit -q -m All");
+        unlink(P(@"git/parts/new.txt").UTF8String);
+    }
+
+    // Changed after it was shown.
+    Write(@"git/parts/a.txt", @"first\n");
+    MGGitPatch *old = PatchOf(git, @"a.txt", @[@0]);
+    Write(@"git/parts/a.txt", @"second\n");
+    NSString *before = Everything(f);
+    NSError *error;
+    CHECK(WHY([git commit:@[] parts:@[old] message:@"No" amend:NO error:&error]) == MGGitMeanwhile);
+    // A hook that refuses.
+    Program(@"git/parts/.git/hooks/pre-commit", @"exit 1");
+    CHECK(WHY([git commit:@[] parts:@[PatchOf(git, @"a.txt", @[@0])] message:@"No" amend:NO error:&error]) == MGGitNotTrusted);
+    TrustAll(git);
+    CHECK(![git commit:@[] parts:@[PatchOf(git, @"a.txt", @[@0])] message:@"No" amend:NO error:&error]);
+    EQUAL(Everything(f), before);
+    CHECK(!THERE(@"git/parts/.git/margib-index"));
+    HasRun();
+}
+
+static void TestGitAmend(void) {
+    NSString *message, *f = @"git/amend";
+    CHECK([Empty(@"git/nothing") last:&message error:nil] == MGGitLastNone);
+    MGGit *git = Repository(f);
+    Write(@"git/amend/a.txt", @"one\n");
+    Commit(git, @"Frist words", Changes(git));
+    CHECK([git last:&message error:nil] == MGGitLastFree);
+    EQUAL(message, @"Frist words");
+    Write(@"git/amend/a.txt", @"two\n");
+    Write(@"git/amend/b.txt", @"forgotten\n");
+    NSString *before = Everything(f);
+    // Only the words.
+    CHECK([git commit:@[] parts:@[] message:@"First words" amend:YES error:nil]);
+    EQUAL(Sh(f, @"show HEAD:a.txt"), @"one");
+    EQUAL(UndoLast(git), @"First words");
+    EQUAL(Everything(f), before);
+    // With a file, and with a part of another one.
+    NSArray *new = @[ChangeOf(Changes(git), @"b.txt")];
+    CHECK([git commit:new parts:@[PatchOf(git, @"a.txt", @[@0])] message:@"First words" amend:YES error:nil]);
+    CHECK(!Changes(git).count && Past(git, @"", NO).count == 2);
+    UndoLast(git);
+    EQUAL(Everything(f), before);
+    // What a server has stays as it is.
+    Sh(@"git", @"init -q --bare amend.git");
+    Sh(f, @"remote add origin ../amend.git");
+    CHECK([git push:nil progress:nil error:nil] == MGGitSentDone && [git last:NULL error:nil] == MGGitLastSent);
+    CHECK(WHY([git commit:new parts:@[] message:@"No" amend:YES error:&error]) == MGGitSentAlready);
+}
+
+static void TestGitCare(void) {
+    NSString *f = @"git/care", *key = [@"ghp_" stringByAppendingString:[@"" stringByPaddingToLength:36 withString:@"x1" startingAtIndex:0]];
+    for (NSString *line in @[@"-----BEGIN PRIVATE KEY-----", @"  -----BEGIN OPENSSH PRIVATE KEY-----", [@"token = " stringByAppendingString:key], @"github_pat_11ABC", @"id=AKIAABCDEFGHIJKLMNOP"]) CHECK([MGGit hasKey:line], @"%@", line);
+    for (NSString *line in @[@"password = secret", @"-----BEGIN PUBLIC KEY-----", @"ghp_short", @"AKIAabcdefghijklmnop", @"github_pat_", @""]) CHECK(![MGGit hasKey:line], @"%@", line);
+    MGGit *git = Repository(f);
+    Write(@"git/care/old key.txt", [key stringByAppendingString:@"\nrest\n"]);
+    Write(@"git/care/ż.txt", @"text\n");
+    Commit(git, @"More", Changes(git));
+    Write(@"git/care/old key.txt", @"rest\n");   // removed is not added
+    Write(@"git/care/ż.txt", [NSString stringWithFormat:@"text\n%@\n", key]);
+    Write(@"git/care/new.txt", @"-----BEGIN RSA PRIVATE KEY-----\n");
+    Write(@"git/care/fine.txt", @"password = 1\n");
+    Write(@"git/care/large.txt", [NSString stringWithFormat:@"%@\n%@\n", [@"" stringByPaddingToLength:5 << 20 withString:@"x" startingAtIndex:0], key]);
+    NSMutableData *binary = [NSMutableData dataWithLength:1];
+    [binary appendData:Bytes(key)];
+    [binary writeToFile:P(@"git/care/binary") atomically:NO];
+    EQUAL([git withKeys:Changes(git) error:nil], ([NSSet setWithArray:@[@"new.txt", @"ż.txt"]]));
+
+    // Names that mean something else in the list of ignored files.
+    Write(@"git/care/.gitignore", @"first");
+    MakeFolder(@"git/care/sub");
+    for (NSString *name in @[@"#a", @"!b", @"c*?.txt", @"d[1].txt", @"e\\f", @"g ", @"sub/h.txt", @"ż ó.txt"]) {
+        Write([@"git/care/" stringByAppendingString:name], @"x");
+        CHECK([git ignore:[MGGit patternFor:name] error:nil] && [git ignore:[MGGit patternFor:name] error:nil]);
+        for (MGGitChange *c in Changes(git)) CHECK(![c.path isEqualToString:name], @"%@", name);
+    }
+    Write(@"git/care/c12.txt", @"not this one");
+    ChangeOf(Changes(git), @"c12.txt");
+    NSString *list = Read(@"git/care/.gitignore");
+    CHECK([list hasPrefix:@"first\n/#a\n"] && [list componentsSeparatedByString:@"\n"].count == 10, @"%@", list);
+    CHECK(![git ignore:@"a\nb" error:nil] && ![MGGit patternForEndingOf:@"Makefile"]);
+    Write(@"git/care/x.log", @"");
+    CHECK([git ignore:[MGGit patternForEndingOf:@"x.log"] error:nil] && Without(Changes(git), @"x.log").count == Changes(git).count);
+    Write(@"git/care/.gitignore", @"a\r\nb");
+    CHECK([git ignore:@"/c" error:nil]);
+    EQUAL(Read(@"git/care/.gitignore"), @"a\r\nb\r\n/c\r\n");
+
+    // One that Git keeps already: it stays on the disk and leaves the repository.
+    CHECK([git ignore:@"/a.txt" error:nil] && [git stopKeeping:@[@"a.txt"] error:nil]);
+    MGGitChange *gone = ChangeOf(Changes(git), @"a.txt");
+    CHECK(gone.sign == MGSignDeleted && [git commit:@[gone] parts:@[] message:@"Not kept any more" amend:NO error:nil]);
+    CHECK(THERE(@"git/care/a.txt") && ![Sh(f, @"ls-tree --name-only HEAD") containsString:@"a.txt"] && Without(Changes(git), @"a.txt").count == Changes(git).count);
+    UndoLast(git);
+    CHECK(THERE(@"git/care/a.txt") && [Sh(f, @"ls-tree --name-only HEAD") containsString:@"a.txt"]);
+
+    EQUAL([git messages:nil], (@[@"More", @"First"]));
+    CHECK(![git template:nil]);
+    Write(@"git/care/template", @"What:\n# explains\n");
+    Sh(f, @"config commit.template template");
+    TrustAll(git);
+    EQUAL([MGGit withoutComments:[git template:nil]], @"What:");
+}
+
+static void TestGitShelf(void) {
+    NSString *f = @"git/shelf";
+    MGGit *git = Repository(f);
+    BOOL none = NO;
+    Write(@"git/shelf/gone", @"x\n");
+    Write(@"git/shelf/old name", [@"" stringByPaddingToLength:100 withString:@"same\n" startingAtIndex:0]);
+    Commit(git, @"Second", Changes(git));
+    CHECK([git shelved:nil] && ![git shelved:nil].count && [git shelve:nil message:@"nothing" none:&none error:nil] && none);
+
+    // Changed, deleted, renamed and new ones, of which one stays.
+    Write(@"git/shelf/a.txt", @"one\nTWO\nthree\n");
+    Sh(f, @"rm -q gone");
+    RunGit(f, @[@"mv", @"old name", @"new name"]);
+    Write(@"git/shelf/ż new/b.txt", @"b\n");
+    Write(@"git/shelf/stays", @"s\n");
+    NSArray<MGGitChange *> *(^all)(void) = ^{ return [git withNewFiles:StatusOf(git) error:nil].changes; };
+    NSArray *chosen = Without(all(), @"stays");
+    CHECK(chosen.count == 4 && ![git isMorePrepared:chosen]);
+    Sh(f, @"add stays");
+    CHECK([git isMorePrepared:chosen]);
+    Sh(f, @"reset -q stays");
+    CHECK([git shelve:chosen message:@"Half: of it" none:&none error:nil] && !none);
+    EQUAL(Listed(all()), @"N stays");
+    MGGitShelved *entry = [git shelved:nil][0];
+    CHECK([entry.message isEqualToString:@"Half: of it"] && [entry.branch isEqualToString:@"main"]);
+    NSArray<MGGitChange *> *files = [git filesOfShelved:entry error:nil];
+    EQUAL(Listed(files), @"M a.txt, D gone, N new name, D old name, N ż new/b.txt");
+    if (files.count < 5) return;
+    NSArray<MGDiffLine *> *lines = [git diff:files[4] inShelved:entry error:nil].lines;
+    CHECK(lines.count == 1 && lines[0].kind == MGLineAdded && [lines[0].text isEqualToString:@"b"]);
+    CHECK([git diff:files[0] inShelved:entry error:nil].lines.count);
+
+    // A new file in the way: nothing is touched.
+    Write(@"git/shelf/ż new/b.txt", @"other\n");
+    NSError *error;
+    CHECK([git unshelve:entry keep:NO error:&error] == MGGitUnshelvedNot && [error.gitFiles isEqual:@[@"ż new/b.txt"]]);
+    EQUAL(Read(@"git/shelf/a.txt"), @"one\ntwo\nthree\n");
+    [NSFileManager.defaultManager removeItemAtPath:P(@"git/shelf/ż new") error:nil];
+
+    // Another program adds one in between, and the right one goes away.
+    Write(@"git/shelf/a.txt", @"one\ntwo\nthree\nfour\n");
+    Sh(f, @"stash push -q -- a.txt");
+    error = nil;
+    CHECK([git unshelve:entry keep:NO error:&error] == MGGitUnshelvedWhole, @"%@", error.gitDetails);
+    CHECK(all().count >= 5);
+    EQUAL(Read(@"git/shelf/ż new/b.txt"), @"b\n");
+    NSArray<MGGitShelved *> *left = [git shelved:nil];
+    CHECK(left.count == 1 && !left[0].message.length && [left[0].branch isEqualToString:@"main"]);
+    // The entry itself can be had back.
+    CHECK(LastPoint(git, MGGitWayFree).what == MGGitDidDropShelved);
+    ForgetTheRest(f);
+    UndoLast(git);
+    NSArray<MGGitShelved *> *back = [git shelved:nil];
+    CHECK(back.count >= 1 && [back[0].commit.identifier isEqualToString:entry.commit.identifier] && [back[0].message isEqualToString:@"Half: of it"]);
+
+    // Changes that do not fit together.
+    Commit(git, @"Third", all());
+    Write(@"git/shelf/a.txt", @"one\ntwo\nthree\nfour\n");
+    Sh(f, @"stash push -q -- a.txt");
+    Write(@"git/shelf/a.txt", @"one\nother\nthree\nfive\n");
+    Commit(git, @"Fourth", Changes(git));
+    MGGitShelved *four = [git shelved:nil][0];
+    NSUInteger count = [git shelved:nil].count;
+    CHECK([git unshelve:four keep:NO error:nil] == MGGitUnshelvedConflict && [[git conflicts:nil] isEqual:@[@"a.txt"]]);
+    CHECK([git shelved:nil].count == count && [git unshelve:four keep:NO error:nil] == MGGitUnshelvedNot);
+    Sh(f, @"checkout -q HEAD -- a.txt");
+    unlink(P(@"git/shelf/.git/margib-coming-back").UTF8String);
+
+    // Everything, and the branch is clean; kept entries stay.
+    Write(@"git/shelf/new", @"n");
+    CHECK([git shelve:nil message:nil none:&none error:nil] && !none && !Changes(git).count);
+    CHECK([git unshelve:[git shelved:nil][0] keep:YES error:nil] == MGGitUnshelvedWhole && [git shelved:nil].count == count + 1);
+    EQUAL(Listed(Changes(git)), @"N new");
+
+    // A branch is changed with changes put aside.
+    f = @"git/aside";
+    git = Repository(f);
+    Sh(f, @"switch -qc other");
+    Write(@"git/aside/a.txt", @"of the other\n");
+    Commit(git, @"Other", Changes(git));
+    Sh(f, @"switch -q main");
+    Write(@"git/aside/a.txt", @"mine\n");
+    MGGitBranch *other = [[git branches:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"name = 'other'"]][0];
+    CHECK(WHY([git switchTo:other error:&error]) == MGGitWouldOverwrite && [git shelveAndSwitchTo:other error:nil]);
+    EQUAL(Read(@"git/aside/a.txt"), @"of the other\n");
+    EQUAL([git shelved:nil][0].branch, @"main");
+    // When the branch cannot be had after all, nothing waits aside.
+    Sh(f, @"switch -q main");
+    Sh(f, @"branch -qD other");
+    Write(@"git/aside/a.txt", @"again\n");
+    CHECK(![git shelveAndSwitchTo:other error:nil] && [git shelved:nil].count == 1);
+    EQUAL(Read(@"git/aside/a.txt"), @"again\n");
+}
+
+static void TestGitDaily(void) {
+    TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf();
+}

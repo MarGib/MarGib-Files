@@ -18,6 +18,8 @@ typedef NS_ERROR_ENUM(MGGitDomain, MGGitReason) {
     MGGitBehind,            // the server has something that is not here yet
     MGGitBothSides,         // both the server and this Mac have something new
     MGGitRefused, MGGitNoAuthor, MGGitNoServer,
+    MGGitMeanwhile,         // these files are not any more what the user has seen: `files`
+    MGGitSentAlready,       // a server has it, so it stays as it is
 };
 @class MGGitFound, MGGitDiff, MGGitCommit, MGGitBranch, MGGitCall;
 @interface NSError (MGGit)
@@ -129,7 +131,7 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
 - (MGGitSigns *)signsIn:(NSString *)folder;
 @end
 
-typedef NS_ENUM(NSInteger, MGGitDoubt) { MGGitDoubtNone, MGGitDoubtSecret, MGGitDoubtLarge, MGGitDoubtFolder };
+typedef NS_ENUM(NSInteger, MGGitDoubt) { MGGitDoubtNone, MGGitDoubtSecret, MGGitDoubtLarge, MGGitDoubtFolder, MGGitDoubtKey };
 typedef NS_ENUM(NSInteger, MGGitStep) { MGGitPreparing, MGGitReceiving, MGGitSending, MGGitFinishing };
 typedef NS_ENUM(NSInteger, MGGitSent) { MGGitSentNo, MGGitSentDone, MGGitSentNothing };
 typedef void (^MGGitProgress)(MGGitStep step, int percent);
