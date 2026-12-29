@@ -5,6 +5,8 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, gsk, pango};
+use margib_core::archives::place::is_top;
+use margib_core::names::readable;
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -105,7 +107,7 @@ impl Default for PathBar {
 impl PathBar {
     pub fn show(&self, parts: Vec<(String, PathBuf)>) {
         if let Some((_, path)) = parts.last() {
-            self.update_property(&[gtk::accessible::Property::Label(&path.to_string_lossy())]);
+            self.update_property(&[gtk::accessible::Property::Label(&readable(path))]);
         }
         self.imp().hover.set(None);
         if self.imp().parts.replace(parts) != *self.imp().parts.borrow() {
@@ -172,8 +174,10 @@ impl PathBar {
         let own = self.create_pango_layout(None);
         let form = badge.as_ref().map(|b| {
             let path: f64 = widths.iter().sum();
-            let least = widths.last().copied().unwrap_or(0.0).min(whole * 0.5) + if last > 0 { more } else { 0.0 };
-            b.width_within(&own, (whole - path - PAD).max((whole - least - PAD).min(b.smallest(&own))))
+            // The name of an archive stays, and what the badge says about it is worth more than the way to it
+            let from = parts.iter().rposition(|p| is_top(&p.1));
+            let least = widths[from.unwrap_or(last).min(last)..].iter().sum::<f64>().min(whole * 0.5) + if last > 0 { more } else { 0.0 };
+            b.width_within(&own, (whole - path - PAD).max((whole - least - PAD).min(if from.is_some() { b.largest(&own) } else { b.smallest(&own) })))
         });
         let room = whole - form.map_or(0.0, |f| f.0 + PAD);
         let mut first = 0;
@@ -213,7 +217,18 @@ impl PathBar {
                 snapshot.append_layout(&layout, &rgba(color));
                 snapshot.restore();
             };
-            draw(x + PAD, if ends || hover { c.text } else { c.dim });
+            // The name of an archive tells where the disk ends
+            let is_archive = matches!(spot, Spot::Part(n) if is_top(&parts[n].1));
+            draw(
+                x + PAD,
+                if is_archive {
+                    c.accent.readable(c.bg, 4.5)
+                } else if ends || hover {
+                    c.text
+                } else {
+                    c.dim
+                },
+            );
             x += text_width;
             if !ends {
                 write("›", false);

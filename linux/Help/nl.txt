@@ -33,8 +33,8 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^comparePanels: | Kleurt wat er verschilt tussen de twee mappen. Nog een keer drukken stopt dat.
 ^syncFolders: | Toont wat er aan elke kant ontbreekt of nieuwer is en kopieert wat je bevestigt.
 ^multiRename: | Wijzigt de namen van alle gemarkeerde bestanden tegelijk.
-^pack: | Maakt een ZIP-archief van de gemarkeerde bestanden.
-^unpack: | Pakt het archief uit in een nieuwe map.
+^pack: | Maakt een archief van de gemarkeerde bestanden.
+^unpack: | Pakt het archief uit in het andere paneel.
 ^checksums: | Toont SHA-256 en MD5 van een bestand.
 ^folderSizes: | Berekent hoeveel elke map inneemt.
 ^terminalHere: | Opent de Terminal in de huidige map.
@@ -248,10 +248,16 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 ^exportList: | Bewaart de bestandenlijst als CSV, Markdown of gewone tekst.
 
 == Gereedschap en netwerk
-# zip ZIP-archieven
-^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
-^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
-^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
+# zip Archieven
+Druk op `Enter` op een archief en het opent als een map: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB en andere. Daarvoor wordt niets uitgepakt.
+| `F5` | Haalt de gemarkeerde bestanden eruit, naar het andere paneel.
+| `F3` | Toont een bestand uit het archief zonder het uit te pakken.
+^unpack: | Pakt het hele archief uit in het andere paneel, in een eigen map.
+^browseArchive: | Toont ook wat er in DOCX, JAR en dergelijke bestanden zit, die `Enter` in hun eigen programma opent.
+^pack: | Maakt een ZIP, 7Z, TAR.GZ, TAR.XZ of TAR.ZST van de gemarkeerde bestanden, ook uit meerdere mappen. Een ZIP kan een wachtwoord hebben.
+- Een klik op de naam van het formaat naast het pad toont meer: ergens anders uitpakken, controleren of het archief heel is, vergelijken met het andere paneel en andere letters in namen.
+- Een archief in meerdere delen opent vanuit elk deel.
+> Archieven kunnen alleen worden gelezen. Om iets te wijzigen: pak uit, wijzig het en pak opnieuw in.
 
 # encrypt Versleuteling
 ^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.

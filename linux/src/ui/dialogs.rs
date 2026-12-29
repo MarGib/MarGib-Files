@@ -6,7 +6,7 @@ use super::{icon_button, label, set_tip};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use margib_core::archive::common_folder;
+use margib_core::archives::common_folder;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, display_name, path_key, size_text};
 use margib_core::text::{plain, t, tf};
@@ -194,13 +194,13 @@ pub async fn ask(
     receiver.await.ok()
 }
 
-/// Asks for a password, for a new one twice.
-pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool) -> Option<String> {
+/// Asks for a password, for a new one twice. `wrong` tells what was not right with the one before.
+pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool, wrong: &str) -> Option<String> {
     let (window, content) = frame(parent, title, 460);
     window.set_modal(true);
     let (answer, receiver) = Answer::new(&window);
-    let problem = label("", "problem");
-    problem.set_visible(false);
+    let problem = label(wrong, "problem");
+    problem.set_visible(!wrong.is_empty());
     let prompts = [prompt, t("Repeat the password")];
     let fields: Vec<gtk::PasswordEntry> = prompts[..if is_new { 2 } else { 1 }]
         .iter()

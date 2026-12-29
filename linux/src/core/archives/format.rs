@@ -3,6 +3,7 @@
 use crate::names::{display_name, exists};
 use crate::text::tf;
 use crate::{Error, Result, fail};
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{ErrorKind, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -16,6 +17,9 @@ const DOCUMENTS: &[&str] = &[
 
 /// Endings of files with only one other file inside.
 const PACKED: &[&str] = &["gz", "bz2", "xz", "zst", "lz", "lzma", "z"];
+
+/// Endings of files with others inside.
+const WHOLE: &[&str] = &["zip", "rar", "7z", "tar", "iso", "cab", "lha", "lzh", "cpio", "deb", "tgz", "tbz", "tbz2", "txz", "tzst", "tlz", "taz"];
 
 const ISO_START: u64 = 0x8000;
 
@@ -97,6 +101,19 @@ pub fn opens_as_folder(path: &Path) -> bool {
     !DOCUMENTS.contains(&ending(&name).as_str()) && is_archive(&first_part(path).unwrap_or_else(|| path.to_path_buf()))
 }
 
+/// Whether it is an archive inside that belongs to another program.
+pub fn is_document(name: &OsStr) -> bool {
+    DOCUMENTS.contains(&ending(&name.to_string_lossy()).as_str())
+}
+
+/// The same by the name alone, for a file that cannot be asked yet.
+pub fn is_archive_name(name: &OsStr) -> bool {
+    let name = name.to_string_lossy();
+    let is_part = matches!(cut(&name).1, Numbers::Part(_) | Numbers::Old(_) | Numbers::Plain(_));
+    let end = ending(&name);
+    is_part || PACKED.contains(&end.as_str()) || WHOLE.contains(&end.as_str())
+}
+
 /// The name without what the archive added: "photos.tar.gz", "photos.part2.rar" and "photos.7z.001" give "photos".
 pub fn stem(path: &Path) -> String {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
@@ -104,8 +121,7 @@ pub fn stem(path: &Path) -> String {
     for _ in 0..2 {
         let Some((before, end)) = stem.rsplit_once('.') else { break };
         let end = end.to_ascii_lowercase();
-        let is_known = ["zip", "rar", "7z", "tar", "iso", "cab", "lha", "lzh", "cpio", "deb", "tgz", "tbz", "tbz2", "txz", "tzst", "tlz", "taz"].contains(&end.as_str());
-        if before.is_empty() || !is_known && !PACKED.contains(&end.as_str()) {
+        if before.is_empty() || !WHOLE.contains(&end.as_str()) && !PACKED.contains(&end.as_str()) {
             break;
         }
         stem = before;

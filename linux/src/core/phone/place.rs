@@ -304,7 +304,7 @@ impl Place for PhonePlace {
         Some(Space { total: total as i64, free: free as i64, used: total.saturating_sub(free) as i64 })
     }
 
-    fn is_quick(&self, size: i64, kind: Kind) -> bool {
+    fn is_quick(&self, _: &Path, size: i64, kind: Kind) -> bool {
         size <= QUICK && !matches!(kind, Kind::Video)
     }
 

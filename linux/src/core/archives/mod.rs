@@ -2,16 +2,17 @@
 //! (see [`reader`]), here is what they mean: names, passwords, parts and safe files.
 
 mod format;
+mod pack;
+pub mod place;
 mod reader;
-mod unpack;
 
-pub use format::{is_archive, opens_as_folder, stem};
+pub use format::{is_archive, is_archive_name, is_document, opens_as_folder, stem};
+pub use pack::{Format, Options, Strength, common_folder, pack};
 pub use reader::{is_installed, set_reader};
-pub use unpack::Unpacked;
 
 use crate::codepage::CodePage;
 use crate::text::{language, system_language, tf};
-use crate::{Cancel, Error, Result, fail};
+use crate::{Cancel, Error, Result};
 use reader::{Failure, Frame, Header, Reader};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -57,6 +58,10 @@ impl Entry {
         self.path.rsplit_once('/').map_or(&self.path, |(_, name)| name)
     }
 }
+
+/// More than this, packed 200 times smaller, is hardly ever honest
+const HUGE: u64 = 10_000_000_000;
+const HUGE_RATIO: u64 = 200;
 
 /// Asks for a password, in the thread of the work, and waits for the answer. It gets the name of the archive or of the
 /// file in it, and whether a password was wrong. None ends the work.
@@ -276,31 +281,51 @@ impl Archive {
         tops.next().filter(|e| e.is_folder() && tops.next().is_none()).map(|e| e.path.as_str())
     }
 
+    fn name(&self) -> String {
+        self.path.file_name().unwrap_or_default().to_string_lossy().into_owned()
+    }
+
+    /// "ZIP", "RAR", "TAR.GZ"
+    pub fn format_name(&self) -> String {
+        let around = match self.filter.as_str() {
+            "none" | "" => "",
+            "gzip" => "GZ",
+            "bzip2" => "BZ2",
+            "zstd" => "ZST",
+            "lzip" => "LZ",
+            "compress" => "Z",
+            other => other,
+        };
+        match (self.format.as_str(), around) {
+            ("raw", around) => around.to_uppercase(),
+            ("rar5", _) => "RAR".into(),
+            ("tar", around) if !around.is_empty() => format!("TAR.{}", around.to_uppercase()),
+            (format, _) => format.to_uppercase(),
+        }
+    }
+
+    /// The entries at these paths with everything below them; without paths all of them.
+    pub fn below(&self, paths: &[&str]) -> Vec<&Entry> {
+        let chosen: HashSet<&str> = paths.iter().copied().collect();
+        let is_chosen = |e: &&Entry| {
+            let ends = e.path.match_indices('/').map(|(at, _)| at).chain([e.path.len()]);
+            chosen.is_empty() || ends.into_iter().any(|at| chosen.contains(&e.path[..at]))
+        };
+        self.entries.iter().filter(is_chosen).collect()
+    }
+
+    /// Whether so much comes out of so little that the user should be asked first.
+    pub fn is_suspicious(&self, entries: &[&Entry]) -> bool {
+        let size = entries.iter().fold(0u64, |all, e| all.saturating_add(e.size.unwrap_or(0)));
+        let packed: u64 = self.parts.iter().filter_map(|p| p.metadata().ok()).map(|m| m.len()).sum();
+        size > HUGE && size / packed.max(1) > HUGE_RATIO
+    }
+
     pub fn is_encrypted(&self) -> bool {
         self.entries.iter().any(|e| e.is_encrypted)
     }
 
-    /// Reads one file into memory, for a preview: at most the first `most` bytes. The second value says whether that is all.
-    pub fn read(&self, entry: &Entry, most: usize, ask: AskPassword, cancel: &Cancel) -> Result<(Vec<u8>, bool)> {
-        let Some(number) = entry.source.or(entry.number).filter(|_| matches!(entry.kind, Kind::File | Kind::Copy)) else { return fail("The archive is damaged.") };
-        let mut keys = Keys::new(&self.passwords, ask);
-        if entry.is_encrypted {
-            keys.next(entry.name())?;
-        }
-        loop {
-            match self.read_one(number, most, keys.current.as_deref(), cancel) {
-                Ok(content) => {
-                    if entry.is_encrypted {
-                        keys.worked();
-                    }
-                    return Ok(content);
-                }
-                Err(Failure::NeedsPassword | Failure::WrongPassword) => keys.next(entry.name())?,
-                Err(Failure::Other(e)) => return Err(e),
-            }
-        }
-    }
-
+    /// At most the first `most` bytes of one file. The second value says whether that is all.
     fn read_one(&self, number: u32, most: usize, password: Option<&str>, cancel: &Cancel) -> std::result::Result<(Vec<u8>, bool), Failure> {
         let mut reader = Reader::start("read", &self.parts, password, Some(&[number]), cancel)?;
         let mut content = Vec::new();
@@ -315,7 +340,7 @@ impl Archive {
                 }
                 Frame::End(_, None) => return Ok((content, true)),
                 Frame::End(_, Some(why)) => return Err(why),
-                Frame::Done => return Err(damaged().into()),
+                Frame::Done(_) => return Err(damaged().into()),
                 _ => {}
             }
         }
@@ -346,7 +371,7 @@ impl Archive {
                             }
                         }
                     }
-                    Ok(Frame::Done) => {
+                    Ok(Frame::Done(_)) => {
                         keys.worked();
                         return Ok(bad);
                     }
@@ -357,7 +382,7 @@ impl Archive {
                         return Ok(bad);
                     }
                     Err(_) => {
-                        keys.next(&self.path.file_name().unwrap_or_default().to_string_lossy())?;
+                        keys.next(&self.name())?;
                         continue 'again;
                     }
                 }
@@ -384,7 +409,7 @@ fn list(parts: &[PathBuf], password: Option<&str>, cancel: &Cancel) -> std::resu
         match reader.next() {
             Ok(Frame::About { is_part_missing, format, filter }) => about = About { is_part_missing, format, filter },
             Ok(Frame::Entry(header)) => headers.push(header),
-            Ok(Frame::Done) => return Ok((headers, about)),
+            Ok(Frame::Done(_)) => return Ok((headers, about)),
             Ok(_) => {}
             // What was found before a missing part or damage can still be used
             Err(Failure::Other(Error::Text(_))) if about.is_part_missing && !headers.is_empty() => return Ok((headers, about)),

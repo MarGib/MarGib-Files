@@ -1,12 +1,12 @@
-//! The other side of the program that reads archives. It is a process of its own, because damaged and harmful archives
+//! The other side of the program that reads and makes archives. It is a process of its own, because damaged and harmful archives
 //! are common: it can be ended at any time, and has no way to write a file. Its protocol is in shared/archives/README.md.
 
 use crate::text::{t, tf};
-use crate::{Cancel, Error, Result, fail};
+use crate::{Cancel, Error, Result};
 use std::io::{BufReader, ErrorKind, Read, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::thread::JoinHandle;
@@ -81,11 +81,12 @@ pub(super) enum Frame<'a> {
     End(u32, Option<Failure>),
     /// Bytes of the archive read so far, and all of them
     Progress(u64, u64),
-    Done,
+    /// All entries were read, so many
+    Done(u32),
 }
 
 /// Ends the process when the user or a long silence says so.
-struct Guard {
+struct Watched {
     child: Mutex<Child>,
     is_over: AtomicBool,
     is_silent: AtomicBool,
@@ -94,7 +95,7 @@ struct Guard {
     start: Instant,
 }
 
-impl Guard {
+impl Watched {
     fn kill(&self) {
         let _ = self.child.lock().unwrap_or_else(PoisonError::into_inner).kill();
     }
@@ -112,9 +113,41 @@ impl Guard {
     }
 }
 
-pub(super) struct Reader {
-    guard: Arc<Guard>,
+/// Lets no process stay behind.
+pub(super) struct Guard {
+    watched: Arc<Watched>,
     watcher: Option<JoinHandle<()>>,
+}
+
+impl Guard {
+    pub fn new(child: Child, cancel: &Cancel) -> Self {
+        let watched = Arc::new(Watched {
+            child: Mutex::new(child),
+            is_over: AtomicBool::new(false),
+            is_silent: AtomicBool::new(false),
+            waits_since: AtomicU64::new(0),
+            start: Instant::now(),
+        });
+        let watcher = std::thread::spawn({
+            let (watched, cancel) = (watched.clone(), cancel.clone());
+            move || watched.watch(&cancel)
+        });
+        Guard { watched, watcher: Some(watcher) }
+    }
+
+    /// For a process that has closed its outputs.
+    pub fn wait(&self) -> std::io::Result<ExitStatus> {
+        self.watched.child.lock().unwrap_or_else(PoisonError::into_inner).wait()
+    }
+
+    /// Whether the process has something to do for this one.
+    fn waits(&self, waits: bool) {
+        self.watched.waits_since.store(if waits { self.watched.start.elapsed().as_millis().max(1) as u64 } else { 0 }, Relaxed);
+    }
+}
+
+pub(super) struct Reader {
+    guard: Guard,
     out: BufReader<ChildStdout>,
     cancel: Cancel,
     /// The body of the last frame, and how much of the buffer it takes
@@ -133,7 +166,21 @@ fn program() -> &'static Path {
     PROGRAM.get().map_or(Path::new(INSTALLED), PathBuf::as_path)
 }
 
-fn send(to: &mut ChildStdin, kind: u8, body: &[u8]) -> std::io::Result<()> {
+pub(super) fn program_is_missing() -> Error {
+    text(t("The part of the program that reads archives is missing. Install the program again."))
+}
+
+/// Knows nothing about the rest of the system but the local time, which ZIP keeps.
+pub(super) fn start(command: &str) -> Command {
+    let mut start = Command::new(program());
+    start.arg(command).env_clear().current_dir("/");
+    if let Some(zone) = std::env::var_os("TZ") {
+        start.env("TZ", zone);
+    }
+    start
+}
+
+pub(super) fn send(to: &mut ChildStdin, kind: u8, body: &[u8]) -> std::io::Result<()> {
     to.write_all(&[kind])?;
     to.write_all(&(body.len() as u32).to_le_bytes())?;
     to.write_all(body)
@@ -143,24 +190,12 @@ impl Reader {
     /// `command` is "list", "read" or "test". `numbers` are the entries to read, in order; none means all.
     pub fn start(command: &str, parts: &[PathBuf], password: Option<&str>, numbers: Option<&[u32]>, cancel: &Cancel) -> Result<Self> {
         cancel.check()?;
-        let mut start = Command::new(program());
-        start.arg(command).env_clear().current_dir("/").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
-        // ZIP keeps the local time
-        if let Some(zone) = std::env::var_os("TZ") {
-            start.env("TZ", zone);
-        }
-        let mut child = match start.spawn() {
-            Err(e) if e.kind() == ErrorKind::NotFound => return fail("The part of the program that reads archives is missing. Install the program again."),
+        let mut child = match start(command).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() {
+            Err(e) if e.kind() == ErrorKind::NotFound => return Err(program_is_missing()),
             child => child?,
         };
         let (Some(mut input), Some(output)) = (child.stdin.take(), child.stdout.take()) else { return Err(std::io::Error::from(ErrorKind::BrokenPipe).into()) };
-        let guard =
-            Arc::new(Guard { child: Mutex::new(child), is_over: AtomicBool::new(false), is_silent: AtomicBool::new(false), waits_since: AtomicU64::new(0), start: Instant::now() });
-        let watcher = std::thread::spawn({
-            let (guard, cancel) = (guard.clone(), cancel.clone());
-            move || guard.watch(&cancel)
-        });
-        let reader = Reader { guard, watcher: Some(watcher), out: BufReader::with_capacity(1 << 16, output), cancel: cancel.clone(), buffer: Vec::new(), size: 0 };
+        let reader = Reader { guard: Guard::new(child, cancel), out: BufReader::with_capacity(1 << 16, output), cancel: cancel.clone(), buffer: Vec::new(), size: 0 };
         let mut ask = || -> std::io::Result<()> {
             for part in parts {
                 send(&mut input, b'F', std::path::absolute(part)?.as_os_str().as_bytes())?;
@@ -197,9 +232,9 @@ impl Reader {
 
     pub fn next(&mut self) -> std::result::Result<Frame<'_>, Failure> {
         self.cancel.check()?;
-        self.guard.waits_since.store(self.guard.start.elapsed().as_millis().max(1) as u64, Relaxed);
+        self.guard.waits(true);
         let kind = self.fill();
-        self.guard.waits_since.store(0, Relaxed);
+        self.guard.waits(false);
         self.cancel.check()?;
         // It was ended for its silence, or something in the archive broke it
         let Ok(kind) = kind else { return Err(text(t("The archive is damaged.")).into()) };
@@ -223,13 +258,74 @@ impl Reader {
                 let mut names = names.split(|b| *b == 0).map(words);
                 Frame::About { is_part_missing: flags & 1 != 0, format: names.next().unwrap_or_default(), filter: names.next().unwrap_or_default() }
             }
-            b'Q' => Frame::Done,
+            b'Q' => Frame::Done(body.first_chunk().map_or(0, |n| u32::from_le_bytes(*n))),
             b'X' => {
                 let (code, detail) = body.split_first().ok_or_else(damaged)?;
-                return failure(*code, &words(detail)).map_or(Ok(Frame::Done), Err);
+                return failure(*code, &words(detail)).map_or(Ok(Frame::Done(0)), Err);
             }
             _ => return Err(damaged()),
         })
+    }
+}
+
+/// The content of one entry while it comes out of the reader.
+pub(super) struct Content<'a> {
+    reader: &'a mut Reader,
+    /// What is left of the last piece
+    rest: std::ops::Range<usize>,
+    /// The entry is over, and the bytes of the next one follow
+    is_over: bool,
+    why: Option<Failure>,
+}
+
+impl<'a> Content<'a> {
+    /// Waits for the first piece: a password that does not fit is mostly known by then.
+    pub fn open(reader: &'a mut Reader) -> std::result::Result<Self, Failure> {
+        let mut content = Content { reader, rest: 0..0, is_over: false, why: None };
+        content.fill()?;
+        match content.why.take_if(|why| !matches!(why, Failure::Other(_))) {
+            Some(why) => Err(why),
+            None => Ok(content),
+        }
+    }
+
+    /// The next piece, or the end.
+    fn fill(&mut self) -> std::result::Result<(), Failure> {
+        while self.rest.is_empty() && !self.is_over {
+            match self.reader.next()? {
+                Frame::Data(data) => self.rest = 0..data.len(),
+                Frame::End(_, why) => (self.is_over, self.why) = (true, why),
+                Frame::Progress(..) => {}
+                _ => return Err(text(t("The archive is damaged.")).into()),
+            }
+        }
+        Ok(())
+    }
+
+    /// Goes past what nobody has read.
+    pub fn skip(mut self) -> std::result::Result<(), Failure> {
+        while !self.is_over {
+            self.rest = 0..0;
+            self.fill()?;
+        }
+        Ok(())
+    }
+}
+
+impl Read for Content<'_> {
+    fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+        let why = self.fill().err().or_else(|| if self.rest.is_empty() { self.why.take() } else { None });
+        match why {
+            None => {}
+            Some(Failure::Other(Error::Cancelled)) => return Err(ErrorKind::Interrupted.into()),
+            Some(Failure::Other(Error::Io(e))) => return Err(e),
+            Some(Failure::Other(e)) => return Err(std::io::Error::other(e.to_string())),
+            Some(_) => return Err(std::io::Error::other(t("The password does not fit this file."))),
+        }
+        let count = to.len().min(self.rest.len());
+        to[..count].copy_from_slice(&self.reader.buffer[self.rest.start..][..count]);
+        self.rest.start += count;
+        Ok(count)
     }
 }
 
@@ -252,15 +348,15 @@ fn header(body: &[u8]) -> Option<Header> {
     })
 }
 
-impl Drop for Reader {
+impl Drop for Guard {
     fn drop(&mut self) {
-        self.guard.is_over.store(true, Relaxed);
-        self.guard.kill();
+        self.watched.is_over.store(true, Relaxed);
+        self.watched.kill();
         if let Some(watcher) = self.watcher.take() {
             watcher.thread().unpark();
             let _ = watcher.join();
         }
-        let _ = self.guard.child.lock().unwrap_or_else(PoisonError::into_inner).wait();
+        let _ = self.wait();
     }
 }
 

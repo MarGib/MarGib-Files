@@ -1,7 +1,6 @@
 //! Everything that works on files and does not know about windows.
 
 pub mod album;
-pub mod archive;
 pub mod archives;
 pub mod checksums;
 pub mod codepage;
@@ -73,6 +72,11 @@ impl Cancel {
     /// How many bytes there are to do.
     pub fn expect(&self, bytes: u64) {
         self.0.total.store(bytes, Ordering::Relaxed);
+    }
+    /// The same work once more from the beginning.
+    pub fn restart(&self, bytes: u64) {
+        self.0.done.store(0, Ordering::Relaxed);
+        self.expect(bytes);
     }
     pub fn advance(&self, bytes: usize) {
         self.0.done.fetch_add(bytes as u64, Ordering::Relaxed);

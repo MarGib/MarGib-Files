@@ -6,7 +6,7 @@ use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
 use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, size_text};
-use crate::place::Place;
+use crate::place::{self, Place};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, links, sizes, store, trash};
 use gtk::glib;
@@ -242,7 +242,10 @@ impl Job {
         let turn = Turn::take(self);
         let result = run.everything();
         drop(turn);
-        self.number.store(history::record(&self.title, std::mem::take(&mut run.undo)), Relaxed);
+        // Temporary files for another program are nothing to undo
+        if !self.target.starts_with(place::cache()) {
+            self.number.store(history::record(&self.title, std::mem::take(&mut run.undo)), Relaxed);
+        }
         sizes::forget(&self.target);
         for source in &self.sources {
             sizes::forget(&source.to);
@@ -904,9 +907,11 @@ impl Run<'_> {
         let took = self.seconds();
         let speed = self.done as f64 / took.max(0.1);
         let left = if speed > 1024.0 && self.total > self.done && took > 1.5 { format!(" • {}", duration_text((self.total - self.done) as f64 / speed)) } else { String::new() };
-        let detail = format!("{}/{} • {} / {}{left} • {}", self.files_done, self.files, size_text(self.done), size_text(self.total), display_name(path));
+        // An archive does not always tell how much is in it
+        let all = if self.done > self.total { String::new() } else { format!(" / {}", size_text(self.total)) };
+        let detail = format!("{}/{} • {}{all}{left} • {}", self.files_done, self.files, size_text(self.done), display_name(path));
         let mut state = self.job.state.lock().unwrap();
-        state.part = ((self.done - self.lost) as f64 / self.total as f64).clamp(0.0, 1.0);
+        state.part = if self.done > self.total { 0.0 } else { (self.done - self.lost) as f64 / self.total.max(1) as f64 };
         state.speed = decimal(format!("{:.1} MB/s", speed / 1048576.0));
         state.detail = detail;
     }

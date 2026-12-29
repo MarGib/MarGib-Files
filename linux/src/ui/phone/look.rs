@@ -3,8 +3,8 @@
 use super::{App, PhonePlace, Source, is_phone, report};
 use crate::ui::dialogs;
 use crate::ui::style::{background, spawn};
-use gtk::glib;
 use gtk::prelude::*;
+use margib_core::archives::place as archives;
 use margib_core::disks::space;
 use margib_core::folder::{SharedFolder, kind_of};
 use margib_core::names::{display_name, exists, size_text};
@@ -13,13 +13,14 @@ use margib_core::phone::order::{Order, safe_name};
 use margib_core::phone::place::MEDIA;
 use margib_core::phone::task::memo;
 use margib_core::phone::{Item, Trouble};
-use margib_core::place::{self, Place};
+use margib_core::place::{self, Place, cache};
 use margib_core::text::{t, tf};
 use margib_core::transfer::{Choice, Conflict, Job};
 use margib_core::{Cancel, Error, Result};
 use std::collections::VecDeque;
 use std::fs::{self, File};
 use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -38,10 +39,6 @@ pub struct Fetched {
     number: u32,
 }
 
-fn cache() -> PathBuf {
-    glib::user_cache_dir().join("margib-files/phone")
-}
-
 /// Whether a file is only a copy for looking at, so changing it would change nothing on the phone.
 pub fn is_fetched(path: &Path) -> bool {
     path.starts_with(cache())
@@ -52,8 +49,8 @@ pub fn forget_fetched() {
 }
 
 fn fetch(place: &dyn Place, folder: &SharedFolder, item: u32, to: &Path, cancel: &Cancel) -> Result<()> {
-    if let Some(folder) = to.parent() {
-        fs::create_dir_all(folder)?;
+    if let Some(folder) = to.parent().and_then(|p| p.file_name()) {
+        place::cache_folder(&folder.to_string_lossy())?;
     }
     let part = to.with_extension("part");
     let result = place.contents(folder, &[item], cancel, &mut |_, from| {
@@ -65,6 +62,8 @@ fn fetch(place: &dyn Place, folder: &SharedFolder, item: u32, to: &Path, cancel:
             if n == 0 {
                 let modified = folder.items[item as usize].modified.max(0) as u64;
                 out.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(modified))?;
+                // Changes in this copy would be lost
+                out.set_permissions(fs::Permissions::from_mode(0o400))?;
                 return Ok(fs::rename(&part, to)?);
             }
             out.write_all(&buffer[..n])?;
@@ -140,7 +139,7 @@ impl App {
             return known;
         }
         let (name, is_near) = (display_name(&path), place.is_near());
-        if !place.is_quick(size, kind_of(&path)) {
+        if !(is_asked && is_near) && !place.is_quick(&path, size, kind_of(&path)) {
             if !is_asked {
                 return None;
             }
@@ -200,8 +199,16 @@ impl App {
         let Some(first) = paths.first() else { return };
         let Some(phone) = self.phones.place(first) else {
             if let Some(place) = place::of(first) {
-                let sources = paths.into_iter().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
-                self.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+                let sources = paths.iter().cloned().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
+                let app = self.clone();
+                spawn(async move {
+                    if let Some(archive) = archives::of(&paths[0])
+                        && !app.is_wanted(&archive, paths).await
+                    {
+                        return;
+                    }
+                    app.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+                });
             }
             return;
         };

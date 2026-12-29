@@ -224,7 +224,7 @@ pub fn write(ready: &Ready, folder: &Path, cancel: &Cancel) -> Result<PathBuf> {
 pub fn write_zip(paths: &[PathBuf], folder: &Path, name: &str, cancel: &Cancel) -> Result<PathBuf> {
     let path = free_path(folder.join(format!("{name}.zip")));
     note(&path)?;
-    crate::archive::pack(paths, &path, cancel)?;
+    crate::archives::pack(paths, &path, &Default::default(), cancel)?;
     Ok(path)
 }
 

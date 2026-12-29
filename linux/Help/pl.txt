@@ -33,8 +33,8 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^comparePanels: | Oznacza kolorami różnice między dwoma folderami. Drugie naciśnięcie kończy.
 ^syncFolders: | Wypisuje, czego brakuje lub co jest nowsze po każdej stronie, i kopiuje to, co potwierdzisz.
 ^multiRename: | Zmienia nazwy wszystkich zaznaczonych plików naraz.
-^pack: | Tworzy archiwum ZIP z zaznaczonych plików.
-^unpack: | Rozpakowuje archiwum do nowego folderu.
+^pack: | Tworzy archiwum z zaznaczonych plików.
+^unpack: | Rozpakowuje archiwum do drugiego panelu.
 ^checksums: | Pokazuje SHA-256 i MD5 pliku.
 ^folderSizes: | Liczy, ile zajmuje każdy folder.
 ^terminalHere: | Otwiera Terminal w bieżącym folderze.
@@ -248,10 +248,16 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 ^exportList: | Zapisuje listę plików jako CSV, Markdown lub zwykły tekst.
 
 == Narzędzia i sieć
-# zip Archiwa ZIP
-^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
-^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
-^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+# zip Archiwa
+Naciśnij `Enter` na archiwum, a otworzy się jak folder: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB i inne. Nic się przy tym nie rozpakowuje.
+| `F5` | Wypakowuje zaznaczone pliki do drugiego panelu.
+| `F3` | Pokazuje plik z archiwum bez rozpakowywania.
+^unpack: | Rozpakowuje całe archiwum do drugiego panelu, do osobnego folderu.
+^browseArchive: | Pokazuje też, co jest w środku plików DOCX, JAR i podobnych, które `Enter` otwiera w ich programach.
+^pack: | Tworzy ZIP, 7Z, TAR.GZ, TAR.XZ lub TAR.ZST z zaznaczonych plików, także z kilku folderów. ZIP może mieć hasło.
+- Kliknięcie nazwy formatu obok ścieżki pokazuje więcej: rozpakowanie w inne miejsce, sprawdzenie, czy archiwum jest całe, porównanie z drugim panelem i inne litery w nazwach.
+- Archiwum w kilku częściach otwiera się z dowolnej z nich.
+> Archiwa można tylko czytać. Żeby coś zmienić, rozpakuj, zmień i spakuj ponownie.
 
 # encrypt Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.

@@ -2,7 +2,7 @@
 //! written outside of the target, nothing goes through a link, and nothing that is there is lost.
 
 use super::{Choice, Conflict, Run};
-use crate::disks::is_near;
+use crate::disks::{is_near, space};
 use crate::files::{part_path, rename_new};
 use crate::folder::{Folder, with_path};
 use crate::history::Step;
@@ -10,9 +10,9 @@ use crate::names::exists;
 use crate::place::Place;
 use crate::text::t;
 use crate::{Error, Result, fail};
-use rustix::fs::{CWD, Mode, OFlags, ResolveFlags};
+use rustix::fs::{AtFlags, CWD, Mode, OFlags, ResolveFlags, Timespec, Timestamps, UTIME_OMIT};
 use rustix::io::Errno;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
@@ -25,9 +25,14 @@ const CHUNK: usize = 1 << 20;
 /// No system takes longer paths
 const LONGEST_LINK: u64 = 4096;
 
+/// What stays free on the disk when a file may be of any size, and how often that is looked at
+const RESERVE: i64 = 1 << 30;
+const LOOK_EVERY: i64 = 64 << 20;
+
 struct Wanted {
     /// From the target
     to: PathBuf,
+    /// Below 0 when the place does not know it
     size: i64,
     modified: i64,
     is_program: bool,
@@ -86,22 +91,22 @@ impl Run<'_> {
                 continue;
             };
             if item.is_folder {
-                folders.push((from, to));
+                folders.push((from, to, item.modified));
                 continue;
             }
             let is_program = item.mode & 0o111 != 0 && !item.is_link;
-            wanted.insert(n as u32, Wanted { to, size: item.size().max(0), modified: item.modified, is_program, is_link: item.is_link, meets_old: false });
+            wanted.insert(n as u32, Wanted { to, size: item.size(), modified: item.modified, is_program, is_link: item.is_link, meets_old: false });
         }
-        self.total = wanted.values().map(|w| w.size).sum::<i64>().max(1);
+        self.total = wanted.values().map(|w| w.size.max(0)).fold(0, i64::saturating_add);
         self.files = wanted.len();
         self.check_room(self.total)?;
         let choice = self.ask_about(&list, &mut wanted)?;
         self.started = std::time::Instant::now();
 
-        for (from, to) in folders {
+        for (from, to, _) in &folders {
             job.cancel.check()?;
-            if let Err(e) = self.enter(&mut open, &to) {
-                self.errors.push(with_path(&from, e));
+            if let Err(e) = self.enter(&mut open, to) {
+                self.errors.push(with_path(from, e));
             }
         }
         // In the order of the place, and links at the end: nothing is written through them
@@ -125,7 +130,7 @@ impl Run<'_> {
             let result = result.and_then(|folder| {
                 self.land(None, &job.target.join(&file.to), file.modified, file.meets_old, choice, |run, to, replace| run.write(folder, to, replace, &file, from, &path))
             });
-            self.end_one(&path, before, file.size, result.map(|to| to.map(|to| Step::Made { to, bin: None })))
+            self.end_one(&path, before, file.size.max(0), result.map(|to| to.map(|to| Step::Made { to, bin: None })))
         });
         match result {
             Err(Error::Cancelled) => return Err(Error::Cancelled),
@@ -145,7 +150,15 @@ impl Run<'_> {
             } else {
                 fail("The link leads out of the folder, so it was not copied.")
             };
-            self.end_one(&path, before, file.size, result.map(|to| to.map(|to| Step::Made { to, bin: None })))?;
+            self.end_one(&path, before, file.size.max(0), result.map(|to| to.map(|to| Step::Made { to, bin: None })))?;
+        }
+        // Folders get their dates when nothing more is put into them
+        let made: HashSet<&Path> = self.undo.iter().filter_map(|step| if let Step::CreatedFolder(path) = step { Some(path.as_path()) } else { None }).collect();
+        for (_, to, modified) in folders.iter().filter(|f| f.2 > 0 && made.contains(job.target.join(&f.1).as_path())) {
+            if let Ok(folder) = self::open(&open.root, to) {
+                let times = Timestamps { last_access: Timespec { tv_sec: 0, tv_nsec: UTIME_OMIT }, last_modification: Timespec { tv_sec: *modified, tv_nsec: 0 } };
+                let _ = rustix::fs::utimensat(CWD, name_in(&folder, Path::new("")), &times, AtFlags::empty());
+            }
         }
         Ok(())
     }
@@ -169,9 +182,16 @@ impl Run<'_> {
 
     fn ask_about(&mut self, list: &Folder, wanted: &mut HashMap<u32, Wanted>) -> Result<Choice> {
         let mut conflicts = Vec::new();
-        for (n, file) in wanted.iter_mut() {
+        let mut order: Vec<_> = wanted.iter_mut().collect();
+        order.sort_unstable_by_key(|(n, _)| **n);
+        let mut taken = HashSet::new();
+        for (n, file) in order {
             let to = self.job.target.join(&file.to);
             let Ok(there) = to.symlink_metadata() else { continue };
+            // Archives can repeat names, and the second file must not replace the first
+            if !taken.insert(to.clone()) {
+                continue;
+            }
             file.meets_old = true;
             let from = list.path_of(&list.items[*n as usize]);
             conflicts.push(Conflict { from, to, from_size: file.size, to_size: there.len() as i64, from_time: file.modified, to_time: there.mtime() });
@@ -216,7 +236,7 @@ impl Run<'_> {
         let mut out = File::options().write(true).create_new(true).mode(mode).open(&part)?;
         let mut copy = || {
             let (start, mut size) = (self.done, 0);
-            let mut buffer = vec![0; CHUNK.min(file.size as usize + 1)];
+            let mut buffer = vec![0; if file.size < 0 { CHUNK } else { CHUNK.min(file.size as usize + 1) }];
             loop {
                 let count = match from.read(&mut buffer) {
                     Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {
@@ -226,13 +246,17 @@ impl Run<'_> {
                     count => count?,
                 };
                 size += count as i64;
-                if count == 0 || size > file.size {
+                if count == 0 || file.size >= 0 && size > file.size {
                     break;
                 }
                 out.write_all(&buffer[..count])?;
+                // Nobody has said how much will come, and it may never end
+                if file.size < 0 && size / LOOK_EVERY > (size - count as i64) / LOOK_EVERY && space(to).is_some_and(|s| s.free < RESERVE) {
+                    return Err(Errno::NOSPC.into());
+                }
                 self.progress(path, start + size)?;
             }
-            if size != file.size {
+            if file.size >= 0 && size != file.size {
                 return fail("The copy has a different size than the original.");
             }
             if file.modified > 0 {

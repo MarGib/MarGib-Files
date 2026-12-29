@@ -18,6 +18,7 @@
 "A second one on another disk protects you when this disk breaks." = "A second one on another disk protects you when this disk breaks.";
 "a typed command|undo" = "a typed command";
 "A version from the past can only be read." = "A version from the past can only be read.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it.";
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
@@ -31,6 +32,7 @@
 "After" = "After";
 "After: {0}" = "After: {0}";
 "After|version" = "After";
+"Again|password" = "Again";
 "Album" = "Album";
 "All Branches" = "All Branches";
 "All Branches…" = "All Branches…";
@@ -108,7 +110,6 @@
 "Bring Back" = "Bring Back";
 "bring back files as they were|git" = "bring back files as they were";
 "Bring Them" = "Bring Them";
-"Browse Inside ZIP…" = "Browse Inside ZIP…";
 "By the author of the last commit in the branch" = "By the author of the last commit in the branch";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
 "Calculate folder sizes automatically" = "Calculate folder sizes automatically";
@@ -149,6 +150,7 @@
 "Check for Updates…" = "Check for Updates…";
 "Check Server" = "Check Server";
 "Check the internet connection." = "Check the internet connection.";
+"Check Whether the Archive Is Whole" = "Check Whether the Archive Is Whole";
 "Checking MarGib Files {0}…" = "Checking MarGib Files {0}…";
 "Checking the server…" = "Checking the server…";
 "Checking…" = "Checking…";
@@ -204,6 +206,7 @@
 "Compare Versions" = "Compare Versions";
 "Compare with Files on Disk" = "Compare with Files on Disk";
 "Compare with the Main Branch" = "Compare with the Main Branch";
+"Compare with the Other Panel" = "Compare with the Other Panel";
 "Compare with {0}, Marked First" = "Compare with {0}, Marked First";
 "Comparing contents…" = "Comparing contents…";
 "Comparison off." = "Comparison off.";
@@ -277,6 +280,7 @@
 "Customize Toolbar…" = "Customize Toolbar…";
 "Cut" = "Cut";
 "Cut: {0}. Paste with Ctrl+V." = "Cut: {0}. Paste with Ctrl+V.";
+"Damaged files: {0}" = "Damaged files: {0}";
 "Dark" = "Dark";
 "Dark Ocean" = "Dark Ocean";
 "Data rate" = "Data rate";
@@ -386,10 +390,10 @@
 "Enter Full Screen" = "Enter Full Screen";
 "Enter the number of a line." = "Enter the number of a line.";
 "Enter the server and the share." = "Enter the server and the share.";
-"Entries: {0}. Target: {1}" = "Entries: {0}. Target: {1}";
 "Errors" = "Errors";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
 "Everyone" = "Everyone";
+"Everything can be read, but the archive has no sums that would prove its contents. Files: {0}" = "Everything can be read, but the archive has no sums that would prove its contents. Files: {0}";
 "Everything goes back to the state before, and what was solved until now is gone." = "Everything goes back to the state before, and what was solved until now is gone.";
 "Everything is as it was before." = "Everything is as it was before.";
 "Everything is solved. Finish it with the button at the top." = "Everything is solved. Finish it with the button at the top.";
@@ -401,7 +405,9 @@
 "Exposure" = "Exposure";
 "Ext" = "Ext";
 "Extensions stay as they are." = "Extensions stay as they are.";
+"Extract" = "Extract";
 "F5 copies the old version to the other panel." = "F5 copies the old version to the other panel.";
+"Fast|packing" = "Fast";
 "Feed to panel" = "Feed to panel";
 "Fetch" = "Fetch";
 "Fetching from the phone…" = "Fetching from the phone…";
@@ -419,6 +425,7 @@
 "Files over {0} open only for reading." = "Files over {0} open only for reading.";
 "Files that already exist: {0}" = "Files that already exist: {0}";
 "Files that Git ignores are pale" = "Files that Git ignores are pale";
+"Files that lie in the other parts can be copied." = "Files that lie in the other parts can be copied.";
 "Files that stay on the phone: {0}. The report says why." = "Files that stay on the phone: {0}. The report says why.";
 "Files that will be known only when the phone is connected again: {0}." = "Files that will be known only when the phone is connected again: {0}.";
 "Files with a Conflict" = "Files with a Conflict";
@@ -455,9 +462,12 @@
 "Folder:" = "Folder:";
 "Folders" = "Folders";
 "Folders before files" = "Folders before files";
+"folders: {0}" = "folders: {0}";
 "Folders: {0}, files: {1} · {2}" = "Folders: {0}, files: {1} · {2}";
 "for example: Trip_[C]_" = "for example: Trip_[C]_";
+"For Linux and servers." = "For Linux and servers.";
 "forget branches that were deleted there|git" = "forget branches that were deleted there";
+"Format" = "Format";
 "Format JSON" = "Format JSON";
 "Format XML" = "Format XML";
 "Forward" = "Forward";
@@ -617,6 +627,7 @@
 "Length" = "Length";
 "Lens" = "Lens";
 "letters" = "letters";
+"Letters in Names" = "Letters in Names";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
@@ -746,6 +757,7 @@
 "No files have changed in this commit." = "No files have changed in this commit.";
 "No folders" = "No folders";
 "No limit" = "No limit";
+"no password" = "no password";
 "No phone is connected" = "No phone is connected";
 "No program is set for this kind of file." = "No program is set for this kind of file.";
 "No saved sites yet" = "No saved sites yet";
@@ -755,11 +767,11 @@
 "No tab was closed yet." = "No tab was closed yet.";
 "None of these files can be deleted from the phone now." = "None of these files can be deleted from the phone now.";
 "None|tag" = "None";
+"Normal|packing" = "Normal";
 "Not committed yet" = "Not committed yet";
 "Not copied" = "Not copied";
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
-"Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
 "not installed" = "not installed";
 "Not saved on the server" = "Not saved on the server";
 "not sent yet" = "not sent yet";
@@ -804,6 +816,7 @@
 "only one line for each file|git" = "only one line for each file";
 "only show what would happen|git" = "only show what would happen";
 "only show|git" = "only show";
+"Only sizes and times were compared, not the contents." = "Only sizes and times were compared, not the contents.";
 "Only spaces differ." = "Only spaces differ.";
 "Only the last 5 MB are shown." = "Only the last 5 MB are shown.";
 "Only the name has changed." = "Only the name has changed.";
@@ -811,15 +824,18 @@
 "Only your commits that are not sent yet. You can always undo it." = "Only your commits that are not sent yet. You can always undo it.";
 "onto another commit|git" = "onto another commit";
 "Open" = "Open";
+"Open Archive" = "Open Archive";
 "Open Changes" = "Open Changes";
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
 "Open in another program" = "Open in another program";
+"Open in Another Program" = "Open in Another Program";
 "Open in the Editor" = "Open in the Editor";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Open on GitHub" = "Open on GitHub";
 "Open Repository Page" = "Open Repository Page";
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
 "Opening…" = "Opening…";
+"Opens on every computer." = "Opens on every computer.";
 "Operations" = "Operations";
 "Or begin a new repository in this folder, with the files that are in it." = "Or begin a new repository in this folder, with the files that are in it.";
 "Orange" = "Orange";
@@ -832,18 +848,20 @@
 "Overwrite" = "Overwrite";
 "own commits on top|git" = "own commits on top";
 "Pack" = "Pack";
-"Pack to ZIP" = "Pack to ZIP";
-"Pack to ZIP…" = "Pack to ZIP…";
-"Packed" = "Packed";
 "Packed: {0} ({1})" = "Packed: {0} ({1})";
+"Packing|speed" = "Packing";
 "Packing…" = "Packing…";
+"Pack…" = "Pack…";
 "Pages: {0}" = "Pages: {0}";
 "page|web" = "page";
 "Parent Folder" = "Parent Folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
+"Part {0} is missing." = "Part {0} is missing.";
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
 "Part {0} of {1}, from line {2}" = "Part {0} of {1}, from line {2}";
 "Parts created: {0}" = "Parts created: {0}";
+"Password" = "Password";
+"Password and speed" = "Password and speed";
 "Password of the key:" = "Password of the key:";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
@@ -895,7 +913,9 @@
 "Probably files with a conflict: {0}" = "Probably files with a conflict: {0}";
 "program" = "program";
 "Program: {0}" = "Program: {0}";
+"Programs are not started from inside an archive. Copy it out first (F5)." = "Programs are not started from inside an archive. Copy it out first (F5).";
 "Program…" = "Program…";
+"Protected with a password" = "Protected with a password";
 "Protocol:" = "Protocol:";
 "Public, everyone can see" = "Public, everyone can see";
 "Pull" = "Pull";
@@ -1101,8 +1121,8 @@
 "Skip Spaces" = "Skip Spaces";
 "Skip these" = "Skip these";
 "Skip verification" = "Skip verification";
-"Skipped, because it leads out of the folder: {0}" = "Skipped, because it leads out of the folder: {0}";
 "Smaller subtitles" = "Smaller subtitles";
+"Smaller than TAR.GZ, but slower." = "Smaller than TAR.GZ, but slower.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force.";
 "Solve the Conflict" = "Solve the Conflict";
 "Solved files: {0} of {1}. Nothing gets lost." = "Solved files: {0} of {1}. Nothing gets lost.";
@@ -1132,6 +1152,7 @@
 "Stop Keeping" = "Stop Keeping";
 "Stopped. The other files stay on the phone." = "Stopped. The other files stay on the phone.";
 "Stopped. You can finish it later." = "Stopped. You can finish it later.";
+"Strong|packing" = "Strong";
 "Submodules" = "Submodules";
 "Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
 "Subtitles 0.5 s later (H)" = "Subtitles 0.5 s later (H)";
@@ -1171,7 +1192,10 @@
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
+"The archive could not be made." = "The archive could not be made.";
+"The archive could not be read from the disk." = "The archive could not be read from the disk.";
 "The archive is damaged." = "The archive is damaged.";
+"The archive is whole. Files: {0}" = "The archive is whole. Files: {0}";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "The branch {0} goes away from the server {1}, for everybody who works with it.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "The branch {0} goes away from this computer. All of its commits are on other branches as well.";
 "The branch {0} has commits that are nowhere else: {1}" = "The branch {0} has commits that are nowhere else: {1}";
@@ -1214,6 +1238,7 @@
 "The disk with the copies is not there. Connect it and copying continues by itself." = "The disk with the copies is not there. Connect it and copying continues by itself.";
 "The disk with the copy was disconnected. The copy has to be verified again." = "The disk with the copy was disconnected. The copy has to be verified again.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "The downloaded file is damaged or does not come from the author. Nothing was changed.";
+"The file became shorter while it was being read." = "The file became shorter while it was being read.";
 "The file is done when something is chosen in every conflict." = "The file is done when something is chosen in every conflict.";
 "The file is empty." = "The file is empty.";
 "The file is large, so only its beginning is shown." = "The file is large, so only its beginning is shown.";
@@ -1236,6 +1261,8 @@
 "The last operation was interrupted." = "The last operation was interrupted.";
 "The link leads out of the folder, so it was not copied." = "The link leads out of the folder, so it was not copied.";
 "The name is too long." = "The name is too long.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.";
+"The new archive could not be read back, so it was not kept." = "The new archive could not be read back, so it was not kept.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "The new branch begins at {0}. Changes that are not committed go with you.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "The oldest files now, until {0} ({1}). You finish the rest on another disk.";
@@ -1243,6 +1270,8 @@
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The Other|side" = "The Other|side";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
+"The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
+"The password does not fit this file." = "The password does not fit this file.";
 "The passwords differ." = "The passwords differ.";
 "The phone did not answer in time." = "The phone did not answer in time.";
 "The phone did not delete it." = "The phone did not delete it.";
@@ -1265,6 +1294,7 @@
 "The program does not remove the place from videos." = "The program does not remove the place from videos.";
 "The program finds photos and videos" = "The program finds photos and videos";
 "The program reads the files from the disk again and compares them with the phone." = "The program reads the files from the disk again and compares them with the phone.";
+"The program remembers it only while the archive is open." = "The program remembers it only while the archive is open.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "The question comes once for each computer. If you refused, unplug the cable and plug it in again.";
 "The repository is ready. Your first commit begins its history." = "The repository is ready. Your first commit begins its history.";
 "The repository of this version is not there any more." = "The repository of this version is not there any more.";
@@ -1310,6 +1340,7 @@
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There are no unsent commits that can be put in order." = "There are no unsent commits that can be put in order.";
 "There are six already. Take one away first." = "There are six already. Take one away first.";
+"There are too many files in this archive." = "There are too many files in this archive.";
 "There is a link in place of a folder, and nothing is written through it." = "There is a link in place of a folder, and nothing is written through it.";
 "There is no command {0}." = "There is no command {0}.";
 "There is no command {0}. Did you mean {1}?" = "There is no command {0}. Did you mean {1}?";
@@ -1341,6 +1372,10 @@
 "They can be brought back from the Trash." = "They can be brought back from the Trash.";
 "They go away with it. Undo brings the branch back." = "They go away with it. Undo brings the branch back.";
 "They stay on the phone." = "They stay on the phone.";
+"This archive has {0} and is copied to a temporary place before it opens." = "This archive has {0} and is copied to a temporary place before it opens.";
+"This archive is not there any more." = "This archive is not there any more.";
+"This archive lies too deep in others. Copy it out first (F5)." = "This archive lies too deep in others. Copy it out first (F5).";
+"This archive needs more memory than an archive may take." = "This archive needs more memory than an archive may take.";
 "This branch has no server yet." = "This branch has no server yet.";
 "This cannot be undone." = "This cannot be undone.";
 "This command asks questions, so it works only in the Terminal." = "This command asks questions, so it works only in the Terminal.";
@@ -1379,7 +1414,8 @@
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
 "This is not a text file. Size before: {0}, now: {1}." = "This is not a text file. Size before: {0}, now: {1}.";
-"This is not a ZIP archive." = "This is not a ZIP archive.";
+"This is not an archive that can be opened here." = "This is not an archive that can be opened here.";
+"This is not an ordinary file." = "This is not an ordinary file.";
 "This is the main branch." = "This is the main branch.";
 "This is the only copy that the program knows about." = "This is the only copy that the program knows about.";
 "This is what was there at the last look at the server: {0}." = "This is what was there at the last look at the server: {0}.";
@@ -1387,6 +1423,7 @@
 "This message may not arrive" = "This message may not arrive";
 "This name is already taken." = "This name is already taken.";
 "This name is already there." = "This name is already there.";
+"This password does not fit. Try again." = "This password does not fit. Try again.";
 "This photo records where it was taken" = "This photo records where it was taken";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "This removes the data from which Git finds lost commits. The points to go back to of this program stay.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from.";
@@ -1399,6 +1436,8 @@
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "This version is not in the repository any more. The folder is shown as it is now: {0}";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date.";
 "This video records where it was made" = "This video records where it was made";
+"This way of compression is not supported." = "This way of compression is not supported.";
+"This way of compression is not supported: {0}" = "This way of compression is not supported: {0}";
 "This works only with files on a disk. Copy them first (F5)." = "This works only with files on a disk. Copy them first (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "This works only with files on the computer. Copy them from the phone first (F5).";
 "This year" = "This year";
@@ -1439,11 +1478,10 @@
 "Unlock the phone and allow access to its files." = "Unlock the phone and allow access to its files.";
 "Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”." = "Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”.";
 "Unpack" = "Unpack";
-"Unpack all" = "Unpack all";
-"Unpack selected" = "Unpack selected";
+"Unpack to a New Folder Here" = "Unpack to a New Folder Here";
+"Unpack to {0}" = "Unpack to {0}";
+"Unpack to…" = "Unpack to…";
 "Unpacked to: {0}" = "Unpacked to: {0}";
-"Unpacking failed." = "Unpacking failed.";
-"Unpacking…" = "Unpacking…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one.";
 "Unplug the cable, wait 5 seconds and plug it in again." = "Unplug the cable, wait 5 seconds and plug it in again.";
 "Update and Restart" = "Update and Restart";
@@ -1451,10 +1489,12 @@
 "Use this disk" = "Use this disk";
 "Use: {0}" = "Use: {0}";
 "User:" = "User:";
+"Usually the smallest file." = "Usually the smallest file.";
 "Verified copy" = "Verified copy";
 "Verify .sha256 Manifest" = "Verify .sha256 Manifest";
 "Verify the copies again" = "Verify the copies again";
 "Verifying the copy" = "Verifying the copy";
+"Very fast, but needs newer programs." = "Very fast, but needs newer programs.";
 "Video codec" = "Video codec";
 "Videos" = "Videos";
 "Videos|folder" = "Videos";
@@ -1528,6 +1568,7 @@
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
+"{0} after unpacking" = "{0} after unpacking";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} against {1}: new commits {2}, missing {3}";
 "{0} files have a verified copy" = "{0} files have a verified copy";
 "{0} free, everything fits" = "{0} free, everything fits";
@@ -1548,6 +1589,7 @@
 "{0} stays free on the disk." = "{0} stays free on the disk.";
 "{0} when {1} began" = "{0} when {1} began";
 "{0} will become JPEG" = "{0} will become JPEG";
+"{0} would become {1}. Such an archive can be made to fill the disk. Unpack it only if you know where it comes from." = "{0} would become {1}. Such an archive can be made to fill the disk. Unpack it only if you know where it comes from.";
 "{0}, removed there" = "{0}, removed there";
 "{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "“Finish” in the sidebar goes on where it stopped.";
@@ -1555,6 +1597,7 @@
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";
+"“{0}” is protected with a password" = "“{0}” is protected with a password";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” was changed on this computer, and the changes have not reached the server {1}.";
 "← Copy to Left Panel" = "← Copy to Left Panel";
 "← Move to Left Panel" = "← Move to Left Panel";

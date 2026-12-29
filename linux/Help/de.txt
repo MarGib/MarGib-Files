@@ -33,8 +33,8 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
 ^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
 ^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
-^pack: | Erstellt aus den markierten Dateien ein ZIP-Archiv.
-^unpack: | Entpackt das Archiv in einen neuen Ordner.
+^pack: | Erstellt ein Archiv aus den markierten Dateien.
+^unpack: | Entpackt das Archiv in das andere Panel.
 ^checksums: | Zeigt SHA-256 und MD5 einer Datei.
 ^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
 ^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
@@ -248,10 +248,16 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 ^exportList: | Sichert die Dateiliste als CSV, Markdown oder reinen Text.
 
 == Werkzeuge und Netzwerk
-# zip ZIP-Archive
-^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
-^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
-^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
+# zip Archive
+Drück `Enter` auf einem Archiv, und es öffnet sich wie ein Ordner: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB und andere. Dabei wird nichts entpackt.
+| `F5` | Holt die markierten Dateien in das andere Panel heraus.
+| `F3` | Zeigt eine Datei aus dem Archiv, ohne sie zu entpacken.
+^unpack: | Entpackt das ganze Archiv in das andere Panel, in einen eigenen Ordner.
+^browseArchive: | Zeigt auch, was in DOCX, JAR und ähnlichen Dateien steckt, die `Enter` in ihren Programmen öffnet.
+^pack: | Erstellt ein ZIP, 7Z, TAR.GZ, TAR.XZ oder TAR.ZST aus den markierten Dateien, auch aus mehreren Ordnern. Ein ZIP kann ein Passwort haben.
+- Ein Klick auf den Namen des Formats neben dem Pfad zeigt mehr: an einen anderen Ort entpacken, prüfen, ob das Archiv vollständig ist, mit dem anderen Panel vergleichen und andere Buchstaben in Namen.
+- Ein Archiv in mehreren Teilen öffnet sich von jedem Teil aus.
+> Archive lassen sich nur lesen. Um etwas zu ändern, entpack es, ändere es und pack es neu.
 
 # encrypt Verschlüsseln
 ^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.

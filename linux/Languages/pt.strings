@@ -18,6 +18,7 @@
 "A second one on another disk protects you when this disk breaks." = "Outra em outro disco protege você se este estragar.";
 "a typed command|undo" = "comando digitado";
 "A version from the past can only be read." = "Uma versão do passado só pode ser lida.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Não é possível abrir um ZIP dividido em arquivos .z01, .z02. Junte-o primeiro com o programa que o criou.";
 "about {0} h {1} min" = "cerca de {0} h {1} min";
 "about {0} min" = "cerca de {0} min";
 "Add" = "Adicionar";
@@ -31,6 +32,7 @@
 "After" = "Depois";
 "After: {0}" = "Depois: {0}";
 "After|version" = "Depois";
+"Again|password" = "Repetir";
 "Album" = "Álbum";
 "All Branches" = "Todos os ramos";
 "All Branches…" = "Todos os ramos…";
@@ -108,7 +110,6 @@
 "Bring Back" = "Trazer de volta";
 "bring back files as they were|git" = "restaurar arquivos";
 "Bring Them" = "Baixar";
-"Browse Inside ZIP…" = "Ver Conteúdo do ZIP…";
 "By the author of the last commit in the branch" = "Pelo autor do último commit do ramo";
 "Calculate Folder Sizes" = "Calcular Tamanho das Pastas";
 "Calculate folder sizes automatically" = "Calcular tamanho das pastas automaticamente";
@@ -149,6 +150,7 @@
 "Check for Updates…" = "Buscar Atualizações…";
 "Check Server" = "Verificar servidor";
 "Check the internet connection." = "Verifique a conexão com a internet.";
+"Check Whether the Archive Is Whole" = "Verificar se o arquivo está íntegro";
 "Checking MarGib Files {0}…" = "Verificando o MarGib Files {0}…";
 "Checking the server…" = "Verificando o servidor…";
 "Checking…" = "Verificando…";
@@ -204,6 +206,7 @@
 "Compare Versions" = "Comparar versões";
 "Compare with Files on Disk" = "Comparar com os arquivos do disco";
 "Compare with the Main Branch" = "Comparar com o ramo principal";
+"Compare with the Other Panel" = "Comparar com o outro painel";
 "Compare with {0}, Marked First" = "Comparar com {0}, marcado primeiro";
 "Comparing contents…" = "Comparando o conteúdo…";
 "Comparison off." = "Comparação desativada.";
@@ -277,6 +280,7 @@
 "Customize Toolbar…" = "Personalizar Barra de Ferramentas…";
 "Cut" = "Cortar";
 "Cut: {0}. Paste with Ctrl+V." = "Cortados: {0}. Cole com Ctrl+V.";
+"Damaged files: {0}" = "Arquivos danificados: {0}";
 "Dark" = "Escuro";
 "Dark Ocean" = "Dark Ocean";
 "Data rate" = "Taxa de dados";
@@ -386,10 +390,10 @@
 "Enter Full Screen" = "Entrar em Tela Cheia";
 "Enter the number of a line." = "Digite o número de uma linha.";
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
-"Entries: {0}. Target: {1}" = "Itens: {0}. Destino: {1}";
 "Errors" = "Erros";
 "Every 60 s the panels are compared; copying always waits for your decision." = "A cada 60 s os painéis são comparados; a cópia sempre espera a sua decisão.";
 "Everyone" = "Todas as pessoas";
+"Everything can be read, but the archive has no sums that would prove its contents. Files: {0}" = "Tudo pode ser lido, mas o arquivo não tem somas que comprovem o conteúdo. Arquivos: {0}";
 "Everything goes back to the state before, and what was solved until now is gone." = "Tudo volta ao estado anterior, e o que já foi resolvido se perde.";
 "Everything is as it was before." = "Tudo está como antes.";
 "Everything is solved. Finish it with the button at the top." = "Tudo está resolvido. Conclua com o botão no topo.";
@@ -401,7 +405,9 @@
 "Exposure" = "Exposição";
 "Ext" = "Ext.";
 "Extensions stay as they are." = "As extensões permanecem iguais.";
+"Extract" = "Extrair";
 "F5 copies the old version to the other panel." = "F5 copia a versão antiga para o outro painel.";
+"Fast|packing" = "Rápido";
 "Feed to panel" = "Enviar ao painel";
 "Fetch" = "Buscar";
 "Fetching from the phone…" = "Buscando do telefone…";
@@ -419,6 +425,7 @@
 "Files over {0} open only for reading." = "Arquivos acima de {0} abrem somente para leitura.";
 "Files that already exist: {0}" = "Arquivos que já existem: {0}";
 "Files that Git ignores are pale" = "Esmaecer arquivos ignorados pelo Git";
+"Files that lie in the other parts can be copied." = "Os arquivos das outras partes podem ser copiados.";
 "Files that stay on the phone: {0}. The report says why." = "Arquivos que ficam no telefone: {0}. O relatório diz por quê.";
 "Files that will be known only when the phone is connected again: {0}." = "Arquivos que só serão conhecidos quando o telefone for conectado de novo: {0}.";
 "Files with a Conflict" = "Arquivos com conflito";
@@ -455,9 +462,12 @@
 "Folder:" = "Pasta:";
 "Folders" = "Pastas";
 "Folders before files" = "Pastas antes dos arquivos";
+"folders: {0}" = "pastas: {0}";
 "Folders: {0}, files: {1} · {2}" = "Pastas: {0}, arquivos: {1} · {2}";
 "for example: Trip_[C]_" = "por exemplo: Viagem_[C]_";
+"For Linux and servers." = "Para Linux e servidores.";
 "forget branches that were deleted there|git" = "esquecer ramos excluídos lá";
+"Format" = "Formato";
 "Format JSON" = "Formatar JSON";
 "Format XML" = "Formatar XML";
 "Forward" = "Avançar";
@@ -617,6 +627,7 @@
 "Length" = "Duração";
 "Lens" = "Lente";
 "letters" = "letras";
+"Letters in Names" = "Letras nos nomes";
 "Light" = "Claro";
 "Light / dark" = "Claro / Escuro";
 "Like the system" = "Como o sistema";
@@ -746,6 +757,7 @@
 "No files have changed in this commit." = "Nenhum arquivo mudou neste commit.";
 "No folders" = "Sem pastas";
 "No limit" = "Sem limite";
+"no password" = "sem senha";
 "No phone is connected" = "Nenhum telefone conectado";
 "No program is set for this kind of file." = "Nenhum programa está definido para este tipo de arquivo.";
 "No saved sites yet" = "Nenhum servidor salvo ainda";
@@ -755,11 +767,11 @@
 "No tab was closed yet." = "Nenhuma aba foi fechada ainda.";
 "None of these files can be deleted from the phone now." = "Nenhum destes arquivos pode ser excluído do telefone agora.";
 "None|tag" = "Nenhuma";
+"Normal|packing" = "Normal";
 "Not committed yet" = "Ainda sem commit";
 "Not copied" = "Não copiado";
 "Not copied: {0}" = "Não copiados: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Espaço insuficiente em {0}: são precisos {1}, há {2} livres. Nada foi copiado.";
-"Not enough space: {0} needed, {1} free." = "Espaço insuficiente: {0} necessários, {1} livres.";
 "not installed" = "não instalado";
 "Not saved on the server" = "Não foi salvo no servidor";
 "not sent yet" = "ainda não enviado";
@@ -804,6 +816,7 @@
 "only one line for each file|git" = "só uma linha por arquivo";
 "only show what would happen|git" = "só mostrar o que aconteceria";
 "only show|git" = "só mostrar";
+"Only sizes and times were compared, not the contents." = "Só o tamanho e a data foram comparados, não o conteúdo.";
 "Only spaces differ." = "Só os espaços são diferentes.";
 "Only the last 5 MB are shown." = "Só os últimos 5 MB são mostrados.";
 "Only the name has changed." = "Só o nome mudou.";
@@ -811,15 +824,18 @@
 "Only your commits that are not sent yet. You can always undo it." = "Só os seus commits ainda não enviados. Você sempre pode desfazer.";
 "onto another commit|git" = "sobre outro commit";
 "Open" = "Abrir";
+"Open Archive" = "Abrir arquivo compactado";
 "Open Changes" = "Abrir Alterações";
 "Open folders that differ inside with a double click." = "Abra com um clique duplo as pastas que diferem por dentro.";
 "Open in another program" = "Abrir em outro programa";
+"Open in Another Program" = "Abrir em outro programa";
 "Open in the Editor" = "Abrir no editor";
 "Open in the Other Panel" = "Abrir no Outro Painel";
 "Open on GitHub" = "Abrir no GitHub";
 "Open Repository Page" = "Abrir a página do repositório";
 "Opening “{0}”…   Esc cancels" = "A abrir “{0}”…   Esc cancela";
 "Opening…" = "Abrindo…";
+"Opens on every computer." = "Abre em qualquer computador.";
 "Operations" = "Operações";
 "Or begin a new repository in this folder, with the files that are in it." = "Ou crie um novo repositório nesta pasta, com os arquivos que estão nela.";
 "Orange" = "Laranja";
@@ -832,18 +848,20 @@
 "Overwrite" = "Substituir";
 "own commits on top|git" = "os próprios commits por cima";
 "Pack" = "Compactar";
-"Pack to ZIP" = "Compactar em ZIP";
-"Pack to ZIP…" = "Compactar em ZIP…";
-"Packed" = "Compactado";
 "Packed: {0} ({1})" = "Compactado: {0} ({1})";
+"Packing|speed" = "Compactação";
 "Packing…" = "Compactando…";
+"Pack…" = "Compactar…";
 "Pages: {0}" = "Páginas: {0}";
 "page|web" = "página";
 "Parent Folder" = "Pasta Superior";
 "part of a name or *.jpg" = "parte do nome ou *.jpg";
+"Part {0} is missing." = "Falta a parte {0}.";
 "Part {0} is missing. Nothing was joined." = "A parte {0} está faltando. Nada foi unido.";
 "Part {0} of {1}, from line {2}" = "Parte {0} de {1}, a partir da linha {2}";
 "Parts created: {0}" = "Partes criadas: {0}";
+"Password" = "Senha";
+"Password and speed" = "Senha e velocidade";
 "Password of the key:" = "Senha da chave:";
 "Password. There is no way to recover it." = "Senha. Não há como recuperá-la.";
 "Password:" = "Senha:";
@@ -895,7 +913,9 @@
 "Probably files with a conflict: {0}" = "Arquivos provavelmente com conflito: {0}";
 "program" = "programa";
 "Program: {0}" = "Programa: {0}";
+"Programs are not started from inside an archive. Copy it out first (F5)." = "Programas não são iniciados de dentro de um arquivo compactado. Copie para fora primeiro (F5).";
 "Program…" = "Programa…";
+"Protected with a password" = "Protegido por senha";
 "Protocol:" = "Protocolo:";
 "Public, everyone can see" = "Público, todos podem ver";
 "Pull" = "Baixar";
@@ -1101,8 +1121,8 @@
 "Skip Spaces" = "Ignorar espaços";
 "Skip these" = "Pular estes";
 "Skip verification" = "Pular a verificação";
-"Skipped, because it leads out of the folder: {0}" = "Ignorado, porque leva para fora da pasta: {0}";
 "Smaller subtitles" = "Legendas menores";
+"Smaller than TAR.GZ, but slower." = "Menor que TAR.GZ, mas mais lento.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Quantos destes commits já estão no servidor: {0}. Depois, só será possível enviar à força.";
 "Solve the Conflict" = "Resolver o conflito";
 "Solved files: {0} of {1}. Nothing gets lost." = "Arquivos resolvidos: {0} de {1}. Nada se perde.";
@@ -1132,6 +1152,7 @@
 "Stop Keeping" = "Parar de guardar";
 "Stopped. The other files stay on the phone." = "Interrompido. Os outros arquivos ficam no telefone.";
 "Stopped. You can finish it later." = "Parado. Pode concluir mais tarde.";
+"Strong|packing" = "Forte";
 "Submodules" = "Submódulos";
 "Subtitles 0.5 s earlier (G)" = "Legendas 0,5 s antes (G)";
 "Subtitles 0.5 s later (H)" = "Legendas 0,5 s depois (H)";
@@ -1171,7 +1192,10 @@
 "text inside files (optional)" = "texto dentro dos arquivos (opcional)";
 "Text size:" = "Tamanho do texto:";
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";
+"The archive could not be made." = "Não foi possível criar o arquivo compactado.";
+"The archive could not be read from the disk." = "Não foi possível ler o arquivo comprimido do disco.";
 "The archive is damaged." = "O arquivo comprimido está danificado.";
+"The archive is whole. Files: {0}" = "O arquivo está íntegro. Arquivos: {0}";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "A branch {0} some do servidor {1}, para todos que trabalham com ela.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "A branch {0} some deste computador. Todos os commits dela também estão em outras branches.";
 "The branch {0} has commits that are nowhere else: {1}" = "A branch {0} tem commits que não estão em nenhum outro lugar: {1}";
@@ -1214,6 +1238,7 @@
 "The disk with the copies is not there. Connect it and copying continues by itself." = "O disco com as cópias não está conectado. Conecte-o e a cópia continua sozinha.";
 "The disk with the copy was disconnected. The copy has to be verified again." = "O disco com a cópia foi desconectado. A cópia precisa ser verificada de novo.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "O arquivo baixado está danificado ou não vem do autor. Nada foi alterado.";
+"The file became shorter while it was being read." = "O arquivo ficou menor durante a leitura.";
 "The file is done when something is chosen in every conflict." = "O arquivo ficará pronto quando você escolher algo em cada conflito.";
 "The file is empty." = "O arquivo está vazio.";
 "The file is large, so only its beginning is shown." = "O arquivo é grande, então só o começo é mostrado.";
@@ -1236,6 +1261,8 @@
 "The last operation was interrupted." = "A última operação foi interrompida.";
 "The link leads out of the folder, so it was not copied." = "O link leva para fora da pasta, por isso não foi copiado.";
 "The name is too long." = "O nome é longo demais.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Os nomes dos arquivos ficam visíveis. O destinatário pode precisar de outro programa. Uma senha perdida não pode ser recuperada.";
+"The new archive could not be read back, so it was not kept." = "O novo arquivo compactado não pôde ser lido de volta, por isso não foi mantido.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "O novo ramo começa em {0}. As alterações sem commit vão com você.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Os mais novos em cima. Arraste um commit para movê-lo ou pressione Alt+↑ e Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Agora os arquivos mais antigos, até {0} ({1}). Conclua o resto em outro disco.";
@@ -1243,6 +1270,8 @@
 "The other panel shows the same folder." = "O outro painel mostra a mesma pasta.";
 "The Other|side" = "A outra";
 "The panel “{0}” is folded to this strip." = "O painel “{0}” está recolhido nesta faixa.";
+"The part of the program that reads archives is missing. Install the program again." = "Falta a parte do programa que lê arquivos comprimidos. Instale o programa novamente.";
+"The password does not fit this file." = "A senha não corresponde a este arquivo.";
 "The passwords differ." = "As senhas são diferentes.";
 "The phone did not answer in time." = "O telefone não respondeu a tempo.";
 "The phone did not delete it." = "O telefone não o excluiu.";
@@ -1265,6 +1294,7 @@
 "The program does not remove the place from videos." = "O programa não remove o local dos vídeos.";
 "The program finds photos and videos" = "O programa encontra as fotos e os vídeos";
 "The program reads the files from the disk again and compares them with the phone." = "O programa lê de novo os arquivos do disco e compara-os com o telefone.";
+"The program remembers it only while the archive is open." = "O programa lembra dela somente enquanto o arquivo está aberto.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "A pergunta aparece uma vez por computador. Se recusou, desconecte o cabo e conecte-o de novo.";
 "The repository is ready. Your first commit begins its history." = "O repositório está pronto. Seu primeiro commit começa o histórico.";
 "The repository of this version is not there any more." = "O repositório desta versão não está mais aqui.";
@@ -1310,6 +1340,7 @@
 "There are no subtitles in this file." = "Não há legendas neste arquivo.";
 "There are no unsent commits that can be put in order." = "Não há commits não enviados que possam ser organizados.";
 "There are six already. Take one away first." = "Já há seis. Tire um primeiro.";
+"There are too many files in this archive." = "Há arquivos demais neste arquivo comprimido.";
 "There is a link in place of a folder, and nothing is written through it." = "No lugar de uma pasta há um link, e nada é gravado através de links.";
 "There is no command {0}." = "O comando {0} não existe.";
 "There is no command {0}. Did you mean {1}?" = "O comando {0} não existe. Você quis dizer {1}?";
@@ -1341,6 +1372,10 @@
 "They can be brought back from the Trash." = "Podem ser recuperados da lixeira.";
 "They go away with it. Undo brings the branch back." = "Eles somem junto. Desfazer traz a branch de volta.";
 "They stay on the phone." = "Ficam no telefone.";
+"This archive has {0} and is copied to a temporary place before it opens." = "Este arquivo tem {0} e é copiado para um local temporário antes de abrir.";
+"This archive is not there any more." = "Este arquivo não está mais lá.";
+"This archive lies too deep in others. Copy it out first (F5)." = "Este arquivo está fundo demais dentro de outros. Extraia-o primeiro (F5).";
+"This archive needs more memory than an archive may take." = "Este arquivo comprimido precisa de mais memória do que o permitido.";
 "This branch has no server yet." = "Este ramo ainda não tem servidor.";
 "This cannot be undone." = "Isso não pode ser desfeito.";
 "This command asks questions, so it works only in the Terminal." = "Este comando faz perguntas, então só funciona no terminal.";
@@ -1379,7 +1414,8 @@
 "This is not a SHA-256 list." = "Esta não é uma lista SHA-256.";
 "This is not a text file." = "Este não é um arquivo de texto.";
 "This is not a text file. Size before: {0}, now: {1}." = "Este não é um arquivo de texto. Tamanho antes: {0}, agora: {1}.";
-"This is not a ZIP archive." = "Este não é um arquivo ZIP.";
+"This is not an archive that can be opened here." = "Este não é um arquivo comprimido que possa ser aberto aqui.";
+"This is not an ordinary file." = "Este não é um arquivo comum.";
 "This is the main branch." = "Este é o ramo principal.";
 "This is the only copy that the program knows about." = "Esta é a única cópia que o programa conhece.";
 "This is what was there at the last look at the server: {0}." = "Segundo a última verificação do servidor: {0}.";
@@ -1387,6 +1423,7 @@
 "This message may not arrive" = "Esta mensagem pode não chegar";
 "This name is already taken." = "Este nome já está em uso.";
 "This name is already there." = "Esse nome já existe.";
+"This password does not fit. Try again." = "Esta senha não serve. Tente de novo.";
 "This photo records where it was taken" = "Esta foto registra onde foi tirada";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Isso remove os dados com que o Git encontra commits perdidos. Os pontos de retorno deste programa ficam.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Este repositório tem programas ou ajustes próprios, que o Git vai executar ou usar. Permita só se souber de onde vem a pasta.";
@@ -1399,6 +1436,8 @@
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Esta versão não está mais no repositório. A pasta é mostrada como está agora: {0}";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Esta versão do Git tinha uma falha conhecida: um repositório hostil podia gravar fora da própria pasta. Baixe-os só de pessoas em quem você confia e mantenha o sistema atualizado.";
 "This video records where it was made" = "Este vídeo registra onde foi gravado";
+"This way of compression is not supported." = "Este método de compressão não é compatível.";
+"This way of compression is not supported: {0}" = "Este método de compressão não é compatível: {0}";
 "This works only with files on a disk. Copy them first (F5)." = "Isso só funciona com arquivos em um disco. Copie-os primeiro (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Isto só funciona com arquivos no computador. Copie-os primeiro do telefone (F5).";
 "This year" = "Este ano";
@@ -1439,11 +1478,10 @@
 "Unlock the phone and allow access to its files." = "Desbloqueie o telefone e permita o acesso aos arquivos.";
 "Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”." = "Desbloqueie o telefone, deslize do topo da tela para baixo, toque no aviso de USB e escolha “Transferência de arquivos”.";
 "Unpack" = "Descompactar";
-"Unpack all" = "Descompactar tudo";
-"Unpack selected" = "Descompactar selecionados";
+"Unpack to a New Folder Here" = "Descompactar aqui em uma nova pasta";
+"Unpack to {0}" = "Descompactar em {0}";
+"Unpack to…" = "Descompactar em…";
 "Unpacked to: {0}" = "Descompactado em: {0}";
-"Unpacking failed." = "Falha ao descompactar.";
-"Unpacking…" = "Descompactando…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Desconecte o cabo e conecte-o de novo, de preferência diretamente ao computador. Alguns cabos só carregam: tente outro.";
 "Unplug the cable, wait 5 seconds and plug it in again." = "Desconecte o cabo, espere 5 segundos e conecte-o de novo.";
 "Update and Restart" = "Atualizar e Reabrir";
@@ -1451,10 +1489,12 @@
 "Use this disk" = "Usar este disco";
 "Use: {0}" = "Usar: {0}";
 "User:" = "Usuário:";
+"Usually the smallest file." = "Geralmente o menor arquivo.";
 "Verified copy" = "Cópia verificada";
 "Verify .sha256 Manifest" = "Verificar Lista .sha256";
 "Verify the copies again" = "Verificar as cópias de novo";
 "Verifying the copy" = "Verificação da cópia";
+"Very fast, but needs newer programs." = "Muito rápido, mas exige programas mais novos.";
 "Video codec" = "Codec de vídeo";
 "Videos" = "Vídeos";
 "Videos|folder" = "Vídeos";
@@ -1528,6 +1568,7 @@
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancela";
 "{0} - files" = "{0} - arquivos";
+"{0} after unpacking" = "{0} após descompactar";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} em relação a {1}: commits novos {2}, faltando {3}";
 "{0} files have a verified copy" = "Arquivos com cópia verificada: {0}";
 "{0} free, everything fits" = "{0} livres, cabe tudo";
@@ -1548,6 +1589,7 @@
 "{0} stays free on the disk." = "Ficam {0} livres no disco.";
 "{0} when {1} began" = "{0} no início de {1}";
 "{0} will become JPEG" = "{0} vira JPEG";
+"{0} would become {1}. Such an archive can be made to fill the disk. Unpack it only if you know where it comes from." = "{0} virariam {1}. Um arquivo assim pode ter sido feito para encher o disco. Descompacte somente se souber de onde ele vem.";
 "{0}, removed there" = "{0}, removido lá";
 "{0}: all files of this folder, {1}" = "{0}: todos os arquivos desta pasta, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "“Concluir” na barra lateral continua onde parou.";
@@ -1555,6 +1597,7 @@
 "“{0}” already contains:" = "“{0}” já contém:";
 "“{0}” already exists." = "“{0}” já existe.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” na linha {1} não existe em {2}.";
+"“{0}” is protected with a password" = "“{0}” está protegido por senha";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” foi alterado neste computador, e as alterações não chegaram ao servidor {1}.";
 "← Copy to Left Panel" = "← Copiar para o Painel Esquerdo";
 "← Move to Left Panel" = "← Mover para o Painel Esquerdo";

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the .deb package: packaging/build-deb.sh [version] [folder for the result]
-# Needs: rustup, libgtk-4-dev, python3, dpkg-dev, lintian and appstreamcli (both optional).
+# Needs: rustup, libgtk-4-dev, python3, dpkg-dev, what shared/archives/build.sh names, lintian and appstreamcli (both optional).
 set -eu
 cd "$(dirname "$0")/.."
 id=io.github.margib.MarGibFiles
@@ -17,6 +17,7 @@ trap 'rm -rf "$work"' EXIT
 root=$work/root
 install -Dm755 "$built/margib-files" "$root/usr/bin/margib-files"
 install -Dm755 "$built/margib-files-installer" "$root/usr/libexec/margib-files/install-update"
+../shared/archives/build.sh "$root/usr/libexec/margib-files/read-archive"
 install -Dm644 "packaging/$id.policy" "$root/usr/share/polkit-1/actions/$id.policy"
 install -Dm644 "packaging/$id.desktop" "$root/usr/share/applications/$id.desktop"
 mkdir -p "$root/usr/share/metainfo"
@@ -29,6 +30,7 @@ done
 doc=$root/usr/share/doc/margib-files
 install -Dm644 packaging/copyright "$doc/copyright"
 packaging/licences.py | gzip -9n > "$doc/libraries.gz"
+install -Dm644 ../shared/archives/libarchive-licence.txt "$doc/libarchive-licence.txt"
 mkdir -p "$root/usr/share/man/man1"
 gzip -9n < packaging/margib-files.1 > "$root/usr/share/man/man1/margib-files.1.gz"
 printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/MarGib/MarGib-Files/releases\n\n -- Mariusz Gibki <margib@users.noreply.github.com>  %s\n' \
@@ -37,7 +39,7 @@ printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/M
 # The libraries it needs are read from the program itself
 mkdir -p "$work/debian" "$root/DEBIAN"
 printf 'Source: margib-files\n\nPackage: margib-files\nArchitecture: %s\n' "$arch" > "$work/debian/control"
-needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" "$root/usr/libexec/margib-files/install-update" | sed 's/^shlibs:Depends=//')
+needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" "$root/usr/libexec/margib-files/install-update" "$root/usr/libexec/margib-files/read-archive" | sed 's/^shlibs:Depends=//')
 # Codecs of the player: files of films, H.264 and HEVC, AAC, WMV, subtitles, and the picture in the window. The system gets
 # them by itself, but everything else works without them. Photos of an iPhone (HEIC) need the two packages for HEIF.
 codecs=$(printf ', gstreamer1.0-%s' plugins-base plugins-good plugins-bad plugins-ugly libav gl x)

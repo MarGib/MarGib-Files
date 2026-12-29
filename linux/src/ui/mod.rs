@@ -2,6 +2,7 @@
 
 mod actions;
 mod addons;
+mod archives;
 mod badge;
 mod bars;
 mod clone;
@@ -38,6 +39,7 @@ mod memory;
 mod menu;
 mod multirename;
 mod options;
+mod pack;
 mod panel;
 mod past;
 mod pathbar;
@@ -57,6 +59,7 @@ mod sidebar;
 mod split;
 pub mod style;
 mod table;
+mod taken;
 mod toolbar;
 mod tools;
 mod unsent;
@@ -121,6 +124,8 @@ pub struct App {
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
     help: RefCell<Option<Rc<help::Help>>>,
     git: git::State,
+    /// The word on the key F5, which takes files out of an archive
+    copy_name: RefCell<gtk::Label>,
     versions: RefCell<Option<Rc<versions::Versions>>>,
 }
 
@@ -181,6 +186,7 @@ impl App {
         options::upgrade(&mut settings);
         let options = Options::load(&settings);
         text::set_language(&options.language);
+        archives::start();
         style::apply(&options.theme);
         style::set_code_size(options.code.size);
         transfer::set_speed_limit(options.speed_limit);
@@ -223,6 +229,7 @@ impl App {
             viewers: Default::default(),
             help: Default::default(),
             git: Default::default(),
+            copy_name: Default::default(),
             versions: Default::default(),
         });
         app.build_window();
@@ -577,6 +584,9 @@ impl App {
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
             let name = label(plain(title), "name");
+            if id == "copyToOther" {
+                self.copy_name.replace(name.clone());
+            }
             if self.fold.side().is_some() && matches!(id, "copyToOther" | "moveToOther") {
                 // In a narrow window the folder gives way to the name
                 let words = fit::Fit::generous();
@@ -598,6 +608,7 @@ impl App {
 
     /// Function keys that do nothing here are dimmed, and say why.
     fn show_refusals(&self) {
+        self.copy_name.borrow().set_text(plain(if self.archive_of(self.active()).is_some() { "Extract" } else { "Copy" }));
         let mut button = self.key_bar.first_child();
         for command in commands::KEY_BAR.iter().filter_map(|(id, _)| commands::find(id)) {
             let Some(own) = button else { return };

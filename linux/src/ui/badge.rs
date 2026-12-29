@@ -5,7 +5,8 @@ use super::icons::draw_symbol;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::{graphene, gsk, pango};
-use margib_core::text::t;
+use margib_core::names::grouped;
+use margib_core::text::{t, tf};
 use margib_core::theme::Color;
 
 /// The height and the space between the parts.
@@ -40,6 +41,8 @@ pub struct Badge {
     pub guard: Guard,
     /// A version of the past, which has only its identifier
     pub is_past: bool,
+    /// An archive in place of a repository: how many files it has, and whether it needs a password
+    pub archive: Option<(usize, bool)>,
 }
 
 enum Part {
@@ -75,6 +78,19 @@ impl Badge {
         let name_color = self.color().readable(self.background(false), 4.5);
         let quiet = c.dim.readable(self.background(false), 4.5);
         let warn = c.warn.readable(self.background(false), 4.5);
+        if let Some((files, is_locked)) = self.archive {
+            let mut parts = vec![Part::Symbol("pack", name_color)];
+            if step < Step::OnlySign {
+                parts.push(Part::Text(self.branch.clone(), true, name_color));
+            }
+            if step == Step::Whole {
+                parts.push(Part::Text(tf("files: {0}", &[&grouped(files as i64)]), false, quiet));
+            }
+            if is_locked {
+                parts.push(Part::Symbol("encrypt", name_color));
+            }
+            return parts;
+        }
         let mut parts = vec![Part::Symbol("gitWindow", name_color)];
         let changes = self.changes.unwrap_or(0);
         if step == Step::OnlySign {
@@ -128,6 +144,10 @@ impl Badge {
 
     pub fn smallest(&self, layout: &pango::Layout) -> f64 {
         self.width(layout, Step::ShortName)
+    }
+
+    pub fn largest(&self, layout: &pango::Layout) -> f64 {
+        self.width(layout, Step::Whole)
     }
 
     fn width(&self, layout: &pango::Layout, step: Step) -> f64 {

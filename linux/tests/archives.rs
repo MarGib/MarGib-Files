@@ -1,15 +1,17 @@
 //! The archives of `shared/archives/cases`, the same on every system, and what is only on this one.
 
-use margib_core::archives::{Archive, Entry, Kind, Passwords, Unpacked, is_archive, opens_as_folder};
+use margib_core::archives::{Archive, Entry, Format, Kind, Options, Passwords, Strength, is_archive, opens_as_folder, pack, place};
+use margib_core::place::Place;
 use margib_core::text::set_language;
-use margib_core::transfer::{Choice, Conflict};
+use margib_core::transfer::{Choice, Conflict, Job, Source};
 use margib_core::{Cancel, Error, Result};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
-use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 use tinyjson::JsonValue;
 
@@ -103,8 +105,24 @@ fn start() {
     static ONCE: LazyLock<()> = LazyLock::new(|| {
         margib_core::archives::set_reader(&READER);
         set_language("en");
+        // Everything that asks for a password in a test runs in the thread of the test
+        place::set_asker(|name, was_wrong| {
+            ASKED.with_borrow_mut(|asked| asked.push((name.to_string(), was_wrong)));
+            ANSWERS.with_borrow_mut(Vec::pop)
+        });
     });
     LazyLock::force(&ONCE);
+}
+
+thread_local! {
+    /// The last one comes first
+    static ANSWERS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    static ASKED: RefCell<Vec<(String, bool)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn answer(passwords: &[&str]) {
+    ANSWERS.set(passwords.iter().rev().map(|p| p.to_string()).collect());
+    ASKED.take();
 }
 
 fn no_password(name: &str, _: bool) -> Option<String> {
@@ -118,9 +136,28 @@ fn open(name: &str, password: Option<&str>) -> Result<Archive> {
     Archive::open(&CASES.join(name), &Passwords::default(), &ask, &cancel)
 }
 
-fn unpack_all(archive: &Archive, to: &Path, password: Option<&str>) -> Unpacked {
-    let ask = |_: &str, was_wrong: bool| (!was_wrong).then(|| password.map(String::from)).flatten();
-    archive.unpack(&archive.below(&[]), "", to, &ask, None, &Cancel::default()).unwrap()
+/// Copies these paths of an archive to a folder, as F5 does, and gives back what went wrong.
+fn job(archive: &Path, chosen: &[&str], to: &Path, ask: impl Fn(Vec<Conflict>) -> Choice + Send + Sync + 'static) -> Job {
+    let top = place::path_into(archive);
+    let source = |path: &&str| Source { from: top.join(path), to: to.join(Path::new(path).file_name().unwrap()) };
+    // The whole archive goes to the folder itself
+    let sources = if chosen.is_empty() { vec![Source { from: top.clone(), to: to.into() }] } else { chosen.iter().map(source).collect() };
+    Job::from_place(place::of(&top).unwrap(), sources, to, Some(Box::new(ask)))
+}
+
+fn unpack_all(archive: &Path, to: &Path) -> Vec<String> {
+    job(archive, &[], to, |_| panic!("nothing is there")).run()
+}
+
+/// The content of one file, as a preview gets it.
+fn content(archive: &Path, path: &str) -> Result<Vec<u8>> {
+    let top = place::path_into(archive);
+    let place = place::of(&top).unwrap();
+    let list = place.everything(&[top.join(path)], &Cancel::default())?;
+    let n = list.items.iter().position(|i| !i.is_parent).unwrap();
+    let mut all = Vec::new();
+    place.contents(&list, &[n as u32], &Cancel::default(), &mut |_, from| Ok(from.read_to_end(&mut all).map(drop)?))?;
+    Ok(all)
 }
 
 fn kind_of(name: &str) -> Kind {
@@ -147,6 +184,7 @@ fn every_case_opens_and_unpacks() {
             let mut archive = open(name, None).unwrap();
             assert!(archive.has_old_names(), "{name}");
             archive.read_names_as(language);
+            place::of(&place::path_into(&CASES.join(name))).unwrap().read_names_as(language.to_string().leak());
             check(case, name, &archive, &list(case, "entries"), None);
             continue;
         }
@@ -202,16 +240,16 @@ fn check(case: &Json, name: &str, archive: &Archive, expected: &[&Json], passwor
     let fails = case.get("fails").map(|f| f.get::<Json>().unwrap());
     let bad = archive.test(&|_, wrong| (!wrong).then(|| password.map(String::from)).flatten(), &Cancel::default()).unwrap();
     let folder = Folder::new();
-    let unpacked = unpack_all(archive, &folder.inside(), password);
-    assert!(unpacked.ended_by.is_none(), "{name}");
+    answer(password.as_slice());
+    let errors = unpack_all(&CASES.join(name), &folder.inside());
     let mut on_disk = folder.all();
     assert!(on_disk.keys().all(|k| k.starts_with("inside/") && !k.contains(".mgpart")), "{name}: {on_disk:?}");
     let skipped = number(case, "skipped").unwrap_or(0) + number(case, "unsafe").unwrap_or(0);
     if let Some(fails) = fails {
-        assert!(!bad.is_empty() && bad.len() == unpacked.skipped.len(), "{name}: {bad:?} {:?}", unpacked.skipped);
+        assert!(!bad.is_empty() && bad.len() == errors.len(), "{name}: {bad:?} {:?}", errors);
         for (path, why) in fails {
             let words = if why.get::<String>().unwrap() == "damaged" { "damaged" } else { "not supported" };
-            assert!(unpacked.skipped.iter().any(|s| s.starts_with(path.as_str()) && s.contains(words)), "{name}: {:?}", unpacked.skipped);
+            assert!(errors.iter().any(|s| s.contains(&path.replace('/', " › ")) && s.contains(words)), "{name}: {:?}", errors);
             assert!(!on_disk.contains_key(&format!("inside/{path}")), "{name}");
         }
         return;
@@ -219,10 +257,10 @@ fn check(case: &Json, name: &str, archive: &Archive, expected: &[&Json], passwor
     assert!(bad.is_empty(), "{name}: {bad:?}");
     if case.contains_key("same_names") {
         // Nothing is lost: what has a taken name gets a free one
-        assert_eq!((unpacked.files, on_disk.len()), (5, 6), "{name}: {unpacked:?}");
+        assert_eq!((errors.len(), on_disk.len()), (0, 6), "{name}: {errors:?}");
         return;
     }
-    assert_eq!(unpacked.skipped.len() as u64, skipped, "{name}: {:?}", unpacked.skipped);
+    assert_eq!(errors.len() as u64, skipped, "{name}: {:?}", errors);
     for entry in expected {
         let path = format!("inside/{}", text(entry, "path").unwrap());
         let is_file = matches!(text(entry, "kind"), Some("file" | "copy")) && entry.contains_key("crc");
@@ -235,9 +273,6 @@ fn check(case: &Json, name: &str, archive: &Archive, expected: &[&Json], passwor
     let links = case.get("links").map(|l| l.get::<Json>().unwrap().clone()).unwrap_or_default();
     for (path, target) in &links {
         assert_eq!(std::fs::read_link(folder.inside().join(path)).unwrap().to_str(), target.get::<String>().map(String::as_str), "{name}");
-    }
-    for made in &unpacked.made {
-        assert!(made.symlink_metadata().is_ok(), "{name}: {made:?}");
     }
     let rights = folder.inside().join("rights.sh");
     if let Ok(info) = rights.metadata() {
@@ -276,18 +311,19 @@ fn damage_is_always_seen() {
                 let started = Instant::now();
                 let asked = AtomicUsize::new(0);
                 let ask = |_: &str, _: bool| (asked.fetch_add(1, Relaxed) < 2).then(|| password.map(String::from)).flatten();
-                if let Ok(archive) = Archive::open(&path, &Passwords::default(), &ask, &Cancel::default())
-                    && let Ok(unpacked) = archive.unpack(&archive.below(&[]), "", &folder.inside(), &ask, None, &Cancel::default())
-                {
+                if let Ok(archive) = Archive::open(&path, &Passwords::default(), &ask, &Cancel::default()) {
+                    answer(&password.map_or(vec![], |p| vec![p; 2]));
+                    let errors = unpack_all(&path, &folder.inside());
                     let mut count = 0;
                     for (path, content) in folder.all() {
                         // A wrong byte in the names or dates is not seen by every format, but it does not touch the content
                         let Some((size, crc)) = content.filter(|_| path.starts_with("inside/")) else { continue };
                         count += 1;
                         let known = good.get(&path["inside/".len()..]);
-                        assert!(known.is_none_or(|k| *k == (size, u64::from(crc))), "{name} {turn}: {path} is wrong without a word: {unpacked:?}");
+                        assert!(known.is_none_or(|k| *k == (size, u64::from(crc))), "{name} {turn}: {path} is wrong without a word: {errors:?}");
                     }
-                    assert_eq!(count, unpacked.files, "{name} {turn}");
+                    let files = archive.entries.iter().filter(|e| !e.is_folder()).count();
+                    assert!(count + errors.len() >= files || ANSWERS.take().is_empty() && ASKED.take().len() > 2, "{name} {turn}: {files} files, {count} there, {errors:?}");
                 }
                 assert!(started.elapsed() < Duration::from_secs(20), "{name} {turn}");
             }
@@ -324,66 +360,74 @@ fn a_missing_part_has_its_name() {
     assert!(matches!(open("parts.7z.003"), Err(Error::Text(why)) if why == "Part parts.7z.002 is missing."));
     // The files that lie as a whole in the parts that are there can still be used
     copy(&["old-parts.rar"]);
-    let archive = open("old-parts.rar").unwrap();
     let to = folder.0.join("to");
-    let unpacked = archive.unpack(&archive.below(&[]), "", &to, &no_password, None, &Cancel::default()).unwrap();
-    assert!(unpacked.files > 0 && !unpacked.skipped.is_empty(), "{unpacked:?}");
+    std::fs::create_dir(&to).unwrap();
+    let errors = unpack_all(&folder.inside().join("old-parts.rar"), &to);
+    assert!(folder.all().iter().any(|(path, content)| path.starts_with("to/") && content.is_some()) && !errors.is_empty(), "{errors:?}");
 }
 
 #[test]
 fn passwords_are_asked_for_only_when_needed() {
     start();
-    let asked = Mutex::new(Vec::new());
-    let answers = Mutex::new(vec!["Zażółć 7!", "wrong"]);
-    let ask = |name: &str, was_wrong: bool| {
-        asked.lock().unwrap().push((name.to_string(), was_wrong));
-        answers.lock().unwrap().pop().map(String::from)
+    let folder = Folder::new();
+    // Copies, so that no other test has found the password already
+    let copy = |name: &str| {
+        let to = folder.0.join(name);
+        std::fs::copy(CASES.join(name), &to).unwrap();
+        to
     };
+    let archive = copy("password4.rar");
     let passwords = Passwords::default();
-    let cancel = Cancel::default();
-    let archive = Archive::open(&CASES.join("password4.rar"), &passwords, &ask, &cancel).unwrap();
-    assert!(asked.lock().unwrap().is_empty());
-    let entry = archive.entries.iter().find(|e| e.name() == "noise.bin").unwrap();
-    let (content, is_all) = archive.read(entry, 1 << 20, &ask, &cancel).unwrap();
-    assert_eq!((content.len(), is_all), (6000, true));
-    assert_eq!(*asked.lock().unwrap(), [("noise.bin".to_string(), false), ("noise.bin".to_string(), true)]);
-    assert_eq!(archive.read(entry, 100, &no_password, &cancel).unwrap(), (content[..100].to_vec(), false));
-    // Another archive tries what worked before
-    let other = Archive::open(&CASES.join("hidden-names.7z"), &passwords, &no_password, &cancel).unwrap();
-    assert!(other.test(&no_password, &cancel).unwrap().is_empty());
+    let entries = Archive::open(&archive, &passwords, &no_password, &Cancel::default()).unwrap().entries;
+    let entry = entries.iter().find(|e| e.name() == "noise.bin").unwrap();
     // No answer ends the work
-    let alone = Archive::open(&CASES.join("password.7z"), &Passwords::default(), &no_password, &cancel).unwrap();
-    assert!(matches!(alone.read(alone.below(&["photos/readme.txt"])[0], 10, &|_, _| None, &cancel), Err(Error::Cancelled)));
+    let asked = AtomicUsize::new(0);
+    let none = |_: &str, _: bool| {
+        asked.fetch_add(1, Relaxed);
+        None
+    };
+    let names = copy("hidden-names.7z");
+    assert!(matches!(Archive::open(&names, &passwords, &none, &Cancel::default()), Err(Error::Cancelled)));
+    assert_eq!(asked.load(Relaxed), 1);
+    answer(&["wrong", "Zażółć 7!"]);
+    assert_eq!(content(&archive, &entry.path).unwrap().len(), 6000);
+    let asked = ASKED.take();
+    // Other tests share the passwords that have worked, so there may be nothing to ask
+    assert!(asked.is_empty() || asked == [(entry.path.clone(), false), (entry.path.clone(), true)], "{asked:?}");
+    // Then nothing asks again, also in another archive
+    answer(&[]);
+    assert_eq!(content(&archive, &entry.path).unwrap().len(), 6000);
+    assert!(unpack_all(&names, &folder.inside()).is_empty());
+    assert!(ASKED.take().is_empty());
 }
 
 #[test]
 fn existing_files_are_asked_about_once() {
-    let archive = open("plain5.rar", None).unwrap();
+    start();
     let folder = Folder::new();
     let to = folder.inside();
-    let chosen = archive.below(&["photos/readme.txt", "photos/Święta"]);
-    let count = AtomicUsize::new(0);
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
     let unpack = |choice: Choice| {
-        let ask = |conflicts: Vec<Conflict>| {
-            count.store(conflicts.len(), Relaxed);
+        let ask = move |conflicts: Vec<Conflict>| {
+            COUNT.store(conflicts.len(), Relaxed);
             choice
         };
-        archive.unpack(&chosen, "photos", &to, &no_password, Some(&ask), &Cancel::default())
+        job(&CASES.join("plain5.rar"), &["photos/readme.txt", "photos/Święta"], &to, ask).run()
     };
     // As they lie below the folder that is open in the panel
-    assert_eq!(unpack(Choice::Cancel).unwrap().files, 3);
-    assert_eq!(count.load(Relaxed), 0);
+    assert!(unpack(Choice::Cancel).is_empty());
+    assert_eq!(COUNT.load(Relaxed), 0);
     assert_eq!(folder.all().keys().map(String::as_str).collect::<Vec<_>>(), ["inside/readme.txt", "inside/Święta", "inside/Święta/noise.bin", "inside/Święta/łódka ż.txt"]);
     std::fs::write(to.join("readme.txt"), "mine").unwrap();
-    assert!(matches!(unpack(Choice::Cancel), Err(Error::Cancelled)));
-    assert_eq!(count.load(Relaxed), 3);
-    assert_eq!(unpack(Choice::Skip).unwrap().files, 0);
-    assert_eq!(unpack(Choice::ReplaceOlder).unwrap().files, 0);
-    assert_eq!(std::fs::read(to.join("readme.txt")).unwrap(), b"mine");
-    assert_eq!(unpack(Choice::KeepBoth).unwrap().files, 3);
+    for choice in [Choice::Cancel, Choice::Skip, Choice::ReplaceOlder] {
+        assert!(unpack(choice).is_empty());
+        assert_eq!(COUNT.load(Relaxed), 3);
+        assert_eq!(std::fs::read(to.join("readme.txt")).unwrap(), b"mine");
+        assert_eq!(folder.all().len(), 4);
+    }
+    assert!(unpack(Choice::KeepBoth).is_empty());
     assert_eq!(folder.all().len(), 7);
-    let replaced = unpack(Choice::Replace).unwrap();
-    assert_eq!((replaced.files, replaced.made.len()), (3, 0));
+    assert!(unpack(Choice::Replace).is_empty());
     assert_eq!(to.join("readme.txt").metadata().unwrap().len(), 1980);
     assert_eq!(folder.all().len(), 7);
 }
@@ -391,20 +435,19 @@ fn existing_files_are_asked_about_once() {
 /// A link that lies in the folder already must not lead the files elsewhere.
 #[test]
 fn nothing_goes_through_a_link() {
-    let archive = open("deflate.zip", None).unwrap();
+    start();
+    let archive = CASES.join("deflate.zip");
     let folder = Folder::new();
     std::fs::create_dir(folder.0.join("elsewhere")).unwrap();
     std::os::unix::fs::symlink("../elsewhere", folder.inside().join("photos")).unwrap();
-    let unpacked = unpack_all(&archive, &folder.inside(), None);
-    assert_eq!(unpacked.files, 0);
+    assert!(!job(&archive, &[], &folder.inside(), |_| Choice::Replace).run().is_empty());
     assert!(folder.0.join("elsewhere").read_dir().unwrap().next().is_none());
-    // A link in the place of a file is no file that could be replaced
+    // A link in the place of a file goes, and what it led to stays
     std::fs::remove_file(folder.inside().join("photos")).unwrap();
     std::fs::create_dir(folder.inside().join("photos")).unwrap();
     std::fs::write(folder.0.join("target"), "mine").unwrap();
     std::os::unix::fs::symlink("../../target", folder.inside().join("photos/readme.txt")).unwrap();
-    let all = archive.below(&[]);
-    archive.unpack(&all, "", &folder.inside(), &no_password, Some(&|_| Choice::Replace), &Cancel::default()).unwrap();
+    job(&archive, &[], &folder.inside(), |_| Choice::Replace).run();
     assert_eq!(std::fs::read(folder.0.join("target")).unwrap(), b"mine");
 }
 
@@ -418,19 +461,17 @@ fn cancel_leaves_no_half_of_a_file() {
     assert!(made.success());
     let archive = Archive::open(&path, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
     assert_eq!((archive.entries.len(), archive.entries[0].path.as_str(), archive.entries[0].size), (1, "lines", None));
-    let cancel = Cancel::default();
-    let stopped = std::thread::scope(|scope| {
-        let work = scope.spawn(|| archive.unpack(&archive.below(&[]), "", &folder.inside(), &no_password, None, &cancel));
+    let job = job(&path, &[], &folder.inside(), |_| Choice::Cancel);
+    std::thread::scope(|scope| {
+        let work = scope.spawn(|| job.run());
         std::thread::sleep(Duration::from_millis(400));
-        cancel.cancel();
+        assert_eq!(folder.inside().read_dir().unwrap().count(), 1);
+        job.cancel.cancel();
         let at = Instant::now();
-        let unpacked = work.join().unwrap().unwrap();
+        assert!(work.join().unwrap().is_empty());
         assert!(at.elapsed() < Duration::from_millis(500), "{:?}", at.elapsed());
-        unpacked
     });
-    assert!(matches!(stopped.ended_by, Some(Error::Cancelled)));
     assert_eq!(folder.inside().read_dir().unwrap().count(), 0);
-    assert!(cancel.percent().is_some());
 }
 
 #[test]
@@ -438,12 +479,11 @@ fn times_and_rights_come_along() {
     let archive = open("gzip.tar.gz", None).unwrap();
     assert_eq!(archive.single_folder(), Some("photos"));
     let folder = Folder::new();
-    unpack_all(&archive, &folder.inside(), None);
+    unpack_all(&CASES.join("gzip.tar.gz"), &folder.inside());
     for path in ["photos", "photos/Święta", "photos/readme.txt", "photos/nothing here"] {
         assert_eq!(folder.inside().join(path).metadata().unwrap().mtime(), 1_735_732_800, "{path}");
     }
-    let archive = open("harmful-links.tar", None).unwrap();
-    unpack_all(&archive, &folder.inside(), None);
+    unpack_all(&CASES.join("harmful-links.tar"), &folder.inside());
     assert_eq!(folder.inside().join("rights.sh").metadata().unwrap().mode() & 0o7777, 0o755);
     // Two names of one file become two files
     std::fs::write(folder.inside().join("hard"), "changed").unwrap();
@@ -458,5 +498,182 @@ fn documents_stay_documents() {
         let path = folder.0.join(name);
         std::fs::copy(CASES.join("deflate.zip"), &path).unwrap();
         assert_eq!((is_archive(&path), opens_as_folder(&path)), (true, enters), "{name}");
+    }
+}
+
+// ── Packing ──
+
+/// Files that a packer could spoil: empty ones, long ones, names of all kinds, links and rights.
+fn things_to_pack(folder: &Path) {
+    let write = |name: &str, content: &[u8]| {
+        let path = folder.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, content).unwrap();
+    };
+    write("in/Zdjęcia/łąka 1.txt", "ąęśćż repeated text\n".repeat(90_000).as_bytes());
+    write("in/Zdjęcia/pusty.txt", b"");
+    write("in/run.sh", b"#!/bin/sh\n");
+    write("in/日本/絵 🏖.jpg", &noise(700_000));
+    write("in/a.bin", &noise(300_000));
+    write("in/z.txt", b"last");
+    write("in/.DS_Store", b"of a Mac");
+    write("in/._z.txt", b"of a Mac");
+    std::fs::create_dir(folder.join("in/empty")).unwrap();
+    std::os::unix::fs::symlink("Zdjęcia/łąka 1.txt", folder.join("in/link")).unwrap();
+    std::fs::set_permissions(folder.join("in/run.sh"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::File::open(folder.join("in/run.sh")).unwrap().set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1_700_000_001)).unwrap();
+}
+
+/// Bytes that no packing makes smaller, always the same.
+fn noise(size: usize) -> Vec<u8> {
+    let mut state = 1u32;
+    let next = |_| {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        state as u8
+    };
+    (0..size).map(next).collect()
+}
+
+#[test]
+fn every_format_keeps_everything() {
+    start();
+    let folder = Folder::new();
+    let from = folder.inside();
+    things_to_pack(&from);
+    for format in Format::ALL {
+        for strength in [Strength::Fast, Strength::Normal] {
+            let target = from.join(format!("in/all.{}", format.ending()));
+            let cancel = Cancel::default();
+            // The archive grows inside of the packed folder and must not pack itself; a file listed twice comes once
+            let skipped = pack(&[from.join("in"), from.join("in/run.sh")], &target, &Options { format, strength, password: None }, &cancel).unwrap();
+            assert_eq!((skipped, cancel.percent()), (vec![], Some(100)));
+            let archive = Archive::open(&target, &Passwords::default(), &no_password, &cancel).unwrap();
+            assert_eq!(archive.format_name(), format.ending().to_uppercase());
+            assert!(archive.test(&no_password, &cancel).unwrap().is_empty());
+            let out = Folder::new();
+            assert_eq!(unpack_all(&target, &out.inside()), Vec::<String>::new());
+            std::fs::remove_file(&target).unwrap();
+            std::fs::remove_file(from.join("in/.DS_Store")).unwrap();
+            std::fs::remove_file(from.join("in/._z.txt")).unwrap();
+            assert_eq!(out.all(), folder.all(), "{format:?}");
+            std::fs::write(from.join("in/.DS_Store"), b"").unwrap();
+            std::fs::write(from.join("in/._z.txt"), b"").unwrap();
+            assert_eq!(std::fs::read_link(out.inside().join("in/link")).unwrap(), Path::new("Zdjęcia/łąka 1.txt"));
+            let info = out.inside().join("in/run.sh").metadata().unwrap();
+            assert_eq!((info.mode() & 0o777, info.mtime()), (0o755, 1_700_000_001), "{format:?}");
+        }
+    }
+}
+
+/// 7z compresses files together, up to 64 MB. The borders must not mix them up.
+#[test]
+fn large_7z_has_several_blocks() {
+    start();
+    let folder = Folder::new();
+    let from = folder.inside();
+    // Sizes at the borders of the blocks: 3 MB each in the fast way, 64 MB for a group of files
+    for (n, size) in [64 << 20, 1, 64 << 20, 3 << 20, (3 << 20) - 1, (64 << 20) + 1, 5, 7].into_iter().enumerate() {
+        let ending = if n == 1 || n == 6 { "jpg" } else { "txt" };
+        std::fs::write(from.join(format!("{n}.{ending}")), format!("line {n} of a text\n").repeat(size / 17 + 1).as_bytes().get(..size).unwrap()).unwrap();
+    }
+    let target = folder.0.join("large.7z");
+    let options = Options { format: Format::Seven, strength: Strength::Fast, password: None };
+    let files: Vec<_> = (0..8).map(|n| from.join(format!("{n}.{}", if n == 1 || n == 6 { "jpg" } else { "txt" }))).collect();
+    assert!(pack(&files, &target, &options, &Cancel::default()).unwrap().is_empty());
+    let out = Folder::new();
+    assert!(unpack_all(&target, &out.inside()).is_empty());
+    std::fs::remove_file(target).unwrap();
+    assert_eq!(out.all(), folder.all());
+}
+
+#[test]
+fn packing_protects_with_a_password() {
+    start();
+    let folder = Folder::new();
+    things_to_pack(&folder.inside());
+    let target = folder.0.join("secret.zip");
+    let password = "Zażółć 7!".to_string();
+    let options = Options { password: Some(password.clone()), ..Options::default() };
+    assert!(pack(&[folder.inside().join("in")], &target, &options, &Cancel::default()).unwrap().is_empty());
+    let open = |given: &'static str| {
+        let ask = move |_: &str, was_wrong: bool| (!was_wrong).then(|| given.to_string());
+        Archive::open(&target, &Passwords::default(), &ask, &Cancel::default()).unwrap().test(&ask, &Cancel::default())
+    };
+    assert!(open("Zażółć 7!").unwrap().is_empty());
+    assert!(matches!(open("other"), Err(Error::Cancelled)));
+    let bytes = std::fs::read(&target).unwrap();
+    assert!(!bytes.windows(8).any(|w| w == b"repeated"));
+}
+
+#[test]
+fn packing_keeps_folders_of_equal_names() {
+    start();
+    let folder = Folder::new();
+    let write = |name: &str| {
+        let path = folder.0.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, name).unwrap();
+        path
+    };
+    let files = [write("a/x.txt"), write("b/x.txt"), write("b/y.txt")];
+    let target = folder.0.join("t.zip");
+    pack(&files, &target, &Options::default(), &Cancel::default()).unwrap();
+    let archive = Archive::open(&target, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
+    let names: Vec<_> = archive.entries.iter().filter(|e| !e.is_folder()).map(|e| e.path.as_str()).collect();
+    assert_eq!(names, ["a/x.txt", "b/x.txt", "y.txt"]);
+}
+
+/// A file that is cut while it is read must not look whole; the others stay.
+#[test]
+fn packing_goes_on_without_a_broken_file() {
+    start();
+    for format in [Format::Zip, Format::Seven, Format::TarZst] {
+        let folder = Folder::new();
+        let from = folder.inside();
+        std::fs::write(from.join("a.txt"), "first").unwrap();
+        std::fs::write(from.join("c.txt"), "last").unwrap();
+        let shrinks = std::fs::File::create(from.join("b.bin")).unwrap();
+        shrinks.set_len(3 << 30).unwrap();
+        let cut = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            shrinks.set_len(10 << 20).unwrap();
+        });
+        let target = folder.0.join(format!("t.{}", format.ending()));
+        let skipped = pack(&[from], &target, &Options { format, strength: Strength::Fast, password: None }, &Cancel::default()).unwrap();
+        cut.join().unwrap();
+        assert!(skipped.len() == 1 && skipped[0].contains("b.bin"), "{skipped:?}");
+        let archive = Archive::open(&target, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
+        assert_eq!(archive.entries.iter().filter(|e| !e.is_folder()).count(), 2);
+    }
+}
+
+#[test]
+fn cancelled_packing_leaves_nothing() {
+    start();
+    let folder = Folder::new();
+    let from = folder.inside();
+    std::fs::write(from.join("large.txt"), noise(40 << 20)).unwrap();
+    let cancel = Cancel::default();
+    let own = cancel.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(400));
+        own.cancel();
+    });
+    let begun = Instant::now();
+    let options = Options { format: Format::TarXz, strength: Strength::Strong, password: None };
+    let result = pack(&[from], &folder.0.join("t.tar.xz"), &options, &cancel);
+    assert!(matches!(result, Err(Error::Cancelled)));
+    assert!(begun.elapsed() < Duration::from_millis(1000), "{:?}", begun.elapsed());
+    assert_eq!(folder.0.read_dir().unwrap().count(), 1);
+}
+
+#[test]
+fn endings_and_formats_belong_together() {
+    for (name, format) in
+        [("a.zip", Some(Format::Zip)), ("A.TAR.GZ", Some(Format::TarGz)), ("a.tgz", Some(Format::TarGz)), ("a.tar", None), ("zip", None), ("a.b.7z", Some(Format::Seven))]
+    {
+        assert_eq!(Format::of(name), format, "{name}");
     }
 }

@@ -97,7 +97,7 @@ impl Phones {
     }
 
     /// The phone that a path of a panel leads into.
-    fn place(&self, path: &Path) -> Option<Arc<PhonePlace>> {
+    pub fn place(&self, path: &Path) -> Option<Arc<PhonePlace>> {
         self.places.borrow().iter().find(|p| path.starts_with(p.key())).cloned()
     }
 

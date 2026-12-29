@@ -7,6 +7,7 @@ use super::menu::{self, Choice, Entry};
 use super::style::{self, ICON_STYLES, rgba};
 use gtk::gdk;
 use gtk::prelude::*;
+use margib_core::archives;
 use margib_core::folder::By;
 use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
@@ -51,6 +52,7 @@ impl Command {
             "rename" | "multiRename" => refuses(own, Wish::Rename),
             "moveToTrash" | "deleteForever" => refuses(own, Wish::Delete),
             "syncFolders" | "toggleAutoSync" | "diffFiles" | "findDuplicates" => refuses(own, Wish::RealPath).or_else(|| refuses(other, Wish::RealPath)),
+            "unpack" | "browseArchive" | "openOutside" | "toggleFlat" | "search" | "copy" | "copyPath" if app.archive_of(own).is_some() => None,
             "duplicate" | "pack" | "unpack" | "browseArchive" | "splitFile" | "joinFiles" | "encrypt" | "decrypt" | "metadata" | "exportList" | "checksums" | "createManifest"
             | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" => refuses(own, Wish::RealPath),
             "reopenTab" if !app.panel(own).has_closed_tab() => Some(t("No tab was closed yet.")),
@@ -71,6 +73,8 @@ impl Command {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "copyImage" => "copy",
+            "openOutside" => "share",
+            "browseArchive" => "openSelected",
             "gitInstall" => "gitWindow",
             "gitPast" => "gitHistory",
             "gitProject" => "bookmark",
@@ -131,9 +135,10 @@ static COMMANDS: &[Command] = &[
     // One name in its own window, many by one rule
     command("rename", |_| "Rename…", "F2", |a| if a.list().selected().len() > 1 { super::multirename::show(a) } else { a.rename() }),
     command("duplicate", |_| "Duplicate", "Ctrl+D", |a| a.duplicate()),
-    command("pack", |_| "Pack to ZIP…", "", |a| a.pack()),
+    command("pack", |_| "Pack…", "", |a| a.pack()),
     command("unpack", |_| "Unpack", "", |a| a.unpack()),
-    command("browseArchive", |_| "Browse Inside ZIP…", "", |a| a.browse_archive()),
+    command("browseArchive", |_| "Open Archive", "", |a| a.open_archive()),
+    command("openOutside", |_| "Open in Another Program", "", |a| a.open_outside()),
     command("splitFile", |_| "Split File…", "", |a| a.split_file()),
     command("joinFiles", |_| "Join Parts (.001)", "", |a| a.join_parts()),
     command("encrypt", |_| "Encrypt AES-256 (.mgenc)…", "", |a| a.encrypt()),
@@ -433,7 +438,15 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
         return menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
     }
     let left = side == 0;
-    let mut list = menu::entries(&["openSelected", "quickLook", "edit", "share", "-"]);
+    let mut list = menu::entries(&["openSelected"]);
+    let (folder, name) = (app.list().folder(), app.list().current());
+    let name = name.map(|i| &folder.items[i as usize]).filter(|i| !i.is_folder).map(|i| folder.raw_name(i));
+    match name {
+        Some(name) if archives::is_archive_name(name) => list.extend(menu::entries(&["openOutside", "unpack"])),
+        Some(name) if archives::is_document(name) => list.extend(menu::entries(&["browseArchive"])),
+        _ => {}
+    }
+    list.extend(menu::entries(&["quickLook", "edit", "share", "-"]));
     for (id, title) in
         [("copyToOther", if left { "Copy to Right Panel →" } else { "← Copy to Left Panel" }), ("moveToOther", if left { "Move to Right Panel →" } else { "← Move to Left Panel" })]
     {

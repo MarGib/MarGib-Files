@@ -383,7 +383,9 @@ fn kind_of_extension(extension: &str) -> Kind {
         "pdf" => Kind::Pdf,
         "doc" | "docx" | "odt" | "rtf" | "epub" => Kind::Doc,
         "xls" | "xlsx" | "csv" | "ods" | "ppt" | "pptx" | "odp" => Kind::Sheet,
-        "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "tgz" | "txz" | "iso" | "dmg" => Kind::Zip,
+        "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "lz" | "lzma" | "tgz" | "tbz" | "tbz2" | "txz" | "tzst" | "iso" | "cab" | "lha" | "lzh" | "cpio" | "dmg" => {
+            Kind::Zip
+        }
         "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" | "aiff" | "aif" | "caf" => Kind::Audio,
         "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
         "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
@@ -560,6 +562,8 @@ pub struct Differences {
     pub open: Vec<(u32, u32)>,
     /// Folders that are on both sides; what is in them was not compared
     pub folders: usize,
+    /// A part of an archive has no sums of its files, so only their sizes and times were compared
+    pub by_time: bool,
 }
 
 impl Differences {
@@ -592,7 +596,11 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
             continue;
         }
         let is_one_kind = a.is_folder == b.is_folder;
-        if is_one_kind && same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+        let has_place = !is_on_disk(left) || !is_on_disk(right);
+        count.by_time |= has_place && is_one_kind;
+        // Archives keep the time of a clock and not where it was, so an hour more or less is only summer
+        let is_shifted = has_place && a.size() == b.size() && same_time((a.modified - b.modified).abs(), 3600);
+        if is_one_kind && (is_shifted || same_time_and_size(a.modified, a.size(), b.modified, b.size())) {
             continue;
         }
         let is_newer = |this: &Item, other: &Item| is_one_kind && this.modified > other.modified && !same_time(this.modified, other.modified);

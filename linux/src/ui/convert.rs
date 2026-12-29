@@ -44,7 +44,7 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let title = t("Encrypt with AES-256");
-            let Some(password) = dialogs::password(&app.window, title, t("Password. There is no way to recover it."), t("Encrypt"), true).await else { return };
+            let Some(password) = dialogs::password(&app.window, title, t("Password. There is no way to recover it."), t("Encrypt"), true, "").await else { return };
             let mut name = path.file_name().unwrap_or_default().to_os_string();
             name.push(crypt::EXTENSION);
             let place = path.with_file_name(name);
@@ -63,7 +63,7 @@ impl App {
         spawn(async move {
             let target = background(move || free_path(place)).await;
             let title = t("Decrypt");
-            let Some(password) = dialogs::password(&app.window, title, t("Password:"), title, false).await else { return };
+            let Some(password) = dialogs::password(&app.window, title, t("Password:"), title, false, "").await else { return };
             let run = move |to: &Path, cancel: &Cancel| crypt::decrypt(&path, to, &password, cancel).map(|()| 1);
             app.make(title, t("Decrypting…"), target, run, |name, _| tf("Decrypted: {0}", &[&name])).await;
         });

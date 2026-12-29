@@ -1,9 +1,10 @@
 //! Looks for files by a part of the name, a pattern, or a text inside.
 
-use crate::folder::{Folder, Info, look, open_dir};
+use crate::folder::{Folder, Info, Item, look, open_dir};
 use crate::names::{Pattern, path_key};
+use crate::place;
 use crate::textfile::{self, looks_like_text};
-use crate::{Cancel, links};
+use crate::{Cancel, Result, links};
 use rustix::fs::FileType;
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
@@ -145,6 +146,22 @@ impl Work<'_> {
             text.to_lowercase().contains(&self.text)
         }
     }
+}
+
+/// The same by names alone in a place that knows all its files, such as an archive.
+pub fn find_in_place(root: &Path, name: &str, cancel: &Cancel, found: &Mutex<Vec<Found>>) -> Result<()> {
+    let pattern = Pattern::new(name, true);
+    let Some(place) = place::of(root) else { return Ok(()) };
+    let list = place.everything(&[root.to_path_buf()], cancel)?;
+    let fits = |item: &&Item| match &pattern {
+        Pattern::Bigger(_) | Pattern::Smaller(_) if item.is_folder => false,
+        p => p.matches(&list.path_of(item).file_name().unwrap_or_default().to_string_lossy(), item.size()),
+    };
+    let below = |item: &Item| Some(list.path_of(item).strip_prefix(root).ok()?.to_path_buf()).filter(|p| !p.as_os_str().is_empty());
+    let info = |item: &Item| Info { mode: item.mode, size: item.size(), modified: item.modified, is_link: item.is_link };
+    let all = list.items.iter().filter(fits).filter_map(|i| Some(Found { path: below(i)?, info: info(i), hit: None }));
+    found.lock().unwrap().extend(all.take(MOST));
+    Ok(())
 }
 
 /// The folder that was searched comes first, then what is below it.

@@ -5,8 +5,10 @@ use super::dialogs;
 use super::panel::Cursor;
 use super::pictures;
 use super::style::{background, blocking, spawn};
+use super::taken::{self, Taken};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::archives::place as archives;
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
@@ -20,7 +22,7 @@ use std::rc::Rc;
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
-const GNOME_FILES: &str = "x-special/gnome-copied-files";
+pub const GNOME_FILES: &str = "x-special/gnome-copied-files";
 
 fn already_exists(name: &str) -> String {
     tf("“{0}” already exists.", &[&name])
@@ -144,12 +146,13 @@ impl App {
         source.connect_prepare(move |_, _, _| {
             let list = &app.panel(side).list;
             // Other programs cannot read the paths of a phone
-            if !list.may_drag() || !list.folder().path.is_absolute() {
+            let folder = list.folder();
+            let is_archive = archives::of(&folder.path).is_some();
+            if !list.may_drag() || !folder.path.is_absolute() && !is_archive {
                 return None;
             }
-            let folder = list.folder();
             let paths: Vec<_> = list.selected().into_iter().map(|i| folder.path_of(&folder.items[i as usize])).collect();
-            (!paths.is_empty()).then(|| file_content(&paths, false))
+            (!paths.is_empty()).then(|| if is_archive { Taken::new(paths).upcast() } else { file_content(&paths, false) })
         });
         list.add_controller(source);
 
@@ -174,7 +177,7 @@ impl App {
                 return false;
             }
             // Letting go over the same folder is a slip of the hand, not a wish for a second copy
-            let paths: Vec<_> = files.files().iter().filter_map(|f| f.path()).filter(|p| p.parent() != Some(&target) && *p != target).collect();
+            let paths: Vec<_> = files.files().iter().filter_map(taken::path_of).filter(|p| p.parent() != Some(&target) && *p != target).collect();
             app.put_files(paths, target, is_shift(drop));
             true
         });
@@ -188,7 +191,8 @@ impl App {
         if paths.is_empty() {
             return;
         }
-        let done = self.window.clipboard().set_content(Some(&file_content(&paths, cut)));
+        let content = if archives::of(&paths[0]).is_some() { Taken::new(paths.clone()).upcast() } else { file_content(&paths, cut) };
+        let done = self.window.clipboard().set_content(Some(&content));
         self.toast(&match done {
             Ok(()) if cut => tf("Cut: {0}. Paste with Ctrl+V.", &[&paths.len()]),
             Ok(()) => tf("Copied: {0}. Paste with Ctrl+V.", &[&paths.len()]),
@@ -241,8 +245,9 @@ impl App {
         spawn(async move {
             let clipboard = app.window.clipboard();
             let mut cut = false;
-            let mut paths = Vec::new();
-            if clipboard.formats().contain_mime_type(GNOME_FILES)
+            let mut paths = clipboard.content().and_downcast::<Taken>().map(|own| own.paths()).unwrap_or_default();
+            if paths.is_empty()
+                && clipboard.formats().contain_mime_type(GNOME_FILES)
                 && let Ok((stream, _)) = clipboard.read_future(&[GNOME_FILES], glib::Priority::DEFAULT).await
             {
                 let text = read_all(stream).await;
@@ -270,7 +275,8 @@ impl App {
     pub fn copy_path(self: &Rc<Self>) {
         let paths = self.selected_paths();
         if !paths.is_empty() {
-            let text = paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| p.to_string_lossy().into())).collect::<Vec<_>>().join("\n");
+            let text =
+                paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| archives::plain_path(p).as_ref().unwrap_or(p).to_string_lossy().into())).collect::<Vec<_>>().join("\n");
             self.window.clipboard().set_text(&text);
             self.toast(t("Path copied."));
         }
@@ -617,11 +623,14 @@ fn is_shift(drop: &gtk::DropTarget) -> bool {
     keyboard.is_some_and(|k| k.modifier_state().contains(gdk::ModifierType::SHIFT_MASK))
 }
 
+pub fn addresses(paths: &[PathBuf]) -> Vec<String> {
+    paths.iter().map(|p| gio::File::for_path(p).uri().into()).collect()
+}
+
 /// Files in the forms that other programs understand.
 pub(super) fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
     let list: Vec<gio::File> = paths.iter().map(gio::File::for_path).collect();
-    let addresses: Vec<String> = list.iter().map(|f| f.uri().to_string()).collect();
-    let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses.join("\n"));
+    let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses(paths).join("\n"));
     gdk::ContentProvider::new_union(&[
         gdk::ContentProvider::for_bytes(GNOME_FILES, &glib::Bytes::from_owned(gnome.into_bytes())),
         gdk::ContentProvider::for_value(&gdk::FileList::from_array(&list).to_value()),

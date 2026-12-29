@@ -18,6 +18,7 @@
 "A second one on another disk protects you when this disk breaks." = "在另一个磁盘上再存一份，可在此磁盘损坏时保护您的文件。";
 "a typed command|undo" = "输入的命令";
 "A version from the past can only be read." = "过去的版本只能读取。";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "无法打开被切分为 .z01、.z02 文件的 ZIP 归档文件。请先用创建它的程序合并。";
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
@@ -31,6 +32,7 @@
 "After" = "更改后";
 "After: {0}" = "之后：{0}";
 "After|version" = "之后";
+"Again|password" = "再次输入";
 "Album" = "专辑";
 "All Branches" = "所有分支";
 "All Branches…" = "所有分支…";
@@ -108,7 +110,6 @@
 "Bring Back" = "取回";
 "bring back files as they were|git" = "把文件恢复原样";
 "Bring Them" = "获取";
-"Browse Inside ZIP…" = "浏览 ZIP 内容…";
 "By the author of the last commit in the branch" = "按分支最近一次提交的作者";
 "Calculate Folder Sizes" = "计算文件夹大小";
 "Calculate folder sizes automatically" = "自动计算文件夹大小";
@@ -149,6 +150,7 @@
 "Check for Updates…" = "检查更新…";
 "Check Server" = "检查服务器";
 "Check the internet connection." = "请检查网络连接。";
+"Check Whether the Archive Is Whole" = "检查压缩包是否完好";
 "Checking MarGib Files {0}…" = "正在检查 MarGib Files {0}…";
 "Checking the server…" = "正在检查服务器…";
 "Checking…" = "正在检查…";
@@ -204,6 +206,7 @@
 "Compare Versions" = "比较版本";
 "Compare with Files on Disk" = "与磁盘上的文件比较";
 "Compare with the Main Branch" = "与主分支比较";
+"Compare with the Other Panel" = "与另一个面板比较";
 "Compare with {0}, Marked First" = "与先标记的 {0} 比较";
 "Comparing contents…" = "正在比较内容…";
 "Comparison off." = "比较已关闭。";
@@ -277,6 +280,7 @@
 "Customize Toolbar…" = "自定义工具栏…";
 "Cut" = "剪切";
 "Cut: {0}. Paste with Ctrl+V." = "已剪切：{0}。按 Ctrl+V 粘贴。";
+"Damaged files: {0}" = "损坏的文件：{0}";
 "Dark" = "深色";
 "Dark Ocean" = "深海";
 "Data rate" = "码率";
@@ -386,10 +390,10 @@
 "Enter Full Screen" = "进入全屏";
 "Enter the number of a line." = "请输入行号。";
 "Enter the server and the share." = "请输入服务器和共享名称。";
-"Entries: {0}. Target: {1}" = "项目：{0}。目标：{1}";
 "Errors" = "错误";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
 "Everyone" = "所有人";
+"Everything can be read, but the archive has no sums that would prove its contents. Files: {0}" = "全部可以读取，但压缩包没有可证明内容的校验和。文件数：{0}";
 "Everything goes back to the state before, and what was solved until now is gone." = "一切将恢复到之前的状态，已解决的内容会丢失。";
 "Everything is as it was before." = "一切已恢复原样。";
 "Everything is solved. Finish it with the button at the top." = "已全部解决。请用上方的按钮完成。";
@@ -401,7 +405,9 @@
 "Exposure" = "曝光";
 "Ext" = "扩展名";
 "Extensions stay as they are." = "扩展名保持不变。";
+"Extract" = "提取";
 "F5 copies the old version to the other panel." = "F5 将旧版本复制到另一个面板。";
+"Fast|packing" = "快速";
 "Feed to panel" = "在面板中显示";
 "Fetch" = "获取";
 "Fetching from the phone…" = "正在从手机获取…";
@@ -419,6 +425,7 @@
 "Files over {0} open only for reading." = "超过 {0} 的文件仅以只读方式打开。";
 "Files that already exist: {0}" = "已存在的文件：{0}";
 "Files that Git ignores are pale" = "淡化显示 Git 忽略的文件";
+"Files that lie in the other parts can be copied." = "其他分卷中的文件可以复制。";
 "Files that stay on the phone: {0}. The report says why." = "保留在手机上的文件：{0}。报告中说明了原因。";
 "Files that will be known only when the phone is connected again: {0}." = "需要重新连接手机后才能确定状态的文件：{0}。";
 "Files with a Conflict" = "有冲突的文件";
@@ -455,9 +462,12 @@
 "Folder:" = "文件夹：";
 "Folders" = "文件夹";
 "Folders before files" = "文件夹排在文件之前";
+"folders: {0}" = "文件夹：{0}";
 "Folders: {0}, files: {1} · {2}" = "文件夹：{0}，文件：{1} · {2}";
 "for example: Trip_[C]_" = "例如：Trip_[C]_";
+"For Linux and servers." = "适合 Linux 和服务器。";
 "forget branches that were deleted there|git" = "清除服务器上已删除的分支记录";
+"Format" = "格式";
 "Format JSON" = "格式化 JSON";
 "Format XML" = "格式化 XML";
 "Forward" = "前进";
@@ -617,6 +627,7 @@
 "Length" = "时长";
 "Lens" = "镜头";
 "letters" = "字母键";
+"Letters in Names" = "名称中的文字";
 "Light" = "浅色";
 "Light / dark" = "浅色／深色";
 "Like the system" = "跟随系统";
@@ -746,6 +757,7 @@
 "No files have changed in this commit." = "此提交未更改任何文件。";
 "No folders" = "不分文件夹";
 "No limit" = "无限制";
+"no password" = "无密码";
 "No phone is connected" = "未连接手机";
 "No program is set for this kind of file." = "没有为此类文件设置打开程序。";
 "No saved sites yet" = "尚无已保存的站点";
@@ -755,11 +767,11 @@
 "No tab was closed yet." = "尚未关闭过标签页。";
 "None of these files can be deleted from the phone now." = "目前无法从手机中删除这些文件中的任何一个。";
 "None|tag" = "无";
+"Normal|packing" = "标准";
 "Not committed yet" = "尚未提交";
 "Not copied" = "未复制";
 "Not copied: {0}" = "未复制：{0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
-"Not enough space: {0} needed, {1} free." = "空间不足：需要 {0}，可用 {1}。";
 "not installed" = "未安装";
 "Not saved on the server" = "未保存到服务器";
 "not sent yet" = "尚未推送";
@@ -804,6 +816,7 @@
 "only one line for each file|git" = "每个文件仅一行";
 "only show what would happen|git" = "仅显示将会发生什么";
 "only show|git" = "仅显示";
+"Only sizes and times were compared, not the contents." = "只比较了大小和时间，未比较内容。";
 "Only spaces differ." = "仅空格不同。";
 "Only the last 5 MB are shown." = "仅显示最后 5 MB。";
 "Only the name has changed." = "仅名称有更改。";
@@ -811,15 +824,18 @@
 "Only your commits that are not sent yet. You can always undo it." = "仅限你尚未推送的提交。随时可以撤销。";
 "onto another commit|git" = "移到另一个提交上";
 "Open" = "打开";
+"Open Archive" = "打开压缩包";
 "Open Changes" = "打开更改";
 "Open folders that differ inside with a double click." = "双击可打开内部有差异的文件夹。";
 "Open in another program" = "用其他程序打开";
+"Open in Another Program" = "用其他程序打开";
 "Open in the Editor" = "在编辑器中打开";
 "Open in the Other Panel" = "在另一面板中打开";
 "Open on GitHub" = "在 GitHub 上打开";
 "Open Repository Page" = "打开仓库页面";
 "Opening “{0}”…   Esc cancels" = "正在打开“{0}”…   按 Esc 取消";
 "Opening…" = "正在打开…";
+"Opens on every computer." = "任何电脑都能打开。";
 "Operations" = "操作";
 "Or begin a new repository in this folder, with the files that are in it." = "或在此文件夹中用现有文件新建仓库。";
 "Orange" = "橙色";
@@ -832,18 +848,20 @@
 "Overwrite" = "覆盖";
 "own commits on top|git" = "自己的提交放在最上面";
 "Pack" = "压缩";
-"Pack to ZIP" = "压缩为 ZIP";
-"Pack to ZIP…" = "压缩为 ZIP…";
-"Packed" = "压缩后";
 "Packed: {0} ({1})" = "已压缩：{0} ({1})";
+"Packing|speed" = "压缩";
 "Packing…" = "正在压缩…";
+"Pack…" = "压缩…";
 "Pages: {0}" = "页数：{0}";
 "page|web" = "网页";
 "Parent Folder" = "上层文件夹";
 "part of a name or *.jpg" = "部分名称或 *.jpg";
+"Part {0} is missing." = "缺少分卷 {0}。";
 "Part {0} is missing. Nothing was joined." = "缺少第 {0} 个分卷。未合并任何内容。";
 "Part {0} of {1}, from line {2}" = "第 {0} 部分，共 {1} 部分，从第 {2} 行开始";
 "Parts created: {0}" = "已创建分卷：{0}";
+"Password" = "密码";
+"Password and speed" = "密码和速度";
 "Password of the key:" = "密钥的密码：";
 "Password. There is no way to recover it." = "密码。忘记后无法找回。";
 "Password:" = "密码：";
@@ -895,7 +913,9 @@
 "Probably files with a conflict: {0}" = "可能有冲突的文件：{0}";
 "program" = "程序";
 "Program: {0}" = "程序：{0}";
+"Programs are not started from inside an archive. Copy it out first (F5)." = "不能从压缩包内启动程序。请先将其复制出来 (F5)。";
 "Program…" = "程序…";
+"Protected with a password" = "受密码保护";
 "Protocol:" = "协议：";
 "Public, everyone can see" = "公开，所有人可见";
 "Pull" = "拉取";
@@ -1101,8 +1121,8 @@
 "Skip Spaces" = "忽略空格";
 "Skip these" = "跳过这些文件";
 "Skip verification" = "跳过验证";
-"Skipped, because it leads out of the folder: {0}" = "因指向文件夹之外而跳过：{0}";
 "Smaller subtitles" = "缩小字幕";
+"Smaller than TAR.GZ, but slower." = "比 TAR.GZ 小，但更慢。";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "其中已在服务器上的提交数：{0}。之后只能强制发送。";
 "Solve the Conflict" = "解决冲突";
 "Solved files: {0} of {1}. Nothing gets lost." = "已解决文件：{0}/{1}。不会丢失任何内容。";
@@ -1132,6 +1152,7 @@
 "Stop Keeping" = "停止管理";
 "Stopped. The other files stay on the phone." = "已停止。其余文件保留在手机上。";
 "Stopped. You can finish it later." = "已停止。您可以稍后继续完成。";
+"Strong|packing" = "最强";
 "Submodules" = "子模块";
 "Subtitles 0.5 s earlier (G)" = "字幕提前 0.5 秒 (G)";
 "Subtitles 0.5 s later (H)" = "字幕延后 0.5 秒 (H)";
@@ -1171,7 +1192,10 @@
 "text inside files (optional)" = "文件中的文本（可选）";
 "Text size:" = "文字大小：";
 "That would make more than 999 parts. Choose a larger size." = "分卷数将超过 999 个。请选择更大的大小。";
+"The archive could not be made." = "无法创建压缩包。";
+"The archive could not be read from the disk." = "无法从磁盘读取归档文件。";
 "The archive is damaged." = "归档文件已损坏。";
+"The archive is whole. Files: {0}" = "压缩包完好。文件数：{0}";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "分支 {0} 将从服务器 {1} 上移除，影响所有使用它的人。";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "分支 {0} 将从本机移除。它的所有提交也在其他分支上。";
 "The branch {0} has commits that are nowhere else: {1}" = "分支 {0} 有别处没有的提交：{1}";
@@ -1214,6 +1238,7 @@
 "The disk with the copies is not there. Connect it and copying continues by itself." = "未找到存放副本的磁盘。连接后，复制会自动继续。";
 "The disk with the copy was disconnected. The copy has to be verified again." = "存放副本的磁盘曾断开连接。必须重新验证副本。";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "下载的文件已损坏，或并非来自作者。未作任何更改。";
+"The file became shorter while it was being read." = "读取时文件变短了。";
 "The file is done when something is chosen in every conflict." = "在每个冲突中都做出选择后，文件即可完成。";
 "The file is empty." = "文件为空。";
 "The file is large, so only its beginning is shown." = "文件较大，因此仅显示开头部分。";
@@ -1236,6 +1261,8 @@
 "The last operation was interrupted." = "上一次操作被中断。";
 "The link leads out of the folder, so it was not copied." = "链接指向文件夹之外，因此未复制。";
 "The name is too long." = "名称过长。";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "文件名仍然可见。接收者可能需要其他程序才能打开。丢失的密码无法找回。";
+"The new archive could not be read back, so it was not kept." = "新压缩包无法读回，因此未保留。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新分支从 {0} 开始。未提交的更改会一并带过去。";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "最新的在最上面。拖动提交即可移动，也可以按 Alt+↑ 和 Alt+↓。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "现在复制最早的文件，直到 {0}（{1}）。其余的可在另一个磁盘上完成。";
@@ -1243,6 +1270,8 @@
 "The other panel shows the same folder." = "另一个面板显示的是同一个文件夹。";
 "The Other|side" = "对方的";
 "The panel “{0}” is folded to this strip." = "面板“{0}”已收起为此窄条。";
+"The part of the program that reads archives is missing. Install the program again." = "缺少读取归档文件的程序组件。请重新安装本程序。";
+"The password does not fit this file." = "密码与此文件不符。";
 "The passwords differ." = "两次输入的密码不一致。";
 "The phone did not answer in time." = "手机未及时响应。";
 "The phone did not delete it." = "手机未删除该文件。";
@@ -1265,6 +1294,7 @@
 "The program does not remove the place from videos." = "程序不会移除视频中的地点。";
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program reads the files from the disk again and compares them with the phone." = "程序会从磁盘重新读取文件，并与手机上的进行比较。";
+"The program remembers it only while the archive is open." = "程序只在压缩包打开期间记住密码。";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "每台计算机只会询问一次。如果您拒绝了，请拔下数据线后重新插入。";
 "The repository is ready. Your first commit begins its history." = "仓库已就绪。第一次提交将开始它的历史。";
 "The repository of this version is not there any more." = "此版本的仓库已不存在。";
@@ -1310,6 +1340,7 @@
 "There are no subtitles in this file." = "此文件中没有字幕。";
 "There are no unsent commits that can be put in order." = "没有可以整理的未推送提交。";
 "There are six already. Take one away first." = "已有六个。请先移除一个。";
+"There are too many files in this archive." = "此归档文件中的文件过多。";
 "There is a link in place of a folder, and nothing is written through it." = "文件夹的位置上是一个链接，程序不会通过链接写入。";
 "There is no command {0}." = "没有命令 {0}。";
 "There is no command {0}. Did you mean {1}?" = "没有命令 {0}。您是指 {1} 吗？";
@@ -1341,6 +1372,10 @@
 "They can be brought back from the Trash." = "可以从回收站恢复。";
 "They go away with it. Undo brings the branch back." = "它们会随之消失。撤销可恢复该分支。";
 "They stay on the phone." = "它们保留在手机上。";
+"This archive has {0} and is copied to a temporary place before it opens." = "此压缩包大小为 {0}，打开前会先复制到临时位置。";
+"This archive is not there any more." = "此压缩包已不存在。";
+"This archive lies too deep in others. Copy it out first (F5)." = "此压缩包嵌套得太深。请先把它提取出来（F5）。";
+"This archive needs more memory than an archive may take." = "此归档文件所需的内存超出允许范围。";
 "This branch has no server yet." = "此分支尚无服务器。";
 "This cannot be undone." = "此操作无法撤销。";
 "This command asks questions, so it works only in the Terminal." = "此命令会提问，因此只能在终端中使用。";
@@ -1379,7 +1414,8 @@
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";
 "This is not a text file." = "这不是文本文件。";
 "This is not a text file. Size before: {0}, now: {1}." = "这不是文本文件。原大小：{0}，现大小：{1}。";
-"This is not a ZIP archive." = "这不是 ZIP 归档。";
+"This is not an archive that can be opened here." = "这不是可以在此打开的归档文件。";
+"This is not an ordinary file." = "这不是普通文件。";
 "This is the main branch." = "这是主分支。";
 "This is the only copy that the program knows about." = "这是程序所知的唯一副本。";
 "This is what was there at the last look at the server: {0}." = "依据上次检查服务器的结果：{0}。";
@@ -1387,6 +1423,7 @@
 "This message may not arrive" = "此邮件可能无法送达";
 "This name is already taken." = "此名称已被使用。";
 "This name is already there." = "此名称已存在。";
+"This password does not fit. Try again." = "密码不正确，请重试。";
 "This photo records where it was taken" = "此照片记录了拍摄地点";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "这会删除 Git 用来找回丢失提交的数据。本程序的恢复点会保留。";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "此仓库自带程序或设置，Git 会运行或使用它们。仅当您知道此文件夹的来源时才允许。";
@@ -1399,6 +1436,8 @@
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "此版本已不在仓库中。文件夹按当前状态显示：{0}";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "此版本的 Git 在这方面有已知漏洞：恶意仓库可能写入其文件夹之外。请只从您信任的人那里获取，并保持系统更新。";
 "This video records where it was made" = "此视频记录了拍摄地点";
+"This way of compression is not supported." = "不支持此压缩方式。";
+"This way of compression is not supported: {0}" = "不支持此压缩方式：{0}";
 "This works only with files on a disk. Copy them first (F5)." = "仅适用于磁盘上的文件。请先复制 (F5)。";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "此功能仅适用于计算机上的文件。请先从手机复制 (F5)。";
 "This year" = "今年";
@@ -1439,11 +1478,10 @@
 "Unlock the phone and allow access to its files." = "请解锁手机并允许访问其文件。";
 "Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”." = "解锁手机，从屏幕顶部向下轻扫，轻点有关 USB 的通知，然后选择“文件传输”。";
 "Unpack" = "解压缩";
-"Unpack all" = "全部解压缩";
-"Unpack selected" = "解压缩所选项";
+"Unpack to a New Folder Here" = "解压到此处的新文件夹";
+"Unpack to {0}" = "解压到 {0}";
+"Unpack to…" = "解压到…";
 "Unpacked to: {0}" = "已解压缩到：{0}";
-"Unpacking failed." = "解压缩失败。";
-"Unpacking…" = "正在解压缩…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "请拔下数据线后重新插入，最好直接连接计算机。有些线只能充电，请换一根试试。";
 "Unplug the cable, wait 5 seconds and plug it in again." = "请拔下数据线，等待 5 秒后重新插入。";
 "Update and Restart" = "更新并重新启动";
@@ -1451,10 +1489,12 @@
 "Use this disk" = "使用此磁盘";
 "Use: {0}" = "使用：{0}";
 "User:" = "用户：";
+"Usually the smallest file." = "通常文件最小。";
 "Verified copy" = "经验证的副本";
 "Verify .sha256 Manifest" = "验证 .sha256 校验清单";
 "Verify the copies again" = "重新验证副本";
 "Verifying the copy" = "正在验证副本";
+"Very fast, but needs newer programs." = "非常快，但需要较新的程序。";
 "Video codec" = "视频编解码器";
 "Videos" = "视频";
 "Videos|folder" = "视频";
@@ -1528,6 +1568,7 @@
 "Zoom" = "缩放";
 "{0}   Esc cancels" = "{0}   按 Esc 取消";
 "{0} - files" = "{0} - 文件";
+"{0} after unpacking" = "解压后 {0}";
 "{0} against {1}: new commits {2}, missing {3}" = "{0} 相对于 {1}：新提交 {2}，缺少 {3}";
 "{0} files have a verified copy" = "{0} 个文件有经验证的副本";
 "{0} free, everything fits" = "可用 {0}，可容纳全部内容";
@@ -1548,6 +1589,7 @@
 "{0} stays free on the disk." = "磁盘上将剩余 {0} 可用空间。";
 "{0} when {1} began" = "创建 {1} 时的 {0}";
 "{0} will become JPEG" = "{0} 将转为 JPEG";
+"{0} would become {1}. Such an archive can be made to fill the disk. Unpack it only if you know where it comes from." = "{0} 将变成 {1}。这种压缩包可能是为了占满磁盘而制作的。只有在知道其来源时才解压。";
 "{0}, removed there" = "{0}，服务器上已移除";
 "{0}: all files of this folder, {1}" = "{0}：此文件夹中的所有文件，{1}";
 "“Finish” in the sidebar goes on where it stopped." = "单击侧边栏中的“继续完成”可从中断处继续。";
@@ -1555,6 +1597,7 @@
 "“{0}” already contains:" = "“{0}”中已包含：";
 "“{0}” already exists." = "“{0}”已存在。";
 "“{0}” in line {1} does not exist in {2}." = "第 {1} 行中的“{0}”在 {2} 中不存在。";
+"“{0}” is protected with a password" = "“{0}”受密码保护";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”已在这台电脑上更改，但更改尚未送达服务器 {1}。";
 "← Copy to Left Panel" = "← 复制到左侧面板";
 "← Move to Left Panel" = "← 移到左侧面板";

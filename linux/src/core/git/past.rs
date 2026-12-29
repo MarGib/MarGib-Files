@@ -380,7 +380,7 @@ impl Place for PastPlace {
         None
     }
 
-    fn is_quick(&self, size: i64, _: Kind) -> bool {
+    fn is_quick(&self, _: &Path, size: i64, _: Kind) -> bool {
         size <= LARGEST
     }
 

@@ -19,3 +19,6 @@ License: GPL-3+
  .
  The libraries built into the program and their licenses are listed in
  /usr/share/doc/margib-files/libraries.gz.
+ .
+ Archives are read with libarchive, built into /usr/libexec/margib-files/read-archive.
+ Its license is in /usr/share/doc/margib-files/libarchive-licence.txt.

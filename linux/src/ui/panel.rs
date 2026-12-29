@@ -5,13 +5,14 @@ use super::list::{Event, FileList, Place, sign_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
 use super::style::{background, blocking, spawn};
-use super::{App, commands, icon_button, label, menu, set_tip};
+use super::{App, commands, dialogs, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::archives::{is_archive_name, place as archives};
 use margib_core::connection::server_with;
 pub use margib_core::folder::Sort;
-use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
+use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents, kind_of};
 use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
 use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
@@ -129,6 +130,11 @@ impl Known {
         self.folders.clear();
     }
 
+    /// Everything at a path and below it.
+    pub fn forget(&mut self, top: &Path) {
+        self.folders.retain(|path, _| !path.starts_with(top));
+    }
+
     fn add(&mut self, path: &Path, mut known: KnownFolder) {
         self.clock += 1;
         known.used = self.clock;
@@ -146,6 +152,12 @@ pub fn place_name(path: &Path) -> String {
     if path == glib::home_dir() { t("Home").to_string() } else { display_name(path) }
 }
 
+/// The name of a folder in the one above; an archive has the name of its file.
+fn name_above(path: &Path) -> Option<OsString> {
+    let archive = archives::of(path).filter(|_| archives::is_top(path));
+    archive.as_ref().map_or(path, |a| &a.path).file_name().map(OsString::from)
+}
+
 /// Where the cursor goes after a folder was read.
 #[derive(Clone, Default)]
 pub struct Cursor {
@@ -154,6 +166,10 @@ pub struct Cursor {
 }
 
 impl Panel {
+    pub fn tab_paths(&self) -> Vec<PathBuf> {
+        self.state.borrow().tabs.iter().map(|t| t.path.clone()).collect()
+    }
+
     pub fn has_closed_tab(&self) -> bool {
         !self.state.borrow().closed_tabs.is_empty()
     }
@@ -435,6 +451,7 @@ impl App {
                 // The name of the folder ends the list of all files inside
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
+                Click::Branch(place) if app.archive_of(side).is_some() => app.show_archive_menu(side, place),
                 Click::Branch(place) => app.show_repo_menu(side, place),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
@@ -453,7 +470,7 @@ impl App {
             app.end_path_edit(side);
             match text.trim() {
                 address if sites::is_address(address) => app.open_server(side, address.into()),
-                typed => app.navigate(side, &app.full_path(side, typed)),
+                typed => app.go_to_typed(side, app.full_path(side, typed)),
             }
         });
         let keys = gtk::EventControllerKey::new();
@@ -557,7 +574,7 @@ impl App {
             before
         };
         // Coming back from a subfolder, the cursor is on it
-        let name = from.parent().filter(|p| *p == self.panel(side).path()).and(from.file_name()).map(OsString::from);
+        let name = folder_above(&from).filter(|p| *p == self.panel(side).path()).and_then(|_| name_above(&from));
         self.open(side, Cursor { name, row: None });
     }
 
@@ -577,7 +594,7 @@ impl App {
             return self.open(side, Cursor::default());
         }
         if let Some(up) = folder_above(&path) {
-            self.navigate_to(side, &up, Cursor { name: path.file_name().map(OsString::from), row: None });
+            self.navigate_to(side, &up, Cursor { name: name_above(&path), row: None });
         }
     }
 
@@ -594,6 +611,12 @@ impl App {
         } else {
             let app = self.clone();
             spawn(async move {
+                if app.enter_archive(side, &folder, n, false).await {
+                    return;
+                }
+                if archives::of(&path).is_some() && kind_of(&path) == Kind::Exe {
+                    return dialogs::info(&app.window, &display_name(&path), t("Programs are not started from inside an archive. Copy it out first (F5)."));
+                }
                 if let Some(path) = app.local_file(&folder, n, true).await {
                     app.open_file(&path);
                 }
@@ -679,7 +702,10 @@ impl App {
         }
         let read = move || {
             let folder = match &source {
-                Some(place) => place.read(&own, hidden, &cancel, &|n| done.store(n, Relaxed)),
+                Some(place) => {
+                    let all = if flat { place.read_flat(&own, hidden, &cancel) } else { None };
+                    all.unwrap_or_else(|| place.read(&own, hidden, &cancel, &|n| done.store(n, Relaxed)))
+                }
                 None if flat => Folder::read_flat(&own, hidden, &cancel),
                 None => Folder::read(&own, hidden, &cancel),
             };
@@ -689,7 +715,7 @@ impl App {
         };
         let mut is_second = false;
         let (folder, mut order, same) = loop {
-            let there = self.reach(&path, false).await;
+            let there = self.reach(&archives::on_disk(&path), false).await;
             if panel.state.borrow().load != load {
                 return; // something newer was opened, or Esc was pressed
             }
@@ -709,6 +735,11 @@ impl App {
         };
         self.hear(&path);
         panel.set_away(None);
+        // Without a password there is nothing to show, so the panel stays where it was
+        let is_left = folder.error.as_deref() == Some(t("Cancelled")) && panel.state.borrow().shown.as_ref().is_some_and(|s| s.0 != path);
+        if is_left && archives::of(&path).is_some() && self.cancel_opening(side) {
+            return;
+        }
         panel.state.borrow_mut().waiting = false;
         panel.list.set_busy("");
         if folder.error.is_some()
@@ -773,7 +804,11 @@ impl App {
 
     /// The version is gone, for example after its branch was deleted long ago.
     fn leave_past(self: &Rc<Self>, side: usize, path: PathBuf) {
-        self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        if self.archive_of(side).is_some() {
+            self.toast(t("This archive is not there any more."));
+        } else {
+            self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        }
         {
             let mut state = self.panel(side).state.borrow_mut();
             let n = state.tab;
@@ -880,8 +915,14 @@ impl App {
         let panel = self.panel(side);
         let path = panel.path();
         let home = glib::home_dir();
-        let mut parts: Vec<(String, PathBuf)> =
-            path.ancestors().filter(|p| !p.as_os_str().is_empty()).map(|p| (p.file_name().map_or("/".into(), |n| n.to_string_lossy().into_owned()), p.to_path_buf())).collect();
+        let mut way: Vec<PathBuf> = path.ancestors().map(Path::to_path_buf).collect();
+        // An archive lies in a folder, or in another archive
+        while let Some(archive) = way.iter().rev().nth(1).and_then(|top| archives::of(top)) {
+            way.pop();
+            way.extend(archive.path.ancestors().skip(1).map(Path::to_path_buf));
+        }
+        let name = |p: &Path| if place::of(p).is_some() { display_name(p) } else { p.file_name().map_or("/".into(), |n| n.to_string_lossy().into_owned()) };
+        let mut parts: Vec<(String, PathBuf)> = way.into_iter().filter(|p| !p.as_os_str().is_empty()).map(|p| (name(&p), p)).collect();
         // The home folder has its own name instead of a long way to it
         if let Some(at) = parts.iter().position(|p| p.1 == home) {
             parts.truncate(at + 1);
@@ -891,9 +932,6 @@ impl App {
         if let Some(at) = parts.iter().position(|p| is_place(&p.1)) {
             parts.truncate(at + 1);
             parts[at].0 = display_name(&parts[at].1);
-        }
-        if place::of(&path).is_some() {
-            parts.iter_mut().for_each(|p| p.0 = display_name(&p.1));
         }
         let results = panel.state.borrow().results;
         if let Some(name) = results {
@@ -917,10 +955,11 @@ impl App {
             panel.note_bar.set_tooltip_text(Some(&format!("{first}\n{rest}")));
         }
         if self.repo_of(side).is_none() {
-            panel.path_bar.set_badge(self.past_badge(side), "");
+            panel.path_bar.set_badge(self.archive_badge(side).or_else(|| self.past_badge(side)), "");
             self.show_git_tools();
         }
         self.show_tabs(side);
+        self.forget_archives();
         if self.fold.side() == Some(side) {
             self.show_strip();
         }
@@ -1122,6 +1161,9 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let folder = app.panel(side).state.borrow().folder.clone();
+            if let Some(about) = app.archive_of(side).and_then(|a| a.about()) {
+                return app.panel(side).free.set_text(&tf("{0} after unpacking", &[&size_text(about.unpacked)]));
+            }
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
             let free = background(move || space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?)).await;
             if app.panel(side).state.borrow().folder.path == folder.path {
@@ -1371,7 +1413,8 @@ impl App {
         let panel = self.panel(side);
         panel.show_way(false);
         panel.path_field.set_visible(true);
-        panel.path_field.set_text(&panel.path().to_string_lossy());
+        let path = panel.path();
+        panel.path_field.set_text(&archives::plain_path(&path).unwrap_or(path).to_string_lossy());
         panel.path_field.grab_focus();
     }
 
@@ -1383,6 +1426,17 @@ impl App {
     fn end_path_edit(&self, side: usize) {
         self.panel(side).list.grab_focus();
         self.hide_path_field(side);
+    }
+
+    /// The path may lead into an archive, which only the disk knows.
+    fn go_to_typed(self: &Rc<Self>, side: usize, path: PathBuf) {
+        let app = self.clone();
+        spawn(async move {
+            let own = path.clone();
+            let look = move || (disks::is_near(&own) || own.iter().any(is_archive_name)).then(|| archives::from_plain_path(&own)).flatten();
+            let inside = if path.is_absolute() && app.reach(&path, false).await.is_ok() { background(look).await } else { None };
+            app.navigate(side, &inside.unwrap_or(path));
+        });
     }
 
     /// "~/Music", "../x" and "file:///…" as full paths.
@@ -1502,6 +1556,9 @@ impl App {
         };
         if d.folders > 0 {
             text += &format!("\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
+        }
+        if d.by_time {
+            text += &format!("\n{}", t("Only sizes and times were compared, not the contents."));
         }
         if line_ends > 0 {
             text += &format!("\n{}", tf("Same text with other line ends: {0}", &[&line_ends]));

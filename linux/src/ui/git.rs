@@ -98,6 +98,7 @@ impl Repo {
             is_remote: matches!(self.glance.borrow().address, Address::GitHub(..) | Address::Server(..)),
             guard: self.guard.get(),
             is_past: false,
+            archive: None,
         }
     }
 

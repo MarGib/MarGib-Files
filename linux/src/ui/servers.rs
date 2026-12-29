@@ -315,7 +315,7 @@ impl App {
                 let (app, operation, name) = (app.clone(), operation.clone(), name.clone());
                 return spawn(async move {
                     let prompt = t(if is_key { "Password of the key:" } else { "One-time code:" });
-                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false).await };
+                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false, "").await };
                     operation.set_password(typed.as_deref());
                     operation.set_password_save(gio::PasswordSave::Never);
                     operation.reply(if typed.is_some() { gio::MountOperationResult::Handled } else { gio::MountOperationResult::Aborted });
@@ -336,7 +336,7 @@ impl App {
                 let login = match login {
                     Some(mut login) => {
                         if login.password.is_empty() && !login.is_anonymous && flags.contains(gio::AskPasswordFlags::NEED_PASSWORD) {
-                            match dialogs::password(&app.window, if login.user.is_empty() { &name } else { &login.user }, t("Password:"), t("Connect"), false).await {
+                            match dialogs::password(&app.window, if login.user.is_empty() { &name } else { &login.user }, t("Password:"), t("Connect"), false, "").await {
                                 Some(typed) => login.password = typed,
                                 None => return operation.reply(gio::MountOperationResult::Aborted),
                             }
