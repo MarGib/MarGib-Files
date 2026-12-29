@@ -321,7 +321,7 @@ internal sealed partial class GitWindow : Window
         // Among the changes the button stands under the words about them
         _record.Visibility = _page == Page.Changes && advice is not (GitAdvice.Resolve or GitAdvice.Finish) ? Visibility.Collapsed : Visibility.Visible;
         if (_page == Page.Conflicts || _conflicts.IsReady) (_record.Content, _record.IsEnabled) = (T("Finish"), _conflicts.IsReady);
-        _fetch.Content = T(_isNarrow ? "Check|Git" : "Check the Server");
+        _fetch.Content = T(_isNarrow ? "Check|Git" : "Check Server");
         _fetch.IsEnabled = hasServer;
         _fetch.ToolTip = GitBadge.LastFetch(_state);
         (_pull.IsEnabled, _pull.Content) = (hasServer && behind > 0, With(T("Pull|Git"), behind));

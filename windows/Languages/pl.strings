@@ -139,7 +139,7 @@
 "Check All Servers" = "Sprawdź wszystkie serwery";
 "Check for Differences Every 60 s" = "Sprawdzaj różnice co 60 s";
 "Check for Updates…" = "Sprawdź aktualizacje…";
-"Check the Server" = "Sprawdź serwer";
+"Check Server" = "Sprawdź serwer";
 "Checking the server…" = "Sprawdzanie serwera…";
 "Checking…" = "Sprawdzam…";
 "Checksums" = "Sumy kontrolne";
@@ -226,7 +226,7 @@
 "Copy first" = "Najpierw skopiuj";
 "Copy Identifier" = "Kopiuj identyfikator";
 "Copy Image" = "Kopiuj obraz";
-"Copy Link to the File" = "Kopiuj link do pliku";
+"Copy Link to File" = "Kopiuj link do pliku";
 "Copy more" = "Skopiuj więcej";
 "Copy Name" = "Kopiuj nazwę";
 "Copy Output" = "Kopiuj wynik";
@@ -507,7 +507,7 @@
 "Hide the window" = "Ukryj okno";
 "Hide Toolbar" = "Ukryj pasek narzędzi";
 "High Contrast" = "Wysoki kontrast";
-"History of the File or Folder" = "Historia pliku lub folderu";
+"History of File or Folder" = "Historia pliku lub folderu";
 "History of This File" = "Historia tego pliku";
 "History|Git" = "Historia";
 "Holds something that looks like a key" = "Zawiera coś, co wygląda na klucz";
@@ -746,10 +746,10 @@
 "Open in the Editor" = "Otwórz w edytorze";
 "Open in the Other Panel" = "Otwórz w drugim panelu";
 "Open on GitHub" = "Otwórz na GitHubie";
+"Open Repository Page" = "Otwórz stronę repozytorium";
 "Open the folder" = "Otwórz folder";
 "Open the Microsoft Store" = "Otwórz sklep Microsoft";
 "Open the optional features of Windows" = "Otwórz funkcje opcjonalne Windows";
-"Open the Page of the Repository" = "Otwórz stronę repozytorium";
 "Opening “{0}”…   Esc cancels" = "Otwieranie „{0}”…   Esc przerywa";
 "Opening…" = "Otwieranie…";
 "Operations" = "Operacje";
@@ -816,14 +816,12 @@
 "Probably files with a conflict: {0}" = "Prawdopodobnie pliki z konfliktem: {0}";
 "Programs of this repository" = "Programy tego repozytorium";
 "Protocol:" = "Protokół:";
-"Pull from the Server" = "Pobierz z serwera";
 "Pull|Git" = "Pobierz";
 "pull|undo" = "pobranie";
 "Purple" = "Fioletowa";
 "Purple|icons" = "Fioletowe";
 "Push Branch" = "Wyślij gałąź";
 "Push Tag" = "Wyślij etykietę";
-"Push to the Server" = "Wyślij na serwer";
 "Push|Git" = "Wyślij";
 "Put All Aside" = "Odłóż wszystkie";
 "Put Aside" = "Odłóż";
@@ -1343,7 +1341,7 @@
 "Wave" = "Fala";
 "Were in the folder before: {0}" = "Były w folderze wcześniej: {0}";
 "Were there before" = "Były wcześniej";
-"What Has Changed in This File" = "Co się zmieniło w tym pliku";
+"What Changed in This File" = "Co się zmieniło w tym pliku";
 "What have you changed?" = "Co zostało zmienione?";
 "What It Will Look Like" = "Tak będzie wyglądać";
 "What to copy" = "Co kopiować";

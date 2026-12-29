@@ -139,7 +139,7 @@
 "Check All Servers" = "Zkontrolovat všechny servery";
 "Check for Differences Every 60 s" = "Hledat rozdíly každých 60 s";
 "Check for Updates…" = "Vyhledat aktualizace…";
-"Check the Server" = "Zkontrolovat server";
+"Check Server" = "Zkontrolovat server";
 "Checking the server…" = "Kontrola serveru…";
 "Checking…" = "Kontrola…";
 "Checksums" = "Kontrolní součty";
@@ -226,7 +226,7 @@
 "Copy first" = "Nejprve zkopírovat";
 "Copy Identifier" = "Kopírovat identifikátor";
 "Copy Image" = "Kopírovat obrázek";
-"Copy Link to the File" = "Kopírovat odkaz na soubor";
+"Copy Link to File" = "Kopírovat odkaz na soubor";
 "Copy more" = "Kopírovat další";
 "Copy Name" = "Kopírovat název";
 "Copy Output" = "Kopírovat výstup";
@@ -507,7 +507,7 @@
 "Hide the window" = "Skrýt okno";
 "Hide Toolbar" = "Skrýt panel nástrojů";
 "High Contrast" = "Vysoký kontrast";
-"History of the File or Folder" = "Historie souboru nebo složky";
+"History of File or Folder" = "Historie souboru nebo složky";
 "History of This File" = "Historie tohoto souboru";
 "History|Git" = "Historie";
 "Holds something that looks like a key" = "Obsahuje něco, co vypadá jako klíč";
@@ -746,10 +746,10 @@
 "Open in the Editor" = "Otevřít v editoru";
 "Open in the Other Panel" = "Otevřít v druhém panelu";
 "Open on GitHub" = "Otevřít na GitHubu";
+"Open Repository Page" = "Otevřít stránku repozitáře";
 "Open the folder" = "Otevřít složku";
 "Open the Microsoft Store" = "Otevřít Microsoft Store";
 "Open the optional features of Windows" = "Otevřít volitelné funkce Windows";
-"Open the Page of the Repository" = "Otevřít stránku repozitáře";
 "Opening “{0}”…   Esc cancels" = "Otevírá se „{0}“…   Esc zruší";
 "Opening…" = "Otevírání…";
 "Operations" = "Operace";
@@ -816,14 +816,12 @@
 "Probably files with a conflict: {0}" = "Pravděpodobně souborů s konfliktem: {0}";
 "Programs of this repository" = "Programy tohoto repozitáře";
 "Protocol:" = "Protokol:";
-"Pull from the Server" = "Stáhnout ze serveru";
 "Pull|Git" = "Stáhnout";
 "pull|undo" = "stažení";
 "Purple" = "Fialová";
 "Purple|icons" = "Fialové";
 "Push Branch" = "Odeslat větev";
 "Push Tag" = "Odeslat štítek";
-"Push to the Server" = "Odeslat na server";
 "Push|Git" = "Odeslat";
 "Put All Aside" = "Odložit vše";
 "Put Aside" = "Odložit";
@@ -1343,7 +1341,7 @@
 "Wave" = "Vlna";
 "Were in the folder before: {0}" = "Ve složce už byly: {0}";
 "Were there before" = "Už tam byly";
-"What Has Changed in This File" = "Co se změnilo v tomto souboru";
+"What Changed in This File" = "Co se změnilo v tomto souboru";
 "What have you changed?" = "Co se změnilo?";
 "What It Will Look Like" = "Takhle to bude vypadat";
 "What to copy" = "Co kopírovat";

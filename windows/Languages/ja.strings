@@ -139,7 +139,7 @@
 "Check All Servers" = "すべてのサーバーを確認";
 "Check for Differences Every 60 s" = "60秒ごとに違いを確認";
 "Check for Updates…" = "アップデートを確認…";
-"Check the Server" = "サーバーを確認";
+"Check Server" = "サーバーを確認";
 "Checking the server…" = "サーバーを確認中…";
 "Checking…" = "確認中…";
 "Checksums" = "チェックサム";
@@ -226,7 +226,7 @@
 "Copy first" = "先にコピー";
 "Copy Identifier" = "IDをコピー";
 "Copy Image" = "画像をコピー";
-"Copy Link to the File" = "ファイルへのリンクをコピー";
+"Copy Link to File" = "ファイルへのリンクをコピー";
 "Copy more" = "さらにコピー";
 "Copy Name" = "名前をコピー";
 "Copy Output" = "結果をコピー";
@@ -507,7 +507,7 @@
 "Hide the window" = "ウィンドウを非表示";
 "Hide Toolbar" = "ツールバーを非表示";
 "High Contrast" = "コントラスト";
-"History of the File or Folder" = "ファイルまたはフォルダーの履歴";
+"History of File or Folder" = "ファイルまたはフォルダーの履歴";
 "History of This File" = "このファイルの履歴";
 "History|Git" = "履歴";
 "Holds something that looks like a key" = "キーのようなものが含まれています";
@@ -746,10 +746,10 @@
 "Open in the Editor" = "エディタで開く";
 "Open in the Other Panel" = "反対側のパネルで開く";
 "Open on GitHub" = "GitHubで開く";
+"Open Repository Page" = "リポジトリのページを開く";
 "Open the folder" = "フォルダーを開く";
 "Open the Microsoft Store" = "Microsoft Storeを開く";
 "Open the optional features of Windows" = "Windowsのオプション機能を開く";
-"Open the Page of the Repository" = "リポジトリのページを開く";
 "Opening “{0}”…   Esc cancels" = "「{0}」を開いています…   Escでキャンセル";
 "Opening…" = "開いています…";
 "Operations" = "操作";
@@ -816,14 +816,12 @@
 "Probably files with a conflict: {0}" = "競合しそうなファイル: {0}";
 "Programs of this repository" = "このリポジトリのプログラム";
 "Protocol:" = "プロトコル:";
-"Pull from the Server" = "サーバーからプル";
 "Pull|Git" = "プル";
 "pull|undo" = "プル";
 "Purple" = "パープル";
 "Purple|icons" = "パープル";
 "Push Branch" = "ブランチをプッシュ";
 "Push Tag" = "タグを送信";
-"Push to the Server" = "サーバーにプッシュ";
 "Push|Git" = "プッシュ";
 "Put All Aside" = "すべて退避";
 "put aside" = "よけておいた変更";
@@ -1343,7 +1341,7 @@
 "Wave" = "波形";
 "Were in the folder before: {0}" = "以前からフォルダーにあったもの: {0}";
 "Were there before" = "以前からあったもの";
-"What Has Changed in This File" = "このファイルの変更点";
+"What Changed in This File" = "このファイルの変更点";
 "What have you changed?" = "何を変更しましたか?";
 "What It Will Look Like" = "整理後の状態";
 "What to copy" = "コピーする項目";

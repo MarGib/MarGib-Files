@@ -139,7 +139,7 @@
 "Check All Servers" = "检查所有服务器";
 "Check for Differences Every 60 s" = "每 60 秒检查差异";
 "Check for Updates…" = "检查更新…";
-"Check the Server" = "检查服务器";
+"Check Server" = "检查服务器";
 "Checking the server…" = "正在检查服务器…";
 "Checking…" = "正在检查…";
 "Checksums" = "校验和";
@@ -226,7 +226,7 @@
 "Copy first" = "先复制";
 "Copy Identifier" = "复制标识符";
 "Copy Image" = "复制图像";
-"Copy Link to the File" = "复制文件链接";
+"Copy Link to File" = "复制文件链接";
 "Copy more" = "继续复制其他文件";
 "Copy Name" = "复制名称";
 "Copy Output" = "复制输出";
@@ -507,7 +507,7 @@
 "Hide the window" = "隐藏窗口";
 "Hide Toolbar" = "隐藏工具栏";
 "High Contrast" = "高对比度";
-"History of the File or Folder" = "文件或文件夹的历史记录";
+"History of File or Folder" = "文件或文件夹的历史记录";
 "History of This File" = "此文件的历史记录";
 "History|Git" = "历史记录";
 "Holds something that looks like a key" = "包含看起来像密钥的内容";
@@ -746,10 +746,10 @@
 "Open in the Editor" = "在编辑器中打开";
 "Open in the Other Panel" = "在另一面板中打开";
 "Open on GitHub" = "在 GitHub 上打开";
+"Open Repository Page" = "打开仓库页面";
 "Open the folder" = "打开文件夹";
 "Open the Microsoft Store" = "打开 Microsoft Store";
 "Open the optional features of Windows" = "打开 Windows 可选功能";
-"Open the Page of the Repository" = "打开仓库页面";
 "Opening “{0}”…   Esc cancels" = "正在打开“{0}”…   按 Esc 取消";
 "Opening…" = "正在打开…";
 "Operations" = "操作";
@@ -816,14 +816,12 @@
 "Probably files with a conflict: {0}" = "可能有冲突的文件：{0}";
 "Programs of this repository" = "此仓库的程序";
 "Protocol:" = "协议：";
-"Pull from the Server" = "从服务器拉取";
 "Pull|Git" = "拉取";
 "pull|undo" = "拉取";
 "Purple" = "紫色";
 "Purple|icons" = "紫色";
 "Push Branch" = "推送分支";
 "Push Tag" = "发送标签";
-"Push to the Server" = "推送到服务器";
 "Push|Git" = "推送";
 "Put All Aside" = "全部搁置";
 "put aside" = "已搁置";
@@ -1343,7 +1341,7 @@
 "Wave" = "波形";
 "Were in the folder before: {0}" = "之前已在文件夹中：{0}";
 "Were there before" = "之前已存在";
-"What Has Changed in This File" = "此文件中的更改";
+"What Changed in This File" = "此文件中的更改";
 "What have you changed?" = "您更改了什么？";
 "What It Will Look Like" = "整理后的样子";
 "What to copy" = "要复制的内容";

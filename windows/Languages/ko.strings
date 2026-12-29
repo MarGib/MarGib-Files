@@ -139,7 +139,7 @@
 "Check All Servers" = "모든 서버 확인";
 "Check for Differences Every 60 s" = "60초마다 차이 확인";
 "Check for Updates…" = "업데이트 확인…";
-"Check the Server" = "서버 확인";
+"Check Server" = "서버 확인";
 "Checking the server…" = "서버를 확인하는 중…";
 "Checking…" = "확인하는 중…";
 "Checksums" = "체크섬";
@@ -226,7 +226,7 @@
 "Copy first" = "먼저 복사";
 "Copy Identifier" = "식별자 복사";
 "Copy Image" = "이미지 복사";
-"Copy Link to the File" = "파일 링크 복사";
+"Copy Link to File" = "파일 링크 복사";
 "Copy more" = "더 복사";
 "Copy Name" = "이름 복사";
 "Copy Output" = "결과 복사";
@@ -507,7 +507,7 @@
 "Hide the window" = "창 숨기기";
 "Hide Toolbar" = "도구 막대 숨기기";
 "High Contrast" = "고대비";
-"History of the File or Folder" = "파일 또는 폴더의 기록";
+"History of File or Folder" = "파일 또는 폴더의 기록";
 "History of This File" = "이 파일의 기록";
 "History|Git" = "기록";
 "Holds something that looks like a key" = "키처럼 보이는 내용이 있음";
@@ -746,10 +746,10 @@
 "Open in the Editor" = "편집기에서 열기";
 "Open in the Other Panel" = "다른 패널에서 열기";
 "Open on GitHub" = "GitHub에서 열기";
+"Open Repository Page" = "저장소 페이지 열기";
 "Open the folder" = "폴더 열기";
 "Open the Microsoft Store" = "Microsoft Store 열기";
 "Open the optional features of Windows" = "Windows 선택적 기능 열기";
-"Open the Page of the Repository" = "저장소 페이지 열기";
 "Opening “{0}”…   Esc cancels" = "“{0}” 여는 중…   Esc로 취소";
 "Opening…" = "여는 중…";
 "Operations" = "작업";
@@ -816,14 +816,12 @@
 "Probably files with a conflict: {0}" = "충돌이 예상되는 파일: {0}";
 "Programs of this repository" = "이 저장소의 프로그램";
 "Protocol:" = "프로토콜:";
-"Pull from the Server" = "서버에서 풀";
 "Pull|Git" = "풀";
 "pull|undo" = "풀";
 "Purple" = "보라색";
 "Purple|icons" = "보라색";
 "Push Branch" = "브랜치 푸시";
 "Push Tag" = "태그 보내기";
-"Push to the Server" = "서버로 푸시";
 "Push|Git" = "푸시";
 "Put All Aside" = "모두 보관";
 "put aside" = "보관한 변경";
@@ -1343,7 +1341,7 @@
 "Wave" = "파형";
 "Were in the folder before: {0}" = "이전부터 폴더에 있던 항목: {0}";
 "Were there before" = "이전부터 있던 항목";
-"What Has Changed in This File" = "이 파일의 변경된 내용";
+"What Changed in This File" = "이 파일의 변경된 내용";
 "What have you changed?" = "무엇을 변경했습니까?";
 "What It Will Look Like" = "정리 후 모습";
 "What to copy" = "복사할 항목";

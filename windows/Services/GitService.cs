@@ -504,7 +504,7 @@ public static partial class GitService
 
     // ── The commands ──
 
-    public static Task<bool> FetchAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Fetch(cancel, tell), T("Check the Server"));
+    public static Task<bool> FetchAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Fetch(cancel, tell), T("Check Server"));
 
     /// <returns>Whether there is something new to tell. When both sides have changes, the user chooses how they are joined.</returns>
     public static async Task<bool> PullAsync(Window owner, GitState state)
@@ -514,14 +514,14 @@ public static partial class GitService
         {
             try { r.Pull(cancel, tell); }
             catch (GitException ex) when (ex.Reason == GitReason.BothSides) { areBoth = true; }
-        }, T("Pull from the Server"));
+        }, T("Pull|Git"));
         if (areBoth) await JoinBothSidesAsync(owner, state);
         return isDone && !areBoth;
     }
 
     /// <param name="isAfterCommit">When it fails, the user has to know that the commit is there.</param>
     public static Task<bool> PushAsync(Window owner, GitState state, bool isAfterCommit = false) =>
-        WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Push to the Server"), isAfterCommit ? T("The commit is recorded on this computer, but it was not pushed.") : "");
+        WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Push|Git"), isAfterCommit ? T("The commit is recorded on this computer, but it was not pushed.") : "");
 
     /// <summary>When files are in the way, they can wait aside.</summary>
     public static async Task<bool> SwitchAsync(Window owner, GitState state, GitReference branch)
