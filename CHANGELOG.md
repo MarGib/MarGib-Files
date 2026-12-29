@@ -7,8 +7,8 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### Windows
 
 - **All conflicts in one window.** Before anything is copied, one window lists every file that already exists, with the size and date of both, and asks once: keep both, skip, replace, or replace only older ones.
-- **The player shows subtitles and sound tracks from inside a film**, a picture over the time bar and a button that starts from the beginning.
-- **The preview pane** shows a frame of a film and a table of data about the file.
+- **The player shows subtitles and sound tracks from inside a video**, a picture over the time bar and a button that starts from the beginning.
+- **The preview pane** shows a frame of a video and a table of data about the file.
 - **All shortcuts in one window with a search** (`Shift+F1`), more keys for sorting, and toolbar buttons in the order you choose.
 - **Checksums of many files at once.** Paste a sum and the app says which file it fits.
 - **Synchronizing looks into subfolders.** Folders that differ inside are listed with the number of differences, and "the same files" is said only when everything was checked. Two files with the same date and different sizes are no longer called newer and older, and neither is chosen.
@@ -18,6 +18,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - Search can start in another folder. Windows with lists have icons of files, and sizes are aligned.
 - Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. An empty folder has 0 B, and extensions stand in small letters.
 - "Terminal Here" opens Windows Terminal when it is installed.
+- When photos and videos go to separate folders, a folder for videos that is already there is used again, also one made by a Mac or Ubuntu, so there are never two.
 - New installations start with the same settings as on macOS and Ubuntu. Whatever you have set stays as it is.
 
 ## 3.2.3
@@ -27,7 +28,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - **Photos from a phone have a window of their own.** Choose folders, dates and the target, and see at once whether everything fits. Copying runs in the background.
 - **Every copy from a phone is verified.** It is read again from the disk and compared with what the phone sent. A report lists each file, also those that could not be copied, and why.
 - **Copying from a phone survives any interruption:** a pulled cable, a missing disk, a closed program or a power cut. It goes on in the middle of the same file. A list of files that the phone gave only in part, or empty, is asked for again and never taken for the truth.
-- **A phone opens in a panel like a disk,** with its folders and with all photos and films in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
+- **A phone opens in a panel like a disk,** with its folders and with all photos and videos in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
 - **Nothing on the phone is deleted or changed.** This version only copies.
 - **The list of disks** next to the path marks the disk of the panel and shows current free space.
 - **Tabs** close with a cross, the middle mouse button or a menu, which can also close the others and open again the one closed last.
@@ -42,7 +43,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### Windows
 
 - `Shift+Space` marks a file and moves on. `+`, `−` and `*` work on every keyboard, also without a number pad.
-- When Windows cannot show a HEVC film or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
+- When Windows cannot show an HEVC video or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
 - A new list of checksums no longer replaces the one that is already in the folder.
 - The list of disks opens in the panel whose button was clicked.
 
@@ -54,7 +55,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### Known limits
 
 - Copying from a phone was tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone.
-- On macOS an Android phone shows only the photos and films in its folders DCIM and Pictures.
+- On macOS an Android phone shows only the photos and videos in its folders DCIM and Pictures.
 
 ### Known issues
 
@@ -84,7 +85,7 @@ The first release under the name MarGib Files, for macOS, Windows and Ubuntu. Th
 - Transfer queue with speed, file counts, time left and pause. The computer stays awake until the copy is done.
 - A copy gets its final name only when it is complete. When files move to another disk, the originals go only after the copies have been checked. Too little space is reported before copying starts.
 - Undo and redo for copying, moving, renaming, new files and the Trash or Recycle Bin, replaced files included.
-- Photos and films from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
+- Photos and videos from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
 - Quick Look and a preview pane.
 - One window for reading and editing text and code: line numbers, syntax colors for 29 languages, find and replace with the number of matches and a list of them, regular expressions, sorting and cleaning of lines, JSON and XML formatting, a choice of encoding and line ends. Files up to 50 MB can be edited. The editor warns when another program has changed the file.
 - Player that resumes where you stopped, with moving sound bars on a decibel scale and subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.

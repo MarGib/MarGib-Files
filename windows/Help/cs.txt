@@ -167,15 +167,15 @@ Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změn
 # phone Fotky z telefonu
 1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos souborů“.
 2. Zvolte [Photos from a Phone…]. Okno řekne, co ještě chybí, a pokračuje samo.
-3. Vyberte složky, data, [Photos only] nebo [Films only] a místo pro kopie. [All files] ukáže tabulku, ve které lze vybrat jednotlivé soubory.
+3. Vyberte složky, data, [Photos only] nebo [Videos only] a místo pro kopie. [All files] ukáže tabulku, ve které lze vybrat jednotlivé soubory.
 4. Klikněte na [Copy and verify]. Panely mezitím fungují jako obvykle a okno lze skrýt.
-^photosFromPhone: | Zkopíruje fotky a filmy z telefonu, fotoaparátu nebo paměťové karty.
+^photosFromPhone: | Zkopíruje fotky a videa z telefonu, fotoaparátu nebo paměťové karty.
 - Každá kopie se znovu přečte z disku a porovná s tím, co poslal telefon. Co už ve složce je, se podruhé nekopíruje.
 - Když se kabel uvolní nebo zavřete program či počítač, kopírování bude později pokračovat uprostřed stejného souboru.
 - Když chybí místo, okno nabídne jiný disk, nebo část teď a zbytek později.
 @changes - Chcete-li telefon uvolnit, zvolte na konci [Delete files with a verified copy from the phone]. Program se zeptá ještě jednou. Nelze to vrátit zpět.
-@changes - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje, `F6` tam po ověření kopie a s vaším souhlasem také maže a `Mezerník` ukáže náhled. [All photos and films] je jeden seznam, největší nahoře.
-@copies - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje a `Mezerník` ukáže náhled. Nic se tam nemaže ani nemění. [All photos and films] je jeden seznam, největší nahoře.
+@changes - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje, `F6` tam po ověření kopie a s vaším souhlasem také maže a `Mezerník` ukáže náhled. [All photos and videos] je jeden seznam, největší nahoře.
+@copies - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje a `Mezerník` ukáže náhled. Nic se tam nemaže ani nemění. [All photos and videos] je jeden seznam, největší nahoře.
 @changes - `F5` a `F6` přenášejí soubory i do telefonu s Androidem a `F2`, `F4`, `F7` a `F8` tam fungují také. Každý odeslaný soubor se přečte zpět a porovná. Nahrazený soubor zůstane 30 dní v počítači. Co `F8` v telefonu odstraní, se nevrátí, proto program nejprve ukáže, které soubory mají ověřenou kopii.
 - iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC. Soubory v iPhonu lze smazat jen v iPhonu.
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.

@@ -108,7 +108,7 @@ Needs Ubuntu 24.04 or newer on a 64-bit Intel or AMD computer.
 
 3. Open **MarGib Files** from the list of apps.
 
-`apt` also brings what the player and the servers need: codecs for films and music, and the Ubuntu components for FTP, SFTP and SMB. That is why it is better than `dpkg`, which installs the app alone. The `./` before the name is needed. A note at the end that the download was performed "unsandboxed" is harmless.
+`apt` also brings what the player and the servers need: codecs for videos and music, and the Ubuntu components for FTP, SFTP and SMB. That is why it is better than `dpkg`, which installs the app alone. The `./` before the name is needed. A note at the end that the download was performed "unsandboxed" is harmless.
 
 ### Update
 

@@ -459,7 +459,7 @@ internal sealed class PhoneWindow : Window
         var warning = new ContentControl { Focusable = false };
         var (first, firstSign, firstText) = Step(T("Connect the phone with a cable"), "");
         var (second, secondSign, secondText) = Step(T("Allow file transfer"), "");
-        var (third, thirdSign, _) = Step(T("The program finds photos and films"), T("The window goes on by itself, nothing has to be clicked."));
+        var (third, thirdSign, _) = Step(T("The program finds photos and videos"), T("The window goes on by itself, nothing has to be clicked."));
         Mark(thirdSign, 0);
         _bottom.Content = Ui.Bottom(Ui.Note(T("Waiting for the phone…")), CloseButton());
         string shown = "";
@@ -550,7 +550,7 @@ internal sealed class PhoneWindow : Window
     {
         var plan = _plan!;
         plan.Picked = null;
-        var kinds = Segments(T("What to copy"), new[] { (WantedKind.All, T("Photos and films")), (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Films only")) }, plan.Kind, v => { plan.Kind = v; _refresh?.Invoke(); });
+        var kinds = Segments(T("What to copy"), new[] { (WantedKind.All, T("Photos and videos")), (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Videos only")) }, plan.Kind, v => { plan.Kind = v; _refresh?.Invoke(); });
         var folders = new StackPanel();
         foreach (var f in plan.Folders)
         {
@@ -583,8 +583,8 @@ internal sealed class PhoneWindow : Window
         }, _layout);
         AutomationProperties.SetName(layouts, T("Folder layout"));
         layouts.SelectionChanged += (_, _) => { if (layouts.SelectedValue is PhoneLayout l) _layout = l; };
-        var split = Ui.Choice(new[] { (false, T("Photos and films together")), (true, T("Photos and films separately")) }, _isSplit);
-        AutomationProperties.SetName(split, T("Photos and films"));
+        var split = Ui.Choice(new[] { (false, T("Photos and videos together")), (true, T("Photos and videos separately")) }, _isSplit);
+        AutomationProperties.SetName(split, T("Photos and videos"));
         split.SelectionChanged += (_, _) => { if (split.SelectedValue is bool b) _isSplit = b; };
         var layout = new UniformGrid { Columns = 2 };
         split.Margin = new Thickness(8, 0, 0, 0);
@@ -612,7 +612,7 @@ internal sealed class PhoneWindow : Window
         var plan = _plan!;
         var place = new StackPanel();
         var start = Ui.Button(this, T("Copy and verify"), () => Begin(null), main: true);
-        _bottom.Content = Ui.Bottom(Ui.Note(T("Nothing disappears from the phone without a separate consent.")), CloseButton(), start);
+        _bottom.Content = Ui.Bottom(Ui.Note(T("Nothing disappears from the phone without your separate consent.")), CloseButton(), start);
         _refresh = () =>
         {
             place.Children.Clear();
@@ -621,7 +621,7 @@ internal sealed class PhoneWindow : Window
             bool isHere = disk?.Volume.Length > 0, isFat = isHere && PhoneDisk.FormatOf(root).StartsWith("FAT", StringComparison.OrdinalIgnoreCase);
             var sum = plan.Count(isHere ? PhoneDisk.ClusterOf(root) : 4096, isFat);
             long free = isHere ? disk!.Free : 0, reserve = isHere ? PhoneTasks.ReserveOf(disk!) : 0;
-            if (_freeText != null) _freeText.Text = isHere ? T("{0} free", PhoneTexts.Size(free)) : "";
+            if (_freeText != null) _freeText.Text = isHere ? T("Free {0}", Models.FileEntryItem.FormatSpace(free)) : "";
             string? wrong = disk == null || !isHere ? T("Choose a folder for the copies on a disk that is connected.")
                 : FolderPhone.IsPhoneLink(disk.Target) ? T("This folder is on the phone itself. Choose a folder on a disk.")
                 : _folder.Length > 0 && (disk.Target + "\\").StartsWith(_folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) ? T("The copies cannot go into the folder that they come from.") : null;
@@ -636,10 +636,10 @@ internal sealed class PhoneWindow : Window
                 place.Children.Add(Box("BgSurface", "AccentBlue", T("The copy of {0} is not finished", old.Job.Created.ToString("d MMMM, HH:mm", CultureInfo.GetCultureInfo(CurrentCode))),
                     $"{old.Job.Target}\n{T("Not copied yet: {0}", old.Entries.Count(e => e.State is PhoneCopyState.None or PhoneCopyState.Begun).ToString("N0"))}", Small(T("Finish it"), () => Follow(PhoneTasks.Begin(old)))));
 
-            string details = $"{T("Photos: {0}", $"{sum.Photos:N0}, {PhoneTexts.Size(sum.PhotosSize)}")}. {T("Films: {0}", $"{sum.Films:N0}, {PhoneTexts.Size(sum.FilmsSize)}")}.";
+            string details = $"{T("Photos: {0}", $"{sum.Photos:N0}, {PhoneTexts.Size(sum.PhotosSize)}")}. {T("Videos: {0}", $"{sum.Films:N0}, {PhoneTexts.Size(sum.FilmsSize)}")}.";
             if (sum.Here > 0) details += "\n" + T("Already in this folder: {0}", $"{sum.Here:N0}, {PhoneTexts.Size(sum.HereSize)}") + ".";
-            string title = T("To copy: {0}", $"{sum.Files:N0}, {PhoneTexts.Size(sum.Size)}");
-            if (missing == 0) place.Children.Add(Box("BgSurface", "BorderSubtle", title, details + "\n" + T("Free on the disk afterwards: {0}", PhoneTexts.Size(free - sum.OnDisk)) + "."));
+            string title = T("To copy: {0}", $"{T("files: {0}", sum.Files.ToString("N0"))}, {PhoneTexts.Size(sum.Size)}");
+            if (missing == 0) place.Children.Add(Box("BgSurface", "BorderSubtle", title, details + "\n" + T("{0} stays free on the disk.", Models.FileEntryItem.FormatSpace(free - sum.OnDisk))));
             else
             {
                 place.Children.Add(Box("CmpDiffBg", "AccentRed", T("{0} short", PhoneTexts.Size(missing)), T("The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free.", PhoneTexts.Size(sum.OnDisk), root.TrimEnd('\\'), PhoneTexts.Size(free), PhoneTexts.Size(reserve))));
@@ -654,7 +654,7 @@ internal sealed class PhoneWindow : Window
                 ((StackPanel)((Border)place.Children[place.Children.Count - 1]).Child).Children.Add(too);
             }
             if (PhoneDisk.IsCloud(disk!.Target)) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("This folder goes to the cloud"), T("Everything copied here is also sent over the internet, and it takes space on this computer too.")));
-            if (sum.TooLarge > 0) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("Films larger than 4 GB: {0}", sum.TooLarge), T("This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.")));
+            if (sum.TooLarge > 0) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("Videos larger than 4 GB: {0}", sum.TooLarge), T("This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.")));
         };
         return place;
     }
@@ -687,7 +687,7 @@ internal sealed class PhoneWindow : Window
                 () => Begin(new HashSet<PhoneUnit>(part)));
         }
         if (plan.Picked == null && plan.Kind == WantedKind.All)
-            foreach (var (kind, title) in new[] { (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Films only")) })
+            foreach (var (kind, title) in new[] { (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Videos only")) })
                 if (plan.Count(cluster, isFat, kind) is { Files: > 0 } only && only.OnDisk <= space)
                     Way(title, $"{only.Files:N0}, {PhoneTexts.Size(only.Size)}", T("Choose"), () => { plan.Kind = kind; _shown = ""; Show_(); });
         if (plan.Picked == null) Way(T("Choose files one by one"), T("In a table with the largest ones at the top"), T("Choose files…"), () =>
@@ -724,7 +724,7 @@ internal sealed class PhoneWindow : Window
         var job = new PhoneJob
         {
             Serial = _serial, PhoneName = _phoneName, SourceFolder = _folder, Route = _route, Volume = disk.Volume, Target = disk.Target, Layout = _layout,
-            PhotosFolder = _isSplit ? T("Photos") : "", VideosFolder = _isSplit ? T("Films") : "", NoDateFolder = T("No date")
+            PhotosFolder = _isSplit ? T("Photos") : "", VideosFolder = _isSplit ? PhonePlace.VideosFolderIn(disk.Target, T("Videos|phone")) : "", NoDateFolder = T("No date")
         };
         Follow(PhoneTasks.Begin(job, plan.Wanted(isFat, only).ToList()));
     }
@@ -766,7 +766,7 @@ internal sealed class PhoneWindow : Window
         AutomationProperties.SetName(search, T("Search in names"));
         search.ToolTip = T("Search in names");
         ToggleButton Filter(string text) => new() { Content = text, Style = (Style)FindResource("SignToggle"), FontSize = 12.5 };
-        ToggleButton photos = Filter(T("Photos")), films = Filter(T("Films")), without = Filter(T("Without a copy"));
+        ToggleButton photos = Filter(T("Photos")), films = Filter(T("Videos|phone")), without = Filter(T("Without a copy"));
         var large = Ui.Choice(new[] { (0L, T("Any size")), (100L << 20, "> 100 MB"), (1L << 30, "> 1 GB"), (4L << 30, "> 4 GB") }, 0L);
         AutomationProperties.SetName(large, T("Size"));
         var folder = Ui.Choice(new[] { ("", T("All folders")) }.Concat(plan.Folders.Select(f => (f.Path, NameOf(f.Path)))), "");
@@ -819,10 +819,10 @@ internal sealed class PhoneWindow : Window
             bool isFat = isHere && PhoneDisk.FormatOf(root).StartsWith("FAT", StringComparison.OrdinalIgnoreCase);
             var sum = plan.Count(isHere ? PhoneDisk.ClusterOf(root) : 4096, isFat);
             long free = isHere ? disk!.Free : 0, missing = isHere ? new PhoneSpace { Needed = sum.OnDisk, Free = free, Reserve = PhoneTasks.ReserveOf(disk!) }.Short : 0;
-            if (_freeText != null) _freeText.Text = isHere ? T("{0} free", PhoneTexts.Size(free)) : "";
+            if (_freeText != null) _freeText.Text = isHere ? T("Free {0}", Models.FileEntryItem.FormatSpace(free)) : "";
             int hidden = plan.Picked!.Count - shown.Count(x => plan.Picked.Contains(x.Unit));
-            bottomText.Text = T("To copy: {0}", $"{sum.Files:N0}, {PhoneTexts.Size(sum.Size)}") + (hidden > 0 ? "  " + T("(not shown now: {0})", hidden.ToString("N0")) : "");
-            bottomNote.Text = !isHere ? T("Choose a folder for the copies on a disk that is connected.") : missing > 0 ? T("{0} short", PhoneTexts.Size(missing)) : sum.TooLarge > 0 ? T("Films larger than 4 GB: {0}", sum.TooLarge) + ". FAT32." : T("Nothing disappears from the phone without a separate consent.");
+            bottomText.Text = T("To copy: {0}", $"{T("files: {0}", sum.Files.ToString("N0"))}, {PhoneTexts.Size(sum.Size)}") + (hidden > 0 ? "  " + T("(not shown now: {0})", hidden.ToString("N0")) : "");
+            bottomNote.Text = !isHere ? T("Choose a folder for the copies on a disk that is connected.") : missing > 0 ? T("{0} short", PhoneTexts.Size(missing)) : sum.TooLarge > 0 ? T("Videos larger than 4 GB: {0}", sum.TooLarge) + ". FAT32." : T("Nothing disappears from the phone without your separate consent.");
             bottomNote.SetResourceReference(TextBlock.ForegroundProperty, !isHere || missing > 0 || sum.TooLarge > 0 ? "AccentRed" : "TextSecondary");
             start.IsEnabled = isHere && _isKnown && missing == 0 && sum.Files + sum.Here > 0;
             shownText.Text = T("Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them.", shown.Count.ToString("N0"), lines.Count.ToString("N0"));
@@ -871,7 +871,7 @@ internal sealed class PhoneWindow : Window
         var (result, resultSign, _) = Step(T("Result"), T("You will see what was copied and verified."));
         Mark(resultSign, 0);
         Button pause = null!;
-        var skip = Ui.Button(this, T("Skip verifying"), () => task.SkipChecks());
+        var skip = Ui.Button(this, T("Skip verification"), () => task.SkipChecks());
         pause = Ui.Button(this, "", () => { if (task.IsPaused) task.GoOn(); else task.Pause(); });
         var stop = Ui.Button(this, T("Stop|end copying"), () =>
         {
@@ -1063,7 +1063,7 @@ internal sealed class PhoneWindow : Window
         var no = Ui.Button(win, T("Cancel"), win.Close, main: true);
         no.IsCancel = true;
         var all = Stack(Ui.Text(T("Delete {0} files from {1}?", count, task.Job.PhoneName), size: 15, bold: true), Ui.Text(T("This cannot be undone. Files deleted over the cable do not go to the phone's trash.")),
-            Card(Row(T("Photos"), (chosen.Count - films).ToString("N0")), Row(T("Films"), films.ToString("N0")), Row(T("Space freed on the phone"), PhoneTexts.Size(chosen.Sum(e => e.Size))), Row(T("Verified copy"), task.Target),
+            Card(Row(T("Photos"), (chosen.Count - films).ToString("N0")), Row(T("Videos|phone"), films.ToString("N0")), Row(T("Space freed on the phone"), PhoneTexts.Size(chosen.Sum(e => e.Size))), Row(T("Verified copy"), task.Target),
                 Row(T("Stay on the phone"), T("files: {0}", (entries.Count - chosen.Count).ToString("N0")))),
             Box("CmpDiffBg", "AccentAmber", T("A gallery with a cloud"), T("If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.")));
         if (!HasSecondCopy(task, chosen)) all.Children.Add(Box("BgSurface", "BorderSubtle", "", T("This is the only copy that the program knows about. A second one, on another disk, protects against its failure.")));

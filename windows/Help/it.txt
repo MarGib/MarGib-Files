@@ -167,15 +167,15 @@ La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L�
 # phone Foto da un telefono
 1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento file”.
 2. Scegli [Photos from a Phone…]. La finestra dice che cosa manca ancora e prosegue da sola.
-3. Scegli cartelle, date, [Photos only] o [Films only] e il posto per le copie. [All files] mostra una tabella in cui scegliere singoli file.
+3. Scegli cartelle, date, [Photos only] o [Videos only] e il posto per le copie. [All files] mostra una tabella in cui scegliere singoli file.
 4. Fai clic su [Copy and verify]. Intanto i pannelli funzionano come sempre e la finestra si può nascondere.
-^photosFromPhone: | Copia foto e filmati da un telefono, una fotocamera o una scheda di memoria.
+^photosFromPhone: | Copia foto e video da un telefono, una fotocamera o una scheda di memoria.
 - Ogni copia viene riletta dal disco e confrontata con ciò che ha inviato il telefono. Ciò che è già nella cartella non viene copiato di nuovo.
 - Se il cavo si stacca, o chiudi il programma o il computer, la copia riprende più tardi a metà dello stesso file.
 - Se manca spazio, la finestra propone un altro disco, oppure una parte ora e il resto dopo.
 @changes - Per liberare il telefono, alla fine scegli [Delete files with a verified copy from the phone]. Il programma chiede ancora una volta. Non si può annullare.
-@changes - Un telefono nella barra laterale si apre in un pannello come un disco. `F5` copia da lì, `F6` elimina anche lì dopo la verifica della copia e con il tuo consenso, e `Spazio` mostra un’anteprima. [All photos and films] è un unico elenco con i più grandi in alto.
-@copies - Un telefono nella barra laterale si apre in un pannello come un disco. `F5` copia da lì e `Spazio` mostra un’anteprima. Lì non si elimina né si cambia nulla. [All photos and films] è un unico elenco con i più grandi in alto.
+@changes - Un telefono nella barra laterale si apre in un pannello come un disco. `F5` copia da lì, `F6` elimina anche lì dopo la verifica della copia e con il tuo consenso, e `Spazio` mostra un’anteprima. [All photos and videos] è un unico elenco con i più grandi in alto.
+@copies - Un telefono nella barra laterale si apre in un pannello come un disco. `F5` copia da lì e `Spazio` mostra un’anteprima. Lì non si elimina né si cambia nulla. [All photos and videos] è un unico elenco con i più grandi in alto.
 @changes - `F5` e `F6` portano file anche su un telefono Android, e lì funzionano pure `F2`, `F4`, `F7` e `F8`. Ogni file inviato viene riletto e confrontato. Un file sostituito resta sul computer per 30 giorni. Ciò che `F8` elimina dal telefono non torna indietro, perciò il programma mostra prima quali file hanno una copia verificata.
 - Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC. I file di un iPhone si eliminano solo sull’iPhone.
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.

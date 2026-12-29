@@ -159,7 +159,7 @@ internal static class Codecs
     {
         bool isPhoto = missing.Contains(Heif) || Path.GetExtension(path).ToLowerInvariant() is ".heic" or ".heif" or ".avif";
         string kind = missing.Contains(Av1) ? isPhoto ? "AVIF" : "AV1" : isPhoto ? "HEIC" : "HEVC";
-        var title = Ui.Text(isPhoto ? T("This photo is in the {0} format.", kind) : T("This film is in the {0} format.", kind), size: 15, bold: true);
+        var title = Ui.Text(isPhoto ? T("This photo is in the {0} format.", kind) : T("This video is in the {0} format.", kind), size: 15, bold: true);
         var text = Ui.Note(missing.Count > 1 ? T("Windows needs two extensions of Microsoft for it.") : T("Windows needs an extension of Microsoft for it."));
         if (missing.Contains(Hevc)) text.Text += " " + T("The Store may ask for a small fee for the HEVC extension.");
         title.TextAlignment = text.TextAlignment = TextAlignment.Center;

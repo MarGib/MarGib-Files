@@ -167,15 +167,15 @@ Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmien
 # phone Zdjęcia z telefonu
 1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie plików”.
 2. Wybierz [Photos from a Phone…]. Okno powie, czego jeszcze brakuje, i samo przejdzie dalej.
-3. Wybierz foldery, daty, [Photos only] lub [Films only] oraz miejsce na kopie. [All files] pokazuje tabelę, w której wybierzesz pojedyncze pliki.
+3. Wybierz foldery, daty, [Photos only] lub [Videos only] oraz miejsce na kopie. [All files] pokazuje tabelę, w której wybierzesz pojedyncze pliki.
 4. Kliknij [Copy and verify]. Panele działają w tym czasie normalnie, a okno można ukryć.
 ^photosFromPhone: | Kopiuje zdjęcia i filmy z telefonu, aparatu lub karty pamięci.
 - Każda kopia jest ponownie czytana z dysku i porównywana z tym, co wysłał telefon. Pliki, które już są w folderze, nie są kopiowane drugi raz.
 - Gdy kabel się poluzuje albo zamkniesz program lub komputer, kopiowanie dokończy się później od środka tego samego pliku.
 - Gdy brakuje miejsca, okno proponuje inny dysk albo skopiowanie części teraz, a reszty później.
 @changes - Aby zwolnić telefon, wybierz na końcu [Delete files with a verified copy from the phone]. Program zapyta jeszcze raz. Tego nie da się cofnąć.
-@changes - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, `F6` także usuwa tam pliki po sprawdzeniu kopii i Twojej zgodzie, a `Spacja` pokazuje podgląd. [All photos and films] to jedna lista, największe na górze.
-@copies - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, a `Spacja` pokazuje podgląd. Niczego się tam nie usuwa ani nie zmienia. [All photos and films] to jedna lista, największe na górze.
+@changes - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, `F6` także usuwa tam pliki po sprawdzeniu kopii i Twojej zgodzie, a `Spacja` pokazuje podgląd. [All photos and videos] to jedna lista, największe na górze.
+@copies - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, a `Spacja` pokazuje podgląd. Niczego się tam nie usuwa ani nie zmienia. [All photos and videos] to jedna lista, największe na górze.
 @changes - `F5` i `F6` przenoszą też pliki na telefon z Androidem, a `F2`, `F4`, `F7` i `F8` także tam działają. Każdy wysłany plik jest czytany z powrotem i porównywany. Zastąpiony plik zostaje przez 30 dni na komputerze. Tego, co `F8` usunie z telefonu, nie da się odzyskać, dlatego program najpierw pokazuje, które pliki mają sprawdzoną kopię.
 - iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC. Pliki z iPhone’a można usunąć tylko w iPhonie.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.

@@ -80,7 +80,7 @@ The next start opens the same tabs, folders and files, even after a power cut.
 | Choose a disk for a panel | the disk button next to the path. Left panel: `⌥F1` / `Alt+F1`, right panel: `⌥F2` / `Alt+F2`; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
 | Stop waiting for a disk or server that does not answer | `Esc` |
 
-**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. The same key returns to the normal view.
+**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest video in a whole disk folder. The same key returns to the normal view.
 
 ![All files from subfolders in one list](../windows/screenshots/22-subfolders.png)
 
@@ -165,13 +165,13 @@ Press `Space` or `F3` on a sound or video file.
 | Picture under the pointer on the timeline | Yes | No | No |
 | Continues where you stopped | Yes | Yes | Yes |
 | Sound spectrum | Yes | Yes | Yes |
-| Speed, rotation, full screen | Yes | Yes; some films cannot be rotated | Yes |
+| Speed, rotation, full screen | Yes | Yes; some videos cannot be rotated | Yes |
 
 <img src="../macos/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
 
 - **Music** is shown as moving bars, a wave or both. Choose in the row of buttons.
-- **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** and **Ubuntu** also a language or sound), and `G` / `H` to shift subtitles by half a second.
-- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs. On **Ubuntu** the codecs are packages of the system that `apt` installs together with the app; when one is missing, the player shows the command that adds it.
+- **Subtitles** load by themselves when they lie next to the video and have a similar name. Press `C` to choose another file (**macOS** and **Ubuntu** also a language or sound), and `G` / `H` to shift subtitles by half a second.
+- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid videos, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs. On **Ubuntu** the codecs are packages of the system that `apt` installs together with the app; when one is missing, the player shows the command that adds it.
 
 ## 9. Reading and editing text
 
@@ -218,9 +218,9 @@ Use a cable. Some cables only charge; then try another one.
 
 - **iPhone:** unlock it and tap **Trust**.
 - **Android on Windows and Ubuntu:** in the notification about USB choose **File transfer**.
-- **Android on macOS:** in the same notification choose **Transfer photos (PTP)**. The Mac then shows only the photos and films in the folders DCIM and Pictures. For the other folders use Windows or Ubuntu.
+- **Android on macOS:** in the same notification choose **Transfer photos (PTP)**. The Mac then shows only the photos and videos in the folders DCIM and Pictures. For the other folders use Windows or Ubuntu.
 
-### Copying photos and films
+### Copying photos and videos
 
 | macOS | Windows |
 |---|---|
@@ -233,7 +233,7 @@ Use a cable. Some cables only charge; then try another one.
 
 </details>
 
-1. Choose the folders, photos or films or both, and the dates.
+1. Choose the folders, photos or videos or both, and the dates.
 2. Choose the target folder and its **Folder layout**, for example by year and month. The window shows at once whether everything fits.
 3. Click **Copy and verify**. You can hide the window and go on working.
 
@@ -257,13 +257,13 @@ With iCloud Photos on, some originals are only in iCloud and cannot be read over
 
 ### The phone in a panel
 
-Click the phone in the sidebar, and it opens in the panel like a disk, with its folders. **All photos and videos** (**Windows:** **All photos and films**) puts everything in one list with filters. On **macOS** and **Ubuntu** a green check mark there means that the file already has a copy on the computer.
+Click the phone in the sidebar, and it opens in the panel like a disk, with its folders. **All photos and videos** puts everything in one list with filters. On **macOS** and **Ubuntu** a green check mark there means that the file already has a copy on the computer.
 
 `Space` shows a file and `F5` copies it to the other panel, with the same verification. Commands that would change something on the phone are switched off.
 
 | macOS | Windows |
 |---|---|
-| ![A phone in a panel on macOS](../macos/screenshots/27-phone-panel.png) | ![All photos and films of a phone on Windows](../windows/screenshots/27-phone-panel.png) |
+| ![A phone in a panel on macOS](../macos/screenshots/27-phone-panel.png) | ![All photos and videos of a phone on Windows](../windows/screenshots/27-phone-panel.png) |
 
 <details>
 <summary><b>A phone in a panel on Ubuntu</b></summary>
@@ -453,7 +453,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | Disks of the panels | `Ctrl+F1` and `Ctrl+F2`, because `Alt+F1` and `Alt+F2` belong to Ubuntu |
 | Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
 | FTP, SFTP and SMB | Work through a component of the system (GVfs). Passwords are in the keyring, and the certificate of an FTPS server has to be accepted at every connection |
-| Films and music | The codecs are packages of the system, installed together with the app |
+| Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
 | Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |

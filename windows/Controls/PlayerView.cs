@@ -394,7 +394,7 @@ internal sealed class PlayerView : Grid, IDisposable
         _angle = (_angle + by) % 360;
         if (_media.Rotate(_angle)) return;
         _angle = 0;
-        Say(T("The picture of this film cannot be rotated."));
+        Say(T("The picture of this video cannot be rotated."));
     }
 
     /// <summary>A short note between the buttons.</summary>
@@ -548,7 +548,7 @@ internal sealed class PlayerView : Grid, IDisposable
         var items = new List<object> { MakeItem(T("No Subtitles"), () => Use((Subtitles?)null), _subtitles == null) };
         if (_tracks != null) items.AddRange(_tracks.Texts.Select((t, i) => MakeItem(t.Title(i + 1), () => Use(t), t == _subtitles?.Inside)));
         items.AddRange(files.Select(f => MakeItem(Path.GetFileName(f), () => Load(f), f == _subtitles?.Path)));
-        if (_tracks is { HasPictures: true, Texts.Count: 0 }) items.Add(new MenuItem { Header = T("The subtitles inside this film are pictures, which cannot be shown."), IsEnabled = false });
+        if (_tracks is { HasPictures: true, Texts.Count: 0 }) items.Add(new MenuItem { Header = T("The subtitles inside this video are pictures, which cannot be shown."), IsEnabled = false });
         items.Add(new Separator());
         items.Add(MakeItem(T("Subtitles from a file…"), Choose));
         if (_subtitles != null)
