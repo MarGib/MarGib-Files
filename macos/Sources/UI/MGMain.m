@@ -1,7 +1,10 @@
 #import "MGMain.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
+#import "MGPhoneWindow.h"
 #import "MGEditor.h"
+#import "MGFetched.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
 #import "MGUI.h"
@@ -58,7 +61,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -106,6 +109,10 @@
         for (NSString *p in paths) [result addObject:welcome && [MGDirectory isGuarded:p] ? home : p];
         return result;
     };
+    [MGSpaces kind:@"phone:" made:^id<MGSpace>(NSString *key) {
+        NSString *phone = [MGPhoneSpace identityOf:key];
+        return [[MGPhoneSpace alloc] initWithSource:[MGPhones.shared phone:phone name:[NSUserDefaults.standardUserDefaults dictionaryForKey:@"phoneNames"][phone] ?: L(@"Phone")]];
+    }];
     [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
                   right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
@@ -151,6 +158,7 @@
 
 - (void)volumesChanged:(NSNotification *)n {
     [self placesChanged];
+    [MGPhoneWork.shared lookAround];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
         [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:MGTheme.current.good busy:NO];
@@ -162,9 +170,18 @@
         MGMain *app = me;
         if (!app) return;
         app->_sidebar.phones = MGPhones.shared.phones;
+        if (arrived) {
+            [MGPhoneWork.shared lookAround];
+            // A folder of this phone can be opened again before the phone is there, and then it needs a name.
+            NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+            NSMutableDictionary *names = [[d dictionaryForKey:@"phoneNames"] mutableCopy] ?: [NSMutableDictionary dictionary];
+            names[arrived.identity] = arrived.name;
+            [d setObject:names forKey:@"phoneNames"];
+        }
         if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:MGTheme.current.good busy:NO];
     };
     [MGPhones.shared start];
+    [MGPhoneWork.shared lookAround];
 }
 
 /// Nothing is running that a restart would interrupt, and no question is open.
@@ -207,10 +224,16 @@
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGFetched.shared forget]; [MGUpdate.shared finish]; }
+
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
+    return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
+}
+- (void)leftDisk:(id)sender { [_left showDisks]; }
+- (void)rightDisk:(id)sender { [_right showDisks]; }
 
 - (void)placesChanged {
-    [_sidebar reload];
+    _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
     [_left showBookmark];
     [_right showBookmark];
 }
@@ -270,12 +293,22 @@
     if (![MGEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
     if (!_queue.busy) return NSTerminateNow;
+    NSArray<MGImport *> *imports = MGPhoneWork.shared.running;
+    if (imports.count == _queue.running) {   // these go on by themselves the next time
+        MGAsk(_window, [NSString stringWithFormat:L(@"Copying from %@ is under way. It continues when you open the program again."), imports.firstObject.journal.phoneName], @"", @[L(@"Quit"), L(@"Keep copying")], NO, ^(NSInteger i) {
+            if (i) [NSApp replyToApplicationShouldTerminate:NO];
+            else [MGPhoneWork.shared leaveThen:^{ [NSApp replyToApplicationShouldTerminate:YES]; }];
+        });
+        return NSTerminateLater;
+    }
     MGAsk(_window, L(@"Files are still being copied."), L(@"Quitting cancels the transfer. Files copied so far stay."),
           @[L(@"Cancel transfer and quit"), L(@"Keep copying")], YES, ^(NSInteger i) {
         if (i) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
-        [self->_queue cancelAll];
-        // The worker removes its temporary file after noticing the cancel.
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 700 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [NSApp replyToApplicationShouldTerminate:YES]; });
+        [MGPhoneWork.shared leaveThen:^{
+            [self->_queue cancelAll];
+            // The worker removes its temporary file after noticing the cancel.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 700 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [NSApp replyToApplicationShouldTerminate:YES]; });
+        }];
     });
     return NSTerminateLater;
 }
@@ -436,7 +469,13 @@ static void Fill(NSView *box, NSView *view) {
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
     _sidebar.phones = MGPhones.shared.phones;
+    MGPhoneWork.shared.app = self;
     _sidebar.phoneChosen = ^(id<MGPhotoSource> phone) { [me photosFrom:phone]; };
+    _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
+    _sidebar.finishChosen = ^(NSUInteger i) {
+        NSArray *all = MGPhoneWork.shared.unfinished;
+        if (i < all.count) [MGPhoneWindow follow:[MGPhoneWork.shared goOn:all[i] from:nil]];
+    };
     _sidebar.failed = ^(NSError *error) { MGShowError(me.window, error); };
     // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
     if (_outer) {
@@ -469,6 +508,7 @@ static void Fill(NSView *box, NSView *view) {
     [_left continueFrom:left];
     [_right continueFrom:right];
     [MGHelp refresh];
+    [MGPhoneWindow rebuild];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
@@ -491,7 +531,7 @@ static void Fill(NSView *box, NSView *view) {
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
-    [_sidebar showPath:_active.place.isLocalFolder ? path : nil];
+    [_sidebar showPath:_active.place.isLocalFolder || _active.place.space ? path : nil];
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
@@ -505,7 +545,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;
     if (!_preview.hidden) [_preview show:panel.cursor];
-    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) [QLPreviewPanel.sharedPreviewPanel reloadData];
+    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookOn] : [QLPreviewPanel.sharedPreviewPanel reloadData];
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {

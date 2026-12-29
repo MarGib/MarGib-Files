@@ -61,12 +61,15 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^goHome: | Opent je thuismap.
 ^editPath: | Typ of plak een pad en druk op `↩`.
 ^switchPanel: | Maakt het andere paneel actief.
+^leftDisk: | Toont alle schijven voor het linkerpaneel, ook als de zijbalk verborgen is.
+^rightDisk: | Hetzelfde voor het rechterpaneel.
 ^sameFolder: | Opent deze map ook in het andere paneel.
 ^swapPanels: | Het linkerpaneel wordt het rechter.
 ^newTab: | Nog een map in hetzelfde paneel.
 ^nextTab: | Toont het volgende tabblad.
 ^previousTab: | Toont het vorige tabblad.
-^closeTab: | Sluit het tabblad.
+^closeTab: | Sluit het tabblad. Dat doen ook het kruisje erop en de middelste muisknop. Het laatste blijft.
+^reopenTab: | Opent het laatst gesloten tabblad op zijn oude plek. Ook met de rechtermuisknop op een tabblad.
 ^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
 ^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
 ^openPackage: | Opent een programma of een ander pakket als een map.
@@ -106,7 +109,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 # conflict questionmark.folder Als een bestand al bestaat
 !conflict
 Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en grootte, en zegt welk nieuwer is.
-| [Keep both] | Het inkomende bestand krijgt een nieuwe naam.
+| [Keep both] | Het inkomende bestand krijgt een nieuwe naam, bijvoorbeeld ‘verslag (1).pdf’.
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
 | [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
 | [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
@@ -171,13 +174,17 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 # phone iphone.gen2 Foto’s van een telefoon
 !phone
 1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
-2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
-3. Kies de map en eventueel [A folder for every month].
-4. Klik op [Copy].
+2. Kies [Photos from a Phone…] of klik op “Foto-import” in de navigatiekolom.
+3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
+4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
+- Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
+- Een Mac toont van een telefoon alleen foto’s en films. Een Android-telefoon toont ze zodra je “Foto’s overzetten (PTP)” kiest.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
-- Aan het eind zie je welke bestanden niet konden worden gekopieerd en waarom.
+- Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.
+- Na het kopiëren wordt elk bestand opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. [Show the report] toont elk bestand, ook wat niet kon worden gekopieerd, en waarom.
+- Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc.
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud icloud Bestanden in de cloud
@@ -281,7 +288,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 - Als er iets misgaat, blijft de huidige versie staan.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.
-> Na een update vraagt macOS opnieuw om toegang tot mappen. De toestemming hoort bij de handtekening van de app, en die verandert met elke versie.
+> Vanaf versie 3.2.3 blijft de toegang tot je mappen bij een update behouden. Na de overstap van een oudere versie vraagt macOS er nog één keer om.
 
 # problems lifepreserver Vragen en problemen
 **Een map is leeg of kan niet worden gelezen.** macOS beschermt hem.

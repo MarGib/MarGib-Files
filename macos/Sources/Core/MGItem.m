@@ -113,12 +113,13 @@ static BOOL IsPackageExtension(NSString *lower) {
 }
 
 - (NSString *)path {
-    return isParent ? directory.stringByDeletingLastPathComponent : [directory stringByAppendingPathComponent:name];
+    return leads ?: isParent ? directory.stringByDeletingLastPathComponent : [directory stringByAppendingPathComponent:name];
 }
 
 - (NSString *)sizeText {
     if (isParent) return @"";
-    return isFolder && !sizeKnown ? @"—" : MGFormatBytes(size);
+    if (sizeKnown || !isRemote || isFolder) return isFolder && !sizeKnown ? @"—" : MGFormatBytes(size);
+    return [@"> " stringByAppendingString:MGFormatBytes(size)];   // some phones cannot tell it
 }
 
 - (NSString *)modifiedText { return isParent ? @"" : MGFormatDate(modified); }

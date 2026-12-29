@@ -151,7 +151,7 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
             break;
         case MGJobPaused: [self symbol:@"pause.circle.fill" color:MGTheme.current.warn]; Put(_file, L(@"Paused")); Put(_numbers, amount); break;
         case MGJobDone: [self symbol:@"checkmark.circle.fill" color:MGTheme.current.good]; Put(_file, job.detail.length ? job.detail : L(@"Done")); Put(_numbers, @""); break;
-        case MGJobCancelled: [self symbol:@"xmark.circle.fill" color:MGTheme.current.warn]; Put(_file, L(@"Cancelled")); Put(_numbers, amount); break;
+        case MGJobCancelled: [self symbol:@"xmark.circle.fill" color:MGTheme.current.warn]; Put(_file, job.detail.length ? job.detail : L(@"Cancelled")); Put(_numbers, amount); break;
         case MGJobFailed: [self symbol:@"exclamationmark.triangle.fill" color:MGTheme.current.bad]; Put(_file, job.detail); Put(_numbers, @""); break;
     }
     _file.toolTip = _file.stringValue;
@@ -308,11 +308,13 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
     _awake = nil;
 }
 
-- (BOOL)busy {
-    for (MGJob *j in _quick) if (!j.finished) return YES;
-    for (MGQueueRow *r in _rows) if (!r.job.finished) return YES;
-    return NO;
+- (NSUInteger)running {
+    NSUInteger n = 0;
+    for (MGJob *j in _quick) n += !j.finished;
+    for (MGQueueRow *r in _rows) n += !r.job.finished;
+    return n;
 }
+- (BOOL)busy { return self.running > 0; }
 
 - (void)cancelAll {
     for (MGJob *j in _quick) [j cancel];
