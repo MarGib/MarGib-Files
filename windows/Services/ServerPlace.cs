@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Windows;
 using MarGibFiles.Controls;
@@ -20,12 +21,33 @@ public static class ServerFolders
     /// <summary>Files that are looked at, edited or open in another program.</summary>
     public static string Opened => Path.Combine(Base, "opened");
 
-    /// <summary>Old versions stay for a month.</summary>
+    /// <summary>Files that a tool works on now.</summary>
+    public static string Tools => Path.Combine(Base, "tools");
+
+    public static void Remove(string folder)
+    {
+        try { if (Directory.Exists(folder)) Directory.Delete(SafeCopy.Long(folder), true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // in use; ClearOld comes back to it
+    }
+
+    /// <summary>Old versions stay for a month, and what a tool left when the program ended suddenly for a day.</summary>
     public static void ClearOld()
     {
+        try { if (Directory.Exists(Tools)) foreach (var d in new DirectoryInfo(Tools).GetDirectories().Where(d => d.LastWriteTime < DateTime.Now.AddDays(-1))) Remove(d.FullName); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         try { if (Directory.Exists(Replaced)) foreach (var d in new DirectoryInfo(Replaced).GetDirectories().Where(d => d.LastWriteTime < DateTime.Now.AddDays(-30))) d.Delete(true); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
+}
+
+/// <summary>The sums of one file, or why it has none.</summary>
+public sealed class FileSum
+{
+    public FileSum(FileEntryItem item, string sha256, string md5, Exception? problem) => (Item, Sha256, Md5, Problem) = (item, sha256, md5, problem);
+    public FileEntryItem Item { get; }
+    public string Sha256 { get; }
+    public string Md5 { get; }
+    public Exception? Problem { get; }
 }
 
 /// <summary>A server in a panel. A path is "sftp://user@host/folder", the same text that other programs understand.</summary>
@@ -130,6 +152,107 @@ public sealed class ServerPlace : IPlace
         Extension = e.IsFolder ? "" : Path.GetExtension(PhonePlace.SafeName(e.Name)).TrimStart('.').ToLowerInvariant(), Handle = e
     };
 
+    /// <summary>For searching, sizes and comparing, which walk through folders of a disk in the same way.</summary>
+    public static List<DirectoryEntry> Read(string path)
+    {
+        if (Places.Of(path) is not ServerPlace place) return new();
+        try
+        {
+            return place.Server.Do(f => f.List(Trim(place.Inside(path)))).ConvertAll(e => new DirectoryEntry(e.Name,
+                (e.IsFolder ? FileAttributes.Directory : 0) | (e.IsLink ? FileAttributes.ReparsePoint : 0) | (e.Name.StartsWith(".", StringComparison.Ordinal) ? FileAttributes.Hidden : 0),
+                e.Size, e.Modified > DateTime.FromFileTime(0) ? e.Modified.ToFileTime() : 0));
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException) { throw new System.ComponentModel.Win32Exception(ex is ServerException { EndsAll: false } ? 0 : DirectoryReader.Gone, place.Server.Say(ex)); }
+    }
+
+    /// <summary>The same as <see cref="Read"/> gives, as a row of the list. That it is a link must not get lost, or deleting would enter it.</summary>
+    public static FileEntryItem ItemOf(in DirectoryEntry e, string path)
+    {
+        var place = (ServerPlace)Places.Of(path)!;
+        string inside = place.Inside(path);
+        return place.ItemOf(inside.Substring(0, inside.LastIndexOf('/') + 1), new ServerEntry { Name = e.Name, Size = e.Size, Modified = e.Modified, IsFolder = e.IsDirectory, IsLink = e.IsLink });
+    }
+
+    public byte[] Bytes(string path, long most)
+    {
+        var to = new MemoryStream();
+        Server.Do(f =>
+        {
+            to.SetLength(0);
+            long size = f.SizeOf(Inside(path));
+            if (size > most) throw new ServerException(ServerTrouble.Unsupported); // a link to something large
+            f.Read(Inside(path), 0, Math.Max(0, size), to, _ => { }, default);
+        });
+        return to.ToArray();
+    }
+
+    /// <summary>A short text, such as a list of sums.</summary>
+    public string Text(FileEntryItem item)
+    {
+        try
+        {
+            var all = Bytes(item.FullPath, 20 << 20);
+            return TextFiles.Decode(all, all.Length).Text;
+        }
+        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+    }
+
+    /// <summary>Reads whole files, but keeps nothing of them here. They come over a connection of their own, so the panel stays quick.</summary>
+    public Task<List<FileSum>> SumsAsync(IReadOnlyList<FileEntryItem> items, TransferJob job) => Task.Run(() =>
+    {
+        var sums = new List<FileSum>();
+        long all = Math.Max(1, items.Sum(i => Math.Max(0, i.SizeBytes))), done = 0;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(job.Cts.Token, Server.Closing);
+        using var turn = Server.WaitForCopy(() => job.DetailText = T("Waiting for the server…"), stop.Token);
+        IServerFiles? files = null;
+        try
+        {
+            foreach (var item in items)
+            {
+                job.DetailText = item.Name;
+                for (int attempt = 1; ; attempt++)
+                    try { sums.Add(SumOf(files ??= Server.ForCopying(stop.Token), item)); break; }
+                    catch (ServerException ex) when (attempt == 1 && ex.Trouble is ServerTrouble.Lost or ServerTrouble.NoAnswer) { if (files != null) Server.Release(files); files = null; }
+                    catch (ServerException ex) when (!ex.EndsAll) { sums.Add(new FileSum(item, "", "", new IOException(Server.Say(ex), ex))); break; }
+            }
+        }
+        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+        finally { if (files != null) Server.Release(files); }
+        return sums;
+
+        FileSum SumOf(IServerFiles from, FileEntryItem item)
+        {
+            using var sha = SHA256.Create();
+            using var md5 = MD5.Create();
+            long size = from.SizeOf(Inside(item.FullPath)), before = done;
+            using (var to = new CryptoStream(new CryptoStream(Stream.Null, sha, CryptoStreamMode.Write), md5, CryptoStreamMode.Write))
+                from.Read(Inside(item.FullPath), 0, size < 0 ? item.SizeBytes : size, to, n =>
+                {
+                    job.PauseEvent.Wait(stop.Token);
+                    stop.Token.ThrowIfCancellationRequested();
+                    job.Percent = Math.Min(100, (done += n) * 100.0 / all);
+                }, stop.Token);
+            done = before + Math.Max(0, item.SizeBytes);
+            return new FileSum(item, FileSystemService.Hex(sha.Hash), FileSystemService.Hex(md5.Hash), null);
+        }
+    });
+
+    /// <summary>The files and folders at these paths. Those that are gone are left out.</summary>
+    public Task<List<FileEntryItem>> FindAsync(IReadOnlyList<string> paths) => Task.Run(() =>
+    {
+        var found = new List<FileEntryItem>();
+        try
+        {
+            foreach (var group in paths.Select(p => Inside(p).TrimEnd('/')).GroupBy(p => p.Substring(0, p.LastIndexOf('/') + 1)))
+            {
+                var names = new HashSet<string>(group.Select(p => p.Substring(group.Key.Length)), StringComparer.Ordinal);
+                found.AddRange(Server.Do(f => f.List(Trim(group.Key))).Where(e => names.Contains(e.Name)).Select(e => ItemOf(group.Key, e)));
+            }
+        }
+        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+        return found;
+    });
+
     public Task<List<FileEntryItem>>? ListAll(string path) => null;
 
     /// <summary>Comes without a question up to this size.</summary>
@@ -175,6 +298,34 @@ public sealed class ServerPlace : IPlace
     {
         string from = Inside(item.FullPath), to = from.Substring(0, from.LastIndexOf('/') + 1) + name;
         return MoveAsync(from, to, item.IsDirectory, $"{T("Rename")}: {item.Name} → {name}");
+    }
+
+    /// <summary>Names that swap among the files go through a temporary one.</summary>
+    public async Task<(int Renamed, List<string> Errors)> RenameManyAsync(IReadOnlyList<(FileEntryItem Item, string NewName)> plan)
+    {
+        var action = new UndoAction { Title = $"{T("Rename")}: {plan.Count}" };
+        var errors = new List<string>();
+        var later = new List<(string Middle, string From, string To, bool IsFolder)>();
+        var leaving = new HashSet<string>(plan.Select(p => Inside(p.Item.FullPath)), StringComparer.Ordinal);
+        int renamed = 0;
+        async Task<bool> Rename(string from, string to, bool isFolder)
+        {
+            try { await MoveAsync(from, to, isFolder); }
+            catch (IOException ex) { errors.Add($"{from}\n{ex.Message}"); return false; }
+            action.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = PathOf(from), To = PathOf(to), IsDirectory = isFolder });
+            return true;
+        }
+        foreach (var (item, name) in plan)
+        {
+            string from = Inside(item.FullPath), to = from.Substring(0, from.LastIndexOf('/') + 1) + name;
+            if (!leaving.Contains(to)) { if (await Rename(from, to, item.IsDirectory)) renamed++; continue; }
+            string middle = from + "." + Guid.NewGuid().ToString("N").Substring(0, 8);
+            if (await Rename(from, middle, item.IsDirectory)) later.Add((middle, from, to, item.IsDirectory));
+        }
+        foreach (var (middle, from, to, isFolder) in later)
+            if (await Rename(middle, to, isFolder)) renamed++; else await Rename(middle, from, isFolder);
+        if (action.Steps.Count > 0) HistoryService.Record(action);
+        return (renamed, errors);
     }
 
     private async Task MoveAsync(string from, string to, bool isFolder, string? title = null)
@@ -264,15 +415,23 @@ public sealed class ServerPlace : IPlace
         return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove);
     }
 
+    /// <summary>For synchronizing, where the user has already chosen each file.</summary>
+    public static Task<TransferJob?> ReplaceAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to)
+    {
+        var (from, there) = (Places.Of(items[0].FullPath) as ServerPlace, Places.Of(to) as ServerPlace);
+        if (from != null) items = items.Select(i => new FileEntryItem { Name = i.Name, FullPath = from.Inside(i.FullPath), IsDirectory = i.IsDirectory, SizeBytes = i.SizeBytes, Modified = i.Modified, Handle = i.Handle }).ToList();
+        return CopyAsync(owner, from?.Server, there?.Server, items, there == null ? to : Trim(there.Inside(to)), isMove: false, replaces: true);
+    }
+
     public Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove);
 
-    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove)
+    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false)
     {
         string what = items.Count == 1 ? items[0].Name : items.Count.ToString();
         var job = new TransferJob { Title = isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what), DetailText = T("Connecting…") };
         TransferService.Jobs.Insert(0, job);
         await ServerCopy.RunAsync(job, from, to, items, target, isMove,
-            (list, isRough) => owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
+            (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
             folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)));
         return job;
     }
@@ -282,16 +441,18 @@ public sealed class ServerPlace : IPlace
 
     // ── Editing ──
 
-    public async Task NewFileAsync(string path, string name)
+    public Task NewFileAsync(string path, string name) => NewFileAsync(path, name, Array.Empty<byte>());
+
+    public async Task NewFileAsync(string path, string name, byte[] content)
     {
         string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
         void Make(IServerFiles f)
         {
             if (f.Look(inside) != null) throw new ServerException(ServerTrouble.Taken);
-            f.Write(inside, new MemoryStream(), 0, _ => { }, default);
+            f.Write(inside, new MemoryStream(content), 0, _ => { }, default);
             f.SetAbout(inside, ServerCopy.NewFile, DateTime.MinValue);
         }
-        await Try(Make, f => { if (f.Look(inside) is not { Size: 0 }) Make(f); });
+        await Try(Make, f => { if (f.Look(inside) is not { } there || there.Size != content.Length) Make(f); });
     }
 
     public async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)

@@ -10,7 +10,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string FullPath { get; set; } = string.Empty;
-    public string Folder => System.IO.Path.GetDirectoryName(FullPath) ?? "";
+    public string Folder => Services.DirectoryReader.IsAddress(FullPath) ? Services.DirectoryReader.ParentOf(FullPath) : System.IO.Path.GetDirectoryName(FullPath) ?? "";
     public string Extension { get; set; } = string.Empty;
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }

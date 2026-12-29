@@ -221,9 +221,11 @@ public static class DialogsService
 
     // ── Names of many files ──
 
-    public static int ShowMultiRenameDialog(Window owner, List<FileEntryItem> items)
+    /// <param name="later">Gets the names for files of a server, which are renamed after the window has closed.</param>
+    /// <param name="there">The names that a server has in this folder.</param>
+    public static int ShowMultiRenameDialog(Window owner, List<FileEntryItem> items, List<(FileEntryItem Item, string NewName)>? later = null, HashSet<string>? there = null)
     {
-        var files = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
+        var files = items.Where(i => !i.IsParentEntry).ToList();
         if (files.Count == 0) return 0;
         int renamed = 0;
         var win = Ui.Dialog(owner, T("Rename many files"), 920, 600);
@@ -249,8 +251,9 @@ public static class DialogsService
             int number = 1, digits = Math.Max(2, files.Count.ToString().Length);
             return files.Select(it =>
             {
-                string old = Path.GetFileName(it.FullPath.TrimEnd('\\'));
-                string stem = it.IsDirectory ? old : Path.GetFileNameWithoutExtension(old), ext = it.IsDirectory ? "" : Path.GetExtension(old);
+                string old = NameOf(it);
+                int dot = it.IsDirectory ? -1 : old.LastIndexOf('.');
+                string stem = dot < 0 ? old : old.Substring(0, dot), ext = dot < 0 ? "" : old.Substring(dot);
                 if (find.Text.Length > 0) stem = Regex.Replace(stem, Regex.Escape(find.Text), _ => replace.Text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 stem = prefix.Text.Replace("[C]", (number++).ToString(new string('0', digits))) + stem;
                 if (strip.IsChecked == true) stem = ProToolsService.StripDiacritics(stem);
@@ -260,7 +263,8 @@ public static class DialogsService
 
         var apply = Ui.Button(win, T("Rename|many"), () =>
         {
-            var plan = Plan().Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
+            var plan = Plan().Where(p => p.NewName != NameOf(p.Item)).ToList();
+            if (later != null) { later.AddRange(plan); win.DialogResult = true; return; }
             (renamed, var errors) = RenameAll(plan);
             if (errors.Count > 0) ShowInfo(win, T("Rename many files"), string.Join("\n\n", errors.Take(12)), "⚠", "#F59E0B");
             win.DialogResult = true;
@@ -269,9 +273,9 @@ public static class DialogsService
         void Refresh()
         {
             var plan = Plan();
-            table.ItemsSource = plan.Select(p => new { Name = Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName, p.Item.FileKind }).ToList();
-            var changes = plan.Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
-            string? problem = FindRenameProblem(changes);
+            table.ItemsSource = plan.Select(p => new { Name = NameOf(p.Item), p.NewName, p.Item.FileKind }).ToList();
+            var changes = plan.Where(p => p.NewName != NameOf(p.Item)).ToList();
+            string? problem = FindRenameProblem(changes, there);
             note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count) + ". " + T("Extensions stay as they are.");
             note.SetResourceReference(TextBlock.ForegroundProperty, problem != null ? "AccentRed" : "TextSecondary");
             apply.IsEnabled = problem == null && changes.Count > 0;
@@ -285,14 +289,21 @@ public static class DialogsService
         return renamed;
     }
 
+    private static string NameOf(FileEntryItem item) => item.FullPath.TrimEnd('\\').Substring(item.FullPath.TrimEnd('\\').LastIndexOfAny(new[] { '\\', '/' }) + 1);
+
     /// <summary>Two files with the same new name, a name already taken by another file, or a name that Windows does not accept.</summary>
-    private static string? FindRenameProblem(List<(FileEntryItem Item, string NewName)> plan)
+    private static string? FindRenameProblem(List<(FileEntryItem Item, string NewName)> plan, HashSet<string>? there)
     {
         var leaving = new HashSet<string>(plan.Select(p => p.Item.FullPath), StringComparer.OrdinalIgnoreCase);
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (it, name) in plan)
         {
             if (name.Trim().Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return T("A name cannot contain \\ / : * ? \" < > | or end with a dot.");
+            if (there != null)
+            {
+                if (!taken.Add(it.FullPath.Substring(0, it.FullPath.LastIndexOf('/') + 1) + name) || there.Contains(name) && !plan.Exists(p => NameOf(p.Item) == name)) return T("Two files would be named {0}.", name);
+                continue;
+            }
             string target = Path.Combine(Path.GetDirectoryName(it.FullPath)!, name);
             if (!taken.Add(target) || (!leaving.Contains(target) && (File.Exists(target) || Directory.Exists(target)))) return T("Two files would be named {0}.", name);
         }

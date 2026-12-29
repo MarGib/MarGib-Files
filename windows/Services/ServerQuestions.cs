@@ -13,6 +13,7 @@ internal static class ServerQuestions
     public static void Listen()
     {
         Server.Ask = (server, kind, question) => OnScreen(owner => Ask(owner, server, kind, question));
+        DirectoryReader.ReadServer = ServerPlace.Read;
         Server.Trust = certificate => OnScreen(owner => DialogsService.AskToTrust(owner, certificate));
     }
 

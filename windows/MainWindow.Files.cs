@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -84,8 +83,7 @@ public partial class MainWindow
     private void Grid_DragStarted(object? sender, EventArgs e)
     {
         if (sender is not FileListView grid) return;
-        var paths = GetSelectedItems(grid).Where(i => !i.IsRemote).Select(i => i.FullPath).ToArray();
-        if (paths.Length > 0) DragDrop.DoDragDrop(grid, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
+        if (DataOf(GetSelectedItems(grid)) is { } data) DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move);
     }
 
     private void Grid_DragOver(object sender, DragEventArgs e)
@@ -124,12 +122,12 @@ public partial class MainWindow
         target.Drop += async (_, e) => { e.Handled = true; if (dest != null) await DropAsync(dest, e); };
     }
 
-    private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !e.Data.GetDataPresent(DataFormats.FileDrop) || dest == null ? DragDropEffects.None
+    private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !HasFiles(e.Data) || dest == null ? DragDropEffects.None
         : e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey) ? DragDropEffects.Move : DragDropEffects.Copy;
 
     private async Task DropAsync(string dest, DragEventArgs e)
     {
-        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
+        var paths = PathsIn(e.Data);
         bool isMove = e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey);
         // Letting go over the same folder is a slip of the hand, not a wish for a second copy
         paths = paths.Where(p => !IsIn(p, dest) && !p.TrimEnd('\\').Equals(dest.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -137,10 +135,19 @@ public partial class MainWindow
     }
 
     private static bool IsIn(string path, string folder) =>
-        string.Equals(Path.GetDirectoryName(path.TrimEnd('\\'))?.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        string.Equals(DirectoryReader.ParentOf(path), folder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
     private async Task PutFilesAsync(string[] paths, string dest, bool isMove)
     {
+        var remote = paths.Where(DirectoryReader.IsAddress).ToList();
+        if (remote.Count > 0)
+        {
+            using var copying = BeginFileWork();
+            if (copying == null) return;
+            await PutFromServersAsync(remote, dest, isMove);
+            await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+            paths = paths.Except(remote).ToArray();
+        }
         var sources = await Task.Run(() => paths.Select(p => (Path: p, IsFolder: Directory.Exists(p))).Where(p => p.IsFolder || File.Exists(p.Path))
             .Select(p => new TransferService.Source(p.Path, Path.Combine(dest, Path.GetFileName(p.Path.TrimEnd('\\'))), p.IsFolder)).ToList());
         if (sources.Count == 0) return;
@@ -161,19 +168,15 @@ public partial class MainWindow
 
     private void CopyToClipboard(bool cut)
     {
-        var paths = GetSelectedItems(ActiveGrid).Where(i => !i.IsRemote).Select(i => i.FullPath).ToArray();
-        if (paths.Length == 0) { ShowToast(NothingSelected); return; }
-        var list = new StringCollection();
-        list.AddRange(paths);
-        var data = new DataObject();
-        data.SetFileDropList(list);
+        var items = GetSelectedItems(ActiveGrid);
+        if (DataOf(items) is not { } data) { ShowToast(NothingSelected); return; }
         data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? DragDropEffects.Move : DragDropEffects.Copy | DragDropEffects.Link))));
         try
         {
             Clipboard.SetDataObject(data, copy: true);
             ShowToast(cut
-                ? T("Cut: {0}. Paste with Ctrl+V.", paths.Length)
-                : T("Copied: {0}. Paste with Ctrl+V.", paths.Length));
+                ? T("Cut: {0}. Paste with Ctrl+V.", items.Count)
+                : T("Copied: {0}. Paste with Ctrl+V.", items.Count));
         }
         catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); } // held by another program
     }
@@ -185,13 +188,13 @@ public partial class MainWindow
         try
         {
             var data = Clipboard.GetDataObject();
-            if (data?.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } found)
+            paths = PathsIn(data);
+            if (paths.Length == 0)
             {
                 ShowToast(T("There are no files on the clipboard."));
                 return;
             }
-            paths = found;
-            if (data.GetData(DropEffectFormat) is MemoryStream effect && effect.Length >= 4)
+            if (data!.GetData(DropEffectFormat) is MemoryStream effect && effect.Length >= 4)
                 cut |= ((DragDropEffects)BitConverter.ToInt32(effect.ToArray(), 0) & DragDropEffects.Move) != 0;
             if (cut) Clipboard.Clear();
         }

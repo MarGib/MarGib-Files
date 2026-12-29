@@ -138,7 +138,7 @@ public partial class MainWindow
     /// <summary>Everything in subfolders as one list; the second time the ordinary folder returns.</summary>
     private async Task ToggleFlatAsync()
     {
-        if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
+        if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         var view = View(_leftActive);
         view.IsFlat = !view.IsFlat;
         await RefreshPanelAsync(_leftActive, focusGrid: true);

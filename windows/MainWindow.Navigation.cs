@@ -109,7 +109,7 @@ public partial class MainWindow
         _ = ShowBusyLaterAsync(isLeft, load, tab.Path);
         List<FileEntryItem> items;
         string message = "";
-        if (tab.Place is { } place)
+        if (tab.Place is { } place && !flat)
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
@@ -120,7 +120,8 @@ public partial class MainWindow
         {
             var order = Order(member, dir);
             string folder = tab.Path;
-            items = await Task.Run(() => { var all = FileSystemService.ListFlat(folder, _showHidden, () => load != view.Load); all.Sort(order); return all; });
+            try { items = await Task.Run(() => { var all = FileSystemService.ListFlat(folder, _showHidden, () => load != view.Load); all.Sort(order); return all; }); }
+            catch (System.ComponentModel.Win32Exception ex) { (items, message) = (new(), ex.Message); }
         }
         else
         {
@@ -172,7 +173,7 @@ public partial class MainWindow
         view.Tab = tab;
         view.Path = tab.Path;
         view.IsResults = false;
-        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems);
+        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);

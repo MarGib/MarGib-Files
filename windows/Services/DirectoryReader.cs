@@ -73,9 +73,23 @@ public static class DirectoryReader
     private const int BasicInfo = 1, LargeFetch = 2;
     private const int ErrorFileNotFound = 2, ErrorNoMoreFiles = 18;
 
+    /// <summary>Reads folders of servers, whose paths are addresses. Throws the same as <see cref="Read"/>.</summary>
+    public static Func<string, List<DirectoryEntry>> ReadServer = _ => new List<DirectoryEntry>();
+
+    public static bool IsAddress(string path) => path.IndexOf("://", StringComparison.Ordinal) is 3 or 4;
+
+    /// <summary>The number of an error after which a server answers no more, and going on through its folders has no sense.</summary>
+    public const int Gone = -1;
+
+    public static string ParentOf(string path) => IsAddress(path) ? path.TrimEnd('/') is var p ? p.Substring(0, p.LastIndexOf('/')) : "" : Path.GetDirectoryName(path.TrimEnd('\\'))?.TrimEnd('\\') ?? "";
+
+    /// <summary>A folder to which names can be added.</summary>
+    public static string Slashed(string folder) => IsAddress(folder) ? folder.TrimEnd('/') + "/" : folder.TrimEnd('\\') + "\\";
+
     /// <summary>Lists a folder. Throws <see cref="Win32Exception"/> with the Windows message when it cannot be read.</summary>
     public static List<DirectoryEntry> Read(string folder)
     {
+        if (IsAddress(folder)) return ReadServer(folder);
         var result = new List<DirectoryEntry>();
         using var handle = FindFirstFileExW(LongPath(Path.Combine(folder, "*")), BasicInfo, out var data, 0, IntPtr.Zero, LargeFetch);
         if (handle.IsInvalid)
@@ -101,7 +115,7 @@ public static class DirectoryReader
     public static List<DirectoryEntry> TryRead(string folder)
     {
         try { return Read(folder); }
-        catch (Win32Exception) { return new List<DirectoryEntry>(); }
+        catch (Win32Exception ex) when (ex.NativeErrorCode != Gone) { return new List<DirectoryEntry>(); }
     }
 
     private static string LongPath(string path)
