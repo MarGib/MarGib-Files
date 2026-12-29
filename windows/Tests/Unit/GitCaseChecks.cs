@@ -1,5 +1,6 @@
 using System.Text;
 using System.Web.Script.Serialization;
+using MarGibFiles.Editing;
 using MarGibFiles.Git;
 
 namespace MarGibFiles.Tests;
@@ -185,6 +186,43 @@ internal static class GitCaseChecks
             GitAdvice.PushBranch => "push branch", _ => null
         };
         Check.Same((string?)Get(c, "next"), next, Text(c, "what"));
+    });
+
+    /// <summary>Every branch and tag in the order of Git, what the lists show of them, and the people.</summary>
+    public static void References() => Each("references", c =>
+    {
+        var all = new GitReferences(GitReference.Parse(Text(c, "output"), List(Get(c, "remotes")).Cast<string>()));
+        Check.Same(string.Join("\n", List(Get(c, "branches")).Select(b => $"{Get(b, "kind")}|{Get(b, "name")}|{Get(b, "remote")}|{Get(b, "commit")}|{Get(b, "upstream")}|{Get(b, "gone")}|{Get(b, "ahead")}|{Get(b, "behind")}|{Get(b, "author")}|{Text(b, "mail").ToLowerInvariant()}|{Get(b, "time")}|{Get(b, "subject")}")),
+            string.Join("\n", all.All.Select(b => $"{b.Kind switch { GitReferenceKind.Branch => "here", GitReferenceKind.Remote => "server", _ => "tag" }}|{b.Name}|{b.Server}|{b.Commit}|{(b.Upstream.StartsWith("refs/remotes/") ? b.Upstream.Substring(13) : "")}|{b.IsGone}|{b.Ahead}|{b.Behind}|{b.Person.Name}|{b.Person.Email}|{b.Time}|{b.Subject}")));
+        var shown = new HashSet<GitReference>(all.Branches.Concat(all.Remotes).Concat(all.Tags));
+        Check.Same(string.Join("\n", List(Get(c, "listed"))), string.Join("\n", all.All.Where(shown.Contains).Select(b => b.Kind == GitReferenceKind.Remote ? b.Server + "/" + b.Name : b.Name)));
+    });
+
+    /// <summary>The words of a line that have changed; no words when the lines have too little in common. Here spaces beside a word are not marked.</summary>
+    public static void ChangedWords() => Each("words", c =>
+    {
+        string before = Text(c, "before"), after = Text(c, "after");
+        var (removed, added) = TextCompare.Words(before, after);
+        static string Of(string line, List<(int Start, int Length)> marks) => string.Join("|", marks.Select(m => line.Substring(m.Start, m.Length)));
+        string Wanted(string side) => string.Join("|", List(Get(c, side)).Cast<string>().Select(w => w.Trim().Length > 0 ? w.Trim() : w));
+        Check.Same(Wanted("removed"), Of(before, removed), before);
+        Check.Same(Wanted("added"), Of(after, added), after);
+    });
+
+    /// <summary>The same graph in short: the column of a commit and the columns of the lines around it.</summary>
+    public static void ShortGraphs() => Each("graph", c =>
+    {
+        var lanes = new GitLanes("");
+        foreach (var (commit, row) in List(Get(c, "commits")).Zip(List(Get(c, "rows")), (a, b) => (a, (string)b)))
+        {
+            var found = lanes.Add((string)List(commit)[0], List(List(commit)[1]).Cast<string>().ToList());
+            string Of(char way, IEnumerable<(int Lane, int Color)> lines) => string.Concat(lines.Select(l => $" {way}{l.Lane}"));
+            var wanted = row.TrimEnd('…', ' ').Split(' ');
+            var parts = (found.Lane + Of('p', found.Past) + Of('i', found.Above) + Of('o', found.Below)).Split(' ');
+            // Those that do not fit are left out there
+            Check.Same(string.Join(" ", wanted.OrderBy(p => p, StringComparer.Ordinal)),
+                string.Join(" ", parts.Where(p => !row.EndsWith("…") || wanted.Contains(p)).OrderBy(p => p, StringComparer.Ordinal)), Text(c, "what"));
+        }
     });
 
     public static void Graphs() => Each("lanes", c =>
