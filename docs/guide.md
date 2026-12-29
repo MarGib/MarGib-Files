@@ -226,6 +226,13 @@ Use a cable. Some cables only charge; then try another one.
 |---|---|
 | ![Photos from a phone on macOS](../macos/screenshots/07-phone.png) | ![Photos from a phone on Windows](../windows/screenshots/07-phone.png) |
 
+<details>
+<summary><b>Photos from a phone on Ubuntu</b></summary>
+
+<img src="../linux/screenshots/07-phone.png" width="560" alt="Photos from a phone on Ubuntu">
+
+</details>
+
 1. Choose the folders, photos or films or both, and the dates.
 2. Choose the target folder and its **Folder layout**, for example by year and month. The window shows at once whether everything fits.
 3. Click **Copy and verify**. You can hide the window and go on working.
@@ -252,9 +259,11 @@ Click the phone in the sidebar, and it opens in the panel like a disk, with its 
 
 `Space` shows a file and `F5` copies it to the other panel, with the same verification. Commands that would change something on the phone are switched off.
 
+![A phone in a panel on Ubuntu](../linux/screenshots/27-phone-panel.png)
+
 ### Memory card, USB disk, camera folder
 
-On **Windows** the photo window also copies from a card, a disk or any folder. On **Ubuntu** it offers memory cards that hold a camera folder (`DCIM`). On **macOS** open the card in a panel and copy the files with `F5`.
+On **Windows** and **Ubuntu** the photo window also copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **macOS** open the card in a panel and copy the files with `F5`.
 
 ## 11. Files that are only in the cloud
 

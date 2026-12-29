@@ -226,6 +226,13 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 |---|---|
 | ![Zdjęcia z telefonu na macOS](../macos/screenshots/07-phone.png) | ![Zdjęcia z telefonu na Windows](../windows/screenshots/07-phone.png) |
 
+<details>
+<summary><b>Zdjęcia z telefonu na Ubuntu</b></summary>
+
+<img src="../linux/screenshots/07-phone.png" width="560" alt="Zdjęcia z telefonu na Ubuntu">
+
+</details>
+
 1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
 2. Wybierz folder docelowy i **Układ folderów** (**Windows:** **Porządek w folderze**), na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
 3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
@@ -252,9 +259,11 @@ Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi fo
 
 `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu, z takim samym sprawdzeniem. Polecenia, które zmieniłyby coś w telefonie, są wyłączone.
 
+![Telefon w panelu na Ubuntu](../linux/screenshots/27-phone-panel.png)
+
 ### Karta pamięci, dysk USB, folder aparatu
 
-Na **Windows** okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu. Na **Ubuntu** proponuje karty pamięci z folderem aparatu (`DCIM`). Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
+Na **Windows** i **Ubuntu** okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
 
 ## 11. Pliki, które są tylko w chmurze
 
