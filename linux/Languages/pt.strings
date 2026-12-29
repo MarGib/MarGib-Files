@@ -678,6 +678,7 @@
 "This is the only copy that the program knows about." = "Esta é a única cópia que o programa conhece.";
 "This name is already there." = "Esse nome já existe.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Este servidor não distingue links de pastas. Se houver dentro um link para outra pasta, os arquivos dessa outra pasta também serão excluídos.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Este servidor não distingue links de pastas. Se houver dentro um link para outra pasta, os arquivos dessa outra pasta também serão movidos.";
 "This text is not correct." = "Este texto contém um erro.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Isto só funciona com arquivos no computador. Copie-os primeiro do telefone (F5).";
 "This year" = "Este ano";

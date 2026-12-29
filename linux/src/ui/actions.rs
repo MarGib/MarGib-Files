@@ -6,7 +6,7 @@ use super::panel::Cursor;
 use super::style::{background, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use margib_core::disks::is_near;
+use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
@@ -79,6 +79,14 @@ impl App {
             receiver.recv().unwrap_or(Choice::Cancel)
         };
         spawn(async move {
+            if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
+                let own = sources.clone();
+                let goes_in = move || own.iter().any(|s| links::is_silent(&s.from) && s.from.is_dir() && (exists(&s.to) || !same_disk(&s.from, &s.to)));
+                let question = t("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.");
+                if background(goes_in).await && !dialogs::confirm_unlikely(&app.window, t("Move"), question, t("Move")).await {
+                    return;
+                }
+            }
             let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
             app.queue.add(job.clone());
             let work = job.clone();

@@ -1,7 +1,7 @@
 //! Links to folders on servers. The system shows them in its folder for servers as if they were the folders themselves, so
 //! whoever goes through a tree of folders would leave it through them. Only the service for servers tells what they are.
 
-use crate::disks::mount_of;
+use crate::disks::{is_near, mount_of};
 use crate::folder::entries;
 use crate::{Cancel, Error, Result, fail};
 use gtk::{gio, glib, prelude::*};
@@ -82,10 +82,20 @@ pub fn rename(from: &Path, to: &Path, replace: bool) -> Result<()> {
     from.move_(&to, how, NOTHING, None).map_err(error)
 }
 
+/// Whether the server of a path may show a link as if it were a folder, but at least deletes nothing more than the link.
+pub fn may_be_hidden(path: &Path) -> bool {
+    path.components().any(|c| ["ftp:", "ftps:", "ftpis:"].iter().any(|kind| c.as_os_str().to_string_lossy().starts_with(kind))) && !is_near(path)
+}
+
+/// Deletes a link or an empty folder on a server, and nothing when there is something in the folder.
+pub fn delete_alone(path: &Path) -> bool {
+    on_server(path).is_ok_and(|file| file.is_some_and(|f| f.delete(NOTHING).is_ok()))
+}
+
 /// Whether the server of a path does not tell links from folders, as those of Windows do. Nobody can check then where a
 /// folder leads, so the user has to know it before the folder is deleted.
 pub fn is_silent(path: &Path) -> bool {
-    path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("smb-share:")) && !crate::disks::is_near(path)
+    path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("smb-share:")) && !is_near(path)
 }
 
 /// Deletes something on a server, and tells whether the path was on one. A link is removed itself.

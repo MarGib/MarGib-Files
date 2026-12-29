@@ -678,6 +678,7 @@
 "This is the only copy that the program knows about." = "Je to jediná kopie, o které program ví.";
 "This name is already there." = "Tento název už existuje.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, smažou se i soubory v té jiné složce.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, přesunou se i soubory z té jiné složky.";
 "This text is not correct." = "Tento text obsahuje chybu.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";
