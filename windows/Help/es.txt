@@ -124,6 +124,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
 - `N` y `B` pasan al archivo siguiente y al anterior en la misma ventana. También `Ctrl+→` `Ctrl+←` y, con las imágenes, las flechas solas.
+- `Ctrl+C` copia la propia imagen a tamaño completo, por ejemplo a un mensaje. [Copy Image] en el menú de un panel hace lo mismo.
 
 # player Reproductor
 {space} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
@@ -261,9 +262,12 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # git Repositorios Git
 Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ruta: el número de archivos cambiados, ↑ commits por enviar y ↓ por traer. Haz clic en ella para cambiar de rama o crear una nueva. Los archivos cambiados tienen una marca de color en la lista: verde es nuevo, ámbar cambiado, violeta con otro nombre, rojo eliminado o en conflicto.
+| `M` `N` `R` | Un archivo cambiado, nuevo o renombrado. `•` marca una carpeta con cambios dentro.
+| `!` | Un conflicto: Git no pudo unir dos versiones. La ventana Git muestra ambas y tú eliges qué se queda.
 ^gitWindow: | Elige los archivos, describe qué ha cambiado y pulsa [Commit|Git]. `Ctrl+Enter` hace lo mismo. A la izquierda están el historial, las ramas con un buscador y las etiquetas.
 ^gitDiff: | Las dos versiones lado a lado o en una columna. `Enter` va a la diferencia siguiente, `F4` edita el archivo.
 ^gitHistory: | Los commits con un gráfico de las ramas. La búsqueda encuentra descripciones, personas y texto cambiado.
+^gitPast: | Muestra la carpeta como era en una versión anterior. Puedes recorrerla, buscar en ella y copiar sus archivos. En el disco no cambia nada.
 ^gitOnlyChanged: | Oculta todo lo que no ha cambiado desde el último commit.
 ^gitFetch: | Pregunta qué hay de nuevo allí. Tus archivos no cambian.
 ^gitPull: | Trae los commits nuevos a este ordenador.
@@ -271,18 +275,29 @@ Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ru
 ^gitOpenPage: | Abre la página en el navegador.
 ^gitCopyLink: | La dirección de esta versión exacta, para dársela a otra persona.
 ^gitRestore: | Vuelve al último commit. El archivo actual va a la Papelera.
+^gitClone: | Descarga un repositorio desde su dirección o crea uno nuevo en la carpeta actual.
+^gitProject: | Pone el repositorio en la barra lateral, con el número de archivos cambiados y de commits por enviar.
 | `Ctrl+1` `Ctrl+2` | Cambios e historial en la ventana de Git.
 | `Ctrl+F` `Ctrl+Shift+F` | Buscar en el historial, buscar una rama.
 | `F6` | La parte siguiente de la ventana.
 - Un clic en una rama muestra su historial, un doble clic cambia a ella. El botón derecho sobre un commit, una rama o una etiqueta ofrece más: comparar, una rama o etiqueta nueva, un parche.
 - Un commit se queda en este ordenador hasta que lo envíes.
-- Los archivos que pueden contener una contraseña y los muy grandes no se eligen hasta que los marques.
-- Si hay cambios distintos en el servidor y en este ordenador, no se modifica nada. La app muestra la orden que los une.
+- Los archivos que pueden contener contraseñas o claves, y los muy grandes, no están marcados y dicen por qué. [Ignore] escribe ese archivo en `.gitignore`. Haz clic derecho en un archivo para ignorar todos los de la misma extensión.
+- Cuando un archivo tiene cambios en varios sitios, cada parte tiene una casilla en la comparación. Solo se registran las marcadas, y el archivo del disco queda como está. [Correct the last commit] cambia su descripción y añade los archivos marcados, mientras no esté en el servidor.
+- [Put Aside for Later…] aparta los cambios (en Git: `stash`) y devuelve los archivos al último commit. Esperan a la izquierda en [Put Aside|git] (Ctrl+3), y [Bring Back] los devuelve. Al cambiar de rama se ofrece lo mismo cuando hay archivos que estorban.
+- La ventana de Git anota el estado anterior a cada operación. `Ctrl+Z` o [Undo] en la parte inferior de la ventana deshace la última, también después de reiniciar, mientras no esté en el servidor. Tus archivos no se pierden. Los programas que muestran todo el repositorio muestran una entrada más, `refs/margib/undo`; nunca se envía.
+- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
+- Cuando hay cambios distintos en el servidor y en este ordenador, la aplicación pregunta. [Merge] conserva ambos historiales; [Mine on Top] pone tus commits después de los del servidor.
+- [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
+- **La línea de comandos de Git** está abajo en la ventana Git (`Ctrl+L`). `Tab` acepta una sugerencia, `↑` vuelve a los comandos anteriores. Antes de un comando que haría perder algo, la aplicación muestra qué exactamente. Aquí solo funciona Git; las tuberías y otros programas van en el Terminal.
+- [Side by Side] compara dos commits, ramas o etiquetas cualesquiera, o uno de ellos con los archivos del disco. Las líneas iguales están plegadas.
+- [Who Changed the Lines] en la vista previa muestra junto a cada línea quién la cambió por última vez y cuándo. Haz clic para ver el commit.
+- [Only files kept in Git] en la ventana de búsqueda deja fuera lo que Git ignora. El campo de búsqueda del historial también encuentra un texto en los archivos de una versión.
 - Es Git quien inicia sesión en el servidor, en GitHub con el navegador. La app no pide esa contraseña ni la guarda.
 - Algunos repositorios traen programas propios que Git ejecutaría. La app los muestra y pregunta antes. Las carpetas de confianza están en los ajustes.
 | [Show Git in folders] | La rama junto a la ruta y las marcas en la lista.
 | [Dim files that Git ignores] | Los archivos que no pertenecen al repositorio se ven más pálidos.
-> La app usa el Git instalado en Windows, versión 2.26 o posterior. Si falta, un clic en la rama ayuda a instalarlo. Nunca sobrescribe el historial del servidor ni descarta cambios.
+> La app usa el Git instalado en Windows, versión 2.26 o posterior. Si falta, un clic en la rama ayuda a instalarlo. Por sí sola nunca sobrescribe el historial del servidor ni descarta cambios.
 
 == La app
 # settings Ajustes

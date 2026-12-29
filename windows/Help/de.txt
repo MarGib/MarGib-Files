@@ -124,6 +124,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
 - `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
+- `Ctrl+C` kopiert das Bild selbst in voller Größe, zum Beispiel in eine Nachricht. [Copy Image] im Menü eines Bereichs macht dasselbe.
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -261,9 +262,12 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 
 # git Git-Repositorys
 Gehört ein Ordner zu einem Git-Repository, steht sein Branch neben dem Pfad: die Zahl der geänderten Dateien, ↑ Commits zum Senden und ↓ zum Holen. Ein Klick darauf wechselt den Branch oder legt einen neuen an. Geänderte Dateien haben in der Liste ein farbiges Zeichen: Grün ist neu, Bernstein geändert, Violett umbenannt, Rot gelöscht oder im Konflikt.
+| `M` `N` `R` | Eine geänderte, neue oder umbenannte Datei. `•` kennzeichnet einen Ordner mit Änderungen darin.
+| `!` | Ein Konflikt: Git konnte zwei Versionen nicht verbinden. Das Git-Fenster zeigt beide, und du wählst, was bleibt.
 ^gitWindow: | Dateien auswählen, die Änderung beschreiben und [Commit|Git] drücken. `Ctrl+Enter` macht dasselbe. Links stehen der Verlauf, die Branches mit einer Suche und die Tags.
 ^gitDiff: | Beide Versionen nebeneinander oder in einer Spalte. `Enter` geht zum nächsten Unterschied, `F4` bearbeitet die Datei.
 ^gitHistory: | Commits mit einem Graphen der Branches. Die Suche findet Beschreibungen, Personen und geänderten Text.
+^gitPast: | Zeigt den Ordner so, wie er in einer älteren Version war. Du kannst darin blättern, suchen und daraus kopieren. Auf der Festplatte ändert sich nichts.
 ^gitOnlyChanged: | Blendet alles aus, was sich seit dem letzten Commit nicht geändert hat.
 ^gitFetch: | Fragt, was es dort Neues gibt. Deine Dateien ändern sich nicht.
 ^gitPull: | Bringt die neuen Commits auf diesen Computer.
@@ -271,18 +275,29 @@ Gehört ein Ordner zu einem Git-Repository, steht sein Branch neben dem Pfad: di
 ^gitOpenPage: | Öffnet die Seite im Browser.
 ^gitCopyLink: | Die Adresse genau dieser Version, zum Weitergeben.
 ^gitRestore: | Geht zum letzten Commit zurück. Die jetzige Datei kommt in den Papierkorb.
+^gitClone: | Lädt ein Repository von seiner Adresse oder legt im aktuellen Ordner ein neues an.
+^gitProject: | Nimmt das Repository in die Seitenleiste auf, mit der Zahl geänderter Dateien und noch nicht gesendeter Commits.
 | `Ctrl+1` `Ctrl+2` | Änderungen und Verlauf im Git-Fenster.
 | `Ctrl+F` `Ctrl+Shift+F` | Suche im Verlauf, Suche nach einem Branch.
 | `F6` | Der nächste Teil des Fensters.
 - Ein Klick auf einen Branch zeigt seinen Verlauf, ein Doppelklick wechselt zu ihm. Ein Rechtsklick auf einen Commit, einen Branch oder ein Tag bietet mehr: Vergleichen, einen neuen Branch oder ein Tag, einen Patch.
 - Ein Commit bleibt auf diesem Computer, bis du ihn sendest.
-- Dateien, die ein Passwort enthalten könnten, und sehr große Dateien sind erst ausgewählt, wenn du sie ankreuzt.
-- Gibt es auf dem Server und auf diesem Computer verschiedene Änderungen, wird nichts verändert. Die App zeigt den Befehl, der sie zusammenführt.
+- Dateien, die Passwörter oder Schlüssel enthalten können, und sehr große sind nicht markiert und sagen, warum. [Ignore] schreibt eine solche Datei in `.gitignore`. Ein Rechtsklick auf eine Datei ignoriert alle mit derselben Endung.
+- Hat eine Datei Änderungen an mehreren Stellen, hat jeder Teil im Vergleich ein Kästchen. Nur die markierten werden übernommen, und die Datei auf der Festplatte bleibt, wie sie ist. [Correct the last commit] ändert seine Beschreibung und fügt die markierten Dateien hinzu, solange er nicht auf dem Server ist.
+- [Put Aside for Later…] legt Änderungen beiseite (in Git: `stash`) und setzt die Dateien auf den letzten Commit zurück. Sie warten links unter [Put Aside|git] (Strg+3), und [Bring Back] holt sie zurück. Beim Wechsel des Branches wird dasselbe angeboten, wenn Dateien im Weg sind.
+- Das Git-Fenster merkt sich den Zustand vor jedem Vorgang. `Ctrl+Z` oder [Undo] unten im Fenster macht den letzten rückgängig, auch nach einem Neustart, solange er nicht auf dem Server ist. Deine Dateien gehen nicht verloren. Programme, die alles im Repository zeigen, zeigen einen Eintrag mehr, `refs/margib/undo`; er wird nie gesendet.
+- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Break Off and Return] stellt den Stand davor wieder her.
+- Gibt es auf dem Server und auf diesem Computer verschiedene Änderungen, fragt die App. [Merge] behält beide Verläufe; [Mine on Top] setzt deine Commits hinter die vom Server.
+- [Put in Order] über dem Verlauf ändert Reihenfolge, Beschreibungen und Zahl der Commits, die noch nicht gesendet sind. Für die auf dem Server gibt es [Revert Safely…]: Das legt einen neuen Commit an, der die Änderungen zurücknimmt.
+- **Die Befehlszeile von Git** ist unten im Git-Fenster (`Ctrl+L`). `Tab` übernimmt einen Vorschlag, `↑` holt frühere Befehle zurück. Vor einem Befehl, durch den etwas verloren ginge, zeigt das Programm genau, was. Hier läuft nur Git; Pipes und andere Programme gehören ins Terminal.
+- [Side by Side] vergleicht zwei beliebige Commits, Branches oder Tags, oder einen davon mit den Dateien auf dem Datenträger. Gleiche Zeilen sind eingeklappt.
+- [Who Changed the Lines] in der Vorschau zeigt neben jeder Zeile, wer sie zuletzt geändert hat und wann. Ein Klick zeigt den Commit.
+- [Only files kept in Git] im Suchfenster lässt aus, was Git ignoriert. Das Suchfeld im Verlauf findet auch Text in den Dateien einer Version.
 - Am Server meldet sich Git selbst an, bei GitHub im Browser. Die App fragt nicht nach diesem Passwort und speichert es nicht.
 - Manche Repositorys bringen eigene Programme mit, die Git starten würde. Die App zeigt sie und fragt zuerst. Die Ordner, denen du vertraust, stehen in den Einstellungen.
 | [Show Git in folders] | Der Branch neben dem Pfad und die Zeichen in der Liste.
 | [Dim files that Git ignores] | Dateien, die nicht zum Repository gehören, sind blasser.
-> Die App verwendet das in Windows installierte Git ab Version 2.26. Fehlt es, hilft ein Klick auf den Branch bei der Installation. Sie überschreibt nie den Verlauf auf dem Server und wirft nie Änderungen weg.
+> Die App verwendet das in Windows installierte Git ab Version 2.26. Fehlt es, hilft ein Klick auf den Branch bei der Installation. Von sich aus überschreibt sie nie den Verlauf auf dem Server und wirft nie Änderungen weg.
 
 == Die App
 # settings Einstellungen

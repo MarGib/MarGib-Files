@@ -124,6 +124,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
 - `N` et `B` passent au fichier suivant et au précédent dans la même fenêtre. `Ctrl+→` `Ctrl+←` aussi, et pour les images les flèches seules.
+- `Ctrl+C` copie l’image elle-même en taille réelle, par exemple dans un message. [Copy Image] dans le menu d’un panneau fait de même.
 
 # player Lecteur
 {space} ou `F3` sur un fichier audio ou vidéo ouvre le lecteur. Il reprend là où vous vous étiez arrêté la dernière fois.
@@ -261,9 +262,12 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 
 # git Dépôts Git
 Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté du chemin : le nombre de fichiers modifiés, ↑ les commits à envoyer et ↓ à récupérer. Cliquez dessus pour changer de branche ou en créer une. Les fichiers modifiés portent un signe de couleur dans la liste : vert pour nouveau, ambre pour modifié, violet pour renommé, rouge pour supprimé ou en conflit.
+| `M` `N` `R` | Un fichier modifié, nouveau ou renommé. `•` signale un dossier contenant des modifications.
+| `!` | Un conflit : Git n’a pas pu réunir deux versions. La fenêtre Git montre les deux, et vous choisissez ce qui reste.
 ^gitWindow: | Choisissez les fichiers, décrivez ce qui a changé et appuyez sur [Commit|Git]. `Ctrl+Enter` fait de même. À gauche se trouvent l’historique, les branches avec une recherche et les étiquettes.
 ^gitDiff: | Les deux versions côte à côte ou en une colonne. `Enter` va à la différence suivante, `F4` modifie le fichier.
 ^gitHistory: | Les commits avec un graphique des branches. La recherche trouve les descriptions, les personnes et le texte modifié.
+^gitPast: | Montre le dossier tel qu’il était dans une version plus ancienne. On peut y naviguer, y chercher et en copier des fichiers. Rien ne change sur le disque.
 ^gitOnlyChanged: | Masque tout ce qui n’a pas changé depuis le dernier commit.
 ^gitFetch: | Demande ce qu’il y a de nouveau. Vos fichiers ne changent pas.
 ^gitPull: | Apporte les nouveaux commits sur cet ordinateur.
@@ -271,18 +275,29 @@ Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté 
 ^gitOpenPage: | Ouvre la page dans le navigateur.
 ^gitCopyLink: | L’adresse de cette version précise, à donner à quelqu’un.
 ^gitRestore: | Revient au dernier commit. Le fichier actuel va dans la Corbeille.
+^gitClone: | Télécharge un dépôt depuis son adresse, ou en crée un nouveau dans le dossier actuel.
+^gitProject: | Place le dépôt dans la barre latérale, avec le nombre de fichiers modifiés et de commits à envoyer.
 | `Ctrl+1` `Ctrl+2` | Modifications et historique dans la fenêtre Git.
 | `Ctrl+F` `Ctrl+Shift+F` | Chercher dans l’historique, chercher une branche.
 | `F6` | La partie suivante de la fenêtre.
 - Un clic sur une branche montre son historique, un double clic y passe. Un clic droit sur un commit, une branche ou une étiquette propose plus : comparer, une nouvelle branche ou étiquette, un correctif.
 - Un commit reste sur cet ordinateur jusqu’à ce que vous l’envoyiez.
-- Les fichiers qui peuvent contenir un mot de passe et les très gros fichiers ne sont choisis que si vous les cochez.
-- S’il y a des modifications différentes sur le serveur et sur cet ordinateur, rien n’est changé. L’app montre la commande qui les fusionne.
+- Les fichiers qui contiennent peut-être des mots de passe ou des clés, et les très gros, ne sont pas cochés et disent pourquoi. [Ignore] inscrit un tel fichier dans `.gitignore`. Un clic droit sur un fichier permet d’ignorer tous ceux qui ont la même extension.
+- Quand un fichier a changé à plusieurs endroits, chaque partie a une case dans la comparaison. Seules les parties cochées sont enregistrées, et le fichier sur le disque reste tel quel. [Correct the last commit] change sa description et ajoute les fichiers cochés, tant qu’il n’est pas sur le serveur.
+- [Put Aside for Later…] met les changements de côté (dans Git : `stash`) et ramène les fichiers au dernier commit. Ils attendent à gauche sous [Put Aside|git] (Ctrl+3), et [Bring Back] les rend. Le changement de branche propose la même chose quand des fichiers gênent.
+- La fenêtre Git note l’état avant chaque opération. `Ctrl+Z` ou [Undo] en bas de la fenêtre annule la dernière, même après un redémarrage, tant qu’elle n’est pas sur le serveur. Vos fichiers ne sont pas perdus. Les programmes qui montrent tout le dépôt affichent une entrée de plus, `refs/margib/undo` ; elle n’est jamais envoyée.
+- **Fusionner** : faites un clic droit sur une branche et réunissez-la à la vôtre. La fenêtre indique à l’avance quels fichiers seront en conflit. En cas de conflit, choisissez [Take Mine], [Take the Other] ou [Take Both], ou écrivez vous-même le résultat. [Break Off and Return] rétablit l’état d’avant.
+- Quand il y a des modifications différentes sur le serveur et sur cet ordinateur, l’application demande. [Merge] garde les deux historiques ; [Mine on Top] place vos commits après ceux du serveur.
+- [Put in Order] au-dessus de l’historique change l’ordre, les descriptions et le nombre des commits pas encore envoyés. Pour ceux du serveur, il y a [Revert Safely…] : un nouveau commit annule les changements.
+- **La ligne de commande de Git** est en bas de la fenêtre Git (`Ctrl+L`). `Tab` accepte une suggestion, `↑` revient aux commandes précédentes. Avant une commande qui ferait perdre quelque chose, l’application montre quoi exactement. Seul Git s’exécute ici ; les tubes et les autres programmes vont dans le Terminal.
+- [Side by Side] compare deux commits, branches ou étiquettes au choix, ou l’un d’eux avec les fichiers du disque. Les lignes identiques sont repliées.
+- [Who Changed the Lines] dans l’aperçu montre à côté de chaque ligne qui l’a changée en dernier et quand. Cliquez pour voir le commit.
+- [Only files kept in Git] dans la fenêtre de recherche laisse de côté ce que Git ignore. Le champ de recherche de l’historique trouve aussi un texte dans les fichiers d’une version.
 - C’est Git qui se connecte au serveur, à GitHub dans le navigateur. L’app ne demande pas ce mot de passe et ne le garde pas.
 - Certains dépôts apportent leurs propres programmes, que Git lancerait. L’app les montre et demande d’abord. Les dossiers de confiance figurent dans les réglages.
 | [Show Git in folders] | La branche à côté du chemin et les signes dans la liste.
 | [Dim files that Git ignores] | Les fichiers qui n’appartiennent pas au dépôt sont plus pâles.
-> L’app utilise le Git installé dans Windows, version 2.26 ou plus récente. S’il manque, un clic sur la branche aide à l’installer. Elle n’écrase jamais l’historique du serveur et ne jette jamais de modifications.
+> L’app utilise le Git installé dans Windows, version 2.26 ou plus récente. S’il manque, un clic sur la branche aide à l’installer. D’elle-même, elle n’écrase jamais l’historique du serveur et ne jette jamais de modifications.
 
 == L’application
 # settings Réglages

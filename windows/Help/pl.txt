@@ -124,6 +124,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
 - `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
+- `Ctrl+C` kopiuje sam obraz w pełnym rozmiarze, na przykład do wiadomości. To samo robi [Copy Image] w menu panelu.
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -261,9 +262,12 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 
 # git Repozytoria Git
 Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: liczbę zmienionych plików, ↑ zatwierdzenia do wysłania i ↓ do pobrania. Kliknij ją, żeby zmienić gałąź albo utworzyć nową. Zmienione pliki mają na liście kolorowy znak: zielony to nowy, bursztynowy zmieniony, fioletowy ze zmienioną nazwą, czerwony usunięty albo w konflikcie.
+| `M` `N` `R` | Plik zmieniony, nowy lub ze zmienioną nazwą. `•` oznacza folder ze zmianami w środku.
+| `!` | Konflikt: Git nie umiał połączyć dwóch wersji. Okno Git pokazuje obie, a Ty wybierasz, co zostaje.
 ^gitWindow: | Zaznacz pliki, opisz, co się zmieniło, i naciśnij [Commit|Git]. To samo robi `Ctrl+Enter`. Po lewej są historia, gałęzie z wyszukiwarką i etykiety.
 ^gitDiff: | Obie wersje obok siebie albo w jednej kolumnie. `Enter` przechodzi do następnej różnicy, `F4` otwiera plik do zmiany.
 ^gitHistory: | Zatwierdzenia z wykresem gałęzi. Szukanie znajduje opisy, osoby i zmieniony tekst.
+^gitPast: | Pokazuje folder takim, jaki był w starszej wersji. Można go przeglądać, przeszukiwać i kopiować z niego. Na dysku nic się nie zmienia.
 ^gitOnlyChanged: | Ukrywa wszystko, co nie zmieniło się od ostatniego zatwierdzenia.
 ^gitFetch: | Pyta, co jest tam nowego. Twoje pliki się nie zmieniają.
 ^gitPull: | Przenosi nowe zatwierdzenia na ten komputer.
@@ -271,18 +275,29 @@ Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: lic
 ^gitOpenPage: | Otwiera stronę w przeglądarce.
 ^gitCopyLink: | Adres dokładnie tej wersji, do podania komuś innemu.
 ^gitRestore: | Wraca do ostatniego zatwierdzenia. Obecny plik trafia do Kosza.
+^gitClone: | Pobiera repozytorium spod podanego adresu albo zakłada nowe w bieżącym folderze.
+^gitProject: | Dodaje repozytorium do paska bocznego, z liczbą zmienionych plików i zatwierdzeń do wysłania.
 | `Ctrl+1` `Ctrl+2` | Zmiany i historia w oknie Gita.
 | `Ctrl+F` `Ctrl+Shift+F` | Szukanie w historii, szukanie gałęzi.
 | `F6` | Następna część okna.
 - Klik w gałąź pokazuje jej historię, dwuklik na nią przechodzi. Prawy przycisk na zatwierdzeniu, gałęzi lub etykiecie daje więcej: porównanie, nową gałąź lub etykietę, łatkę.
 - Zatwierdzenie zostaje na tym komputerze, dopóki go nie wyślesz.
-- Pliki, które mogą zawierać hasło, i bardzo duże pliki nie są wybrane, dopóki ich nie zaznaczysz.
-- Gdy na serwerze i na tym komputerze są różne zmiany, nic się nie zmienia. Aplikacja pokazuje polecenie, które je łączy.
+- Pliki, które mogą zawierać hasła lub klucze, oraz bardzo duże nie są zaznaczone i mówią dlaczego. [Ignore] dopisuje taki plik do `.gitignore`. Prawy przycisk na pliku pozwala ignorować wszystkie z tą samą końcówką.
+- Gdy plik ma zmiany w kilku miejscach, każdy fragment ma w porównaniu pole wyboru. Zatwierdzone zostaną tylko zaznaczone, a plik na dysku się nie zmienia. [Correct the last commit] zmienia jego opis i dodaje zaznaczone pliki, dopóki nie ma go na serwerze.
+- [Put Aside for Later…] odkłada zmiany (w Gicie: `stash`) i przywraca pliki do ostatniego zatwierdzenia. Zmiany czekają po lewej w [Put Aside|git] (Ctrl+3), a [Bring Back] je zwraca. Zmiana gałęzi proponuje to samo, gdy przeszkadzają jej pliki.
+- Okno Git zapisuje stan sprzed każdej operacji. `Ctrl+Z` albo [Undo] na dole okna cofa ostatnią z nich, także po ponownym uruchomieniu, dopóki nie ma jej na serwerze. Twoje pliki nie przepadają. Programy, które pokazują wszystko w repozytorium, pokażą jeden wpis więcej, `refs/margib/undo`; nigdy nie jest wysyłany.
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- Gdy na serwerze i na tym komputerze są różne zmiany, program pyta. [Merge] zachowuje obie historie, a [Mine on Top] ustawia Twoje zatwierdzenia po tych z serwera.
+- [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
+- **Wiersz poleceń Git** jest na dole okna Git (`Ctrl+L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, program pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.
+- [Side by Side] porównuje dowolne dwa zatwierdzenia, gałęzie lub etykiety albo jedno z nich z plikami na dysku. Jednakowe wiersze są zwinięte.
+- [Who Changed the Lines] w podglądzie pokazuje przy każdym wierszu, kto i kiedy zmienił go ostatnio. Kliknij, aby zobaczyć zatwierdzenie.
+- [Only files kept in Git] w oknie szukania pomija to, co Git ignoruje. Pole szukania w historii umie też znaleźć tekst w plikach wybranej wersji.
 - Na serwer loguje się sam Git, na GitHuba w przeglądarce. Aplikacja nie pyta o to hasło i go nie przechowuje.
 - Niektóre repozytoria mają własne programy, które Git by uruchomił. Aplikacja pokazuje je i najpierw pyta. Lista zaufanych folderów jest w ustawieniach.
 | [Show Git in folders] | Gałąź obok ścieżki i znaki na liście.
 | [Dim files that Git ignores] | Pliki, które nie należą do repozytorium, są bledsze.
-> Aplikacja używa Gita zainstalowanego w Windows, w wersji 2.26 lub nowszej. Gdy go nie ma, kliknięcie gałęzi pomaga go zainstalować. Nigdy nie nadpisuje historii na serwerze i nigdy nie wyrzuca zmian.
+> Aplikacja używa Gita zainstalowanego w Windows, w wersji 2.26 lub nowszej. Gdy go nie ma, kliknięcie gałęzi pomaga go zainstalować. Sama nigdy nie nadpisuje historii na serwerze i nigdy nie wyrzuca zmian.
 
 == Aplikacja
 # settings Ustawienia

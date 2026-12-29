@@ -124,6 +124,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
 - `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
+- `Ctrl+C` kopieert de afbeelding zelf op volledige grootte, bijvoorbeeld naar een bericht. [Copy Image] in het menu van een paneel doet hetzelfde.
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -261,9 +262,12 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 # git Git-repository’s
 Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aantal gewijzigde bestanden, ↑ commits om te sturen en ↓ om op te halen. Klik erop om van branch te wisselen of een nieuwe te maken. Gewijzigde bestanden hebben in de lijst een gekleurd teken: groen is nieuw, amber gewijzigd, violet hernoemd, rood verwijderd of in conflict.
+| `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
+| `!` | Een conflict: Git kon twee versies niet samenvoegen. Het Git-venster toont ze allebei en jij kiest wat blijft.
 ^gitWindow: | Kies bestanden, beschrijf wat er is gewijzigd en druk op [Commit|Git]. `Ctrl+Enter` doet hetzelfde. Links staan de geschiedenis, de branches met een zoekveld en de tags.
 ^gitDiff: | Beide versies naast elkaar of in één kolom. `Enter` gaat naar het volgende verschil, `F4` bewerkt het bestand.
 ^gitHistory: | Commits met een grafiek van de branches. Zoeken vindt beschrijvingen, personen en gewijzigde tekst.
+^gitPast: | Toont de map zoals die in een oudere versie was. Je kunt erin bladeren, zoeken en eruit kopiëren. Op de schijf verandert niets.
 ^gitOnlyChanged: | Verbergt alles wat sinds de laatste commit niet is gewijzigd.
 ^gitFetch: | Vraagt wat daar nieuw is. Je bestanden veranderen niet.
 ^gitPull: | Haalt de nieuwe commits naar deze computer.
@@ -271,18 +275,29 @@ Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aan
 ^gitOpenPage: | Opent de pagina in de browser.
 ^gitCopyLink: | Het adres van precies deze versie, om aan iemand anders te geven.
 ^gitRestore: | Gaat terug naar de laatste commit. Het huidige bestand gaat naar de Prullenbak.
+^gitClone: | Downloadt een repository van het adres, of maakt een nieuwe in de huidige map.
+^gitProject: | Zet de repository in de navigatiekolom, met het aantal gewijzigde bestanden en nog te verzenden commits.
 | `Ctrl+1` `Ctrl+2` | Wijzigingen en geschiedenis in het Git-venster.
 | `Ctrl+F` `Ctrl+Shift+F` | Zoeken in de geschiedenis, een branch zoeken.
 | `F6` | Het volgende deel van het venster.
 - Een klik op een branch toont de geschiedenis ervan, een dubbelklik wisselt ernaar. Rechtsklikken op een commit, branch of tag biedt meer: vergelijken, een nieuwe branch of tag, een patch.
 - Een commit blijft op deze computer totdat je hem stuurt.
-- Bestanden die een wachtwoord kunnen bevatten en heel grote bestanden zijn pas gekozen als je ze aanvinkt.
-- Zijn er verschillende wijzigingen op de server en op deze computer, dan verandert er niets. De app toont de opdracht die ze samenvoegt.
+- Bestanden die wachtwoorden of sleutels kunnen bevatten en heel grote bestanden zijn niet aangevinkt en vermelden waarom. [Ignore] zet zo’n bestand in `.gitignore`. Klik met rechts op een bestand om alles met dezelfde extensie te negeren.
+- Heeft een bestand wijzigingen op meer plaatsen, dan heeft elk deel een vakje in de vergelijking. Alleen de aangevinkte worden vastgelegd, en het bestand op de schijf blijft zoals het is. [Correct the last commit] wijzigt de beschrijving en voegt de aangevinkte bestanden toe, zolang die commit niet op de server staat.
+- [Put Aside for Later…] zet wijzigingen opzij (in Git: `stash`) en brengt de bestanden terug naar de laatste commit. Ze wachten links onder [Put Aside|git] (Ctrl+3), en [Bring Back] haalt ze terug. Bij het wisselen van branch wordt hetzelfde aangeboden als bestanden in de weg staan.
+- Het Git-venster noteert de toestand vóór elke bewerking. `Ctrl+Z` of [Undo] onder in het venster maakt de laatste ongedaan, ook na opnieuw starten, zolang die niet op de server staat. Je bestanden gaan niet verloren. Programma’s die alles in de repository tonen, laten één item meer zien, `refs/margib/undo`; het wordt nooit verzonden.
+- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Break Off and Return] brengt de toestand van ervoor terug.
+- Zijn er verschillende wijzigingen op de server en op deze computer, dan vraagt de app het. [Merge] bewaart beide geschiedenissen; [Mine on Top] zet je commits na die van de server.
+- [Put in Order] boven de geschiedenis wijzigt de volgorde, de beschrijvingen en het aantal commits die nog niet verzonden zijn. Voor die op de server is er [Revert Safely…]: dat maakt een nieuwe commit die de wijzigingen terugdraait.
+- **De opdrachtregel van Git** staat onder in het Git-venster (`Ctrl+L`). `Tab` neemt een suggestie over, `↑` gaat terug naar eerdere opdrachten. Vóór een opdracht waardoor iets verloren gaat, toont de app wat precies. Hier werkt alleen Git; pipes en andere programma’s horen in de Terminal.
+- [Side by Side] vergelijkt twee willekeurige commits, branches of tags, of een daarvan met de bestanden op de schijf. Gelijke regels zijn ingeklapt.
+- [Who Changed the Lines] in het voorbeeld toont naast elke regel wie die het laatst wijzigde en wanneer. Klik om de commit te zien.
+- [Only files kept in Git] in het zoekvenster laat weg wat Git negeert. Het zoekveld van de geschiedenis vindt ook tekst in de bestanden van een versie.
 - Git meldt zich zelf aan bij de server, bij GitHub in de browser. De app vraagt niet om dat wachtwoord en bewaart het niet.
 - Sommige repository’s hebben eigen programma’s die Git zou starten. De app toont ze en vraagt het eerst. De mappen die je vertrouwt staan in de instellingen.
 | [Show Git in folders] | De branch naast het pad en de tekens in de lijst.
 | [Dim files that Git ignores] | Bestanden die niet bij de repository horen zijn bleker.
-> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan helpt een klik op de branch bij het installeren. De app overschrijft nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
+> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan helpt een klik op de branch bij het installeren. Uit zichzelf overschrijft de app nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
 
 == De app
 # settings Instellingen
