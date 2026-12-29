@@ -36,7 +36,7 @@ cargo run --release
 | --- | --- |
 | `src/core` | Wszystko, co działa na plikach i nic nie wie o oknach |
 | `src/ui` | Okna, panele, menu |
-| `Languages` | Teksty programu w dziesięciu językach |
+| `Languages` | Teksty programu w trzynastu językach |
 | `packaging` | Pakiet `.deb`: buduje go `packaging/build-deb.sh` |
 | `tests` | Sprawdziany pracy na plikach, języków i kontrastu w każdym motywie |
 

@@ -79,10 +79,27 @@ Składnik Ubuntu, który łączy się z serwerami FTPS, nie zapamiętuje zgody. 
 **Gdzie są zapisane moje hasła?**
 Nigdzie, chyba że sam tak wybierzesz. Wtedy są w Pęku kluczy na Macu i w Menedżerze poświadczeń na Windows i w bazie kluczy na Ubuntu, nigdy w plikach aplikacji.
 
+## Git
+
+**Nie widzę Gita w moim folderze.**
+Pojawia się tylko w folderze repozytorium i jego podfolderach. Sprawdź też ustawienie **Pokazuj Git w folderach**.
+
+**Przy ścieżce jest napis, że Git nie jest zainstalowany.**
+Aplikacja używa Gita z systemu. Kliknij ten napis, a aplikacja pomoże go zainstalować. Na Macu instalacja od Apple może potrwać kilkanaście minut.
+
+**GitHub mnie nie wpuszcza.**
+GitHub nie przyjmuje w Gicie hasła do konta. Zaloguj się przez przeglądarkę, gdy zaproponuje to aplikacja lub Git, albo użyj klucza SSH. Z kluczem adres repozytorium musi zaczynać się od `git@github.com:`.
+
+**Dlaczego aplikacja pyta, czy ufam repozytorium?**
+Repozytorium ma własne programy lub ustawienia, które Git uruchomiłby na Twoim komputerze. Jeśli nie wiesz, kto je przygotował, nie zgadzaj się; pliki i tak możesz przeglądać.
+
+**Cofnięto za dużo albo zniknęło zatwierdzenie.**
+Naciśnij `⌘Z` albo `Ctrl+Z` w oknie Git. Odłożone zmiany czekają tam po lewej.
+
 ## Pozostałe
 
 **Czy aplikacja wysyła jakieś dane?**
-Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz. To pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
+Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz, a z serwerem repozytorium Git po Twoim kliknięciu. To pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
 
 **Czy działa na Linuksie?**
 Tak, na Ubuntu 24.04 i nowszych, na 64-bitowych komputerach z procesorem Intel lub AMD. [Instalacja](installation.pl.md#ubuntu). Inne dystrybucje i komputery ARM nie były sprawdzane.

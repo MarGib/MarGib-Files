@@ -11,7 +11,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Program** | jeden przenośny plik `.exe`, około 1,5 MB, z dziesięcioma językami i Pomocą |
+| **Program** | jeden przenośny plik `.exe`, około 2,4 MB, z trzynastoma językami i Pomocą |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
 | **Aktualizacje** | z wydań na GitHubie, sprawdzane przy każdym uruchomieniu i co sześć godzin; plik musi zgadzać się z sumą SHA-256, którą podaje GitHub |
@@ -49,7 +49,7 @@ Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET
 | [`Editing`](Editing) | Model tekstu w edytorze, składnia, szukanie, porządkowanie |
 | [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, wspólna z macOS |
 | [`Tests`](Tests) | Kontrole tekstów, kolorów i motywów przy każdym budowaniu oraz testy bez okna |
-| [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w dziesięciu językach |
+| [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w trzynastu językach |
 
 ## Budowanie ze źródeł
 

@@ -79,10 +79,27 @@ The component of Ubuntu that connects to FTPS servers does not remember your con
 **Where are my passwords saved?**
 Nowhere, unless you choose it. Then they are in the Keychain on a Mac and in the Credential Manager on Windows and in the keyring on Ubuntu, never in the files of the app.
 
+## Git
+
+**I do not see Git in my folder.**
+It appears only in the folder of a repository and its subfolders. Check also the setting **Show Git in folders**.
+
+**The path says that Git is not installed.**
+The app uses the Git of your system. Click the label, and the app helps to install it. On a Mac the installation from Apple can take a quarter of an hour.
+
+**GitHub does not let me in.**
+GitHub does not accept the password of the account in Git. Sign in with the browser when the app or Git offers it, or use an SSH key. With a key the address of the repository has to begin with `git@github.com:`.
+
+**Why does the app ask whether I trust a repository?**
+The repository has programs or settings of its own that Git would run on your computer. If you do not know who made it, do not agree; you can still look at the files.
+
+**I have undone too much, or a commit has disappeared.**
+Press `⌘Z` or `Ctrl+Z` in the Git window. Changes that you put aside wait there on the left.
+
 ## The rest
 
 **Does the app send any data?**
-No. There is no telemetry and no account. It asks GitHub whether there is a new version, and otherwise connects only to servers that you enter. You can switch the question off in the settings: **Look for new versions by itself**.
+No. There is no telemetry and no account. It asks GitHub whether there is a new version, and otherwise connects only to servers that you enter, and to the server of a Git repository when you click. You can switch the question off in the settings: **Look for new versions by itself**.
 
 **Does it work on Linux?**
 Yes, on Ubuntu 24.04 and newer, on 64-bit Intel and AMD computers. [Installation](installation.md#ubuntu). Other distributions and ARM computers have not been tested.

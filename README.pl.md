@@ -32,9 +32,9 @@ Napisany natywnie dla każdego systemu.
 
 | System | Plik | Instalacja |
 |---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2,7 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1,5 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
-| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1,7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>3,7 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>2,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>2,5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -55,9 +55,9 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 6 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 9 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
-- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
+- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
 **To samo na Windows:**
@@ -81,8 +81,9 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 | **Porządek** | Porównywanie i synchronizacja folderów ze sprawdzaniem wszystkich podfolderów, porównywanie plików tekstowych obok siebie, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | Serwery SFTP, FTP i FTPS otwierają się w panelu jak folder: kopiowanie, przenoszenie, zmiana nazw, edycja, szukanie i synchronizacja. Udziały Windows (SMB) |
+| **Git** | Gałąź i zmiany w panelu, okno do zatwierdzania, historia z wykresem, porównywanie, łączenie i konflikty, cofanie, klonowanie. Poza repozytoriami nic z tego nie widać |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
-| **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
+| **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 13 języków |
 
 Trzy wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
 
@@ -99,6 +100,12 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 Otwórz serwer SFTP, FTP lub FTPS w panelu i używaj tych samych klawiszy co na dysku. `F4` edytuje plik na serwerze na miejscu, a aplikacja pyta, zanim nadpisze zmianę zrobioną przez kogoś innego. **Na wszystkich systemach; obraz pokazuje macOS.**
 
 ![Serwer otwarty w panelu na macOS](macos/screenshots/28-server-panel.png)
+
+### Git tam, gdzie Twoje pliki
+
+W repozytorium obok ścieżki widać gałąź, a zmienione pliki mają swój znak. Okno Git zatwierdza zmiany, pokazuje historię jako wykres i pomaga rozwiązać konflikty, a ostatnią operację można cofnąć. Używa Gita z Twojego systemu i nigdy nie pyta o hasło. **Na wszystkich systemach; obraz pokazuje macOS.** [Więcej w instrukcji](docs/guide.pl.md#26-git-i-github)
+
+![Historia z wykresem gałęzi w oknie Git na macOS](macos/screenshots/31-git-history.png)
 
 ### Bez zgadywania, gdy plik już istnieje
 
@@ -126,7 +133,7 @@ Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok film
 
 ### Instrukcja zawsze pod ręką
 
-`F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w dziesięciu językach. **Na wszystkich systemach.**
+`F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w trzynastu językach. **Na wszystkich systemach.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files na Windows">
 
@@ -197,9 +204,9 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 
 ## Języki
 
-Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński.
+Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski, ukraiński, japoński, chiński (uproszczony) i koreański.
 
-Wszystkie wersje są kompletne w każdym z dziesięciu, razem z instrukcją. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+Wszystkie wersje są kompletne w każdym z trzynastu, razem z instrukcją. Tekstów japońskich, chińskich i koreańskich nie czytała jeszcze osoba, dla której to język ojczysty, więc poprawki są bardzo mile widziane. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
 
 ## Zgłoś problem lub pomysł
 

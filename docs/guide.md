@@ -41,6 +41,10 @@ This guide describes every function. The versions for all three systems have the
 24. [Help and new versions](#24-help-and-new-versions)
 25. [What is different on Ubuntu](#25-what-is-different-on-ubuntu)
 
+**Git**
+
+26. [Git and GitHub](#26-git-and-github)
+
 ---
 
 ## 1. The window
@@ -146,7 +150,7 @@ One window covers all conflicts at once, also those inside folders, before anyth
 
 ## 7. Quick Look and the preview pane
 
-**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window.
+**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window. `⌘C` or `Ctrl+C` copies the file, and **Copy Image** copies the picture itself, to paste it into a message or a document. The command is also in the menu of a picture in the panel.
 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, or a frame of a video, and a table with the size, dimensions and dates.
 
@@ -360,6 +364,8 @@ Menu **File → Archive and Encryption**.
 - **Unpack** into a new folder named after the archive. It appears in the other panel.
 - **Browse inside** and take out only the files that you need.
 
+Names with national letters in older archives, for example those made on Windows, are read correctly when they were written in the language of the app.
+
 ## 18. Encryption
 
 **Encrypt AES-256** creates a new file with the extension `.mgenc`. The original stays, so delete it yourself if it should not remain. **Decrypt** asks for the password and restores the file. A wrong password or a damaged file is always detected, and then no file is created. Files encrypted on one system open on the other two.
@@ -446,6 +452,7 @@ Commands run with your own rights, so add only those that you understand.
 | Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes | Yes |
 | Switching off the search for new versions | Yes | Yes | Yes |
 | Copying speed limit | Yes | Yes | Yes |
+| [Git](#26-git-and-github): signs in folders, dimmed ignored files, trusted repositories | Yes | Yes | Yes |
 | Buttons of the toolbar and their order (**View → Customize Toolbar…**) | Yes | Yes | Yes |
 
 ### Themes
@@ -463,13 +470,13 @@ Choose one in the settings or in **View → Theme**. All windows take its colors
 
 ### Languages
 
-English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. All versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
+English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian, Japanese, Chinese (Simplified) and Korean. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. All versions and their manuals are complete in all thirteen. The Japanese, Chinese and Korean texts have not been read by a native speaker yet, so corrections are very welcome. [How to add one](../CONTRIBUTING.md#translations).
 
 ## 24. Help and new versions
 
 ![MarGib Files Help](../windows/screenshots/24-help.png)
 
-`F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all ten languages. On **macOS** it has pictures too. The **Help** menu also has:
+`F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all thirteen languages. On **macOS** it has pictures too. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
@@ -496,6 +503,82 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 |---|---|
 | ![Settings on Ubuntu](../linux/screenshots/06-settings.png)<br>Settings | ![Servers, with SFTP on Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Servers, with SFTP |
 | ![All conflicts in one window on Ubuntu](../linux/screenshots/12-conflict.png)<br>All conflicts in one window | ![Text editor on Ubuntu](../linux/screenshots/14-editor.png)<br>Text editor |
+
+## 26. Git and GitHub
+
+This chapter is for you if you work with [Git](https://git-scm.com). In ordinary folders nothing of it is visible.
+
+In a folder of a Git repository the path shows its **branch**, the number of changed files and what waits to be pushed (`↑`) or pulled (`↓`). A click on the branch opens the commands. The **Git** menu and its button in the toolbar appear only in such a folder. Everything works with the Git that is installed in your system, version 2.26 or newer. When it is missing, a click on the label next to the path helps to install it.
+
+![A folder of a Git repository on macOS, with the branch next to the path and signs beside changed files](../macos/screenshots/29-git-folder.png)
+
+| Sign | Meaning |
+|---|---|
+| `M` `N` `R` | Changed, new, renamed |
+| `!` | In conflict |
+| Dot | A folder with changes inside |
+| Dimmed name | Git ignores this file |
+
+### Committing
+
+`⌘G` or `Ctrl+G` opens the Git window. Tick the files, write what you have changed, and click **Commit**. The commit stays on your computer until you push it.
+
+![Changed files, the message and the differences in the Git window on macOS](../macos/screenshots/30-git-changes.png)
+
+- **Only a part of a file:** each changed part has its own box in the differences.
+- **Correct the last commit** changes its message or adds files, as long as it is not on the server.
+- Files that may hold a password or a key, and very large ones, are not ticked by themselves, and the app says why. **Ignore** adds a file to `.gitignore`.
+- **Put Aside for Later…** (in Git: `stash`) takes the changes away, so that the folder is clean. They wait on the left, and **Bring Back** returns them.
+- **Restore Last Version…** brings a file back as it was in the last commit. The present one goes to the Trash or Recycle Bin.
+
+### The server
+
+The app contacts the server only when you ask it to: **Check Server** looks what is new and changes no files, **Pull** takes new commits, **Push** sends yours.
+
+When there are new commits on both sides, nothing is joined by itself. The app shows how many there are on each side and lets you choose: **Merge**, or **Mine on Top**, which writes your own unpushed commits anew.
+
+The app never asks for your password, because Git signs in as it does in a terminal. If GitHub refuses, the app offers to sign in with the browser; on **Windows** Git opens it by itself. **Open on GitHub** shows the page of the repository, and **Copy Link to File** the address of a file.
+
+### Branches and history
+
+![History with a graph of the branches in the Git window on macOS](../macos/screenshots/31-git-history.png)
+
+- Branches and tags are on the left, with a search field and a filter by person. A double click switches to a branch, a right-click shows what else can be done with it.
+- The history is a graph of all branches. Search it by message, author, changed text or number.
+- `⌘E` or `Ctrl+E` compares two versions **side by side**, with every changed word marked. In a panel it shows what has changed in the selected file.
+- **Who Changed the Lines** shows beside each line who changed it last and when.
+- **This Folder from the Past…** opens the folder in a panel as it was in an older version. You can look, search and copy from it; nothing on the disk changes.
+- **Show Only Changed Files** puts them into one list in the panel. In the search window, **Only files kept in Git** leaves out what Git ignores.
+
+### Merging and conflicts
+
+Right-click a branch to merge it with yours. With Git 2.38 or newer the window tells beforehand which files will have a conflict.
+
+![Solving a conflict on macOS: both versions at the top, the result below](../macos/screenshots/32-git-conflict.png)
+
+Both versions stand side by side, the result is below. Choose **Take Mine**, **Take the Other** or **Take Both** for each conflict, or write the result yourself. **Break Off and Return** brings back the state before.
+
+### Undoing and tidying up
+
+- `⌘Z` or `Ctrl+Z` in the Git window takes back the last operation, also after a restart. What is already on the server cannot be undone this way.
+- **Put in Order** changes the order, the messages and the number of commits that are not on the server yet.
+- **Revert Safely…** is for commits that are on the server: a new commit takes the changes back, and the history stays.
+- **Clean Up Merged Branches…** lists the branches whose work is already in the main one, and deletes those that you tick.
+
+> For undoing, the app keeps a note in the repository, `refs/margib/undo`. It is not sent with an ordinary push. Programs that show everything in a repository show it as one more entry.
+
+### Commands
+
+`⌘L` or `Ctrl+L` goes to the line at the bottom of the Git window. It runs any command of Git, with suggestions for commands, options, branches and files: `Tab` takes one, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. Pipes, other programs and commands that open an editor belong in the terminal.
+
+### Cloning, new repositories, projects
+
+- **Network → Clone Repository…** downloads a repository from its address, or makes a new one in the current folder.
+- **Add to My Projects** puts a repository into the sidebar, with the number of changed files and of commits to push.
+
+### Trust
+
+A repository can bring programs of its own that Git would run. The app notices them and asks first. Agree only when you know who made the repository. You can take your trust back in the settings, where Git can also be switched off: **Show Git in folders**.
 
 ---
 

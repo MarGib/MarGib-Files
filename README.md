@@ -32,9 +32,9 @@ Written natively for each system.
 
 | System | File | Installation |
 |---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2.7 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1.5 MB | None, [one portable file](docs/installation.md#windows) |
-| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>3.7 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>2.4 MB | None, [one portable file](docs/installation.md#windows) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>2.5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -55,9 +55,9 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** All three downloads together take less than 6 MB, because each version uses what its system already contains.
+- **Small.** All three downloads together take less than 9 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
-- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
+- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, to the server of a Git repository when you click, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
 **The same on Windows:**
@@ -81,8 +81,9 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 | **Order** | Compare and synchronize folders, with a check of all subfolders, compare text files side by side, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | SFTP, FTP and FTPS servers open in a panel like a folder: copy, move, rename, edit, search and synchronize. Windows shares (SMB) |
+| **Git** | Branch and changes in the panel, a window for commits, history with a graph, comparing, merging and conflicts, undo, cloning. Nothing of it shows outside of repositories |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
-| **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 10 languages |
+| **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 13 languages |
 
 The three versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
@@ -99,6 +100,12 @@ Speed, current file, files done and left, remaining time. Pause and continue whe
 Open an SFTP, FTP or FTPS server in a panel and use the same keys as on a disk. `F4` edits a file on the server in place, and the app asks before it overwrites a change made by somebody else. **On all systems; the picture shows macOS.**
 
 ![A server open in a panel on macOS](macos/screenshots/28-server-panel.png)
+
+### Git where your files are
+
+In a repository the branch stands next to the path, and changed files carry a sign. The Git window commits, shows the history as a graph and solves conflicts, with an undo for the last operation. It uses the Git of your system and never asks for a password. **On all systems; the picture shows macOS.** [More in the guide](docs/guide.md#26-git-and-github)
+
+![History with a graph of the branches in the Git window on macOS](macos/screenshots/31-git-history.png)
 
 ### No guessing when a file already exists
 
@@ -126,7 +133,7 @@ It resumes where you stopped and loads subtitles that lie next to the video. It 
 
 ### A manual that is always at hand
 
-`F1` opens every function, button and shortcut, with a search field, in ten languages. **On all systems.**
+`F1` opens every function, button and shortcut, with a search field, in thirteen languages. **On all systems.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="MarGib Files Help on Windows">
 
@@ -197,9 +204,9 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 
 ## Languages
 
-English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian.
+English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian, Japanese, Chinese (Simplified) and Korean.
 
-All versions are complete in all ten, including the manual. [How to add or correct a translation](CONTRIBUTING.md#translations)
+All versions are complete in all thirteen, including the manual. The Japanese, Chinese and Korean texts have not been read by a native speaker yet, so corrections are very welcome. [How to add or correct a translation](CONTRIBUTING.md#translations)
 
 ## Report a problem or an idea
 

@@ -89,6 +89,32 @@ Na Macu w panelach działają też skróty z wersji na Windows, z klawiszem `⌃
 
 Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają na wszystkich systemach także bez bloku numerycznego.
 
+## Git
+
+Działają w folderze repozytorium Git. [O Gicie](guide.pl.md#26-git-i-github)
+
+| Czynność | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Okno Git: zmiany i zatwierdzanie | `⌘G` | `Ctrl+G` | `Ctrl+G` |
+| Co się zmieniło w tym pliku | `⌘E` | `Ctrl+E` | `Ctrl+E` |
+| Historia pliku lub folderu | `⌘J` | `Ctrl+J` | `Ctrl+J` |
+
+W oknie Git:
+
+| Czynność | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Zmiany / historia | `⌘1` / `⌘2` | `Ctrl+1` / `Ctrl+2` | `Ctrl+1` / `Ctrl+2` |
+| Odłożone zmiany | `⌘3` | `Ctrl+3` | `Ctrl+3` |
+| Zatwierdź | `⌘Enter` | `Ctrl+Enter` | `Ctrl+Enter` |
+| Szukaj w historii | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Szukaj gałęzi | `⇧⌘F` | `Ctrl+Shift+F` | `Ctrl+Shift+F` |
+| Porównaj obok siebie | `⌘E` | `Ctrl+E` | `Ctrl+E` |
+| Wiersz poleceń Git | `⌘L` | `Ctrl+L` | `Ctrl+L` |
+| Cofnij ostatnią operację | `⌘Z` | `Ctrl+Z` | `Ctrl+Z` |
+| Odśwież | `⌘R` | `F5` | `F5` |
+| Następna część okna | `F6` | `F6` | `F6` |
+| Zamknij | `Esc`, `⌘W` | `Esc`, `Ctrl+W` | `Esc`, `Ctrl+W` |
+
 ## Edytor tekstu
 
 | Działanie | macOS | Windows | Ubuntu |

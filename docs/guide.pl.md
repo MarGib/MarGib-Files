@@ -41,6 +41,10 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 24. [Pomoc i nowe wersje](#24-pomoc-i-nowe-wersje)
 25. [Co jest inne na Ubuntu](#25-co-jest-inne-na-ubuntu)
 
+**Git**
+
+26. [Git i GitHub](#26-git-i-github)
+
 ---
 
 ## 1. Okno
@@ -146,7 +150,7 @@ Jedno okno obejmuje wszystkie konflikty naraz, także te w folderach, zanim coko
 
 ## 7. Szybki przegląd i panel podglądu
 
-**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno.
+**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno. `⌘C` albo `Ctrl+C` kopiuje plik, a **Kopiuj obraz** sam obraz, aby wkleić go do wiadomości lub dokumentu. To polecenie jest też w menu obrazu w panelu.
 
 **Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz, tekst lub klatkę filmu oraz tabelę z rozmiarem, wymiarami i datami.
 
@@ -360,6 +364,8 @@ Menu **Plik → Archiwa i szyfrowanie**.
 - **Rozpakuj** do nowego folderu o nazwie archiwum. Pojawia się on w drugim panelu.
 - **Przeglądaj** zawartość i wyjmij tylko potrzebne pliki.
 
+Nazwy z polskimi i innymi narodowymi literami w starszych archiwach, na przykład z Windows, czytają się poprawnie, gdy zapisano je w języku aplikacji.
+
 ## 18. Szyfrowanie
 
 **Zaszyfruj AES-256** tworzy nowy plik z rozszerzeniem `.mgenc`. Oryginał zostaje, więc usuń go samodzielnie, jeśli nie powinien zostać. **Odszyfruj** pyta o hasło i odtwarza plik. Złe hasło i uszkodzony plik są zawsze wykrywane, a wtedy żaden plik nie powstaje. Pliki zaszyfrowane na jednym systemie otwierają się na dwóch pozostałych.
@@ -446,6 +452,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak | Tak |
 | Wyłączenie szukania nowych wersji | Tak | Tak | Tak |
 | Limit prędkości kopiowania | Tak | Tak | Tak |
+| [Git](#26-git-i-github): znaki w folderach, przygaszanie pomijanych plików, zaufane repozytoria | Tak | Tak | Tak |
 | Przyciski paska narzędzi i ich kolejność (**Widok → Dostosuj pasek narzędzi…**) | Tak | Tak | Tak |
 
 ### Motywy
@@ -463,13 +470,13 @@ Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory maj
 
 ### Języki
 
-Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Wszystkie wersje i ich instrukcje są kompletne w każdym z dziesięciu. [Jak dodać nowy](../CONTRIBUTING.md#translations).
+Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski, ukraiński, japoński, chiński (uproszczony) i koreański. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Wszystkie wersje i ich instrukcje są kompletne w każdym z trzynastu. Tekstów japońskich, chińskich i koreańskich nie czytała jeszcze osoba, dla której to język ojczysty, więc poprawki są bardzo mile widziane. [Jak dodać nowy](../CONTRIBUTING.md#translations).
 
 ## 24. Pomoc i nowe wersje
 
 ![Pomoc MarGib Files](../windows/screenshots/24-help.png)
 
-`F1` (na **macOS** także `⌘?`) otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, z wyszukiwarką i listą tematów, we wszystkich dziesięciu językach. Na **macOS** są tam też zdjęcia. W menu **Pomoc** są też:
+`F1` (na **macOS** także `⌘?`) otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, z wyszukiwarką i listą tematów, we wszystkich trzynastu językach. Na **macOS** są tam też zdjęcia. W menu **Pomoc** są też:
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
 - **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
@@ -496,6 +503,82 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 |---|---|
 | ![Ustawienia na Ubuntu](../linux/screenshots/06-settings.png)<br>Ustawienia | ![Serwery, także SFTP na Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Serwery, także SFTP |
 | ![Wszystkie konflikty w jednym oknie na Ubuntu](../linux/screenshots/12-conflict.png)<br>Wszystkie konflikty w jednym oknie | ![Edytor tekstu na Ubuntu](../linux/screenshots/14-editor.png)<br>Edytor tekstu |
+
+## 26. Git i GitHub
+
+Ten rozdział jest dla osób, które pracują z [Gitem](https://git-scm.com). W zwykłych folderach nic z tego nie widać.
+
+W folderze repozytorium Git obok ścieżki widać **gałąź**, liczbę zmienionych plików oraz to, co czeka na wysłanie (`↑`) lub pobranie (`↓`). Kliknięcie gałęzi otwiera polecenia. Menu **Git** i jego przycisk na pasku narzędzi pojawiają się tylko w takim folderze. Wszystko działa z Gitem zainstalowanym w systemie, w wersji 2.26 lub nowszej. Gdy go brakuje, kliknięcie znacznika obok ścieżki pomaga go zainstalować.
+
+![Folder repozytorium Git na macOS, z gałęzią obok ścieżki i znakami przy zmienionych plikach](../macos/screenshots/29-git-folder.png)
+
+| Znak | Znaczenie |
+|---|---|
+| `M` `N` `R` | Zmieniony, nowy, ze zmienioną nazwą |
+| `!` | W konflikcie |
+| Kropka | Folder, w którym są zmiany |
+| Przygaszona nazwa | Git pomija ten plik |
+
+### Zatwierdzanie
+
+`⌘G` albo `Ctrl+G` otwiera okno Git. Zaznacz pliki, napisz, co zmieniasz, i kliknij **Zatwierdź**. Zatwierdzenie zostaje na komputerze, dopóki go nie wyślesz.
+
+![Zmienione pliki, opis i różnice w oknie Git na macOS](../macos/screenshots/30-git-changes.png)
+
+- **Tylko część pliku:** każdy zmieniony fragment ma w różnicach własne pole wyboru.
+- **Popraw poprzednie zatwierdzenie** zmienia jego opis lub dodaje pliki, dopóki nie ma go na serwerze.
+- Pliki, które mogą zawierać hasło lub klucz, i bardzo duże nie są zaznaczone, a aplikacja mówi dlaczego. **Ignoruj** dopisuje plik do `.gitignore`.
+- **Odłóż na później…** (w Gicie: `stash`) zabiera zmiany, a folder jest czysty. Czekają po lewej, a **Przywróć** oddaje je z powrotem.
+- **Przywróć ostatnią wersję…** przywraca plik z ostatniego zatwierdzenia. Obecny trafia do Kosza.
+
+### Serwer
+
+Aplikacja łączy się z serwerem tylko na Twoje polecenie: **Sprawdź serwer** sprawdza, co nowego, i nie zmienia plików, **Pobierz** bierze nowe zatwierdzenia, a **Wyślij** wysyła Twoje.
+
+Gdy nowe zatwierdzenia są po obu stronach, nic nie łączy się samo. Aplikacja pokazuje, ile ich jest po każdej stronie, i daje wybór: **Połącz** albo **Moje na wierzchu**, czyli zapisanie od nowa Twoich niewysłanych zatwierdzeń.
+
+Aplikacja nigdy nie pyta o hasło, bo Git loguje się tak samo jak w terminalu. Jeśli GitHub odmówi, aplikacja proponuje logowanie przez przeglądarkę; na **Windows** otwiera ją sam Git. **Otwórz na GitHubie** pokazuje stronę repozytorium, a **Kopiuj link do pliku** daje adres pliku.
+
+### Gałęzie i historia
+
+![Historia z wykresem gałęzi w oknie Git na macOS](../macos/screenshots/31-git-history.png)
+
+- Po lewej są gałęzie i etykiety, z polem szukania i filtrem osób. Podwójne kliknięcie przechodzi na gałąź, a prawy przycisk pokazuje, co jeszcze można z nią zrobić.
+- Historia to wykres wszystkich gałęzi. Szukaj w niej po opisie, autorze, zmienionym tekście lub numerze.
+- `⌘E` albo `Ctrl+E` porównuje dwie wersje **obok siebie**, z zaznaczonym każdym zmienionym słowem. W panelu pokazuje, co się zmieniło w wybranym pliku.
+- **Kto zmienił wiersze** pokazuje przy każdym wierszu, kto i kiedy zmienił go ostatnio.
+- **Ten folder z przeszłości…** otwiera w panelu folder taki, jaki był w starszej wersji. Można go przeglądać, przeszukiwać i kopiować z niego, a na dysku nic się nie zmienia.
+- **Pokaż tylko zmienione pliki** zbiera je w panelu na jednej liście. W oknie szukania **Tylko pliki zapisane w Git** pomija to, co Git ignoruje.
+
+### Łączenie i konflikty
+
+Kliknij gałąź prawym przyciskiem, aby połączyć ją ze swoją. Z Gitem 2.38 lub nowszym okno z góry mówi, w których plikach będzie konflikt.
+
+![Rozwiązywanie konfliktu na macOS: u góry obie wersje, pod nimi wynik](../macos/screenshots/32-git-conflict.png)
+
+Obie wersje stoją obok siebie, a wynik jest pod nimi. Przy każdym konflikcie wybierz **Weź moje**, **Weź drugie** lub **Weź oba** albo wpisz wynik samodzielnie. **Przerwij i wróć** przywraca stan sprzed łączenia.
+
+### Cofanie i porządki
+
+- `⌘Z` albo `Ctrl+Z` w oknie Git cofa ostatnią operację, także po ponownym uruchomieniu. Tego, co jest już na serwerze, tak nie cofniesz.
+- **Uporządkuj** zmienia kolejność, opisy i liczbę zatwierdzeń, których nie ma jeszcze na serwerze.
+- **Cofnij bezpiecznie…** jest dla zatwierdzeń z serwera: nowe zatwierdzenie wycofuje zmiany, a historia zostaje.
+- **Posprzątaj scalone gałęzie…** pokazuje gałęzie, których praca jest już w głównej, i usuwa te, które zaznaczysz.
+
+> Do cofania aplikacja prowadzi w repozytorium zapis `refs/margib/undo`. Zwykłe wysłanie go nie obejmuje. Programy, które pokazują wszystko, co jest w repozytorium, pokażą go jako dodatkowy wpis.
+
+### Polecenia
+
+`⌘L` albo `Ctrl+L` przechodzi do wiersza na dole okna Git. Działa w nim każde polecenie Gita, z podpowiedziami poleceń, opcji, gałęzi i plików: `Tab` przyjmuje podpowiedź, a `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, aplikacja pokazuje, co dokładnie. Potoki, inne programy i polecenia otwierające edytor są dla terminala.
+
+### Klonowanie, nowe repozytoria, projekty
+
+- **Sieć → Klonuj repozytorium…** pobiera repozytorium spod podanego adresu albo zakłada nowe w bieżącym folderze.
+- **Dodaj do Moich projektów** umieszcza repozytorium na pasku bocznym, z liczbą zmienionych plików i zatwierdzeń do wysłania.
+
+### Zaufanie
+
+Repozytorium może mieć własne programy, które Git by uruchomił. Aplikacja je zauważa i najpierw pyta. Zgódź się tylko wtedy, gdy wiesz, kto je przygotował. Zaufanie cofniesz w ustawieniach. Tam też można wyłączyć Git: **Pokazuj Git w folderach**.
 
 ---
 

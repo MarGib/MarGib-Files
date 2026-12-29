@@ -2,6 +2,26 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.3.0
+
+Git in the panels and in a window of its own, on macOS, Windows and Ubuntu. Outside of repositories nothing of it shows.
+
+### On all systems
+
+- **The branch stands next to the path** in a folder of a Git repository, with the number of changed files and of commits to push and pull. Changed files carry a sign, and ignored ones are dimmed. A click on the branch opens the commands.
+- **A window for commits.** Tick files or only parts of them, see every changed word, commit and push. The last commit can be corrected as long as it is not on the server.
+- **History as a graph of the branches.** Search by message, author, changed text or number, compare any two versions side by side, and see who changed a line.
+- **A folder as it was.** Any older version opens in a panel, to look at, search and copy from.
+- **Merging that tells what will happen.** With Git 2.38 or newer the window names the files that will have a conflict. Both versions stand side by side with the result below, and one button brings back the state before.
+- **Undo works in the Git window too,** also after a restart, as long as the commits are not on the server. Commits that are not there yet can be put in order, joined and reworded. For the others a new commit takes the changes back.
+- **Put aside for later,** cleaning up of merged branches, cloning, new repositories, and your projects in the sidebar.
+- **A line for Git commands** (`⌘L`, `Ctrl+L`) with suggestions. Before a command that would lose something, the app shows what exactly.
+- **Careful with secrets and with strangers.** Files that may hold a password or a key are not ticked by themselves. Programs that a repository brings run only after you say that you trust it. The app never asks for your password.
+- **Three more languages: Japanese, Chinese (Simplified) and Korean,** in the windows and in the manual. They have not been read by a native speaker yet, so corrections are very welcome.
+- **Names with national letters in old ZIP archives** are read and unpacked correctly when they were written in the language of the app.
+- **Copy Image** puts the picture itself on the clipboard, to paste it into a message or a document.
+- Buttons, fields and lists have names for screen readers.
+
 ## 3.2.5
 
 A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macOS, Windows and Ubuntu.

@@ -11,7 +11,7 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 1.5 MB, with ten languages and the manual |
+| **Program** | one portable `.exe` of about 2.4 MB, with thirteen languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
 | **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |
@@ -49,7 +49,7 @@ No libraries are bundled. Everything comes from Windows or .NET.
 | [`Editing`](Editing) | The text model of the editor, syntax, searching, tidying |
 | [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with macOS |
 | [`Tests`](Tests) | Checks of texts, colors and themes, run by every build, and tests without a window |
-| [`Languages`](Languages), [`Help`](Help) | Texts and the manual in ten languages |
+| [`Languages`](Languages), [`Help`](Help) | Texts and the manual in thirteen languages |
 
 ## Build from source
 

@@ -89,6 +89,32 @@ On a Mac the shortcuts of the Windows version work in the panels too, with `⌃`
 
 On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work on all systems also without a number pad.
 
+## Git
+
+These work in a folder of a Git repository. [About Git](guide.md#26-git-and-github)
+
+| Action | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Git window: changes and commit | `⌘G` | `Ctrl+G` | `Ctrl+G` |
+| What changed in this file | `⌘E` | `Ctrl+E` | `Ctrl+E` |
+| History of the file or folder | `⌘J` | `Ctrl+J` | `Ctrl+J` |
+
+In the Git window:
+
+| Action | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Changes / history | `⌘1` / `⌘2` | `Ctrl+1` / `Ctrl+2` | `Ctrl+1` / `Ctrl+2` |
+| Changes put aside | `⌘3` | `Ctrl+3` | `Ctrl+3` |
+| Commit | `⌘Enter` | `Ctrl+Enter` | `Ctrl+Enter` |
+| Search the history | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Find a branch | `⇧⌘F` | `Ctrl+Shift+F` | `Ctrl+Shift+F` |
+| Compare side by side | `⌘E` | `Ctrl+E` | `Ctrl+E` |
+| Line for Git commands | `⌘L` | `Ctrl+L` | `Ctrl+L` |
+| Undo the last operation | `⌘Z` | `Ctrl+Z` | `Ctrl+Z` |
+| Refresh | `⌘R` | `F5` | `F5` |
+| Next part of the window | `F6` | `F6` | `F6` |
+| Close | `Esc`, `⌘W` | `Esc`, `Ctrl+W` | `Esc`, `Ctrl+W` |
+
 ## Text editor
 
 | Action | macOS | Windows | Ubuntu |
