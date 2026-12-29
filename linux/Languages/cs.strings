@@ -647,6 +647,7 @@
 "The server does not answer. Check the address, the port and the network." = "Server neodpovídá. Zkontrolujte adresu, port a síť.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";
 "The system did not give permission to install the new version." = "Systém nepovolil instalaci nové verze.";
+"The system does not tell which folders of this server are links, so nothing was done." = "Systém neříká, které složky tohoto serveru jsou odkazy, proto se nic neprovedlo.";
 "The system has no codec for it: {0}." = "V systému k němu chybí kodek: {0}.";
 "The system is installing something else now. Try again in a moment." = "Systém právě instaluje něco jiného. Zkuste to za chvíli znovu.";
 "The window goes on by itself, there is nothing to click." = "Okno pokračuje samo, na nic není třeba klikat.";
@@ -676,6 +677,7 @@
 "This is not a ZIP archive." = "Toto není archiv ZIP.";
 "This is the only copy that the program knows about." = "Je to jediná kopie, o které program ví.";
 "This name is already there." = "Tento název už existuje.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, smažou se i soubory v té jiné složce.";
 "This text is not correct." = "Tento text obsahuje chybu.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";

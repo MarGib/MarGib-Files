@@ -647,6 +647,7 @@
 "The server does not answer. Check the address, the port and the network." = "De server antwoordt niet. Controleer het adres, de poort en het netwerk.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";
+"The system does not tell which folders of this server are links, so nothing was done." = "Het systeem vertelt niet welke mappen van deze server koppelingen zijn, dus er is niets gedaan.";
 "The system has no codec for it: {0}." = "Het systeem heeft er geen codec voor: {0}.";
 "The system is installing something else now. Try again in a moment." = "Het systeem installeert nu iets anders. Probeer het zo nog eens.";
 "The window goes on by itself, there is nothing to click." = "Het venster gaat vanzelf verder, u hoeft niets aan te klikken.";
@@ -676,6 +677,7 @@
 "This is not a ZIP archive." = "Dit is geen ZIP-archief.";
 "This is the only copy that the program knows about." = "Dit is de enige kopie die het programma kent.";
 "This name is already there." = "Deze naam bestaat al.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verwijderd.";
 "This text is not correct." = "Deze tekst bevat een fout.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Dit werkt alleen met bestanden op de computer. Kopieer ze eerst van de telefoon (F5).";
 "This year" = "Dit jaar";
