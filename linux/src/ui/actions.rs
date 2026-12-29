@@ -65,6 +65,11 @@ impl App {
     /// Puts a job into the queue. Problems with single files are shown together at the end.
     /// Without questions existing files are replaced through the Trash.
     pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
+        self.run_sources(sources, moves, move |sources, ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+    }
+
+    /// The same for a job of another kind.
+    pub fn run_sources(self: &Rc<Self>, sources: Vec<Source>, moves: bool, make: impl FnOnce(Vec<Source>, Ask) -> Job + 'static) {
         let app = self.clone();
         spawn(async move {
             if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
@@ -75,7 +80,7 @@ impl App {
                     return;
                 }
             }
-            app.run_job(moves, move |ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+            app.run_job(moves, move |ask| make(sources, ask));
         });
     }
 

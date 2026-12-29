@@ -40,7 +40,10 @@ impl Command {
             Some(why) => app.toast(why),
             None if self.can_run(app) => {
                 // “/” brings the selection back
-                if matches!(self.id, "copyToOther" | "moveToOther" | "pack" | "moveToTrash" | "deleteForever" | "rename" | "multiRename" | "selectAll" | "invertSelection") {
+                if matches!(
+                    self.id,
+                    "copyToOther" | "moveToOther" | "copyTo" | "pack" | "moveToTrash" | "deleteForever" | "rename" | "multiRename" | "selectAll" | "invertSelection"
+                ) {
                     app.keep_selection(app.active());
                     app.count_visit(app.active());
                 }
@@ -56,6 +59,8 @@ impl Command {
         match self.id {
             "copyToOther" => refuses(other, Wish::Write),
             "moveToOther" => refuses(own, Wish::Move).or_else(|| refuses(other, Wish::Write)),
+            // A phone keeps names and folders of its own
+            "copyTo" if app.phones.place(&app.panel(own).path()).is_some() => refuses(own, Wish::RealPath),
             "newFolder" => refuses(own, Wish::NewFolder),
             "newFile" | "edit" | "paste" | "pasteMove" => refuses(own, Wish::Write),
             "rename" | "multiRename" => refuses(own, Wish::Rename),
@@ -84,6 +89,7 @@ impl Command {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "copyImage" => "copy",
+            "copyTo" => "copyToOther",
             "selectType" => "selectPattern",
             "deselectType" => "deselectPattern",
             "restoreSelection" => "undo",
@@ -150,6 +156,7 @@ static COMMANDS: &[Command] = &[
     command("edit", |_| "Edit Text", "F4", |a| a.view_selected(true)),
     command("copyToOther", |_| "Copy to Other Panel", "F5", |a| a.transfer(false)),
     command("moveToOther", |_| "Move to Other Panel", "F6", |a| a.transfer(true)),
+    command("copyTo", |_| "Copy To…", "Shift+F5", |a| a.copy_to()).when(|a| !a.list().selected().is_empty()),
     // One name in its own window, many by one rule
     command("rename", |_| "Rename…", "F2", |a| if a.list().selected().len() > 1 { super::multirename::show(a) } else { a.rename() }),
     command("renameOnly", |_| "Rename…", "Shift+F6", |a| a.rename()),
@@ -398,7 +405,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
         "File" => {
             add(&["newTab", "newFolder", "newFile", "-", "openSelected"]);
             list.push(app.open_with_menu());
-            list.extend(menu::entries(&["quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "rename", "duplicate"]));
+            list.extend(menu::entries(&["quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "copyTo", "rename", "duplicate"]));
             list.push(tag_menu(app));
             list.push(Entry::Line);
             for (symbol, title, ids) in [
@@ -519,7 +526,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     {
         list.extend(find(id).map(|c| Entry::Renamed(c, title)));
     }
-    list.extend(menu::entries(&["cut", "copy"]));
+    list.extend(menu::entries(&["copyTo", "cut", "copy"]));
     if app.chosen_image().is_some() {
         list.extend(menu::entries(&["copyImage"]));
     }

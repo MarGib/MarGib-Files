@@ -14,6 +14,7 @@ mod compare;
 mod complete;
 mod conflicts;
 mod convert;
+mod copyto;
 mod dialogs;
 mod diff;
 mod editor;

@@ -165,15 +165,19 @@ pub fn full_path(text: &str, here: &Path) -> PathBuf {
     path.components().collect()
 }
 
-/// The text after Tab, and the folders to choose from. Reads the disk.
-pub fn complete(text: &str, here: &Path, cancel: &Cancel) -> Result<(String, Vec<String>)> {
-    let (above, typed) = text.split_at(text.rfind('/').map_or(0, |at| at + 1));
+/// The part of a path that Tab does not change.
+pub fn folder_part(text: &str) -> &str {
+    &text[..text.rfind('/').map_or(0, |at| at + 1)]
+}
+
+/// The text after Tab, and the folders to choose from. `folder` is what its first part leads to. Reads the disk.
+pub fn complete(text: &str, folder: &Path, cancel: &Cancel) -> Result<(String, Vec<String>)> {
+    let (above, typed) = text.split_at(folder_part(text).len());
     if above.is_empty() && typed == "~" {
         return Ok(("~/".into(), Vec::new()));
     }
-    let folder = full_path(above, here);
     let mut names = Vec::new();
-    for entry in entries(&mut open_dir(&folder)?) {
+    for entry in entries(&mut open_dir(folder)?) {
         cancel.check()?;
         let (name, kind) = entry?;
         let Ok(name) = name.into_string() else { continue };

@@ -482,7 +482,7 @@ impl App {
             }
         });
         let app = self.clone();
-        super::complete::attach(&panel.path_field, true, move || app.panel(side).path());
+        super::complete::attach(&panel.path_field, true, move |text| margib_core::places::full_path(text, &app.panel(side).path()));
         let keys = gtk::EventControllerKey::new();
         let app = self.clone();
         keys.connect_key_pressed(move |_, key, _, _| {

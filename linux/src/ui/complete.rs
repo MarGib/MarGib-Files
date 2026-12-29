@@ -28,12 +28,12 @@ struct Completer {
     is_filling: Cell<bool>,
     /// The text for which there is nothing more to complete
     done: RefCell<String>,
-    here: Box<dyn Fn() -> PathBuf>,
+    resolve: Box<dyn Fn(&str) -> PathBuf>,
 }
 
-/// Lets Tab complete paths in the field. `here` is where a path begins that has no slash in front.
+/// Lets Tab complete paths in the field. `resolve` gives the path of a text.
 /// With `any` everything that is typed is a path, otherwise only what looks like one.
-pub fn attach(field: &gtk::Entry, any: bool, here: impl Fn() -> PathBuf + 'static) {
+pub fn attach(field: &gtk::Entry, any: bool, resolve: impl Fn(&str) -> PathBuf + 'static) {
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::Browse).css_classes(["files"]).build();
     let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).propagate_natural_width(true).child(&list).build();
     let popover = new_popover(gtk::PositionType::Bottom);
@@ -53,7 +53,7 @@ pub fn attach(field: &gtk::Entry, any: bool, here: impl Fn() -> PathBuf + 'stati
         reading: Default::default(),
         is_filling: Default::default(),
         done: RefCell::new(field.text().into()),
-        here: Box::new(here),
+        resolve: Box::new(resolve),
     });
     let keys = super::keys::first({
         let own = Rc::downgrade(&own);
@@ -166,8 +166,8 @@ impl Completer {
             }
         });
         spawn(async move {
-            let (typed, here, asked) = (text.clone(), (own.here)(), cancel.clone());
-            let found = blocking(move || places::complete(&typed, &here, &asked)).await;
+            let (typed, folder, asked) = (text.clone(), (own.resolve)(places::folder_part(&text)), cancel.clone());
+            let found = blocking(move || places::complete(&typed, &folder, &asked)).await;
             if cancel.is_set() {
                 return;
             }

@@ -317,7 +317,7 @@ impl Window {
             }
         });
         let here = app.clone();
-        complete::attach(&window.field, false, move || here.panel(side).path());
+        complete::attach(&window.field, false, move |text| places::full_path(text, &here.panel(side).path()));
         // A click next to it closes it, and one in the field begins a search
         let click = gtk::GestureClick::new();
         let (own, inside) = (Rc::downgrade(&window), card.downgrade());

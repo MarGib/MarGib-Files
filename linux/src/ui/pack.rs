@@ -29,7 +29,7 @@ fn about(format: Format) -> &'static str {
 }
 
 /// One of several, side by side.
-fn segments(title: &str, names: &[&str], chosen: usize) -> (gtk::Box, Vec<gtk::ToggleButton>) {
+pub fn segments(title: &str, names: &[&str], chosen: usize) -> (gtk::Box, Vec<gtk::ToggleButton>) {
     let line = gtk::Box::builder().css_classes(["segments"]).homogeneous(true).hexpand(true).accessible_role(gtk::AccessibleRole::Group).build();
     line.update_property(&[gtk::accessible::Property::Label(title)]);
     let buttons: Vec<_> = names.iter().map(|name| gtk::ToggleButton::builder().label(*name).css_classes(["segment"]).build()).collect();

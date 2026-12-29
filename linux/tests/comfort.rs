@@ -216,13 +216,13 @@ fn files_of_the_program() {
     assert!(fs::read(store::config_path("bookmarks.ini")).unwrap().starts_with(&before), "older versions still read them");
 
     // Paths
-    let complete = |text: &str| places::complete(text, &base, &Cancel::default()).unwrap();
+    let complete = |text: &str| places::complete(text, &places::full_path(places::folder_part(text), &base), &Cancel::default()).unwrap();
     fs::write(base.join("Zdjęcia/Ślady.txt"), "").unwrap();
     std::os::unix::fs::symlink(&b, base.join("Zdjęcia/Śl")).unwrap();
     assert_eq!(complete("zdj"), ("Zdjęcia/".into(), vec!["Zdjęcia".into()]));
     assert_eq!(complete("~/Zdjęcia/ś"), ("~/Zdjęcia/Śl".into(), vec!["Śl".into(), "Ślub".into()]));
     assert_eq!(complete("~").0, "~/");
-    assert!(places::complete("none/x", &base, &Cancel::default()).is_err());
+    assert!(places::complete("none/x", &base.join("none"), &Cancel::default()).is_err());
     assert_eq!(places::full_path("~/a/", &a), base.join("a"));
     assert_eq!(places::full_path("./x/", Path::new("/y")).to_str(), Some("/y/x"));
 
