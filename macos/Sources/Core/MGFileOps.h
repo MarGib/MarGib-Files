@@ -12,6 +12,11 @@ NSError *MGPosixError(int code, NSString *path);
 /// Both paths lead to the same file on disk, however they are spelled.
 + (BOOL)isSameFile:(NSString *)a as:(NSString *)b;
 /// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
+/// Whether two folders are one, however they are reached: over a link, over another connection, or as a disk of this Mac. Numbers of
+/// files and paths cannot tell that. A new empty folder is made in one of them, and taken away through the other one, where that
+/// works only when it is the same. A connection that breaks meanwhile leaves an empty folder behind, never a file with another name.
+typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
++ (MGTwins)make:(BOOL (^)(NSString *name))make takeOther:(BOOL (^)(NSString *name))other take:(BOOL (^)(NSString *name))take;
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
