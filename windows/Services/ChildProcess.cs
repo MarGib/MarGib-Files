@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 
 namespace MarGibFiles.Services;
 
@@ -22,17 +23,32 @@ internal sealed class ChildProcess : IDisposable
 
     public ChildProcess(string program, IEnumerable<string> arguments, string folder, IDictionary<string, string> environment)
     {
-        var stdin = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable, 1 << 18);
+        // A pipe that the program can read without waiting for it. Only pipes with a name can do that, and one that is
+        // opened by .NET belongs to the threads of this program
+        string name = "MarGibFiles-" + Guid.NewGuid().ToString("N");
+        var stdin = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte, PipeOptions.None, 0, 1 << 18);
+        var inherited = new SecurityAttributes { Size = Marshal.SizeOf<SecurityAttributes>(), IsInherited = 1 };
+        var read = CreateFileW(@"\\.\pipe\" + name, 0x80000000, 0, ref inherited, 3, 0x40100000, IntPtr.Zero); // reading, overlapped, and without lending the rights of the user
         var stdout = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, 1 << 18);
         var stderr = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, 1 << 12);
-        var pipes = new[] { stdin, stdout, stderr };
-        try { (_process, _job) = Start(program, string.Join(" ", arguments.Select(Quote)), folder, environment, pipes.Select(p => p.ClientSafePipeHandle.DangerousGetHandle()).ToArray()); }
+        try
+        {
+            Check(!read.IsInvalid);
+            stdin.WaitForConnection();
+            var handles = new SafeHandle[] { read, stdout.ClientSafePipeHandle, stderr.ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
+            (_process, _job) = Start(program, string.Join(" ", arguments.Select(Quote)), folder, environment, handles);
+        }
         catch
         {
-            foreach (var pipe in pipes) pipe.Dispose();
+            foreach (var pipe in new Stream[] { stdin, stdout, stderr }) pipe.Dispose();
             throw;
         }
-        finally { foreach (var pipe in pipes) pipe.DisposeLocalCopyOfClientHandle(); }
+        finally
+        {
+            read.Dispose();
+            stdout.DisposeLocalCopyOfClientHandle();
+            stderr.DisposeLocalCopyOfClientHandle();
+        }
         (Input, Output) = (stdin, stdout);
         _listener = new Thread(() =>
         {
@@ -150,6 +166,11 @@ internal sealed class ChildProcess : IDisposable
         public UIntPtr ProcessMemory, JobMemory, PeakProcess, PeakJob;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SecurityAttributes { public int Size; public IntPtr Descriptor; public int IsInherited; }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern SafeFileHandle CreateFileW(string name, uint access, uint sharing, ref SecurityAttributes security, uint making, uint flags, IntPtr template);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CreateProcessW(string program, StringBuilder command, IntPtr processSecurity, IntPtr threadSecurity, [MarshalAs(UnmanagedType.Bool)] bool inherits,

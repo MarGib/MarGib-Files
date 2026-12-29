@@ -56,6 +56,9 @@ public static class Ssh
         environment["SSH_ASKPASS_REQUIRE"] = "force";
         environment["DISPLAY"] = ":0"; // an older ssh does not know the line above
         environment[PipeVariable] = name;
+        // The way in which the programs of this ssh tell each other what they hand over: the first pipe can be read without
+        // waiting, the other two cannot. Without it ssh takes 2 KB at a time, and sending is several times slower
+        environment["c28fc6f98a2c44abbbd89d6a3037d0d9_POSIX_FD_STATE"] = Convert.ToBase64String(new byte[] { 0, 0, 0, 0, 2, 3, 3, 0 });
 
         var process = new ChildProcess(ssh, arguments, helper.Folder, environment);
         using var stop = ended.Token.Register(process.Dispose);
