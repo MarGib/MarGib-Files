@@ -259,6 +259,7 @@ static void TakeScreenshots(void) {
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[phone];
     NSArray<MGJob *> *copies = ShowTransfers();
     for (MGJob *job in copies) { job.symbol = @"iphone"; job.moves = NO; }
+    ((NSTextField *)Find(app.queue, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue hasPrefix:@"Move: "]; })).stringValue = @"Copy: Photos → Backup";
     copies[0].problem = MGPhoneMessage(MGPhoneAway);
     Wait(0.4);
     Shot(@"08-phone-away");
@@ -267,6 +268,17 @@ static void TakeScreenshots(void) {
     ShowRoom(300LL << 30);
     ShotOf(PhoneWindow(), @"07-phone");
     [PhoneWindow() performClose:nil];
+    // The same phone in a panel
+    MGPhoneSpace *space = [[MGPhoneSpace alloc] initWithSource:phone];
+    [MGSpaces add:space];
+    NSString *folder = app.left.path;
+    [app.left go:P(space.key, @"DCIM/Camera")];
+    UNTIL(app.left.items.count > 1000);
+    [app.left focusList];
+    Wait(0.5);
+    Shot(@"27-phone-panel");
+    [app.left go:folder];
+    Wait(0.3);
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[];
 
     [app.left go:P(left, @"Trip")];
