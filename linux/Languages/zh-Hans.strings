@@ -1280,6 +1280,7 @@
 "The server has changes that you do not have yet. Pull them first." = "服务器上有您尚未获得的更改。请先拉取。";
 "The server has not been checked yet" = "尚未检查服务器";
 "The server has these commits already, so they are not changed any more. Use Merge." = "服务器上已有这些提交，因此不再更改。请使用合并。";
+"The server refused. You probably have no permission to change files there." = "服务器拒绝了。您可能没有权限更改那里的文件。";
 "The server was checked." = "已检查服务器。";
 "The star adds a place or takes it away, up to six." = "星标可添加或移除位置，最多六个。";
 "The system could not install the new version." = "系统无法安装新版本。";

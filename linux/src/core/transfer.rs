@@ -410,7 +410,7 @@ impl Run<'_> {
             match result {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
-                    self.errors.push(with_path(&task.from, e));
+                    self.errors.push(with_path(&task.from, connection::reason(&task.to, e)));
                     self.lost += (before + task.size - self.done).clamp(0, task.size);
                 }
                 Ok(()) => self.files_done += !task.is_folder() as usize,
@@ -741,7 +741,7 @@ impl Run<'_> {
             let mut was_asked = false;
             let deleted = self.keep(from, || if std::mem::replace(&mut was_asked, true) && !links::is_there(from)? { Ok(()) } else { files::delete(from, &Cancel::default()) });
             if let Err(e) = deleted {
-                self.errors.push(with_path(from, e));
+                self.errors.push(with_path(from, connection::reason(from, e)));
             }
         }
     }

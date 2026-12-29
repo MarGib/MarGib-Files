@@ -14,7 +14,7 @@ use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use margib_core::transfer::{Ask, Choice, Conflict, Job, Refusal, Source};
-use margib_core::{Cancel, files, links, sites, sizes, store, trash};
+use margib_core::{Cancel, connection, files, links, sites, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
@@ -307,7 +307,13 @@ impl App {
                 return dialogs::info(&app.window, title, &refusal.why);
             }
             let new = path.clone();
-            match app.work_at(&folder, move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
+            match app
+                .work_at(&folder, move || {
+                    let result = if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) };
+                    result.map_err(|e| connection::reason(&new, e))
+                })
+                .await
+            {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
@@ -357,7 +363,7 @@ impl App {
                 return dialogs::info(&app.window, t("Rename"), &refusal.why);
             }
             let (own, new) = (path.clone(), to.clone());
-            match app.work_at(&folder, move || files::rename(&own, &new)).await {
+            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e))).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -638,7 +644,7 @@ pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<St
         sizes::forget(&path);
         sizes::forget_in(&path);
         if let Err(e) = result {
-            errors.push(margib_core::folder::with_path(&path, e));
+            errors.push(margib_core::folder::with_path(&path, connection::reason(&path, e)));
         }
     }
     (history::record(title, steps), errors)

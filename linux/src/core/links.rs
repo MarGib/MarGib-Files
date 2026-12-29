@@ -16,7 +16,12 @@ const ASKED: &str = "standard::name,standard::type,standard::is-symlink,standard
 const NOTHING: Option<&gio::Cancellable> = None;
 
 fn error(e: glib::Error) -> Error {
-    Error::Text(e.message().into())
+    if e.matches(gio::IOErrorEnum::PermissionDenied) { Errno::ACCESS.into() } else { Error::Text(e.message().into()) }
+}
+
+/// The same for a change of a file. FTP servers give no reason, and the words for that tell nothing.
+fn refusal(file: &gio::File, e: glib::Error) -> Error {
+    if e.matches(gio::IOErrorEnum::Failed) && file.uri().starts_with("ftp") { Errno::IO.into() } else { error(e) }
 }
 
 /// The file as the service for servers knows it. Nothing on a disk, and on a phone, which has no links.
@@ -130,7 +135,7 @@ pub fn rename(from: &Path, to: &Path, replace: bool) -> Result<()> {
     let (Some(from), Some(to)) = (on_server(from)?, on_server(to)?) else { return Err(Errno::XDEV.into()) };
     let how = gio::FileCopyFlags::NOFOLLOW_SYMLINKS | gio::FileCopyFlags::NO_FALLBACK_FOR_MOVE;
     let how = if replace { how | gio::FileCopyFlags::OVERWRITE } else { how };
-    from.move_(&to, how, NOTHING, None).map_err(error)
+    from.move_(&to, how, NOTHING, None).map_err(|e| refusal(&from, e))
 }
 
 /// Whether the server of a path may show a link as if it were a folder, but at least deletes nothing more than the link.
@@ -181,7 +186,7 @@ fn delete_file(file: &gio::File, info: &gio::FileInfo, above: &mut Vec<u64>, can
     // A folder that is inside itself is a link as well
     let is_round = number(info) != 0 && above.contains(&number(info));
     if first.is_ok() || is_link(info) || is_round || info.file_type() != gio::FileType::Directory {
-        return first.map_err(error);
+        return first.map_err(|e| refusal(file, e));
     }
     let list: std::result::Result<Vec<_>, _> = file.enumerate_children(ASKED, OWN, NOTHING).map_err(error)?.collect();
     above.push(number(info));
@@ -189,7 +194,7 @@ fn delete_file(file: &gio::File, info: &gio::FileInfo, above: &mut Vec<u64>, can
         delete_file(&file.child(info.name()), &info, above, cancel)?;
     }
     above.pop();
-    file.delete(NOTHING).map_err(error)
+    file.delete(NOTHING).map_err(|e| refusal(file, e))
 }
 
 #[cfg(test)]

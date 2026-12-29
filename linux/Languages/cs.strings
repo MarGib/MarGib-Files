@@ -1280,6 +1280,7 @@
 "The server has changes that you do not have yet. Pull them first." = "Na serveru jsou změny, které ještě nemáte. Nejdříve je stáhněte.";
 "The server has not been checked yet" = "Server ještě nebyl zkontrolován";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Server už tyto commity má, proto se nemění. Použijte Sloučit.";
+"The server refused. You probably have no permission to change files there." = "Server to odmítl. Pravděpodobně tam nemáte právo měnit soubory.";
 "The server was checked." = "Server byl zkontrolován.";
 "The star adds a place or takes it away, up to six." = "Hvězdička místo přidá nebo odebere, nejvýše šest.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";

@@ -1280,6 +1280,7 @@
 "The server has changes that you do not have yet. Pull them first." = "The server has changes that you do not have yet. Pull them first.";
 "The server has not been checked yet" = "The server has not been checked yet";
 "The server has these commits already, so they are not changed any more. Use Merge." = "The server has these commits already, so they are not changed any more. Use Merge.";
+"The server refused. You probably have no permission to change files there." = "The server refused. You probably have no permission to change files there.";
 "The server was checked." = "The server was checked.";
 "The star adds a place or takes it away, up to six." = "The star adds a place or takes it away, up to six.";
 "The system could not install the new version." = "The system could not install the new version.";

@@ -1280,6 +1280,7 @@
 "The server has changes that you do not have yet. Pull them first." = "Na serwerze są zmiany, których jeszcze nie masz. Najpierw je pobierz.";
 "The server has not been checked yet" = "Serwer nie był jeszcze sprawdzany";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Te zatwierdzenia są już na serwerze, więc się ich nie zmienia. Użyj Połącz.";
+"The server refused. You probably have no permission to change files there." = "Serwer odmówił. Prawdopodobnie nie masz tam prawa zapisu.";
 "The server was checked." = "Serwer został sprawdzony.";
 "The star adds a place or takes it away, up to six." = "Gwiazdka dodaje miejsce albo je usuwa, najwyżej sześć.";
 "The system could not install the new version." = "Systemowi nie udało się zainstalować nowej wersji.";

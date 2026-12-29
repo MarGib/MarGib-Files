@@ -1280,6 +1280,7 @@
 "The server has changes that you do not have yet. Pull them first." = "サーバーにまだ取り込んでいない変更があります。先にプルしてください。";
 "The server has not been checked yet" = "サーバーはまだ確認していません";
 "The server has these commits already, so they are not changed any more. Use Merge." = "これらのコミットはすでにサーバーにあるため、変更されません。マージを使ってください。";
+"The server refused. You probably have no permission to change files there." = "サーバーに拒否されました。その場所のファイルを変更する権限がない可能性があります。";
 "The server was checked." = "サーバーを確認しました。";
 "The star adds a place or takes it away, up to six." = "星印で追加または解除します（6 か所まで）。";
 "The system could not install the new version." = "新しいバージョンをインストールできませんでした。";
