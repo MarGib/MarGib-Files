@@ -272,6 +272,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
@@ -295,13 +296,16 @@
                             </Grid>
                         </DockPanel>
 
-                        <c:FileListView x:Name="GridLeft" Grid.Row="2" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
+                        <!-- Only above all photos and films of a phone -->
+                        <WrapPanel x:Name="LeftMediaBar" Grid.Row="2" Margin="2,2,0,0" Visibility="Collapsed" />
+
+                        <c:FileListView x:Name="GridLeft" Grid.Row="3" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
                                         Drop="GridLeft_Drop" DragOver="Grid_DragOver" GotFocus="GridLeft_GotFocus"
                                         SelectionChanged="GridLeft_SelectionChanged" SortRequested="GridLeft_SortRequested"
                                         ItemActivated="GridLeft_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized" />
 
                         <!-- Footer -->
-                        <DockPanel Grid.Row="3" Margin="4,5,4,0">
+                        <DockPanel Grid.Row="4" Margin="4,5,4,0">
                             <TextBlock x:Name="TxtLeftFree" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
                             <TextBlock x:Name="TxtLeftStatus" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
@@ -314,6 +318,7 @@
                 <Border x:Name="RightPanelBorder" Grid.Column="4" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1.2" MouseDown="RightPanel_MouseDown">
                     <Grid>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -339,13 +344,16 @@
                             </Grid>
                         </DockPanel>
 
-                        <c:FileListView x:Name="GridRight" Grid.Row="2" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
+                        <!-- Only above all photos and films of a phone -->
+                        <WrapPanel x:Name="RightMediaBar" Grid.Row="2" Margin="2,2,0,0" Visibility="Collapsed" />
+
+                        <c:FileListView x:Name="GridRight" Grid.Row="3" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
                                         Drop="GridRight_Drop" DragOver="Grid_DragOver" GotFocus="GridRight_GotFocus"
                                         SelectionChanged="GridRight_SelectionChanged" SortRequested="GridRight_SortRequested"
                                         ItemActivated="GridRight_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized" />
 
                         <!-- Footer -->
-                        <DockPanel Grid.Row="3" Margin="4,5,4,0">
+                        <DockPanel Grid.Row="4" Margin="4,5,4,0">
                             <TextBlock x:Name="TxtRightFree" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
                             <TextBlock x:Name="TxtRightStatus" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>

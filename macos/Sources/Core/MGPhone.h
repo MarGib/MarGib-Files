@@ -13,4 +13,10 @@
 /// A phone came or went.
 @property (copy) void (^changed)(MGPhone *arrived);
 - (void)start;
+/// Also one that is not here now: unfinished work waits for it.
+- (MGPhone *)phone:(NSString *)identity name:(NSString *)name;
 @end
+
+typedef NS_ENUM(NSInteger, MGCableMaker) { MGCableNothing, MGCableApple, MGCableOther };
+/// A phone that is on the cable and perhaps shares nothing. Only a guess from the number of its maker. Asks the system; not for the main thread.
+MGCableMaker MGPhoneOnCable(void);

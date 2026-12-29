@@ -2,6 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import "MGDirectory.h"
 #import "MGRemote.h"
+#import "MGSpace.h"
 #import "MGTools.h"
 
 @class MGPanel;
@@ -9,7 +10,7 @@
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
 
-/// Where a panel can be: a local folder, a folder on a server, or a list of found files.
+/// Where a panel can be: a local folder, a folder on a server or on a phone, or a list of found files.
 @interface MGPlace : NSObject
 @property (copy) NSString *path;
 @property MGSite *site;
@@ -20,6 +21,10 @@ NSString *MGDisplayName(NSString *path);
 @property (copy) NSString *cursor;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
+/// What the path leads into when it is not on a disk, such as a phone.
+@property (readonly) id<MGSpace> space;
+/// The list holds files of many folders.
+@property (readonly) BOOL isSpread;
 @end
 
 @protocol MGPanelOwner <NSObject>
@@ -32,12 +37,15 @@ NSString *MGDisplayName(NSString *path);
 - (void)panelWantsOppositeFolder:(MGPanel *)panel;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
 @end
 
 @interface MGPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>
 /// `name` is read aloud by VoiceOver, `key` identifies the saved column layout.
 - (instancetype)initWithOwner:(id<MGPanelOwner>)owner name:(NSString *)name key:(NSString *)key tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
 
+/// The list of disks below its button.
+- (void)showDisks;
 @property (readonly) MGPlace *place;
 @property (readonly) NSString *path;
 @property (readonly) NSArray<MGItem *> *items;         // as shown, with the filter applied
@@ -70,6 +78,11 @@ NSString *MGDisplayName(NSString *path);
 
 - (void)newTab:(NSString *)path;
 - (void)closeTab;
+- (void)closeTab:(NSInteger)index;
+- (void)closeTabsExcept:(NSInteger)index;
+/// The one that was closed last, where it was.
+- (void)reopenTab;
+@property (readonly) BOOL canReopenTab;
 - (void)nextTab:(NSInteger)step;
 @property (readonly) NSInteger tabCount, selectedTab;
 /// Folders of all tabs, for restoring the session.

@@ -51,7 +51,7 @@ The app looks for a new version when it starts and then every few hours. When th
 - If the new version does not start, the previous one comes back.
 - To look right away, choose **Check for Updates…** in the **MarGib Files** or **Help** menu. To switch the checking off, clear **Look for new versions by itself** in the settings.
 
-**After every update macOS asks for access to your folders again.** It connects the permission with the signature of the app, and without a paid Apple signature that changes with each version. Click **Allow** once more.
+**From version 3.2.3 on, an update keeps the access to your folders.** After an update from an older version macOS asks about them once more: click **Allow**.
 
 You can also update by hand: quit the app, download the new disk image, drag the app to Applications and choose **Replace**.
 

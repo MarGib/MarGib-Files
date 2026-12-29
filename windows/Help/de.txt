@@ -63,6 +63,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^nextTab: | Zeigt den nächsten Tab.
 ^previousTab: | Zeigt den vorigen Tab.
 ^closeTab: | Schließt den Tab.
+^reopenTab: | Holt den zuletzt geschlossenen Tab mit seinem Ordner zurück.
 ^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
 ^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
 ^revealInFinder: | Zeigt die Datei im Explorer.
@@ -72,7 +73,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 **Einfach lostippen.** Die Liste wird mit jedem Buchstaben kürzer, `Esc` bringt sie zurück. Der Filter versteht auch Muster: `*.jpg`, `>10MB`, `<50KB`. In den Einstellungen kannst du wählen, dass Tippen stattdessen zu einem Namen springt.
 | `Ctrl`-Klick | Nimmt eine Datei hinzu oder heraus.
 | `Shift`-Klick, `Shift+↑` `Shift+↓` | Wählt einen Bereich aus.
-| {mark} | Markiert die Datei und geht eine Zeile nach unten.
+| {mark} `Shift+Leertaste` | Markiert die Datei und geht eine Zeile nach unten.
 | `+` `−` `*` | Nach Muster auswählen, nach Muster abwählen, umkehren.
 ^focusFilter: | Setzt den Cursor in den Filter.
 ^selectAll: | Wählt alles aus.
@@ -160,15 +161,19 @@ Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert s
 
 == Fotos und Cloud
 # phone Fotos vom Telefon
-1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
-2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
-3. Wähle den Ordner und, wenn du möchtest, [A folder for every month].
-4. Klicke auf [Copy].
-^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
-- Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
-- Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
-- Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
-- Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
+1. Verbinde das Telefon mit einem Kabel. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Dateiübertragung“ wählen.
+2. Wähle [Photos from a Phone…]. Das Fenster sagt, was noch fehlt, und geht von selbst weiter.
+3. Wähle Ordner, Zeitraum, [Photos only] oder [Films only] und den Platz für die Kopien. [All files] zeigt eine Tabelle, in der du einzelne Dateien wählen kannst.
+4. Klicke auf [Copy and verify]. Die Fenster funktionieren währenddessen wie immer, und dieses Fenster darf ausgeblendet werden.
+^photosFromPhone: | Kopiert Fotos und Filme von Telefon, Kamera oder Speicherkarte.
+- Jede Kopie wird noch einmal vom Datenträger gelesen und mit dem verglichen, was das Telefon gesendet hat. Was schon im Ordner ist, wird nicht noch einmal kopiert.
+- Löst sich das Kabel oder schließt du das Programm oder den Computer, geht das Kopieren später mitten in derselben Datei weiter.
+- Reicht der Platz nicht, schlägt das Fenster einen anderen Datenträger vor oder einen Teil jetzt und den Rest später.
+@changes - Um das Telefon freizugeben, wähle am Ende [Delete files with a verified copy from the phone]. Das Programm fragt noch einmal. Das lässt sich nicht rückgängig machen.
+@changes - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, `F6` löscht dort nach geprüfter Kopie und deiner Zustimmung auch, und die `Leertaste` zeigt eine Vorschau. [All photos and films] ist eine Liste mit den größten oben.
+@copies - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, und die `Leertaste` zeigt eine Vorschau. Dort wird nichts gelöscht oder geändert. [All photos and films] ist eine Liste mit den größten oben.
+@changes - `F5` und `F6` bringen Dateien auch auf ein Android-Telefon, und `F2`, `F4`, `F7` und `F8` funktionieren dort ebenfalls. Jede gesendete Datei wird zurückgelesen und verglichen. Eine ersetzte Datei bleibt 30 Tage auf dem Computer. Was `F8` auf dem Telefon löscht, kommt nicht zurück; deshalb zeigt das Programm zuerst, welche Dateien eine geprüfte Kopie haben.
+- Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“. Löschen lassen sich Dateien eines iPhones nur auf dem iPhone.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud Dateien in der Cloud
@@ -270,7 +275,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und von Windows selbst sind nur für Administratoren offen.
 **Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `Fn`. Auf vielen Laptops schaltet `Fn+Esc` die Tasten dauerhaft um.
 **Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
-**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
+**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur. Ein Telefon, das der Explorer unter „Verbunden“ zeigt, ist vielleicht nur über WLAN da.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.

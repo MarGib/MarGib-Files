@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using MarGibFiles.Models;
+using MarGibFiles.Phone;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
@@ -62,6 +63,11 @@ public partial class MainWindow
 
     private void BtnQuickLook_Click(object sender, RoutedEventArgs e)
     {
+        if (ActiveTab.Place is { } place)
+        {
+            if (ActiveGrid.SelectedItem is { IsParentEntry: false } there) _ = LookIntoPlaceAsync(place, there);
+            return;
+        }
         if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
         if (ActiveGrid.SelectedItem is { IsParentEntry: false } item) QuickLookService.Show(this, item.FullPath);
     }
@@ -98,6 +104,7 @@ public partial class MainWindow
     {
         if (ActiveTab.IsRemote) return;
         string folder = ActiveTab.Path, file = Path.Combine(folder, "checksums.sha256");
+        if (File.Exists(file)) file = TransferService.FreeName(file); // an old list tells what has changed since then
         await WorkAsync(T("Checksums"), T("Calculating…"), async () => T("{0}, files: {1}", Path.GetFileName(file), await ProToolsService.CreateSha256ManifestAsync(folder, file)));
     }
 
@@ -361,14 +368,34 @@ public partial class MainWindow
         ToastBorder.Visibility = Visibility.Collapsed;
     }
 
-    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e) => await ImportPhotosAsync(null);
+    private void BtnPhotoImport_Click(object sender, RoutedEventArgs e) => ImportPhotos(null);
 
-    private async Task ImportPhotosAsync(string? device)
+    private Controls.PhoneWindow? _phoneWindow;
+
+    /// <summary>The place in the active panel cannot do this, and has said why.</summary>
+    private bool IsRefused(PlaceAction action)
     {
-        bool isLeft = ActiveTab.IsRemote ? !_leftActive : _leftActive;
-        if (Tab(isLeft).IsRemote) { ShowToast(T("This works on local folders only.")); return; }
-        PhotoImportService.ShowImportDialog(this, Tab(isLeft).Path, device);
-        await RefreshPanelAsync(isLeft, focusGrid: true);
+        if (ActiveTab.Place?.WhyNot(action) is not { } why) return false;
+        ShowToast(why);
+        return true;
+    }
+
+    /// <summary>After F6 the files are still on the phone. Only now, with verified copies, the question about deleting them comes.</summary>
+    private void OnPhoneTaskEnded(PhoneTask task)
+    {
+        bool isGood = task.End == PhoneEnd.Done && task.Journal.Entries.All(e => e.State == PhoneCopyState.Copied);
+        if (isGood && !task.IsMove) { PhoneTasks.All.Remove(task); RemoveJobLater(task.Row); return; }
+        ImportPhotos(null);
+        _phoneWindow!.ShowTask(task, asksToDelete: task.IsMove && task.End == PhoneEnd.Done);
+    }
+
+    /// <summary>The panels work as usual while the window is open, and while photos are copied.</summary>
+    private void ImportPhotos(string? device)
+    {
+        if (_phoneWindow != null) { _phoneWindow.Activate(); return; }
+        _phoneWindow = new Controls.PhoneWindow(this, device) { ShowFolder = async folder => await NavigateAsync(_leftActive, folder) };
+        _phoneWindow.Closed += (_, _) => _phoneWindow = null;
+        _phoneWindow.Show();
     }
 
     // ── Command line, terminal, own commands ──

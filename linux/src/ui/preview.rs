@@ -7,7 +7,7 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::documents::Rtf;
 use margib_core::folder::kind_of;
-use margib_core::names::{date_text, size_text};
+use margib_core::names::{date_text, readable, size_text};
 use margib_core::text::t;
 use margib_core::textfile;
 use margib_core::theme::Kind;
@@ -66,14 +66,15 @@ impl App {
             return;
         }
         let folder = self.list().folder();
-        let Some(item) = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent) else {
+        let Some(n) = self.list().current().filter(|i| !folder.items[*i as usize].is_parent) else {
             preview.title.set_text("");
             preview.about.set_text("");
             return preview.show(None, t("Nothing selected"));
         };
+        let item = &folder.items[n as usize];
         let path = folder.path_of(item);
         preview.title.set_text(&path.file_name().unwrap_or_default().to_string_lossy());
-        preview.about.set_text(&format!("{} • {}\n{}", size_text(item.size().max(0)), date_text(item.modified), path.display()));
+        preview.about.set_text(&format!("{} • {}\n{}", size_text(item.size().max(0)), date_text(item.modified), readable(&path)));
         let is_folder = item.is_folder;
         let app = self.clone();
         spawn(async move {
@@ -81,9 +82,18 @@ impl App {
             if app.preview.load.get() != load {
                 return;
             }
-            let (picture, text) = if is_folder { (None, None) } else { read(&path).await };
+            let (picture, text) = if is_folder {
+                (None, None)
+            } else {
+                match app.local_file(&folder, n, false).await {
+                    Some(path) => read(&path).await,
+                    None => (None, None),
+                }
+            };
             if app.preview.load.get() == load {
                 let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
+                // Lines of a file stay as they are
+                app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });
                 app.preview.show(picture.as_ref(), text);
             }

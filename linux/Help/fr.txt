@@ -62,7 +62,9 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^newTab: | Un autre dossier dans le même panneau.
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
-^closeTab: | Ferme l’onglet.
+^closeTab: | Ferme l’onglet. La ✕ de l’onglet et le bouton central de la souris font de même.
+^closeOtherTabs: | Ne laisse ouvert que cet onglet.
+^reopenTab: | Rouvre le dernier onglet fermé.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^revealInFinder: | Montre le fichier dans Fichiers, le gestionnaire de fichiers d’Ubuntu.
@@ -158,14 +160,19 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 
 == Photos et cloud
 # phone Photos d’un téléphone
-1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
-2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
+1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de fichiers ».
+2. Choisissez [Photos from a Phone…] ou cliquez sur « Import photo » dans la barre latérale.
+3. Choisissez ce qu’il faut copier, le dossier de destination et [Folder layout].
+4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
+- Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
+- Il en va de même pour le disque des copies : rebranchez-le et la copie reprend d’elle-même. Après une coupure de courant, l’application reprend à son prochain démarrage et relit tout ce qu’elle avait déjà copié.
+- Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
+- Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
+@deletes - Après la copie, vous décidez du sort des fichiers du téléphone. [Keep on the phone] est toujours choisi au départ. [Delete files with a verified copy from the phone] montre le nombre de fichiers et demande encore une fois. Les fichiers supprimés ne vont pas dans la corbeille du téléphone.
+@deletes - `F6` copie les fichiers du téléphone, vérifie les copies et demande seulement ensuite s’il faut les supprimer. Cela marche avec les téléphones Android réglés sur « Transfert de fichiers », et seulement si la copie est sur un disque de cet ordinateur, pas sur un serveur ni dans un dossier cloud.
 - Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
@@ -268,7 +275,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et du système ne sont ouverts qu’à l’administrateur.
 **Les touches F changent le volume ou la luminosité.** Maintenez `Fn`. Sur beaucoup de portables, `Fn+Esc` bascule ces touches durablement.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la Corbeille.
-**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
+**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Ajoutez les codecs avec la commande que montre le lecteur, ou utilisez son bouton qui ouvre le film dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.
