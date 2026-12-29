@@ -167,6 +167,8 @@
 "differs inside: {0}" = "innen verschieden: {0}";
 "Dimensions" = "Abmessungen";
 "Direction" = "Richtung";
+"Discard Changes" = "Änderungen verwerfen";
+"Discard Changes?" = "Änderungen verwerfen?";
 "Disconnect" = "Trennen";
 "Disconnected" = "Getrennt";
 "Disk of the Left Panel…" = "Laufwerk im linken Fenster…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Der Server fragt nach einem Passwort oder einem Code.";
 "The server did not accept the user or the password." = "Der Server hat den Benutzer oder das Passwort nicht akzeptiert.";
 "The server does not answer. Check the address, the port and the network." = "Der Server antwortet nicht. Prüfen Sie Adresse, Port und Netzwerk.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Der Server bietet keine Verschlüsselung an. Es wurde kein Passwort gesendet. Wenn du dich ohne Verschlüsselung verbinden willst, wähle FTP statt FTPS.";
 "The system could not install the new version." = "Das System konnte die neue Version nicht installieren.";
 "The system did not give permission to install the new version." = "Das System hat die Installation der neuen Version nicht erlaubt.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Das System sagt nicht, welche Ordner dieses Servers Verknüpfungen sind. Deshalb wurde nichts getan.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Du hast jetzt eine Kopie.";
 "You have the newest version, {0}." = "Du hast die neueste Version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Du hast Version {0}. Ordner, Tabs, Design und Einstellungen bleiben.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Deine Änderungen an „{0}“ werden von diesem Computer gelöscht. Die Datei auf dem Server bleibt, wie sie ist.";
 "Your version stayed on the computer: {0}" = "Deine Version ist auf dem Computer geblieben: {0}";
 "Zoom" = "Zoomen";
 "{0}   Esc cancels" = "{0}   Esc bricht ab";

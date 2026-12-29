@@ -167,6 +167,8 @@
 "differs inside: {0}" = "відрізняється всередині: {0}";
 "Dimensions" = "Розміри";
 "Direction" = "Напрямок";
+"Discard Changes" = "Відкинути зміни";
+"Discard Changes?" = "Відкинути зміни?";
 "Disconnect" = "Від’єднатися";
 "Disconnected" = "Від’єднано";
 "Disk of the Left Panel…" = "Диск лівої панелі…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Сервер запитує пароль або код.";
 "The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Сервер не підтримує шифрування. Пароль не надсилався. Якщо хочете під’єднатися без шифрування, виберіть FTP замість FTPS.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Система не повідомляє, які папки цього сервера є посиланнями, тому нічого не зроблено.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Тепер у вас є одна копія.";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Ваші зміни у файлі «{0}» буде видалено з цього комп’ютера. Файл на сервері залишиться таким, як є.";
 "Your version stayed on the computer: {0}" = "Ваша версія залишилася на комп’ютері: {0}";
 "Zoom" = "Масштабувати";
 "{0}   Esc cancels" = "{0}   Esc скасовує";

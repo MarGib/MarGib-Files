@@ -167,6 +167,8 @@
 "differs inside: {0}" = "liší se uvnitř: {0}";
 "Dimensions" = "Rozměry";
 "Direction" = "Směr";
+"Discard Changes" = "Zahodit změny";
+"Discard Changes?" = "Zahodit změny?";
 "Disconnect" = "Odpojit";
 "Disconnected" = "Odpojeno";
 "Disk of the Left Panel…" = "Disk levého panelu…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Server žádá heslo nebo kód.";
 "The server did not accept the user or the password." = "Server nepřijal uživatele nebo heslo.";
 "The server does not answer. Check the address, the port and the network." = "Server neodpovídá. Zkontrolujte adresu, port a síť.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Server nenabízí šifrování. Žádné heslo nebylo odesláno. Pokud se chcete připojit bez šifrování, zvolte FTP místo FTPS.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";
 "The system did not give permission to install the new version." = "Systém nepovolil instalaci nové verze.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Systém neříká, které složky tohoto serveru jsou odkazy, proto se nic neprovedlo.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Teď máte jednu kopii.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vaše změny v souboru „{0}“ se z tohoto počítače smažou. Soubor na serveru zůstane, jak je.";
 "Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";

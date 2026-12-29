@@ -167,6 +167,8 @@
 "differs inside: {0}" = "verschilt vanbinnen: {0}";
 "Dimensions" = "Afmetingen";
 "Direction" = "Richting";
+"Discard Changes" = "Wijzigingen weggooien";
+"Discard Changes?" = "Wijzigingen weggooien?";
 "Disconnect" = "Verbreek verbinding";
 "Disconnected" = "Losgekoppeld";
 "Disk of the Left Panel…" = "Station van linkerpaneel…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "De server vraagt om een wachtwoord of een code.";
 "The server did not accept the user or the password." = "De server heeft de gebruiker of het wachtwoord niet geaccepteerd.";
 "The server does not answer. Check the address, the port and the network." = "De server antwoordt niet. Controleer het adres, de poort en het netwerk.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "De server biedt geen versleuteling. Er is geen wachtwoord verstuurd. Wil je zonder versleuteling verbinden, kies dan FTP in plaats van FTPS.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Het systeem vertelt niet welke mappen van deze server koppelingen zijn, dus er is niets gedaan.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Je hebt nu één kopie.";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Je wijzigingen in ‘{0}’ worden van deze computer verwijderd. Het bestand op de server blijft zoals het is.";
 "Your version stayed on the computer: {0}" = "Jouw versie is op de computer gebleven: {0}";
 "Zoom" = "Vergroot/verklein";
 "{0}   Esc cancels" = "{0}   Esc annuleert";

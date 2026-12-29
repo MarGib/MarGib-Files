@@ -167,6 +167,8 @@
 "differs inside: {0}" = "diffère à l’intérieur : {0}";
 "Dimensions" = "Dimensions";
 "Direction" = "Direction";
+"Discard Changes" = "Abandonner les changements";
+"Discard Changes?" = "Abandonner les changements ?";
 "Disconnect" = "Se déconnecter";
 "Disconnected" = "Déconnecté";
 "Disk of the Left Panel…" = "Disque du panneau gauche…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Le serveur demande un mot de passe ou un code.";
 "The server did not accept the user or the password." = "Le serveur n’a pas accepté l’utilisateur ou le mot de passe.";
 "The server does not answer. Check the address, the port and the network." = "Le serveur ne répond pas. Vérifiez l’adresse, le port et le réseau.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Le serveur ne propose pas de chiffrement. Aucun mot de passe n’a été envoyé. Pour vous connecter sans chiffrement, choisissez FTP au lieu de FTPS.";
 "The system could not install the new version." = "Le système n’a pas pu installer la nouvelle version.";
 "The system did not give permission to install the new version." = "Le système n’a pas autorisé l’installation de la nouvelle version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Le système n’indique pas quels dossiers de ce serveur sont des liens, donc rien n’a été fait.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Vous avez maintenant une copie.";
 "You have the newest version, {0}." = "Vous avez la dernière version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Vous avez la version {0}. Dossiers, onglets, thème et réglages sont conservés.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vos changements dans « {0} » seront supprimés de cet ordinateur. Le fichier sur le serveur reste tel quel.";
 "Your version stayed on the computer: {0}" = "Votre version est restée sur l’ordinateur : {0}";
 "Zoom" = "Réduire/agrandir";
 "{0}   Esc cancels" = "{0}   Échap annule";
