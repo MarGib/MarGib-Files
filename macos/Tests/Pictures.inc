@@ -132,12 +132,62 @@ static NSWindow *DemoText(void) {
 
 static void DemoSites(void) {
     NSMutableArray *sites = [NSMutableArray array];
-    for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Build server", @"SFTP", @"build.example.org", @"deploy", @22]]) {
+    for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Web server", @"SFTP", @"www.example.org", @"alex", @22]]) {
         MGSite *s = [MGSite new];
         s.name = row[0]; s.protocol = row[1]; s.host = row[2]; s.user = row[3]; s.port = [row[4] integerValue]; s.path = @"/";
         [sites addObject:s];
     }
     MGSite.saved = sites;
+}
+
+/// The window for servers offers the name of whoever uses the Mac; a picture shows somebody else's.
+static void OpenSites(void) {
+    Send(@"siteManager:");
+    UNTIL(Sheet() != nil);
+    NSTextField *user = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).placeholderString isEqualToString:NSUserName()]; });
+    CHECK(user != nil);
+    user.placeholderString = @"alex";
+    CHECK(!Holds(Sheet().contentView, NSUserName()));
+}
+
+/// A server in a panel: the real SFTP of this Mac, which sees only the folder "Server" beside the demo folders.
+static void ServerShot(void) {
+    NSString *home = P(left.stringByDeletingLastPathComponent, @"Server"), *tool = P(home, @"sftp");
+    NSFileManager *fm = NSFileManager.defaultManager;
+    for (NSString *name in @[@"www/assets", @"www/blog", @"www/images"]) [fm createDirectoryAtPath:P(home, name) withIntermediateDirectories:YES attributes:nil error:nil];
+    NSArray *files = @[@[@"404.html", @1840, @61], @[@"about.html", @7312, @40], @[@"contact.html", @5120, @40], @[@"favicon.ico", @15086, @200], @[@"index.html", @11264, @2], @[@"logo.png", @48210, @200],
+                       @[@"prices.html", @9032, @9], @[@"robots.txt", @68, @200], @[@"script.js", @23914, @9], @[@"sitemap.xml", @2210, @2], @[@"style.css", @18432, @9]];
+    for (NSArray *f in files) {
+        NSString *file = P(home, [@"www/" stringByAppendingString:f[0]]);
+        [[NSMutableData dataWithLength:[f[1] unsignedIntegerValue]] writeToFile:file atomically:NO];
+        [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1798196400 - 86400 * [f[2] doubleValue]] } ofItemAtPath:file error:nil];
+    }
+    for (NSString *name in @[@"assets", @"blog", @"images"]) [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1798196400 - 86400 * 9] } ofItemAtPath:P(home, [@"www/" stringByAppendingString:name]) error:nil];
+    [@"#!/bin/sh\nexec /usr/libexec/sftp-server\n" writeToFile:tool atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    chmod(tool.fileSystemRepresentation, 0755);
+    MGSsh.tool = tool;
+    Class kind = NSClassFromString(@"MGSftpServer");
+    Method list = class_getInstanceMethod(kind, @selector(list:cancelled:error:));
+    NSMutableArray *(*real)(id, SEL, NSString *, id, NSError **) = (void *)method_getImplementation(list);
+    method_setImplementation(list, imp_implementationWithBlock(^NSMutableArray *(id s, NSString *path, id cancelled, NSError **error) {
+        NSMutableArray<MGItem *> *items = real(s, @selector(list:cancelled:error:), P(home, path), cancelled, error);
+        for (MGItem *it in items) it->directory = path;
+        return items;
+    }));
+    method_setImplementation(class_getInstanceMethod(kind, @selector(freeAt:)), imp_implementationWithBlock(^int64_t(id s, NSString *path) { return 212LL << 30; }));
+    MGServerSpace *space;
+    for (MGSite *site in MGSite.saved) if ([site.protocol isEqualToString:@"SFTP"]) space = [MGServerSpace of:[MGServer of:site]];
+    CHECK(space != nil);
+    NSString *before = app.right.path;
+    [app.right go:[space outside:@"/www"]];
+    UNTIL(Shows(app.right, @"index.html") && [[[app valueForKey:@"sidebar"] valueForKey:@"servers"] count]);
+    Select(app.right, @[@"index.html"]);
+    Wait(1);
+    Shot(@"28-server-panel");
+    Send(@"disconnect:");
+    [app.right go:before];
+    UNTIL([app.right.path isEqualToString:before]);
+    MGSsh.tool = nil;
 }
 
 static void WindowShots(NSString *theme);
@@ -153,6 +203,10 @@ static void TakeScreenshots(void) {
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) {   // only the pictures of servers
+        DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot();
+        return;
+    }
     NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
     if (windows) { DemoSites(); for (NSString *theme in [windows componentsSeparatedByString:@","]) WindowShots(theme); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
@@ -185,10 +239,10 @@ static void TakeScreenshots(void) {
     Shot(@"12-conflict");
     CloseSheet();
     DemoSites();
-    Send(@"siteManager:");
-    UNTIL(Sheet() != nil);
+    OpenSites();
     Shot(@"15-ftp-sites");
     CloseSheet();
+    ServerShot();
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);
     Shot(@"16-duplicates");
@@ -472,9 +526,15 @@ static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name
 }
 
 /// Every picture in one language.
+static void ServersHelpShot(void) {
+    OpenSites();
+    HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
+    CloseSheet();
+}
 static void TakeHelpPictures(NSString *code) {
     MGLanguage.current = code;
     Look(@"Dark");
+    if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) { ServersHelpShot(); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
     HelpShot(app.window, nil, NSMakeSize(1120, 640), @"window");
     PretendUpdate(MGUpdateAvailable);
@@ -505,10 +565,7 @@ static void TakeHelpPictures(NSString *code) {
     UNTIL(Sheet() != nil);
     HelpShot(Sheet(), nil, NSMakeSize(820, 392), @"conflict");
     CloseSheet();
-    Send(@"siteManager:");
-    UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
-    CloseSheet();
+    ServersHelpShot();
     MGDemoPhone *phone = [MGDemoPhone new];
     [phone fill];
     [app photosFrom:phone];
