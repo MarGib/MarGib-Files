@@ -1,7 +1,7 @@
 //! Sizes of folders, counted in the background and remembered.
 
-use crate::folder::{Folder, entries, open_dir};
-use crate::{Cancel, Result};
+use crate::folder::{Folder, open_dir};
+use crate::{Cancel, Result, links};
 use rustix::fs::{AtFlags, FileType, fstat, statat};
 use std::collections::HashMap;
 use std::ffi::OsStr;
@@ -48,7 +48,7 @@ pub fn of_tree(path: &Path, cancel: &Cancel) -> Result<i64> {
             continue;
         }
         let mut files = Vec::new();
-        for (name, kind) in entries(&mut dir).flatten() {
+        for (name, kind) in links::inside(&at, &mut dir).into_iter().flatten() {
             match kind {
                 FileType::Directory => folders.push(at.join(OsStr::from_bytes(name.to_bytes()))),
                 FileType::RegularFile => files.push(name),

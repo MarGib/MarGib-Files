@@ -2,13 +2,13 @@
 
 use crate::disks::{disk_of, is_built_in, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
-use crate::folder::{entries, open_dir, with_path};
+use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
 use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, size_text};
 use crate::text::{plain, t, tf};
-use crate::{Cancel, Error, Result, sizes, store, trash};
+use crate::{Cancel, Error, Result, links, sizes, store, trash};
 use gtk::glib;
-use rustix::fs::{AtFlags, CWD, Timespec, Timestamps, UTIME_OMIT};
+use rustix::fs::{AtFlags, CWD, FileType, Timespec, Timestamps, UTIME_OMIT};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::OsStr;
 use std::fs::Metadata;
@@ -140,6 +140,7 @@ impl Job {
             total: 0,
             done: 0,
             lost: 0,
+            later: Vec::new(),
             files: 0,
             files_done: 0,
             started: Instant::now(),
@@ -185,12 +186,20 @@ struct Task {
     to: PathBuf,
     size: i64,
     info: Metadata,
+    /// Where it leads, when it is a link on a server. It looks like the folder or the file itself
+    link: Option<PathBuf>,
     /// The whole folder only gets a new path
     whole: bool,
     /// This job has created the folder
     made: bool,
     /// A file had this name before the job began, and no other file of the job takes its place
     meets_old: bool,
+}
+
+impl Task {
+    fn is_folder(&self) -> bool {
+        self.info.is_dir() && self.link.is_none()
+    }
 }
 
 struct Run<'a> {
@@ -202,6 +211,8 @@ struct Run<'a> {
     done: i64,
     /// Bytes of files that could not be copied
     lost: i64,
+    /// Files that are copied and have yet to be deleted where they were
+    later: Vec<PathBuf>,
     files: usize,
     files_done: usize,
     started: Instant,
@@ -215,12 +226,13 @@ impl Run<'_> {
             self.plan(source)?;
         }
         self.total = self.tasks.iter().map(|t| t.size).sum::<i64>().max(1);
-        self.files = self.tasks.iter().filter(|t| !t.info.is_dir()).count();
+        self.files = self.tasks.iter().filter(|t| !t.is_folder()).count();
         self.check_space()?;
         let choice = self.ask()?;
         self.started = Instant::now();
         let mut tasks = std::mem::take(&mut self.tasks);
         let result = self.work(&mut tasks, choice);
+        self.delete_originals(&tasks);
         self.finish_folders(&tasks);
         // When the job says that it is done, a stick can be pulled out
         if !is_built_in(&self.job.target)
@@ -237,13 +249,13 @@ impl Run<'_> {
         for (n, task) in tasks.iter_mut().enumerate() {
             self.go_on()?;
             let before = self.done;
-            match if task.info.is_dir() { self.do_folder(task) } else { self.do_file(task, choice) } {
+            match if task.is_folder() { self.do_folder(task) } else { self.do_file(task, choice) } {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
                     self.errors.push(with_path(&task.from, e));
                     self.lost += (before + task.size - self.done).clamp(0, task.size);
                 }
-                Ok(()) => self.files_done += !task.info.is_dir() as usize,
+                Ok(()) => self.files_done += !task.is_folder() as usize,
             }
             self.done = before + task.size;
             self.report(&task.from, n + 1 == count);
@@ -253,9 +265,11 @@ impl Run<'_> {
 
     // ── What has to be done, listed before anything is touched ──
 
-    fn add(&mut self, from: PathBuf, to: PathBuf, info: Metadata) {
-        let size = if info.is_file() { info.len() as i64 } else { 0 };
-        self.tasks.push(Task { from, to, size, info, whole: false, made: false, meets_old: false });
+    fn add(&mut self, from: PathBuf, to: PathBuf, info: Metadata, link: Option<PathBuf>) {
+        // A copy of a link to a file on a server is a copy of the file. The one that is moved stays a link, because its file may be gone by then
+        let link = link.filter(|_| self.job.moves || !info.is_file());
+        let size = if info.is_file() && link.is_none() { info.len() as i64 } else { 0 };
+        self.tasks.push(Task { from, to, size, info, link, whole: false, made: false, meets_old: false });
     }
 
     fn plan(&mut self, source: &Source) -> Result<()> {
@@ -266,7 +280,14 @@ impl Run<'_> {
                 return Ok(());
             }
         };
-        let is_folder = info.is_dir();
+        let link = match links::target(&source.from) {
+            Ok(link) => link,
+            Err(e) => {
+                self.errors.push(with_path(&source.from, e));
+                return Ok(());
+            }
+        };
+        let is_folder = info.is_dir() && link.is_none();
         let mut to = source.to.clone();
         if is_same_file(&source.from, &to) {
             if self.job.moves {
@@ -290,7 +311,7 @@ impl Run<'_> {
         }
         // On the same disk a folder that is not there yet only gets a new path
         let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
-        self.add(source.from.clone(), to, info);
+        self.add(source.from.clone(), to, info, link);
         self.tasks[first].whole = whole;
         if !is_folder || whole {
             return Ok(());
@@ -299,7 +320,7 @@ impl Run<'_> {
         while let Some(at) = folders.pop_front() {
             self.job.cancel.check()?;
             let (from, to) = (self.tasks[at].from.clone(), self.tasks[at].to.clone());
-            let names = open_dir(&from).and_then(|mut dir| entries(&mut dir).collect::<Result<Vec<_>>>());
+            let names = open_dir(&from).and_then(|mut dir| links::inside(&from, &mut dir).into_iter().collect::<Result<Vec<_>>>());
             let names = match names {
                 Ok(names) => names,
                 Err(e) => {
@@ -307,17 +328,18 @@ impl Run<'_> {
                     continue;
                 }
             };
-            for (name, _) in names {
+            for (name, kind) in names {
                 let name = OsStr::from_bytes(name.to_bytes());
                 let path = from.join(name);
-                match path.symlink_metadata() {
-                    Ok(info) => {
-                        if info.is_dir() {
+                let link = if kind == FileType::Symlink { links::target(&path) } else { Ok(None) };
+                match path.symlink_metadata().map_err(Error::from).and_then(|info| Ok((info, link?))) {
+                    Ok((info, link)) => {
+                        if info.is_dir() && link.is_none() {
                             folders.push_back(self.tasks.len());
                         }
-                        self.add(path, to.join(name), info);
+                        self.add(path, to.join(name), info, link);
                     }
-                    Err(e) => self.errors.push(with_path(&path, e.into())),
+                    Err(e) => self.errors.push(with_path(&path, e)),
                 }
             }
         }
@@ -350,7 +372,7 @@ impl Run<'_> {
     fn ask(&mut self) -> Result<Choice> {
         let mut conflicts = Vec::new();
         let mut taken: HashMap<glib::GString, Vec<(PathBuf, u64, u64)>> = HashMap::new();
-        for task in self.tasks.iter_mut().filter(|t| !t.info.is_dir()) {
+        for task in self.tasks.iter_mut().filter(|t| !t.is_folder()) {
             let Ok(there) = task.to.symlink_metadata() else { continue };
             // Files from different folders may get one name; some disks do not tell capital letters either
             let same = taken.entry(glib::casefold(task.to.to_string_lossy())).or_default();
@@ -416,7 +438,7 @@ impl Run<'_> {
             self.undo.push(Step::Trashed { from: to.clone(), bin });
             replace = false;
         }
-        if let Err(e) = self.put(&task.from, &to, replace) {
+        if let Err(e) = self.put(task, &to, replace) {
             // What was put aside comes back
             if kept.is_some_and(|bin| trash::restore(&bin, &to).is_ok()) {
                 self.undo.pop();
@@ -432,13 +454,26 @@ impl Run<'_> {
         Ok(())
     }
 
-    fn put(&mut self, from: &Path, to: &Path, replace: bool) -> Result<()> {
+    fn put(&mut self, task: &Task, to: &Path, replace: bool) -> Result<()> {
+        let from = &task.from;
         let cancel = self.job.cancel.clone();
         let before = self.done;
         let moves = self.job.moves;
         let mut progress = |bytes: i64| self.progress(from, before + bytes);
+        if let Some(target) = &task.link {
+            if moves && same_disk(from, to) && links::rename(from, to, replace).is_ok() {
+                return Ok(());
+            }
+            return files::copy_link(from, target, to, Copy { replace, ..Copy::default() }, moves);
+        }
         if !moves {
             return files::copy_file(from, to, Copy { replace, verify: false }, &cancel, &mut progress);
+        }
+        // What is in a hidden link belongs to another folder. Which folders are links comes out when they are deleted
+        if links::may_be_hidden(from) {
+            files::copy_file(from, to, Copy { replace, verify: true }, &cancel, &mut progress)?;
+            self.later.push(from.clone());
+            return Ok(());
         }
         let renamed = if replace { std::fs::rename(from, to).map_err(Error::from) } else { files::rename(from, to) };
         match renamed {
@@ -447,9 +482,29 @@ impl Run<'_> {
         }
     }
 
+    /// Folders go first. A server deletes one with files in it only when it is a link, and then what it leads to has to stay.
+    fn delete_originals(&mut self, tasks: &[Task]) {
+        let mut gone = HashSet::new();
+        let is_gone = |gone: &HashSet<&Path>, path: &Path| path.ancestors().any(|p| gone.contains(p));
+        let later = std::mem::take(&mut self.later);
+        if later.is_empty() {
+            return;
+        }
+        for task in tasks.iter().filter(|t| t.is_folder() && !t.whole) {
+            if !is_gone(&gone, &task.from) && task.to.is_dir() && links::delete_alone(&task.from) {
+                gone.insert(task.from.as_path());
+            }
+        }
+        for from in later.iter().filter(|p| !is_gone(&gone, p)) {
+            if let Err(e) = files::delete(from, &Cancel::default()) {
+                self.errors.push(with_path(from, e));
+            }
+        }
+    }
+
     /// Folders get their dates and rights when nothing more is put into them; those that were moved away are removed when empty.
     fn finish_folders(&self, tasks: &[Task]) {
-        for task in tasks.iter().rev().filter(|t| t.info.is_dir() && !t.whole) {
+        for task in tasks.iter().rev().filter(|t| t.is_folder() && !t.whole) {
             if task.made {
                 let times = Timestamps {
                     last_access: Timespec { tv_sec: 0, tv_nsec: UTIME_OMIT },

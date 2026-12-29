@@ -647,6 +647,7 @@
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
 "The system could not install the new version." = "The system could not install the new version.";
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
+"The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
 "The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
 "The system is installing something else now. Try again in a moment." = "The system is installing something else now. Try again in a moment.";
 "The window goes on by itself, there is nothing to click." = "The window goes on by itself, there is nothing to click.";
@@ -676,6 +677,8 @@
 "This is not a ZIP archive." = "This is not a ZIP archive.";
 "This is the only copy that the program knows about." = "This is the only copy that the program knows about.";
 "This name is already there." = "This name is already there.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "This text is not correct." = "This text is not correct.";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "This works only with files on the computer. Copy them from the phone first (F5).";
 "This year" = "This year";

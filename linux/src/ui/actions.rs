@@ -6,13 +6,13 @@ use super::panel::Cursor;
 use super::style::{background, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use margib_core::disks::is_near;
+use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::transfer::{Choice, Conflict, Job, Source};
-use margib_core::{Cancel, files, sizes, store, trash};
+use margib_core::{Cancel, files, links, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
@@ -79,6 +79,14 @@ impl App {
             receiver.recv().unwrap_or(Choice::Cancel)
         };
         spawn(async move {
+            if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
+                let own = sources.clone();
+                let goes_in = move || own.iter().any(|s| links::is_silent(&s.from) && s.from.is_dir() && (exists(&s.to) || !same_disk(&s.from, &s.to)));
+                let question = t("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.");
+                if background(goes_in).await && !dialogs::confirm_unlikely(&app.window, t("Move"), question, t("Move")).await {
+                    return;
+                }
+            }
             let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
             app.queue.add(job.clone());
             let work = job.clone();
@@ -304,6 +312,8 @@ impl App {
         let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
         let app = self.clone();
         let row = self.list().cursor();
+        let folder = self.list().folder();
+        let has_folders = self.list().selected().iter().any(|i| folder.items[*i as usize].is_folder);
         spawn(async move {
             let (paths, has_trash) = background(move || {
                 // Servers have none, and they are not asked
@@ -314,12 +324,24 @@ impl App {
             let forever = forever || !has_trash;
             let ask = forever || app.options().confirm_delete;
             if ask {
+                let is_silent = forever && has_folders && paths.iter().any(|p| links::is_silent(p));
                 let (title, question) = if forever {
-                    (t("Delete Permanently…").trim_end_matches('…'), tf("Delete permanently: {0}?\nThis cannot be undone.", &[&what]))
+                    let mut question = tf("Delete permanently: {0}?\nThis cannot be undone.", &[&what]);
+                    if is_silent {
+                        question += "\n\n";
+                        question +=
+                            t("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.");
+                    }
+                    (t("Delete Permanently…").trim_end_matches('…'), question)
                 } else {
                     (t("Move to Trash"), tf("Move to the Trash: {0}?", &[&what]))
                 };
-                if !dialogs::confirm(&app.window, title, &question, if forever { t("Delete") } else { title }, forever).await {
+                let is_sure = if is_silent {
+                    dialogs::confirm_unlikely(&app.window, title, &question, t("Delete")).await
+                } else {
+                    dialogs::confirm(&app.window, title, &question, if forever { t("Delete") } else { title }, forever).await
+                };
+                if !is_sure {
                     return;
                 }
             }

@@ -216,10 +216,17 @@ fn another_disk_gets_a_checked_copy() {
     fs::create_dir_all(&there).unwrap();
     let big = "0123456789".repeat(300_000);
     let file = p.write("big", &big);
-    let errors = transfer(std::slice::from_ref(&file), &there, true, Choice::Replace);
+    // A link goes without what it leads to
+    p.write("far/file", "1");
+    fs::create_dir_all(p.path("tree/inside")).unwrap();
+    symlink("../../far", p.path("tree/inside/link")).unwrap();
+    symlink(".", p.path("tree/round")).unwrap();
+    let errors = transfer(&[file.clone(), p.path("tree")], &there, true, Choice::Replace);
     let copied = fs::read_to_string(there.join("big"));
-    let gone = !exists(&file);
+    let gone = !exists(&file) && !exists(&p.path("tree"));
+    let links = there.join("tree/inside/link").is_symlink() && there.join("tree/round").is_symlink();
     fs::remove_dir_all(&there).unwrap();
+    assert!(links && p.read("far/file") == "1");
     assert!(errors.is_empty() && gone && copied.unwrap() == big, "{errors:?}");
 }
 
