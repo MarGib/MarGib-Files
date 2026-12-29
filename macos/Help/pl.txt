@@ -61,12 +61,15 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^goHome: | Otwiera Twój folder domowy.
 ^editPath: | Wpisz lub wklej ścieżkę i naciśnij `↩`.
 ^switchPanel: | Uaktywnia drugi panel.
+^leftDisk: | Lista dysków dla lewego panelu, także przy schowanym pasku bocznym.
+^rightDisk: | To samo dla prawego panelu.
 ^sameFolder: | Otwiera ten folder także w drugim panelu.
 ^swapPanels: | Lewy panel staje się prawym.
 ^newTab: | Kolejny folder w tym samym panelu.
 ^nextTab: | Pokazuje następną kartę.
 ^previousTab: | Pokazuje poprzednią kartę.
-^closeTab: | Zamyka kartę.
+^closeTab: | Zamyka kartę. Robi to też krzyżyk na niej i środkowy przycisk myszy. Ostatnia karta zostaje.
+^reopenTab: | Otwiera ostatnio zamkniętą kartę tam, gdzie była. Także pod prawym przyciskiem na karcie.
 ^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
 ^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
 ^openPackage: | Otwiera aplikację lub inny pakiet jak folder.
@@ -106,7 +109,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 # conflict questionmark.folder Gdy plik już istnieje
 !conflict
 Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem, i mówi, który jest nowszy.
-| [Keep both] | Przybywający plik dostaje nową nazwę.
+| [Keep both] | Przybywający plik dostaje nową nazwę, na przykład „raport (1).pdf”.
 | [Replace] | Przybywający plik zajmuje miejsce starego.
 | [Replace only files that are older] | Nowsze pliki zostają bez zmian.
 | [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
@@ -171,13 +174,17 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 # phone iphone.gen2 Zdjęcia z telefonu
 !phone
 1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
-2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
-3. Wybierz folder i, jeśli chcesz, [A folder for every month].
-4. Kliknij [Copy].
+2. Wybierz [Photos from a Phone…] albo kliknij „Import zdjęć” w pasku bocznym.
+3. Wybierz, co skopiować, folder docelowy i [Folder layout].
+4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
+- Mac pokazuje z telefonu tylko zdjęcia i filmy. Telefon z Androidem pokazuje je po wybraniu „Przesyłanie zdjęć (PTP)”.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
-- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
+- Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.
+- Po skopiowaniu każdy plik jest jeszcze raz czytany z dysku i porównywany z tym, co wysłał telefon. [Show the report] pokazuje każdy plik, także te, których nie udało się skopiować, i dlaczego.
+- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud icloud Pliki w chmurze
@@ -281,7 +288,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Gdy coś pójdzie nie tak, zostaje obecna wersja.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
 | [Look for new versions by itself] | Przełącznik jest w ustawieniach.
-> Po aktualizacji macOS znowu pyta o foldery. Zgoda jest przypisana do podpisu aplikacji, a on zmienia się z każdą wersją.
+> Od wersji 3.2.3 aktualizacja zachowuje dostęp do folderów. Po przejściu ze starszej wersji macOS zapyta o nie jeszcze raz.
 
 # problems lifepreserver Pytania i problemy
 **Folder jest pusty lub nie da się go odczytać.** macOS go chroni.

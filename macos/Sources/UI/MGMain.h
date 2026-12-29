@@ -21,6 +21,7 @@
 
 /// A short message in the corner of the window.
 - (void)toast:(NSString *)text;
+- (void)hideToast;
 /// `busy` shows a moving bar and stays until the next message.
 - (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy;
 /// Rebuilds the window in the current language and theme; tabs stay.
@@ -51,6 +52,9 @@
 /// Selected files of a local panel; tells the user why when there are none.
 - (NSArray<MGItem *> *)localTargets;
 - (BOOL)requireLocal:(MGPanel *)panel;
+/// The preview panel is open and the cursor is on another file of a phone.
+- (void)lookOn;
+- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
 /// Every shortcut, from the menus: [heading, [[title, [keys]]]].
 @property (readonly) NSArray<NSArray *> *shortcutGroups;
 @end
@@ -73,7 +77,8 @@ NSString *MGShortcutText(NSMenuItem *item);
 @interface MGMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
 - (void)photosFrom:(id<MGPhotoSource>)phone;
-- (void)importPhotos:(NSArray<MGPhoto *> *)photos from:(id<MGPhotoSource>)phone to:(NSString *)folder byMonth:(BOOL)byMonth;
+/// Files of the active panel, whose folder is on a phone.
+- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder move:(BOOL)move;
 @end
 
 /// A choice for the icons of the toolbar. Their colour is a setting of its own and does not depend on the theme.

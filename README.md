@@ -4,22 +4,25 @@
 
 # MarGib Files
 
-**A small, fast, free dual-pane file manager for macOS and Windows.**<br>
-Written natively for each system, with no bundled libraries.
+**A small, fast, free dual-pane file manager for macOS, Windows and Ubuntu.**<br>
+Written natively for each system.
 
 **English** · [Polski](README.pl.md)
 
 [![Latest version](https://img.shields.io/github/v/release/MarGib/MarGib-Files?label=version&color=2563EB)](https://github.com/MarGib/MarGib-Files/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111827?logo=apple)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-C2410C?logo=ubuntu&logoColor=white)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-16A34A)](LICENSE)
-[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
+[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
 [**Download**](#download) · [**User guide**](docs/guide.md) · [**Shortcuts**](docs/shortcuts.md) · [**Questions**](docs/faq.md) · [**Changes**](CHANGELOG.md)
 
 <a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg"><img src="docs/images/download-macos.svg" height="56" alt="Download for macOS"></a>
 &nbsp;
 <a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download for Windows"></a>
+&nbsp;
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb"><img src="docs/images/download-ubuntu.svg" height="56" alt="Download for Ubuntu"></a>
 
 <img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files on macOS: two panels, filtering, preview and transfers">
 
@@ -29,24 +32,41 @@ Written natively for each system, with no bundled libraries.
 
 | System | File | Installation |
 |---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | None, [one portable file](docs/installation.md#windows) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2.6 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1.3 MB | None, [one portable file](docs/installation.md#windows) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.6 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
-> The app is free and carries no paid Apple or Microsoft signature, so both systems warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
+> The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
+
+## Why I built it
+
+I use macOS, Windows and Linux, and on each of them I had to work with files in a different way: another program, another look, other shortcuts to remember. A function I liked in one file manager was missing in the next, so I kept installing extra programs, and the better functions often cost extra.
+
+On the Mac I liked how the space bar shows a file at once. Windows and Ubuntu do not have that out of the box. There are many file managers, but I did not find one that had everything I needed.
+
+Then comes the day to tidy up. Files are spread over many computers with different systems, and among them are hundreds of videos from a phone, with names that say nothing. I wanted to look into each one with the space bar, close it, give it a proper name and go on, usually without another player, and in the same way on every computer.
+
+That is why I built MarGib Files. It looks and works alike on all three systems, with the same main shortcuts: `F5` copies, `Space` shows a file, and where the Mac has `⌘`, the others usually have `Ctrl`. If you know it on one computer, you can sit down at any other and know what to do. On Windows you do not even install it, you just run one file. And it is free, for everyone.
+
+*Mariusz Gibki*
 
 ## Why MarGib Files
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** Both downloads together take about 3 MB, because each version uses what its system already contains.
+- **Small.** All three downloads together take less than 6 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
 **The same on Windows:**
 
-![MarGib Files on Windows: two panels, filtering, comparing, renaming, films, music, text editor and themes](windows/screenshots/preview.gif)
+![MarGib Files on Windows: two panels, filtering, comparing, renaming, videos, music, text editor and themes](windows/screenshots/preview.gif)
+
+**And on Ubuntu:**
+
+![MarGib Files on Ubuntu: two panels, filtering, comparing, copying, videos, music, text editor and themes](linux/screenshots/preview.gif)
 
 ## What it can do
 
@@ -54,64 +74,64 @@ Written natively for each system, with no bundled libraries.
 |---|---|
 | **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
-| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Interrupted copies continue |
+| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk |
 | **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
 | **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
-| **Archives and safety** | ZIP, AES-256 encryption shared by both systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
+| **Archives and safety** | ZIP, AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
 | **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 
-Both versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
+The three versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
 ## A closer look
 
 ### Transfers that tell you what happens
 
-Speed, current file, files done and left, remaining time. Pause and continue whenever you like. **On both systems; the picture shows Windows.**
+Speed, current file, files done and left, remaining time. Pause and continue whenever you like. **On all systems; the picture shows Windows.**
 
 ![Transfer queue on Windows](windows/screenshots/03-transfers.png)
 
 ### No guessing when a file already exists
 
-Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. **On both systems;** the Mac shows all conflicts in one window, Windows asks file by file or once for all.
+Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. **On all systems;** macOS and Ubuntu show all conflicts in one window, Windows asks file by file or once for all.
 
 <img src="macos/screenshots/12-conflict.png" width="620" alt="Conflict window on macOS">
 
 ### Photos from a phone, down to the last file
 
-A loose cable or a locked phone only pauses the copy. It continues from the same place, checks the size of every file and lists what could not be copied, with the reason. **On both systems.**
+A loose cable, a closed program or a power cut only pauses the copy: it goes on in the middle of the same file. Every copy is read again from the disk and compared with what the phone sent, and a report lists what could not be copied, with the reason. Nothing on the phone is deleted. **On all systems;** tested with a real Android phone on Windows, and with simulated phones on macOS and Ubuntu so far.
 
-<img src="windows/screenshots/07-phone.png" width="620" alt="Photos from a phone on Windows">
+<img src="windows/screenshots/07-phone.png" width="520" alt="Photos from a phone on Windows">
 
 ### A player that finds the subtitles
 
-It resumes where you stopped and loads subtitles that lie next to the film. **On both systems;** the Mac also reads subtitles and sound tracks from inside MKV files.
+It resumes where you stopped and loads subtitles that lie next to the film. **On all systems;** macOS and Ubuntu also read subtitles and sound tracks from inside MKV files.
 
 ![Player on macOS](macos/screenshots/09-player.png)
 
 ### Text and code, read or edited in one window
 
-`Space` shows a file with line numbers and syntax colors, `F4` starts editing in the same place. Search counts and marks every match, and one click sorts lines or formats JSON and XML. **On both systems.**
+`Space` shows a file with line numbers and syntax colors, `F4` starts editing in the same place. Search counts and marks every match, and one click sorts lines or formats JSON and XML. **On all systems.**
 
 ![Text editor on Windows](windows/screenshots/14-editor.png)
 
 ### A manual that is always at hand
 
-`F1` opens every function, button and shortcut, with a search field, in ten languages. **On both systems.**
+`F1` opens every function, button and shortcut, with a search field, in ten languages. **On all systems.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="MarGib Files Help on Windows">
 
 ### Fifteen themes, from Sakura to Matrix
 
-Seven light, seven dark and one in between, or simply the look of your system. Every window takes the colors of the theme, and the contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
+Seven light, seven dark and one in between, or simply the look of your system. Every window takes the colors of the theme, and the contrast of text is at least 4.5 : 1 in every one of them. **On all systems.**
 
 ![Themes on macOS](macos/screenshots/23-themes.png)
 
 <details>
-<summary><b>More pictures: both systems side by side</b></summary>
+<summary><b>More pictures: the systems side by side</b></summary>
 
 | macOS | Windows |
 |---|---|
@@ -121,6 +141,13 @@ Seven light, seven dark and one in between, or simply the look of your system. E
 | ![Renaming on macOS](macos/screenshots/05-multi-rename.png)<br>Renaming many files | ![Renaming on Windows](windows/screenshots/05-multi-rename.png)<br>Renaming many files |
 | ![Searching on macOS](macos/screenshots/10-search.png)<br>Searching by name and text | ![Searching on Windows](windows/screenshots/10-search.png)<br>Searching by name and text |
 | ![Synchronizing on macOS](macos/screenshots/11-sync.png)<br>Synchronizing folders | ![Synchronizing on Windows](windows/screenshots/11-sync.png)<br>Synchronizing folders |
+
+| Ubuntu | |
+|---|---|
+| ![Comparing folders on Ubuntu](linux/screenshots/02-compare.png)<br>Comparing two folders | ![Light theme on Ubuntu](linux/screenshots/04-light-preview.png)<br>Light theme with the preview pane |
+| ![Renaming on Ubuntu](linux/screenshots/05-multi-rename.png)<br>Renaming many files | ![Searching on Ubuntu](linux/screenshots/10-search.png)<br>Searching by name and text |
+| ![Synchronizing on Ubuntu](linux/screenshots/11-sync.png)<br>Synchronizing folders | ![Text editor on Ubuntu](linux/screenshots/14-editor.png)<br>Text and code |
+| ![Player on Ubuntu](linux/screenshots/09-player.png)<br>Player with subtitles | ![Music on Ubuntu](linux/screenshots/26-sound.png)<br>Music with moving bars |
 
 </details>
 
@@ -138,7 +165,7 @@ The Mac has an Apple M5. The two computers differ, so the columns do not compare
 
 ## First steps
 
-| | macOS | Windows |
+| | macOS | Windows and Ubuntu |
 |---|---|---|
 | Switch panels | `Tab` | `Tab` |
 | Preview or play | `Space` | `Space` |
@@ -157,16 +184,16 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 |---|---|
 | [Installation](docs/installation.md) | First launch, folder access, updating, removing |
 | [User guide](docs/guide.md) | Every function, step by step |
-| [Keyboard shortcuts](docs/shortcuts.md) | Both systems side by side |
+| [Keyboard shortcuts](docs/shortcuts.md) | All systems side by side |
 | [Questions and problems](docs/faq.md) | What to do when something does not work |
 | [Changes](CHANGELOG.md) | What is new in each version |
-| Technical notes | [macOS](macos/README.md), [Windows](windows/README.md): building, code, limits |
+| Technical notes | [macOS](macos/README.md), [Windows](windows/README.md), [Ubuntu](linux/README.md): building, code, limits |
 
 ## Languages
 
 English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian.
 
-Both versions are complete in all ten, including the manual. [How to add or correct a translation](CONTRIBUTING.md#translations)
+All versions are complete in all ten, including the manual. [How to add or correct a translation](CONTRIBUTING.md#translations)
 
 ## Report a problem or an idea
 

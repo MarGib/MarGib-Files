@@ -38,13 +38,7 @@ public static class HelpService
         root.ColumnDefinitions.Add(new ColumnDefinition());
 
         var search = new TextBox { MinHeight = 30, Margin = new Thickness(0, 0, 0, 8) };
-        System.Windows.Automation.AutomationProperties.SetName(search, T("Search"));
-        var searchHint = Ui.Note(T("Search"));
-        searchHint.Margin = new Thickness(10, 6, 0, 0);
-        searchHint.IsHitTestVisible = false;
-        var searchBox = new Grid();
-        searchBox.Children.Add(search);
-        searchBox.Children.Add(searchHint);
+        var searchBox = Ui.Search(search);
 
         var contents = new StackPanel();
         var side = new DockPanel { Margin = new Thickness(12, 14, 8, 10) };
@@ -77,7 +71,6 @@ public static class HelpService
         void ShowContents()
         {
             string[] words = search.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            searchHint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             contents.Children.Clear();
             rows.Clear();
             string group = "";
@@ -125,6 +118,9 @@ public static class HelpService
 
     // ── Reading ──
 
+    /// <summary>In front of a line for a program that changes phones, or that only copies from them.</summary>
+    private const string MarkOn = "@changes ", MarkOff = "@copies ";
+
     private static List<Topic> Load(MainWindow owner)
     {
         string text = ReadPacked($"help-{CurrentCode}.txt") ?? ReadPacked("help-en.txt") ?? "# start Help";
@@ -137,6 +133,11 @@ public static class HelpService
             {
                 var parts = raw.Split(new[] { ' ' }, 3);
                 topics.Add(new Topic { Id = parts[1], Title = parts[2], Group = group });
+            }
+            else if (raw.StartsWith(MarkOff, StringComparison.Ordinal) || raw.StartsWith(MarkOn, StringComparison.Ordinal))
+            {
+                string mark = Phone.PhoneRules.ChangesPhones ? MarkOn : MarkOff;
+                if (raw.StartsWith(mark, StringComparison.Ordinal)) topics[topics.Count - 1].Lines.Add(raw.Substring(mark.Length));
             }
             else if (raw.Length > 0 && topics.Count > 0) topics[topics.Count - 1].Lines.Add(raw);
         }
@@ -221,7 +222,7 @@ public static class HelpService
                 int colon = line.IndexOfAny(new[] { ':', '*' });
                 var c = owner.FindCommand(line.Substring(1, colon - 1));
                 if (c == null) continue; // a command that this version does not have
-                var name = new List<Inline> { new Run(c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
+                var name = new List<Inline> { new Run(all ? c.WholeTitle : c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
                 if (all) Row(name, string.Join("   ", c.AllKeys.Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
                 else
                 {

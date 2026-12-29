@@ -10,14 +10,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>MarGibFiles</AssemblyName>
     <RootNamespace>MarGibFiles</RootNamespace>
+    <StartupObject>MarGibFiles.Program</StartupObject>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>MarGib Files</AssemblyTitle>
     <Product>MarGib Files</Product>
-    <Version>3.2.2</Version>
-    <AssemblyVersion>3.2.2.0</AssemblyVersion>
-    <FileVersion>3.2.2.0</FileVersion>
-    <InformationalVersion>3.2.2</InformationalVersion>
+    <Version>3.3.0</Version>
+    <AssemblyVersion>3.3.0.0</AssemblyVersion>
+    <FileVersion>3.3.0.0</FileVersion>
+    <InformationalVersion>3.3.0</InformationalVersion>
     <!-- No symbols: the program would carry the folder names of the computer it was built on -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -46,7 +47,7 @@
 
   <!-- A manual that names a command or a text which does not exist stops the build, and so does a color outside the themes -->
   <Target Name="CheckTexts" BeforeTargets="PackTexts" Inputs="@(TextFile);@(Compile);@(Page);@(ApplicationDefinition);Tests/check-texts.ps1;Tests/check-colors.ps1" Outputs="$(IntermediateOutputPath)texts.checked">
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-texts.ps1&quot;" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-texts.ps1&quot; -Pack &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)languages&quot;" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-colors.ps1&quot;" />
     <MakeDir Directories="$(IntermediateOutputPath)" />
     <Touch Files="$(IntermediateOutputPath)texts.checked" AlwaysCreate="true" />
@@ -61,7 +62,9 @@
   <!-- Languages and manuals travel inside the program as one small archive -->
   <Target Name="PackTexts" BeforeTargets="PrepareResources;PrepareResourceNames;AssignTargetPaths" Inputs="@(TextFile)" Outputs="$(IntermediateOutputPath)texts.zip">
     <RemoveDir Directories="$(IntermediateOutputPath)texts" />
-    <Copy SourceFiles="@(TextFile)" DestinationFiles="@(TextFile->'$(IntermediateOutputPath)texts\%(Prefix)%(Filename)%(Extension)')" />
+    <ItemGroup><Language Include="$(IntermediateOutputPath)languages\*" /></ItemGroup>
+    <Copy SourceFiles="@(Language)" DestinationFolder="$(IntermediateOutputPath)texts" />
+    <Copy SourceFiles="@(TextFile)" DestinationFiles="@(TextFile->'$(IntermediateOutputPath)texts\%(Prefix)%(Filename)%(Extension)')" Condition="'%(Extension)' != '.strings'" />
     <ZipDirectory SourceDirectory="$(IntermediateOutputPath)texts" DestinationFile="$(IntermediateOutputPath)texts.zip" Overwrite="true" />
   </Target>
   <ItemGroup>

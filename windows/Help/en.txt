@@ -9,9 +9,9 @@ Type a word into the search field on the left to find a function. {help:} opens 
 
 # window The window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `Tab` or a click changes the active panel.
-| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it. Drag its edge to change the width; a double click brings the usual one back.
 | Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
-| Column headers | A click sorts, a second click turns the order around.
+| Column headers | A click sorts, a second click turns the order around. `Ctrl+1` … `Ctrl+6` do the same from the keyboard.
 | Below a panel | The number and size of the files, the size of the selection and the free space.
 | Bottom row | The most common commands with their keys. You can click them.
 The next start opens the same tabs, folders and files, even after a power cut.
@@ -19,6 +19,7 @@ The next start opens the same tabs, folders and files, even after a power cut.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
+^customizeToolbar: | Chooses the buttons and their order. A right click on the buttons opens it too.
 ^switchFullScreen: | Uses the whole screen.
 ^performClose: | Closes the window.
 
@@ -27,7 +28,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newFolder: | Creates a folder in the active panel.
 ^search: | Looks for files by name or by the text inside.
 ^siteManager: | Opens a server: FTP, FTPS or SFTP.
-^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
+^photosFromPhone: | Copies photos and videos from an iPhone, an Android phone or a camera.
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
@@ -35,7 +36,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^unpack: | Unpacks the archive into a new folder.
 ^checksums: | Shows SHA-256 and MD5 of a file.
 ^folderSizes: | Counts how much every folder takes.
-^terminalHere: | Opens PowerShell in the current folder.
+^terminalHere: | Opens the Terminal in the current folder.
 ^toggleHidden: | Shows or hides hidden files.
 ^toggleDark: | Switches between a light and a dark theme.
 ^togglePreview: | Opens the preview beside the list.
@@ -63,8 +64,9 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^nextTab: | Shows the next tab.
 ^previousTab: | Shows the previous tab.
 ^closeTab: | Closes the tab.
+^reopenTab: | Brings back the tab closed last, with its folder.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
-^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
+^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest video on a disk.
 ^revealInFinder: | Shows the file in Explorer.
 > The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
 
@@ -72,7 +74,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 **Just start typing.** The list shrinks with every letter, and `Esc` brings it back. The filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In the settings you can choose that typing jumps to a name instead.
 | `Ctrl` click | Adds or removes one file.
 | `Shift` click, `Shift+↑` `Shift+↓` | Selects a range.
-| {mark} | Marks the file and goes one row down.
+| {mark} `Shift+Space` | Marks the file and goes one row down.
 | `+` `−` `*` | Select by pattern, deselect by pattern, invert.
 ^focusFilter: | Puts the cursor into the filter.
 ^selectAll: | Selects everything.
@@ -90,29 +92,29 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 ^paste: | Copies the remembered files into this folder.
 ^pasteMove: | Moves the remembered files into this folder.
 ^copyPath: | Copies the path of the file as text.
-**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Explorer and to it. Dragging copies; hold `Shift` to move.
+**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Explorer and to it. Dragging copies; hold `Shift` to move. Hold the files over a tab for a moment and it opens.
 - The computer does not fall asleep while files are being copied.
 - Transfers on the same external or network disk wait for each other, because that is faster.
 - What was copied before you cancel stays in the target folder.
 - When you move files to another disk, the originals go only after the copies are safely written there. Too little space is reported before copying starts.
 
 # conflict When a file already exists
-The window shows both files with their dates and sizes and says which one is newer. [Do the same with all other files] answers for the rest as well.
+One window shows all files that exist on both sides, with date and size, and says which one is newer.
 | [Keep both] | The arriving file gets a new name.
 | [Replace] | The arriving file takes the place of the old one.
-| [Only older] | Newer files stay as they are.
-| [Skip] | These files are not copied, all others are.
+| [Replace only files that are older] | Newer files stay as they are.
+| [Skip these] | These files are not copied, all others are.
 | [Cancel] | Nothing is copied.
 > Replaced files go to the Recycle Bin, and {undo:} brings them back.
 
 # create Creating, renaming, deleting
 ^newFolder: | Creates a folder.
 ^newFile: | Creates an empty text file.
-^rename: | Changes the name. The extension stays outside the selection.
+^rename: | Changes the name. The extension stays outside the selection. With several files selected it changes all of their names.
 ^duplicate: | Makes a copy in the same folder.
 ^moveToTrash: | Moves files to the Recycle Bin. In the settings you can choose that it asks first.
 ^deleteForever: | Deletes without the Recycle Bin. It always asks, and it cannot be undone.
-^undo: | Takes back copying, moving, renaming, new files and folders, and the Recycle Bin.
+^undo: | Takes back copying, moving, renaming, new files and folders, and the Recycle Bin. Packing and unpacking too: what they made goes to the Recycle Bin.
 ^redo: | Does again what was undone.
 
 == Looking inside
@@ -121,6 +123,7 @@ The window shows both files with their dates and sizes and says which one is new
 ^view: | Shows the text of a file. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
+- `N` and `B` turn to the next and the previous file in the same window. `Ctrl+→` `Ctrl+←` do so as well, and with pictures the arrows alone.
 
 # player Player
 {space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
@@ -135,9 +138,11 @@ The window shows both files with their dates and sizes and says which one is new
 | `C` | Subtitles
 | `G` `H` | Subtitles half a second earlier or later
 | `F` | Full screen
+| `N` `B` | Next file, previous file
 | `Esc` | Closes the player
-- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI and WMV, as far as this Windows has a decoder for them. When it has none, the player says so and opens the film in another program with one click.
-- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- Hold the pointer over the time bar to see the picture at that moment.
+- **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI and WMV, as far as this Windows has a decoder for them. When it has none, the player says so and opens the video in another program with one click.
+- **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Those inside MKV and MP4 videos, and the other voices of a video, are in the menu under `C`.
 
 # editor Text editor
 ^edit: | Opens a text file to change it. {space} and {view:} only show it, with the same line numbers and colors; there `F4` or [Edit] begins editing in the same place.
@@ -154,21 +159,25 @@ The window shows both files with their dates and sizes and says which one is new
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Larger, smaller, normal text.
 Searching can match case, whole words or a regular expression. A selected word shows its other places and their number.
 
-[View|menu] switches line numbers, colors, wrapping, and the marks of spaces and ends of lines. [Text] sorts lines, removes repeated and empty ones, changes the case of letters, turns tabs into spaces, lays out JSON and XML, and counts characters and words.
+**Aa** switches line numbers, colors, wrapping, and the marks of spaces and ends of lines. [Tidy Up] sorts lines, removes repeated and empty ones, changes the case of letters, turns tabs into spaces, lays out JSON and XML, and counts characters and words.
 
 The bottom row shows the language, the encoding and the ends of lines; click one to change it. The editor asks before it closes unsaved changes, and warns when another program has changed the file or when a letter does not exist in the encoding. Files over 50 MB can only be viewed, and the first 100 MB are shown.
 
 == Photos and cloud
 # phone Photos from a phone
-1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
-2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [A folder for every month].
-4. Click [Copy].
-^photosFromPhone: | Copies the originals from a phone or camera.
-- Photos that are already in the folder are skipped, so you can repeat the import at any time.
-- If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
-- At the end you see which files could not be copied and why.
-- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
+1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
+2. Choose [Photos from a Phone…]. The window says what is still missing and goes on by itself.
+3. Choose folders, dates, [Photos only] or [Videos only], and where the copies go. [All files] shows a table in which you can choose single files.
+4. Click [Copy and verify]. The panels work as usual meanwhile, and the window may be hidden.
+^photosFromPhone: | Copies photos and videos from a phone, a camera or a memory card.
+- Every copy is read from the disk again and compared with what the phone sent. Files that are already in the folder are not copied again.
+- If the cable comes loose, or you close the program or the computer, copying goes on later in the middle of the same file.
+- When there is not enough space, the window offers another disk, or copying a part now and the rest later.
+@changes - To free the phone, choose [Delete files with a verified copy from the phone] at the end. The program asks once more. This cannot be undone.
+@changes - A phone in the sidebar opens in a panel like a disk. `F5` copies from it, `F6` also deletes there after a verified copy and your consent, and `Space` shows a preview. [All photos and videos] is one list with the largest at the top.
+@copies - A phone in the sidebar opens in a panel like a disk. `F5` copies from it, and `Space` shows a preview. Nothing there is deleted or changed. [All photos and videos] is one list with the largest at the top.
+@changes - `F5` and `F6` also bring files to an Android phone, and `F2`, `F4`, `F7` and `F8` work there too. Every file sent is read back and compared. A replaced file stays on the computer for 30 days. What `F8` deletes on the phone does not come back, so the program first shows which files have a verified copy.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC. Files on an iPhone can only be deleted on the iPhone.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
@@ -190,7 +199,9 @@ Green files exist only on one side. When files with the same name differ, the ne
 ^toggleAutoSync: | Repeats the check every 60 seconds and shows the list when something has changed. It never copies by itself.
 ^diffFiles: | Shows the differences between two text files. Select one in each panel.
 - Synchronizing never deletes files. Older files that are replaced go to the Recycle Bin.
-- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+- Hidden files are left out as long as the panels do not show them. The window says how many of them differ.
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
 
 # space Duplicates and folder sizes
 ^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Recycle Bin; one copy of each file always stays.
@@ -199,7 +210,7 @@ Green files exist only on one side. When files with the same name differ, the ne
 
 # renaming Renaming many files
 ^multiRename: | Mark the files first. The list shows every new name before anything changes.
-| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`. Capital and small letters count as the same.
 | [Prefix:] | `Trip_` makes `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | A counter: `Trip_[C]_` makes `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | For servers and devices that do not like such letters.
@@ -222,23 +233,29 @@ Right-click a file and choose a color. Only MarGib Files shows these tags; the f
 Files encrypted here open in the version for macOS, and the other way round.
 
 # checksums Checksums and splitting
-^checksums: | Shows SHA-256 and MD5, for example to check a download.
+^checksums: | Shows SHA-256 and MD5, for example to check a download. With several files selected it shows a list; paste a sum and it finds the file that it belongs to.
 ^createManifest: | Writes the checksums of the files into a list.
 ^verifyManifest: | Checks later whether a file has changed or is missing. Good for archives and backup disks.
 ^splitFile: | Cuts a large file into parts of the size you enter: .001, .002 and so on.
 ^joinFiles: | Puts the parts together again. Select the first one, .001.
 
 # servers Servers
-^siteManager: | Saves sites and opens them. FTP and FTPS open in the panel, SFTP in Terminal.
+^siteManager: | Saves servers and opens them in the panel: FTP, FTPS and SFTP.
 ^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
 ^disconnect: | Ends the connection.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
+- On a server you work as on a disk: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` and `Space`, and also searching, comparing, checksums and ZIP. Color tags, Terminal and the command line work only on disks.
+- A server has no Recycle Bin. What you delete or replace there does not come back.
+- `Enter` downloads a file and opens it in its program. Every save goes back to the server. If somebody has changed the file there in the meantime, the app asks what to do. Changes that could not be sent stay on the computer, and the app offers to send them later.
 - Passwords are saved only if you choose [Remember in the Credential Manager of Windows]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
 - When Windows cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
+- SFTP logs in with a password, a key or an SSH agent, and it knows the names from your file `.ssh\config`. With a key leave the password empty. On the first connection the app shows the fingerprint of the server's key.
+- When the connection breaks, the list stays, and [Connect again] brings it back. Copying connects again by itself and goes on.
+- SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
 
 # commands Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Command Prompt.
-^terminalHere: | Opens PowerShell in the current folder.
+^terminalHere: | Opens the Terminal in the current folder.
 ^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `tree {dir}`.
 > Commands run with your own rights. Add only those that you understand.
 
@@ -270,7 +287,7 @@ When a folder belongs to a Git repository, its branch appears beside the path: t
 == The app
 # settings Settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of Windows until you choose another.
-| [Theme] | Like Windows; light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender; dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange; in between: Sahara.
+| [Theme] | Like the system; light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender; dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange; in between: Sahara.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.
@@ -280,6 +297,7 @@ When a folder belongs to a Git repository, its branch appears beside the path: t
 ^toggleDark: | Switches between a light and a dark theme.
 
 # keys All keyboard shortcuts
+^shortcuts: | The same list in its own window, with a search.
 @keys
 
 # updates New versions
@@ -295,9 +313,9 @@ The app looks for a new version by itself, when it opens and then every few hour
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of Windows itself are open only to administrators.
 **The F keys change the volume or brightness.** Hold `Fn`. On many laptops `Fn+Esc` switches the keys over for good.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Recycle Bin.
-**My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
-**A film does not play.** Use the button of the player that opens it in another program.
-**Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
+**My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge. A phone in Explorer under “Connected” may be there over Wi-Fi only.
+**A video does not play.** Use the button of the player that opens it in another program.
+**Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
 
 # about Author and license

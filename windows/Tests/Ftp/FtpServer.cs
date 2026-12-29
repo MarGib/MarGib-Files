@@ -78,6 +78,12 @@ internal sealed class FtpServer : IDisposable
     public void Put(string path, string text, string mode = "-rw-r--r--", string? link = null) { lock (Files) Files[path] = new Entry { Bytes = Encoding.UTF8.GetBytes(text), Mode = mode, Link = link }; }
     public string? Get(string path) { lock (Files) return Files.TryGetValue(path, out var f) ? Encoding.UTF8.GetString(f.Bytes) : null; }
 
+    /// <summary>Folders that were made. Those in the path of a file are there too.</summary>
+    public readonly HashSet<string> Folders = new();
+    public int SendsOnly = int.MaxValue;
+    private bool IsFolder(string path) { lock (Files) return path == "/" || Folders.Contains(path) || Files.Keys.Concat(Folders).Any(k => k.StartsWith(path + "/", StringComparison.Ordinal)); }
+    private IEnumerable<string> FoldersIn(string at) => Files.Keys.Select(k => k.Substring(0, k.LastIndexOf('/') + 1)).Concat(Folders.Select(f => f + "/")).Where(k => k.Length > at.Length && k.StartsWith(at, StringComparison.Ordinal)).Select(k => k.Substring(at.Length, k.IndexOf('/', at.Length) - at.Length)).Distinct();
+
     private void Talk(TcpClient client)
     {
         var utf8 = new UTF8Encoding(false);
@@ -87,6 +93,7 @@ internal sealed class FtpServer : IDisposable
         void Say(string text) { var b = utf8.GetBytes(text + "\r\n"); stream.Write(b, 0, b.Length); }
         TcpListener? data = null;
         string folder = "/", from = "";
+        long start = 0;
         string Full(string p) => p.StartsWith("/", StringComparison.Ordinal) ? p : folder.TrimEnd('/') + "/" + p;
         string Real(string p) { lock (Files) return Files.TryGetValue(p, out var f) && f.Link != null ? Real(f.Link[0] == '/' ? f.Link : p.Substring(0, p.LastIndexOf('/') + 1) + f.Link) : p; }
         Say("220 ready");
@@ -106,7 +113,12 @@ internal sealed class FtpServer : IDisposable
                 case "USER": Say("331 password"); break;
                 case "PASS": Say("230 in"); break;
                 case "PWD": Say($"257 \"{folder}\""); break;
-                case "CWD": folder = Full(rest).Length > 1 ? Full(rest).TrimEnd('/') : "/"; Say("250 ok"); break;
+                case "CWD":
+                    string into = Full(rest).Length > 1 ? Full(rest).TrimEnd('/') : "/";
+                    if (!IsFolder(Real(into))) { Say("550 no such folder"); break; }
+                    folder = into;
+                    Say("250 ok");
+                    break;
                 case "EPSV": Say("500 no"); break;
                 case "PASV":
                     data?.Stop();
@@ -122,23 +134,35 @@ internal sealed class FtpServer : IDisposable
                     {
                         string at = folder.TrimEnd('/') + "/";
                         string[] lines;
-                        lock (Files) lines = Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{f.Value.Mode} 1 a a {f.Value.Bytes.Length} Jan 1 2024 {f.Key.Substring(at.Length)}{(f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n").ToArray();
+                        lock (Files) lines = FoldersIn(at).Select(f => $"drwxr-xr-x 1 a a 0 Jan 1 2024 {f}\r\n").Concat(Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{f.Value.Mode} 1 a a {f.Value.Bytes.Length} Jan 1 2024 {f.Key.Substring(at.Length)}{(f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n")).ToArray();
                         var b = utf8.GetBytes(string.Concat(lines));
                         s.Write(b, 0, b.Length);
                     }
                     Say("226 done");
                     break;
-                case "STOR":
+                case "RETR":
+                    byte[] whole;
+                    lock (Files) whole = Files[Real(Full(rest))].Bytes.Skip((int)start).ToArray();
+                    start = 0;
+                    Say("150 here it is");
+                    using (var c = data!.AcceptTcpClient())
+                    using (var s = Safe(c.GetStream(), isSafe)) s.Write(whole, 0, Math.Min(whole.Length, SendsOnly));
+                    Say(whole.Length > SendsOnly ? "426 broken" : "226 done");
+                    break;
+                case "REST": start = long.Parse(rest); Say("350 from there"); break;
+                case "STOR" or "APPE":
                     string path = Real(Full(rest));
                     bool isNew;
                     lock (Files) isNew = !Files.ContainsKey(path);
                     if (isNew && RefusesNewNames) { Say("553 Could not create file."); break; }
-                    lock (Files) if (isNew) Files[path] = new Entry(); else Files[path].Bytes = new byte[0]; // the old one is gone at once
+                    lock (Files) if (isNew) Files[path] = new Entry(); else if (word == "STOR") Files[path].Bytes = new byte[0]; // the old one is gone at once
                     Say("150 give");
                     using (var c = data!.AcceptTcpClient())
                     using (var s = Safe(c.GetStream(), isSafe))
                     {
                         var got = new MemoryStream();
+                        lock (Files) got.Write(Files[path].Bytes, 0, Files[path].Bytes.Length);
+                        int already = (int)got.Length;
                         var part = new byte[8192];
                         try
                         {
@@ -147,7 +171,7 @@ internal sealed class FtpServer : IDisposable
                                 got.Write(part, 0, n);
                                 lock (Files) if (Files.TryGetValue(path, out var file)) file.Bytes = got.ToArray();
                                 OnBytes?.Invoke((int)got.Length);
-                                if (got.Length < BreaksAfter) continue;
+                                if (got.Length - already < BreaksAfter) continue;
                                 c.Client.LingerState = new LingerOption(true, 0);
                                 c.Close();
                                 client.Client.LingerState = new LingerOption(true, 0);
@@ -190,7 +214,14 @@ internal sealed class FtpServer : IDisposable
                     Say("200 changed");
                     break;
                 case "QUIT": Say("221 bye"); return;
-                case "MKD": Say("257 made"); break;
+                case "MKD":
+                    lock (Files) Say(Files.ContainsKey(Full(rest)) || !Folders.Add(Full(rest).TrimEnd('/')) ? "550 File exists" : "257 made");
+                    break;
+                case "RMD":
+                    string gone = Full(rest).TrimEnd('/');
+                    lock (Files) Say(Files.Keys.Concat(Folders).Any(k => k.StartsWith(gone + "/", StringComparison.Ordinal)) ? "550 Directory not empty" : Folders.Remove(gone) ? "250 gone" : "550 no such folder");
+                    break;
+                case "MDTM": lock (Files) Say(Files.ContainsKey(Real(Full(rest))) ? "213 20240101120000" : "550 no such file"); break;
                 case "FEAT": Say("500 none"); break;
                 default: Say("200 ok"); break;
             }

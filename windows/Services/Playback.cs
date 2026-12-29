@@ -44,18 +44,19 @@ internal sealed class WpfPlayback : IPlayback
     private int _tries, _stands, _jumps, _returns;
     private TimeSpan _from, _seen;
 
-    public WpfPlayback(string path)
+    public WpfPlayback(string path, bool isFilm)
     {
         _media = new MediaElement { Source = SafeAddress(path), LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, ScrubbingEnabled = true };
         _media.MediaFailed += (_, e) => Failed?.Invoke(e.ErrorException?.Message ?? "");
         _media.MediaEnded += (_, _) => Ended?.Invoke();
+        _media.MediaOpened += (_, _) => { if (isFilm && !_media.HasVideo) Failed?.Invoke(""); }; // only sound came out of a film
         _media.MediaOpened += (_, _) => { if (_tries > 0 && _from > TimeSpan.Zero) _media.Position = _from; };
         _start.Tick += (_, _) => CheckStart();
     }
 
     /// <summary>
-    /// In a program that has just started, Windows sometimes opens a file and then does not play it: the clock stands.
-    /// Asking to play again changes nothing, opening the file again does.
+    /// In a program that has just started, Windows sometimes opens a file and then does not play it: the clock stands. The
+    /// same happens after a jump in some MKV. Asking to play again changes nothing, opening the file again does.
     /// </summary>
     private void CheckStart()
     {
@@ -70,6 +71,7 @@ internal sealed class WpfPlayback : IPlayback
         bool moves = now != _seen && _jumps == 0; // a jump to another place changes the time too, and in films it takes a while
         _seen = now;
         if (_jumps > 0) _jumps--;
+        if (moves) _tries = 0;
         if (!_isPlaying || _tries == 3 || moves) { _start.Stop(); return; }
         if (++_stands < (_from > TimeSpan.Zero ? 12 : 4)) return;
         _stands = 0;
@@ -88,7 +90,7 @@ internal sealed class WpfPlayback : IPlayback
     public event Action? Ended;
     public FrameworkElement View => _media;
     public bool AllowsOverlay => true;
-    public TimeSpan Position { get => _start.IsEnabled && IsBefore(_media.Position) ? _from : _media.Position; set { _media.Position = _from = value; (_jumps, _stands) = (3, 0); } }
+    public TimeSpan Position { get => _start.IsEnabled && IsBefore(_media.Position) ? _from : _media.Position; set { _media.Position = _from = value; (_jumps, _stands, _returns) = (3, 0, 0); if (_isPlaying) _start.Start(); } }
     public TimeSpan Duration => _media.NaturalDuration.HasTimeSpan ? _media.NaturalDuration.TimeSpan : TimeSpan.Zero;
     public double Volume { set => _media.Volume = value; }
     public bool IsMuted { set => _media.IsMuted = value; }
@@ -114,17 +116,36 @@ internal sealed class WpfPlayback : IPlayback
     }
 }
 
+/// <summary>Nothing plays, because Windows has no codec for the file.</summary>
+internal sealed class NoPlayback : IPlayback
+{
+    public FrameworkElement View { get; } = new Border();
+    public bool AllowsOverlay => true;
+    public TimeSpan Position { get; set; }
+    public TimeSpan Duration => TimeSpan.Zero;
+    public double Volume { set { } }
+    public bool IsMuted { set { } }
+    public double Speed { set { } }
+    public void Play() { }
+    public void Pause() { }
+    public bool Rotate(int angle) => true;
+    public event Action<string>? Failed { add { } remove { } }
+    public event Action? Ended { add { } remove { } }
+    public void Dispose() { }
+}
+
 /// <summary>Media Foundation in a window of its own: films of phones (HEVC) that WPF does not open.</summary>
 internal sealed class NativePlayback : IPlayback
 {
     private readonly MediaFoundationPlayer _player;
     private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private int _waited;
-    private bool _opened, _playing = true, _ended;
+    private bool _opened, _playing = true, _ended, _started;
+    private TimeSpan? _wanted; // a place to go to before the start
 
-    public NativePlayback(string path)
+    public NativePlayback(string path, int voice, int voices)
     {
-        _player = new MediaFoundationPlayer(path);
+        _player = new MediaFoundationPlayer(path, voice, voices);
         _watch.Tick += (_, _) => Watch();
         _watch.Start();
     }
@@ -133,25 +154,31 @@ internal sealed class NativePlayback : IPlayback
     public event Action? Ended;
     public FrameworkElement View => _player;
     public bool AllowsOverlay => false; // a window inside a window lies above everything of WPF
-    public TimeSpan Position { get => _player.Position; set { _ended = false; _player.Position = value; } }
+    public TimeSpan Position { get => _wanted ?? _player.Position; set { _ended = false; if (_started) _player.Position = value; else _wanted = value; } }
     public TimeSpan Duration => _player.Duration;
     public double Volume { set => _player.SetVolume(value); }
     public bool IsMuted { set => _player.SetMute(value); }
     public double Speed { set => _player.SetRate(value); }
-    public void Play() { _playing = true; _player.Play(); }
-    public void Pause() { _playing = false; _player.Pause(); }
+    public void Play() { _playing = true; if (_started) _player.Play(); }
+    public void Pause() { _playing = false; if (_started) _player.Pause(); }
     public bool Rotate(int angle) => angle == 0;
 
     /// <summary>This player reports neither the end nor a failure, so both are looked for.</summary>
     private void Watch()
     {
+        if (!_started && _player.IsWaiting)
+        {
+            _started = true;
+            if (_wanted is { } place) (_player.Position, _wanted) = (place, null);
+            if (_playing) _player.Play();
+        }
         double duration = Duration.TotalSeconds;
         if (duration > 0)
         {
             _opened = true;
             if (_playing && !_ended && Position.TotalSeconds >= duration - 0.15) { _ended = true; _playing = false; Ended?.Invoke(); }
         }
-        else if (!_opened && (_player.LastError != null || ++_waited > 40))
+        else if (_opened || _player.LastError != null || ++_waited > 40) // an open film loses its length when Windows gives it up
         {
             _watch.Stop();
             Failed?.Invoke(_player.LastError ?? "");

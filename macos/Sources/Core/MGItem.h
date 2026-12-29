@@ -31,6 +31,9 @@ typedef NS_OPTIONS(uint8_t, MGAttributes) {
     MGAttributes attributes;
     BOOL isFolder, isParent, isRemote, isPackage, sizeKnown, marked;
     BOOL inCloud;            // a file whose content is not on this Mac
+    BOOL copied;             // a file of a phone that has a copy on a disk
+    id handle;               // what the space of this file knows it by, until the next list
+    NSString *leads;         // the path, when it is not the folder with the name
 }
 + (instancetype)itemWithName:(NSString *)name directory:(NSString *)directory folder:(BOOL)isFolder;
 /// Reads one file from disk; nil when it does not exist.

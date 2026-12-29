@@ -15,6 +15,7 @@ using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Brush = System.Windows.Media.Brush;
 using Button = System.Windows.Controls.Button;
+using SortDirection = System.ComponentModel.ListSortDirection;
 
 namespace MarGibFiles;
 
@@ -30,7 +31,8 @@ public partial class MainWindow
 
     private void ApplyBars()
     {
-        SidebarCol.Width = new GridLength(_sidebarVisible ? 204 : 0);
+        SidebarCol.MinWidth = _sidebarVisible ? NarrowestSidebar : 0;
+        SidebarCol.Width = new GridLength(_sidebarVisible ? _sidebarWidth : 0);
         SidebarGap.Width = new GridLength(_sidebarVisible ? 7 : 0);
         SidebarBorder.Visibility = Shown(_sidebarVisible);
         PreviewCol.Width = new GridLength(_showPreviewPane ? 300 : 0);
@@ -42,6 +44,14 @@ public partial class MainWindow
 
         static Visibility Shown(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private const double SidebarWidth = 203, NarrowestSidebar = 160;
+    private double _sidebarWidth = SidebarWidth;
+
+    private void SidebarSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) { _sidebarWidth = SidebarCol.ActualWidth; SavePreferences(); }
+
+    /// <summary>A double click brings the first width back.</summary>
+    private void SidebarSplitter_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { _sidebarWidth = SidebarWidth; ApplyBars(); }
 
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
     private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); }
@@ -110,14 +120,15 @@ public partial class MainWindow
     private async void BtnRightSame_Click(object sender, RoutedEventArgs e) => await ShowInOtherAsync(false);
 
     /// <summary>The other panel goes to the folder of this one.</summary>
-    private Task ShowInOtherAsync(bool isLeft) => Tab(isLeft).IsRemote ? Task.CompletedTask : NavigateAsync(!isLeft, Tab(isLeft).Path);
+    private Task ShowInOtherAsync(bool isLeft) => NavigateAsync(!isLeft, Tab(isLeft).Path);
 
     private async Task AddTabAsync(bool isLeft, string? path = null)
     {
         var tabs = isLeft ? _leftTabs : _rightTabs;
         var now = Tab(isLeft);
-        tabs.Add(path != null ? new PanelTabState { Path = path } : new PanelTabState { Path = now.Path, RemoteSite = now.RemoteSite, SessionPassword = now.SessionPassword });
-        if (isLeft) _leftTabIdx = tabs.Count - 1; else _rightTabIdx = tabs.Count - 1;
+        int index = (isLeft ? _leftTabIdx : _rightTabIdx) + 1; // next to the tab it comes from
+        tabs.Insert(index, new PanelTabState { Path = path ?? now.Path });
+        if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 
@@ -133,7 +144,7 @@ public partial class MainWindow
     /// <summary>Everything in subfolders as one list; the second time the ordinary folder returns.</summary>
     private async Task ToggleFlatAsync()
     {
-        if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
+        if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         var view = View(_leftActive);
         view.IsFlat = !view.IsFlat;
         await RefreshPanelAsync(_leftActive, focusGrid: true);
@@ -161,8 +172,8 @@ public partial class MainWindow
 
     private void UpdateTitle()
     {
-        string name = ActiveTab.IsRemote ? ActiveTab.RemoteSite!.Name : ActiveTab.Label;
-        TxtTitle.Text = name;
+        string name = ActiveTab.Label;
+        TxtTitle.Text = TxtCmdFolder.Text = name;
         Title = $"{name} — MarGib Files";
     }
 
@@ -209,7 +220,7 @@ public partial class MainWindow
         }
         BtnLeftStar.ToolTip = BtnRightStar.ToolTip = T("Bookmarks");
         TxtLeftFilter.ToolTip = TxtRightFilter.ToolTip = T("Filter: part of a name, *.jpg, >10MB, <50KB");
-        TxtCmdBar.ToolTip = T("Command, or cd folder");
+        TxtCmdBar.ToolTip = TxtCmdHint.Text = T("Command, or cd folder");
         TxtQueueTitle.Text = T("Transfers");
         BtnClearQueue.Content = T("Clear finished");
         BtnHideQueue.ToolTip = T("Hide the queue");
@@ -245,7 +256,7 @@ public partial class MainWindow
     };
 
     /// <summary>Applies only what has changed, so a click in the settings never reads folders without need.</summary>
-    private async void ApplySetup(AppSetup s)
+    private void ApplySetup(AppSetup s)
     {
         var before = ReadSetup();
         if (s == before) return;
@@ -276,7 +287,8 @@ public partial class MainWindow
             ApplyGitSettings();
         }
         SavePreferences();
-        if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+        // Not awaited: an async method would bring back the way of writing numbers of the language before
+        if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) _ = Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 
     private static string SettingsPath => Path.Combine(
@@ -297,6 +309,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
+        StartValues.Upgrade(map);
         string Text(string key, string otherwise) => map.TryGetValue(key, out var v) && v.Length > 0 ? v : otherwise;
         bool Flag(string key, bool otherwise) => map.TryGetValue(key, out var v) ? v == "1" : otherwise;
         double Number(string key, double otherwise, double min, double max) =>
@@ -304,30 +317,31 @@ public partial class MainWindow
 
         if (map.ContainsKey("lang")) SetLanguage(map["lang"]);
         // Before the themes got names, "dark" was today's Dark Ocean
-        ThemeService.Apply(Text("theme2", map.TryGetValue("theme", out var old) ? (old == "light" ? "light" : "ocean") : "system"));
-        _toolbarIconStyle = Text("toolbarIcons", "color") is var icons && IconStyles.Any(s => s.Id == icons) ? icons : "color";
-        _defaultSort = Text("defaultSort", _defaultSort);
-        _showHidden = Flag("hidden", false);
-        _confirmDelete = Flag("confirmDelete", false);
-        _foldersFirst = Flag("foldersFirst", true);
-        _typingFilters = Flag("typingFilters", true);
-        _autoSizes = Flag("autoSizes", true);
-        _checkUpdates = Flag("checkUpdates", true);
-        (_showGit, _dimIgnored) = (Flag("git", true), Flag("gitDim", true));
-        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", true);
-        (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", true), Flag("editorColors", true));
-        (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", false), Flag("editorMarks", false));
-        EditorOptions.TextSize = Number("editorSize", 13, 8, 36);
+        ThemeService.Apply(Text("theme2", map.TryGetValue("theme", out var old) ? (old == "light" ? "light" : "ocean") : StartValues.Theme));
+        _toolbarIconStyle = Text("toolbarIcons", StartValues.ToolbarIcons) is var icons && IconStyles.Any(s => s.Id == icons) ? icons : StartValues.ToolbarIcons;
+        _defaultSort = Text("defaultSort", StartValues.Sort);
+        _showHidden = Flag("hidden", StartValues.HiddenFiles);
+        _confirmDelete = Flag("confirmDelete", StartValues.AskBeforeTrash);
+        _foldersFirst = Flag("foldersFirst", StartValues.FoldersFirst);
+        _typingFilters = Flag("typingFilters", StartValues.TypingFilters);
+        _autoSizes = Flag("autoSizes", StartValues.FolderSizes);
+        _checkUpdates = Flag("checkUpdates", StartValues.CheckUpdates);
+        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", StartValues.Attributes);
+        (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", StartValues.EditorNumbers), Flag("editorColors", StartValues.EditorColors));
+        (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", StartValues.EditorWraps), Flag("editorMarks", StartValues.EditorMarks));
+        (_showGit, _dimIgnored) = (Flag("git", StartValues.GitShown), Flag("gitDim", StartValues.GitIgnoredPale));
         (GitOptions.Widths, GitOptions.FoldedGroups) = (Text("gitWidths", ""), Text("gitFolded", ""));
         GitOptions.SideBySide = Text("gitSideBySide", "") switch { "1" => true, "0" => false, _ => null };
-        _sidebarVisible = Flag("sidebar", true);
-        _showPreviewPane = Flag("preview", false);
-        _showCommandLine = Flag("commandLine", true);
-        _showKeyBar = Flag("keyBar", true);
-        _showToolbar = Flag("toolbar", true);
-        TransferService.SpeedLimitMbps = Number("speedLimit", 0, 0, 10_000);
-        GridLeft.FontSize = GridRight.FontSize = Number("fontSize", 12, 9, 24);
-        GridLeft.TipDelay = GridRight.TipDelay = TimeSpan.FromMilliseconds(Number("tooltipDelay", 1800, 100, 10_000));
+        EditorOptions.TextSize = Number("editorSize", StartValues.EditorTextSize, 8, 36);
+        _sidebarWidth = Number("sidebarWidth", SidebarWidth, NarrowestSidebar, SidebarCol.MaxWidth);
+        _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
+        _showPreviewPane = Flag("preview", StartValues.Preview);
+        _showCommandLine = Flag("commandLine", StartValues.CommandLine);
+        _showKeyBar = Flag("keyBar", StartValues.KeyBar);
+        _showToolbar = Flag("toolbar", StartValues.Toolbar);
+        TransferService.SpeedLimitMbps = Number("speedLimit", StartValues.SpeedLimit, 0, 10_000);
+        GridLeft.FontSize = GridRight.FontSize = Number("fontSize", StartValues.ListTextSize, 9, 24);
+        GridLeft.TipDelay = GridRight.TipDelay = TimeSpan.FromMilliseconds(Number("tooltipDelay", StartValues.TooltipDelay, 100, 10_000));
 
         var widths = Text("columns", "").Split(',');
         for (int i = 1; i < GridLeft.Columns.Count && i < widths.Length; i++)
@@ -335,6 +349,7 @@ public partial class MainWindow
                 GridLeft.Columns[i].Width = GridRight.Columns[i].Width = w;
 
         _hiddenButtons.UnionWith(Text("hiddenButtons", "").Split(','));
+        _toolbarOrder = Text("toolbarOrder", "").Split(',').ToList();
         ShowToolbarButtons();
 
         // Folders are not checked here: a disk that is away must not delay the start
@@ -346,7 +361,14 @@ public partial class MainWindow
             tabs.AddRange(paths.Select(p => new PanelTabState { Path = p }));
             int index = (int)Number(key + "Tab", 0, 0, paths.Length - 1);
             if (key == "left") _leftTabIdx = index; else _rightTabIdx = index;
+            // No name has a slash in it
+            string[] sorts = Text(key + "Sorts", "").Split('/'), cursors = Text(key + "Cursors", "").Split('/');
+            for (int i = 0; i < paths.Length; i++)
+                if (i < sorts.Length && sorts[i].Split(',') is { Length: 2 } sort)
+                    _lastTime[paths[i]] = (sort[0], sort[1] == "1" ? SortDirection.Descending : SortDirection.Ascending, i < cursors.Length ? cursors[i] : "");
         }
+
+        _leftActive = Text("active", "left") != "right";
 
         double width = Number("width", 0, 700, 20_000), height = Number("height", 0, 400, 20_000);
         double x = Number("x", double.NaN, -20_000, 20_000), y = Number("y", double.NaN, -20_000, 20_000);
@@ -357,6 +379,7 @@ public partial class MainWindow
             WindowStartupLocation = WindowStartupLocation.Manual;
             (Left, Top, Width, Height) = (x, y, width, height);
         }
+        else (Width, Height) = (Math.Min(Width, SystemParameters.WorkArea.Width), Math.Min(Height, SystemParameters.WorkArea.Height));
         if (Flag("maximized", false)) WindowState = WindowState.Maximized;
     }
 
@@ -370,25 +393,30 @@ public partial class MainWindow
         static string Number(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
         var lines = new List<string>
         {
-            $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
+            "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
+            $"active={(_leftActive ? "left" : "right")}",
             $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
+            "toolbarOrder=" + string.Join(",", _toolbarOrder),
             "hiddenButtons=" + string.Join(",", ToolbarButtons.Select(b => b.Id).Where(_hiddenButtons.Contains))
         };
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {
             // Servers need a password, so their tabs are not opened again
-            var local = tabs.Where(t => !t.IsRemote).ToList();
+            var local = tabs.Where(t => t.Place is not ServerPlace).ToList();
             if (local.Count == 0) continue;
             int now = Math.Max(0, local.IndexOf(tabs[index]));
             lines.Add($"{key}={local[now].Path}");
             lines.Add($"{key}Tabs={string.Join("|", local.Select(t => t.Path))}");
             lines.Add($"{key}Tab={now}");
+            var last = local.Select(t => LastPlace(key == "left", t, t == tabs[index])).ToList();
+            lines.Add($"{key}Sorts=" + string.Join("/", last.Select(l => l is { } x ? $"{x.Member},{Flag(x.Direction == SortDirection.Descending)}" : "")));
+            lines.Add($"{key}Cursors=" + string.Join("/", last.Select(l => l?.Cursor)));
         }
         if (IsLoaded && !RestoreBounds.IsEmpty && !_fullScreen)
         {

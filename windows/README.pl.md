@@ -11,7 +11,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Program** | jeden przenośny plik `.exe`, około 1 MB, z dziesięcioma językami i Pomocą |
+| **Program** | jeden przenośny plik `.exe`, około 1,3 MB, z dziesięcioma językami i Pomocą |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
 | **Aktualizacje** | z wydań na GitHubie, sprawdzane przy każdym uruchomieniu i co sześć godzin; plik musi zgadzać się z sumą SHA-256, którą podaje GitHub |
@@ -30,7 +30,7 @@ Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET
 | Interfejs | WPF; listę plików program rysuje sam |
 | ZIP | `System.IO.Compression` |
 | FTP i FTPS | `System.Net.FtpWebRequest` |
-| SFTP | OpenSSH `sftp.exe` z Windows |
+| SFTP | połączenie robi OpenSSH `ssh.exe` z Windows, a protokół plików jest napisany w programie |
 | Sumy kontrolne i AES-256 | `System.Security.Cryptography` i `bcrypt.dll`; format pliku opisuje [`Samples`](Samples) |
 | Kopiowanie | `CopyFileEx` pod tymczasową nazwą, a potem zmiana nazwy, więc przerwana kopia nigdy nie zastąpi pliku |
 | Zdjęcia z telefonów | Windows Portable Devices |
@@ -78,10 +78,11 @@ Szyfrowanie 200 MB trwa 0,9 s, a odszyfrowanie 0,8 s. Gdy dysk sieciowy nie odpo
 
 ## Ograniczenia
 
-- SFTP otwiera się w oknie konsoli.
+- SFTP sprawdzono na Windows 11. Ze starszym OpenSSH z Windows 10 hasło może nie działać; klucz od tego nie zależy.
+- Na serwerach nie ma kosza. Kolorowe etykiety, Terminal i wiersz poleceń działają tylko na dyskach.
 - Filmy odtwarzają dekodery, które ma Windows. Filmy z telefonów mogą wymagać rozszerzenia HEVC Video Extensions z Microsoft Store.
 - Kolorowe etykiety widać tylko w MarGib Files.
-- Import zdjęć przez kabel sprawdzono na symulowanym telefonie.
+- Import zdjęć przez kabel sprawdzono na prawdziwym telefonie z Androidem (Samsung Galaxy S25 Ultra), ale jeszcze nie na prawdziwym iPhonie.
 
 ---
 **Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

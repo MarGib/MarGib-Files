@@ -39,7 +39,7 @@ internal sealed class DiffWindow : Window
 
     private GitState? _state;
     private GitVersion _before = GitVersion.Disk, _after = GitVersion.Disk;
-    private (string Left, string Right) _pair;
+    private (string Left, string Right) _pair, _names;
     private string _path = "";
     private HashSet<string>? _only;
     private string? _wanted;
@@ -71,10 +71,11 @@ internal sealed class DiffWindow : Window
         window.Bring();
     }
 
-    public static void Open(string left, string right)
+    /// <summary>Two files of this computer. Those that came from somewhere else are shown under their own names.</summary>
+    public static void Open(string left, string right, string leftName, string rightName)
     {
         var window = Ready();
-        (window._state, window._pair, window._only, window._about.Text) = (null, (left, right), null, "");
+        (window._state, window._pair, window._names, window._only, window._about.Text) = (null, (left, right), (leftName, rightName), null, "");
         window.Bring();
     }
 
@@ -217,8 +218,8 @@ internal sealed class DiffWindow : Window
         int load = ++_load;
         bool isGit = _state != null;
         (_pickBefore.IsEnabled, _pickAfter.IsEnabled) = (isGit, isGit);
-        (_pickBefore.Content, _pickAfter.Content) = isGit ? (Short(_before.Title), Short(_after.Title)) : (Short(_pair.Left), Short(_pair.Right));
-        (_pickBefore.ToolTip, _pickAfter.ToolTip) = isGit ? (_before.Title, _after.Title) : (_pair.Left, _pair.Right);
+        (_pickBefore.Content, _pickAfter.Content) = isGit ? (Short(_before.Title), Short(_after.Title)) : (Short(_names.Left), Short(_names.Right));
+        (_pickBefore.ToolTip, _pickAfter.ToolTip) = isGit ? (_before.Title, _after.Title) : (_names.Left, _names.Right);
         Title = isGit ? $"{T("Differences")} — {_state!.Name}" : $"{Path.GetFileName(_pair.Left)} ↔ {Path.GetFileName(_pair.Right)}";
         List<GitChange> files;
         if (_state?.Repository is { } repository)
@@ -262,7 +263,7 @@ internal sealed class DiffWindow : Window
     {
         _name.Text = file == null ? "" : file.From != null ? $"{file.From} → {file.Path}" : file.Path;
         _name.ToolTip = _name.Text;
-        _edit.Visibility = file != null && (_state == null || _after.Id == null) && file.Sign != GitSign.Deleted ? Visibility.Visible : Visibility.Collapsed;
+        _edit.Visibility = file != null && (_state == null ? _pair.Right == _names.Right : _after.Id == null) && file.Sign != GitSign.Deleted ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async Task ShowFileAsync()
@@ -311,7 +312,7 @@ internal sealed class DiffWindow : Window
 
     private void Swap()
     {
-        if (_state == null) _pair = (_pair.Right, _pair.Left); else (_before, _after) = (_after, _before);
+        if (_state == null) (_pair, _names) = ((_pair.Right, _pair.Left), (_names.Right, _names.Left)); else (_before, _after) = (_after, _before);
         _about.Text = "";
         _ = ReloadAsync();
     }

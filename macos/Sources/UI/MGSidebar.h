@@ -14,10 +14,15 @@
 /// Phones and cameras on a cable.
 @property (nonatomic, copy) NSArray<id<MGPhotoSource>> *phones;
 @property (copy) void (^phoneChosen)(id<MGPhotoSource> phone);
+/// Names of phones whose copying was not finished.
+@property (nonatomic, copy) NSArray<NSString *> *unfinished;
+@property (copy) void (^finishChosen)(NSUInteger index);
 /// After a change of disks or bookmarks.
 - (void)reload;
 /// Asks the disks how full they are. It also happens by itself every few seconds while the window can be seen.
 - (void)measure;
+/// All disks for a menu: name, free space, and a mark at the one that holds `path`. The numbers are asked for again while it is open.
+- (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *disk))chosen;
 /// Highlights the place that contains `path`, or none for nil.
 - (void)showPath:(NSString *)path;
 @end

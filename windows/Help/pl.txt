@@ -9,9 +9,9 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 
 # window Okno
 | Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `Tab` lub kliknięcie zmienia aktywny panel.
-| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje. Przeciągnij jego krawędź, aby zmienić szerokość; dwuklik przywraca zwykłą.
 | Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
-| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
+| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność. `Ctrl+1` … `Ctrl+6` robią to samo z klawiatury.
 | Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 | Dolny pasek | Najczęstsze polecenia z ich klawiszami. Można je klikać.
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
@@ -19,6 +19,7 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku p
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
+^customizeToolbar: | Wybiera przyciski i ich kolejność. Otwiera to też prawy przycisk myszy na pasku.
 ^switchFullScreen: | Zajmuje cały ekran.
 ^performClose: | Zamyka okno.
 
@@ -35,7 +36,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^unpack: | Rozpakowuje archiwum do nowego folderu.
 ^checksums: | Pokazuje SHA-256 i MD5 pliku.
 ^folderSizes: | Liczy, ile zajmuje każdy folder.
-^terminalHere: | Otwiera PowerShell w bieżącym folderze.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
 ^toggleHidden: | Pokazuje lub chowa ukryte pliki.
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 ^togglePreview: | Otwiera podgląd obok listy.
@@ -63,6 +64,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^nextTab: | Pokazuje następną kartę.
 ^previousTab: | Pokazuje poprzednią kartę.
 ^closeTab: | Zamyka kartę.
+^reopenTab: | Przywraca ostatnio zamkniętą kartę razem z jej folderem.
 ^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
 ^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
 ^revealInFinder: | Pokazuje plik w Eksploratorze.
@@ -72,7 +74,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 **Po prostu zacznij pisać.** Lista skraca się z każdą literą, a `Esc` przywraca ją w całości. Filtr rozumie też wzorce: `*.jpg`, `>10MB`, `<50KB`. W ustawieniach możesz wybrać, że pisanie przeskakuje do nazwy.
 | `Ctrl` i kliknięcie | Dodaje lub odejmuje jeden plik.
 | `Shift` i kliknięcie, `Shift+↑` `Shift+↓` | Zaznacza zakres.
-| {mark} | Zaznacza plik i schodzi wiersz niżej.
+| {mark} `Shift+Spacja` | Zaznacza plik i schodzi wiersz niżej.
 | `+` `−` `*` | Zaznacz według wzorca, odznacz według wzorca, odwróć.
 ^focusFilter: | Stawia kursor w filtrze.
 ^selectAll: | Zaznacza wszystko.
@@ -90,29 +92,29 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
 ^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
 ^copyPath: | Kopiuje ścieżkę pliku jako tekst.
-**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Eksploratora i do niego. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść.
+**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Eksploratora i do niego. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść. Przytrzymaj pliki chwilę nad kartą, a się otworzy.
 - Komputer nie zasypia podczas kopiowania plików.
 - Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
 - To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.
 - Przy przenoszeniu na inny dysk oryginały znikają dopiero wtedy, gdy kopie są tam bezpiecznie zapisane. Brak miejsca aplikacja zgłasza przed kopiowaniem.
 
 # conflict Gdy plik już istnieje
-Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the same with all other files] odpowiada też za pozostałe.
+Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem, i mówi, który jest nowszy.
 | [Keep both] | Przybywający plik dostaje nową nazwę.
 | [Replace] | Przybywający plik zajmuje miejsce starego.
-| [Only older] | Nowsze pliki zostają bez zmian.
-| [Skip] | Te pliki nie są kopiowane, pozostałe tak.
+| [Replace only files that are older] | Nowsze pliki zostają bez zmian.
+| [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
 | [Cancel] | Nic nie jest kopiowane.
 > Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
 
 # create Tworzenie, nazwy, usuwanie
 ^newFolder: | Tworzy folder.
 ^newFile: | Tworzy pusty plik tekstowy.
-^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem.
+^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
-^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
+^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz. Także pakowanie i rozpakowanie: to, co powstało, trafia do Kosza.
 ^redo: | Robi ponownie to, co cofnięto.
 
 == Zaglądanie do środka
@@ -121,6 +123,7 @@ Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the
 ^view: | Pokazuje tekst pliku. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+- `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -135,9 +138,11 @@ Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the
 | `C` | Napisy
 | `G` `H` | Napisy o pół sekundy wcześniej lub później
 | `F` | Pełny ekran
+| `N` `B` | Następny plik, poprzedni plik
 | `Esc` | Zamyka odtwarzacz
+- Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI i WMV, o ile ten Windows ma dla nich dekoder. Gdy go brakuje, odtwarzacz mówi o tym i jednym kliknięciem otwiera film w innym programie.
-- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Napisy z wnętrza filmów MKV i MP4 oraz inne ścieżki dźwięku są w menu pod `C`.
 
 # editor Edytor tekstu
 ^edit: | Otwiera plik tekstowy do zmiany. {space} i {view:} tylko go pokazują, z tymi samymi numerami wierszy i kolorami; tam `F4` lub [Edit] włącza edycję w tym samym miejscu.
@@ -154,21 +159,25 @@ Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy, zwykły tekst.
 Szukanie może uwzględniać wielkość liter, całe słowa albo wyrażenie regularne. Zaznaczone słowo pokazuje swoje pozostałe miejsca i ich liczbę.
 
-[View|menu] przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Text] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
+**Aa** przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Tidy Up] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
 
 Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 50 MB można tylko przeglądać, widać z nich pierwsze 100 MB.
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu
-1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
-2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
-3. Wybierz folder i, jeśli chcesz, [A folder for every month].
-4. Kliknij [Copy].
-^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
-- Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
-- Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
-- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
-- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
+1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie plików”.
+2. Wybierz [Photos from a Phone…]. Okno powie, czego jeszcze brakuje, i samo przejdzie dalej.
+3. Wybierz foldery, daty, [Photos only] lub [Videos only] oraz miejsce na kopie. [All files] pokazuje tabelę, w której wybierzesz pojedyncze pliki.
+4. Kliknij [Copy and verify]. Panele działają w tym czasie normalnie, a okno można ukryć.
+^photosFromPhone: | Kopiuje zdjęcia i filmy z telefonu, aparatu lub karty pamięci.
+- Każda kopia jest ponownie czytana z dysku i porównywana z tym, co wysłał telefon. Pliki, które już są w folderze, nie są kopiowane drugi raz.
+- Gdy kabel się poluzuje albo zamkniesz program lub komputer, kopiowanie dokończy się później od środka tego samego pliku.
+- Gdy brakuje miejsca, okno proponuje inny dysk albo skopiowanie części teraz, a reszty później.
+@changes - Aby zwolnić telefon, wybierz na końcu [Delete files with a verified copy from the phone]. Program zapyta jeszcze raz. Tego nie da się cofnąć.
+@changes - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, `F6` także usuwa tam pliki po sprawdzeniu kopii i Twojej zgodzie, a `Spacja` pokazuje podgląd. [All photos and videos] to jedna lista, największe na górze.
+@copies - Telefon w pasku bocznym otwiera się w panelu jak dysk. `F5` kopiuje z niego, a `Spacja` pokazuje podgląd. Niczego się tam nie usuwa ani nie zmienia. [All photos and videos] to jedna lista, największe na górze.
+@changes - `F5` i `F6` przenoszą też pliki na telefon z Androidem, a `F2`, `F4`, `F7` i `F8` także tam działają. Każdy wysłany plik jest czytany z powrotem i porównywany. Zastąpiony plik zostaje przez 30 dni na komputerze. Tego, co `F8` usunie z telefonu, nie da się odzyskać, dlatego program najpierw pokazuje, które pliki mają sprawdzoną kopię.
+- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC. Pliki z iPhone’a można usunąć tylko w iPhonie.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud Pliki w chmurze
@@ -190,7 +199,9 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
-- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+- Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
+- Foldery, które są po obu stronach, program sprawdza w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic; podwójne kliknięcie otwiera go w obu panelach.
+- Dwa pliki z tą samą datą i innym rozmiarem nie są zaznaczone, bo nie wiadomo, który jest dobry.
 
 # space Duplikaty i rozmiary folderów
 ^findDuplicates: | Porównuje zawartość plików w obu panelach, a nie tylko nazwy. Zbędne kopie mogą trafić do Kosza; jedna kopia każdego pliku zawsze zostaje.
@@ -199,7 +210,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 
 # renaming Zmiana nazw wielu plików
 ^multiRename: | Najpierw zaznacz pliki. Lista pokazuje każdą nową nazwę, zanim cokolwiek się zmieni.
-| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`. Wielkie i małe litery są traktowane tak samo.
 | [Prefix:] | `Trip_` daje `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Licznik: `Trip_[C]_` daje `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Dla serwerów i urządzeń, które nie lubią takich liter.
@@ -222,23 +233,29 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 
 # checksums Sumy kontrolne i dzielenie
-^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku.
+^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku. Przy wielu zaznaczonych plikach pokazuje listę; wklej sumę, a znajdzie plik, do którego pasuje.
 ^createManifest: | Zapisuje sumy kontrolne plików na liście.
 ^verifyManifest: | Sprawdza później, czy plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopią zapasową.
 ^splitFile: | Dzieli duży plik na części o podanym rozmiarze: .001, .002 i tak dalej.
 ^joinFiles: | Składa części z powrotem. Zaznacz pierwszą, .001.
 
 # servers Serwery
-^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
+^siteManager: | Zapisuje serwery i otwiera je w panelu: FTP, FTPS i SFTP.
 ^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
 ^disconnect: | Kończy połączenie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
+- Na serwerze pracujesz tak jak na dysku: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` i `Space`, a także szukanie, porównywanie, sumy kontrolne i ZIP. Kolorowe etykiety, Terminal i wiersz poleceń działają tylko na dyskach.
+- Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
+- `Enter` pobiera plik i otwiera go w jego programie. Każdy zapis wraca na serwer. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na komputerze, a aplikacja proponuje wysłać je później.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the Credential Manager of Windows]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
 - Gdy Windows nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
+- SFTP loguje się hasłem, kluczem lub przez agenta SSH i zna nazwy z Twojego pliku `.ssh\config`. Przy kluczu zostaw hasło puste. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera.
+- Gdy połączenie się zerwie, lista zostaje, a [Connect again] ją przywraca. Kopiowanie samo łączy się ponownie i trwa dalej.
+- SFTP sprawdzono na Windows 11. Jeśli na Windows 10 hasło nie działa, zaloguj się kluczem.
 
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Wierszu polecenia.
-^terminalHere: | Otwiera PowerShell w bieżącym folderze.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
 ^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `tree {dir}`.
 > Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
 
@@ -270,7 +287,7 @@ Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: lic
 == Aplikacja
 # settings Ustawienia
 ^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu. Język jest taki jak w Windows, dopóki nie wybierzesz innego.
-| [Theme] | Jak w Windows; jasne: Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda; ciemne: Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange; pośredni: Sahara.
+| [Theme] | Jak w systemie; jasne: Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda; ciemne: Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange; pośredni: Sahara.
 | [Language] | Zmienia od razu całą aplikację, razem z tą pomocą.
 | [Typing filters the list] | Wyłączone: pisanie przeskakuje do nazwy.
 | [Calculate folder sizes automatically] | Wyłącz przy wolnych dyskach sieciowych.
@@ -280,6 +297,7 @@ Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: lic
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 
 # keys Wszystkie skróty klawiszowe
+^shortcuts: | Ta sama lista w osobnym oknie z wyszukiwaniem.
 @keys
 
 # updates Nowe wersje
@@ -295,7 +313,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i samego Windows są dostępne tylko dla administratorów.
 **Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `Fn`. W wielu laptopach `Fn+Esc` przełącza te klawisze na stałe.
 **Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
-**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
+**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują. Telefon widoczny w Eksploratorze w części „Połączono” może być tam tylko przez Wi-Fi.
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
 **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.

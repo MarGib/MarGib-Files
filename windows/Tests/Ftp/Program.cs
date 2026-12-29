@@ -14,6 +14,7 @@ internal static class Program
 
     private static int Main()
     {
+        ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         Directory.CreateDirectory(Folder);
         File.WriteAllText(Path.Combine(Folder, "page.html"), New);
         int failed = 0, passed = 0;
@@ -31,7 +32,15 @@ internal static class Program
         before?.Invoke(job);
         string path = Path.Combine(Folder, "page.html");
         var item = new FileEntryItem { Name = "page.html", FullPath = path, SizeBytes = new FileInfo(path).Length };
-        RemoteClientService.CopyAsync(new RemoteSite { Protocol = server.Certificate != null ? "FTPS" : "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p", false, new List<FileEntryItem> { item }, folder, job, _ => true).Wait();
+        Copy(server, false, new List<FileEntryItem> { item }, folder, job);
+        return job;
+    }
+
+    private static TransferJob Copy(FtpServer server, bool isFromThere, List<FileEntryItem> items, string target, TransferJob? job = null, DialogsService.ConflictResolution answer = DialogsService.ConflictResolution.Replace)
+    {
+        job ??= new TransferJob { Title = "x" };
+        var there = new Server(new RemoteSite { Protocol = server.Certificate != null ? "FTPS" : "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p");
+        ServerCopy.RunAsync(job, isFromThere ? there : null, isFromThere ? null : there, items, target, false, (_, _) => answer, _ => false).Wait();
         return job;
     }
 
@@ -45,6 +54,75 @@ internal static class Program
     {
         Same(text, server.Get("/page.html"), what);
         Same("/page.html", string.Join(", ", server.Files.Keys), what + ", files on the server");
+    }
+
+    // Files with one name from different folders, as in the list of all files in subfolders
+
+    private static List<FileEntryItem> TwoPages(string text = "")
+    {
+        var items = new List<FileEntryItem>();
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(Folder, name, "same.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text + name);
+            items.Add(new FileEntryItem { Name = "same.txt", FullPath = path, SizeBytes = new FileInfo(path).Length });
+        }
+        return items;
+    }
+
+    public static void OneNameTwiceOnAServer()
+    {
+        using var server = new FtpServer();
+        server.Put("/same.txt", Old);
+        var job = Copy(server, false, TwoPages(), "/");
+        Same("", string.Join(" ", job.Errors), "errors");
+        Same("a b", string.Join(" ", server.Files.Keys.Select(server.Get).OrderBy(x => x)), "both files");
+
+        server.Put("/x/same.txt", "x");
+        server.Put("/y/same.txt", "y");
+        var remote = new[] { "/x/same.txt", "/y/same.txt" }.Select(p => new FileEntryItem { Name = "same.txt", FullPath = p, SizeBytes = 1 }).ToList();
+        string here = Path.Combine(Folder, "down");
+        Directory.CreateDirectory(here);
+        job = Copy(server, true, remote, here);
+        Same("", string.Join(" ", job.Errors), "errors");
+        Same("x y", string.Join(" ", Directory.GetFiles(here).Select(File.ReadAllText).OrderBy(x => x)), "both files here");
+    }
+
+    public static void OneNameTwiceInAFolder()
+    {
+        foreach (bool isMove in new[] { false, true })
+        {
+            string to = Path.Combine(Folder, "to" + isMove);
+            Directory.CreateDirectory(to);
+            File.WriteAllText(Path.Combine(to, "same.txt"), Old);
+            // The answer "replace all" is about the file that was there
+            TransferService.RunLocalCopyOrMoveAsync(TwoPages(), to, isMove, _ => { }, () => { }, _ => DialogsService.ConflictResolution.Replace).Wait();
+            Same("a b", string.Join(" ", Directory.GetFiles(to).Select(File.ReadAllText).OrderBy(x => x)), isMove ? "both moved" : "both copied");
+        }
+    }
+
+    public static void FoldersWithOneNameStayApart()
+    {
+        var folders = new List<FileEntryItem>();
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(Folder, "twice", name, "set");
+            Directory.CreateDirectory(path);
+            File.WriteAllText(Path.Combine(path, "same.txt"), name);
+            folders.Add(new FileEntryItem { Name = "set", FullPath = path, IsDirectory = true });
+        }
+        using var server = new FtpServer();
+        Copy(server, false, folders, "/");
+        Same("/set (1)/same.txt=b /set/same.txt=a", string.Join(" ", server.Files.Keys.Where(k => k.EndsWith("same.txt")).OrderBy(k => k, StringComparer.Ordinal).Select(k => k + "=" + server.Get(k))), "on the server");
+        foreach (bool isMove in new[] { false, true })
+        {
+            string to = Path.Combine(Folder, "sets" + isMove);
+            Directory.CreateDirectory(to);
+            // Nothing was there, so "skip" is about nothing
+            TransferService.RunLocalCopyOrMoveAsync(folders, to, isMove, _ => { }, () => { }, _ => DialogsService.ConflictResolution.Skip).Wait();
+            Same("a b", File.ReadAllText(Path.Combine(to, "set", "same.txt")) + " " + File.ReadAllText(Path.Combine(to, "set (1)", "same.txt")), isMove ? "moved" : "copied");
+        }
     }
 
     public static void AFileIsReplaced()
@@ -109,7 +187,7 @@ internal static class Program
     {
         using var server = new FtpServer { Certificate = FtpServer.NewCertificate() };
         server.Put("/page.html", Old, "-rwxr-x--x");
-        if (Send(server).Errors.Count == 0) throw new Exception("an unknown certificate was accepted");
+        if (!Send(server).IsFailed) throw new Exception("an unknown certificate was accepted");
         OnlyThePage(server, Old, "with an unknown certificate");
         using var sha = System.Security.Cryptography.SHA256.Create();
         typeof(Certificates).GetField("_trusted", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null,

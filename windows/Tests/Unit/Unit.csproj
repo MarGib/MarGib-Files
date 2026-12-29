@@ -15,8 +15,10 @@
     <Reference Include="System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
-    <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\FileParts.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs" LinkBase="Services" />
-    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
+    <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
+    <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />
+    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json;..\..\..\shared\phone-delete-cases.json;..\..\..\shared\start-values.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

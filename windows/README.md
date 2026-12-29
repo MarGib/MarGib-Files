@@ -11,7 +11,7 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 1 MB, with ten languages and the manual |
+| **Program** | one portable `.exe` of about 1.3 MB, with ten languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
 | **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |
@@ -30,7 +30,7 @@ No libraries are bundled. Everything comes from Windows or .NET.
 | Interface | WPF; the file list is drawn by the program itself |
 | ZIP | `System.IO.Compression` |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
-| SFTP | OpenSSH `sftp.exe` from Windows |
+| SFTP | OpenSSH `ssh.exe` from Windows makes the connection; the protocol for files is written in the program |
 | Checksums and AES-256 | `System.Security.Cryptography` and `bcrypt.dll`; the file format is described in [`Samples`](Samples) |
 | Copying | `CopyFileEx` to a temporary name, then a rename, so a broken copy never replaces a file |
 | Photos from phones | Windows Portable Devices |
@@ -78,10 +78,11 @@ Encrypting 200 MB takes 0.9 s and decrypting 0.8 s. When a network disk does not
 
 ## Limits
 
-- SFTP opens in a console window.
-- Films play with the decoders that Windows has. Films of phones may need HEVC Video Extensions from the Microsoft Store.
+- SFTP was checked on Windows 11. A password may not work with the older OpenSSH of Windows 10; a key does not depend on that.
+- Servers have no Recycle Bin. Color tags, Terminal and the command line work only on disks.
+- Videos play with the decoders that Windows has. Videos of phones may need HEVC Video Extensions from the Microsoft Store.
 - Color tags are visible only in MarGib Files.
-- Photo import over the cable was tested with a simulated phone.
+- Photo import over the cable was tested with a real Android phone (Samsung Galaxy S25 Ultra), but not yet with a real iPhone.
 
 ---
 **Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

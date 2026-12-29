@@ -2,7 +2,7 @@
 
 # Instrukcja
 
-Ta instrukcja opisuje każdą funkcję. Obie wersje mają takie same menu i funkcje, a oznaczenia **macOS** i **Windows** wskazują różnice. Część obrazów pokazuje Maca, a część Windows. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md). Aplikacja ma też własną instrukcję: naciśnij `F1`. [Więcej o niej](#24-pomoc-i-nowe-wersje)
+Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają takie same menu i funkcje, a oznaczenia **macOS**, **Windows** i **Ubuntu** wskazują różnice. Gdy podane są dwa skróty, drugi jest dla Windows i Ubuntu. Obrazy pokazują Maca, Windows albo Ubuntu. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md). Aplikacja ma też własną instrukcję: naciśnij `F1`. [Więcej o niej](#24-pomoc-i-nowe-wersje)
 
 **Codzienna praca**
 
@@ -39,6 +39,7 @@ Ta instrukcja opisuje każdą funkcję. Obie wersje mają takie same menu i funk
 22. [Wiersz poleceń i własne polecenia](#22-wiersz-poleceń-i-własne-polecenia)
 23. [Ustawienia, motywy, języki](#23-ustawienia-motywy-języki)
 24. [Pomoc i nowe wersje](#24-pomoc-i-nowe-wersje)
+25. [Co jest inne na Ubuntu](#25-co-jest-inne-na-ubuntu)
 
 ---
 
@@ -48,9 +49,16 @@ Ta instrukcja opisuje każdą funkcję. Obie wersje mają takie same menu i funk
 |---|---|
 | ![Okno na macOS](../macos/screenshots/01-dual-pane.png) | ![Okno na Windows](../windows/screenshots/01-dual-pane.png) |
 
+<details>
+<summary><b>Okno na Ubuntu</b></summary>
+
+![Okno na Ubuntu](../linux/screenshots/01-dual-pane.png)
+
+</details>
+
 - **Dwa panele.** Jeden jest aktywny i ma kolorową ramkę. Polecenia działają w aktywnym panelu, a kopiowanie odbywa się do drugiego. Aktywny panel zmienia `Tab` albo kliknięcie.
-- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
-- **Nad każdym panelem:** wstecz, dalej, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
+- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
+- **Nad każdym panelem:** wstecz, dalej, przycisk dysku, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
 - **Pod każdym panelem:** liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 - **Klawisze funkcyjne** na dole pokazują najczęstsze polecenia i można je klikać.
 
@@ -64,11 +72,12 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po nagłym 
 | Przejść folder wyżej | `⌫` / `Backspace` albo kliknięcie wcześniejszej części ścieżki |
 | Wrócić i pójść dalej | strzałki nad panelem |
 | Mieć folder pod ręką | gwiazdka nad panelem dodaje go do zakładek |
-| Pracować w kilku folderach | `⌘T` / `Ctrl+T` otwiera kartę |
+| Pracować w kilku folderach | `⌘T` / `Ctrl+T` otwiera kartę, a krzyżyk na niej lub środkowy przycisk myszy ją zamyka |
+| Przywrócić zamkniętą kartę | `⇧⌘T` / `Ctrl+Shift+T` albo prawy przycisk myszy na karcie |
 | Mieć ten sam folder w obu panelach | `⌥⌘→` / `Ctrl+=` |
 | Wpisać ścieżkę | `⌘L` / `Ctrl+L` |
 | Zamienić panele miejscami | `⌘U` / `Ctrl+U` |
-| Wybrać dysk dla panelu (**Windows**) | `Alt+F1` dla lewego, `Alt+F2` dla prawego |
+| Wybrać dysk dla panelu | przycisk dysku przy ścieżce. Lewy panel: `⌥F1` / `Alt+F1`, prawy: `⌥F2` / `Alt+F2`; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
 | Przestać czekać na dysk lub serwer, który nie odpowiada | `Esc` |
 
 **Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Ten sam skrót przywraca zwykły widok.
@@ -85,10 +94,10 @@ Kliknięcie nagłówka kolumny sortuje listę. Foldery są przed plikami; można
 
 **Zaznaczanie kilku plików:**
 
-- `Insert` (na **macOS** także `⇧Spacja`) zaznacza plik i przechodzi wiersz niżej.
+- `Insert` albo `⇧Spacja` zaznacza plik i przechodzi wiersz niżej.
 - Kliknięcie z `⌘` lub `Ctrl` dodaje pojedyncze pliki, a z `Shift` cały zakres.
 - `+` zaznacza według wzorca: `*.jpg`, `foto?.png`, `>10MB`, `<50KB`. `−` odznacza według wzorca.
-- `*` odwraca zaznaczenie. Na **Windows** `+`, `−` i `*` to klawisze bloku numerycznego; te same polecenia są w menu **Edycja**.
+- `*` odwraca zaznaczenie. Te same polecenia są w menu **Edycja**.
 
 Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 
@@ -98,11 +107,11 @@ Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 2. Zaznacz pliki lub foldery w panelu źródłowym.
 3. Naciśnij `F5`, żeby skopiować, albo `F6`, żeby przenieść.
 
-Możesz też przeciągać pliki między panelami oraz do i z Findera lub Eksploratora plików. Przeciąganie kopiuje, a z `Shift` (na **macOS** także `⌘`) przenosi. Kopiowanie i wklejanie przez `⌘C` i `⌘V` albo `Ctrl+C` i `Ctrl+V` działa też między aplikacją a Finderem lub Eksploratorem.
+Możesz też przeciągać pliki między panelami oraz do i z Findera, Eksploratora plików i Plików na Ubuntu. Przeciąganie kopiuje, a z `Shift` (na **macOS** także `⌘`) przenosi. Kopiowanie i wklejanie przez `⌘C` i `⌘V` albo `Ctrl+C` i `Ctrl+V` działa też między aplikacją a tymi programami.
 
 ![Kolejka transferów](../windows/screenshots/03-transfers.png)
 
-Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, liczbę plików, czas do końca, bieżący plik oraz przyciski **pauzy** i **anulowania**. Mały pasek pojawia się w Docku lub na pasku zadań, a **macOS** dodaje wykres prędkości. Na **Windows** prędkość kopiowania można ograniczyć w ustawieniach.
+Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, liczbę plików, czas do końca, bieżący plik oraz przyciski **pauzy** i **anulowania**. Mały pasek pojawia się w Docku lub na pasku zadań, a **macOS** dodaje wykres prędkości. Na **Windows** i **Ubuntu** prędkość kopiowania można ograniczyć w ustawieniach.
 
 - Komputer nie zasypia, dopóki trwa kopiowanie.
 - Zadania na tym samym dysku zewnętrznym lub sieciowym czekają na swoją kolej, bo tak jest szybciej niż naraz.
@@ -118,12 +127,12 @@ Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 
 | Wybór | Wynik |
 |---|---|
-| **Zachowaj oba** | Kopiowany plik dostaje nową nazwę |
+| **Zachowaj oba** | Kopiowany plik dostaje numer, na przykład „raport (1).pdf” |
 | **Zastąp** | Kopiowany plik zajmuje miejsce starego, a stary trafia do Kosza i cofnięcie go przywraca |
-| **Zastąp tylko starsze** (**Windows:** **Tylko starsze**) | Zastępowane są tylko pliki starsze od kopiowanych |
+| **Zastąp tylko starsze** | Zastępowane są tylko pliki starsze od kopiowanych |
 | **Pomiń** | Istniejący plik zostaje bez zmian |
 
-Na **macOS** jedno okno obejmuje wszystkie konflikty naraz. Na **Windows** decydujesz plik po pliku albo zaznaczasz **Zrób tak samo z pozostałymi plikami**.
+Jedno okno obejmuje wszystkie konflikty naraz.
 
 ## 6. Tworzenie, zmiana nazw, usuwanie, cofanie
 
@@ -148,21 +157,21 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
 ![Odtwarzacz z napisami](../macos/screenshots/09-player.png)
 
-| | macOS | Windows |
-|---|---|---|
-| Wideo | MP4, MOV, M4V, 3GP oraz MKV, WebM i część AVI przez własny czytnik aplikacji | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, jeśli Windows ma kodek |
-| Napisy z folderu | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | Takie same |
-| Napisy i ścieżki dźwięku z pliku | Tak | Nie |
-| Klatka z miejsca pod wskaźnikiem na osi czasu | Tak | Nie |
-| Wznawianie tam, gdzie przerwano | Tak | Tak |
-| Widmo dźwięku | Tak | Tak |
-| Prędkość, obrót, pełny ekran | Tak | Tak; niektórych filmów nie da się obrócić |
+| | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Wideo | MP4, MOV, M4V, 3GP oraz MKV, WebM i część AVI przez własny czytnik aplikacji | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, jeśli Windows ma kodek | MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS i inne |
+| Napisy z folderu | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | Takie same | Takie same |
+| Napisy i ścieżki dźwięku z pliku | Tak | Nie | Tak |
+| Klatka z miejsca pod wskaźnikiem na osi czasu | Tak | Nie | Nie |
+| Wznawianie tam, gdzie przerwano | Tak | Tak | Tak |
+| Widmo dźwięku | Tak | Tak | Tak |
+| Prędkość, obrót, pełny ekran | Tak | Tak; niektórych filmów nie da się obrócić | Tak |
 
 <img src="../macos/screenshots/26-sound.png" width="620" alt="Odtwarzacz z ruchomymi słupkami dźwięku">
 
 - **Muzykę** widać jako ruchome słupki, falę albo jedno i drugie. Wybierasz to w rzędzie przycisków.
-- **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
-- **To, czego system nie dekoduje**, otwiera się jednym kliknięciem w innym programie. Na **macOS** to większość filmów DivX i Xvid, DTS i VP8 oraz WMV, a na **Windows** zależy to od zainstalowanych kodeków.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** i **Ubuntu** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
+- **To, czego system nie dekoduje**, otwiera się jednym kliknięciem w innym programie. Na **macOS** to większość filmów DivX i Xvid, DTS i VP8 oraz WMV, a na **Windows** zależy to od zainstalowanych kodeków. Na **Ubuntu** kodeki są pakietami systemu, które `apt` instaluje razem z aplikacją, a gdy jakiegoś brakuje, odtwarzacz pokazuje polecenie, które go doda.
 
 ## 9. Czytanie i edycja tekstu
 
@@ -172,19 +181,19 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 |---|---|
 | ![Edytor tekstu na macOS](../macos/screenshots/14-editor.png) | ![Edytor tekstu na Windows](../windows/screenshots/14-editor.png) |
 
-| Chcę | macOS | Windows |
-|---|---|---|
-| Znaleźć tekst i zobaczyć liczbę trafień | `⌘F` | `Ctrl+F` |
-| Znaleźć i zamienić | `⌥⌘F` | `Ctrl+H` |
-| Przejść do następnego / poprzedniego trafienia | `⌘G` / `⇧⌘G` | `F3` / `Shift+F3` |
-| Przejść do wiersza | `⌘L` | `Ctrl+G` |
-| Zapisać | `⌘S` | `Ctrl+S` |
+| Chcę | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Znaleźć tekst i zobaczyć liczbę trafień | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Znaleźć i zamienić | `⌥⌘F` | `Ctrl+H` | `Ctrl+H` |
+| Przejść do następnego / poprzedniego trafienia | `⌘G` / `⇧⌘G` | `F3` / `Shift+F3` | `F3` / `Shift+F3` |
+| Przejść do wiersza | `⌘L` | `Ctrl+G` | `Ctrl+G` |
+| Zapisać | `⌘S` | `Ctrl+S` | `Ctrl+S` |
 
 [Wszystkie klawisze edytora](shortcuts.pl.md#edytor-tekstu)
 
-- **Szukanie** może uwzględniać wielkość liter, całe słowa i wyrażenia regularne oraz pokazać listę wszystkich trafień. Na **macOS** może też ograniczyć się do zaznaczonych wierszy. Trafienia są zaznaczone w tekście i przy pasku przewijania. Zaznacz słowo, aby zobaczyć, ile razy występuje.
-- **Porządkowanie** jest pod przyciskiem **Porządkuj** na macOS i **Tekst** na Windows. Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
-- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS są pod przyciskiem z dwiema literami, a na Windows pod przyciskiem **Widok**.
+- **Szukanie** może uwzględniać wielkość liter, całe słowa i wyrażenia regularne oraz pokazać listę wszystkich trafień. Na **macOS** i **Ubuntu** może też ograniczyć się do zaznaczonych wierszy. Trafienia są zaznaczone w tekście i przy pasku przewijania. Zaznacz słowo, aby zobaczyć, ile razy występuje.
+- **Porządkowanie** jest pod przyciskiem **Porządkuj** (na Ubuntu z różdżką). Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
+- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS i Windows są pod przyciskiem z dwiema literami, a na Ubuntu mają własne przyciski po prawej, a statystyka jest pod **Porządkuj**.
 - **Dolny pasek** pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić; na **Windows** kodowanie i końce wierszy można zmienić tylko podczas edycji. Zapis zachowuje kodowanie i końce wierszy pliku, chyba że je zmienisz. Gdy jakiejś litery nie ma w kodowaniu, aplikacja o tym powie i zaproponuje UTF-8.
 - **Duże pliki:** edytować można pliki do 50 MB. Większe otwierają się tylko do czytania i widać z nich najwyżej pierwsze 100 MB.
 
@@ -201,35 +210,77 @@ JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C
 
 ## 10. Zdjęcia z telefonu lub karty
 
-Menu **Polecenia → Zdjęcia z telefonu…** (`⇧⌘I` / `Ctrl+Shift+I`) albo kliknięcie telefonu na pasku bocznym.
+Menu **Polecenia → Zdjęcia z telefonu…** (`⇧⌘I` / `Ctrl+Shift+I`) albo **Import zdjęć** na pasku bocznym.
 
-### iPhone, telefon z Androidem, aparat
+### Podłączenie telefonu
+
+Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
+
+- **iPhone:** odblokuj go i stuknij **Zaufaj**.
+- **Android na Windows i Ubuntu:** w powiadomieniu o USB wybierz **Przesyłanie plików**.
+- **Android na macOS:** w tym samym powiadomieniu wybierz **Przesyłanie zdjęć (PTP)**. Mac pokazuje wtedy tylko zdjęcia i filmy z folderów DCIM i Pictures. Do pozostałych folderów użyj Windows lub Ubuntu.
+
+### Kopiowanie zdjęć i filmów
 
 | macOS | Windows |
 |---|---|
 | ![Zdjęcia z telefonu na macOS](../macos/screenshots/07-phone.png) | ![Zdjęcia z telefonu na Windows](../windows/screenshots/07-phone.png) |
 
-1. Podłącz telefon kablem.
-   - **iPhone:** odblokuj go i stuknij **Zaufaj**.
-   - **Android:** w powiadomieniu o USB wybierz **Przesyłanie zdjęć (PTP)**.
-2. Wybierz folder docelowy i, jeśli chcesz, **Osobny folder na każdy miesiąc**.
-3. Rozpocznij kopiowanie.
+<details>
+<summary><b>Zdjęcia z telefonu na Ubuntu</b></summary>
 
-Aplikacja kopiuje oryginały. Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili. Gdy kabel się poluzuje albo telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
+<img src="../linux/screenshots/07-phone.png" width="560" alt="Zdjęcia z telefonu na Ubuntu">
+
+</details>
+
+1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
+2. Wybierz folder docelowy i **Układ folderów** (**Windows:** **Porządek w folderze**), na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
+3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
+
+**Każda kopia jest sprawdzana:** aplikacja jeszcze raz czyta ją z dysku i porównuje z tym, co wysłał telefon. **Pokaż raport** wymienia każdy plik, także te, których nie udało się skopiować, razem z powodem. Pliki, które już są w folderze, nie kopiują się drugi raz, więc import można powtarzać w każdej chwili.
+
+**Po przerwie** kopiowanie rusza od środka tego samego pliku:
+
+| Co się stało | Co zrobić |
+|---|---|
+| Kabel się poluzował albo telefon się zablokował | Podłącz lub odblokuj telefon, a kopiowanie ruszy samo |
+| Dysk z kopiami został odłączony | Podłącz go ponownie |
+| Program został zamknięty albo zabrakło prądu | Uruchom program, gdy podłączone są ten sam telefon i dysk. Na **Windows** kopiowanie ruszy samo; na **macOS** i **Ubuntu** kliknij **Dokończ** na pasku bocznym, jeśli nie ruszy |
 
 ![Odłączony telefon tylko wstrzymuje kopiowanie](../macos/screenshots/08-phone-away.png)
 
-Na końcu dostajesz listę plików, których nie udało się skopiować, z powodem. Najczęstszy: przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel.
+**W telefonie nic się nie usuwa ani nie zmienia.** Ta wersja tylko kopiuje.
 
-Na iPhonie opcja **Zachowaj oryginały** w **Ustawienia → Aplikacje → Zdjęcia** wyłącza przerabianie zdjęć dla komputerów. Kopiowanie jest wtedy także szybsze.
+> Sprawdzone na prawdziwym telefonie z Androidem (Samsung Galaxy S25 Ultra) na Windows. Na macOS i Ubuntu dotąd tylko w testach na udawanym telefonie, a na żadnym systemie jeszcze nie na prawdziwym iPhonie. Zanim samodzielnie usuniesz zdjęcia z telefonu, zajrzyj do raportu i otwórz kilka kopii.
+
+Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Najpierw pobierz je w telefonie. Na iPhonie opcja **Zachowaj oryginały** w **Ustawienia → Aplikacje → Zdjęcia** wyłącza przerabianie zdjęć dla komputerów. Kopiowanie jest wtedy także szybsze.
+
+### Telefon w panelu
+
+Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi folderami. **Wszystkie zdjęcia i filmy** to jedna lista z filtrami. Na **macOS** i **Ubuntu** zielony znaczek oznacza w niej, że plik ma już kopię na komputerze.
+
+`Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu, z takim samym sprawdzeniem. Polecenia, które zmieniłyby coś w telefonie, są wyłączone.
+
+| macOS | Windows |
+|---|---|
+| ![Telefon w panelu na macOS](../macos/screenshots/27-phone-panel.png) | ![Wszystkie zdjęcia i filmy telefonu na Windows](../windows/screenshots/27-phone-panel.png) |
+
+<details>
+<summary><b>Telefon w panelu na Ubuntu</b></summary>
+
+![Telefon w panelu na Ubuntu](../linux/screenshots/27-phone-panel.png)
+
+</details>
 
 ### Karta pamięci, dysk USB, folder aparatu
 
-Na **Windows** to samo okno kopiuje z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
+Na **Windows** i **Ubuntu** okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
 
 ## 11. Pliki, które są tylko w chmurze
 
 Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i wtedy widać postęp. Panel podglądu mówi, że plik jest tylko w chmurze.
+
+Na **Ubuntu** nie ma takich plików. Foldery Google Drive, Dropbox, OneDrive, Nextcloud i MEGA pojawiają się na pasku bocznym, gdy leżą w folderze domowym, i działają jak każdy inny folder.
 
 ![Pliki oznaczone chmurką](../macos/screenshots/18-cloud-files.png)
 
@@ -258,7 +309,9 @@ Lista kończy się na 5000 wyników.
 > [!WARNING]
 > Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
 
-- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane; otwórz ten podfolder w obu panelach.
+- Foldery, które są po obu stronach, program sprawdza w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic; podwójne kliknięcie otwiera go w obu panelach.
+- Dwa pliki z tą samą datą i innym rozmiarem nie są zaznaczone, bo nie wiadomo, który jest dobry.
+- Program nie wchodzi w dowiązania do folderów. Okno podaje, ile dowiązań i ukrytych plików pominęło.
 - Synchronizacja nigdy nie usuwa pliku, którego nie ma po drugiej stronie.
 - **Sprawdzaj różnice co 60 s** powtarza sprawdzanie i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje bez Twojej zgody.
 
@@ -292,7 +345,7 @@ Lista pokazuje każdą nową nazwę, zanim zatwierdzisz. Możesz też usunąć p
 
 ## 16. Kolorowe etykiety
 
-Kliknij plik prawym przyciskiem i wybierz kolor albo użyj **Plik → Etykieta koloru**. Na **macOS** to tagi Findera, więc widać je także w Finderze. Na **Windows** pokazuje je tylko MarGib Files, a sam plik się nie zmienia.
+Kliknij plik prawym przyciskiem i wybierz kolor albo użyj **Plik → Etykieta koloru**. Na **macOS** to tagi Findera, więc widać je także w Finderze. Na **Windows** i **Ubuntu** pokazuje je tylko MarGib Files, a sam plik się nie zmienia.
 
 ---
 
@@ -301,12 +354,12 @@ Kliknij plik prawym przyciskiem i wybierz kolor albo użyj **Plik → Etykieta k
 Menu **Plik → Archiwa i szyfrowanie**.
 
 - **Spakuj** zaznaczone pliki. Archiwum powstaje w tym samym folderze. Pliki z różnych folderów, na przykład z wyników szukania, trafiają do jednego archiwum; gdy dwa mają tę samą nazwę, zachowują swoje foldery.
-- **Rozpakuj** do nowego folderu o nazwie archiwum. Na **Windows** pojawia się on w drugim panelu.
+- **Rozpakuj** do nowego folderu o nazwie archiwum. Na **Windows** i **Ubuntu** pojawia się on w drugim panelu.
 - **Przeglądaj** zawartość i wyjmij tylko potrzebne pliki.
 
 ## 18. Szyfrowanie
 
-**Zaszyfruj AES-256** tworzy nowy plik z rozszerzeniem `.mgenc`. Oryginał zostaje, więc usuń go samodzielnie, jeśli nie powinien zostać. **Odszyfruj** pyta o hasło i odtwarza plik. Złe hasło i uszkodzony plik są zawsze wykrywane, a wtedy żaden plik nie powstaje. Pliki zaszyfrowane na Macu otwierają się na Windows i odwrotnie.
+**Zaszyfruj AES-256** tworzy nowy plik z rozszerzeniem `.mgenc`. Oryginał zostaje, więc usuń go samodzielnie, jeśli nie powinien zostać. **Odszyfruj** pyta o hasło i odtwarza plik. Złe hasło i uszkodzony plik są zawsze wykrywane, a wtedy żaden plik nie powstaje. Pliki zaszyfrowane na jednym systemie otwierają się na dwóch pozostałych.
 
 > [!CAUTION]
 > Zapomnianego hasła nikt nie odzyska. Zanim usuniesz oryginał, odszyfruj raz kopię, żeby sprawdzić hasło.
@@ -315,7 +368,7 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 ## 19. Dzielenie i łączenie
 
-**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Gdy brakuje części w środku, aplikacja poda jej nazwę i niczego nie połączy. Na **Windows** części i połączony plik pojawiają się w drugim panelu.
+**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Gdy brakuje części w środku, aplikacja poda jej nazwę i niczego nie połączy. Na **Windows** i **Ubuntu** części i połączony plik pojawiają się w drugim panelu.
 
 ## 20. Sumy kontrolne, metadane, listy plików
 
@@ -328,38 +381,38 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 <img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="Serwery FTP">
 
-- **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Sieć → Serwery FTP, FTPS i SFTP…** `F5` pobiera lub wysyła pliki i całe foldery. Pliki o tych samych nazwach są zastępowane dopiero po pytaniu. Przenoszenie nie jest obsługiwane: skopiuj, sprawdź, a potem usuń oryginały.
-- **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`.
+- **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Sieć → Serwery FTP, FTPS i SFTP…** `F5` pobiera lub wysyła pliki i całe foldery. Pliki o tych samych nazwach są zastępowane dopiero po pytaniu. Na **macOS** i **Windows** przenoszenie nie jest obsługiwane: skopiuj, sprawdź, a potem usuń oryginały.
+- **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`. Na **Ubuntu** otwiera się w panelu, tak jak FTP.
 - **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`.
 
-Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń. Gdy **Windows** nie zna certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. Zwykły FTP wysyła hasła bez szyfrowania, więc wybieraj FTPS lub SFTP, gdy serwer je ma.
+Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy. Gdy **Windows** nie zna certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. **Ubuntu** też pyta, i to przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. Zwykły FTP wysyła hasła bez szyfrowania, więc wybieraj FTPS lub SFTP, gdy serwer je ma.
 
 ## 22. Wiersz poleceń i własne polecenia
 
-- **Wiersz poleceń** pod panelami: `cd folder` zmienia folder w panelu, a wszystko inne działa w Terminalu lub w wierszu poleceń Windows, w bieżącym folderze.
+- **Wiersz poleceń** pod panelami: `cd folder` zmienia folder w panelu, a wszystko inne działa w Terminalu (**macOS**, **Ubuntu**) lub w wierszu poleceń Windows, w bieżącym folderze.
 - **Terminal tutaj** (**Windows:** **PowerShell tutaj**) otwiera Terminal lub PowerShell w bieżącym folderze.
-- **Moje polecenia** przechowują polecenia, których często używasz. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*` na **macOS** albo `tree {dir}` na **Windows**.
+- **Moje polecenia** przechowują polecenia, których często używasz. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*` na **macOS** i **Ubuntu** albo `tree {dir}` na **Windows**.
 
 Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozumiesz.
 
 ## 23. Ustawienia, motywy, języki
 
-`⌘,` albo `Ctrl+,`, a w menu: **MarGib Files → Ustawienia…** na macOS i **Plik → Ustawienia…** na Windows. Okno może zostać otwarte podczas pracy, a każda zmiana działa od razu.
+`⌘,` albo `Ctrl+,`, a w menu: **MarGib Files → Ustawienia…** na macOS i **Plik → Ustawienia…** na Windows i Ubuntu. Okno może zostać otwarte podczas pracy, a każda zmiana działa od razu.
 
 | macOS | Windows |
 |---|---|
 | ![Ustawienia na macOS](../macos/screenshots/06-settings.png) | ![Ustawienia na Windows](../windows/screenshots/06-settings.png) |
 
-| Ustawienie | macOS | Windows |
-|---|---|---|
-| [Motyw](#motywy) | Tak | Tak |
-| Ikony paska: czarne lub białe, w jednym kolorze albo każda w swoim | Tak | Tak |
-| Wielkość tekstu | od 10 do 20 | od 10 do 20 |
-| Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak |
-| Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak |
-| Wyłączenie szukania nowych wersji | Tak | Tak |
-| Bufor kopiowania | Tak | – |
-| Limit prędkości kopiowania | – | Tak |
+| Ustawienie | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| [Motyw](#motywy) | Tak | Tak | Tak |
+| Ikony paska: czarne lub białe, w jednym kolorze albo każda w swoim | Tak | Tak | Tak |
+| Wielkość tekstu | od 10 do 20 | od 10 do 20 | od 10 do 20 |
+| Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak | Tak |
+| Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak | Tak |
+| Wyłączenie szukania nowych wersji | Tak | Tak | Tak |
+| Bufor kopiowania | Tak | – | – |
+| Limit prędkości kopiowania | – | Tak | Tak |
 
 ### Motywy
 
@@ -368,7 +421,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Jasne | Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda |
 | Ciemne | Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange |
 | Pośredni | Sahara |
-| Taki jak komputer | **Systemowy** na macOS, **Jak w Windows** na Windows |
+| Taki jak komputer | **Systemowy** na macOS, **Jak w systemie** na Windows i Ubuntu |
 
 Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory mają wszystkie okna, także edytor tekstu, odtwarzacz i ustawienia.
 
@@ -376,7 +429,7 @@ Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory maj
 
 ### Języki
 
-Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Obie wersje i ich instrukcje są kompletne we wszystkich dziesięciu. [Jak dodać nowy](../CONTRIBUTING.md#translations).
+Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Wszystkie wersje i ich instrukcje są kompletne w każdym z dziesięciu. [Jak dodać nowy](../CONTRIBUTING.md#translations).
 
 ## 24. Pomoc i nowe wersje
 
@@ -389,9 +442,26 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 - **Sprawdź aktualizacje…**
 - **Licencja GPL-3.0**: pełny tekst
 
-**Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Foldery i ustawienia zostają. [Szczegóły](installation.pl.md#aktualizacja)
+**Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Na **Ubuntu** pojawia się pasek taki jak na Macu, a nowa wersja instaluje się bez hasła. Foldery i ustawienia zostają. Szczegóły: [macOS](installation.pl.md#aktualizacja), [Windows](installation.pl.md#aktualizacja-1), [Ubuntu](installation.pl.md#aktualizacja-2)
 
-> Po każdej aktualizacji macOS znów pyta o dostęp do folderów, bo aplikacja nie ma płatnego podpisu Apple.
+> Od wersji 3.2.3 aktualizacja na macOS zachowuje dostęp do folderów. Po aktualizacji ze starszej wersji macOS zapyta o nie jeszcze raz.
+
+## 25. Co jest inne na Ubuntu
+
+| | |
+|---|---|
+| Dyski paneli | `Ctrl+F1` i `Ctrl+F2`, bo `Alt+F1` i `Alt+F2` należą do Ubuntu |
+| Kolumna z atrybutami | Pokazuje uprawnienia (`rwx`), bo Linux nie ma atrybutów takich jak Windows |
+| FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Hasła są w bazie kluczy, a certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu |
+| Filmy i muzyka | Kodeki są pakietami systemu i instalują się razem z aplikacją |
+| Zdjęcia z iPhone'a (HEIC) | Też potrzebują dwóch pakietów systemu, które od wersji 3.2.2 instalują się razem z aplikacją |
+| Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka albo prosi, by spróbować ponownie |
+| Pliki tylko w chmurze | Nie istnieją, bo na Ubuntu nie ma takich programów iCloud i OneDrive |
+
+| Ubuntu | |
+|---|---|
+| ![Ustawienia na Ubuntu](../linux/screenshots/06-settings.png)<br>Ustawienia | ![Serwery, także SFTP na Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Serwery, także SFTP |
+| ![Wszystkie konflikty w jednym oknie na Ubuntu](../linux/screenshots/12-conflict.png)<br>Wszystkie konflikty w jednym oknie | ![Edytor tekstu na Ubuntu](../linux/screenshots/14-editor.png)<br>Edytor tekstu |
 
 ---
 

@@ -3,17 +3,17 @@
 #
 #   ./build.sh           build/MarGib Files.app for this Mac's processor
 #   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
-#   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
+#   ./build.sh test      run all tests (test-core, test-phone, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh test-themes   can every text of every window be read, in all themes
-#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work
+#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.1
+VERSION=3.2.3
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -64,9 +64,24 @@ build_app() {   # architectures, output folder
     copy_languages "$app/Contents/Resources"
     copy_help "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
-    # Ad-hoc signature: Apple Silicon does not run unsigned code.
-    codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
+    sign_code "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
+}
+
+# macOS keeps the permissions for folders as long as the signature is made with the same certificate; an update then asks nothing.
+# The certificate and its key stay outside the repository. SIGN_IDENTITY names another one, such as a Developer ID from Apple.
+# Without any the signature is ad hoc, because Apple Silicon does not run unsigned code.
+SIGN_FOLDER="${SIGN_FOLDER:-$HOME/.margib-files}"
+sign_code() {   # application or disk image
+    local with=(--sign -) keychain="$SIGN_FOLDER/signing.keychain-db"
+    if [ -n "${SIGN_IDENTITY:-}" ]; then
+        with=(--sign "$SIGN_IDENTITY")
+        case "$SIGN_IDENTITY" in "Developer ID"*) with+=(--timestamp) ;; esac
+    elif [ -f "$keychain" ]; then
+        security unlock-keychain -p "$(cat "$SIGN_FOLDER/signing-password")" "$keychain"
+        with=(--keychain "$keychain" --sign "$(/usr/bin/openssl x509 -in "$SIGN_FOLDER/signing-cert.pem" -noout -fingerprint -sha1 | sed 's/.*=//;s/://g')")
+    elif [ "${1##*.}" = dmg ]; then return 0; fi
+    codesign --force "${with[@]}" --options runtime "$1"
 }
 
 # The application replaces itself only with a file that carries this signature. The private key stays outside the repository;
@@ -93,18 +108,23 @@ make_disk() {   # application, image
     [ $status = 0 ] && mkdir -p "$(dirname "$2")" && hdiutil convert -quiet -ov -format ULMO -o "$2" "$work/disk.dmg" || status=1
     rm -rf "$work"
     [ $status = 0 ] || return 1
-    [ -z "${SIGN_IDENTITY:-}" ] || codesign --sign "$SIGN_IDENTITY" "$2"
+    sign_code "$2"
     sign_update "$2"
     echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }
 
-# A local FTP server for both test programs; sets MG_FTP_PORT. Without Python those tests are skipped.
+# A local FTP server for both test programs; sets MG_FTP_PORT, and MG_FTP_CERT for FTPS. Without Python those tests are skipped.
 start_ftp() {
     [ -z "${MG_FTP_PORT:-}" ] || return 0
     command -v python3 >/dev/null || return 0
     port_file=$(mktemp)
-    python3 Tests/ftp_server.py > "$port_file" & server=$!
-    trap 'kill $server 2>/dev/null; rm -f "$port_file"' EXIT
+    # A certificate nobody else trusts, for this run only.
+    /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=127.0.0.1 -keyout "$port_file.pem" -out "$port_file.crt" 2>/dev/null \
+        -config <(printf '[req]\ndistinguished_name=n\nx509_extensions=e\n[n]\n[e]\nsubjectAltName=IP:127.0.0.1\nbasicConstraints=CA:TRUE\n')
+    cat "$port_file.crt" >> "$port_file.pem"
+    python3 Tests/ftp_server.py "$port_file.pem" > "$port_file" & server=$!
+    trap 'kill $server 2>/dev/null; rm -f "$port_file" "$port_file.pem" "$port_file.crt"' EXIT
+    export MG_FTP_CERT="$port_file.crt"
     for _ in $(seq 50); do [ -s "$port_file" ] && break; sleep 0.1; done
     export MG_FTP_PORT=$(cat "$port_file")
 }
@@ -126,6 +146,20 @@ run_core() {
     cp ../shared/syntax*.json build/
     start_ftp
     ./build/core-tests
+}
+
+# Copying from a phone, with a phone and a disk that fail in every way. "speed" measures it as it is released.
+run_phone() {
+    mkdir -p build
+    local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
+    [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem,MGLine,MGSpace,MGPhoneSpace,MGErase,MGPhone}.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -o $out
+    [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
+    local pids=() failed=0 part
+    for part in {0..18}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
+    for part in "${pids[@]}"; do wait "$part" || failed=1; done
+    return $failed
 }
 
 # The complete application plus the driver from Tests/UITests.m.
@@ -197,6 +231,26 @@ run_languages() {
     return $status
 }
 
+run_parts() {   # the window tests in four groups at the same time, each with its own files, settings and name
+    local status=0 jobs=() part name demo
+    build_test_app
+    start_ftp
+    for part in 1 2 3 4; do
+        name="ui-tests-part-$part"
+        (
+            demo=$(make_demo)
+            cp build/ui-tests "build/$name"
+            code=0
+            CFFIXED_USER_HOME="$demo/home" MG_PART=$part MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
+                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || code=$?
+            rm -rf "$demo" "build/$name"
+            defaults delete "$name" 2>/dev/null || true
+            exit $code
+        ) & jobs+=($!)
+    done
+    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    return $status
+}
 run_interface() {
     local demo
     build_test_app
@@ -310,9 +364,11 @@ test_update() {
 
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
-    test) run_core; run_interface; run_languages "${languages[@]}" ;;
+    test) run_core; run_phone; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
-    test-ui) run_interface ;;
+    test-phone) run_phone "${2:-}" ;;
+    test-build) build_test_app ;;   # for several parts of the tests with MG_BUILT=1
+    test-ui) if [ -n "${MG_ONLY:-}" ]; then run_interface; else run_parts; fi ;;
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;

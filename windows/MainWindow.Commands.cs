@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using MarGibFiles.Controls;
+using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
@@ -30,10 +31,14 @@ public partial class MainWindow
         public string[] AllKeys = Array.Empty<string>();
         public string KeyText => AllKeys.Length > 0 ? AllKeys[0] : "";
         internal (Key Key, ModifierKeys Modifiers)[] Gestures = Array.Empty<(Key, ModifierKeys)>();
+        /// <summary>For a list where nothing tells what menu it is in.</summary>
+        public string WholeTitle => (Id.StartsWith("sort", StringComparison.Ordinal) ? T("Sort by") + ": " : "") + Title().TrimEnd('…');
         public Func<Task> Run = () => Task.CompletedTask;
         public Func<bool>? IsOn;
         /// <summary>Null for a command that always works.</summary>
         public Func<bool>? CanRun;
+        /// <summary>Needs a folder that other programs can open, and is grey elsewhere.</summary>
+        public bool OnDiskOnly;
         /// <summary>The same keys mean something else while a text is being typed.</summary>
         public bool NotWhileTyping;
     }
@@ -74,6 +79,7 @@ public partial class MainWindow
         var k = key switch
         {
             "Backspace" => Key.Back, "Del" => Key.Delete, "," => Key.OemComma, "=" => Key.OemPlus, "←" => Key.Left, "→" => Key.Right, "↑" => Key.Up,
+            { Length: 1 } when char.IsDigit(key[0]) => Key.D0 + (key[0] - '0'),
             _ => (Key)Enum.Parse(typeof(Key), key)
         };
         return (k, mods);
@@ -96,7 +102,7 @@ public partial class MainWindow
         Add("edit", "Edit Text", "F4", () => BtnF4Edit_Click(this, none));
         Add("copyToOther", "Copy to Other Panel", "F5", () => StartTransferAsync(false));
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
-        Add("rename", "Rename…", "F2", () => BtnF2Rename_Click(this, none));
+        Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
         Add("pack", "Pack to ZIP…", "", () => BtnPackZip_Click(this, none));
         Add("unpack", "Unpack", "", () => BtnUnpackZip_Click(this, none));
@@ -115,6 +121,7 @@ public partial class MainWindow
         Add("deleteForever", "Delete Permanently…", "Shift+F8 Shift+Del", () => DeleteAsync(true), notWhileTyping: true);
         Add("settings", "Settings…", "Ctrl+,", ShowSettings);
         Add("closeTab", "Close Tab", "Ctrl+W", () => CloseTabAsync(_leftActive, _leftActive ? _leftTabIdx : _rightTabIdx));
+        Add("reopenTab", "Reopen Closed Tab", "Ctrl+Shift+T", ReopenTabAsync);
         Add("performClose", "Close Window", "", Close);
 
         // Edit
@@ -134,14 +141,18 @@ public partial class MainWindow
         // View
         Add("toggleSidebar", () => T(_sidebarVisible ? "Hide Sidebar" : "Show Sidebar"), "F9 Ctrl+Shift+L", Do(ToggleSidebar));
         Add("togglePreview", () => T(_showPreviewPane ? "Hide Preview" : "Show Preview"), "Ctrl+Q", Do(TogglePreview));
-        Add("toggleCommandLine", () => T(_showCommandLine ? "Hide Command Line" : "Show Command Line"), "", Do(() => { _showCommandLine = !_showCommandLine; ApplyBars(); }));
+        Add("toggleCommandLine", () => T(_showCommandLine ? "Hide Command Line" : "Show Command Line"), "Ctrl+F9", Do(() => { _showCommandLine = !_showCommandLine; ApplyBars(); }));
         Add("toggleKeyBar", () => T(_showKeyBar ? "Hide Function Keys" : "Show Function Keys"), "", Do(() => { _showKeyBar = !_showKeyBar; ApplyBars(); }));
         Add("toggleHidden", () => T(_showHidden ? "Hide Hidden Files" : "Show Hidden Files"), "Ctrl+H", ToggleHiddenAsync);
         Add("toggleFlat", () => T("All Files in Subfolders"), "Ctrl+B", ToggleFlatAsync, () => View(_leftActive).IsFlat);
         Add("toggleDark", "Light / dark", "", () => { ThemeService.Toggle(); SavePreferences(); });
         Add("refresh", "Refresh", "Ctrl+R Ctrl+F5", () => ReloadAsync(_leftActive));
-        Add("switchToolbar", () => T(_showToolbar ? "Hide Toolbar" : "Show Toolbar"), "", Do(() => { _showToolbar = !_showToolbar; ApplyBars(); }));
+        Add("switchToolbar", () => T(_showToolbar ? "Hide Toolbar" : "Show Toolbar"), "Ctrl+Shift+F9", Do(() => { _showToolbar = !_showToolbar; ApplyBars(); }));
+        Add("customizeToolbar", "Customize Toolbar…", "", CustomizeToolbar);
         Add("switchFullScreen", () => T(_fullScreen ? "Exit Full Screen" : "Enter Full Screen"), "F11", Do(ToggleFullScreen));
+
+        foreach (var (title, key, n) in new[] { ("Name", "Name", 1), ("Ext", "Extension", 2), ("Size", "SizeBytes", 3), ("Modified", "Modified", 4), ("Kind", "FileKind", 5), ("Attr", "AttributesText", 6) })
+            Add("sort" + key, () => T(title), "Ctrl+" + n, Do(() => SortBy(_leftActive, key)), () => Sorting(_leftActive).Member == key, notWhileTyping: true);
 
         // Go
         Add("goBack", "Back", "Alt+←", () => GoBackAsync(_leftActive));
@@ -169,6 +180,7 @@ public partial class MainWindow
         Add("folderSizes", "Calculate Folder Sizes", "", () => BtnFolderSizes_Click(this, none));
         Add("terminalHere", "Terminal Here", "", () => BtnTerminal_Click(this, none));
         Add("macros", "My Commands…", "", () => BtnMacros_Click(this, none));
+        foreach (string id in new[] { "terminalHere", "macros", "revealInFinder" }) _commands[id].OnDiskOnly = true;
 
         // Git
         Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChanges);
@@ -190,7 +202,7 @@ public partial class MainWindow
 
         // Help
         Add("help", "MarGib Files Help", "F1", () => HelpService.ShowUserGuide(this));
-        Add("shortcuts", "Keyboard Shortcuts", "Shift+F1", () => HelpService.ShowUserGuide(this, "keys"));
+        Add("shortcuts", "Keyboard Shortcuts", "Shift+F1", () => ShortcutsWindow.Show(this, _typingFilters));
         Add("checkForUpdates", "Check for Updates…", "", () => BtnCheckUpdates_Click(this, none));
         Add("aboutAuthor", "Author and License", "", () => HelpService.ShowAbout(this));
 
@@ -222,14 +234,14 @@ public partial class MainWindow
             "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
-            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "performClose");
+            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
         Top("Edit|menu",
             "undo", "redo", "-", "cut", "copy", "paste", "pasteMove", "copyPath", "-",
             "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
         Top("View|menu",
             "toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
-            "toggleFlat", SortMenu(), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
-            "switchToolbar", ToolbarMenu(), "-", "switchFullScreen");
+            "toggleFlat", Group("sort", "Sort by", "sortName", "sortExtension", "sortSizeBytes", "sortModified", "sortFileKind", "sortAttributesText"), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
+            "switchToolbar", "customizeToolbar", "-", "switchFullScreen");
         Top("Go|menu",
             "goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
@@ -283,11 +295,20 @@ public partial class MainWindow
             menu.Items.Add(it switch { "-" => new Separator(), string id => ItemFor(_commands[id]), _ => it });
     }
 
-    private static MenuItem ItemFor(Command c)
+    private MenuItem ItemFor(Command c)
     {
-        var item = new MenuItem { Header = c.Title(), InputGestureText = ShowKeys(c.KeyText), Tag = c, IsChecked = c.IsOn?.Invoke() == true, IsEnabled = c.CanRun?.Invoke() != false };
+        var item = new MenuItem { Header = c.Title(), InputGestureText = ShowKeys(c.KeyText), Tag = c, IsChecked = c.IsOn?.Invoke() == true };
         item.Click += async (_, _) => await c.Run();
+        AllowItem(item, c);
         return item;
+    }
+
+    private void AllowItem(MenuItem item, Command c)
+    {
+        bool isElsewhere = c.OnDiskOnly && ActiveTab.IsRemote;
+        item.IsEnabled = !isElsewhere && c.CanRun?.Invoke() != false;
+        item.ToolTip = isElsewhere ? T("This works on local folders only.") : null;
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(item, true);
     }
 
     private void UpdateItems(ItemsControl menu)
@@ -298,7 +319,7 @@ public partial class MainWindow
             {
                 item.Header = c.Title();
                 item.IsChecked = c.IsOn?.Invoke() == true;
-                item.IsEnabled = c.CanRun?.Invoke() != false;
+                AllowItem(item, c);
             }
             else if (item.Tag is Func<bool> isOn) item.IsChecked = isOn();
             else if (item.Tag as string == "gitBranch") item.IsEnabled = ActiveGit != null;
@@ -326,14 +347,6 @@ public partial class MainWindow
         foreach (var (name, color) in new[] { ("Red", "#EF4444"), ("Orange", "#F59E0B"), ("Green", "#22C55E"), ("Blue", "#3B82F6"), ("Purple", "#A855F7") })
             menu.Items.Add(Choice(T(name), () => false, () => SetTag(name), Symbols.Dot(Symbols.Stripes(color), 11)));
         menu.Items.Add(Choice(T("None|tag"), () => false, () => SetTag(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
-        return menu;
-    }
-
-    private MenuItem SortMenu()
-    {
-        var menu = Group("sort", "Sort by");
-        foreach (var (title, key) in new[] { ("Name", "Name"), ("Ext", "Extension"), ("Size", "SizeBytes"), ("Modified", "Modified"), ("Kind", "FileKind"), ("Attr", "AttributesText") })
-            menu.Items.Add(Choice(T(title), () => Sorting(_leftActive).Member == key, () => SortBy(_leftActive, key)));
         return menu;
     }
 
@@ -383,18 +396,6 @@ public partial class MainWindow
         return menu;
     }
 
-    private MenuItem ToolbarMenu()
-    {
-        var menu = Group("toolbar", "Customize Toolbar…");
-        foreach (var (button, id) in ToolbarButtons)
-        {
-            var item = Choice(_commands[id].Title().TrimEnd('…'), () => !_hiddenButtons.Contains(id), () => { if (!_hiddenButtons.Remove(id)) _hiddenButtons.Add(id); ShowToolbarButtons(); SavePreferences(); });
-            item.StaysOpenOnClick = true;
-            menu.Items.Add(item);
-        }
-        return menu;
-    }
-
     private (Button Button, string Id)[] ToolbarButtons => new[]
     {
         (BtnNewFolderTop, "newFolder"), (BtnSearch, "search"), (BtnSites, "siteManager"), (BtnPhotosTop, "photosFromPhone"), (BtnCompare, "comparePanels"),
@@ -412,20 +413,44 @@ public partial class MainWindow
     private void ShowToolbarButtons()
     {
         foreach (var (button, id) in ToolbarButtons) button.Visibility = !_hiddenButtons.Contains(id) && (id != "gitWindow" || ActiveGit != null) ? Visibility.Visible : Visibility.Collapsed;
-        SpaceToolbar();
+        ArrangeToolbar();
     }
 
-    private void SpaceToolbar()
+    private static int GroupOf(string id, IEnumerable<string> all) => all.TakeWhile(x => x != id).Append(id).Count(ToolbarGroups.Contains);
+
+    private List<string> _toolbarOrder = new();
+
+    /// <summary>Puts the buttons into the chosen order, with a gap where two groups meet, wherever their buttons are now.</summary>
+    private void ArrangeToolbar()
     {
-        bool gap = false, any = false;
-        foreach (var (button, id) in ToolbarButtons)
+        var buttons = ToolbarButtons;
+        var first = buttons.Select(b => b.Id).ToList();
+        int last = -1, place = 0;
+        foreach (string id in ButtonOrder.Of(first, _toolbarOrder))
         {
-            gap |= ToolbarGroups.Contains(id);
+            var button = buttons[first.IndexOf(id)].Button;
+            if (!ReferenceEquals(ToolbarPanel.Children[place], button)) { ToolbarPanel.Children.Remove(button); ToolbarPanel.Children.Insert(place, button); }
+            place++;
             if (button.Visibility != Visibility.Visible) continue;
-            button.Margin = new Thickness(gap && any ? 18 : 2, 0, 2, 0);
-            (gap, any) = (false, true);
+            int group = GroupOf(id, first);
+            button.Margin = new Thickness(last >= 0 && last != group ? 18 : 2, 0, 2, 0);
+            last = group;
         }
     }
+
+    private void CustomizeToolbar() => _ = new ToolbarWindow(this,
+        () => ButtonOrder.Of(ToolbarButtons.Select(b => b.Id).ToList(), _toolbarOrder).Select(id => (id, Button: ToolbarButtons.First(b => b.Id == id).Button))
+            .Select(b => (b.id, _commands[b.id].Title().TrimEnd('…'), (System.Windows.Shapes.Path)b.Button.Content, !_hiddenButtons.Contains(b.id))),
+        (order, hidden) =>
+        {
+            _toolbarOrder = order.SequenceEqual(ToolbarButtons.Select(b => b.Id)) ? new() : order;
+            _hiddenButtons.Clear();
+            _hiddenButtons.UnionWith(hidden);
+            ShowToolbarButtons();
+            SavePreferences();
+        });
+
+    private void ToolbarPanel_RightClick(object sender, MouseButtonEventArgs e) => CustomizeToolbar();
 
     private void BuildContextMenu(bool isLeft)
     {
@@ -458,7 +483,8 @@ public partial class MainWindow
     private void BuildKeyBar()
     {
         KeyBar.Children.Clear();
-        foreach (var (id, title) in new[] { ("rename", "Rename"), ("view", "View"), ("edit", "Edit"), ("copyToOther", "Copy"), ("moveToOther", "Move"), ("newFolder", "New Folder"), ("moveToTrash", "Delete"), ("quickLook", "Quick Look") })
+        KeyBar.ColumnDefinitions.Clear();
+        foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };
@@ -471,11 +497,24 @@ public partial class MainWindow
             row.Children.Add(text);
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
             button.Click += async (_, _) => await command.Run();
+            // Every key gets as much place as its text needs, and what is left is divided equally
+            KeyBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(button, KeyBar.ColumnDefinitions.Count - 1);
+            KeyBar.ColumnDefinitions.Add(new ColumnDefinition());
             KeyBar.Children.Add(button);
         }
     }
 
     // ── Keyboard ──
+
+    /// <summary>The signs + − * change the selection, wherever they are on this keyboard. Text fields take them before.</summary>
+    protected override async void OnTextInput(TextCompositionEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (e.Handled || (e.Text switch { "+" => "selectPattern", "-" => "deselectPattern", "*" => "invertSelection", _ => null }) is not { } command) return;
+        e.Handled = true;
+        await _commands[command].Run();
+    }
 
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
@@ -483,7 +522,7 @@ public partial class MainWindow
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var mods = Keyboard.Modifiers;
 
-        if (key == Key.Escape && CancelOpening(_leftActive)) { e.Handled = true; return; }
+        if (key == Key.Escape && (StopFetching() || CancelOpening(_leftActive))) { e.Handled = true; return; }
         var filter = _leftActive ? TxtLeftFilter : TxtRightFilter;
         if (filter.IsKeyboardFocused && key is (Key.Escape or Key.Enter or Key.Down))
         {
@@ -513,20 +552,9 @@ public partial class MainWindow
                 await OpenSelectedAsync(_leftActive);
                 break;
             case Key.Insert when mods == ModifierKeys.None:
+            case Key.Space when mods == ModifierKeys.Shift && Keyboard.FocusedElement is not Button:
                 e.Handled = true;
                 ActiveGrid.ToggleAndMoveDown();
-                break;
-            case Key.Add:
-                e.Handled = true;
-                SelectByPattern(true);
-                break;
-            case Key.Subtract:
-                e.Handled = true;
-                SelectByPattern(false);
-                break;
-            case Key.Multiply:
-                e.Handled = true;
-                await _commands["invertSelection"].Run();
                 break;
             case Key.Escape when filter.Visibility == Visibility.Visible:
                 e.Handled = true;

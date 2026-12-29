@@ -1,0 +1,30 @@
+name: macOS retry
+
+# GitHub does not always have a free Mac. The check then ends without having started.
+# Only such a run is started again, at most three times. An error of the build or of a test stays an error.
+on:
+  workflow_run:
+    workflows: [macOS]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.conclusion != "success") | .id')
+          [ -n "$jobs" ] || exit 0
+          for job in $jobs; do
+            gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[].message' | grep -q "not acquired by Runner" ||
+              { echo "The check has run, so it is not started again."; exit 0; }
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/rerun-failed-jobs"

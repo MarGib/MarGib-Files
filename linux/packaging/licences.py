@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Prints the licences of all libraries that are built into the program. They have to come with the package."""
+import collections
+import json
+import pathlib
+import platform
+import subprocess
+import sys
+
+target = f"{platform.machine()}-unknown-linux-gnu"
+data = json.loads(subprocess.run(
+    ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target],
+    check=True, capture_output=True, text=True).stdout)
+packages = {p["id"]: p for p in data["packages"]}
+nodes = {n["id"]: n for n in data["resolve"]["nodes"]}
+
+# Only what ends up in the program: neither tools of the build nor libraries for tests
+used, waiting = set(), [data["resolve"]["root"]]
+while waiting:
+    name = waiting.pop()
+    if name not in used:
+        used.add(name)
+        waiting += [d["pkg"] for d in nodes[name]["deps"] if any(k["kind"] is None for k in d["dep_kinds"])]
+used.discard(data["resolve"]["root"])
+
+texts, without = collections.defaultdict(list), []
+for package in sorted((packages[p] for p in used), key=lambda p: p["name"]):
+    title = f'{package["name"]} {package["version"]} ({package["license"]})'
+    folder = pathlib.Path(package["manifest_path"]).parent
+    files = [f for f in sorted(folder.iterdir()) if f.is_file() and f.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE"))]
+    if not files:
+        without.append(title)
+    for file in files:
+        texts["\n".join(line.rstrip() for line in file.read_text(errors="replace").strip().splitlines())].append(title)
+
+print("MarGib Files contains the libraries listed below. The source of each one is at https://crates.io/crates/<name>.\n")
+for text, titles in texts.items():
+    print("=" * 100, *dict.fromkeys(titles), "-" * 100, text, "", sep="\n")
+if without:
+    print("=" * 100, "Under the licences named here, without a file with the text of their own:", *without, sep="\n")
+print(f"{len(used)} libraries, {len(without)} without a text", file=sys.stderr)

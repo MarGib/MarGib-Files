@@ -1,0 +1,545 @@
+//! Folders: fast reading, the rows of a panel and their order.
+
+use crate::names::{folder_above, sort_key};
+use crate::place::{self, Place};
+use crate::sizes;
+use crate::store::tags_in;
+use crate::theme::Kind;
+use crate::{Cancel, Error, Result};
+use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags, Statx, StatxFlags, statx};
+use std::borrow::Cow;
+use std::cmp::Ordering;
+use std::collections::HashMap;
+use std::ffi::{CStr, OsStr};
+use std::ops::Range;
+use std::os::fd::{AsFd, BorrowedFd};
+use std::os::unix::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, AtomicU8, Ordering::Relaxed};
+
+/// Files from many folders are listed only up to this number.
+pub const LIST_LIMIT: usize = 200_000;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Compared {
+    Same,
+    OnlyHere,
+    Newer,
+    Different,
+}
+
+/// One file or folder. Its texts are kept by the folder it was read with.
+pub struct Item {
+    name: Range<u32>,
+    key: Range<u32>,
+    /// Where the extension begins in the name, 0 when there is none
+    extension: u16,
+    /// For files from many folders: which one it is, counted from 1
+    place: u32,
+    size: AtomicI64,
+    pub modified: i64,
+    pub mode: u32,
+    pub kind: Kind,
+    tag: AtomicU8,
+    compared: AtomicU8,
+    /// A copy of it is on a disk, and it was compared
+    pub has_copy: bool,
+    pub is_folder: bool,
+    pub is_link: bool,
+    pub is_hidden: bool,
+    pub is_parent: bool,
+}
+
+impl Item {
+    /// Of a folder: below 0 until its contents are counted.
+    pub fn size(&self) -> i64 {
+        self.size.load(Relaxed)
+    }
+    pub fn set_size(&self, size: i64) {
+        self.size.store(size, Relaxed);
+    }
+    pub fn tag(&self) -> u8 {
+        self.tag.load(Relaxed)
+    }
+    pub fn set_tag(&self, tag: u8) {
+        self.tag.store(tag, Relaxed);
+    }
+    pub fn compared(&self) -> Compared {
+        [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different][self.compared.load(Relaxed) as usize]
+    }
+    pub fn set_compared(&self, compared: Compared) {
+        self.compared.store(compared as u8, Relaxed);
+    }
+}
+
+/// What a panel shows. Only sizes and marks change after it was read, so threads can share it.
+#[derive(Default)]
+pub struct Folder {
+    pub path: PathBuf,
+    /// Why it could not be read
+    pub error: Option<String>,
+    pub items: Vec<Item>,
+    /// Files from many folders
+    pub is_list: bool,
+    /// What it is a part of, when it is on no disk
+    pub place: Option<Arc<dyn Place>>,
+    /// Trying again after a while may help
+    pub asks_again: bool,
+    texts: Vec<u8>,
+    places: Vec<PathBuf>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum By {
+    Name,
+    Extension,
+    Size,
+    Modified,
+    Kind,
+    Mode,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Sort {
+    pub by: By,
+    pub descending: bool,
+    pub folders_first: bool,
+}
+
+impl Folder {
+    fn new(path: &Path) -> Self {
+        Folder { path: path.to_path_buf(), ..Default::default() }
+    }
+
+    /// An empty list for files from many folders.
+    pub fn new_list(path: &Path) -> Self {
+        let mut list = Folder { is_list: true, ..Folder::new(path) };
+        list.add_parent();
+        list
+    }
+
+    /// An empty folder of a place that is on no disk.
+    pub fn in_place(path: &Path, has_parent: bool) -> Self {
+        let mut folder = Folder { place: place::of(path), ..Folder::new(path) };
+        if has_parent {
+            folder.add_parent();
+        }
+        folder
+    }
+
+    /// The name as it is on the disk. In a list of subfolders it is the path from the folder of the list.
+    pub fn raw_name(&self, item: &Item) -> &OsStr {
+        OsStr::from_bytes(&self.texts[item.name.start as usize..item.name.end as usize])
+    }
+
+    pub fn name(&self, item: &Item) -> Cow<'_, str> {
+        let name = self.raw_name(item);
+        self.place.as_ref().map_or_else(|| name.to_string_lossy(), |p| p.title(name))
+    }
+
+    pub fn extension(&self, item: &Item) -> &str {
+        let bytes = &self.texts[item.name.start as usize + item.extension as usize..item.name.end as usize];
+        if item.extension == 0 { "" } else { std::str::from_utf8(bytes).unwrap_or("") }
+    }
+
+    fn key(&self, item: &Item) -> &[u8] {
+        &self.texts[item.key.start as usize..item.key.end as usize]
+    }
+
+    pub fn path_of(&self, item: &Item) -> PathBuf {
+        if item.is_parent {
+            return if self.is_list { self.path.clone() } else { self.path.parent().unwrap_or(&self.path).to_path_buf() };
+        }
+        let place = if item.place == 0 { &self.path } else { &self.places[item.place as usize - 1] };
+        place.join(self.raw_name(item))
+    }
+
+    /// The largest size, to which the bars are drawn.
+    pub fn biggest(&self) -> i64 {
+        self.items.iter().map(Item::size).max().unwrap_or(0).max(1)
+    }
+
+    pub fn find(&self, name: &OsStr) -> Option<usize> {
+        self.items.iter().position(|i| self.raw_name(i) == name)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.items.iter().all(|i| i.is_parent)
+    }
+
+    fn add_name(&mut self, name: &[u8]) -> Item {
+        let start = self.texts.len() as u32;
+        self.texts.extend_from_slice(name);
+        let end = self.texts.len() as u32;
+        sort_key(&String::from_utf8_lossy(name), &mut self.texts);
+        let base = name.rsplit(|b| *b == b'/').next().unwrap_or(name);
+        Item {
+            name: start..end,
+            key: end..self.texts.len() as u32,
+            extension: 0,
+            place: 0,
+            size: AtomicI64::new(-1),
+            modified: 0,
+            mode: 0,
+            kind: Kind::Other,
+            tag: AtomicU8::new(0),
+            compared: AtomicU8::new(0),
+            has_copy: false,
+            is_folder: false,
+            is_link: false,
+            is_hidden: base.first() == Some(&b'.'),
+            is_parent: false,
+        }
+    }
+
+    fn add_parent(&mut self) {
+        let mut up = self.add_name(b"..");
+        (up.is_parent, up.is_folder, up.is_hidden, up.kind) = (true, true, false, Kind::Dir);
+        self.items.push(up);
+    }
+
+    /// Adds a file to a list. Files of one folder come one after another and share its path.
+    pub fn add(&mut self, folder: &Path, name: &OsStr, info: &Info) {
+        if self.places.last().is_none_or(|p| p != folder) {
+            self.places.push(folder.to_path_buf());
+        }
+        let mut item = self.add_name(name.as_bytes());
+        item.place = self.places.len() as u32;
+        describe(&mut item, &self.texts, info);
+        self.items.push(item);
+    }
+
+    pub fn mark_last_copied(&mut self) {
+        self.items.iter_mut().last().into_iter().for_each(|i| i.has_copy = true);
+    }
+
+    /// The same rows, with nothing that a user would see changed.
+    pub fn same_as(&self, other: &Folder) -> bool {
+        let row = |f: &Folder, i: &Item| (i.modified, i.mode, i.tag(), i.is_link, i.has_copy, if i.is_folder { 0 } else { i.size() }, f.raw_name(i).to_os_string());
+        self.items.len() == other.items.len() && self.error == other.error && {
+            let mut names: HashMap<_, _> = self.items.iter().map(|i| (self.raw_name(i), i)).collect();
+            other.items.iter().all(|i| names.remove(other.raw_name(i)).is_some_and(|mine| row(self, mine) == row(other, i)))
+        }
+    }
+
+    fn compare(&self, sort: Sort, a: &Item, b: &Item) -> Ordering {
+        if a.is_parent != b.is_parent {
+            return b.is_parent.cmp(&a.is_parent);
+        }
+        if a.is_folder != b.is_folder && (sort.folders_first || matches!(sort.by, By::Name | By::Extension)) {
+            return b.is_folder.cmp(&a.is_folder);
+        }
+        let turn = |o: Ordering| if sort.descending { o.reverse() } else { o };
+        let by_name = || self.key(a).cmp(self.key(b)).then_with(|| self.raw_name(a).cmp(self.raw_name(b)));
+        let main = match sort.by {
+            By::Name => return turn(by_name()),
+            By::Size => a.size().cmp(&b.size()),
+            By::Modified => a.modified.cmp(&b.modified),
+            By::Extension => {
+                let (x, y) = (self.extension(a), self.extension(b));
+                x.bytes().map(|c| c.to_ascii_lowercase()).cmp(y.bytes().map(|c| c.to_ascii_lowercase()))
+            }
+            By::Kind => a.kind.cmp(&b.kind),
+            By::Mode => (a.mode & 0o7777).cmp(&(b.mode & 0o7777)),
+        };
+        turn(main).then_with(by_name)
+    }
+
+    /// Numbers of the rows in the given order.
+    pub fn order(&self, sort: Sort) -> Vec<u32> {
+        let mut rows: Vec<u32> = (0..self.items.len() as u32).collect();
+        // Sizes may change while they are counted, and sorting needs them to stand still
+        if sort.by == By::Size {
+            let sizes: Vec<i64> = self.items.iter().map(Item::size).collect();
+            let by_name = Sort { by: By::Name, descending: false, ..sort };
+            rows.sort_unstable_by(|a, b| {
+                let (x, y) = (&self.items[*a as usize], &self.items[*b as usize]);
+                if x.is_parent != y.is_parent || (sort.folders_first && x.is_folder != y.is_folder) {
+                    return self.compare(by_name, x, y);
+                }
+                let c = sizes[*a as usize].cmp(&sizes[*b as usize]);
+                let c = if sort.descending { c.reverse() } else { c };
+                c.then_with(|| self.key(x).cmp(self.key(y))).then_with(|| self.raw_name(x).cmp(self.raw_name(y)))
+            });
+        } else {
+            rows.sort_unstable_by(|a, b| self.compare(sort, &self.items[*a as usize], &self.items[*b as usize]));
+        }
+        rows
+    }
+}
+
+// ── Reading ──
+
+/// What the disk tells about a file.
+#[derive(Clone, Copy, Default)]
+pub struct Info {
+    pub mode: u32,
+    pub size: i64,
+    pub modified: i64,
+    pub is_link: bool,
+}
+
+impl Info {
+    pub fn is_folder(&self) -> bool {
+        FileType::from_raw_mode(self.mode) == FileType::Directory
+    }
+}
+
+/// The kernel tells everything about a file in one call; a link takes a second one for what it points to.
+pub fn look(folder: BorrowedFd, name: impl rustix::path::Arg + Copy) -> Result<Info> {
+    let what = StatxFlags::TYPE | StatxFlags::MODE | StatxFlags::SIZE | StatxFlags::MTIME;
+    let quick = AtFlags::STATX_DONT_SYNC | AtFlags::NO_AUTOMOUNT;
+    let mut x: Statx = statx(folder, name, quick | AtFlags::SYMLINK_NOFOLLOW, what)?;
+    let is_link = FileType::from_raw_mode(x.stx_mode.into()) == FileType::Symlink;
+    if is_link && let Ok(target) = statx(folder, name, quick, what) {
+        x = target;
+    }
+    Ok(Info { mode: x.stx_mode.into(), size: x.stx_size as i64, modified: x.stx_mtime.tv_sec, is_link })
+}
+
+fn describe(item: &mut Item, texts: &[u8], info: &Info) {
+    item.is_link = info.is_link;
+    item.mode = info.mode;
+    item.modified = info.modified;
+    item.is_folder = info.is_folder();
+    if item.is_folder {
+        item.kind = Kind::Dir;
+        return;
+    }
+    let name = &texts[item.name.start as usize..item.name.end as usize];
+    let base = name.iter().rposition(|b| *b == b'/').map_or(0, |at| at + 1);
+    if let Some(dot) = name[base..].iter().rposition(|b| *b == b'.')
+        && dot > 0
+        && base + dot + 1 < name.len()
+    {
+        item.extension = (base + dot + 1).min(u16::MAX.into()) as u16;
+        item.kind = std::str::from_utf8(&name[base + dot + 1..]).map_or(Kind::Other, kind_of_extension);
+    } else if info.mode & 0o111 != 0 && FileType::from_raw_mode(info.mode) == FileType::RegularFile {
+        item.kind = Kind::Exe;
+    }
+    item.set_size(info.size);
+}
+
+pub fn kind_of(path: &Path) -> Kind {
+    path.extension().and_then(OsStr::to_str).map_or(Kind::Other, kind_of_extension)
+}
+
+fn kind_of_extension(extension: &str) -> Kind {
+    if extension.len() > 12 {
+        return Kind::Other;
+    }
+    match extension.to_ascii_lowercase().as_str() {
+        "exe" | "msi" | "bat" | "cmd" | "ps1" | "com" | "sh" | "bash" | "run" | "appimage" | "deb" | "rpm" | "snap" | "flatpak" | "flatpakref" | "bin" | "apk" => Kind::Exe,
+        "jpg" | "jpeg" | "png" | "bmp" | "gif" | "webp" | "ico" | "svg" | "tif" | "tiff" | "heic" | "heif" | "avif" | "jfif" | "xcf" | "raw" | "cr2" | "cr3" | "nef" | "arw"
+        | "dng" => Kind::Img,
+        "pdf" => Kind::Pdf,
+        "doc" | "docx" | "odt" | "rtf" | "epub" => Kind::Doc,
+        "xls" | "xlsx" | "csv" | "ods" | "ppt" | "pptx" | "odp" => Kind::Sheet,
+        "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "tgz" | "txz" | "iso" | "dmg" => Kind::Zip,
+        "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" => Kind::Audio,
+        "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
+        "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
+        | "php" | "lua" | "pl" | "vue" | "kt" | "swift" | "m" => Kind::Code,
+        "txt" | "md" | "ini" | "log" | "cfg" | "conf" | "env" | "toml" => Kind::Text,
+        "lnk" | "url" | "desktop" => Kind::Link,
+        _ => Kind::Other,
+    }
+}
+
+/// Opens a folder for reading its entries.
+pub fn open_dir(path: &Path) -> Result<Dir> {
+    let fd = rustix::fs::open(path, OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC, Mode::empty())?;
+    Ok(Dir::new(fd)?)
+}
+
+/// Entries of a folder without "." and "..", with their type.
+pub fn entries(dir: &mut Dir) -> impl Iterator<Item = Result<(std::ffi::CString, FileType)>> + '_ {
+    // Some file systems leave the type to stat, so it is asked for there
+    let mut unknown = Vec::new();
+    std::iter::from_fn(move || {
+        loop {
+            match dir.read() {
+                Some(Ok(e)) if matches!(e.file_name().to_bytes(), b"." | b"..") => {}
+                Some(Ok(e)) if e.file_type() == FileType::Unknown => unknown.push(e.file_name().to_owned()),
+                Some(Ok(e)) => return Some(Ok((e.file_name().to_owned(), e.file_type()))),
+                Some(Err(e)) => return Some(Err(e.into())),
+                None => {
+                    let name = unknown.pop()?;
+                    let stat = dir.fd().and_then(|fd| rustix::fs::statat(fd, &name, AtFlags::SYMLINK_NOFOLLOW));
+                    let kind = stat.map_or(FileType::Unknown, |s| FileType::from_raw_mode(s.st_mode));
+                    return Some(Ok((name, kind)));
+                }
+            }
+        }
+    })
+}
+
+/// Large folders are described by several threads, because most of the time goes to asking about each file.
+const SHARE: usize = 2000;
+
+fn describe_all(items: &mut [Item], texts: &[u8], fd: BorrowedFd, cancel: &Cancel) {
+    let work = |part: &mut [Item]| {
+        for (n, item) in part.iter_mut().enumerate() {
+            if n % 256 == 0 && cancel.is_set() {
+                return;
+            }
+            let name = OsStr::from_bytes(&texts[item.name.start as usize..item.name.end as usize]);
+            // A file that is gone meanwhile stays as a name without a date
+            describe(item, texts, &look(fd, name).unwrap_or_default());
+        }
+    };
+    let threads = (items.len() / SHARE + 1).min(std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
+    let share = items.len().div_ceil(threads).max(1);
+    std::thread::scope(|scope| {
+        let mut parts = items.chunks_mut(share);
+        let own = parts.next();
+        for part in parts {
+            scope.spawn(move || work(part));
+        }
+        if let Some(own) = own {
+            work(own);
+        }
+    });
+}
+
+impl Folder {
+    /// Reads a folder. An error is kept in it, and the way up is there also when nothing can be read.
+    pub fn read(path: &Path, hidden: bool, cancel: &Cancel) -> Folder {
+        let mut folder = Folder::new(path);
+        if folder_above(path).is_some() {
+            folder.add_parent();
+        }
+        if let Err(e) = folder.fill(hidden, cancel) {
+            folder.error = Some(e.to_string());
+        }
+        folder
+    }
+
+    fn fill(&mut self, hidden: bool, cancel: &Cancel) -> Result<()> {
+        let mut dir = open_dir(&self.path)?;
+        let first = self.items.len();
+        while let Some(entry) = dir.read() {
+            let entry = entry?;
+            let name: &CStr = entry.file_name();
+            let bytes = name.to_bytes();
+            if (bytes[0] == b'.' && (!hidden || matches!(bytes, b"." | b".."))) || cancel.is_set() {
+                continue;
+            }
+            let item = self.add_name(bytes);
+            self.items.push(item);
+        }
+        describe_all(&mut self.items[first..], &self.texts, dir.fd()?, cancel);
+        self.add_tags();
+        sizes::add_known(self);
+        Ok(())
+    }
+
+    pub fn add_tags(&self) {
+        let tags = tags_in(&self.path);
+        if !tags.is_empty() {
+            for item in &self.items {
+                item.set_tag(tags.get(&self.path_of(item)).copied().unwrap_or(0));
+            }
+        }
+    }
+
+    /// All files of a folder and its subfolders in one list. Links to folders are neither followed nor listed.
+    pub fn read_flat(path: &Path, hidden: bool, cancel: &Cancel) -> Folder {
+        let mut list = Folder::new_list(path);
+        let mut folders = std::collections::VecDeque::from([PathBuf::new()]);
+        while let Some(at) = folders.pop_front() {
+            let mut dir = match open_dir(&path.join(&at)) {
+                Ok(dir) => dir,
+                Err(e) => {
+                    if at.as_os_str().is_empty() {
+                        list.error = Some(e.to_string());
+                    }
+                    continue;
+                }
+            };
+            let names: Vec<_> = entries(&mut dir).flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
+            let Ok(fd) = dir.fd() else { continue };
+            for (name, kind) in names {
+                if cancel.is_set() || list.items.len() > LIST_LIMIT {
+                    return list;
+                }
+                let relative = at.join(OsStr::from_bytes(name.to_bytes()));
+                if kind == FileType::Directory {
+                    folders.push_back(relative);
+                    continue;
+                }
+                let info = look(fd.as_fd(), &name).unwrap_or_default();
+                if !info.is_folder() {
+                    let mut item = list.add_name(relative.as_os_str().as_bytes());
+                    describe(&mut item, &list.texts, &info);
+                    list.items.push(item);
+                }
+            }
+        }
+        list.add_tags();
+        list
+    }
+}
+
+/// How the files of two folders differ.
+#[derive(Default, PartialEq, Debug)]
+pub struct Differences {
+    pub only_left: usize,
+    pub only_right: usize,
+    pub different: usize,
+}
+
+/// Marks what differs between two folders.
+pub fn compare(left: &Folder, right: &Folder) -> Differences {
+    clear_compared(left);
+    clear_compared(right);
+    let mut count = Differences::default();
+    let mut there: HashMap<&OsStr, &Item> = right.items.iter().filter(|i| !i.is_parent).map(|i| (right.raw_name(i), i)).collect();
+    for a in left.items.iter().filter(|i| !i.is_parent) {
+        let Some(b) = there.remove(left.raw_name(a)) else {
+            a.set_compared(Compared::OnlyHere);
+            count.only_left += 1;
+            continue;
+        };
+        if a.is_folder || b.is_folder || same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+            continue;
+        }
+        let mark = |this: &Item, other: &Item| this.set_compared(if this.modified > other.modified { Compared::Newer } else { Compared::Different });
+        mark(a, b);
+        mark(b, a);
+        count.different += 1;
+    }
+    there.values().for_each(|i| i.set_compared(Compared::OnlyHere));
+    count.only_right = there.len();
+    count
+}
+
+pub fn clear_compared(folder: &Folder) {
+    folder.items.iter().for_each(|i| i.set_compared(Compared::Same));
+}
+
+/// FAT keeps time in steps of 2 seconds.
+pub fn same_time_and_size(time_a: i64, size_a: i64, time_b: i64, size_b: i64) -> bool {
+    size_a == size_b && (time_a - time_b).abs() <= 2
+}
+
+/// "rwxr-xr--"
+pub fn mode_text(mode: u32) -> String {
+    let mut text: Vec<u8> = (0..9).map(|i| if mode & (0o400 >> i) != 0 { b"rwxrwxrwx"[i] } else { b'-' }).collect();
+    for (bit, at, letter) in [(0o4000, 2, b's'), (0o2000, 5, b's'), (0o1000, 8, b't')] {
+        if mode & bit != 0 {
+            text[at] = if text[at] == b'x' { letter } else { letter.to_ascii_uppercase() };
+        }
+    }
+    String::from_utf8(text).unwrap_or_default()
+}
+
+/// Shared between the panel and the threads that count sizes.
+pub type SharedFolder = Arc<Folder>;
+
+/// For errors that belong to a file: its path and the reason.
+pub fn with_path(path: &Path, error: Error) -> String {
+    format!("{}\n{error}", path.display())
+}

@@ -18,7 +18,9 @@ public enum UndoStepKind
     /// <summary>A folder made on the way while copying; undone only when nothing is left in it.</summary>
     CreatedFolder,
     /// <summary>From is in the Recycle Bin.</summary>
-    Trashed
+    Trashed,
+    /// <summary>To was packed or unpacked. The Recycle Bin gives it back, which is quicker than doing it anew.</summary>
+    Made
 }
 
 public sealed class UndoStep
@@ -99,10 +101,11 @@ public static class HistoryService
 
     private static void Undo(UndoStep s)
     {
+        if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: true); return; }
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.To, s.From, s.IsDirectory); break;
-            case UndoStepKind.Created: ToRecycleBin(s.To, s.IsDirectory); break;
+            case UndoStepKind.Created: case UndoStepKind.Made: ToRecycleBin(s.To, s.IsDirectory); break;
             case UndoStepKind.CreatedFolder:
                 if (Directory.Exists(s.To) && !Directory.EnumerateFileSystemEntries(s.To).Any()) Directory.Delete(s.To);
                 break;
@@ -112,6 +115,7 @@ public static class HistoryService
 
     private static void Redo(UndoStep s)
     {
+        if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: false); return; }
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.From, s.To, s.IsDirectory); break;
@@ -123,6 +127,7 @@ public static class HistoryService
                 break;
             case UndoStepKind.Created: using (new FileStream(s.To, FileMode.CreateNew)) { } break;
             case UndoStepKind.Trashed: ToRecycleBin(s.From, s.IsDirectory); break;
+            case UndoStepKind.Made: RecycleBin.Restore(s.To); break;
         }
     }
 

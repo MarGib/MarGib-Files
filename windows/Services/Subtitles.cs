@@ -19,10 +19,35 @@ public sealed class Subtitles
 
     public static readonly string[] Extensions = { ".srt", ".vtt", ".ass", ".ssa", ".sub", ".txt" };
 
-    private readonly List<Cue> _cues;
+    private volatile List<Cue> _cues;
     private Subtitles(string path, List<Cue> cues) { Path = path; _cues = cues; }
 
     public string Path { get; }
+
+    // ── From the inside of a film ──
+
+    internal Subtitles(FilmTracks.Track inside) : this("", new()) => Inside = inside;
+    internal FilmTracks.Track? Inside { get; }
+
+    private readonly List<Cue> _waiting = new();
+    private int _shown = Environment.TickCount - 1000;
+
+    /// <summary>More of them, from the thread that reads the film. They are shown from time to time.</summary>
+    internal void Put(double start, double end, string text)
+    {
+        Add(_waiting, start, end, text);
+        if (Environment.TickCount - _shown > 300) Finish();
+    }
+
+    internal void Finish()
+    {
+        if (_waiting.Count == 0) return;
+        _cues = _cues.Concat(_waiting).OrderBy(c => c.Start).ToList();
+        _waiting.Clear();
+        _shown = Environment.TickCount;
+    }
+
+    internal static string LinesOfAss(string text) => text.Replace("\\N", "\n").Replace("\\n", "\n").Replace("\\h", " ");
 
     /// <summary>Files next to the film whose names begin with its name: "Film.srt", "Film.pl.srt".</summary>
     public static List<string> Beside(string film)
@@ -56,15 +81,16 @@ public sealed class Subtitles
     public string At(double seconds)
     {
         // The last one that has begun, and those shown together with it
-        int low = 0, high = _cues.Count;
+        var cues = _cues;
+        int low = 0, high = cues.Count;
         while (low < high)
         {
             int middle = (low + high) / 2;
-            if (_cues[middle].Start <= seconds) low = middle + 1; else high = middle;
+            if (cues[middle].Start <= seconds) low = middle + 1; else high = middle;
         }
         string shown = "";
         for (int i = low - 1; i >= 0 && i >= low - 4; i--)
-            if (_cues[i].End >= seconds) shown = shown.Length == 0 ? _cues[i].Text : _cues[i].Text + "\n" + shown;
+            if (cues[i].End >= seconds) shown = shown.Length == 0 ? cues[i].Text : cues[i].Text + "\n" + shown;
         return shown;
     }
 
@@ -96,7 +122,7 @@ public sealed class Subtitles
     private static List<Cue> Ass(string text)
     {
         var cues = new List<Cue>();
-        foreach (Match m in Dialogue.Matches(text)) Add(cues, Seconds(m.Groups[1].Value), Seconds(m.Groups[2].Value), m.Groups[3].Value.Replace("\\N", "\n").Replace("\\n", "\n").Replace("\\h", " "));
+        foreach (Match m in Dialogue.Matches(text)) Add(cues, Seconds(m.Groups[1].Value), Seconds(m.Groups[2].Value), LinesOfAss(m.Groups[3].Value));
         return cues;
     }
 

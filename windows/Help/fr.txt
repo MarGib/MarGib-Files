@@ -9,9 +9,9 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 
 # window La fenêtre
 | Deux panneaux | Le panneau actif a un bord coloré. Les commandes agissent sur lui et la copie va vers l’autre. `Tab` ou un clic change de panneau.
-| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche.
+| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche. Faites glisser son bord pour changer la largeur ; un double-clic rétablit la largeur habituelle.
 | Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable.
-| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre.
+| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre. `Ctrl+1` … `Ctrl+6` font la même chose au clavier.
 | Sous un panneau | Nombre et taille des fichiers, taille de la sélection et espace libre.
 | Ligne du bas | Les commandes les plus courantes avec leurs touches. Vous pouvez cliquer dessus.
 Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers, même après une coupure de courant.
@@ -19,6 +19,7 @@ Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers,
 ^togglePreview: | Affiche ou masque la colonne avec l’image ou le texte du fichier actuel.
 ^toggleKeyBar: | Affiche ou masque la ligne de touches en bas.
 ^switchToolbar: | Affiche ou masque les boutons en haut.
+^customizeToolbar: | Choisit les boutons et leur ordre. Un clic droit sur la barre l’ouvre aussi.
 ^switchFullScreen: | Utilise tout l’écran.
 ^performClose: | Ferme la fenêtre.
 
@@ -35,7 +36,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^unpack: | Décompresse l’archive dans un nouveau dossier.
 ^checksums: | Affiche les sommes SHA-256 et MD5 d’un fichier.
 ^folderSizes: | Calcule la place occupée par chaque dossier.
-^terminalHere: | Ouvre PowerShell dans le dossier actuel.
+^terminalHere: | Ouvre le Terminal dans le dossier actuel.
 ^toggleHidden: | Affiche ou masque les fichiers cachés.
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 ^togglePreview: | Ouvre l’aperçu à côté de la liste.
@@ -63,6 +64,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
 ^closeTab: | Ferme l’onglet.
+^reopenTab: | Ramène le dernier onglet fermé, avec son dossier.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^revealInFinder: | Montre le fichier dans l’Explorateur.
@@ -72,7 +74,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 **Commencez simplement à taper.** La liste se réduit à chaque lettre et `Esc` la rétablit. Le filtre comprend aussi des motifs : `*.jpg`, `>10MB`, `<50KB`. Dans les réglages, vous pouvez choisir que la frappe saute à un nom.
 | `Ctrl` clic | Ajoute ou retire un fichier.
 | `Shift` clic, `Shift+↑` `Shift+↓` | Sélectionne une suite de fichiers.
-| {mark} | Marque le fichier et descend d’une ligne.
+| {mark} `Shift+Espace` | Marque le fichier et descend d’une ligne.
 | `+` `−` `*` | Sélectionner par motif, désélectionner par motif, inverser.
 ^focusFilter: | Place le curseur dans le filtre.
 ^selectAll: | Sélectionne tout.
@@ -90,29 +92,29 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
 ^copyPath: | Copie le chemin du fichier sous forme de texte.
-**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis l’Explorateur et vers lui. Glisser copie ; maintenez `Shift` pour déplacer.
+**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis l’Explorateur et vers lui. Glisser copie ; maintenez `Shift` pour déplacer. Maintenez les fichiers un instant au-dessus d’un onglet et il s’ouvre.
 - L’ordinateur ne se met pas en veille pendant la copie.
 - Les transferts sur le même disque externe ou réseau s’attendent, car c’est plus rapide.
 - Ce qui a été copié avant l’annulation reste dans le dossier cible.
 - Lors d’un déplacement vers un autre disque, les originaux ne disparaissent qu’une fois les copies bien écrites. Le manque d’espace est signalé avant la copie.
 
 # conflict Quand un fichier existe déjà
-La fenêtre montre les deux fichiers avec leur date et leur taille et indique lequel est le plus récent. [Do the same with all other files] répond aussi pour les autres.
+Une seule fenêtre montre tous les fichiers présents des deux côtés, avec date et taille, et indique le plus récent.
 | [Keep both] | Le fichier qui arrive reçoit un nouveau nom.
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
-| [Only older] | Les fichiers plus récents restent tels quels.
-| [Skip] | Ces fichiers ne sont pas copiés, les autres le sont.
+| [Replace only files that are older] | Les fichiers plus récents restent tels quels.
+| [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.
 | [Cancel] | Rien n’est copié.
 > Les fichiers remplacés vont dans la Corbeille et {undo:} les rétablit.
 
 # create Créer, renommer, supprimer
 ^newFolder: | Crée un dossier.
 ^newFile: | Crée un fichier texte vide.
-^rename: | Change le nom. L’extension reste hors de la sélection.
+^rename: | Change le nom. L’extension reste hors de la sélection. Avec plusieurs fichiers sélectionnés, tous les noms changent à la fois.
 ^duplicate: | Crée une copie dans le même dossier.
 ^moveToTrash: | Place les fichiers dans la Corbeille. Dans les réglages, vous pouvez demander une confirmation.
 ^deleteForever: | Supprime sans passer par la Corbeille. Une question est toujours posée et c’est irréversible.
-^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille.
+^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille. La compression et l’extraction aussi : ce qu’elles ont créé va à la Corbeille.
 ^redo: | Refait ce qui a été annulé.
 
 == Voir le contenu
@@ -121,6 +123,7 @@ La fenêtre montre les deux fichiers avec leur date et leur taille et indique le
 ^view: | Montre le texte d’un fichier. Son et vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
+- `N` et `B` passent au fichier suivant et au précédent dans la même fenêtre. `Ctrl+→` `Ctrl+←` aussi, et pour les images les flèches seules.
 
 # player Lecteur
 {space} ou `F3` sur un fichier audio ou vidéo ouvre le lecteur. Il reprend là où vous vous étiez arrêté la dernière fois.
@@ -135,9 +138,11 @@ La fenêtre montre les deux fichiers avec leur date et leur taille et indique le
 | `C` | Sous-titres
 | `G` `H` | Sous-titres une demi-seconde plus tôt ou plus tard
 | `F` | Plein écran
+| `N` `B` | Fichier suivant, fichier précédent
 | `Esc` | Ferme le lecteur
+- Placez le pointeur sur la barre de temps pour voir l’image à cet instant.
 - **Films :** MP4, MOV, M4V, 3GP, MKV, WebM, AVI et WMV, dans la mesure où ce Windows a un décodeur pour eux. Sinon, le lecteur le signale et ouvre le film dans un autre programme en un clic.
-- **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ceux contenus dans les films MKV et MP4, ainsi que les autres pistes sonores, sont dans le menu de la touche `C`.
 
 # editor Éditeur de texte
 ^edit: | Ouvre un fichier texte pour le modifier. {space} et {view:} le montrent seulement, avec les mêmes numéros de ligne et couleurs ; là, `F4` ou [Edit] commence la modification au même endroit.
@@ -154,21 +159,25 @@ La fenêtre montre les deux fichiers avec leur date et leur taille et indique le
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texte plus grand, plus petit, normal.
 La recherche peut respecter la casse, les mots entiers ou une expression régulière. Un mot sélectionné montre ses autres endroits et leur nombre.
 
-[View|menu] active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Text] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
+**Aa** active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Tidy Up] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
 
 La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 50 Mo peuvent seulement être consultés, et les 100 premiers Mo sont affichés.
 
 == Photos et cloud
 # phone Photos d’un téléphone
-1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
-2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
-^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
-- Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
-- Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
-- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
+1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de fichiers ».
+2. Choisissez [Photos from a Phone…]. La fenêtre dit ce qui manque encore et avance d’elle-même.
+3. Choisissez les dossiers, les dates, [Photos only] ou [Videos only], et l’endroit des copies. [All files] montre un tableau où l’on choisit des fichiers un par un.
+4. Cliquez sur [Copy and verify]. Les panneaux fonctionnent comme d’habitude pendant ce temps, et la fenêtre peut être masquée.
+^photosFromPhone: | Copie les photos et les vidéos d’un téléphone, d’un appareil photo ou d’une carte mémoire.
+- Chaque copie est relue sur le disque et comparée à ce que le téléphone a envoyé. Ce qui est déjà dans le dossier n’est pas copié une deuxième fois.
+- Si le câble se détache, ou si vous fermez le programme ou l’ordinateur, la copie reprend plus tard au milieu du même fichier.
+- S’il manque de la place, la fenêtre propose un autre disque, ou une partie maintenant et le reste plus tard.
+@changes - Pour libérer le téléphone, choisissez à la fin [Delete files with a verified copy from the phone]. Le programme demande encore une fois. C’est irréversible.
+@changes - Un téléphone de la barre latérale s’ouvre dans un panneau comme un disque. `F5` copie depuis lui, `F6` y supprime aussi après vérification de la copie et avec votre accord, et `Espace` montre un aperçu. [All photos and videos] est une seule liste, les plus gros en haut.
+@copies - Un téléphone de la barre latérale s’ouvre dans un panneau comme un disque. `F5` copie depuis lui et `Espace` montre un aperçu. Rien n’y est supprimé ni modifié. [All photos and videos] est une seule liste, les plus gros en haut.
+@changes - `F5` et `F6` envoient aussi des fichiers vers un téléphone Android, et `F2`, `F4`, `F7` et `F8` y fonctionnent également. Chaque fichier envoyé est relu et comparé. Un fichier remplacé reste 30 jours sur l’ordinateur. Ce que `F8` supprime sur le téléphone ne revient pas ; le programme montre donc d’abord quels fichiers ont une copie vérifiée.
+- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC. Les fichiers d’un iPhone ne se suppriment que sur l’iPhone.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud Fichiers dans le cloud
@@ -190,7 +199,9 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^toggleAutoSync: | Répète la vérification toutes les 60 secondes et affiche la liste si quelque chose a changé. Ne copie jamais seul.
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la Corbeille.
-- Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
+- Les fichiers cachés sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
+- Les dossiers présents des deux côtés sont vérifiés à l’intérieur, à tous les niveaux. Un dossier qui diffère a sa propre ligne avec le nombre de différences ; un double-clic l’ouvre dans les deux panneaux.
+- Deux fichiers de même date et de tailles différentes ne sont pas cochés, car on ne sait pas lequel est le bon.
 
 # space Doublons et taille des dossiers
 ^findDuplicates: | Compare le contenu des fichiers des deux panneaux, pas seulement leurs noms. Les copies en trop peuvent aller dans la Corbeille ; une copie de chaque fichier reste toujours.
@@ -199,7 +210,7 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 
 # renaming Renommer plusieurs fichiers
 ^multiRename: | Marquez d’abord les fichiers. La liste montre chaque nouveau nom avant tout changement.
-| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`. Les majuscules et les minuscules comptent comme identiques.
 | [Prefix:] | `Trip_` donne `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un compteur : `Trip_[C]_` donne `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Pour les serveurs et appareils qui n’aiment pas ces lettres.
@@ -222,23 +233,29 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversement.
 
 # checksums Sommes de contrôle et découpage
-^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement.
+^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement. Avec plusieurs fichiers sélectionnés, une liste s’affiche ; collez une somme et elle trouve le fichier correspondant.
 ^createManifest: | Écrit les sommes de contrôle des fichiers dans une liste.
 ^verifyManifest: | Vérifie plus tard si un fichier a changé ou manque. Utile pour les archives et les disques de sauvegarde.
 ^splitFile: | Découpe un gros fichier en parties de la taille indiquée : .001, .002 et ainsi de suite.
 ^joinFiles: | Rassemble les parties. Sélectionnez la première, .001.
 
 # servers Serveurs
-^siteManager: | Enregistre des serveurs et les ouvre. FTP et FTPS s’ouvrent dans le panneau, SFTP dans Terminal.
+^siteManager: | Enregistre des serveurs et les ouvre dans le panneau : FTP, FTPS et SFTP.
 ^connectSMB: | Ouvre un dossier partagé Windows : `\\server\share` ou `smb://server/share`.
 ^disconnect: | Met fin à la connexion.
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
+- Sur un serveur, vous travaillez comme sur un disque : `F2`, `F4`, `F5`, `F6`, `F7`, `F8` et `Space`, ainsi que la recherche, la comparaison, les sommes de contrôle et le ZIP. Les tags de couleur, Terminal et la ligne de commande ne fonctionnent que sur les disques.
+- Un serveur n’a pas de corbeille. Ce que vous y supprimez ou remplacez ne revient pas.
+- `Enter` télécharge un fichier et l’ouvre dans son programme. Chaque enregistrement repart vers le serveur. Si quelqu’un y a modifié le fichier entre-temps, l’app demande quoi faire. Les modifications qui n’ont pas pu être envoyées restent sur l’ordinateur, et l’app propose de les envoyer plus tard.
 - Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the Credential Manager of Windows]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
 - Si Windows ne peut pas vérifier le certificat d’un serveur FTPS, l’app montre son empreinte et demande. Votre mot de passe n’est envoyé qu’après votre accord.
+- SFTP se connecte avec un mot de passe, une clé ou un agent SSH, et connaît les noms de votre fichier `.ssh\config`. Avec une clé, laissez le mot de passe vide. À la première connexion, l’app montre l’empreinte de la clé du serveur.
+- Si la connexion est coupée, la liste reste, et [Connect again] la rétablit. La copie se reconnecte toute seule et continue.
+- SFTP a été vérifié sous Windows 11. Si un mot de passe ne fonctionne pas sous Windows 10, connectez-vous avec une clé.
 
 # commands Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd dossier` change de dossier, tout le reste s’exécute dans l’Invite de commandes.
-^terminalHere: | Ouvre PowerShell dans le dossier actuel.
+^terminalHere: | Ouvre le Terminal dans le dossier actuel.
 ^macros: | Conserve les commandes que vous utilisez souvent. `{dir}` désigne le dossier actuel, par exemple `tree {dir}`.
 > Les commandes s’exécutent avec vos propres droits. N’ajoutez que celles que vous comprenez.
 
@@ -270,7 +287,7 @@ Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté 
 == L’application
 # settings Réglages
 ^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de Windows tant que vous n’en choisissez pas une autre.
-| [Theme] | Comme Windows ; clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande ; sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange ; intermédiaire : Sahara.
+| [Theme] | Comme le système ; clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande ; sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange ; intermédiaire : Sahara.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.
 | [Calculate folder sizes automatically] | À désactiver pour les disques réseau lents.
@@ -280,6 +297,7 @@ Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté 
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 
 # keys Tous les raccourcis clavier
+^shortcuts: | La même liste dans sa propre fenêtre, avec une recherche.
 @keys
 
 # updates Nouvelles versions
@@ -295,7 +313,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et de Windows lui-même ne sont ouverts qu’aux administrateurs.
 **Les touches F changent le volume ou la luminosité.** Maintenez `Fn`. Sur beaucoup de portables, `Fn+Esc` bascule ces touches durablement.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la Corbeille.
-**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
+**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger. Un téléphone que l’Explorateur montre comme connecté n’est peut-être là que par Wi-Fi.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.

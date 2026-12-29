@@ -573,7 +573,7 @@ public static class GitService
     }
 
     public static Task<bool> SaveVersionAsync(Window owner, GitState state, string version, string path) =>
-        SaveAsync(owner, state, T("Save This Version As…").TrimEnd('…'), RemoteClientService.SafeName(path.Substring(path.LastIndexOf('/') + 1)), r => r.FileIn(version, path));
+        SaveAsync(owner, state, T("Save This Version As…").TrimEnd('…'), Phone.PhonePlace.SafeName(path.Substring(path.LastIndexOf('/') + 1)), r => r.FileIn(version, path));
 
     // ── Comparisons ──
 

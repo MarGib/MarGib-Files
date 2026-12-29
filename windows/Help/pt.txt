@@ -9,9 +9,9 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 
 # window A janela
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `Tab` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra. Arraste a borda para mudar a largura; um duplo clique restaura a normal.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
-| Títulos das colunas | Um clique ordena, outro inverte a ordem.
+| Títulos das colunas | Um clique ordena, outro inverte a ordem. `Ctrl+1` … `Ctrl+6` fazem o mesmo pelo teclado.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
 | Fileira de baixo | Os comandos mais comuns com suas teclas. Você pode clicar neles.
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
@@ -19,6 +19,7 @@ Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda d
 ^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
 ^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
 ^switchToolbar: | Mostra ou oculta os botões no alto.
+^customizeToolbar: | Escolhe os botões e a ordem deles. Um clique direito na barra também abre.
 ^switchFullScreen: | Usa a tela inteira.
 ^performClose: | Fecha a janela.
 
@@ -35,7 +36,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^unpack: | Descompacta em uma nova pasta.
 ^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
 ^folderSizes: | Calcula quanto cada pasta ocupa.
-^terminalHere: | Abre o PowerShell na pasta atual.
+^terminalHere: | Abre o Terminal na pasta atual.
 ^toggleHidden: | Mostra ou oculta os arquivos ocultos.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 ^togglePreview: | Abre a pré-visualização ao lado da lista.
@@ -63,6 +64,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^nextTab: | Mostra a próxima aba.
 ^previousTab: | Mostra a aba anterior.
 ^closeTab: | Fecha a aba.
+^reopenTab: | Traz de volta a última aba fechada, com sua pasta.
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^revealInFinder: | Mostra o arquivo no Explorador.
@@ -72,7 +74,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 **Basta começar a digitar.** A lista encolhe a cada letra, e `Esc` a traz de volta. O filtro também entende padrões: `*.jpg`, `>10MB`, `<50KB`. Nos ajustes você pode escolher que digitar pule para um nome.
 | `Ctrl` com um clique | Adiciona ou retira um arquivo.
 | `Shift` com um clique, `Shift+↑` `Shift+↓` | Seleciona um intervalo.
-| {mark} | Marca o arquivo e desce uma linha.
+| {mark} `Shift+Espaço` | Marca o arquivo e desce uma linha.
 | `+` `−` `*` | Selecionar por padrão, desmarcar por padrão, inverter.
 ^focusFilter: | Coloca o cursor no filtro.
 ^selectAll: | Seleciona tudo.
@@ -90,29 +92,29 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
 ^copyPath: | Copia o caminho do arquivo como texto.
-**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Explorador e para ele. Arrastar copia; segure `Shift` para mover.
+**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Explorador e para ele. Arrastar copia; segure `Shift` para mover. Segure os arquivos por um instante sobre uma aba e ela se abre.
 - O computador não adormece enquanto há arquivos sendo copiados.
 - Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
 - O que já foi copiado antes de cancelar fica na pasta de destino.
 - Ao mover arquivos para outro disco, os originais só somem depois que as cópias estão gravadas lá. A falta de espaço é avisada antes da cópia.
 
 # conflict Quando um arquivo já existe
-A janela mostra os dois arquivos com data e tamanho e diz qual é mais novo. [Do the same with all other files] responde também pelos demais.
+Uma só janela mostra todos os arquivos que existem nos dois lados, com data e tamanho, e diz qual é mais novo.
 | [Keep both] | O arquivo que chega recebe um novo nome.
 | [Replace] | O arquivo que chega toma o lugar do antigo.
-| [Only older] | Os arquivos mais novos ficam como estão.
-| [Skip] | Estes arquivos não são copiados, todos os outros são.
+| [Replace only files that are older] | Os arquivos mais novos ficam como estão.
+| [Skip these] | Estes arquivos não são copiados, todos os outros são.
 | [Cancel] | Nada é copiado.
 > Os arquivos substituídos vão para a Lixeira, e {undo:} os traz de volta.
 
 # create Criar, renomear, excluir
 ^newFolder: | Cria uma pasta.
 ^newFile: | Cria um arquivo de texto vazio.
-^rename: | Muda o nome. A extensão fica fora da seleção.
+^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos selecionados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
-^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira.
+^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira. Também compactar e extrair: o que foi criado vai para a Lixeira.
 ^redo: | Faz de novo o que foi desfeito.
 
 == Ver o conteúdo
@@ -121,6 +123,7 @@ A janela mostra os dois arquivos com data e tamanho e diz qual é mais novo. [Do
 ^view: | Mostra o texto de um arquivo. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
+- `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -135,9 +138,11 @@ A janela mostra os dois arquivos com data e tamanho e diz qual é mais novo. [Do
 | `C` | Legendas
 | `G` `H` | Legendas meio segundo antes ou depois
 | `F` | Tela cheia
+| `N` `B` | Próximo arquivo, arquivo anterior
 | `Esc` | Fecha o reprodutor
+- Mantenha o ponteiro sobre a barra de tempo para ver a imagem daquele momento.
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, desde que este Windows tenha um decodificador. Se não tiver, o reprodutor avisa e abre o vídeo em outro programa com um clique.
-- **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. As que estão dentro de filmes MKV e MP4 e as outras faixas de som ficam no menu da tecla `C`.
 
 # editor Editor de texto
 ^edit: | Abre um arquivo de texto para alterá-lo. {space} e {view:} só o mostram, com os mesmos números de linha e cores; ali `F4` ou [Edit] começa a edição no mesmo lugar.
@@ -154,21 +159,25 @@ A janela mostra os dois arquivos com data e tamanho e diz qual é mais novo. [Do
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto maior, menor, normal.
 A busca pode diferenciar maiúsculas, palavras inteiras ou uma expressão regular. Uma palavra selecionada mostra seus outros lugares e quantos são.
 
-[View|menu] liga números de linha, cores, quebra de linha e as marcas de espaços e fins de linha. [Text] ordena linhas, remove as repetidas e as vazias, muda maiúsculas e minúsculas, troca tabulações por espaços, formata JSON e XML e conta caracteres e palavras.
+**Aa** liga números de linha, cores, quebra de linha e as marcas de espaços e fins de linha. [Tidy Up] ordena linhas, remove as repetidas e as vazias, muda maiúsculas e minúsculas, troca tabulações por espaços, formata JSON e XML e conta caracteres e palavras.
 
 A fileira de baixo mostra a linguagem, a codificação e os fins de linha; clique para mudar. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo ou quando uma letra não existe na codificação. Arquivos com mais de 50 MB só podem ser visualizados, e os primeiros 100 MB aparecem.
 
 == Fotos e nuvem
 # phone Fotos de um telefone
-1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
-2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
-3. Escolha a pasta e, se quiser, [A folder for every month].
-4. Clique em [Copy].
-^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
-- As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
-- Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
-- No fim você vê quais arquivos não puderam ser copiados e por quê.
-- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
+1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferência de arquivos”.
+2. Escolha [Photos from a Phone…]. A janela diz o que ainda falta e avança sozinha.
+3. Escolha pastas, datas, [Photos only] ou [Videos only] e o lugar das cópias. [All files] mostra uma tabela em que você pode escolher arquivos avulsos.
+4. Clique em [Copy and verify]. Enquanto isso os painéis funcionam como sempre, e a janela pode ser ocultada.
+^photosFromPhone: | Copia fotos e vídeos de um telefone, de uma câmera ou de um cartão de memória.
+- Cada cópia é lida do disco de novo e comparada com o que o telefone enviou. O que já está na pasta não é copiado outra vez.
+- Se o cabo se soltar, ou se você fechar o programa ou o computador, a cópia continua depois no meio do mesmo arquivo.
+- Se faltar espaço, a janela propõe outro disco, ou uma parte agora e o resto depois.
+@changes - Para liberar o telefone, escolha no fim [Delete files with a verified copy from the phone]. O programa pergunta mais uma vez. Não dá para desfazer.
+@changes - Um telefone na barra lateral se abre em um painel como um disco. `F5` copia dele, `F6` também exclui lá depois da cópia verificada e do seu consentimento, e `Espaço` mostra uma visualização. [All photos and videos] é uma lista só, com os maiores no topo.
+@copies - Um telefone na barra lateral se abre em um painel como um disco. `F5` copia dele e `Espaço` mostra uma visualização. Nada é excluído nem alterado lá. [All photos and videos] é uma lista só, com os maiores no topo.
+@changes - `F5` e `F6` também levam arquivos para um telefone Android, e `F2`, `F4`, `F7` e `F8` funcionam lá também. Cada arquivo enviado é lido de volta e comparado. Um arquivo substituído fica 30 dias no computador. O que `F8` exclui no telefone não volta, por isso o programa mostra antes quais arquivos têm uma cópia verificada.
+- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC. Os arquivos de um iPhone só podem ser excluídos no iPhone.
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
@@ -190,7 +199,9 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 ^toggleAutoSync: | Repete a verificação a cada 60 segundos e mostra a lista quando algo mudou. Nunca copia por conta própria.
 ^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
 - A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para a Lixeira.
-- Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
+- Os arquivos ocultos são ignorados enquanto os painéis não os mostram. A janela diz quantos deles são diferentes.
+- As pastas que existem dos dois lados são verificadas por dentro, em todos os níveis. A que difere tem sua própria linha com o número de diferenças; um clique duplo a abre nos dois painéis.
+- Dois arquivos com a mesma data e tamanhos diferentes não ficam marcados, porque não se sabe qual é o bom.
 
 # space Duplicados e tamanho das pastas
 ^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para a Lixeira; sempre fica uma cópia de cada arquivo.
@@ -199,7 +210,7 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 
 # renaming Renomear vários arquivos
 ^multiRename: | Marque antes os arquivos. A lista mostra cada novo nome antes de qualquer mudança.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`. Maiúsculas e minúsculas contam como iguais.
 | [Prefix:] | `Trip_` faz `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Um contador: `Trip_[C]_` faz `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Para servidores e aparelhos que não gostam dessas letras.
@@ -222,23 +233,29 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 # checksums Somas de verificação e divisão
-^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download.
+^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download. Com vários arquivos selecionados, mostra uma lista; cole uma soma e ela encontra o arquivo correspondente.
 ^createManifest: | Escreve as somas de verificação dos arquivos em uma lista.
 ^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup.
 ^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante.
 ^joinFiles: | Junta as partes de novo. Selecione a primeira, .001.
 
 # servers Servidores
-^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
+^siteManager: | Salva servidores e os abre no painel: FTP, FTPS e SFTP.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
+- Em um servidor você trabalha como em um disco: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` e `Space`, e também busca, comparação, somas de verificação e ZIP. As etiquetas de cor, o Terminal e a linha de comando só funcionam em discos.
+- Um servidor não tem Lixeira. O que você exclui ou substitui lá não volta.
+- `Enter` baixa um arquivo e o abre no programa dele. Cada vez que você salva, ele volta para o servidor. Se alguém alterou o arquivo lá nesse meio-tempo, o aplicativo pergunta o que fazer. As alterações que não puderam ser enviadas ficam no computador, e o aplicativo oferece enviá-las mais tarde.
 - As senhas só são salvas se você escolher [Remember in the Credential Manager of Windows]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
 - Quando o Windows não consegue verificar o certificado de um servidor FTPS, o aplicativo mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
+- O SFTP entra com senha, chave ou um agente SSH e conhece os nomes do seu arquivo `.ssh\config`. Com uma chave, deixe a senha vazia. Na primeira conexão o aplicativo mostra a impressão digital da chave do servidor.
+- Quando a conexão cai, a lista fica, e [Connect again] a traz de volta. A cópia se reconecta sozinha e continua.
+- O SFTP foi verificado no Windows 11. Se a senha não funcionar no Windows 10, entre com uma chave.
 
 # commands Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Prompt de Comando.
-^terminalHere: | Abre o PowerShell na pasta atual.
+^terminalHere: | Abre o Terminal na pasta atual.
 ^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `tree {dir}`.
 > Os comandos rodam com os seus direitos. Adicione só os que você entende.
 
@@ -270,7 +287,7 @@ Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do cam
 == O aplicativo
 # settings Ajustes
 ^settings: | Temas, ícones, idioma, tamanho do texto, ordenação e perguntas. As mudanças valem na hora. O idioma é o do Windows até você escolher outro.
-| [Theme] | Como o Windows; claros: Claro, Samurai, Bambu, Sakura, Sépia, Fiorde, Lavanda; escuros: Escuro, Dark Ocean, Dracula, Solarized Dark, Alto Contraste, Matrix, Orange; intermediário: Saara.
+| [Theme] | Como o sistema; claros: Claro, Samurai, Bambu, Sakura, Sépia, Fiorde, Lavanda; escuros: Escuro, Dark Ocean, Dracula, Solarized Dark, Alto Contraste, Matrix, Orange; intermediário: Saara.
 | [Language] | Muda o aplicativo inteiro de uma vez, inclusive esta ajuda.
 | [Typing filters the list] | Desativado: digitar pula para um nome.
 | [Calculate folder sizes automatically] | Desative em discos de rede lentos.
@@ -280,6 +297,7 @@ Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do cam
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 
 # keys Todos os atalhos de teclado
+^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
 
 # updates Novas versões
@@ -295,7 +313,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.
 **As teclas F mudam o volume ou o brilho.** Segure `Fn`. Em muitos notebooks, `Fn+Esc` troca essas teclas de vez.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe na Lixeira.
-**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
+**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam. Um telefone que o Explorador mostra como conectado pode estar lá só pelo Wi-Fi.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.

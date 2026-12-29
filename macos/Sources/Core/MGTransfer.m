@@ -422,6 +422,10 @@ static void EndTurn(MGJob *job) {
         BOOL tight = other && room && w->total > room.longLongValue && ![self conflictsOf:paths in:folder].count;
         if (tight) [job report:MGError([NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(w->total), MGFormatBytes(room.longLongValue)])];
 
+        // The answer about names that are taken is for what was there before. Of two files with one name that arrive together, from
+        // different folders, both stay.
+        // A disk knows best which names are the same, so what has arrived is known by its number, and by its name where numbers change.
+        NSMutableSet *arrived = [NSMutableSet set];
         if (!tight) for (NSString *p in paths) {
             if (![job proceed]) break;
             NSString *target = [folder stringByAppendingPathComponent:p.lastPathComponent];
@@ -431,8 +435,11 @@ static void EndTurn(MGJob *job) {
             }
             BOOL same = [MGFileOps isSameFile:p as:target];
             if (same && move) continue;
-            if (same || conflict == MGConflictKeepBoth) target = [MGFileOps freePathFor:target];
+            NSString *name = p.lastPathComponent.precomposedStringWithCanonicalMapping.lowercaseString;
+            BOOL taken = !lstat(target.fileSystemRepresentation, &dst);
+            if (same || conflict == MGConflictKeepBoth || (taken && ([arrived containsObject:@(dst.st_ino)] || [arrived containsObject:name]))) { target = [MGFileOps freePathFor:target]; taken = NO; }
             [w process:p to:target];
+            if (!lstat(target.fileSystemRepresentation, &src) && (!taken || src.st_ino != dst.st_ino || S_ISDIR(src.st_mode))) [arrived addObjectsFromArray:@[@(src.st_ino), name]];
         }
         [w dropOriginals];
         if (turn) EndTurn(job);

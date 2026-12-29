@@ -103,41 +103,13 @@ public static class ProToolsService
         return sb.ToString().Normalize(NormalizationForm.FormC);
     }
 
-    // #11 Create & Verify directory .sha256 manifest
-    public static async Task<int> CreateSha256ManifestAsync(string folder, string outFile)
-    {
-        int count = 0;
-        var sb = new StringBuilder();
-        var files = Directory.GetFiles(folder).OrderBy(x => x, NaturalSortComparer.Instance).ToList();
-        foreach (var f in files)
-        {
-            if (f.Equals(outFile, StringComparison.OrdinalIgnoreCase)) continue;
-            var (sha, _) = await FileSystemService.ComputeHashesAsync(f);
-            sb.AppendLine($"{sha}  {Path.GetFileName(f)}");
-            count++;
-        }
-        File.WriteAllText(outFile, sb.ToString(), Encoding.UTF8);
-        return count;
-    }
+    // ── Lists of sums ──
 
-    public static async Task<(int Ok, int Failed, int Missing)> VerifySha256ManifestAsync(string manifestPath)
-    {
-        int ok = 0, fail = 0, missing = 0;
-        string dir = Path.GetDirectoryName(manifestPath) ?? ".";
-        foreach (var raw in File.ReadAllLines(manifestPath, Encoding.UTF8))
-        {
-            var line = raw.Trim();
-            if (line.Length < 66) continue;
-            string expected = line.Substring(0, 64).ToLowerInvariant();
-            string name = line.Substring(64).Trim().TrimStart('*');
-            string full = Path.Combine(dir, name);
-            if (!File.Exists(full)) { missing++; continue; }
-            var (actual, _) = await FileSystemService.ComputeHashesAsync(full);
-            if (actual.Equals(expected, StringComparison.OrdinalIgnoreCase)) ok++;
-            else fail++;
-        }
-        return (ok, fail, missing);
-    }
+    public static string ManifestOf(IEnumerable<FileSum> sums) => string.Concat(sums.Select(s => $"{s.Sha256}  {s.Item.Name}\r\n"));
+
+    /// <summary>The lines of a list in the way of sha256sum: the sum and the name of the file.</summary>
+    public static List<(string Sum, string Name)> ReadManifest(string text) => Regex.Matches(text, @"^([0-9A-Fa-f]{64}) [ *]?([^\r\n]+)\r?$", RegexOptions.Multiline).Cast<Match>()
+        .Select(m => (m.Groups[1].Value.ToLowerInvariant(), m.Groups[2].Value)).ToList();
 
     // #23 Split & Join Large Files (.001, .002, ...)
     public static Task<int> SplitFileAsync(string src, string outDir, int partSizeMb)
@@ -211,7 +183,7 @@ public static class ProToolsService
         if (format == "csv")
         {
             sb.AppendLine("Name,Ext,SizeBytes,Modified,Path");
-            foreach (var i in list) sb.AppendLine($"\"{i.Name.Replace("\"", "\"\"")}\",{i.Extension},{i.SizeBytes},{i.ModifiedDisplay},\"{i.FullPath.Replace("\"", "\"\"")}\"");
+            foreach (var i in list) sb.AppendLine($"\"{i.Name.Replace("\"", "\"\"")}\",{i.Extension},{Math.Max(0, i.SizeBytes)},{i.ModifiedDisplay},\"{i.FullPath.Replace("\"", "\"\"")}\"");
         }
         else if (format == "md")
         {
@@ -227,39 +199,19 @@ public static class ProToolsService
     }
 
     /// <summary>Files with the same content in both panels: first by size, then by checksum.</summary>
-    public static Task<List<List<FileEntryItem>>> FindDuplicatesInPanelsAsync(IEnumerable<FileEntryItem> a, IEnumerable<FileEntryItem> b)
-    {
-        var all = a.Concat(b).Where(x => !x.IsDirectory && !x.IsRemote && !x.IsCloudOnly && x.SizeBytes > 0).ToList();
-        return Task.Run(() =>
-        {
-            var groups = new List<List<FileEntryItem>>();
-            foreach (var sameSize in all.GroupBy(x => x.FullPath, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).GroupBy(x => x.SizeBytes).Where(g => g.Count() > 1))
-            {
-                var bySum = new Dictionary<string, List<FileEntryItem>>();
-                foreach (var it in sameSize)
-                {
-                    try
-                    {
-                        using var file = File.OpenRead(it.FullPath);
-                        using var sha = SHA256.Create();
-                        string sum = BitConverter.ToString(sha.ComputeHash(file));
-                        if (!bySum.TryGetValue(sum, out var same)) bySum[sum] = same = new List<FileEntryItem>();
-                        same.Add(it);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-                }
-                groups.AddRange(bySum.Values.Where(g => g.Count > 1));
-            }
-            return groups.OrderByDescending(g => g[0].SizeBytes).ToList();
-        });
-    }
+    /// <summary>Files that could be the same, because they have the same size.</summary>
+    public static List<FileEntryItem> SameSize(IEnumerable<FileEntryItem> items) => items.Where(x => !x.IsDirectory && (!x.IsRemote || DirectoryReader.IsAddress(x.FullPath)) && !x.IsCloudOnly && x.SizeBytes > 0)
+        .GroupBy(x => x.FullPath, StringComparer.Ordinal).Select(g => g.First()).GroupBy(x => x.SizeBytes).Where(g => g.Count() > 1).SelectMany(g => g).ToList();
 
-    public static List<(string Name, string Value)> ReadMetadata(string path)
+    public static List<List<FileEntryItem>> SameContent(IEnumerable<FileSum> sums) => sums.Where(s => s.Problem == null)
+        .GroupBy(s => (s.Item.SizeBytes, s.Sha256)).Where(g => g.Count() > 1).Select(g => g.Select(s => s.Item).ToList()).OrderByDescending(g => g[0].SizeBytes).ToList();
+
+    public static List<(string Name, string Value)> ReadMetadata(string path, string? address = null)
     {
         var file = new FileInfo(path);
         var list = new List<(string, string)>
         {
-            (T("Name"), file.Name), (T("Folder"), file.DirectoryName ?? ""), (T("Size"), $"{FileEntryItem.FormatBytes(file.Length)} ({file.Length:N0} B)"),
+            (T("Name"), file.Name), (T("Folder"), address == null ? file.DirectoryName ?? "" : DirectoryReader.ParentOf(address)), (T("Size"), $"{FileEntryItem.FormatBytes(file.Length)} ({file.Length:N0} B)"),
             (T("Created"), file.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Modified"), file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Attr"), file.Attributes.ToString())
         };
         if (!(file.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".tif" or ".tiff" or ".gif" or ".heic" or ".webp")) return list;

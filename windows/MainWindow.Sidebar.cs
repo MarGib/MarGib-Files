@@ -11,6 +11,7 @@ using MarGibFiles.Controls;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
+using ContextMenu = System.Windows.Controls.ContextMenu;
 using ProgressBar = System.Windows.Controls.ProgressBar;
 
 namespace MarGibFiles;
@@ -53,12 +54,14 @@ public partial class MainWindow
         var before = _drives;
         var found = await Task.Run(() => DriveInfo.GetDrives()
             .Where(d => d.DriveType is DriveType.Fixed or DriveType.Removable or DriveType.Network or DriveType.CDRom or DriveType.Ram)
-            .Select(d => (Drive: d, Task: Task.Run(() => ReadDrive(d)))).ToList());
+            .Select(d => (Drive: d, Task: Reading(d))).ToList());
         await Task.WhenAny(Task.WhenAll(found.Select(x => x.Task)), Task.Delay(1500));
-        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
+        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : before.FirstOrDefault(d => d.Root == x.Drive.Name) ?? new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
 
         if (notify)
         {
+            _ = Task.Run(PhoneTasks.ForgetChecks);
+            _ = PhoneTasks.ResumeAsync();
             foreach (var d in _drives.Where(d => before.All(b => b.Root != d.Root)))
                 ShowToast($"{T("Connected")}: {d.Letter} {d.Label}");
             foreach (var d in before.Where(b => _drives.All(x => x.Root != b.Root)))
@@ -72,20 +75,16 @@ public partial class MainWindow
         }
     }
 
-    private List<PortableDevices.Device> _phones = new();
-    private int _phoneLook;
-
-    /// <summary>Phones and cameras without a letter. Windows announces every device many times, so only the last one counts.</summary>
-    private async Task RefreshPhonesAsync()
+    /// <summary>A disk that has not answered yet is not asked again meanwhile.</summary>
+    private Task<DriveEntry?> Reading(DriveInfo d)
     {
-        int look = ++_phoneLook;
-        await Task.Delay(700);
-        if (look != _phoneLook) return;
-        var found = await Task.Run(PortableDevices.List);
-        if (look != _phoneLook || found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id))) return;
-        _phones = found;
-        BuildSidebar();
+        lock (_reading)
+        {
+            if (!_reading.TryGetValue(d.Name, out var task) || task.IsCompleted) _reading[d.Name] = task = Task.Run(() => ReadDrive(d));
+            return task;
+        }
     }
+    private readonly Dictionary<string, Task<DriveEntry?>> _reading = new();
 
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
     {
@@ -124,7 +123,8 @@ public partial class MainWindow
         if (bookmarks.Count > 0)
         {
             AddHeading(T("Bookmarks"));
-            foreach (string path in bookmarks) AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path);
+            foreach (string path in bookmarks)
+                AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
         }
 
         var clouds = new[] { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") }
@@ -135,21 +135,13 @@ public partial class MainWindow
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
-        AddHeading(T("Phones"));
-        foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
-        if (_phones.Count == 0) AddPhoneRow(T("Photo Import"), null);
+        AddServers();
+        AddPhones();
 
         AddHeading(T("Disks"));
         foreach (var d in _drives) AddDrive(d);
 
         MarkSidebar();
-    }
-
-    private void AddPhoneRow(string name, string? device)
-    {
-        var row = MakeRow(RowContent(IconPhone, name), T("Copy photos and films…"));
-        row.Click += async (_, _) => await ImportPhotosAsync(device);
-        SidebarStack.Children.Add(row);
     }
 
     private void AddHeading(string text)
@@ -164,15 +156,26 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path)) AddRow(icon, label, path);
     }
 
-    private void AddRow(string icon, string label, string path)
+    private void AddRow(string icon, string label, string path, Action<ContextMenu>? more = null)
     {
         var row = MakeRow(RowContent(icon, label), $"{path}\n{T("Click: active panel • Alt+click: opposite panel")}");
-        GoesTo(row, path);
+        GoesTo(row, path, more);
         SidebarStack.Children.Add(row);
     }
 
-    private void GoesTo(Button row, string path)
+    /// <param name="more">Adds to the menu of the right button what only this row can do.</param>
+    private void GoesTo(Button row, string path, Action<ContextMenu>? more = null)
     {
+        AcceptFiles(row, path);
+        row.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            var menu = new ContextMenu();
+            AddMenuItem(menu, T("Open"), () => NavigateAsync(_leftActive, path));
+            AddMenuItem(menu, T("Open in the Other Panel"), () => NavigateAsync(!_leftActive, path));
+            more?.Invoke(menu);
+            menu.IsOpen = true;
+        };
         row.Click += async (_, _) => await NavigateAsync(Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive, path);
         _sidebarRows.Add((row, path));
     }
@@ -223,8 +226,8 @@ public partial class MainWindow
             bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
             use.Children.Add(bar);
             info.Children.Add(use);
-            info.Children.Add(Line($"{FileEntryItemText(d.Total - d.Free)} / {FileEntryItemText(d.Total)}", 11, "TextSecondary"));
-            info.Children.Add(Line($"{FileEntryItemText(d.Free)} {T("free")}", 11, "TextSecondary"));
+            info.Children.Add(Line($"{Models.FileEntryItem.FormatSpace(d.Total - d.Free, d.Total)} / {Models.FileEntryItem.FormatSpace(d.Total)}", 11, "TextSecondary"));
+            info.Children.Add(Line(T("Free {0}", Models.FileEntryItem.FormatSpace(d.Free)), 11, "TextSecondary"));
         }
 
         var dock = new DockPanel();
@@ -232,7 +235,8 @@ public partial class MainWindow
         icon.VerticalAlignment = VerticalAlignment.Top;
         icon.Margin = new Thickness(0, 1, 10, 0);
         dock.Children.Add(icon);
-        if (d.Type is DriveType.Removable or DriveType.CDRom)
+        bool canEject = d.Type is DriveType.Removable or DriveType.CDRom;
+        if (canEject)
         {
             var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{T("Safely eject")} {d.Letter}" };
             eject.Click += async (_, e) => { e.Handled = true; await EjectDriveAsync(d.Root); };
@@ -242,7 +246,7 @@ public partial class MainWindow
         dock.Children.Add(info);
 
         var row = MakeRow(dock, T("Click: active panel • Alt+click: opposite panel"));
-        GoesTo(row, d.Root);
+        GoesTo(row, d.Root, menu => { if (canEject) AddMenuItem(menu, T("Eject"), () => EjectDriveAsync(d.Root)); });
         SidebarStack.Children.Add(row);
 
         static TextBlock Line(string text, double size, string color)
@@ -251,18 +255,17 @@ public partial class MainWindow
             t.SetResourceReference(TextBlock.ForegroundProperty, color);
             return t;
         }
-        static string FileEntryItemText(long bytes) => Models.FileEntryItem.FormatBytes(bytes);
     }
 
     /// <summary>Marks the place in which the active panel is: the folder itself, or the disk that holds it.</summary>
     private void MarkSidebar()
     {
         if (_leftTabs.Count == 0 || _rightTabs.Count == 0) return;
-        string path = ActiveTab.IsRemote ? "" : ActiveTab.Path;
+        string path = ActiveTab.Path;
         var best = _sidebarRows.FirstOrDefault(r => string.Equals(r.Path.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         if (best.Row == null && path.Length > 0)
         {
-            string root = Path.GetPathRoot(path) ?? "";
+            string root = ActiveTab.Place != null ? ActiveTab.Place.Parts(path)[0].Path : Path.GetPathRoot(path) ?? "";
             best = _sidebarRows.LastOrDefault(r => r.Path.Equals(root, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (row, _) in _sidebarRows)

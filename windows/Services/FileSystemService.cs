@@ -22,7 +22,7 @@ public static class FileSystemService
     public static List<FileEntryItem> ListFlat(string folder, bool showHidden, Func<bool> cancelled)
     {
         var list = new List<FileEntryItem> { new() { Name = "..", FullPath = folder, IsDirectory = true, IsParentEntry = true } };
-        string root = folder.TrimEnd('\\') + "\\";
+        string root = DirectoryReader.Slashed(folder);
         var tags = ProToolsService.LoadTags();
         var stack = new Stack<string>();
         stack.Push(root);
@@ -36,7 +36,7 @@ public static class FileSystemService
                 string full = at + e.Name;
                 if (e.IsDirectory)
                 {
-                    if (!e.IsLink) stack.Push(full + "\\");
+                    if (!e.IsLink) stack.Push(DirectoryReader.Slashed(full));
                     continue;
                 }
                 var it = MakeItem(e, full, tags);
@@ -124,9 +124,10 @@ public static class FileSystemService
 
     internal static FileEntryItem MakeItem(in DirectoryEntry e, string fullPath, Dictionary<string, string> tags)
     {
+        if (DirectoryReader.IsAddress(fullPath)) return ServerPlace.ItemOf(e, fullPath);
         bool dir = e.IsDirectory;
         long size = e.Size;
-        if (dir) DirSizeCache.TryGetValue(fullPath, out size);
+        if (dir && !DirSizeCache.TryGetValue(fullPath, out size)) size = -1;
         string tag = "";
         if (tags.Count > 0 && tags.TryGetValue(fullPath, out var found)) tag = found;
         return new FileEntryItem
@@ -158,13 +159,13 @@ public static class FileSystemService
 
     private static readonly ConcurrentDictionary<string, string> Extensions = new(StringComparer.Ordinal);
 
-    // The same few extensions repeat thousands of times, so each upper-case text is made once
+    // The same few extensions repeat thousands of times, so each lower-case text is made once
     private static string ExtensionOf(string name)
     {
         int dot = name.LastIndexOf('.');
         if (dot < 0 || dot == name.Length - 1) return "";
         string raw = name.Substring(dot + 1);
-        return raw.Length > 12 ? raw.ToUpperInvariant() : Extensions.GetOrAdd(raw, x => x.ToUpperInvariant());
+        return raw.Length > 12 ? raw.ToLowerInvariant() : Extensions.GetOrAdd(raw, x => x.ToLowerInvariant());
     }
 
     private static void SetSizeRatios(List<FileEntryItem> items, long biggest)
@@ -184,7 +185,7 @@ public static class FileSystemService
         return string.IsNullOrEmpty(s) ? "—" : s;
     }
 
-    private static readonly ConcurrentDictionary<string, (string Text, DateTime At)> DriveFreeCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, (long Free, DateTime At)> DriveFreeCache = new(StringComparer.OrdinalIgnoreCase);
 
     public static string GetDriveFreeText(string path)
     {
@@ -193,12 +194,11 @@ public static class FileSystemService
             string root = Path.GetPathRoot(path) ?? "";
             if (string.IsNullOrEmpty(root)) return "";
             if (DriveFreeCache.TryGetValue(root, out var cached) && (DateTime.UtcNow - cached.At).TotalSeconds < 30)
-                return cached.Text;
+                return FileEntryItem.FormatSpace(cached.Free);
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
-            string txt = FileEntryItem.FormatBytes(d.AvailableFreeSpace);
-            DriveFreeCache[root] = (txt, DateTime.UtcNow);
-            return txt;
+            DriveFreeCache[root] = (d.AvailableFreeSpace, DateTime.UtcNow);
+            return FileEntryItem.FormatSpace(DriveFreeCache[root].Free);
         }
         catch { return ""; }
     }
@@ -227,13 +227,30 @@ public static class FileSystemService
         catch { return false; }
     }
 
+    public static long SizeOfTree(FileEntryItem folder, CancellationToken cancel)
+    {
+        long sum = 0;
+        var stack = new Stack<string>();
+        stack.Push(DirectoryReader.Slashed(folder.FullPath));
+        while (stack.Count > 0 && !cancel.IsCancellationRequested)
+        {
+            string at = stack.Pop();
+            foreach (var e in DirectoryReader.TryRead(at))
+            {
+                if (!e.IsDirectory) sum += Math.Max(0, e.Size);
+                else if (!e.IsLink) stack.Push(DirectoryReader.Slashed(at + e.Name));
+            }
+        }
+        return sum;
+    }
+
     public static Task CalculateFolderSizesAsync(
         IEnumerable<FileEntryItem> entries,
         CancellationToken ct = default,
         Action? onBatchUpdated = null,
         bool force = false)
     {
-        var dirs = entries.Where(e => e.IsDirectory && !e.IsParentEntry && !e.IsRemote).ToList();
+        var dirs = entries.Where(e => e.IsDirectory && !e.IsParentEntry && (!e.IsRemote || DirectoryReader.IsAddress(e.FullPath))).ToList();
         if (dirs.Count == 0) return Task.CompletedTask;
 
         return Task.Run(() =>
@@ -263,18 +280,8 @@ public static class FileSystemService
                     continue;
                 }
 
-                long sum = 0;
-                var stack = new Stack<string>();
-                stack.Push(d.FullPath + "\\");
-                while (stack.Count > 0 && !ct.IsCancellationRequested)
-                {
-                    string cur = stack.Pop();
-                    foreach (var e in DirectoryReader.TryRead(cur))
-                    {
-                        if (!e.IsDirectory) sum += e.Size;
-                        else if (!e.IsLink) stack.Push(cur + e.Name + "\\");
-                    }
-                }
+                if (d.Handle is Servers.ServerEntry { IsLink: true }) continue;
+                long sum = SizeOfTree(d, ct);
 
                 if (ct.IsCancellationRequested) break;
                 DirSizeCache[d.FullPath] = sum;
@@ -307,7 +314,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -315,15 +322,17 @@ public static class FileSystemService
         var lMap = ByName(left);
         var rMap = ByName(right);
 
-        int uL = 0, uR = 0, diff = 0;
+        int uL = 0, uR = 0, diff = 0, folders = 0;
         foreach (var kv in lMap)
         {
             if (!rMap.TryGetValue(kv.Key, out var r)) { kv.Value.CompareTag = "unique"; uL++; }
-            else if (!kv.Value.IsDirectory && !r.IsDirectory && (kv.Value.SizeBytes != r.SizeBytes || Math.Abs((kv.Value.Modified - r.Modified).TotalSeconds) > 2))
+            else if (kv.Value.IsDirectory && r.IsDirectory) folders++; // what is in them is not compared here
+            else
             {
-                if (kv.Value.Modified > r.Modified) { kv.Value.CompareTag = "newer"; r.CompareTag = "diff"; }
-                else if (kv.Value.Modified < r.Modified) { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
-                else kv.Value.CompareTag = r.CompareTag = "diff"; // the same time, another content
+                bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = isRough && kv.Value.SizeBytes == r.SizeBytes || FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);
+                if (isOneKind && isSameTime && kv.Value.SizeBytes == r.SizeBytes) continue;
+                kv.Value.CompareTag = r.CompareTag = "diff";
+                if (isOneKind && !isSameTime) (kv.Value.Modified > r.Modified ? kv.Value : r).CompareTag = "newer";
                 diff++;
             }
         }
@@ -331,7 +340,7 @@ public static class FileSystemService
         {
             if (!lMap.ContainsKey(kv.Key)) { kv.Value.CompareTag = "unique"; uR++; }
         }
-        return (uL, uR, diff);
+        return (uL, uR, diff, folders);
     }
 
     public static bool HasRecycleBin(string path)
@@ -380,14 +389,28 @@ public static class FileSystemService
     {
         return Task.Run(() =>
         {
-            using var fs = File.OpenRead(path);
+            using var fs = File.OpenRead(SafeCopy.Long(path));
             using var sha = SHA256.Create();
-            string s256 = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
-            fs.Position = 0;
             using var md5 = MD5.Create();
-            string m5 = BitConverter.ToString(md5.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
-            return (s256, m5);
+            var buffer = new byte[1 << 18];
+            for (int n; (n = fs.Read(buffer, 0, buffer.Length)) > 0;)
+            {
+                sha.TransformBlock(buffer, 0, n, null, 0);
+                md5.TransformBlock(buffer, 0, n, null, 0);
+            }
+            sha.TransformFinalBlock(buffer, 0, 0);
+            md5.TransformFinalBlock(buffer, 0, 0);
+            return (Hex(sha.Hash), Hex(md5.Hash));
         });
     }
+
+    public static Task<string> Sha256Async(string path) => Task.Run(() =>
+    {
+        using var fs = File.OpenRead(SafeCopy.Long(path));
+        using var sha = SHA256.Create();
+        return Hex(sha.ComputeHash(fs));
+    });
+
+    internal static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
 
 }

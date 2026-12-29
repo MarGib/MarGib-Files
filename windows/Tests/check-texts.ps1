@@ -1,5 +1,7 @@
 # Checks the manuals and the languages. Every build runs it, and any problem stops the build.
 #   powershell -ExecutionPolicy Bypass -File Tests\check-texts.ps1
+# With a folder it also writes there what travels inside the program: the keys once, and the texts of every language in their order.
+param([string]$Pack)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -20,13 +22,13 @@ foreach ($file in Get-ChildItem "$root\Languages\*.strings") {
 }
 $english = $languages['en']
 function Get-Places([string]$text) { ([regex]::Matches($text, '\{\d\}') | ForEach-Object { $_.Value } | Sort-Object -Unique) -join ' ' }
-foreach ($code in $languages.Keys) {
+foreach ($code in $languages.get_Keys()) {
     $texts = $languages[$code]
-    foreach ($key in $english.Keys) {
+    foreach ($key in $english.get_Keys()) {
         if (-not $texts.ContainsKey($key)) { $problems.Add("Languages\$code.strings: no text for `"$key`"") }
         elseif ((Get-Places $key) -ne (Get-Places $texts[$key])) { $problems.Add("Languages\$code.strings: other places for values in `"$key`"") }
     }
-    foreach ($key in $texts.Keys) { if (-not $english.ContainsKey($key)) { $problems.Add("Languages\$code.strings: unknown key `"$key`"") } }
+    foreach ($key in $texts.get_Keys()) { if (-not $english.ContainsKey($key)) { $problems.Add("Languages\$code.strings: unknown key `"$key`"") } }
 }
 
 # Manuals: every command and every text of the program they name has to exist
@@ -55,7 +57,7 @@ foreach ($file in Get-ChildItem "$root\Help\*.txt") {
     }
     $shapes[$file.BaseName] = $shape
 }
-foreach ($code in $languages.Keys) {
+foreach ($code in $languages.get_Keys()) {
     if (-not $shapes.ContainsKey($code)) { $problems.Add("Help\$code.txt: missing"); continue }
     for ($i = 0; $i -lt [Math]::Max($shapes['en'].Count, $shapes[$code].Count); $i++) {
         if ($shapes['en'][$i] -cne $shapes[$code][$i]) { $problems.Add("Help\$code.txt, line $($i + 1): differs in structure from en.txt"); break }
@@ -64,4 +66,10 @@ foreach ($code in $languages.Keys) {
 
 foreach ($problem in $problems) { Write-Output "error: $problem" }
 if ($problems.Count -gt 0) { exit 1 }
+if ($Pack) {
+    [IO.Directory]::CreateDirectory($Pack) | Out-Null
+    $keys = @($english.get_Keys())
+    [IO.File]::WriteAllText("$Pack\keys", $keys -join "`n")
+    foreach ($code in $languages.get_Keys()) { [IO.File]::WriteAllText("$Pack\$code", @($keys | ForEach-Object { $languages[$code][$_] }) -join "`n") }
+}
 Write-Output "Texts are correct: $($languages.Count) languages, $($english.Count) texts, $($commands.Count) commands."

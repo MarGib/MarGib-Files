@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using MarGibFiles.Controls;
 using MarGibFiles.Editing;
+using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
@@ -10,8 +11,8 @@ namespace MarGibFiles.Services;
 /// <summary>What the editor remembers for the next file.</summary>
 public static class EditorOptions
 {
-    public static bool ShowsNumbers = true, ShowsColors = true, Wraps, ShowsMarks;
-    public static double TextSize = 13;
+    public static bool ShowsNumbers, ShowsColors, Wraps, ShowsMarks;
+    public static double TextSize = StartValues.EditorTextSize;
     public static event Action? Changed;
     public static void Tell() => Changed?.Invoke();
 }
@@ -46,24 +47,15 @@ public static class EditorService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    /// <summary>True when the file was saved.</summary>
-    public static bool OpenEditor(Window owner, string path)
+    /// <param name="send">Brings a saved file to where it belongs; an <see cref="IOException"/> says why it could not.</param>
+    /// <returns>True when the file was saved.</returns>
+    public static bool OpenEditor(Window owner, string path, Func<Window, Task>? send = null, string? title = null)
     {
         if (!IsText(path) && File.Exists(path) && new FileInfo(path).Length > 0)
         {
             DialogsService.ShowInfo(owner, Path.GetFileName(path), T("This is not a text file."), "⚠", "#F59E0B");
             return false;
         }
-        return Open(owner, path, true);
-    }
-
-    /// <summary>Quick Look of a text: nothing can be changed until F4 is pressed.</summary>
-    public static bool View(Window owner, string path) => Open(owner, path, false);
-
-    private static bool Open(Window owner, string path, bool edits)
-    {
-        var window = new EditorWindow(owner, path, edits);
-        window.ShowDialog();
-        return window.WasSaved;
+        return QuickLookWindow.Show(owner, path, edits: true, send: send, title: title);
     }
 }

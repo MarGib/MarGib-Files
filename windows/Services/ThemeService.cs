@@ -205,7 +205,7 @@ public static class ThemeService
 
     public static string Title(string id) => id switch
     {
-        "system" => T("Like Windows"),
+        "system" => T("Like the system"),
         "light" => T("Light"),
         "dark" => T("Dark"),
         "ocean" => T("Dark Ocean"),
