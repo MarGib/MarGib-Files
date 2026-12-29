@@ -43,7 +43,7 @@ struct Search {
 pub fn show(app: &Rc<App>) {
     let side = app.active();
     let (window, content) = wide_frame(app, t("Search files"), 920, 600);
-    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 135)];
+    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)];
     let (go, feed) = (button(t("Go to file"), "button", || ()), button(t("Feed to panel"), "button", || ()));
     let search = Rc::new(Search {
         app: app.clone(),

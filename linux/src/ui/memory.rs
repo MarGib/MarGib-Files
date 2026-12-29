@@ -12,7 +12,8 @@ unsafe extern "C" {
     safe fn malloc_trim(keep: usize) -> i32;
 }
 
-/// Called first of all: large pieces go straight back to the system.
+/// Called when the window is there: large pieces go straight back to the system, and new threads share what the
+/// others have. Earlier the many threads that draw the first picture would wait for each other.
 pub fn start() {
     const TRIM_THRESHOLD: i32 = -1;
     const MMAP_THRESHOLD: i32 = -3;

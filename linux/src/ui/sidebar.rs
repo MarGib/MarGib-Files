@@ -3,7 +3,7 @@
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::{background, spawn};
-use super::{App, fit, icon_button, label, phone, servers, set_tip, split};
+use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
@@ -223,6 +223,7 @@ impl App {
             if frames.get() < 2 {
                 return glib::ControlFlow::Continue;
             }
+            memory::start();
             app.watch_disks();
             glib::ControlFlow::Break
         });
