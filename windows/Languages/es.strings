@@ -151,7 +151,7 @@
 "Check All Servers" = "Comprobar todos los servidores";
 "Check for Differences Every 60 s" = "Buscar diferencias cada 60 s";
 "Check for Updates…" = "Buscar actualizaciones…";
-"Check the Server" = "Comprobar el servidor";
+"Check Server" = "Comprobar el servidor";
 "Checking the server…" = "Comprobando el servidor…";
 "Checking…" = "Comprobando…";
 "Checksums" = "Sumas de verificación";
@@ -244,7 +244,7 @@
 "Copy first" = "Copiar primero";
 "Copy Identifier" = "Copiar identificador";
 "Copy Image" = "Copiar imagen";
-"Copy Link to the File" = "Copiar enlace al archivo";
+"Copy Link to File" = "Copiar enlace al archivo";
 "Copy more" = "Copiar más";
 "Copy Name" = "Copiar nombre";
 "Copy Output" = "Copiar resultado";
@@ -545,7 +545,7 @@
 "Hide the window" = "Ocultar la ventana";
 "Hide Toolbar" = "Ocultar barra de herramientas";
 "High Contrast" = "Alto contraste";
-"History of the File or Folder" = "Historial del archivo o la carpeta";
+"History of File or Folder" = "Historial del archivo o la carpeta";
 "History of This File" = "Historial de este archivo";
 "History|Git" = "Historial";
 "Holds something that looks like a key" = "Contiene algo que parece una clave";
@@ -811,10 +811,10 @@
 "Open in the Editor" = "Abrir en el editor";
 "Open in the Other Panel" = "Abrir en el otro panel";
 "Open on GitHub" = "Abrir en GitHub";
+"Open Repository Page" = "Abrir la página del repositorio";
 "Open the folder" = "Abrir la carpeta";
 "Open the Microsoft Store" = "Abrir Microsoft Store";
 "Open the optional features of Windows" = "Abrir las características opcionales de Windows";
-"Open the Page of the Repository" = "Abrir la página del repositorio";
 "Opening “{0}”…   Esc cancels" = "Abriendo «{0}»…   Esc cancela";
 "Opening…" = "Abriendo…";
 "Operations" = "Operaciones";
@@ -897,14 +897,12 @@
 "Program…" = "Programa…";
 "Protocol:" = "Protocolo:";
 "Public, everyone can see" = "Público, lo ve todo el mundo";
-"Pull from the Server" = "Traer del servidor";
 "Pull|Git" = "Traer";
 "pull|undo" = "descarga";
 "Purple" = "Morado";
 "Purple|icons" = "Morado";
 "Push Branch" = "Enviar rama";
 "Push Tag" = "Enviar etiqueta";
-"Push to the Server" = "Enviar al servidor";
 "Push|Git" = "Enviar";
 "Put All Aside" = "Apartar todo";
 "Put Aside" = "Apartar";
@@ -1469,8 +1467,8 @@
 "Wave" = "Onda";
 "Were in the folder before: {0}" = "Ya estaban en la carpeta: {0}";
 "Were there before" = "Ya estaban";
+"What Changed in This File" = "Qué ha cambiado en este archivo";
 "What do you use for e-mail?" = "¿Qué usas para el correo?";
-"What Has Changed in This File" = "Qué ha cambiado en este archivo";
 "What have you changed?" = "¿Qué has cambiado?";
 "What It Will Look Like" = "Así quedará";
 "What to copy" = "Qué copiar";

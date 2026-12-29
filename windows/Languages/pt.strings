@@ -151,7 +151,7 @@
 "Check All Servers" = "Verificar todos os servidores";
 "Check for Differences Every 60 s" = "Procurar Diferenças a Cada 60 s";
 "Check for Updates…" = "Buscar Atualizações…";
-"Check the Server" = "Verificar o servidor";
+"Check Server" = "Verificar o servidor";
 "Checking the server…" = "Verificando o servidor…";
 "Checking…" = "Verificando…";
 "Checksums" = "Somas de verificação";
@@ -244,7 +244,7 @@
 "Copy first" = "Copiar primeiro";
 "Copy Identifier" = "Copiar identificador";
 "Copy Image" = "Copiar imagem";
-"Copy Link to the File" = "Copiar link do arquivo";
+"Copy Link to File" = "Copiar link do arquivo";
 "Copy more" = "Copiar mais";
 "Copy Name" = "Copiar nome";
 "Copy Output" = "Copiar resultado";
@@ -545,7 +545,7 @@
 "Hide the window" = "Ocultar a janela";
 "Hide Toolbar" = "Ocultar Barra de Ferramentas";
 "High Contrast" = "Alto Contraste";
-"History of the File or Folder" = "Histórico do arquivo ou da pasta";
+"History of File or Folder" = "Histórico do arquivo ou da pasta";
 "History of This File" = "Histórico deste arquivo";
 "History|Git" = "Histórico";
 "Holds something that looks like a key" = "Contém algo que parece uma chave";
@@ -811,10 +811,10 @@
 "Open in the Editor" = "Abrir no editor";
 "Open in the Other Panel" = "Abrir no Outro Painel";
 "Open on GitHub" = "Abrir no GitHub";
+"Open Repository Page" = "Abrir a página do repositório";
 "Open the folder" = "Abrir a pasta";
 "Open the Microsoft Store" = "Abrir a Microsoft Store";
 "Open the optional features of Windows" = "Abrir os recursos opcionais do Windows";
-"Open the Page of the Repository" = "Abrir a página do repositório";
 "Opening “{0}”…   Esc cancels" = "A abrir “{0}”…   Esc cancela";
 "Opening…" = "Abrindo…";
 "Operations" = "Operações";
@@ -897,14 +897,12 @@
 "Program…" = "Programa…";
 "Protocol:" = "Protocolo:";
 "Public, everyone can see" = "Público, todos podem ver";
-"Pull from the Server" = "Baixar do servidor";
 "Pull|Git" = "Baixar";
 "pull|undo" = "recebimento";
 "Purple" = "Roxo";
 "Purple|icons" = "Roxo";
 "Push Branch" = "Enviar branch";
 "Push Tag" = "Enviar tag";
-"Push to the Server" = "Enviar ao servidor";
 "Push|Git" = "Enviar";
 "Put All Aside" = "Guardar tudo";
 "Put Aside" = "Guardar";
@@ -1469,8 +1467,8 @@
 "Wave" = "Onda";
 "Were in the folder before: {0}" = "Já estavam na pasta: {0}";
 "Were there before" = "Já estavam lá";
+"What Changed in This File" = "O que mudou neste arquivo";
 "What do you use for e-mail?" = "O que você usa para e-mail?";
-"What Has Changed in This File" = "O que mudou neste arquivo";
 "What have you changed?" = "O que você mudou?";
 "What It Will Look Like" = "Como vai ficar";
 "What to copy" = "O que copiar";

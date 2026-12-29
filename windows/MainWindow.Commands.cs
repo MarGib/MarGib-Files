@@ -188,15 +188,15 @@ public partial class MainWindow
 
         // Git
         Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChangesAsync);
-        Add("gitDiff", "What Has Changed in This File", "Ctrl+E", ShowGitDiffAsync);
-        Add("gitHistory", "History of the File or Folder", "Ctrl+J", ShowGitHistoryAsync);
+        Add("gitDiff", "What Changed in This File", "Ctrl+E", ShowGitDiffAsync);
+        Add("gitHistory", "History of File or Folder", "Ctrl+J", ShowGitHistoryAsync);
         Add("gitPast", "This Folder from the Past…", "", ChooseVersionAsync);
         Add("gitOnlyChanged", "Show Only Changed Files", "", ShowOnlyChanged);
-        Add("gitFetch", "Check the Server", "", GitFetchAsync);
-        Add("gitPull", "Pull from the Server", "", GitPullAsync);
-        Add("gitPush", "Push to the Server", "", GitPushAsync);
-        Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open the Page of the Repository" : "Open on GitHub"), "", Do(OpenGitPage));
-        Add("gitCopyLink", "Copy Link to the File", "", CopyGitLinkAsync);
+        Add("gitFetch", "Check Server", "", GitFetchAsync);
+        Add("gitPull", "Pull|Git", "", GitPullAsync);
+        Add("gitPush", "Push|Git", "", GitPushAsync);
+        Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open Repository Page" : "Open on GitHub"), "", Do(OpenGitPage));
+        Add("gitCopyLink", "Copy Link to File", "", CopyGitLinkAsync);
         Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);
         Add("gitProject", () => T(ActiveGit is { } git && MyProjects.Has(git.Place.Root) ? "Remove from My Projects" : "Add to My Projects"), "", Do(ToggleProject));
         foreach (var c in _commands.Values.Where(c => c.Id.StartsWith("git", StringComparison.Ordinal))) c.CanRun = () => ActiveGit != null;

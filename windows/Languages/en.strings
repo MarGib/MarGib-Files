@@ -151,7 +151,7 @@
 "Check All Servers" = "Check All Servers";
 "Check for Differences Every 60 s" = "Check for Differences Every 60 s";
 "Check for Updates…" = "Check for Updates…";
-"Check the Server" = "Check the Server";
+"Check Server" = "Check Server";
 "Checking the server…" = "Checking the server…";
 "Checking…" = "Checking…";
 "Checksums" = "Checksums";
@@ -244,7 +244,7 @@
 "Copy first" = "Copy first";
 "Copy Identifier" = "Copy Identifier";
 "Copy Image" = "Copy Image";
-"Copy Link to the File" = "Copy Link to the File";
+"Copy Link to File" = "Copy Link to File";
 "Copy more" = "Copy more";
 "Copy Name" = "Copy Name";
 "Copy Output" = "Copy Output";
@@ -545,7 +545,7 @@
 "Hide the window" = "Hide the window";
 "Hide Toolbar" = "Hide Toolbar";
 "High Contrast" = "High Contrast";
-"History of the File or Folder" = "History of the File or Folder";
+"History of File or Folder" = "History of File or Folder";
 "History of This File" = "History of This File";
 "History|Git" = "History";
 "Holds something that looks like a key" = "Holds something that looks like a key";
@@ -811,10 +811,10 @@
 "Open in the Editor" = "Open in the Editor";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Open on GitHub" = "Open on GitHub";
+"Open Repository Page" = "Open Repository Page";
 "Open the folder" = "Open the folder";
 "Open the Microsoft Store" = "Open the Microsoft Store";
 "Open the optional features of Windows" = "Open the optional features of Windows";
-"Open the Page of the Repository" = "Open the Page of the Repository";
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
 "Opening…" = "Opening…";
 "Operations" = "Operations";
@@ -897,14 +897,12 @@
 "Program…" = "Program…";
 "Protocol:" = "Protocol:";
 "Public, everyone can see" = "Public, everyone can see";
-"Pull from the Server" = "Pull from the Server";
 "Pull|Git" = "Pull";
 "pull|undo" = "pull";
 "Purple" = "Purple";
 "Purple|icons" = "Purple";
 "Push Branch" = "Push Branch";
 "Push Tag" = "Push Tag";
-"Push to the Server" = "Push to the Server";
 "Push|Git" = "Push";
 "Put All Aside" = "Put All Aside";
 "Put Aside" = "Put Aside";
@@ -1469,8 +1467,8 @@
 "Wave" = "Wave";
 "Were in the folder before: {0}" = "Were in the folder before: {0}";
 "Were there before" = "Were there before";
+"What Changed in This File" = "What Changed in This File";
 "What do you use for e-mail?" = "What do you use for e-mail?";
-"What Has Changed in This File" = "What Has Changed in This File";
 "What have you changed?" = "What have you changed?";
 "What It Will Look Like" = "What It Will Look Like";
 "What to copy" = "What to copy";

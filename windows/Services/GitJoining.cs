@@ -109,7 +109,7 @@ public static partial class GitService
         })) return;
         likesTop &= canMove;
         bool? onTop = null;
-        var win = Ui.Dialog(owner, T("Pull from the Server"), 540);
+        var win = Ui.Dialog(owner, T("Pull|Git"), 540);
         var merge = Ui.Button(win, T("Merge"), () => { onTop = false; win.Close(); }, main: !likesTop);
         var top = Ui.Button(win, T("Mine on Top"), () => { onTop = true; win.Close(); }, main: likesTop);
         var about = Ui.Note(T("Merge keeps both histories. Mine on Top writes your commits that are not sent yet anew, and the history stays straight."));

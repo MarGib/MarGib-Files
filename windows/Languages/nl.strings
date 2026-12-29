@@ -151,7 +151,7 @@
 "Check All Servers" = "Alle servers controleren";
 "Check for Differences Every 60 s" = "Controleer elke 60 s op verschillen";
 "Check for Updates…" = "Zoek naar updates…";
-"Check the Server" = "Server controleren";
+"Check Server" = "Server controleren";
 "Checking the server…" = "Server controleren…";
 "Checking…" = "Controleren…";
 "Checksums" = "Controlesommen";
@@ -244,7 +244,7 @@
 "Copy first" = "Eerst kopiëren";
 "Copy Identifier" = "Kenmerk kopiëren";
 "Copy Image" = "Afbeelding kopiëren";
-"Copy Link to the File" = "Koppeling naar bestand kopiëren";
+"Copy Link to File" = "Koppeling naar bestand kopiëren";
 "Copy more" = "Kopieer meer";
 "Copy Name" = "Naam kopiëren";
 "Copy Output" = "Uitvoer kopiëren";
@@ -545,7 +545,7 @@
 "Hide the window" = "Verberg het venster";
 "Hide Toolbar" = "Verberg knoppenbalk";
 "High Contrast" = "Hoog contrast";
-"History of the File or Folder" = "Geschiedenis van bestand of map";
+"History of File or Folder" = "Geschiedenis van bestand of map";
 "History of This File" = "Geschiedenis van dit bestand";
 "History|Git" = "Geschiedenis";
 "Holds something that looks like a key" = "Bevat iets dat op een sleutel lijkt";
@@ -811,10 +811,10 @@
 "Open in the Editor" = "Openen in de editor";
 "Open in the Other Panel" = "Open in ander paneel";
 "Open on GitHub" = "Openen op GitHub";
+"Open Repository Page" = "Pagina van de repository openen";
 "Open the folder" = "Open de map";
 "Open the Microsoft Store" = "Open de Microsoft Store";
 "Open the optional features of Windows" = "Optionele onderdelen van Windows openen";
-"Open the Page of the Repository" = "Pagina van de repository openen";
 "Opening “{0}”…   Esc cancels" = "“{0}” wordt geopend…   Esc annuleert";
 "Opening…" = "Openen…";
 "Operations" = "Bewerkingen";
@@ -897,14 +897,12 @@
 "Program…" = "Programma…";
 "Protocol:" = "Protocol:";
 "Public, everyone can see" = "Openbaar, iedereen kan het zien";
-"Pull from the Server" = "Ophalen van de server";
 "Pull|Git" = "Ophalen";
 "pull|undo" = "ophalen";
 "Purple" = "Paars";
 "Purple|icons" = "Paars";
 "Push Branch" = "Branch sturen";
 "Push Tag" = "Tag verzenden";
-"Push to the Server" = "Naar de server sturen";
 "Push|Git" = "Sturen";
 "Put All Aside" = "Alles opzijzetten";
 "Put Aside" = "Opzijzetten";
@@ -1469,8 +1467,8 @@
 "Wave" = "Golf";
 "Were in the folder before: {0}" = "Stonden al in de map: {0}";
 "Were there before" = "Waren er al";
+"What Changed in This File" = "Wat er in dit bestand is gewijzigd";
 "What do you use for e-mail?" = "Wat gebruik je voor e-mail?";
-"What Has Changed in This File" = "Wat er in dit bestand is gewijzigd";
 "What have you changed?" = "Wat heb je gewijzigd?";
 "What It Will Look Like" = "Zo gaat het eruitzien";
 "What to copy" = "Wat kopiëren";
