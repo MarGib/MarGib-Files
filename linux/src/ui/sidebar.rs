@@ -11,7 +11,7 @@ use margib_core::clouds::{self, Choices, Cloud};
 use margib_core::connection;
 use margib_core::disks::{self, Space};
 use margib_core::goto::Kind;
-use margib_core::names::{is_place, set_places, space_text};
+use margib_core::names::{is_place, readable, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::places;
 use margib_core::text::{t, tf};
@@ -312,7 +312,7 @@ impl CloudRow {
     /// For the explanation of its row.
     fn about(&self) -> Vec<String> {
         let account = Some(self.cloud.account.clone()).filter(|a| !a.is_empty());
-        let folder = self.disk.path.as_ref().map(|p| sites::address_of(p).unwrap_or_else(|| p.display().to_string()));
+        let folder = self.disk.path.as_ref().map(|p| readable(p));
         let room = (self.disk.path.is_some() && self.disk.space.is_none()).then(|| t("How much is free in the account is not known.").to_string());
         let here = self.room_here.map(|free| tf("On this computer {0} are free.", &[&space_text(free, None)]));
         [account, folder, room, here].into_iter().flatten().collect()
@@ -589,7 +589,7 @@ impl App {
 
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path, end: Option<&gtk::Box>) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
-        let tip = sites::address_of(path).unwrap_or_else(|| path.display().to_string());
+        let tip = readable(path);
         self.path_row(symbol, name, path, &tip, end, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {

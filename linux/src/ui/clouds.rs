@@ -6,7 +6,7 @@ use super::{App, dialogs, label, tools};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::clouds::{Choices, Cloud, SERVICES};
-use margib_core::names::display_name;
+use margib_core::names::{display_name, readable};
 use margib_core::text::t;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -71,7 +71,7 @@ async fn ask_service(parent: &gtk::Window, folder: &Path) -> Option<String> {
     // Another service is called like its folder
     services.push(&name);
     let (window, content) = dialogs::frame(parent, t("Add a Cloud Folder…").trim_end_matches('…'), 420);
-    content.append(&dialogs::text(&folder.display().to_string()));
+    content.append(&dialogs::text(&readable(&folder)));
     let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     let title = label(t("Service:"), "name");
     line.append(&title);
@@ -98,7 +98,7 @@ pub fn settings_rows(app: &Rc<App>, again: impl Fn() + Clone + 'static) -> Vec<g
         let name = label(name, "name");
         name.set_hexpand(true);
         name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        name.set_tooltip_text(tip.map(|p| p.display().to_string()).as_deref());
+        name.set_tooltip_text(tip.map(|p| readable(&p)).as_deref());
         line.append(&name);
         control.set_valign(gtk::Align::Center);
         line.append(control);

@@ -2,7 +2,7 @@
 
 use crate::disks::{Mount, mount_of};
 use crate::files::{rename, rename_new};
-use crate::names::exists;
+use crate::names::{exists, readable};
 use crate::text::t;
 use crate::{Error, Result, fail};
 use gtk::glib;
@@ -100,7 +100,7 @@ pub fn restore(place: &Path, path: &Path) -> Result<()> {
         return fail("It is no longer in the Trash.");
     }
     if exists(path) {
-        return Err(Error::Text(format!("{}: {}", t("Something with this name is already there."), path.display())));
+        return Err(Error::Text(format!("{}: {}", t("Something with this name is already there."), readable(path))));
     }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder)?;

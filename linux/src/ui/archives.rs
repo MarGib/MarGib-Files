@@ -12,7 +12,7 @@ use margib_core::archives::place::{self as archives, About, ArchivePlace};
 use margib_core::archives::{is_archive, is_archive_name, opens_as_folder, stem};
 use margib_core::disks::is_near;
 use margib_core::folder::SharedFolder;
-use margib_core::names::{display_name, exists, free_path, size_text};
+use margib_core::names::{display_name, exists, free_path, readable, size_text};
 use margib_core::place;
 use margib_core::text::{LANGUAGES, t, tf};
 use margib_core::transfer::{Job, Source};
@@ -301,7 +301,7 @@ impl App {
         })
         .await
         {
-            self.toast(&tf("Unpacked to: {0}", &[&to.display()]));
+            self.toast(&tf("Unpacked to: {0}", &[&readable(&to)]));
         }
     }
 

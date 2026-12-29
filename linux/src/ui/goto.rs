@@ -10,7 +10,7 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
 use margib_core::archives::place as archives;
 use margib_core::goto::{Entry, Finder, Kind, View, marks};
-use margib_core::names::{date_text, display_name, now};
+use margib_core::names::{date_text, display_name, now, readable};
 use margib_core::places::{self, Label, Visit};
 use margib_core::text::{t, tf};
 use margib_core::{disks, place, sites, store};
@@ -71,8 +71,7 @@ fn symbol_of(kind: Kind) -> &'static str {
 
 /// The path as people read it.
 fn shown_path(entry: &Entry) -> String {
-    let path = Path::new(&entry.path);
-    sites::address_of(path).unwrap_or_else(|| margib_core::names::readable(path))
+    readable(Path::new(&entry.path))
 }
 
 impl App {

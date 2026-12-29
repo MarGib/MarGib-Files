@@ -10,7 +10,7 @@ use margib_core::disks::is_built_in;
 use margib_core::git::address::Address;
 use margib_core::git::status::Status;
 use margib_core::git::{self, Problem, Reason, Repository};
-use margib_core::names::date_text;
+use margib_core::names::{date_text, readable};
 use margib_core::projects::{Project, Projects};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, Error};
@@ -163,7 +163,7 @@ impl App {
 
     fn project_row(self: &Rc<Self>, project: &Project) {
         let state = self.mine.states.borrow().get(&project.path).copied();
-        let mut tip = vec![project.path.display().to_string()];
+        let mut tip = vec![readable(&project.path)];
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 7);
         if let Some(State::Known(n)) = state {
             for (count, text, class) in

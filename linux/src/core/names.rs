@@ -191,10 +191,11 @@ pub fn display_name(path: &Path) -> String {
     path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
 }
 
-/// A path for people: places have names instead of keys.
+/// A path for people: places have names instead of keys, and servers their addresses.
 pub fn readable(path: &Path) -> String {
     if place::of(path).is_none() {
-        return path.display().to_string();
+        let Some(address) = sites::address_of(path) else { return path.display().to_string() };
+        return glib::Uri::unescape_string(&address, None).map_or(address, Into::into);
     }
     let mut parts: Vec<String> = path.ancestors().filter(|p| !p.as_os_str().is_empty()).map(display_name).collect();
     parts.reverse();
