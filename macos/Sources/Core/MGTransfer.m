@@ -46,9 +46,10 @@ static os_unfair_lock gate = OS_UNFAIR_LOCK_INIT;
 + (double)speedLimit { os_unfair_lock_lock(&gate); double now = limit; os_unfair_lock_unlock(&gate); return now; }
 
 - (void)pace:(int64_t)bytes {
+    static const double Late = 0.25;
     os_unfair_lock_lock(&gate);
     CFAbsoluteTime now = CFAbsoluteTimeGetCurrent(), until = 0;
-    if (limit > 0 && bytes > 0) until = next = MAX(next, now) + bytes / limit;
+    if (limit > 0 && bytes > 0) until = next = (next > now - Late ? next : now) + bytes / limit;   // a sleep that took too long is made good, a pause is not
     os_unfair_lock_unlock(&gate);
     // In short pieces, so that Cancel, Pause and another limit work at once.
     while (until > (now = CFAbsoluteTimeGetCurrent()) && self.state != MGJobCancelled) {
