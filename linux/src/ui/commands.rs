@@ -16,13 +16,13 @@ use margib_core::store::TAGS;
 use margib_core::text::{self, t};
 use margib_core::theme::{self, Color, Theme};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 pub struct Command {
     pub id: &'static str,
     /// A command that switches something is named after what it will do
     title: fn(&App) -> &'static str,
-    /// The first one is shown in menus, the others work as well
-    pub keys: &'static str,
+    keys: &'static str,
     run: fn(&Rc<App>),
     is_on: Option<fn(&App) -> bool>,
     /// None when it always can be used
@@ -82,8 +82,21 @@ impl Command {
     pub fn is_on(&self, app: &App) -> bool {
         self.is_on.is_some_and(|f| f(app))
     }
+    /// The first one is shown in menus, the others work as well.
+    pub fn keys(&self) -> &'static str {
+        self.commander_keys().filter(|_| is_like_commander()).unwrap_or(self.keys)
+    }
+    /// What is different in the keys of Total Commander. There Space marks in the list, so F3 is left for a look at the file.
+    fn commander_keys(&self) -> Option<&'static str> {
+        match self.id {
+            "bookmarks" => Some("Ctrl+D"),
+            "folderSizes" => Some("Ctrl+L"),
+            "duplicate" | "editPath" | "quickLook" => Some(""),
+            _ => None,
+        }
+    }
     pub fn first_key(&self) -> &'static str {
-        self.keys.split(' ').next().unwrap_or("")
+        self.keys().split(' ').next().unwrap_or("")
     }
     pub fn symbol(&self) -> &'static str {
         match self.id {
@@ -96,6 +109,7 @@ impl Command {
             "properties" => "metadata",
             "renameOnly" => "rename",
             "goTo" => "search",
+            "bookmarks" => "bookmark",
             "recentFolders" => "gitHistory",
             "openOutside" => "share",
             "browseArchive" => "openSelected",
@@ -116,7 +130,7 @@ impl Command {
     /// For a tooltip: the name with the first shortcut.
     pub fn tip(&self, app: &App) -> String {
         let title = self.title(app).trim_end_matches('…');
-        if self.keys.is_empty() { title.to_string() } else { format!("{title} ({})", show_keys(self.first_key())) }
+        if self.first_key().is_empty() { title.to_string() } else { format!("{title} ({})", show_keys(self.first_key())) }
     }
 }
 
@@ -248,6 +262,7 @@ static COMMANDS: &[Command] = &[
     command("goUp", |_| "Parent Folder", "Backspace Alt+↑", |a| a.go_up(a.active())).list_only(),
     command("goHome", |_| "Home", "Alt+Home", |a| a.navigate(a.active(), &gtk::glib::home_dir())),
     command("goTo", |_| "Go To…", "Ctrl+P", |a| a.show_goto(View::All)),
+    command("bookmarks", |_| "Bookmarks", "", |a| a.show_goto(View::Bookmarks)),
     command("recentFolders", |_| "Recent Folders", "Alt+↓", |a| a.show_goto(View::Recent)).list_only(),
     command("editPath", |_| "Go to Folder…", "Ctrl+L", |a| a.edit_path(a.active())),
     command("leftDisk", |_| "Disk of the Left Panel…", "Ctrl+F1", |a| a.show_disks(0)),
@@ -293,6 +308,7 @@ static COMMANDS: &[Command] = &[
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
     command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", super::shortcuts::show),
+    command("fromCommander", |_| "Moving from Total Commander…", "", super::commander::show),
     command("aboutAuthor", |_| "Author and License", "", super::dialogs::about),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
@@ -303,7 +319,7 @@ static COMMANDS: &[Command] = &[
 
 /// The commands that can run now, for the field that finds them by name.
 pub fn usable(app: &App) -> impl Iterator<Item = &'static Command> {
-    COMMANDS.iter().filter(|c| !matches!(c.id, "goTo" | "recentFolders") && c.refusal(app).is_none() && c.can_run(app))
+    COMMANDS.iter().filter(|c| !matches!(c.id, "goTo" | "bookmarks" | "recentFolders") && c.refusal(app).is_none() && c.can_run(app))
 }
 
 pub fn find(id: &str) -> Option<&'static Command> {
@@ -311,6 +327,22 @@ pub fn find(id: &str) -> Option<&'static Command> {
 }
 
 // ── Keys ──
+
+static LIKE_COMMANDER: AtomicBool = AtomicBool::new(false);
+
+/// Whether the few keys that differ are those of Total Commander.
+pub fn is_like_commander() -> bool {
+    LIKE_COMMANDER.load(Relaxed)
+}
+
+pub fn set_like_commander(on: bool) {
+    LIKE_COMMANDER.store(on, Relaxed);
+}
+
+/// The key that shows the file under the cursor, for sentences.
+pub fn look_key() -> String {
+    show_keys(if is_like_commander() { "F3" } else { "Space" })
+}
 
 /// Names of keys as they are written on keyboards of the current language.
 pub fn show_keys(keys: &str) -> String {
@@ -390,8 +422,9 @@ pub fn plain_key(key: gdk::Key, code: u32) -> gdk::Key {
 
 pub fn for_key(key: gdk::Key, mods: Mods, typing: bool) -> Option<&'static Command> {
     let mods = mods & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
-    let fits = |c: &&Command| c.keys.split(' ').filter_map(parse_keys).any(|k| k == (key, mods));
-    COMMANDS.iter().filter(|c| !(typing && c.not_while_typing)).find(fits)
+    let fits = |c: &&Command| c.keys().split(' ').filter_map(parse_keys).any(|k| k == (key, mods));
+    let is_for_list = |c: &Command| c.not_while_typing || is_like_commander() && c.commander_keys().is_some();
+    COMMANDS.iter().filter(|c| !(typing && is_for_list(c))).find(fits)
 }
 
 // ── Menus ──
@@ -462,6 +495,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
         }
         "Go|menu" => add(&[
             "goTo",
+            "bookmarks",
             "recentFolders",
             "-",
             "goBack",
@@ -500,7 +534,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere", "gitProject"]));
         }
         "Network|menu" => add(&["siteManager", "connectSMB", "-", "gitClone", "-", "disconnect"]),
-        _ => add(&["help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
+        _ => add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
     }
     list
 }
@@ -643,13 +677,16 @@ mod tests {
 
     #[test]
     fn commands_have_keys_and_symbols() {
-        let mut seen = Vec::new();
-        for c in COMMANDS {
-            assert!(c.symbol().is_empty() || has_symbol(c.symbol()), "{} has no symbol", c.id);
-            for keys in c.keys.split(' ').filter(|k| !k.is_empty()) {
-                let parsed = parse_keys(keys).unwrap_or_else(|| panic!("{}: {keys}", c.id));
-                assert!(!seen.contains(&parsed), "{keys} is used twice");
-                seen.push(parsed);
+        for is_commander in [false, true] {
+            let mut seen = Vec::new();
+            for c in COMMANDS {
+                assert!(c.symbol().is_empty() || has_symbol(c.symbol()), "{} has no symbol", c.id);
+                let own = c.commander_keys().filter(|_| is_commander).unwrap_or(c.keys);
+                for keys in own.split(' ').filter(|k| !k.is_empty()) {
+                    let parsed = parse_keys(keys).unwrap_or_else(|| panic!("{}: {keys}", c.id));
+                    assert!(!seen.contains(&parsed), "{keys} is used twice");
+                    seen.push(parsed);
+                }
             }
         }
     }

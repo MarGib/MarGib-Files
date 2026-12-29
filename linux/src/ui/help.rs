@@ -235,7 +235,7 @@ impl Help {
                     // A command that this version does not have is left out
                     let Some(command) = commands::find(id) else { continue };
                     let mut name = bold(command.title(&self.app).trim_end_matches('…'));
-                    if !command.keys.is_empty() {
+                    if !command.first_key().is_empty() {
                         name += &format!("   {}", cap(&show_keys(command.first_key())));
                     }
                     self.add_row(&mut table, &name, &markup(meaning));
@@ -317,7 +317,7 @@ fn keys_of(id: &str) -> String {
         return format!("Insert, {}", show_keys("Shift+Space"));
     }
     show_keys(match id {
-        "space" => "Space",
+        "space" => return commands::look_key(),
         id => commands::find(id).map_or("", Command::first_key),
     })
 }

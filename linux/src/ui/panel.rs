@@ -1179,6 +1179,25 @@ impl App {
         self.count(self.active(), folder, true);
     }
 
+    /// Space as in Total Commander: marks the row and stays there, and a folder tells its size.
+    pub fn mark_and_count(self: &Rc<Self>) {
+        let side = self.active();
+        let Some(n) = self.panel(side).list.mark_here() else { return };
+        let folder = self.panel(side).state.borrow().folder.clone();
+        if !folder.items[n].is_folder || folder.items[n].size() >= 0 {
+            return;
+        }
+        let app = self.clone();
+        spawn(async move {
+            let own = folder.clone();
+            // Another folder does not stop it: it is known when the user comes back
+            let _ = blocking(move || sizes::count_one(&own, n, &Cancel::default())).await;
+            if Arc::ptr_eq(&folder, &app.panel(side).state.borrow().folder.clone()) {
+                app.show_sizes(side);
+            }
+        });
+    }
+
     // ── The line below the list ──
 
     pub fn show_footer(self: &Rc<Self>, side: usize) {
@@ -1316,7 +1335,7 @@ impl App {
             self.add_menu(&button, move |app| {
                 let entry = |id, act: fn(&Rc<App>, usize, usize)| {
                     let (command, app) = (commands::find(id)?, app.clone());
-                    Some(Entry::Choice(Choice { symbol: command.id, keys: command.keys, ..Choice::new(command.title(&app), || false, move || act(&app, side, n)) }))
+                    Some(Entry::Choice(Choice { symbol: command.id, keys: command.keys(), ..Choice::new(command.title(&app), || false, move || act(&app, side, n)) }))
                 };
                 let close = [entry("closeTab", |a, side, n| a.close_tab(side, Some(n))), entry("closeOtherTabs", |a, side, n| a.close_other_tabs(side, Some(n)))];
                 let reopen = app.panel(side).has_closed_tab().then(|| entry("reopenTab", |a, side, _| a.reopen_tab(side))).flatten();

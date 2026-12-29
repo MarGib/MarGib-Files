@@ -9,6 +9,7 @@ mod clone;
 mod clouds;
 mod code;
 mod columns;
+mod commander;
 mod commands;
 mod compare;
 mod complete;
@@ -196,6 +197,7 @@ impl App {
         options::upgrade(&mut settings);
         let options = Options::load(&settings);
         text::set_language(&options.language);
+        commands::set_like_commander(options.commander_keys);
         archives::start();
         style::apply(&options.theme);
         style::set_code_size(options.code.size);
@@ -521,11 +523,15 @@ impl App {
             text::set_language(&now.language);
             self.apply_language();
         }
+        if now.commander_keys != before.commander_keys {
+            commands::set_like_commander(now.commander_keys);
+            self.apply_language();
+        }
         if now.theme != before.theme || now.language != before.language {
             style::apply(&now.theme);
         }
         self.apply_options();
-        if now.preview != before.preview || now.language != before.language {
+        if now.preview != before.preview || now.language != before.language || now.commander_keys != before.commander_keys {
             self.show_preview();
         }
         if now.default_sort != before.default_sort {
@@ -593,7 +599,8 @@ impl App {
             self.key_bar.remove(&child);
         }
         for (id, title) in commands::KEY_BAR {
-            let Some(command) = commands::find(id) else { continue };
+            // The last one has no key as in Total Commander, where F3 does the same
+            let Some(command) = commands::find(id).filter(|c| !c.first_key().is_empty()) else { continue };
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
             let name = label(plain(title), "name");
@@ -742,6 +749,7 @@ impl App {
         let sign = typed.to_unicode().filter(|c| is_plain && !c.is_control() && *c != ' ');
         match key {
             gdk::Key::Return if mods.is_empty() => self.open_selected(side),
+            gdk::Key::space if mods.is_empty() && commands::is_like_commander() => self.mark_and_count(),
             gdk::Key::space if mods.is_empty() => self.view_selected(false),
             gdk::Key::space if mods == Mods::SHIFT_MASK => panel.list.mark_and_go_down(),
             gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),

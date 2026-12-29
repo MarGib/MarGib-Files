@@ -127,6 +127,21 @@ impl State {
         self.rows.get(row).map(|i| &self.folder.items[*i as usize])
     }
 
+    /// Marks or unmarks the row under the cursor and keeps the other marks. Gives the row, and whether it is marked now.
+    fn mark(&mut self) -> Option<(usize, bool)> {
+        let focus = self.focus?;
+        if !self.marking {
+            // Until now the only selected row was just the cursor
+            if self.count == 1 {
+                self.clear();
+            }
+            self.marking = true;
+        }
+        let on = self.item(focus).is_some_and(|i| !i.is_parent) && !self.is_selected(focus);
+        self.select(focus, on);
+        Some((focus, on))
+    }
+
     fn is_selected(&self, row: usize) -> bool {
         self.rows.get(row).is_some_and(|i| self.selected[*i as usize])
     }
@@ -594,24 +609,20 @@ impl FileList {
     /// Insert: marks or unmarks the row under the cursor, keeps the other marks and goes one row down.
     pub fn mark_and_go_down(&self) {
         let target = self.change(|s| {
-            let Some(focus) = s.focus else { return 0 };
-            if !s.marking {
-                // Until now the only selected row was just the cursor
-                if s.count == 1 {
-                    s.clear();
-                }
-                s.marking = true;
-            }
-            if s.item(focus).is_some_and(|i| !i.is_parent) {
-                let on = !s.is_selected(focus);
-                s.select(focus, on);
-            }
+            let Some((focus, _)) = s.mark() else { return 0 };
             let next = (focus + 1).min(s.rows.len() - 1);
             (s.focus, s.anchor) = (Some(next), next);
             next
         });
         self.scroll_to(target);
         self.tell(Event::Selection);
+    }
+
+    /// The same without moving. Gives the item when it is marked now.
+    pub fn mark_here(&self) -> Option<usize> {
+        let marked = self.change(|s| s.mark().and_then(|(focus, on)| s.rows.get(focus).copied().filter(|_| on)));
+        self.tell(Event::Selection);
+        marked.map(|n| n as usize)
     }
 
     pub fn item_at(&self, x: f64, y: f64) -> Option<u32> {

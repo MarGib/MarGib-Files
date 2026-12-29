@@ -1,5 +1,6 @@
 //! The pane on the right that shows the selected file. Files are read in the background, and only as much as is shown.
 
+use super::commands::look_key;
 use super::pictures::{self, Pdf};
 use super::player::clock;
 use super::style::{blocking, spawn};
@@ -10,7 +11,7 @@ use margib_core::disks::is_near;
 use margib_core::documents::Rtf;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, readable, size_text};
-use margib_core::text::{language, t};
+use margib_core::text::{language, t, tf};
 use margib_core::textfile;
 use margib_core::theme::Kind;
 use std::cell::Cell;
@@ -136,11 +137,11 @@ impl App {
                     app.preview.show_facts(&facts);
                 }
                 let hint = if is_folder {
-                    t("Press Space to see what is inside.")
+                    &tf("Press {0} to see what is inside.", &[&look_key()])
                 } else if kind_of(&path) == Kind::Img && picture.is_none() && !addons::missing_for(&path, Kind::Img).is_empty() {
-                    t("This file needs an addition from Ubuntu. Press Space to add it.")
+                    &tf("This file needs an addition from Ubuntu. Press {0} to add it.", &[&look_key()])
                 } else {
-                    t("Press Space for Quick Look.")
+                    &tf("Press {0} for Quick Look.", &[&look_key()])
                 };
                 // Lines of a file stay as they are
                 app.preview.text.set_wrap(text.is_none());

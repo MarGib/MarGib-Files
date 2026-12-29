@@ -99,13 +99,19 @@ pub fn is_bookmark(path: &Path) -> bool {
     BOOKMARKS.lock().unwrap().iter().any(|p| p == path)
 }
 
+pub fn set_bookmarks(list: Vec<PathBuf>) {
+    let mut own = BOOKMARKS.lock().unwrap();
+    write_lines("bookmarks.ini", list.iter().map(|p| p.display().to_string()));
+    *own = list;
+}
+
 pub fn toggle_bookmark(path: &Path) {
-    let mut list = BOOKMARKS.lock().unwrap();
+    let mut list = bookmarks();
     match list.iter().position(|p| p == path) {
         Some(at) => drop(list.remove(at)),
         None => list.push(path.to_path_buf()),
     }
-    write_lines("bookmarks.ini", list.iter().map(|p| p.display().to_string()));
+    set_bookmarks(list);
 }
 
 // ── Color tags ──

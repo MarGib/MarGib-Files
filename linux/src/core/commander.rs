@@ -1,5 +1,6 @@
 //! Favourite folders and servers from the settings of Total Commander. Its files are only read, and passwords are left out.
 
+use crate::disks::mounts;
 use crate::sites::{Site, clean_host, usual_port};
 use crate::{Error, Result};
 use gtk::glib;
@@ -10,14 +11,13 @@ use std::path::{Path, PathBuf};
 const LARGEST: u64 = 4 << 20;
 const MOST: usize = 5000;
 
-/// The file as text, in the code page for the language of the program where it does not say otherwise.
-pub fn read(path: &Path, language: &str) -> Result<String> {
+pub fn read(path: &Path) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
     std::fs::File::open(path)?.take(LARGEST + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > LARGEST {
         return Err(Error::Io(std::io::ErrorKind::FileTooLarge.into()));
     }
-    Ok(text_of(&bytes, page_of(language)))
+    Ok(bytes)
 }
 
 /// What Windows uses for the language.
@@ -75,6 +75,10 @@ fn sections(text: &str) -> HashMap<String, Section<'_>> {
         }
     }
     all
+}
+
+pub fn has(text: &str, section: &str) -> bool {
+    sections(text).contains_key(section)
 }
 
 /// The other file that holds the section, as it is written there.
@@ -168,6 +172,11 @@ fn folder_of(command: &str, variables: &[(&str, &str)]) -> Option<String> {
         path.truncate(path.trim_end_matches('\\').len().max(3));
     }
     Some(path)
+}
+
+/// Disks in a format of Windows that are attached now.
+pub fn disks() -> Vec<PathBuf> {
+    mounts().into_iter().filter(|m| matches!(m.kind.as_str(), "ntfs" | "ntfs3" | "fuseblk" | "exfat" | "vfat")).map(|m| m.point).collect()
 }
 
 /// The same folder on a disk of Windows that is attached here, when only one of them has it. Asks the disks.

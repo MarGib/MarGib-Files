@@ -1,6 +1,6 @@
 //! Sizes of folders, counted in the background and remembered.
 
-use crate::folder::{Folder, open_dir};
+use crate::folder::{Folder, Item, open_dir};
 use crate::{Cancel, Result, links};
 use rustix::fs::{AtFlags, FileType, fstat, statat};
 use std::collections::HashMap;
@@ -63,17 +63,31 @@ pub fn of_tree(path: &Path, cancel: &Cancel) -> Result<i64> {
     Ok(total)
 }
 
+/// Counts one folder of a list.
+pub fn count_one(folder: &Folder, n: usize, cancel: &Cancel) {
+    if let Some(item) = folder.items.get(n).filter(|i| i.is_folder && !i.is_parent && !i.is_link) {
+        count_item(folder, item, cancel);
+    }
+}
+
+fn count_item(folder: &Folder, item: &Item, cancel: &Cancel) -> bool {
+    let path = folder.path_of(item);
+    let size = folder.place.as_ref().map_or_else(|| of_tree(&path, cancel), |p| p.size(&path, cancel));
+    let Ok(size) = size else { return false };
+    item.set_size(size);
+    KNOWN.lock().unwrap().insert(path, size);
+    true
+}
+
 /// Counts the folders of a list; each one gets its size as soon as it is known. Blocks until all are done.
 pub fn count(folder: &Folder, again: bool, cancel: &Cancel) {
     let waiting: Vec<_> = folder.items.iter().filter(|i| i.is_folder && !i.is_parent && !i.is_link && (again || i.size() < 0)).collect();
     let next = AtomicUsize::new(0);
     let work = || {
         while let Some(item) = waiting.get(next.fetch_add(1, Ordering::Relaxed)) {
-            let path = folder.path_of(item);
-            let size = folder.place.as_ref().map_or_else(|| of_tree(&path, cancel), |p| p.size(&path, cancel));
-            let Ok(size) = size else { return };
-            item.set_size(size);
-            KNOWN.lock().unwrap().insert(path, size);
+            if !count_item(folder, item, cancel) {
+                return;
+            }
         }
     };
     std::thread::scope(|scope| {

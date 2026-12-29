@@ -587,6 +587,12 @@ impl App {
         row
     }
 
+    /// After bookmarks or servers have changed.
+    pub fn show_places_again(self: &Rc<Self>) {
+        self.build_sidebar();
+        (0..2).for_each(|side| self.show_head(side));
+    }
+
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path, end: Option<&gtk::Box>) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
         let tip = readable(path);
@@ -600,8 +606,7 @@ impl App {
                     || false,
                     move || {
                         store::toggle_bookmark(&own);
-                        app.build_sidebar();
-                        (0..2).for_each(|side| app.show_head(side));
+                        app.show_places_again();
                     },
                 );
                 entries.push(Entry::Choice(Choice { symbol: "minus", ..remove }));
