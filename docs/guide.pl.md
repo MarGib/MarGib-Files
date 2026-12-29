@@ -386,7 +386,7 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 - **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Sieć → Serwery FTP, FTPS i SFTP…** `F5` pobiera lub wysyła pliki i całe foldery. Pliki o tych samych nazwach są zastępowane dopiero po pytaniu. Na **macOS** i **Windows** przenoszenie nie jest obsługiwane: skopiuj, sprawdź, a potem usuń oryginały.
 - **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`. Na **Ubuntu** otwiera się w panelu, tak jak FTP.
-- **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`.
+- **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`. Na **Ubuntu** aplikacja ostrzega, zanim usunie lub przeniesie tam folder: taki serwer nie odróżnia dowiązań od folderów, a gdy w folderze jest dowiązanie do innego folderu, znikną też pliki z tamtego. Zgódź się tylko wtedy, gdy wiesz, że w środku nie ma dowiązań.
 
 Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy. Gdy **Windows** nie zna certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. **Ubuntu** też pyta, i to przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. Zwykły FTP wysyła hasła bez szyfrowania, więc wybieraj FTPS lub SFTP, gdy serwer je ma.
 

@@ -386,7 +386,7 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 - **FTP and FTPS** open in the active panel. Menu **Network → FTP, FTPS and SFTP Sites…** `F5` downloads or uploads files and whole folders. Files with the same names are replaced only after a question. On **macOS** and **Windows** moving is not supported: copy, check and then delete the originals.
 - **SFTP** opens in a terminal window with the `sftp` program of the system. On **Ubuntu** it opens in the panel, like FTP.
-- **Windows shares (SMB):** **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`.
+- **Windows shares (SMB):** **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`. On **Ubuntu** the app warns before it deletes or moves a folder there: such a server does not tell links from folders, and when the folder holds a link to another folder, the files of that other folder go too. Agree only when you know that there are no links inside.
 
 The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager, on **Ubuntu** in the keyring. When **Windows** does not know the certificate of an FTPS server, the app shows its fingerprint and sends the password only after you accept it. **Ubuntu** asks as well, and does so at every connection, because the system does not remember your answer. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
 

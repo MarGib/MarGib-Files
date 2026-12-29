@@ -46,7 +46,9 @@ The three versions now have the same functions and the same look: each function 
 
 ### Ubuntu
 
-- **Important fix: deleting a folder on an SFTP server no longer reaches outside of it.** When the folder held a link to another folder, the app also deleted the contents of that other folder. Now only the link is removed. Update before you delete or move folders from a server. Folders on ordinary disks were not affected.
+- **Important fix: deleting or moving a folder on an SFTP or FTP server no longer reaches outside of it.** When the folder held a link to another folder, the files of that other folder were deleted too. Now only the link is removed. Update before you delete or move folders from a server. Folders on the disks of the computer were not affected.
+- **Windows shares (SMB) do not tell links from folders.** The app now warns before a folder there is deleted or moved, and **Cancel** is the default. If you agree, it may still follow a link to another folder.
+- Moving files from one server to another works.
 - A picture over the time bar of the player, and a frame of a video in the preview pane, with a table of data about the file.
 - `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar. When typing does not filter, a letter jumps to a name.
 - A window with all shortcuts and a search (`Shift+F1`), and toolbar buttons in the order you choose.
@@ -92,7 +94,7 @@ The three versions now have the same functions and the same look: each function 
 ### Known issues
 
 - **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. Corrected in 3.2.4.
-- **Ubuntu:** deleting or moving a folder from an SFTP server also deletes the contents of folders that it links to. Earlier versions do the same. Corrected in 3.2.4.
+- **Ubuntu:** deleting or moving a folder on an SFTP, FTP or SMB server also deletes the files of folders that it links to. Versions 3.2.1 and 3.2.2 do the same. Corrected in 3.2.4 for SFTP and FTP; for SMB the app warns first.
 
 ## 3.2.2
 
