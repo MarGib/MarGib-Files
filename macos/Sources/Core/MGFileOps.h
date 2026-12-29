@@ -13,8 +13,10 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)isSameFile:(NSString *)a as:(NSString *)b;
 /// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
-/// "photo_copy.jpg", "photo_copy2.jpg"... whichever is free. Returns `path` itself when nothing is there.
+/// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
+/// Asks `taken` instead of the disk. `item` tells whether it is a folder.
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *path))taken;
 
 /// Returns an error for names that cannot be used, nil when the name is fine.
 + (NSError *)validateName:(NSString *)name;

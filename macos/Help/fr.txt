@@ -61,12 +61,15 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^goHome: | Ouvre votre dossier de départ.
 ^editPath: | Tapez ou collez un chemin et appuyez sur `↩`.
 ^switchPanel: | Active l’autre panneau.
+^leftDisk: | Liste les disques pour le panneau gauche, même si la barre latérale est masquée.
+^rightDisk: | La même chose pour le panneau droit.
 ^sameFolder: | Ouvre aussi ce dossier dans l’autre panneau.
 ^swapPanels: | Le panneau de gauche passe à droite.
 ^newTab: | Un autre dossier dans le même panneau.
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
-^closeTab: | Ferme l’onglet.
+^closeTab: | Ferme l’onglet. La croix sur l’onglet et le bouton central de la souris font de même. Le dernier reste.
+^reopenTab: | Rouvre à sa place le dernier onglet fermé. Aussi avec un clic droit sur un onglet.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^openPackage: | Ouvre une application ou un autre paquet comme un dossier.
@@ -106,7 +109,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 # conflict questionmark.folder Quand un fichier existe déjà
 !conflict
 Une seule fenêtre montre tous les fichiers présents des deux côtés, avec date et taille, et indique le plus récent.
-| [Keep both] | Le fichier qui arrive reçoit un nouveau nom.
+| [Keep both] | Le fichier qui arrive reçoit un nouveau nom, par exemple « rapport (1).pdf ».
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
 | [Replace only files that are older] | Les fichiers plus récents restent tels quels.
 | [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.
@@ -171,13 +174,17 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 # phone iphone.gen2 Photos d’un téléphone
 !phone
 1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
-2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
+2. Choisissez [Photos from a Phone…] ou cliquez sur « Import photo » dans la barre latérale.
+3. Choisissez ce qu’il faut copier, le dossier de destination et [Folder layout].
+4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
+- Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
+- Un Mac n’affiche que les photos et les films d’un téléphone. Un téléphone Android les affiche une fois « Transfert de photos (PTP) » choisi.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
+- Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
+- Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
+- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud icloud Fichiers dans le cloud
@@ -281,7 +288,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - En cas de problème, la version actuelle reste en place.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
-> Après une mise à jour, macOS redemande l’accès aux dossiers. L’autorisation est liée à la signature de l’app, qui change à chaque version.
+> À partir de la version 3.2.3, une mise à jour conserve l’accès aux dossiers. Après le passage depuis une version plus ancienne, macOS le redemande une dernière fois.
 
 # problems lifepreserver Questions et problèmes
 **Un dossier est vide ou illisible.** macOS le protège.

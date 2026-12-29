@@ -30,6 +30,13 @@ public partial class MainWindow
         using var work = BeginFileWork();
         if (work == null) return;
 
+        if (ActiveTab.Place is { CopiesItself: true } from) { work.Dispose(); await CopyFromPlaceAsync(from, items, isMove); return; }
+        if (OppositeTab.Place is { } to)
+        {
+            if (ActiveTab.IsRemote) ShowToast(T("Copy through a local folder."));
+            else await SendToPlaceAsync(to, items, OppositeTab.Path, isMove);
+            return;
+        }
         if (ActiveTab.IsRemote || OppositeTab.IsRemote) { await TransferWithServerAsync(items, isMove); return; }
 
         bool isLeft = _leftActive;
@@ -53,6 +60,7 @@ public partial class MainWindow
             askAboutConflicts ? (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)) : null);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
+        _ = RefreshDrivesAsync();
         if (job == null) return;
         if (job.Errors.Count > 0) ShowErrors(job);
         RemoveJobLater(job);
@@ -117,7 +125,7 @@ public partial class MainWindow
     private string? DropTarget(FileListView grid, DragEventArgs e)
     {
         var tab = Tab(ReferenceEquals(grid, GridLeft));
-        if (tab.IsRemote) return null;
+        if (tab.IsRemote && tab.Place == null) return null;
         return grid.ItemAt(e.GetPosition(grid)) is { IsDirectory: true } folder ? folder.FullPath : tab.Path;
     }
 
@@ -144,6 +152,11 @@ public partial class MainWindow
         if (sources.Count == 0) return;
         using var work = BeginFileWork();
         if (work == null) return;
+        if (Places.Of(dest) is { } place)
+        {
+            await SendToPlaceAsync(place, sources.Select(s => new FileEntryItem { Name = Path.GetFileName(s.Target), FullPath = s.Path, IsDirectory = s.IsDirectory }).ToList(), dest, isMove);
+            return;
+        }
         await RunTransferAsync(sources, dest, isMove);
         await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
@@ -173,7 +186,7 @@ public partial class MainWindow
 
     private async Task PasteFromClipboardAsync(bool move)
     {
-        if (ActiveTab.IsRemote) return;
+        if (ActiveTab.IsRemote && ActiveTab.Place == null) return;
         string[] paths;
         bool cut = move;
         try
@@ -219,6 +232,7 @@ public partial class MainWindow
 
     private async Task NewFileAsync()
     {
+        if (ActiveTab.Place != null) { ShowToast(T("This works on local folders only.")); return; }
         if (ActiveTab.IsRemote) return;
         string? name = AskName(T("New file"), T("Name:"), "notes.txt");
         if (name == null) { FocusGridRow(ActiveGrid); return; }
@@ -239,15 +253,18 @@ public partial class MainWindow
 
     private async void BtnF4Edit_Click(object sender, RoutedEventArgs e)
     {
+        if (IsRefused(PlaceAction.Edit)) return;
+        if (ActiveTab.Place is { } place && ActiveGrid.SelectedItem is { IsDirectory: false } there) { await ChangePlaceAsync(place, () => place.EditAsync(this, there, ShowToast), there.Name); return; }
         if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsDirectory: false } item) { ShowToast(NothingSelected); return; }
         if (EditorService.OpenEditor(this, item.FullPath)) await RefreshPanelAsync(_leftActive);
     }
 
     private async void BtnF7MkDir_Click(object sender, RoutedEventArgs e)
     {
-        if (ActiveTab.IsRemote) return;
+        if (IsRefused(PlaceAction.NewFolder) || ActiveTab.IsRemote && ActiveTab.Place == null) return;
         string? name = AskName(T("New folder"), T("Name:"), T("New folder"));
         if (name == null) { FocusGridRow(ActiveGrid); return; }
+        if (ActiveTab.Place is { } place) { await ChangePlaceAsync(place, () => place.NewFolderAsync(ActiveTab.Path, name), name); return; }
         string path = Path.Combine(ActiveTab.Path, name);
         try
         {
@@ -264,10 +281,11 @@ public partial class MainWindow
 
     private async void BtnF2Rename_Click(object sender, RoutedEventArgs e)
     {
-        if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsParentEntry: false } item) return;
-        string old = Path.GetFileName(item.FullPath.TrimEnd('\\'));
+        if (IsRefused(PlaceAction.Rename) || ActiveTab.IsRemote && ActiveTab.Place == null || ActiveGrid.SelectedItem is not { IsParentEntry: false } item) return;
+        string old = ActiveTab.Place != null ? item.Name.Substring(item.Name.LastIndexOf('/') + 1) : Path.GetFileName(item.FullPath.TrimEnd('\\'));
         string? name = AskName(T("Rename"), T("Name:"), old);
         if (name == null || name == old) { FocusGridRow(ActiveGrid); return; }
+        if (ActiveTab.Place is { } place) { await ChangePlaceAsync(place, () => place.RenameAsync(item, name), name); return; }
         string target = Path.Combine(Path.GetDirectoryName(item.FullPath)!, name);
         try
         {
@@ -299,7 +317,15 @@ public partial class MainWindow
     private async Task DeleteAsync(bool forever)
     {
         var items = GetSelectedItems(ActiveGrid);
-        if (ActiveTab.IsRemote || items.Count == 0) return;
+        if (IsRefused(PlaceAction.Delete) || items.Count == 0) return;
+        if (ActiveTab.Place is { } place)
+        {
+            bool isCopyWanted = false;
+            await ChangePlaceAsync(place, async () => isCopyWanted = await place.DeleteAsync(this, items));
+            if (isCopyWanted) await StartTransferAsync(isMove: false);
+            return;
+        }
+        if (ActiveTab.IsRemote) return;
         bool isLeft = _leftActive;
         string folder = ActiveTab.Path;
         // USB sticks, memory cards and network disks have no Recycle Bin, and Windows would delete without a word

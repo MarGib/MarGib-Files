@@ -16,10 +16,11 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Wstecz / dalej | `⌘[` / `⌘]` | `Alt+←` / `Alt+→` | `Alt+←` / `Alt+→` |
 | Folder domowy | `⇧⌘H` | `Alt+Home` | `Alt+Home` |
 | Wpisanie ścieżki | `⌘L`, `⇧⌘G` | `Ctrl+L` | `Ctrl+L` |
-| Dysk lewego / prawego panelu | – | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
+| Dysk lewego / prawego panelu | `⌥F1` / `⌥F2` | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
 | Ten sam folder w drugim panelu | `⌥⌘→` | `Ctrl+=` | `Ctrl+=` |
 | Zamiana paneli | `⌘U` | `Ctrl+U` | `Ctrl+U` |
 | Nowa / zamknij kartę | `⌘T` / `⌘W` | `Ctrl+T` / `Ctrl+W` | `Ctrl+T` / `Ctrl+W` |
+| Przywróć zamkniętą kartę | `⇧⌘T` | `Ctrl+Shift+T` | `Ctrl+Shift+T` |
 | Następna karta | `⇧⌘→`, `⌃Tab` | `Ctrl+Tab` | `Ctrl+Tab` |
 | Poprzednia karta | `⇧⌘←`, `⌃⇧Tab` | `Ctrl+Shift+Tab` | `Ctrl+Shift+Tab` |
 
@@ -29,7 +30,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 |---|---|---|---|
 | Filtr listy | litery, `⌘F` | litery, `Ctrl+F` | litery, `Ctrl+F` |
 | Wyczyść filtr | `Esc` | `Esc` | `Esc` |
-| Zaznacz i przejdź niżej | `⇧Spacja`, `Insert` | `Insert` | `Shift+Spacja`, `Insert` |
+| Zaznacz i przejdź niżej | `⇧Spacja`, `Insert` | `Shift+Spacja`, `Insert` | `Shift+Spacja`, `Insert` |
 | Zaznacz wszystko | `⌘A` | `Ctrl+A` | `Ctrl+A` |
 | Zaznacz według wzorca | `+`, `⌥⌘A` | `+` | `+` |
 | Odznacz według wzorca | `−`, `⌥⇧⌘A` | `−` | `−` |
@@ -85,7 +86,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 
 Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
 
-Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają tam także bez bloku numerycznego.
+Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają na wszystkich systemach także bez bloku numerycznego.
 
 ## Edytor tekstu
 

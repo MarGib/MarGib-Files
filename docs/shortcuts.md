@@ -16,10 +16,11 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Back / forward | `⌘[` / `⌘]` | `Alt+←` / `Alt+→` | `Alt+←` / `Alt+→` |
 | Home folder | `⇧⌘H` | `Alt+Home` | `Alt+Home` |
 | Type a path | `⌘L`, `⇧⌘G` | `Ctrl+L` | `Ctrl+L` |
-| Disk of the left / right panel | – | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
+| Disk of the left / right panel | `⌥F1` / `⌥F2` | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
 | Same folder in the other panel | `⌥⌘→` | `Ctrl+=` | `Ctrl+=` |
 | Swap panels | `⌘U` | `Ctrl+U` | `Ctrl+U` |
 | New / close tab | `⌘T` / `⌘W` | `Ctrl+T` / `Ctrl+W` | `Ctrl+T` / `Ctrl+W` |
+| Reopen the closed tab | `⇧⌘T` | `Ctrl+Shift+T` | `Ctrl+Shift+T` |
 | Next tab | `⇧⌘→`, `⌃Tab` | `Ctrl+Tab` | `Ctrl+Tab` |
 | Previous tab | `⇧⌘←`, `⌃⇧Tab` | `Ctrl+Shift+Tab` | `Ctrl+Shift+Tab` |
 
@@ -29,7 +30,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 |---|---|---|---|
 | Filter the list | letters, `⌘F` | letters, `Ctrl+F` | letters, `Ctrl+F` |
 | Clear the filter | `Esc` | `Esc` | `Esc` |
-| Mark and go down | `⇧Space`, `Insert` | `Insert` | `Shift+Space`, `Insert` |
+| Mark and go down | `⇧Space`, `Insert` | `Shift+Space`, `Insert` | `Shift+Space`, `Insert` |
 | Select all | `⌘A` | `Ctrl+A` | `Ctrl+A` |
 | Select by pattern | `+`, `⌥⌘A` | `+` | `+` |
 | Deselect by pattern | `−`, `⌥⇧⌘A` | `−` | `−` |
@@ -85,7 +86,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 
 On a Mac the Windows habits `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` and `⌃W` work in the panels too.
 
-On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work there also without a number pad.
+On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work on all systems also without a number pad.
 
 ## Text editor
 

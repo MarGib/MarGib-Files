@@ -252,7 +252,7 @@ static NSString *FolderName(NSString *path) {
     content.spacing = 12;
     for (NSView *part in parts) if (![part isKindOfClass:NSButton.class]) [part.widthAnchor constraintEqualToAnchor:content.widthAnchor].active = YES;
 
-    MGButton *closing = [MGButton title:rows.count ? L(@"Not Now") : L(@"Close") run:^{
+    MGButton *closing = [MGButton title:[[rows valueForKeyPath:@"@min.answer"] integerValue] == 2 || !rows.count ? L(@"Close") : L(@"Not Now") run:^{
         stopped = YES;        // a question of macOS that is still open is the last one
         [NSUserDefaults.standardUserDefaults removeObjectForKey:@"accessAway"];
         [me saveAccess];      // not asked at every start

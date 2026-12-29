@@ -61,12 +61,15 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^goHome: | Abre tu carpeta de inicio.
 ^editPath: | Escribe o pega una ruta y pulsa `↩`.
 ^switchPanel: | Activa el otro panel.
+^leftDisk: | Muestra los discos para el panel izquierdo, también con la barra lateral oculta.
+^rightDisk: | Lo mismo para el panel derecho.
 ^sameFolder: | Abre esta carpeta también en el otro panel.
 ^swapPanels: | El panel izquierdo pasa a ser el derecho.
 ^newTab: | Otra carpeta en el mismo panel.
 ^nextTab: | Muestra la pestaña siguiente.
 ^previousTab: | Muestra la pestaña anterior.
-^closeTab: | Cierra la pestaña.
+^closeTab: | Cierra la pestaña. También la cruz que hay en ella y el botón central del ratón. La última se queda.
+^reopenTab: | Abre la última pestaña cerrada donde estaba. También con el botón derecho sobre una pestaña.
 ^refresh: | Vuelve a leer la carpeta. Normalmente los cambios aparecen solos.
 ^toggleFlat: | Muestra en una sola lista todos los archivos de todas las subcarpetas. Junto con el filtro encuentra, por ejemplo, la película más grande de un disco.
 ^openPackage: | Abre una app u otro paquete como si fuera una carpeta.
@@ -106,7 +109,7 @@ Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada un
 # conflict questionmark.folder Cuando un archivo ya existe
 !conflict
 Una sola ventana muestra todos los archivos que están en ambos lados, con fecha y tamaño, e indica cuál es más reciente.
-| [Keep both] | El archivo que llega recibe un nombre nuevo.
+| [Keep both] | El archivo que llega recibe un nombre nuevo, por ejemplo «informe (1).pdf».
 | [Replace] | El archivo que llega ocupa el lugar del antiguo.
 | [Replace only files that are older] | Los archivos más recientes se quedan como están.
 | [Skip these] | Estos archivos no se copian, los demás sí.
@@ -171,13 +174,17 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 # phone iphone.gen2 Fotos de un teléfono
 !phone
 1. Conecta el teléfono con un cable. **iPhone:** desbloquéalo y toca “Confiar”. **Android:** en el aviso de USB elige “Transferir fotos (PTP)”.
-2. Elige [Photos from a Phone…] o haz clic en el teléfono de la barra lateral.
-3. Elige la carpeta y, si quieres, [A folder for every month].
-4. Haz clic en [Copy].
+2. Elige [Photos from a Phone…] o haz clic en «Importar fotos» en la barra lateral.
+3. Elige qué copiar, la carpeta de destino y [Folder layout].
+4. Haz clic en [Copy and verify]. Del teléfono no desaparece nada.
 ^photosFromPhone: | Copia los originales de un teléfono o una cámara.
+- Haz clic en el teléfono de la barra lateral para abrirlo en el panel como un disco. `Espacio` muestra un archivo y `F5` lo copia al otro panel. Una marca verde en «Todas las fotos y vídeos» significa que la copia sigue en el ordenador.
+- Un Mac solo muestra las fotos y los vídeos de un teléfono. Un teléfono Android los muestra al elegir “Transferir fotos (PTP)”.
 - Las fotos que ya están en la carpeta se omiten, así que puedes repetir la importación cuando quieras.
 - Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
-- Al final ves qué archivos no se pudieron copiar y por qué.
+- Puedes ocultar la ventana o cerrar el programa. La copia sigue donde se detuvo: haz clic en [Finish] en la barra lateral.
+- Después de copiar, cada archivo se lee otra vez del disco y se compara con lo que envió el teléfono. [Show the report] muestra cada archivo, también los que no se pudieron copiar, y por qué.
+- Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC.
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
 # cloud icloud Archivos en la nube
@@ -281,7 +288,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 - Si algo sale mal, se queda la versión actual.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
 | [Look for new versions by itself] | El interruptor está en los ajustes.
-> Después de una actualización, macOS vuelve a preguntar por las carpetas. El permiso va unido a la firma de la app, que cambia con cada versión.
+> Desde la versión 3.2.3, una actualización conserva el acceso a las carpetas. Al pasar desde una versión anterior, macOS vuelve a preguntar una vez más.
 
 # problems lifepreserver Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** macOS la protege.

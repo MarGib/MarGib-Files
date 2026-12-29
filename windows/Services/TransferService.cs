@@ -121,6 +121,12 @@ public static class TransferService
         private long _total, _done, _lastReport;
         private int _files, _filesDone;
 
+        /// <summary>
+        /// What this job itself has put there. Files with one name can come from different folders, and none of them may
+        /// replace another, whatever was answered about the files that were there before.
+        /// </summary>
+        private readonly HashSet<string> _made = new(StringComparer.OrdinalIgnoreCase);
+
         public Runner(TransferJob job, List<Source> sources, string dest, bool isMove, Func<string, string, (DialogsService.ConflictResolution, bool)>? onConflict)
         {
             _job = job; _sources = sources; _dest = dest; _isMove = isMove; _onConflict = onConflict;
@@ -183,8 +189,11 @@ public static class TransferService
                 if (_isMove) return;
                 target = FreeName(target);
             }
+            // Folders with one name from different places stay apart, as files do
+            if (_made.Contains(target)) target = FreeName(target, _made.Contains);
+            bool isNew = _made.Add(target);
             // On the same disk a folder that is not there yet only gets a new path
-            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target))
+            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target) && isNew)
             {
                 steps.Add(new Step { From = s.Path, To = target, IsFolder = true, IsWholeTree = true });
                 return;
@@ -255,6 +264,7 @@ public static class TransferService
                 if (_isMove) { Finish(step.Size, from); return; }
                 to = FreeName(to);
             }
+            else if (_made.Contains(to) && File.Exists(SafeCopy.Long(to))) to = FreeName(to);
             else if (File.Exists(SafeCopy.Long(to)))
             {
                 switch (AskAboutConflict(from, to))
@@ -273,6 +283,7 @@ public static class TransferService
 
             string name = Path.GetFileName(from);
             long before = _done;
+            _made.Add(to);
             if (_isMove && SameDisk(from, to))
             {
                 if (replace) SafeCopy.MoveToRecycleBin(to);
@@ -393,13 +404,13 @@ public static class TransferService
     }
 
     /// <summary>"report.pdf" becomes "report (1).pdf", or the next number that is free.</summary>
-    public static string FreeName(string path)
+    public static string FreeName(string path, Func<string, bool>? isTaken = null)
     {
         string folder = Path.GetDirectoryName(path) ?? "", stem = Path.GetFileNameWithoutExtension(path), ext = Path.GetExtension(path);
         for (int n = 1; ; n++)
         {
             string candidate = Path.Combine(folder, $"{stem} ({n}){ext}");
-            if (!File.Exists(SafeCopy.Long(candidate)) && !Directory.Exists(SafeCopy.Long(candidate))) return candidate;
+            if (isTaken?.Invoke(candidate) != true && !File.Exists(SafeCopy.Long(candidate)) && !Directory.Exists(SafeCopy.Long(candidate))) return candidate;
         }
     }
 }

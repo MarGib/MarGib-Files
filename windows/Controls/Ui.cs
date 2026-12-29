@@ -9,6 +9,7 @@ using Binding = System.Windows.Data.Binding;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
 using ComboBox = System.Windows.Controls.ComboBox;
+using Control = System.Windows.Controls.Control;
 using DataGrid = System.Windows.Controls.DataGrid;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Orientation = System.Windows.Controls.Orientation;
@@ -89,6 +90,15 @@ internal static class Ui
             Padding = new Thickness(16, 6, 16, 7), Margin = new Thickness(8, 0, 0, 0), FontSize = 12.5, MinWidth = 84, IsDefault = main
         };
         b.Click += (_, _) => action();
+        return b;
+    }
+
+    /// <summary>The look of a button after which something is gone.</summary>
+    public static Button Danger(Button b)
+    {
+        b.SetResourceReference(Control.BackgroundProperty, "DangerBg");
+        b.SetResourceReference(Control.BorderBrushProperty, "DangerBg");
+        b.SetResourceReference(Control.ForegroundProperty, "DangerText");
         return b;
     }
 
