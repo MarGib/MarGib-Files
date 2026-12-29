@@ -10,7 +10,7 @@
 @synthesize key = _key;
 
 + (instancetype)of:(MGServer *)server {
-    MGServerSpace *s = [MGSpaces of:server.key];
+    MGServerSpace *s = (id)[MGSpaces of:server.key];
     if (!s) [MGSpaces add:s = [self new:server]];
     return s;
 }
@@ -24,7 +24,7 @@
 
 + (instancetype)at:(NSString *)path {
     id<MGSpace> s = [MGSpaces of:path];
-    return [(id)s isKindOfClass:self] ? s : nil;
+    return [(id)s isKindOfClass:self] ? (id)s : nil;
 }
 
 + (NSString *)pathOfAddress:(NSString *)address {
@@ -158,6 +158,8 @@ enum { Quick = 50 << 20 };
     return NO;
 }
 - (NSData *)pictureOf:(MGItem *)item cancelled:(BOOL (^)(void))cancelled { return nil; }
+
+- (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived { [_server fetch:loads tally:tally arrived:arrived]; }
 
 - (void)enter {}
 - (void)leave {}

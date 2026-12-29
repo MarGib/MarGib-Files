@@ -72,6 +72,8 @@ void MGMenuImage(NSMenuItem *item, NSImage *image);
 
 /// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
+/// Somebody is choosing a Chinese, Japanese or Korean sign: Return, Esc and the arrows belong to that.
+BOOL MGIsComposing(NSWindow *window);
 NSSwitch *MGToggle(NSString *name, BOOL on);
 
 /// Opens `content` as a sheet of `parent`, with a symbol before the title. “Cancel” closes on Escape, without one the last button; the first one is the default.
@@ -119,6 +121,8 @@ void MGBackground(MGBlock work, MGBlock done);
 /// The space key.
 @property (copy) void (^looked)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);
+/// What a search has found in a text.
+@property (copy) NSRange (^marked)(NSInteger row, NSUInteger column);
 /// A picture before each row; set it before the rows.
 @property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
 /// What an empty table says.

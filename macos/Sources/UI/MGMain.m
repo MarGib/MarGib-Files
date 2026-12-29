@@ -4,6 +4,9 @@
 #import "MGPhoneSpace.h"
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
+#import "MGGitProjects.h"
+#import "MGGitSpace.h"
+#import "MGGitWindow.h"
 #import "MGFetched.h"
 #import "MGServerWork.h"
 #import "MGInstall.h"
@@ -54,6 +57,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     MGButtonBar *_keyRow;
     MGOuterSplit *_outer;   // the sidebar and the rest
     MGSidebar *_sidebar;
+    MGGitProjects *_projects;
     BOOL _welcoming;        // the window about the folders is open since the start
     BOOL _sidebarHidden;             // what the user asked for last
     NSImageView *_toastIcon;
@@ -68,7 +72,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
     [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
@@ -113,11 +117,16 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
     };
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
+    [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
+    MGGitWindow.folder = ^NSString *{ return me.active.path; };
+    MGGitWindow.search = ^(NSString *folder, NSString *text, NSWindow *parent) { [me searchIn:folder for:text on:parent]; };
     MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
     MGEditor.titled = ^NSString *(NSString *path) {
         for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
         return nil;
     };
+    MGEditor.origin = ^NSString *(NSString *path) { return [MGFetched.shared originOf:path]; };
     window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
     _window = window;
     _window.title = @"MarGib Files";
@@ -140,7 +149,13 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
     BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
     [d removeObjectForKey:@"accessAway"];
-    BOOL answered = self.accessAnswered, welcome = !NSClassFromString(@"MGUITests") && (away || !answered) && !MGDirectory.hasFullAccess;
+    BOOL welcome = NO;
+    NSArray<NSString *> *missing;
+    if (!NSClassFromString(@"MGUITests") && !MGDirectory.hasFullAccess) {
+        [self readAccess];
+        missing = self.missingFolders;
+        welcome = away || missing.count;
+    }
 #ifdef MG_UPDATE_TRIAL
     welcome = NO;   // nobody would answer it
 #endif
@@ -168,7 +183,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
         _welcoming = YES;
-        [self askForFolders:self.guardedFolders now:away read:nil then:^{   // back to where the user was
+        [self askForFolders:missing.count ? missing : self.guardedFolders now:NO read:nil then:^{   // back to where the user was
             self->_welcoming = NO;
             for (NSString *p in MGDirectory.allowedFolders) {
                 if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left goTo:[MGPlace path:wantedLeft] select:[MGPanel savedFileFor:wantedLeft key:@"left"]];
@@ -179,6 +194,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
     }
 
+    [self watchGit];
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
@@ -191,12 +207,15 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (void)applicationDidBecomeActive:(NSNotification *)n {
     if (_window && _showsFn != MGNeedsFn()) [self rebuild];
     [_sidebar measure];
+    [_left refreshGit];
+    [_right refreshGit];
 }
 
 /// More or less contrast, more or less motion.
 - (void)displayOptionsChanged:(NSNotification *)n { [MGTheme use:MGTheme.current.name]; [self rebuild]; }
 
 - (void)volumesChanged:(NSNotification *)n {
+    [self readAccess];
     [self placesChanged];
     [MGPhoneWork.shared lookAround];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
@@ -484,7 +503,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         [_outer.splitView setPosition:SidebarStart ofDividerAtIndex:0];
     }
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main5-" stringByAppendingString:MGLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main7-" stringByAppendingString:MGLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -528,6 +547,8 @@ static void Fill(NSView *box, NSView *view) {
         NSArray *all = MGPhoneWork.shared.unfinished;
         if (i < all.count) [MGPhoneWindow follow:[MGPhoneWork.shared goOn:all[i] from:nil]];
     };
+    if (!_projects) _projects = [[MGGitProjects alloc] initWithApp:self];
+    _projects.sidebar = _sidebar;
     _sidebar.failed = ^(NSError *error) { MGShowError(me.window, error); };
     // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
     if (_outer) {
@@ -560,6 +581,7 @@ static void Fill(NSView *box, NSView *view) {
     [_left continueFrom:left];
     [_right continueFrom:right];
     [MGHelp refresh];
+    [MGGitWindow refresh];
     [MGPhoneWindow rebuild];
 }
 
@@ -573,6 +595,7 @@ static void Fill(NSView *box, NSView *view) {
     _left.active = panel == _left;
     _right.active = panel == _right;
     [self showFolder];
+    [self showGitCommands];
     [self panelChangedSelection:panel];
 }
 
@@ -621,6 +644,8 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
+- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill { [self showGitCard:panel at:pill]; }
+- (void)panelChangedGit:(MGPanel *)panel { if (panel == _active) [self showGitCommands]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }
 - (void)commandEntered:(id)sender {

@@ -1,4 +1,5 @@
 #import "MGEditor.h"
+#import "MGGitSpace.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
@@ -40,18 +41,20 @@ NSString *MGSymbolOf(NSString *action) {
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
-        @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
         @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
-        @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
+        @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"cloneRepository:": @"square.and.arrow.down.on.square", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
         @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
+        @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitIgnore:": @"eye.slash", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
     return all[action];
 }
@@ -172,6 +175,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Cut"), @"cut:", @"x", Cmd);
     Add(m, L(@"Copy"), @"copy:", @"c", Cmd);
+    Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
     Add(m, L(@"Paste"), @"paste:", @"v", Cmd);
     Add(m, L(@"Move Here"), @"pasteMove:", @"v", Cmd | Opt);
     Add(m, L(@"Copy Path"), @"copyPath:", @"c", Cmd | Opt);
@@ -256,9 +260,30 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
 
+    NSMenu *git = m = top(@"Git");
+    Add(m, L(@"Changes and Commit…"), @"gitWindow:", @"g", Cmd);
+    Add(m, L(@"What Changed in This File"), @"gitDiff:", @"e", Cmd);
+    Add(m, L(@"History of This Folder"), @"gitHistory:", @"j", Cmd);
+    Add(m, L(@"Who Changed the Lines"), @"gitPeople:", @"", 0);
+    Add(m, L(@"This Folder from the Past…"), @"gitPast:", @"", 0);
+    Add(m, L(@"Show Only Changed Files"), @"gitOnlyChanged:", @"", 0);
+    Line(m);
+    Add(m, L(@"Check Server"), @"gitFetch:", @"", 0);
+    Add(m, L(@"Pull|git"), @"gitPull:", @"", 0);
+    Add(m, L(@"Push|git"), @"gitPush:", @"", 0);
+    Line(m);
+    NSMenu *branches = Group(m, L(@"Branch|git"), @"arrow.triangle.branch");
+    Line(m);
+    Add(m, L(@"Open on GitHub"), @"gitWeb:", @"", 0);
+    Add(m, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
+    Add(m, L(@"Add to My Projects"), @"gitProject:", @"", 0);
+    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
+    Add(m, L(@"How to Install Git…"), @"gitInstall:", @"", 0).hidden = YES;
+
     m = top(L(@"Network|menu"));
     Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
+    Add(m, L(@"Clone Repository…"), @"cloneRepository:", @"", 0);
     Line(m);
     Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
 
@@ -283,7 +308,19 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
+    // These two change with the folder.
+    Decorate(git);
+    git.identifier = @"git";
+    branches.identifier = @"branches";
+    branches.autoenablesItems = NO;
+    git.delegate = branches.delegate = self;
+    [self menuNeedsUpdate:branches];   // the manual looks for its commands
     NSApp.mainMenu = bar;
+}
+
+- (NSMenu *)gitMenu {
+    for (NSMenuItem *item in NSApp.mainMenu.itemArray) if ([item.submenu.identifier isEqualToString:@"git"]) return item.submenu;
+    return nil;
 }
 
 - (NSMenu *)menuForPanel:(MGPanel *)panel {
@@ -299,6 +336,7 @@ static void AddTags(NSMenu *menu) {
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
         Add(m, L(@"Cut"), @"cut:", @"", 0);
         Add(m, L(@"Copy"), @"copy:", @"", 0);
+        if (self.pictureToCopy) Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
         Add(m, L(@"Paste"), @"paste:", @"", 0);
         Line(m);
         Add(m, L(@"Rename…"), @"rename:", @"", 0);
@@ -309,6 +347,18 @@ static void AddTags(NSMenu *menu) {
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);
+        if (panel.repo || [MGGitSpace at:panel.path]) {
+            NSMenu *git = Group(m, @"Git", @"arrow.triangle.branch");
+            Add(git, L(@"What Changed in This File"), @"gitDiff:", @"", 0);
+            Add(git, L(@"History of This Folder"), @"gitHistory:", @"", 0);
+            Add(git, L(@"Who Changed the Lines"), @"gitPeople:", @"", 0);
+            Add(git, L(@"This Folder from the Past…"), @"gitPast:", @"", 0);
+            Add(git, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
+            Line(git);
+            Add(git, L(@"Restore Last Version…"), @"gitRestore:", @"", 0);
+            Add(git, L(@"Ignore in Git"), @"gitIgnore:", @"", 0);
+            Decorate(git);
+        }
         Line(m);
         Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
         Decorate(m);
@@ -355,6 +405,7 @@ static void AddTags(NSMenu *menu) {
     else if ([action isEqualToString:@"switchToolbar:"]) title = !self.window || self.window.toolbar.visible ? L(@"Hide Toolbar") : L(@"Show Toolbar");
     else if ([action isEqualToString:@"switchFullScreen:"]) title = self.window.styleMask & NSWindowStyleMaskFullScreen ? L(@"Exit Full Screen") : L(@"Enter Full Screen");
     if (title) item.title = title;
+    if ([action hasPrefix:@"git"]) [self nameGit:item];
 }
 
 - (void)switchToolbar:(id)sender { [self.window toggleToolbarShown:sender]; }
@@ -377,7 +428,7 @@ static void AddTags(NSMenu *menu) {
         looking = set(@"view: quickLook: toggleFlat:");
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
-                        "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
+                        "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
@@ -401,7 +452,9 @@ static void AddTags(NSMenu *menu) {
         return next != nil;
     }
     if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
+    if ([action isEqualToString:@"copyImage:"] && !self.pictureToCopy) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
+    if ([action hasPrefix:@"git"]) return [self canGit:action];
     // In a folder of a phone or a server the tooltip says why a command is grey.
     id<MGSpace> space = self.active.place.space;
     NSString *why = nil;

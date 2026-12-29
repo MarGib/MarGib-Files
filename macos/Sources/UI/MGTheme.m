@@ -176,7 +176,6 @@ static MGTheme *current;
     double (^between)(double, double) = ^(double a, double b) { return a + (b - a) * part; };
     return [NSColor colorWithSRGBRed:between(ground.redComponent, other.redComponent) green:between(ground.greenComponent, other.greenComponent) blue:between(ground.blueComponent, other.blueComponent) alpha:1];
 }
-
 - (NSColor *)mark:(NSColor *)color part:(CGFloat)part {
     double text = MGLuminance([self.text colorUsingColorSpace:NSColorSpace.sRGBColorSpace]);
     for (;; part -= 0.02) {
@@ -185,7 +184,10 @@ static MGTheme *current;
         if (part < 0.12 || (MAX(text, under) + 0.05) / (MIN(text, under) + 0.05) >= 4.6) return mixed;
     }
 }
-
+- (NSColor *)lane:(NSUInteger)index {
+    static const MGRole roles[] = { MGRoleFunction, MGRoleString, MGRoleType, MGRoleNumber, MGRoleKeyword, MGRoleError };
+    return [self colorForRole:roles[index % 6]];
+}
 - (NSColor *)ink:(NSColor *)color {
     if (_selection) return color;
     int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;
@@ -270,5 +272,6 @@ static MGTheme *current;
 + (CGFloat)size { return MIN(MAX([NSUserDefaults.standardUserDefaults doubleForKey:@"fontSize"], 10), 20); }
 + (NSFont *)font { return [NSFont systemFontOfSize:self.size]; }
 + (NSFont *)digits { return [NSFont monospacedDigitSystemFontOfSize:self.size - 1 weight:NSFontWeightRegular]; }
++ (NSFont *)signs { return [NSFont systemFontOfSize:self.size - 1 weight:NSFontWeightBold]; }
 + (CGFloat)rowHeight { return ceil(self.size * 2); }
 @end

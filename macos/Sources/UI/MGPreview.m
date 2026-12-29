@@ -63,6 +63,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _cloudText = _cloud.stringValue;
     _cloud.hidden = YES;
     _text = MGTextArea(@"", NO);
+    _text.documentView.accessibilityLabel = L(@"Preview");
     _text.wantsLayer = YES;
     _text.layer.cornerRadius = 8;
     _rest = MGSpacer();
@@ -200,6 +201,7 @@ static void ReadFacts(MGItem *item, NSString *path, struct stat st, NSString *__
 }
 
 - (void)showText:(NSString *)content {
+    _text.documentView.accessibilityLabel = _item->name;
     ((NSTextView *)_text.documentView).string = content.length > 4000 ? [[content substringToIndex:4000] stringByAppendingString:@"\n…"] : content;
     [(NSTextView *)_text.documentView scrollRangeToVisible:NSMakeRange(0, 0)];
     _text.hidden = NO;

@@ -51,7 +51,7 @@ static void Use(NSString *code) {
     for (NSString *folder in Folders())
         for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil])
             if ([file.pathExtension isEqualToString:@"strings"]) [found addObject:file.stringByDeletingPathExtension];
-    NSMutableOrderedSet *ordered = [NSMutableOrderedSet orderedSetWithArray:@[@"en", @"pl", @"de", @"fr", @"it", @"es", @"nl", @"pt", @"cs", @"uk"]];
+    NSMutableOrderedSet *ordered = [NSMutableOrderedSet orderedSetWithArray:@[@"en", @"pl", @"de", @"fr", @"it", @"es", @"nl", @"pt", @"cs", @"uk", @"ja", @"zh-Hans", @"ko"]];
     [ordered addObjectsFromArray:[found.array sortedArrayUsingSelector:@selector(compare:)]];
     codes = ordered.array;
     // One place says which language to use: the list that macOS keeps, for all applications or for this one only.
@@ -81,7 +81,7 @@ static void Use(NSString *code) {
 }
 
 + (NSString *)nameOf:(NSString *)code {
-    NSString *name = [[NSLocale localeWithLocaleIdentifier:code] localizedStringForLanguageCode:code];
+    NSString *name = [[NSLocale localeWithLocaleIdentifier:code] localizedStringForLocaleIdentifier:code];
     return name.length ? [[name substringToIndex:1].localizedUppercaseString stringByAppendingString:[name substringFromIndex:1]] : code.uppercaseString;
 }
 

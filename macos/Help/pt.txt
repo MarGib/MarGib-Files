@@ -44,6 +44,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^toggleHidden: | Mostra ou oculta arquivos cujo nome começa com ponto, e outros ocultos.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 ^togglePreview: | Abre a pré-visualização ao lado da lista.
+^gitWindow: | Mostra alterações e histórico quando a pasta pertence a um repositório Git.
 ^runToolbarCustomizationPalette: | Escolha quais botões você quer e em que ordem.
 > A cor dos ícones é você quem escolhe: preto ou branco, uma só cor, ou cada um com a sua. Veja [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 == Ver o conteúdo
 # preview eye Visualização Rápida e prévia
 ^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha. `N` e `B` vão para o próximo arquivo e o anterior.
+^copyImage: | Copia a própria imagem, para colar em uma mensagem ou documento.
 ^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
@@ -237,7 +239,7 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 # zip archivebox Arquivos ZIP
 ^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
 ^unpack: | Descompacta no outro painel, em uma nova pasta com o nome do ZIP.
-^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
+^browseArchive: | Mostra o que há dentro. Tire só o que precisar. Nomes com acentos em arquivos ZIP antigos são lidos corretamente.
 
 # encrypt lock Criptografia
 ^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
@@ -270,6 +272,39 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 ^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `du -sh {dir}/*`.
 > Os comandos rodam com os seus direitos. Adicione só os que você entende.
 
+# git arrow.triangle.branch Git e GitHub
+!git
+Em uma pasta de um repositório Git, o ramo aparece ao lado do caminho, com o número de arquivos alterados. Uma nuvem significa que o repositório está em um servidor; um laptop, que está só neste Mac. Clique no ramo para ver todos os comandos. O menu Git e seu ícone na barra de ferramentas só aparecem em uma pasta assim.
+| `M` `N` `R` `!` | Alterado, novo, renomeado, em conflito. Um ponto marca uma pasta com alterações dentro. Os arquivos que o Git ignora ficam esmaecidos.
+^gitWindow: | Escolha os arquivos, escreva o que você mudou e confirme. O commit fica neste Mac até você enviar.
+^gitDiff: | Duas versões lado a lado ou em uma coluna, com as palavras alteradas marcadas. `Return` vai para a próxima diferença. No alto você escolhe outras versões.
+^gitHistory: | Todos os commits com um gráfico dos ramos. Busque por descrição, autor, texto alterado ou número. Clique com o botão direito em um commit para compará-lo ou para começar ali um ramo ou uma etiqueta.
+^gitPeople: | Mostra ao lado de cada linha quem a alterou por último e quando. Clique para ver o commit.
+^gitPast: | Mostra a pasta como era em uma versão mais antiga. Dá para navegar, pesquisar e copiar dela. Nada muda no disco.
+^gitOnlyChanged: | Reúne todos os arquivos alterados em uma lista. O mesmo comando volta atrás.
+^gitFetch: | Pergunta ao servidor o que há de novo. Nenhum arquivo muda.
+^gitPull: | Traz os novos commits do servidor para a sua pasta.
+^gitPush: | Envia seus commits para o servidor.
+^gitNewBranch: | Começa uma linha de trabalho própria. Em [Branch|git] você troca de ramo.
+| [Find a branch] | À esquerda na janela do Git: bastam algumas letras do nome. Com [All people] você vê só os ramos de uma pessoa.
+| [Put Aside] | Guarda as alterações para depois, e a pasta fica limpa. Elas esperam na página [Put Aside].
+^gitWeb: | Abre a página do repositório no navegador.
+^gitCopyLink: | Copia o endereço do arquivo no GitHub, por exemplo para enviar a alguém.
+^cloneRepository: | Baixa um repositório do endereço informado ou cria um novo na pasta atual.
+^gitProject: | Coloca o repositório na barra lateral, com o número de arquivos alterados e de commits a enviar.
+| [Restore Last Version…] | Clique com o botão direito em um arquivo alterado. O atual vai para o Lixo, e {undo:} o traz de volta.
+!merge
+- **Mesclar**: clique com o botão direito em um ramo e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Break Off and Return] traz de volta o estado anterior.
+- [Put in Order] acima do histórico muda a ordem, as descrições e o número de commits ainda não enviados. Para os que estão no servidor existe [Revert Safely…]: cria um novo commit que desfaz as alterações.
+- [Only files kept in Git] na janela de pesquisa deixa de fora o que o Git ignora. O campo de pesquisa do histórico também encontra um texto nos arquivos de uma versão.
+- **A linha de comando do Git** fica na parte de baixo da janela Git (`⌘L`). `Tab` aceita uma sugestão, `↑` volta aos comandos anteriores. Antes de um comando que faria perder algo, o app mostra exatamente o quê. Aqui só o Git funciona; pipes e outros programas ficam para o Terminal.
+- **Servidor:** o MarGib Files só o consulta quando você clica. Ele nunca pede uma senha: o Git usa o acesso que funciona no Terminal.
+- **O GitHub não deixa você entrar?** Escolha [Sign In with the Browser]. O app mostra um código e você o digita na página do GitHub.
+- **Com uma chave SSH** o endereço do servidor precisa começar com `git@`. Mude-o uma vez no Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **Não há Git neste Mac?** Clique na indicação ao lado do caminho e o app ajuda a instalá-lo.
+- **Alterações diferentes** no servidor e neste Mac nunca são misturadas sozinhas. O app mostra como uni-las.
+> Alguns repositórios têm programas próprios. O Git só os executa depois que você diz que confia no repositório. Você pode voltar atrás nos ajustes.
+
 == O aplicativo
 # settings gearshape Ajustes
 !settings
@@ -280,6 +315,7 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 | [Calculate folder sizes automatically] | Desative em discos de rede lentos.
 | [Ask before moving to Trash] | Vem desativado, porque {undo:} traz os arquivos de volta.
 | [Copying speed limit:] | Deixa espaço para os outros em um disco ou rede lentos. No início, sem limite.
+| [Show Git in folders] | Desligado: as pastas têm a mesma aparência com e sem Git.
 ^toggleHidden: | Mostra arquivos que o macOS oculta.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 
@@ -301,7 +337,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 
 # problems lifepreserver Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** O macOS a protege.
-^fullAccess: | Pede acesso a todas as pastas de uma vez. Se você já recusou, ative a pasta em Ajustes do Sistema › Privacidade e Segurança › Arquivos e Pastas.
+^fullAccess: | Acesso Total ao Disco, uma única opção para tudo, ou permissão pasta por pasta. Se você já recusou, ative a pasta em Ajustes do Sistema › Privacidade e Segurança › Arquivos e Pastas.
 **As teclas F mudam o volume ou o brilho.** Segure `fn`, ou ative em Ajustes do Sistema › Teclado o uso de F1, F2 etc. como teclas de função padrão.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe no Lixo.
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.

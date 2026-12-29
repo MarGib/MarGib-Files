@@ -44,6 +44,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^toggleHidden: | Pokazuje lub ukrywa pliki, których nazwa zaczyna się od kropki, i inne ukryte.
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 ^togglePreview: | Otwiera podgląd obok listy.
+^gitWindow: | Pokazuje zmiany i historię, gdy folder należy do repozytorium Git.
 ^runToolbarCustomizationPalette: | Wybierz, które przyciski chcesz mieć i w jakiej kolejności.
 > Kolor ikon zależy od Ciebie: czarne lub białe, jeden kolor albo każda swój. Zobacz [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 == Zaglądanie do środka
 # preview eye Szybki podgląd i panel podglądu
 ^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka. `N` i `B` przechodzą do następnego i poprzedniego pliku.
+^copyImage: | Kopiuje sam obraz, aby wkleić go do wiadomości lub dokumentu.
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
@@ -237,7 +239,7 @@ Kliknij plik prawym przyciskiem i wybierz kolor. To tagi Findera, więc widać j
 # zip archivebox Archiwa ZIP
 ^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
 ^unpack: | Rozpakowuje w drugim panelu, do nowego folderu o nazwie archiwum.
-^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz. Nazwy z polskimi i innymi narodowymi literami w starych archiwach czytają się poprawnie.
 
 # encrypt lock Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
@@ -270,6 +272,39 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 ^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*`.
 > Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
 
+# git arrow.triangle.branch Git i GitHub
+!git
+W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych plików. Chmurka oznacza, że repozytorium jest na serwerze, a laptop, że jest tylko na tym Macu. Kliknij gałąź, aby zobaczyć wszystkie polecenia. Menu Git i jego ikona na pasku są widoczne tylko w takim folderze.
+| `M` `N` `R` `!` | Zmieniony, nowy, nazwa zmieniona, w konflikcie. Kropka oznacza folder ze zmianami w środku. Pliki pomijane przez Git są przygaszone.
+^gitWindow: | Wybierz pliki, napisz, co zmieniasz, i zatwierdź. Zatwierdzenie zostaje na tym Macu, dopóki go nie wyślesz.
+^gitDiff: | Dwie wersje obok siebie lub w jednej kolumnie, z zaznaczonymi zmienionymi słowami. `Return` przechodzi do następnej różnicy. U góry wybierzesz inne wersje.
+^gitHistory: | Wszystkie zatwierdzenia z wykresem gałęzi. Szukaj po opisie, autorze, zmienionym tekście lub numerze. Kliknij zatwierdzenie prawym przyciskiem, aby je porównać albo zacząć od niego gałąź lub etykietę.
+^gitPeople: | Pokazuje przy każdym wierszu, kto i kiedy zmienił go ostatnio. Kliknij, aby zobaczyć zatwierdzenie.
+^gitPast: | Pokazuje folder takim, jaki był w starszej wersji. Można go przeglądać, przeszukiwać i kopiować z niego. Na dysku nic się nie zmienia.
+^gitOnlyChanged: | Zbiera wszystkie zmienione pliki na jednej liście. To samo polecenie wraca.
+^gitFetch: | Pyta serwer, co jest nowego. Żaden plik się nie zmienia.
+^gitPull: | Pobiera nowe zatwierdzenia z serwera do Twojego folderu.
+^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
+^gitNewBranch: | Zaczyna osobny tok pracy. W menu [Branch|git] przechodzisz między gałęziami.
+| [Find a branch] | Po lewej w oknie Git: wystarczy kilka liter z dowolnego miejsca nazwy. [All people] pozwala zostawić tylko gałęzie jednej osoby.
+| [Put Aside] | Zabiera zmiany na później, a folder jest czysty. Czekają na stronie [Put Aside].
+^gitWeb: | Otwiera stronę repozytorium w przeglądarce.
+^gitCopyLink: | Kopiuje adres pliku na GitHubie, na przykład aby go komuś wysłać.
+^cloneRepository: | Pobiera repozytorium spod podanego adresu albo zakłada nowe w bieżącym folderze.
+^gitProject: | Dodaje repozytorium do paska bocznego, z liczbą zmienionych plików i zatwierdzeń do wysłania.
+| [Restore Last Version…] | Kliknij zmieniony plik prawym przyciskiem. Obecny trafia do Kosza, a {undo:} go przywraca.
+!merge
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
+- [Only files kept in Git] w oknie szukania pomija to, co Git ignoruje. Pole szukania w historii umie też znaleźć tekst w plikach wybranej wersji.
+- **Wiersz poleceń Git** jest na dole okna Git (`⌘L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, aplikacja pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.
+- **Serwer:** MarGib Files pyta go tylko wtedy, gdy klikniesz. Nigdy nie prosi o hasło: Git korzysta z logowania, które działa w Terminalu.
+- **GitHub nie wpuszcza?** Wybierz [Sign In with the Browser]. Aplikacja pokaże kod, a Ty wpiszesz go na stronie GitHuba.
+- **Z kluczem SSH** adres serwera musi zaczynać się od `git@`. Zmień go raz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
+- **Nie ma Gita na tym Macu?** Kliknij znacznik obok ścieżki, a aplikacja pomoże go zainstalować.
+- **Różne zmiany** na serwerze i na tym Macu nigdy nie są łączone same. Aplikacja pokazuje, jak je połączyć.
+> Niektóre repozytoria mają własne programy. Git uruchamia je dopiero wtedy, gdy potwierdzisz, że ufasz repozytorium. Możesz to cofnąć w ustawieniach.
+
 == Aplikacja
 # settings gearshape Ustawienia
 !settings
@@ -280,6 +315,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 | [Calculate folder sizes automatically] | Wyłącz przy wolnych dyskach sieciowych.
 | [Ask before moving to Trash] | Na początku wyłączone, bo {undo:} przywraca pliki.
 | [Copying speed limit:] | Zostawia miejsce innym na wolnym dysku lub w sieci. Na początku bez limitu.
+| [Show Git in folders] | Wyłączone: foldery wyglądają tak samo z Gitem i bez niego.
 ^toggleHidden: | Pokazuje pliki, które macOS ukrywa.
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 
@@ -301,7 +337,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 
 # problems lifepreserver Pytania i problemy
 **Folder jest pusty lub nie da się go odczytać.** macOS go chroni.
-^fullAccess: | Pyta o wszystkie foldery za jednym razem. Po wcześniejszej odmowie włącz folder w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery.
+^fullAccess: | Pełny dostęp do dysku, czyli jeden przełącznik na wszystko, albo zgody folder po folderze. Po wcześniejszej odmowie włącz folder w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery.
 **Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `fn` albo włącz standardowe działanie klawiszy F1, F2 itd. w Ustawieniach systemowych › Klawiatura.
 **Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.

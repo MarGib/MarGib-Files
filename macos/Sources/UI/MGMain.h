@@ -9,6 +9,7 @@
 #import "MGSidebar.h"
 #import "MGUI.h"
 
+@class MGGitHit;
 @interface MGMain : NSObject <NSApplicationDelegate, NSWindowDelegate, MGPanelOwner>
 @property (readonly) NSWindow *window;
 @property (readonly) MGPanel *left, *right, *active;
@@ -57,6 +58,10 @@
 @end
 
 @interface MGMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
+/// The file for "Copy Image", or nil.
+@property (readonly) MGItem *pictureToCopy;
+/// Copies the file in Quick Look when that is what the key asks for.
+- (BOOL)copiesFromLook:(NSEvent *)event;
 - (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
 /// Asks what to do with files that exist already.
@@ -76,6 +81,7 @@
 - (void)look:(MGItem *)it;
 /// The preview panel is open and the cursor is on another file of a phone.
 - (void)lookOn;
+- (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *error))failed;
 /// A file from the list of a dialog; the panels stay as they are. nil closes it.
 - (void)preview:(MGItem *)it;
 - (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
@@ -84,6 +90,8 @@
 @end
 
 @interface MGMain (Dialogs)
+/// The window for searching. `folder` can be a version from the past; `text` is looked for at once.
+- (void)searchIn:(NSString *)folder for:(NSString *)text on:(NSWindow *)parent;
 - (void)syncQuietly:(BOOL)quietly;
 @end
 
@@ -111,6 +119,9 @@ NSString *MGShortcutText(NSMenuItem *item);
 @property NSColor *color;   // nil for black or white, and when each icon has its own
 @property (readonly) NSImage *swatch;
 @end
+/// The program with only this argument tells whether it has Full Disk Access, and ends.
+#define MG_LOOK "--full-access"
+
 NSArray<MGToolColor *> *MGToolColors(void);
 
 /// An icon of the toolbar.
@@ -127,18 +138,37 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)askForFolders:(NSArray<NSString *> *)folders now:(BOOL)now read:(BOOL (^)(NSString *folder))read then:(void (^)(void))then;
 /// The guarded folders of this Mac: Desktop, Documents, Downloads, clouds, other disks.
 @property (readonly) NSArray<NSString *> *guardedFolders;
-/// NO until the user has answered. A build with another signature starts again, because macOS has forgotten the permissions as well.
-@property (readonly) BOOL accessAnswered;
+/// Those of them that nobody has been asked about yet. A build with another signature starts again, because macOS has forgotten
+/// the permissions as well. Finding out asks nothing.
+@property (readonly) NSArray<NSString *> *missingFolders;
+/// Takes over what is allowed, also for disks that have come since then.
+- (void)readAccess;
 - (void)fullAccess:(id)sender;
 - (void)openFolderSettings;
 @end
 
+@class MGGitVersion;
+@interface MGMain (Git) <NSMenuDelegate>
+/// Shows a folder as it was at a version.
+- (void)visit:(MGGitVersion *)version of:(MGGitRepo *)repo folder:(NSString *)folder in:(MGPanel *)panel;
+- (void)watchGit;
+- (void)showGitCommands;
+/// Opens and closes the card with the commands under the branch of a panel.
+- (void)showGitCard:(MGPanel *)panel at:(NSView *)pill;
+/// Titles that depend on where the panel is.
+- (void)nameGit:(NSMenuItem *)item;
+- (BOOL)canGit:(NSString *)action;
+@end
+
 @interface MGMain (Toolbar) <NSToolbarDelegate>
 - (void)recolorToolbar;
+/// The icon of Git is there only in a repository.
+- (void)showGitTool;
 @end
 
 @interface MGMain (Menus) <NSMenuItemValidation>
 - (void)buildMenus;
+@property (readonly) NSMenu *gitMenu;
 - (NSMenu *)menuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksFor:(MGPanel *)panel;
 @end

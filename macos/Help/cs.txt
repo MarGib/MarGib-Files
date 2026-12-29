@@ -44,6 +44,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^toggleHidden: | Zobrazí nebo skryje soubory, jejichž název začíná tečkou, a další skryté.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 ^togglePreview: | Otevře náhled vedle seznamu.
+^gitWindow: | Ukazuje změny a historii, když složka patří do repozitáře Git.
 ^runToolbarCustomizationPalette: | Zvolte, která tlačítka chcete a v jakém pořadí.
 > Barvu ikon si volíte sami: černá nebo bílá, jedna barva, nebo každá svou. Viz [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 == Pohled dovnitř
 # preview eye Rychlý náhled a panel náhledu
 ^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {space} ho otevře i zavře. `N` a `B` přejdou na další a předchozí soubor.
+^copyImage: | Zkopíruje samotný obrázek, abyste ho mohli vložit do zprávy nebo dokumentu.
 ^view: | Ukáže text souboru, i velkého. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
 ^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
@@ -237,7 +239,7 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Jsou to štítky Finder
 # zip archivebox Archivy ZIP
 ^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
 ^unpack: | Rozbalí v druhém panelu do nové složky s názvem archivu.
-^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete.
+^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete. Názvy s háčky a čárkami ve starých archivech se čtou správně.
 
 # encrypt lock Šifrování
 ^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.
@@ -270,6 +272,39 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 ^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `du -sh {dir}/*`.
 > Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
 
+# git arrow.triangle.branch Git a GitHub
+!git
+Ve složce repozitáře Git je vedle cesty větev s počtem změněných souborů. Obláček znamená, že je repozitář na serveru, notebook, že je jen na tomto Macu. Kliknutím na větev uvidíte všechny příkazy. Nabídka Git a její ikona na panelu nástrojů jsou vidět jen v takové složce.
+| `M` `N` `R` `!` | Změněný, nový, přejmenovaný, v konfliktu. Tečka označuje složku se změnami uvnitř. Soubory, které Git ignoruje, jsou ztlumené.
+^gitWindow: | Vyberte soubory, napište, co měníte, a potvrďte. Commit zůstane na tomto Macu, dokud ho neodešlete.
+^gitDiff: | Dvě verze vedle sebe nebo v jednom sloupci, s vyznačenými změněnými slovy. `Return` přejde na další rozdíl. Nahoře vyberete jiné verze.
+^gitHistory: | Všechny commity s grafem větví. Hledejte podle popisu, autora, změněného textu nebo čísla. Klikněte na commit pravým tlačítkem, chcete-li ho porovnat nebo od něj začít větev či štítek.
+^gitPeople: | Ukáže vedle každého řádku, kdo a kdy ho naposledy změnil. Kliknutím zobrazíte commit.
+^gitPast: | Ukáže složku tak, jak vypadala ve starší verzi. Můžete ji procházet, hledat v ní a kopírovat z ní. Na disku se nic nemění.
+^gitOnlyChanged: | Shromáždí všechny změněné soubory v jednom seznamu. Stejný příkaz vede zpět.
+^gitFetch: | Zeptá se serveru, co je nového. Žádný soubor se nezmění.
+^gitPull: | Stáhne nové commity ze serveru do vaší složky.
+^gitPush: | Odešle vaše commity na server.
+^gitNewBranch: | Začne samostatnou linii práce. V nabídce [Branch|git] přecházíte mezi větvemi.
+| [Find a branch] | Vlevo v okně Git: stačí pár písmen odkudkoli z názvu. [All people] umožní zobrazit jen větve jednoho člověka.
+| [Put Aside] | Odloží změny na později a složka je čistá. Čekají na stránce [Put Aside].
+^gitWeb: | Otevře stránku repozitáře v prohlížeči.
+^gitCopyLink: | Zkopíruje adresu souboru na GitHubu, třeba abyste ji někomu poslali.
+^cloneRepository: | Stáhne repozitář ze zadané adresy, nebo založí nový v aktuální složce.
+^gitProject: | Přidá repozitář do bočního panelu s počtem změněných souborů a commitů k odeslání.
+| [Restore Last Version…] | Klikněte na změněný soubor pravým tlačítkem. Současný půjde do Koše a {undo:} ho vrátí.
+!merge
+- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
+- [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
+- [Only files kept in Git] v okně hledání vynechá to, co Git ignoruje. Vyhledávací pole historie najde i text v souborech některé verze.
+- **Příkazový řádek Gitu** je dole v okně Git (`⌘L`). `Tab` přijme návrh, `↑` se vrací k dřívějším příkazům. Před příkazem, kterým by se něco ztratilo, aplikace ukáže, co přesně. Funguje tu jen Git; roury a jiné programy patří do Terminálu.
+- **Server:** MarGib Files se ho ptá, jen když kliknete. Nikdy nechce heslo: Git používá přihlášení, které funguje v Terminálu.
+- **GitHub vás nepustí?** Zvolte [Sign In with the Browser]. Aplikace ukáže kód a vy ho napíšete na stránce GitHubu.
+- **S klíčem SSH** musí adresa serveru začínat `git@`. Změňte ji jednou v Terminálu: `git remote set-url origin git@github.com:name/repository.git`
+- **Na tomto Macu není Git?** Klikněte na značku vedle cesty a aplikace ho pomůže nainstalovat.
+- **Různé změny** na serveru a na tomto Macu se nikdy nemíchají samy. Aplikace ukáže, jak je spojit.
+> Některé repozitáře mají vlastní programy. Git je spustí, až když řeknete, že repozitáři důvěřujete. V nastavení to můžete vzít zpět.
+
 == Aplikace
 # settings gearshape Nastavení
 !settings
@@ -280,6 +315,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 | [Calculate folder sizes automatically] | U pomalých síťových disků vypněte.
 | [Ask before moving to Trash] | Zpočátku vypnuto, protože {undo:} soubory vrátí.
 | [Copying speed limit:] | Nechá místo ostatním na pomalém disku nebo síti. Na začátku bez omezení.
+| [Show Git in folders] | Vypnuto: složky vypadají s Gitem i bez něj stejně.
 ^toggleHidden: | Zobrazí soubory, které macOS skrývá.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 
@@ -301,7 +337,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 
 # problems lifepreserver Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** macOS ji chrání.
-^fullAccess: | Požádá o všechny složky najednou. Pokud jste už jednou odmítli, zapněte složku v Nastavení systému › Soukromí a zabezpečení › Soubory a složky.
+^fullAccess: | Plný přístup k disku, jeden přepínač pro všechno, nebo povolení složku po složce. Pokud jste už jednou odmítli, zapněte složku v Nastavení systému › Soukromí a zabezpečení › Soubory a složky.
 **Klávesy F mění hlasitost nebo jas.** Držte `fn`, nebo v Nastavení systému › Klávesnice zapněte používání F1, F2 atd. jako standardních funkčních kláves.
 **Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.

@@ -44,6 +44,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^toggleHidden: | Shows or hides files whose names begin with a dot, and other hidden ones.
 ^toggleDark: | Switches between a light and a dark theme.
 ^togglePreview: | Opens the preview beside the list.
+^gitWindow: | Shows changes and history when the folder belongs to a Git repository.
 ^runToolbarCustomizationPalette: | Choose which buttons you want and in what order.
 > The color of the icons is up to you: black or white, one color, or each its own. See [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ One window shows all files that exist on both sides, with date and size, and say
 == Looking inside
 # preview eye Quick Look and preview
 ^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it. `N` and `B` go to the next and the previous file.
+^copyImage: | Copies the picture itself, to paste it into a message or a document.
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
@@ -237,7 +239,7 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 # zip archivebox ZIP archives
 ^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
 ^unpack: | Unpacks in the other panel, into a new folder with the name of the archive.
-^browseArchive: | Shows what is inside. Take out only what you need.
+^browseArchive: | Shows what is inside. Take out only what you need. Names with national letters in old archives are read correctly.
 
 # encrypt lock Encryption
 ^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
@@ -270,6 +272,39 @@ Files encrypted here open in the Windows version, and the other way round.
 ^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*`.
 > Commands run with your own rights. Add only those that you understand.
 
+# git arrow.triangle.branch Git and GitHub
+!git
+In a folder of a Git repository the branch stands next to the path, with the number of changed files. A cloud means that the repository is on a server, a laptop that it is only on this Mac. Click the branch to see all commands. The Git menu and its button in the toolbar are there only in such a folder.
+| `M` `N` `R` `!` | Changed, new, renamed, in conflict. A dot marks a folder with changes inside. Files that Git ignores are dimmed.
+^gitWindow: | Choose the files, write what you have changed, and commit. The commit stays on this Mac until you push it.
+^gitDiff: | Two versions side by side or in one column, with the changed words marked. `Return` goes to the next difference. At the top you choose other versions.
+^gitHistory: | All commits with a graph of the branches. Search by description, author, changed text or number. Right-click a commit to compare it, or to begin a branch or a tag there.
+^gitPeople: | Shows beside each line who changed it last and when. Click to see the commit.
+^gitPast: | Shows the folder as it was in an older version. You can look, search and copy from it. Nothing on the disk changes.
+^gitOnlyChanged: | Puts all changed files into one list. The same command goes back.
+^gitFetch: | Checks what is new on the server. No file changes.
+^gitPull: | Brings the new commits from the server into your folder.
+^gitPush: | Pushes your commits to the server.
+^gitNewBranch: | Begins a line of work of its own. Under [Branch|git] you switch between branches.
+| [Find a branch] | On the left in the window of Git: a few letters from anywhere in the name are enough. [All people] shows the branches of one person only.
+| [Put Aside] | Takes the changes away for later, so that the folder is clean. They wait on the page [Put Aside].
+^gitWeb: | Opens the page of the repository in the browser.
+^gitCopyLink: | Copies the address of the file on GitHub, for example to send it to somebody.
+^cloneRepository: | Downloads a repository from its address, or makes a new one in the current folder.
+^gitProject: | Puts the repository into the sidebar, with the number of changed files and of commits to send.
+| [Restore Last Version…] | Right-click a changed file. The present one goes to the Trash, and {undo:} brings it back.
+!merge
+- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Break Off and Return] brings back the state before.
+- [Put in Order] above the history changes the order, the descriptions and the number of commits that are not sent yet. For those on the server there is [Revert Safely…]: it makes a new commit that takes the changes back.
+- [Only files kept in Git] in the search window leaves out what Git ignores. The search field of the history can also look for a text in the files of a version.
+- **The command line of Git** is at the bottom of the Git window (`⌘L`). `Tab` takes a suggestion, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. It runs only Git; pipes and other programs belong in the Terminal.
+- **Server:** MarGib Files asks it only when you click. It never asks for a password: Git uses the sign-in that works in Terminal.
+- **GitHub does not let you in?** Choose [Sign In with the Browser]. The app shows a code, and you write it on the page of GitHub.
+- **With an SSH key** the address of the server has to begin with `git@`. Change it once in Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **No Git on this Mac?** Click the label next to the path, and the app helps to install it.
+- **Different changes** on the server and on this Mac are never mixed by themselves. The app shows how to join them.
+> Some repositories have programs of their own. Git runs them only after you say that you trust the repository. You can take that back in the settings.
+
 == The app
 # settings gearshape Settings
 !settings
@@ -280,6 +315,7 @@ Files encrypted here open in the Windows version, and the other way round.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.
 | [Ask before moving to Trash] | Off at first, because {undo:} brings files back.
 | [Copying speed limit:] | Leaves room for others on a slow disk or network. No limit at first.
+| [Show Git in folders] | Off: folders look the same with and without Git.
 ^toggleHidden: | Shows files that macOS hides.
 ^toggleDark: | Switches between a light and a dark theme.
 
@@ -301,7 +337,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 
 # problems lifepreserver Questions and problems
 **A folder is empty or cannot be read.** macOS protects it.
-^fullAccess: | Asks for all folders in one go. If you refused once, switch the folder on in System Settings › Privacy & Security › Files and Folders.
+^fullAccess: | Full Disk Access, one switch for everything, or permission folder by folder. If you refused once, switch the folder on in System Settings › Privacy & Security › Files and Folders.
 **The F keys change the volume or brightness.** Hold `fn`, or switch on “Use F1, F2, etc. keys as standard function keys” in System Settings › Keyboard.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.

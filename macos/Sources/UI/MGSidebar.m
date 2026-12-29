@@ -15,6 +15,8 @@
     int64_t size, free;
     id<MGPhotoSource> phone;
     NSNumber *unfinished;   // which one
+    MGProjectRow *project;
+    BOOL projects;          // the heading above them
 }
 @property (readonly) BOOL isHeading;
 @property (readonly) double used;
@@ -22,12 +24,21 @@
 @property (readonly) NSString *usedText, *freeText;
 @end
 @implementation MGSpot
-- (BOOL)isHeading { return !path && !imports && !unfinished; }
+- (BOOL)isHeading { return !path && !imports && !unfinished && !project; }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
 - (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
 - (NSString *)usedText { return [NSString stringWithFormat:L(@"Used: %@ of %@ (%@)"), MGFormatSpace(size - free, 0), MGFormatSpace(size, 0), [NSString stringWithFormat:@"%lu%%", self.percent]]; }
 - (NSString *)freeText { return [NSString stringWithFormat:L(@"Free %@"), MGFormatSpace(free, 0)]; }
+@end
+
+static BOOL MGSame(id a, id b) { return a == b || [a isEqual:b]; }
+
+@implementation MGProjectRow
+/// Whether both look the same.
+- (BOOL)looksLike:(MGProjectRow *)other {
+    return self.isGone == other.isGone && [self.name isEqualToString:other.name] && [self.symbol isEqualToString:other.symbol] && MGSame(self.path, other.path) && MGSame(self.tip, other.tip) && MGSame(self.numbers, other.numbers);
+}
 @end
 
 @implementation MGSpotRow
@@ -87,7 +98,7 @@ enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
         [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
     [self reload];
     __weak MGSidebar *me = self;
-    _clock = [NSTimer scheduledTimerWithTimeInterval:8 repeats:YES block:^(NSTimer *t) { if (me.window.occlusionState & NSWindowOcclusionStateVisible) [me measure]; }];
+    _clock = [NSTimer scheduledTimerWithTimeInterval:8 repeats:YES block:^(NSTimer *t) { if (me.window.occlusionState & NSWindowOcclusionStateVisible) { [me measure]; if (me.seen) me.seen(); } }];
     _clock.tolerance = 3;
     return self;
 }
@@ -106,6 +117,23 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     if ([servers isEqualToArray:_servers ?: @[]]) return;
     _servers = servers.copy;
     [self reload];
+}
+- (void)setProjects:(NSArray<MGProjectRow *> *)projects {
+    NSArray<MGProjectRow *> *before = _projects ?: @[];
+    _projects = projects.copy;
+    BOOL same = before.count == projects.count;
+    for (NSUInteger i = 0; same && i < projects.count; i++) same = MGSame(before[i].path, projects[i].path);
+    if (!same) { [self reload]; return; }
+    // Other numbers only: nothing else is looked at again.
+    NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
+    for (NSUInteger row = 0, i = 0; row < _spots.count && i < projects.count; row++) {
+        if (!_spots[row]->project) continue;
+        _spots[row]->project = projects[i];
+        _spots[row]->title = projects[i].name;
+        if (![before[i] looksLike:projects[i]]) [rows addIndex:row];
+        i++;
+    }
+    if (rows.count) [_table reloadDataForRowIndexes:rows columnIndexes:[NSIndexSet indexSetWithIndex:0]];
 }
 - (void)setUnfinished:(NSArray *)unfinished { _unfinished = unfinished.copy; [self reload]; }
 
@@ -133,6 +161,15 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         [spots addObject:s];
     }
     section(L(@"Bookmarks"), spots);
+
+    spots = [NSMutableArray array];
+    for (MGProjectRow *p in _projects) {
+        MGSpot *s = Spot(p.name, p.symbol, p.path);
+        s->project = p;
+        [spots addObject:s];
+    }
+    section(L(@"My Projects"), spots);
+    if (spots.count) all[all.count - spots.count - 1]->projects = YES;
 
     spots = [NSMutableArray array];
     NSString *icloud = [home stringByAppendingPathComponent:@"Library/Mobile Documents/com~apple~CloudDocs"];
@@ -297,7 +334,8 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 
 - (void)clicked:(id)sender {
     NSInteger row = _table.clickedRow;
-    if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
+    if (row >= 0 && _spots[row]->project.run) _spots[row]->project.run();
+    else if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
     else if (row >= 0 && _spots[row]->unfinished) self.finishChosen(_spots[row]->unfinished.unsignedIntegerValue);
     else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
@@ -335,14 +373,33 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    cell.toolTip = s->project ? s->project.tip : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
-    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
+    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || s->project || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
     NSLayoutXAxisAnchor *end = cell.trailingAnchor;
     CGFloat gap = SideInset;
+    if (s->project.isGone) icon.alphaValue = title.alphaValue = 0.45;
+    if (s->project.numbers.count) {
+        NSMutableAttributedString *text = [NSMutableAttributedString new];
+        for (NSString *number in s->project.numbers) {
+            if (text.length) [text appendAttributedString:[[NSAttributedString alloc] initWithString:@"  "]];
+            [text appendAttributedString:[[NSAttributedString alloc] initWithString:number attributes:@{ NSForegroundColorAttributeName: [number hasPrefix:@"●"] ? [theme ink:theme.warn] : theme.text }]];
+        }
+        [text addAttribute:NSFontAttributeName value:[NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightSemibold] range:NSMakeRange(0, text.length)];
+        NSTextField *numbers = [NSTextField labelWithAttributedString:text];
+        numbers.accessibilityElement = NO;   // the name has them as its help
+        numbers.translatesAutoresizingMaskIntoConstraints = NO;
+        [numbers setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [cell addSubview:numbers];
+        [numbers.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset].active = YES;
+        [numbers.centerYAnchor constraintEqualToAnchor:title.centerYAnchor].active = YES;
+        title.accessibilityHelp = s->project.tip;
+        end = numbers.leadingAnchor;
+        gap = 8;
+    }
     if (s->ejectable || s->server) {
         __weak MGSidebar *me = self;
         MGButton *eject = [MGButton symbol:@"eject.fill" tip:s->server ? L(@"Disconnect") : L(@"Eject") run:^{ if (s->server) me.disconnected(s->path); else [me eject:s]; }];
@@ -411,7 +468,8 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     if (menu != _table.menu) return;
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
-    if (row < 0 || _spots[row].isHeading) return;
+    if (row >= 0 && _spots[row]->projects && self.projectCommands) self.projectCommands(menu);
+    if (row < 0 || _spots[row].isHeading || _spots[row]->project.run) return;
     NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
         NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
         MGMenuImage(item, MGSymbol(symbol, nil));
@@ -424,6 +482,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
+    if (_spots[row]->project.commands) _spots[row]->project.commands(menu);
     if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
     if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));

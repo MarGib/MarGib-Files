@@ -671,7 +671,7 @@ static NSString *(^beside)(NSString *, NSInteger);
     [_speed selectItemAtIndex:2];
     _speed.target = self;
     _speed.action = @selector(speed:);
-    _speed.toolTip = L(@"Speed");
+    _speed.toolTip = _speed.accessibilityLabel = L(@"Speed");
     _speed.refusesFirstResponder = _seek.refusesFirstResponder = _volume.refusesFirstResponder = YES;   // the keys belong to the player
     NSMutableArray<NSView *> *views = [@[
         [MGButton symbol:@"gobackward.60" tip:L(@"60 s back (⇧←)") run:^{ [me skip:-60]; }],
@@ -684,6 +684,7 @@ static NSString *(^beside)(NSString *, NSInteger);
         NSSegmentedControl *style = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Bars"), L(@"Wave"), L(@"Both|spectrum")]
             trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(style:)];
         style.selectedSegment = _spectrum.style;
+        style.accessibilityLabel = L(@"Picture of the sound");
         [views addObject:style];
     } else {
         _captions = [MGButton symbol:@"captions.bubble" tip:L(@"Subtitles and languages (C)") run:^{ [me showCaptionsMenu]; }];

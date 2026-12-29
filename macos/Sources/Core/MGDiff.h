@@ -3,6 +3,7 @@
 
 typedef NS_ENUM(uint8_t, MGLineKind) { MGLineSame, MGLineAdded, MGLineRemoved, MGLineGap };
 @interface MGDiffLine : NSObject
++ (instancetype)kind:(MGLineKind)kind old:(NSUInteger)old new:(NSUInteger)new text:(NSString *)text;
 @property (readonly) MGLineKind kind;
 @property (readonly) NSUInteger old, new;   // from 1; 0 for none
 @property (readonly) NSString *text;
@@ -13,8 +14,8 @@ typedef NS_ENUM(uint8_t, MGLineKind) { MGLineSame, MGLineAdded, MGLineRemoved, M
 + (instancetype)from:(NSString *)left to:(NSString *)right error:(NSError **)error;
 /// What `diff -u` writes. Stops after `most` lines.
 + (instancetype)parse:(NSData *)output most:(NSUInteger)most;
-@property (readonly) NSArray<MGDiffLine *> *lines;
-@property (readonly) BOOL isCut;
+@property NSArray<MGDiffLine *> *lines;
+@property BOOL isCut;
 /// How many lines are not the same, where a replaced one counts once.
 @property (readonly) NSUInteger different;
 @end

@@ -44,6 +44,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^toggleHidden: | Muestra u oculta los archivos cuyo nombre empieza por un punto y los demás ocultos.
 ^toggleDark: | Cambia entre un tema claro y uno oscuro.
 ^togglePreview: | Abre la previsualización junto a la lista.
+^gitWindow: | Muestra los cambios y el historial cuando la carpeta pertenece a un repositorio Git.
 ^runToolbarCustomizationPalette: | Elige qué botones quieres y en qué orden.
 > El color de los iconos depende de ti: negro o blanco, un solo color o uno para cada icono. Consulta [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 == Ver el contenido
 # preview eye Vista rápida y previsualización
 ^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {space} abre y cierra. `N` y `B` pasan al archivo siguiente y al anterior.
+^copyImage: | Copia la imagen misma, para pegarla en un mensaje o un documento.
 ^view: | Muestra el texto de un archivo, también si es grande. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
@@ -237,7 +239,7 @@ Haz clic derecho en un archivo y elige un color. Son las etiquetas del Finder, a
 # zip archivebox Archivos ZIP
 ^pack: | Crea un ZIP en la misma carpeta. Los archivos de varias carpetas, por ejemplo de los resultados de una búsqueda, van a un solo ZIP.
 ^unpack: | Descomprime en el otro panel, en una carpeta nueva con el nombre del ZIP.
-^browseArchive: | Muestra el contenido. Saca solo lo que necesites.
+^browseArchive: | Muestra el contenido. Saca solo lo que necesites. Los nombres con tildes y otras letras nacionales de los ZIP antiguos se leen bien.
 
 # encrypt lock Cifrado
 ^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.
@@ -270,6 +272,39 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 ^macros: | Guarda los comandos que usas a menudo. `{dir}` es la carpeta actual, por ejemplo `du -sh {dir}/*`.
 > Los comandos se ejecutan con tus propios permisos. Añade solo los que entiendas.
 
+# git arrow.triangle.branch Git y GitHub
+!git
+En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el número de archivos modificados. Una nube significa que el repositorio está en un servidor; un portátil, que está solo en este Mac. Haz clic en la rama para ver todas las órdenes. El menú Git y su icono en la barra de herramientas solo aparecen en una carpeta así.
+| `M` `N` `R` `!` | Modificado, nuevo, renombrado, en conflicto. Un punto señala una carpeta con cambios dentro. Los archivos que Git ignora aparecen atenuados.
+^gitWindow: | Elige los archivos, escribe qué has cambiado y confirma. El commit se queda en este Mac hasta que lo envíes.
+^gitDiff: | Dos versiones lado a lado o en una columna, con las palabras cambiadas marcadas. `Retorno` pasa a la diferencia siguiente. Arriba eliges otras versiones.
+^gitHistory: | Todos los commits con un gráfico de las ramas. Busca por descripción, autor, texto cambiado o número. Haz clic derecho en un commit para compararlo o para empezar allí una rama o una etiqueta.
+^gitPeople: | Muestra junto a cada línea quién la cambió por última vez y cuándo. Haz clic para ver el commit.
+^gitPast: | Muestra la carpeta como era en una versión anterior. Puedes recorrerla, buscar en ella y copiar sus archivos. En el disco no cambia nada.
+^gitOnlyChanged: | Reúne todos los archivos modificados en una lista. La misma orden vuelve atrás.
+^gitFetch: | Pregunta al servidor qué hay de nuevo. Ningún archivo cambia.
+^gitPull: | Trae los commits nuevos del servidor a tu carpeta.
+^gitPush: | Envía tus commits al servidor.
+^gitNewBranch: | Empieza una línea de trabajo propia. En [Branch|git] cambias de una rama a otra.
+| [Find a branch] | A la izquierda en la ventana de Git: bastan unas letras del nombre. Con [All people] puedes ver solo las ramas de una persona.
+| [Put Aside] | Aparta los cambios para más tarde y la carpeta queda limpia. Esperan en la página [Put Aside].
+^gitWeb: | Abre la página del repositorio en el navegador.
+^gitCopyLink: | Copia la dirección del archivo en GitHub, por ejemplo para enviársela a alguien.
+^cloneRepository: | Descarga un repositorio desde su dirección o crea uno nuevo en la carpeta actual.
+^gitProject: | Pone el repositorio en la barra lateral, con el número de archivos cambiados y de commits por enviar.
+| [Restore Last Version…] | Haz clic derecho en un archivo modificado. El actual va a la Papelera, y {undo:} lo devuelve.
+!merge
+- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
+- [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
+- [Only files kept in Git] en la ventana de búsqueda deja fuera lo que Git ignora. El campo de búsqueda del historial también encuentra un texto en los archivos de una versión.
+- **La línea de comandos de Git** está abajo en la ventana de Git (`⌘L`). `Tab` acepta una sugerencia, `↑` vuelve a los comandos anteriores. Antes de un comando que haría perder algo, la app muestra qué exactamente. Aquí solo funciona Git; las tuberías y otros programas van en Terminal.
+- **Servidor:** MarGib Files solo lo consulta cuando haces clic. Nunca pide una contraseña: Git usa el inicio de sesión que funciona en Terminal.
+- **¿GitHub no te deja entrar?** Elige [Sign In with the Browser]. La app muestra un código y tú lo escribes en la página de GitHub.
+- **Con una clave SSH** la dirección del servidor debe empezar por `git@`. Cámbiala una vez en Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **¿No hay Git en este Mac?** Haz clic en la indicación junto a la ruta y la app te ayuda a instalarlo.
+- **Los cambios distintos** en el servidor y en este Mac nunca se mezclan solos. La app muestra cómo unirlos.
+> Algunos repositorios tienen programas propios. Git los ejecuta solo después de que digas que confías en el repositorio. Puedes retirarlo en los ajustes.
+
 == La app
 # settings gearshape Ajustes
 !settings
@@ -280,6 +315,7 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 | [Calculate folder sizes automatically] | Desactívalo con discos de red lentos.
 | [Ask before moving to Trash] | Al principio está desactivado, porque {undo:} recupera los archivos.
 | [Copying speed limit:] | Deja sitio a los demás en un disco o una red lentos. Al principio, sin límite.
+| [Show Git in folders] | Desactivado: las carpetas se ven igual con Git y sin él.
 ^toggleHidden: | Muestra los archivos que macOS oculta.
 ^toggleDark: | Cambia entre un tema claro y uno oscuro.
 
@@ -301,7 +337,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 
 # problems lifepreserver Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** macOS la protege.
-^fullAccess: | Pide acceso a todas las carpetas de una vez. Si lo rechazaste, activa la carpeta en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
+^fullAccess: | Acceso total al disco, un solo interruptor para todo, o permisos carpeta por carpeta. Si lo rechazaste, activa la carpeta en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
 **Las teclas F cambian el volumen o el brillo.** Mantén `fn` o activa el uso estándar de las teclas F1, F2, etc. en Ajustes del Sistema › Teclado.
 **Un archivo se reemplazó o eliminó por error.** Pulsa {undo:} o mira en la Papelera.
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferir fotos (PTP)”. Prueba otro cable, porque algunos solo cargan.

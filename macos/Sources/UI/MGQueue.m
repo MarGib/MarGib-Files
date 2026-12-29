@@ -61,6 +61,7 @@ enum { RowHeight = 62, RoomForGraph = 640, RoomForRest = 620 };
     _graph.toolTip = L(@"Speed");
     _pause = [MGButton symbol:@"pause.fill" tip:L(@"Pause / resume") run:^{ [job togglePause]; }];
     _cancel = [MGButton symbol:@"xmark" tip:L(@"Cancel transfer") run:^{ [job cancel]; }];
+    _pause.hidden = job.cannotPause;
     for (NSTextField *f in @[_percent, _count, _numbers]) {   // numbers are never cut, names give way
         [f setContentCompressionResistancePriority:NSLayoutPriorityRequired - 1 forOrientation:NSLayoutConstraintOrientationHorizontal];
         [f setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];

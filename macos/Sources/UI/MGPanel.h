@@ -4,7 +4,7 @@
 #import "MGServerSpace.h"
 #import "MGTools.h"
 
-@class MGPanel;
+@class MGGitRepo, MGPanel;
 
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
@@ -18,6 +18,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 @interface MGPlace : NSObject
 @property (copy) NSString *path;
 @property (copy) NSArray<MGItem *> *found;
+/// `found` is what has changed in the repository at `path`.
+@property BOOL changes;
 /// Shows every file below `path` instead of the folder itself.
 @property BOOL flat;
 /// The file the keyboard was on when the panel left.
@@ -43,6 +45,9 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *error))done;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
+- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill;
+/// The folder came into a repository, left it, or something there is different.
+- (void)panelChangedGit:(MGPanel *)panel;
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
 @end
 
@@ -61,6 +66,14 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 @property (readonly) NSArray<NSString *> *targetPaths;
 @property (nonatomic) BOOL active;
 @property (readonly) MGSortKey sortKey;
+
+/// The repository that the folder belongs to, nil for none, and the way there from its own folder.
+@property (readonly) MGGitRepo *repo;
+@property (readonly) NSString *folderInRepository;
+/// Where menus about the folder open.
+@property (readonly) NSView *pathBar;
+/// Asks Git again, because time has passed.
+- (void)refreshGit;
 
 - (void)go:(NSString *)path;
 - (void)goTo:(MGPlace *)place select:(NSString *)name;

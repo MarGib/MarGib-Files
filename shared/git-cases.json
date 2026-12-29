@@ -1,0 +1,3018 @@
+{
+ "version": [
+  [
+   "git version 2.43.0\n",
+   [
+    2,
+    43
+   ]
+  ],
+  [
+   "git version 2.39.5 (Apple Git-154)",
+   [
+    2,
+    39
+   ]
+  ],
+  [
+   "git version 2.47.1.windows.1\r\n",
+   [
+    2,
+    47
+   ]
+  ],
+  [
+   "git version 3.0.0-rc1",
+   [
+    3,
+    0
+   ]
+  ],
+  [
+   "bash: git: not found",
+   null
+  ],
+  [
+   "",
+   null
+  ]
+ ],
+ "head": [
+  [
+   "ref: refs/heads/main\n",
+   "branch:main"
+  ],
+  [
+   "ref: refs/heads/fix/ą 1\r\n",
+   "branch:fix/ą 1"
+  ],
+  [
+   "ref: refs/heads/.invalid\n",
+   "unknown"
+  ],
+  [
+   "1111111111111111111111111111111111111111\n",
+   "commit:1111111"
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+   "commit:aaaaaaa"
+  ],
+  [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+   "unknown"
+  ],
+  [
+   "ref: refs/remotes/origin/main\n",
+   "unknown"
+  ],
+  [
+   "",
+   "unknown"
+  ]
+ ],
+ "config": [
+  {
+   "what": "as Git writes it",
+   "text": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://github.com/Owner/project.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n",
+   "unusual": [],
+   "branch": "main",
+   "server": "github:Owner/project",
+   "upstream": "origin/main"
+  },
+  {
+   "what": "empty",
+   "text": "",
+   "unusual": [],
+   "branch": "main",
+   "server": "none"
+  },
+  {
+   "what": "comments, spaces, large letters and Windows line ends",
+   "text": "# a\r\n; b\r\n\r\n [Core]\r\n\tBare = FALSE\r\n[Remote \"origin\"]\r\n  URL=git@github.com:Owner/project.git  \r\n",
+   "unusual": [],
+   "branch": "main",
+   "server": "github:Owner/project"
+  },
+  {
+   "what": "the remote of the branch goes first",
+   "text": "[remote \"origin\"]\n\turl = https://github.com/a/b\n[remote \"work\"]\n\turl = https://git.example.org/c/d.git\n[branch \"fix\"]\n\tremote = work\n\tmerge = refs/heads/repair/1\n",
+   "unusual": [],
+   "branch": "fix",
+   "server": "server:git.example.org",
+   "upstream": "work/repair/1"
+  },
+  {
+   "what": "then origin",
+   "text": "[remote \"work\"]\n\turl = https://git.example.org/c/d.git\n[remote \"origin\"]\n\turl = https://github.com/a/b\n",
+   "unusual": [],
+   "branch": "fix",
+   "server": "github:a/b"
+  },
+  {
+   "what": "then the first",
+   "text": "[remote \"one\"]\n\turl = /mnt/disk/one.git\n[remote \"two\"]\n\turl = https://github.com/a/b\n",
+   "unusual": [],
+   "branch": "fix",
+   "server": "folder:/mnt/disk/one.git"
+  },
+  {
+   "what": "names of remotes keep their letters",
+   "text": "[remote \"Origin\"]\n\turl = https://github.com/a/b\n[remote \"x\"]\n\turl = ../x\n[branch \"main\"]\n\tremote = Origin\n",
+   "unusual": [],
+   "branch": "main",
+   "server": "github:a/b"
+  },
+  {
+   "what": "a branch of a remote that is gone",
+   "text": "[branch \"main\"]\n\tremote = old\n\tmerge = refs/heads/main\n",
+   "unusual": [],
+   "branch": "main",
+   "server": "none"
+  },
+  {
+   "what": "other harmless settings",
+   "text": "[user]\n\tname = Zażółć Gęślą\n\temail = a@example.org\n[pull]\n\trebase = true\n[submodule \"lib\"]\n\turl = https://example.org/lib\n\tactive = true\n[lfs]\n\trepositoryformatversion = 0\n[extensions]\n\tworktreeConfig = true\n",
+   "unusual": []
+  },
+  {
+   "what": "bare",
+   "text": "[core]\n\tbare = true\n",
+   "unusual": [],
+   "bare": true
+  },
+  {
+   "what": "folder with files elsewhere: allowed only when it is the folder of the repository itself",
+   "text": "[core]\n\tworktree = ../../../lib\n",
+   "unusual": [],
+   "worktree": "../../../lib"
+  },
+  {
+   "what": "watcher",
+   "text": "[core]\n\tfsmonitor = ./evil.sh\n",
+   "unusual": [
+    "core.fsmonitor = ./evil.sh"
+   ]
+  },
+  {
+   "what": "filter",
+   "text": "[filter \"x\"]\n\tclean = ./evil.sh\n",
+   "unusual": [
+    "filter.x.clean = ./evil.sh"
+   ]
+  },
+  {
+   "what": "comparison",
+   "text": "[diff]\n\texternal = ./evil.sh\n",
+   "unusual": [
+    "diff.external = ./evil.sh"
+   ]
+  },
+  {
+   "what": "folder of hooks",
+   "text": "[core]\n\thooksPath = x\n",
+   "unusual": [
+    "core.hooksPath = x"
+   ]
+  },
+  {
+   "what": "ssh",
+   "text": "[core]\n\tsshCommand = x\n",
+   "unusual": [
+    "core.sshCommand = x"
+   ]
+  },
+  {
+   "what": "signing",
+   "text": "[gpg]\n\tprogram = x\n",
+   "unusual": [
+    "gpg.program = x"
+   ]
+  },
+  {
+   "what": "log in helper",
+   "text": "[credential]\n\thelper = !x\n",
+   "unusual": [
+    "credential.helper = !x"
+   ]
+  },
+  {
+   "what": "another file",
+   "text": "[include]\n\tpath = other\n",
+   "unusual": [
+    "include.path = other"
+   ]
+  },
+  {
+   "what": "another file on a condition",
+   "text": "[includeIf \"gitdir:/\"]\n\tpath = other\n",
+   "unusual": [
+    "includeif.gitdir:/.path = other"
+   ]
+  },
+  {
+   "what": "other name of an address",
+   "text": "[url \"ext::x\"]\n\tinsteadOf = https://\n",
+   "unusual": [
+    "url.ext::x.insteadOf = https://"
+   ]
+  },
+  {
+   "what": "address that runs a program",
+   "text": "[remote \"origin\"]\n\turl = ext::sh -c x\n",
+   "unusual": [
+    "remote.origin.url = ext::sh -c x"
+   ]
+  },
+  {
+   "what": "address that is an option",
+   "text": "[remote \"origin\"]\n\turl = --upload-pack=x\n",
+   "unusual": [
+    "remote.origin.url = --upload-pack=x"
+   ]
+  },
+  {
+   "what": "address for sending",
+   "text": "[remote \"origin\"]\n\turl = https://github.com/a/b\n\tpushurl = ext::x\n",
+   "unusual": [
+    "remote.origin.pushurl = ext::x"
+   ]
+  },
+  {
+   "what": "program on the server",
+   "text": "[remote \"origin\"]\n\turl = https://github.com/a/b\n\tuploadpack = x\n",
+   "unusual": [
+    "remote.origin.uploadpack = x"
+   ]
+  },
+  {
+   "what": "branch with an address in place of a remote",
+   "text": "[branch \"main\"]\n\tremote = ext::x\n",
+   "unusual": [
+    "ext::x"
+   ]
+  },
+  {
+   "what": "line that goes on",
+   "text": "[core]\n\tbare = fal\\\nse\n",
+   "unusual": [
+    "core.bare = fal\\",
+    "core.se"
+   ]
+  },
+  {
+   "what": "setting in the line of the section",
+   "text": "[core] fsmonitor = x\n",
+   "unusual": [
+    "[core] fsmonitor = x"
+   ]
+  },
+  {
+   "what": "old form of a section",
+   "text": "[remote.origin]\n\turl = https://github.com/a/b\n",
+   "unusual": [
+    "[remote.origin]",
+    "url = https://github.com/a/b"
+   ]
+  },
+  {
+   "what": "section with a character after a slash",
+   "text": "[remote \"a\\\"b\"]\n\turl = https://github.com/a/b\n",
+   "unusual": [
+    "[remote \"a\\\"b\"]",
+    "url = https://github.com/a/b"
+   ]
+  },
+  {
+   "what": "no value",
+   "text": "[core]\n\tbare\n",
+   "unusual": [
+    "core.bare"
+   ]
+  },
+  {
+   "what": "text in quotes",
+   "text": "[user]\n\tname = \"A # B\"\n",
+   "unusual": [
+    "user.name = \"A # B\""
+   ]
+  },
+  {
+   "what": "comment after a value",
+   "text": "[core]\n\tbare = false # x\n",
+   "unusual": [
+    "core.bare = false # x"
+   ]
+  },
+  {
+   "what": "before any section",
+   "text": "bare = false\n",
+   "unusual": [
+    "bare = false"
+   ]
+  },
+  {
+   "what": "control character",
+   "text": "[core]\n\tbare = false\u000b\n",
+   "unusual": [
+    "bare = false\\u{b}"
+   ]
+  },
+  {
+   "what": "unknown setting",
+   "text": "[core]\n\tpager = less\n",
+   "unusual": [
+    "core.pager = less"
+   ]
+  }
+ ],
+ "address": [
+  {
+   "url": "https://github.com/Owner/project.git",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "https://user:secret@github.com/Owner/project",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "https://token@GitHub.com/Owner/project/",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "git@github.com:Owner/project.git",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "ssh://git@github.com:22/Owner/project.git",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "ssh://git@ssh.github.com:443/Owner/project.git",
+   "shown": "github:Owner/project",
+   "page": "https://github.com/Owner/project"
+  },
+  {
+   "url": "https://github.com.example.org/Owner/project",
+   "shown": "server:github.com.example.org",
+   "page": "https://github.com.example.org/Owner/project"
+  },
+  {
+   "url": "https://example.org/github.com/project",
+   "shown": "server:example.org",
+   "page": "https://example.org/github.com/project"
+  },
+  {
+   "url": "https://me:secret@git.example.org:8443/a/b/c.git",
+   "shown": "server:git.example.org",
+   "page": "https://git.example.org:8443/a/b/c"
+  },
+  {
+   "url": "git@git.example.org:a/b.git",
+   "shown": "server:git.example.org",
+   "page": null
+  },
+  {
+   "url": "http://git.example.org/a",
+   "shown": "server:git.example.org",
+   "page": null
+  },
+  {
+   "url": "ssh://git@[2001:db8::1]:22/a",
+   "shown": "server:[2001:db8::1]",
+   "page": null
+  },
+  {
+   "url": "/mnt/disk/project.git",
+   "shown": "folder:/mnt/disk/project.git",
+   "page": null
+  },
+  {
+   "url": "../project",
+   "shown": "folder:../project",
+   "page": null
+  },
+  {
+   "url": "./a:b",
+   "shown": "folder:./a:b",
+   "page": null
+  },
+  {
+   "url": "file:///mnt/disk/x",
+   "shown": "folder:/mnt/disk/x",
+   "page": null
+  }
+ ],
+ "plain_address": [
+  [
+   "https://github.com/a/b",
+   true
+  ],
+  [
+   "git@github.com:a/b",
+   true
+  ],
+  [
+   "ssh://git@host/a",
+   true
+  ],
+  [
+   "git://host/a",
+   true
+  ],
+  [
+   "/a b/c",
+   true
+  ],
+  [
+   "../x",
+   true
+  ],
+  [
+   "ext::sh -c x",
+   false
+  ],
+  [
+   "foo::https://x",
+   false
+  ],
+  [
+   "--upload-pack=x",
+   false
+  ],
+  [
+   "-x",
+   false
+  ],
+  [
+   "ftp://host/a",
+   false
+  ],
+  [
+   "custom://x",
+   false
+  ],
+  [
+   "",
+   false
+  ],
+  [
+   "https://a\nb",
+   false
+  ]
+ ],
+ "cleaned": [
+  [
+   "fatal: unable to access 'https://user:secret@github.com/a/b/': error",
+   "fatal: unable to access 'https://github.com/a/b/': error"
+  ],
+  [
+   "https://token@h/x and https://h2/y@z",
+   "https://h/x and https://h2/y@z"
+  ],
+  [
+   "https://a:p@ss@h/x",
+   "https://h/x"
+  ],
+  [
+   "git@github.com: Permission denied",
+   "git@github.com: Permission denied"
+  ]
+ ],
+ "link": [
+  {
+   "url": "https://github.com/a/b",
+   "version": "1111111111111111111111111111111111111111",
+   "path": "docs/zażółć 1#2?.md",
+   "folder": false,
+   "link": "https://github.com/a/b/blob/1111111111111111111111111111111111111111/docs/za%C5%BC%C3%B3%C5%82%C4%87%201%232%3F.md"
+  },
+  {
+   "url": "https://github.com/a/b",
+   "version": "fix/1",
+   "path": "src",
+   "folder": true,
+   "link": "https://github.com/a/b/tree/fix/1/src"
+  },
+  {
+   "url": "https://github.com/a/b",
+   "version": "main",
+   "path": "",
+   "folder": true,
+   "link": "https://github.com/a/b/tree/main"
+  },
+  {
+   "url": "https://github.com/a/b",
+   "version": "main",
+   "path": "100%.txt",
+   "folder": false,
+   "link": "https://github.com/a/b/blob/main/100%25.txt"
+  },
+  {
+   "url": "https://git.example.org/a/b",
+   "version": "main",
+   "path": "x",
+   "folder": false,
+   "link": null
+  }
+ ],
+ "status": [
+  {
+   "what": "no changes",
+   "output": "# branch.oid 1111111111111111111111111111111111111111\u0000# branch.head main\u0000# branch.upstream origin/main\u0000# branch.ab +2 -3\u0000",
+   "branch": "main",
+   "commit": "1111111111111111111111111111111111111111",
+   "upstream": "origin/main",
+   "ahead": 2,
+   "behind": 3,
+   "changes": []
+  },
+  {
+   "what": "before the first commit",
+   "output": "# branch.oid (initial)\u0000# branch.head main\u0000",
+   "branch": "main",
+   "changes": []
+  },
+  {
+   "what": "without a branch",
+   "output": "# branch.oid 1111111111111111111111111111111111111111\u0000# branch.head (detached)\u0000",
+   "commit": "1111111111111111111111111111111111111111",
+   "changes": []
+  },
+  {
+   "what": "branch gone from the server: no numbers",
+   "output": "# branch.oid 1111111111111111111111111111111111111111\u0000# branch.head x\u0000# branch.upstream origin/x\u0000",
+   "branch": "x",
+   "commit": "1111111111111111111111111111111111111111",
+   "upstream": "origin/x",
+   "changes": []
+  },
+  {
+   "what": "every kind",
+   "output": "# branch.head main\u00001 .M N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/plan.md\u00001 M. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/a b.txt\u00001 MM N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/oba.txt\u00001 A. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/dodany\u00001 .A N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/zapowiedziany\u00001 .D N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/brak\u00001 D. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 old/brak2\u00001 .T N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 docs/link\u00002 R. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 R100 docs/nowa nazwa\u0000stare/stara nazwa\u00002 C. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 C90 docs/kopia\u0000docs/plan.md\u0000u UU N... 100644 100644 100644 100644 1111111111111111111111111111111111111111 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 src/spór.c\u00001 .M SC.. 160000 160000 160000 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 lib\u0000? nowy.txt\u0000? nowy folder/\u0000! pominięty\u0000X nieznany\u0000",
+   "branch": "main",
+   "changes": [
+    {
+     "path": "docs/plan.md",
+     "sign": "M"
+    },
+    {
+     "path": "docs/a b.txt",
+     "sign": "M"
+    },
+    {
+     "path": "docs/oba.txt",
+     "sign": "M",
+     "partly": true
+    },
+    {
+     "path": "docs/dodany",
+     "sign": "N"
+    },
+    {
+     "path": "docs/zapowiedziany",
+     "sign": "N"
+    },
+    {
+     "path": "docs/brak",
+     "sign": "D"
+    },
+    {
+     "path": "old/brak2",
+     "sign": "D"
+    },
+    {
+     "path": "docs/link",
+     "sign": "M"
+    },
+    {
+     "path": "docs/nowa nazwa",
+     "sign": "R",
+     "from": "stare/stara nazwa"
+    },
+    {
+     "path": "docs/kopia",
+     "sign": "N"
+    },
+    {
+     "path": "src/spór.c",
+     "sign": "!"
+    },
+    {
+     "path": "lib",
+     "sign": "M",
+     "folder": true
+    },
+    {
+     "path": "nowy.txt",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": "nowy folder",
+     "sign": "N",
+     "untracked": true,
+     "folder": true
+    }
+   ],
+   "signs": {
+    "": {
+     "docs": "•",
+     "old": "•",
+     "stare": "•",
+     "src": "!",
+     "lib": "M",
+     "nowy.txt": "N",
+     "nowy folder": "N",
+     "inny": null
+    },
+    "docs": {
+     "plan.md": "M",
+     "dodany": "N",
+     "brak": null,
+     "nowa nazwa": "R",
+     "stara nazwa": null
+    },
+    "stare": {
+     "stara nazwa": null
+    },
+    "src": {
+     "spór.c": "!"
+    },
+    "nowy folder": {
+     "cokolwiek": "N"
+    },
+    "nowy folder/głębiej": {
+     "cokolwiek": "N"
+    }
+   }
+  },
+  {
+   "what": "names that look like something else",
+   "output": "? -x\u0000? a*\u0000? \"q\"\u0000? nowy\nwiersz\u0000? :(glob)x\u0000?  spacja\u0000",
+   "changes": [
+    {
+     "path": "-x",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": "a*",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": "\"q\"",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": "nowy\nwiersz",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": ":(glob)x",
+     "sign": "N",
+     "untracked": true
+    },
+    {
+     "path": " spacja",
+     "sign": "N",
+     "untracked": true
+    }
+   ]
+  },
+  {
+   "what": "the more important sign wins",
+   "output": "1 D. N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 plik\u0000? plik\u0000",
+   "changes": [
+    {
+     "path": "plik",
+     "sign": "D"
+    },
+    {
+     "path": "plik",
+     "sign": "N",
+     "untracked": true
+    }
+   ],
+   "signs": {
+    "": {
+     "plik": "N"
+    }
+   }
+  },
+  {
+   "what": "folders with a similar name are apart",
+   "output": "1 .M N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 doc-old/a\u00001 .M N... 100644 100644 100644 1111111111111111111111111111111111111111 2222222222222222222222222222222222222222 doc/b\u0000",
+   "changes": [
+    {
+     "path": "doc-old/a",
+     "sign": "M"
+    },
+    {
+     "path": "doc/b",
+     "sign": "M"
+    }
+   ],
+   "signs": {
+    "doc": {
+     "a": null,
+     "b": "M"
+    }
+   }
+  }
+ ],
+ "push": [
+  [
+   "To /x\n*\tHEAD:refs/heads/main\t[new branch]\nDone\n",
+   "sent"
+  ],
+  [
+   "To /x\n \tHEAD:refs/heads/main\t1111111..2222222\nDone\n",
+   "sent"
+  ],
+  [
+   "To /x\n=\tHEAD:refs/heads/main\t[up to date]\nDone\n",
+   "nothing"
+  ],
+  [
+   "To /x\n!\tHEAD:refs/heads/main\t[rejected] (fetch first)\nDone\n",
+   "behind"
+  ],
+  [
+   "To /x\n!\tHEAD:refs/heads/main\t[rejected] (non-fast-forward)\nDone\n",
+   "behind"
+  ],
+  [
+   "To /x\n!\tHEAD:refs/heads/main\t[remote rejected] (pre-receive hook declined)\nDone\n",
+   "refused"
+  ],
+  [
+   "To /x\n!\tHEAD:refs/heads/main\t[remote rejected] (protected branch hook declined)\nDone\n",
+   "refused"
+  ],
+  [
+   "",
+   null
+  ]
+ ],
+ "error": [
+  [
+   "fatal: detected dubious ownership in repository at '/x'",
+   "not owner"
+  ],
+  [
+   "fatal: Unable to create '/x/.git/index.lock': File exists.\n\nAnother git process seems to be running",
+   "busy"
+  ],
+  [
+   "remote: Support for password authentication was removed\nfatal: Authentication failed for 'https://github.com/a/b/'",
+   "login"
+  ],
+  [
+   "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+   "login"
+  ],
+  [
+   "git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.",
+   "login"
+  ],
+  [
+   "remote: Repository not found.\nfatal: repository 'https://github.com/a/b/' not found",
+   "login"
+  ],
+  [
+   "fatal: unable to access 'https://github.com/a/b/': The requested URL returned error: 403",
+   "login"
+  ],
+  [
+   "Host key verification failed.\nfatal: Could not read from remote repository.",
+   "server key"
+  ],
+  [
+   "fatal: unable to access 'https://github.com/a/b/': Could not resolve host: github.com",
+   "unreachable"
+  ],
+  [
+   "ssh: connect to host x port 22: Connection refused",
+   "unreachable"
+  ],
+  [
+   "fatal: Not possible to fast-forward, aborting.",
+   "both sides"
+  ],
+  [
+   "Author identity unknown\n\n*** Please tell me who you are.",
+   "no author"
+  ],
+  [
+   "fatal: 'x' does not appear to be a git repository",
+   "no server"
+  ],
+  [
+   "something else",
+   "unknown"
+  ]
+ ],
+ "endangered": [
+  [
+   "error: Your local changes to the following files would be overwritten by checkout:\n\tdocs/a b.txt\n\tx\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+   [
+    "docs/a b.txt",
+    "x"
+   ]
+  ],
+  [
+   "error: The following untracked working tree files would be overwritten by merge:\n\tnowy\nPlease move or remove them before you merge.\n",
+   [
+    "nowy"
+   ]
+  ],
+  [
+   "hint:\n\tsomething\n",
+   []
+  ]
+ ],
+ "progress": [
+  [
+   "Receiving objects:  45% (45/100), 1.20 MiB | 3.00 MiB/s",
+   "receiving",
+   45
+  ],
+  [
+   "Writing objects: 100% (3/3), 280 bytes | 280.00 KiB/s, done.",
+   "sending",
+   100
+  ],
+  [
+   "remote: Compressing objects:  33% (1/3)",
+   "preparing",
+   33
+  ],
+  [
+   "Resolving deltas:   0% (0/12)",
+   "finishing",
+   0
+  ],
+  [
+   "remote: Enumerating objects: 5, done.",
+   null,
+   null
+  ],
+  [
+   "From https://github.com/a/b",
+   null,
+   null
+  ]
+ ],
+ "diff": [
+  {
+   "what": "two parts",
+   "output": "diff --git a/a b/a\nindex 1..2 100644\n--- a/a\n+++ b/a\n@@ -1,3 +1,3 @@ heading\n one\n-two\n+TWO\n three\n@@ -10 +10,2 @@\n--- not a header\n+++ neither\n+\n\\ No newline at end of file\n",
+   "binary": false,
+   "lines": [
+    [
+     "same",
+     1,
+     1,
+     "one"
+    ],
+    [
+     "removed",
+     2,
+     null,
+     "two"
+    ],
+    [
+     "added",
+     null,
+     2,
+     "TWO"
+    ],
+    [
+     "same",
+     3,
+     3,
+     "three"
+    ],
+    [
+     "gap",
+     null,
+     null,
+     ""
+    ],
+    [
+     "removed",
+     10,
+     null,
+     "-- not a header"
+    ],
+    [
+     "added",
+     null,
+     10,
+     "++ neither"
+    ],
+    [
+     "added",
+     null,
+     11,
+     ""
+    ]
+   ]
+  },
+  {
+   "what": "binary",
+   "output": "diff --git a/a.png b/a.png\nindex 1..2 100644\nBinary files a/a.png and b/a.png differ\n",
+   "binary": true,
+   "lines": []
+  },
+  {
+   "what": "only rights",
+   "output": "diff --git a/x b/x\nold mode 100644\nnew mode 100755\n",
+   "binary": false,
+   "lines": []
+  },
+  {
+   "what": "nothing",
+   "output": "",
+   "binary": false,
+   "lines": []
+  }
+ ],
+ "log": [
+  {
+   "output": "1111111111111111111111111111111111111111\u001f2222222222222222222222222222222222222222 3333333333333333333333333333333333333333\u001fŻaneta\u001fz@example.org\u001f1700000000\u001fOpis z\u001fznakiem\u00002222222222222222222222222222222222222222\u001f\u001fA\u001f\u001f0\u001f\u0000",
+   "commits": [
+    {
+     "id": "1111111111111111111111111111111111111111",
+     "parents": [
+      "2222222222222222222222222222222222222222",
+      "3333333333333333333333333333333333333333"
+     ],
+     "author": "Żaneta",
+     "email": "z@example.org",
+     "time": 1700000000,
+     "subject": "Opis z\u001fznakiem"
+    },
+    {
+     "id": "2222222222222222222222222222222222222222",
+     "parents": [],
+     "author": "A",
+     "email": "",
+     "time": 0,
+     "subject": ""
+    }
+   ]
+  },
+  {
+   "output": "",
+   "commits": []
+  }
+ ],
+ "files": [
+  {
+   "output": "M\u0000a b\u0000A\u0000nowy\u0000D\u0000brak\u0000R096\u0000stary\u0000świeży\u0000T\u0000link\u0000",
+   "changes": [
+    {
+     "path": "a b",
+     "sign": "M"
+    },
+    {
+     "path": "nowy",
+     "sign": "N"
+    },
+    {
+     "path": "brak",
+     "sign": "D"
+    },
+    {
+     "path": "świeży",
+     "sign": "R",
+     "from": "stary"
+    },
+    {
+     "path": "link",
+     "sign": "M"
+    }
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "remotes": [
+    "origin",
+    "team/a"
+   ],
+   "output": "refs/heads/fix/1\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000refs/remotes/origin/fix/1\u0000gone\u0000Ola Nowak\u0000<ola@example.org>\u000040\u0000Opis\nrefs/heads/main\u00001111111111111111111111111111111111111111\u0000\u0000*\u0000refs/remotes/origin/main\u0000ahead 2, behind 3\u0000Jan Nowak\u0000<jan@example.org>\u000030\u0000Opis\nrefs/remotes/origin/HEAD\u00001111111111111111111111111111111111111111\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000030\u0000Opis\nrefs/remotes/origin/main\u00001111111111111111111111111111111111111111\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000030\u0000Opis\nrefs/tags/v2\u00003333333333333333333333333333333333333333\u00001111111111111111111111111111111111111111\u0000 \u0000\u0000\u0000\u0000\u000025\u0000Wydanie 2\nrefs/remotes/origin/stara-nazwa\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000022\u0000Opis\nrefs/heads/nowa-nazwa\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000refs/remotes/origin/stara-nazwa\u0000\u0000Ola Nowak\u0000<OLA@example.org>\u000020\u0000Opis\nrefs/heads/moja\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000010\u0000Opis\nrefs/remotes/team/a/x/y\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<inna@example.org>\u00005\u0000Opis\nrefs/tags/v1\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u00001\u0000Opis\n",
+   "here": [
+    {
+     "name": "main",
+     "remote": null,
+     "current": true,
+     "upstream": "origin/main",
+     "gone": false,
+     "ahead": 2,
+     "behind": 3,
+     "id": "1111111111111111111111111111111111111111",
+     "author": "Jan Nowak",
+     "email": "jan@example.org",
+     "time": 30,
+     "subject": "Opis"
+    },
+    {
+     "name": "fix/1",
+     "remote": null,
+     "current": false,
+     "upstream": "origin/fix/1",
+     "gone": true,
+     "ahead": 0,
+     "behind": 0,
+     "id": "2222222222222222222222222222222222222222",
+     "author": "Ola Nowak",
+     "email": "ola@example.org",
+     "time": 40,
+     "subject": "Opis"
+    },
+    {
+     "name": "nowa-nazwa",
+     "remote": null,
+     "current": false,
+     "upstream": "origin/stara-nazwa",
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "id": "2222222222222222222222222222222222222222",
+     "author": "Ola Nowak",
+     "email": "OLA@example.org",
+     "time": 20,
+     "subject": "Opis"
+    },
+    {
+     "name": "moja",
+     "remote": null,
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "id": "2222222222222222222222222222222222222222",
+     "author": "Ola Nowak",
+     "email": "ola@example.org",
+     "time": 10,
+     "subject": "Opis"
+    }
+   ],
+   "server": [
+    {
+     "name": "x/y",
+     "remote": "team/a",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "id": "3333333333333333333333333333333333333333",
+     "author": "Ola Nowak",
+     "email": "inna@example.org",
+     "time": 5,
+     "subject": "Opis"
+    }
+   ],
+   "tags": [
+    {
+     "name": "v2",
+     "id": "1111111111111111111111111111111111111111",
+     "time": 25
+    },
+    {
+     "name": "v1",
+     "id": "2222222222222222222222222222222222222222",
+     "time": 1
+    }
+   ],
+   "people": [
+    [
+     "Ola Nowak",
+     "ola@example.org",
+     3
+    ],
+    [
+     "Jan Nowak",
+     "jan@example.org",
+     1
+    ],
+    [
+     "Ola Nowak",
+     "inna@example.org",
+     1
+    ]
+   ]
+  }
+ ],
+ "secret": [
+  [
+   ".env",
+   true
+  ],
+  [
+   ".env.local",
+   true
+  ],
+  [
+   "Server.PEM",
+   true
+  ],
+  [
+   "a.key",
+   true
+  ],
+  [
+   "a.p12",
+   true
+  ],
+  [
+   "a.pfx",
+   true
+  ],
+  [
+   "id_rsa",
+   true
+  ],
+  [
+   "id_ed25519.pub",
+   true
+  ],
+  [
+   "env.txt",
+   false
+  ],
+  [
+   "key.txt",
+   false
+  ],
+  [
+   "monkey",
+   false
+  ],
+  [
+   "pem",
+   false
+  ]
+ ],
+ "counts": [
+  {
+   "output": "4\t2\tindex.html\u0000-\t-\tzdjęcie.jpg\u00001\t0\t\u0000stary\u0000świeży\u00000\t0\ta\tb\u0000",
+   "counts": {
+    "index.html": [
+     4,
+     2
+    ],
+    "zdjęcie.jpg": null,
+    "świeży": [
+     1,
+     0
+    ],
+    "a\tb": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "initials": [
+  [
+   "Alex Nowak",
+   "AN"
+  ],
+  [
+   "  żaneta  de la Cruz ",
+   "ŻD"
+  ],
+  [
+   "Ola",
+   "O"
+  ],
+  [
+   "(bot) x",
+   "BX"
+  ],
+  [
+   "",
+   ""
+  ]
+ ],
+ "person_color": [
+  [
+   "alex@example.org",
+   4
+  ],
+  [
+   "ALEX@example.org",
+   4
+  ],
+  [
+   "",
+   0
+  ]
+ ],
+ "branch_search": [
+  [
+   "poprawki/Żółty-motyw",
+   "zolty popr",
+   true
+  ],
+  [
+   "poprawki/Żółty-motyw",
+   "motyw żół",
+   true
+  ],
+  [
+   "main",
+   "mian",
+   false
+  ],
+  [
+   "main",
+   "",
+   true
+  ],
+  [
+   "fix/Żółw-2",
+   "zolw FIX",
+   true
+  ],
+  [
+   "feature/login",
+   "log fea",
+   true
+  ],
+  [
+   "x",
+   "",
+   true
+  ],
+  [
+   "x",
+   "  ",
+   true
+  ]
+ ],
+ "next_step": [
+  {
+   "what": "konflikt przed wszystkim",
+   "conflicts": 1,
+   "changes": 3,
+   "ahead": 2,
+   "behind": 1,
+   "unfinished": true,
+   "server": true,
+   "next": "solve"
+  },
+  {
+   "what": "niedokończona operacja",
+   "conflicts": 0,
+   "changes": 3,
+   "ahead": 2,
+   "behind": 1,
+   "unfinished": true,
+   "server": true,
+   "next": "finish"
+  },
+  {
+   "what": "nowsze zmiany na serwerze",
+   "conflicts": 0,
+   "changes": 3,
+   "ahead": 2,
+   "behind": 1,
+   "unfinished": false,
+   "server": true,
+   "next": "pull 1"
+  },
+  {
+   "what": "zmienione pliki",
+   "conflicts": 0,
+   "changes": 3,
+   "ahead": 2,
+   "behind": 0,
+   "unfinished": false,
+   "server": true,
+   "next": "commit 3"
+  },
+  {
+   "what": "niewysłane zatwierdzenia",
+   "conflicts": 0,
+   "changes": 0,
+   "ahead": 2,
+   "behind": 0,
+   "unfinished": false,
+   "server": true,
+   "next": "push 2"
+  },
+  {
+   "what": "gałąź bez serwera",
+   "conflicts": 0,
+   "changes": 0,
+   "ahead": null,
+   "behind": null,
+   "unfinished": false,
+   "server": true,
+   "next": "push branch"
+  },
+  {
+   "what": "zmienione pliki na gałęzi bez serwera",
+   "conflicts": 0,
+   "changes": 1,
+   "ahead": null,
+   "behind": null,
+   "unfinished": false,
+   "server": true,
+   "next": "commit 1"
+  },
+  {
+   "what": "wszystko wysłane",
+   "conflicts": 0,
+   "changes": 0,
+   "ahead": 0,
+   "behind": 0,
+   "unfinished": false,
+   "server": true,
+   "next": null
+  },
+  {
+   "what": "repozytorium bez serwera",
+   "conflicts": 0,
+   "changes": 0,
+   "ahead": null,
+   "behind": null,
+   "unfinished": false,
+   "server": false,
+   "next": null
+  }
+ ],
+ "lanes": [
+  {
+   "what": "jedno zatwierdzenie",
+   "head": "a",
+   "commits": [
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "prosta historia",
+   "head": "c",
+   "commits": [
+    [
+     "c",
+     [
+      "b"
+     ]
+    ],
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "gałąź i połączenie",
+   "head": "m",
+   "commits": [
+    [
+     "m",
+     [
+      "b",
+      "c"
+     ]
+    ],
+    [
+     "c",
+     [
+      "a"
+     ]
+    ],
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "bieżąca gałąź niżej niż inna",
+   "head": "b",
+   "commits": [
+    [
+     "c",
+     [
+      "a"
+     ]
+    ],
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 1,
+     "above": [],
+     "below": [
+      [
+       0,
+       1
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       1,
+       0
+      ]
+     ],
+     "past": [
+      [
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "bieżąca gałąź zaczyna się w środku linii",
+   "head": "b",
+   "commits": [
+    [
+     "c",
+     [
+      "b"
+     ]
+    ],
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 1,
+     "above": [],
+     "below": [
+      [
+       0,
+       1
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       1
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "połączenie trzech gałęzi",
+   "head": "m",
+   "commits": [
+    [
+     "m",
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    [
+     "c",
+     [
+      "x"
+     ]
+    ],
+    [
+     "b",
+     [
+      "x"
+     ]
+    ],
+    [
+     "a",
+     [
+      "x"
+     ]
+    ],
+    [
+     "x",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 2,
+     "color": 3,
+     "above": [
+      [
+       2,
+       3
+      ]
+     ],
+     "below": [
+      [
+       2,
+       3
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "dwa niezależne początki",
+   "head": "b",
+   "commits": [
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "d",
+     [
+      "c"
+     ]
+    ],
+    [
+     "c",
+     []
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "dwie gałęzie z tego samego miejsca łączą się po kolei",
+   "head": "m2",
+   "commits": [
+    [
+     "m2",
+     [
+      "m1",
+      "d"
+     ]
+    ],
+    [
+     "d",
+     [
+      "a"
+     ]
+    ],
+    [
+     "m1",
+     [
+      "c",
+      "b"
+     ]
+    ],
+    [
+     "c",
+     [
+      "a"
+     ]
+    ],
+    [
+     "b",
+     [
+      "a"
+     ]
+    ],
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "past": [
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": [
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ]
+    },
+    {
+     "lane": 2,
+     "color": 3,
+     "above": [
+      [
+       2,
+       3
+      ]
+     ],
+     "below": [
+      [
+       2,
+       3
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       2,
+       3
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "linia do tego samego poprzednika nie powstaje dwa razy",
+   "head": "t",
+   "commits": [
+    [
+     "t",
+     [
+      "m"
+     ]
+    ],
+    [
+     "f",
+     [
+      "g",
+      "m"
+     ]
+    ],
+    [
+     "g",
+     [
+      "m"
+     ]
+    ],
+    [
+     "m",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [],
+     "below": [
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  },
+  {
+   "what": "wolne miejsce jest zajmowane ponownie",
+   "head": "e",
+   "commits": [
+    [
+     "e",
+     [
+      "d"
+     ]
+    ],
+    [
+     "x",
+     [
+      "d"
+     ]
+    ],
+    [
+     "d",
+     [
+      "c"
+     ]
+    ],
+    [
+     "y",
+     [
+      "c"
+     ]
+    ],
+    [
+     "c",
+     []
+    ]
+   ],
+   "rows": [
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [
+      [
+       0,
+       0
+      ]
+     ],
+     "past": []
+    },
+    {
+     "lane": 1,
+     "color": 2,
+     "above": [],
+     "below": [
+      [
+       1,
+       2
+      ]
+     ],
+     "past": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "lane": 0,
+     "color": 0,
+     "above": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "below": [],
+     "past": []
+    }
+   ]
+  }
+ ],
+ "references": [
+  {
+   "remotes": [
+    "origin",
+    "team/a"
+   ],
+   "output": "refs/heads/main\u00001111111111111111111111111111111111111111\u0000\u0000*\u0000refs/remotes/origin/main\u0000ahead 2, behind 1\u0000Alex Nowak\u0000<alex@example.org>\u000030\u0000Opis\nrefs/remotes/origin/HEAD\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Alex Nowak\u0000<alex@example.org>\u000029\u0000Opis\nrefs/remotes/origin/main\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Zażółć\u0000<ola@example.org>\u000029\u0000Opis\nrefs/remotes/origin/inna\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000\u0000\u0000Ola Zażółć\u0000<ola@example.org>\u000028\u0000Dwa  słowa: a|b\nrefs/tags/v1.0\u00004444444444444444444444444444444444444444\u00003333333333333333333333333333333333333333\u0000 \u0000\u0000\u0000\u0000\u000027\u0000Wydanie\nrefs/heads/moja\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000refs/remotes/origin/inna\u0000\u0000Ola Zażółć\u0000<OLA@example.org>\u000026\u0000Opis\nrefs/heads/fix/1\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000refs/remotes/origin/fix/1\u0000gone\u0000Alex Nowak\u0000<alex@example.org>\u000020\u0000Opis\nrefs/remotes/team/a/x/y\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000\u0000\u0000Alex Nowak\u0000<other@example.org>\u00005\u0000Opis\nrefs/tags/lekka\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000\u0000\u0000Alex Nowak\u0000<alex@example.org>\u00004\u0000\n",
+   "branches": [
+    {
+     "kind": "here",
+     "name": "main",
+     "remote": null,
+     "commit": "1111111111111111111111111111111111111111",
+     "current": true,
+     "upstream": "origin/main",
+     "gone": false,
+     "ahead": 2,
+     "behind": 1,
+     "author": "Alex Nowak",
+     "mail": "alex@example.org",
+     "time": 30,
+     "subject": "Opis"
+    },
+    {
+     "kind": "server",
+     "name": "main",
+     "remote": "origin",
+     "commit": "2222222222222222222222222222222222222222",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Ola Zażółć",
+     "mail": "ola@example.org",
+     "time": 29,
+     "subject": "Opis"
+    },
+    {
+     "kind": "server",
+     "name": "inna",
+     "remote": "origin",
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Ola Zażółć",
+     "mail": "ola@example.org",
+     "time": 28,
+     "subject": "Dwa  słowa: a|b"
+    },
+    {
+     "kind": "tag",
+     "name": "v1.0",
+     "remote": null,
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "",
+     "mail": "",
+     "time": 27,
+     "subject": "Wydanie"
+    },
+    {
+     "kind": "here",
+     "name": "moja",
+     "remote": null,
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": "origin/inna",
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Ola Zażółć",
+     "mail": "OLA@example.org",
+     "time": 26,
+     "subject": "Opis"
+    },
+    {
+     "kind": "here",
+     "name": "fix/1",
+     "remote": null,
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": "origin/fix/1",
+     "gone": true,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Alex Nowak",
+     "mail": "alex@example.org",
+     "time": 20,
+     "subject": "Opis"
+    },
+    {
+     "kind": "server",
+     "name": "x/y",
+     "remote": "team/a",
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Alex Nowak",
+     "mail": "other@example.org",
+     "time": 5,
+     "subject": "Opis"
+    },
+    {
+     "kind": "tag",
+     "name": "lekka",
+     "remote": null,
+     "commit": "3333333333333333333333333333333333333333",
+     "current": false,
+     "upstream": null,
+     "gone": false,
+     "ahead": 0,
+     "behind": 0,
+     "author": "Alex Nowak",
+     "mail": "alex@example.org",
+     "time": 4,
+     "subject": ""
+    }
+   ],
+   "listed": [
+    "main",
+    "v1.0",
+    "moja",
+    "fix/1",
+    "team/a/x/y",
+    "lekka"
+   ],
+   "people": [
+    [
+     "Alex Nowak",
+     "alex@example.org",
+     2
+    ],
+    [
+     "Alex Nowak",
+     "other@example.org",
+     1
+    ],
+    [
+     "Ola Zażółć",
+     "OLA@example.org",
+     1
+    ]
+   ]
+  }
+ ],
+ "graph": [
+  {
+   "what": "no commits",
+   "commits": [],
+   "rows": []
+  },
+  {
+   "what": "one commit",
+   "commits": [
+    [
+     "a",
+     []
+    ]
+   ],
+   "rows": [
+    "0"
+   ]
+  },
+  {
+   "what": "a straight line",
+   "commits": [
+    [
+     "a",
+     [
+      "b"
+     ]
+    ],
+    [
+     "b",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "0 i0"
+   ]
+  },
+  {
+   "what": "two beginnings, one after the other",
+   "commits": [
+    [
+     "a",
+     [
+      "b"
+     ]
+    ],
+    [
+     "b",
+     []
+    ],
+    [
+     "c",
+     [
+      "d"
+     ]
+    ],
+    [
+     "d",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "0 i0",
+    "0 o0",
+    "0 i0"
+   ]
+  },
+  {
+   "what": "two beginnings next to each other",
+   "commits": [
+    [
+     "a",
+     [
+      "c"
+     ]
+    ],
+    [
+     "b",
+     [
+      "d"
+     ]
+    ],
+    [
+     "c",
+     []
+    ],
+    [
+     "d",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "1 p0 o1",
+    "0 i0 p1",
+    "1 i1"
+   ]
+  },
+  {
+   "what": "a merge",
+   "commits": [
+    [
+     "m",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "b",
+     [
+      "c"
+     ]
+    ],
+    [
+     "a",
+     [
+      "c"
+     ]
+    ],
+    [
+     "c",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0 o1",
+    "1 p0 i1 o1",
+    "0 i0 p1 o0",
+    "0 i0 i1"
+   ]
+  },
+  {
+   "what": "a merge of three",
+   "commits": [
+    [
+     "m",
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    [
+     "c",
+     [
+      "d"
+     ]
+    ],
+    [
+     "b",
+     [
+      "d"
+     ]
+    ],
+    [
+     "a",
+     [
+      "d"
+     ]
+    ],
+    [
+     "d",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0 o1 o2",
+    "2 p0 p1 i2 o2",
+    "1 p0 i1 p2 o1",
+    "0 i0 p1 p2 o0",
+    "0 i0 i1 i2"
+   ]
+  },
+  {
+   "what": "another lane waits for the second one already",
+   "commits": [
+    [
+     "x",
+     [
+      "b"
+     ]
+    ],
+    [
+     "m",
+     [
+      "a",
+      "b"
+     ]
+    ],
+    [
+     "a",
+     [
+      "b"
+     ]
+    ],
+    [
+     "b",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "1 p0 o1 o0",
+    "1 p0 i1 o1",
+    "0 i0 i1"
+   ]
+  },
+  {
+   "what": "a free lane is used again",
+   "commits": [
+    [
+     "x",
+     [
+      "z"
+     ]
+    ],
+    [
+     "a",
+     []
+    ],
+    [
+     "b",
+     [
+      "z"
+     ]
+    ],
+    [
+     "z",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "1 p0",
+    "1 p0 o1",
+    "0 i0 i1"
+   ]
+  },
+  {
+   "what": "30 branches at once",
+   "commits": [
+    [
+     "t0",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t1",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t2",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t3",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t4",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t5",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t6",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t7",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t8",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t9",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t10",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t11",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t12",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t13",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t14",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t15",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t16",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t17",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t18",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t19",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t20",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t21",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t22",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t23",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t24",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t25",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t26",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t27",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t28",
+     [
+      "z"
+     ]
+    ],
+    [
+     "t29",
+     [
+      "z"
+     ]
+    ],
+    [
+     "z",
+     []
+    ]
+   ],
+   "rows": [
+    "0 o0",
+    "1 p0 o1",
+    "2 p0 p1 o2",
+    "3 p0 p1 p2 o3",
+    "4 p0 p1 p2 p3 o4",
+    "5 p0 p1 p2 p3 p4 o5",
+    "6 p0 p1 p2 p3 p4 p5 o6",
+    "7 p0 p1 p2 p3 p4 p5 p6 o7",
+    "8 p0 p1 p2 p3 p4 p5 p6 p7 o8",
+    "9 p0 p1 p2 p3 p4 p5 p6 p7 p8 o9",
+    "10 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 o10",
+    "11 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 o11",
+    "12 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "13 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "14 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "15 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "16 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "17 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "18 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "19 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "20 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "21 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "22 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "23 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "24 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "25 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "26 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "27 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "28 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "29 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 …",
+    "0 i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 …"
+   ]
+  }
+ ],
+ "words": [
+  {
+   "before": "return a + b;",
+   "after": "return a - b;",
+   "removed": [
+    "+"
+   ],
+   "added": [
+    "-"
+   ]
+  },
+  {
+   "before": "let width = 10",
+   "after": "let height = 10",
+   "removed": [
+    "width"
+   ],
+   "added": [
+    "height"
+   ]
+  },
+  {
+   "before": "foo()",
+   "after": "xyz bar",
+   "removed": null,
+   "added": null
+  },
+  {
+   "before": "    a",
+   "after": "  a b",
+   "removed": [
+    "    "
+   ],
+   "added": [
+    "  ",
+    " b"
+   ]
+  },
+  {
+   "before": "zażółć gęślą",
+   "after": "zażółć jaźń",
+   "removed": [
+    "gęślą"
+   ],
+   "added": [
+    "jaźń"
+   ]
+  },
+  {
+   "before": "same",
+   "after": "same",
+   "removed": [],
+   "added": []
+  },
+  {
+   "before": "x = f(a, b)",
+   "after": "x = f(b)",
+   "removed": [
+    "a, "
+   ],
+   "added": []
+  },
+  {
+   "before": "",
+   "after": "a",
+   "removed": null,
+   "added": null
+  }
+ ]
+}

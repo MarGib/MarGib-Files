@@ -2,6 +2,8 @@
 #import <Cocoa/Cocoa.h>
 #import "MGUI.h"
 
+@class MGGitPill;
+
 /// NO when the user asked macOS for less motion.
 BOOL MGMotion(void);
 /// A slightly lighter neighbour of the accent; both make the gradients.
@@ -43,6 +45,10 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 @property (copy) MGBlock emptyClicked;
 /// Shows both new values.
 - (void)update;
+/// Stands right behind the last name. Folders at the beginning make room for it.
+@property (nonatomic) MGGitPill *pill;
+/// Stands at the end of the bar. It is left out when the last name would have to be shortened for it.
+@property (nonatomic) NSView *tail;
 @end
 
 /// A path in a dialog. Leaves out whole folders at the beginning instead of cutting letters; the tooltip has all of it.

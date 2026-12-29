@@ -193,6 +193,8 @@ static void ServerShot(void) {
 static void WindowShots(NSString *theme);
 static void CompareShots(void);
 
+static void GitShots(void);
+
 static void TakeScreenshots(void) {
     LookLikeDemo();
     LookActive();
@@ -202,6 +204,7 @@ static void TakeScreenshots(void) {
     [d setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) {   // only the pictures of servers
         DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot();
@@ -525,16 +528,97 @@ static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name
     [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:file atomically:YES];
 }
 
+/// The changes of a web site.
+static NSWindow *DemoGit(void) {
+    NSString *blog = P(home, @"Sites/blog");
+    if (!Exists(blog)) {
+        MakeBlog(blog.stringByDeletingLastPathComponent);
+        GitIn(blog, @"remote set-url origin https://github.com/alex/blog.git");
+        GitIn(blog, @"config user.name Alex");
+        GitIn(blog, @"config user.email alex@example.com");
+    }
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:blog]];
+    [repo refresh:nil];
+    UNTIL(repo.status.changes.count == 5);
+    NSWindow *w = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"].window;
+    [w setContentSize:NSMakeSize(1160, 640)];
+    MGDiffView *diff = Find([MGGitWindow windowOf:repo].changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
+    UNTIL(diff.added == 3);
+    return w;
+}
+
+/// Two versions of a menu that Git could not join.
+static NSWindow *DemoConflict(void) {
+    NSString *book = P(home, @"Sites/cookbook");
+    if (!Exists(book)) {
+        MakeCookbook(book.stringByDeletingLastPathComponent);
+        GitIn(book, @"merge -q summer");
+    }
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:book]];
+    [repo refresh:nil];
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageConflicts path:@"menu.js"];
+    [git.window setContentSize:NSMakeSize(1160, 640)];
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && !git.isBusy);
+    git.conflicts.list.selected = 1;
+    git.conflicts.list.chosen();
+    UNTIL(git.conflicts.result != nil);
+    Wait(0.5);
+    return git.window;
+}
+
 /// Every picture in one language.
 static void ServersHelpShot(void) {
     OpenSites();
     HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
     CloseSheet();
 }
+/// A folder of a repository, its changes, its history and a conflict.
+static void GitShots(void) {
+    NSWindow *w = DemoGit();
+    ShotOf(w, @"30-git-changes");
+    [w close];
+    [app.left go:P(home, @"Sites/blog")];
+    UNTIL([app.left.path hasSuffix:@"blog"] && Row(app.left, @"index.html") && Row(app.left, @"index.html")->sign);
+    Select(app.left, @[@"index.html"]);
+    Wait(0.5);
+    Shot(@"29-git-folder");
+    NSString *shop = P(home, @"Sites/shop");
+    if (!Exists(shop)) MakeHistory(shop.stringByDeletingLastPathComponent);
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:shop]];
+    [repo refresh:nil];
+    UNTIL(repo.status);
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageHistory path:nil];
+    [git.window setContentSize:NSMakeSize(1160, 640)];
+    UNTIL(git.history.list.count > 5);
+    git.history.list.selected = 3;
+    git.history.list.chosen();
+    Wait(1);
+    ShotOf(git.window, @"31-git-history");
+    [git.window close];
+    w = DemoConflict();
+    ShotOf(w, @"32-git-conflict");
+    [w close];
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+}
+
+static void ConflictHelpShot(void) {
+    NSWindow *w = DemoConflict();
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
+    [w close];
+}
+
+static void GitHelpShots(void) {
+    NSWindow *w = DemoGit();
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
+    [w close];
+    ConflictHelpShot();
+}
 static void TakeHelpPictures(NSString *code) {
     MGLanguage.current = code;
     Look(@"Dark");
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) { ServersHelpShot(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitHelpShots(); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
     HelpShot(app.window, nil, NSMakeSize(1120, 640), @"window");
     PretendUpdate(MGUpdateAvailable);
@@ -587,6 +671,7 @@ static void TakeHelpPictures(NSString *code) {
     CHECK(Settings().frame.size.width == 820);   // in every language
     HelpShot(Settings(), nil, NSMakeSize(820, 760), @"settings");
     CloseSettings();
+    GitHelpShots();
     NSWindow *w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
     Drop(w);

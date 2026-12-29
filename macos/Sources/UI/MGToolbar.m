@@ -1,4 +1,5 @@
 #import "MGMain.h"
+#import "MGGitWork.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 
@@ -13,6 +14,7 @@ static NSArray<NSArray *> *Tools(void) {
         @[@"checksums:", L(@"Checksums"), NSColor.systemIndigoColor], @[@"folderSizes:", L(@"Folder sizes"), NSColor.systemPinkColor],
         @[@"terminalHere:", L(@"Terminal here"), NSColor.systemGreenColor], @[@"toggleHidden:", L(@"Hidden files (⇧⌘.)"), NSColor.systemYellowColor], @[@"toggleDark:", L(@"Light / dark"), NSColor.systemOrangeColor],
         @[@"togglePreview:", L(@"Preview pane"), NSColor.systemIndigoColor],
+        @[@"gitWindow:", L(@"Git: changes and history (⌘G)"), MGGitColor()],
     ];
 }
 
@@ -104,6 +106,12 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 @implementation MGToolItem
 - (void)validate {
     MGToolButton *b = (MGToolButton *)self.view;
+    if ([self.itemIdentifier isEqualToString:@"gitWindow:"]) {   // only inside of a repository
+        BOOL hidden = !((MGMain *)self.menuFormRepresentation.target).active.repo;
+        if (@available(macOS 15, *)) { if (self.hidden != hidden) self.hidden = hidden; }
+        else if (b.hidden != hidden) b.hidden = self.menuFormRepresentation.hidden = hidden;
+        return;
+    }
     BOOL on = [self.itemIdentifier isEqualToString:@"toggleHidden:"] ? [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"]
         : [self.itemIdentifier isEqualToString:@"togglePreview:"] && [NSUserDefaults.standardUserDefaults boolForKey:@"preview"];
     if (b.on == on) return;
@@ -116,7 +124,7 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 @implementation MGMain (Toolbar)
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
-    NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
+    NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier, @"gitWindow:"] mutableCopy];   // Git comes and goes, so it stands where nothing else moves
     for (NSArray *group in @[@[@"newFolder:", @"search:", @"siteManager:", @"photosFromPhone:"], @[@"comparePanels:", @"syncFolders:", @"multiRename:"],
                              @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"]]) {
         if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
@@ -162,5 +170,6 @@ NSArray<MGToolColor *> *MGToolColors(void) {
     [self recolorToolbar];
 }
 
+- (void)showGitTool { for (NSToolbarItem *i in self.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"gitWindow:"]) [i validate]; }
 - (void)recolorToolbar { for (NSToolbarItem *i in self.window.toolbar.items) { [i validate]; i.view.needsDisplay = YES; } }
 @end

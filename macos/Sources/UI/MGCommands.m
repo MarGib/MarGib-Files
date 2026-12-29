@@ -1,4 +1,6 @@
 #import <sys/stat.h>
+#import "MGGitFind.h"
+#import "MGGitSpace.h"
 #import "MGCarry.h"
 #import "MGServerWork.h"
 #import "MGEditor.h"
@@ -7,6 +9,7 @@
 #import "MGArchive.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGPicture.h"
 #import "MGPlayer.h"
 #import "MGProcess.h"
 #import "MGTools.h"
@@ -15,6 +18,8 @@
 
 /// Pasting after "Cut" moves the files, as long as nothing else was copied in between.
 static NSInteger cutChange = -1;
+/// Listens for the copy key while Quick Look is open.
+static id lookKeys;
 
 /// "Name.ext" for one item, "3 items" for more.
 static NSString *Describe(NSArray<NSString *> *paths) {
@@ -90,13 +95,14 @@ NSString *MGShortcutText(NSMenuItem *item) {
     if (!it || it->isFolder) return;
     MGFetched *fetched = MGFetched.shared;
     MGServerSpace *server = [MGServerSpace at:it.path];
+    BOOL phone = ![MGSpaces canCopy:it.path];
     void (^bring)(void) = ^{
-        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : L(@"Fetching from the phone…") symbol:server ? @"network" : @"iphone" color:MGTheme.current.accent busy:YES];
+        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : phone ? L(@"Fetching from the phone…") : L(@"Reading the version…") symbol:[MGSpaces of:it.path].symbol color:MGTheme.current.accent busy:YES];
         [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
             [self hideToast];
             if (error) { [self refuse:error]; return; }
             if (!path) return;
-            MGItem *here = server ? [MGItem itemAtPath:path] : nil;
+            MGItem *here = !phone ? [MGItem itemAtPath:path] : nil;
             if (here && [MGEditor reads:here]) { [self read:here]; return; }
             if ([MGPlayer canPlay:path]) { [MGPlayer open:path]; return; }
             fetched.shown = path;
@@ -105,9 +111,27 @@ NSString *MGShortcutText(NSMenuItem *item) {
         }];
     };
     if ([fetched known:it] || [[MGSpaces of:it.path] isQuick:it]) bring();
+    else if ([MGGitSpace at:it.path]) [self roomFor:it->size then:bring];
     else if (server) [self roomFor:it->size then:^{ MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); }); }];
     else if (it->size > Largest || !it->sizeKnown) MGAlert(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText]);
     else MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the phone first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); });
+}
+
+/// The file of a line that was found, with the place selected. A version from the past gives a copy first.
+- (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *))failed {
+    NSString *path = hit.item.path;
+    void (^show)(NSString *) = ^(NSString *file) { [MGEditor open:file line:hit.line column:hit.column length:hit.length failed:failed]; };
+    if (!hit.item->isRemote) { show(path); return; }
+    __block MGItem *item;
+    __block NSError *error;
+    MGBackground(^{
+        NSError *e;
+        for (MGItem *it in [[MGGitSpace at:path] list:hit.item->directory flat:NO cancelled:nil error:&e]) if ([it->name isEqualToString:hit.item->name]) item = it;
+        error = e;
+    }, ^{
+        if (!item) { failed(error); return; }
+        [MGFetched.shared bring:item asked:YES then:^(NSString *file, NSError *e) { if (file) show(file); else if (e) failed(e); }];
+    });
 }
 
 /// The preview follows the cursor. What is large stays where it is until the user asks for it.
@@ -186,8 +210,31 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (BOOL)acceptsPreviewPanelControl:(QLPreviewPanel *)panel { return YES; }
-- (void)beginPreviewPanelControl:(QLPreviewPanel *)panel { panel.dataSource = self; panel.delegate = self; }
-- (void)endPreviewPanelControl:(QLPreviewPanel *)panel { panel.dataSource = nil; panel.delegate = nil; self.previewed = nil; }
+- (void)beginPreviewPanelControl:(QLPreviewPanel *)panel {
+    panel.dataSource = self;
+    panel.delegate = self;
+    // Quick Look takes the key for itself and gives a picture out without its file. In a text it stays: there it copies what is marked.
+    if (lookKeys) [NSEvent removeMonitor:lookKeys];
+    __weak typeof(self) me = self;
+    lookKeys = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) { return [me copiesFromLook:event] ? nil : event; }];
+}
+- (void)endPreviewPanelControl:(QLPreviewPanel *)panel {
+    panel.dataSource = nil;
+    panel.delegate = nil;
+    self.previewed = nil;
+    if (lookKeys) [NSEvent removeMonitor:lookKeys];
+    lookKeys = nil;
+}
+
+- (BOOL)copiesFromLook:(NSEvent *)event {
+    NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    if ((event.modifierFlags & all) != NSEventModifierFlagCommand || ![event.charactersIgnoringModifiers isEqualToString:@"c"]) return NO;
+    NSString *path = self.lookedAt;
+    MGItem *it = path ? [MGItem itemAtPath:path] : nil;
+    if (!it || !(it->isFolder || it->kind == MGKindImage || it->kind == MGKindVideo || it->kind == MGKindAudio || it->kind == MGKindArchive)) return NO;
+    [self copy:nil];
+    return YES;
+}
 - (NSInteger)numberOfPreviewItemsInPreviewPanel:(QLPreviewPanel *)panel { return self.previewItems.count; }
 - (id<QLPreviewItem>)previewPanel:(QLPreviewPanel *)panel previewItemAtIndex:(NSInteger)i {
     NSArray *items = self.previewItems;
@@ -207,7 +254,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
 
 - (void)edit:(id)sender {
     MGItem *it = self.toolFile;
-    if (!it) return;
+    if (!it || ![self allows:MGNeedWrite]) return;
     if (it->isRemote) { [self openAway:it editing:YES]; return; }
     __weak typeof(self) me = self;
     [MGEditor open:it.path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
@@ -405,9 +452,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     NSArray<NSString *> *paths = from.targetPaths;
     if (!paths.count) { [self toast:L(@"Select a file or folder first.")]; return; }
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
-    if (![self allows:MGNeedWrite in:to]) return;
-    if (from.place.space && !from.place.server) {
-        if (move && ![self allows:MGNeedMove]) return;
+    if (![self allows:MGNeedWrite in:to] || (move && ![self allows:MGNeedMove])) return;
+    if (from.place.space && ![MGSpaces canCopy:from.path]) {
         if (to.place.server) [self toast:L(@"Copy through a local folder.")];
         else [self copyFromPhone:from.targets to:to.path move:move];
         return;
@@ -437,8 +483,19 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 #pragma mark Clipboard
 
+/// The file that Quick Look shows in front. nil when it is one that was only fetched for a look.
+- (NSString *)lookedAt {
+    if (!QLPreviewPanel.sharedPreviewPanelExists) return nil;
+    QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanel;
+    if (!panel.visible || !panel.keyWindow || panel.dataSource != self) return nil;
+    NSString *path = panel.currentPreviewItem.previewItemURL.path;
+    return [path isEqualToString:MGFetched.shared.shown] ? nil : path;
+}
+
 - (void)copy:(id)sender {
-    NSArray<MGItem *> *items = self.toolTargets;
+    // With a few files chosen it is the one in sight, not all of them.
+    MGItem *seen = self.lookedAt ? [MGItem itemAtPath:self.lookedAt] : nil;
+    NSArray<MGItem *> *items = seen ? @[seen] : self.toolTargets;
     if (!items.count) return;
     NSMutableArray *urls = [NSMutableArray array];
     for (MGItem *it in items) {
@@ -452,6 +509,34 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard writeObjects:urls];
     [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([items valueForKey:@"path"])]];
+}
+
+/// The only chosen file, or the one in sight, when it is a picture.
+- (MGItem *)pictureToCopy {
+    NSString *seen = self.lookedAt;
+    NSArray<MGItem *> *targets = seen ? nil : self.active.targets;
+    MGItem *it = seen ? [MGItem itemAtPath:seen] : targets.count == 1 ? targets[0] : nil;
+    return it && !it->isFolder && it->kind == MGKindImage ? it : nil;
+}
+
+- (void)copyImage:(id)sender {
+    MGItem *it = self.pictureToCopy;
+    if (!it || ![self allows:MGNeedCopy]) return;
+    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) {
+        NSPasteboard *board = NSPasteboard.generalPasteboard;
+        NSInteger before = board.changeCount;
+        [self toast:L(@"Opening…") symbol:@"photo" color:MGTheme.current.accent busy:YES];
+        __block NSData *picture;
+        MGBackground(^{ picture = MGPictureForCopying(here[0].path); done(); }, ^{
+            if (!picture) { [self toast:L(@"There is no preview for this kind of file.")]; return; }
+            // Something copied in the meantime is newer, and stays.
+            if (board.changeCount != before) { [self hideToast]; return; }
+            cutChange = -1;
+            [board clearContents];
+            [board setData:picture forType:NSPasteboardTypePNG];
+            [self toast:[NSString stringWithFormat:L(@"Copied. Paste with %@"), @"⌘V"]];
+        });
+    }];
 }
 
 - (void)cut:(id)sender {
@@ -904,9 +989,58 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         else if (!shared) [said addObject:L(@"Both panels hold the same files.")];
         if (shared) [said addObject:[NSString stringWithFormat:L(@"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that."), shared]];
         [self toast:[said componentsJoinedByString:@"\n"]];
+        [self compareContents];
     }
     [self.left redraw];
     [self.right redraw];
+}
+
+/// Files of a version have no dates of their own, so what is in them counts. This takes a moment longer.
+- (void)compareContents {
+    MGPanel *here = self.left, *there = self.right;
+    MGGitSpace *one = [MGGitSpace at:here.path], *two = [MGGitSpace at:there.path];
+    if (!one && !two) return;
+    if (!one) { MGPanel *p = here; here = there; there = p; one = two; two = nil; }
+    NSArray<MGItem *> *items = here.items, *others = there.items;
+    NSMutableDictionary<NSString *, MGItem *> *twins = [NSMutableDictionary dictionary];
+    for (MGItem *it in others) if (!it->isFolder) twins[MGNameKey(it->name)] = it;
+    NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
+    for (MGItem *it in items) { MGItem *twin = it->isFolder ? nil : twins[MGNameKey(it->name)]; if (twin) [pairs addObject:@[it, twin]]; }
+    if (!pairs.count) return;
+    [self toast:L(@"Comparing the content…") symbol:@"rectangle.split.2x1" color:MGTheme.current.accent busy:YES];
+    __weak MGPanel *a = here, *b = there;
+    BOOL (^gone)(void) = ^BOOL { return a.items != items || b.items != others; };
+    __block _Atomic(BOOL) stop = NO;
+    NSMutableData *found = [NSMutableData dataWithLength:pairs.count];
+    MGLikeness *likeness = found.mutableBytes;
+    NSTimer *watch = [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) { if (gone()) stop = YES; }];
+    MGBackground(^{
+        dispatch_apply(pairs.count, DISPATCH_APPLY_AUTO, ^(size_t i) {
+            MGItem *x = pairs[i][0], *y = pairs[i][1];
+            (void)found;
+            likeness[i] = two ? [x->handle isEqual:y->handle] ? MGLikeSame : MGLikeDifferent : y->isRemote ? MGLikeUnknown : [one item:x like:y.path cancelled:^BOOL { return stop; }];
+        });
+    }, ^{
+        [watch invalidate];
+        [self hideToast];
+        if (gone()) return;
+        NSUInteger different = 0, ends = 0, unknown = 0, onlyLeft = 0, onlyRight = 0;
+        for (NSUInteger i = 0; i < pairs.count; i++) {
+            MGLikeness l = likeness[i];
+            different += l == MGLikeDifferent; ends += l == MGLikeLineEnds; unknown += l == MGLikeUnknown;
+            for (MGItem *it in pairs[i]) it->compare = l == MGLikeDifferent ? MGCompareDifferent : MGCompareNone;
+        }
+        for (MGItem *it in self.left.items) onlyLeft += it->compare == MGCompareUnique;
+        for (MGItem *it in self.right.items) onlyRight += it->compare == MGCompareUnique;
+        NSMutableArray<NSString *> *said = [NSMutableArray array];
+        if (onlyLeft + onlyRight + different) [said addObject:[NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different content: %lu"), onlyLeft, onlyRight, different]];
+        else [said addObject:L(@"The files have the same content.")];
+        if (ends) [said addObject:[NSString stringWithFormat:L(@"Same text, other line ends: %lu"), ends]];
+        if (unknown) [said addObject:[NSString stringWithFormat:L(@"Could not be read: %lu"), unknown]];
+        [self toast:[said componentsJoinedByString:@"\n"]];
+        [here redraw];
+        [there redraw];
+    });
 }
 
 - (void)diffFiles:(id)sender {

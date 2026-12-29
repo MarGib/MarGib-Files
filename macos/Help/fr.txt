@@ -44,6 +44,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^toggleHidden: | Affiche ou masque les fichiers dont le nom commence par un point et les autres fichiers cachés.
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 ^togglePreview: | Ouvre l’aperçu à côté de la liste.
+^gitWindow: | Affiche les changements et l’historique quand le dossier appartient à un dépôt Git.
 ^runToolbarCustomizationPalette: | Choisissez les boutons voulus et leur ordre.
 > La couleur des icônes dépend de vous : noir ou blanc, une seule couleur ou une par icône. Voir [View|menu] › [Toolbar Icons].
 
@@ -129,6 +130,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 == Voir le contenu
 # preview eye Coup d’œil et aperçu
 ^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme. `N` et `B` passent au fichier suivant et au précédent.
+^copyImage: | Copie l’image elle-même, pour la coller dans un message ou un document.
 ^view: | Affiche le texte d’un fichier, même gros. Le son et la vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
@@ -237,7 +239,7 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 # zip archivebox Archives ZIP
 ^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
 ^unpack: | Décompresse dans l’autre panneau, dans un nouveau dossier portant le nom de l’archive.
-^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut.
+^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut. Les noms accentués des anciennes archives sont lus correctement.
 
 # encrypt lock Chiffrement
 ^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.
@@ -270,6 +272,39 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 ^macros: | Conserve les commandes que vous utilisez souvent. `{dir}` désigne le dossier actuel, par exemple `du -sh {dir}/*`.
 > Les commandes s’exécutent avec vos propres droits. N’ajoutez que celles que vous comprenez.
 
+# git arrow.triangle.branch Git et GitHub
+!git
+Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, avec le nombre de fichiers modifiés. Un nuage signifie que le dépôt est sur un serveur, un ordinateur qu’il est seulement sur ce Mac. Cliquez sur la branche pour voir toutes les commandes. Le menu Git et son icône dans la barre d’outils n’apparaissent que dans un tel dossier.
+| `M` `N` `R` `!` | Modifié, nouveau, renommé, en conflit. Un point signale un dossier qui contient des changements. Les fichiers ignorés par Git sont estompés.
+^gitWindow: | Choisissez les fichiers, écrivez ce que vous avez changé, puis validez. Le commit reste sur ce Mac jusqu’à l’envoi.
+^gitDiff: | Deux versions côte à côte ou en une colonne, avec les mots modifiés marqués. `Retour` passe à la différence suivante. En haut, vous choisissez d’autres versions.
+^gitHistory: | Tous les commits avec un graphe des branches. Cherchez par description, auteur, texte modifié ou numéro. Clic droit sur un commit pour le comparer ou y commencer une branche ou une étiquette.
+^gitPeople: | Montre à côté de chaque ligne qui l’a changée en dernier et quand. Cliquez pour voir le commit.
+^gitPast: | Montre le dossier tel qu’il était dans une version plus ancienne. On peut y naviguer, y chercher et en copier des fichiers. Rien ne change sur le disque.
+^gitOnlyChanged: | Réunit tous les fichiers modifiés dans une liste. La même commande revient en arrière.
+^gitFetch: | Demande au serveur ce qu’il y a de nouveau. Aucun fichier ne change.
+^gitPull: | Apporte les nouveaux commits du serveur dans votre dossier.
+^gitPush: | Envoie vos commits au serveur.
+^gitNewBranch: | Commence une ligne de travail à part. Sous [Branch|git], vous passez d’une branche à l’autre.
+| [Find a branch] | À gauche dans la fenêtre de Git : quelques lettres du nom suffisent. [All people] permet de n’afficher que les branches d’une personne.
+| [Put Aside] | Met les changements de côté pour plus tard, et le dossier est propre. Ils attendent sur la page [Put Aside].
+^gitWeb: | Ouvre la page du dépôt dans le navigateur.
+^gitCopyLink: | Copie l’adresse du fichier sur GitHub, par exemple pour l’envoyer à quelqu’un.
+^cloneRepository: | Télécharge un dépôt depuis son adresse, ou en crée un nouveau dans le dossier actuel.
+^gitProject: | Place le dépôt dans la barre latérale, avec le nombre de fichiers modifiés et de commits à envoyer.
+| [Restore Last Version…] | Faites un clic droit sur un fichier modifié. Le fichier actuel va dans la Corbeille, et {undo:} le ramène.
+!merge
+- **Fusionner** : faites un clic droit sur une branche et réunissez-la à la vôtre. La fenêtre indique à l’avance quels fichiers seront en conflit. En cas de conflit, choisissez [Take Mine], [Take the Other] ou [Take Both], ou écrivez vous-même le résultat. [Break Off and Return] rétablit l’état d’avant.
+- [Put in Order] au-dessus de l’historique change l’ordre, les descriptions et le nombre des commits pas encore envoyés. Pour ceux du serveur, il y a [Revert Safely…] : un nouveau commit annule les changements.
+- [Only files kept in Git] dans la fenêtre de recherche laisse de côté ce que Git ignore. Le champ de recherche de l’historique trouve aussi un texte dans les fichiers d’une version.
+- **La ligne de commande de Git** est en bas de la fenêtre Git (`⌘L`). `Tab` accepte une suggestion, `↑` revient aux commandes précédentes. Avant une commande qui ferait perdre quelque chose, l’app montre quoi exactement. Seul Git s’exécute ici ; les tubes et les autres programmes vont dans le Terminal.
+- **Serveur :** MarGib Files ne le consulte que lorsque vous cliquez. L’app ne demande jamais de mot de passe : Git utilise l’identification qui fonctionne dans le Terminal.
+- **GitHub ne vous laisse pas entrer ?** Choisissez [Sign In with the Browser]. L’app affiche un code, que vous saisissez sur la page de GitHub.
+- **Avec une clé SSH**, l’adresse du serveur doit commencer par `git@`. Changez-la une fois dans le Terminal : `git remote set-url origin git@github.com:name/repository.git`
+- **Pas de Git sur ce Mac ?** Cliquez sur l’indication à côté du chemin, et l’app aide à l’installer.
+- **Des changements différents** sur le serveur et sur ce Mac ne sont jamais mélangés d’office. L’app montre comment les réunir.
+> Certains dépôts ont leurs propres programmes. Git ne les lance que lorsque vous dites faire confiance au dépôt. Vous pouvez revenir en arrière dans les réglages.
+
 == L’application
 # settings gearshape Réglages
 !settings
@@ -280,6 +315,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 | [Calculate folder sizes automatically] | À désactiver pour les disques réseau lents.
 | [Ask before moving to Trash] | Désactivé au départ, car {undo:} rétablit les fichiers.
 | [Copying speed limit:] | Laisse de la place aux autres sur un disque ou un réseau lent. Sans limite au départ.
+| [Show Git in folders] | Désactivé : les dossiers ont le même aspect avec ou sans Git.
 ^toggleHidden: | Affiche les fichiers que macOS cache.
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 
@@ -301,7 +337,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 
 # problems lifepreserver Questions et problèmes
 **Un dossier est vide ou illisible.** macOS le protège.
-^fullAccess: | Demande l’accès à tous les dossiers en une fois. Après un refus, activez le dossier dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers.
+^fullAccess: | Accès complet au disque, un seul réglage pour tout, ou autorisation dossier par dossier. Après un refus, activez le dossier dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers.
 **Les touches F changent le volume ou la luminosité.** Maintenez `fn`, ou activez l’usage standard des touches F1, F2, etc. dans Réglages Système › Clavier.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la corbeille.
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.

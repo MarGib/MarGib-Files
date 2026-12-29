@@ -13,7 +13,7 @@
 	<key>CFBundleVersion</key><string>@VERSION@</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleLocalizations</key>
-	<array><string>en</string><string>pl</string><string>de</string><string>fr</string><string>it</string><string>es</string><string>nl</string><string>pt</string><string>cs</string><string>uk</string></array>
+	<array><string>en</string><string>pl</string><string>de</string><string>fr</string><string>it</string><string>es</string><string>nl</string><string>pt</string><string>cs</string><string>uk</string><string>ja</string><string>zh-Hans</string><string>ko</string></array>
 	<key>LSMinimumSystemVersion</key><string>@MIN@</string>
 	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 	<key>NSHighResolutionCapable</key><true/>

@@ -14,6 +14,8 @@
     time_t modified;
     int mode;              // rights: of the file that is replaced, or of the one that is fetched. -1 when not known
     BOOL replaces;         // the server has a file with this name, which stays until the new one is complete
+    MGItem *item;          // what is fetched
+    int deep;              // folders between the one that everything goes to and this file; -1 where a link has no place
     int lost;              // how often the connection broke without any progress
 }
 @end

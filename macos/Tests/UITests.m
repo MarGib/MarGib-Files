@@ -1,5 +1,6 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "MGGitSpace.h"
 #import "MGCode.h"
 #import "MGDiffView.h"
 #import "MGEditor.h"
@@ -337,6 +338,55 @@ static void TestFiles(void) {
     CHECK([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:P(left, @"outside.txt")]);
 }
 
+static NSArray<NSString *> *NamesOn(NSPasteboard *board) { return [[MGPathsOn(board) valueForKey:@"lastPathComponent"] sortedArrayUsingSelector:@selector(compare:)]; }
+
+/// The key shortcut in Quick Look gives the file in sight; a picture itself has its own command.
+static void TestCopyFromLook(NSString *folder) {
+    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:300 pixelsHigh:200 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, @"sight.png") atomically:NO];
+    [app.left reload];
+    UNTIL(Shows(app.left, @"sight.png"));
+    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"" action:@selector(copyImage:) keyEquivalent:@""];
+    Select(app.left, @[@"table.csv"]);
+    CHECK(!app.pictureToCopy && ![app validateMenuItem:item] && [[app menuForPanel:app.left] indexOfItemWithTitle:@"Copy Image"] < 0);
+    Select(app.left, (@[@"table.csv", @"sight.png"]));
+    CHECK(!app.pictureToCopy);
+    Send(@"copy:");
+    CHECK(([NamesOn(board) isEqualToArray:(@[@"sight.png", @"table.csv"])]));
+    Send(@"quickLook:");
+    QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanel;
+    UNTIL(panel.visible);
+    if (panel.dataSource == app) {
+        Wait(0.5);
+        // The app of the tests stays in the background, where no window has the keyboard.
+        Method method = class_getInstanceMethod(QLPreviewPanel.class, @selector(isKeyWindow));
+        IMP before = method_getImplementation(method);
+        class_replaceMethod(QLPreviewPanel.class, @selector(isKeyWindow), imp_implementationWithBlock(^BOOL(id me) { return YES; }), method_getTypeEncoding(method));
+        for (NSInteger i = 0; i < 2; i++) {
+            panel.currentPreviewItemIndex = i;
+            Wait(0.1);
+            NSString *name = panel.currentPreviewItem.previewItemURL.lastPathComponent;
+            BOOL picture = [name isEqualToString:@"sight.png"];
+            [board clearContents];
+            NSEvent *key = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagCommand timestamp:0 windowNumber:panel.windowNumber context:nil characters:@"c" charactersIgnoringModifiers:@"c" isARepeat:NO keyCode:8];
+            // In a text Quick Look copies what is marked there.
+            CHECK([app copiesFromLook:key] == picture && NamesOn(board).count == picture);
+            Send(@"copy:");
+            CHECK(name && ([NamesOn(board) isEqualToArray:@[name]]));
+        }
+        class_replaceMethod(QLPreviewPanel.class, @selector(isKeyWindow), before, method_getTypeEncoding(method));
+    }
+    Send(@"quickLook:");
+    UNTIL(!panel.visible);
+    Select(app.left, @[@"sight.png"]);
+    CHECK([app.pictureToCopy->name isEqualToString:@"sight.png"] && [app validateMenuItem:item] && [[app menuForPanel:app.left] indexOfItemWithTitle:@"Copy Image"] > 0);
+    Send(@"copyImage:");
+    UNTIL([board dataForType:NSPasteboardTypePNG].length);
+    CHECK([NSBitmapImageRep imageRepWithData:[board dataForType:NSPasteboardTypePNG]].pixelsWide == 300 && ![board.types containsObject:NSPasteboardTypeFileURL]);
+    [NSFileManager.defaultManager removeItemAtPath:P(folder, @"sight.png") error:nil];
+}
+
 static void TestTools(void) {
     Send(@"comparePanels:");
     BOOL marked = NO;
@@ -426,6 +476,7 @@ static void TestTools(void) {
     printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
     Send(@"quickLook:");
     UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    TestCopyFromLook(left);
     [NSFileManager.defaultManager removeItemAtPath:P(left, @"table.csv") error:nil];
     [app.left reload];
     UNTIL(!Shows(app.left, @"table.csv"));
@@ -964,6 +1015,51 @@ static void TestPathBar(void) {
     }
     [bar.subviews[3] performClick:nil];
     CHECK(clicked == 3);
+    // The button at the end never takes room from the last name, and never lies on anything.
+    __block int pressed = 0;
+    MGNeonButton *tail = [MGNeonButton symbol:@"rectangle.righthalf.inset.filled.arrow.right" tip:@"" run:^{ pressed++; }];
+    bar.tail = tail;
+    [bar update];
+    BOOL left = NO, there = NO;
+    for (CGFloat width = 60; width <= 800; width += 7) {
+        [bar setFrameSize:NSMakeSize(width, 22)];
+        bar.needsLayout = YES;
+        [bar layoutSubtreeIfNeeded];
+        if (tail.hidden) { left = YES; CHECK(!there); continue; }
+        there = YES;
+        CHECK(NSMaxX(tail.frame) == width);
+        for (NSButton *b in bar.subviews) {
+            if (b.hidden || b == tail) continue;
+            CHECK(NSMaxX(b.frame) <= NSMinX(tail.frame) && b.attributedTitle.size.width <= b.frame.size.width);
+        }
+    }
+    CHECK(left && there);
+    [tail performClick:nil];
+    CHECK(pressed == 1);
+}
+
+/// The button at the end of each path opens the folder of its own panel in the other one, whichever is in use.
+static void TestSameFolder(void) {
+    NSString *here = @"/usr/share", *beside = @"/usr/lib", *leftBefore = app.left.path, *rightBefore = app.right.path;
+    for (MGPanel *from in @[app.left, app.right]) {
+        MGPanel *to = from == app.left ? app.right : app.left;
+        for (MGPanel *active in @[from, to]) {
+            [from goTo:[MGPlace path:here] select:nil];
+            [to goTo:[MGPlace path:beside] select:nil];
+            UNTIL([from.path isEqualToString:here] && [to.path isEqualToString:beside]);
+            [active focusList];
+            MGNeonButton *tail = (id)((MGPathBar *)[from valueForKey:@"crumbs"]).tail;
+            CHECK(!tail.hidden && [tail.toolTip hasPrefix:L(@"Show This Folder in the Other Panel")] && tail.accessibilityLabel.length && tail.image);
+            [tail performClick:nil];
+            UNTIL([to.path isEqualToString:here]);
+            CHECK([from.path isEqualToString:here]);
+        }
+    }
+    Shot(@"same-folder");
+    [app.left goTo:[MGPlace path:leftBefore] select:nil];
+    [app.right goTo:[MGPlace path:rightBefore] select:nil];
+    UNTIL([app.left.path isEqualToString:leftBefore] && [app.right.path isEqualToString:rightBefore]);
+    [app.left focusList];
 }
 
 static MGSidebar *Sidebar(void) { return [app valueForKey:@"sidebar"]; }
@@ -1118,6 +1214,25 @@ static void TestContrast(void) {
                     for (int kind = 0; kind < MGKindCount; kind++) CHECK(MIN(Contrast([theme colorForKind:kind], theme.background), Contrast([theme colorForKind:kind], stripe)) >= (full ? 4.5 : 3));
                     if (full) for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) CHECK(Contrast(c, theme.background) >= 4.5 && Contrast(c, theme.chrome) >= 4.5);
                 }
+                // Git: the letters of the signs, and code on the green and red lines of a comparison.
+                double signs = 99, code = 99;
+                for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) signs = MIN(signs, MIN(Contrast([theme ink:c], paper), Contrast([theme ink:c], stripe)));
+                double words = 99, lanes = 99, faint = 99;
+                for (NSColor *tone in @[theme.good, theme.bad]) {
+                    NSColor *line = [theme mix:tone part:0.1];
+                    signs = MIN(signs, Contrast([theme ink:tone], line));
+                    faint = MIN(faint, Contrast(theme.dimOnColor, line));        // the numbers of the lines
+                    words = MIN(words, Contrast(theme.text, [theme mark:tone part:0.28]));
+                    for (MGRole r = 0; r < MGRoles; r++) code = MIN(code, Contrast(r == MGRoleComment ? theme.dimOnColor : [theme colorForRole:r], line));
+                }
+                words = MIN(words, Contrast(theme.text, [theme mark:theme.warn part:0.35]));   // found by a search
+                // The history: lanes, initials and labels, also on the commit that is chosen.
+                NSColor *chosen = [theme mix:theme.accent part:0.1];
+                faint = MIN(faint, Contrast(theme.dimOnColor, chosen));
+                words = MIN(words, Contrast(theme.text, chosen));
+                for (NSUInteger i = 0; i < 6; i++) lanes = MIN(lanes, MIN(MIN(Contrast([theme lane:i], paper), Contrast([theme lane:i], stripe)), Contrast([theme lane:i], chosen)));
+                printf("         signs of Git %4.1f  changed code %4.1f  words %4.1f  dim %4.1f  lanes %4.1f\n", signs, code, words, faint, lanes);
+                CHECK(signs >= 4.5 && code >= 4.5 && words >= 4.5 && faint >= 4.5 && lanes >= 4.5);
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -1841,6 +1956,8 @@ static NSArray<NSString *> *DemoFolders(void) {
 static void TestAccess(void) {
     if (MGDirectory.hasFullAccess) return;
     NSSet *before = MGDirectory.allowedFolders;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
+    [NSFileManager.defaultManager createDirectoryAtPath:DemoFolders()[1] withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableArray *asked = [NSMutableArray array];
     dispatch_semaphore_t answer = dispatch_semaphore_create(0);
     __block BOOL ended = NO;
@@ -1849,7 +1966,9 @@ static void TestAccess(void) {
     UNTIL(Sheet() != nil);
     NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
     CHECK(start && asked.count == 0);   // nothing is asked before the click
-    CHECK(ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") && !Sheet().preventsApplicationTerminationWhenModal && !app.accessAnswered);
+    CHECK([Sheet().defaultButtonCell.title isEqualToString:@"Open Settings"]);   // the most convenient way is one key away
+    CHECK(!Sheet().preventsApplicationTerminationWhenModal);
+    CHECK([app.missingFolders isEqualToArray:app.guardedFolders]);
     [start performClick:nil];
     for (NSUInteger i = 1; i <= DemoFolders().count; i++) {
         UNTIL(asked.count == i);        // one at a time
@@ -1858,29 +1977,34 @@ static void TestAccess(void) {
     }
     UNTIL(Sheet() == nil && ended);
     CHECK([asked isEqualToArray:DemoFolders()] && [MGDirectory.allowedFolders isEqualToSet:[NSSet setWithArray:DemoFolders()]]);
-    CHECK(![MGDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
+    CHECK(![MGDirectory isGuarded:P(DemoFolders()[1], @"a")] && [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"access"][@"answered"] count] == DemoFolders().count);
 
     MGDirectory.allowedFolders = NSSet.set;
     [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
     UNTIL(Sheet() != nil);
     [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
-    UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
+    UNTIL(!ButtonNamed(Sheet().contentView, @"Allow Folders"));
     CHECK(MGDirectory.allowedFolders.count == DemoFolders().count - 1 && [MGDirectory isGuarded:DemoFolders()[1]]);
     Press(@"Close");
     UNTIL(Sheet() == nil);
-    // To System Settings and back: open again, or go on one by one. A start after that needs no click.
+    // To System Settings: the window stays, looks by itself whether the switch is on, and the folders one by one still work.
     MGDirectory.allowedFolders = NSSet.set;
-    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
-    UNTIL(Sheet() != nil);
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    [ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") performClick:nil];
-    CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && !ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
-    [ButtonNamed(Sheet().contentView, @"Allow Folders One by One") performClick:nil];
-    CHECK(ButtonNamed(Sheet().contentView, @"Allow Folders") && ![d boolForKey:@"accessAway"]);
-    Press(@"Not Now");
-    UNTIL(Sheet() == nil);
-    [app askForFolders:DemoFolders() now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
-    UNTIL(MGDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
+    for (int way = 0; way < 2; way++) {
+        __block _Atomic int looks = 0;
+        [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path isEqualToString:@"/"] || ++looks > (way ? 1000000 : 3); } then:nil];
+        UNTIL(Sheet() != nil);
+        [ButtonNamed(Sheet().contentView, @"Open Settings") performClick:nil];
+        CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
+        UNTIL(looks > 1);
+        CHECK(Sheet() != nil && !MGDirectory.allowedFolders.count);
+        if (way) [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
+        UNTIL(Sheet() == nil);
+        CHECK(![d boolForKey:@"accessAway"] && MGDirectory.allowedFolders.count == (way ? DemoFolders().count : 0));
+        int before = looks;
+        Wait(0.2);
+        CHECK(looks <= before + 1);     // and does not look any more
+    }
 
     // Closing works while macOS asks, and is the end of the questions.
     [asked removeAllObjects];
@@ -1893,7 +2017,29 @@ static void TestAccess(void) {
     CHECK(asked.count == 1);
 
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
-    CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
+    CHECK([app.missingFolders isEqualToArray:app.guardedFolders]);   // asked again by a build that macOS does not know
+    // The same signature: only what is new is missing, and a refusal is an answer as well.
+    [app askForFolders:app.guardedFolders now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(Sheet() != nil);
+    Press(@"Not Now");
+    UNTIL(Sheet() == nil);
+    CHECK(!app.missingFolders.count);
+    NSMutableDictionary *saved = [[d dictionaryForKey:@"access"] mutableCopy];
+    saved[@"folders"] = @[DemoFolders()[0]];
+    [d setObject:saved forKey:@"access"];
+    MGDirectory.allowedFolders = NSSet.set;
+    [app readAccess];
+    CHECK([MGDirectory.allowedFolders isEqualToSet:[NSSet setWithObject:DemoFolders()[0]]]);
+    NSMutableArray *fewer = [saved[@"answered"] mutableCopy];
+    [fewer removeObject:DemoFolders()[1]];
+    saved[@"answered"] = fewer;
+    [d setObject:saved forKey:@"access"];
+    CHECK([app.missingFolders isEqualToArray:@[DemoFolders()[1]]]);
+    saved[@"identity"] = @"another certificate";
+    [d setObject:saved forKey:@"access"];
+    [app readAccess];
+    CHECK(!MGDirectory.allowedFolders.count && app.missingFolders.count == app.guardedFolders.count);
+    [d removeObjectForKey:@"access"];
     MGDirectory.allowedFolders = before;
 }
 
@@ -1918,10 +2064,10 @@ static void TestToolbar(void) {
         NSToolbarItem *item = [app toolbar:app.window.toolbar itemForItemIdentifier:identifier willBeInsertedIntoToolbar:NO];
         if ([item.view isKindOfClass:MGToolButton.class]) [buttons addObject:(MGToolButton *)item.view];
     }
-    CHECK(buttons.count == 15);
+    CHECK(buttons.count == 16);
     NSUInteger shown = 0;   // all of them are there without customizing
     for (NSString *identifier in [app toolbarDefaultItemIdentifiers:app.window.toolbar]) if ([identifier hasSuffix:@":"]) shown++;
-    CHECK(shown == 15);
+    CHECK(shown == 16);
     __block double least = 99;
     for (NSString *name in MGTheme.names) {
         [MGTheme use:name];
@@ -2286,7 +2432,9 @@ static void MakeFilm(NSString *path, int seconds) {
     for (int i = 0; i < seconds; i++) {
         while (!in.readyForMoreMediaData) usleep(500);
         CVPixelBufferRef b = NULL;
-        CVPixelBufferPoolCreatePixelBuffer(NULL, a.pixelBufferPool, &b);
+        CVPixelBufferPoolRef pool = CVPixelBufferPoolRetain(a.pixelBufferPool);   // the writer may change it from its own thread
+        CVPixelBufferPoolCreatePixelBuffer(NULL, pool, &b);
+        CVPixelBufferPoolRelease(pool);
         CVPixelBufferLockBaseAddress(b, 0);
         memset(CVPixelBufferGetBaseAddress(b), 20 + i * 200 / seconds, CVPixelBufferGetBytesPerRow(b) * 180);
         CVPixelBufferUnlockBaseAddress(b, 0);
@@ -3532,7 +3680,7 @@ static void TestHabits(NSString *a) {
     UNTIL([panel.path isEqualToString:@"/usr"] && Shows(panel, @"lib"));
     MGPathBar *path = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGPathBar.class]; });
     [app.window layoutIfNeeded];
-    NSPoint at = [path convertPoint:NSMakePoint(NSMaxX(path.bounds) - 3, NSMidY(path.bounds)) toView:nil];
+    NSPoint at = [path convertPoint:NSMakePoint(NSMidX(path.bounds), NSMidY(path.bounds)) toView:nil];
     CHECK([app.window.contentView.superview hitTest:at] == path);
     // Straight to the view: a window that is not in front would take the click for itself.
     [path mouseUp:[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:app.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
@@ -3874,6 +4022,8 @@ static void LookActive(void) {
     [NSNotificationCenter.defaultCenter postNotificationName:NSWindowDidBecomeKeyNotification object:app.window];
 }
 
+#include "GitWindows.inc"
+
 #pragma mark Languages
 
 static NSTableView *TableIn(NSView *v) {
@@ -3968,8 +4118,45 @@ static void CheckReadable(NSWindow *window, NSString *where) {
     ReadTexts(window.contentView, PictureOf(window), seen, where);
 }
 
+/// What a screen reader says about a control. Nothing means that it can only be guessed.
+static NSString *SpokenName(NSView *v) {
+    id<NSAccessibility> e = [v isKindOfClass:NSControl.class] && ((NSControl *)v).cell ? (id)((NSControl *)v).cell : v;
+    for (id one in @[v, e]) {
+        id title = [one accessibilityTitleUIElement];
+        for (NSString *name in @[[one accessibilityLabel] ?: @"", [one accessibilityTitle] ?: @"", [title respondsToSelector:@selector(stringValue)] ? [title stringValue] : @""]) if (name.length) return name;
+    }
+    return [e respondsToSelector:@selector(accessibilityPlaceholderValue)] ? [e accessibilityPlaceholderValue] : nil;
+}
+
+/// Everything that can be pressed, typed in or chosen from has a name for a screen reader.
+static void CheckNames(NSView *v, NSString *where) {
+    static NSMutableSet<NSString *> *seen;
+    seen = seen ?: [NSMutableSet set];
+    if (v.hidden) return;
+    BOOL text = [v isKindOfClass:NSTextField.class], list = [v isKindOfClass:NSTableView.class], button = [v isKindOfClass:NSButton.class];
+    // The bar between two panes, the numbers of lines and the strip of differences only help the mouse: keys do the same.
+    static NSSet *aids;
+    aids = aids ?: [NSSet setWithArray:MGWords(@"MGSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip")];
+    BOOL own = [NSStringFromClass(v.class) hasPrefix:@"MG"] && ![aids containsObject:NSStringFromClass(v.class)] && ![v isKindOfClass:NSControl.class] && ![v isKindOfClass:NSText.class]
+        && class_getMethodImplementation(v.class, @selector(mouseDown:)) != class_getMethodImplementation(NSView.class, @selector(mouseDown:));
+    BOOL counts = button || list || own || (text && ((NSTextField *)v).editable) || [v isKindOfClass:NSSegmentedControl.class] || [v isKindOfClass:NSSlider.class] || [v isKindOfClass:NSStepper.class]
+        || ([v isKindOfClass:NSTextView.class] && !((NSTextView *)v).fieldEditor) || [v isKindOfClass:NSProgressIndicator.class];
+    if (counts) {
+        checks++;
+        NSString *name = SpokenName(v), *tip = v.toolTip ?: @"";
+        // A name that macOS gives to a symbol by itself says what is drawn, not what it does.
+        BOOL drawn = button && !((NSButton *)v).title.length && ![v isKindOfClass:NSPopUpButton.class];
+        NSString *line = [NSString stringWithFormat:@"%s “%@”%@ tip “%@” %@%@", object_getClassName(v), name ?: @"", drawn ? @" (drawn)" : @"", tip, NSStringFromSize(v.frame.size), text ? [NSString stringWithFormat:@" value “%@”", ((NSTextField *)v).stringValue] : @""];
+        if (getenv("MG_NAMES") && ![seen containsObject:line]) { [seen addObject:line]; printf("NAME %s: %s\n", where.UTF8String, line.UTF8String); }
+        if (!name.length) { failures++; if (![seen containsObject:[line stringByAppendingString:@"!"]]) { [seen addObject:[line stringByAppendingString:@"!"]]; printf("NAMELESS %s: %s in %s\n", where.UTF8String, line.UTF8String, object_getClassName(v.superview)); } }
+    }
+    if (!list) for (NSView *sub in v.subviews) CheckNames(sub, where);
+}
+
 static void CheckFits(NSView *v, NSString *where) {
     static int depth;
+    if (!depth) CheckNames(v, where);
+    if (!depth) [v.window layoutIfNeeded];
     if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"MG_READ"]) CheckReadable(v.window, where);
     depth++;
     CheckFitsInside(v, where);
@@ -4022,7 +4209,8 @@ static void CheckFitsInside(NSView *v, NSString *where) {
     if (text.length) {
         checks++;
         NSRect inWindow = [v convertRect:v.bounds toView:nil];
-        BOOL outside = NSMinX(inWindow) < -1 || NSMaxX(inWindow) > v.window.contentView.bounds.size.width + 1;
+        NSRect room = v.window.contentView.frame;
+        BOOL outside = NSMinX(inWindow) < NSMinX(room) - 1 || NSMaxX(inWindow) > NSMaxX(room) + 1;
         if (needs > width + 1 || outside) {
             failures++;
             printf("CUT %s: “%s” needs %.0f, has %.0f%s\n", where.UTF8String, text.UTF8String, needs, width, outside ? ", outside the window" : "");
@@ -4290,23 +4478,22 @@ static void TestLanguage(NSString *code) {
         dispatch_semaphore_t stop = dispatch_semaphore_create(0);
         [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) {   // `read` also keeps System Settings closed
             if ([path hasSuffix:@"Downloads"]) dispatch_semaphore_wait(stop, DISPATCH_TIME_FOREVER);
-            return ![path hasSuffix:@"Documents"];
+            return path.length > 1 && ![path hasSuffix:@"Documents"];
         } then:nil];
         UNTIL(Sheet() != nil);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access"]);
-        [ButtonNamed(Sheet().contentView, L(@"Full Disk Access, the longer way…")) performClick:nil];
+        [ButtonNamed(Sheet().contentView, L(@"Open Settings")) performClick:nil];
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access away"]);
         Shot([code stringByAppendingString:@"-access-away"]);
-        [ButtonNamed(Sheet().contentView, L(@"Allow Folders One by One")) performClick:nil];
         [ButtonNamed(Sheet().contentView, L(@"Allow Folders")) performClick:nil];
         Wait(0.3);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access asking"]);
         Shot([code stringByAppendingString:@"-access"]);
         dispatch_semaphore_signal(stop);
-        UNTIL(ButtonNamed(Sheet().contentView, L(@"Open Settings")) != nil);
+        UNTIL(!ButtonNamed(Sheet().contentView, L(@"Allow Folders")));
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access refused"]);
         Shot([code stringByAppendingString:@"-access-refused"]);
@@ -4362,6 +4549,7 @@ static void TestLanguage(NSString *code) {
         Press(L(d[2]));
         UNTIL(Sheet() == nil);
     }
+    TestGitWords(code);
     TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];
@@ -4433,6 +4621,7 @@ static void RunTests(NSString *domain) {
     if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
         if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"rest"]) { MeasureRest(); exit(0); }
         MeasureFeel();
+        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"git"]) { MeasureGit(); MeasureHistory(); exit(failures != 0); }
         if (![NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(0);
@@ -4453,6 +4642,15 @@ static void RunTests(NSString *domain) {
     // Whoever works on this Mac meanwhile keeps the clipboard.
     NSPasteboard *own = [NSPasteboard pasteboardWithUniqueName];
     method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));
+    NSString *live = NSProcessInfo.processInfo.environment[@"MG_LIVE"];
+    if (live) { TestLive(live, NSProcessInfo.processInfo.environment[@"MG_LIVE_HOME"]); printf("%d live checks, %d failed\n", checks, failures); exit(failures != 0); }
+    if ([NSProcessInfo.processInfo.environment[@"MG_ONLY"] isEqual:@"git"]) {
+        TestContrast();
+        TestGit();
+        printf("%d checks of Git, %d failed\n", checks, failures);
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(failures != 0);
+    }
     TestMenus(NSApp.mainMenu);
     NSMutableSet *keys = [NSMutableSet set];
     for (NSMenuItem *item in Commands(NSApp.mainMenu)) {   // a second command with the same shortcut would never hear it
@@ -4472,6 +4670,7 @@ static void RunTests(NSString *domain) {
         TestUndoAndFilter();
         TestCursor();
         TestPathBar();
+        TestSameFolder();
         TestArrivals();
         TestSidebar();
         TestContrast();
@@ -4502,6 +4701,7 @@ static void RunTests(NSString *domain) {
         TestStartValues();
         TestOtherCommands();
     }
+    if (!part || part == 6) TestGit();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
@@ -4547,6 +4747,7 @@ static void MeasureStart(void) {
     left = NSProcessInfo.processInfo.environment[@"MG_LEFT"];
     right = NSProcessInfo.processInfo.environment[@"MG_RIGHT"];
     if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
+    setenv("HOME", home.fileSystemRepresentation, 1);   // Git must not see the settings of whoever runs this
     // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
     NSString *domain = NSProcessInfo.processInfo.processName;
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

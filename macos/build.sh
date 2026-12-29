@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.5
+VERSION=3.3.0
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -129,7 +129,7 @@ start_ftp() {
     export MG_FTP_PORT=$(cat "$port_file")
 }
 
-languages=(en pl de fr it es nl pt cs uk)
+languages=(en pl de fr it es nl pt cs uk ja zh-Hans ko)
 
 # Every text of the program must exist in every complete language.
 check_languages() {
@@ -143,9 +143,9 @@ run_core() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
         -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
-    cp ../shared/syntax*.json build/
+    cp ../shared/*.json build/
     start_ftp
-    ./build/core-tests
+    ./build/core-tests ${MG_ONLY:-}
 }
 
 # Copying from a phone, with a phone and a disk that fail in every way. "speed" measures it as it is released.
@@ -227,7 +227,7 @@ run_themes() {
         ) & jobs+=($!)
         [ $((i % 4)) != 0 ] || { for job in "${jobs[@]}"; do wait "$job" || status=1; done; jobs=(); }
     done; done
-    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    for job in ${jobs[@]+"${jobs[@]}"}; do wait "$job" || status=1; done
     return $status
 }
 
@@ -235,15 +235,15 @@ run_languages() {
     local status=0 jobs=()
     build_test_app
     for code in "$@"; do run_language "$code" & jobs+=($!); done
-    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    for job in ${jobs[@]+"${jobs[@]}"}; do wait "$job" || status=1; done
     return $status
 }
 
-run_parts() {   # the window tests in five groups at the same time, each with its own files, settings and name
+run_parts() {   # the window tests in six groups at the same time, each with its own files, settings and name
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4 5; do
+    for part in 1 2 3 4 5 6; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)
@@ -292,13 +292,13 @@ take_screenshots() {
 
 # One small film per picture, a second for every language; nothing takes less space.
 take_help_pictures() {
-    local folder width=1360
+    local folder width=1328   # as large as the page shows them on a sharp screen
     folder=$(mktemp -d)
     MG_HELP="$folder" take_screenshots
     for series in "$folder"/*; do
         ffmpeg -v error -y -framerate 1 -start_number 0 -i "$series/%d.png" \
-            -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p" \
-            -c:v libx265 -preset veryslow -tune ssim -crf 33 -x265-params "log-level=none:keyint=12:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0" \
+            -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p10le" \
+            -c:v libx265 -preset veryslow -tune ssim -crf 38 -x265-params "log-level=none:keyint=99:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0:rd=6:rskip=0:limit-refs=0:tskip=1:b-intra=1:me=star:subme=7:aq-mode=0" \
             -tag:v hvc1 -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -movflags +faststart -map_metadata -1 "Help/$(basename "$series").mp4" &
     done
     wait

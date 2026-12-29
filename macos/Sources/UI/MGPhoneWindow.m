@@ -1231,6 +1231,7 @@ void MGPhoneReport(NSWindow *parent, MGImport *import, BOOL onlyFailed) {
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Result"), L(@"Details")] widths:@[@290, @70, @150, @210] checkable:NO];
     grid.numbers = [NSIndexSet indexSetWithIndex:1];
     NSPopUpButton *filter = [NSPopUpButton new];
+    filter.accessibilityLabel = L(@"Filter");
     [filter addItemWithTitle:L(@"All files")];
     filter.lastItem.representedObject = all;
     for (NSUInteger k = 0; k < kinds.count; k++) {

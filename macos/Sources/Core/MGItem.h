@@ -31,6 +31,8 @@ typedef NS_OPTIONS(uint8_t, MGAttributes) {
     MGAttributes attributes;
     BOOL isFolder, isParent, isRemote, isPackage, sizeKnown, marked;
     BOOL inCloud;            // a file whose content is not on this Mac
+    BOOL ignored;            // by Git
+    uint8_t sign;            // MGSign, what Git says about it
     BOOL broken;             // a link that leads nowhere
     int mode;                // the rights of a file on a server, -1 when it does not tell
     BOOL copied;             // a file of a phone that has a copy on a disk

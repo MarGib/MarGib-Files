@@ -2,7 +2,7 @@
 #import "MGServer.h"
 #import "MGSpace.h"
 
-@interface MGServerSpace : NSObject <MGSpace>
+@interface MGServerSpace : NSObject <MGLoads>
 + (instancetype)of:(MGServer *)server;
 /// The same for `MGSpaces kind:made:`, which keeps it itself.
 + (instancetype)new:(MGServer *)server;
