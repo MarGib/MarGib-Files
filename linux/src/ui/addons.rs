@@ -1,7 +1,7 @@
 //! Additions of Ubuntu that some files need: codecs for films, and two packages for photos of phones. The system gets them
 //! together with the program, unless somebody installed it without them. The names are written here, never taken from a file.
 
-use super::{playback, style::spawn};
+use super::{playback, style::spawn, update::is_system_free};
 use gtk::prelude::*;
 use gtk::{gdk_pixbuf, gio};
 use margib_core::git::setup::install_command;
@@ -82,6 +82,16 @@ pub fn offer(kind: Kind, packages: Vec<&'static str>, open_again: impl Fn() + 's
         spawn(async move {
             button.set_sensitive(false);
             command.set_visible(false);
+            let before = why.text();
+            let tell = |sentence: &str| {
+                why.set_text(sentence);
+                why.is_mapped()
+            };
+            // Another file is shown now, or the window is closed
+            if !is_system_free(tell).await || !why.is_mapped() {
+                why.set_text(&before);
+                return button.set_sensitive(true);
+            }
             why.set_text(t("Installing. The system asks for the password of the administrator."));
             let result = install(&packages).await;
             button.set_sensitive(true);

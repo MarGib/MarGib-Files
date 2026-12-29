@@ -345,6 +345,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 1. Click [Update and Restart].
 2. The app downloads the new version, checks the signature of the author, installs it without asking for a password and opens again. Folders, tabs, theme and settings stay.
 - Copying that is under way is finished first.
+- When the system is just installing its own updates, the app waits until they end and goes on by itself, also after it was closed and opened again.
 - If anything goes wrong, the present version stays. When the power goes off during the installation, the app says at the next start which command finishes it.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.

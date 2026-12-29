@@ -566,6 +566,7 @@
 "Invert Selection" = "Obrátit výběr";
 "Is there no message?" = "Zpráva se neobjevila?";
 "It belongs together with a file that has no verified copy." = "Patří k souboru, který nemá ověřenou kopii.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Může to trvat hodinu i déle. Můžete dál pracovat, jen nevypínejte počítač. Nová verze je už stažená.";
 "It could not be installed." = "Instalace se nezdařila.";
 "It does not exist any more." = "Už neexistuje.";
 "It has no verified copy." = "Nemá ověřenou kopii.";
@@ -649,6 +650,7 @@
 "MarGib Files Settings" = "Nastavení MarGib Files";
 "MarGib Files was not updated." = "MarGib Files nebyl aktualizován.";
 "MarGib Files {0} is available." = "MarGib Files {0} je k dispozici.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} je nainstalován a otevře se při příštím spuštění.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} se spustí, jakmile skončí probíhající práce.";
 "mark a version|git" = "označit verzi";
 "Mark and go down" = "Označit a přejít níž";
@@ -968,6 +970,7 @@
 "Replaced files go to the Trash." = "Nahrazené soubory půjdou do koše.";
 "Replaced: {0}" = "Nahrazeno: {0}";
 "Report" = "Zpráva";
+"Restart Now" = "Spustit nyní";
 "Restore" = "Obnovit";
 "Restore Defaults" = "Obnovit výchozí";
 "Restore Last Version" = "Obnovení poslední verze";
@@ -1287,7 +1290,8 @@
 "The system did not give permission to install the new version." = "Systém nepovolil instalaci nové verze.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Systém neříká, které složky tohoto serveru jsou odkazy, proto se nic neprovedlo.";
 "The system has no codec for it: {0}." = "V systému k němu chybí kodek: {0}.";
-"The system is installing something else now. Try again in a moment." = "Systém právě instaluje něco jiného. Zkuste to za chvíli znovu.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "Systém právě něco instaluje. MarGib Files {0} se nainstaluje hned potom, bez vaší pomoci.";
+"The system is installing something now. The installation follows by itself." = "Systém právě něco instaluje. Instalace pak začne sama.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "Značka označuje {0}, například jako verzi. Zůstává v tomto počítači.";
 "The tag {0} is on the server." = "Štítek {0} je na serveru.";
 "The window goes on by itself, there is nothing to click." = "Okno pokračuje samo, na nic není třeba klikat.";

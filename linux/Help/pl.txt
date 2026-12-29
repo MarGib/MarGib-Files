@@ -345,6 +345,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 1. Kliknij [Update and Restart].
 2. Aplikacja pobiera nową wersję, sprawdza podpis autora, instaluje ją bez pytania o hasło i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
 - Trwające kopiowanie najpierw się kończy.
+- Gdy system właśnie instaluje własne aktualizacje, aplikacja czeka na ich koniec i robi resztę sama, także po zamknięciu i ponownym otwarciu.
 - Gdy coś pójdzie nie tak, zostaje obecna wersja. Jeśli w trakcie instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
 | [Look for new versions by itself] | Przełącznik jest w ustawieniach.

@@ -566,6 +566,7 @@
 "Invert Selection" = "Inverti selezione";
 "Is there no message?" = "Nessuna notifica?";
 "It belongs together with a file that has no verified copy." = "Fa coppia con un file senza copia verificata.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Può richiedere un’ora o più. Puoi continuare a lavorare, ma non spegnere il computer. La nuova versione è già scaricata.";
 "It could not be installed." = "L’installazione non è riuscita.";
 "It does not exist any more." = "Non esiste più.";
 "It has no verified copy." = "Non ha una copia verificata.";
@@ -649,6 +650,7 @@
 "MarGib Files Settings" = "Impostazioni di MarGib Files";
 "MarGib Files was not updated." = "MarGib Files non è stato aggiornato.";
 "MarGib Files {0} is available." = "MarGib Files {0} è disponibile.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} è installato e si aprirà al prossimo avvio.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} si avvia appena il lavoro in corso è finito.";
 "mark a version|git" = "segna una versione";
 "Mark and go down" = "Contrassegna e scendi";
@@ -968,6 +970,7 @@
 "Replaced files go to the Trash." = "I file sostituiti finiscono nel Cestino.";
 "Replaced: {0}" = "Sostituiti: {0}";
 "Report" = "Rapporto";
+"Restart Now" = "Riavvia ora";
 "Restore" = "Ripristina";
 "Restore Defaults" = "Ripristina predefiniti";
 "Restore Last Version" = "Ripristina l’ultima versione";
@@ -1287,7 +1290,8 @@
 "The system did not give permission to install the new version." = "Il sistema non ha autorizzato l’installazione della nuova versione.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Il sistema non indica quali cartelle di questo server sono collegamenti, quindi non è stato fatto nulla.";
 "The system has no codec for it: {0}." = "Nel sistema manca il codec necessario: {0}.";
-"The system is installing something else now. Try again in a moment." = "Il sistema sta installando altro. Riprova tra poco.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "Il sistema sta installando qualcosa. MarGib Files {0} seguirà da solo.";
+"The system is installing something now. The installation follows by itself." = "Il sistema sta installando qualcosa. L’installazione seguirà da sola.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "L’etichetta segna {0}, per esempio come versione. Resta su questo computer.";
 "The tag {0} is on the server." = "Il tag {0} è sul server.";
 "The window goes on by itself, there is nothing to click." = "La finestra prosegue da sola, non serve cliccare nulla.";

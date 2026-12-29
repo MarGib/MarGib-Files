@@ -566,6 +566,7 @@
 "Invert Selection" = "Inverser la sélection";
 "Is there no message?" = "Pas de notification ?";
 "It belongs together with a file that has no verified copy." = "Il va avec un fichier sans copie vérifiée.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Cela peut prendre une heure ou plus. Vous pouvez continuer à travailler, mais n’éteignez pas l’ordinateur. La nouvelle version est déjà téléchargée.";
 "It could not be installed." = "L’installation a échoué.";
 "It does not exist any more." = "L’élément n’existe plus.";
 "It has no verified copy." = "Il n’a pas de copie vérifiée.";
@@ -649,6 +650,7 @@
 "MarGib Files Settings" = "Réglages de MarGib Files";
 "MarGib Files was not updated." = "MarGib Files n’a pas été mis à jour.";
 "MarGib Files {0} is available." = "MarGib Files {0} est disponible.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} est installé et s’ouvrira au prochain démarrage.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} démarrera dès que le travail en cours sera terminé.";
 "mark a version|git" = "marquer une version";
 "Mark and go down" = "Marquer et descendre";
@@ -968,6 +970,7 @@
 "Replaced files go to the Trash." = "Les fichiers remplacés vont dans la corbeille.";
 "Replaced: {0}" = "Remplacements : {0}";
 "Report" = "Rapport";
+"Restart Now" = "Redémarrer maintenant";
 "Restore" = "Restaurer";
 "Restore Defaults" = "Rétablir les valeurs par défaut";
 "Restore Last Version" = "Restaurer la dernière version";
@@ -1287,7 +1290,8 @@
 "The system did not give permission to install the new version." = "Le système n’a pas autorisé l’installation de la nouvelle version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Le système n’indique pas quels dossiers de ce serveur sont des liens, donc rien n’a été fait.";
 "The system has no codec for it: {0}." = "Le système n’a pas le codec nécessaire : {0}.";
-"The system is installing something else now. Try again in a moment." = "Le système installe autre chose en ce moment. Réessayez dans un instant.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "Le système installe quelque chose. MarGib Files {0} suivra tout seul.";
+"The system is installing something now. The installation follows by itself." = "Le système installe quelque chose. L’installation suivra toute seule.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "L’étiquette marque {0}, par exemple comme version. Elle reste sur cet ordinateur.";
 "The tag {0} is on the server." = "L’étiquette {0} est sur le serveur.";
 "The window goes on by itself, there is nothing to click." = "La fenêtre continue toute seule, il n’y a rien à cliquer.";

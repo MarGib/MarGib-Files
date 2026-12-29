@@ -566,6 +566,7 @@
 "Invert Selection" = "선택 반전";
 "Is there no message?" = "알림이 없나요?";
 "It belongs together with a file that has no verified copy." = "확인된 사본이 없는 파일과 한 쌍입니다.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "한 시간 이상 걸릴 수 있습니다. 계속 작업해도 되지만 컴퓨터를 끄지 마세요. 새 버전은 이미 다운로드되었습니다.";
 "It could not be installed." = "설치하지 못했습니다.";
 "It does not exist any more." = "더 이상 존재하지 않습니다.";
 "It has no verified copy." = "확인된 사본이 없습니다.";
@@ -649,6 +650,7 @@
 "MarGib Files Settings" = "MarGib Files 설정";
 "MarGib Files was not updated." = "MarGib Files를 업데이트하지 못했습니다.";
 "MarGib Files {0} is available." = "MarGib Files {0}을(를) 사용할 수 있습니다.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0}이(가) 설치되었습니다. 다음에 열 때부터 사용됩니다.";
 "MarGib Files {0} starts as soon as the current work is finished." = "현재 작업이 끝나는 대로 MarGib Files {0}이(가) 시작됩니다.";
 "mark a version|git" = "버전에 표시하기";
 "Mark and go down" = "표시하고 아래로 이동";
@@ -968,6 +970,7 @@
 "Replaced files go to the Trash." = "바뀐 파일은 휴지통으로 이동합니다.";
 "Replaced: {0}" = "바꿈: {0}";
 "Report" = "보고서";
+"Restart Now" = "지금 다시 시작";
 "Restore" = "복원";
 "Restore Defaults" = "기본값으로 복원";
 "Restore Last Version" = "마지막 버전 복원";
@@ -1287,7 +1290,8 @@
 "The system did not give permission to install the new version." = "시스템이 새 버전 설치를 허용하지 않았습니다.";
 "The system does not tell which folders of this server are links, so nothing was done." = "시스템이 이 서버의 어떤 폴더가 링크인지 알려주지 않아 아무 작업도 하지 않았습니다.";
 "The system has no codec for it: {0}." = "시스템에 다음 코덱이 없습니다: {0}.";
-"The system is installing something else now. Try again in a moment." = "시스템이 지금 다른 항목을 설치하고 있습니다. 잠시 후 다시 시도하세요.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "시스템이 다른 항목을 설치하고 있습니다. 끝나면 MarGib Files {0}이(가) 자동으로 설치됩니다.";
+"The system is installing something now. The installation follows by itself." = "시스템이 다른 항목을 설치하고 있습니다. 끝나면 설치가 자동으로 시작됩니다.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "태그는 {0}에 버전 같은 표시를 붙입니다. 이 컴퓨터에만 있습니다.";
 "The tag {0} is on the server." = "태그 {0}이(가) 서버에 있습니다.";
 "The window goes on by itself, there is nothing to click." = "창이 자동으로 넘어가므로 클릭할 필요가 없습니다.";

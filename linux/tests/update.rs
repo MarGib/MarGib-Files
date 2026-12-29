@@ -1,5 +1,5 @@
 use margib_core::signature::{is_signed, is_signed_with};
-use margib_core::update::{FILE, compare, newest};
+use margib_core::update::{FILE, compare, is_held, newest};
 use std::cmp::Ordering::{Equal, Greater, Less};
 
 fn release(tag: &str, files: &[&str], more: &str) -> String {
@@ -68,4 +68,14 @@ fn only_the_author_signs() {
     for wrong in [&b""[..], b"nonsense", &signature[..signature.len() - 1]] {
         assert!(!is_signed_with(&public, b"package", wrong).unwrap_or(false));
     }
+}
+
+#[test]
+fn the_lock_of_the_system_is_recognised() {
+    let list = "1: FLOCK  ADVISORY  WRITE 380 fe:00:77 0 EOF\n2: POSIX  ADVISORY  READ 26870 08:02:78 4 4\n3: POSIX  ADVISORY  WRITE 812 08:02:2662593 0 EOF\n3: -> POSIX  ADVISORY  WRITE 900 08:02:79 0 EOF\n";
+    assert!(is_held(list, &[5, 2662593]));
+    for free in [&[77][..], &[78], &[79], &[266259], &[]] {
+        assert!(!is_held(list, free), "{free:?}");
+    }
+    assert!(!is_held("", &[1]));
 }

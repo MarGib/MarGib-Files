@@ -345,6 +345,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 1. Klikněte na [Update and Restart].
 2. Aplikace stáhne novou verzi, ověří podpis autora, nainstaluje ji bez dotazu na heslo a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
 - Probíhající kopírování se nejdřív dokončí.
+- Když systém právě instaluje vlastní aktualizace, aplikace počká na jejich konec a pokračuje sama, i po zavření a novém otevření.
 - Když se cokoli nepovede, zůstane současná verze. Pokud během instalace vypadne proud, aplikace při dalším spuštění ukáže příkaz, který ji dokončí.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
 | [Look for new versions by itself] | Přepínač je v nastavení.
