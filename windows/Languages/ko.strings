@@ -565,6 +565,7 @@
 "In the selection" = "선택 영역에서";
 "In the whole file" = "파일 전체에서";
 "In what was checked there are no differences." = "확인한 범위에는 다른 점이 없습니다.";
+"Included libraries" = "포함된 라이브러리";
 "Install Git" = "Git 설치";
 "Into Folder" = "대상 폴더";
 "Invert Selection" = "선택 반전";

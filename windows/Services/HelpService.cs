@@ -314,12 +314,12 @@ public static class HelpService
         foreach (var (label, address) in new[]
         {
             ("Blog", "https://margib.blogspot.com"), ("GitHub", "https://github.com/MarGib/MarGib-Files"),
-            ("LinkedIn", "https://www.linkedin.com/in/mariuszgibki"), (T("GPL-3.0 License"), License)
+            ("LinkedIn", "https://www.linkedin.com/in/mariuszgibki"), (T("GPL-3.0 License"), License), (T("Included libraries"), "libarchive, zlib, bzip2, xz, Zstandard")
         })
         {
             var link = new Hyperlink(new Run(address.Replace("https://", "").Replace("www.", ""))) { TextDecorations = null, Cursor = System.Windows.Input.Cursors.Hand };
             link.SetResourceReference(TextElement.ForegroundProperty, "AccentBlue");
-            link.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } };
+            link.Click += (_, _) => { if (!address.StartsWith("https:")) ShowLibraries(Window.GetWindow(link)); else try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } };
             var line = Ui.Text("", size: 13);
             line.Margin = new Thickness(0, 3, 0, 3);
             line.Inlines.Add(new Run(label + ":  "));
@@ -329,6 +329,15 @@ public static class HelpService
         var box = new Border { Child = card, CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 2, 0, 12) };
         box.SetResourceReference(Border.BackgroundProperty, "BgSurface");
         return box;
+    }
+
+    /// <summary>Their licences ask to be shown with the program.</summary>
+    private static void ShowLibraries(Window owner)
+    {
+        var win = Ui.Dialog(owner, T("Included libraries"), 720, 560);
+        var text = new TextBox { Text = LocalizationService.ReadPacked("licences.txt"), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(8) };
+        win.Content = Ui.Rows(text, Ui.NamedAsWindow(text), Ui.Bottom(null, Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.ShowDialog();
     }
 
     public static void ShowAbout(MainWindow owner)

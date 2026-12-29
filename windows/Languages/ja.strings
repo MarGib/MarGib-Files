@@ -565,6 +565,7 @@
 "In the selection" = "選択範囲内";
 "In the whole file" = "ファイル全体";
 "In what was checked there are no differences." = "確認した範囲に違いはありません。";
+"Included libraries" = "同梱ライブラリ";
 "Install Git" = "Git をインストール";
 "Into Folder" = "保存先フォルダー";
 "Invert Selection" = "選択を反転";

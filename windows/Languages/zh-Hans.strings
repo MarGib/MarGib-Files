@@ -565,6 +565,7 @@
 "In the selection" = "所选内容中";
 "In the whole file" = "整个文件中";
 "In what was checked there are no differences." = "已检查的部分没有差异。";
+"Included libraries" = "内含的程序库";
 "Install Git" = "安装 Git";
 "Into Folder" = "目标文件夹";
 "Invert Selection" = "反向选择";

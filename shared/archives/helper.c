@@ -1,6 +1,7 @@
-// Reads archives for MarGib Files in a process of its own: a harmful archive can at most end this one. It gets
+// Reads and makes archives for MarGib Files in a process of its own: a harmful archive can at most end this one. It gets
 // open files and never creates any. What goes in and out is described in README.md.
 #include "crypto.h"
+#include "pack.h"
 #include "source.h"
 #include <archive.h>
 #include <archive_blake2.h>
@@ -15,6 +16,7 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#include <windows.h>
 #else
 #include <sys/resource.h>
 #endif
@@ -28,7 +30,7 @@ void archive_read_set_is_list(struct archive *, int);
 
 // ── Messages ──
 
-static void die(void) { exit(1); }
+void die(void) { exit(1); }
 
 static void frame(char type, const void *head, size_t head_size, const void *body, size_t body_size) {
     uint8_t start[5] = {(uint8_t)type};
@@ -43,7 +45,7 @@ static void error_frame(int code, const char *text) {
     fflush(stdout);
 }
 
-static uint8_t *read_frame(char *type, size_t *size) {
+uint8_t *read_frame(char *type, size_t *size) {
     uint8_t start[5];
     if (fread(start, 1, 5, stdin) != 5) die();
     *type = (char)start[0];
@@ -61,16 +63,9 @@ static int set_password(Password *password, const char *text) {
     const uint8_t *p = (const uint8_t *)text;
     password->text = text;
     while (*p && password->utf16_size + 4 <= sizeof password->utf16) {
-        int more = *p < 0x80 ? 0 : *p >> 5 == 6 ? 1 : *p >> 4 == 14 ? 2 : *p >> 3 == 30 ? 3 : -1;
-        if (more < 0) return 0;
-        uint32_t c = more ? *p & (0x3f >> more) : *p;
-        for (p++; more; more--, p++) {
-            if ((*p & 0xc0) != 0x80) return 0;
-            c = c << 6 | (*p & 0x3f);
-        }
-        uint32_t units = c > 0xffff ? (0xd800 + ((c - 0x10000) >> 10)) | (0xdc00 + ((c - 0x10000) & 0x3ff)) << 16 : c;
-        put32(password->utf16 + password->utf16_size, units);
-        password->utf16_size += c > 0xffff ? 4 : 2;
+        size_t size = to_utf16(&p, password->utf16 + password->utf16_size);
+        if (!size) return 0;
+        password->utf16_size += size;
     }
     return !*p;
 }
@@ -330,13 +325,35 @@ static int read_content(Task *task, struct archive *a, struct archive_entry *e, 
     return result != ARCHIVE_FATAL;
 }
 
+#ifdef _WIN32
+// No other process, and not more memory than on Linux
+static void limit_memory(void) {
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {.BasicLimitInformation = {.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_ACTIVE_PROCESS, .ActiveProcessLimit = 1},
+                                                   .ProcessMemoryLimit = MOST_MEMORY};
+    HANDLE job = CreateJobObjectW(NULL, NULL);
+    if (job && SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof limits)) AssignProcessToJobObject(job, GetCurrentProcess());
+}
+
+// From here on the system lets the process change nothing that belongs to the user. What is open stays open.
+static void give_up_writing(void) {
+    SID low = {SID_REVISION, 1, SECURITY_MANDATORY_LABEL_AUTHORITY, {SECURITY_MANDATORY_LOW_RID}};
+    TOKEN_MANDATORY_LABEL label = {{&low, SE_GROUP_INTEGRITY}};
+    HANDLE token;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_DEFAULT, &token)) return;
+    SetTokenInformation(token, TokenIntegrityLevel, &label, sizeof label + sizeof low);
+    CloseHandle(token);
+}
+#endif
+
 static int run(Task *task) {
     Source *s = &task->source;
     s->is_list = task->command == 'l';
     int error = rar_layer(s, &task->password);
     if (!error) error = seven_layer(s, &task->password);
     if (error) return error_frame(error, NULL), 1;
-#ifndef _WIN32
+#ifdef _WIN32
+    give_up_writing();
+#else
     // Everything is open by now, also the rules of the local time, in which ZIP writes
     tzset();
     struct rlimit none = {0, 0};
@@ -391,18 +408,21 @@ int main(int count, char **arguments) {
     char *password = NULL;
     size_t size;
     char type;
-    if (count != 2 || !strchr("lrt", *arguments[1])) return fputs("This program belongs to MarGib Files.\n", stderr), 2;
+    if (count != 2 || !strchr("lrtp", *arguments[1])) return fputs("This program belongs to MarGib Files.\n", stderr), 2;
     task.command = *arguments[1];
 #ifdef _WIN32
     _setmode(0, _O_BINARY);
     _setmode(1, _O_BINARY);
     setlocale(LC_CTYPE, ".UTF-8");
+    if (task.command == 'p') return pack();
+    limit_memory();
 #else
     // Names are converted to the character set of the process
     if (!setlocale(LC_CTYPE, "C.UTF-8") && !setlocale(LC_CTYPE, "UTF-8")) setlocale(LC_CTYPE, "en_US.UTF-8");
     struct rlimit nothing = {0, 0}, files;
-    setrlimit(RLIMIT_FSIZE, &nothing);
     setrlimit(RLIMIT_CORE, &nothing);
+    if (task.command == 'p') return pack();
+    setrlimit(RLIMIT_FSIZE, &nothing);
     // An archive may have more parts than a program usually opens files
     if (!getrlimit(RLIMIT_NOFILE, &files)) files.rlim_cur = files.rlim_max, setrlimit(RLIMIT_NOFILE, &files);
 #ifndef NO_MEMORY_LIMIT
