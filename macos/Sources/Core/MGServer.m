@@ -1,0 +1,703 @@
+#import "MGServer.h"
+#import "MGFileOps.h"
+#import "MGLocalization.h"
+#import "MGTransfer.h"
+#import <os/lock.h>
+#import <sys/stat.h>
+
+BOOL MGIsLost(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && (e.code == MGSftpLost || e.code == MGSftpNoServer); }
+static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && e.code == MGSftpMissing; }
+
+#define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)
+#define NOTHING(e) do { NSError *_e = (e); if (error) *error = _e; return nil; } while (0)
+
+@implementation MGLoad
+@end
+
+@implementation MGTally {
+    os_unfair_lock _lock;
+    int64_t _bytes;
+    double _done;
+    NSUInteger _files, _filesDone;
+    CFAbsoluteTime _shown;
+}
+- (instancetype)initWithJob:(MGJob *)job bytes:(int64_t)bytes files:(NSUInteger)files {
+    if (!(self = [super init])) return nil;
+    _job = job;
+    _bytes = job.totalBytes = bytes;
+    _files = job.totalFiles = files;
+    _weight = 1;
+    return self;
+}
+- (void)show {   // with the lock
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    if (now - _shown < 0.05 && _filesDone < _files) return;
+    _shown = now;
+    _job.doneBytes = (int64_t)_done;
+    _job.doneFiles = _filesDone;
+    _job.fraction = _bytes ? MAX(0, MIN(1, _done / _bytes)) : _files ? (double)_filesDone / _files : 0;
+}
+- (BOOL)moved:(int64_t)bytes {
+    if (bytes) {
+        os_unfair_lock_lock(&_lock);
+        _done += bytes * _weight;
+        [self show];
+        os_unfair_lock_unlock(&_lock);
+        if (bytes > 0) [_job pace:bytes];
+    }
+    return [_job proceed];
+}
+- (void)now:(NSString *)name { _job.current = name; }
+- (void)fileDone { os_unfair_lock_lock(&_lock); _filesDone++; [self show]; os_unfair_lock_unlock(&_lock); }
+@end
+
+@interface MGSftpServer : MGServer
+@end
+@interface MGFtpServer : MGServer
+@end
+
+#pragma mark Common
+
+@implementation MGServer { @protected MGSite *_site; NSError *_refused; }
+static NSMutableDictionary<NSString *, MGServer *> *servers;
+static void (^asks)(MGServer *, MGQuestion *);
+
++ (void)initialize { if (self == MGServer.class) servers = [NSMutableDictionary dictionary]; }
++ (void (^)(MGServer *, MGQuestion *))ask { return asks; }
++ (void)setAsk:(void (^)(MGServer *, MGQuestion *))ask { asks = [ask copy]; }
+
+static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToString:@"SFTP"] ? 22 : 21; }
+
++ (NSString *)keyOf:(MGSite *)site {
+    NSMutableString *address = [NSMutableString stringWithFormat:@"%@://", site.protocol.lowercaseString];
+    if (site.user.length) [address appendFormat:@"%@@", [site.user stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.alphanumericCharacterSet]];
+    [address appendString:site.host.lowercaseString ?: @""];
+    if (site.port && site.port != UsualPort(site.protocol)) [address appendFormat:@":%ld", (long)site.port];
+    return [@"server:" stringByAppendingString:[address stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.alphanumericCharacterSet]];
+}
+
++ (instancetype)of:(MGSite *)site {
+    NSString *key = [self keyOf:site];
+    @synchronized (servers) {
+        MGServer *s = servers[key];
+        if (!s) {
+            s = [site.isSFTP ? MGSftpServer.class : MGFtpServer.class new];
+            s->_key = key;
+            servers[key] = s;
+            s->_site = site;
+        }
+        return s;
+    }
+}
+
++ (instancetype)withKey:(NSString *)key {
+    @synchronized (servers) { if (servers[key]) return servers[key]; }
+    for (MGSite *s in MGSite.saved) if ([[self keyOf:s] isEqualToString:key]) return [self of:s];
+    // A bookmark to a server that is not saved any more
+    NSString *address = [key substringFromIndex:7].stringByRemovingPercentEncoding;
+    NSRegularExpression *e = [NSRegularExpression regularExpressionWithPattern:@"^(sftp|ftps?)://(?:([^@]*)@)?(.+?)(?::(\\d+))?$" options:0 error:nil];
+    NSTextCheckingResult *m = address ? [e firstMatchInString:address options:0 range:NSMakeRange(0, address.length)] : nil;
+    if (!m) return nil;
+    NSString *(^group)(NSUInteger) = ^NSString *(NSUInteger i) { return [m rangeAtIndex:i].location == NSNotFound ? nil : [address substringWithRange:[m rangeAtIndex:i]]; };
+    MGSite *s = [MGSite new];
+    s.protocol = group(1).uppercaseString;
+    s.user = group(2).stringByRemovingPercentEncoding ?: @"";
+    s.host = group(3);
+    s.port = group(4) ? group(4).integerValue : UsualPort(s.protocol);
+    return [[self keyOf:s] isEqualToString:key] ? [self of:s] : nil;
+}
+
++ (NSArray<MGServer *> *)connected {
+    NSMutableArray<MGServer *> *all = [NSMutableArray array];
+    @synchronized (servers) { for (MGServer *s in servers.allValues) if (s.isConnected) [all addObject:s]; }
+    return [all sortedArrayUsingComparator:^(MGServer *a, MGServer *b) { return [a.title localizedStandardCompare:b.title]; }];
+}
+
+- (MGSite *)site { @synchronized (self) { return _site; } }
+- (void)setSite:(MGSite *)site { @synchronized (self) { _site = site; _refused = nil; } }
+- (NSString *)title { MGSite *s = self.site; return s.name.length ? s.name : s.host; }
+- (NSString *)addressOf:(NSString *)path {
+    MGSite *s = self.site;
+    NSMutableCharacterSet *plain = [NSCharacterSet.URLPathAllowedCharacterSet mutableCopy];
+    [plain removeCharactersInString:@":;"];
+    return [NSString stringWithFormat:@"%@://%@%@%@%@", s.protocol.lowercaseString, s.user.length ? [[s.user stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLUserAllowedCharacterSet] stringByAppendingString:@"@"] : @"",
+            s.host, s.port && s.port != UsualPort(s.protocol) ? [NSString stringWithFormat:@":%ld", (long)s.port] : @"", [path stringByAddingPercentEncodingWithAllowedCharacters:plain] ?: @""];
+}
+- (void)allow { @synchronized (self) { _refused = nil; } }
+- (NSError *)refused { @synchronized (self) { return _refused; } }
+- (void)setRefused:(NSError *)error { @synchronized (self) { _refused = error; } }
+
+/// The password in memory, or the one in the Keychain.
+- (NSString *)password {
+    MGSite *s = self.site;
+    if (!s.password.length && s.remembers) s.password = s.keptPassword;
+    return s.password;
+}
+
+- (void)disconnect { self.site.password = nil; self.refused = nil; }
+
+/// Folder after folder of one depth, several at a time.
+- (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *, NSError *))failed {
+    enum { Deepest = 200 };
+    NSMutableArray<MGItem *> *all = [NSMutableArray array];
+    NSArray<NSString *> *level = folders;
+    for (int depth = 0; level.count && depth < Deepest; depth++) {
+        NSMutableArray<NSString *> *next = [NSMutableArray array];
+        NSMutableArray *found = [NSMutableArray array];
+        for (NSUInteger i = 0; i < level.count; i++) [found addObject:NSNull.null];
+        NSArray<NSString *> *now = level;
+        [self many:level.count do:^(NSUInteger i) {
+            if (cancelled && cancelled()) return;
+            NSError *e;
+            NSArray *items = [self list:now[i] cancelled:cancelled error:&e];
+            if (items) @synchronized (found) { found[i] = items; }
+            else if (!(cancelled && cancelled()) && failed) @synchronized (found) { failed(now[i], e); }
+        }];
+        if (cancelled && cancelled()) return nil;
+        for (id items in found) if (items != NSNull.null) for (MGItem *it in items) {
+            [all addObject:it];
+            if (it->isFolder && !(it->attributes & MGAttrLink)) [next addObject:it.path];
+        }
+        level = next;
+    }
+    return all;
+}
+
+/// How many questions the server takes at the same time.
+- (NSUInteger)width { return 1; }
+- (void)many:(NSUInteger)count do:(void (^)(NSUInteger i))work {
+    if (!count) return;
+    NSUInteger threads = MIN(count, self.width);
+    if (threads < 2) { for (NSUInteger i = 0; i < count; i++) @autoreleasepool { work(i); } return; }
+    __block _Atomic(NSUInteger) next = 0;
+    dispatch_group_t all = dispatch_group_create();
+    // Threads of their own: they wait for the network most of the time, and must not take the places of those who calculate.
+    for (NSUInteger t = 0; t < threads; t++) {
+        dispatch_group_enter(all);
+        NSThread *thread = [[NSThread alloc] initWithBlock:^{
+            for (NSUInteger i; (i = next++) < count;) @autoreleasepool { work(i); }
+            dispatch_group_leave(all);
+        }];
+        thread.qualityOfService = NSQualityOfServiceUserInitiated;
+        [thread start];
+    }
+    dispatch_group_wait(all, DISPATCH_TIME_FOREVER);
+}
+
+- (void)remove:(NSArray<MGItem *> *)items job:(MGJob *)job {
+    BOOL (^stop)(void) = ^BOOL { return ![job proceed]; };
+    NSMutableArray<NSString *> *folders = [NSMutableArray array];
+    for (MGItem *it in items) if (it->isFolder && !(it->attributes & MGAttrLink)) [folders addObject:it.path];
+    NSArray<MGItem *> *inside = [self below:folders cancelled:stop failed:^(NSString *folder, NSError *e) { [job report:e]; }];
+    if (stop()) return;
+    NSArray<MGItem *> *all = [items arrayByAddingObjectsFromArray:inside];
+    MGTally *tally = [[MGTally alloc] initWithJob:job bytes:0 files:all.count];
+    // Files first, then folders from the deepest one up. After a file that stays, its folders are no news.
+    NSMutableArray<MGItem *> *files = [NSMutableArray array];
+    NSMutableDictionary<NSNumber *, NSMutableArray<MGItem *> *> *levels = [NSMutableDictionary dictionary];
+    for (MGItem *it in all) {
+        if (!it->isFolder || (it->attributes & MGAttrLink)) { [files addObject:it]; continue; }
+        NSNumber *depth = @(it.path.pathComponents.count);
+        [levels[depth] = levels[depth] ?: [NSMutableArray array] addObject:it];
+    }
+    void (^away)(NSArray<MGItem *> *) = ^(NSArray<MGItem *> *some) {
+        [self many:some.count do:^(NSUInteger i) {
+            NSError *e;
+            if (stop()) return;
+            [tally now:some[i]->name];
+            if ([self removeOne:some[i] error:&e]) [tally fileDone];
+            else @synchronized (tally) { if (!(job.errorCount && e.code == MGSftpNotEmpty)) [job report:e]; }
+        }];
+    };
+    away(files);
+    for (NSNumber *depth in [[levels.allKeys sortedArrayUsingSelector:@selector(compare:)] reverseObjectEnumerator]) away(levels[depth]);
+}
+
+// The rest is up to the protocol.
+- (BOOL)isConnected { return NO; }
+- (BOOL)exactDates { return YES; }
+- (BOOL)copies { return NO; }
+- (NSString *)enter:(BOOL (^)(void))cancelled error:(NSError **)error { return nil; }
+- (NSMutableArray<MGItem *> *)list:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error { return nil; }
+- (MGItem *)itemAt:(NSString *)path error:(NSError **)error { return nil; }
+- (int64_t)freeAt:(NSString *)path { return -1; }
+- (BOOL)makeFolder:(NSString *)path error:(NSError **)error { return NO; }
+- (BOOL)makeFile:(NSString *)path error:(NSError **)error { return NO; }
+- (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error { return NO; }
+- (BOOL)removeOne:(MGItem *)item error:(NSError **)error { return NO; }
+- (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
+- (void)send:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
+- (BOOL)overwrite:(MGLoad *)load error:(NSError **)error { return NO; }
+- (NSData *)start:(NSString *)path length:(NSUInteger)length error:(NSError **)error { return nil; }
+- (BOOL)copy:(NSString *)from to:(NSString *)to size:(int64_t)size tally:(MGTally *)tally error:(NSError **)error { return NO; }
+@end
+
+#pragma mark - SFTP
+
+/// One connection and the lock behind which it is made.
+@interface MGSftpLine : NSObject { @public MGSftp *sftp; NSObject *retry; }
+@end
+@implementation MGSftpLine
+- (instancetype)init { if ((self = [super init])) retry = [NSObject new]; return self; }
+@end
+
+@implementation MGSftpServer {
+    NSArray<MGSftpLine *> *_lines;   // one for looking and for small things, two for copying
+    _Atomic(NSUInteger) _jobs;
+    _Atomic(NSUInteger) _era;        // goes up when the user disconnects
+}
+
+- (instancetype)init { if ((self = [super init])) _lines = @[[MGSftpLine new], [MGSftpLine new], [MGSftpLine new]]; return self; }
+- (BOOL)isConnected { for (MGSftpLine *l in _lines) if (l->sftp) return YES; return NO; }   // also when it broke: the next question connects again
+- (NSUInteger)width { return 16; }
+
+- (void)disconnect {
+    _era++;
+    [super disconnect];
+    for (MGSftpLine *l in _lines) {
+        MGSftp *old = l->sftp;
+        l->sftp = nil;
+        [old close];
+    }
+}
+
+/// The connection, made when there is none or when `dead` was it.
+- (MGSftp *)line:(NSUInteger)which notThis:(MGSftp *)dead cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    MGSftpLine *line = _lines[which];
+    @synchronized (line) {
+        MGSftp *now = line->sftp;
+        if (now && now != dead && now.stands) return now;
+        NSError *refused = self.refused, *e;
+        if (refused) NOTHING(refused);
+        NSUInteger era = _era;
+        MGSite *site = self.site;
+        BOOL (^stop)(void) = ^BOOL { return self->_era != era || (cancelled && cancelled()); };
+        if (stop()) NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil]));
+        MGSftp *new = [MGSftp connect:site.host user:site.user port:site.port password:self.password
+                                  ask:^(MGQuestion *q) { void (^ask)(MGServer *, MGQuestion *) = MGServer.ask; if (ask) ask(self, q); else [q answer:nil]; } cancelled:stop error:&e];
+        if (!new) {
+            if (e.code == MGSftpWrongLogin) site.password = nil;   // the next try asks
+            if (e.code == MGSftpWrongLogin || e.code == MGSftpChangedKey || e.code == MGSftpUnknownKey) self.refused = e;
+            NOTHING(e);
+        }
+        if (new.password) site.password = new.password;
+        if (_era != era) { [new close]; NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil])); }
+        return line->sftp = new;
+    }
+}
+
+/// Does something on the first connection. When that has broken meanwhile, a new one is made, once. `already` then finds out whether the
+/// server had done it before the end.
+- (BOOL)once:(BOOL (^)(MGSftp *s, NSError **e))work already:(BOOL (^)(MGSftp *s))already cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    NSError *e;
+    MGSftp *s = [self line:0 notThis:nil cancelled:cancelled error:&e];
+    if (!s) FAIL(e);
+    if (work(s, &e)) return YES;
+    if (e.code == MGSftpLost && !(cancelled && cancelled())) {
+        if (!(s = [self line:0 notThis:s cancelled:cancelled error:&e])) FAIL(e);
+        if (already && already(s)) return YES;
+        if (work(s, &e)) return YES;
+    }
+    FAIL(e);
+}
+
+- (NSString *)enter:(BOOL (^)(void))cancelled error:(NSError **)error {
+    __block NSString *path;
+    NSString *wanted = self.site.path;
+    // "/" was what the window filled in when nobody had chosen a folder.
+    [self once:^BOOL(MGSftp *s, NSError **e) { return (path = [s realPath:wanted.length > 1 ? wanted : @"." error:e]) != nil; } already:nil cancelled:cancelled error:error];
+    return path;
+}
+
+- (NSMutableArray<MGItem *> *)list:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    NSMutableArray<MGItem *> *items = [NSMutableArray array];
+    BOOL good = [self once:^BOOL(MGSftp *s, NSError **e) {
+        [items removeAllObjects];
+        return [s list:path part:^(NSArray<MGItem *> *some) { [items addObjectsFromArray:some]; } cancelled:cancelled error:e];
+    } already:nil cancelled:cancelled error:error];
+    return good ? items : nil;
+}
+
+- (MGItem *)itemAt:(NSString *)path error:(NSError **)error {
+    __block MGSftpFacts f, target;
+    __block BOOL link = NO, broken = NO;
+    NSError *e;
+    if (![self once:^BOOL(MGSftp *s, NSError **x) {
+        if (![s facts:&f of:path follow:NO error:x]) return NO;
+        if ((link = MGSftpIsLink(f)) && !(broken = ![s facts:&target of:path follow:YES error:nil])) f = target;
+        return YES;
+    } already:nil cancelled:nil error:&e]) { if (!IsMissing(e) && error) *error = e; return nil; }
+    MGItem *it = [MGItem itemWithName:path.lastPathComponent directory:path.stringByDeletingLastPathComponent folder:MGSftpIsFolder(f)];
+    it->isRemote = YES;
+    it->isPackage = NO;
+    it->modified = f.modified;
+    it->size = MGSftpIsFolder(f) ? 0 : f.size;
+    it->sizeKnown = !MGSftpIsFolder(f);
+    it->broken = broken;
+    it->mode = f.hasMode ? (int)(f.mode & 07777) : -1;
+    if (link) it->attributes |= MGAttrLink;
+    return it;
+}
+
+- (int64_t)freeAt:(NSString *)path {
+    MGSftp *s = _lines[0]->sftp;
+    return s.stands ? [s freeAt:path] : -1;
+}
+
+- (BOOL)makeFolder:(NSString *)path error:(NSError **)error {
+    return [self once:^BOOL(MGSftp *s, NSError **e) { return [s makeFolder:path error:e]; }
+              already:^BOOL(MGSftp *s) { MGSftpFacts f; return [s facts:&f of:path follow:NO error:nil] && MGSftpIsFolder(f); } cancelled:nil error:error];
+}
+- (BOOL)makeFile:(NSString *)path error:(NSError **)error {
+    return [self once:^BOOL(MGSftp *s, NSError **e) { return [s makeFile:path error:e]; }
+              already:^BOOL(MGSftp *s) { MGSftpFacts f; return [s facts:&f of:path follow:NO error:nil] && !f.size; } cancelled:nil error:error];
+}
+- (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error {
+    return [self once:^BOOL(MGSftp *s, NSError **e) { return [s rename:from to:to error:e]; } already:^BOOL(MGSftp *s) {
+        MGSftpFacts f;
+        NSError *gone;
+        return ![s facts:&f of:from follow:NO error:&gone] && gone.code == MGSftpMissing && [s facts:&f of:to follow:NO error:nil];
+    } cancelled:nil error:error];
+}
+- (BOOL)removeOne:(MGItem *)item error:(NSError **)error {
+    NSString *path = item.path;
+    BOOL folder = item->isFolder && !(item->attributes & MGAttrLink);
+    return [self once:^BOOL(MGSftp *s, NSError **e) { return folder ? [s removeFolder:path error:e] : [s removeFile:path error:e]; } already:^BOOL(MGSftp *s) {
+        MGSftpFacts f;
+        NSError *gone;
+        return ![s facts:&f of:path follow:NO error:&gone] && gone.code == MGSftpMissing;
+    } cancelled:nil error:error];
+}
+
+- (NSData *)start:(NSString *)path length:(NSUInteger)length error:(NSError **)error {
+    __block NSData *data;
+    [self once:^BOOL(MGSftp *s, NSError **e) { return (data = [s start:path length:length error:e]) != nil; } already:nil cancelled:nil error:error];
+    return data;
+}
+
+#pragma mark Copying
+
+/// A connection for a job, however long it takes: tries again after 2, 5, 15 and 30 seconds, and then waits for the user. nil when the job has
+/// ended, or when the server does not let anybody in.
+- (MGSftp *)line:(NSUInteger)which notThis:(MGSftp *)dead job:(MGJob *)job {
+    static const int pauses[] = { 0, 2, 5, 15, 30 };
+    BOOL (^stop)(void) = ^BOOL { return job.state == MGJobCancelled; };
+    MGSftpLine *line = _lines[which];
+    NSUInteger era = _era;
+    // One thread goes for a new connection, the others wait here for what it brings.
+    @synchronized (line->retry) {
+        for (NSUInteger n = 0;; n++) {
+            MGSftp *now = line->sftp;
+            if (now && now != dead && now.stands) return now;
+            NSError *e;
+            if (n < sizeof pauses / sizeof *pauses) for (int i = 0; i < pauses[n] * 10 && !stop() && _era == era; i++) usleep(100000);
+            if (stop()) return nil;
+            if (_era != era) { @synchronized (job) { if (!job.errorCount) [job report:MGError(L(@"The connection was closed."))]; } return nil; }
+            if ((now = [self line:which notThis:dead cancelled:stop error:&e])) return now;
+            if (stop()) return nil;
+            if (!MGIsLost(e)) { @synchronized (job) { if (!job.errorCount) [job report:e]; } return nil; }
+            if (n < sizeof pauses / sizeof *pauses) continue;
+            job.problem = e.localizedDescription;
+            if (job.state == MGJobRunning) [job togglePause];
+            BOOL go = [job proceed];   // "Resume" tries again
+            job.problem = nil;
+            if (!go) return nil;
+            n = 0;
+        }
+    }
+}
+
+/// `work` does one file. What was interrupted goes on where it was.
+- (void)loads:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally work:(BOOL (^)(MGSftp *s, MGLoad *load, BOOL (^moved)(int64_t), NSError **error))work arrived:(void (^)(MGLoad *))arrived {
+    MGJob *job = tally.job;
+    NSUInteger which = 1 + _jobs++ % 2;
+    __block _Atomic(BOOL) over = NO;
+    [self many:loads.count do:^(NSUInteger i) {
+        MGLoad *load = loads[i];
+        MGSftp *s = nil;
+        while (!over && [job proceed]) {
+            if (!(s = [self line:which notThis:s job:job])) { over = YES; return; }
+            [tally now:(load->here ?: load->there).lastPathComponent];
+            int64_t before = load->reached;
+            __block int64_t counted = before;
+            NSError *e;
+            if (before) [tally moved:before];
+            if (work(s, load, ^BOOL(int64_t n) { counted += n; return [tally moved:n]; }, &e)) {
+                [tally fileDone];
+                arrived(load);
+                return;
+            }
+            [tally moved:-counted];   // counted again when it goes on
+            if (job.state == MGJobCancelled) return;
+            BOOL sftp = [e.domain isEqualToString:MGSftpDomain];
+            if (sftp && e.code == MGSftpLost) {
+                load->lost = load->reached > before ? 0 : load->lost + 1;
+                if (load->lost < 4) continue;
+            }
+            @synchronized (job) { [job report:e]; }
+            [tally moved:load->size];
+            return;
+        }
+    }];
+}
+
+enum { WorthResuming = 5 << 20 };
+
+- (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
+    [self loads:loads tally:tally work:^BOOL(MGSftp *s, MGLoad *l, BOOL (^moved)(int64_t), NSError **error) {
+        int64_t from = 0;
+        MGSftpFacts f;
+        if (l->reached >= WorthResuming && [s facts:&f of:l->there follow:YES error:nil] && f.size == l->size && f.modified == l->modified) from = l->reached;
+        if (from != l->reached) moved(from - l->reached);
+        l->reached = from;
+        int fd = open(l->here.fileSystemRepresentation, O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW | (from ? 0 : O_TRUNC), 0600);
+        if (fd < 0) FAIL(MGPosixError(errno, l->here));
+        BOOL good = [s read:l->there from:from into:fd moved:moved reached:&l->reached error:error];
+        if (good && ftruncate(fd, l->reached)) { good = NO; if (error) *error = MGPosixError(errno, l->here); }
+        if (good) {
+            mode_t mask = umask(0);
+            umask(mask);
+            fchmod(fd, (0666 | (l->mode > 0 ? l->mode & 0111 : 0)) & ~mask);
+            struct timespec times[2] = { { 0, UTIME_NOW }, { l->modified, 0 } };
+            if (l->modified > 0) futimens(fd, times);
+        }
+        if (close(fd) && good) FAIL(MGPosixError(errno, l->here));
+        return good;
+    } arrived:arrived];
+}
+
+- (void)send:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
+    [self loads:loads tally:tally work:^BOOL(MGSftp *s, MGLoad *l, BOOL (^moved)(int64_t), NSError **error) {
+        struct stat st, after;
+        int fd = open(l->here.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+        if (fd < 0 || fstat(fd, &st)) { int code = errno; if (fd >= 0) close(fd); FAIL(MGPosixError(code, l->here)); }
+        NSString *folder = l->there.stringByDeletingLastPathComponent;
+        NSError *e;
+        MGSftpFacts f;
+        int64_t from = 0;
+        if (l->part) {
+            // What was there before the connection broke. It may also have broken just after the last step.
+            if ([s facts:&f of:l->part follow:NO error:&e]) {
+                if (l->reached >= WorthResuming && f.size >= l->reached && st.st_size == l->size && st.st_mtime == l->modified) from = l->reached;
+                else [s removeFile:l->part error:nil];
+            } else if (e.code == MGSftpMissing && [s facts:&f of:l->there follow:YES error:nil] && f.size == st.st_size && f.modified == st.st_mtime) { close(fd); moved(st.st_size - l->reached); return YES; }
+        }
+        if (from != l->reached) moved(from - l->reached);
+        l->reached = from;
+        l->size = st.st_size;
+        l->modified = st.st_mtime;
+        if (!from) l->part = [folder stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.part", (unsigned long long)arc4random() << 32 | arc4random()]];
+        BOOL good = [s write:fd to:l->part from:from moved:moved reached:&l->reached error:&e];
+        BOOL changed = good && (fstat(fd, &after) || after.st_size != st.st_size || after.st_mtimespec.tv_sec != st.st_mtimespec.tv_sec || after.st_mtimespec.tv_nsec != st.st_mtimespec.tv_nsec);
+        close(fd);
+        if (good && (![s facts:&f of:l->part follow:NO error:&e] || changed || f.size != st.st_size)) {
+            if (!e) e = MGError([NSString stringWithFormat:L(@"%@ has changed while it was being copied."), l->here.lastPathComponent]);
+            good = NO;
+        }
+        if (good) {
+            uint32_t mode = l->replaces && l->mode >= 0 ? (uint32_t)l->mode : 0644 | (st.st_mode & 0111);
+            // Some servers let nobody change rights or dates. The content is what counts.
+            [s set:l->part mode:mode modified:st.st_mtime error:nil];
+            if (!l->replaces) good = [s rename:l->part to:l->there error:&e];
+            else if (s.replaces) good = [s replace:l->there by:l->part error:&e];
+            else good = [self swap:l on:s error:&e];
+        }
+        if (good) return YES;
+        if (e.code == MGSftpRefused && l->replaces && !l->reached) e = MGError([NSString stringWithFormat:L(@"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again."), l->there.lastPathComponent]);
+        if (s.stands) { [s removeFile:l->part error:nil]; l->part = nil; l->reached = 0; }
+        FAIL(e);
+    } arrived:arrived];
+}
+
+/// For servers without the one step that replaces a file: the old one steps aside, and is deleted only when the new one has its name.
+- (BOOL)swap:(MGLoad *)l on:(MGSftp *)s error:(NSError **)error {
+    NSString *aside = [l->part stringByReplacingOccurrencesOfString:@".part" withString:@".old"];
+    if (![s rename:l->there to:aside error:error]) return NO;
+    NSError *e;
+    if ([s rename:l->part to:l->there error:&e]) { [s removeFile:aside error:nil]; return YES; }
+    if (![s rename:aside to:l->there error:nil]) e = MGError([NSString stringWithFormat:L(@"%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@."), l->there.lastPathComponent, aside.lastPathComponent]);
+    FAIL(e);
+}
+
+- (BOOL)overwrite:(MGLoad *)load error:(NSError **)error {
+    return [self once:^BOOL(MGSftp *s, NSError **e) {
+        int fd = open(load->here.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+        if (fd < 0) { if (e) *e = MGPosixError(errno, load->here); return NO; }
+        BOOL good = [s overwrite:load->there with:fd moved:^BOOL(int64_t n) { return YES; } error:e];
+        close(fd);
+        return good;
+    } already:nil cancelled:nil error:error];
+}
+
+- (BOOL)copies { return _lines[0]->sftp.copies; }
+
+- (BOOL)copy:(NSString *)from to:(NSString *)to size:(int64_t)size tally:(MGTally *)tally error:(NSError **)error {
+    MGSftp *s = [self line:1 notThis:nil job:tally.job];
+    if (!s) return NO;
+    NSString *part = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.part", (unsigned long long)arc4random() << 32 | arc4random()]];
+    MGSftpFacts f = {0}, now = {0};
+    if (![s facts:&f of:from follow:YES error:error]) return NO;
+    BOOL good = [s copy:from to:part size:f.size moved:^BOOL(int64_t n) { return [tally moved:n]; } error:error]
+        && [s facts:&now of:part follow:NO error:error];
+    if (good && now.size != f.size) { good = NO; if (error) *error = MGError([NSString stringWithFormat:L(@"%@ has changed while it was being copied."), from.lastPathComponent]); }
+    if (good) {
+        [s set:part mode:f.mode & 07777 modified:f.modified error:nil];
+        good = [s rename:part to:to error:error];
+    }
+    if (!good) [s removeFile:part error:nil];
+    return good;
+}
+@end
+
+#pragma mark - FTP and FTPS
+
+@implementation MGFtpServer { BOOL _entered; }
+
+- (BOOL)isConnected { return _entered; }
+- (BOOL)exactDates { return NO; }
+- (void)disconnect { _entered = NO; [super disconnect]; }
+
+/// The site with its password; the user is asked for one that is missing or wrong. nil when the server has refused before.
+- (MGSite *)ready:(NSError **)error {
+    if (self.refused) NOTHING(self.refused);
+    [self password];
+    return self.site;
+}
+
+- (NSError *)noted:(NSError *)e {
+    if (e.code == MGSftpWrongLogin && [e.domain isEqualToString:MGSftpDomain]) { self.refused = e; self.site.password = nil; }
+    return e;
+}
+
+- (NSString *)enter:(BOOL (^)(void))cancelled error:(NSError **)error {
+    NSString *path = self.site.path.length ? self.site.path : @"/";
+    if (![path hasPrefix:@"/"]) path = [@"/" stringByAppendingString:path];
+    return [self list:path cancelled:cancelled error:error] ? path : nil;
+}
+
+- (NSMutableArray<MGItem *> *)list:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    MGSite *site = [self ready:error];
+    if (!site) return nil;
+    NSError *e;
+    NSMutableArray *items = [MGRemote list:path on:site cancelled:cancelled error:&e];
+    if (!items) NOTHING([self noted:e]);
+    _entered = YES;
+    return items;
+}
+
+- (MGItem *)itemAt:(NSString *)path error:(NSError **)error {
+    NSArray<MGItem *> *all = [self list:path.stringByDeletingLastPathComponent cancelled:nil error:error];
+    NSString *name = path.lastPathComponent.precomposedStringWithCanonicalMapping;
+    for (MGItem *it in all) if ([it->name.precomposedStringWithCanonicalMapping isEqualToString:name]) return it;
+    return nil;
+}
+
+- (BOOL)command:(NSArray<NSString *> *)commands path:(NSString *)path error:(NSError **)error {
+    // Every command is a line of its own, so a name must not hold a second one.
+    for (NSString *c in commands) if ([c rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].length) FAIL(MGError([NSString stringWithFormat:@"%@: %@", path.lastPathComponent, L(@"Invalid name.")]));
+    MGSite *site = [self ready:error];
+    if (!site) return NO;
+    NSError *e = [self noted:[MGRemote command:commands on:site]];
+    if (e) FAIL(e);
+    return YES;
+}
+static NSString *From(NSString *path) { return [path hasPrefix:@"/"] ? [path substringFromIndex:1] : path; }
+
+/// Many servers put a file in the place of another one without a word.
+- (BOOL)isFree:(NSString *)path error:(NSError **)error {
+    NSError *e;
+    MGItem *there = [self itemAt:path error:&e];
+    if (e) FAIL(e);
+    if (there) FAIL(MGPosixError(EEXIST, path));
+    return YES;
+}
+
+- (BOOL)makeFolder:(NSString *)path error:(NSError **)error {
+    return [self isFree:path error:error] && [self command:@[[@"MKD " stringByAppendingString:From(path)]] path:path error:error];
+}
+- (BOOL)makeFile:(NSString *)path error:(NSError **)error {
+    if (![self isFree:path error:error]) return NO;
+    NSString *empty = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    if (![MGFileOps createEmptyFile:empty error:error]) return NO;
+    MGLoad *l = [MGLoad new];
+    l->here = empty;
+    l->there = path;
+    l->mode = -1;
+    MGJob *job = [MGJob new];
+    __block BOOL good = NO;
+    [self send:@[l] tally:[[MGTally alloc] initWithJob:job bytes:0 files:1] arrived:^(MGLoad *x) { good = YES; }];
+    unlink(empty.fileSystemRepresentation);
+    if (!good) { [job endWithDetail:@""]; FAIL(MGError(job.detail)); }
+    return YES;
+}
+- (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error {
+    // Only other letters: servers that do not tell them apart would say that the name is taken.
+    BOOL letters = [from caseInsensitiveCompare:to] == NSOrderedSame && ![from isEqualToString:to];
+    if (!letters && ![self isFree:to error:error]) return NO;
+    if (letters) for (MGItem *it in [self list:to.stringByDeletingLastPathComponent cancelled:nil error:nil]) if ([it->name isEqualToString:to.lastPathComponent]) FAIL(MGPosixError(EEXIST, to));
+    return [self command:@[[@"RNFR " stringByAppendingString:From(from)], [@"RNTO " stringByAppendingString:From(to)]] path:from error:error];
+}
+- (BOOL)removeOne:(MGItem *)item error:(NSError **)error {
+    BOOL folder = item->isFolder && !(item->attributes & MGAttrLink);
+    return [self command:@[[folder ? @"RMD " : @"DELE " stringByAppendingString:From(item.path)]] path:item.path error:error];
+}
+
+- (void)remove:(NSArray<MGItem *> *)items job:(MGJob *)job {
+    enum { AtOnce = 100 };
+    // Signing in takes far longer than deleting, so many go in one call. What is still there afterwards could not be deleted.
+    BOOL (^stop)(void) = ^BOOL { return ![job proceed]; };
+    NSMutableArray<NSString *> *folders = [NSMutableArray array];
+    for (MGItem *it in items) if (it->isFolder && !(it->attributes & MGAttrLink)) [folders addObject:it.path];
+    NSArray<MGItem *> *inside = [self below:folders cancelled:stop failed:^(NSString *f, NSError *e) { [job report:e]; }];
+    if (stop()) return;
+    NSArray<MGItem *> *all = [items arrayByAddingObjectsFromArray:inside];
+    MGTally *tally = [[MGTally alloc] initWithJob:job bytes:0 files:all.count];
+    // From the end: what is inside a folder comes after it.
+    for (NSUInteger left = all.count; left && !stop();) {
+        NSMutableArray<NSString *> *commands = [NSMutableArray array];
+        NSUInteger from = left > AtOnce ? left - AtOnce : 0;
+        for (NSUInteger i = left; i-- > from;) {
+            MGItem *it = all[i];
+            BOOL folder = it->isFolder && !(it->attributes & MGAttrLink);
+            [commands addObject:[NSString stringWithFormat:@"*%@ %@", folder ? @"RMD" : @"DELE", From(it.path)]];
+            [tally now:it->name];
+        }
+        NSError *e;
+        if (![self command:commands path:all[from].path error:&e]) { [job report:e]; return; }
+        for (NSUInteger i = from; i < left; i++) [tally fileDone];
+        left = from;
+    }
+    if (stop() || job.errorCount) return;
+    NSMutableDictionary<NSString *, NSMutableArray<MGItem *> *> *parents = [NSMutableDictionary dictionary];
+    for (MGItem *it in items) [parents[it->directory] = parents[it->directory] ?: [NSMutableArray array] addObject:it];
+    for (NSString *folder in parents) {
+        NSArray *names = [[self list:folder cancelled:nil error:nil] valueForKey:@"name"];
+        for (MGItem *it in parents[folder]) if ([names containsObject:it->name]) {
+            NSError *e;
+            if (![self removeOne:it error:&e]) [job report:e];
+        }
+    }
+}
+
+- (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived { [self move:loads up:NO tally:tally arrived:arrived]; }
+- (void)send:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived { [self move:loads up:YES tally:tally arrived:arrived]; }
+- (void)move:(NSArray<MGLoad *> *)loads up:(BOOL)up tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
+    NSError *e;
+    MGSite *site = [self ready:&e];
+    if (!site) { [tally.job report:e]; return; }
+    [MGRemote move:loads up:up on:site tally:tally arrived:arrived];
+}
+
+- (BOOL)overwrite:(MGLoad *)load error:(NSError **)error {
+    MGSite *site = [self ready:error];
+    if (!site) return NO;
+    NSError *e = [self noted:[MGRemote overwrite:load on:site]];
+    if (e) FAIL(e);
+    return YES;
+}
+
+- (NSData *)start:(NSString *)path length:(NSUInteger)length error:(NSError **)error {
+    MGSite *site = [self ready:error];
+    return site ? [MGRemote start:path length:length on:site error:error] : nil;
+}
+@end
