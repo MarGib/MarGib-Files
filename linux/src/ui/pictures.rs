@@ -2,15 +2,83 @@
 
 use futures_channel::oneshot;
 use gtk::prelude::*;
-use gtk::{cairo, gdk, gdk_pixbuf, glib, graphene, gsk};
+use gtk::{cairo, gdk, gdk_pixbuf, gio, glib, graphene, gsk};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError, mpsc};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError, mpsc};
+
+/// Every point of a large picture takes three or four bytes while it is read. A JPEG is made smaller on the way.
+#[derive(Default)]
+struct Turns {
+    /// Pictures that the user waits for
+    waited: usize,
+    /// The one that is read in advance
+    aside: Option<gio::Cancellable>,
+}
+
+static TURNS: Mutex<Turns> = Mutex::new(Turns { waited: 0, aside: None });
+static FREE: Condvar = Condvar::new();
+
+fn turns() -> MutexGuard<'static, Turns> {
+    TURNS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+struct Waited;
+
+impl Waited {
+    fn new() -> Waited {
+        let mut turns = turns();
+        turns.waited += 1;
+        if let Some(aside) = &turns.aside {
+            aside.cancel();
+        }
+        Waited
+    }
+}
+
+impl Drop for Waited {
+    fn drop(&mut self) {
+        turns().waited -= 1;
+        FREE.notify_all();
+    }
+}
+
+fn is_large(path: &Path) -> bool {
+    const MANY: i64 = 4_000_000;
+    gdk_pixbuf::Pixbuf::file_info(path).is_some_and(|(kind, w, h)| i64::from(w) * i64::from(h) > MANY && kind.name().as_deref() != Some("jpeg"))
+}
 
 /// The picture as the camera was held, with its full size. None when it is damaged or nothing on this computer reads it.
 pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
+    let _first = is_large(path).then(Waited::new);
+    read(path, largest, None)
+}
+
+/// A picture that nobody waits for yet. Only one large one is read at a time, and it gives way to those that are waited for.
+pub fn load_aside(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
+    if !is_large(path) {
+        return read(path, largest, None);
+    }
+    loop {
+        let stop = gio::Cancellable::new();
+        let mut turns = FREE.wait_while(turns(), |t| t.waited > 0 || t.aside.is_some()).unwrap_or_else(PoisonError::into_inner);
+        turns.aside = Some(stop.clone());
+        drop(turns);
+        let picture = read(path, largest, Some(&stop));
+        self::turns().aside = None;
+        FREE.notify_all();
+        if picture.is_some() || !stop.is_cancelled() {
+            return picture;
+        }
+    }
+}
+
+fn read(path: &Path, largest: i32, stop: Option<&gio::Cancellable>) -> Option<(gdk::Texture, i32, i32)> {
     let size = gdk_pixbuf::Pixbuf::file_info(path);
     let picture = match size {
-        Some((_, width, height)) if width > largest || height > largest => gdk_pixbuf::Pixbuf::from_file_at_scale(path, largest, largest, true),
+        Some((_, width, height)) if width > largest || height > largest => {
+            let file = gio::File::for_path(path).read(stop).ok()?;
+            gdk_pixbuf::Pixbuf::from_stream_at_scale(&file, largest, largest, true, stop)
+        }
         _ => gdk_pixbuf::Pixbuf::from_file(path),
     };
     let picture = picture.ok()?;
@@ -19,16 +87,6 @@ pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     let is_on_side = (turned.width() > turned.height()) != (picture.width() > picture.height());
     let (width, height) = if is_on_side { (height, width) } else { (width, height) };
     Some((texture(&turned), width, height))
-}
-
-/// A picture that nobody waits for yet. Only one large one is read at a time, because each needs memory for all its points.
-/// A JPEG does not: it is made smaller while it is read.
-pub fn load_aside(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
-    static LARGE: Mutex<()> = Mutex::new(());
-    const MANY: i64 = 4_000_000;
-    let is_large = gdk_pixbuf::Pixbuf::file_info(path).is_some_and(|(kind, w, h)| i64::from(w) * i64::from(h) > MANY && kind.name().as_deref() != Some("jpeg"));
-    let _turn = is_large.then(|| LARGE.lock().unwrap_or_else(PoisonError::into_inner));
-    load(path, largest)
 }
 
 pub fn texture(picture: &gdk_pixbuf::Pixbuf) -> gdk::Texture {
