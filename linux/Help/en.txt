@@ -170,6 +170,7 @@ One window shows all files that exist on both sides, with date and size, and say
 4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- [All files] shows every photo and video in one table. Search in the names, filter by size, date, folder or [Without a copy], and tick single files. `Space` shows a file.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
 - The same goes for the disk with the copies: plug it in again and copying goes on by itself. After a power cut the app goes on at its next start and first reads again everything it had copied.
@@ -246,6 +247,10 @@ Files encrypted here open in the version for macOS, and the other way round.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
 - Passwords are saved only if you choose [Remember in the keyring]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
 - When the app cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
+- SFTP logs in with a password, a key or an SSH agent, and it knows the names from your file `~/.ssh/config`. With a key leave the password empty. On the first connection the app shows the fingerprint of the server's key.
+- Type or paste an address such as `sftp://user@server/folder` into the path field to open it. A bookmark to a server connects by itself.
+- The editor saves straight to the server. If somebody has changed the file there in the meantime, the app asks what to do.
+- A server has no Trash. What you delete or replace there does not come back.
 
 # commands Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Terminal.

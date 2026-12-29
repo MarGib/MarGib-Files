@@ -170,6 +170,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
+- [All files] toont alle foto’s en video’s in één tabel. Zoek in de namen, filter op grootte, datum, map of [Without a copy] en vink losse bestanden aan. `Spatie` toont een bestand.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
 - Dat geldt ook voor de schijf met de kopieën: sluit hem weer aan en het kopiëren gaat vanzelf verder. Na een stroomstoring gaat de app bij de volgende start verder en leest alles wat al gekopieerd was opnieuw.
@@ -246,6 +247,10 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
 - Wachtwoorden worden alleen bewaard als je [Remember in the keyring] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
 - Als de app het certificaat van een FTPS-server niet kan controleren, toont de app de vingerafdruk en vraagt ze het je. Je wachtwoord wordt pas verstuurd als je akkoord gaat.
+- SFTP logt in met een wachtwoord, een sleutel of een SSH-agent, en kent de namen uit je bestand `~/.ssh/config`. Laat het wachtwoord leeg bij een sleutel. Bij de eerste verbinding toont de app de vingerafdruk van de sleutel van de server.
+- Typ of plak een adres zoals `sftp://user@server/folder` in het padveld om het te openen. Een bladwijzer naar een server maakt zelf verbinding.
+- De editor bewaart direct op de server. Als iemand het bestand daar intussen heeft gewijzigd, vraagt de app wat er moet gebeuren.
+- Een server heeft geen Prullenbak. Wat je daar verwijdert of vervangt, komt niet terug.
 
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Terminal uitgevoerd.

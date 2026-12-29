@@ -1,5 +1,6 @@
 /* Čeština. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(teď není vidět: {0})";
 "+ {0} more" = "+ dalších {0}";
 "A disk that you connect now appears here by itself." = "Disk, který teď připojíte, se tu objeví sám.";
 "a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
@@ -15,6 +16,7 @@
 "All files" = "Všechny soubory";
 "All files are intact." = "Všechny soubory jsou v pořádku.";
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
+"All folders" = "Všechny složky";
 "All photos and videos" = "Všechny fotky a videa";
 "Allow file transfer" = "Povolte přenos souborů";
 "Already in the folder by name and size, but not verified: {0}" = "Podle názvu a velikosti už jsou ve složce, ale neověřené: {0}";
@@ -23,6 +25,7 @@
 "Another program is using it." = "Používá to jiný program.";
 "Another program is using the phone" = "Telefon používá jiný program";
 "Another program is using the phone. Close it, and copying continues by itself." = "Telefon používá jiný program. Zavřete ho a kopírování bude samo pokračovat.";
+"Any size" = "Libovolná velikost";
 "Aperture" = "Clona";
 "Appearance" = "Vzhled";
 "Archive and Encryption" = "Archiv a šifrování";
@@ -70,6 +73,8 @@
 "Choose a folder on a disk, not on the phone." = "Vyberte složku na disku, ne v telefonu.";
 "Choose a folder…" = "Vybrat složku…";
 "Choose at least one folder." = "Vyberte alespoň jednu složku.";
+"Choose files one by one" = "Vybrat soubory po jednom";
+"Choose files…" = "Vybrat soubory…";
 "Choose…" = "Vybrat…";
 "Clear finished" = "Vymazat dokončené";
 "Click: active panel • Alt+click: opposite panel" = "Klik: aktivní panel • Alt+klik: druhý panel";
@@ -102,6 +107,7 @@
 "Continue…" = "Pokračovat…";
 "Coordinates" = "Souřadnice";
 "Copied" = "Zkopírováno";
+"copied" = "zkopírovaná";
 "Copied and verified" = "Zkopírováno a ověřeno";
 "Copied, but not verified." = "Zkopírováno, ale neověřeno.";
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
@@ -121,6 +127,7 @@
 "Copying" = "Kopírování";
 "Copying from {0} is under way. It continues when you open the program again." = "Probíhá kopírování z {0}. Bude pokračovat, až program znovu otevřete.";
 "Copying speed limit:" = "Omezení rychlosti kopírování:";
+"Copy|noun" = "Kopie";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Správné: {0}\nZměněné: {1}\nChybějící: {2}";
 "could not be checked" = "nepodařilo se zkontrolovat";
 "Create" = "Vytvořit";
@@ -163,6 +170,7 @@
 "Disk of the Left Panel…" = "Disk levého panelu…";
 "Disk of the Right Panel…" = "Disk pravého panelu…";
 "Disks" = "Disky";
+"Disks fail too. A second copy on another disk protects your photos." = "Disky se také kazí. Druhá kopie na jiném disku vaše fotky ochrání.";
 "Documents" = "Dokumenty";
 "Done" = "Hotovo";
 "Don’t save" = "Neukládat";
@@ -235,6 +243,7 @@
 "folder" = "složka";
 "Folder layout" = "Uspořádání složek";
 "Folder:" = "Složka:";
+"Folders" = "Složky";
 "Folders before files" = "Složky před soubory";
 "Folders: {0}, files: {1} · {2}" = "Složky: {0}, soubory: {1} · {2}";
 "for example: Trip_[C]_" = "například: Cesta_[C]_";
@@ -282,6 +291,7 @@
 "Home" = "Domů";
 "If it is charging, this cable may not carry data. Try another one." = "Pokud se nabíjí, tento kabel možná nepřenáší data. Zkuste jiný.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Pokud telefon synchronizuje fotky, například s OneDrivem, mohou zmizet i tam. Kopie na disku zůstane.";
+"In a table with the largest ones at the top" = "V tabulce, největší nahoře";
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
 "In the selection:" = "Ve výběru:";
@@ -402,6 +412,7 @@
 "Nothing to undo." = "Není co vrátit.";
 "Now" = "Nyní";
 "Older than a year" = "Starší než rok";
+"on another disk" = "na jiném disku";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
 "Open" = "Otevřít";
 "Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
@@ -442,6 +453,7 @@
 "Photos and videos" = "Fotky a videa";
 "Photos and videos separately" = "Fotky a videa zvlášť";
 "Photos and videos together" = "Fotky a videa společně";
+"Photos and videos:" = "Fotky a videa:";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
 "Photos only" = "Jen fotky";
@@ -526,6 +538,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Hledejte podle části názvu, textu uvnitř nebo obojího.";
 "Search files" = "Hledat soubory";
 "Search Files…" = "Hledat soubory…";
+"Search in names" = "Hledat v názvech";
 "Search results" = "Výsledky hledání";
 "Searching…" = "Hledání…";
 "Select" = "Vybrat";
@@ -556,6 +569,7 @@
 "Show the report" = "Zobrazit zprávu";
 "Show This Folder in the Other Panel" = "Zobrazit tuto složku v druhém panelu";
 "Show Toolbar" = "Zobrazit panel nástrojů";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Zobrazeno: {0} z {1}. Ctrl+A označí všechny zobrazené, podruhé označení zruší.";
 "Shown: {0}, Esc clears the filter · {1}" = "Zobrazeno: {0}, Esc zruší filtr · {1}";
 "Sidebar" = "Boční panel";
 "Size" = "Velikost";
@@ -595,6 +609,7 @@
 "Syntax Colors" = "Barvy syntaxe";
 "System disk" = "Systémový disk";
 "Tabs to Spaces" = "Tabulátory na mezery";
+"Taken" = "Pořízeno";
 "Terminal Here" = "Terminal zde";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";

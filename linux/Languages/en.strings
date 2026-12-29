@@ -1,5 +1,6 @@
 /* English. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(not shown now: {0})";
 "+ {0} more" = "+ {0} more";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
 "a file on one side, a folder on the other" = "a file on one side, a folder on the other";
@@ -15,6 +16,7 @@
 "All files" = "All files";
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
+"All folders" = "All folders";
 "All photos and videos" = "All photos and videos";
 "Allow file transfer" = "Allow file transfer";
 "Already in the folder by name and size, but not verified: {0}" = "Already in the folder by name and size, but not verified: {0}";
@@ -23,6 +25,7 @@
 "Another program is using it." = "Another program is using it.";
 "Another program is using the phone" = "Another program is using the phone";
 "Another program is using the phone. Close it, and copying continues by itself." = "Another program is using the phone. Close it, and copying continues by itself.";
+"Any size" = "Any size";
 "Aperture" = "Aperture";
 "Appearance" = "Appearance";
 "Archive and Encryption" = "Archive and Encryption";
@@ -70,6 +73,8 @@
 "Choose a folder on a disk, not on the phone." = "Choose a folder on a disk, not on the phone.";
 "Choose a folder…" = "Choose a folder…";
 "Choose at least one folder." = "Choose at least one folder.";
+"Choose files one by one" = "Choose files one by one";
+"Choose files…" = "Choose files…";
 "Choose…" = "Choose…";
 "Clear finished" = "Clear finished";
 "Click: active panel • Alt+click: opposite panel" = "Click: active panel • Alt+click: opposite panel";
@@ -102,6 +107,7 @@
 "Continue…" = "Continue…";
 "Coordinates" = "Coordinates";
 "Copied" = "Copied";
+"copied" = "copied";
 "Copied and verified" = "Copied and verified";
 "Copied, but not verified." = "Copied, but not verified.";
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
@@ -121,6 +127,7 @@
 "Copying" = "Copying";
 "Copying from {0} is under way. It continues when you open the program again." = "Copying from {0} is under way. It continues when you open the program again.";
 "Copying speed limit:" = "Copying speed limit:";
+"Copy|noun" = "Copy|noun";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
 "could not be checked" = "could not be checked";
 "Create" = "Create";
@@ -163,6 +170,7 @@
 "Disk of the Left Panel…" = "Disk of the Left Panel…";
 "Disk of the Right Panel…" = "Disk of the Right Panel…";
 "Disks" = "Disks";
+"Disks fail too. A second copy on another disk protects your photos." = "Disks fail too. A second copy on another disk protects your photos.";
 "Documents" = "Documents";
 "Done" = "Done";
 "Don’t save" = "Don’t save";
@@ -235,6 +243,7 @@
 "folder" = "folder";
 "Folder layout" = "Folder layout";
 "Folder:" = "Folder:";
+"Folders" = "Folders";
 "Folders before files" = "Folders before files";
 "Folders: {0}, files: {1} · {2}" = "Folders: {0}, files: {1} · {2}";
 "for example: Trip_[C]_" = "for example: Trip_[C]_";
@@ -282,6 +291,7 @@
 "Home" = "Home";
 "If it is charging, this cable may not carry data. Try another one." = "If it is charging, this cable may not carry data. Try another one.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.";
+"In a table with the largest ones at the top" = "In a table with the largest ones at the top";
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
@@ -402,6 +412,7 @@
 "Nothing to undo." = "Nothing to undo.";
 "Now" = "Now";
 "Older than a year" = "Older than a year";
+"on another disk" = "on another disk";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "Open" = "Open";
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
@@ -442,6 +453,7 @@
 "Photos and videos" = "Photos and videos";
 "Photos and videos separately" = "Photos and videos separately";
 "Photos and videos together" = "Photos and videos together";
+"Photos and videos:" = "Photos and videos:";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
 "Photos only" = "Photos only";
@@ -526,6 +538,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Search by a part of the name, by the text inside, or by both.";
 "Search files" = "Search files";
 "Search Files…" = "Search Files…";
+"Search in names" = "Search in names";
 "Search results" = "Search results";
 "Searching…" = "Searching…";
 "Select" = "Select";
@@ -556,6 +569,7 @@
 "Show the report" = "Show the report";
 "Show This Folder in the Other Panel" = "Show This Folder in the Other Panel";
 "Show Toolbar" = "Show Toolbar";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them.";
 "Shown: {0}, Esc clears the filter · {1}" = "Shown: {0}, Esc clears the filter · {1}";
 "Sidebar" = "Sidebar";
 "Size" = "Size";
@@ -595,6 +609,7 @@
 "Syntax Colors" = "Syntax Colors";
 "System disk" = "System disk";
 "Tabs to Spaces" = "Tabs to Spaces";
+"Taken" = "Taken";
 "Terminal Here" = "Terminal Here";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";

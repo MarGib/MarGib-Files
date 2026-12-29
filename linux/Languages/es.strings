@@ -1,5 +1,6 @@
 /* Español. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(ahora no visibles: {0})";
 "+ {0} more" = "+ {0} más";
 "A disk that you connect now appears here by itself." = "Un disco que conectes ahora aparecerá aquí solo.";
 "a file on one side, a folder on the other" = "archivo en un lado, carpeta en el otro";
@@ -15,6 +16,7 @@
 "All files" = "Todos los archivos";
 "All files are intact." = "Todos los archivos están intactos.";
 "All Files in Subfolders" = "Todos los archivos de las subcarpetas";
+"All folders" = "Todas las carpetas";
 "All photos and videos" = "Todas las fotos y vídeos";
 "Allow file transfer" = "Permite la transferencia de archivos";
 "Already in the folder by name and size, but not verified: {0}" = "Ya están en la carpeta por nombre y tamaño, pero sin verificar: {0}";
@@ -23,6 +25,7 @@
 "Another program is using it." = "Otro programa lo está usando.";
 "Another program is using the phone" = "Otro programa está usando el teléfono";
 "Another program is using the phone. Close it, and copying continues by itself." = "Otro programa está usando el teléfono. Ciérralo y la copia continuará sola.";
+"Any size" = "Cualquier tamaño";
 "Aperture" = "Apertura";
 "Appearance" = "Apariencia";
 "Archive and Encryption" = "Archivos comprimidos y cifrado";
@@ -70,6 +73,8 @@
 "Choose a folder on a disk, not on the phone." = "Elige una carpeta en un disco, no en el teléfono.";
 "Choose a folder…" = "Elegir una carpeta…";
 "Choose at least one folder." = "Elige al menos una carpeta.";
+"Choose files one by one" = "Elegir archivos uno a uno";
+"Choose files…" = "Elegir archivos…";
 "Choose…" = "Elegir…";
 "Clear finished" = "Borrar terminados";
 "Click: active panel • Alt+click: opposite panel" = "Clic: panel activo • Alt+clic: otro panel";
@@ -102,6 +107,7 @@
 "Continue…" = "Continuar…";
 "Coordinates" = "Coordenadas";
 "Copied" = "Copiado";
+"copied" = "copiada";
 "Copied and verified" = "Copiado y verificado";
 "Copied, but not verified." = "Copiado, pero sin verificar.";
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Pega con Ctrl+V.";
@@ -121,6 +127,7 @@
 "Copying" = "Copia";
 "Copying from {0} is under way. It continues when you open the program again." = "Se está copiando desde {0}. Continuará cuando vuelvas a abrir el programa.";
 "Copying speed limit:" = "Límite de velocidad al copiar:";
+"Copy|noun" = "Copia";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correctos: {0}\nModificados: {1}\nAusentes: {2}";
 "could not be checked" = "no se pudo comprobar";
 "Create" = "Crear";
@@ -163,6 +170,7 @@
 "Disk of the Left Panel…" = "Disco del panel izquierdo…";
 "Disk of the Right Panel…" = "Disco del panel derecho…";
 "Disks" = "Discos";
+"Disks fail too. A second copy on another disk protects your photos." = "Los discos también fallan. Una segunda copia en otro disco protege tus fotos.";
 "Documents" = "Documentos";
 "Done" = "Listo";
 "Don’t save" = "No guardar";
@@ -235,6 +243,7 @@
 "folder" = "carpeta";
 "Folder layout" = "Organización de carpetas";
 "Folder:" = "Carpeta:";
+"Folders" = "Carpetas";
 "Folders before files" = "Carpetas antes que archivos";
 "Folders: {0}, files: {1} · {2}" = "Carpetas: {0}, archivos: {1} · {2}";
 "for example: Trip_[C]_" = "por ejemplo: Viaje_[C]_";
@@ -282,6 +291,7 @@
 "Home" = "Inicio";
 "If it is charging, this cable may not carry data. Try another one." = "Si se está cargando, puede que este cable no transmita datos. Prueba otro.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Si el teléfono sincroniza sus fotos, por ejemplo con OneDrive, también pueden desaparecer allí. La copia en el disco se queda.";
+"In a table with the largest ones at the top" = "En una tabla, con los más grandes arriba";
 "In Selection Only" = "Solo en la selección";
 "In the list of files" = "En la lista de archivos";
 "In the selection:" = "En la selección:";
@@ -402,6 +412,7 @@
 "Nothing to undo." = "Nada que deshacer.";
 "Now" = "Ahora";
 "Older than a year" = "De hace más de un año";
+"on another disk" = "en otro disco";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a la izquierda: {0} · a la derecha: {1} (verde) · distintos: {2} (azul = más reciente)";
 "Open" = "Abrir";
 "Open folders that differ inside with a double click." = "Abre con doble clic las carpetas distintas por dentro.";
@@ -442,6 +453,7 @@
 "Photos and videos" = "Fotos y vídeos";
 "Photos and videos separately" = "Fotos y vídeos por separado";
 "Photos and videos together" = "Fotos y vídeos juntos";
+"Photos and videos:" = "Fotos y vídeos:";
 "Photos from a phone" = "Fotos de un teléfono";
 "Photos from a Phone…" = "Fotos de un teléfono…";
 "Photos only" = "Solo fotos";
@@ -526,6 +538,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Busca por una parte del nombre, por el texto interior o por ambos.";
 "Search files" = "Buscar archivos";
 "Search Files…" = "Buscar archivos…";
+"Search in names" = "Buscar en los nombres";
 "Search results" = "Resultados de la búsqueda";
 "Searching…" = "Buscando…";
 "Select" = "Seleccionar";
@@ -556,6 +569,7 @@
 "Show the report" = "Mostrar el informe";
 "Show This Folder in the Other Panel" = "Mostrar esta carpeta en el otro panel";
 "Show Toolbar" = "Mostrar barra de herramientas";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Mostrados: {0} de {1}. Ctrl+A marca todos los mostrados; la segunda vez los desmarca.";
 "Shown: {0}, Esc clears the filter · {1}" = "Mostrados: {0}, Esc borra el filtro · {1}";
 "Sidebar" = "Barra lateral";
 "Size" = "Tamaño";
@@ -595,6 +609,7 @@
 "Syntax Colors" = "Colores de sintaxis";
 "System disk" = "Disco del sistema";
 "Tabs to Spaces" = "Tabulaciones a espacios";
+"Taken" = "Fecha de la toma";
 "Terminal Here" = "Terminal aquí";
 "text inside files (optional)" = "texto en los archivos (opcional)";
 "Text size:" = "Tamaño del texto:";

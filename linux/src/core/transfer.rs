@@ -144,6 +144,7 @@ impl Job {
             files_done: 0,
             started: Instant::now(),
             waited: Duration::ZERO,
+            pace: (0, 0, 0.0),
             reported: None,
         };
         let turn = Turn::take(self);
@@ -206,6 +207,8 @@ struct Run<'a> {
     files_done: usize,
     started: Instant,
     waited: Duration,
+    /// The limit of the speed, with the bytes and the seconds when it began
+    pace: (u32, i64, f64),
     reported: Option<Instant>,
 }
 
@@ -489,7 +492,12 @@ impl Run<'_> {
         loop {
             self.report(path, false);
             let limit = SPEED_LIMIT.load(Relaxed);
-            let ahead = if limit == 0 { 0.0 } else { done as f64 / 1024.0 / limit as f64 - self.seconds() };
+            let now = self.seconds();
+            // Counted from the moment when the limit was set: what was copied before does not have to be waited for
+            if self.pace.0 != limit {
+                self.pace = (limit, done, now);
+            }
+            let ahead = if limit == 0 { 0.0 } else { (done - self.pace.1) as f64 / 1024.0 / limit as f64 - (now - self.pace.2) };
             if ahead < 0.01 {
                 return Ok(());
             }

@@ -1,5 +1,6 @@
 /* Українська. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(зараз не видно: {0})";
 "+ {0} more" = "+ ще {0}";
 "A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
 "a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
@@ -15,6 +16,7 @@
 "All files" = "Усі файли";
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
+"All folders" = "Усі папки";
 "All photos and videos" = "Усі фото й відео";
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in the folder by name and size, but not verified: {0}" = "Уже є в папці за назвою та розміром, але не перевірені: {0}";
@@ -23,6 +25,7 @@
 "Another program is using it." = "Це використовує інша програма.";
 "Another program is using the phone" = "Телефон використовує інша програма";
 "Another program is using the phone. Close it, and copying continues by itself." = "Телефон використовує інша програма. Закрийте її, і копіювання продовжиться саме.";
+"Any size" = "Будь-який розмір";
 "Aperture" = "Діафрагма";
 "Appearance" = "Оформлення";
 "Archive and Encryption" = "Архів і шифрування";
@@ -70,6 +73,8 @@
 "Choose a folder on a disk, not on the phone." = "Виберіть папку на диску, а не в телефоні.";
 "Choose a folder…" = "Вибрати папку…";
 "Choose at least one folder." = "Виберіть принаймні одну папку.";
+"Choose files one by one" = "Вибрати файли по одному";
+"Choose files…" = "Вибрати файли…";
 "Choose…" = "Вибрати…";
 "Clear finished" = "Прибрати завершені";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
@@ -102,6 +107,7 @@
 "Continue…" = "Далі…";
 "Coordinates" = "Координати";
 "Copied" = "Скопійовано";
+"copied" = "скопійована";
 "Copied and verified" = "Скопійовано й перевірено";
 "Copied, but not verified." = "Скопійовано, але не перевірено.";
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
@@ -121,6 +127,7 @@
 "Copying" = "Копіювання";
 "Copying from {0} is under way. It continues when you open the program again." = "Триває копіювання з {0}. Воно продовжиться, коли ви знову відкриєте програму.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
+"Copy|noun" = "Копія";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Правильних: {0}\nЗмінених: {1}\nВідсутніх: {2}";
 "could not be checked" = "не вдалося перевірити";
 "Create" = "Створити";
@@ -163,6 +170,7 @@
 "Disk of the Left Panel…" = "Диск лівої панелі…";
 "Disk of the Right Panel…" = "Диск правої панелі…";
 "Disks" = "Диски";
+"Disks fail too. A second copy on another disk protects your photos." = "Диски теж псуються. Друга копія на іншому диску захистить ваші фото.";
 "Documents" = "Документи";
 "Done" = "Готово";
 "Don’t save" = "Не зберігати";
@@ -235,6 +243,7 @@
 "folder" = "папка";
 "Folder layout" = "Структура папок";
 "Folder:" = "Папка:";
+"Folders" = "Папки";
 "Folders before files" = "Папки перед файлами";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
 "for example: Trip_[C]_" = "наприклад: Подорож_[C]_";
@@ -282,6 +291,7 @@
 "Home" = "Домівка";
 "If it is charging, this cable may not carry data. Try another one." = "Якщо він заряджається, цей кабель може не передавати дані. Спробуйте інший.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
+"In a table with the largest ones at the top" = "У таблиці, найбільші вгорі";
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
@@ -402,6 +412,7 @@
 "Nothing to undo." = "Немає що скасовувати.";
 "Now" = "Зараз";
 "Older than a year" = "Старші за рік";
+"on another disk" = "на іншому диску";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "Open" = "Відкрити";
 "Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
@@ -442,6 +453,7 @@
 "Photos and videos" = "Фото й відео";
 "Photos and videos separately" = "Фото й відео окремо";
 "Photos and videos together" = "Фото й відео разом";
+"Photos and videos:" = "Фото та відео:";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
 "Photos only" = "Лише фото";
@@ -526,6 +538,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Шукайте за частиною назви, за текстом усередині або за обома.";
 "Search files" = "Шукати файли";
 "Search Files…" = "Шукати файли…";
+"Search in names" = "Шукати в назвах";
 "Search results" = "Результати пошуку";
 "Searching…" = "Пошук…";
 "Select" = "Вибрати";
@@ -556,6 +569,7 @@
 "Show the report" = "Показати звіт";
 "Show This Folder in the Other Panel" = "Показати цю папку на іншій панелі";
 "Show Toolbar" = "Показати панель інструментів";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Показано: {0} із {1}. Ctrl+A позначає всі показані, вдруге знімає позначки.";
 "Shown: {0}, Esc clears the filter · {1}" = "Показано: {0}, Esc очищає фільтр · {1}";
 "Sidebar" = "Бокова панель";
 "Size" = "Розмір";
@@ -595,6 +609,7 @@
 "Syntax Colors" = "Кольори синтаксису";
 "System disk" = "Системний диск";
 "Tabs to Spaces" = "Табуляції на пробіли";
+"Taken" = "Знято";
 "Terminal Here" = "Термінал тут";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";

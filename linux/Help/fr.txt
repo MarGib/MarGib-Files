@@ -170,6 +170,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
 - Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
+- [All files] montre toutes les photos et vidéos dans un seul tableau. Cherchez dans les noms, filtrez par taille, date, dossier ou [Without a copy] et cochez des fichiers un par un. `Espace` montre un fichier.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
 - Il en va de même pour le disque des copies : rebranchez-le et la copie reprend d’elle-même. Après une coupure de courant, l’application reprend à son prochain démarrage et relit tout ce qu’elle avait déjà copié.
@@ -246,6 +247,10 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
 - Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the keyring]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
 - Si l’app ne peut pas vérifier le certificat d’un serveur FTPS, l’app montre son empreinte et demande. Votre mot de passe n’est envoyé qu’après votre accord.
+- SFTP se connecte avec un mot de passe, une clé ou un agent SSH, et connaît les noms de votre fichier `~/.ssh/config`. Avec une clé, laissez le mot de passe vide. À la première connexion, l’app montre l’empreinte de la clé du serveur.
+- Saisissez ou collez une adresse comme `sftp://user@server/folder` dans le champ du chemin pour l’ouvrir. Un signet vers un serveur se connecte tout seul.
+- L’éditeur enregistre directement sur le serveur. Si quelqu’un y a modifié le fichier entre-temps, l’app demande quoi faire.
+- Un serveur n’a pas de corbeille. Ce que vous y supprimez ou remplacez ne revient pas.
 
 # commands Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd dossier` change de dossier, tout le reste s’exécute dans le Terminal.

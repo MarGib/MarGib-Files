@@ -1,5 +1,6 @@
 /* Polski. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(teraz niewidoczne: {0})";
 "+ {0} more" = "+ {0} kolejnych";
 "A disk that you connect now appears here by itself." = "Dysk, który teraz podłączysz, pojawi się tu sam.";
 "a file on one side, a folder on the other" = "po jednej stronie plik, po drugiej folder";
@@ -15,6 +16,7 @@
 "All files" = "Wszystkie pliki";
 "All files are intact." = "Wszystkie pliki są nienaruszone.";
 "All Files in Subfolders" = "Wszystkie pliki z podfolderów";
+"All folders" = "Wszystkie foldery";
 "All photos and videos" = "Wszystkie zdjęcia i filmy";
 "Allow file transfer" = "Zezwól na przesyłanie plików";
 "Already in the folder by name and size, but not verified: {0}" = "Są już w folderze według nazwy i rozmiaru, ale bez sprawdzenia: {0}";
@@ -23,6 +25,7 @@
 "Another program is using it." = "Używa tego inny program.";
 "Another program is using the phone" = "Telefonu używa inny program";
 "Another program is using the phone. Close it, and copying continues by itself." = "Telefonu używa inny program. Zamknij go, a kopiowanie ruszy dalej samo.";
+"Any size" = "Każdy rozmiar";
 "Aperture" = "Przysłona";
 "Appearance" = "Wygląd";
 "Archive and Encryption" = "Archiwa i szyfrowanie";
@@ -70,6 +73,8 @@
 "Choose a folder on a disk, not on the phone." = "Wybierz folder na dysku, a nie w telefonie.";
 "Choose a folder…" = "Wybierz folder…";
 "Choose at least one folder." = "Wybierz co najmniej jeden folder.";
+"Choose files one by one" = "Wybierz pliki pojedynczo";
+"Choose files…" = "Wybierz pliki…";
 "Choose…" = "Wybierz…";
 "Clear finished" = "Wyczyść ukończone";
 "Click: active panel • Alt+click: opposite panel" = "Kliknij: aktywny panel • Alt+klik: drugi panel";
@@ -102,6 +107,7 @@
 "Continue…" = "Dalej…";
 "Coordinates" = "Współrzędne";
 "Copied" = "Skopiowany";
+"copied" = "skopiowana";
 "Copied and verified" = "Skopiowany i sprawdzony";
 "Copied, but not verified." = "Skopiowane, ale niesprawdzone.";
 "Copied: {0}. Paste with Ctrl+V." = "Skopiowano: {0}. Wklej przez Ctrl+V.";
@@ -121,6 +127,7 @@
 "Copying" = "Kopiowanie";
 "Copying from {0} is under way. It continues when you open the program again." = "Trwa kopiowanie z: {0}. Ruszy dalej, gdy znowu otworzysz program.";
 "Copying speed limit:" = "Limit prędkości kopiowania:";
+"Copy|noun" = "Kopia";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Zgodne: {0}\nZmienione: {1}\nBrakujące: {2}";
 "could not be checked" = "nie udało się sprawdzić";
 "Create" = "Utwórz";
@@ -163,6 +170,7 @@
 "Disk of the Left Panel…" = "Dysk lewego panelu…";
 "Disk of the Right Panel…" = "Dysk prawego panelu…";
 "Disks" = "Dyski";
+"Disks fail too. A second copy on another disk protects your photos." = "Dyski też się psują. Druga kopia, na innym dysku, chroni Twoje zdjęcia.";
 "Documents" = "Dokumenty";
 "Done" = "Gotowe";
 "Don’t save" = "Nie zapisuj";
@@ -235,6 +243,7 @@
 "folder" = "folder";
 "Folder layout" = "Układ folderów";
 "Folder:" = "Folder:";
+"Folders" = "Foldery";
 "Folders before files" = "Foldery przed plikami";
 "Folders: {0}, files: {1} · {2}" = "Foldery: {0}, pliki: {1} · {2}";
 "for example: Trip_[C]_" = "na przykład: Wakacje_[C]_";
@@ -282,6 +291,7 @@
 "Home" = "Folder domowy";
 "If it is charging, this cable may not carry data. Try another one." = "Jeśli się ładuje, ten kabel może nie przesyłać danych. Spróbuj innego.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Jeśli telefon synchronizuje zdjęcia, na przykład z OneDrive, mogą zniknąć także tam. Kopia na dysku zostanie.";
+"In a table with the largest ones at the top" = "W tabeli, największe na górze";
 "In Selection Only" = "Tylko w zaznaczeniu";
 "In the list of files" = "Na liście plików";
 "In the selection:" = "W zaznaczeniu:";
@@ -402,6 +412,7 @@
 "Nothing to undo." = "Nie ma czego cofnąć.";
 "Now" = "Teraz";
 "Older than a year" = "Starsze niż rok";
+"on another disk" = "na innym dysku";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Tylko lewy: {0} · tylko prawy: {1} (zielone) · różne: {2} (niebieski nowszy)";
 "Open" = "Otwórz";
 "Open folders that differ inside with a double click." = "Foldery, które różnią się w środku, otwórz podwójnym kliknięciem.";
@@ -442,6 +453,7 @@
 "Photos and videos" = "Zdjęcia i filmy";
 "Photos and videos separately" = "Zdjęcia i filmy osobno";
 "Photos and videos together" = "Zdjęcia i filmy razem";
+"Photos and videos:" = "Zdjęcia i filmy:";
 "Photos from a phone" = "Zdjęcia z telefonu";
 "Photos from a Phone…" = "Zdjęcia z telefonu…";
 "Photos only" = "Tylko zdjęcia";
@@ -526,6 +538,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Szukaj po fragmencie nazwy, po tekście w środku albo po obu.";
 "Search files" = "Szukaj plików";
 "Search Files…" = "Szukaj plików…";
+"Search in names" = "Szukaj w nazwach";
 "Search results" = "Wyniki wyszukiwania";
 "Searching…" = "Szukam…";
 "Select" = "Zaznacz";
@@ -556,6 +569,7 @@
 "Show the report" = "Pokaż raport";
 "Show This Folder in the Other Panel" = "Pokaż ten folder w drugim panelu";
 "Show Toolbar" = "Pokaż pasek narzędzi";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Pokazano: {0} z {1}. Ctrl+A zaznacza wszystkie pokazane, a drugi raz odznacza.";
 "Shown: {0}, Esc clears the filter · {1}" = "Widoczne: {0}, Esc czyści filtr · {1}";
 "Sidebar" = "Pasek boczny";
 "Size" = "Rozmiar";
@@ -595,6 +609,7 @@
 "Syntax Colors" = "Kolory składni";
 "System disk" = "Dysk systemowy";
 "Tabs to Spaces" = "Tabulatory na spacje";
+"Taken" = "Zrobiono";
 "Terminal Here" = "Terminal tutaj";
 "text inside files (optional)" = "tekst w plikach (opcjonalnie)";
 "Text size:" = "Wielkość tekstu:";
@@ -721,7 +736,7 @@
 "Verify .sha256 Manifest" = "Sprawdź listę .sha256";
 "Verify the copies again" = "Sprawdź kopie ponownie";
 "Verifying the copy" = "Sprawdzanie kopii";
-"Videos" = "Wideo";
+"Videos" = "Filmy";
 "Videos|folder" = "Filmy";
 "Videos only" = "Tylko filmy";
 "Videos:" = "Filmy:";
