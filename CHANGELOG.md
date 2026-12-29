@@ -22,6 +22,10 @@ Git in the panels and in a window of its own, on macOS, Windows and Ubuntu. Outs
 - **Copy Image** puts the picture itself on the clipboard, to paste it into a message or a document.
 - Buttons, fields and lists have names for screen readers.
 
+### macOS
+
+- **One window for the access to your folders,** with two ways: Full Disk Access with one switch, where a small window shows what to click, or folder by folder.
+
 ## 3.2.5
 
 A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macOS, Windows and Ubuntu.

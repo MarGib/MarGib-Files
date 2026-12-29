@@ -34,13 +34,15 @@ Możesz też [zbudować aplikację samodzielnie](../macos/README.pl.md#budowanie
 
 ### Dostęp do folderów
 
-macOS chroni Biurko, Dokumenty, Pobrane, dyski zewnętrzne i kilka innych miejsc. Pierwsze uruchomienie pokazuje dla nich jedno wspólne okno: kliknij **Pozwól na foldery**, a potem **Pozwól** w każdym pytaniu macOS. Przy każdym folderze pojawi się ptaszek.
+macOS chroni Biurko, Dokumenty, Pobrane, dyski zewnętrzne i kilka innych miejsc. Pierwsze uruchomienie pokazuje jedno okno, a w nim dwie drogi:
+
+- **Pełny dostęp do dysku** to jeden przełącznik na wszystko, także na dyski podłączone później. Kliknij **Otwórz Ustawienia**; małe okno pokaże, co tam kliknąć, a potem aplikacja sama otworzy się ponownie. Obejmuje to też dane programów Mail i Safari.
+- **Folder po folderze:** kliknij **Pozwól na foldery**, a potem **Pozwól** w każdym pytaniu macOS. Aplikacja widzi tylko to, na co pozwolisz.
 
 <img src="../macos/screenshots/13-folder-access.png" width="460" alt="Dostęp do folderów">
 
 - Do tego okna można wrócić: menu **MarGib Files → Dostęp do wszystkich folderów…**
 - macOS pyta o każdy folder tylko raz. Jeśli odmówisz, włącz go w **Ustawienia systemowe → Prywatność i ochrona → Pliki i foldery**.
-- **Pełny dostęp do dysku** otwiera wszystko naraz, także dane programów Mail i Safari. Większość osób go nie potrzebuje.
 
 ### Aktualizacja
 

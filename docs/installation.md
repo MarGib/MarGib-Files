@@ -34,13 +34,15 @@ If you prefer, [build the app yourself](../macos/README.md#build-from-source): a
 
 ### Access to folders
 
-macOS protects Desktop, Documents, Downloads, external disks and some other places. The first start shows one window for all of them: click **Allow Folders**, then **Allow** in each question of macOS. Every folder gets its check mark.
+macOS protects Desktop, Documents, Downloads, external disks and some other places. The first start shows one window with two ways:
+
+- **Full Disk Access** is one switch for everything, also for disks that you connect later. Click **Open Settings**; a small window shows what to click there, and the app then opens again by itself. This also covers the data of Mail and Safari.
+- **Folder by folder:** click **Allow Folders**, then **Allow** in each question of macOS. The app sees only what you have allowed.
 
 <img src="../macos/screenshots/13-folder-access.png" width="460" alt="Folder access">
 
 - You can return to this window: menu **MarGib Files → Access to All Folders…**
 - macOS asks about each folder only once. If you refused, open **System Settings → Privacy & Security → Files and Folders** and switch the folder on there.
-- **Full Disk Access** opens everything at once, including data of Mail and Safari. Most people do not need it.
 
 ### Update
 
