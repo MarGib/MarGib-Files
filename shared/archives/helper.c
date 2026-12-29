@@ -16,6 +16,7 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#include <windows.h>
 #else
 #include <sys/resource.h>
 #endif
@@ -324,13 +325,35 @@ static int read_content(Task *task, struct archive *a, struct archive_entry *e, 
     return result != ARCHIVE_FATAL;
 }
 
+#ifdef _WIN32
+// No other process, and not more memory than on Linux
+static void limit_memory(void) {
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {.BasicLimitInformation = {.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_ACTIVE_PROCESS, .ActiveProcessLimit = 1},
+                                                   .ProcessMemoryLimit = MOST_MEMORY};
+    HANDLE job = CreateJobObjectW(NULL, NULL);
+    if (job && SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof limits)) AssignProcessToJobObject(job, GetCurrentProcess());
+}
+
+// From here on the system lets the process change nothing that belongs to the user. What is open stays open.
+static void give_up_writing(void) {
+    SID low = {SID_REVISION, 1, SECURITY_MANDATORY_LABEL_AUTHORITY, {SECURITY_MANDATORY_LOW_RID}};
+    TOKEN_MANDATORY_LABEL label = {{&low, SE_GROUP_INTEGRITY}};
+    HANDLE token;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_DEFAULT, &token)) return;
+    SetTokenInformation(token, TokenIntegrityLevel, &label, sizeof label + sizeof low);
+    CloseHandle(token);
+}
+#endif
+
 static int run(Task *task) {
     Source *s = &task->source;
     s->is_list = task->command == 'l';
     int error = rar_layer(s, &task->password);
     if (!error) error = seven_layer(s, &task->password);
     if (error) return error_frame(error, NULL), 1;
-#ifndef _WIN32
+#ifdef _WIN32
+    give_up_writing();
+#else
     // Everything is open by now, also the rules of the local time, in which ZIP writes
     tzset();
     struct rlimit none = {0, 0};
@@ -392,6 +415,7 @@ int main(int count, char **arguments) {
     _setmode(1, _O_BINARY);
     setlocale(LC_CTYPE, ".UTF-8");
     if (task.command == 'p') return pack();
+    limit_memory();
 #else
     // Names are converted to the character set of the process
     if (!setlocale(LC_CTYPE, "C.UTF-8") && !setlocale(LC_CTYPE, "UTF-8")) setlocale(LC_CTYPE, "en_US.UTF-8");

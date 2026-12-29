@@ -34,7 +34,7 @@ static int start_thread(void *(*work)(void *)) {
 }
 #endif
 
-enum { SIZE = 1 << 18, WINDOW = 1 << 15, ROOM = SIZE + (SIZE >> 8) + 64, MOST = 66 };
+enum { PIECE = 1 << 18, WINDOW = 1 << 15, ROOM = PIECE + (PIECE >> 8) + 64, MOST = 66 };
 
 typedef struct {
     uint8_t *in, *out;  // what is before the piece takes the first 32 KB of `in`
@@ -98,7 +98,7 @@ void deflate_start(int level, uint32_t threads, int (*sink)(const Squeezed *)) {
     deflater.count = threads * 2 + 2;
     for (size_t i = 0; i < deflater.count; i++) {
         Job *job = &deflater.jobs[i];
-        job->in = malloc(WINDOW + SIZE);
+        job->in = malloc(WINDOW + PIECE);
         job->out = malloc(ROOM);
         if (!job->in || !job->out) die();
     }
@@ -150,16 +150,16 @@ void deflate_begin(void *owner, int is_stored) {
 int deflate_data(const void *bytes, size_t size) {
     for (const uint8_t *p = bytes; size;) {
         Job *job = current();
-        if (job->size == SIZE) {
+        if (job->size == PIECE) {
             if (!give(0)) return 0;
             Job *next = current();
             next->window = WINDOW;
             next->size = 0;
             next->piece = (Squeezed){.owner = job->piece.owner, .is_stored = job->piece.is_stored};
-            memcpy(next->in, job->in + SIZE, WINDOW);
+            memcpy(next->in, job->in + PIECE, WINDOW);
             job = next;
         }
-        size_t part = SIZE - job->size < size ? SIZE - job->size : size;
+        size_t part = PIECE - job->size < size ? PIECE - job->size : size;
         memcpy(job->in + WINDOW + job->size, p, part);
         job->size += part;
         p += part;
