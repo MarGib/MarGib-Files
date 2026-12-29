@@ -14,7 +14,7 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 - **Type or paste an address** such as `sftp://user@server/folder` into the path field to open it.
 - **Connected servers have their own place in the sidebar,** with a button that disconnects.
 - **A broken connection loses nothing.** Copying connects again by itself and waits for you when the server stays away. A large file continues in the middle when the server allows it. The panel keeps its list, with a button to connect again.
-- **A change that could not be sent to a server is not lost.** It stays on the computer, and the app offers to send it again, also after a restart.
+- **A change that could not be sent to a server is not lost.** It stays on the computer, and the app offers to send it again, also after a restart. **Discard Changes** deletes it when you do not need it.
 - **The window for photos from a phone has a clearer layout,** and all three systems now have its table **All files**: search in the names, filter by size, date, folder or **Without a copy**, and tick single files.
 
 ### macOS
@@ -38,6 +38,8 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 ### Ubuntu
 
 - Servers opened in a panel before, too. New are the rest of the points above. Over FTP an interrupted file starts from the beginning; over SFTP and from Windows shares it continues.
+- **Saving a text on an FTP or FTPS server works also when the server cannot set permissions.** In 3.2.4 the editor showed an error there, and the server kept the old contents.
+- When a server does not offer the encryption of FTPS, the app says so. No password is sent then.
 - **SFTP asks in plain words.** The password of a key and a one-time code are asked for by their names, and a changed key of the server is refused with an explanation.
 - A bookmark to a server connects by itself, and a copied path of a file on a server is its address, without the password.
 - Saving a link on a server changes the file it leads to, and the link stays a link.

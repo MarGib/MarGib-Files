@@ -410,7 +410,7 @@ Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` ko
 > Serwer nie ma Kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
 - **Edycja:** zapis odsyła plik na serwer. Jeśli ktoś go tam w tym czasie zmienił, aplikacja pyta, czy anulować, zapisać pod inną nazwą, czy nadpisać. `Enter` otwiera plik w jego programie, a to, co tam zapiszesz, też wraca na serwer.
-- **Nie udało się wysłać?** Taka zmiana zostaje na komputerze, a aplikacja znów proponuje jej wysłanie, także po ponownym uruchomieniu.
+- **Nie udało się wysłać?** Taka zmiana zostaje na komputerze, a aplikacja znów proponuje jej wysłanie, także po ponownym uruchomieniu. Jeśli jej nie potrzebujesz, wybierz **Odrzuć zmiany**; plik na serwerze zostaje taki, jaki jest.
 - **Zerwane połączenie:** kopiowanie samo łączy się ponownie, a duży plik rusza od środka, jeśli serwer na to pozwala. Na **Ubuntu** przez FTP plik zaczyna się od początku. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Panel zachowuje listę, a przycisk **Połącz ponownie** przywraca połączenie.
 - **Etykiety i Terminal:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera. Na **Ubuntu** działają, bo system pokazuje serwer jako folder. Polecenia i tak wykonuje Twój komputer, a nie serwer.
 - Na **Windows** SFTP sprawdzono w Windows 11. Jeśli w Windows 10 hasło nie działa, zaloguj się kluczem.

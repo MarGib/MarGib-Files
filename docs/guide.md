@@ -410,7 +410,7 @@ The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` 
 > A server has no Trash. What you delete or replace there does not come back.
 
 - **Editing:** saving sends the file back to the server. If somebody has changed it there in the meantime, the app asks whether to cancel, save under another name or overwrite. `Enter` opens a file in its program, and what you save there goes back too.
-- **Not sent?** A change that could not be sent stays on the computer, and the app offers to send it again, also after a restart.
+- **Not sent?** A change that could not be sent stays on the computer, and the app offers to send it again, also after a restart. If you do not need it, choose **Discard Changes**; the file on the server stays as it is.
 - **A broken connection:** copying connects again by itself, and a large file continues in the middle if the server allows it. On **Ubuntu** a file over FTP starts from the beginning. When the server stays away, the transfer waits for you. The panel keeps its list, and the button **Connect again** brings the server back.
 - **Tags and Terminal:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server. On **Ubuntu** they do, because the system shows the server as a folder. The commands still run on your computer, not on the server.
 - On **Windows** SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
