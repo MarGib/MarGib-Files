@@ -235,7 +235,7 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 </details>
 
 1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
-2. Wybierz folder docelowy i **Układ folderów** (**Windows:** **Porządek w folderze**), na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
+2. Wybierz folder docelowy i **Układ folderów**, na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
 3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
 
 **Każda kopia jest sprawdzana:** aplikacja jeszcze raz czyta ją z dysku i porównuje z tym, co wysłał telefon. **Pokaż raport** wymienia każdy plik, także te, których nie udało się skopiować, razem z powodem. Pliki, które już są w folderze, nie kopiują się drugi raz, więc import można powtarzać w każdej chwili.
