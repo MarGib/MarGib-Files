@@ -192,6 +192,30 @@ internal static class GitChecks
         foreach (string fake in new[] { "fake", "fake2", "fake3" }) Check.True(GitPlace.Find(f[fake]) == null, fake + " is a repository");
     });
 
+    /// <summary>Git leaves out a side whose changes did not stay after a merge, unless it is asked for the whole history.</summary>
+    public static void ASideThatGaveWayInAMergeStaysInHistory() => With(f =>
+    {
+        var r = f.Repository("main");
+        f.Write("main/docs/x.txt", "first\n");
+        f.Git("main", "add", "."); f.Git("main", "commit", "-qm", "start");
+        f.Git("main", "switch", "-qc", "side");
+        f.Write("main/docs/x.txt", "of the side\n");
+        f.Git("main", "commit", "-qam", "gave way");
+        f.Git("main", "switch", "-q", "main");
+        f.Write("main/docs/x.txt", "of main\n");
+        f.Git("main", "commit", "-qam", "stayed");
+        f.Git("main", "merge", "-q", "-s", "ours", "-m", "joined", "side");
+        f.Git("main", "branch", "-qD", "side");
+        f.Write("main/y.txt", "elsewhere\n");
+        f.Git("main", "add", "."); f.Git("main", "commit", "-qm", "elsewhere");
+        foreach (var (path, isFile, all) in new[] { ("docs", false, "gave way, joined, start, stayed"), ("docs/x.txt", true, "gave way, start, stayed") })
+            Same(all, string.Join(", ", Log(r, path, isFile, 0).Select(c => c.Subject).OrderBy(s => s, StringComparer.Ordinal)));
+        Same("elsewhere, joined", string.Join(", ", Log(r, "", false, 0).Select(c => c.Subject).Take(2)));
+        var found = new List<string>();
+        r.Search(new GitLogScope { Path = "docs" }, GitSearchKind.Words, "gave way", CancellationToken.None, found.Add);
+        Check.Same(1, found.Distinct().Count());
+    });
+
     public static void ALookStartsNoForeignProgram() => With(f =>
     {
         string program = f.Program_("evil.sh", "cat");

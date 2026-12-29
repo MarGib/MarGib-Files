@@ -373,14 +373,14 @@ public static partial class GitService
         var win = Ui.Dialog(owner, "Git", 540);
         var details = Details(problem.Message);
         var show = Ui.Button(win, T("Show Details"), () => details.Visibility = details.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible);
-        string words = T("GitHub did not let Git in.") + "\n\n" + T("You log in with a browser. The password never passes through this program, and Git remembers the login.");
+        string words = T("GitHub did not let Git in.") + "\n\n" + T("You sign in with the browser. The password never passes through this program, and Git remembers the sign-in.");
         win.Content = Ui.Rows(null, DialogsService.MessageRow(win, "!", "AccentAmber", before.Length > 0 ? before + "\n\n" + words : words), details,
-            Ui.Bottom(null, show, Ui.Button(win, T("Close"), win.Close), Ui.Button(win, T("Try Again"), () => { tries = true; win.Close(); }), Ui.Button(win, T("Log In with a Browser"), () => { logsIn = true; win.Close(); }, main: true)));
+            Ui.Bottom(null, show, Ui.Button(win, T("Close"), win.Close), Ui.Button(win, T("Try Again"), () => { tries = true; win.Close(); }), Ui.Button(win, T("Sign In with the Browser"), () => { logsIn = true; win.Close(); }, main: true)));
         win.ShowDialog();
         if (tries || !logsIn || Program is not { } program) return tries;
         try
         {
-            await WithProgressAsync(owner, T("Log In to GitHub…").TrimEnd('…'), (cancel, _) => program.LogIn(cancel), T("Go on in the window of Git or in the browser."));
+            await WithProgressAsync(owner, T("Sign In to GitHub…").TrimEnd('…'), (cancel, _) => program.LogIn(cancel), T("Go on in the window of Git or in the browser."));
             return true;
         }
         catch (OperationCanceledException) { return false; }
@@ -466,7 +466,7 @@ public static partial class GitService
             case GitReason.NotOwner:
                 return (T("This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:"), $"git config --global --add safe.directory \"{state.Place.Root.Replace('\\', '/')}\"", true);
             case GitReason.Busy: return (T("Another program is using this repository now. Try again in a moment."), null, false);
-            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Question, true);
+            case GitReason.Login: return (T("{0} did not let Git in. Sign in once in a terminal:", server), state.Question, true);
             case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), state.Question, true);
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
             case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);

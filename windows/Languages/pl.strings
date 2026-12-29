@@ -28,6 +28,8 @@
 "a typed command|undo" = "wpisane polecenie";
 "A version from the past can only be read." = "Wersję z przeszłości można tylko czytać.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Archiwum ZIP pociętego na pliki .z01, .z02 nie można otworzyć. Najpierw połącz je programem, w którym powstało.";
+"Abort" = "Przerwij";
+"Abort and Return" = "Przerwij i wróć";
 "about {0} left" = "zostało około {0}";
 "Add" = "Dodaj";
 "Add to my places" = "Dodaj do moich miejsc";
@@ -52,7 +54,6 @@
 "All files are intact." = "Wszystkie pliki są nienaruszone.";
 "All Files in Subfolders" = "Wszystkie pliki z podfolderów";
 "All folders" = "Wszystkie foldery";
-"All People" = "Wszystkie osoby";
 "All photos and videos" = "Wszystkie zdjęcia i filmy";
 "All servers were checked." = "Sprawdzono wszystkie serwery.";
 "All Versions…" = "Wszystkie wersje…";
@@ -110,8 +111,6 @@
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Wśród tych zatwierdzeń są połączenia gałęzi, które by przepadły. Użyj Połącz.";
 "Branches:" = "Gałęzie:";
 "Branches|Git" = "Gałęzie";
-"Break Off" = "Przerwij";
-"Break Off and Return" = "Przerwij i wróć";
 "Bring Back" = "Przywróć";
 "bring back files as they were|git" = "przywróć pliki do wcześniejszej postaci";
 "Bring Them" = "Pobierz je";
@@ -188,7 +187,6 @@
 "Cloud" = "Chmura";
 "Color of the theme" = "Kolor motywu";
 "Color tag" = "Etykieta koloru";
-"Colors of the code" = "Kolory składni";
 "Column with attributes" = "Kolumna z atrybutami";
 "Command" = "Polecenie";
 "Command, or cd folder" = "Polecenie albo cd folder";
@@ -407,6 +405,7 @@
 "Errors" = "Błędy";
 "Errors: {0}. {1}" = "Błędy: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Co 60 s panele są porównywane; kopiowanie zawsze czeka na Twoją decyzję.";
+"Everyone" = "Wszystkie osoby";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "Wszystko, co tu skopiujesz, zostanie też wysłane przez internet i zajmie miejsce na tym komputerze.";
 "Everything goes back to the state before, and what was solved until now is gone." = "Wszystko wróci do stanu sprzed operacji, a to, co już rozwiązano, zniknie.";
 "Everything is as it was before." = "Wszystko jest tak jak przedtem.";
@@ -557,7 +556,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Jeśli telefon synchronizuje zdjęcia, na przykład z OneDrive, mogą zniknąć także tam. Kopia na dysku zostanie.";
 "Ignore" = "Ignoruj";
 "Ignore All {0}" = "Ignoruj wszystkie {0}";
-"Ignore spaces" = "Pomijaj odstępy";
+"Ignore Spaces" = "Pomijaj odstępy";
 "ignored|Git" = "ignorowany";
 "In a table with the largest ones at the top" = "W tabeli, największe na górze";
 "In the file: {0}" = "W pliku: {0}";
@@ -644,8 +643,6 @@
 "list or change servers|git" = "pokaż albo zmień serwery";
 "list, create or delete branches|git" = "pokaż, załóż albo usuń gałęzie";
 "Location" = "Miejsce";
-"Log In to GitHub…" = "Zaloguj się do GitHuba…";
-"Log In with a Browser" = "Zaloguj się w przeglądarce";
 "look at a version without a branch|git" = "obejrzyj wersję bez gałęzi";
 "Look for new versions by itself" = "Sam szuka nowych wersji";
 "look what is new on the server|git" = "sprawdź, co nowego na serwerze";
@@ -1026,7 +1023,7 @@
 "Saving replaces those changes." = "Zapis zastąpi tamte zmiany.";
 "Screenshots" = "Zrzuty ekranu";
 "Search" = "Szukaj";
-"Search branches" = "Szukaj gałęzi";
+"Search Branches" = "Szukaj gałęzi";
 "Search by a part of the name, by the text inside, or by both." = "Szukaj po fragmencie nazwy, po tekście w środku albo po obu.";
 "Search files" = "Szukaj plików";
 "Search Files…" = "Szukaj plików…";
@@ -1097,6 +1094,8 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Widoczne: {0}, Esc czyści filtr · {1}";
 "Side by Side" = "Obok siebie";
 "Sidebar" = "Pasek boczny";
+"Sign In to GitHub…" = "Zaloguj się do GitHuba…";
+"Sign In with the Browser" = "Zaloguj się w przeglądarce";
 "Size" = "Rozmiar";
 "Size before: {0}, now: {1}" = "Rozmiar przedtem: {0}, teraz: {1}";
 "Size of one part in MB:" = "Rozmiar jednej części w MB:";
@@ -1152,6 +1151,7 @@
 "Synchronization needs a local folder in both panels." = "Synchronizacja wymaga lokalnego folderu w obu panelach.";
 "Synchronize folders" = "Synchronizuj foldery";
 "Synchronize Folders…" = "Synchronizuj foldery…";
+"Syntax Colors" = "Kolory składni";
 "Tabs to spaces" = "Tabulatory na spacje";
 "Tabs: {0}" = "Karty: {0}";
 "Tags:" = "Etykiety:";
@@ -1555,7 +1555,7 @@
 "You have the newest version, {0}." = "Masz najnowszą wersję, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Masz wersję {0}. Foldery, karty, motyw i ustawienia zostaną.";
 "You have written no descriptions here yet." = "Nie masz tu jeszcze żadnych opisów.";
-"You log in with a browser. The password never passes through this program, and Git remembers the login." = "Logujesz się w przeglądarce. Hasło nie przechodzi przez ten program, a Git pamięta logowanie.";
+"You sign in with the browser. The password never passes through this program, and Git remembers the sign-in." = "Logujesz się w przeglądarce. Hasło nie przechodzi przez ten program, a Git pamięta logowanie.";
 "You stopped it. Nothing goes on by itself." = "Usuwanie zatrzymane przez Ciebie. Samo nie ruszy dalej.";
 "You will see what was copied and verified." = "Zobaczysz, co zostało skopiowane i sprawdzone.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Twoje niezatwierdzone zmiany zostaną na ten czas odłożone i na końcu wrócą.";
@@ -1569,7 +1569,7 @@
 "{0} - files" = "{0} - pliki";
 "{0} cannot be reached. Check the network and try again." = "{0} nie odpowiada. Sprawdź sieć i spróbuj ponownie.";
 "{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "Z archiwum o rozmiarze {1} powstanie {0}. Tak wyglądają archiwa, które szkodzą komputerom. Rozpakować?";
-"{0} did not let Git in. Log in once in a terminal:" = "{0}: odmowa logowania. Zaloguj się raz w terminalu:";
+"{0} did not let Git in. Sign in once in a terminal:" = "{0}: odmowa logowania. Zaloguj się raz w terminalu:";
 "{0} free, everything fits" = "{0} wolne, zmieści się wszystko";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Plik {0} zmienił się w międzyczasie. Obejrzyj zmiany i wybierz fragmenty ponownie.";
 "{0} has everything from {1} already." = "{0} ma już wszystko z {1}.";
