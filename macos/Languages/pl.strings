@@ -980,3 +980,10 @@
 "%@ may be a link to another folder, so nothing in it was touched." = "Folder %@ może być łączem do innego folderu, dlatego nic w nim nie zostało ruszone.";
 "Move: %@?" = "Przenieść: %@?";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Na dysku sieciowym dowiązanie może wyglądać jak folder. Wtedy znikną też pliki, do których ono prowadzi.";
+"Issued to: %@" = "Wystawiono dla: %@";
+"Valid until: %@" = "Ważny do: %@";
+"The certificate of the server is not trusted." = "Certyfikat serwera nie jest zaufany.";
+"macOS cannot verify the certificate of %@." = "macOS nie może sprawdzić certyfikatu serwera %@.";
+"The certificate of %@ is not the one you accepted before." = "Certyfikat serwera %@ jest inny niż ten, który wcześniej zaakceptowano.";
+"Trust this certificate" = "Zaufaj temu certyfikatowi";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Inny komputer może udawać ten serwer. Kontynuuj tylko wtedy, gdy odcisk jest taki sam jak ten od właściciela serwera.";

@@ -259,6 +259,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 ^disconnect: | Kończy połączenie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the Keychain]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
+- Gdy macOS nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
 - Serwer działa jak każdy inny folder: można na nim zmieniać nazwy, szukać, porównywać, synchronizować i otwierać archiwa. Nie ma Kosza, więc program pyta przed usunięciem, a tego nie da się cofnąć.
 - Otwórz plik na serwerze, zmień go i zapisz: program wyśle go z powrotem. Poprzednia wersja zostaje na tym Macu.
 - Gdy połączenie się zerwie, kopiowanie czeka, łączy się ponownie i rusza od środka pliku.

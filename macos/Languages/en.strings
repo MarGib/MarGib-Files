@@ -980,3 +980,10 @@
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ may be a link to another folder, so nothing in it was touched.";
 "Move: %@?" = "Move: %@?";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too.";
+"Issued to: %@" = "Issued to: %@";
+"Valid until: %@" = "Valid until: %@";
+"The certificate of the server is not trusted." = "The certificate of the server is not trusted.";
+"macOS cannot verify the certificate of %@." = "macOS cannot verify the certificate of %@.";
+"The certificate of %@ is not the one you accepted before." = "The certificate of %@ is not the one you accepted before.";
+"Trust this certificate" = "Trust this certificate";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server.";

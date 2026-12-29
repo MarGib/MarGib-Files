@@ -2996,6 +2996,19 @@ static void TestServer(void) {
     ask(@"The authenticity of host 'example.org (192.0.2.1)' can't be established.\nED25519 key fingerprint is SHA256:abcDEF123.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? ");
     Press(@"Connect");
     UNTIL([said isEqualToString:@"yes"]);
+    // A certificate for FTPS that nobody knows, and one in the place of another. Return accepts neither.
+    for (int changed = 0; changed < 2; changed++) {
+        said = @"nothing";
+        MGQuestion *c = [[MGQuestion alloc] initWithCertificate:@"AA:BB:CC" of:@"ftp.example.org" text:@"Issued to: nobody" changed:changed];
+        [c onAnswer:^(NSString *a) { said = a ?: @"refused"; }];
+        [app server:server asks:c];
+        UNTIL(Sheet() && Holds(Sheet().contentView, changed ? @"not the one you accepted before" : @"cannot verify the certificate of ftp.example.org"));
+        CHECK(Holds(Sheet().contentView, @"AA:BB:CC") && Holds(Sheet().contentView, @"Issued to: nobody"));
+        CHECK(![ButtonNamed(Sheet().contentView, @"Trust this certificate").keyEquivalent isEqualToString:@"\r"]);
+        Shot(@"server-certificate");
+        Press(changed ? @"Trust this certificate" : @"Cancel");
+        UNTIL([said isEqualToString:changed ? @"yes" : @"refused"]);
+    }
     ask(@"Enter passphrase for key '/Users/somebody/.ssh/id_ed25519': ");
     UNTIL(Sheet() && Holds(Sheet().contentView, @"id_ed25519"));
     Type(0, @"open sesame");

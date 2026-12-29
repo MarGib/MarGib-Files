@@ -980,3 +980,10 @@
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ může být odkaz na jinou složku, proto se jejího obsahu nic nedotklo.";
 "Move: %@?" = "Přesunout: %@?";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "Na síťovém disku může odkaz vypadat jako složka. Pak zmizí i soubory, na které vede.";
+"Issued to: %@" = "Vydáno pro: %@";
+"Valid until: %@" = "Platný do: %@";
+"The certificate of the server is not trusted." = "Certifikát serveru není důvěryhodný.";
+"macOS cannot verify the certificate of %@." = "macOS nemůže ověřit certifikát serveru %@.";
+"The certificate of %@ is not the one you accepted before." = "Certifikát serveru %@ není ten, který jste dříve přijali.";
+"Trust this certificate" = "Důvěřovat tomuto certifikátu";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Jiný počítač se může za tento server vydávat. Pokračujte jen tehdy, když se otisk shoduje s tím od vlastníka serveru.";

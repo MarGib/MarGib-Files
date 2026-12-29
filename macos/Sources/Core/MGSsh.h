@@ -1,7 +1,7 @@
 // The ssh that ships with macOS, without a terminal. What it asks comes to this program, as a question that can be answered later.
 #import <Foundation/Foundation.h>
 
-typedef NS_ENUM(NSInteger, MGAsks) { MGAsksOther, MGAsksHostKey, MGAsksPassphrase, MGAsksPassword };
+typedef NS_ENUM(NSInteger, MGAsks) { MGAsksOther, MGAsksHostKey, MGAsksPassphrase, MGAsksPassword, MGAsksCertificate };
 /// Why a connection ended.
 typedef NS_ENUM(NSInteger, MGSshEnd) { MGSshNoAnswer, MGSshChangedKey, MGSshRefusedByUser, MGSshWrongLogin, MGSshNoSftp };
 
@@ -13,6 +13,10 @@ typedef NS_ENUM(NSInteger, MGSshEnd) { MGSshNoAnswer, MGSshChangedKey, MGSshRefu
 /// The server that asks, when the question names it.
 @property (readonly) NSString *host;
 - (instancetype)initWithText:(NSString *)text;
+/// About a server for FTPS that shows a certificate which macOS cannot check. `text` says who it is for and how long it is valid.
+- (instancetype)initWithCertificate:(NSString *)fingerprint of:(NSString *)host text:(NSString *)text changed:(BOOL)changed;
+/// The user has accepted another certificate of this server before.
+@property (readonly) BOOL changed;
 /// nil refuses. Only the first answer counts.
 - (void)answer:(NSString *)answer;
 /// Hears the answer, in place of ssh.

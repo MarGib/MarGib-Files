@@ -980,3 +980,10 @@
 "%@ may be a link to another folder, so nothing in it was touched." = "%@ може бути посиланням на іншу папку, тому її вміст не змінено.";
 "Move: %@?" = "Перемістити: %@?";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "На мережевому диску посилання може виглядати як папка. Тоді зникнуть і файли, на які воно веде.";
+"Issued to: %@" = "Видано для: %@";
+"Valid until: %@" = "Дійсний до: %@";
+"The certificate of the server is not trusted." = "Сертифікат сервера не є довіреним.";
+"macOS cannot verify the certificate of %@." = "macOS не може перевірити сертифікат сервера %@.";
+"The certificate of %@ is not the one you accepted before." = "Сертифікат сервера %@ не той, який ви прийняли раніше.";
+"Trust this certificate" = "Довіряти цьому сертифікату";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Інший комп’ютер може видавати себе за цей сервер. Продовжуйте, лише якщо відбиток такий самий, як у власника сервера.";

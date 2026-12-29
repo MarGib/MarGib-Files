@@ -259,6 +259,7 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 ^disconnect: | Termina la conexión.
 - {copyToOther:} descarga y sube archivos y carpetas enteras. Los archivos del servidor con el mismo nombre solo se reemplazan tras una pregunta.
 - Las contraseñas solo se guardan si eliges [Remember in the Keychain]. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
+- Si macOS no puede comprobar el certificado de un servidor FTPS, la app muestra su huella y pregunta. La contraseña solo se envía cuando lo aceptas.
 - Un servidor funciona como cualquier otra carpeta: puedes cambiar nombres, buscar, comparar, sincronizar y abrir archivos comprimidos. No tiene Papelera, así que el programa pregunta antes de eliminar, y eso no se puede deshacer.
 - Abre un archivo del servidor, cámbialo y guárdalo: el programa lo envía de vuelta. La versión anterior se queda en este Mac.
 - Si se corta la conexión, la copia espera, se conecta de nuevo y sigue en medio del archivo.

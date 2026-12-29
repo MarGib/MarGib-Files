@@ -71,6 +71,16 @@ static NSString *Match(NSString *pattern, NSString *text) {
     return self;
 }
 
+- (instancetype)initWithCertificate:(NSString *)fingerprint of:(NSString *)host text:(NSString *)text changed:(BOOL)changed {
+    if (!(self = [super init])) return nil;
+    _kind = MGAsksCertificate;
+    _text = [text copy];
+    _fingerprint = [fingerprint copy];
+    _host = [host copy];
+    _changed = changed;
+    return self;
+}
+
 - (instancetype)initWithText:(NSString *)text answered:(void (^)(NSString *))answered {
     if ((self = [self initWithText:text])) [self onAnswer:answered];
     return self;

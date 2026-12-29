@@ -2,7 +2,8 @@
 
 Some folders behave like servers that are not so kind: in /slow files arrive slowly, in /broken the connection ends in the middle
 of a large file, in /full there is no room for one, /fixed renames nothing, /careful does not rename to a name that is taken,
-/strange does not give a new file another name, and /strict takes no hidden files. "SITE LINK target name" makes a link, "SITE HIDE" one that
+/strange does not give a new file another name, and /strict takes no hidden files, and /breaks ends the first
+connections for a file after 6 MB; /rough does so, too, and cannot go on in the middle. The file "count" tells how many bytes went over. "SITE LINK target name" makes a link, "SITE HIDE" one that
 the server shows as a folder.
 
 With a file that holds a certificate and its key as the argument, the server also speaks TLS (FTPS)."""
@@ -14,7 +15,7 @@ if len(sys.argv) > 1:
     TLS.load_cert_chain(sys.argv[1])
 
 FILES = {}
-FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict"}
+FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict", "/breaks", "/rough"}
 KIND = set(FOLDERS)   # not listed
 MODES = {}
 LINKS = {}   # path: (target, shown as a link)
@@ -34,6 +35,8 @@ def itself(path):
     """The same, but the last one is taken as it is."""
     return posixpath.join(real(posixpath.dirname(path)), posixpath.basename(path)) if path != "/" else path
 
+BREAKS = {}   # path: how many connections were ended
+BYTES = [0]
 LOGINS = [0]   # a file named "logins" tells how many there were
 
 
@@ -55,6 +58,7 @@ class Handler(socketserver.StreamRequestHandler):
     def handle(self):
         self.say("220 ready")
         user = listener = source = None
+        start = 0
         here = "/"
         private = False
         while raw := self.rfile.readline():
@@ -132,10 +136,19 @@ class Handler(socketserver.StreamRequestHandler):
                 bits = int(mode, 8)
                 MODES[posixpath.normpath(posixpath.join(here, name))] = "".join(c if bits >> 8 - i & 1 else "-" for i, c in enumerate("rwxrwxrwx"))
                 self.say("200 ok")
+            elif command == "SIZE":
+                self.say(f"213 {len(FILES[path])}" if path in FILES and arg not in ("logins", "count") else "550 missing" if arg not in ("logins", "count") else "502 no")
+            elif command == "REST" and not here.startswith("/rough"):
+                start = int(arg)
+                self.say("350 go on")
             elif command == "EPSV":
                 listener = socket.create_server(("127.0.0.1", 0))
                 self.say(f"229 ok (|||{listener.getsockname()[1]}|)")
-            elif command in ("LIST", "RETR", "STOR"):
+            elif command in ("LIST", "RETR", "STOR", "APPE"):
+                fragile = posixpath.dirname(path) in ("/breaks", "/rough") and BREAKS.get(posixpath.dirname(path) + ("R" if command == "RETR" else "S"), 0) < 2
+                if arg == "count":
+                    FILES[path] = str(BYTES[0]).encode()
+                    BYTES[0] = 0
                 if arg == "logins":
                     FILES[path] = str(LOGINS[0]).encode()
                 if command == "RETR" and path not in FILES or arg.startswith("refused") or command == "STOR" and path.startswith("/strict/."):
@@ -145,14 +158,21 @@ class Handler(socketserver.StreamRequestHandler):
                 data = listener.accept()[0]
                 if private:
                     data = TLS.wrap_socket(data, server_side=True)
-                if command == "STOR":
-                    FILES[path] = b""
+                if command in ("STOR", "APPE"):
+                    if command == "STOR":
+                        FILES[path] = b""
+                    first = len(FILES.setdefault(path, b""))
                     folder = posixpath.dirname(path)
                     with data.makefile("rb") as incoming:
                         while part := incoming.read1(65536):
                             if path not in FILES:   # deleted meanwhile
                                 break
                             FILES[path] += part
+                            BYTES[0] += len(part)
+                            if fragile and len(FILES[path]) - first > 6000000:
+                                BREAKS[folder + "S"] = BREAKS.get(folder + "S", 0) + 1
+                                self.connection.shutdown(socket.SHUT_RDWR)
+                                return data.close()
                             if path.startswith("/slow/"):
                                 __import__("time").sleep(0.05)
                             if folder in ("/broken", "/full") and len(FILES[path]) > 100000:
@@ -165,7 +185,16 @@ class Handler(socketserver.StreamRequestHandler):
                         self.say("552 no room")
                         continue
                 elif command == "RETR":
-                    data.sendall(FILES[path])
+                    rest, start = FILES[path][start:], 0
+                    if fragile and len(rest) > 6000000:
+                        folder = posixpath.dirname(path)
+                        BREAKS[folder + "R"] = BREAKS.get(folder + "R", 0) + 1
+                        BYTES[0] += 6000000
+                        data.sendall(rest[:6000000])
+                        self.connection.shutdown(socket.SHUT_RDWR)
+                        return data.close()
+                    BYTES[0] += len(rest)
+                    data.sendall(rest)
                 else:
                     for line in self.listing(here):
                         data.sendall((line + "\r\n").encode())

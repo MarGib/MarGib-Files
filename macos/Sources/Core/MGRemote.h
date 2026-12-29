@@ -18,6 +18,20 @@
 - (NSString *)keptPassword;
 @end
 
+/// The certificate that a server for FTPS shows. Nobody signs in for it.
+@interface MGCertificate : NSObject
++ (instancetype)of:(MGSite *)site cancelled:(BOOL (^)(void))cancelled;
+/// SHA-256 of all of it, as people compare it; who it is for and until when.
+@property (readonly) NSString *fingerprint, *name;
+@property (readonly) NSDate *end;
+/// From now on this key, and no other one, is good for the server.
+- (void)accept;
+/// The user accepted another key before, but macOS knows this certificate itself. Then the old key is forgotten.
++ (BOOL)isKnown:(MGSite *)site;
+/// Whether another one was accepted before.
+@property (readonly) BOOL isAnother;
+@end
+
 /// What MGServer asks of an FTP server. Every call signs in anew.
 @interface MGRemote : NSObject
 /// nil and an error when it could not be read.
