@@ -1171,6 +1171,7 @@
 "The server has changes that you do not have yet. Pull them first." = "Op de server staan wijzigingen die je nog niet hebt. Haal ze eerst op.";
 "The server has not been checked yet" = "De server is nog niet gecontroleerd";
 "The server has these commits already, so they are not changed any more. Use Merge." = "De server heeft deze commits al, dus ze worden niet meer gewijzigd. Gebruik Samenvoegen.";
+"The server refused. You probably have no permission to change files there." = "De server heeft geweigerd. Waarschijnlijk mag je daar geen bestanden wijzigen.";
 "The server was checked." = "De server is gecontroleerd.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";

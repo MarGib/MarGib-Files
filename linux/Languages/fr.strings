@@ -1171,6 +1171,7 @@
 "The server has changes that you do not have yet. Pull them first." = "Le serveur a des modifications que vous n’avez pas encore. Récupérez-les d’abord.";
 "The server has not been checked yet" = "Le serveur n’a pas encore été vérifié";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Le serveur a déjà ces commits, ils ne sont donc plus modifiés. Utilisez Fusionner.";
+"The server refused. You probably have no permission to change files there." = "Le serveur a refusé. Vous n’avez probablement pas le droit de modifier des fichiers à cet endroit.";
 "The server was checked." = "Le serveur a été vérifié.";
 "The system could not install the new version." = "Le système n’a pas pu installer la nouvelle version.";
 "The system did not give permission to install the new version." = "Le système n’a pas autorisé l’installation de la nouvelle version.";

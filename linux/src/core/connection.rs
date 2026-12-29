@@ -1,10 +1,13 @@
 //! Whether a server still answers, and what to do when it went silent.
 
+use crate::Error;
 use crate::disks::{is_attached, server_of};
 use crate::sites::address_of;
+use crate::text::t;
 use gtk::gio;
 use gtk::gio::prelude::*;
 use gtk::glib;
+use rustix::io::Errno;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -44,6 +47,16 @@ pub fn contact(server: &Path) -> Contact {
             cancel.cancel();
             Contact::Silent
         }
+    }
+}
+
+/// FTP servers say only that something failed. The one that still answers did not want to do it. May wait as long as [`contact`].
+pub fn reason(path: &Path, why: Error) -> Error {
+    let is_vague = matches!(&why, Error::Io(e) if Errno::from_io_error(e) == Some(Errno::IO));
+    let server = is_vague.then(|| server_with(path)).flatten().filter(|s| address_of(s).is_some_and(|a| a.starts_with("ftp")));
+    match server {
+        Some(server) if contact(&server) == Contact::Here => Error::Text(t("The server refused. You probably have no permission to change files there.").into()),
+        _ => why,
     }
 }
 

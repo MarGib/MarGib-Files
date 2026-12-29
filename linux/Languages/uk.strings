@@ -1171,6 +1171,7 @@
 "The server has changes that you do not have yet. Pull them first." = "На сервері є зміни, яких у вас ще немає. Спершу отримайте їх.";
 "The server has not been checked yet" = "Сервер ще не перевіряли";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Ці коміти вже на сервері, тож їх не змінюють. Скористайтеся злиттям.";
+"The server refused. You probably have no permission to change files there." = "Сервер відмовив. Імовірно, ви не маєте права змінювати там файли.";
 "The server was checked." = "Сервер перевірено.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
