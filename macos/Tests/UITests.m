@@ -2708,6 +2708,120 @@ static void TestServer(void) {
     UNTIL((w = WindowTitled(@"extra.txt")) != nil);
     [w performClose:nil];
 
+    // The panel with the preview fetches only the beginning of a text, and a picture that is not large.
+    BOOL previews = [[app valueForKey:@"preview"] window] && ![[app valueForKey:@"preview"] isHiddenOrHasHiddenAncestor];
+    if (!previews) Send(@"togglePreview:");
+    Select(app.right, @[@"extra.txt"]);
+    UNTIL(({ NSTextView *v = Find([app valueForKey:@"preview"], ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; }); [v.string isEqualToString:@"new"]; }));
+    Select(app.right, @[@"tone.wav"]);
+    UNTIL(Holds([app valueForKey:@"preview"], @"space bar"));
+    if (!previews) Send(@"togglePreview:");
+
+    // What could not be sent waits for the next start.
+    __block MGAway *left_;
+    Select(app.right, @[@"index.html"]);
+    Send(@"edit:");
+    UNTIL((w = WindowTitled(@"index.html on Test")) != nil);
+    left_ = MGAway.all.lastObject;
+    NSString *root = left_.here.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+    NSMutableDictionary *about = [NSMutableDictionary dictionaryWithContentsOfFile:P(root, @"about.plist")];
+    [w performClose:nil];
+    NSString *aside = P(NSHomeDirectory(), @"Aside");
+    [fm copyItemAtPath:root toPath:aside error:nil];
+    [MGAway finish];
+    CHECK(!Exists(root));
+    about[@"pid"] = @99999999;   // a run that is over
+    [fm moveItemAtPath:aside toPath:root error:nil];
+    [about writeToFile:P(root, @"about.plist") atomically:YES];
+    [MGAway offerLeft:app];
+    UNTIL(!Exists(root));   // nothing had been changed
+    CHECK(!Sheet());
+    [fm createDirectoryAtPath:P(root, @"file") withIntermediateDirectories:YES attributes:nil error:nil];
+    [about writeToFile:P(root, @"about.plist") atomically:YES];
+    [@"written offline" writeToFile:P(root, @"file/index.html") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [MGAway offerLeft:app];
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"index.html"));
+    Press(@"Later");
+    UNTIL(!Sheet());
+    CHECK(Exists(root) && !MGAway.all.count);
+    [MGAway offerLeft:app];
+    UNTIL(Sheet() != nil);
+    Press(@"Send");
+    UNTIL([OnServer(server, @"/index.html") isEqualToString:@"written offline"]);
+    UNTIL(!MGAway.all.lastObject.changed);
+    [MGAway finish];
+    CHECK(!Exists(root));
+
+    // A server that does not let a file be replaced safely: the version from before comes here first.
+    Elsewhere(port, @"fixed/note.txt", @"first");
+    [app.right go:[space outside:@"/fixed"]];
+    UNTIL(Shows(app.right, @"note.txt"));
+    Select(app.right, @[@"note.txt"]);
+    Send(@"edit:");
+    UNTIL((w = WindowTitled(@"note.txt on Test")) != nil);
+    left_ = MGAway.all.lastObject;
+    [@"second" writeToFile:left_.here atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(w.attachedSheet && Holds(w.attachedSheet.contentView, @"replaced safely"));
+    CHECK([OnServer(server, @"/fixed/note.txt") isEqualToString:@"first"]);
+    [ButtonNamed(w.attachedSheet.contentView, @"Write") performClick:nil];
+    UNTIL([OnServer(server, @"/fixed/note.txt") isEqualToString:@"second"]);
+    UNTIL(w.attachedSheet && Holds(w.attachedSheet.contentView, @"Old Versions"));
+    NSString *olds = P(NSHomeDirectory(), @"Old Versions/note.txt");
+    CHECK([[NSString stringWithContentsOfFile:olds encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"first"]);
+    [ButtonNamed(w.attachedSheet.contentView, @"OK") performClick:nil];
+    UNTIL(!w.attachedSheet && !left_.changed);
+    // Save As leaves the other version alone.
+    Elsewhere(port, @"fixed/note.txt", @"theirs");
+    [@"mine" writeToFile:left_.here atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(w.attachedSheet && Holds(w.attachedSheet.contentView, @"Somebody has changed"));
+    [ButtonNamed(w.attachedSheet.contentView, @"Save As…") performClick:nil];
+    UNTIL(w.attachedSheet && Holds(w.attachedSheet.contentView, @"In the same folder"));
+    NSTextField *as = Find(w.attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && ((NSTextField *)v).editable; });
+    CHECK([as.stringValue isEqualToString:@"note (1).txt"]);
+    [ButtonNamed(w.attachedSheet.contentView, @"Save") performClick:nil];
+    UNTIL([OnServer(server, @"/fixed/note (1).txt") isEqualToString:@"mine"]);
+    UNTIL(!left_.changed);
+    CHECK([OnServer(server, @"/fixed/note.txt") isEqualToString:@"theirs"]);
+    [w performClose:nil];
+    [MGAway finish];
+
+    // Synchronizing the open folder with one of this Mac; what is inside of folders is only counted.
+    NSString *ours = P(left, @"Sync");
+    for (NSString *f in @[ours, P(ours, @"inner")]) [fm createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
+    [@"here" writeToFile:P(ours, @"ours.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [server makeFolder:@"/both" error:nil]; [server makeFolder:@"/both/inner" error:nil];
+    Elsewhere(port, @"both/theirs.txt", @"there");
+    Elsewhere(port, @"both/same.txt", @"same");
+    [@"same" writeToFile:P(ours, @"same.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1704067200] } ofItemAtPath:P(ours, @"same.txt") error:nil];
+    [app.left go:ours]; [app.right go:[space outside:@"/both"]];
+    UNTIL(Shows(app.left, @"ours.txt") && Shows(app.right, @"theirs.txt"));
+    Send(@"syncFolders:");
+    UNTIL(Sheet() != nil);
+    MGGrid *sync = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(sync.rows.count == 2 && Holds(Sheet().contentView, @"was not compared: 1") && Holds(Sheet().contentView, @"A server has no Trash"));
+    Press(@"Copy selected");
+    UNTIL([OnServer(server, @"/both/ours.txt") isEqualToString:@"here"] && Exists(P(ours, @"theirs.txt")) && !app.queue.busy);
+    UNTIL(Shows(app.left, @"theirs.txt") && Shows(app.right, @"ours.txt"));
+    // Duplicates: only files of one size are fetched, and deleting there asks.
+    Send(@"findDuplicates:");
+    UNTIL(Sheet() != nil);
+    MGGrid *twins = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(twins.rows.count == 6 && twins.checked.count == 3 && ButtonNamed(Sheet().contentView, @"Delete checked…"));
+    Press(@"Close");
+    // A look into an archive that is on the server.
+    [app.right go:space.key];
+    UNTIL(Shows(app.right, @"packed.zip"));
+    [app.right focusList];
+    Select(app.right, @[@"packed.zip"]);
+    Send(@"browseArchive:");
+    UNTIL(Sheet() && Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && ((MGGrid *)v).rows.count >= 7; }));
+    Press(@"Unpack all");
+    UNTIL(Exists(P(ours, @"packed/extra.txt")) && !Sheet());
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    [app.right focusList];
+
     // The sidebar and the list of disks know the server; leaving it sends the panels home.
     CHECK([[[Sidebar() valueForKey:@"servers"] valueForKey:@"key"] isEqual:@[space.key]]);
     NSMenu *disks = [app disksMenuForPanel:app.right];

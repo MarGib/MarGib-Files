@@ -178,8 +178,8 @@
 - (void)leaveServer:(NSString *)key {
     MGServer *server = [MGServer withKey:key];
     if (!server) return;
+    for (MGPanel *p in @[self.left, self.right]) [p leave:key];   // first, so that none of them connects again
     MGBackground(^{ [server disconnect]; }, ^{
-        for (MGPanel *p in @[self.left, self.right]) [p leave:key];
         [self serversChanged];
         [self toast:[NSString stringWithFormat:L(@"Disconnected: %@"), server.title]];
     });

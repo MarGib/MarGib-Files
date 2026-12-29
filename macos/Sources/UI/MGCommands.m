@@ -165,7 +165,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (void)preview:(MGItem *)it {
     QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanelExists || it ? QLPreviewPanel.sharedPreviewPanel : nil;
     BOOL again = self.previewed && panel.visible && [self.previewed isEqualToString:it.path];
-    if (!again && it->isRemote) {
+    if (it && !again && it->isRemote) {
         [MGFetched.shared bring:it asked:YES then:^(NSString *path, NSError *error) { if (path) [self preview:[MGItem itemAtPath:path]]; else if (error) [self refuse:error]; }];
         return;
     }
