@@ -159,7 +159,7 @@ public partial class MainWindow
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
         Add("rightDisk", "Disk of the Right Panel…", "Alt+F2", () => ShowDriveMenu(false));
         Add("switchPanel", "Other Panel", "Tab", SwitchPanel, notWhileTyping: true);
-        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => ActiveTab.IsRemote ? Task.CompletedTask : NavigateAsync(!_leftActive, ActiveTab.Path));
+        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => NavigateAsync(!_leftActive, ActiveTab.Path));
         Add("swapPanels", "Swap Panels", "Ctrl+U", SwapPanelsAsync);
         Add("nextTab", "Next Tab", "Ctrl+Tab", () => StepTabAsync(1));
         Add("previousTab", "Previous Tab", "Ctrl+Shift+Tab", () => StepTabAsync(-1));

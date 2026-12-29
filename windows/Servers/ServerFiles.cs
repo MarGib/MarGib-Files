@@ -48,6 +48,9 @@ public interface IServerFiles : IDisposable
     /// <summary>What stands at a path, a link itself and not where it leads; null when nothing does.</summary>
     ServerEntry? Look(string path, CancellationToken cancel = default);
 
+    /// <summary>The size of a file, also at the end of a link; below zero when there is none or the server does not tell.</summary>
+    long SizeOf(string path);
+
     /// <summary>Where a link leads in the end.</summary>
     string RealPath(string path, CancellationToken cancel = default);
     void NewFolder(string path);

@@ -110,6 +110,12 @@ public sealed class Sftp : IServerFiles
         catch (ServerException ex) when (ex.Trouble == ServerTrouble.Missing) { return null; }
     }
 
+    public long SizeOf(string path)
+    {
+        try { return AttributesOf(Ask(new Packet(Stat).Text(path), Attributes)).Size; }
+        catch (ServerException ex) when (!ex.EndsAll) { return -1; }
+    }
+
     public void NewFolder(string path) => Do(new Packet(MkDir).Text(path).Rights(Convert.ToInt32("755", 8)), () => Look(path) != null ? ServerTrouble.Taken : null);
 
     /// <summary>Servers of this kind say only "failure", whatever the reason was, so it is looked up.</summary>

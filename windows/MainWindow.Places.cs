@@ -79,6 +79,27 @@ public partial class MainWindow
         }
     }
 
+    // ── Servers that are connected ──
+
+    private void AddServers()
+    {
+        if (!Places.Servers.Any()) return;
+        AddHeading(T("Servers"));
+        foreach (var server in Places.Servers)
+        {
+            var dock = new DockPanel();
+            var leave = new System.Windows.Controls.Button { Content = "✕", Style = (Style)FindResource("QuietButton"), ToolTip = T("Disconnect") };
+            System.Windows.Automation.AutomationProperties.SetName(leave, T("Disconnect") + " " + server.Title);
+            leave.Click += async (_, e) => { e.Handled = true; await DisconnectAsync(server); };
+            DockPanel.SetDock(leave, Dock.Right);
+            dock.Children.Add(leave);
+            dock.Children.Add(RowContent(IconNetwork, server.Title));
+            var row = MakeRow(dock, $"{server.PathOf("/")}\n{T("Click: active panel • Alt+click: opposite panel")}");
+            GoesTo(row, server.Home, menu => AddMenuItem(menu, T("Disconnect"), () => DisconnectAsync(server)));
+            SidebarStack.Children.Add(row);
+        }
+    }
+
     // ── All photos and films ──
 
     /// <summary>What the buttons above the list of all photos and films let through; nothing chosen shows everything.</summary>
@@ -119,13 +140,21 @@ public partial class MainWindow
 
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
     {
-        if (OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
+        if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
-        try { await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove); }
+        if (place is ServerPlace) QueueBorder.Visibility = Visibility.Visible;
+        try
+        {
+            if (await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove) is { } job)
+            {
+                if (job.Errors.Count > 0) ShowErrors(job);
+                RemoveJobLater(job);
+            }
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
         FileSystemService.InvalidateFolderSize(Tab(!isLeft).Path);
-        await RefreshPanelAsync(!isLeft);
+        await Task.WhenAll(RefreshPanelAsync(!isLeft), isMove && place is ServerPlace ? RefreshPanelAsync(isLeft) : Task.CompletedTask);
     }
 
     // ── Changing ──

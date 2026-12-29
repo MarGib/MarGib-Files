@@ -135,6 +135,7 @@ public partial class MainWindow
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
+        AddServers();
         AddPhones();
 
         AddHeading(T("Disks"));
@@ -260,11 +261,11 @@ public partial class MainWindow
     private void MarkSidebar()
     {
         if (_leftTabs.Count == 0 || _rightTabs.Count == 0) return;
-        string path = ActiveTab.RemoteSite != null ? "" : ActiveTab.Path;
+        string path = ActiveTab.Path;
         var best = _sidebarRows.FirstOrDefault(r => string.Equals(r.Path.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         if (best.Row == null && path.Length > 0)
         {
-            string root = ActiveTab.Place != null ? PhoneInPanel.IdOf(path) + "/" : Path.GetPathRoot(path) ?? "";
+            string root = ActiveTab.Place != null ? ActiveTab.Place.Parts(path)[0].Path : Path.GetPathRoot(path) ?? "";
             best = _sidebarRows.LastOrDefault(r => r.Path.Equals(root, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (row, _) in _sidebarRows)

@@ -21,7 +21,7 @@ public partial class MainWindow
     {
         int load = ++_previewLoad;
         if (!_showPreviewPane) return;
-        if (item == null || item.IsParentEntry || item.IsRemote && ActiveTab.Place == null)
+        if (item == null || item.IsParentEntry)
         {
             TxtPreviewTitle.Text = "";
             ShowFacts(new string[6]);

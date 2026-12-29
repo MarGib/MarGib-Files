@@ -169,7 +169,7 @@ public sealed class PanelTabState
     private string _path = string.Empty;
     public string Path { get => _path; set { _path = value; Place = Services.Places.Of(value); } }
 
-    /// <summary>Set when the tab shows something else than a folder of a disk or a server.</summary>
+    /// <summary>Set when the tab shows something else than a folder of a disk.</summary>
     public Services.IPlace? Place { get; private set; }
     public System.Collections.Generic.Stack<string> BackStack { get; } = new();
     public System.Collections.Generic.Stack<string> ForwardStack { get; } = new();
@@ -178,8 +178,5 @@ public sealed class PanelTabState
         : System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is string n && n.Length > 0
             ? n
             : Path;
-    public string Title => RemoteSite != null ? "🌐 " + RemoteSite.Host : Label;
-    public RemoteSite? RemoteSite { get; set; }
-    public string? SessionPassword { get; set; }
-    public bool IsRemote => RemoteSite != null || Place != null;
+    public bool IsRemote => Place != null;
 }

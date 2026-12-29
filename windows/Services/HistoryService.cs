@@ -101,6 +101,7 @@ public static class HistoryService
 
     private static void Undo(UndoStep s)
     {
+        if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: true); return; }
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.To, s.From, s.IsDirectory); break;
@@ -114,6 +115,7 @@ public static class HistoryService
 
     private static void Redo(UndoStep s)
     {
+        if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: false); return; }
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.From, s.To, s.IsDirectory); break;

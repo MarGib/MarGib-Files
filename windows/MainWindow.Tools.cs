@@ -67,7 +67,6 @@ public partial class MainWindow
     private async Task LookAsync()
     {
         var (grid, place) = (ActiveGrid, ActiveTab.Place);
-        if (ActiveTab.IsRemote && place == null) { ShowToast(T("This works on local folders only.")); return; }
         if (grid.SelectedItem is not { IsParentEntry: false } item || place != null && item.IsDirectory) return;
         Task<string?> Fetch(Window window, FileEntryItem file) => place == null ? Task.FromResult<string?>(file.FullPath) : FetchFromPlaceAsync(window, place, file);
         if (await Fetch(this, item) is { } path) QuickLookWindow.Show(this, path, step: grid.StepFile, fetch: Fetch);
@@ -511,10 +510,10 @@ public partial class MainWindow
 
     private async void BtnSites_Click(object sender, RoutedEventArgs e)
     {
-        var (site, password) = DialogsService.ShowSiteManager(this);
-        if (site == null) return;
-        if (site.Protocol == "SFTP") { RemoteClientService.LaunchBuiltInSftp(site); return; }
-        await NavigateAsync(_leftActive, site.RemotePath, site, password);
+        if (ServerWindow.Show(this) is not { } path) return;
+        BuildSidebar();
+        await NavigateAsync(_leftActive, path);
+        FocusGridRow(ActiveGrid);
     }
 
     private async void BtnConnectSmb_Click(object sender, RoutedEventArgs e)
@@ -526,10 +525,15 @@ public partial class MainWindow
         await NavigateAsync(_leftActive, share.StartsWith(@"\\", StringComparison.Ordinal) ? share : @"\\" + share.TrimStart('\\'));
     }
 
-    private Task DisconnectAsync()
+    private Task DisconnectAsync() => ActiveTab.Place is ServerPlace place ? DisconnectAsync(place) : Task.CompletedTask;
+
+    /// <summary>Panels that show the server go to a folder of this computer.</summary>
+    private async Task DisconnectAsync(ServerPlace place)
     {
-        if (!ActiveTab.IsRemote) return Task.CompletedTask;
-        string local = OppositeTab.IsRemote ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) : OppositeTab.Path;
-        return NavigateAsync(_leftActive, local);
+        place.Disconnect();
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        foreach (var tab in _leftTabs.Concat(_rightTabs).Where(t => t.Place == place)) tab.Path = home;
+        BuildSidebar();
+        await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 }

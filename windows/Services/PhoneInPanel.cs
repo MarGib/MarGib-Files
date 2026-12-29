@@ -278,14 +278,14 @@ internal sealed partial class PhoneInPanel : IPlace
 
     public bool CopiesItself => true;
 
-    public async Task CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public async Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
     {
         if (IsBusy) throw new IOException(T("Files on the phone are being changed. The list comes back afterwards."));
         bool isMedia = IsMedia(from);
         string shown = RealFolder(isMedia ? "" : Inside(from));
         var disk = new PhoneDisk(to);
         var (files, folders, route) = await Task.Run(() => Collect(items));
-        if (files.Count == 0 && folders.Count == 0) return;
+        if (files.Count == 0 && folders.Count == 0) return null;
         var job = new PhoneJob
         {
             Serial = _serial, PhoneName = Title, SourceFolder = _folder, Route = route, Volume = disk.Volume, Target = disk.Target, KeepsDuplicates = true, BaseFolder = shown,
@@ -298,15 +298,16 @@ internal sealed partial class PhoneInPanel : IPlace
         if (taken.Count > 0)
             switch (AskAboutTaken(owner, taken.Select(f => f.Name).ToList(), replaces: false))
             {
-                case null: return;
+                case null: return null;
                 case Taken.Skip: files = files.Except(taken).ToList(); break;
             }
-        if (files.Count == 0) return;
+        if (files.Count == 0) return null;
         long needed = files.Sum(f => PhoneChoice.OnDisk(f.Size, PhoneDisk.ClusterOf(Path.GetPathRoot(disk.Target)))), free = disk.Free;
         if (needed > free) throw new IOException(T("Not enough space: {0} needed, {1} free.", FileEntryItem.FormatBytes(needed), FileEntryItem.FormatBytes(free)));
         var task = PhoneTasks.Begin(job, files);
         task.IsMove = isMove;
         await task.Ended;
+        return null;
     }
 
     /// <summary>The files of the chosen rows, with those in folders below them.</summary>
