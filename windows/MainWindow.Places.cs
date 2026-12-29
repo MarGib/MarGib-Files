@@ -89,7 +89,7 @@ public partial class MainWindow
         foreach (var server in Places.Servers)
         {
             var dock = new DockPanel();
-            var leave = new System.Windows.Controls.Button { Content = "✕", Style = (Style)FindResource("QuietButton"), ToolTip = T("Disconnect") };
+            var leave = new System.Windows.Controls.Button { Content = "✕", Style = (Style)FindResource("QuietButton"), Height = 18, Margin = new Thickness(0, -2, 0, -2), ToolTip = T("Disconnect") };
             System.Windows.Automation.AutomationProperties.SetName(leave, T("Disconnect") + " " + server.Title);
             leave.Click += async (_, e) => { e.Handled = true; await DisconnectAsync(server); };
             DockPanel.SetDock(leave, Dock.Right);

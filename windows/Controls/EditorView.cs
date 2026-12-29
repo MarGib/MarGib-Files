@@ -39,7 +39,7 @@ internal sealed class EditorView : DockPanel
     private const int SearchedAtOnce = 1_500_000;
 
     private readonly Window _window;
-    private readonly string _path, _name;
+    private readonly string _path, _name, _title;
     private readonly CodeView _view = new();
     private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly TextBlock _place = Ui.Note(""), _notice = Ui.Text("", size: 12);
@@ -57,9 +57,9 @@ internal sealed class EditorView : DockPanel
     private TextDocument Text => _view.Document;
 
     /// <param name="send">Brings the saved file to where it belongs, when that is not here.</param>
-    public EditorView(Window window, string path, bool edits, Func<Window, Task>? send = null)
+    public EditorView(Window window, string path, bool edits, Func<Window, Task>? send = null, string? title = null)
     {
-        _send = send;
+        (_send, _title) = (send, title ?? Path.GetFileName(path));
         (_window, _path, _name, _edits) = (window, path, Path.GetFileName(path), edits);
         AutomationProperties.SetName(_view, _name);
 
@@ -364,7 +364,7 @@ internal sealed class EditorView : DockPanel
         _languageButton.Content = _view.Grammar?.Name ?? T("Plain text");
         _encodingButton.Content = TextFiles.NameOf(_encoding);
         _endsButton.Content = EndName(Text.NewLine) + (Text.HasMixedEnds ? " +" : "");
-        _window.Title = _edits && Text.IsChanged ? "● " + _name : _name;
+        _window.Title = _edits && Text.IsChanged ? "● " + _title : _title;
     }
 
     private static string EndName(LineEnd end) => end switch { LineEnd.Lf => "LF", LineEnd.Cr => "CR", _ => "CRLF" };

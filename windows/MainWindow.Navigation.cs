@@ -113,6 +113,7 @@ public partial class MainWindow
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
+            if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
         else if (flat)

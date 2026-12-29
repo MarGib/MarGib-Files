@@ -499,6 +499,7 @@ internal static partial class Program
         files.Put("/home/tester/Dokumenty/zażółć.txt", "Zażółć gęślą jaźń\n");
         files.Put("/home/tester/.profile", "# hidden\n");
         files.Put("/etc/hosts", "127.0.0.1 localhost\n");
+        files.Put("/home/tester/public_html/data.unknown", "one\n");
         files.Link("/home/tester/www", "public_html");
         files.Link("/home/tester/broken", "nowhere");
         Console.WriteLine($"port {server.Port}, {server.Fingerprint}");
@@ -506,6 +507,8 @@ internal static partial class Program
             if (line == "names") Console.WriteLine(files.Names);
             else if (line == "break") server.Break();
             else if (line.StartsWith("cat ")) Console.WriteLine(files.Get(line.Substring(4)));
+            else if (line.StartsWith("size ")) Console.WriteLine(files.Get(line.Substring(5))?.Length);
+            else if (line.StartsWith("cat1 ")) Console.WriteLine(files.Get(line.Substring(5))?.Split('\n')[0]);
             else if (line.StartsWith("change ")) files.Put(line.Substring(7), "changed by somebody else\n");
     }
 

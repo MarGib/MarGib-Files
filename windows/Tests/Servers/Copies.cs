@@ -278,6 +278,7 @@ internal static partial class Program
             Same(draft, ServerDraft.Fetch(place, "/real/a?.txt", (_, _) => { }, default), "the same file is not fetched twice");
             for (int i = 0; i < 3; i++)
             {
+                Thread.Sleep(30); // the clock of the disk has to go on
                 File.WriteAllText(draft.File, "save " + i);
                 Same(true, draft.IsChanged, "changed");
                 // Another program keeps it open

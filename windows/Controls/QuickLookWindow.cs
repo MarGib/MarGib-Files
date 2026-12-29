@@ -28,6 +28,7 @@ internal sealed class QuickLookWindow : Window
     private readonly Func<bool, FileEntryItem?>? _step;
     private readonly Func<Window, FileEntryItem, Task<string?>>? _fetch;
     private readonly Func<Window, Task>? _send;
+    private readonly string? _title;
     private CancellationTokenSource _closed = new();
     private EditorView? _text;
     private PlayerView? _player;
@@ -41,15 +42,14 @@ internal sealed class QuickLookWindow : Window
     public static bool Show(Window owner, string path, bool edits = false, Func<bool, FileEntryItem?>? step = null, Func<Window, FileEntryItem, Task<string?>>? fetch = null, Func<Window, Task>? send = null, string? title = null)
     {
         if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
-        var win = new QuickLookWindow(owner, path, edits, step, fetch, send);
-        if (title != null) win.Title = title;
+        var win = new QuickLookWindow(owner, path, edits, step, fetch, send, title);
         win.ShowDialog();
         return win._wasSaved;
     }
 
-    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch, Func<Window, Task>? send)
+    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch, Func<Window, Task>? send, string? title)
     {
-        (Owner, WindowStartupLocation, _step, _fetch, _send) = (owner, WindowStartupLocation.CenterOwner, step, fetch, send);
+        (Owner, WindowStartupLocation, _step, _fetch, _send, _title) = (owner, WindowStartupLocation.CenterOwner, step, fetch, send, title);
         SetResourceReference(BackgroundProperty, "BgPrimary");
         SetResourceReference(ForegroundProperty, "TextPrimary");
         ThemeService.UseDialogColors(this);
@@ -138,7 +138,7 @@ internal sealed class QuickLookWindow : Window
         if (edits || !isFolder && !IsRichText(path) && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
         {
             (MinWidth, MinHeight) = (720, 360);
-            Content = _text = new EditorView(this, path, edits, _send);
+            Content = _text = new EditorView(this, path, edits, _send, _title);
             return;
         }
         (MinWidth, MinHeight) = (520, 300);
