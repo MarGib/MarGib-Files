@@ -293,6 +293,7 @@ W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych
 ^cloneRepository: | Pobiera repozytorium spod podanego adresu albo zakłada nowe w bieżącym folderze.
 ^gitProject: | Dodaje repozytorium do paska bocznego, z liczbą zmienionych plików i zatwierdzeń do wysłania.
 | [Restore Last Version…] | Kliknij zmieniony plik prawym przyciskiem. Obecny trafia do Kosza, a {undo:} go przywraca.
+!merge
 - **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
 - [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
 - [Only files kept in Git] w oknie szukania pomija to, co Git ignoruje. Pole szukania w historii umie też znaleźć tekst w plikach wybranej wersji.

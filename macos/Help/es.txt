@@ -293,6 +293,7 @@ En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el n�
 ^cloneRepository: | Descarga un repositorio desde su dirección o crea uno nuevo en la carpeta actual.
 ^gitProject: | Pone el repositorio en la barra lateral, con el número de archivos cambiados y de commits por enviar.
 | [Restore Last Version…] | Haz clic derecho en un archivo modificado. El actual va a la Papelera, y {undo:} lo devuelve.
+!merge
 - **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
 - [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
 - [Only files kept in Git] en la ventana de búsqueda deja fuera lo que Git ignora. El campo de búsqueda del historial también encuentra un texto en los archivos de una versión.

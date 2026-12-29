@@ -293,6 +293,7 @@ Ve složce repozitáře Git je vedle cesty větev s počtem změněných soubor�
 ^cloneRepository: | Stáhne repozitář ze zadané adresy, nebo založí nový v aktuální složce.
 ^gitProject: | Přidá repozitář do bočního panelu s počtem změněných souborů a commitů k odeslání.
 | [Restore Last Version…] | Klikněte na změněný soubor pravým tlačítkem. Současný půjde do Koše a {undo:} ho vrátí.
+!merge
 - **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
 - [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
 - [Only files kept in Git] v okně hledání vynechá to, co Git ignoruje. Vyhledávací pole historie najde i text v souborech některé verze.

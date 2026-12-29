@@ -293,6 +293,7 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^cloneRepository: | Scarica un repository dal suo indirizzo o ne crea uno nuovo nella cartella attuale.
 ^gitProject: | Mette il repository nella barra laterale, con il numero di file modificati e di commit da inviare.
 | [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
+!merge
 - **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
 - [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
 - [Only files kept in Git] nella finestra di ricerca esclude ciò che Git ignora. Il campo di ricerca della cronologia trova anche un testo nei file di una versione.

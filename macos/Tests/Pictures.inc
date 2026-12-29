@@ -544,6 +544,22 @@ static NSWindow *DemoGit(void) {
     return w;
 }
 
+/// Two versions of a menu that Git could not join.
+static NSWindow *DemoConflict(void) {
+    NSString *book = P(home, @"Sites/cookbook");
+    if (!Exists(book)) {
+        MakeCookbook(book.stringByDeletingLastPathComponent);
+        GitIn(book, @"merge -q summer");
+    }
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:book]];
+    [repo refresh:nil];
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageConflicts path:@"menu.js"];
+    [git.window setContentSize:NSMakeSize(1160, 640)];
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && git.conflicts.result && !git.isBusy);
+    Wait(0.5);
+    return git.window;
+}
+
 /// Every picture in one language.
 static void ServersHelpShot(void) {
     OpenSites();
@@ -608,6 +624,9 @@ static void TakeHelpPictures(NSString *code) {
     CloseSettings();
     NSWindow *w = DemoGit();
     HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
+    [w close];
+    w = DemoConflict();
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
     [w close];
     w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");

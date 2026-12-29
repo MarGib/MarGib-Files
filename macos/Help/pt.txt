@@ -293,6 +293,7 @@ Em uma pasta de um repositório Git, o ramo aparece ao lado do caminho, com o n�
 ^cloneRepository: | Baixa um repositório do endereço informado ou cria um novo na pasta atual.
 ^gitProject: | Coloca o repositório na barra lateral, com o número de arquivos alterados e de commits a enviar.
 | [Restore Last Version…] | Clique com o botão direito em um arquivo alterado. O atual vai para o Lixo, e {undo:} o traz de volta.
+!merge
 - **Mesclar**: clique com o botão direito em um ramo e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Break Off and Return] traz de volta o estado anterior.
 - [Put in Order] acima do histórico muda a ordem, as descrições e o número de commits ainda não enviados. Para os que estão no servidor existe [Revert Safely…]: cria um novo commit que desfaz as alterações.
 - [Only files kept in Git] na janela de pesquisa deixa de fora o que o Git ignora. O campo de pesquisa do histórico também encontra um texto nos arquivos de uma versão.

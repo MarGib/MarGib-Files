@@ -293,6 +293,7 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 ^cloneRepository: | 从指定地址下载仓库，或在当前文件夹中新建一个。
 ^gitProject: | 将仓库添加到侧边栏，并显示已更改的文件数和待推送的提交数。
 | [Restore Last Version…] | 右键点按已更改的文件。当前文件会移到废纸篓，按 {undo:} 可恢复。
+!merge
 - **合并**：右键点按一个分支，将其合并到您的分支。窗口会提前说明哪些文件会有冲突。遇到冲突时，选择 [Take Mine]、[Take the Other] 或 [Take Both]，也可以自己写出结果。[Break Off and Return] 会恢复到之前的状态。
 - 历史记录上方的 [Put in Order] 可以更改尚未推送的提交的顺序、说明和数量。对于已在服务器上的提交，请使用 [Revert Safely…]：它会创建一个撤销这些更改的新提交。
 - 搜索窗口中的 [Only files kept in Git] 会排除 Git 忽略的内容。历史记录的搜索框还可以在某个版本的文件中查找文本。
