@@ -458,8 +458,8 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     if (!arrived.count && !emptied.count) return;
     if (source->space) {
         // The new files may still be only in the memory of the Mac.
-        int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT) ? errno : 0;
-        if (!target->space && failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS) { [job report:MGPosixError(failed, folder)]; return; }
+        int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT);
+        if (!target->space && failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS && failed != ENOTTY) { [job report:MGPosixError(failed, folder)]; return; }
         MGServerSpace *space = source->space;
         MGSide *now = [MGSide of:space.key];
         for (MGFreight *f in files) {

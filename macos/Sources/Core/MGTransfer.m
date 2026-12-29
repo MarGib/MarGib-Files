@@ -321,8 +321,8 @@ static BOOL Alike(struct stat a, struct stat b) { return a.st_size == b.st_size 
     if (!all.count) return YES;
     NSString *folder = all.lastObject->to.stringByDeletingLastPathComponent;
     // Servers and some file systems do not know this call; they have the file when it is closed.
-    int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT) ? errno : 0;
-    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS) { [job report:MGPosixError(failed, folder)]; return NO; }
+    int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT);
+    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS && failed != ENOTTY) { [job report:MGPosixError(failed, folder)]; return NO; }
     BOOL ok = YES;
     for (MGLeftover *l in all) {
         const char *from = l->from.fileSystemRepresentation;
