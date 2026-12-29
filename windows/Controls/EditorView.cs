@@ -438,7 +438,7 @@ internal sealed partial class EditorView : DockPanel
     {
         void Set(Action change) { change(); EditorOptions.Tell(); }
         yield return Item(T("Line numbers"), () => Set(() => EditorOptions.ShowsNumbers = _view.ShowsNumbers = !_view.ShowsNumbers), "", _view.ShowsNumbers);
-        yield return Item(T("Colors of the code"), () => Set(() => EditorOptions.ShowsColors = _view.ShowsColors = !_view.ShowsColors), "", _view.ShowsColors);
+        yield return Item(T("Syntax Colors"), () => Set(() => EditorOptions.ShowsColors = _view.ShowsColors = !_view.ShowsColors), "", _view.ShowsColors);
         yield return Item(T("Wrap lines"), () => Set(() => EditorOptions.Wraps = _view.Wraps = !_view.Wraps), "", _view.Wraps);
         yield return Item(T("Spaces, tabs and ends of lines"), () => Set(() => EditorOptions.ShowsMarks = _view.ShowsMarks = !_view.ShowsMarks), "", _view.ShowsMarks);
         if (_inGit != null) yield return Item(T("Who Changed the Lines"), () => { if (_view.People != null) _view.People = null; else _ = ShowPeopleAsync(); }, "", _view.People != null);

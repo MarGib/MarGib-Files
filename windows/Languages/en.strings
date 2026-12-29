@@ -26,6 +26,8 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "A tag gives a commit a name, such as a version. It stays on this computer.";
 "a typed command|undo" = "a typed command";
 "A version from the past can only be read." = "A version from the past can only be read.";
+"Abort" = "Abort";
+"Abort and Return" = "Abort and Return";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
 "Add to my places" = "Add to my places";
@@ -50,7 +52,6 @@
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
 "All folders" = "All folders";
-"All People" = "All People";
 "All photos and videos" = "All photos and videos";
 "All servers were checked." = "All servers were checked.";
 "All Versions…" = "All Versions…";
@@ -107,8 +108,6 @@
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Branches are joined among these commits, and that would be lost. Use Merge.";
 "Branches:" = "Branches:";
 "Branches|Git" = "Branches";
-"Break Off" = "Break Off";
-"Break Off and Return" = "Break Off and Return";
 "Bring Back" = "Bring Back";
 "bring back files as they were|git" = "bring back files as they were";
 "Bring Them" = "Bring Them";
@@ -186,7 +185,6 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
-"Colors of the code" = "Colors of the code";
 "Column with attributes" = "Column with attributes";
 "Command" = "Command";
 "Command, or cd folder" = "Command, or cd folder";
@@ -405,6 +403,7 @@
 "Errors" = "Errors";
 "Errors: {0}. {1}" = "Errors: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
+"Everyone" = "Everyone";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "Everything copied here is also sent over the internet, and it takes space on this computer too.";
 "Everything goes back to the state before, and what was solved until now is gone." = "Everything goes back to the state before, and what was solved until now is gone.";
 "Everything is as it was before." = "Everything is as it was before.";
@@ -555,7 +554,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.";
 "Ignore" = "Ignore";
 "Ignore All {0}" = "Ignore All {0}";
-"Ignore spaces" = "Ignore spaces";
+"Ignore Spaces" = "Ignore Spaces";
 "ignored|Git" = "ignored";
 "In a table with the largest ones at the top" = "In a table with the largest ones at the top";
 "In the file: {0}" = "In the file: {0}";
@@ -638,8 +637,6 @@
 "list or change servers|git" = "list or change servers";
 "list, create or delete branches|git" = "list, create or delete branches";
 "Location" = "Location";
-"Log In to GitHub…" = "Log In to GitHub…";
-"Log In with a Browser" = "Log In with a Browser";
 "look at a version without a branch|git" = "look at a version without a branch";
 "Look for new versions by itself" = "Look for new versions by itself";
 "look what is new on the server|git" = "look what is new on the server";
@@ -1015,7 +1012,7 @@
 "Saving replaces those changes." = "Saving replaces those changes.";
 "Screenshots" = "Screenshots";
 "Search" = "Search";
-"Search branches" = "Search branches";
+"Search Branches" = "Search Branches";
 "Search by a part of the name, by the text inside, or by both." = "Search by a part of the name, by the text inside, or by both.";
 "Search files" = "Search files";
 "Search Files…" = "Search Files…";
@@ -1086,6 +1083,8 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Shown: {0}, Esc clears the filter · {1}";
 "Side by Side" = "Side by Side";
 "Sidebar" = "Sidebar";
+"Sign In to GitHub…" = "Sign In to GitHub…";
+"Sign In with the Browser" = "Sign In with the Browser";
 "Size" = "Size";
 "Size before: {0}, now: {1}" = "Size before: {0}, now: {1}";
 "Size of one part in MB:" = "Size of one part in MB:";
@@ -1140,6 +1139,7 @@
 "Synchronization needs a local folder in both panels." = "Synchronization needs a local folder in both panels.";
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
+"Syntax Colors" = "Syntax Colors";
 "Tabs to spaces" = "Tabs to spaces";
 "Tabs: {0}" = "Tabs: {0}";
 "Tags:" = "Tags:";
@@ -1522,7 +1522,7 @@
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
 "You have written no descriptions here yet." = "You have written no descriptions here yet.";
-"You log in with a browser. The password never passes through this program, and Git remembers the login." = "You log in with a browser. The password never passes through this program, and Git remembers the login.";
+"You sign in with the browser. The password never passes through this program, and Git remembers the sign-in." = "You sign in with the browser. The password never passes through this program, and Git remembers the sign-in.";
 "You stopped it. Nothing goes on by itself." = "You stopped it. Nothing goes on by itself.";
 "You will see what was copied and verified." = "You will see what was copied and verified.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Your changes that are not committed are put aside for this time and come back at the end.";
@@ -1535,7 +1535,7 @@
 "Zoom" = "Zoom";
 "{0} - files" = "{0} - files";
 "{0} cannot be reached. Check the network and try again." = "{0} cannot be reached. Check the network and try again.";
-"{0} did not let Git in. Log in once in a terminal:" = "{0} did not let Git in. Log in once in a terminal:";
+"{0} did not let Git in. Sign in once in a terminal:" = "{0} did not let Git in. Sign in once in a terminal:";
 "{0} free, everything fits" = "{0} free, everything fits";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
 "{0} has everything from {1} already." = "{0} has everything from {1} already.";

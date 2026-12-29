@@ -26,6 +26,8 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "标签为提交命名，例如版本号。它只保留在这台电脑上。";
 "a typed command|undo" = "输入的命令";
 "A version from the past can only be read." = "过去的版本只能读取。";
+"Abort" = "中断";
+"Abort and Return" = "中断并返回";
 "about {0} left" = "大约还剩 {0}";
 "Add" = "添加";
 "Add to my places" = "添加到我的位置";
@@ -50,7 +52,6 @@
 "All files are intact." = "所有文件均完好。";
 "All Files in Subfolders" = "子文件夹中的所有文件";
 "All folders" = "所有文件夹";
-"All People" = "所有人";
 "All photos and videos" = "所有照片和视频";
 "All servers were checked." = "已检查所有服务器。";
 "All Versions…" = "所有版本…";
@@ -107,8 +108,6 @@
 "Branches are joined among these commits, and that would be lost. Use Merge." = "这些提交中包含分支合并，会因此丢失。请使用合并。";
 "Branches:" = "分支：";
 "Branches|Git" = "分支";
-"Break Off" = "中断";
-"Break Off and Return" = "中断并返回";
 "Bring Back" = "取回";
 "bring back files as they were|git" = "把文件恢复原样";
 "Bring Them" = "获取";
@@ -186,7 +185,6 @@
 "Cloud" = "云端";
 "Color of the theme" = "主题颜色";
 "Color tag" = "颜色标签";
-"Colors of the code" = "代码颜色";
 "Column with attributes" = "属性列";
 "Command" = "命令";
 "Command, or cd folder" = "命令，或 cd 文件夹";
@@ -405,6 +403,7 @@
 "Errors" = "错误";
 "Errors: {0}. {1}" = "错误：{0}。{1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
+"Everyone" = "所有人";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "复制到这里的所有内容也会通过互联网发送，并且会占用这台计算机的空间。";
 "Everything goes back to the state before, and what was solved until now is gone." = "一切将恢复到之前的状态，已解决的内容会丢失。";
 "Everything is as it was before." = "一切已恢复原样。";
@@ -555,7 +554,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "如果手机会同步照片（例如使用 OneDrive），云端的照片也可能随之消失。磁盘上的副本会保留。";
 "Ignore" = "忽略";
 "Ignore All {0}" = "忽略所有 {0}";
-"Ignore spaces" = "忽略空格";
+"Ignore Spaces" = "忽略空格";
 "ignored|Git" = "已忽略";
 "In a table with the largest ones at the top" = "在表格中，最大的排在最前";
 "In the file: {0}" = "文件中：{0}";
@@ -638,8 +637,6 @@
 "list or change servers|git" = "查看或更改服务器";
 "list, create or delete branches|git" = "查看、新建或删除分支";
 "Location" = "位置";
-"Log In to GitHub…" = "登录 GitHub…";
-"Log In with a Browser" = "用浏览器登录";
 "look at a version without a branch|git" = "不用分支查看某个版本";
 "Look for new versions by itself" = "自动检查新版本";
 "look what is new on the server|git" = "查看服务器上的新内容";
@@ -1015,7 +1012,7 @@
 "Saving replaces those changes." = "保存会覆盖那些更改。";
 "Screenshots" = "屏幕截图";
 "Search" = "搜索";
-"Search branches" = "搜索分支";
+"Search Branches" = "搜索分支";
 "Search by a part of the name, by the text inside, or by both." = "可按部分名称、文件中的文本或两者同时搜索。";
 "Search files" = "搜索文件";
 "Search Files…" = "搜索文件…";
@@ -1086,6 +1083,8 @@
 "Shown: {0}, Esc clears the filter · {1}" = "显示：{0}，按 Esc 清除过滤 · {1}";
 "Side by Side" = "并排显示";
 "Sidebar" = "侧边栏";
+"Sign In to GitHub…" = "登录 GitHub…";
+"Sign In with the Browser" = "用浏览器登录";
 "Size" = "大小";
 "Size before: {0}, now: {1}" = "原大小：{0}，现大小：{1}";
 "Size of one part in MB:" = "每个分卷的大小 (MB)：";
@@ -1140,6 +1139,7 @@
 "Synchronization needs a local folder in both panels." = "同步需要两个面板都打开本地文件夹。";
 "Synchronize folders" = "同步文件夹";
 "Synchronize Folders…" = "同步文件夹…";
+"Syntax Colors" = "代码颜色";
 "Tabs to spaces" = "制表符转换为空格";
 "Tabs: {0}" = "标签页：{0}";
 "Tags:" = "标签：";
@@ -1522,7 +1522,7 @@
 "You have the newest version, {0}." = "您使用的是最新版本 {0}。";
 "You have version {0}. Folders, tabs, theme and settings stay." = "您使用的是 {0} 版。文件夹、标签页、主题和设置都会保留。";
 "You have written no descriptions here yet." = "你在这里还没有写过描述。";
-"You log in with a browser. The password never passes through this program, and Git remembers the login." = "您在浏览器中登录。密码不会经过本程序，Git 会记住登录状态。";
+"You sign in with the browser. The password never passes through this program, and Git remembers the sign-in." = "您在浏览器中登录。密码不会经过本程序，Git 会记住登录状态。";
 "You stopped it. Nothing goes on by itself." = "您已将其停止。不会自动继续。";
 "You will see what was copied and verified." = "您会看到哪些内容已复制并验证。";
 "Your changes that are not committed are put aside for this time and come back at the end." = "未提交的更改会暂时搁置，结束时取回。";
@@ -1535,7 +1535,7 @@
 "Zoom" = "缩放";
 "{0} - files" = "{0} - 文件";
 "{0} cannot be reached. Check the network and try again." = "无法连接 {0}。请检查网络后重试。";
-"{0} did not let Git in. Log in once in a terminal:" = "{0} 拒绝了 Git 的访问。请在终端中登录一次：";
+"{0} did not let Git in. Sign in once in a terminal:" = "{0} 拒绝了 Git 的访问。请在终端中登录一次：";
 "{0} free, everything fits" = "可用 {0}，可容纳全部内容";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} 在此期间已更改。请查看更改并重新选择部分。";
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";

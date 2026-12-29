@@ -63,7 +63,7 @@ internal sealed class GitBranchList : DockPanel
     {
         _state = state;
         _folded = GitOptions.FoldedOf(state.Place.Root);
-        var field = Ui.Hinted(_search, T("Search branches"));
+        var field = Ui.Hinted(_search, T("Search Branches"));
         _search.ToolTip = MainWindow.ShowKeys("Ctrl+Shift+F");
         _search.TextChanged += (_, _) => Fill();
         _search.PreviewKeyDown += (_, e) =>
@@ -134,7 +134,7 @@ internal sealed class GitBranchList : DockPanel
         string chosen = _people.SelectedValue as string ?? "";
         _people.SelectedValuePath = "Tag";
         _people.Items.Clear();
-        _people.Items.Add(new ComboBoxItem { Content = T("All People"), Tag = "" });
+        _people.Items.Add(new ComboBoxItem { Content = T("Everyone"), Tag = "" });
         _people.Items.Add(new ComboBoxItem { Content = T("Mine|branches"), Tag = "me", IsEnabled = _mine != null });
         foreach (var (person, count) in people.Take(100)) _people.Items.Add(new ComboBoxItem { Content = $"{(person.Name.Length > 0 ? person.Name : person.Email)}   {count}", Tag = person.Email, ToolTip = person.ToString() });
         _people.SelectedValue = chosen;

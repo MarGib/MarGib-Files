@@ -125,7 +125,7 @@ internal sealed class DiffWindow : Window
         _edit = Small(T("Edit") + "  F4", EditFile);
         _previous = Small("↑", () => Step(-1), T("Previous difference") + " (Shift+Enter)");
         _next = Small("↓", () => Step(1), T("Next difference") + " (Enter)");
-        _space.Content = T("Ignore spaces");
+        _space.Content = T("Ignore Spaces");
         _space.Click += (_, _) => _view.IgnoresSpace = _space.IsChecked == true;
 
         // ── Which versions, and how they are shown ──

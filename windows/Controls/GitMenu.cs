@@ -98,7 +98,7 @@ internal static class GitMenu
             lines.Children.Add(buttons);
             if (state.WasRefused && state.Address.Kind == ServerKind.GitHub)
             {
-                var login = new Button { Content = T("Log In to GitHub…"), Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 7, 0, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5 };
+                var login = new Button { Content = T("Sign In to GitHub…"), Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 7, 0, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5 };
                 login.Click += async (_, _) => { menu.IsOpen = false; await GitService.FetchAsync(owner, state); };
                 lines.Children.Add(login);
             }

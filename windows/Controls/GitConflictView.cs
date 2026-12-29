@@ -69,7 +69,7 @@ internal sealed class GitConflictView
 
         // ── What is under way ──
 
-        _abort = Small(Ui.Button(window, T("Break Off and Return"), () => _ = BreakOffAsync()));
+        _abort = Small(Ui.Button(window, T("Abort and Return"), () => _ = BreakOffAsync()));
         _abort.VerticalAlignment = VerticalAlignment.Center;
         var strip = new DockPanel();
         DockPanel.SetDock(_abort, Dock.Right);
@@ -313,7 +313,7 @@ internal sealed class GitConflictView
         if (_standing is not { } standing || _isWorking) return;
         string question = !standing.IsOwn && standing.What != null ? T("Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.")
             : _isEdited || _files.Any(f => f.IsSolved) ? T("Everything goes back to the state before, and what was solved until now is gone.") : "";
-        if (question.Length > 0 && !DialogsService.ShowConfirm(_window, T("Break Off and Return"), question, yes: T("Break Off"))) return;
+        if (question.Length > 0 && !DialogsService.ShowConfirm(_window, T("Abort and Return"), question, yes: T("Abort"))) return;
         await EndAsync(r => r.Abort(GitService.Trash), T("Everything is as it was before."), false);
     }
 
