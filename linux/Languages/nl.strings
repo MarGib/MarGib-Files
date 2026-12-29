@@ -306,6 +306,7 @@
 "Invert Selection" = "Keer selectie om";
 "Is there no message?" = "Geen melding te zien?";
 "It belongs together with a file that has no verified copy." = "Het hoort bij een bestand zonder gecontroleerde kopie.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Dit kan een uur of langer duren. Je kunt gewoon doorwerken, maar zet de computer niet uit. De nieuwe versie is al gedownload.";
 "It does not exist any more." = "Het bestaat niet meer.";
 "It has no verified copy." = "Er is geen gecontroleerde kopie.";
 "It is no longer in the Trash." = "Het staat niet meer in de Prullenbak.";
@@ -350,6 +351,7 @@
 "MarGib Files Settings" = "Instellingen van MarGib Files";
 "MarGib Files was not updated." = "MarGib Files is niet bijgewerkt.";
 "MarGib Files {0} is available." = "MarGib Files {0} is beschikbaar.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} is geïnstalleerd en opent de volgende keer.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} opent zodra het huidige werk klaar is.";
 "Mark and go down" = "Markeer en ga omlaag";
 "Match Case" = "Hoofdlettergevoelig";
@@ -518,6 +520,7 @@
 "Replaced files go to the Trash." = "Vervangen bestanden gaan naar de Prullenbak.";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Rapport";
+"Restart Now" = "Nu herstarten";
 "Restore Defaults" = "Standaard herstellen";
 "Result" = "Resultaat";
 "Resume" = "Ga door";
@@ -686,7 +689,7 @@
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Het systeem vertelt niet welke mappen van deze server koppelingen zijn, dus er is niets gedaan.";
 "The system has no codec for it: {0}." = "Het systeem heeft er geen codec voor: {0}.";
-"The system is installing something else now. Try again in a moment." = "Het systeem installeert nu iets anders. Probeer het zo nog eens.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "Het systeem installeert nu iets. MarGib Files {0} volgt daarna vanzelf.";
 "The window goes on by itself, there is nothing to click." = "Het venster gaat vanzelf verder, u hoeft niets aan te klikken.";
 "Theme" = "Thema";
 "Theme:" = "Thema:";

@@ -280,6 +280,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 1. Fai clic su [Update and Restart].
 2. L’app scarica la nuova versione, controlla la firma dell’autore, la installa senza chiedere la password e si riavvia. Cartelle, schede, tema e impostazioni restano.
 - Le copie in corso vengono prima completate.
+- Se il sistema sta installando i propri aggiornamenti, l’app aspetta la fine e continua da sola, anche dopo essere stata chiusa e riaperta.
 - Se qualcosa va storto, resta la versione attuale. Se manca la corrente durante l’installazione, al prossimo avvio l’app indica il comando che la completa.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
 | [Look for new versions by itself] | L’interruttore è nelle impostazioni.
