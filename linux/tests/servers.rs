@@ -1,5 +1,6 @@
 //! Work on a real server, which the system has to show as a folder. Open it with SFTP in Files and give the path of a folder there:
 //! `MARGIB_SERVER=/run/user/1000/gvfs/sftp:host=…/home/user/trial cargo test --test servers -- --ignored`
+//! `MARGIB_DISK` is the same folder on this computer, when the server is this one.
 
 use margib_core::transfer::{Job, Source};
 use margib_core::{Cancel, files, links};
@@ -49,6 +50,18 @@ fn links_to_folders_are_never_entered() {
     assert_eq!(copy(&server.join("into/tree"), &here, true), [""; 0]);
     assert!(here.join("tree/a/b/file").exists() && !server.join("into/tree").exists());
     is_safe();
+
+    // The same folder on a server and on a disk
+    if let Some(disk) = std::env::var_os("MARGIB_DISK").map(|d| PathBuf::from(d).join(server.file_name().unwrap())) {
+        for (from, to) in [(&server, &disk), (&disk, &server)] {
+            for moves in [true, false] {
+                copy(&from.join("precious/inside/file"), &to.join("precious/inside"), moves);
+                is_safe();
+                copy(&from.join("precious/inside"), &to.join("precious"), moves);
+                is_safe();
+            }
+        }
+    }
 
     // The same folder under another path
     for moves in [true, false] {

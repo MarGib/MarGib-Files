@@ -1,6 +1,6 @@
 //! Copying and moving with progress, pause and undo. One bad file does not stop the rest.
 
-use crate::disks::{disk_of, is_built_in, same_disk, space};
+use crate::disks::{disk_of, is_built_in, is_near, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
@@ -431,6 +431,10 @@ impl Run<'_> {
                 replace = true;
             }
         }
+        // One file can be on two disks for the system, when a server is this computer or a disk is attached twice
+        if replace && task.info.dev() != task.to.symlink_metadata()?.dev() && files::is_hidden_same(&task.from, &to)? {
+            return Ok(());
+        }
         // The file that is replaced waits in the Trash where its disk has one, otherwise it is swapped in one step
         let mut kept = None;
         if replace && let Ok(bin) = trash::put(&to) {
@@ -458,10 +462,13 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Whether a link would take the place of the file that it leads to. A server does not say which file that is.
+    /// Whether a link would take the place of the file that it leads to. With a server nobody can tell, so any file stays.
     fn leads_to(&self, task: &Task, there: &Metadata) -> bool {
-        let is_target = || task.from.metadata().is_ok_and(|m| (m.dev(), m.ino()) == (there.dev(), there.ino()));
-        !there.is_symlink() && ((task.info.is_symlink() && is_target()) || (task.link.is_some() && !matches!(links::target(&task.to), Ok(Some(_)))))
+        if there.is_symlink() || !(task.info.is_symlink() || task.link.is_some()) {
+            return false;
+        }
+        let is_target = task.from.metadata().is_ok_and(|m| (m.dev(), m.ino()) == (there.dev(), there.ino()));
+        is_target || !(is_near(&task.from) && is_near(&task.to)) && !matches!(links::target(&task.to), Ok(Some(_)))
     }
 
     fn put(&mut self, task: &Task, to: &Path, replace: bool) -> Result<()> {
