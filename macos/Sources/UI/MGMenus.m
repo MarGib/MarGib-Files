@@ -41,7 +41,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
-        @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
@@ -175,6 +175,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Cut"), @"cut:", @"x", Cmd);
     Add(m, L(@"Copy"), @"copy:", @"c", Cmd);
+    Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
     Add(m, L(@"Paste"), @"paste:", @"v", Cmd);
     Add(m, L(@"Move Here"), @"pasteMove:", @"v", Cmd | Opt);
     Add(m, L(@"Copy Path"), @"copyPath:", @"c", Cmd | Opt);
@@ -335,6 +336,7 @@ static void AddTags(NSMenu *menu) {
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
         Add(m, L(@"Cut"), @"cut:", @"", 0);
         Add(m, L(@"Copy"), @"copy:", @"", 0);
+        if (self.pictureToCopy) Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
         Add(m, L(@"Paste"), @"paste:", @"", 0);
         Line(m);
         Add(m, L(@"Rename…"), @"rename:", @"", 0);
@@ -426,7 +428,7 @@ static void AddTags(NSMenu *menu) {
         looking = set(@"view: quickLook: toggleFlat:");
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
-                        "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
+                        "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
@@ -450,6 +452,7 @@ static void AddTags(NSMenu *menu) {
         return next != nil;
     }
     if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
+    if ([action isEqualToString:@"copyImage:"] && !self.pictureToCopy) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
     if ([action hasPrefix:@"git"]) return [self canGit:action];
     // In a folder of a phone or a server the tooltip says why a command is grey.

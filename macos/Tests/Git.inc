@@ -21,7 +21,7 @@ static NSString *Shown(MGGitAddress *a) {
 }
 static NSString *ReasonName(MGGitReason reason) {
     return @{ @(MGGitNotOwner): @"not owner", @(MGGitBusy): @"busy", @(MGGitLogin): @"login", @(MGGitServerKey): @"server key", @(MGGitUnreachable): @"unreachable",
-              @(MGGitBehind): @"behind", @(MGGitBothSides): @"both sides", @(MGGitRefused): @"refused", @(MGGitNoAuthor): @"no author", @(MGGitNoServer): @"no server",
+              @(MGGitBehind): @"behind", @(MGGitBothSides): @"both sides", @(MGGitRefused): @"refused", @(MGGitNoAuthor): @"no author", @(MGGitNoServer): @"no server", @(MGGitGone): @"no server" /* one reason in the shared cases */,
               @(MGGitUnknown): @"unknown" }[@(reason)];
 }
 static NSArray *Described(NSArray<MGGitChange *> *changes) {
@@ -848,7 +848,15 @@ static void TestGitServer(void) {
     [one trust:error.gitFound];
     CHECK( ![one push:nil progress:nil error:&error] && error.code == MGGitRefused && [error.gitDetails containsString:@"not today"], @"%@", error);
     Sh(@"git/one", @"remote set-url origin ../nowhere.git");
-    CHECK(WHY([one fetch:nil progress:nil error:&error]) == MGGitNoServer);
+    CHECK(WHY([one fetch:nil progress:nil error:&error]) == MGGitGone);
+    // Not to sign is no reason for a question; to sign, and a word of one's own for a command, is.
+    for (NSArray<NSString *> *setting in @[@[@"commit.gpgsign", @"false", @"0"], @[@"tag.gpgSign", @"off", @"0"], @[@"commit.gpgsign", @"true", @"1"], @[@"alias.st", @"status", @"1"]]) {
+        MGGit *signs = Repository(@"git/signs");
+        RunGit(@"git/signs", @[@"config", setting[0], setting[1]]);
+        signs = Open(@"git/signs");
+        CHECK(signs.place.unusual.count == (NSUInteger)setting[2].integerValue, @"%@ = %@", setting[0], setting[1]);
+        [NSFileManager.defaultManager removeItemAtPath:P(@"git/signs") error:nil];
+    }
     HasRun();
 
     // Links lead to what the server has.

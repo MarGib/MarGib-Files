@@ -237,6 +237,8 @@ static NSString *Escaped(NSString *line) {
     value = Bare(value);
     if (!IsWord(key, @"-", NO) || !isalpha([key characterAtIndex:0])) return NO;
     for (NSString *mark in @[@"\"", @"\\", @"#", @";"]) if (MGHas(value, mark)) return NO;
+    // To sign runs a program that the settings can choose. Not to sign runs nothing.
+    if ([key isEqualToString:@"gpgsign"] && !name.length && ([kind isEqualToString:@"commit"] || [kind isEqualToString:@"tag"])) return [@[@"false", @"no", @"off", @"0"] containsObject:value.lowercaseString];
     if (!IsHarmless(name.length ? [kind stringByAppendingString:@" *"] : kind, key)) return NO;
     NSString *setting = [NSString stringWithFormat:@"%@.%@", kind, key];
     BOOL yes = [value caseInsensitiveCompare:@"true"] == NSOrderedSame;

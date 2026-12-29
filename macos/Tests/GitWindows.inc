@@ -132,6 +132,8 @@ static void TestGitBegin(NSString *shop);
 static void TestGitDaily(void);
 static void TestGitJoining(void);
 static void TestJoiningWords(NSString *code);
+static void TestGitLine(void);
+static void TestLineWords(NSString *code);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -327,6 +329,7 @@ static void TestGit(void) {
     TestGitPeople(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitDaily();
     TestGitJoining();
+    TestGitLine();
     TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
@@ -1046,6 +1049,7 @@ static void TestGitWords(NSString *code) {
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left] && !app.left.repo);
     TestJoiningWords(code);
+    TestLineWords(code);
 }
 
 /// How much later a folder opens because it is a repository: 20 000 files, by turns with Git and without it.
@@ -1518,6 +1522,8 @@ static void TestGitJoining(void) {
 
 /// By hand, with a real server: MG_LIVE is a repository with one commit that was never sent, MG_LIVE_HOME the home folder whose
 /// login Git takes. Everything is done with the buttons and menus of the application.
+#include "GitLine.inc"
+
 static void TestLive(NSString *mine, NSString *owner) {
     MGLanguage.current = @"en";
     [app rebuild];

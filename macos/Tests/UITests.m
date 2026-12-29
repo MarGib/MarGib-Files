@@ -338,6 +338,55 @@ static void TestFiles(void) {
     CHECK([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:P(left, @"outside.txt")]);
 }
 
+static NSArray<NSString *> *NamesOn(NSPasteboard *board) { return [[MGPathsOn(board) valueForKey:@"lastPathComponent"] sortedArrayUsingSelector:@selector(compare:)]; }
+
+/// The key shortcut in Quick Look gives the file in sight; a picture itself has its own command.
+static void TestCopyFromLook(NSString *folder) {
+    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:300 pixelsHigh:200 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, @"sight.png") atomically:NO];
+    [app.left reload];
+    UNTIL(Shows(app.left, @"sight.png"));
+    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"" action:@selector(copyImage:) keyEquivalent:@""];
+    Select(app.left, @[@"table.csv"]);
+    CHECK(!app.pictureToCopy && ![app validateMenuItem:item] && [[app menuForPanel:app.left] indexOfItemWithTitle:@"Copy Image"] < 0);
+    Select(app.left, (@[@"table.csv", @"sight.png"]));
+    CHECK(!app.pictureToCopy);
+    Send(@"copy:");
+    CHECK(([NamesOn(board) isEqualToArray:(@[@"sight.png", @"table.csv"])]));
+    Send(@"quickLook:");
+    QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanel;
+    UNTIL(panel.visible);
+    if (panel.dataSource == app) {
+        Wait(0.5);
+        // The app of the tests stays in the background, where no window has the keyboard.
+        Method method = class_getInstanceMethod(QLPreviewPanel.class, @selector(isKeyWindow));
+        IMP before = method_getImplementation(method);
+        class_replaceMethod(QLPreviewPanel.class, @selector(isKeyWindow), imp_implementationWithBlock(^BOOL(id me) { return YES; }), method_getTypeEncoding(method));
+        for (NSInteger i = 0; i < 2; i++) {
+            panel.currentPreviewItemIndex = i;
+            Wait(0.1);
+            NSString *name = panel.currentPreviewItem.previewItemURL.lastPathComponent;
+            BOOL picture = [name isEqualToString:@"sight.png"];
+            [board clearContents];
+            NSEvent *key = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagCommand timestamp:0 windowNumber:panel.windowNumber context:nil characters:@"c" charactersIgnoringModifiers:@"c" isARepeat:NO keyCode:8];
+            // In a text Quick Look copies what is marked there.
+            CHECK([app copiesFromLook:key] == picture && NamesOn(board).count == picture);
+            Send(@"copy:");
+            CHECK(name && ([NamesOn(board) isEqualToArray:@[name]]));
+        }
+        class_replaceMethod(QLPreviewPanel.class, @selector(isKeyWindow), before, method_getTypeEncoding(method));
+    }
+    Send(@"quickLook:");
+    UNTIL(!panel.visible);
+    Select(app.left, @[@"sight.png"]);
+    CHECK([app.pictureToCopy->name isEqualToString:@"sight.png"] && [app validateMenuItem:item] && [[app menuForPanel:app.left] indexOfItemWithTitle:@"Copy Image"] > 0);
+    Send(@"copyImage:");
+    UNTIL([board dataForType:NSPasteboardTypePNG].length);
+    CHECK([NSBitmapImageRep imageRepWithData:[board dataForType:NSPasteboardTypePNG]].pixelsWide == 300 && ![board.types containsObject:NSPasteboardTypeFileURL]);
+    [NSFileManager.defaultManager removeItemAtPath:P(folder, @"sight.png") error:nil];
+}
+
 static void TestTools(void) {
     Send(@"comparePanels:");
     BOOL marked = NO;
@@ -427,6 +476,7 @@ static void TestTools(void) {
     printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
     Send(@"quickLook:");
     UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    TestCopyFromLook(left);
     [NSFileManager.defaultManager removeItemAtPath:P(left, @"table.csv") error:nil];
     [app.left reload];
     UNTIL(!Shows(app.left, @"table.csv"));

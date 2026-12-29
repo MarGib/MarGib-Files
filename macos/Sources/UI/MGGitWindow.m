@@ -1,4 +1,5 @@
 #import "MGGitPanes.h"
+#import "MGGitLine.h"
 #import "MGProjects.h"
 #import "MGGitPill.h"
 #import "MGLocalization.h"
@@ -57,6 +58,7 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
     MGGitHeader *_header;
     NSView *_body;
     MGGitSplit *_split;
+    MGGitLine *_line;       // for commands
     NSTextField *_foot, *_legend;
     MGProgressBar *_bar;
     NSView *_strip;         // what stopped half way
@@ -90,6 +92,10 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 + (void (^)(MGGitRepo *, MGGitVersion *))visit { return visit; }
 + (void)setVisit:(void (^)(MGGitRepo *, MGGitVersion *))block { visit = [block copy]; }
 
+static NSString *(^folder)(void);
++ (NSString *(^)(void))folder { return folder; }
++ (void)setFolder:(NSString *(^)(void))block { folder = [block copy]; }
+
 + (instancetype)windowOf:(MGGitRepo *)repo {
     for (MGGitWindow *w in windows) if ([w.repo.place isEqual:repo.place]) return w;
     return nil;
@@ -112,6 +118,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
         [w.history showPath:path isFile:file];
     }
     if (page != MGGitPageConflicts) w.page = page; else if (!fresh) [w readReferences];
+    if (folder) w->_line.folder = folder();
     [w.window makeKeyAndOrderFront:nil];
     if (fresh) { [w focus]; [w remember]; }
     return w;
@@ -179,7 +186,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 - (void)windowDidBecomeKey:(NSNotification *)n { [_repo refresh]; }
 - (void)windowDidEnterFullScreen:(NSNotification *)n { _header.needsLayout = YES; }
 - (void)windowDidExitFullScreen:(NSNotification *)n { _header.needsLayout = YES; }
-- (void)windowDidResize:(NSNotification *)n { [self fit]; }
+- (void)windowDidResize:(NSNotification *)n { [self fit]; [_line place]; }
 
 - (BOOL)isNarrow { return self.window.contentView.frame.size.width < WideFrom; }
 - (void)fit { _split.hidesFirst = self.isNarrow; if (!self.isNarrow) [_popover close]; }
@@ -189,6 +196,11 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 - (BOOL)pressed:(unichar)key flags:(NSEventModifierFlags)flags {
     BOOL shift = flags == NSEventModifierFlagShift, isReturn = key == '\r' || key == NSEnterCharacter;
     MGGitPane *pane = self.pane;
+    if (_line.hasFocus && (!flags || shift)) {
+        if ([_line pressed:key]) return YES;
+        if (key == 27) { [self focus]; return YES; }
+        if (key != NSF6FunctionKey) return NO;
+    }
     if (!flags || shift) {
         if (isReturn && _side.field.currentEditor) return [_side down] || YES;
         if (isReturn) return [pane enter:shift];
@@ -215,6 +227,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
         case 'z': if ([self.window.firstResponder isKindOfClass:NSText.class]) return NO; [self undo]; return YES;
         case 'f': if (![pane find]) { self.page = MGGitPageHistory; [_history find]; } return YES;
         case 'e': [pane compare]; return YES;
+        case 'l': [_line focus]; return YES;
         case 'r': [_repo refresh]; [self readReferences]; return YES;
     }
     return NO;
@@ -222,9 +235,12 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 - (void)focus { [self.window makeFirstResponder:self.pane.stops.firstObject]; }
 /// From one part of the window to the next one.
 - (void)nextStop {
-    NSArray<NSView *> *stops = self.isNarrow ? self.pane.stops : [@[_side.list.table] arrayByAddingObjectsFromArray:self.pane.stops];
+    NSArray<NSView *> *stops = [(self.isNarrow ? @[] : @[_side.list.table]) arrayByAddingObjectsFromArray:self.pane.stops];
+    if (!_line.pane.hidden) stops = [stops arrayByAddingObject:_line.output];
+    if (!_line.field.hidden) stops = [stops arrayByAddingObject:_line.field];
     NSResponder *now = self.window.firstResponder;
     NSUInteger at = [stops indexOfObjectPassingTest:^BOOL(NSView *v, NSUInteger i, BOOL *stop) { return v == now || ([now isKindOfClass:NSView.class] && [(NSView *)now isDescendantOf:v]); }];
+    if (_line.hasFocus) at = stops.count - 1;   // the text that is edited belongs to the window, not to the field
     [self.window makeFirstResponder:stops[at == NSNotFound ? 0 : (at + 1) % stops.count]];
 }
 
@@ -296,19 +312,30 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     _stripHeight = [_strip.heightAnchor constraintEqualToConstant:0];
     _history.cleared = ^{ MGGitWindow *w = me; [w->_side forget]; [w->_popSide forget]; };
 
+    if (!_line) {
+        _line = [[MGGitLine alloc] initWithHost:self];
+        _line.openCommit = ^(NSString *commit) { [me openCommit:commit]; };
+    } else [_line build];
+
     _body = [NSView new];
+    [_body setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     NSView *all = [NSView new];
-    for (NSView *v in @[_header, _strip, _body, foot]) { v.translatesAutoresizingMaskIntoConstraints = NO; [all addSubview:v]; }
+    NSStackView *middle = MGColumn(@[_body, _line.pane, _line.bar]);
+    middle.spacing = 0;
+    middle.detachesHiddenViews = YES;
+    for (NSView *v in @[_header, _strip, middle, foot, _line.suggestions]) { v.translatesAutoresizingMaskIntoConstraints = NO; [all addSubview:v]; }
     [NSLayoutConstraint activateConstraints:@[
         [_header.topAnchor constraintEqualToAnchor:all.topAnchor], [_header.leadingAnchor constraintEqualToAnchor:all.leadingAnchor], [_header.trailingAnchor constraintEqualToAnchor:all.trailingAnchor],
         [_header.heightAnchor constraintEqualToConstant:HeaderHeight],
         [_strip.topAnchor constraintEqualToAnchor:_header.bottomAnchor], [_strip.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_strip.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side], _stripHeight,
-        [_body.topAnchor constraintEqualToAnchor:_strip.bottomAnchor], [_body.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_body.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side],
-        [foot.topAnchor constraintEqualToAnchor:_body.bottomAnchor constant:7], [foot.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side + 6], [foot.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side - 6],
+        [middle.topAnchor constraintEqualToAnchor:_strip.bottomAnchor], [middle.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [middle.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side],
+        [_line.suggestions.leadingAnchor constraintEqualToAnchor:middle.leadingAnchor constant:30], [_line.suggestions.bottomAnchor constraintEqualToAnchor:_line.bar.topAnchor constant:4],
+        [foot.topAnchor constraintEqualToAnchor:middle.bottomAnchor constant:7], [foot.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side + 6], [foot.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side - 6],
         [foot.bottomAnchor constraintEqualToAnchor:all.bottomAnchor constant:-8]]];
     NSSize size = self.window.contentView.frame.size;
     self.window.contentView = all;
     [self.window setContentSize:size];
+    [_line place];
 }
 - (void)watch:(MGGitSide *)side {
     __weak MGGitWindow *me = self;
@@ -441,6 +468,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 
 /// Branches, tags and who works here: once for all parts of the window.
 - (void)readReferences {
+    [_line update];
     MGGit *git = _repo.git;
     if (!git) { [self.pane update]; return; }
     __block NSArray<MGGitBranch *> *found;
@@ -579,6 +607,16 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
 - (void)showHistoryOf:(MGGitBranch *)branch {
     [_history showBranch:branch];
     self.page = MGGitPageHistory;
+}
+/// The identifier may be short, and may mean nothing here.
+- (void)openCommit:(NSString *)commit {
+    MGGit *git = _repo.git;
+    __block NSString *found;
+    [_repo run:^{ found = [git commitOf:commit error:nil]; } then:^{
+        if (!found) { [self say:[NSString stringWithFormat:L(@"There is no %@ in this repository."), commit]]; return; }
+        self.page = MGGitPageHistory;
+        [self->_history go:found];
+    }];
 }
 - (void)compareWithMain:(MGGitBranch *)branch {
     [_popover close];

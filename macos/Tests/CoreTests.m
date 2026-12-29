@@ -5,6 +5,9 @@
 #import "MGGitSpace.h"
 #import "MGDiff.h"
 #import "MGArchive.h"
+#import "MGPicture.h"
+#import <AppKit/AppKit.h>
+#import <ImageIO/ImageIO.h>
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGLevels.h"
@@ -784,6 +787,59 @@ static void TestArchive(void) {
     }
 }
 
+/// Archives of old programs for Windows: the names are in the code page of the language, and nothing says so.
+static void TestOldNames(void) {
+    NSString *before = MGLanguage.current;
+    struct { __unsafe_unretained NSString *language, *page, *name; } cases[] = {
+        { @"pl", @"cp852", @"Zażółć/gęślą [jaźń].txt" }, { @"pl", @"cp1250", @"Zdjęcia/Święta – Kraków.jpg" }, { @"pl", @"utf-8", @"Zażółć/gęślą.txt" },
+        { @"cs", @"cp852", @"Příliš žluťoučký kůň.txt" }, { @"de", @"cp850", @"Größe über Straße.doc" }, { @"de", @"cp1252", @"Übersicht für Köln.doc" },
+        { @"pt", @"cp850", @"Relatório de ações.txt" }, { @"uk", @"cp866", @"Моя тека/Рахунки.txt" }, { @"uk", @"cp1251", @"Світлини з моря.txt" },
+        { @"ja", @"cp932", @"写真/表示テスト.txt" }, { @"zh-Hans", @"gb18030", @"照片/新建文件夹.txt" }, { @"ko", @"cp949", @"사진/새 폴더.txt" },
+    };
+    NSString *script = @"import sys,zipfile\nout,page=sys.argv[1:3]\nz=zipfile.ZipFile(out,'w')\nclass I(zipfile.ZipInfo):\n def _encodeFilenameFlags(s): return s.raw,0\n"
+        "for k,n in enumerate(sys.argv[3:]):\n import unicodedata\n i=I(str(k)); i.create_system=0; i.raw=unicodedata.normalize('NFC',n).encode(page); z.writestr(i,'text')\nz.writestr('marked-\\u017c.txt','text')\nz.close()";
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+        MGLanguage.current = cases[i].language;
+        NSString *zip = P([NSString stringWithFormat:@"old/%zu.zip", i]), *out = P([NSString stringWithFormat:@"old/%zu", i]), *one = [out stringByAppendingString:@"-one"];
+        MakeFolder(@"old");
+        MGProcess *made = [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", script, zip, cases[i].page, cases[i].name, @"in\\plain.txt"] folder:nil input:nil];
+        CHECK(!made.status, @"%@", made.errorText);
+        NSArray<NSString *> *names = [[MGArchive entriesOf:zip error:nil] valueForKey:@"name"];
+        EQUAL(names, (@[cases[i].name, @"in/plain.txt", @"marked-ż.txt"]));
+        CHECK([MGArchive unpack:zip entries:nil to:out error:nil]);
+        for (NSString *name in names) CHECK([MGFileOps exists:[out stringByAppendingPathComponent:name]], @"%@", name);
+        CHECK([MGArchive unpack:zip entries:@[cases[i].name] to:one error:nil] && [MGFileOps exists:[one stringByAppendingPathComponent:cases[i].name]], @"%@", cases[i].name);
+    }
+    MGLanguage.current = before;
+}
+
+/// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
+static void TestPicture(void) {
+    enum { Wide = 640, High = 480 };
+    MakeFolder(@"pic");
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef c = CGBitmapContextCreate(NULL, Wide, High, 8, 0, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGContextSetRGBFillColor(c, 1, 0, 0, 1); CGContextFillRect(c, CGRectMake(0, 0, Wide / 2, High));
+    CGContextSetRGBFillColor(c, 0, 0, 1, 1); CGContextFillRect(c, CGRectMake(Wide / 2, 0, Wide / 2, High));
+    CGImageRef image = CGBitmapContextCreateImage(c);
+    CGImageDestinationRef out = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:P(@"pic/a.jpg")], CFSTR("public.jpeg"), 1, NULL);
+    CGImageDestinationAddImage(out, image, (__bridge CFDictionaryRef)@{ (id)kCGImagePropertyOrientation: @6,
+        (id)kCGImagePropertyGPSDictionary: @{ (id)kCGImagePropertyGPSLatitude: @50.1, (id)kCGImagePropertyGPSLatitudeRef: @"N" }, (id)kCGImagePropertyTIFFDictionary: @{ (id)kCGImagePropertyTIFFModel: @"Camera" } });
+    CHECK(CGImageDestinationFinalize(out));
+    CFRelease(out); CGImageRelease(image); CGContextRelease(c); CGColorSpaceRelease(space);
+    NSData *png = MGPictureForCopying(P(@"pic/a.jpg"));
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)(png ?: NSData.data), NULL);
+    NSDictionary *about = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
+    CFRelease(source);
+    EQUAL(about[(id)kCGImagePropertyPixelWidth], @(High)); EQUAL(about[(id)kCGImagePropertyPixelHeight], @(Wide));
+    CHECK(!about[(id)kCGImagePropertyGPSDictionary] && ![about[(id)kCGImagePropertyTIFFDictionary] objectForKey:(id)kCGImagePropertyTIFFModel] && [about[(id)kCGImagePropertyOrientation] ?: @1 isEqual:@1], @"%@", about);
+    // What was on the left is on top once the picture is turned to the right.
+    NSColor *top = [[NSBitmapImageRep imageRepWithData:png] colorAtX:High / 2 y:20];
+    CHECK(top.redComponent > 0.8 && top.blueComponent < 0.2, @"%@", top);
+    Write(@"pic/no.jpg", @"this is not a picture");
+    CHECK(!MGPictureForCopying(P(@"pic/no.jpg")) && !MGPictureForCopying(P(@"pic/none.jpg")));
+}
+
 static void TestShell(void) {
     // A folder name that is a command must stay a name.
     MakeFolder(@"sh/$(touch pwned) 'q'");
@@ -1511,6 +1567,7 @@ int main(int argc, const char *argv[]) {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
@@ -1523,7 +1580,7 @@ int main(int argc, const char *argv[]) {
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
         TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
-        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
+        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestOldNames(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);

@@ -130,7 +130,7 @@ static NSString *tooOld;
           @"Network is unreachable", @"No route to host", @"Connection reset"],
         @[@(MGGitBothSides), @"Not possible to fast-forward"],
         @[@(MGGitNoAuthor), @"Please tell me who you are", @"no email was given", @"no name was given", @"empty ident name", @"useConfigOnly"],
-        @[@(MGGitNoServer), @"does not appear to be a git repository", @"No configured push destination", @"no upstream configured", @"HEAD does not point to a branch"],
+        @[@(MGGitGone), @"does not appear to be a git repository"], @[@(MGGitNoServer), @"No configured push destination", @"no upstream configured", @"HEAD does not point to a branch"],
         @[@(MGGitRefused), @"hook declined", @"protected branch"]];
     for (NSArray *list in signs)
         for (NSUInteger i = 1; i < list.count; i++) if (MGHas(text, list[i])) return [list[0] integerValue];

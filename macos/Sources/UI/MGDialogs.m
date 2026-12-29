@@ -622,9 +622,16 @@ static NSString *Shown(NSString *folder) { MGServerSpace *server = [MGServerSpac
 }
 
 - (void)browse:(NSString *)path of:(MGItem *)it to:(NSString *)target done:(MGBlock)done {
-    NSError *error;
-    NSArray<MGArchiveEntry *> *entries = [MGArchive entriesOf:path error:&error];
-    if (!entries) { done(); MGShowError(self.window, error); return; }
+    __block NSError *error;
+    __block NSArray<MGArchiveEntry *> *entries;
+    MGBackground(^{ NSError *e; entries = [MGArchive entriesOf:path error:&e]; error = e; }, ^{
+        if (entries) { [self show:entries of:it at:path to:target done:done]; return; }
+        done();
+        MGShowError(self.window, error);
+    });
+}
+
+- (void)show:(NSArray<MGArchiveEntry *> *)entries of:(MGItem *)it at:(NSString *)path to:(NSString *)target done:(MGBlock)done {
     NSMutableArray *rows = [NSMutableArray array];
     for (MGArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : MGFormatBytes(e.size), e.isFolder ? @"" : MGFormatBytes(e.packedSize)]];
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];

@@ -9,6 +9,7 @@
 #import "MGArchive.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGPicture.h"
 #import "MGPlayer.h"
 #import "MGProcess.h"
 #import "MGTools.h"
@@ -17,6 +18,8 @@
 
 /// Pasting after "Cut" moves the files, as long as nothing else was copied in between.
 static NSInteger cutChange = -1;
+/// Listens for the copy key while Quick Look is open.
+static id lookKeys;
 
 /// "Name.ext" for one item, "3 items" for more.
 static NSString *Describe(NSArray<NSString *> *paths) {
@@ -207,8 +210,31 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 - (BOOL)acceptsPreviewPanelControl:(QLPreviewPanel *)panel { return YES; }
-- (void)beginPreviewPanelControl:(QLPreviewPanel *)panel { panel.dataSource = self; panel.delegate = self; }
-- (void)endPreviewPanelControl:(QLPreviewPanel *)panel { panel.dataSource = nil; panel.delegate = nil; self.previewed = nil; }
+- (void)beginPreviewPanelControl:(QLPreviewPanel *)panel {
+    panel.dataSource = self;
+    panel.delegate = self;
+    // Quick Look takes the key for itself and gives a picture out without its file. In a text it stays: there it copies what is marked.
+    if (lookKeys) [NSEvent removeMonitor:lookKeys];
+    __weak typeof(self) me = self;
+    lookKeys = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) { return [me copiesFromLook:event] ? nil : event; }];
+}
+- (void)endPreviewPanelControl:(QLPreviewPanel *)panel {
+    panel.dataSource = nil;
+    panel.delegate = nil;
+    self.previewed = nil;
+    if (lookKeys) [NSEvent removeMonitor:lookKeys];
+    lookKeys = nil;
+}
+
+- (BOOL)copiesFromLook:(NSEvent *)event {
+    NSEventModifierFlags all = NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl;
+    if ((event.modifierFlags & all) != NSEventModifierFlagCommand || ![event.charactersIgnoringModifiers isEqualToString:@"c"]) return NO;
+    NSString *path = self.lookedAt;
+    MGItem *it = path ? [MGItem itemAtPath:path] : nil;
+    if (!it || !(it->isFolder || it->kind == MGKindImage || it->kind == MGKindVideo || it->kind == MGKindAudio || it->kind == MGKindArchive)) return NO;
+    [self copy:nil];
+    return YES;
+}
 - (NSInteger)numberOfPreviewItemsInPreviewPanel:(QLPreviewPanel *)panel { return self.previewItems.count; }
 - (id<QLPreviewItem>)previewPanel:(QLPreviewPanel *)panel previewItemAtIndex:(NSInteger)i {
     NSArray *items = self.previewItems;
@@ -457,8 +483,19 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 #pragma mark Clipboard
 
+/// The file that Quick Look shows in front. nil when it is one that was only fetched for a look.
+- (NSString *)lookedAt {
+    if (!QLPreviewPanel.sharedPreviewPanelExists) return nil;
+    QLPreviewPanel *panel = QLPreviewPanel.sharedPreviewPanel;
+    if (!panel.visible || !panel.keyWindow || panel.dataSource != self) return nil;
+    NSString *path = panel.currentPreviewItem.previewItemURL.path;
+    return [path isEqualToString:MGFetched.shared.shown] ? nil : path;
+}
+
 - (void)copy:(id)sender {
-    NSArray<MGItem *> *items = self.toolTargets;
+    // With a few files chosen it is the one in sight, not all of them.
+    MGItem *seen = self.lookedAt ? [MGItem itemAtPath:self.lookedAt] : nil;
+    NSArray<MGItem *> *items = seen ? @[seen] : self.toolTargets;
     if (!items.count) return;
     NSMutableArray *urls = [NSMutableArray array];
     for (MGItem *it in items) {
@@ -472,6 +509,34 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard writeObjects:urls];
     [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([items valueForKey:@"path"])]];
+}
+
+/// The only chosen file, or the one in sight, when it is a picture.
+- (MGItem *)pictureToCopy {
+    NSString *seen = self.lookedAt;
+    NSArray<MGItem *> *targets = seen ? nil : self.active.targets;
+    MGItem *it = seen ? [MGItem itemAtPath:seen] : targets.count == 1 ? targets[0] : nil;
+    return it && !it->isFolder && it->kind == MGKindImage ? it : nil;
+}
+
+- (void)copyImage:(id)sender {
+    MGItem *it = self.pictureToCopy;
+    if (!it || ![self allows:MGNeedCopy]) return;
+    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) {
+        NSPasteboard *board = NSPasteboard.generalPasteboard;
+        NSInteger before = board.changeCount;
+        [self toast:L(@"Opening…") symbol:@"photo" color:MGTheme.current.accent busy:YES];
+        __block NSData *picture;
+        MGBackground(^{ picture = MGPictureForCopying(here[0].path); done(); }, ^{
+            if (!picture) { [self toast:L(@"There is no preview for this kind of file.")]; return; }
+            // Something copied in the meantime is newer, and stays.
+            if (board.changeCount != before) { [self hideToast]; return; }
+            cutChange = -1;
+            [board clearContents];
+            [board setData:picture forType:NSPasteboardTypePNG];
+            [self toast:[NSString stringWithFormat:L(@"Copied. Paste with %@"), @"⌘V"]];
+        });
+    }];
 }
 
 - (void)cut:(id)sender {

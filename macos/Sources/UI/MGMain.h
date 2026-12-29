@@ -58,6 +58,10 @@
 @end
 
 @interface MGMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
+/// The file for "Copy Image", or nil.
+@property (readonly) MGItem *pictureToCopy;
+/// Copies the file in Quick Look when that is what the key asks for.
+- (BOOL)copiesFromLook:(NSEvent *)event;
 - (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
 /// Asks what to do with files that exist already.

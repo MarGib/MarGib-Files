@@ -4,7 +4,7 @@
 #import "MGUI.h"
 
 typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory, MGGitPageAside, MGGitPageConflicts };
-@class MGGitSide, MGGitChanges, MGGitHistory, MGGitAside, MGGitShelved, MGGitSolve, MGGitStanding;
+@class MGGitSide, MGGitChanges, MGGitHistory, MGGitAside, MGGitShelved, MGGitSolve, MGGitLine, MGGitStanding;
 
 @class MGGitVersion;
 @interface MGGitWindow : NSWindowController
@@ -19,6 +19,8 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory, MGG
 @property (class, copy) void (^visit)(MGGitRepo *repo, MGGitVersion *version);
 /// The window that searches in the files of a version.
 @property (class, copy) void (^search)(NSString *folder, NSString *text, NSWindow *parent);
+/// The folder of the panel in front, where typed commands work.
+@property (class, copy) NSString *(^folder)(void);
 @property (readonly) MGGitRepo *repo;
 @property (nonatomic) MGGitSheet page;
 @property (readonly) MGGitSide *side;
@@ -26,6 +28,7 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory, MGG
 @property (readonly) MGGitHistory *history;
 @property (readonly) MGGitAside *aside;
 @property (readonly) MGGitSolve *conflicts;
+@property (readonly) MGGitLine *line;
 /// Something that stopped half way; nil for nothing.
 @property (readonly) MGGitStanding *standing;
 /// The column on the left does not fit and stands behind the sign of the branch.

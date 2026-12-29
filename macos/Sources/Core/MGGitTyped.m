@@ -177,6 +177,8 @@ static NSUInteger Distance(NSString *a, NSString *b) {
 @implementation MGGitNames
 - (instancetype)initWith:(NSArray<NSArray *> *)lists { self = [super init]; _builtin = lists[0]; _others = lists[1]; _shown = lists[2]; _aliases = lists[3]; return self; }
 - (NSString *)like:(NSString *)name {
+    // The beginning of a common one is as good as a slip of the finger.
+    if (name.length > 2) for (NSString *one in MGGitCommon()) if ([one hasPrefix:name]) return one;
     NSUInteger least = name.length < 5 ? 2 : 3;
     NSString *best = nil;
     for (NSArray *list in @[MGGitCommon(), _aliases, _shown]) for (NSString *one in list) {

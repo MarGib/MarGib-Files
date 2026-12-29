@@ -99,6 +99,7 @@ static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<
         case MGGitConflicted: { Say(window, error, L(@"Some files have a conflict. Choose what stays."), Names(error.gitFiles ?: @[]), @[@[L(@"Show…"), ^{ [MGGitWindow open:repo page:MGGitPageConflicts path:nil]; }]]); return; }
         case MGGitHasMerges: MGAlert(window, L(@"Branches are joined among these commits, and that would be lost. Use Merge."), nil); return;
         case MGGitRefused: Say(window, error, L(@"The changes were refused."), L(@"A rule of the server or a hook of this repository said no."), @[]); return;
+        case MGGitGone: Say(window, error, L(@"There is no repository at this address."), L(@"Its folder may have been moved or deleted, or the disk is not connected."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitNoServer: Say(window, error, L(@"This branch has no server."), L(@"The repository is only on this Mac."), @[]); return;
         case MGGitTooLong: Say(window, error, L(@"Git took too long and was stopped."), nil, @[]); return;
         case MGGitNoAuthor: [self authorOf:repo in:window then:again ?: ^{}]; return;

@@ -17,7 +17,9 @@ typedef NS_ERROR_ENUM(MGGitDomain, MGGitReason) {
     MGGitNotOwner, MGGitBusy, MGGitLogin, MGGitServerKey, MGGitUnreachable,
     MGGitBehind,            // the server has something that is not here yet
     MGGitBothSides,         // both the server and this Mac have something new
-    MGGitRefused, MGGitNoAuthor, MGGitNoServer,
+    MGGitRefused, MGGitNoAuthor,
+    MGGitGone,              // nothing is at the address: a folder that was moved, or a disk that is not connected
+    MGGitNoServer,
     MGGitMeanwhile,         // these files are not any more what the user has seen: `files`
     MGGitSentAlready,       // a server has it, so it stays as it is
     MGGitConflicted,        // files have to be solved first
