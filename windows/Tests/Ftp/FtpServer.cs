@@ -67,7 +67,7 @@ internal sealed class FtpServer : IDisposable
                     new Thread(() => { try { Talk(client); } catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException or InvalidOperationException) { } }) { IsBackground = true }.Start();
                 }
             }
-            catch (SocketException) { }
+            catch (Exception ex) when (ex is SocketException or InvalidOperationException) { } // it was put away
         }) { IsBackground = true }.Start();
     }
 
