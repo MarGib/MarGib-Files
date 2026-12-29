@@ -159,13 +159,12 @@ public partial class MainWindow
         // One repository inside of another is seldom what is wanted, so it goes beside it
         string folder = GitOf(isLeft).State is { } state && Path.GetDirectoryName(state.Place.Root) is { } beside ? beside
             : !Tab(isLeft).IsRemote && Directory.Exists(Tab(isLeft).Path) ? Tab(isLeft).Path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        if (await CloneWindow.ShowAsync(this, folder) is not { } made) return;
+        if (await CloneWindow.ShowAsync(this, folder) is not ({ } made, var isCloned)) return;
         await NavigateAsync(isLeft, made);
         if (GitPlace.At(made) is not { } place) return;
         var now = GitService.StateOf(place);
-        bool isNew = place.Head.Commit == null && now.Address.Kind == ServerKind.OnlyHere;
-        ShowToast(isNew ? T("The repository is ready. Your first commit begins its history.") : T("Cloned: {0}", now.Name));
-        if (!isNew && await CloneWindow.OfferSubmodulesAsync(this, now)) await RefreshPanelAsync(isLeft);
+        ShowToast(isCloned ? T("Cloned: {0}", now.Name) : T("The repository is ready. Your first commit begins its history."));
+        if (isCloned && await CloneWindow.OfferSubmodulesAsync(this, now)) await RefreshPanelAsync(isLeft);
     }
 
     /// <summary>Asks the server of every project, one after another.</summary>

@@ -15,10 +15,10 @@ namespace MarGibFiles.Controls;
 internal static class CloneWindow
 {
     /// <param name="folder">Where it is offered to go.</param>
-    /// <returns>The folder to show, or null.</returns>
-    public static async Task<string?> ShowAsync(Window owner, string folder)
+    /// <returns>The folder to show, or null, and whether it came from a server.</returns>
+    public static async Task<(string? Folder, bool IsCloned)> ShowAsync(Window owner, string folder)
     {
-        if (GitService.Program is not { } program) { GitService.ShowInstall(owner); return null; }
+        if (GitService.Program is not { } program) { GitService.ShowInstall(owner); return default; }
         (string Address, string Folder)? wanted = null;
         string? begun = null;
 
@@ -93,10 +93,10 @@ internal static class CloneWindow
         };
         win.ShowDialog();
 
-        if (begun != null) return await BeginAsync(owner, program, begun);
-        if (wanted is not var (from, to)) return null;
+        if (begun != null) return (await BeginAsync(owner, program, begun), false);
+        if (wanted is not var (from, to)) return default;
         var state = GitState.Outside(Path.GetDirectoryName(to)!, from);
-        return await GitService.WorkAsync(owner, state, (_, cancel, tell) => GitClone.Clone(program, from, to, cancel, tell), T("Cloning…")) ? to : null;
+        return await GitService.WorkAsync(owner, state, (_, cancel, tell) => GitClone.Clone(program, from, to, cancel, tell), T("Cloning…")) ? (to, true) : default;
     }
 
     private static async Task<string?> BeginAsync(Window owner, GitProgram program, string folder)
