@@ -1,7 +1,7 @@
-// FTP and FTPS through the curl that ships with macOS; SFTP through its OpenSSH, in Terminal.
+// FTP and FTPS through the curl that ships with macOS, and the saved sites. SFTP is in MGSftp.
 #import "MGItem.h"
 
-@class MGJob;
+@class MGLoad, MGTally;
 
 @interface MGSite : NSObject
 @property (copy) NSString *name, *protocol, *host, *user, *path;   // protocol: FTP, FTPS or SFTP
@@ -18,14 +18,31 @@
 - (NSString *)keptPassword;
 @end
 
+/// The certificate that a server for FTPS shows. Nobody signs in for it.
+@interface MGCertificate : NSObject
++ (instancetype)of:(MGSite *)site cancelled:(BOOL (^)(void))cancelled;
+/// SHA-256 of all of it, as people compare it; who it is for and until when.
+@property (readonly) NSString *fingerprint, *name;
+@property (readonly) NSDate *end;
+/// From now on this key, and no other one, is good for the server.
+- (void)accept;
+/// The user accepted another key before, but macOS knows this certificate itself. Then the old key is forgotten.
++ (BOOL)isKnown:(MGSite *)site;
+/// Whether another one was accepted before.
+@property (readonly) BOOL isAnother;
+@end
+
+/// What MGServer asks of an FTP server. Every call signs in anew.
 @interface MGRemote : NSObject
-+ (NSMutableArray<MGItem *> *)list:(NSString *)path on:(MGSite *)site error:(NSError **)error;
-/// Files and whole folders. For the thread that does the work: returns when all is done, `job` is stopped or the server is gone.
-/// Errors of single files go to the job, and the others go on.
-+ (void)download:(NSArray<MGItem *> *)items from:(MGSite *)site to:(NSString *)folder job:(MGJob *)job;
-/// Files on the server with the same names are replaced.
-+ (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(MGSite *)site job:(MGJob *)job;
-+ (BOOL)openSFTP:(MGSite *)site;
+/// nil and an error when it could not be read.
++ (NSMutableArray<MGItem *> *)list:(NSString *)path on:(MGSite *)site cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
+/// Runs commands on the server one after the other, until one is refused. Those with a "*" may fail.
++ (NSError *)command:(NSArray<NSString *> *)commands on:(MGSite *)site;
+/// `arrived` hears of every file that is complete. Errors of single files go to the job, and the others go on.
++ (NSArray *)placesOf:(NSArray<NSArray *> *)folders on:(MGSite *)site;
++ (void)move:(NSArray<MGLoad *> *)files up:(BOOL)upload on:(MGSite *)site tally:(MGTally *)tally arrived:(void (^)(MGLoad *load))arrived;
++ (NSError *)overwrite:(MGLoad *)load on:(MGSite *)site;
++ (NSData *)start:(NSString *)path length:(NSUInteger)length on:(MGSite *)site error:(NSError **)error;
 /// One line of a LIST answer, Unix or Windows style; nil for lines that are not entries.
 + (MGItem *)itemFromLine:(NSString *)line folder:(NSString *)folder;
 @end

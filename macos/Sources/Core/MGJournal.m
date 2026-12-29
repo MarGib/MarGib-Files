@@ -170,8 +170,10 @@ static MGPhoto *PhotoOf(NSDictionary *d) {
     } else if ([kind isEqualToString:@"changed"]) {
         MGPhoto *p = PhotoOf(d);
         if (p) [self restart:c as:p];
-    } else for (int i = 0; i < States; i++) if ([kind isEqualToString:StateNames[i]]) {
+    } else if ([kind isEqualToString:@"checked"]) c->checkedOnce = YES;
+    else for (int i = 0; i < States; i++) if ([kind isEqualToString:StateNames[i]]) {
         c->state = i;
+        c->checkedOnce = NO;
         c->place = d[@"to"];
         c->why = d[@"why"];
         if (i != MGCopyCopied) continue;
@@ -194,7 +196,7 @@ static MGPhoto *PhotoOf(NSDictionary *d) {
     c->length = -1;
     c->state = MGCopyWaiting;
     c->place = c->why = nil;
-    c->converted = c->copiedNow = c->checkedNow = NO;
+    c->converted = c->copiedNow = c->checkedNow = c->checkedOnce = NO;
 }
 
 - (BOOL)copy:(MGCopy *)c sums:(NSData *)sums from:(NSUInteger)piece length:(int64_t)length {
@@ -214,8 +216,11 @@ static MGPhoto *PhotoOf(NSDictionary *d) {
     c->state = state;
     c->place = place;
     c->why = why;
+    c->checkedOnce = NO;
     return YES;
 }
+
+- (BOOL)checked:(MGCopy *)c { return c->checkedOnce || ([self add:Line(@{ @"k": @"checked", @"n": @(c->number) })] && (c->checkedOnce = YES)); }
 
 - (BOOL)copy:(MGCopy *)c restartsAs:(MGPhoto *)photo {
     NSMutableDictionary *d = FactsOf(photo);

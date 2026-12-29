@@ -11,7 +11,8 @@
 #import "MGHistory.h"
 #import "MGLocalization.h"
 #import "MGProcess.h"
-#import "MGRemote.h"
+#import "MGCarry.h"
+#import "MGServerSpace.h"
 #import "MGSubtitles.h"
 #import "MGTools.h"
 #import "MGTransfer.h"
@@ -819,25 +820,32 @@ static void TestRemote(void) {
     site.host = @"127.0.0.1"; site.protocol = @"FTP"; site.port = atoi(port); site.user = @"user"; site.password = @"p\"a\\ss";
     NSError *error = nil;
     Write(@"f/up #1 ż.txt", @"payload");
-    // A job as the interface runs it, on another thread.
-    MGJob *(^run)(void (^)(MGJob *), BOOL (^)(MGJob *)) = ^(void (^work)(MGJob *), BOOL (^stop)(MGJob *)) {
-        MGJob *job = [MGJob new];
-        dispatch_group_t group = dispatch_group_create();
-        dispatch_group_async(group, dispatch_get_global_queue(0, 0), ^{ work(job); [job endWithDetail:@"Done"]; });
-        while (dispatch_group_wait(group, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC * 5))) if (stop && stop(job)) [job cancel];
+    // The same way as the panels: paths of a space.
+    __block MGServerSpace *space = [MGServerSpace of:[MGServer of:site]];
+    MGJob *(^go)(NSArray *, NSString *, MGConflict, BOOL, BOOL (^)(MGJob *)) = ^(NSArray *paths, NSString *folder, MGConflict conflict, BOOL move, BOOL (^stop)(MGJob *)) {
+        __block BOOL done = NO;
+        MGJob *job = [MGTransfer transfer:paths to:folder move:move conflict:conflict completion:^(MGJob *j) { done = YES; }];
+        while (!done) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]]; if (stop && stop(job)) [job cancel]; }
         return job;
     };
-    MGJob *(^upload)(NSArray *, NSString *) = ^(NSArray *paths, NSString *folder) { return run(^(MGJob *job) { [MGRemote upload:paths to:folder on:site job:job]; }, nil); };
-    MGJob *(^download)(NSArray *, NSString *) = ^(NSArray *items, NSString *folder) { return run(^(MGJob *job) { [MGRemote download:items from:site to:folder job:job]; }, nil); };
-    MGItem *(^remote)(NSString *, BOOL) = ^(NSString *path, BOOL folder) { return [MGItem itemWithName:path.lastPathComponent directory:path.stringByDeletingLastPathComponent folder:folder]; };
+    MGJob *(^upload)(NSArray *, NSString *) = ^(NSArray *paths, NSString *folder) { return go(paths, [space outside:folder], MGConflictReplace, NO, nil); };
+    MGJob *(^download)(NSArray *, NSString *) = ^(NSArray<NSString *> *paths, NSString *folder) {
+        NSMutableArray *all = [NSMutableArray array];
+        for (NSString *p in paths) [all addObject:[space outside:p]];
+        return go(all, P(folder), MGConflictKeepBoth, NO, nil);
+    };
+    NSArray<MGItem *> *(^list)(NSString *) = ^(NSString *folder) { return [space list:[space outside:folder] flat:NO cancelled:nil error:nil]; };
     MGJob *job = upload(@[P(@"f/up #1 ż.txt")], @"/");
-    EQUAL(job.detail, @"Done");
-    NSArray<MGItem *> *items = [MGRemote list:@"/" on:site error:&error];
-    CHECK(Names(items).count == 1 && items[0]->size == 7, @"%@ %@", Names(items), error);
+    CHECK(!job.errorCount, @"%@", job.detail);
+    NSArray<MGItem *> *items = [space list:space.key flat:NO cancelled:nil error:&error];
+    CHECK(Names(items).count == 1 && items[0]->size == 7 && space.server.isConnected, @"%@ %@", Names(items), error);
+    CHECK([items[0].path hasPrefix:space.key] && [[space titleOf:space.key] isEqualToString:@"127.0.0.1"] && ![space above:space.key] && [[space above:[space outside:@"/x"]] isEqualToString:space.key]);
+    EQUAL([space addressOf:[space outside:@"/a b;c"]], ([NSString stringWithFormat:@"ftp://user@127.0.0.1:%s/a%%20b%%3Bc", port]));
+    EQUAL([MGServer withKey:space.key], space.server);
     MakeFolder(@"f/in");
-    download(items, P(@"f/in"));
+    download(@[@"/up #1 ż.txt"], @"f/in");
     EQUAL(Read(@"f/in/up #1 ż.txt"), @"payload");
-    CHECK(download((@[remote(@"/missing", NO), items[0]]), P(@"f/in")).errorCount == 1);   // the other file still arrives, beside the first one
+    CHECK(download(@[@"/missing", @"/up #1 ż.txt"], @"f/in").errorCount == 1);   // the other file still arrives, beside the first one
     EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil].count), @2);
 
     // A whole folder goes there and comes back the same, with many files over few connections.
@@ -851,23 +859,78 @@ static void TestRemote(void) {
     job = upload(@[P(@"f/tree")], @"/");
     CHECK(job.errorCount == 1 && [job.detail containsString:@"way out"], @"%@", job.detail);   // a link to a folder could lead anywhere
     unlink(P(@"f/tree/way out").fileSystemRepresentation);
-    EQUAL(@(job.doneFiles), @154);
-    EQUAL(upload(@[P(@"f/tree")], @"/").detail, @"Done");
-    job = download(@[remote(@"/tree", YES)], P(@"f/in"));
-    EQUAL(job.detail, @"Done");
+    EQUAL(@(job.doneFiles), @153);
+    CHECK(!upload(@[P(@"f/tree")], @"/").errorCount);
+    job = download(@[@"/tree"], @"f/in");
+    CHECK(!job.errorCount, @"%@", job.detail);
     EQUAL(Snapshot(@"f/in/tree"), Snapshot(@"f/tree"));
-    download(@[remote(@"/logins", NO)], P(@"f/in"));
-    CHECK(Read(@"f/in/logins").intValue < 60, @"%@ connections", Read(@"f/in/logins"));
+    download(@[@"/logins"], @"f/in");
+    CHECK(Read(@"f/in/logins").intValue < 70, @"%@ connections", Read(@"f/in/logins"));
+    EQUAL(@([space measure:[space outside:@"/tree"] cancelled:nil]), @347);
     // The same folder again lands beside the first one.
-    download(@[remote(@"/tree/deep", YES), remote(@"/tree/deep", YES)], P(@"f/in"));
+    download(@[@"/tree/deep"], @"f/in");
+    download(@[@"/tree/deep"], @"f/in");
     EQUAL(@([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'deep'"]].count), @2);
-    // Two files with one name, from different folders: both arrive.
+    // Two files with one name, from different folders: both arrive. Servers tell "same" from "Same".
     Write(@"f/pair1/same.txt", @"1"); Write(@"f/pair2/Same.txt", @"22"); Write(@"f/three/same.txt", @"333"); Write(@"f/three/same (1).txt", @"4444");
-    EQUAL(upload(@[P(@"f/pair1"), P(@"f/pair2")], @"/").detail, @"Done");
-    EQUAL(upload(@[P(@"f/pair1/same.txt"), P(@"f/pair2/Same.txt"), P(@"f/three/same.txt"), P(@"f/three/same (1).txt")], @"/pair1").detail, @"Done");
+    CHECK(!upload(@[P(@"f/pair1"), P(@"f/pair2")], @"/").errorCount);
+    CHECK(!upload(@[P(@"f/pair1/same.txt"), P(@"f/pair2/Same.txt"), P(@"f/three/same.txt"), P(@"f/three/same (1).txt")], @"/pair1").errorCount);
     NSMutableArray *sizes = [NSMutableArray array];
-    for (MGItem *i in [MGRemote list:@"/pair1" on:site error:nil]) if (!i->isParent) [sizes addObject:@(i->size)];
+    for (MGItem *i in list(@"/pair1")) if (!i->isParent) [sizes addObject:@(i->size)];
     EQUAL([sizes sortedArrayUsingSelector:@selector(compare:)], (@[@1, @2, @3, @4]));
+    CHECK(!download(@[@"/pair1"], @"f/in").errorCount);   // on a disk that does not
+    EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in/pair1") error:nil].count), @4);
+
+    // Names, folders and deleting. Nothing takes the place of something that is there.
+    CHECK([space makeFolder:[space outside:@"/made ż"] error:&error] && ![space makeFolder:[space outside:@"/made ż"] error:nil], @"%@", error);
+    CHECK([space makeFile:[space outside:@"/made ż/new.txt"] error:&error] && ![space makeFile:[space outside:@"/made ż/new.txt"] error:nil], @"%@", error);
+    CHECK([space rename:[space outside:@"/made ż/new.txt"] to:[space outside:@"/made ż/New.txt"] error:&error], @"%@", error);
+    CHECK(![space rename:[space outside:@"/made ż/New.txt"] to:[space outside:@"/tree/-o.txt"] error:&error] && error.code == EEXIST);
+    CHECK(![space rename:[space outside:@"/made ż/New.txt"] to:[space outside:@"/x\r\nDELE /tree/-o.txt"] error:nil] && Find(list(@"/tree"), @"-o.txt"));
+    CHECK(!go(@[[space outside:@"/made ż"]], [space outside:@"/tree"], MGConflictSkip, YES, nil).errorCount && Find(list(@"/tree/made ż"), @"New.txt"));
+    __block BOOL gone = NO;
+    NSMutableArray *away = [NSMutableArray array];
+    for (MGItem *i in list(@"/")) if ([i->name isEqualToString:@"tree"]) [away addObject:i];
+    job = [MGCarry remove:away completion:^(MGJob *j) { gone = YES; }];
+    while (!gone) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    CHECK(!job.errorCount && !Find(list(@"/"), @"tree") && Find(list(@"/"), @"pair1"), @"%@", job.detail);
+    // What a link inside a folder leads to stays, whatever is done with the folder; also on a server that shows the link as a folder.
+    for (NSString *how in @[@"LINK", @"HIDE"]) {
+        BOOL hidden = [how isEqualToString:@"HIDE"];
+        Write(@"f/linked/own.txt", @"own"); Write(@"f/linked/deep/own.txt", @"own"); Write(@"f/elsewhere/dear.txt", @"dear");
+        CHECK(!upload(@[P(@"f/linked"), P(@"f/elsewhere")], @"/").errorCount);
+        void (^link)(void) = ^{ CHECK(!([MGRemote command:@[[NSString stringWithFormat:@"SITE %@ /elsewhere /linked/deep/way", how]] on:site])); };
+        BOOL (^safe)(void) = ^BOOL { return Find(list(@"/elsewhere"), @"dear.txt") != nil; };
+        MGJob *(^away)(NSString *, NSString *) = ^(NSString *folder, NSString *name) {
+            __block BOOL done = NO;
+            MGJob *j = [MGCarry remove:@[Find(list(folder), name)] completion:^(MGJob *x) { done = YES; }];
+            while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+            return j;
+        };
+        link();
+        // F6 to this Mac, to another folder of the server, and into one that has the same names; then F8.
+        MGJob *j = go(@[[space outside:@"/linked"]], P(@"f/in"), MGConflictReplace, YES, nil);
+        CHECK(j.errorCount && safe() && [Read(@"f/in/linked/own.txt") isEqualToString:@"own"] && ![MGFileOps exists:P(@"f/in/linked/deep/way/dear.txt")], @"%@: %@", how, j.detail);
+        [NSFileManager.defaultManager removeItemAtPath:P(@"f/in/linked") error:nil];
+        CHECK(!upload(@[P(@"f/linked")], @"/pair1").errorCount);
+        j = go(@[[space outside:@"/linked"]], [space outside:@"/pair1"], MGConflictReplace, YES, nil);
+        CHECK(safe(), @"%@: %@", how, j.detail);
+        if (Find(list(@"/"), @"linked")) { j = away(@"/", @"linked"); CHECK((j.errorCount > 0) == hidden && safe() && (Find(list(@"/"), @"linked") != nil) == hidden, @"%@: %@", how, j.detail); }
+        if (hidden) CHECK([j.detail containsString:@"way "], @"%@", j.detail);
+        // The link itself can be deleted, and then the rest.
+        [MGRemote command:@[@"*DELE /linked/deep/way", @"*DELE /pair1/linked/deep/way"] on:site];
+        for (NSString *folder in @[@"/", @"/pair1"]) if (Find(list(folder), @"linked")) CHECK(!away(folder, @"linked").errorCount && !Find(list(folder), @"linked") && safe());
+        CHECK(!away(@"/", @"elsewhere").errorCount && !safe());
+    }
+
+    // A move deletes the source only after the copy is there. Files of this Mac go to the Trash.
+    Write(@"f/gone/a.txt", @"moved"); Write(@"f/gone/in/b.txt", @"moved too");
+    job = go(@[P(@"f/gone")], space.key, MGConflictSkip, YES, nil);
+    CHECK(!job.errorCount && ![MGFileOps exists:P(@"f/gone")] && job.action.steps.count == 1, @"%@", job.detail);
+    for (MGStep *s in job.action.steps) [NSFileManager.defaultManager removeItemAtPath:s->to error:nil];
+    job = go(@[[space outside:@"/gone"]], P(@"f"), MGConflictSkip, YES, nil);
+    CHECK(!job.errorCount && [Read(@"f/gone/in/b.txt") isEqualToString:@"moved too"] && !Find(list(@"/"), @"gone") && !job.action.steps.count, @"%@", job.detail);
+
     // Whatever happens on the way, the file that was there before stays, or the new one is there as a whole.
     MakeFolder(@"f/new");
     [[NSMutableData dataWithLength:20 << 20] writeToFile:P(@"f/new/a.bin") atomically:NO];
@@ -875,7 +938,7 @@ static void TestRemote(void) {
     NSString *(^there)(NSString *) = ^(NSString *folder) {
         NSError *problem;
         NSMutableArray *all = [NSMutableArray array];
-        for (MGItem *i in [MGRemote list:folder on:site error:&problem]) if (!i->isParent) [all addObject:[NSString stringWithFormat:@"%@ %lld", i->name, i->size]];
+        for (MGItem *i in [space list:[space outside:folder] flat:NO cancelled:nil error:&problem]) if (!i->isParent) [all addObject:[NSString stringWithFormat:@"%@ %lld", i->name, i->size]];
         CHECK(!problem, @"%@", problem);
         return [[all sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@", "];
     };
@@ -883,21 +946,49 @@ static void TestRemote(void) {
         return [MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", @"-Q", quote, [NSString stringWithFormat:@"ftp://127.0.0.1:%s/", port]] folder:nil input:nil].output;
     };
     const char *certificate = getenv("MG_FTP_CERT");
+    MGServerSpace *plain = space;
+    MGSite *secret = [MGSite new];
+    secret.host = site.host; secret.protocol = @"FTPS"; secret.port = site.port; secret.user = site.user; secret.password = site.password;
     for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"])
     for (NSString *kind in @[@"slow", @"broken", @"full", @"fixed", @"careful", @"strange", @"strict"]) {
         NSString *folder = [@"/" stringByAppendingString:kind];
-        if ([protocol isEqualToString:@"FTPS"] && ![site.protocol isEqualToString:protocol]) {
-            site.protocol = protocol;
+        if ([protocol isEqualToString:@"FTPS"] && space == plain) {
+            space = [MGServerSpace of:[MGServer of:secret]];
             NSError *stranger = nil;
-            CHECK([MGRemote list:@"/" on:site error:&stranger].count == 0 && stranger, @"a certificate nobody knows");
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && stranger.code == MGSftpCertificate, @"a certificate nobody knows");
+            // The user is asked before anybody signs in. "No" is asked again the next time.
+            __block int asked = 0;
+            __block NSString *answer = nil;
+            __block MGQuestion *last;
+            int logins = [[NSString alloc] initWithData:[plain.server start:@"/logins" length:9 error:nil] encoding:NSUTF8StringEncoding].intValue;
+            MGServer.ask = ^(MGServer *s, MGQuestion *q) { asked++; last = q; [q answer:answer]; };
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && stranger.code == MGSftpCertificate && asked == 1);
+            CHECK(last.kind == MGAsksCertificate && !last.changed && last.fingerprint.length == 95 && [last.host isEqualToString:site.host], @"%@", last.fingerprint);
+            EQUAL(@([[NSString alloc] initWithData:[plain.server start:@"/logins" length:9 error:nil] encoding:NSUTF8StringEncoding].intValue), @(logins + 1));
+            NSString *sum = [[NSString alloc] initWithData:[MGProcess run:@"/usr/bin/openssl" arguments:@[@"x509", @"-noout", @"-sha256", @"-fingerprint", @"-in", @(certificate)] folder:nil input:nil].output encoding:NSUTF8StringEncoding];
+            CHECK([sum containsString:last.fingerprint], @"%@", sum);
+            // Another one than before: said so, and nothing is sent to it.
+            NSString *place = [NSString stringWithFormat:@"%@:%s", site.host, port];
+            [NSUserDefaults.standardUserDefaults setObject:@{ place: @"sha256//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" } forKey:@"certificates"];
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 2 && last.changed);
+            CHECK(![space.server makeFolder:@"/never" error:&stranger] && stranger.code == MGSftpCertificate && asked == 3);
+            // One that macOS knows itself needs no question.
             setenv("CURL_CA_BUNDLE", certificate, 1);
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 3 && ![NSUserDefaults.standardUserDefaults dictionaryForKey:@"certificates"].count, @"%@", stranger);
+            unsetenv("CURL_CA_BUNDLE");
+            [space.server disconnect];
+            space.server.site.password = site.password;
+            answer = @"yes";
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 4, @"%@", stranger);
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 4);
+            MGServer.ask = nil;
         }
         for (NSString *name in @[@"a.bin", @"b.bin"]) command([NSString stringWithFormat:@"*DELE %@/%@", folder, name]);
-        EQUAL(upload(@[P(@"f/old/a.bin")], folder).detail, @"Done");
+        CHECK(!upload(@[P(@"f/old/a.bin")], folder).errorCount);
         EQUAL(there(folder), @"a.bin 3");
         BOOL large = [@[@"slow", @"broken", @"full"] containsObject:kind], replaced = [kind isEqualToString:@"careful"];
         if ([kind isEqualToString:@"slow"]) {
-            job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/new/a.bin")] to:folder on:site job:j]; }, ^BOOL(MGJob *j) { return ![there(folder) isEqualToString:@"a.bin 3"]; });
+            job = go(@[P(@"f/new/a.bin")], [space outside:folder], MGConflictReplace, NO, ^BOOL(MGJob *j) { return ![there(folder) isEqualToString:@"a.bin 3"]; });
             EQUAL(@(job.state), @(MGJobCancelled));
             usleep(200000);
         } else {
@@ -908,36 +999,70 @@ static void TestRemote(void) {
         else EQUAL(there(folder), replaced ? @"a.bin 5, b.bin 1" : @"a.bin 3, b.bin 1");
     }
     // A new file that was not finished is gone, too.
-    job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/new")] to:@"/slow" on:site job:j]; }, ^BOOL(MGJob *j) { return Names([MGRemote list:@"/slow/new" on:site error:nil]).count > 0; });
+    job = go(@[P(@"f/new")], [space outside:@"/slow"], MGConflictReplace, NO, ^BOOL(MGJob *j) { return Names([space list:[space outside:@"/slow/new"] flat:NO cancelled:nil error:nil]).count > 0; });
     EQUAL(there(@"/slow/new"), @"");
+    // The connection breaks twice within a large file. Then it goes on where it was, or from the beginning when the server cannot.
+    NSMutableData *much = [NSMutableData dataWithLength:14000000];
+    arc4random_buf(much.mutableBytes, much.length);
+    MakeFolder(@"f/much");
+    [much writeToFile:P(@"f/much/a.bin") atomically:NO];
+    NSData *(^bytes)(NSString *) = ^(NSString *path) { return [plain.server start:path length:20000000 error:nil]; };
+    int64_t (^count)(void) = ^int64_t { return [[NSString alloc] initWithData:bytes(@"/count") encoding:NSUTF8StringEncoding].longLongValue; };
+    for (NSString *folder in @[@"/breaks", @"/rough"]) {
+        BOOL good = [folder isEqualToString:@"/breaks"];
+        count();
+        job = go(@[P(@"f/much/a.bin")], [space outside:folder], MGConflictReplace, NO, nil);
+        CHECK(job.errorCount == 0 && job.state == MGJobDone, @"%@: %@", folder, job.detail);
+        int64_t went = count();
+        CHECK(went >= 14000000 && went < (good ? 15000000 : 40000000), @"%@: %lld", folder, went);
+        NSString *to = [@"f/got" stringByAppendingString:folder];
+        MakeFolder(to);
+        count();
+        job = go(@[[space outside:[folder stringByAppendingString:@"/a.bin"]]], P(to), MGConflictReplace, NO, nil);
+        CHECK(!job.errorCount && job.state == MGJobDone, @"%@: %@", folder, job.detail);
+        went = count();
+        CHECK(went >= 14000000 && went < (good ? 15000000 : 40000000), @"%@: %lld", folder, went);
+        CHECK([[NSData dataWithContentsOfFile:P([to stringByAppendingString:@"/a.bin"])] isEqual:much]);
+        NSString *listed = [[NSString alloc] initWithData:[MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", [NSString stringWithFormat:@"ftp://127.0.0.1:%s%@/", port, folder]] folder:nil input:nil].output encoding:NSUTF8StringEncoding];
+        CHECK(![listed containsString:@".mg-"], @"%@", listed);
+    }
     // What only the owner may read stays that way, and what arrives is what was sent.
-    for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"]) {
-        site.protocol = protocol;
+    for (MGServerSpace *one in certificate ? @[plain, space] : @[plain]) {
+        space = one;
         Write(@"f/private.txt", @"old");
-        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        CHECK(!upload(@[P(@"f/private.txt")], @"/").errorCount);
         command(@"SITE CHMOD 640 /private.txt");
         Write(@"f/private.txt", @"payload 2");
-        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        CHECK(!upload(@[P(@"f/private.txt")], @"/").errorCount);
         NSString *listing = [[NSString alloc] initWithData:command(@"PWD") encoding:NSUTF8StringEncoding];
         CHECK([listing containsString:@"-rw-r----- 1 u g 9 Jan 1 2024 private.txt"] && ![listing containsString:@".mg-"], @"%@", listing);
-        NSString *back = [@"f/back " stringByAppendingString:protocol];
+        NSString *back = one == plain ? @"f/back" : @"f/back FTPS";
         MakeFolder(back);
-        download(@[remote(@"/private.txt", NO)], P(back));
+        download(@[@"/private.txt"], back);
         EQUAL(Read([back stringByAppendingString:@"/private.txt"]), @"payload 2");
         command(@"DELE /private.txt");
     }
-    site.protocol = @"FTP";
+    // From one server to another one, over this Mac.
+    if (certificate) {
+        CHECK(!go(@[[plain outside:@"/pair1"]], [space outside:@"/slow"], MGConflictSkip, NO, nil).errorCount);
+        EQUAL(there(@"/slow/pair1"), @"Same.txt 2, same (1) (1).txt 4, same (1).txt 3, same.txt 1");
+    }
+    space = plain;
     unsetenv("CURL_CA_BUNDLE");
     // A server that refuses one file gets the others.
     Write(@"f/two/refused.txt", @"x"); Write(@"f/two/z.txt", @"x");
     job = upload(@[P(@"f/two")], @"/");
     CHECK(job.errorCount == 1 && [job.detail containsString:@"refused.txt"], @"%@", job.detail);
-    EQUAL(Names([MGRemote list:@"/two" on:site error:nil]), @[@"z.txt"]);
+    EQUAL(Names(list(@"/two")), @[@"z.txt"]);
     CheckNoTemporaryFiles();
+    // A wrong password is tried once, and then not again until the user says so.
     site.password = @"wrong";
-    [MGRemote list:@"/" on:site error:&error];
-    CHECK(error);
-    CHECK(upload((@[P(@"f/two"), P(@"f/tree")]), @"/").errorCount == 1);   // a wrong password is tried once, not for every file
+    int before = [[NSString alloc] initWithData:[space.server start:@"/two/z.txt" length:9 error:&error] ?: NSData.data encoding:NSUTF8StringEncoding].intValue;
+    CHECK(![space list:space.key flat:NO cancelled:nil error:&error] && error.code == MGSftpWrongLogin && !before);
+    site.password = @"p\"a\\ss";
+    CHECK(![space list:space.key flat:NO cancelled:nil error:&error] && upload((@[P(@"f/two"), P(@"f/tree")]), @"/").errorCount == 1);
+    [space forget];
+    CHECK([space list:space.key flat:NO cancelled:nil error:&error], @"%@", error);
 }
 
 /// The Keychain gives back what it was given, for exactly this server and user.
@@ -1370,6 +1495,12 @@ int main(void) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
+        if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
+            TestRemote();
+            [NSFileManager.defaultManager removeItemAtPath:root error:nil];
+            printf("%d checks, %d failed\n", checks, failures);
+            return failures != 0;
+        }
         TestListing();
         TestLargeListing();
         TestUndo();

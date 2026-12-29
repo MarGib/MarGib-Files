@@ -137,7 +137,7 @@ static NSString *const Album = @":media";
     return it;
 }
 
-- (NSMutableArray<MGItem *> *)list:(NSString *)path flat:(BOOL)flat {
+- (NSMutableArray<MGItem *> *)list:(NSString *)path flat:(BOOL)flat cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
     NSMutableArray<MGItem *> *items = [NSMutableArray array];
     @synchronized (self) {
         if (_source.state == MGPhoneReady) {

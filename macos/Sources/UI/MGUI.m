@@ -429,7 +429,7 @@ void MGWarnOn(NSButton *b) {
     b.attributedTitle = title;
 }
 
-void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
+NSWindow *MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
@@ -440,6 +440,7 @@ void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *
     }
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });
+    return a.window;
 }
 
 void MGAlert(NSWindow *parent, NSString *title, NSString *text) { MGAsk(parent, title, text, @[@"OK"], NO, nil); }
@@ -450,7 +451,7 @@ void MGShowError(NSWindow *parent, NSError *error) {
     MGAlert(parent, error.localizedDescription, path);
 }
 
-void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
+static NSWindow *Prompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
@@ -462,12 +463,18 @@ void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value
     a.accessoryView = f;
     a.window.initialFirstResponder = f;
     Present(a, parent, ^(NSModalResponse r) {
-        if (r == NSAlertFirstButtonReturn && f.stringValue.length) answer(f.stringValue);
+        answer(r == NSAlertFirstButtonReturn && f.stringValue.length ? f.stringValue : nil);
     });
     NSUInteger stem = f.stringValue.stringByDeletingPathExtension.length;
     [a.window makeFirstResponder:f];
     if (!secret) f.currentEditor.selectedRange = NSMakeRange(0, stem);
+    return a.window;
 }
+void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
+    Prompt(parent, title, text, value, action, secret, ^(NSString *typed) { if (typed) answer(typed); });
+}
+NSWindow *MGAskText(NSWindow *parent, NSString *title, NSString *text, NSString *action, BOOL secret, void (^answer)(NSString *)) { return Prompt(parent, title, text, nil, action, secret, answer); }
+NSWindow *MGAskValue(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, void (^answer)(NSString *)) { return Prompt(parent, title, text, value, action, NO, answer); }
 
 void MGCopyText(NSString *text) {
     [NSPasteboard.generalPasteboard clearContents];

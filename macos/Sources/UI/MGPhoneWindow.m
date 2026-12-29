@@ -3,10 +3,16 @@
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
+#import "MGPhotoFolder.h"
+#import "MGPhotoTable.h"
+#import "MGPlayer.h"
+#import "MGMain.h"
+#import "MGSpace.h"
 #import "MGPlan.h"
 #import "MGVisuals.h"
 
-enum { Width = 560, Least = 620, Inset = 20 };
+enum { Width = 720, Least = 420, Tallest = 740, Inset = 20, MostFolders = 8 };
 static NSString *const Settings = @"phones";
 static const time_t Day = 86400;
 
@@ -135,17 +141,21 @@ static NSString *PlaceText(NSString *path) {
     NSString *_folder;
     MGWanted _wanted;
     NSInteger _period;
-    time_t _from, _to;
+    time_t _from_, _to;
     MGLayout _layout;
-    BOOL _apart, _alsoHere;
+    BOOL _apart, _alsoHere, _single;   // `_single`: photos are chosen one by one, in the table
+    NSMutableIndexSet *_only;      // those photos; nil until the table was opened
     NSMutableDictionary<NSString *, NSNumber *> *_marked;   // folders by path
     // What is shown
     NSLayoutConstraint *_noteAbove;
     NSStackView *_all, *_page, *_bottom, *_buttons, *_result, *_work;
     NSImageView *_icon;
+    NSView *_head, *_from;
+    NSSegmentedControl *_views;
+    MGPhotoTable *_table;
     NSTextField *_name, *_state, *_note, *_free;
     MGProgressBar *_bar;
-    NSPopUpButton *_periods, *_layouts, *_phones;
+    NSPopUpButton *_periods, *_layouts, *_together, *_phones;
     NSView *_dates;
     MGGrid *_folders;
     NSButton *_also, *_copy;
@@ -247,6 +257,8 @@ static MGPhoneWindow *window;
     _target = nil;
     _plan = nil;
     [_marked removeAllObjects];
+    _only = nil;
+    _single = NO;
     _sorting++;
     _reading++;
     if (!phone) return;
@@ -316,7 +328,9 @@ static MGPhoneWindow *window;
     MGBackground(^{ album = [[MGAlbum alloc] initWithPhotos:photos]; }, ^{
         if (turn != self->_sorting) return;
         self->_album = album;
+        self->_only = nil;   // the numbers of the photos are new ones
         for (MGPhoneFolder *f in album.folders) if (!self->_marked[f.path]) self->_marked[f.path] = @(f.usual);
+        if (self->_single) [self pickFromFolders];
         [self showFolders];
         [self showPeriods];
         [self readFolder];
@@ -343,11 +357,24 @@ static MGPhoneWindow *window;
     _bar.fraction = -1;
     [_bar.widthAnchor constraintEqualToConstant:90].active = YES;
     NSStackView *second = MGRow(@[_bar, _state]);
-    NSStackView *text = MGColumn(@[_name, _phones, second]);
-    text.spacing = 4;
-    text.detachesHiddenViews = second.detachesHiddenViews = YES;
-    NSStackView *head = MGRow(@[_icon, text]);
-    head.spacing = 12;
+    second.detachesHiddenViews = YES;
+    NSStackView *named = MGRow(@[_icon, _name]);
+    named.spacing = 12;
+    _head = named;
+    __weak MGPhoneWindow *me = self;
+    MGButton *other = [MGButton title:L(@"Choose…") run:^{ [me chooseSource]; }];
+    other.toolTip = L(@"A folder with photos, for example on a memory card");
+    _views = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Folders"), L(@"All files")] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(chooseView:)];
+    _views.accessibilityLabel = L(@"View");
+    _views.selectedSegment = _single;
+    [_phones setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_phones setContentCompressionResistancePriority:200 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _from = Headed(L(@"From where"), MGRow(@[_phones, other, _views]));
+    _from.hidden = YES;
+    NSStackView *head = MGColumn(@[_head, _from, second]);
+    head.spacing = 6;
+    head.detachesHiddenViews = YES;
+    [_from.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = YES;
     _page = MGColumn(@[]);
     _page.spacing = 14;
     [_page setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
@@ -371,6 +398,7 @@ static MGPhoneWindow *window;
         [_icon.widthAnchor constraintEqualToConstant:42], [_icon.heightAnchor constraintEqualToConstant:42], [bottom.heightAnchor constraintGreaterThanOrEqualToConstant:30]]];
     self.window.contentView = ground;
     self.window.backgroundColor = theme.dialog ?: NSColor.windowBackgroundColor;
+    [ground.widthAnchor constraintLessThanOrEqualToConstant:1100].active = YES;
     _shown = nil;
 }
 
@@ -380,7 +408,7 @@ static MGPhoneWindow *window;
         [_page addArrangedSubview:v];
         [v.widthAnchor constraintEqualToAnchor:_page.widthAnchor].active = YES;
     }
-    if (![views containsObject:(id)_folders.superview]) {   // what is left over goes below
+    if (!_table.superview) {   // what is left over goes below
         NSView *rest = [NSView new];
         [rest setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
         [_page addArrangedSubview:rest];
@@ -394,6 +422,20 @@ static MGPhoneWindow *window;
     _bottom.alignment = above ? NSLayoutAttributeTrailing : NSLayoutAttributeCenterY;
     _bottom.spacing = above ? 10 : 14;
     _noteAbove.active = above;
+    [self fit];
+}
+
+/// As high as what is in it. The upper edge stays where it is.
+- (void)fit {
+    NSView *ground = self.window.contentView;
+    [ground layoutSubtreeIfNeeded];
+    CGFloat height = MIN(MAX(Least, ceil(ground.fittingSize.height)), Tallest);
+    NSRect r = self.window.frame;
+    CGFloat more = height - ground.frame.size.height;
+    if (fabs(more) < 1) return;
+    r.origin.y -= more;
+    r.size.height += more;
+    [self.window setFrame:[self.window constrainFrameRect:r toScreen:self.window.screen] display:self.window.visible];
 }
 
 /// The last one is the default.
@@ -417,6 +459,7 @@ static MGPhoneWindow *window;
 
 - (void)tick {
     _ticks++;
+    if (!_import && [_phone isKindOfClass:MGPhotoFolder.class] && _phone.state == MGPhoneAway) { _follows = YES; [self usePhone:nil]; }   // a card was taken out
     if (_follows && !_import && (!_phone || _phone.state == MGPhoneAway)) [self usePhone:MGPhones.shared.phones.firstObject];
     [self update];
 }
@@ -438,22 +481,23 @@ static MGPhoneWindow *window;
 - (void)showHead {
     id<MGPhotoSource> phone = _import ? _import.source : _phone;
     NSString *name = _import ? _import.journal.phoneName : phone.name ?: L(@"Waiting for a phone");
+    BOOL choosing = !_import && [_shown hasPrefix:@"choice"];
+    if (_from.hidden == choosing) { _from.hidden = !choosing; _head.hidden = choosing; }
     if (![_name.stringValue isEqualToString:name] || !_icon.image) {
         _name.stringValue = name;
         _icon.image = MGPhoneIcon([(id)phone respondsToSelector:@selector(isCamera)] && ((MGPhone *)phone).isCamera, 42);
     }
-    NSArray<MGPhone *> *phones = MGPhones.shared.phones;
-    BOOL several = !_import && phones.count > 1;
-    if (several && ![[_phones.itemArray valueForKey:@"representedObject"] isEqualToArray:phones]) {
+    NSArray<id<MGPhotoSource>> *phones = MGPhones.shared.phones;
+    if (_phone && ![phones containsObject:_phone]) phones = [phones arrayByAddingObject:_phone];
+    if (choosing && ![[_phones.itemArray valueForKey:@"representedObject"] isEqualToArray:phones]) {
         [_phones removeAllItems];
-        for (MGPhone *p in phones) {
+        for (id<MGPhotoSource> p in phones) {
             NSMenuItem *item = [_phones.menu addItemWithTitle:p.name action:nil keyEquivalent:@""];   // two may have one name
             item.representedObject = p;
+            item.image = [(id)p isKindOfClass:MGPhotoFolder.class] ? MGSymbol(@"folder", nil) : MGPhoneIcon([(id)p respondsToSelector:@selector(isCamera)] && ((MGPhone *)p).isCamera, 18);
         }
     }
-    if (several) [_phones selectItemAtIndex:[_phones indexOfItemWithRepresentedObject:_phone]];
-    if (_phones.hidden == several) _phones.hidden = !several;
-    if (_name.hidden != several) _name.hidden = several;
+    if (choosing) [_phones selectItemAtIndex:[_phones indexOfItemWithRepresentedObject:_phone]];
     BOOL listing = !_import && (_phone.state == MGPhoneListing || (_phone.state == MGPhoneReady && !_album));
     NSString *text = @"";
     if (_import) text = [@"→ " stringByAppendingString:PlaceText(_import.journal.target)];
@@ -466,6 +510,23 @@ static MGPhoneWindow *window;
     if (![_state.stringValue isEqualToString:text]) _state.stringValue = text;
     if (_state.superview.hidden == (text.length > 0)) _state.superview.hidden = !text.length;
     if (_bar.hidden == listing) _bar.hidden = !listing;
+}
+
+/// Photos that are on a disk already, for example those of a memory card.
+- (void)chooseSource {
+    NSOpenPanel *panel = [NSOpenPanel openPanel];
+    panel.canChooseDirectories = YES;
+    panel.canChooseFiles = NO;
+    panel.prompt = L(@"Select");
+    __weak MGPhoneWindow *me = self;
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse answer) {
+        MGPhoneWindow *w = me;
+        if (answer != NSModalResponseOK || !w) return;
+        w->_follows = NO;
+        w->_shown = nil;
+        [w usePhone:[MGPhotoFolder at:panel.URL.path]];
+        [w update];
+    }];
 }
 
 - (void)choosePhone:(NSPopUpButton *)sender {
@@ -499,19 +560,21 @@ static MGPhoneWindow *window;
               : Step(connected ? 0 : -1, L(@"Allow photos to be transferred"), L(@"iPhone: unlock it and tap “Trust”. Android: unlock it, swipe down from the top of the screen, tap the message about USB and choose “Transfer photos (PTP)”.")),
         Step(-1, L(@"The program finds photos and videos"), L(@"The window goes on by itself, there is nothing to click."))])];
     if (!apple) [views addObject:Notice(theme.info, @"questionmark.circle.fill", L(@"Is there no message?"), L(@"Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one."), nil)];
-    [self fill:views buttons:@[[self closeButton:L(@"Close")]] note:L(@"Waiting for the phone…")];
+    __weak MGPhoneWindow *me = self;
+    MGButton *folder = [MGButton title:L(@"Choose a folder…") run:^{ [me chooseSource]; }];
+    folder.toolTip = L(@"A folder with photos, for example on a memory card");
+    [self fill:views buttons:@[folder, [self closeButton:L(@"Close")]] note:L(@"Waiting for the phone…")];
 }
 
 #pragma mark Choosing
 
 - (void)showChoice {
-    if ([_shown isEqualToString:@"choice"]) return;
-    _shown = @"choice";
+    if ([_shown hasPrefix:@"choice"]) return;
+    _shown = _single ? @"choice of files" : @"choice";
+    [self showHead];
     __weak MGPhoneWindow *me = self;
-    NSSegmentedControl *kinds = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Photos and videos"), L(@"Photos only"), L(@"Videos only")] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(chooseKind:)];
-    kinds.selectedSegment = _wanted;
-    kinds.accessibilityLabel = L(@"What to copy");
     _periods = [NSPopUpButton new];
+    _periods.accessibilityLabel = L(@"Dates");
     _periods.target = self;
     _periods.action = @selector(choosePeriod:);
     [self showPeriods];
@@ -525,61 +588,132 @@ static MGPhoneWindow *window;
         p.accessibilityLabel = name;
         return p;
     };
-    if (!_to) { _to = time(NULL); _from = _to - 365 * Day; }
-    _dates = MGRow(@[MGSpacer(), MGLabel(L(@"From|date"), MGTheme.quiet), picker(_from, @selector(chooseFrom:), L(@"From|date")), MGLabel(L(@"To|date"), MGTheme.quiet), picker(_to, @selector(chooseTo:), L(@"To|date"))]);
+    if (!_to) { _to = time(NULL); _from_ = _to - 365 * Day; }
+    _dates = MGRow(@[MGSpacer(), MGLabel(L(@"From|date"), MGTheme.quiet), picker(_from_, @selector(chooseFrom:), L(@"From|date")), MGLabel(L(@"To|date"), MGTheme.quiet), picker(_to, @selector(chooseTo:), L(@"To|date"))]);
     _dates.hidden = _period != Between;
-    _folders = [[MGGrid alloc] initWithColumns:@[@"", @"", @"", @""] widths:@[@130, @170, @60, @70] checkable:YES];
-    _folders.table.headerView = nil;
-    _folders.table.accessibilityLabel = L(@"Folders on the phone");
-    _folders.leastHeight = 90;
-    _folders.numbers = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(2, 2)];
-    _folders.checkChanged = ^{ [me foldersChecked]; };
-    NSStackView *what = Headed(L(@"What to copy"), MGRow(@[kinds, MGSpacer(), _periods]));
-    for (NSView *v in @[_dates, _folders]) {
-        [what addArrangedSubview:v];
-        [v.widthAnchor constraintEqualToAnchor:what.widthAnchor].active = YES;
+
+    NSMutableArray<NSView *> *views = [NSMutableArray array];
+    [_table removeFromSuperview];
+    _folders = nil;
+    _table = nil;
+    if (_single) {
+        _table = [[MGPhotoTable alloc] initWithDates:_periods];
+        _table.chosen = _only;
+        _table.changed = ^{ [me count]; };
+        _table.looked = ^(MGPhoto *photo) { [me look:photo]; };
+        [views addObjectsFromArray:@[_dates, _table]];
+    } else {
+        NSSegmentedControl *kinds = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Photos and videos"), L(@"Photos only"), L(@"Videos only")] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(chooseKind:)];
+        kinds.selectedSegment = _wanted;
+        kinds.accessibilityLabel = L(@"What to copy");
+        _folders = [[MGGrid alloc] initWithColumns:@[@"", @"", @"", @""] widths:@[@150, @250, @60, @70] checkable:YES];
+        _folders.table.headerView = nil;
+        _folders.table.accessibilityLabel = L(@"Folders on the phone");
+        _folders.numbers = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(2, 2)];
+        _folders.color = ^NSColor *(NSInteger row, NSUInteger column) { return column == 1 || column == 2 ? MGTheme.quiet : nil; };
+        _folders.checkChanged = ^{ [me foldersChecked]; };
+        [_folders setContentHuggingPriority:600 forOrientation:NSLayoutConstraintOrientationVertical];
+        NSStackView *what = Headed(L(@"What to copy"), MGRow(@[kinds, MGSpacer(), _periods]));
+        for (NSView *v in @[_dates, _folders]) {
+            [what addArrangedSubview:v];
+            [v.widthAnchor constraintEqualToAnchor:what.widthAnchor].active = YES;
+        }
+        what.spacing = 8;
+        what.detachesHiddenViews = YES;
+        [views addObject:what];
     }
-    what.spacing = 8;
-    what.detachesHiddenViews = YES;
-    [what setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
 
     NSTextField *place = [MGPathLabel path:_folder prefix:nil];
-    place.alignment = NSTextAlignmentRight;
     place.identifier = @"folder";
     _free = MGLabel(@"", MGTheme.quiet);
     [_free setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    MGButton *choose = [MGButton title:L(@"Choose…") run:^{ [me chooseFolder]; }];
-    NSView *row = MGRow(@[place, _free, choose]);
-    // The path has no width of its own. Without these it is anybody's guess, and sometimes the button ended outside the window.
+    [_free setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    // The path has no width of its own. Without this it is anybody's guess, and sometimes the text ended outside the field.
     NSLayoutConstraint *wide = [place.widthAnchor constraintEqualToConstant:1000];
     wide.priority = 50;
-    [NSLayoutConstraint activateConstraints:@[wide, [row.widthAnchor constraintGreaterThanOrEqualToConstant:360],
-        [place.leadingAnchor constraintEqualToAnchor:row.leadingAnchor], [choose.trailingAnchor constraintEqualToAnchor:row.trailingAnchor]]];
+    wide.active = YES;
+    NSStackView *inside = MGRow(@[Sign(@"externaldrive", MGTheme.current.accent, 13), place, _free]);
+    NSView *field = Plate(inside, MGFade(NSColor.labelColor, 0.04), NSColor.separatorColor, 6);
+    MGButton *choose = [MGButton title:L(@"Choose…") run:^{ [me chooseFolder]; }];
+    [choose setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [choose setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [views addObject:Headed(L(@"Where to"), MGRow(@[field, choose]))];
+
     _layouts = [NSPopUpButton new];
     NSArray *titles = @[[L(@"Year and month") stringByAppendingString:@" (2026 › 2026-07)"], [L(@"Month") stringByAppendingString:@" (2026-07)"], L(@"Year"), L(@"As on the phone"), L(@"No folders")];
     for (NSUInteger i = 0; i < titles.count; i++) { [_layouts addItemWithTitle:titles[i]]; _layouts.lastItem.tag = i; }
     [_layouts selectItemWithTag:_layout];
     _layouts.target = self;
     _layouts.action = @selector(chooseLayout:);
-    NSSwitch *apart = MGToggle(L(@"Photos and videos separately"), _apart);
-    apart.target = self;
-    apart.action = @selector(chooseApart:);
-    NSView *where = MGCard(L(@"Where to"), @[@[L(@"Folder"), row], @[L(@"Folder layout"), _layouts], @[L(@"Photos and videos separately"), apart]]);
+    _layouts.accessibilityLabel = L(@"Folder layout");
+    _together = [NSPopUpButton new];
+    [_together addItemsWithTitles:@[L(@"Photos and videos together"), L(@"Photos and videos separately")]];
+    [_together selectItemAtIndex:_apart];
+    _together.target = self;
+    _together.action = @selector(chooseApart:);
+    _together.accessibilityLabel = L(@"Photos and videos");
+    NSStackView *order = MGRow(@[_layouts, _together]);
+    order.distribution = NSStackViewDistributionFillEqually;
+    if (!_single) [views addObject:Headed(L(@"Folder layout"), order)];   // the table needs the room; the order stays as it was chosen
     _also = MGCheckbox(@"", _alsoHere);
     _also.target = self;
     _also.action = @selector(chooseAlso:);
     _result = MGColumn(@[]);
     _result.spacing = 10;
     [_result.heightAnchor constraintGreaterThanOrEqualToConstant:56].active = YES;   // so that nothing jumps when the numbers come
+    [views addObjectsFromArray:@[_also, _result]];
     _copy = [MGButton title:L(@"Copy and verify") run:^{ MGPhoneWindow *w = me; [w copyFiles:w->_plan.chosen]; }];
-    [self fill:@[what, where, _also, _result] buttons:@[[self closeButton:L(@"Close")], _copy] note:L(@"Nothing disappears from the phone without your separate consent.")];
+    [self fill:views buttons:@[[self closeButton:L(@"Close")], _copy] note:L(@"Nothing disappears from the phone without your separate consent.")];
     _page.detachesHiddenViews = YES;
     [self showFolders];
     [self showPlan];
+    [self fit];
+}
+
+/// One choice in two views: the table begins with what the folders, kinds and dates have chosen.
+- (void)pickFromFolders {
+    _only = [NSMutableIndexSet indexSet];
+    BOOL also = _alsoHere;
+    _single = NO;
+    MGWish *w = self.wish;
+    _single = YES;
+    for (uint32_t n = 0; n < (_album ? _album->unitCount : 0); n++) {
+        MGUnit u = _album->units[n];
+        if (!(w.kinds == MGWantPhotos ? u.hasPhoto : w.kinds == MGWantFilms ? u.hasFilm : u.hasPhoto || u.hasFilm)) continue;
+        if ((w.from != LONG_MIN || w.to != LONG_MAX) && (!u.date || u.date < w.from || u.date >= w.to)) continue;
+        BOOL in = NO;
+        for (uint32_t k = 0; k < u.count && !in; k++) in = [w.folders containsIndex:_album->folderOf[_album->members[u.first + k]]];
+        if (in) for (uint32_t k = 0; k < u.count; k++) [_only addIndex:_album->members[u.first + k]];
+    }
+    _alsoHere = also;
+    _table.chosen = _only;
+}
+
+- (void)chooseView:(NSSegmentedControl *)c {
+    if (_single == c.selectedSegment) return;
+    _single = c.selectedSegment;
+    if (_single && !_only) [self pickFromFolders];
+    _shown = nil;
+    [self showChoice];
+    [self count];
+}
+
+/// Shows one photo, which has to come from the phone first.
+- (void)look:(MGPhoto *)photo {
+    if ([_phone isKindOfClass:MGPhotoFolder.class]) {
+        NSString *path = [((MGPhotoFolder *)_phone).path stringByAppendingPathComponent:photo->path];
+        if ([MGPlayer canPlay:path]) [MGPlayer open:path]; else [MGPhoneWork.shared.app preview:[MGItem itemAtPath:path]];
+        return;
+    }
+    id<MGSpace> space = [MGSpaces of:[MGPhoneSpace keyOf:_phone.identity]];
+    NSString *folder = [space.key stringByAppendingPathComponent:photo->path.stringByDeletingLastPathComponent];
+    __block MGItem *found;
+    MGBackground(^{ for (MGItem *it in [space list:folder flat:NO cancelled:nil error:nil]) if ([it->name isEqualToString:photo->path.lastPathComponent]) found = it; },
+                 ^{ if (found) [MGPhoneWork.shared.app look:found]; else NSBeep(); });
 }
 
 - (void)showFolders {
-    if (![_shown isEqualToString:@"choice"]) return;
+    if (!_folders) return;
     NSArray<MGPhoneFolder *> *all = _album.folders;
     // The name of the storage says something only when there are several.
     NSMutableSet *storages = [NSMutableSet set];
@@ -594,10 +728,14 @@ static MGPhoneWindow *window;
         [rows addObject:@[f.title, [path isEqualToString:f.title] ? @"" : path, MGFormatCount(f.count), MGFormatBytes(f.size)]];
     }
     _folders.rows = rows;
+    CGFloat row = _folders.table.rowHeight + _folders.table.intercellSpacing.height;
+    _folders.leastHeight = row * MIN(MAX(rows.count, 3u), MostFolders) + 2;
+    [self fit];
 }
 
 - (void)foldersChecked {
     for (NSUInteger i = 0; i < _album.folders.count; i++) _marked[_album.folders[i].path] = @([_folders.checked containsIndex:i]);
+    _only = nil;
     [self count];
 }
 
@@ -639,12 +777,12 @@ static time_t DayBegins(time_t date, int more) {
     return mktime(&t);
 }
 
-- (void)chooseKind:(NSSegmentedControl *)c { _wanted = c.selectedSegment; [self count]; }
-- (void)choosePeriod:(NSPopUpButton *)p { _period = p.selectedTag; _dates.hidden = _period != Between; [self count]; }
-- (void)chooseFrom:(NSDatePicker *)p { _from = p.dateValue.timeIntervalSince1970; [self count]; }
+- (void)chooseKind:(NSSegmentedControl *)c { _wanted = c.selectedSegment; _only = nil; [self count]; }
+- (void)choosePeriod:(NSPopUpButton *)p { _period = p.selectedTag; if (!_single) _only = nil; _dates.hidden = _period != Between; [self count]; [self fit]; }
+- (void)chooseFrom:(NSDatePicker *)p { _from_ = p.dateValue.timeIntervalSince1970; [self count]; }
 - (void)chooseTo:(NSDatePicker *)p { _to = p.dateValue.timeIntervalSince1970; [self count]; }
 - (void)chooseLayout:(NSPopUpButton *)p { _layout = p.selectedTag; }
-- (void)chooseApart:(NSSwitch *)s { _apart = s.state == NSControlStateValueOn; }
+- (void)chooseApart:(NSPopUpButton *)p { _apart = p.indexOfSelectedItem; }
 - (void)chooseAlso:(NSButton *)b { _alsoHere = b.state == NSControlStateValueOn; [self count]; }
 
 - (void)chooseFolder {
@@ -681,7 +819,7 @@ static time_t DayBegins(time_t date, int more) {
         case LastDays: w.from = now - 30 * Day; break;
         case ThisYear: w.from = [self yearBegins:t.tm_year + 1900]; break;
         case OldDates: t.tm_year--; w.to = mktime(&t); break;
-        case Between: w.from = DayBegins(_from, 0); w.to = DayBegins(_to, 1); break;
+        case Between: w.from = DayBegins(_from_, 0); w.to = DayBegins(_to, 1); break;
         default: w.from = [self yearBegins:(int)_period]; w.to = [self yearBegins:(int)_period + 1];
     }
     NSMutableIndexSet *folders = [NSMutableIndexSet indexSet];
@@ -692,12 +830,15 @@ static time_t DayBegins(time_t date, int more) {
 
 /// From lists in memory, so the answer is there with the click.
 - (void)count {
-    _plan = _album && _target ? [MGPlan planFor:self.wish album:_album target:_target] : nil;
+    MGWish *wish = self.wish;
+    if (_table) [_table show:_album target:_target from:wish.from to:wish.to];
+    if (_single) { wish.only = _only ?: [NSIndexSet indexSet]; wish.kinds = MGWantAll; wish.from = LONG_MIN; wish.to = LONG_MAX; }
+    _plan = _album && _target ? [MGPlan planFor:wish album:_album target:_target] : nil;
     [self showPlan];
 }
 
 - (void)showPlan {
-    if (![_shown isEqualToString:@"choice"]) return;
+    if (![_shown hasPrefix:@"choice"]) return;
     for (NSView *v in _result.arrangedSubviews.copy) [v removeFromSuperview];
     _copy.enabled = NO;
     _free.stringValue = _target ? [NSString stringWithFormat:L(@"Free %@"), MGFormatSpace(_target.room.free, 0)] : @"";
@@ -706,6 +847,10 @@ static time_t DayBegins(time_t date, int more) {
     if (!plan) return;
     _also.title = [NSString stringWithFormat:L(@"Copy also what another disk already has (%@)"), Files(plan->elsewhere)];
     MGTheme *theme = MGTheme.current;
+    if ([_phone isKindOfClass:MGPhotoFolder.class] && [[_folder stringByAppendingString:@"/"] hasPrefix:[((MGPhotoFolder *)_phone).path stringByAppendingString:@"/"]]) {
+        [self addResult:Notice(theme.warn, @"exclamationmark.triangle.fill", L(@"The copies cannot go into the folder that they come from."), nil, nil)];
+        return;
+    }
     NSString *note = L(@"Nothing disappears from the phone without your separate consent.");
     if (plan->missing > 0) {
         NSString *text = [NSString stringWithFormat:L(@"The chosen files need %@. There is %@ free, and %@ has to stay free."), MGFormatBytes(plan->copied.bytes), MGFormatBytes(_target.room.free), MGFormatBytes(_target.room.reserve)];
@@ -719,7 +864,7 @@ static time_t DayBegins(time_t date, int more) {
             [more addObject:[NSString stringWithFormat:@"%@ %@, %@. %@ %@, %@.", L(@"Photos:"), MGFormatCount(plan->photos.files), MGFormatBytes(plan->photos.bytes), L(@"Videos:"), MGFormatCount(plan->films.files), MGFormatBytes(plan->films.bytes)]];
         if (plan->there.files) [more addObject:[NSString stringWithFormat:L(@"Already in this folder: %@."), Files(plan->there)]];
         if (plan->copied.files) [more addObject:[NSString stringWithFormat:L(@"%@ stays free on the disk."), MGFormatSpace(plan->left, 0)]];
-        if (!plan.chosen.count && !plan->elsewhere.files) [more addObject:_photos.count ? L(@"Choose at least one folder.") : L(@"There are no photos on this phone.")];
+        if (!plan.chosen.count && !plan->elsewhere.files) [more addObject:_photos.count ? _single ? L(@"Choose at least one file.") : L(@"Choose at least one folder.") : L(@"There are no photos on this phone.")];
         if (_phone.usesCloud) [more addObject:L(@"iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable.")];
         [self addResult:Notice(theme.info, @"square.and.arrow.down.on.square", [NSString stringWithFormat:L(@"To copy: %@"), Files(plan->copied)], [more componentsJoinedByString:@" "], nil)];
         if (plan.tooLarge.count) {
@@ -730,6 +875,7 @@ static time_t DayBegins(time_t date, int more) {
         _copy.enabled = plan.chosen.count > 0;
     }
     _note.stringValue = note;
+    if (_result.fittingSize.height > NSHeight(_result.frame) + 1) [self fit];
 }
 
 - (void)addResult:(NSView *)v {
@@ -759,7 +905,7 @@ static time_t DayBegins(time_t date, int more) {
         NSString *until = [MGFormatDate(plan->partEnds) substringToIndex:10];
         add(L(@"Copy some now, the rest later"), [NSString stringWithFormat:L(@"The oldest files now, until %@ (%@). You finish the rest on another disk."), until, Files(plan->part)], L(@"Copy a part"), ^{ [me copyFiles:plan.partChosen]; });
     }
-    if (_wanted == MGWantAll) {
+    if (_wanted == MGWantAll && !_single) {
         MGWish *wish = self.wish;
         wish.kinds = MGWantPhotos;
         MGPlan *photos = [MGPlan planFor:wish album:_album target:_target];

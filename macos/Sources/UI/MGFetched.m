@@ -39,7 +39,7 @@ static const int64_t Room = 500 << 20;
     _waiting = [NSMutableDictionary dictionary];
     _order = [NSMutableArray array];
     // One folder for each running program. What a crash has left goes now.
-    NSString *top = [NSTemporaryDirectory() stringByAppendingPathComponent:@"MarGibFiles-phone"];
+    NSString *top = [NSTemporaryDirectory() stringByAppendingPathComponent:@"MarGibFiles-fetched"];
     _folder = [top stringByAppendingPathComponent:@(getpid()).stringValue];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:top error:nil])
@@ -104,6 +104,18 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
     NSUInteger ticket = ++_picture;
     __block NSData *data = nil;
     MGBackground(^{ data = [space pictureOf:item cancelled:^BOOL{ return self->_picture != ticket; }]; }, ^{ then(data ? [[NSImage alloc] initWithData:data] : nil); });
+}
+
+- (NSString *)newFolder {
+    NSString *path = [_folder stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+    return path;
+}
+
+- (BOOL)stop {
+    BOOL any = NO;
+    for (MGWaiting *w in _waiting.allValues) if (w->asked && !w->givenUp) any = w->givenUp = YES;
+    return any;
 }
 
 - (void)forget {
