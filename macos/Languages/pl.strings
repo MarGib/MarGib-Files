@@ -915,7 +915,6 @@
 "%@ was not saved on the server." = "%@ nie został zapisany na serwerze.";
 "A server has no Trash." = "Serwer nie ma Kosza.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Serwer nie ma Kosza: tego, co zostanie tam zastąpione, nie da się odzyskać.";
-"Changes that have not reached the server" = "Zmiany, które nie dotarły na serwer";
 "Connect Again" = "Połącz ponownie";
 "Connection" = "Połączenie";
 "Delete checked…" = "Usuń zaznaczone…";
@@ -987,3 +986,8 @@
 "The certificate of %@ is not the one you accepted before." = "Certyfikat serwera %@ jest inny niż ten, który wcześniej zaakceptowano.";
 "Trust this certificate" = "Zaufaj temu certyfikatowi";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Inny komputer może udawać ten serwer. Kontynuuj tylko wtedy, gdy odcisk jest taki sam jak ten od właściciela serwera.";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "„%@” ma na tym Macu zmiany, które nie dotarły na serwer %@.";
+"Discard Changes…" = "Odrzuć zmiany…";
+"Discard Changes" = "Odrzuć zmiany";
+"Discard Changes?" = "Odrzucić zmiany?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Twoje zmiany w pliku „%@” zostaną usunięte z tego Maca. Plik na serwerze zostaje taki, jaki jest.";

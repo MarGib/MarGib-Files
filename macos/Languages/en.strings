@@ -915,7 +915,6 @@
 "%@ was not saved on the server." = "%@ was not saved on the server.";
 "A server has no Trash." = "A server has no Trash.";
 "A server has no Trash: what is replaced there cannot be brought back." = "A server has no Trash: what is replaced there cannot be brought back.";
-"Changes that have not reached the server" = "Changes that have not reached the server";
 "Connect Again" = "Connect Again";
 "Connection" = "Connection";
 "Delete checked…" = "Delete checked…";
@@ -987,3 +986,8 @@
 "The certificate of %@ is not the one you accepted before." = "The certificate of %@ is not the one you accepted before.";
 "Trust this certificate" = "Trust this certificate";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server.";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "“%@” was changed on this Mac, and the changes have not reached the server %@.";
+"Discard Changes…" = "Discard Changes…";
+"Discard Changes" = "Discard Changes";
+"Discard Changes?" = "Discard Changes?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is.";
