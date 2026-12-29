@@ -244,7 +244,10 @@ internal sealed partial class SharePanel
         if (_photos > 0)
         {
             var clean = new CheckBox { Content = T("Remove place and camera data"), IsChecked = true };
-            clean.Click += (_, _) => { _isClean = clean.IsChecked == true; Prepare(); };
+            // A screen reader changes it without a click
+            RoutedEventHandler change = (_, _) => { _isClean = clean.IsChecked == true; Prepare(); };
+            clean.Checked += change;
+            clean.Unchecked += change;
             _whereLine.Margin = new Thickness(26, 2, 0, 0);
             part.Children.Add(clean);
             part.Children.Add(_whereLine);
@@ -278,16 +281,20 @@ internal sealed partial class SharePanel
         all.Children.Add(part);
     }
 
+    private string NameOfSize(bool isSmall) => isSmall ? T("To send") : $"{T("Original|size")}, {FileEntryItem.FormatBytes(_size)}";
+
     private ToggleButton SizeButton(bool isSmall)
     {
-        var button = new ToggleButton { Style = (Style)_window.FindResource("SignToggle"), IsChecked = _isSmall == isSmall, Height = 30 };
-        button.Click += (_, _) =>
+        var button = new ToggleButton { Style = (Style)_window.FindResource("SignToggle"), IsChecked = _isSmall == isSmall, Height = 30, Content = NameOfSize(isSmall) };
+        button.Checked += (_, _) =>
         {
-            (_sizes[0].IsChecked, _sizes[1].IsChecked) = (isSmall, !isSmall);
             if (_isSmall == isSmall) return;
             _isSmall = ShareOptions.IsSmall = isSmall;
+            _sizes[isSmall ? 1 : 0].IsChecked = false;
             Prepare();
         };
+        // One of them is always on
+        button.Unchecked += (_, _) => { if (_isSmall == isSmall) button.IsChecked = true; };
         return button;
     }
 
@@ -296,6 +303,8 @@ internal sealed partial class SharePanel
     private void Prepare()
     {
         _work?.Stop();
+        // The size that was not known in the end
+        if (_work is { IsDone: false } old && _sizes[1] != null) _sizes[old.IsSmall ? 0 : 1].Content = NameOfSize(old.IsSmall);
         if (_photos == 0) LookAtFilms();
         if (_isPacked) return;
         _work = new ShareWork(_paths, _isSmall, _isClean, ShowSizes);
@@ -308,8 +317,6 @@ internal sealed partial class SharePanel
         var (size, places) = work.Sum();
         string exact = work.IsDone ? FileEntryItem.FormatBytes(size) : T("counting…");
         _sizes[work.IsSmall ? 0 : 1].Content = $"{T(work.IsSmall ? "To send" : "Original|size")}, {exact}";
-        if (work.IsSmall) _sizes[1].Content = $"{T("Original|size")}, {FileEntryItem.FormatBytes(_size)}";
-        else if (_sizes[0].Content == null) _sizes[0].Content = T("To send");
         if (places > 0) SayWhere(_photos == 1 ? T("This photo records where it was taken") : T("The place is recorded in {0} of {1} photos", places, _photos));
     }
 

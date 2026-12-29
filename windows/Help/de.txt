@@ -17,6 +17,7 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
 ^toggleSidebar: | Blendet die Orte links ein oder aus.
 ^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
+^foldPanel: | Klappt den anderen Bereich zu einem schmalen Streifen ein, damit der aktive mehr Platz hat. Ein Klick auf den Streifen öffnet ihn wieder.
 ^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
 ^switchToolbar: | Blendet die Tasten oben ein oder aus.
 ^customizeToolbar: | Wählt die Schaltflächen und ihre Reihenfolge. Auch ein Rechtsklick auf die Leiste öffnet das Fenster.
@@ -124,7 +125,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
 - `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
-- `Ctrl+C` kopiert das Bild selbst in voller Größe, zum Beispiel in eine Nachricht. [Copy Image] im Menü eines Bereichs macht dasselbe.
+- `Ctrl+C` kopiert das gezeigte Foto als Datei. Die rechte Maustaste bietet auch [Copy Image].
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -144,6 +145,29 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - Halt den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI und WMV, soweit dieses Windows einen Decoder dafür hat. Fehlt er, sagt der Player das und öffnet den Film mit einem Klick in einem anderen Programm.
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Untertitel in MKV- und MP4-Filmen und weitere Tonspuren stehen im Menü unter `C`.
+
+# sorting Fotos, Videos und Musik ordnen
+Öffne die erste Datei mit {quickLook:} und geh den ganzen Ordner in einem Fenster durch: ansehen, benennen, wegwerfen. Sind mehrere Dateien markiert, siehst du nur diese.
+| `N` `B` | Nächste und vorherige Datei
+| `F2` `Enter` | Ändert den Namen. [Save and Next] oder `Tab` geht zur nächsten Datei. Ein vorher vergebener Name wird mit der nächsten Nummer vorgeschlagen.
+| `Del` | Legt die Datei in den Papierkorb und zeigt die nächste
+| `F5` `F6` | Kopiert oder verschiebt die Datei in den Ordner des anderen Bereichs
+| `Ctrl+Z` | Nimmt den letzten Schritt zurück
+| `L` | Zeigt und verbirgt die Dateiliste
+| `Ctrl+I` | Zeigt die Details: Datum, Kamera, Objektiv, Länge, Ort
+| `+` `-` `0` | Größer, kleiner, das ganze Bild
+
+# share Fotos und Dateien teilen
+^share: | Bereitet eine Kopie vor und öffnet das gewählte Ziel. Senden musst du selbst: Die App verschickt und veröffentlicht nie etwas.
+- Die Kopie eines Fotos enthält weder Ort noch Kameradaten und ist zum Senden verkleinert. Beides kannst du im kleinen Fenster ändern. Deine eigene Datei bleibt, wie sie ist.
+- HEIC, RAW und TIFF werden zu JPEG, damit alle sie öffnen können.
+- **Messenger und Seiten:** Die Kopie liegt schon in der Zwischenablage, drück also auf der Seite `Ctrl+V`. Klappt das nicht, zieh das Bild aus dem kleinen Fenster auf die Seite.
+- **E-Mail:** Ein Mailprogramm wie Outlook oder Thunderbird bekommt die Datei als Anhang. Bei Gmail und Outlook.com öffnet sich die Seite, und du fügst die Datei ein.
+- **Bluetooth** öffnet den Assistenten von Windows, und der Pfad der Datei ist schon kopiert. **Windows** öffnet das Freigabefenster des Systems.
+- [More Places…] ändert die Reihenfolge, nimmt eigene Seiten und Programme auf und legt fest, womit du E-Mails schreibst.
+- In Videos bleibt der Ort erhalten, und Fotos in einem geteilten Ordner behalten alle Daten.
+- Ein iPhone nimmt vom Computer keine Dateien über Bluetooth an. Nimm das Kabel, E-Mail oder einen Messenger.
+- Die Kopien werden nach einem Tag gelöscht.
 
 # editor Texteditor
 ^edit: | Öffnet eine Textdatei zum Ändern. {space} und {view:} zeigen sie nur, mit denselben Zeilennummern und Farben; dort beginnt `F4` oder [Edit] die Bearbeitung an derselben Stelle.

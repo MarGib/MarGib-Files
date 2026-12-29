@@ -17,6 +17,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 The next start opens the same tabs, folders and files, even after a power cut.
 ^toggleSidebar: | Shows or hides the places on the left.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
+^foldPanel: | Folds the other panel to a narrow strip, so the active one has more room. A click on the strip opens it again.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
 ^customizeToolbar: | Chooses the buttons and their order. A right click on the buttons opens it too.
@@ -124,7 +125,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
 - `N` and `B` turn to the next and the previous file in the same window. `Ctrl+→` `Ctrl+←` do so as well, and with pictures the arrows alone.
-- `Ctrl+C` copies the picture itself in full size, for example into a message. [Copy Image] in the menu of a panel does the same.
+- `Ctrl+C` copies the photo you are looking at, as a file. The right mouse button also offers [Copy Image].
 
 # player Player
 {space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
@@ -144,6 +145,29 @@ One window shows all files that exist on both sides, with date and size, and say
 - Hold the pointer over the time bar to see the picture at that moment.
 - **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI and WMV, as far as this Windows has a decoder for them. When it has none, the player says so and opens the video in another program with one click.
 - **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Those inside MKV and MP4 videos, and the other voices of a video, are in the menu under `C`.
+
+# sorting Sorting photos, videos and music
+Open the first file with {quickLook:} and go through the whole folder in one window: look, give names, throw away. With several files marked, only those are shown.
+| `N` `B` | Next and previous file
+| `F2` `Enter` | Changes the name. [Save and Next] or `Tab` goes on to the next file. A name given before is offered with the next number.
+| `Del` | Moves the file to the Recycle Bin and shows the next one
+| `F5` `F6` | Copies or moves the file to the folder of the other panel
+| `Ctrl+Z` | Takes back the last step
+| `L` | Shows and hides the list of files
+| `Ctrl+I` | Shows the details: date, camera, lens, length, place
+| `+` `-` `0` | Larger, smaller, the whole picture
+
+# share Sharing photos and files
+^share: | Prepares a copy and opens the place that you choose. You send it yourself: the app never sends or publishes anything.
+- The copy of a photo has no place and no data of the camera, and it is made smaller for sending. You can change both in the small window. Your own file stays as it is.
+- HEIC, RAW and TIFF become JPEG, so that everyone can open them.
+- **Messengers and pages:** the copy is already on the clipboard, so press `Ctrl+V` on the page. If that does not work, drag the picture from the small window to the page.
+- **E-mail:** a mail program such as Outlook or Thunderbird gets the file as an attachment. For Gmail and Outlook.com the page opens and you paste the file.
+- **Bluetooth** opens the wizard of Windows, and the path of the file is already copied. **Windows** opens the sharing window of the system.
+- [More Places…] changes the order, adds your own pages and programs, and sets what you use for e-mail.
+- The place stays in videos, and photos inside a shared folder keep all their data.
+- An iPhone takes no files over Bluetooth from a computer. Use the cable, e-mail or a messenger.
+- The copies are deleted after a day.
 
 # editor Text editor
 ^edit: | Opens a text file to change it. {space} and {view:} only show it, with the same line numbers and colors; there `F4` or [Edit] begins editing in the same place.

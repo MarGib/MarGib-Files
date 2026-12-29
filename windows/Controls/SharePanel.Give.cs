@@ -118,10 +118,10 @@ internal sealed partial class SharePanel
         // First the clipboard, then the page: whoever is quick finds the copy already there
         string said = way.Kind == WayKind.Bluetooth ? CopyService.Paths(ready.Files) : CopyService.Files(ready.Files);
         if (said != CopyService.Done) { card.Close(); Say(said); return; }
-        bool isClean = _photos > 0 && !ready.HasPlace && _isClean && !_isPacked;
+        bool isClean = _photos > 0 && !ready.HasPlace && _isClean;
         bool isOnePhoto = ready.Files.Count == 1 && _photos == 1 && !_isPacked;
         string title = way.Kind == WayKind.Bluetooth ? "Bluetooth" : isOnePhoto ? T("Your photo is ready to paste") : T("Ready to paste: {0}", way.Place?.Title ?? T("E-mail"));
-        card.ShowReady(title, ready.Files, _isPacked ? null : _paths[0], way.Kind == WayKind.Bluetooth, address?.StartsWith("https:", StringComparison.Ordinal) == true, isClean, ready.HasPlace);
+        card.ShowReady(title, ready.Files, _isPacked ? null : _paths.Find(ShareCopy.IsPhoto) ?? _paths[0], way.Kind == WayKind.Bluetooth, address?.StartsWith("https:", StringComparison.Ordinal) == true, isClean, ready.HasPlace);
         if ((address != null ? SystemShare.Open(address) : SystemShare.OpenBluetooth()) is { } failure) Say($"{T("The program could not be opened.")}\n{failure}");
     }
 

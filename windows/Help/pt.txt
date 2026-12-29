@@ -17,6 +17,7 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
 ^toggleSidebar: | Mostra ou oculta os locais à esquerda.
 ^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
+^foldPanel: | Recolhe o outro painel em uma faixa estreita para dar mais espaço ao painel ativo. Um clique na faixa o abre de novo.
 ^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
 ^switchToolbar: | Mostra ou oculta os botões no alto.
 ^customizeToolbar: | Escolhe os botões e a ordem deles. Um clique direito na barra também abre.
@@ -124,7 +125,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
 - `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
-- `Ctrl+C` copia a própria imagem em tamanho real, por exemplo para uma mensagem. [Copy Image] no menu de um painel faz o mesmo.
+- `Ctrl+C` copia a foto exibida como arquivo. Com o botão direito há também [Copy Image].
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -144,6 +145,29 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 - Mantenha o ponteiro sobre a barra de tempo para ver a imagem daquele momento.
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, desde que este Windows tenha um decodificador. Se não tiver, o reprodutor avisa e abre o vídeo em outro programa com um clique.
 - **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. As que estão dentro de filmes MKV e MP4 e as outras faixas de som ficam no menu da tecla `C`.
+
+# sorting Organizar fotos, vídeos e música
+Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só janela: veja, dê nomes, descarte. Com vários arquivos marcados, só eles aparecem.
+| `N` `B` | Próximo arquivo e anterior
+| `F2` `Enter` | Muda o nome. [Save and Next] ou `Tab` passa ao próximo arquivo. Um nome já usado é sugerido com o número seguinte.
+| `Del` | Move o arquivo para a Lixeira e mostra o próximo
+| `F5` `F6` | Copia ou move o arquivo para a pasta do outro painel
+| `Ctrl+Z` | Desfaz o último passo
+| `L` | Mostra e oculta a lista de arquivos
+| `Ctrl+I` | Mostra os detalhes: data, câmera, lente, duração, local
+| `+` `-` `0` | Maior, menor, imagem inteira
+
+# share Compartilhar fotos e arquivos
+^share: | Prepara uma cópia e abre o destino que você escolher. Quem envia é você: o aplicativo nunca envia nem publica nada.
+- A cópia de uma foto não tem local nem dados da câmera e é reduzida para o envio. Você pode mudar as duas coisas na janela pequena. Seu arquivo fica como está.
+- HEIC, RAW e TIFF viram JPEG, para que todos possam abrir.
+- **Mensageiros e páginas:** a cópia já está na área de transferência, então pressione `Ctrl+V` na página. Se não funcionar, arraste a imagem da janela pequena para a página.
+- **E-mail:** um programa de e-mail como o Outlook ou o Thunderbird recebe o arquivo como anexo. Para Gmail e Outlook.com, a página se abre e você cola o arquivo.
+- **Bluetooth** abre o assistente do Windows, e o caminho do arquivo já está copiado. **Windows** abre a janela de compartilhamento do sistema.
+- [More Places…] muda a ordem, adiciona suas próprias páginas e programas e define o que você usa para e-mail.
+- Nos vídeos o local permanece, e as fotos em uma pasta compartilhada mantêm todos os dados.
+- Um iPhone não aceita arquivos de um computador por Bluetooth. Use o cabo, o e-mail ou um mensageiro.
+- As cópias são apagadas depois de um dia.
 
 # editor Editor de texto
 ^edit: | Abre um arquivo de texto para alterá-lo. {space} e {view:} só o mostram, com os mesmos números de linha e cores; ali `F4` ou [Edit] começa a edição no mesmo lugar.

@@ -17,6 +17,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras un corte de luz.
 ^toggleSidebar: | Muestra u oculta los lugares de la izquierda.
 ^togglePreview: | Muestra u oculta la columna con la imagen o el texto del archivo actual.
+^foldPanel: | Pliega el otro panel en una franja estrecha para que el activo tenga más espacio. Un clic en la franja lo vuelve a abrir.
 ^toggleKeyBar: | Muestra u oculta la fila de teclas de abajo.
 ^switchToolbar: | Muestra u oculta los botones de arriba.
 ^customizeToolbar: | Elige los botones y su orden. También se abre con un clic derecho en la barra.
@@ -124,7 +125,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
 - `N` y `B` pasan al archivo siguiente y al anterior en la misma ventana. También `Ctrl+→` `Ctrl+←` y, con las imágenes, las flechas solas.
-- `Ctrl+C` copia la propia imagen a tamaño completo, por ejemplo a un mensaje. [Copy Image] en el menú de un panel hace lo mismo.
+- `Ctrl+C` copia la foto que estás viendo como archivo. Con el botón derecho también está [Copy Image].
 
 # player Reproductor
 {space} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
@@ -144,6 +145,29 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - Mantén el puntero sobre la barra de tiempo para ver la imagen de ese momento.
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI y WMV, siempre que este Windows tenga un decodificador. Si no lo tiene, el reproductor lo indica y abre la película en otro programa con un clic.
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Los que están dentro de las películas MKV y MP4, y las demás pistas de sonido, están en el menú de la tecla `C`.
+
+# sorting Ordenar fotos, vídeos y música
+Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ventana: mira, pon nombres, desecha. Si hay varios archivos marcados, solo se muestran esos.
+| `N` `B` | Archivo siguiente y anterior
+| `F2` `Enter` | Cambia el nombre. [Save and Next] o `Tab` pasa al archivo siguiente. Un nombre ya usado se propone con el número siguiente.
+| `Del` | Mueve el archivo a la Papelera y muestra el siguiente
+| `F5` `F6` | Copia o mueve el archivo a la carpeta del otro panel
+| `Ctrl+Z` | Deshace el último paso
+| `L` | Muestra y oculta la lista de archivos
+| `Ctrl+I` | Muestra los detalles: fecha, cámara, objetivo, duración, lugar
+| `+` `-` `0` | Más grande, más pequeña, imagen completa
+
+# share Compartir fotos y archivos
+^share: | Prepara una copia y abre el destino que elijas. El envío lo haces tú: la aplicación nunca envía ni publica nada.
+- La copia de una foto no lleva el lugar ni los datos de la cámara y se reduce para enviarla. Puedes cambiar ambas cosas en la ventana pequeña. Tu archivo se queda como está.
+- HEIC, RAW y TIFF pasan a JPEG para que todos puedan abrirlos.
+- **Mensajería y páginas:** la copia ya está en el portapapeles, así que pulsa `Ctrl+V` en la página. Si no funciona, arrastra la imagen de la ventana pequeña a la página.
+- **Correo:** un programa de correo como Outlook o Thunderbird recibe el archivo como adjunto. Para Gmail y Outlook.com se abre la página y pegas el archivo.
+- **Bluetooth** abre el asistente de Windows, y la ruta del archivo ya está copiada. **Windows** abre la ventana para compartir del sistema.
+- [More Places…] cambia el orden, añade tus propias páginas y programas y define qué usas para el correo.
+- En los vídeos el lugar se conserva, y las fotos de una carpeta compartida mantienen todos sus datos.
+- Un iPhone no acepta archivos de un ordenador por Bluetooth. Usa el cable, el correo o una aplicación de mensajería.
+- Las copias se borran al cabo de un día.
 
 # editor Editor de texto
 ^edit: | Abre un archivo de texto para cambiarlo. {space} y {view:} solo lo muestran, con los mismos números de línea y colores; allí `F4` o [Edit] empieza a editar en el mismo sitio.

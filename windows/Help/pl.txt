@@ -17,6 +17,7 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
 ^toggleSidebar: | Pokazuje lub ukrywa miejsca po lewej.
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
+^foldPanel: | Zwija drugi panel do wąskiego paska, więc aktywny ma więcej miejsca. Kliknięcie paska otwiera go znowu.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
 ^customizeToolbar: | Wybiera przyciski i ich kolejność. Otwiera to też prawy przycisk myszy na pasku.
@@ -124,7 +125,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
 - `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
-- `Ctrl+C` kopiuje sam obraz w pełnym rozmiarze, na przykład do wiadomości. To samo robi [Copy Image] w menu panelu.
+- `Ctrl+C` kopiuje oglądane zdjęcie jako plik. Pod prawym przyciskiem myszy jest też [Copy Image].
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -144,6 +145,29 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI i WMV, o ile ten Windows ma dla nich dekoder. Gdy go brakuje, odtwarzacz mówi o tym i jednym kliknięciem otwiera film w innym programie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Napisy z wnętrza filmów MKV i MP4 oraz inne ścieżki dźwięku są w menu pod `C`.
+
+# sorting Porządkowanie zdjęć, filmów i muzyki
+Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie: oglądaj, nazywaj, wyrzucaj. Gdy zaznaczysz kilka plików, widać tylko je.
+| `N` `B` | Następny i poprzedni plik
+| `F2` `Enter` | Zmienia nazwę. [Save and Next] albo `Tab` przechodzi do następnego pliku. Podana wcześniej nazwa jest proponowana z kolejnym numerem.
+| `Del` | Przenosi plik do Kosza i pokazuje następny
+| `F5` `F6` | Kopiuje lub przenosi plik do folderu drugiego panelu
+| `Ctrl+Z` | Cofa ostatni krok
+| `L` | Pokazuje i ukrywa listę plików
+| `Ctrl+I` | Pokazuje szczegóły: datę, aparat, obiektyw, długość, miejsce
+| `+` `-` `0` | Większe, mniejsze, całe zdjęcie
+
+# share Udostępnianie zdjęć i plików
+^share: | Przygotowuje kopię i otwiera wybrane miejsce. Wysyłasz samodzielnie: aplikacja nigdy niczego nie wysyła ani nie publikuje.
+- Kopia zdjęcia nie ma miejsca ani danych aparatu i jest zmniejszona do wysłania. Jedno i drugie zmienisz w okienku. Twój plik pozostaje bez zmian.
+- HEIC, RAW i TIFF zmieniają się w JPEG, aby każdy mógł je otworzyć.
+- **Komunikatory i strony:** kopia jest już w schowku, więc naciśnij na stronie `Ctrl+V`. Gdy to nie działa, przeciągnij zdjęcie z małego okna na stronę.
+- **E-mail:** program pocztowy, na przykład Outlook lub Thunderbird, dostaje plik jako załącznik. Dla Gmaila i Outlook.com otwiera się strona, a plik wklejasz.
+- **Bluetooth** otwiera kreator Windows, a ścieżka pliku jest już skopiowana. **Windows** otwiera systemowe okno udostępniania.
+- [More Places…] zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę.
+- W filmach miejsce zostaje, a zdjęcia w udostępnionym folderze zachowują wszystkie dane.
+- iPhone nie przyjmuje z komputera plików przez Bluetooth. Użyj kabla, poczty albo komunikatora.
+- Kopie są usuwane po dobie.
 
 # editor Edytor tekstu
 ^edit: | Otwiera plik tekstowy do zmiany. {space} i {view:} tylko go pokazują, z tymi samymi numerami wierszy i kolorami; tam `F4` lub [Edit] włącza edycję w tym samym miejscu.

@@ -121,7 +121,7 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); }
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ShareCopy.Tidy(); }
         };
         StateChanged += (_, _) =>
         {
@@ -150,6 +150,7 @@ public partial class MainWindow : Window
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
             _ = ServerDraft.OfferLeftAsync(this);
+            _ = Task.Delay(10_000).ContinueWith(_ => ShareCopy.Tidy());
 
             Activated += (_, _) => { _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); _ = ReadProjectsAsync(); };
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
