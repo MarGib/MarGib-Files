@@ -1,6 +1,7 @@
 //! Copying and moving with progress, pause and undo. One bad file does not stop the rest.
 
-use crate::disks::{disk_of, is_built_in, is_near, same_disk, space};
+use crate::connection::{self, Contact};
+use crate::disks::{disk_of, is_attached, is_built_in, is_near, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
@@ -16,7 +17,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
-use std::sync::{Condvar, LazyLock, Mutex};
+use std::sync::{Condvar, LazyLock, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
 /// In KB/s, 0 means no limit. Works at once, also for jobs under way.
@@ -65,6 +66,8 @@ pub struct State {
     pub speed: String,
     pub detail: String,
     pub paused: bool,
+    /// A server went away and did not come back, so the job waits for the user
+    pub is_cut_off: bool,
     pub finished: bool,
     pub failed: bool,
 }
@@ -89,7 +92,10 @@ impl Work for Job {
         self.state.lock().unwrap().clone()
     }
     fn pause(&self, pause: bool) {
-        self.state.lock().unwrap().paused = pause;
+        let mut state = self.state.lock().unwrap();
+        state.paused = pause;
+        state.is_cut_off &= pause;
+        drop(state);
         self.changed.notify_all();
     }
     fn cancel(&self) {
@@ -101,6 +107,19 @@ impl Work for Job {
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
 pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
 
+/// Why a server could not be connected again.
+pub struct Refusal {
+    pub why: String,
+    /// It would not help to try again without the user
+    pub is_final: bool,
+}
+
+/// Connects a server again, in the thread of the job.
+pub type Connect = Box<dyn Fn(&Path) -> std::result::Result<(), Refusal> + Send + Sync>;
+
+/// Seconds before each attempt to connect again
+const PAUSES: [u64; 4] = [2, 5, 15, 30];
+
 pub struct Job {
     pub title: String,
     pub moves: bool,
@@ -108,6 +127,9 @@ pub struct Job {
     pub target: PathBuf,
     pub cancel: Cancel,
     ask: Option<Ask>,
+    connect: Option<Connect>,
+    /// Grows as long as something happens
+    beat: AtomicU32,
     state: Mutex<State>,
     changed: Condvar,
 }
@@ -121,7 +143,43 @@ impl Job {
         };
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
-        Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
+        Job {
+            title,
+            moves,
+            sources,
+            target: target.to_path_buf(),
+            cancel: Cancel::default(),
+            ask,
+            connect: None,
+            beat: AtomicU32::new(0),
+            state: Mutex::new(state),
+            changed: Condvar::new(),
+        }
+    }
+
+    /// Without it the job gives up everything on a server that goes away.
+    pub fn connecting(mut self, connect: Connect) -> Self {
+        self.connect = Some(connect);
+        self
+    }
+
+    /// The servers of the job, when it can connect them again.
+    fn servers(&self) -> HashSet<PathBuf> {
+        let paths = self.sources.iter().map(|s| s.from.as_path()).chain([self.target.as_path()]);
+        paths.filter_map(connection::server_with).filter(|_| self.connect.is_some()).collect()
+    }
+
+    /// A server that does not say that it has gone would be waited for forever.
+    fn watch(&self, ended: &mpsc::Receiver<()>) {
+        const SILENCE: Duration = Duration::from_secs(10);
+        let servers = self.servers();
+        let mut last = None;
+        while !servers.is_empty() && matches!(ended.recv_timeout(SILENCE), Err(mpsc::RecvTimeoutError::Timeout)) {
+            let beat = Some(self.beat.load(Relaxed));
+            if beat == std::mem::replace(&mut last, beat) && !self.state().paused {
+                servers.iter().filter(|s| connection::contact(s) == Contact::Silent).for_each(|s| connection::cut(s));
+            }
+        }
     }
 
     fn say(&self, detail: String) {
@@ -132,6 +190,16 @@ impl Job {
 
     /// Does everything and gives back what went wrong. Blocks, so it needs a thread of its own.
     pub fn run(&self) -> Vec<String> {
+        std::thread::scope(|scope| {
+            let (_end, ended) = mpsc::channel();
+            if !self.servers().is_empty() {
+                scope.spawn(move || self.watch(&ended));
+            }
+            self.do_everything()
+        })
+    }
+
+    fn do_everything(&self) -> Vec<String> {
         let mut run = Run {
             job: self,
             tasks: Vec::new(),
@@ -148,6 +216,7 @@ impl Job {
             waited: Duration::ZERO,
             pace: (0, 0, 0.0),
             reported: None,
+            broke_at: -1,
         };
         let turn = Turn::take(self);
         let result = run.everything();
@@ -224,6 +293,50 @@ struct Run<'a> {
     /// The limit of the speed, with the bytes and the seconds when it began
     pace: (u32, i64, f64),
     reported: Option<Instant>,
+    /// How far the job was when a connection failed for the last time
+    broke_at: i64,
+}
+
+/// The copying of one file.
+struct OneFile<'a, 'b> {
+    run: &'a mut Run<'b>,
+    from: &'a Path,
+    to: &'a Path,
+    before: i64,
+}
+
+impl files::Watch for OneFile<'_, '_> {
+    fn progress(&mut self, done: i64) -> Result<()> {
+        self.run.progress(self.from, self.before + done)
+    }
+    fn again(&mut self, why: Error) -> Result<()> {
+        self.run.again(why, &[self.from, self.to])
+    }
+}
+
+/// What the system says when the connection with a server ends in the middle of something.
+fn is_broken(e: &std::io::Error) -> bool {
+    use rustix::io::Errno;
+    matches!(
+        Errno::from_io_error(e),
+        Some(
+            Errno::IO
+                | Errno::NOTCONN
+                | Errno::TIMEDOUT
+                | Errno::NODEV
+                | Errno::STALE
+                | Errno::HOSTUNREACH
+                | Errno::NETUNREACH
+                | Errno::CONNRESET
+                | Errno::CONNREFUSED
+                | Errno::PIPE
+        )
+    )
+}
+
+/// A folder of a server that went away in the middle can look like one with fewer files.
+fn is_whole(folder: &Path) -> Result<()> {
+    if is_attached(folder) { Ok(()) } else { Err(rustix::io::Errno::NOTCONN.into()) }
 }
 
 impl Run<'_> {
@@ -255,7 +368,20 @@ impl Run<'_> {
         for (n, task) in tasks.iter_mut().enumerate() {
             self.go_on()?;
             let before = self.done;
-            match if task.is_folder() { self.do_folder(task) } else { self.do_file(task, choice) } {
+            let mut result = if task.is_folder() { self.do_folder(task) } else { self.do_file(task, choice) };
+            // What fails before a file is copied has changed nothing yet
+            while let Err(why) = result {
+                self.done = before;
+                result = match self.again(why, &[&task.from, &task.to]) {
+                    Ok(()) if task.is_folder() => self.do_folder(task),
+                    Ok(()) => self.do_file(task, choice),
+                    Err(why) => {
+                        result = Err(why);
+                        break;
+                    }
+                };
+            }
+            match result {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
                     self.errors.push(with_path(&task.from, e));
@@ -279,15 +405,10 @@ impl Run<'_> {
     }
 
     fn plan(&mut self, source: &Source) -> Result<()> {
-        let info = match source.from.symlink_metadata() {
-            Ok(info) => info,
-            Err(e) => {
-                self.errors.push(with_path(&source.from, e.into()));
-                return Ok(());
-            }
-        };
-        let link = match links::target(&source.from) {
-            Ok(link) => link,
+        let both = || Ok((source.from.symlink_metadata()?, links::target(&source.from)?));
+        let (info, link) = match self.keep(&source.from, both) {
+            Ok(both) => both,
+            Err(Error::Cancelled) => return Err(Error::Cancelled),
             Err(e) => {
                 self.errors.push(with_path(&source.from, e));
                 return Ok(());
@@ -326,9 +447,13 @@ impl Run<'_> {
         while let Some(at) = folders.pop_front() {
             self.job.cancel.check()?;
             let (from, to) = (self.tasks[at].from.clone(), self.tasks[at].to.clone());
-            let names = open_dir(&from).and_then(|mut dir| links::inside(&from, &mut dir).into_iter().collect::<Result<Vec<_>>>());
-            let names = match names {
+            let names = || {
+                let names = links::inside(&from, &mut open_dir(&from)?).into_iter().collect::<Result<Vec<_>>>()?;
+                is_whole(&from).map(|()| names)
+            };
+            let names = match self.keep(&from, names) {
                 Ok(names) => names,
+                Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
                     self.errors.push(with_path(&from, e));
                     continue;
@@ -337,14 +462,14 @@ impl Run<'_> {
             for (name, kind) in names {
                 let name = OsStr::from_bytes(name.to_bytes());
                 let path = from.join(name);
-                let link = if kind == FileType::Symlink { links::target(&path) } else { Ok(None) };
-                match path.symlink_metadata().map_err(Error::from).and_then(|info| Ok((info, link?))) {
+                match self.keep(&path, || Ok((path.symlink_metadata()?, if kind == FileType::Symlink { links::target(&path)? } else { None }))) {
                     Ok((info, link)) => {
                         if info.is_dir() && link.is_none() {
                             folders.push_back(self.tasks.len());
                         }
                         self.add(path, to.join(name), info, link);
                     }
+                    Err(Error::Cancelled) => return Err(Error::Cancelled),
                     Err(e) => self.errors.push(with_path(&path, e)),
                 }
             }
@@ -409,11 +534,21 @@ impl Run<'_> {
     fn do_folder(&mut self, task: &mut Task) -> Result<()> {
         let (from, to) = (task.from.clone(), task.to.clone());
         if task.whole {
-            files::rename(&from, &to)?;
+            self.rename(&from, &to, false)?;
             store::move_tags(&from, &to);
             self.undo.push(Step::Moved { from, to });
-        } else if !to.is_dir() {
-            files::make_folder(&to)?;
+            return Ok(());
+        }
+        let mut was_asked = false;
+        let made = self.keep(&to, || {
+            // The server may have made it before it went away
+            if to.is_dir() {
+                return Ok(was_asked);
+            }
+            was_asked = true;
+            files::make_folder(&to).map(|()| true)
+        })?;
+        if made {
             task.made = true;
             self.undo.push(Step::CreatedFolder(to));
         }
@@ -496,27 +631,39 @@ impl Run<'_> {
         let cancel = self.job.cancel.clone();
         let before = self.done;
         let moves = self.job.moves;
-        let mut progress = |bytes: i64| self.progress(from, before + bytes);
         if let Some(target) = &task.link {
             if moves && same_disk(from, to) && links::rename(from, to, replace).is_ok() {
                 return Ok(());
             }
             return files::copy_link(from, target, to, Copy { replace, ..Copy::default() }, moves);
         }
+        if moves && !links::may_be_hidden(from) {
+            match self.rename(from, to, replace) {
+                Err(e) if files::is_other_disk(&e) => {}
+                result => return result,
+            }
+            let mut step = OneFile { run: self, from, to, before };
+            return files::move_to_other_disk(from, to, replace, &cancel, &mut step);
+        }
+        let mut step = OneFile { run: self, from, to, before };
         if !moves {
-            return files::copy_file(from, to, Copy { replace, verify: false }, &cancel, &mut progress);
+            return files::copy_file(from, to, Copy { replace, verify: false }, &cancel, &mut step);
         }
         // What is in a hidden link belongs to another folder. Which folders are links comes out when they are deleted
-        if links::may_be_hidden(from) {
-            files::copy_file(from, to, Copy { replace, verify: true }, &cancel, &mut progress)?;
-            self.later.push(from.clone());
-            return Ok(());
-        }
-        let renamed = if replace { std::fs::rename(from, to).map_err(Error::from) } else { files::rename(from, to) };
-        match renamed {
-            Err(e) if files::is_other_disk(&e) => files::move_to_other_disk(from, to, replace, &cancel, &mut progress),
-            result => result,
-        }
+        files::copy_file(from, to, Copy { replace, verify: true }, &cancel, &mut step)?;
+        self.later.push(from.clone());
+        Ok(())
+    }
+
+    /// A new path on the same disk. A server that went away may have done it before.
+    fn rename(&mut self, from: &Path, to: &Path, replace: bool) -> Result<()> {
+        let mut was_asked = false;
+        self.keep(from, || {
+            if std::mem::replace(&mut was_asked, true) && !links::is_there(from)? && links::is_there(to)? {
+                return Ok(());
+            }
+            if replace { Ok(std::fs::rename(from, to)?) } else { files::rename(from, to) }
+        })
     }
 
     /// Folders go first. A server deletes one with files in it only when it is a link, and then what it leads to has to stay.
@@ -533,7 +680,9 @@ impl Run<'_> {
             }
         }
         for from in later.iter().filter(|p| !is_gone(&gone, p)) {
-            if let Err(e) = files::delete(from, &Cancel::default()) {
+            let mut was_asked = false;
+            let deleted = self.keep(from, || if std::mem::replace(&mut was_asked, true) && !links::is_there(from)? { Ok(()) } else { files::delete(from, &Cancel::default()) });
+            if let Err(e) = deleted {
                 self.errors.push(with_path(from, e));
             }
         }
@@ -560,6 +709,90 @@ impl Run<'_> {
         }
     }
 
+    // ── Servers that go away ──
+
+    /// Does something that may be repeated when the server went away meanwhile.
+    fn keep<T>(&mut self, path: &Path, mut work: impl FnMut() -> Result<T>) -> Result<T> {
+        loop {
+            match work() {
+                Err(why) => self.again(why, &[path])?,
+                done => return done,
+            }
+        }
+    }
+
+    /// Ok when it makes sense to try again: the server had gone away and is back.
+    fn again(&mut self, why: Error, paths: &[&Path]) -> Result<()> {
+        let servers: HashSet<PathBuf> = paths.iter().filter_map(|p| connection::server_with(p)).collect();
+        if servers.is_empty() || self.job.connect.is_none() || matches!(why, Error::Cancelled) {
+            return Err(why);
+        }
+        if servers.iter().all(|s| connection::contact(s) == Contact::Here) {
+            // Somebody else may have connected it already. The same place does not fail twice for this reason
+            let is_new = self.done > self.broke_at && matches!(&why, Error::Io(e) if is_broken(e));
+            self.broke_at = self.done;
+            return if is_new { Ok(()) } else { Err(why) };
+        }
+        self.broke_at = self.done;
+        let since = Instant::now();
+        let result = self.connect_again(&servers);
+        self.waited += since.elapsed();
+        result
+    }
+
+    fn connect_again(&self, servers: &HashSet<PathBuf>) -> Result<()> {
+        loop {
+            let mut why = String::new();
+            for seconds in PAUSES {
+                self.job.say(t("The connection was interrupted. Connecting again…").into());
+                self.rest(Some(Duration::from_secs(seconds)))?;
+                match servers.iter().try_for_each(|s| self.connect(s)) {
+                    Ok(()) => return Ok(()),
+                    Err(refusal) => {
+                        why = refusal.why;
+                        if refusal.is_final {
+                            break;
+                        }
+                    }
+                }
+            }
+            self.job.say(why);
+            let mut state = self.job.state.lock().unwrap();
+            (state.paused, state.is_cut_off) = (true, true);
+            drop(state);
+            self.rest(None)?;
+        }
+    }
+
+    fn connect(&self, server: &Path) -> std::result::Result<(), Refusal> {
+        match connection::contact(server) {
+            Contact::Here => return Ok(()),
+            Contact::Silent => connection::cut(server),
+            Contact::Gone => {}
+        }
+        if let Some(connect) = &self.job.connect {
+            connect(server)?;
+        }
+        // Some servers count as attached all the time
+        let silent = || Refusal { why: t("The server does not answer. Check the address, the port and the network.").into(), is_final: false };
+        if connection::contact(server) == Contact::Here { Ok(()) } else { Err(silent()) }
+    }
+
+    /// Waits this long, and always while the job is paused.
+    fn rest(&self, time: Option<Duration>) -> Result<()> {
+        let end = Instant::now() + time.unwrap_or_default();
+        let mut state = self.job.state.lock().unwrap();
+        loop {
+            self.job.cancel.check()?;
+            let left = end.saturating_duration_since(Instant::now());
+            if !state.paused && left.is_zero() {
+                return Ok(());
+            }
+            let left = if state.paused { Duration::from_secs(1) } else { left };
+            state = self.job.changed.wait_timeout(state, left).unwrap().0;
+        }
+    }
+
     // ── Progress ──
 
     fn seconds(&self) -> f64 {
@@ -568,6 +801,7 @@ impl Run<'_> {
 
     /// Waits while the job is paused.
     fn go_on(&mut self) -> Result<()> {
+        self.job.beat.fetch_add(1, Relaxed);
         let mut state = self.job.state.lock().unwrap();
         if state.paused {
             let since = Instant::now();

@@ -72,7 +72,7 @@ fn move_path(from: &Path, to: &Path) -> Result<()> {
         std::fs::create_dir_all(folder)?;
     }
     match files::rename(from, to) {
-        Err(e) if files::is_other_disk(&e) && !from.is_dir() => files::move_to_other_disk(from, to, false, &Cancel::default(), &mut |_| Ok(()))?,
+        Err(e) if files::is_other_disk(&e) && !from.is_dir() => files::move_to_other_disk(from, to, false, &Cancel::default(), &mut |_: i64| Ok(()))?,
         result => result?,
     }
     store::move_tags(from, to);
@@ -107,7 +107,7 @@ fn redo(step: &mut Step) -> Result<()> {
         Step::Created { to, bin, from, is_folder } => match (bin.take().filter(|b| exists(b)), from) {
             (Some(bin), _) => trash::restore(&bin, to),
             (None, _) if *is_folder => files::make_folder(to),
-            (None, Some(from)) => files::copy_file(from, to, Copy::default(), &Cancel::default(), &mut |_| Ok(())),
+            (None, Some(from)) => files::copy_file(from, to, Copy::default(), &Cancel::default(), &mut |_: i64| Ok(())),
             (None, None) => files::make_empty_file(to),
         },
     }
