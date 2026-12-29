@@ -74,11 +74,19 @@ static NSImage *IconOver(MGItem *it, NSColor *over) {
 }
 NSImage *MGIconFor(MGItem *it) { return IconOver(it, nil); }
 
+/// The folders of a home, in the language of the application; macOS may speak another one.
+static NSString *HomeName(NSString *path) {
+    if ([path isEqualToString:@"/Applications"]) return L(@"Applications|folder");
+    if (![path.stringByDeletingLastPathComponent isEqualToString:NSHomeDirectory()]) return nil;
+    return @{ @"Desktop": L(@"Desktop|folder"), @"Downloads": L(@"Downloads|folder"), @"Documents": L(@"Documents|folder"), @"Pictures": L(@"Pictures|folder"),
+              @"Music": L(@"Music|folder"), @"Movies": L(@"Movies|folder") }[path.lastPathComponent];
+}
+
 /// The name as the Finder shows it. Disks are not asked: a server that does not answer would hold up the whole window.
 NSString *MGDisplayName(NSString *path) {
     id<MGSpace> space = [MGSpaces of:path];
     if (space) return [space titleOf:path];
-    return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : [NSFileManager.defaultManager displayNameAtPath:path];
+    return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : HomeName(path) ?: [NSFileManager.defaultManager displayNameAtPath:path];
 }
 
 @implementation MGPlace

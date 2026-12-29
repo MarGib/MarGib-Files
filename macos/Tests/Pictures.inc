@@ -503,7 +503,7 @@ static void TakeHelpPictures(NSString *code) {
     Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(760, 392), @"conflict");
+    HelpShot(Sheet(), nil, NSMakeSize(820, 392), @"conflict");
     CloseSheet();
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);

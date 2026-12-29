@@ -321,13 +321,15 @@ enum { MostClashes = 200 };
         NSString *place = old.path;   // "Trip/photo.jpg" for one that is deeper
         NSString *(^facts)(MGItem *, MGItem *) = ^(MGItem *it, MGItem *other) {
             NSString *text = it->isFolder ? L(@"folder") : [NSString stringWithFormat:@"%@  %@", it.modifiedText, it.sizeText];
-            return newer(it, other) ? [text stringByAppendingFormat:@" · %@", L(@"newer")] : text;
+            if (newer(it, other)) return [text stringByAppendingFormat:@" · %@", L(@"newer")];
+            BOOL same = it == old && !it->isFolder && !other->isFolder && it->modified == other->modified;
+            return same ? [text stringByAppendingFormat:@" · %@", L(@"same date")] : text;
         };
         NSString *there = facts(old, new);
         if (new->isFolder && old->isFolder) there = [there stringByAppendingFormat:@" · %@", L(@"will be merged")];
         [rows addObject:@[[place hasPrefix:below] ? [place substringFromIndex:below.length] : new->name, facts(new, old), there]];
     }
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there")] widths:@[@200, @230, @230] checkable:NO];
+    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there")] widths:@[@190, @220, @280] checkable:NO];
     grid.icon = ^(NSInteger row) { return MGIconFor(pairs[row][0]); };
     grid.color = ^NSColor *(NSInteger row, NSUInteger column) { return column && newer(pairs[row][column - 1], pairs[row][2 - column]) ? [MGTheme.current ink:MGTheme.current.good] : nil; };
     grid.rows = rows;
@@ -340,8 +342,8 @@ enum { MostClashes = 200 };
         MGEndSheet(sheet);
         start(conflict == MGConflictReplace && older.state ? MGConflictReplaceOlder : conflict);
     }]; };
-    sheet = MGSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent],
-        MGColumn(views), NSMakeSize(760, 0), @[
+    sheet = MGSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"Files that already exist: %@"), more ? [MGFormatCount(MostClashes) stringByAppendingString:@"+"] : MGFormatCount(pairs.count)],
+        MGColumn(views), NSMakeSize(820, 0), @[
         choice(L(@"Keep both"), MGConflictKeepBoth), choice(L(@"Replace"), MGConflictReplace),
         choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); }]]);
 }

@@ -270,7 +270,7 @@ run_interface() {
 take_screenshots() {
     local demo=/Users/Shared/Demo failed=0
     [ ! -e "$demo" ] || { echo "$demo already exists"; return 1; }
-    mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
+    mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures,Music,Movies},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
     clang -fobjc-arc -framework Cocoa -framework AVFoundation -framework CoreMedia -framework CoreVideo Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
     build_test_app

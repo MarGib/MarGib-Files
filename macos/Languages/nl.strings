@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Selecteer eerst een bestand of map.";
 "Select one file." = "Selecteer één bestand.";
 "Reading the folder…" = "Map wordt gelezen…";
-"“%@” already contains:" = "“%@” bevat al:";
 "Keep both" = "Bewaar beide";
 "Replace" = "Vervang";
 "Skip these" = "Sla deze over";
@@ -580,7 +579,7 @@
 "Phone" = "Telefoon";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
-"Copy photos and films…" = "Kopieer foto’s en films…";
+"Copy photos and videos…" = "Kopieer foto’s en films…";
 "Connected: %@" = "Verbonden: %@";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Black or white" = "Zwart of wit";
@@ -608,7 +607,7 @@
 "Choose…" = "Kies…";
 "Where to" = "Waarheen";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "iCloud-foto’s staat aan op deze telefoon. Originelen die alleen in iCloud staan, kunnen niet via de kabel worden gekopieerd.";
-"Photos and films: %@ · %@" = "Foto’s en films: %@ · %@";
+"Photos and videos: %@ · %@" = "Foto’s en films: %@ · %@";
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "Waiting for a phone" = "Wachten op een telefoon";
 "Not copied: %@" = "Niet gekopieerd: %@";
@@ -662,9 +661,9 @@
 "Move to Applications" = "Verplaats naar Programma’s";
 "Another MarGib Files is still open. Quit it and try again." = "Er is nog een MarGib Files open. Stop die en probeer het opnieuw.";
 "MarGib Files could not be moved." = "MarGib Files kon niet worden verplaatst.";
-"This film contains %@, which macOS cannot play." = "Deze film bevat %@ en dat kan macOS niet afspelen.";
-"This film is damaged or not complete." = "Deze film is beschadigd of niet volledig.";
-"Finding every picture of the film…" = "Alle beelden van de film worden gezocht…";
+"This video contains %@, which macOS cannot play." = "Deze film bevat %@ en dat kan macOS niet afspelen.";
+"This video is damaged or not complete." = "Deze film is beschadigd of niet volledig.";
+"Finding every picture of the video…" = "Alle beelden van de film worden gezocht…";
 "MarGib Files Help" = "MarGib Files Help";
 "Author and License" = "Auteur en licentie";
 "GPL-3.0 License" = "GPL-3.0-licentie";
@@ -751,7 +750,7 @@
 "Older than a year" = "Ouder dan een jaar";
 "Pause" = "Pauzeer";
 "Photos and videos" = "Foto's en video's";
-"Photos and videos apart" = "Foto's en video's apart";
+"Photos and videos separately" = "Foto's en video's apart";
 "Photos only" = "Alleen foto's";
 "Photos:" = "Foto's:";
 "Photos|folder" = "Foto's";
@@ -905,4 +904,13 @@
 "further on: line %lu" = "verder: regel %lu";
 "missing|file" = "ontbreekt";
 "removed|line" = "verwijderd";
+"Desktop|folder" = "Bureaublad";
+"Downloads|folder" = "Downloads";
+"Documents|folder" = "Documenten";
+"Pictures|folder" = "Afbeeldingen";
+"Music|folder" = "Muziek";
+"Movies|folder" = "Films";
+"Applications|folder" = "Apps";
+"same date" = "zelfde datum";
+"Files that already exist: %@" = "Bestanden die al bestaan: %@";
 "same date, other size" = "zelfde datum, andere grootte";

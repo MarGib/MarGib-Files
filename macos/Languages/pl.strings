@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Najpierw zaznacz plik lub folder.";
 "Select one file." = "Zaznacz jeden plik.";
 "Reading the folder…" = "Czytam folder…";
-"“%@” already contains:" = "W „%@” już są:";
 "Keep both" = "Zachowaj oba";
 "Replace" = "Zastąp";
 "Skip these" = "Pomiń te";
@@ -580,7 +579,7 @@
 "Phone" = "Telefon";
 "Photos from a phone" = "Zdjęcia z telefonu";
 "Photos from a Phone…" = "Zdjęcia z telefonu…";
-"Copy photos and films…" = "Kopiuj zdjęcia i filmy…";
+"Copy photos and videos…" = "Kopiuj zdjęcia i filmy…";
 "Connected: %@" = "Podłączono: %@";
 "Toolbar icons:" = "Ikony paska narzędzi:";
 "Black or white" = "Czarne lub białe";
@@ -608,7 +607,7 @@
 "Choose…" = "Wybierz…";
 "Where to" = "Dokąd";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "W tym telefonie są włączone Zdjęcia iCloud. Oryginałów, które są tylko w iCloud, nie da się skopiować kablem.";
-"Photos and films: %@ · %@" = "Zdjęcia i filmy: %@ · %@";
+"Photos and videos: %@ · %@" = "Zdjęcia i filmy: %@ · %@";
 "There are no photos on this phone." = "W tym telefonie nie ma zdjęć.";
 "Waiting for a phone" = "Czekam na telefon";
 "Not copied: %@" = "Nie skopiowano: %@";
@@ -662,9 +661,9 @@
 "Move to Applications" = "Przenieś do Aplikacji";
 "Another MarGib Files is still open. Quit it and try again." = "Inna kopia MarGib Files jest nadal otwarta. Zamknij ją i spróbuj ponownie.";
 "MarGib Files could not be moved." = "Nie udało się przenieść MarGib Files.";
-"This film contains %@, which macOS cannot play." = "Ten film zawiera %@, czego macOS nie odtwarza.";
-"This film is damaged or not complete." = "Ten film jest uszkodzony lub niekompletny.";
-"Finding every picture of the film…" = "Odnajduję wszystkie klatki filmu…";
+"This video contains %@, which macOS cannot play." = "Ten film zawiera %@, czego macOS nie odtwarza.";
+"This video is damaged or not complete." = "Ten film jest uszkodzony lub niekompletny.";
+"Finding every picture of the video…" = "Odnajduję wszystkie klatki filmu…";
 "MarGib Files Help" = "Pomoc MarGib Files";
 "Author and License" = "Autor i licencja";
 "GPL-3.0 License" = "Licencja GPL-3.0";
@@ -746,12 +745,12 @@
 "No folders" = "Bez folderów";
 "No phone is connected" = "Nie widać telefonu";
 "Not copied" = "Nieskopiowany";
-"Nothing disappears from the phone without your separate consent." = "Bez Twojej osobnej zgody nic nie zniknie z telefonu.";
+"Nothing disappears from the phone without your separate consent." = "Z telefonu nic nie zniknie bez Twojej osobnej zgody.";
 "Nothing is lost. You can also close the program or turn off the computer and finish tomorrow." = "Nic nie przepadło. Możesz też zamknąć program albo wyłączyć komputer i dokończyć jutro.";
 "Older than a year" = "Starsze niż rok";
 "Pause" = "Wstrzymaj";
 "Photos and videos" = "Zdjęcia i filmy";
-"Photos and videos apart" = "Zdjęcia i filmy osobno";
+"Photos and videos separately" = "Zdjęcia i filmy osobno";
 "Photos only" = "Tylko zdjęcia";
 "Photos:" = "Zdjęcia:";
 "Photos|folder" = "Zdjęcia";
@@ -805,7 +804,7 @@
 "Verifying the copy" = "Sprawdzanie kopii";
 "Videos only" = "Tylko filmy";
 "Videos:" = "Filmy:";
-"Videos|folder" = "Wideo";
+"Videos|folder" = "Filmy";
 "Waiting for the phone…" = "Czekam na telefon…";
 "What to copy" = "Co skopiować";
 "Without verification you cannot free up space on the phone." = "Bez sprawdzenia nie zwolnisz miejsca w telefonie.";
@@ -905,4 +904,13 @@
 "further on: line %lu" = "dalej: wiersz %lu";
 "missing|file" = "brakujący";
 "removed|line" = "usunięty";
+"Desktop|folder" = "Biurko";
+"Downloads|folder" = "Pobrane";
+"Documents|folder" = "Dokumenty";
+"Pictures|folder" = "Obrazy";
+"Music|folder" = "Muzyka";
+"Movies|folder" = "Filmy";
+"Applications|folder" = "Aplikacje";
+"same date" = "ta sama data";
+"Files that already exist: %@" = "Pliki, które już istnieją: %@";
 "same date, other size" = "ta sama data, inny rozmiar";

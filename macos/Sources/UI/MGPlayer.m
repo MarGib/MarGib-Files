@@ -446,7 +446,7 @@ static NSString *(^beside)(NSString *, NSInteger);
             s->_bar = [MGProgressBar new];
             [s->_bar.widthAnchor constraintEqualToConstant:380].active = YES;
             [s->_bar.heightAnchor constraintEqualToConstant:8].active = YES;
-            [s message:@"film" text:L(@"Finding every picture of the film…") views:@[s->_bar]];
+            [s message:@"film" text:L(@"Finding every picture of the video…") views:@[s->_bar]];
         }
         s->_bar.fraction = part;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), look);

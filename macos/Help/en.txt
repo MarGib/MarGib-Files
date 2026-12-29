@@ -32,7 +32,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newFolder: | Creates a folder in the active panel.
 ^search: | Looks for files by name or by the text inside.
 ^siteManager: | Opens a server: FTP, FTPS or SFTP.
-^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
+^photosFromPhone: | Copies photos and videos from an iPhone, an Android phone or a camera.
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
@@ -71,7 +71,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^closeTab: | Closes the tab. So does the cross on it, or the middle mouse button. The last one stays.
 ^reopenTab: | Opens the tab that was closed last, where it was. Also under the right mouse button on a tab.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
-^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
+^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest video on a disk.
 ^openPackage: | Opens an application or another package like a folder.
 ^revealInFinder: | Shows the file in Finder.
 > The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
@@ -149,8 +149,8 @@ One window shows all files that exist on both sides, with date and size, and say
 | `G` `H` | Subtitles half a second earlier or later
 | `F` | Full screen
 | `Esc` | Closes the player
-- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM and some AVI. When macOS cannot decode a film (most DivX and Xvid, DTS sound, VP8, WMV), the player says why and opens it in another program with one click.
-- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
+- **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM and some AVI. When macOS cannot decode a video (most DivX and Xvid, DTS sound, VP8, WMV), the player says why and opens it in another program with one click.
+- **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
 - Hold the pointer over the time bar to see the picture at that place.
 
 # editor doc.text Reading and editing text
@@ -180,7 +180,7 @@ One window shows all files that exist on both sides, with date and size, and say
 4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
-- A Mac shows only photos and films of a phone. An Android phone shows them after you choose “Transfer photos (PTP)”.
+- A Mac shows only photos and videos of a phone. An Android phone shows them after you choose “Transfer photos (PTP)”.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
 - You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
@@ -299,8 +299,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **The F keys change the volume or brightness.** Hold `fn`, or switch on “Use F1, F2, etc. keys as standard function keys” in System Settings › Keyboard.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
-**A film does not play.** Use the button of the player that opens it in another program.
-**Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
+**A video does not play.** Use the button of the player that opens it in another program.
+**Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
 
 # about person.crop.circle Author and license

@@ -461,7 +461,7 @@ static MGPhoneWindow *window;
     else if (_album) {
         int64_t size = 0;
         for (MGPhoneFolder *f in _album.folders) size += f.size;
-        text = _photos.count ? [NSString stringWithFormat:L(@"Photos and films: %@ · %@"), MGFormatCount(_photos.count), MGFormatBytes(size)] : L(@"There are no photos on this phone.");
+        text = _photos.count ? [NSString stringWithFormat:L(@"Photos and videos: %@ · %@"), MGFormatCount(_photos.count), MGFormatBytes(size)] : L(@"There are no photos on this phone.");
     }
     if (![_state.stringValue isEqualToString:text]) _state.stringValue = text;
     if (_state.superview.hidden == (text.length > 0)) _state.superview.hidden = !text.length;
@@ -561,10 +561,10 @@ static MGPhoneWindow *window;
     [_layouts selectItemWithTag:_layout];
     _layouts.target = self;
     _layouts.action = @selector(chooseLayout:);
-    NSSwitch *apart = MGToggle(L(@"Photos and videos apart"), _apart);
+    NSSwitch *apart = MGToggle(L(@"Photos and videos separately"), _apart);
     apart.target = self;
     apart.action = @selector(chooseApart:);
-    NSView *where = MGCard(L(@"Where to"), @[@[L(@"Folder"), row], @[L(@"Folder layout"), _layouts], @[L(@"Photos and videos apart"), apart]]);
+    NSView *where = MGCard(L(@"Where to"), @[@[L(@"Folder"), row], @[L(@"Folder layout"), _layouts], @[L(@"Photos and videos separately"), apart]]);
     _also = MGCheckbox(@"", _alsoHere);
     _also.target = self;
     _also.action = @selector(chooseAlso:);
@@ -776,13 +776,20 @@ static time_t DayBegins(time_t date, int more) {
 
 #pragma mark Copying
 
+/// One that is there already goes on being used, also when another computer or an older version has made it.
+- (NSString *)filmsFolder {
+    NSString *usual = L(@"Videos|folder");
+    for (NSString *name in @[usual, @"Filmy", @"Videos", @"Wideo", @"Films"]) if ([MGFileOps isFolder:[_folder stringByAppendingPathComponent:name]]) return name;
+    return usual;
+}
+
 - (void)copyFiles:(NSIndexSet *)chosen {
     if (!chosen.count) return;
     [self keep];
     MGOrder *order = [MGOrder new];
     order.layout = _layout;
     order.noDateFolder = L(@"No date");
-    if (_apart) { order.photosFolder = L(@"Photos|folder"); order.filmsFolder = L(@"Videos|folder"); }
+    if (_apart) { order.photosFolder = L(@"Photos|folder"); order.filmsFolder = [self filmsFolder]; }
     _copy.enabled = NO;
     __weak MGPhoneWindow *me = self;
     [MGPhoneWork.shared copy:[_photos objectsAtIndexes:chosen] from:_phone to:_folder order:order move:NO then:^(MGImport *import) {

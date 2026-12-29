@@ -396,9 +396,10 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     NSTextField *both = MGLabel(@"⇄", MGTheme.quiet);
     [both setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     NSMutableArray *views = [@[MGRow(@[[MGPathLabel tight:left], both, [MGPathLabel tight:right], MGSpacer()]), grid] mutableCopy];
-    if (enters) [views addObject:MGNote(L(@"Folders that differ inside open with a double click."))];
-    for (NSString *reason in reasons) [views addObject:MGNote(reason)];
-    [views addObject:MGNote(trash ? L(@"Replaced files go to the Trash, and ⌘Z brings them back.") : L(@"One of the disks has no Trash. Replaced files are deleted for good."))];
+    NSMutableArray<NSString *> *notes = [reasons mutableCopy];
+    if (enters) [notes insertObject:L(@"Folders that differ inside open with a double click.") atIndex:0];
+    [notes addObject:trash ? L(@"Replaced files go to the Trash, and ⌘Z brings them back.") : L(@"One of the disks has no Trash. Replaced files are deleted for good.")];
+    [views addObject:MGNote([notes componentsJoinedByString:@"  ·  "])];
     __block __weak NSWindow *sheet;
     __weak MGMain *me = self;
     grid.opened = ^(NSInteger row) {

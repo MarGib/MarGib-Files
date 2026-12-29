@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Select a file or folder first.";
 "Select one file." = "Select one file.";
 "Reading the folder…" = "Reading the folder…";
-"“%@” already contains:" = "“%@” already contains:";
 "Keep both" = "Keep both";
 "Replace" = "Replace";
 "Skip these" = "Skip these";
@@ -580,7 +579,7 @@
 "Phone" = "Phone";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
-"Copy photos and films…" = "Copy photos and films…";
+"Copy photos and videos…" = "Copy photos and videos…";
 "Connected: %@" = "Connected: %@";
 "Toolbar icons:" = "Toolbar icons:";
 "Black or white" = "Black or white";
@@ -608,7 +607,7 @@
 "Choose…" = "Choose…";
 "Where to" = "Where to";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable.";
-"Photos and films: %@ · %@" = "Photos and films: %@ · %@";
+"Photos and videos: %@ · %@" = "Photos and videos: %@ · %@";
 "There are no photos on this phone." = "There are no photos on this phone.";
 "Waiting for a phone" = "Waiting for a phone";
 "Not copied: %@" = "Not copied: %@";
@@ -662,9 +661,9 @@
 "Move to Applications" = "Move to Applications";
 "Another MarGib Files is still open. Quit it and try again." = "Another MarGib Files is still open. Quit it and try again.";
 "MarGib Files could not be moved." = "MarGib Files could not be moved.";
-"This film contains %@, which macOS cannot play." = "This film contains %@, which macOS cannot play.";
-"This film is damaged or not complete." = "This film is damaged or not complete.";
-"Finding every picture of the film…" = "Finding every picture of the film…";
+"This video contains %@, which macOS cannot play." = "This video contains %@, which macOS cannot play.";
+"This video is damaged or not complete." = "This video is damaged or not complete.";
+"Finding every picture of the video…" = "Finding every picture of the video…";
 "MarGib Files Help" = "MarGib Files Help";
 "Author and License" = "Author and License";
 "GPL-3.0 License" = "GPL-3.0 License";
@@ -751,7 +750,7 @@
 "Older than a year" = "Older than a year";
 "Pause" = "Pause";
 "Photos and videos" = "Photos and videos";
-"Photos and videos apart" = "Photos and videos apart";
+"Photos and videos separately" = "Photos and videos separately";
 "Photos only" = "Photos only";
 "Photos:" = "Photos:";
 "Photos|folder" = "Photos";
@@ -905,4 +904,13 @@
 "further on: line %lu" = "further on: line %lu";
 "missing|file" = "missing";
 "removed|line" = "removed";
+"Desktop|folder" = "Desktop";
+"Downloads|folder" = "Downloads";
+"Documents|folder" = "Documents";
+"Pictures|folder" = "Pictures";
+"Music|folder" = "Music";
+"Movies|folder" = "Movies";
+"Applications|folder" = "Applications";
+"same date" = "same date";
+"Files that already exist: %@" = "Files that already exist: %@";
 "same date, other size" = "same date, other size";

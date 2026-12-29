@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Спочатку виберіть файл або папку.";
 "Select one file." = "Виберіть один файл.";
 "Reading the folder…" = "Читання папки…";
-"“%@” already contains:" = "«%@» уже містить:";
 "Keep both" = "Залишити обидва";
 "Replace" = "Замінити";
 "Skip these" = "Пропустити ці";
@@ -580,7 +579,7 @@
 "Phone" = "Телефон";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
-"Copy photos and films…" = "Копіювати фото й відео…";
+"Copy photos and videos…" = "Копіювати фото й відео…";
 "Connected: %@" = "Під’єднано: %@";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Black or white" = "Чорні або білі";
@@ -608,7 +607,7 @@
 "Choose…" = "Вибрати…";
 "Where to" = "Куди";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "На цьому телефоні ввімкнено Фото iCloud. Оригінали, які є лише в iCloud, не можна скопіювати через кабель.";
-"Photos and films: %@ · %@" = "Фото й відео: %@ · %@";
+"Photos and videos: %@ · %@" = "Фото й відео: %@ · %@";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "Waiting for a phone" = "Очікування телефона";
 "Not copied: %@" = "Не скопійовано: %@";
@@ -662,9 +661,9 @@
 "Move to Applications" = "Перемістити в «Програми»";
 "Another MarGib Files is still open. Quit it and try again." = "Ще один MarGib Files досі відкрито. Завершіть його й спробуйте знову.";
 "MarGib Files could not be moved." = "Не вдалося перемістити MarGib Files.";
-"This film contains %@, which macOS cannot play." = "Цей фільм містить %@, а macOS не може це відтворити.";
-"This film is damaged or not complete." = "Цей фільм пошкоджений або неповний.";
-"Finding every picture of the film…" = "Пошук усіх кадрів фільму…";
+"This video contains %@, which macOS cannot play." = "Цей фільм містить %@, а macOS не може це відтворити.";
+"This video is damaged or not complete." = "Цей фільм пошкоджений або неповний.";
+"Finding every picture of the video…" = "Пошук усіх кадрів фільму…";
 "MarGib Files Help" = "Довідка MarGib Files";
 "Author and License" = "Автор і ліцензія";
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
@@ -751,7 +750,7 @@
 "Older than a year" = "Старші за рік";
 "Pause" = "Призупинити";
 "Photos and videos" = "Фото й відео";
-"Photos and videos apart" = "Фото й відео окремо";
+"Photos and videos separately" = "Фото й відео окремо";
 "Photos only" = "Лише фото";
 "Photos:" = "Фото:";
 "Photos|folder" = "Фото";
@@ -905,4 +904,13 @@
 "further on: line %lu" = "далі: рядок %lu";
 "missing|file" = "відсутній";
 "removed|line" = "вилучений";
+"Desktop|folder" = "Робочий стіл";
+"Downloads|folder" = "Завантаження";
+"Documents|folder" = "Документи";
+"Pictures|folder" = "Зображення";
+"Music|folder" = "Музика";
+"Movies|folder" = "Фільми";
+"Applications|folder" = "Програми";
+"same date" = "та сама дата";
+"Files that already exist: %@" = "Файли, які вже існують: %@";
 "same date, other size" = "та сама дата, інший розмір";

@@ -19,6 +19,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - Search takes a typed folder, its first result is selected at once, and the windows with lists have the same size on all systems.
 - Saved servers are a list with the protocol and the address under each name. A click shows the data of a server, a double click connects. "Skip these" also works when files are sent to a server.
 - Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. Synchronizing and search results are listed by name, and extensions stand in small letters.
+- Folders in the sidebar are named in the language of the app. Videos from a phone go into the folder for them that is there already, whatever its name.
 - New installations start with a larger window and with sound at 85 %. Whatever you have set stays as it is.
 
 ## 3.2.3

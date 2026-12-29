@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Seleziona prima un file o una cartella.";
 "Select one file." = "Seleziona un file.";
 "Reading the folder…" = "Lettura della cartella…";
-"“%@” already contains:" = "“%@” contiene già:";
 "Keep both" = "Mantieni entrambi";
 "Replace" = "Sostituisci";
 "Skip these" = "Ignora";
@@ -580,7 +579,7 @@
 "Phone" = "Telefono";
 "Photos from a phone" = "Foto da un telefono";
 "Photos from a Phone…" = "Foto da un telefono…";
-"Copy photos and films…" = "Copia foto e video…";
+"Copy photos and videos…" = "Copia foto e video…";
 "Connected: %@" = "Collegato: %@";
 "Toolbar icons:" = "Icone della barra strumenti:";
 "Black or white" = "Nero o bianco";
@@ -608,7 +607,7 @@
 "Choose…" = "Scegli…";
 "Where to" = "Destinazione";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "Su questo telefono è attivo Foto di iCloud. Gli originali che sono solo in iCloud non si possono copiare via cavo.";
-"Photos and films: %@ · %@" = "Foto e video: %@ · %@";
+"Photos and videos: %@ · %@" = "Foto e video: %@ · %@";
 "There are no photos on this phone." = "Su questo telefono non ci sono foto.";
 "Waiting for a phone" = "In attesa di un telefono";
 "Not copied: %@" = "Non copiati: %@";
@@ -662,9 +661,9 @@
 "Move to Applications" = "Sposta in Applicazioni";
 "Another MarGib Files is still open. Quit it and try again." = "Un altro MarGib Files è ancora aperto. Chiudilo e riprova.";
 "MarGib Files could not be moved." = "Impossibile spostare MarGib Files.";
-"This film contains %@, which macOS cannot play." = "Questo film contiene %@, che macOS non può riprodurre.";
-"This film is damaged or not complete." = "Questo film è danneggiato o incompleto.";
-"Finding every picture of the film…" = "Ricerca di tutte le immagini del film…";
+"This video contains %@, which macOS cannot play." = "Questo film contiene %@, che macOS non può riprodurre.";
+"This video is damaged or not complete." = "Questo film è danneggiato o incompleto.";
+"Finding every picture of the video…" = "Ricerca di tutte le immagini del film…";
 "MarGib Files Help" = "Aiuto MarGib Files";
 "Author and License" = "Autore e licenza";
 "GPL-3.0 License" = "Licenza GPL-3.0";
@@ -751,7 +750,7 @@
 "Older than a year" = "Più vecchi di un anno";
 "Pause" = "Pausa";
 "Photos and videos" = "Foto e video";
-"Photos and videos apart" = "Foto e video separati";
+"Photos and videos separately" = "Foto e video separati";
 "Photos only" = "Solo foto";
 "Photos:" = "Foto:";
 "Photos|folder" = "Foto";
@@ -905,4 +904,13 @@
 "further on: line %lu" = "più avanti: riga %lu";
 "missing|file" = "mancante";
 "removed|line" = "rimossa";
+"Desktop|folder" = "Scrivania";
+"Downloads|folder" = "Download";
+"Documents|folder" = "Documenti";
+"Pictures|folder" = "Immagini";
+"Music|folder" = "Musica";
+"Movies|folder" = "Filmati";
+"Applications|folder" = "Applicazioni";
+"same date" = "stessa data";
+"Files that already exist: %@" = "File già presenti: %@";
 "same date, other size" = "stessa data, dimensione diversa";

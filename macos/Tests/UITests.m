@@ -1633,6 +1633,16 @@ static void TestPhotos(void) {
     // What did not come is listed, and can be tried again. The folder and its order are those of the last time.
     phone->broken = YES;
     [app photosFrom:phone];
+    // A folder for the videos that is there already goes on being used, whoever has made it.
+    NSString *place = P(NSTemporaryDirectory(), NSUUID.UUID.UUIDString);
+    MGPhoneWindow *photos = PhoneWindow().windowController;
+    id kept = [photos valueForKey:@"folder"];
+    [photos setValue:place forKey:@"folder"];
+    CHECK([[photos valueForKey:@"filmsFolder"] isEqualToString:@"Videos"]);
+    [NSFileManager.defaultManager createDirectoryAtPath:P(place, @"Wideo") withIntermediateDirectories:YES attributes:nil error:nil];
+    CHECK([[photos valueForKey:@"filmsFolder"] isEqualToString:@"Wideo"]);
+    [NSFileManager.defaultManager removeItemAtPath:place error:nil];
+    [photos setValue:kept forKey:@"folder"];
     UNTIL((copy = ButtonNamed(PhoneWindow().contentView, @"Copy and verify")).enabled);
     CHECK([[PhoneWindow().windowController valueForKey:@"layout"] intValue] == MGLayoutNone && [[PhoneWindow().windowController valueForKey:@"folder"] isEqualToString:to]);
     [copy performClick:nil];
