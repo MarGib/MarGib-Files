@@ -117,6 +117,7 @@ public partial class MainWindow : Window
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+            System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
             if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); }
         };
         StateChanged += (_, _) =>
