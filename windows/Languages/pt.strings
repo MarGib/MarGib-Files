@@ -22,7 +22,9 @@
 "A version from the past can only be read." = "Uma versão do passado só pode ser lida.";
 "about {0} left" = "faltam cerca de {0}";
 "Add" = "Adicionar";
+"Add to My Projects" = "Adicionar a Meus projetos";
 "Added to .gitignore: {0}" = "Adicionado ao .gitignore: {0}";
+"Address" = "Endereço";
 "After" = "Depois";
 "After the author of the last commit in the branch" = "Pelo autor do último commit do branch";
 "After|versions" = "Depois";
@@ -37,6 +39,7 @@
 "All folders" = "Todas as pastas";
 "All People" = "Todas as pessoas";
 "All photos and videos" = "Todas as fotos e vídeos";
+"All servers were checked." = "Todos os servidores foram verificados.";
 "All Versions…" = "Todas as versões…";
 "Allow file transfer" = "Permita a transferência de arquivos";
 "Already in this folder: {0}" = "Já nesta pasta: {0}";
@@ -80,6 +83,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Suas alterações estão guardadas na janela do Git.";
 "Branches|Git" = "Branches";
 "Bring Back" = "Trazer de volta";
+"Bring Them" = "Baixar";
 "Browse Inside ZIP…" = "Ver Conteúdo do ZIP…";
 "Cable" = "Cabo";
 "Calculate Folder Sizes" = "Calcular Tamanho das Pastas";
@@ -94,6 +98,7 @@
 "Cancelled" = "Cancelado";
 "Change to This Branch" = "Mudar para este branch";
 "Change to {0}" = "Mudar para {0}";
+"changed files: {0}" = "arquivos alterados: {0}";
 "Changed files: {0}" = "Arquivos alterados: {0}";
 "Changed in Git: {0}" = "Alterados no Git: {0}";
 "Changed Text" = "Texto alterado";
@@ -106,9 +111,11 @@
 "Changes|Git" = "Alterações";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "Caracteres: {0}\nPalavras: {1}\nLinhas: {2}";
 "Check Again" = "Verificar de novo";
+"Check All Servers" = "Verificar todos os servidores";
 "Check for Differences Every 60 s" = "Procurar Diferenças a Cada 60 s";
 "Check for Updates…" = "Buscar Atualizações…";
 "Check the Server" = "Verificar o servidor";
+"Checking the server…" = "Verificando o servidor…";
 "Checking…" = "Verificando…";
 "Checksums" = "Somas de verificação";
 "Checksums (SHA-256, MD5)…" = "Somas de Verificação (SHA-256, MD5)…";
@@ -126,6 +133,11 @@
 "Clear finished" = "Limpar concluídas";
 "Click to see how to connect the phone" = "Clique para ver como conectar o telefone";
 "Click: active panel • Alt+click: opposite panel" = "Clique: painel ativo • Alt+clique: outro painel";
+"Clone" = "Clonar";
+"Clone Repository" = "Clonar repositório";
+"Clone Repository…" = "Clonar repositório…";
+"Cloned: {0}" = "Clonado: {0}";
+"Cloning…" = "Clonando…";
 "Close" = "Fechar";
 "Close Other Tabs" = "Fechar Outras Abas";
 "Close Tab" = "Fechar Aba";
@@ -141,6 +153,8 @@
 "Commands" = "Comandos";
 "Comment" = "Comentário";
 "Commit and Push" = "Commit e enviar";
+"Commits to pull: {0}" = "Commits a baixar: {0}";
+"Commits to send: {0}" = "Commits a enviar: {0}";
 "Committed files: {0}" = "Arquivos no commit: {0}";
 "Commit|Git" = "Commit";
 "commit|undo" = "commit";
@@ -204,6 +218,7 @@
 "correction of a commit|undo" = "correção de um commit";
 "could not be checked" = "não foi possível verificar";
 "Create .sha256 Manifest" = "Criar Lista .sha256";
+"Create Here" = "Criar aqui";
 "Created" = "Criado";
 "Current Branch" = "Branch atual";
 "current|branch" = "atual";
@@ -290,7 +305,9 @@
 "Encrypt with AES-256" = "Criptografar com AES-256";
 "Encrypted: {0}. The original stays." = "Criptografado: {0}. O original permanece.";
 "Encrypting…" = "Criptografando…";
+"Enter a name." = "Digite um nome.";
 "Enter a number of megabytes." = "Digite um número de megabytes.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Digite um endereço que comece com https:// ou ssh://, ou como git@servidor:caminho.";
 "Enter Full Screen" = "Entrar em Tela Cheia";
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
 "Entries: {0}. Target: {1}" = "Itens: {0}. Destino: {1}";
@@ -370,8 +387,10 @@
 "Get {0} from the Microsoft Store" = "Obter {0} na Microsoft Store";
 "Git" = "Git";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "O Git já guarda este arquivo, então só ignorar não muda nada. O Git deve parar de guardá-lo? O arquivo fica no disco, e o próximo commit o remove do repositório.";
+"Git could not do it." = "O Git não conseguiu fazer isso.";
 "Git could not do this." = "O Git não conseguiu fazer isso.";
 "Git did not answer in time." = "O Git não respondeu a tempo.";
+"Git does not know the key of this server." = "O Git não conhece a chave deste servidor.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "O Git ainda não conhece este servidor, ou a chave mudou. Conecte uma vez em um terminal e compare a chave.";
 "Git does not know your name yet." = "O Git ainda não sabe o seu nome.";
 "Git is not installed" = "O Git não está instalado";
@@ -420,6 +439,7 @@
 "In the whole file" = "No arquivo inteiro";
 "In what was checked there are no differences." = "No que foi verificado não há diferenças.";
 "Install Git" = "Instalar o Git";
+"Into Folder" = "Na pasta";
 "Invert Selection" = "Inverter Seleção";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: em Ajustes › Apps › Fotos, na transferência para Mac ou PC, escolha “Manter Originais” e copie de novo.";
 "Is there no USB message?" = "Não aparece a mensagem de USB?";
@@ -514,6 +534,7 @@
 "Mute (M)" = "Sem som (M)";
 "My commands" = "Meus comandos";
 "My Commands…" = "Meus Comandos…";
+"My Projects" = "Meus projetos";
 "Name" = "Nome";
 "Name of a branch or a tag, or an identifier" = "Nome de um branch ou de uma tag, ou um identificador";
 "Name of the branch:" = "Nome do branch:";
@@ -526,6 +547,7 @@
 "New Folder" = "Nova Pasta";
 "New folder" = "Nova pasta";
 "New Folder…" = "Nova Pasta…";
+"New Repository" = "Novo repositório";
 "New Tab" = "Nova Aba";
 "New Tag…" = "Nova tag…";
 "Newer" = "Mais novo";
@@ -591,6 +613,7 @@
 "Opening “{0}”…   Esc cancels" = "A abrir “{0}”…   Esc cancela";
 "Opening…" = "Abrindo…";
 "Operations" = "Operações";
+"Or begin a new repository in this folder, with the files that are in it." = "Ou crie um novo repositório nesta pasta, com os arquivos que estão nela.";
 "Orange" = "Laranja";
 "Orange|icons" = "Laranja";
 "Other Panel" = "Outro Painel";
@@ -682,6 +705,8 @@
 "Remove diacritics (ą → a)" = "Remover acentos (á → a)";
 "Remove empty lines" = "Remover linhas vazias";
 "Remove from Bookmarks" = "Remover dos Favoritos";
+"Remove from List" = "Remover da lista";
+"Remove from My Projects" = "Remover de Meus projetos";
 "Remove repeated lines" = "Remover linhas repetidas";
 "Remove spaces at the ends of lines" = "Remover espaços no fim das linhas";
 "Remove This Folder from Bookmarks" = "Remover Esta Pasta dos Favoritos";
@@ -763,6 +788,7 @@
 "Sending…" = "Enviando…";
 "Sepia" = "Sépia";
 "Server asked: {0}" = "Servidor verificado: {0}";
+"Server checked: {0}" = "Servidor verificado: {0}";
 "Server:" = "Servidor:";
 "Servers" = "Servidores";
 "Servers of this kind do not tell exact dates." = "Servidores desse tipo não informam datas exatas.";
@@ -825,6 +851,7 @@
 "Stop Keeping" = "Parar de guardar";
 "Stopping…" = "Parando…";
 "Stop|end copying" = "Parar";
+"Submodules" = "Submódulos";
 "Subtitles 0.5 s earlier (G)" = "Legendas 0,5 s antes (G)";
 "Subtitles 0.5 s later (H)" = "Legendas 0,5 s depois (H)";
 "Subtitles and languages (C)" = "Legendas e idiomas (C)";
@@ -838,6 +865,7 @@
 "Tabs to spaces" = "Tabulações em espaços";
 "Tags|Git" = "Tags";
 "Tag|Git" = "Tag";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Tire a senha do endereço. O Git a guardaria em um arquivo que qualquer um pode ler, e ele mesmo a pede.";
 "Taken" = "Tirada em";
 "Terminal Here" = "Terminal aqui";
 "text inside files (optional)" = "texto dentro dos arquivos (opcional)";
@@ -920,12 +948,15 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "O programa lê os arquivos do disco de novo e os compara com o que o telefone enviou.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "O programa lê estes arquivos do telefone de novo, {0}, e os compara com as cópias. Leva o mesmo tempo que copiá-los.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "O programa vai ler os arquivos do disco de novo e compará-los com o que o telefone enviou.";
+"The repository is ready. Your first commit begins its history." = "O repositório está pronto. Seu primeiro commit começa o histórico.";
 "The repository of this version is not there any more." = "O repositório desta versão não está mais aqui.";
 "the same as {0}" = "igual a {0}";
 "The server" = "O servidor";
+"The server cannot be reached." = "Não foi possível conectar ao servidor.";
 "The server cannot do this." = "O servidor não consegue fazer isso.";
 "The server cannot replace a file safely. The old one was left as it was." = "O servidor não consegue substituir um arquivo com segurança. O antigo ficou como estava.";
 "The server cannot replace a file safely. Write it directly? The old version is first saved here:\n{0}" = "O servidor não consegue substituir um arquivo com segurança. Gravar diretamente? A versão antiga é salva antes aqui:\n{0}";
+"The server did not let Git in." = "O servidor não deixou o Git entrar.";
 "The server does not allow this." = "O servidor não permite isso.";
 "The server does not answer. Check the address, the port and the network." = "O servidor não responde. Verifique o endereço, a porta e a rede.";
 "The server has something new. Pull it first, then push yours." = "O servidor tem algo novo. Baixe primeiro, depois envie o seu.";
@@ -970,6 +1001,7 @@
 "This file is only in the cloud. Open it to download it." = "Este arquivo está só na nuvem. Abra-o para baixá-lo.";
 "This file is too large for colors." = "Este arquivo é grande demais para cores.";
 "This file is too large to be compared: {0}" = "Este arquivo é grande demais para comparar: {0}";
+"This folder already belongs to a repository: {0}" = "Esta pasta já pertence a um repositório: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Esta pasta pertence a outro usuário do computador, por isso o Git não a abre. Se confiar nela, digite em um terminal:";
 "This folder belongs to another user of the computer." = "Esta pasta pertence a outro usuário do computador.";
 "This Folder from the Past…" = "Esta pasta no passado…";
@@ -981,6 +1013,7 @@
 "This folder is no longer on the phone." = "Esta pasta não está mais no telefone.";
 "This folder is no longer on the server." = "Esta pasta não está mais no servidor.";
 "This folder is not in a Git repository." = "Esta pasta não está em um repositório Git.";
+"This folder is not there now." = "Esta pasta não está aqui agora.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Esta pasta está no próprio telefone. Escolha uma pasta em um disco.";
 "This folder was not in this version." = "Esta pasta não existia nesta versão.";
 "This is a program from a server. Start it on this computer?" = "Este é um programa de um servidor. Iniciar neste computador?";
@@ -994,10 +1027,12 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Esta versão não tem arquivo ou soma de verificação para Windows. Nada foi substituído.";
 "This repository has its own programs. Click to decide." = "Este repositório tem programas próprios. Clique para decidir.";
 "This repository has no page on the Internet." = "Este repositório não tem página na internet.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "Este repositório usa outros dentro dele (submódulos). Eles também podem ser baixados dos servidores deles.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Este servidor não distingue links de pastas. Se houver dentro um link para outra pasta, os arquivos dessa outra pasta também serão excluídos.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Este servidor não distingue links de pastas. Se houver dentro um link para outra pasta, os arquivos dessa outra pasta também serão movidos.";
 "This server lets nobody in to files over SFTP." = "Este servidor não dá acesso a arquivos por SFTP.";
 "This version is not in the repository any more." = "Esta versão não está mais no repositório.";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "Esta versão do Git tem uma falha conhecida: um repositório hostil podia gravar fora da própria pasta. Baixe-os só de pessoas em quem você confia e instale antes a versão mais recente do Git.";
 "This version only copies from phones and changes nothing on them." = "Esta versão só copia dos telefones e não altera nada neles.";
 "This video is in the {0} format." = "Este filme está no formato {0}.";
 "This works on local folders only." = "Isto só funciona em pastas locais.";
@@ -1087,6 +1122,7 @@
 "Year" = "Ano";
 "Year and month" = "Ano e mês";
 "yesterday {0}" = "ontem {0}";
+"You have not said yet that you trust it." = "Você ainda não indicou que confia nele.";
 "You have one copy now, on the disk {0}" = "Agora você tem uma cópia, no disco {0}";
 "You have the newest version, {0}." = "Você tem a versão mais recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Você tem a versão {0}. Pastas, abas, tema e ajustes permanecem.";

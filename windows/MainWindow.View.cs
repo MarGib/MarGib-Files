@@ -54,7 +54,7 @@ public partial class MainWindow
     private void SidebarSplitter_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { _sidebarWidth = SidebarWidth; ApplyBars(); }
 
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
-    private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); }
+    private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); _ = ReadProjectsAsync(); }
 
     private void TogglePreview()
     {

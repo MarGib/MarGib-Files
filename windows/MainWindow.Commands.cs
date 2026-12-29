@@ -194,12 +194,15 @@ public partial class MainWindow
         Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open the Page of the Repository" : "Open on GitHub"), "", Do(OpenGitPage));
         Add("gitCopyLink", "Copy Link to the File", "", CopyGitLinkAsync);
         Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);
+        Add("gitProject", () => T(ActiveGit is { } git && MyProjects.Has(git.Place.Root) ? "Remove from My Projects" : "Add to My Projects"), "", Do(ToggleProject));
         foreach (var c in _commands.Values.Where(c => c.Id.StartsWith("git", StringComparison.Ordinal))) c.CanRun = () => ActiveGit != null;
         foreach (string id in new[] { "gitWindow", "gitDiff", "gitHistory", "gitPast" }) _commands[id].CanRun = () => HasHistory;
 
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
         Add("connectSMB", "Connect to a Windows Share (SMB)…", "", () => BtnConnectSmb_Click(this, none));
+        Add("gitClone", "Clone Repository…", "", CloneRepositoryAsync);
+        _commands["gitClone"].CanRun = () => _showGit;
         Add("disconnect", "Disconnect", "", DisconnectAsync);
 
         // Help
@@ -251,7 +254,7 @@ public partial class MainWindow
             "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",
             "folderSizes", "terminalHere", "macros");
         Top("Git", GitItems(withServer: true));
-        Top("Network|menu", "siteManager", "connectSMB", "-", "disconnect");
+        Top("Network|menu", "siteManager", "connectSMB", "-", "gitClone", "-", "disconnect");
         Top("Help", "help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor",
             Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
             Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License));

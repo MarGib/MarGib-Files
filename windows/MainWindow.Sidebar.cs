@@ -127,6 +127,8 @@ public partial class MainWindow
                 AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
         }
 
+        AddProjects();
+
         var clouds = new[] { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") }
             .Select(c => (Label: c.Item1, Path: Path.Combine(user, c.Item2))).Where(c => Directory.Exists(c.Path)).ToList();
         if (clouds.Count > 0)
@@ -144,11 +146,12 @@ public partial class MainWindow
         MarkSidebar();
     }
 
-    private void AddHeading(string text)
+    private TextBlock AddHeading(string text)
     {
         var t = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10, SidebarStack.Children.Count == 0 ? 2 : 12, 4, 3) };
         t.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         SidebarStack.Children.Add(t);
+        return t;
     }
 
     private void AddPlace(string icon, string label, string path)
@@ -156,11 +159,14 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path)) AddRow(icon, label, path);
     }
 
-    private void AddRow(string icon, string label, string path, Action<ContextMenu>? more = null)
+    private void AddRow(string icon, string label, string path, Action<ContextMenu>? more = null) => AddRow(RowContent(icon, label), path, path, more);
+
+    private Button AddRow(UIElement content, string path, string tip, Action<ContextMenu>? more)
     {
-        var row = MakeRow(RowContent(icon, label), $"{path}\n{T("Click: active panel • Alt+click: opposite panel")}");
+        var row = MakeRow(content, $"{tip}\n{T("Click: active panel • Alt+click: opposite panel")}");
         GoesTo(row, path, more);
         SidebarStack.Children.Add(row);
+        return row;
     }
 
     /// <param name="more">Adds to the menu of the right button what only this row can do.</param>

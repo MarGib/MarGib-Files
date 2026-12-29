@@ -150,7 +150,7 @@ public partial class MainWindow : Window
             _ = RefreshPhonesAsync();
             _ = ServerDraft.OfferLeftAsync(this);
 
-            Activated += (_, _) => { _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); };
+            Activated += (_, _) => { _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); _ = ReadProjectsAsync(); };
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
             again.Tick += (_, _) => { if (_checkUpdates && _pendingUpdate == null) _ = CheckUpdatesSilentlyAsync(); };

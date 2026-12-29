@@ -38,7 +38,14 @@ public sealed class GitState
         _soon.Tick += async (_, _) => await AskAsync();
     }
 
+    /// <summary>For work next to a folder where no repository is yet. Nothing is looked at there.</summary>
+    internal static GitState Outside(string folder, string address) =>
+        new(new GitPlace(folder, folder, folder)) { _works = 1, Address = address.Length > 0 ? GitAddress.From(address) : GitAddress.OnlyHere, Question = address.Length > 0 ? $"git ls-remote \"{address}\"" : "git fetch" };
+
     public readonly GitPlace Place;
+
+    /// <summary>What to type in a terminal, where Git can ask the user.</summary>
+    internal string Question { get; private set; } = "git fetch";
 
     /// <summary>Null as long as there is no Git on this computer.</summary>
     public GitRepository? Repository => GitService.Program is { } program ? new GitRepository(Place, program, GitService.Trusted) : null;
@@ -251,7 +258,7 @@ public static class GitService
             {
                 if (!AskToTrust(owner, state, ex.Found)) return false;
             }
-            catch (GitException ex) when (ex.Reason == GitReason.Login && state.Address.Kind == ServerKind.GitHub && Program is { HasManager: true })
+            catch (GitException ex) when (ex.Reason == GitReason.Login && state.Address.Kind == ServerKind.GitHub && Program is { HasManager: true } && !ex.Message.Contains("Permission denied (")) // a refused key is not helped by a browser
             {
                 state.WasRefused = true;
                 if (!await AskToLogInAsync(owner, state, ex, before)) return false;
@@ -261,7 +268,7 @@ public static class GitService
         }
     }
 
-    private static async Task WithProgressAsync(Window owner, string title, Action<CancellationToken, Action<GitProgress>> work, string? words = null)
+    internal static async Task WithProgressAsync(Window owner, string title, Action<CancellationToken, Action<GitProgress>> work, string? words = null)
     {
         using var cancel = new CancellationTokenSource();
         var win = Ui.Dialog(owner, title, 420);
@@ -441,6 +448,13 @@ public static class GitService
     public static string TextOf(GitState state, GitException problem) =>
         problem.Reason == GitReason.NotTrusted ? T("This repository has its own programs. Click to decide.") : problem.Reason == GitReason.Unknown && problem.Message.Length > 0 ? problem.Message : Explain(state, problem).Text;
 
+    /// <summary>One line about what went wrong, for a list of several repositories.</summary>
+    public static string ShortTextOf(GitException problem) => problem.Reason switch
+    {
+        GitReason.NotTrusted => T("You have not said yet that you trust it."), GitReason.TooLong => T("Git did not answer in time."), GitReason.Login => T("The server did not let Git in."),
+        GitReason.Unreachable => T("The server cannot be reached."), GitReason.ServerKey => T("Git does not know the key of this server."), _ => T("Git could not do it.")
+    };
+
     private static (string Text, string? Command, bool Terminal) Explain(GitState state, GitException problem)
     {
         string server = state.Address.Kind == ServerKind.GitHub ? "GitHub" : state.Address.Kind == ServerKind.Server ? state.Address.Name : T("The server");
@@ -449,8 +463,8 @@ public static class GitService
             case GitReason.NotOwner:
                 return (T("This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:"), $"git config --global --add safe.directory \"{state.Place.Root.Replace('\\', '/')}\"", true);
             case GitReason.Busy: return (T("Another program is using this repository now. Try again in a moment."), null, false);
-            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), "git fetch", true);
-            case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), "git fetch", true);
+            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Question, true);
+            case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), state.Question, true);
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
             case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);
             case GitReason.BothSides: return (T("There are different changes on the server and on this computer. They have to be merged."), "git pull --no-rebase", true);

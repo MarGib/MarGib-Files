@@ -16,7 +16,9 @@
 "a typed command|undo" = "输入的命令";
 "A version from the past can only be read." = "过去的版本只能读取。";
 "Add" = "添加";
+"Add to My Projects" = "添加到我的项目";
 "Added to .gitignore: {0}" = "已添加到 .gitignore：{0}";
+"Address" = "地址";
 "After" = "更改后";
 "After the author of the last commit in the branch" = "按分支最后一次提交的作者";
 "After|versions" = "之后";
@@ -31,6 +33,7 @@
 "All folders" = "所有文件夹";
 "All People" = "所有人";
 "All photos and videos" = "所有照片和视频";
+"All servers were checked." = "已检查所有服务器。";
 "All Versions…" = "所有版本…";
 "Allow file transfer" = "允许传输文件";
 "Already there" = "已存在";
@@ -71,6 +74,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "分支：{0}。你的更改已搁置在 Git 窗口中。";
 "Branches|Git" = "分支";
 "Bring Back" = "取回";
+"Bring Them" = "获取";
 "Browse Inside ZIP…" = "浏览 ZIP 内容…";
 "Calculate Folder Sizes" = "计算文件夹大小";
 "Calculate folder sizes automatically" = "自动计算文件夹大小";
@@ -84,6 +88,7 @@
 "Cancelled" = "已取消";
 "Change to This Branch" = "切换到此分支";
 "Change to {0}" = "切换到 {0}";
+"changed files: {0}" = "已更改的文件：{0}";
 "Changed files: {0}" = "已更改的文件：{0}";
 "Changed in Git: {0}" = "Git 中有更改：{0}";
 "Changed Text" = "更改的文本";
@@ -96,9 +101,11 @@
 "Changes|Git" = "更改";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "字符数：{0}\n字数：{1}\n行数：{2}";
 "Check Again" = "重新检查";
+"Check All Servers" = "检查所有服务器";
 "Check for Differences Every 60 s" = "每 60 秒检查差异";
 "Check for Updates…" = "检查更新…";
 "Check the Server" = "检查服务器";
+"Checking the server…" = "正在检查服务器…";
 "Checking…" = "正在检查…";
 "Checksums" = "校验和";
 "Checksums (SHA-256, MD5)…" = "校验和 (SHA-256, MD5)…";
@@ -113,6 +120,11 @@
 "chosen|Git" = "已选择";
 "Clear finished" = "清除已完成项";
 "Click: active panel • Alt+click: opposite panel" = "单击：活动面板 • Alt+单击：另一侧面板";
+"Clone" = "克隆";
+"Clone Repository" = "克隆仓库";
+"Clone Repository…" = "克隆仓库…";
+"Cloned: {0}" = "已克隆：{0}";
+"Cloning…" = "正在克隆…";
 "Close" = "关闭";
 "Close Other Tabs" = "关闭其他标签页";
 "Close Tab" = "关闭标签页";
@@ -128,6 +140,8 @@
 "Commands" = "命令";
 "Comment" = "注释";
 "Commit and Push" = "提交并推送";
+"Commits to pull: {0}" = "待拉取的提交：{0}";
+"Commits to send: {0}" = "待推送的提交：{0}";
 "Committed files: {0}" = "已提交的文件：{0}";
 "Commit|Git" = "提交";
 "commit|undo" = "提交";
@@ -178,6 +192,7 @@
 "correction of a commit|undo" = "修正提交";
 "could not be checked" = "无法检查";
 "Create .sha256 Manifest" = "创建 .sha256 校验清单";
+"Create Here" = "在此创建";
 "Created" = "创建日期";
 "Current Branch" = "当前分支";
 "current|branch" = "当前";
@@ -250,7 +265,9 @@
 "Encrypt with AES-256" = "使用 AES-256 加密";
 "Encrypted: {0}. The original stays." = "已加密：{0}。原文件会保留。";
 "Encrypting…" = "正在加密…";
+"Enter a name." = "请输入名称。";
 "Enter a number of megabytes." = "请输入以 MB 为单位的数字。";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
 "Enter Full Screen" = "进入全屏";
 "Enter the server and the share." = "请输入服务器和共享名称。";
 "Entries: {0}. Target: {1}" = "项目：{0}。目标：{1}";
@@ -314,8 +331,10 @@
 "Full screen (F)" = "全屏 (F)";
 "Git" = "Git";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git 已在管理此文件，仅忽略不会有任何变化。要让 Git 停止管理它吗？文件会留在磁盘上，下一次提交会将其从仓库中移除。";
+"Git could not do it." = "Git 无法完成此操作。";
 "Git could not do this." = "Git 无法完成此操作。";
 "Git did not answer in time." = "Git 未在规定时间内响应。";
+"Git does not know the key of this server." = "Git 不认识此服务器的密钥。";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git 尚不认识此服务器，或其密钥已更改。请在终端中连接一次并核对密钥。";
 "Git does not know your name yet." = "Git 尚不知道您的姓名。";
 "Git is not installed" = "未安装 Git";
@@ -364,6 +383,7 @@
 "In the whole file" = "整个文件中";
 "In what was checked there are no differences." = "已检查的部分没有差异。";
 "Install Git" = "安装 Git";
+"Into Folder" = "目标文件夹";
 "Invert Selection" = "反向选择";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone：在“设置”›“App”›“照片”›“传输到 Mac 或 PC”中选择“保留原片”，然后重新复制。";
 "Issued to" = "颁发给";
@@ -450,6 +470,7 @@
 "Mute (M)" = "静音 (M)";
 "My commands" = "我的命令";
 "My Commands…" = "我的命令…";
+"My Projects" = "我的项目";
 "Name" = "名称";
 "Name of a branch or a tag, or an identifier" = "分支或标签名称，或标识符";
 "Name of the branch:" = "分支名称：";
@@ -462,6 +483,7 @@
 "New Folder" = "新建文件夹";
 "New folder" = "新建文件夹";
 "New Folder…" = "新建文件夹…";
+"New Repository" = "新建仓库";
 "New Tab" = "新建标签页";
 "New Tag…" = "新建标签…";
 "Newer" = "较新";
@@ -517,6 +539,7 @@
 "Opening “{0}”…   Esc cancels" = "正在打开“{0}”…   按 Esc 取消";
 "Opening…" = "正在打开…";
 "Operations" = "操作";
+"Or begin a new repository in this folder, with the files that are in it." = "或在此文件夹中用现有文件新建仓库。";
 "Orange" = "橙色";
 "Orange|icons" = "橙色";
 "Other Panel" = "另一面板";
@@ -602,6 +625,8 @@
 "Remove diacritics (ą → a)" = "去除变音符号 (ą → a)";
 "Remove empty lines" = "删除空行";
 "Remove from Bookmarks" = "从书签中移除";
+"Remove from List" = "从列表中移除";
+"Remove from My Projects" = "从我的项目中移除";
 "Remove repeated lines" = "删除重复行";
 "Remove spaces at the ends of lines" = "删除行尾空格";
 "Remove This Folder from Bookmarks" = "从书签中移除此文件夹";
@@ -677,6 +702,7 @@
 "Sending…" = "正在推送…";
 "Sepia" = "怀旧";
 "Server asked: {0}" = "检查服务器：{0}";
+"Server checked: {0}" = "检查服务器：{0}";
 "Server:" = "服务器：";
 "Servers" = "服务器";
 "Settings…" = "设置…";
@@ -733,6 +759,7 @@
 "Statistics" = "统计信息";
 "Stop Keeping" = "停止管理";
 "Stopping…" = "正在停止…";
+"Submodules" = "子模块";
 "Subtitles 0.5 s earlier (G)" = "字幕提前 0.5 秒 (G)";
 "Subtitles 0.5 s later (H)" = "字幕延后 0.5 秒 (H)";
 "Subtitles and languages (C)" = "字幕和语言 (C)";
@@ -746,6 +773,7 @@
 "Tabs to spaces" = "制表符转换为空格";
 "Tags|Git" = "标签";
 "Tag|Git" = "标签";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "请从地址中去掉密码。Git 会把它保存在任何人都能读取的文件中，需要时 Git 会自行询问。";
 "Taken" = "拍摄时间";
 "Terminal Here" = "在此处打开终端";
 "Text" = "文本";
@@ -793,8 +821,11 @@
 "The previous version could not be put back. It is here: {0}" = "无法放回先前的版本。它在此处：{0}";
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program notices Git by itself when you come back." = "您返回后，程序会自动检测到 Git。";
+"The repository is ready. Your first commit begins its history." = "仓库已就绪。第一次提交将开始它的历史。";
 "The repository of this version is not there any more." = "此版本的仓库已不存在。";
 "The server" = "服务器";
+"The server cannot be reached." = "无法连接服务器。";
+"The server did not let Git in." = "服务器拒绝了 Git 的访问。";
 "The server does not answer. Check the address, the port and the network." = "服务器没有响应。请检查地址、端口和网络。";
 "The server has something new. Pull it first, then push yours." = "服务器上有新内容。请先拉取，再推送您的更改。";
 "The server or a hook did not accept this." = "服务器或钩子未接受此操作。";
@@ -822,6 +853,7 @@
 "This file is only in the cloud. Open it to download it." = "此文件仅在云端。打开即可下载。";
 "This file is too large for colors." = "此文件过大，无法显示颜色。";
 "This file is too large to be compared: {0}" = "此文件过大，无法比较：{0}";
+"This folder already belongs to a repository: {0}" = "此文件夹已属于一个仓库：{0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "此文件夹属于此计算机的其他用户，因此 Git 不会打开它。如果您信任它，请在终端中输入：";
 "This folder belongs to another user of the computer." = "此文件夹属于此计算机的其他用户。";
 "This Folder from the Past…" = "此文件夹的过去版本…";
@@ -830,6 +862,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
 "This folder is empty." = "此文件夹为空。";
 "This folder is not in a Git repository." = "此文件夹不在 Git 仓库中。";
+"This folder is not there now." = "此文件夹目前不存在。";
 "This folder was not in this version." = "此版本中没有这个文件夹。";
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";
 "This is not a text file." = "这不是文本文件。";
@@ -838,9 +871,11 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "此发行版没有适用于 Windows 的文件或校验和。未替换任何内容。";
 "This repository has its own programs. Click to decide." = "此仓库自带程序。点击以作出决定。";
 "This repository has no page on the Internet." = "此仓库在互联网上没有页面。";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "此仓库内部使用了其他仓库（子模块）。也可以从它们的服务器获取。";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "此服务器不区分链接和文件夹。如果其中有指向其他文件夹的链接，那个文件夹中的文件也会被删除。";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "此服务器不区分链接和文件夹。如果其中有指向其他文件夹的链接，那个文件夹中的文件也会被移动。";
 "This version is not in the repository any more." = "此版本已不在仓库中。";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "此版本的 Git 在这方面有已知漏洞：恶意仓库曾可能写入其文件夹之外。请只从您信任的人那里获取，并先安装最新的 Git。";
 "This works on local folders only." = "此功能仅适用于本地文件夹。";
 "This year" = "今年";
 "Tidy Up" = "整理";
@@ -907,6 +942,7 @@
 "Year" = "年";
 "Year and month" = "年和月";
 "yesterday {0}" = "昨天 {0}";
+"You have not said yet that you trust it." = "您尚未确认信任它。";
 "You have the newest version, {0}." = "您使用的是最新版本 {0}。";
 "You have version {0}. Folders, tabs, theme and settings stay." = "您使用的是 {0} 版。文件夹、标签页、主题和设置都会保留。";
 "You have written no descriptions here yet." = "你在这里还没有写过描述。";

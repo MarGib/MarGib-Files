@@ -22,7 +22,9 @@
 "A version from the past can only be read." = "A version from the past can only be read.";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
+"Add to My Projects" = "Add to My Projects";
 "Added to .gitignore: {0}" = "Added to .gitignore: {0}";
+"Address" = "Address";
 "After" = "After";
 "After the author of the last commit in the branch" = "After the author of the last commit in the branch";
 "After|versions" = "After";
@@ -37,6 +39,7 @@
 "All folders" = "All folders";
 "All People" = "All People";
 "All photos and videos" = "All photos and videos";
+"All servers were checked." = "All servers were checked.";
 "All Versions…" = "All Versions…";
 "Allow file transfer" = "Allow file transfer";
 "Already in this folder: {0}" = "Already in this folder: {0}";
@@ -80,6 +83,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Your changes are put aside in the Git window.";
 "Branches|Git" = "Branches";
 "Bring Back" = "Bring Back";
+"Bring Them" = "Bring Them";
 "Browse Inside ZIP…" = "Browse Inside ZIP…";
 "Cable" = "Cable";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
@@ -94,6 +98,7 @@
 "Cancelled" = "Cancelled";
 "Change to This Branch" = "Change to This Branch";
 "Change to {0}" = "Change to {0}";
+"changed files: {0}" = "changed files: {0}";
 "Changed files: {0}" = "Changed files: {0}";
 "Changed in Git: {0}" = "Changed in Git: {0}";
 "Changed Text" = "Changed Text";
@@ -106,9 +111,11 @@
 "Changes|Git" = "Changes";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "Characters: {0}\nWords: {1}\nLines: {2}";
 "Check Again" = "Check Again";
+"Check All Servers" = "Check All Servers";
 "Check for Differences Every 60 s" = "Check for Differences Every 60 s";
 "Check for Updates…" = "Check for Updates…";
 "Check the Server" = "Check the Server";
+"Checking the server…" = "Checking the server…";
 "Checking…" = "Checking…";
 "Checksums" = "Checksums";
 "Checksums (SHA-256, MD5)…" = "Checksums (SHA-256, MD5)…";
@@ -126,6 +133,11 @@
 "Clear finished" = "Clear finished";
 "Click to see how to connect the phone" = "Click to see how to connect the phone";
 "Click: active panel • Alt+click: opposite panel" = "Click: active panel • Alt+click: opposite panel";
+"Clone" = "Clone";
+"Clone Repository" = "Clone Repository";
+"Clone Repository…" = "Clone Repository…";
+"Cloned: {0}" = "Cloned: {0}";
+"Cloning…" = "Cloning…";
 "Close" = "Close";
 "Close Other Tabs" = "Close Other Tabs";
 "Close Tab" = "Close Tab";
@@ -141,6 +153,8 @@
 "Commands" = "Commands";
 "Comment" = "Comment";
 "Commit and Push" = "Commit and Push";
+"Commits to pull: {0}" = "Commits to pull: {0}";
+"Commits to send: {0}" = "Commits to send: {0}";
 "Committed files: {0}" = "Committed files: {0}";
 "Commit|Git" = "Commit";
 "commit|undo" = "commit";
@@ -204,6 +218,7 @@
 "correction of a commit|undo" = "correction of a commit";
 "could not be checked" = "could not be checked";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
+"Create Here" = "Create Here";
 "Created" = "Created";
 "Current Branch" = "Current Branch";
 "current|branch" = "current";
@@ -290,7 +305,9 @@
 "Encrypt with AES-256" = "Encrypt with AES-256";
 "Encrypted: {0}. The original stays." = "Encrypted: {0}. The original stays.";
 "Encrypting…" = "Encrypting…";
+"Enter a name." = "Enter a name.";
 "Enter a number of megabytes." = "Enter a number of megabytes.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Enter an address that begins with https:// or ssh://, or like git@server:path.";
 "Enter Full Screen" = "Enter Full Screen";
 "Enter the server and the share." = "Enter the server and the share.";
 "Entries: {0}. Target: {1}" = "Entries: {0}. Target: {1}";
@@ -370,8 +387,10 @@
 "Get {0} from the Microsoft Store" = "Get {0} from the Microsoft Store";
 "Git" = "Git";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository.";
+"Git could not do it." = "Git could not do it.";
 "Git could not do this." = "Git could not do this.";
 "Git did not answer in time." = "Git did not answer in time.";
+"Git does not know the key of this server." = "Git does not know the key of this server.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key.";
 "Git does not know your name yet." = "Git does not know your name yet.";
 "Git is not installed" = "Git is not installed";
@@ -420,6 +439,7 @@
 "In the whole file" = "In the whole file";
 "In what was checked there are no differences." = "In what was checked there are no differences.";
 "Install Git" = "Install Git";
+"Into Folder" = "Into Folder";
 "Invert Selection" = "Invert Selection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
 "Is there no USB message?" = "Is there no USB message?";
@@ -514,6 +534,7 @@
 "Mute (M)" = "Mute (M)";
 "My commands" = "My commands";
 "My Commands…" = "My Commands…";
+"My Projects" = "My Projects";
 "Name" = "Name";
 "Name of a branch or a tag, or an identifier" = "Name of a branch or a tag, or an identifier";
 "Name of the branch:" = "Name of the branch:";
@@ -526,6 +547,7 @@
 "New Folder" = "New Folder";
 "New folder" = "New folder";
 "New Folder…" = "New Folder…";
+"New Repository" = "New Repository";
 "New Tab" = "New Tab";
 "New Tag…" = "New Tag…";
 "Newer" = "Newer";
@@ -591,6 +613,7 @@
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
 "Opening…" = "Opening…";
 "Operations" = "Operations";
+"Or begin a new repository in this folder, with the files that are in it." = "Or begin a new repository in this folder, with the files that are in it.";
 "Orange" = "Orange";
 "Orange|icons" = "Orange";
 "Other Panel" = "Other Panel";
@@ -682,6 +705,8 @@
 "Remove diacritics (ą → a)" = "Remove diacritics (ą → a)";
 "Remove empty lines" = "Remove empty lines";
 "Remove from Bookmarks" = "Remove from Bookmarks";
+"Remove from List" = "Remove from List";
+"Remove from My Projects" = "Remove from My Projects";
 "Remove repeated lines" = "Remove repeated lines";
 "Remove spaces at the ends of lines" = "Remove spaces at the ends of lines";
 "Remove This Folder from Bookmarks" = "Remove This Folder from Bookmarks";
@@ -763,6 +788,7 @@
 "Sending…" = "Sending…";
 "Sepia" = "Sepia";
 "Server asked: {0}" = "Server asked: {0}";
+"Server checked: {0}" = "Server checked: {0}";
 "Server:" = "Server:";
 "Servers" = "Servers";
 "Servers of this kind do not tell exact dates." = "Servers of this kind do not tell exact dates.";
@@ -825,6 +851,7 @@
 "Stop Keeping" = "Stop Keeping";
 "Stopping…" = "Stopping…";
 "Stop|end copying" = "Stop";
+"Submodules" = "Submodules";
 "Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
 "Subtitles 0.5 s later (H)" = "Subtitles 0.5 s later (H)";
 "Subtitles and languages (C)" = "Subtitles and languages (C)";
@@ -838,6 +865,7 @@
 "Tabs to spaces" = "Tabs to spaces";
 "Tags|Git" = "Tags";
 "Tag|Git" = "Tag";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself.";
 "Taken" = "Taken";
 "Terminal Here" = "Terminal Here";
 "text inside files (optional)" = "text inside files (optional)";
@@ -920,12 +948,15 @@
 "The program reads the files from the disk again and compares them with what the phone sent." = "The program reads the files from the disk again and compares them with what the phone sent.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them.";
 "The program will read the files from the disk again and compare them with what the phone sent." = "The program will read the files from the disk again and compare them with what the phone sent.";
+"The repository is ready. Your first commit begins its history." = "The repository is ready. Your first commit begins its history.";
 "The repository of this version is not there any more." = "The repository of this version is not there any more.";
 "the same as {0}" = "the same as {0}";
 "The server" = "The server";
+"The server cannot be reached." = "The server cannot be reached.";
 "The server cannot do this." = "The server cannot do this.";
 "The server cannot replace a file safely. The old one was left as it was." = "The server cannot replace a file safely. The old one was left as it was.";
 "The server cannot replace a file safely. Write it directly? The old version is first saved here:\n{0}" = "The server cannot replace a file safely. Write it directly? The old version is first saved here:\n{0}";
+"The server did not let Git in." = "The server did not let Git in.";
 "The server does not allow this." = "The server does not allow this.";
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
 "The server has something new. Pull it first, then push yours." = "The server has something new. Pull it first, then push yours.";
@@ -970,6 +1001,7 @@
 "This file is only in the cloud. Open it to download it." = "This file is only in the cloud. Open it to download it.";
 "This file is too large for colors." = "This file is too large for colors.";
 "This file is too large to be compared: {0}" = "This file is too large to be compared: {0}";
+"This folder already belongs to a repository: {0}" = "This folder already belongs to a repository: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:";
 "This folder belongs to another user of the computer." = "This folder belongs to another user of the computer.";
 "This Folder from the Past…" = "This Folder from the Past…";
@@ -981,6 +1013,7 @@
 "This folder is no longer on the phone." = "This folder is no longer on the phone.";
 "This folder is no longer on the server." = "This folder is no longer on the server.";
 "This folder is not in a Git repository." = "This folder is not in a Git repository.";
+"This folder is not there now." = "This folder is not there now.";
 "This folder is on the phone itself. Choose a folder on a disk." = "This folder is on the phone itself. Choose a folder on a disk.";
 "This folder was not in this version." = "This folder was not in this version.";
 "This is a program from a server. Start it on this computer?" = "This is a program from a server. Start it on this computer?";
@@ -994,10 +1027,12 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
 "This repository has its own programs. Click to decide." = "This repository has its own programs. Click to decide.";
 "This repository has no page on the Internet." = "This repository has no page on the Internet.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "This repository uses others inside of it (submodules). They can be brought from their servers too.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "This server lets nobody in to files over SFTP." = "This server lets nobody in to files over SFTP.";
 "This version is not in the repository any more." = "This version is not in the repository any more.";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first.";
 "This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "This video is in the {0} format." = "This video is in the {0} format.";
 "This works on local folders only." = "This works on local folders only.";
@@ -1087,6 +1122,7 @@
 "Year" = "Year";
 "Year and month" = "Year and month";
 "yesterday {0}" = "yesterday {0}";
+"You have not said yet that you trust it." = "You have not said yet that you trust it.";
 "You have one copy now, on the disk {0}" = "You have one copy now, on the disk {0}";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";

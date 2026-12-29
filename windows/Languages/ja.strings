@@ -16,7 +16,9 @@
 "a typed command|undo" = "入力したコマンド";
 "A version from the past can only be read." = "過去のバージョンは読み取り専用です。";
 "Add" = "追加";
+"Add to My Projects" = "マイプロジェクトに追加";
 "Added to .gitignore: {0}" = ".gitignoreに追加しました: {0}";
+"Address" = "アドレス";
 "After" = "変更後";
 "After the author of the last commit in the branch" = "ブランチの最後のコミットの作成者による";
 "After|versions" = "変更後";
@@ -31,6 +33,7 @@
 "All folders" = "すべてのフォルダー";
 "All People" = "すべての人";
 "All photos and videos" = "すべての写真とビデオ";
+"All servers were checked." = "すべてのサーバーを確認しました。";
 "All Versions…" = "すべてのバージョン…";
 "Allow file transfer" = "ファイル転送を許可";
 "Already there" = "既存";
@@ -71,6 +74,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "ブランチ: {0}。変更はGitウィンドウに退避しました。";
 "Branches|Git" = "ブランチ";
 "Bring Back" = "元に戻す";
+"Bring Them" = "取得する";
 "Browse Inside ZIP…" = "ZIPの中身を見る…";
 "Calculate Folder Sizes" = "フォルダーのサイズを計算";
 "Calculate folder sizes automatically" = "フォルダーのサイズを自動的に計算する";
@@ -84,6 +88,7 @@
 "Cancelled" = "キャンセルしました";
 "Change to This Branch" = "このブランチに切り替え";
 "Change to {0}" = "{0} に切り替える";
+"changed files: {0}" = "変更されたファイル: {0}";
 "Changed files: {0}" = "変更されたファイル: {0}";
 "Changed in Git: {0}" = "Gitで変更あり: {0}";
 "Changed Text" = "変更されたテキスト";
@@ -96,9 +101,11 @@
 "Changes|Git" = "変更";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "文字数: {0}\n単語数: {1}\n行数: {2}";
 "Check Again" = "もう一度確認";
+"Check All Servers" = "すべてのサーバーを確認";
 "Check for Differences Every 60 s" = "60秒ごとに違いを確認";
 "Check for Updates…" = "アップデートを確認…";
 "Check the Server" = "サーバーを確認";
+"Checking the server…" = "サーバーを確認中…";
 "Checking…" = "確認中…";
 "Checksums" = "チェックサム";
 "Checksums (SHA-256, MD5)…" = "チェックサム (SHA-256, MD5)…";
@@ -113,6 +120,11 @@
 "chosen|Git" = "選択済み";
 "Clear finished" = "完了した項目を消去";
 "Click: active panel • Alt+click: opposite panel" = "クリック: アクティブなパネル • Alt+クリック: 反対側のパネル";
+"Clone" = "クローン";
+"Clone Repository" = "リポジトリをクローン";
+"Clone Repository…" = "リポジトリをクローン…";
+"Cloned: {0}" = "クローンしました: {0}";
+"Cloning…" = "クローン中…";
 "Close" = "閉じる";
 "Close Other Tabs" = "ほかのタブを閉じる";
 "Close Tab" = "タブを閉じる";
@@ -128,6 +140,8 @@
 "Commands" = "コマンド";
 "Comment" = "コメント";
 "Commit and Push" = "コミットしてプッシュ";
+"Commits to pull: {0}" = "プルするコミット: {0}";
+"Commits to send: {0}" = "プッシュするコミット: {0}";
 "Committed files: {0}" = "コミットしたファイル: {0}";
 "Commit|Git" = "コミット";
 "commit|undo" = "コミット";
@@ -178,6 +192,7 @@
 "correction of a commit|undo" = "コミットの修正";
 "could not be checked" = "確認できませんでした";
 "Create .sha256 Manifest" = ".sha256チェックサム一覧を作成";
+"Create Here" = "ここに作成";
 "Created" = "作成日";
 "Current Branch" = "現在のブランチ";
 "current|branch" = "現在";
@@ -250,7 +265,9 @@
 "Encrypt with AES-256" = "AES-256で暗号化";
 "Encrypted: {0}. The original stays." = "暗号化しました: {0}。元のファイルは残ります。";
 "Encrypting…" = "暗号化中…";
+"Enter a name." = "名前を入力してください。";
 "Enter a number of megabytes." = "サイズをMB単位で入力してください。";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// か ssh:// で始まるアドレス、または git@server:path の形で入力してください。";
 "Enter Full Screen" = "全画面表示にする";
 "Enter the server and the share." = "サーバーと共有名を入力してください。";
 "Entries: {0}. Target: {1}" = "項目: {0}。保存先: {1}";
@@ -314,8 +331,10 @@
 "Full screen (F)" = "全画面表示 (F)";
 "Git" = "Git";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "このファイルはすでにGitで管理されているため、無視するだけでは何も変わりません。Gitでの管理をやめますか？ファイルはディスクに残り、次のコミットでリポジトリから削除されます。";
+"Git could not do it." = "Gitで実行できませんでした。";
 "Git could not do this." = "Gitで実行できませんでした。";
 "Git did not answer in time." = "Gitから時間内に応答がありませんでした。";
+"Git does not know the key of this server." = "Git はこのサーバーの鍵を知りません。";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Gitがこのサーバーをまだ知らないか、鍵が変更されています。ターミナルで一度接続し、鍵を照合してください。";
 "Git does not know your name yet." = "Gitにまだ名前が設定されていません。";
 "Git is not installed" = "Git がインストールされていません";
@@ -364,6 +383,7 @@
 "In the whole file" = "ファイル全体";
 "In what was checked there are no differences." = "確認した範囲に違いはありません。";
 "Install Git" = "Git をインストール";
+"Into Folder" = "保存先フォルダー";
 "Invert Selection" = "選択を反転";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: 「設定」›「アプリ」›「写真」›「MacまたはPCに転送」で「元のフォーマットのまま」を選び、もう一度コピーしてください。";
 "Issued to" = "発行先";
@@ -450,6 +470,7 @@
 "Mute (M)" = "消音 (M)";
 "My commands" = "マイコマンド";
 "My Commands…" = "マイコマンド…";
+"My Projects" = "マイプロジェクト";
 "Name" = "名前";
 "Name of a branch or a tag, or an identifier" = "ブランチ名、タグ名、または識別子";
 "Name of the branch:" = "ブランチ名:";
@@ -462,6 +483,7 @@
 "New Folder" = "新規フォルダー";
 "New folder" = "新規フォルダー";
 "New Folder…" = "新規フォルダー…";
+"New Repository" = "新しいリポジトリ";
 "New Tab" = "新規タブ";
 "New Tag…" = "新規タグ…";
 "Newer" = "新しい";
@@ -517,6 +539,7 @@
 "Opening “{0}”…   Esc cancels" = "「{0}」を開いています…   Escでキャンセル";
 "Opening…" = "開いています…";
 "Operations" = "操作";
+"Or begin a new repository in this folder, with the files that are in it." = "または、このフォルダーのファイルで新しいリポジトリを作成します。";
 "Orange" = "オレンジ";
 "Orange|icons" = "オレンジ";
 "Other Panel" = "反対側のパネル";
@@ -602,6 +625,8 @@
 "Remove diacritics (ą → a)" = "発音記号を取り除く (ą → a)";
 "Remove empty lines" = "空の行を削除";
 "Remove from Bookmarks" = "ブックマークから削除";
+"Remove from List" = "リストから外す";
+"Remove from My Projects" = "マイプロジェクトから外す";
 "Remove repeated lines" = "重複する行を削除";
 "Remove spaces at the ends of lines" = "行末の空白を削除";
 "Remove This Folder from Bookmarks" = "このフォルダーをブックマークから削除";
@@ -677,6 +702,7 @@
 "Sending…" = "プッシュ中…";
 "Sepia" = "セピア";
 "Server asked: {0}" = "サーバーの確認: {0}";
+"Server checked: {0}" = "サーバーの確認: {0}";
 "Server:" = "サーバー:";
 "Servers" = "サーバー";
 "Settings…" = "設定…";
@@ -733,6 +759,7 @@
 "Statistics" = "統計";
 "Stop Keeping" = "管理をやめる";
 "Stopping…" = "停止中…";
+"Submodules" = "サブモジュール";
 "Subtitles 0.5 s earlier (G)" = "字幕を0.5秒早く (G)";
 "Subtitles 0.5 s later (H)" = "字幕を0.5秒遅く (H)";
 "Subtitles and languages (C)" = "字幕と言語 (C)";
@@ -746,6 +773,7 @@
 "Tabs to spaces" = "タブを空白に変換";
 "Tags|Git" = "タグ";
 "Tag|Git" = "タグ";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "アドレスからパスワードを外してください。Git が誰でも読めるファイルに保存してしまいます。必要なときは Git が尋ねます。";
 "Taken" = "撮影日";
 "Terminal Here" = "ここでターミナルを開く";
 "Text" = "テキスト";
@@ -793,8 +821,11 @@
 "The previous version could not be put back. It is here: {0}" = "以前のバージョンに戻せませんでした。ファイルはここにあります: {0}";
 "The program finds photos and videos" = "プログラムが写真とビデオを見つけます";
 "The program notices Git by itself when you come back." = "ここに戻ると、Git は自動的に検出されます。";
+"The repository is ready. Your first commit begins its history." = "リポジトリの準備ができました。最初のコミットから履歴が始まります。";
 "The repository of this version is not there any more." = "このバージョンのリポジトリはもうありません。";
 "The server" = "サーバー";
+"The server cannot be reached." = "サーバーに接続できません。";
+"The server did not let Git in." = "サーバーがGitの接続を許可しませんでした。";
 "The server does not answer. Check the address, the port and the network." = "サーバーが応答しません。アドレス、ポート、ネットワークを確認してください。";
 "The server has something new. Pull it first, then push yours." = "サーバーに新しい変更があります。先にプルしてから、自分の変更をプッシュしてください。";
 "The server or a hook did not accept this." = "サーバーまたはフックが受け付けませんでした。";
@@ -822,6 +853,7 @@
 "This file is only in the cloud. Open it to download it." = "このファイルはクラウドにのみあります。開くとダウンロードされます。";
 "This file is too large for colors." = "このファイルは大きすぎるため色分けできません。";
 "This file is too large to be compared: {0}" = "このファイルは大きすぎて比較できません: {0}";
+"This folder already belongs to a repository: {0}" = "このフォルダーはすでにリポジトリに含まれています: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "このフォルダーはこのコンピューターの別のユーザーのものなので、Gitは開きません。信頼する場合は、ターミナルに次のように入力してください:";
 "This folder belongs to another user of the computer." = "このフォルダーはこのコンピューターの別のユーザーのものです。";
 "This Folder from the Past…" = "このフォルダーの過去の状態…";
@@ -830,6 +862,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "このフォルダーは別のリポジトリなので、ファイルはこのバージョンに含まれていません。";
 "This folder is empty." = "このフォルダーは空です。";
 "This folder is not in a Git repository." = "このフォルダーはGitリポジトリの中にありません。";
+"This folder is not there now." = "このフォルダーは現在見つかりません。";
 "This folder was not in this version." = "このバージョンにはこのフォルダーがありませんでした。";
 "This is not a SHA-256 list." = "SHA-256の一覧ではありません。";
 "This is not a text file." = "テキストファイルではありません。";
@@ -838,9 +871,11 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "このリリースにはWindows用のファイルまたはチェックサムがありません。何も置き換えていません。";
 "This repository has its own programs. Click to decide." = "このリポジトリには独自のプログラムがあります。クリックして決めてください。";
 "This repository has no page on the Internet." = "このリポジトリにはインターネット上のページがありません。";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "このリポジトリは内部で別のリポジトリ (サブモジュール) を使っています。それらもサーバーから取得できます。";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "このサーバーはリンクとフォルダーを区別しません。中に別のフォルダーへのリンクがある場合、そのフォルダーのファイルも削除されます。";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "このサーバーはリンクとフォルダーを区別しません。中に別のフォルダーへのリンクがある場合、そのフォルダーのファイルも移動されます。";
 "This version is not in the repository any more." = "このバージョンはもうリポジトリにありません。";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "このバージョンの Git には既知の脆弱性があり、悪意のあるリポジトリがフォルダーの外に書き込めました。信頼できる相手のものだけを取得し、先に最新の Git をインストールしてください。";
 "This works on local folders only." = "この機能はローカルフォルダーでのみ使えます。";
 "This year" = "今年";
 "Tidy Up" = "整理";
@@ -907,6 +942,7 @@
 "Year" = "年";
 "Year and month" = "年と月";
 "yesterday {0}" = "昨日 {0}";
+"You have not said yet that you trust it." = "まだ信頼すると確認されていません。";
 "You have the newest version, {0}." = "最新のバージョン{0}を使用しています。";
 "You have version {0}. Folders, tabs, theme and settings stay." = "現在のバージョンは{0}です。フォルダー、タブ、テーマ、設定はそのままです。";
 "You have written no descriptions here yet." = "ここにはまだ説明がありません。";

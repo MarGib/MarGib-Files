@@ -86,7 +86,7 @@ public partial class MainWindow
             git.Ignored = new();
             if (state != null)
             {
-                git.OnChanged ??= () => { ShowGit(isLeft); _ = LookForIgnoredAsync(isLeft); };
+                git.OnChanged ??= () => { ShowGit(isLeft); if (GitOf(isLeft).State is { } known) LearnProject(known); _ = LookForIgnoredAsync(isLeft); };
                 state.Changed += git.OnChanged;
                 state.Use();
             }
@@ -207,6 +207,7 @@ public partial class MainWindow
             window = _gitWindows[state.Place] = new GitWindow(this, state);
             window.Closed += (_, _) => { _gitWindows.Remove(state.Place); Activate(); };
             window.Show();
+            AddProject(state);
         }
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
@@ -311,7 +312,7 @@ public partial class MainWindow
     }
 
     private object[] GitItems(bool withServer) => new object[] { "gitWindow", "gitDiff", "gitHistory", "gitPast", "gitOnlyChanged", "-" }
-        .Concat(withServer ? new object[] { "gitFetch", "gitPull", "gitPush" } : new object[0]).Concat(new object[] { GitBranchMenu(), "-", "gitOpenPage", "gitCopyLink", "terminalHere" }).ToArray();
+        .Concat(withServer ? new object[] { "gitFetch", "gitPull", "gitPush" } : new object[0]).Concat(new object[] { GitBranchMenu(), "-", "gitOpenPage", "gitCopyLink", "terminalHere", "gitProject" }).ToArray();
 
     private void LeftGit_Click(object? sender, EventArgs e) => ShowGitMenu(true);
     private void RightGit_Click(object? sender, EventArgs e) => ShowGitMenu(false);

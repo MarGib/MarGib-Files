@@ -16,7 +16,9 @@
 "a typed command|undo" = "입력한 명령";
 "A version from the past can only be read." = "과거 버전은 읽기만 할 수 있습니다.";
 "Add" = "추가";
+"Add to My Projects" = "내 프로젝트에 추가";
 "Added to .gitignore: {0}" = ".gitignore에 추가됨: {0}";
+"Address" = "주소";
 "After" = "변경 후";
 "After the author of the last commit in the branch" = "브랜치의 마지막 커밋 작성자 기준";
 "After|versions" = "이후";
@@ -31,6 +33,7 @@
 "All folders" = "모든 폴더";
 "All People" = "모든 사람";
 "All photos and videos" = "모든 사진 및 동영상";
+"All servers were checked." = "모든 서버를 확인했습니다.";
 "All Versions…" = "모든 버전…";
 "Allow file transfer" = "파일 전송 허용";
 "Already there" = "이미 있음";
@@ -71,6 +74,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "브랜치: {0}. 변경 사항은 Git 창에 보관되어 있습니다.";
 "Branches|Git" = "브랜치";
 "Bring Back" = "되돌려 놓기";
+"Bring Them" = "가져오기";
 "Browse Inside ZIP…" = "ZIP 내용 보기…";
 "Calculate Folder Sizes" = "폴더 크기 계산";
 "Calculate folder sizes automatically" = "폴더 크기 자동 계산";
@@ -84,6 +88,7 @@
 "Cancelled" = "취소됨";
 "Change to This Branch" = "이 브랜치로 전환";
 "Change to {0}" = "{0}(으)로 전환";
+"changed files: {0}" = "변경된 파일: {0}";
 "Changed files: {0}" = "변경된 파일: {0}";
 "Changed in Git: {0}" = "Git에서 변경됨: {0}";
 "Changed Text" = "변경된 텍스트";
@@ -96,9 +101,11 @@
 "Changes|Git" = "변경 사항";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "문자 수: {0}\n단어 수: {1}\n행 수: {2}";
 "Check Again" = "다시 확인";
+"Check All Servers" = "모든 서버 확인";
 "Check for Differences Every 60 s" = "60초마다 차이 확인";
 "Check for Updates…" = "업데이트 확인…";
 "Check the Server" = "서버 확인";
+"Checking the server…" = "서버를 확인하는 중…";
 "Checking…" = "확인하는 중…";
 "Checksums" = "체크섬";
 "Checksums (SHA-256, MD5)…" = "체크섬 (SHA-256, MD5)…";
@@ -113,6 +120,11 @@
 "chosen|Git" = "선택됨";
 "Clear finished" = "완료된 항목 지우기";
 "Click: active panel • Alt+click: opposite panel" = "클릭: 활성 패널 • Alt+클릭: 반대쪽 패널";
+"Clone" = "복제";
+"Clone Repository" = "저장소 복제";
+"Clone Repository…" = "저장소 복제…";
+"Cloned: {0}" = "복제함: {0}";
+"Cloning…" = "복제 중…";
 "Close" = "닫기";
 "Close Other Tabs" = "다른 탭 닫기";
 "Close Tab" = "탭 닫기";
@@ -128,6 +140,8 @@
 "Commands" = "명령";
 "Comment" = "주석";
 "Commit and Push" = "커밋 및 푸시";
+"Commits to pull: {0}" = "가져올 커밋: {0}";
+"Commits to send: {0}" = "푸시할 커밋: {0}";
 "Committed files: {0}" = "커밋한 파일: {0}";
 "Commit|Git" = "커밋";
 "commit|undo" = "커밋";
@@ -178,6 +192,7 @@
 "correction of a commit|undo" = "커밋 수정";
 "could not be checked" = "확인하지 못했습니다";
 "Create .sha256 Manifest" = ".sha256 체크섬 목록 만들기";
+"Create Here" = "여기에 만들기";
 "Created" = "만든 날짜";
 "Current Branch" = "현재 브랜치";
 "current|branch" = "현재";
@@ -250,7 +265,9 @@
 "Encrypt with AES-256" = "AES-256으로 암호화";
 "Encrypted: {0}. The original stays." = "암호화함: {0}. 원본은 그대로 있습니다.";
 "Encrypting…" = "암호화하는 중…";
+"Enter a name." = "이름을 입력하세요.";
 "Enter a number of megabytes." = "MB 단위의 숫자를 입력하세요.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// 또는 ssh://로 시작하거나 git@server:path 형식인 주소를 입력하세요.";
 "Enter Full Screen" = "전체 화면 시작";
 "Enter the server and the share." = "서버와 공유 이름을 입력하세요.";
 "Entries: {0}. Target: {1}" = "항목: {0}. 대상: {1}";
@@ -314,8 +331,10 @@
 "Full screen (F)" = "전체 화면 (F)";
 "Git" = "Git";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git이 이미 이 파일을 관리하고 있어 무시만으로는 바뀌지 않습니다. Git에서 관리를 중단할까요? 파일은 디스크에 남고 다음 커밋에서 저장소에서 제거됩니다.";
+"Git could not do it." = "Git이 작업을 수행하지 못했습니다.";
 "Git could not do this." = "Git이 작업을 수행하지 못했습니다.";
 "Git did not answer in time." = "Git이 제시간에 응답하지 않았습니다.";
+"Git does not know the key of this server." = "Git이 이 서버의 키를 모릅니다.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git이 이 서버를 아직 모르거나 키가 변경되었습니다. 터미널에서 한 번 연결하여 키를 비교하세요.";
 "Git does not know your name yet." = "Git에 아직 이름이 설정되지 않았습니다.";
 "Git is not installed" = "Git이 설치되어 있지 않음";
@@ -364,6 +383,7 @@
 "In the whole file" = "파일 전체에서";
 "In what was checked there are no differences." = "확인한 범위에는 다른 점이 없습니다.";
 "Install Git" = "Git 설치";
+"Into Folder" = "대상 폴더";
 "Invert Selection" = "선택 반전";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: 설정 › 앱 › 사진 › Mac 또는 PC로 전송에서 “원본 유지”를 선택한 다음 다시 복사하세요.";
 "Issued to" = "발급 대상";
@@ -450,6 +470,7 @@
 "Mute (M)" = "음소거 (M)";
 "My commands" = "나의 명령";
 "My Commands…" = "나의 명령…";
+"My Projects" = "내 프로젝트";
 "Name" = "이름";
 "Name of a branch or a tag, or an identifier" = "브랜치나 태그 이름 또는 식별자";
 "Name of the branch:" = "브랜치 이름:";
@@ -462,6 +483,7 @@
 "New Folder" = "새로운 폴더";
 "New folder" = "새로운 폴더";
 "New Folder…" = "새로운 폴더…";
+"New Repository" = "새 저장소";
 "New Tab" = "새로운 탭";
 "New Tag…" = "새 태그…";
 "Newer" = "더 최신";
@@ -517,6 +539,7 @@
 "Opening “{0}”…   Esc cancels" = "“{0}” 여는 중…   Esc로 취소";
 "Opening…" = "여는 중…";
 "Operations" = "작업";
+"Or begin a new repository in this folder, with the files that are in it." = "또는 이 폴더의 파일로 새 저장소를 만듭니다.";
 "Orange" = "주황색";
 "Orange|icons" = "주황색";
 "Other Panel" = "다른 패널";
@@ -602,6 +625,8 @@
 "Remove diacritics (ą → a)" = "발음 구별 기호 제거 (ą → a)";
 "Remove empty lines" = "빈 행 제거";
 "Remove from Bookmarks" = "책갈피에서 제거";
+"Remove from List" = "목록에서 제거";
+"Remove from My Projects" = "내 프로젝트에서 제거";
 "Remove repeated lines" = "중복된 행 제거";
 "Remove spaces at the ends of lines" = "행 끝의 공백 제거";
 "Remove This Folder from Bookmarks" = "이 폴더를 책갈피에서 제거";
@@ -677,6 +702,7 @@
 "Sending…" = "푸시하는 중…";
 "Sepia" = "세피아";
 "Server asked: {0}" = "서버 확인: {0}";
+"Server checked: {0}" = "서버 확인: {0}";
 "Server:" = "서버:";
 "Servers" = "서버";
 "Settings…" = "설정…";
@@ -733,6 +759,7 @@
 "Statistics" = "통계";
 "Stop Keeping" = "관리 중단";
 "Stopping…" = "중지하는 중…";
+"Submodules" = "서브모듈";
 "Subtitles 0.5 s earlier (G)" = "자막 0.5초 빠르게 (G)";
 "Subtitles 0.5 s later (H)" = "자막 0.5초 느리게 (H)";
 "Subtitles and languages (C)" = "자막 및 언어 (C)";
@@ -746,6 +773,7 @@
 "Tabs to spaces" = "탭을 공백으로 변환";
 "Tags|Git" = "태그";
 "Tag|Git" = "태그";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "주소에서 암호를 빼세요. Git이 누구나 읽을 수 있는 파일에 저장하게 됩니다. 필요하면 Git이 직접 묻습니다.";
 "Taken" = "촬영일";
 "Terminal Here" = "여기에서 터미널 열기";
 "Text" = "텍스트";
@@ -793,8 +821,11 @@
 "The previous version could not be put back. It is here: {0}" = "이전 버전을 되돌려 놓지 못했습니다. 파일 위치: {0}";
 "The program finds photos and videos" = "프로그램이 사진과 동영상을 찾습니다";
 "The program notices Git by itself when you come back." = "여기로 돌아오면 프로그램이 Git을 자동으로 찾습니다.";
+"The repository is ready. Your first commit begins its history." = "저장소가 준비되었습니다. 첫 커밋부터 기록이 시작됩니다.";
 "The repository of this version is not there any more." = "이 버전의 저장소가 더 이상 없습니다.";
 "The server" = "서버";
+"The server cannot be reached." = "서버에 연결할 수 없습니다.";
+"The server did not let Git in." = "서버가 Git의 접근을 허용하지 않았습니다.";
 "The server does not answer. Check the address, the port and the network." = "서버가 응답하지 않습니다. 주소, 포트, 네트워크를 확인하세요.";
 "The server has something new. Pull it first, then push yours." = "서버에 새 내용이 있습니다. 먼저 풀한 다음 푸시하세요.";
 "The server or a hook did not accept this." = "서버나 후크가 받아들이지 않았습니다.";
@@ -822,6 +853,7 @@
 "This file is only in the cloud. Open it to download it." = "이 파일은 클라우드에만 있습니다. 열면 다운로드됩니다.";
 "This file is too large for colors." = "이 파일은 너무 커서 색상을 표시할 수 없습니다.";
 "This file is too large to be compared: {0}" = "이 파일은 너무 커서 비교할 수 없습니다: {0}";
+"This folder already belongs to a repository: {0}" = "이 폴더는 이미 저장소에 속합니다: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "이 폴더는 이 컴퓨터의 다른 사용자 것이므로 Git이 열지 않습니다. 신뢰한다면 터미널에 다음을 입력하세요:";
 "This folder belongs to another user of the computer." = "이 폴더는 이 컴퓨터의 다른 사용자 것입니다.";
 "This Folder from the Past…" = "이 폴더의 과거 모습…";
@@ -830,6 +862,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "이 폴더는 별도의 저장소이므로 파일이 이 버전에 없습니다.";
 "This folder is empty." = "이 폴더는 비어 있습니다.";
 "This folder is not in a Git repository." = "이 폴더는 Git 저장소에 속해 있지 않습니다.";
+"This folder is not there now." = "이 폴더는 지금 없습니다.";
 "This folder was not in this version." = "이 버전에는 이 폴더가 없었습니다.";
 "This is not a SHA-256 list." = "SHA-256 목록이 아닙니다.";
 "This is not a text file." = "텍스트 파일이 아닙니다.";
@@ -838,9 +871,11 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "이 릴리스에는 Windows용 파일이나 체크섬이 없습니다. 아무것도 교체하지 않았습니다.";
 "This repository has its own programs. Click to decide." = "이 저장소에는 자체 프로그램이 있습니다. 클릭하여 결정하세요.";
 "This repository has no page on the Internet." = "이 저장소는 인터넷에 페이지가 없습니다.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "이 저장소는 내부에 다른 저장소(서브모듈)를 사용합니다. 그것들도 해당 서버에서 가져올 수 있습니다.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "이 서버는 링크와 폴더를 구분하지 않습니다. 안에 다른 폴더를 가리키는 링크가 있으면 그 폴더의 파일도 삭제됩니다.";
 "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "이 서버는 링크와 폴더를 구분하지 않습니다. 안에 다른 폴더를 가리키는 링크가 있으면 그 폴더의 파일도 이동됩니다.";
 "This version is not in the repository any more." = "이 버전은 더 이상 저장소에 없습니다.";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "이 버전의 Git에는 알려진 취약점이 있어 악의적인 저장소가 폴더 밖에 쓸 수 있었습니다. 신뢰하는 사람의 것만 가져오고 먼저 최신 Git을 설치하세요.";
 "This works on local folders only." = "이 기능은 로컬 폴더에서만 작동합니다.";
 "This year" = "올해";
 "Tidy Up" = "정리";
@@ -907,6 +942,7 @@
 "Year" = "연도";
 "Year and month" = "연도 및 월";
 "yesterday {0}" = "어제 {0}";
+"You have not said yet that you trust it." = "아직 신뢰한다고 확인하지 않았습니다.";
 "You have the newest version, {0}." = "최신 버전 {0}을(를) 사용하고 있습니다.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "현재 버전은 {0}입니다. 폴더, 탭, 테마, 설정은 그대로 유지됩니다.";
 "You have written no descriptions here yet." = "아직 여기에 작성한 설명이 없습니다.";
