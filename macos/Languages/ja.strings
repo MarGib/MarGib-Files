@@ -575,7 +575,7 @@
 "%@ is a link to a folder and was skipped." = "%@はフォルダへのリンクのためスキップしました。";
 "%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again." = "%@: このファイルはサーバ上で安全に置き換えられないため、古いファイルをそのまま残しました。先にサーバ上で削除してから、新しいファイルをもう一度送ってください。";
 "%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@." = "%@: ファイルの置き換え中にサーバが応答しなくなりました。古いファイルは%@という名前で残っている可能性があります。";
-"The phone did not send the file." = "スマートフォンからファイルが送られてきませんでした。";
+"The phone did not send the file." = "ファイルが送られてきませんでした。";
 "The phone did not send the whole file." = "スマートフォンからファイルの一部しか送られてきませんでした。";
 "The photo is no longer on the phone." = "この写真はスマートフォンにもうありません。";
 "files: %@, %@" = "ファイル: %@、%@";
@@ -1086,7 +1086,7 @@
 "The disk with the copy was disconnected. The copy has to be verified again." = "コピーの入ったディスクの接続が切れました。コピーをもう一度検証する必要があります。";
 "The file on the phone was changed or removed after it was copied." = "コピー後にスマートフォン内のファイルが変更または削除されました。";
 "The files stay on the phone." = "ファイルはスマートフォンに残ります。";
-"The phone did not delete it." = "スマートフォンがこのファイルを削除しませんでした。";
+"The phone did not delete it." = "このファイルは削除されませんでした。";
 "The phone has two files with this name." = "この名前のファイルがスマートフォンに2つあります。";
 "The phone refused several files one after another, so the program stopped." = "スマートフォンが複数のファイルの削除を続けて拒否したため、プログラムは中止しました。";
 "The phone stopped answering, so the other files stay on it." = "スマートフォンが応答しなくなったため、残りのファイルはスマートフォンに残ります。";
@@ -1179,7 +1179,7 @@
 "The text is the same. Only its encoding or the ends of its lines differ." = "テキストは同じです。文字コードまたは改行だけが異なります。";
 "missing|file" = "見つからない";
 "Movies|folder" = "ムービー";
-"Applications|folder" = "アプリケーション";
+"Applications|folder" = "アプリ";
 "same date, other size" = "日付は同じ、サイズが異なる";
 "%@ asks:" = "%@からの質問:";
 "%@ has changed while it was being copied." = "コピー中に%@が変更されました。";

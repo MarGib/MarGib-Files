@@ -3582,7 +3582,7 @@ static void TestHabits(NSString *a) {
     UNTIL([panel.path isEqualToString:@"/usr"] && Shows(panel, @"lib"));
     MGPathBar *path = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGPathBar.class]; });
     [app.window layoutIfNeeded];
-    NSPoint at = [path convertPoint:NSMakePoint(NSMaxX(path.bounds) - 3, NSMidY(path.bounds)) toView:nil];
+    NSPoint at = [path convertPoint:NSMakePoint(NSMidX(path.bounds), NSMidY(path.bounds)) toView:nil];
     CHECK([app.window.contentView.superview hitTest:at] == path);
     // Straight to the view: a window that is not in front would take the click for itself.
     [path mouseUp:[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:app.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
