@@ -1,7 +1,7 @@
 """A minimal FTP server for the tests: one user, passive mode, files kept in memory. Prints its port.
 
 Some folders behave like servers that are not so kind: in /slow files arrive slowly, in /broken the connection ends in the middle
-of a large file, in /full there is no room for one, /fixed renames nothing, /careful does not rename to a name that is taken,
+of a large file, in /full there is no room for one, /fixed renames nothing, /plain does not know how to set rights, /careful does not rename to a name that is taken,
 /strange does not give a new file another name, and /strict takes no hidden files, and /breaks ends the first
 connections for a file after 6 MB; /rough does so, too, and cannot go on in the middle. The file "count" tells how many bytes went over. "SITE LINK target name" makes a link, "SITE HIDE" one that
 the server shows as a folder.
@@ -15,7 +15,7 @@ if len(sys.argv) > 1:
     TLS.load_cert_chain(sys.argv[1])
 
 FILES = {}
-FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict", "/breaks", "/rough"}
+FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/plain", "/careful", "/strange", "/strict", "/breaks", "/rough"}
 KIND = set(FOLDERS)   # not listed
 MODES = {}
 LINKS = {}   # path: (target, shown as a link)
@@ -131,6 +131,8 @@ class Handler(socketserver.StreamRequestHandler):
                 _, target, name = arg.split(" ")
                 LINKS[name] = (target, arg.startswith("LINK"))
                 self.say("200 ok")
+            elif command == "SITE" and here.startswith("/plain") or command == "SITE" and " /plain" in arg:
+                self.say("500 unknown command")
             elif command == "SITE":
                 mode, _, name = arg.removeprefix("CHMOD ").partition(" ")
                 bits = int(mode, 8)

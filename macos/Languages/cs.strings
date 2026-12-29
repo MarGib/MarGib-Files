@@ -908,7 +908,6 @@
 "%@ was not saved on the server." = "%@ nebyl uložen na server.";
 "A server has no Trash." = "Server nemá Koš.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Server nemá Koš: co se tam nahradí, nelze vrátit.";
-"Changes that have not reached the server" = "Změny, které nedorazily na server";
 "Connect Again" = "Připojit znovu";
 "Connection" = "Připojení";
 "Delete checked…" = "Smazat zaškrtnuté…";
@@ -1292,3 +1291,8 @@
 "Git does not keep any version of this file yet." = "Git zatím neuchovává žádnou verzi tohoto souboru.";
 "Who Changed the Lines" = "Kdo změnil řádky";
 "Not committed yet" = "Zatím bez commitu";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "Soubor „%@“ byl na tomto Macu změněn a změny se nedostaly na server %@.";
+"Discard Changes…" = "Zahodit změny…";
+"Discard Changes" = "Zahodit změny";
+"Discard Changes?" = "Zahodit změny?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Vaše změny v souboru „%@“ budou z tohoto Macu smazány. Soubor na serveru zůstane, jak je.";

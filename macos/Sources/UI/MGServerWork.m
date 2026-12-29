@@ -567,6 +567,39 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 
 + (void)finish { for (MGAway *a in self.all) if (!a->_open || !a.changed) [a forget]; }
 
+/// Asks about one file after the other: each of them can be sent, kept for later or given up.
++ (void)offer:(NSArray<NSString *> *)left on:(MGMain *)app {
+    if (!left.count) return;
+    NSString *root = left[0];
+    NSArray<NSString *> *others = [left subarrayWithRange:NSMakeRange(1, left.count - 1)];
+    NSDictionary *about = [NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingPathComponent:@"about.plist"]];
+    NSString *path = about[@"path"], *name = path.lastPathComponent;
+    MGServerSpace *space = [MGServerSpace at:path];
+    NSString *text = [NSString stringWithFormat:L(@"“%@” was changed on this Mac, and the changes have not reached the server %@."), name, space.server.title ?: [path componentsSeparatedByString:@"/"].firstObject];
+    MGAsk(app.window, L(@"Not saved on the server"), text, @[L(@"Send"), L(@"Show File"), L(@"Discard Changes…"), L(@"Later")], NO, ^(NSInteger i) {
+        if (i == 2) {
+            NSString *lost = [NSString stringWithFormat:L(@"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is."), name];
+            MGAsk(app.window, L(@"Discard Changes?"), [NSString stringWithFormat:@"%@\n%@", lost, L(@"This cannot be undone.")], @[L(@"Discard Changes"), L(@"Cancel")], YES, ^(NSInteger sure) {
+                if (!sure) [NSFileManager.defaultManager removeItemAtPath:root error:nil];
+                [self offer:sure ? left : others on:app];
+            });
+            return;
+        }
+        if (i == 1) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:[[root stringByAppendingPathComponent:@"file"] stringByAppendingPathComponent:name]]]];
+        if (!i && space) {
+            MGAway *a = [[MGAway alloc] initWithRoot:root path:path];
+            a->_app = app;
+            a->_size = [about[@"size"] longLongValue];
+            a->_modified = [about[@"modified"] longValue];
+            a->_sent.st_size = [about[@"sentSize"] longLongValue];
+            a->_sent.st_mtimespec = (struct timespec){ [about[@"sentTime"] longValue], [about[@"sentNano"] longValue] };
+            [a follow];
+            [a check];
+        }
+        [self offer:others on:app];
+    });
+}
+
 + (void)offerLeft:(MGMain *)app {
     NSString *folder = self.folder;
     NSMutableArray<NSString *> *left = [NSMutableArray array];
@@ -582,30 +615,7 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
             else [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         }
     }, ^{
-        if (!left.count) return;
-        NSMutableArray<NSURL *> *files = [NSMutableArray array];
-        NSMutableArray<NSDictionary *> *abouts = [NSMutableArray array];
-        for (NSString *root in left) {
-            NSDictionary *about = [NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingPathComponent:@"about.plist"]];
-            [abouts addObject:about];
-            [files addObject:[NSURL fileURLWithPath:[[root stringByAppendingPathComponent:@"file"] stringByAppendingPathComponent:[about[@"path"] lastPathComponent]]]];
-        }
-        MGAsk(app.window, L(@"Changes that have not reached the server"), [[files valueForKey:@"lastPathComponent"] componentsJoinedByString:@"\n"], @[L(@"Send"), L(@"Show File"), L(@"Later")], NO, ^(NSInteger i) {
-            if (i == 1) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:files];
-            if (i) return;
-            for (NSUInteger n = 0; n < left.count; n++) {
-                NSDictionary *about = abouts[n];
-                if (![MGServerSpace at:about[@"path"]]) continue;
-                MGAway *a = [[MGAway alloc] initWithRoot:left[n] path:about[@"path"]];
-                a->_app = app;
-                a->_size = [about[@"size"] longLongValue];
-                a->_modified = [about[@"modified"] longValue];
-                a->_sent.st_size = [about[@"sentSize"] longLongValue];
-                a->_sent.st_mtimespec = (struct timespec){ [about[@"sentTime"] longValue], [about[@"sentNano"] longValue] };
-                [a follow];
-                [a check];
-            }
-        });
+        [self offer:left on:app];
     });
 }
 @end

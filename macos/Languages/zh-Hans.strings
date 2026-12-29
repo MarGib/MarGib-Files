@@ -1290,3 +1290,8 @@
 "Who Changed the Lines" = "谁更改了各行";
 "Not committed yet" = "尚未提交";
 "Git does not keep any version of this file yet." = "Git 尚未保存此文件的任何版本。";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "“%@”已在此 Mac 上更改，但更改尚未到达服务器 %@。";
+"Discard Changes…" = "放弃更改…";
+"Discard Changes" = "放弃更改";
+"Discard Changes?" = "放弃更改？";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "对“%@”的更改将从此 Mac 删除。服务器上的文件保持不变。";

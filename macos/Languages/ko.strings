@@ -1290,3 +1290,8 @@
 "Who Changed the Lines" = "줄을 변경한 사람";
 "Not committed yet" = "아직 커밋되지 않음";
 "Git does not keep any version of this file yet." = "Git에 아직 이 파일의 버전이 없습니다.";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "“%@”이(가) 이 Mac에서 변경되었지만 변경 사항이 서버 %@에 도달하지 않았습니다.";
+"Discard Changes…" = "변경 사항 버리기…";
+"Discard Changes" = "변경 사항 버리기";
+"Discard Changes?" = "변경 사항을 버릴까요?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "“%@”에 대한 변경 사항이 이 Mac에서 삭제됩니다. 서버의 파일은 그대로 유지됩니다.";

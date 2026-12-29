@@ -908,7 +908,6 @@
 "%@ was not saved on the server." = "%@ não foi salvo no servidor.";
 "A server has no Trash." = "Um servidor não tem Lixo.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Um servidor não tem Lixo: o que é substituído lá não pode ser recuperado.";
-"Changes that have not reached the server" = "Alterações que não chegaram ao servidor";
 "Connect Again" = "Conectar de novo";
 "Connection" = "Conexão";
 "Delete checked…" = "Excluir marcados…";
@@ -1292,3 +1291,8 @@
 "Git does not keep any version of this file yet." = "O Git ainda não guarda nenhuma versão deste arquivo.";
 "Who Changed the Lines" = "Quem alterou as linhas";
 "Not committed yet" = "Ainda sem commit";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "“%@” foi alterado neste Mac, e as alterações não chegaram ao servidor %@.";
+"Discard Changes…" = "Descartar alterações…";
+"Discard Changes" = "Descartar alterações";
+"Discard Changes?" = "Descartar as alterações?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Suas alterações em “%@” serão apagadas deste Mac. O arquivo no servidor fica como está.";

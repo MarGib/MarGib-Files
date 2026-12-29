@@ -2965,9 +2965,28 @@ static void TestServer(void) {
     [@"written offline" writeToFile:P(root, @"file/index.html") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     [MGAway offerLeft:app];
     UNTIL(Sheet() && Holds(Sheet().contentView, @"index.html"));
+    CHECK(Holds(Sheet().contentView, @"the server Test"));
     Press(@"Later");
     UNTIL(!Sheet());
     CHECK(Exists(root) && !MGAway.all.count);
+    // Given up only after a second question, where Return does nothing and Escape comes back to the first one. Every file is asked about.
+    NSString *root2 = [root stringByAppendingString:@"-2"], *there = OnServer(server, @"/index.html");
+    [fm copyItemAtPath:root toPath:root2 error:nil];
+    [MGAway offerLeft:app];
+    for (int round = 0; round < 2; round++) {
+        UNTIL(Sheet() && ButtonNamed(Sheet().contentView, @"Discard Changes…"));
+        Press(@"Discard Changes…");
+        UNTIL(Sheet() && ButtonNamed(Sheet().contentView, @"Discard Changes"));
+        CHECK(!ButtonNamed(Sheet().contentView, @"Discard Changes").keyEquivalent.length && [ButtonNamed(Sheet().contentView, @"Cancel").keyEquivalent isEqualToString:@"\e"]);
+        CHECK(Exists(root) && Exists(root2));
+        Press(round ? @"Discard Changes" : @"Cancel");
+    }
+    UNTIL(Sheet() && ButtonNamed(Sheet().contentView, @"Later"));
+    CHECK(Exists(root) != Exists(root2));
+    Press(@"Later");
+    UNTIL(!Sheet());
+    CHECK([OnServer(server, @"/index.html") isEqualToString:there]);
+    if (!Exists(root)) [fm moveItemAtPath:root2 toPath:root error:nil];
     [MGAway offerLeft:app];
     UNTIL(Sheet() != nil);
     Press(@"Send");
@@ -2975,6 +2994,21 @@ static void TestServer(void) {
     UNTIL(!MGAway.all.lastObject.changed);
     [MGAway finish];
     CHECK(!Exists(root));
+
+    // A server without a command for rights keeps its own, and the text is saved all the same.
+    Elsewhere(port, @"plain/rights.txt", @"first");
+    [app.right go:[space outside:@"/plain"]];
+    UNTIL(Shows(app.right, @"rights.txt"));
+    Select(app.right, @[@"rights.txt"]);
+    Send(@"edit:");
+    UNTIL((w = WindowTitled(@"rights.txt on Test")) != nil);
+    left_ = MGAway.all.lastObject;
+    [@"second" writeToFile:left_.here atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    UNTIL([OnServer(server, @"/plain/rights.txt") isEqualToString:@"second"]);
+    UNTIL(!left_.changed);
+    CHECK(!w.attachedSheet);
+    [w performClose:nil];
+    UNTIL(!w.visible);
 
     // A server that does not let a file be replaced safely: the version from before comes here first.
     Elsewhere(port, @"fixed/note.txt", @"first");

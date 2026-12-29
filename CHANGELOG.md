@@ -8,7 +8,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 
 - **A server opens in a panel like any other folder.** SFTP, FTP and FTPS have the same keys, tabs, list, menus and filters as a disk. `F5`, `F6`, `F7` and `F8` work in both directions and between two servers, renaming, search and synchronizing work there too.
 - **SFTP uses the ssh of macOS**, with your keys, `~/.ssh/config` and `known_hosts`. The first connection shows the fingerprint of the server, and a key that has changed is never accepted silently.
-- **Files on a server can be edited in place.** `F4` fetches the file and saving sends it back. If somebody has changed it meanwhile, the app asks first. A version that could not be sent stays safe on this Mac and is offered at the next start.
+- **Files on a server can be edited in place.** `F4` fetches the file and saving sends it back. If somebody has changed it meanwhile, the app asks first. A version that could not be sent stays safe on this Mac and is offered at the next start, to be sent or discarded.
 - **An interrupted transfer goes on where it stopped**, and the new file takes the place of the old one only when it has arrived whole.
 - New window for servers: the saved ones on the left, the data on the right.
 - **Photos from a phone: a new layout and the view "All files".** One table with search, type, size, date and folder, and with a column that says whether a copy exists and whether it was verified.

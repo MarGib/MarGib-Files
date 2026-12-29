@@ -908,7 +908,6 @@
 "%@ was not saved on the server." = "%@ не збережено на сервері.";
 "A server has no Trash." = "Сервер не має Смітника.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Сервер не має Смітника: замінене там не можна повернути.";
-"Changes that have not reached the server" = "Зміни, які не потрапили на сервер";
 "Connect Again" = "Під’єднатися знову";
 "Connection" = "З’єднання";
 "Delete checked…" = "Видалити позначені…";
@@ -1292,3 +1291,8 @@
 "Git does not keep any version of this file yet." = "Git ще не зберігає жодної версії цього файлу.";
 "Who Changed the Lines" = "Хто змінив рядки";
 "Not committed yet" = "Ще не закомічено";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "«%@» змінено на цьому Mac, але зміни не дійшли до сервера %@.";
+"Discard Changes…" = "Відкинути зміни…";
+"Discard Changes" = "Відкинути зміни";
+"Discard Changes?" = "Відкинути зміни?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Ваші зміни у «%@» буде видалено з цього Mac. Файл на сервері залишиться таким, як є.";

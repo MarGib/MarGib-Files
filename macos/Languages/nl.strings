@@ -908,7 +908,6 @@
 "%@ was not saved on the server." = "%@ is niet op de server bewaard.";
 "A server has no Trash." = "Een server heeft geen prullenmand.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Een server heeft geen prullenmand: wat daar wordt vervangen, komt niet terug.";
-"Changes that have not reached the server" = "Wijzigingen die de server niet hebben bereikt";
 "Connect Again" = "Verbind opnieuw";
 "Connection" = "Verbinding";
 "Delete checked…" = "Verwijder aangevinkte…";
@@ -1292,3 +1291,8 @@
 "Git does not keep any version of this file yet." = "Git bewaart nog geen versie van dit bestand.";
 "Who Changed the Lines" = "Wie de regels wijzigde";
 "Not committed yet" = "Nog niet gecommit";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "“%@” is op deze Mac gewijzigd en de wijzigingen zijn niet op de server %@ aangekomen.";
+"Discard Changes…" = "Wijzigingen verwerpen…";
+"Discard Changes" = "Wijzigingen verwerpen";
+"Discard Changes?" = "Wijzigingen verwerpen?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Je wijzigingen in “%@” worden van deze Mac verwijderd. Het bestand op de server blijft zoals het is.";

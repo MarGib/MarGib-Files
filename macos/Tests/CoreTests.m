@@ -1044,6 +1044,16 @@ static void TestRemote(void) {
         EQUAL(Read([back stringByAppendingString:@"/private.txt"]), @"payload 2");
         command(@"DELE /private.txt");
     }
+    // A server that cannot set rights takes the file all the same, a small one and one that is sent in parts.
+    space = plain;
+    for (NSString *content in @[@"first", @"second", [@"" stringByPaddingToLength:20 << 20 withString:@"abcdefg\n" startingAtIndex:0], @"last"]) {
+        Write(@"f/rights.txt", content);
+        job = upload(@[P(@"f/rights.txt")], @"/plain");
+        CHECK(!job.errorCount, @"%@", job.detail);
+        CHECK([space.server start:@"/plain/rights.txt" length:content.length error:&error].length == content.length, @"%@", error);
+        CHECK([[space.server start:@"/plain/rights.txt" length:4 error:nil] isEqual:[[content substringToIndex:4] dataUsingEncoding:NSUTF8StringEncoding]]);
+    }
+    EQUAL(Names(list(@"/plain")), @[@"rights.txt"]);
     // From one server to another one, over this Mac.
     if (certificate) {
         CHECK(!go(@[[plain outside:@"/pair1"]], [space outside:@"/slow"], MGConflictSkip, NO, nil).errorCount);
