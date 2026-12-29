@@ -2,7 +2,7 @@
 
 use crate::Result;
 use crate::folder::mode_text;
-use crate::names::{date_text_long, display_name, grouped, size_text};
+use crate::names::{date_text_long, grouped, size_text};
 use crate::text::t;
 use gtk::gdk_pixbuf::Pixbuf;
 use std::fs::File;
@@ -13,27 +13,69 @@ use std::path::Path;
 /// Cameras write their data near the beginning
 const LOOKED_AT: u64 = 4 << 20;
 
-pub fn read(path: &Path) -> Result<Vec<(String, String)>> {
+/// Names and values, as they are shown.
+pub type Rows = Vec<(String, String)>;
+
+/// What a photo tells about itself.
+#[derive(Default, Clone, Debug)]
+pub struct Photo {
+    /// As it was held
+    pub size: (i32, i32),
+    /// "JPEG"
+    pub format: String,
+    /// "2026-07-14 12:30:00", on the clock of the camera
+    pub taken: String,
+    pub rows: Rows,
+    pub place: Option<(f64, f64)>,
+}
+
+pub fn file(path: &Path) -> Result<Rows> {
     let info = path.metadata()?;
-    let mut list = vec![
-        (t("Name").into(), display_name(path)),
-        (t("Folder").into(), path.parent().unwrap_or(path).display().to_string()),
-        (t("Size").into(), format!("{} ({} B)", size_text(info.len() as i64), grouped(info.len() as i64))),
-    ];
+    let mut list = vec![(t("Size").into(), format!("{} ({} B)", size_text(info.len() as i64), grouped(info.len() as i64)))];
     let created = info.created().ok().and_then(|c| c.duration_since(std::time::UNIX_EPOCH).ok());
     if let Some(created) = created {
         list.push((t("Created").into(), date_text_long(created.as_secs() as i64)));
     }
     list.push((t("Modified").into(), date_text_long(info.mtime())));
     list.push((t("Permissions").into(), mode_text(info.mode())));
-    if let Some((_, width, height)) = Pixbuf::file_info(path) {
-        list.push((t("Dimensions").into(), format!("{width} × {height} px")));
-        let mut bytes = Vec::new();
-        if File::open(path)?.take(LOOKED_AT).read_to_end(&mut bytes).is_ok() {
-            list.extend(photo(&bytes));
-        }
-    }
     Ok(list)
+}
+
+/// None for what is not a picture.
+pub fn photo(path: &Path) -> Option<Photo> {
+    let (format, width, height) = Pixbuf::file_info(path)?;
+    let mut bytes = Vec::new();
+    File::open(path).ok()?.take(LOOKED_AT).read_to_end(&mut bytes).ok()?;
+    let mut photo = Photo { size: (width, height), format: format.name().unwrap_or_default().to_uppercase(), ..Photo::default() };
+    if let Some(tiff) = find(&bytes) {
+        photo.read(&Tiff::of(tiff));
+    }
+    let words = keywords(&bytes);
+    if !words.is_empty() {
+        photo.rows.push((t("Keywords").into(), words));
+    }
+    Some(photo)
+}
+
+/// "35.514200, 24.018000", as maps on the internet read it
+pub fn place_text((north, east): (f64, f64)) -> String {
+    format!("{north:.6}, {east:.6}")
+}
+
+/// Text from a file is written by strangers: no control characters, and not without an end.
+pub fn clean(text: &str) -> String {
+    text.chars().filter(|c| !c.is_control()).take(500).collect::<String>().trim().to_string()
+}
+
+/// The words that programs for photos write into them.
+fn keywords(bytes: &[u8]) -> String {
+    let at = |from: usize, what: &[u8]| bytes[from..].windows(what.len()).position(|w| w == what).map(|n| from + n);
+    let Some(start) = at(0, b"<dc:subject>") else { return String::new() };
+    let Some(end) = at(start, b"</dc:subject>") else { return String::new() };
+    let text = String::from_utf8_lossy(&bytes[start..end]);
+    let words = text.split("<rdf:li>").skip(1).filter_map(|w| w.split('<').next());
+    let words = words.map(|w| w.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&"));
+    clean(&words.collect::<Vec<_>>().join(", "))
 }
 
 /// Year, month, day, hour, minute and second on the clock of the camera, from the beginning of a photo.
@@ -111,8 +153,8 @@ impl<'a> Tiff<'a> {
 }
 
 impl Tiff<'_> {
-    /// Where the photo was taken, as maps on the internet read it.
-    fn place(&self, directory: usize) -> Option<String> {
+    /// Where the photo was taken: degrees north and east.
+    fn place(&self, directory: usize) -> Option<(f64, f64)> {
         let entries: Vec<_> = self.entries(directory).collect();
         let find = |id: u32| entries.iter().find(|e| e.0 == id).map(|e| e.1);
         // Degrees, minutes and seconds as three fractions; the entry before them names the half of the globe
@@ -126,40 +168,52 @@ impl Tiff<'_> {
             let is_minus = self.number(find(id - 1)? + 8, 1)? == minus;
             (value <= most).then_some(if is_minus { -value } else { value })
         };
-        Some(format!("{:.6}, {:.6}", degrees(2, u32::from(b'S'), 90.0)?, degrees(4, u32::from(b'W'), 180.0)?))
+        Some((degrees(2, u32::from(b'S'), 90.0)?, degrees(4, u32::from(b'W'), 180.0)?))
     }
 }
 
-fn photo(bytes: &[u8]) -> Vec<(String, String)> {
-    let Some(bytes) = find(bytes) else { return Vec::new() };
-    let tiff = Tiff::of(bytes);
-    let Some(first) = tiff.number(4, 4) else { return Vec::new() };
-    let mut entries: Vec<(u32, usize)> = tiff.entries(first as usize).collect();
-    if let Some(Value::Number(more)) = entries.iter().find(|e| e.0 == 0x8769).and_then(|e| tiff.value(e.1)) {
-        entries.extend(tiff.entries(more as usize));
+impl Photo {
+    fn read(&mut self, tiff: &Tiff) {
+        let Some(first) = tiff.number(4, 4) else { return };
+        let mut entries: Vec<(u32, usize)> = tiff.entries(first as usize).collect();
+        if let Some(Value::Number(more)) = entries.iter().find(|e| e.0 == 0x8769).and_then(|e| tiff.value(e.1)) {
+            entries.extend(tiff.entries(more as usize));
+        }
+        let find = |id: u32| entries.iter().find(|e| e.0 == id).and_then(|e| tiff.value(e.1));
+        let known: [(u32, &str, fn(f64) -> String); 9] = [
+            (0x9003, t("Date taken"), |_| String::new()),
+            (0x010F, t("Camera make"), |_| String::new()),
+            (0x0110, t("Camera model"), |_| String::new()),
+            (0xA434, t("Lens"), |_| String::new()),
+            (0x829A, t("Exposure"), |s| if s < 1.0 { format!("1/{:.0} s", 1.0 / s) } else { format!("{} s", (s * 10.0).round() / 10.0) }),
+            (0x829D, t("Aperture"), |f| format!("f/{f:.1}")),
+            (0x8827, "ISO", |iso| format!("{iso}")),
+            (0x920A, t("Focal length"), |mm| format!("{} mm", (mm * 10.0).round() / 10.0)),
+            (0x010E, t("Description"), |_| String::new()),
+        ];
+        for (id, name, show) in known {
+            let text = match find(id) {
+                // Cameras write 2026:07:14 12:30:00
+                Some(Value::Text(text)) if id == 0x9003 => {
+                    self.taken = clean(&text.replacen(':', "-", 2));
+                    self.taken.clone()
+                }
+                Some(Value::Text(text)) => clean(&text),
+                Some(Value::Number(number)) => show(number),
+                None => continue,
+            };
+            if !text.is_empty() {
+                self.rows.push((name.to_string(), text));
+            }
+        }
+        if let Some(Value::Number(at)) = find(0x8825) {
+            self.place = tiff.place(at as usize);
+        }
+        // Five to eight lie on a side. What reads HEIF has turned them already.
+        if !self.format.starts_with("HEIF")
+            && let Some(Value::Number(5.0..=8.0)) = find(0x0112)
+        {
+            self.size = (self.size.1, self.size.0);
+        }
     }
-    let known: [(u32, &str, fn(f64) -> String); 8] = [
-        (0x9003, t("Date taken"), |_| String::new()),
-        (0x010F, t("Camera make"), |_| String::new()),
-        (0x0110, t("Camera model"), |_| String::new()),
-        (0xA434, t("Lens"), |_| String::new()),
-        (0x829A, t("Exposure"), |s| if s < 1.0 { format!("1/{:.0} s", 1.0 / s) } else { format!("{} s", (s * 10.0).round() / 10.0) }),
-        (0x829D, t("Aperture"), |f| format!("f/{f:.1}")),
-        (0x8827, "ISO", |iso| format!("{iso}")),
-        (0x920A, t("Focal length"), |mm| format!("{} mm", (mm * 10.0).round() / 10.0)),
-    ];
-    let one = |(id, name, show): &(u32, &str, fn(f64) -> String)| {
-        let text = match tiff.value(entries.iter().find(|e| e.0 == *id)?.1)? {
-            // Cameras write 2026:07:14 12:30:00
-            Value::Text(text) if *id == 0x9003 => text.replacen(':', "-", 2),
-            Value::Text(text) => text,
-            Value::Number(number) => show(number),
-        };
-        (!text.is_empty()).then(|| (name.to_string(), text))
-    };
-    let place = entries.iter().find(|e| e.0 == 0x8825).and_then(|e| match tiff.value(e.1)? {
-        Value::Number(at) => tiff.place(at as usize),
-        Value::Text(_) => None,
-    });
-    known.iter().filter_map(one).chain(place.map(|p| (t("Coordinates").to_string(), p))).collect()
 }

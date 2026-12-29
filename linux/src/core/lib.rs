@@ -1,5 +1,6 @@
 //! Everything that works on files and does not know about windows.
 
+pub mod album;
 pub mod archive;
 pub mod checksums;
 pub mod codepage;
@@ -16,6 +17,7 @@ pub mod lines;
 pub mod manual;
 pub mod metadata;
 pub mod names;
+pub mod naming;
 pub mod parts;
 pub mod phone;
 pub mod place;

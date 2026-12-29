@@ -3,9 +3,11 @@
 use super::bars::{Bars, Shape};
 use super::frames::Still;
 use super::icons::Icon;
+use super::media::About;
 use super::menu::{self, Choice, Entry};
 use super::playback::{self, Event, Playback};
 use super::style::{background, spawn};
+use super::viewer::{Viewer, turn_title};
 use super::{App, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -14,9 +16,10 @@ use margib_core::names::{decimal, display_name};
 use margib_core::positions;
 use margib_core::subtitles::{EXTENSIONS, Subtitles, beside};
 use margib_core::text::{LANGUAGES, language, t, tf};
+use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
 const SPEEDS: [f64; 6] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
@@ -51,14 +54,17 @@ type Act = Box<dyn Fn(&Rc<Player>)>;
 
 pub struct Player {
     app: Rc<App>,
+    viewer: Weak<Viewer>,
     window: glib::WeakRef<gtk::Window>,
-    path: PathBuf,
+    path: RefCell<PathBuf>,
     is_audio: bool,
     pub root: gtk::Box,
     stage: gtk::Overlay,
     deck: gtk::Box,
-    /// The bar of the window below the player, hidden in full screen
-    below: gtk::Widget,
+    /// Where the buttons are in a window. In full screen they lie on the film.
+    below: gtk::Box,
+    previous: gtk::Button,
+    next: gtk::Button,
     time: gtk::Scale,
     now: gtk::Label,
     length: gtk::Label,
@@ -122,7 +128,7 @@ fn set_symbol(button: &gtk::Button, symbol: &str) {
 }
 
 impl Player {
-    pub fn new(app: &Rc<App>, window: &gtk::Window, path: &Path, is_audio: bool, below: &impl IsA<gtk::Widget>) -> Rc<Self> {
+    pub fn new(app: &Rc<App>, viewer: &Rc<Viewer>, path: &Path, is_audio: bool, below: &gtk::Box) -> Rc<Self> {
         let button = |content: &gtk::Widget, tip: &str, class: &str| {
             let button = gtk::Button::builder().child(content).css_classes([class]).focusable(false).build();
             if !tip.is_empty() {
@@ -139,13 +145,16 @@ impl Player {
         };
         let player = Rc::new(Player {
             app: app.clone(),
-            window: window.downgrade(),
-            path: path.to_path_buf(),
+            viewer: Rc::downgrade(viewer),
+            window: viewer.window.downgrade(),
+            path: RefCell::new(path.to_path_buf()),
             is_audio,
             root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["player"]).build(),
             stage: gtk::Overlay::builder().vexpand(true).css_classes([if is_audio { "music" } else { "film" }]).build(),
             deck: gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).css_classes(["deck"]).build(),
-            below: below.clone().upcast(),
+            below: below.clone(),
+            previous: button(&icon("skipBack"), "", "button"),
+            next: button(&icon("skipForward"), "", "button"),
             time: slider(1.0, t("Position|playback")),
             now: label("0:00", "clock"),
             length: label("0:00", "clock"),
@@ -195,10 +204,21 @@ impl Player {
         let (left, right) = (gtk::Box::builder().spacing(6).build(), gtk::Box::builder().spacing(6).build());
         let back = button(&text("−10"), "←", "button");
         let on = button(&text("+10"), "→", "button");
-        for part in [&back, &player.play, &on] {
+        for part in [&player.previous, &back, &player.play, &on, &player.next] {
             left.append(part);
         }
         right.append(&player.speed);
+        for (button, forward) in [(&player.previous, false), (&player.next, true)] {
+            let kind = if is_audio { Kind::Audio } else { Kind::Video };
+            set_tip(button, turn_title(Some(kind), forward));
+            // They still work when this player is over and the next one has not come yet
+            let viewer = player.viewer.clone();
+            button.connect_clicked(move |_| {
+                if let Some(viewer) = viewer.upgrade() {
+                    viewer.turn(forward);
+                }
+            });
+        }
         player.on(&back, |p| p.go_by(-10.0));
         player.on(&on, |p| p.go_by(10.0));
         player.on(&player.play, |p| p.toggle());
@@ -251,7 +271,7 @@ impl Player {
         player.deck.append(&line);
         player.deck.append(&row);
         player.root.append(&player.stage);
-        player.root.append(&player.deck);
+        player.below.append(&player.deck);
         if let Some(bars) = &player.bars {
             player.stage.set_child(Some(bars));
         } else {
@@ -261,7 +281,7 @@ impl Player {
         }
         player.show_playing();
         player.show_habits();
-        player.watch(window);
+        player.watch();
         let own = player.clone();
         spawn(async move { own.open().await });
         player
@@ -271,7 +291,7 @@ impl Player {
         let over = gtk::EventControllerMotion::new();
         let own = Rc::downgrade(self);
         // A server would have to send large parts of the film for each picture
-        let is_near = disks::is_near(&self.path);
+        let is_near = disks::is_near(&self.path.borrow());
         over.connect_motion(move |_, x, y| {
             let Some((player, media)) = own.upgrade().and_then(|p| p.media().map(|m| (p, m))) else { return };
             let trough = player.time.range_rect();
@@ -279,7 +299,7 @@ impl Player {
             let Some(place) = player.time.compute_point(&player.stage, &gtk::graphene::Point::new(x as f32, y as f32)) else { return };
             if is_near {
                 player.still.root.set_margin_bottom(if player.is_full.get() { player.deck.height() } else { 0 });
-                player.still.show(&player.path, part * media.duration(), f64::from(place.x()), player.stage.width());
+                player.still.show(&player.path.borrow(), part * media.duration(), f64::from(place.x()), player.stage.width());
             }
         });
         let own = Rc::downgrade(self);
@@ -300,7 +320,7 @@ impl Player {
         });
     }
 
-    fn watch(self: &Rc<Self>, window: &gtk::Window) {
+    fn watch(self: &Rc<Self>) {
         // Only what the user does, not the time that passes
         let own = Rc::downgrade(self);
         self.time.connect_change_value(move |slider, _, value| {
@@ -355,13 +375,6 @@ impl Player {
             }
             None => glib::ControlFlow::Break,
         });
-        // The system may leave full screen on its own
-        let own = Rc::downgrade(self);
-        window.connect_fullscreened_notify(move |window| {
-            if let Some(player) = own.upgrade() {
-                player.show_full(window.is_fullscreen());
-            }
-        });
     }
 
     // Playing
@@ -386,7 +399,7 @@ impl Player {
                 player.hear(event);
             }
         };
-        match ready.and_then(|()| Playback::new(&self.path, self.is_audio, tell)) {
+        match ready.and_then(|()| Playback::new(&self.path.borrow(), self.is_audio, tell)) {
             Ok(media) => {
                 if let Some(paintable) = media.paintable() {
                     self.stage.set_child(Some(&gtk::Picture::builder().paintable(paintable).content_fit(gtk::ContentFit::Contain).build()));
@@ -414,7 +427,7 @@ impl Player {
                 self.time.set_range(0.0, duration.max(0.1));
                 self.length.set_text(&clock(duration));
                 media.set_speed(habits().speed);
-                if let Some(stopped) = positions::get(&self.path).filter(|&s| s < duration) {
+                if let Some(stopped) = positions::get(&self.path.borrow()).filter(|&s| s < duration) {
                     media.go(stopped, true);
                     self.say(&tf("Continued at {0}", &[&clock(stopped)]));
                     self.said.set(Instant::now() + Duration::from_secs(3));
@@ -429,10 +442,16 @@ impl Player {
                     self.said.set(Instant::now() + Duration::from_secs(6));
                 }
                 self.set_playing(self.is_playing.get());
+                if let Some(viewer) = self.viewer.upgrade() {
+                    viewer.media_is_open(self);
+                }
             }
             Event::Ended => {
                 self.set_playing(false);
                 self.show_deck();
+                if let Some(viewer) = self.viewer.upgrade() {
+                    viewer.media_has_ended();
+                }
             }
             Event::Failed { codec, reason } => self.show_failure(&codec, &reason),
         }
@@ -448,7 +467,7 @@ impl Player {
             // What the system adds to a missing codec says nothing more
             why.push(t("The file may be damaged, or it may need another program.").to_string());
             // In English and only for experts
-            eprintln!("{}: {reason}", self.path.display());
+            eprintln!("{}: {reason}", self.path.borrow().display());
         } else {
             why.push(tf("The system has no codec for it: {0}.", &[&codec]));
         }
@@ -456,7 +475,7 @@ impl Player {
             why.push(format!("{}\n\nsudo apt install {}", t("To add codecs, open Terminal and enter this command:"), missing.join(" ")));
         }
         let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).valign(gtk::Align::Center).halign(gtk::Align::Center).build();
-        about.append(&super::viewer::file_picture(&self.path, 96));
+        about.append(&super::viewer::file_picture(&self.path.borrow(), 96));
         about.append(&gtk::Label::builder().label(t("Ubuntu cannot play this file by itself.")).css_classes(["big"]).wrap(true).justify(gtk::Justification::Center).build());
         for text in why.iter().filter(|w| !w.is_empty()) {
             let text = gtk::Label::builder().label(text).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).selectable(true).focusable(false);
@@ -466,7 +485,7 @@ impl Player {
         let own = Rc::downgrade(self);
         open.connect_clicked(move |_| {
             if let Some(player) = own.upgrade() {
-                player.app.open_file(&player.path);
+                player.app.open_file(&player.path.borrow());
             }
         });
         about.append(&open);
@@ -474,6 +493,10 @@ impl Player {
         self.words.set_visible(false);
         self.stage.set_child(Some(&about));
         self.deck.set_visible(false);
+        // The buttons for the next file are in the bar then
+        if let Some(viewer) = self.viewer.upgrade() {
+            viewer.media_has_changed();
+        }
     }
 
     fn tick(&self) {
@@ -537,7 +560,11 @@ impl Player {
         match (wanted, self.awake.get(), application) {
             (true, 0, Some(application)) => {
                 let window = self.window.upgrade();
-                self.awake.set(application.inhibit(window.as_ref(), gtk::ApplicationInhibitFlags::IDLE | gtk::ApplicationInhibitFlags::SUSPEND, Some(&display_name(&self.path))));
+                self.awake.set(application.inhibit(
+                    window.as_ref(),
+                    gtk::ApplicationInhibitFlags::IDLE | gtk::ApplicationInhibitFlags::SUSPEND,
+                    Some(&display_name(&self.path.borrow())),
+                ));
             }
             (false, cookie @ 1.., Some(application)) => {
                 application.uninhibit(cookie);
@@ -547,7 +574,7 @@ impl Player {
         }
     }
 
-    fn toggle(self: &Rc<Self>) {
+    pub fn toggle(self: &Rc<Self>) {
         if self.is_failed.get() {
             return;
         }
@@ -556,6 +583,38 @@ impl Player {
         }
         self.set_playing(!self.is_playing.get());
         self.show_deck();
+        if let Some(viewer) = self.viewer.upgrade() {
+            viewer.media_has_changed();
+        }
+    }
+
+    pub fn is_playing(&self) -> bool {
+        self.is_playing.get()
+    }
+
+    pub fn is_failed(&self) -> bool {
+        self.is_failed.get()
+    }
+
+    /// What the file tells about itself, once it is open.
+    pub fn about(&self) -> Option<About> {
+        self.media().map(|m| m.about())
+    }
+
+    /// The open file has another name now.
+    pub fn set_path(&self, path: &Path) {
+        self.path.replace(path.to_path_buf());
+        if let Some(media) = &*self.media.borrow() {
+            media.set_path(path);
+        }
+        self.still.hide();
+    }
+
+    pub fn show_turns(&self, back: bool, on: bool) {
+        for (button, can) in [(&self.previous, back), (&self.next, on)] {
+            button.set_visible(back || on);
+            button.set_sensitive(can);
+        }
     }
 
     fn go(&self, seconds: f64, exactly: bool) {
@@ -647,7 +706,7 @@ impl Player {
     }
 
     /// A short note between the buttons.
-    fn say(&self, text: &str) {
+    pub fn say(&self, text: &str) {
         self.again.set_visible(false);
         self.message.set_text(text);
         self.said.set(Instant::now());
@@ -670,15 +729,14 @@ impl Player {
         if self.is_full.replace(on) == on {
             return;
         }
-        self.below.set_visible(!on);
         if on {
-            self.root.remove(&self.deck);
+            self.below.remove(&self.deck);
             self.deck.set_valign(gtk::Align::End);
             self.stage.add_overlay(&self.deck);
         } else {
             self.stage.remove_overlay(&self.deck);
             self.deck.set_valign(gtk::Align::Fill);
-            self.root.append(&self.deck);
+            self.below.append(&self.deck);
         }
         self.show_deck();
     }
@@ -701,7 +759,7 @@ impl Player {
 
     /// Those next to the film, otherwise those inside it in the language of the user, unless that is what is spoken.
     async fn find_subtitles(self: Rc<Self>, media: Rc<Playback>) {
-        let film = self.path.clone();
+        let film = self.path.borrow().clone();
         if let Some(found) = background(move || beside(&film).iter().find_map(|file| Subtitles::load(file))).await {
             return self.subtitles.replace(Some(Rc::new(found))).map_or((), drop);
         }
@@ -751,7 +809,7 @@ impl Player {
         filter.set_name(Some("SRT, VTT, ASS, SUB, TXT"));
         EXTENSIONS.iter().for_each(|e| filter.add_suffix(e));
         let dialog = gtk::FileDialog::builder().title(t("Choose a file with subtitles")).default_filter(&filter).build();
-        if let Some(folder) = self.path.parent() {
+        if let Some(folder) = self.path.borrow().parent() {
             dialog.set_initial_folder(Some(&gio::File::for_path(folder)));
         }
         let own = self.clone();
@@ -764,7 +822,7 @@ impl Player {
     }
 
     fn show_languages(self: &Rc<Self>) {
-        let (own, film) = (self.clone(), self.path.clone());
+        let (own, film) = (self.clone(), self.path.borrow().clone());
         spawn(async move {
             let files = background(move || beside(&film)).await;
             own.show_languages_and(files);
@@ -883,7 +941,7 @@ impl Player {
     /// Ends the playing and remembers the place. Called when the window closes.
     pub fn close(&self) {
         if let Some(media) = self.media() {
-            positions::set(&self.path, media.position(), media.duration());
+            positions::set(&self.path.borrow(), media.position(), media.duration());
         }
         self.still.hide();
         self.is_failed.set(true);

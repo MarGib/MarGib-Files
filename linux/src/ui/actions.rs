@@ -68,8 +68,16 @@ impl App {
 
     pub fn run_job(self: &Rc<Self>, moves: bool, make: impl FnOnce(Ask) -> Job + 'static) {
         let app = self.clone();
+        spawn(async move {
+            app.carry(app.window.upcast_ref(), moves, make).await;
+        });
+    }
+
+    /// The same, with questions over the given window, until everything is done.
+    pub async fn carry(self: &Rc<Self>, window: &gtk::Window, moves: bool, make: impl FnOnce(Ask) -> Job) -> Arc<Job> {
         let (side, row) = (self.active(), self.list().cursor());
-        let window = glib::SendWeakRef::from(self.window.downgrade());
+        let parent = window;
+        let window = glib::SendWeakRef::from(window.downgrade());
         let ask = move |list: Vec<Conflict>| {
             let (sender, receiver) = mpsc::channel();
             let window = window.clone();
@@ -84,22 +92,21 @@ impl App {
             });
             receiver.recv().unwrap_or(Choice::Cancel)
         };
-        spawn(async move {
-            let job = Arc::new(make(Box::new(ask)));
-            app.queue.add(job.clone());
-            let work = job.clone();
-            let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
-            if !errors.is_empty() {
-                const SHOWN: usize = 12;
-                let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
-                if errors.len() > SHOWN {
-                    text += &format!("\n\n{}", tf("+ {0} more", &[&(errors.len() - SHOWN)]));
-                }
-                dialogs::info(&app.window, &job.title, &text);
+        let job = Arc::new(make(Box::new(ask)));
+        self.queue.add(job.clone());
+        let work = job.clone();
+        let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
+        if !errors.is_empty() {
+            const SHOWN: usize = 12;
+            let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
+            if errors.len() > SHOWN {
+                text += &format!("\n\n{}", tf("+ {0} more", &[&(errors.len() - SHOWN)]));
             }
-            app.queue.remove_later(job, !errors.is_empty());
-            app.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
-        });
+            dialogs::info(parent, &job.title, &text);
+        }
+        self.queue.remove_later(job.clone(), !errors.is_empty());
+        self.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
+        job
     }
 
     // ── Drag and drop, also with other programs ──
@@ -384,20 +391,7 @@ impl App {
                 }
             });
         }
-        let work = gio::spawn_blocking(move || {
-            let (mut steps, mut errors) = (Vec::new(), Vec::new());
-            for path in paths {
-                let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
-                sizes::forget(&path);
-                sizes::forget_in(&path);
-                if let Err(e) = result {
-                    errors.push(margib_core::folder::with_path(&path, e));
-                }
-            }
-            history::record(title, steps);
-            errors
-        });
-        let errors = work.await.unwrap_or_default();
+        let errors = gio::spawn_blocking(move || remove(title, paths, forever)).await.unwrap_or_default().1;
         self.refresh_both(side, Cursor { name: None, row }).await;
         note.into_iter().for_each(|n| self.hide_note(n));
         if errors.is_empty() {
@@ -574,4 +568,18 @@ async fn read_all(stream: gio::InputStream) -> String {
         all.extend_from_slice(&bytes);
     }
     String::from_utf8_lossy(&all).into_owned()
+}
+
+/// Deletes files, or puts them into the Trash. Gives the number of it in the history, and what went wrong.
+pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<String>) {
+    let (mut steps, mut errors) = (Vec::new(), Vec::new());
+    for path in paths {
+        let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
+        sizes::forget(&path);
+        sizes::forget_in(&path);
+        if let Err(e) = result {
+            errors.push(margib_core::folder::with_path(&path, e));
+        }
+    }
+    (history::record(title, steps), errors)
 }

@@ -10,12 +10,14 @@ use super::tools::{bottom, button, close_button, field, wide_frame};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::Cancel;
+use margib_core::album::Album;
 use margib_core::disks::is_folder;
-use margib_core::folder::kind_of;
+use margib_core::folder::{SharedFolder, kind_of};
 use margib_core::git::past::{self, Seen};
 use margib_core::git::{self, Repository};
 use margib_core::names::{date_text, display_name, size_text};
-use margib_core::search::{self, Found, MOST};
+use margib_core::place;
+use margib_core::search::{self, Found, MOST, as_folder};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
@@ -191,9 +193,15 @@ impl Search {
         let Some(path) = self.path_of(row) else { return };
         let place = self.found.borrow().lock().unwrap().get(row).and_then(|f| f.hit.as_ref().map(|h| (h.line, h.column, self.asked.borrow().chars().count())));
         let app = self.app.clone();
+        if place::of(&path).is_none() {
+            let folder: SharedFolder = as_folder(&self.root.borrow(), &self.found.borrow().lock().unwrap()).into();
+            let n = folder.items.iter().position(|i| folder.path_of(i) == path);
+            let rows: Vec<u32> = (0..folder.items.len() as u32).collect();
+            return app.view_at(&path, place, n.map(|n| Album::new(folder, &rows, &[], n as u32)));
+        }
         spawn(async move {
             if let Some(path) = app.one_local_file(&path).await {
-                app.view_at(&path, place);
+                app.view_at(&path, place, None);
             }
         });
     }

@@ -9,7 +9,7 @@ use super::{App, label};
 use gtk::prelude::*;
 use margib_core::names::{display_name, exists, free_path, name_problem};
 use margib_core::text::{t, tf};
-use margib_core::{Cancel, Result, crypt, export, metadata, parts, store};
+use margib_core::{Cancel, Result, crypt, export, parts, store};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -110,31 +110,7 @@ impl App {
     pub fn show_metadata(self: &Rc<Self>) {
         let Some(path) = self.one_file() else { return };
         let app = self.clone();
-        spawn(async move {
-            let title = t("Metadata and EXIF…").trim_end_matches('…');
-            let name = display_name(&path);
-            let Some(list) = app.work(title, t("Reading…"), move |_| metadata::read(&path)).await else { return };
-            let (window, content) = dialogs::frame(&app.window, &format!("{title} — {name}"), 620);
-            let grid = gtk::Grid::builder().column_spacing(22).row_spacing(9).build();
-            for (row, (name, value)) in list.iter().enumerate() {
-                let left = label(name, "small");
-                left.set_valign(gtk::Align::Start);
-                let right = dialogs::text(value);
-                right.set_selectable(true);
-                right.set_hexpand(true);
-                // A width of its own, or the window takes the height that the narrowest text needs
-                right.set_width_request(430);
-                grid.attach(&left, 0, row as i32, 1, 1);
-                grid.attach(&right, 1, row as i32, 1, 1);
-            }
-            content.append(&grid);
-            let close = close_button(&window);
-            close.set_css_classes(&["primary"]);
-            content.append(&bottom(&label("", "small"), &[&close]));
-            // Before the window appears, or the first text is selected
-            close.grab_focus();
-            window.present();
-        });
+        spawn(async move { app.show_details(app.window.upcast_ref(), &path).await });
     }
 
     /// The list of files as it is shown now, in the same order.

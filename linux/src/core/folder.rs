@@ -379,12 +379,12 @@ fn kind_of_extension(extension: &str) -> Kind {
     match extension.to_ascii_lowercase().as_str() {
         "exe" | "msi" | "bat" | "cmd" | "ps1" | "com" | "sh" | "bash" | "run" | "appimage" | "deb" | "rpm" | "snap" | "flatpak" | "flatpakref" | "bin" | "apk" => Kind::Exe,
         "jpg" | "jpeg" | "png" | "bmp" | "gif" | "webp" | "ico" | "svg" | "tif" | "tiff" | "heic" | "heif" | "avif" | "jfif" | "xcf" | "raw" | "cr2" | "cr3" | "nef" | "arw"
-        | "dng" => Kind::Img,
+        | "dng" | "orf" | "rw2" | "raf" | "psd" | "icns" => Kind::Img,
         "pdf" => Kind::Pdf,
         "doc" | "docx" | "odt" | "rtf" | "epub" => Kind::Doc,
         "xls" | "xlsx" | "csv" | "ods" | "ppt" | "pptx" | "odp" => Kind::Sheet,
         "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "tgz" | "txz" | "iso" | "dmg" => Kind::Zip,
-        "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" => Kind::Audio,
+        "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" | "aiff" | "aif" | "caf" => Kind::Audio,
         "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
         "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
         | "php" | "lua" | "pl" | "vue" | "kt" | "swift" | "m" => Kind::Code,

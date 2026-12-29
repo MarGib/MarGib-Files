@@ -32,3 +32,14 @@ pub fn set(path: &Path, seconds: f64, duration: f64) {
         store::write_lines(FILE, lines);
     }
 }
+
+/// The place follows a file that gets another name.
+pub fn moved(from: &Path, to: &Path) {
+    let old = key(from);
+    let mut lines = store::read_lines(FILE);
+    let Some(place) = lines.iter().find_map(|line| line.strip_prefix(&old).map(str::to_string)) else { return };
+    let new = key(to);
+    lines.retain(|line| !line.starts_with(&old) && !line.starts_with(&new));
+    lines.insert(0, new + &place);
+    store::write_lines(FILE, lines);
+}

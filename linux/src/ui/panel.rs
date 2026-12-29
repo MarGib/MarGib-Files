@@ -837,6 +837,7 @@ impl App {
             panel.list.go_to(None, row, None);
         }
         self.show_footer(side);
+        self.tell_viewers(side);
     }
 
     fn remember_place(&self, side: usize) {

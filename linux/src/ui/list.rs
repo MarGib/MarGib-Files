@@ -516,23 +516,26 @@ impl FileList {
         self.tell(Event::Selection);
     }
 
-    /// Moves the cursor to the next or the previous file, past the folders. What is marked stays marked.
-    pub fn step(&self, forward: bool) -> Option<u32> {
+    /// Numbers of the items in the order in which they are displayed.
+    pub fn rows(&self) -> Vec<u32> {
+        self.imp().state.borrow().rows.clone()
+    }
+
+    /// Moves the cursor to an item. What is marked stays marked.
+    pub fn point_to(&self, is_it: impl Fn(&Folder, &Item) -> bool) {
         let found = self.change(|s| {
-            let is_file = |row: &usize| s.item(*row).is_some_and(|i| !i.is_folder && !i.is_parent);
-            let now = s.focus?;
-            let row = if forward { (now + 1..s.rows.len()).find(is_file) } else { (0..now).rev().find(is_file) }?;
+            let row = s.rows.iter().position(|i| is_it(&s.folder, &s.folder.items[*i as usize]))?;
             if s.marking || s.count > 1 {
                 s.focus = Some(row);
             } else {
                 s.select_only(row);
             }
-            Some((row, s.rows[row]))
+            Some(row)
         });
-        let (row, item) = found?;
-        self.scroll_to(row);
-        self.tell(Event::Selection);
-        Some(item)
+        if let Some(row) = found {
+            self.scroll_to(row);
+            self.tell(Event::Selection);
+        }
     }
 
     /// Goes to the next name that begins with the letters typed in a row. The same letter again goes on to the next one.

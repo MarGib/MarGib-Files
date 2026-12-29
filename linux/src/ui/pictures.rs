@@ -17,10 +17,13 @@ pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     let turned = picture.apply_embedded_orientation().unwrap_or_else(|| picture.clone());
     let (_, width, height) = size.unwrap_or((gdk_pixbuf::Pixbuf::formats().into_iter().next()?, picture.width(), picture.height()));
     let is_on_side = (turned.width() > turned.height()) != (picture.width() > picture.height());
-    let format = if turned.has_alpha() { gdk::MemoryFormat::R8g8b8a8 } else { gdk::MemoryFormat::R8g8b8 };
-    let texture = gdk::MemoryTexture::new(turned.width(), turned.height(), format, &turned.read_pixel_bytes(), turned.rowstride() as usize);
     let (width, height) = if is_on_side { (height, width) } else { (width, height) };
-    Some((texture.upcast(), width, height))
+    Some((texture(&turned), width, height))
+}
+
+pub fn texture(picture: &gdk_pixbuf::Pixbuf) -> gdk::Texture {
+    let format = if picture.has_alpha() { gdk::MemoryFormat::R8g8b8a8 } else { gdk::MemoryFormat::R8g8b8 };
+    gdk::MemoryTexture::new(picture.width(), picture.height(), format, &picture.read_pixel_bytes(), picture.rowstride() as usize).upcast()
 }
 
 /// The picture for the clipboard, in its full size up to 50 million points.

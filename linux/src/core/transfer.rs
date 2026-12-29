@@ -16,7 +16,7 @@ use std::fs::Metadata;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -82,6 +82,10 @@ pub trait Work: Send + Sync {
     fn is_resumed_later(&self) -> bool {
         false
     }
+    /// It reads or changes this file now
+    fn uses(&self, _: &Path) -> bool {
+        false
+    }
 }
 
 impl Work for Job {
@@ -99,6 +103,9 @@ impl Work for Job {
         self.cancel.cancel();
         self.changed.notify_all();
     }
+    fn uses(&self, path: &Path) -> bool {
+        !self.state().finished && self.sources.iter().any(|s| path.starts_with(&s.from) || path.starts_with(&s.to))
+    }
 }
 
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
@@ -110,6 +117,8 @@ pub struct Job {
     pub sources: Vec<Source>,
     pub target: PathBuf,
     pub cancel: Cancel,
+    /// In the history, when it is over; 0 when nothing was done
+    pub number: AtomicU64,
     ask: Option<Ask>,
     /// Where the files come from when they are on no disk
     place: Option<Arc<dyn Place>>,
@@ -126,7 +135,18 @@ impl Job {
         };
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
-        Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, place: None, state: Mutex::new(state), changed: Condvar::new() }
+        Job {
+            title,
+            moves,
+            sources,
+            target: target.to_path_buf(),
+            cancel: Cancel::default(),
+            number: AtomicU64::default(),
+            ask,
+            place: None,
+            state: Mutex::new(state),
+            changed: Condvar::new(),
+        }
     }
 
     /// Copies files out of a place.
@@ -159,7 +179,7 @@ impl Job {
         let turn = Turn::take(self);
         let result = run.everything();
         drop(turn);
-        history::record(&self.title, std::mem::take(&mut run.undo));
+        self.number.store(history::record(&self.title, std::mem::take(&mut run.undo)), Relaxed);
         sizes::forget(&self.target);
         for source in &self.sources {
             sizes::forget(&source.to);

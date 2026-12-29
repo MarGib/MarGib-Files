@@ -3,7 +3,7 @@
 use crate::files::{self, Copy};
 use crate::names::exists;
 use crate::text::t;
-use crate::{Cancel, Result, store, trash};
+use crate::{Cancel, Result, trash};
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -42,6 +42,7 @@ impl Step {
 }
 
 struct Action {
+    number: u64,
     title: String,
     steps: Vec<Step>,
 }
@@ -50,21 +51,31 @@ struct Action {
 struct History {
     undo: VecDeque<Action>,
     redo: Vec<Action>,
+    last: u64,
 }
 
-static HISTORY: Mutex<History> = Mutex::new(History { undo: VecDeque::new(), redo: Vec::new() });
+static HISTORY: Mutex<History> = Mutex::new(History { undo: VecDeque::new(), redo: Vec::new(), last: 0 });
 
-/// Remembers an action, if it did anything.
-pub fn record(title: impl Into<String>, steps: Vec<Step>) {
+/// Remembers an action, if it did anything. Gives its number, or 0.
+pub fn record(title: impl Into<String>, steps: Vec<Step>) -> u64 {
     if steps.is_empty() {
-        return;
+        return 0;
     }
     let mut history = HISTORY.lock().unwrap();
     history.redo.clear();
-    history.undo.push_back(Action { title: title.into(), steps });
+    history.last += 1;
+    let number = history.last;
+    history.undo.push_back(Action { number, title: title.into(), steps });
     if history.undo.len() > DEPTH {
         history.undo.pop_front();
     }
+    number
+}
+
+/// The number of the action that would be undone or repeated now.
+pub fn last(direction: Direction) -> Option<u64> {
+    let history = HISTORY.lock().unwrap();
+    if direction == Direction::Undo { history.undo.back() } else { history.redo.last() }.map(|a| a.number)
 }
 
 fn move_path(from: &Path, to: &Path) -> Result<()> {
@@ -75,7 +86,7 @@ fn move_path(from: &Path, to: &Path) -> Result<()> {
         Err(e) if files::is_other_disk(&e) && !from.is_dir() => files::move_to_other_disk(from, to, false, &Cancel::default(), &mut |_| Ok(()))?,
         result => result?,
     }
-    store::move_tags(from, to);
+    crate::naming::moved(from, to);
     Ok(())
 }
 
@@ -126,7 +137,7 @@ pub fn run(direction: Direction) -> (String, bool) {
         let mut history = HISTORY.lock().unwrap();
         if back { history.undo.pop_back() } else { history.redo.pop() }
     };
-    let Some(Action { title, mut steps }) = next else {
+    let Some(Action { number, title, mut steps }) = next else {
         return (t(if back { "Nothing to undo." } else { "Nothing to redo." }).to_string(), false);
     };
     let mut message = format!("{}: {title}", t(if back { "Undo" } else { "Redo" }));
@@ -151,7 +162,7 @@ pub fn run(direction: Direction) -> (String, bool) {
     let any = !steps.is_empty();
     if any {
         let mut history = HISTORY.lock().unwrap();
-        let action = Action { title, steps };
+        let action = Action { number, title, steps };
         if back { history.redo.push(action) } else { history.undo.push_back(action) }
     }
     (message, any)
