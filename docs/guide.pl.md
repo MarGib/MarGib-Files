@@ -393,7 +393,7 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 Możesz też wpisać lub wkleić w polu ścieżki adres, na przykład `sftp://użytkownik@serwer/folder`.
 
 - **SFTP** korzysta z Twoich kluczy, agenta SSH i nazw z pliku `~/.ssh/config`. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera; porównaj go z tym, który podaje właściciel serwera. Jeśli klucz później się zmieni, aplikacja nie łączy się i mówi dlaczego.
-- **FTPS:** gdy certyfikat serwera nie jest znany, **Windows** i **Ubuntu** pokazują jego odcisk i wysyłają hasło dopiero po Twojej zgodzie. Ubuntu pyta przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. **macOS** łączy się tylko wtedy, gdy ufa certyfikatowi.
+- **FTPS:** gdy certyfikat serwera nie jest znany, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. **macOS** i **Windows** pamiętają odpowiedź i ostrzegają, gdy certyfikat się zmieni. **Ubuntu** pyta przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi.
 - **FTP** wysyła hasła bez szyfrowania, więc wybieraj SFTP lub FTPS, gdy serwer je ma.
 
 Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy.
@@ -407,7 +407,7 @@ Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` ko
 
 - **Edycja:** zapis odsyła plik na serwer. Jeśli ktoś go tam w tym czasie zmienił, aplikacja pyta, czy anulować, zapisać pod inną nazwą, czy nadpisać. `Enter` otwiera plik w jego programie, a to, co tam zapiszesz, też wraca na serwer.
 - **Nie udało się wysłać?** Na **macOS** i **Windows** taka zmiana zostaje na komputerze, a aplikacja później znów proponuje jej wysłanie.
-- **Zerwane połączenie:** na **macOS** (SFTP) i **Windows** kopiowanie samo łączy się ponownie, a duży plik rusza od środka. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Na **Ubuntu** połącz się ponownie i powtórz kopiowanie.
+- **Zerwane połączenie:** na **macOS** i **Windows** kopiowanie samo łączy się ponownie, a duży plik rusza od środka, jeśli serwer na to pozwala. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Na **Ubuntu** połącz się ponownie i powtórz kopiowanie.
 - **Etykiety i Terminal:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera. Na **Ubuntu** działają, bo system pokazuje serwer jako folder. Polecenia i tak wykonuje Twój komputer, a nie serwer.
 - Na **Windows** SFTP sprawdzono w Windows 11. Jeśli w Windows 10 hasło nie działa, zaloguj się kluczem.
 

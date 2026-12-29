@@ -70,7 +70,7 @@ Not with the app. A server has no Trash, so the app asks before it deletes. Perh
 **The app says that the key of my SFTP server has changed.**
 The server may have been installed anew, or another computer pretends to be it. Ask the owner of the server for the present fingerprint before you connect.
 
-**Windows says that the certificate of my server is unknown.**
+**The app says that the certificate of my server is unknown.**
 The app shows the fingerprint of the certificate and sends your password only after you accept it. Compare the fingerprint with the one from the owner of the server.
 
 **Ubuntu asks about the certificate of my server every time.**

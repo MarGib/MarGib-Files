@@ -393,7 +393,7 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 You can also type or paste an address such as `sftp://user@server/folder` into the path field.
 
 - **SFTP** uses your keys, the SSH agent and the names from `~/.ssh/config`. On the first connection the app shows the fingerprint of the server's key; compare it with the one from the owner of the server. If the key changes later, the app does not connect and says why.
-- **FTPS:** when the certificate of the server is not known, **Windows** and **Ubuntu** show its fingerprint and send the password only after you accept it. Ubuntu asks at every connection, because the system does not remember your answer. **macOS** connects only when it trusts the certificate.
+- **FTPS:** when the certificate of the server is not known, the app shows its fingerprint and sends the password only after you accept it. **macOS** and **Windows** remember your answer and warn you when the certificate changes. **Ubuntu** asks at every connection, because the system does not remember it.
 - **FTP** sends passwords unencrypted, so choose SFTP or FTPS when the server offers them.
 
 The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager, on **Ubuntu** in the keyring.
@@ -407,7 +407,7 @@ The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` 
 
 - **Editing:** saving sends the file back to the server. If somebody has changed it there in the meantime, the app asks whether to cancel, save under another name or overwrite. `Enter` opens a file in its program, and what you save there goes back too.
 - **Not sent?** On **macOS** and **Windows** a change that could not be sent stays on the computer, and the app offers it again later.
-- **A broken connection:** on **macOS** (SFTP) and **Windows** copying connects again by itself, and a large file continues in the middle. When the server stays away, the transfer waits for you. On **Ubuntu** connect again and repeat the copying.
+- **A broken connection:** on **macOS** and **Windows** copying connects again by itself, and a large file continues in the middle if the server allows it. When the server stays away, the transfer waits for you. On **Ubuntu** connect again and repeat the copying.
 - **Tags and Terminal:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server. On **Ubuntu** they do, because the system shows the server as a folder. The commands still run on your computer, not on the server.
 - On **Windows** SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
 

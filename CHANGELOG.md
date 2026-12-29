@@ -18,7 +18,8 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 ### macOS
 
 - **SFTP, FTP and FTPS files can now be moved, renamed, edited and deleted.** Before, SFTP opened in Terminal, and on FTP you could only copy.
-- **An interrupted SFTP transfer goes on by itself.** The app connects again, and a large file continues in the middle. A file on the server is replaced only when the new one has arrived whole.
+- **An interrupted transfer goes on by itself.** The app connects again, and a large file continues in the middle if the server allows it. A file on the server is replaced only when the new one has arrived whole.
+- **An unknown certificate of an FTPS server** is shown with its fingerprint, and the password is sent only after you accept it. The app remembers the answer and warns when the certificate changes.
 - **A change that could not be sent is not lost.** It stays on the Mac, and the app offers it again at the next start.
 - **Photos can also come from a folder or a memory card,** with the same verification: **Choose…** next to **From where**.
 - **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is moved to another disk or deleted for good.

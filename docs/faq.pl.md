@@ -70,7 +70,7 @@ Nie w aplikacji. Serwer nie ma Kosza, dlatego aplikacja pyta przed usunięciem. 
 **Aplikacja pisze, że klucz mojego serwera SFTP się zmienił.**
 Serwer mógł zostać zainstalowany od nowa albo podszywa się pod niego inny komputer. Zanim się połączysz, zapytaj właściciela serwera o aktualny odcisk.
 
-**Windows pisze, że nie zna certyfikatu mojego serwera.**
+**Aplikacja pisze, że nie zna certyfikatu mojego serwera.**
 Aplikacja pokazuje odcisk certyfikatu i wysyła hasło dopiero wtedy, gdy go zaakceptujesz. Porównaj odcisk z tym, który podaje właściciel serwera.
 
 **Ubuntu za każdym razem pyta o certyfikat mojego serwera.**
