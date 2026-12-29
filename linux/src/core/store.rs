@@ -5,21 +5,71 @@ use gtk::glib;
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Condvar, LazyLock, Mutex, MutexGuard};
 
 pub fn config_path(file: &str) -> PathBuf {
     glib::user_config_dir().join("margib-files").join(file)
 }
 
-/// Lines of a small file; none when it is not there.
+/// Texts on their way to the disk, by the names of their files
+static ON_THE_WAY: Mutex<Waiting> = Mutex::new(Waiting { texts: BTreeMap::new(), is_writing: false });
+static ALL_WRITTEN: Condvar = Condvar::new();
+
+struct Waiting {
+    texts: BTreeMap<String, String>,
+    is_writing: bool,
+}
+
+fn on_the_way() -> MutexGuard<'static, Waiting> {
+    ON_THE_WAY.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// A small file as it is or as it will be in a moment; empty when it is not there.
+pub fn read_text(file: &str) -> String {
+    let waiting = on_the_way().texts.get(file).cloned();
+    waiting.unwrap_or_else(|| std::fs::read_to_string(config_path(file)).unwrap_or_default())
+}
+
 pub fn read_lines(file: &str) -> Vec<String> {
-    std::fs::read_to_string(config_path(file)).map(|t| t.lines().map(str::to_string).collect()).unwrap_or_default()
+    read_text(file).lines().map(str::to_string).collect()
+}
+
+/// Returns at once: while a large file is being copied, a disk may need a second to take even a small one.
+pub fn write_lines(file: &str, lines: impl IntoIterator<Item = String>) {
+    let text: String = lines.into_iter().map(|l| l.replace('\n', " ") + "\n").collect();
+    let mut waiting = on_the_way();
+    waiting.texts.insert(file.to_string(), text);
+    if !waiting.is_writing {
+        waiting.is_writing = std::thread::Builder::new().name("settings".into()).spawn(write_waiting).is_ok();
+        if !waiting.is_writing {
+            drop(waiting);
+            write_waiting();
+        }
+    }
+}
+
+fn write_waiting() {
+    let mut waiting = on_the_way();
+    while let Some((file, text)) = waiting.texts.first_key_value().map(|(f, t)| (f.clone(), t.clone())) {
+        drop(waiting);
+        write(&config_path(&file), &text);
+        waiting = on_the_way();
+        // It stays to be read until it is written, and a newer one goes the same way
+        if waiting.texts.get(&file) == Some(&text) {
+            waiting.texts.remove(&file);
+        }
+    }
+    waiting.is_writing = false;
+    ALL_WRITTEN.notify_all();
+}
+
+/// Waits until everything is on the disk, before the program ends.
+pub fn finish() {
+    drop(ALL_WRITTEN.wait_while(on_the_way(), |w| w.is_writing));
 }
 
 /// Written next to the old file and renamed, so a power cut leaves one of the two.
-pub fn write_lines(file: &str, lines: impl IntoIterator<Item = String>) {
-    let path = config_path(file);
-    let text: String = lines.into_iter().map(|l| l.replace('\n', " ") + "\n").collect();
+fn write(path: &Path, text: &str) {
     let write = || -> std::io::Result<()> {
         if let Some(folder) = path.parent() {
             std::fs::create_dir_all(folder)?;
@@ -28,7 +78,7 @@ pub fn write_lines(file: &str, lines: impl IntoIterator<Item = String>) {
         let mut out = std::fs::File::create(&fresh)?;
         out.write_all(text.as_bytes())?;
         out.sync_all()?;
-        std::fs::rename(&fresh, &path)
+        std::fs::rename(&fresh, path)
     };
     if let Err(e) = write() {
         eprintln!("{}: {e}", path.display());
@@ -180,4 +230,21 @@ pub fn state_path(file: &str) -> PathBuf {
         let _ = std::fs::create_dir_all(&folder);
     }
     folder.join(file)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_was_written_is_read_at_once() {
+        let file = format!("margib-test-{}.ini", std::process::id());
+        for n in 0..200 {
+            write_lines(&file, [n.to_string()]);
+            assert_eq!(read_lines(&file), [n.to_string()]);
+        }
+        finish();
+        assert_eq!(std::fs::read_to_string(config_path(&file)).unwrap(), "199\n");
+        std::fs::remove_file(config_path(&file)).unwrap();
+    }
 }

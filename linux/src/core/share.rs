@@ -176,6 +176,15 @@ pub fn new_folder() -> Result<PathBuf> {
     Ok(folder)
 }
 
+/// When sharing was cancelled: nothing stays of a new folder but what somebody else has put there.
+pub fn discard(folder: &Path, copies: &[PathBuf]) {
+    copies.iter().filter(|c| c.starts_with(folder)).for_each(|copy| drop(std::fs::remove_file(copy)));
+    // Folders go only when they are empty
+    if std::fs::remove_dir(folder).is_ok() {
+        folder.parent().into_iter().for_each(|above| drop(std::fs::remove_dir(above)));
+    }
+}
+
 /// Remembers a file before it is made, so that it is deleted a day later whatever happens.
 fn note(path: &Path) -> Result<()> {
     use std::io::Write;
@@ -243,6 +252,10 @@ pub fn tidy() {
             left += &format!("{line}\n");
             continue;
         }
+        // This one stays when the program ends while the copy is being made
+        let mut unfinished = path.clone().into_os_string();
+        unfinished.push(files::PART);
+        let _ = std::fs::remove_file(unfinished);
         // Folders go only when they are empty
         for folder in path.ancestors().skip(1).take(2) {
             if std::fs::remove_dir(folder).is_err() {

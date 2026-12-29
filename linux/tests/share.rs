@@ -211,3 +211,21 @@ fn places_stand_where_the_user_put_them() {
     places.chosen.clear();
     assert!(Places::read(&places.lines()).chosen.is_empty());
 }
+
+#[test]
+fn nothing_stays_after_cancelling() {
+    let f = Folder::new("cancel");
+    let folder = f.0.join("To Send/now");
+    std::fs::create_dir_all(&folder).unwrap();
+    let (copy, own) = (folder.join("copy.jpg"), f.write("own.jpg", b"x"));
+    std::fs::write(&copy, b"y").unwrap();
+    margib_core::share::discard(&folder, &[copy, own.clone()]);
+    assert!(own.exists(), "the file of the user is no copy");
+    assert!(!f.0.join("To Send").exists());
+
+    // What somebody else has put there stays
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("other.txt"), b"z").unwrap();
+    margib_core::share::discard(&folder, &[]);
+    assert!(folder.join("other.txt").exists());
+}

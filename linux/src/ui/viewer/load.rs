@@ -148,7 +148,8 @@ impl Viewer {
         });
         picture.add_controller(click);
         self.set_body(shown, &picture);
-        if !self.side.is_visible() || !self.shelf.view.has_focus() {
+        // The list keeps the keyboard, and so does the field for the next name
+        if !self.field.is_open() && (!self.side.is_visible() || !self.shelf.view.has_focus()) {
             picture.grab_focus();
         }
         let _ = shown.picture.set(picture);

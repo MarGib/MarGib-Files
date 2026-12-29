@@ -164,7 +164,7 @@ impl Share {
             let popover = popover.clone();
             glib::idle_add_local_once(move || popover.unparent());
         });
-        popover.popup();
+        menu::open(popover);
         share.prepare();
     }
 
