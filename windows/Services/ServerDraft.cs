@@ -285,7 +285,7 @@ public sealed class ServerDraft
     }
 
     /// <summary>What a former run of the program has left. Files without own changes are deleted.</summary>
-    private static List<(string Address, string Folder, string File, FileStream Note, string[] Lines)> Left()
+    public static List<(string Address, string Folder, string File, FileStream Note, string[] Lines)> Left()
     {
         var left = new List<(string, string, string, FileStream, string[])>();
         if (!Directory.Exists(ServerFolders.Opened)) return left;
@@ -316,15 +316,26 @@ public sealed class ServerDraft
         return left;
     }
 
+    /// <summary>The file on the server stays as it is, and nobody asks about this one again.</summary>
+    public static void Discard(string folder, FileStream note)
+    {
+        using (note) Directory.Delete(SafeCopy.Long(folder), true);
+        System.IO.File.Delete(folder + ".txt");
+    }
+
     /// <summary>Offers to send what was changed before the last end of the program and did not reach its server.</summary>
     public static async Task OfferLeftAsync(Window owner)
     {
         foreach (var (address, folder, file, note, lines) in await Task.Run(Left))
         {
             if (Places.Of(address) is not ServerPlace place) { note.Dispose(); continue; }
-            switch (DialogsService.AskAboutUnsent(owner, Path.GetFileName(file), place.Title))
+            string name = Path.GetFileName(file);
+            DialogsService.Unsent way;
+            do way = DialogsService.AskAboutUnsent(owner, name, place.Title);
+            while (way == DialogsService.Unsent.Discard && !DialogsService.ShowConfirm(owner, T("Discard Changes?"), T("Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is.", name) + "\n" + T("This cannot be undone."), isDanger: true, yes: T("Discard Changes"), enterCancels: true));
+            switch (way)
             {
-                case true:
+                case DialogsService.Unsent.Send:
                     var draft = new ServerDraft(place, place.Inside(address), folder, file, note)
                     {
                         _size = long.Parse(lines[2]), _modified = new DateTime(long.Parse(lines[3]), DateTimeKind.Local), _sum = lines[6].Length > 0 ? Convert.FromBase64String(lines[6]) : null,
@@ -334,18 +345,14 @@ public sealed class ServerDraft
                     place.MayConnect();
                     await draft.SendOrAskAsync(owner);
                     break;
-                case false:
-                    // From here on it is an ordinary file of the user, and nobody asks again
-                    string kept = Path.Combine(ServerFolders.Replaced, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + " " + Path.GetFileName(folder));
-                    Directory.CreateDirectory(ServerFolders.Replaced);
-                    try
-                    {
-                        Directory.Move(folder, kept);
-                        note.Dispose();
-                        System.IO.File.Delete(folder + ".txt");
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { note.Dispose(); kept = folder; }
-                    System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{Path.Combine(kept, Path.GetFileName(file))}\"");
+                case DialogsService.Unsent.Discard:
+                    try { Discard(folder, note); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, T("Discard Changes"), ex.Message); }
+                    break;
+                case DialogsService.Unsent.Show:
+                    // The next start asks again, because nothing is decided yet
+                    note.Dispose();
+                    System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{file}\"");
                     break;
                 default: note.Dispose(); break;
             }
