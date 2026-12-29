@@ -264,7 +264,17 @@ impl Share {
         let cancel = cancel.clone();
         let written = background(move || {
             let mut folder = None;
-            ready.iter().map(|r| write(r, &mut folder, &cancel)).collect::<Result<Vec<_>>>()
+            let mut done = Vec::new();
+            for one in &ready {
+                match write(one, &mut folder, &cancel) {
+                    Ok(path) => done.push(path),
+                    Err(e) => {
+                        folder.into_iter().for_each(|f| share::discard(&f, &done));
+                        return Err(e);
+                    }
+                }
+            }
+            Ok(done)
         });
         Ok((written.await?, has_place))
     }
@@ -307,7 +317,18 @@ impl Share {
 /// Photos become copies first; other files go into the ZIP as they are.
 fn pack(paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel) -> Result<(PathBuf, Vec<PathBuf>)> {
     let folder = share::new_folder()?;
-    let (mut inside, mut made, mut bad) = (Vec::new(), Vec::new(), Vec::new());
+    let mut made = Vec::new();
+    let result = pack_in(&folder, paths, wish, has_photos, name, cancel, &mut made);
+    if result.is_err() {
+        share::discard(&folder, &made);
+    } else {
+        made.iter().for_each(|copy| drop(std::fs::remove_file(copy)));
+    }
+    result
+}
+
+fn pack_in(folder: &Path, paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel, made: &mut Vec<PathBuf>) -> Result<(PathBuf, Vec<PathBuf>)> {
+    let (mut inside, mut bad) = (Vec::new(), Vec::new());
     for path in paths {
         cancel.check()?;
         if !has_photos || !share::is_photo(path) {
@@ -318,15 +339,13 @@ fn pack(paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Ca
             None => bad.push(path.clone()),
             Some(ready) if matches!(ready.body, Body::Same(_)) => inside.push(path.clone()),
             Some(ready) => {
-                let copy = share::write(&ready, &folder, &Cancel::default())?;
+                let copy = share::write(&ready, folder, &Cancel::default())?;
                 made.push(copy.clone());
                 inside.push(copy);
             }
         }
     }
-    let result = share::write_zip(&inside, &folder, name, cancel);
-    made.iter().for_each(|copy| drop(std::fs::remove_file(copy)));
-    Ok((result?, bad))
+    Ok((share::write_zip(&inside, folder, name, cancel)?, bad))
 }
 
 /// The folder is made only when something has to lie in it.

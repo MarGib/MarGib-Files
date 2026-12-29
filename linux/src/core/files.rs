@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-const PART: &str = ".mgpart";
+pub(crate) const PART: &str = ".mgpart";
 const CHUNK: usize = 1 << 20;
 /// How much a slow disk may still have to write while copying goes on
 const WINDOW: i64 = 32 << 20;

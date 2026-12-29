@@ -1,6 +1,6 @@
 //! The list of the user's projects in the sidebar. An entry of a kind that this version does not know stays in the file.
 
-use crate::store::{config_path, write_lines};
+use crate::store::{read_text, write_lines};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use tinyjson::JsonValue;
@@ -30,7 +30,7 @@ fn read(entry: &JsonValue) -> Option<Project> {
 
 impl Projects {
     pub fn load() -> Self {
-        Self::parse(&std::fs::read_to_string(config_path(FILE)).unwrap_or_default())
+        Self::parse(&read_text(FILE))
     }
 
     fn parse(text: &str) -> Self {
