@@ -268,9 +268,9 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"This Folder from the Past…"), @"gitPast:", @"", 0);
     Add(m, L(@"Show Only Changed Files"), @"gitOnlyChanged:", @"", 0);
     Line(m);
-    Add(m, L(@"Ask the Server"), @"gitFetch:", @"", 0);
-    Add(m, L(@"Get|git"), @"gitPull:", @"", 0);
-    Add(m, L(@"Send|git"), @"gitPush:", @"", 0);
+    Add(m, L(@"Check Server"), @"gitFetch:", @"", 0);
+    Add(m, L(@"Pull|git"), @"gitPull:", @"", 0);
+    Add(m, L(@"Push|git"), @"gitPush:", @"", 0);
     Line(m);
     NSMenu *branches = Group(m, L(@"Branch|git"), @"arrow.triangle.branch");
     Line(m);

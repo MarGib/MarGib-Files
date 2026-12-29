@@ -7,10 +7,10 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### macOS
 
 - **Git without a terminal.** In a folder of a repository the branch stands next to the path, and changed files carry a sign. A click on the branch shows everything that can be done with it.
-- **A window for the daily work:** choose files or only parts of them, see the changes with every changed word marked, commit, send and get. Differences on both sides are never joined without a question.
+- **A window for the daily work:** choose files or only parts of them, see the changes with every changed word marked, commit, push and pull. Differences on both sides are never joined without a question.
 - **History with a graph of the branches.** Search by description, author, changed text or number, compare any two versions, see who changed a line, and look through a folder as it was in an older version.
 - **Merging with a preview.** The window says beforehand which files will have a conflict. Both versions stand side by side with the result below, and one button brings back the state before.
-- **Commits that are not sent yet can be put in order**, joined and reworded. For the others there is a safe way back that makes a new commit. Old branches are cleaned up in one list.
+- **Commits that are not pushed yet can be put in order**, joined and reworded. For the others there is a safe way back that makes a new commit. Old branches are cleaned up in one list.
 - **Undo works in Git too**, and changes can be put aside for later.
 - **A line for Git commands** (`⌘L`) with suggestions. Before a command that would lose something it shows what exactly, and says how to get it back.
 - Clone a repository or make a new one, keep your projects in the sidebar with the number of changes, and sign in to GitHub in the browser. The app never asks for a password.

@@ -276,15 +276,15 @@ Files encrypted here open in the Windows version, and the other way round.
 !git
 In a folder of a Git repository the branch stands next to the path, with the number of changed files. A cloud means that the repository is on a server, a laptop that it is only on this Mac. Click the branch to see all commands. The Git menu and its button in the toolbar are there only in such a folder.
 | `M` `N` `R` `!` | Changed, new, renamed, in conflict. A dot marks a folder with changes inside. Files that Git ignores are dimmed.
-^gitWindow: | Choose the files, write what you have changed, and commit. The commit stays on this Mac until you send it.
+^gitWindow: | Choose the files, write what you have changed, and commit. The commit stays on this Mac until you push it.
 ^gitDiff: | Two versions side by side or in one column, with the changed words marked. `Return` goes to the next difference. At the top you choose other versions.
 ^gitHistory: | All commits with a graph of the branches. Search by description, author, changed text or number. Right-click a commit to compare it, or to begin a branch or a tag there.
 ^gitPeople: | Shows beside each line who changed it last and when. Click to see the commit.
 ^gitPast: | Shows the folder as it was in an older version. You can look, search and copy from it. Nothing on the disk changes.
 ^gitOnlyChanged: | Puts all changed files into one list. The same command goes back.
-^gitFetch: | Asks the server what is new. No file changes.
+^gitFetch: | Checks what is new on the server. No file changes.
 ^gitPull: | Brings the new commits from the server into your folder.
-^gitPush: | Sends your commits to the server.
+^gitPush: | Pushes your commits to the server.
 ^gitNewBranch: | Begins a line of work of its own. Under [Branch|git] you switch between branches.
 | [Find a branch] | On the left in the window of Git: a few letters from anywhere in the name are enough. [All people] shows the branches of one person only.
 | [Put Aside] | Takes the changes away for later, so that the folder is clean. They wait on the page [Put Aside].

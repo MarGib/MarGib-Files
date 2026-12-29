@@ -628,7 +628,7 @@ static CGFloat DateWidth(void) {
     __block BOOL sent;
     [repo run:^{ sent = [git isSent:c.identifier]; } then:^{
         if (sent) [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:[NSString stringWithFormat:@"%@/commit/%@", repo.look.address.page, c.identifier]]];
-        else [self.host say:L(@"This commit is only on this Mac. Send it first.")];
+        else [self.host say:L(@"This commit is only on this Mac. Push it first.")];
     }];
 }
 

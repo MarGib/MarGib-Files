@@ -273,7 +273,7 @@ static void TestGit(void) {
     TestGitReasons(repo, git.window, @"en");
 
     // Send
-    [ButtonIn(git.window, @"Send 2") performClick:nil];
+    [ButtonIn(git.window, @"Push 2") performClick:nil];
     UNTIL(repo.status.ahead == 0 && !repo.work);
     CHECK([GitIn(P(folder, @"server.git"), @"log -1 --format=%s main") isEqualToString:@"New header"]);
 
@@ -1485,7 +1485,7 @@ static void TestGitJoining(void) {
     // Tags, there and here
     GitIn(book, @"tag v1");
     [git.changes update];
-    UNTIL(BranchOf(git, @"v1") != nil && PressBranch(git, @"v1", @"Send Tag"));
+    UNTIL(BranchOf(git, @"v1") != nil && PressBranch(git, @"v1", @"Push Tag"));
     UNTIL([GitIn(server, @"tag") isEqualToString:@"v1"] && !git.isBusy);
     UNTIL(PressBranch(git, @"v1", @"Delete Tag"));
     UNTIL(!BranchOf(git, @"v1") && !git.isBusy);
@@ -1554,7 +1554,7 @@ static void TestLive(NSString *mine, NSString *owner) {
     // 1. The first sending.
     printf("before: branch %s, to send %ld, upstream %s\n", repo.branch.UTF8String, (long)repo.status.ahead, repo.status.upstream.UTF8String ?: "none");
     if (!repo.status.upstream) {
-        [starts(@"Send") performClick:nil];
+        [starts(@"Push") performClick:nil];
         CHECK(wait(40, ^BOOL { return (repo.status.upstream && !repo.work) || w.attachedSheet; }));
         printf("1. first sending: upstream %s, to send %ld %s\n", repo.status.upstream.UTF8String ?: "none", (long)repo.status.ahead, said().UTF8String);
         ShotOf(w, @"live-1-sent");
@@ -1569,7 +1569,7 @@ static void TestLive(NSString *mine, NSString *owner) {
         [ButtonIn(w.attachedSheet, @"Create") performClick:nil];
         CHECK(wait(10, ^BOOL { return [repo.branch isEqualToString:@"mac"] && !w.attachedSheet; }));
         commit(@"mac.txt", @"Written on the Mac.\n", @"File from the Mac");
-        [starts(@"Send") performClick:nil];
+        [starts(@"Push") performClick:nil];
         CHECK(wait(40, ^BOOL { return ([repo.status.upstream isEqualToString:@"origin/mac"] && !repo.work) || w.attachedSheet; }));
         printf("2. new branch: upstream %s, to send %ld %s\n", repo.status.upstream.UTF8String ?: "none", (long)repo.status.ahead, said().UTF8String);
         ShotOf(w, @"live-2-branch");
@@ -1578,11 +1578,11 @@ static void TestLive(NSString *mine, NSString *owner) {
     GitIn(home, [NSString stringWithFormat:@"clone -q -b mac %@ %@", GitIn(mine, @"remote get-url origin"), other]);
     void (^elsewhere)(NSString *) = ^(NSString *file) { Put(other, file, @"Written elsewhere.\n"); GitIn(other, @"add ."); GitIn(other, [@"commit -q -m " stringByAppendingString:file]); GitIn(other, @"push -q origin mac"); };
     elsewhere([NSString stringWithFormat:@"elsewhere-%d.txt", (int)(time(NULL) % 100000)]);
-    [starts(@"Ask") performClick:nil];
+    [starts(@"Check Server") performClick:nil];
     CHECK(wait(40, ^BOOL { return repo.status.behind == 1 && !repo.work; }));
     printf("3. asked: to get %ld\n", (long)repo.status.behind);
     ShotOf(w, @"live-3-asked");
-    [starts(@"Get") performClick:nil];
+    [starts(@"Pull") performClick:nil];
     CHECK(wait(40, ^BOOL { return repo.status.behind == 0 && !repo.work; }));
     NSString *here = GitIn(mine, @"rev-parse HEAD"), *there = GitIn(other, @"rev-parse HEAD");
     CHECK([here isEqualToString:there]);
@@ -1590,7 +1590,7 @@ static void TestLive(NSString *mine, NSString *owner) {
     // 4. The server has something newer, which this Mac does not know of.
     elsewhere([NSString stringWithFormat:@"newer-%d.txt", (int)(time(NULL) % 100000)]);
     commit(@"mac.txt", [NSString stringWithFormat:@"Written on the Mac, %ld.\n", time(NULL)], @"Changed on the Mac");
-    [starts(@"Send") performClick:nil];
+    [starts(@"Push") performClick:nil];
     CHECK(wait(40, ^BOOL { return w.attachedSheet != nil; }));
     printf("4. refused: %s\n", said().UTF8String);
     if (w.attachedSheet) { ShotOf(w.attachedSheet, @"live-4-refused"); [ButtonIn(w.attachedSheet, @"Close") performClick:nil]; Wait(0.5); }
@@ -1598,7 +1598,7 @@ static void TestLive(NSString *mine, NSString *owner) {
     // 5. Nobody is signed in: a home folder whose settings name no helper for passwords. Nothing that is saved is touched.
     [@"[credential]\n\thelper =\n" writeToFile:P(home, @".gitconfig") atomically:NO encoding:NSUTF8StringEncoding error:nil];
     setenv("HOME", home.fileSystemRepresentation, 1);
-    [starts(@"Ask") performClick:nil];
+    [starts(@"Check Server") performClick:nil];
     CHECK(wait(40, ^BOOL { return w.attachedSheet != nil; }));
     printf("5. not signed in: %s\n", said().UTF8String);
     if (w.attachedSheet) { ShotOf(w.attachedSheet, @"live-5-login"); [ButtonIn(w.attachedSheet, @"Close") performClick:nil]; Wait(0.5); }

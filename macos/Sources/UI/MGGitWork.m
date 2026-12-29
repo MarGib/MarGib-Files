@@ -94,7 +94,7 @@ static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<
         }
         case MGGitServerKey: Say(window, error, L(@"The key of this server is not known yet."), L(@"Connect to it once in Terminal, where you can check the key:\n\ngit fetch"), @[@[L(@"Copy the Command"), ^{ MGCopyText(@"git fetch"); }], terminal]); return;
         case MGGitUnreachable: Say(window, error, L(@"The server cannot be reached."), L(@"Check the internet connection."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
-        case MGGitBehind: Say(window, error, L(@"Get the changes from the server first."), L(@"It has something that is not on this Mac yet."), @[]); return;
+        case MGGitBehind: Say(window, error, L(@"Pull the changes from the server first."), L(@"It has something that is not on this Mac yet."), @[]); return;
         case MGGitBothSides: { Say(window, error, L(@"The server and this Mac have different changes. They have to be merged."), L(@"No file was changed."), @[@[L(@"Merge…"), ^{ [self bothSidesOf:repo in:window then:^(NSString *text, BOOL undo) { MGGitWindow *w = [MGGitWindow windowOf:repo]; if (text && w.window == window) [w sayDone:text]; }]; }]]); return; }
         case MGGitConflicted: { Say(window, error, L(@"Some files have a conflict. Choose what stays."), Names(error.gitFiles ?: @[]), @[@[L(@"Show…"), ^{ [MGGitWindow open:repo page:MGGitPageConflicts path:nil]; }]]); return; }
         case MGGitHasMerges: MGAlert(window, L(@"Branches are joined among these commits, and that would be lost. Use Merge."), nil); return;
@@ -175,7 +175,7 @@ static NSString *NameOf(MGGitRepo *repo) { return repo.look.address.name.lastPat
 
 + (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
     NSString *name = NameOf(repo);
-    return [self speak:@[L(@"Ask the Server"), L(@"Get|git"), L(@"Send|git")][what] symbol:@[@"arrow.triangle.2.circlepath", @"arrow.down.circle.fill", @"arrow.up.circle.fill"][what] of:repo in:window
+    return [self speak:@[L(@"Check Server"), L(@"Pull|git"), L(@"Push|git")][what] symbol:@[@"arrow.triangle.2.circlepath", @"arrow.down.circle.fill", @"arrow.up.circle.fill"][what] of:repo in:window
                     do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **e) {
         if (what == MGGitAskServer && [git fetch:stop progress:progress error:e]) {
             NSInteger behind = [git status:@"" error:nil].behind;
@@ -214,9 +214,9 @@ static NSString *NameOf(MGGitRepo *repo) { return repo.look.address.name.lastPat
 }
 
 + (NSString *)titleOf:(MGGitAsk)what for:(MGGitRepo *)repo {
-    if (what == MGGitSend && repo.hasServer && repo.status.commit && !repo.status.upstream) return L(@"Send Branch");
+    if (what == MGGitSend && repo.hasServer && repo.status.commit && !repo.status.upstream) return L(@"Push Branch");
     NSInteger waiting = what == MGGitGet ? repo.status.behind : what == MGGitSend ? repo.status.ahead : 0;
-    NSString *title = @[L(@"Ask|git"), L(@"Get|git"), L(@"Send|git")][what];
+    NSString *title = @[L(@"Check Server|button"), L(@"Pull|git"), L(@"Push|git")][what];
     return waiting > 0 ? [NSString stringWithFormat:@"%@ %@", title, MGFormatCount(waiting)] : title;
 }
 + (NSString *)symbolOf:(MGGitAsk)what { return @[@"arrow.triangle.2.circlepath", @"arrow.down.to.line", @"arrow.up.to.line"][what]; }
@@ -224,8 +224,8 @@ static NSString *NameOf(MGGitRepo *repo) { return repo.look.address.name.lastPat
     NSString *server = repo.look.address.name, *branch = repo.branch;
     if (!repo.hasServer && what != MGGitAskServer) return L(@"This branch has no server.");
     if (!server) return L(@"The repository is only on this Mac.");
-    return what == MGGitAskServer ? [NSString stringWithFormat:L(@"Ask %@ what is new. No file changes."), server]
-        : [NSString stringWithFormat:what == MGGitGet ? L(@"Get what is new on %@, branch %@") : L(@"Send the commits to %@, branch %@"), server, repo.status.upstream ? [repo.status.upstream substringFromIndex:NSMaxRange([repo.status.upstream rangeOfString:@"/"])] : branch];
+    return what == MGGitAskServer ? [NSString stringWithFormat:L(@"Check what is new on %@. No file changes."), server]
+        : [NSString stringWithFormat:what == MGGitGet ? L(@"Pull what is new on %@, branch %@") : L(@"Push the commits to %@, branch %@"), server, repo.status.upstream ? [repo.status.upstream substringFromIndex:NSMaxRange([repo.status.upstream rangeOfString:@"/"])] : branch];
 }
 
 #pragma mark Branches

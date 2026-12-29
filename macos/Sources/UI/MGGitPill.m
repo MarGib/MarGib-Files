@@ -23,15 +23,15 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
     return address.kind == MGGitServerFolder ? @"externaldrive" : address.kind == MGGitServerNone ? @"laptopcomputer" : @"cloud";
 }
 + (NSString *)askedText:(NSDate *)when {
-    if (!when) return L(@"The server was not asked yet");
-    if (-when.timeIntervalSinceNow < 60) return L(@"The server was asked just now");
+    if (!when) return L(@"The server was not checked yet");
+    if (-when.timeIntervalSinceNow < 60) return L(@"The server was checked just now");
     static NSRelativeDateTimeFormatter *words;
     static NSString *language;
     if (!words || ![language isEqualToString:MGLanguage.current]) {
         words = [NSRelativeDateTimeFormatter new];
         words.locale = [NSLocale localeWithLocaleIdentifier:language = MGLanguage.current];
     }
-    return [NSString stringWithFormat:L(@"The server was asked %@"), [words localizedStringForDate:when relativeToDate:NSDate.date]];
+    return [NSString stringWithFormat:L(@"The server was checked %@"), [words localizedStringForDate:when relativeToDate:NSDate.date]];
 }
 
 + (NSString *)wordFor:(MGSign)sign {
@@ -93,7 +93,7 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
     if (_isLarge) [lines addObject:L(@"A large repository. Only this folder was looked at.")];
     else if (status) [lines addObject:_changes ? [NSString stringWithFormat:L(@"Changed files: %lu"), (unsigned long)_changes] : L(@"no changes")];
     if (_ahead) [lines addObject:[NSString stringWithFormat:L(@"Commits to send: %lu"), (unsigned long)_ahead]];
-    if (_behind) [lines addObject:[NSString stringWithFormat:L(@"Commits to get: %lu"), (unsigned long)_behind]];
+    if (_behind) [lines addObject:[NSString stringWithFormat:L(@"Commits to pull: %lu"), (unsigned long)_behind]];
     if (reason == MGGitNotTrusted) [lines addObject:L(@"Git waits until you trust this repository.")];
     if (reason == MGGitNotOwner) [lines addObject:L(@"The folder belongs to another user.")];
     NSString *server = [MGGitPill serverOf:look.address];

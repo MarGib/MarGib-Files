@@ -432,7 +432,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     NSString *branch = [NSString stringWithFormat:repo.look.isDetached ? L(@"Commit %@, on no branch") : L(@"Branch %@"), repo.branch ?: @""];
     say(!status ? branch : [NSString stringWithFormat:@"%@  ·  %@", branch, status.isPartial ? L(@"large repository") : status.changes.count ? [NSString stringWithFormat:L(@"Changed files: %lu"), (unsigned long)status.changes.count] : L(@"no changes")]);
     if (status.ahead > 0) say([NSString stringWithFormat:L(@"Commits to send: %lu"), (unsigned long)status.ahead]);
-    if (status.behind > 0) say([NSString stringWithFormat:L(@"Commits to get: %lu"), (unsigned long)status.behind]);
+    if (status.behind > 0) say([NSString stringWithFormat:L(@"Commits to pull: %lu"), (unsigned long)status.behind]);
     if (address.kind != MGGitServerNone) say([MGGitPill askedText:repo.look.lastFetch]);
     if ([MGGitWork nextFor:repo] == MGGitNextFinish) {
         NSUInteger conflicts = 0;

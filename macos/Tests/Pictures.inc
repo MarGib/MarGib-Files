@@ -607,11 +607,18 @@ static void ConflictHelpShot(void) {
     HelpShot(w, nil, NSMakeSize(1160, 640), @"merge");
     [w close];
 }
+
+static void GitHelpShots(void) {
+    NSWindow *w = DemoGit();
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
+    [w close];
+    ConflictHelpShot();
+}
 static void TakeHelpPictures(NSString *code) {
     MGLanguage.current = code;
     Look(@"Dark");
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) { ServersHelpShot(); return; }
-    if (NSProcessInfo.processInfo.environment[@"MG_CONFLICT"]) { ConflictHelpShot(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitHelpShots(); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
     HelpShot(app.window, nil, NSMakeSize(1120, 640), @"window");
     PretendUpdate(MGUpdateAvailable);
@@ -664,11 +671,8 @@ static void TakeHelpPictures(NSString *code) {
     CHECK(Settings().frame.size.width == 820);   // in every language
     HelpShot(Settings(), nil, NSMakeSize(820, 760), @"settings");
     CloseSettings();
-    NSWindow *w = DemoGit();
-    HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
-    [w close];
-    ConflictHelpShot();
-    w = DemoText();
+    GitHelpShots();
+    NSWindow *w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
     Drop(w);
     w = DemoFilm(21);

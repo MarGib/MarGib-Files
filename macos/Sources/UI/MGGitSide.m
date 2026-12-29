@@ -258,7 +258,7 @@ static NSString *Heading(MGGitKind group) { return @[L(@"On this Mac"), L(@"On t
     if (b.isCurrent) [parts addObject:L(@"the present branch")];
     [parts addObject:[self placeOf:b]];
     if (b.ahead > 0) [parts addObject:[NSString stringWithFormat:L(@"Commits to send: %lu"), (unsigned long)b.ahead]];
-    if (b.behind > 0) [parts addObject:[NSString stringWithFormat:L(@"Commits to get: %lu"), (unsigned long)b.behind]];
+    if (b.behind > 0) [parts addObject:[NSString stringWithFormat:L(@"Commits to pull: %lu"), (unsigned long)b.behind]];
     if (b.author.length) [parts addObject:b.author];
     return [parts componentsJoinedByString:@", "];
 }
@@ -296,9 +296,9 @@ static BOOL IsMain(NSString *name) { return [@[@"main", @"master"] containsObjec
         MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:[MGGitVersion branch:b]]; });
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.identifier called:b.name]; } : nil);
         [menu addItem:NSMenuItem.separatorItem];
-        if (host.repo.look.address.kind != MGGitServerNone) MGGitItem(menu, L(@"Send Tag"), @"arrow.up.to.line", can ? ^{
+        if (host.repo.look.address.kind != MGGitServerNone) MGGitItem(menu, L(@"Push Tag"), @"arrow.up.to.line", can ? ^{
             [host speak:^MGJob *(void (^then)(NSString *)) {
-                return [MGGitWork speak:L(@"Send Tag") of:host.repo in:host.window do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **error) {
+                return [MGGitWork speak:L(@"Push Tag") of:host.repo in:host.window do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **error) {
                     return [git sendTag:b stop:stop progress:progress error:error] ? [NSString stringWithFormat:L(@"The tag %@ is on the server."), b.name] : nil;
                 } then:then];
             } then:nil];

@@ -86,7 +86,7 @@ static BOOL IsOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:
     };
     add(s.changes, @"● ", L(@"Changed files: %lu"));
     add(s.ahead, @"↑", L(@"Commits to send: %lu"));
-    add(s.behind, @"↓", L(@"Commits to get: %lu"));
+    add(s.behind, @"↓", L(@"Commits to pull: %lu"));
     if (s.hasServer) [tip addObject:[MGGitPill askedText:s.asked]];
     if (row.isGone) [tip addObject:L(@"This folder is not there now.")];
     row.numbers = numbers;
