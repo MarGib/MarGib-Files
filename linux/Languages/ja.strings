@@ -218,7 +218,7 @@
 "Copy only the photos" = "写真だけをコピー";
 "Copy Output" = "結果をコピー";
 "Copy Path" = "パスをコピー";
-"Copy photos and films…" = "写真とビデオをコピー…";
+"Copy photos and videos…" = "写真とビデオをコピー…";
 "Copy selected" = "選択項目をコピー";
 "Copy some now, the rest later" = "一部を今、残りを後でコピー";
 "Copy the Code and Open the Browser" = "コードをコピーしてブラウザを開く";
@@ -418,7 +418,6 @@
 "Format XML" = "XMLを整形";
 "Forward" = "進む";
 "Found: {0}" = "見つかった数: {0}";
-"free" = "空き";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由ソフトウェアです。目的を問わず使用でき、コードを調べ、変更し、同じライセンスで再配布できます。保証はありません。";
 "Free {0}" = "空き {0}";
 "Freed on the phone" = "スマートフォンで解放される容量";
@@ -771,7 +770,7 @@
 "Photo Import" = "写真の読み込み";
 "Photos" = "写真";
 "Photos and videos" = "写真とビデオ";
-"Photos and videos apart" = "写真とビデオを分ける";
+"Photos and videos separately" = "写真とビデオを分ける";
 "Photos and videos together" = "写真とビデオをまとめる";
 "Photos from a phone" = "スマートフォンの写真";
 "Photos from a Phone…" = "スマートフォンの写真…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "コピーをもう一度検証";
 "Verifying the copy" = "コピーを検証中";
 "Videos" = "ビデオ";
+"Videos|folder" = "ビデオ";
 "Videos only" = "ビデオのみ";
 "Videos:" = "ビデオ:";
 "View" = "表示";

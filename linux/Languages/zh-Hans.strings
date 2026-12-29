@@ -218,7 +218,7 @@
 "Copy only the photos" = "仅复制照片";
 "Copy Output" = "复制输出";
 "Copy Path" = "复制路径";
-"Copy photos and films…" = "复制照片和视频…";
+"Copy photos and videos…" = "复制照片和视频…";
 "Copy selected" = "复制所选项";
 "Copy some now, the rest later" = "先复制一部分，其余以后再复制";
 "Copy the Code and Open the Browser" = "复制代码并打开浏览器";
@@ -418,7 +418,6 @@
 "Format XML" = "格式化 XML";
 "Forward" = "前进";
 "Found: {0}" = "已找到：{0}";
-"free" = "可用";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由软件：您可以将其用于任何目的，查看和修改其代码，并以相同的许可证再分发。不提供任何担保。";
 "Free {0}" = "可用 {0}";
 "Freed on the phone" = "手机上将释放的空间";
@@ -771,7 +770,7 @@
 "Photo Import" = "照片导入";
 "Photos" = "照片";
 "Photos and videos" = "照片和视频";
-"Photos and videos apart" = "照片和视频分开";
+"Photos and videos separately" = "照片和视频分开";
 "Photos and videos together" = "照片和视频放在一起";
 "Photos from a phone" = "手机中的照片";
 "Photos from a Phone…" = "手机中的照片…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "重新验证副本";
 "Verifying the copy" = "正在验证副本";
 "Videos" = "视频";
+"Videos|folder" = "视频";
 "Videos only" = "仅视频";
 "Videos:" = "视频：";
 "View" = "查看";

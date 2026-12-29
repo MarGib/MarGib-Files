@@ -28,7 +28,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newFolder: | Creates a folder in the active panel.
 ^search: | Looks for files by name or by the text inside.
 ^siteManager: | Opens a server: FTP, FTPS or SFTP.
-^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
+^photosFromPhone: | Copies photos and videos from an iPhone, an Android phone or a camera.
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
@@ -67,7 +67,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^closeOtherTabs: | Leaves only this tab open.
 ^reopenTab: | Brings back the tab that was closed last.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
-^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
+^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest video on a disk.
 ^revealInFinder: | Shows the file in Files, the file manager of Ubuntu.
 > The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
 
@@ -123,7 +123,7 @@ One window shows all files that exist on both sides, with date and size, and say
 # preview Quick Look and preview
 ^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it.
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
-^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates. A film shows one of its frames.
+^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates. A video shows one of its frames.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
 - `N` and `B` turn to the next and the previous file in the same window. `Ctrl+→` `Ctrl+←` do so as well, and with pictures the arrows alone.
 - `Ctrl+C` copies the photo you are looking at, as a file. The right mouse button also offers [Copy Image].
@@ -144,8 +144,8 @@ One window shows all files that exist on both sides, with date and size, and say
 | `N` `B` | Next file, previous file
 | `Esc` | Closes the player
 - Hold the pointer over the time bar to see the picture at that moment.
-- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more. The codecs are installed together with the app. When one is missing, the player says so, shows the command that adds it and opens the film in another program with one click.
-- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more. The codecs are installed together with the app. When one is missing, the player says so, shows the command that adds it and opens the video in another program with one click.
+- **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Reading and editing text
 {space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
@@ -324,8 +324,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **The F keys change the volume or brightness.** Hold `Fn`. On many laptops `Fn+Esc` switches the keys over for good.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
-**A film does not play.** Add the codecs with the command that the player shows, or use its button that opens the film in another program.
-**Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
+**A video does not play.** Add the codecs with the command that the player shows, or use its button that opens the video in another program.
+**Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter and to those of your Git repositories.
 
 # about Author and license

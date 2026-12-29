@@ -66,7 +66,7 @@ public partial class MainWindow : Window
         _autoSyncTimer.Tick += async (_, _) =>
         {
             // Never on top of a dialog or of copying that is under way
-            if (OwnedWindows.OfType<Window>().Any(w => w is not Controls.SettingsWindow) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
+            if (OwnedWindows.OfType<Window>().Any(w => w is not (Controls.SettingsWindow or Controls.PhoneWindow)) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
             using var work = FileWorkGate.TryEnter();
             if (work == null) return;
             _autoSyncTimer.Stop();
@@ -75,6 +75,13 @@ public partial class MainWindow : Window
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
         TransferService.Jobs.CollectionChanged += (_, _) => ShowTaskbarProgress();
+        PhoneTasks.Started += async task =>
+        {
+            QueueBorder.Visibility = Visibility.Visible;
+            await task.Ended;
+            await RefreshDrivesAsync();
+        };
+        PhoneTasks.PanelTaskEnded += OnPhoneTaskEnded;
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
@@ -103,11 +110,16 @@ public partial class MainWindow : Window
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
         Closing += (_, e) =>
         {
+            var phone = PhoneTasks.All.Find(t => t.IsRunning);
+            bool hasOther = TransferService.Jobs.Any(j => !j.IsDone && !j.IsFailed && j.Operation != "Phone");
             // The old version must stay alive until the new one works, so that it can bring itself back
             if (_updateStage == UpdateStage.Starting) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done && !FileWorkGate.IsIdle
+            else if (_updateStage != UpdateStage.Done && phone != null && !hasOther
+                && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); }
         };
         StateChanged += (_, _) =>
         {
@@ -197,7 +209,7 @@ public partial class MainWindow : Window
 
     private void PathBar_MoreClicked(object? sender, IReadOnlyList<PathPart> parts)
     {
-        var menu = new ContextMenu { PlacementTarget = (UIElement)sender!, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var menu = MenuBelow((UIElement)sender!);
         foreach (var part in parts) AddMenuItem(menu, part.Label, () => OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part));
         menu.IsOpen = true;
     }
@@ -215,6 +227,7 @@ public partial class MainWindow : Window
     private static List<PathPart> PathParts(PanelTabState tab)
     {
         var result = new List<PathPart>();
+        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select(p => new PathPart(p.Name, p.Path)).ToList();
         if (tab.IsRemote)
         {
             result.Add(new PathPart(tab.RemoteSite!.Host, "/"));
@@ -231,12 +244,23 @@ public partial class MainWindow : Window
         return result;
     }
 
-    private static void AddMenuItem(ItemsControl menu, string text, Func<Task> action, string gesture = "")
+    /// <summary>
+    /// A menu that begins under the left edge of a button. Windows itself puts menus to the left on computers with a touch
+    /// screen that are set for the right hand, and then the menu of one panel would cover the other panel.
+    /// </summary>
+    private static ContextMenu MenuBelow(UIElement button) => new()
+    {
+        PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Custom,
+        CustomPopupPlacementCallback = (_, target, _) => new[] { new System.Windows.Controls.Primitives.CustomPopupPlacement(new Point(0, target.Height), System.Windows.Controls.Primitives.PopupPrimaryAxis.Horizontal) }
+    };
+
+    private static MenuItem AddMenuItem(ItemsControl menu, string text, Func<Task> action, string gesture = "")
     {
         // A single underscore in a name would become an access key
         var mi = new MenuItem { Header = text.Replace("_", "__"), InputGestureText = gesture };
         mi.Click += async (_, _) => await action();
         menu.Items.Add(mi);
+        return mi;
     }
 
     private void RenderTabs(bool isLeft)
@@ -254,11 +278,21 @@ public partial class MainWindow : Window
         for (int i = 0; i < tabs.Count; i++)
         {
             int cap = i;
+            var close = new Button { Style = (Style)FindResource("TabClose"), ToolTip = $"{T("Close Tab")} (Ctrl+W)" };
+            System.Windows.Automation.AutomationProperties.SetName(close, $"{T("Close Tab")}: {tabs[i].Title}");
+            close.Click += async (_, e) =>
+            {
+                e.Handled = true; // the tab itself would be shown otherwise
+                await CloseTabAsync(isLeft, cap);
+            };
+            var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+            content.Children.Add(new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(close);
             var btn = new Button
             {
-                Content = new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis },
+                Content = content,
                 Style = (Style)FindResource(i == idx ? "PrimaryButton" : "DriveChipButton"),
-                Padding = new Thickness(10, 3, 10, 3),
+                Padding = new Thickness(10, 3, 5, 3),
                 FontSize = 11.5,
                 Margin = new Thickness(0, 0, 4, 2),
                 Focusable = false,
@@ -271,7 +305,17 @@ public partial class MainWindow : Window
             };
             btn.MouseUp += async (_, e) =>
             {
-                if (e.ChangedButton is MouseButton.Middle or MouseButton.Right) await CloseTabAsync(isLeft, cap);
+                if (e.ChangedButton == MouseButton.Middle) await CloseTabAsync(isLeft, cap);
+            };
+            System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Title);
+            btn.MouseRightButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                var menu = new ContextMenu { PlacementTarget = btn }; // made only when it is wanted
+                AddMenuItem(menu, T("Close Tab"), () => CloseTabAsync(isLeft, cap), "Ctrl+W");
+                AddMenuItem(menu, T("Close Other Tabs"), () => CloseOtherTabsAsync(isLeft, cap));
+                AddMenuItem(menu, T("Reopen Closed Tab"), ReopenTabAsync, "Ctrl+Shift+T").IsEnabled = _closedTabs.Count > 0;
+                menu.IsOpen = true;
             };
             bar.Children.Add(btn);
         }
@@ -281,11 +325,39 @@ public partial class MainWindow : Window
     {
         var tabs = isLeft ? _leftTabs : _rightTabs;
         if (tabs.Count < 2 || index >= tabs.Count) return;
+        _closedTabs.Push((isLeft, index, tabs[index]));
         tabs.RemoveAt(index);
         int current = isLeft ? _leftTabIdx : _rightTabIdx;
         if (index < current || current >= tabs.Count) current--;
         if (isLeft) _leftTabIdx = current; else _rightTabIdx = current;
         await RefreshPanelAsync(isLeft);
+    }
+
+    /// <summary>Tabs closed since the start, with their places and with where they had been before.</summary>
+    private readonly Stack<(bool IsLeft, int Index, PanelTabState Tab)> _closedTabs = new();
+
+    private async Task CloseOtherTabsAsync(bool isLeft, int index)
+    {
+        var tabs = isLeft ? _leftTabs : _rightTabs;
+        for (int i = tabs.Count - 1; i >= 0; i--)
+        {
+            if (i == index) continue;
+            _closedTabs.Push((isLeft, i, tabs[i]));
+            tabs.RemoveAt(i);
+        }
+        if (isLeft) _leftTabIdx = 0; else _rightTabIdx = 0;
+        await RefreshPanelAsync(isLeft, focusGrid: true);
+    }
+
+    private async Task ReopenTabAsync()
+    {
+        if (_closedTabs.Count == 0) return;
+        var (isLeft, index, tab) = _closedTabs.Pop();
+        var tabs = isLeft ? _leftTabs : _rightTabs;
+        index = Math.Min(index, tabs.Count);
+        tabs.Insert(index, tab);
+        if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
+        await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 
     private static (string Member, System.ComponentModel.ListSortDirection Dir) ParseSortPreset(string preset) => preset switch
@@ -316,6 +388,7 @@ public partial class MainWindow : Window
         return (a, b) =>
         {
             if (a.IsParentEntry != b.IsParentEntry) return a.IsParentEntry ? -1 : 1;
+            if (a.IsFirst != b.IsFirst) return a.IsFirst ? -1 : 1;
             if (foldersFirst && a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
             int c = by(a, b);
             return c != 0 ? c * sign : names.Compare(a.Name, b.Name) * nameSign;
@@ -372,11 +445,11 @@ public partial class MainWindow : Window
     {
         var src = isLeft ? _leftItems : _rightItems;
         string q = (isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim();
-        var shown = src;
+        var shown = OnlyMedia(isLeft, src);
         if (q.Length > 0)
         {
             bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
-            shown = src.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
+            shown = shown.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
             if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
                 message = T("Nothing matches the filter.");
         }
@@ -404,14 +477,14 @@ public partial class MainWindow : Window
         (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
-        if (tab.IsRemote) { free.Text = tab.RemoteSite!.Protocol; return; }
+        if (tab.IsRemote) { free.Text = tab.Place != null ? tab.Place.Footer(tab.Path) : tab.RemoteSite!.Protocol; return; }
         string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
         if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
 
     private async void Grid_ItemMiddleClicked(object? sender, FileEntryItem item)
     {
-        if (item.IsDirectory && !item.IsRemote) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
+        if (item.IsDirectory && (!item.IsRemote || Tab(ReferenceEquals(sender, GridLeft)).Place != null)) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
     }
 
     private void Grid_ColumnsResized(object? sender, EventArgs e)
@@ -450,7 +523,7 @@ public partial class MainWindow : Window
         var bookmarks = PowerFeaturesService.LoadBookmarks();
         foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
         if (bookmarks.Count > 0) menu.Items.Add(new Separator());
-        if (!tab.IsRemote)
+        if (tab.RemoteSite == null)
             AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
             {
                 PowerFeaturesService.ToggleBookmark(tab.Path);
@@ -494,6 +567,14 @@ public partial class MainWindow : Window
         {
             View(isLeft).IsFlat = false;
             await RefreshPanelAsync(isLeft, focusGrid: true);
+            return;
+        }
+        if (tab.Place != null)
+        {
+            if (tab.Place.Above(tab.Path) is not { } above) return;
+            tab.BackStack.Push(tab.Path);
+            tab.Path = above.Path;
+            await RefreshPanelAsync(isLeft, focusGrid: true, selectName: above.Select);
             return;
         }
         string leavingName = tab.IsRemote ? tab.Path.TrimEnd('/').Split('/').Last() : Path.GetFileName(tab.Path.TrimEnd('\\'));
@@ -552,7 +633,7 @@ public partial class MainWindow : Window
         string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
         grid.Focus();
         if (path.Length == 0) return;
-        if (tab.IsRemote) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
+        if (tab.RemoteSite != null || Places.Of(path) != null) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
         string? select = null;
         if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
@@ -591,14 +672,36 @@ public partial class MainWindow : Window
     private void BtnRightDrive_Click(object sender, RoutedEventArgs e) => ShowDriveMenu(false);
 
     /// <summary>Disks of the computer in one small menu, also when the sidebar is hidden (Alt+F1, Alt+F2).</summary>
-    private void ShowDriveMenu(bool isLeft)
+    private async void ShowDriveMenu(bool isLeft)
     {
         _leftActive = isLeft;
         UpdateActiveBorder();
-        var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftDrive : BtnRightDrive, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var grid = isLeft ? GridLeft : GridRight;
+        grid.Focus(); // a closed menu gives the keyboard back to where it was
+        var tab = Tab(isLeft);
+        var menu = MenuBelow(isLeft ? BtnLeftDrive : BtnRightDrive);
         foreach (var d in _drives)
-            AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => NavigateAsync(isLeft, d.Root), d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "");
+        {
+            var item = AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => Go(d.Root), FreeText(d));
+            item.Tag = d.Root;
+            item.IsChecked = tab is { IsRemote: false, Place: null } && tab.Path.StartsWith(d.Root, StringComparison.OrdinalIgnoreCase);
+        }
+        if (Places.Phones.Any()) menu.Items.Add(new Separator());
+        foreach (var phone in Places.Phones)
+            AddMenuItem(menu, phone.Title, () => Go(PhoneInPanel.PathOf(phone.Serial))).IsChecked = tab.Place == phone;
         menu.IsOpen = true;
+
+        // The menu is there at once with what is known, and the numbers come when the disks answer
+        await RefreshDrivesAsync();
+        foreach (var item in menu.Items.OfType<MenuItem>())
+            if (_drives.FirstOrDefault(d => d.Root == item.Tag as string) is { } now) item.InputGestureText = FreeText(now);
+
+        async Task Go(string path)
+        {
+            await NavigateAsync(isLeft, path);
+            FocusGridRow(grid);
+        }
+        static string FreeText(DriveEntry d) => d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
     }
 
     private void PanelSplitter_DoubleClick(object sender, MouseButtonEventArgs e) => LeftCol.Width = RightCol.Width = new GridLength(1, GridUnitType.Star);
@@ -624,6 +727,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
+        if (tab.Place != null) { await LookIntoPlaceAsync(tab.Place, item); return; }
         if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

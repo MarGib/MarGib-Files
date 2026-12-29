@@ -218,7 +218,7 @@
 "Copy only the photos" = "Alleen de foto's kopiëren";
 "Copy Output" = "Uitvoer kopiëren";
 "Copy Path" = "Kopieer pad";
-"Copy photos and films…" = "Kopieer foto’s en films…";
+"Copy photos and videos…" = "Kopieer foto’s en video’s…";
 "Copy selected" = "Kopieer selectie";
 "Copy some now, the rest later" = "Nu een deel kopiëren, de rest later";
 "Copy the Code and Open the Browser" = "Code kopiëren en browser openen";
@@ -418,7 +418,6 @@
 "Format XML" = "XML opmaken";
 "Forward" = "Vooruit";
 "Found: {0}" = "Gevonden: {0}";
-"free" = "vrij";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Vrije software: je mag het voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven onder dezelfde licentie. Zonder garantie.";
 "Free {0}" = "Vrij {0}";
 "Freed on the phone" = "Komt vrij op de telefoon";
@@ -771,7 +770,7 @@
 "Photo Import" = "Foto-import";
 "Photos" = "Foto's";
 "Photos and videos" = "Foto's en video's";
-"Photos and videos apart" = "Foto's en video's apart";
+"Photos and videos separately" = "Foto's en video's apart";
 "Photos and videos together" = "Foto's en video's samen";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "Kopieën opnieuw controleren";
 "Verifying the copy" = "Kopie controleren";
 "Videos" = "Video’s";
+"Videos|folder" = "Video’s";
 "Videos only" = "Alleen video's";
 "Videos:" = "Video's:";
 "View" = "Bekijken";

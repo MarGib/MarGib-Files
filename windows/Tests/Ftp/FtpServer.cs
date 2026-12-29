@@ -128,6 +128,14 @@ internal sealed class FtpServer : IDisposable
                     }
                     Say("226 done");
                     break;
+                case "RETR":
+                    byte[] whole;
+                    lock (Files) whole = Files[Real(Full(rest))].Bytes;
+                    Say("150 here it is");
+                    using (var c = data!.AcceptTcpClient())
+                    using (var s = Safe(c.GetStream(), isSafe)) s.Write(whole, 0, whole.Length);
+                    Say("226 done");
+                    break;
                 case "STOR":
                     string path = Real(Full(rest));
                     bool isNew;

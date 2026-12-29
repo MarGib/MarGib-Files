@@ -218,7 +218,7 @@
 "Copy only the photos" = "사진만 복사";
 "Copy Output" = "결과 복사";
 "Copy Path" = "경로 복사";
-"Copy photos and films…" = "사진 및 동영상 복사…";
+"Copy photos and videos…" = "사진 및 동영상 복사…";
 "Copy selected" = "선택 항목 복사";
 "Copy some now, the rest later" = "일부는 지금, 나머지는 나중에 복사";
 "Copy the Code and Open the Browser" = "코드를 복사하고 브라우저 열기";
@@ -418,7 +418,6 @@
 "Format XML" = "XML 형식 정리";
 "Forward" = "앞으로";
 "Found: {0}" = "찾음: {0}";
-"free" = "사용 가능";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "자유 소프트웨어입니다. 어떤 목적으로든 사용하고, 코드를 살펴보고 수정하고, 같은 라이선스로 배포할 수 있습니다. 보증은 제공되지 않습니다.";
 "Free {0}" = "{0} 사용 가능";
 "Freed on the phone" = "휴대전화에서 확보되는 공간";
@@ -771,7 +770,7 @@
 "Photo Import" = "사진 가져오기";
 "Photos" = "사진";
 "Photos and videos" = "사진 및 동영상";
-"Photos and videos apart" = "사진과 동영상 따로";
+"Photos and videos separately" = "사진과 동영상 따로";
 "Photos and videos together" = "사진과 동영상 함께";
 "Photos from a phone" = "휴대전화의 사진";
 "Photos from a Phone…" = "휴대전화의 사진…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "사본 다시 확인";
 "Verifying the copy" = "사본 확인 중";
 "Videos" = "동영상";
+"Videos|folder" = "동영상";
 "Videos only" = "동영상만";
 "Videos:" = "동영상:";
 "View" = "보기";

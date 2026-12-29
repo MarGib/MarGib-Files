@@ -218,7 +218,7 @@
 "Copy only the photos" = "Zkopírovat jen fotky";
 "Copy Output" = "Kopírovat výstup";
 "Copy Path" = "Kopírovat cestu";
-"Copy photos and films…" = "Kopírovat fotky a videa…";
+"Copy photos and videos…" = "Kopírovat fotky a videa…";
 "Copy selected" = "Kopírovat vybrané";
 "Copy some now, the rest later" = "Část zkopírovat teď, zbytek později";
 "Copy the Code and Open the Browser" = "Zkopírovat kód a otevřít prohlížeč";
@@ -418,7 +418,6 @@
 "Format XML" = "Formátovat XML";
 "Forward" = "Vpřed";
 "Found: {0}" = "Nalezeno: {0}";
-"free" = "volné";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Svobodný software: smíte ho používat k jakémukoli účelu, prohlížet kód, měnit ho a šířit pod stejnou licencí. Bez záruky.";
 "Free {0}" = "Volno {0}";
 "Freed on the phone" = "Uvolní se v telefonu";
@@ -771,7 +770,7 @@
 "Photo Import" = "Import fotek";
 "Photos" = "Fotky";
 "Photos and videos" = "Fotky a videa";
-"Photos and videos apart" = "Fotky a videa zvlášť";
+"Photos and videos separately" = "Fotky a videa zvlášť";
 "Photos and videos together" = "Fotky a videa společně";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "Ověřit kopie znovu";
 "Verifying the copy" = "Ověřování kopie";
 "Videos" = "Videa";
+"Videos|folder" = "Videa";
 "Videos only" = "Jen videa";
 "Videos:" = "Videa:";
 "View" = "Zobrazit";

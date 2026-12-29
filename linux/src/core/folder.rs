@@ -15,8 +15,8 @@ use std::ops::Range;
 use std::os::fd::{AsFd, BorrowedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, AtomicU8, Ordering::Relaxed};
+use std::sync::{Arc, LazyLock};
 
 /// Files from many folders are listed only up to this number.
 pub const LIST_LIMIT: usize = 200_000;
@@ -424,6 +424,8 @@ pub fn entries(dir: &mut Dir) -> impl Iterator<Item = Result<(std::ffi::CString,
 
 /// Large folders are described by several threads, because most of the time goes to asking about each file.
 const SHARE: usize = 2000;
+/// Asking the system for this number reads several files, so it is done once.
+static THREADS: LazyLock<usize> = LazyLock::new(|| std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
 
 fn describe_all(items: &mut [Item], texts: &[u8], fd: BorrowedFd, cancel: &Cancel) {
     let work = |part: &mut [Item]| {
@@ -436,7 +438,7 @@ fn describe_all(items: &mut [Item], texts: &[u8], fd: BorrowedFd, cancel: &Cance
             describe(item, texts, &look(fd, name).unwrap_or_default());
         }
     };
-    let threads = (items.len() / SHARE + 1).min(std::thread::available_parallelism().map_or(1, |n| n.get().min(4)));
+    let threads = (items.len() / SHARE + 1).min(*THREADS);
     let share = items.len().div_ceil(threads).max(1);
     std::thread::scope(|scope| {
         let mut parts = items.chunks_mut(share);

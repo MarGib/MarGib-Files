@@ -9,12 +9,20 @@ internal static class Program
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 1 && args[0] == "sound") { SoundChecks.Describe(args.Skip(1).ToArray()); return 0; }
+        // The phone checks that take long, and the program that they end suddenly
+        if (args.Length == 3 && args[0] == "phone") return PhoneChecks.Copy(args[1], int.Parse(args[2]));
+        if (args.Length == 3 && args[0] == "phone-kill") { PhoneChecks.Kill(int.Parse(args[1]), int.Parse(args[2])); Console.WriteLine("The same after every sudden end."); return 0; }
+        if (args.Length == 3 && args[0] == "phone-large") { PhoneChecks.Large(args[1], int.Parse(args[2])); return 0; }
+        if (args.Length == 3 && args[0] == "phone-soak") { for (int seed = int.Parse(args[1]); seed < int.Parse(args[2]); seed++) PhoneChecks.Soak(seed, 0.12); Console.WriteLine("Every file the same."); return 0; }
+        string? only = args.FirstOrDefault(), one = args.ElementAtOrDefault(1);
         int failed = 0, passed = 0;
-        foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Name.EndsWith("Checks", StringComparison.Ordinal)))
-            foreach (var check in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => m.GetParameters().Length == 0))
+        foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Name.EndsWith("Checks", StringComparison.Ordinal) && (only == null || t.Name == only)))
+            foreach (var check in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => m.GetParameters().Length == 0 && (one == null || m.Name == one)))
                 try
                 {
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
                     check.Invoke(null, null);
+                    if (watch.Elapsed.TotalSeconds > 5) Console.WriteLine($"{type.Name}.{check.Name} took {watch.Elapsed.TotalSeconds:0} s");
                     passed++;
                 }
                 catch (TargetInvocationException ex)

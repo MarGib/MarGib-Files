@@ -11,7 +11,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::Cancel;
 use margib_core::disks;
-use margib_core::names::{date_text, display_name, exists, grouped, size_text};
+use margib_core::names::{date_text, display_name, exists, grouped, size_text, space_text};
 use margib_core::phone::choice::{Dates, Kinds};
 use margib_core::phone::erase::Refusal;
 use margib_core::phone::import::{End, Now};
@@ -254,7 +254,7 @@ impl Window {
             target_text: label("", "plain"),
             target_free: label("", "note"),
             folders: drop_down(&FOLDERS.map(|f| if f.0 == Folders::YearAndMonth { format!("{} (2026 › 2026-07)", order(f.0)) } else { order(f.0).to_string() })),
-            apart: drop_down(&[t("Photos and videos together").to_string(), t("Photos and videos apart").to_string()]),
+            apart: drop_down(&[t("Photos and videos together").to_string(), t("Photos and videos separately").to_string()]),
             also_here: gtk::CheckButton::builder().visible(false).build(),
             result: column(10),
             is_read: Cell::default(),
@@ -508,7 +508,7 @@ impl Window {
 
     fn order(&self) -> Order {
         let folders = FOLDERS.get(self.folders.selected() as usize).map_or(Folders::default(), |f| f.0);
-        let apart = (self.apart.selected() == 1).then(|| (t("Photos").to_string(), t("Videos").to_string()));
+        let apart = (self.apart.selected() == 1).then(|| (t("Photos").to_string(), self.place.borrow().films.unwrap_or(t("Videos|folder")).to_string()));
         Order { folders, apart, no_date: t("No date").into(), ..Default::default() }
     }
 
@@ -852,6 +852,7 @@ impl Window {
                     there: There::read(&target, &work),
                     history: History::of(&journals, &phone),
                     room: RealDisk.room(&target),
+                    films: Order::films_in(&target),
                     target,
                 };
                 let order = Order::found_in(&place.target);
@@ -868,7 +869,7 @@ impl Window {
                 own.is_filling.set(false);
             }
             if let Some(room) = &place.room {
-                own.target_free.set_text(&format!("{} {}", size_text(room.free as i64), t("free")));
+                own.target_free.set_text(&tf("Free {0}", &[&space_text(room.free as i64, None)]));
             }
             *own.place.borrow_mut() = Arc::new(place);
             own.has_place.set(true);
@@ -964,7 +965,7 @@ impl Window {
             text.push(tf("Already in this folder: {0}.", &[&sum(&plan.there)]));
         }
         if let Some(left) = plan.left.filter(|_| plan.to_copy.files > 0) {
-            text.push(tf("{0} stays free on the disk.", &[&size_text(left)]));
+            text.push(tf("{0} stays free on the disk.", &[&space_text(left, None)]));
         }
         if plan.chosen.is_empty() && plan.elsewhere.files == 0 && plan.too_large.is_empty() {
             text.push(t(if wish.groups.is_empty() { "Choose at least one folder." } else { "The chosen folders have no such files from this time." }).into());

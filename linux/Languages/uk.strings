@@ -218,7 +218,7 @@
 "Copy only the photos" = "Скопіювати лише фото";
 "Copy Output" = "Копіювати результат";
 "Copy Path" = "Копіювати шлях";
-"Copy photos and films…" = "Копіювати фото й відео…";
+"Copy photos and videos…" = "Копіювати фото й відео…";
 "Copy selected" = "Копіювати вибрані";
 "Copy some now, the rest later" = "Частину скопіювати зараз, решту пізніше";
 "Copy the Code and Open the Browser" = "Скопіювати код і відкрити браузер";
@@ -418,7 +418,6 @@
 "Format XML" = "Форматувати XML";
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
-"free" = "вільно";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
 "Free {0}" = "Вільно {0}";
 "Freed on the phone" = "Звільниться в телефоні";
@@ -771,7 +770,7 @@
 "Photo Import" = "Імпорт фото";
 "Photos" = "Фото";
 "Photos and videos" = "Фото й відео";
-"Photos and videos apart" = "Фото й відео окремо";
+"Photos and videos separately" = "Фото й відео окремо";
 "Photos and videos together" = "Фото й відео разом";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
@@ -1287,6 +1286,7 @@
 "Verify the copies again" = "Перевірити копії ще раз";
 "Verifying the copy" = "Перевірка копії";
 "Videos" = "Відео";
+"Videos|folder" = "Відео";
 "Videos only" = "Лише відео";
 "Videos:" = "Відео:";
 "View" = "Перегляд";

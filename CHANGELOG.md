@@ -2,11 +2,57 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.3
+
+### On all systems
+
+- **Photos from a phone have a window of their own.** Choose folders, dates and the target, and see at once whether everything fits. Copying runs in the background.
+- **Every copy from a phone is verified.** It is read again from the disk and compared with what the phone sent. A report lists each file, also those that could not be copied, and why.
+- **Copying from a phone survives any interruption:** a pulled cable, a missing disk, a closed program or a power cut. It goes on in the middle of the same file. A list of files that the phone gave only in part, or empty, is asked for again and never taken for the truth.
+- **A phone opens in a panel like a disk,** with its folders and with all photos and films in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
+- **Nothing on the phone is deleted or changed.** This version only copies.
+- **The list of disks** next to the path marks the disk of the panel and shows current free space.
+- **Tabs** close with a cross, the middle mouse button or a menu, which can also close the others and open again the one closed last.
+- Files with the same name that come from different folders and are copied together all stay, also on servers. The next one gets a number, as in "report (1).pdf".
+
+### macOS
+
+- The disk button is new in the panels, also with `⌥F1` and `⌥F2`.
+- **Updates keep the access to your folders.** After the update to this version macOS asks once more, and then no longer.
+- Cut, Copy and Paste are in the menu of a file, and Music and Movies in the sidebar. Colored icons and the command line are on from the first start, unless you chose otherwise.
+
+### Windows
+
+- `Shift+Space` marks a file and moves on. `+`, `−` and `*` work on every keyboard, also without a number pad.
+- When Windows cannot show a HEVC film or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
+- A new list of checksums no longer replaces the one that is already in the folder.
+- The list of disks opens in the panel whose button was clicked.
+
+### Ubuntu
+
+- A new file opens in the editor at once.
+- Scroll bars are thin.
+
+### Known limits
+
+- Copying from a phone was tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone.
+- On macOS an Android phone shows only the photos and films in its folders DCIM and Pictures.
+
+### Known issues
+
+- **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. The correction is planned for 3.2.4.
+
 ## 3.2.2
 
-For macOS and Windows.
+### macOS and Windows
 
 - **Sending a file to an FTP or FTPS server no longer puts the old one at risk.** When a file with the same name was already on the server, **Cancel** during the transfer deleted it. Now the new file is sent under a temporary name and takes the place of the old one only when it has arrived whole. After **Cancel** or a lost connection the old file stays as it was. The new file keeps the permissions of the old one; if the server does not allow that, the app says so.
+
+### Ubuntu
+
+- **Corrected an error that could close the program after a click in a menu.** It could happen when the mouse moved right after a click in a submenu, such as the color tags.
+- **Two files with the same name no longer replace each other.** When both came from different subfolders and were copied or moved together, the second one quietly took the place of the first. Now the next one gets a number, such as "(1)".
+- **Photos of an iPhone (HEIC) open** in Quick Look and in the preview pane. The two packages of Ubuntu that this needs are installed together with the app.
 
 ## 3.2.1
 

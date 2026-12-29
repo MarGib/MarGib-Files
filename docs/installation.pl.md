@@ -51,7 +51,7 @@ Aplikacja szuka nowej wersji przy uruchomieniu i potem co kilka godzin. Gdy ją 
 - Gdy nowa wersja się nie uruchomi, wraca poprzednia.
 - Żeby sprawdzić od razu, wybierz **Sprawdź aktualizacje…** w menu **MarGib Files** albo **Pomoc**. Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 
-**Po każdej aktualizacji macOS znów pyta o dostęp do folderów.** Łączy zgodę z podpisem aplikacji, a bez płatnego podpisu Apple zmienia się on z każdą wersją. Kliknij jeszcze raz **Pozwól**.
+**Od wersji 3.2.3 aktualizacja zachowuje dostęp do folderów.** Po aktualizacji ze starszej wersji macOS zapyta o nie jeszcze raz: kliknij **Pozwól**.
 
 Możesz też zaktualizować ręcznie: zamknij aplikację, pobierz nowy obraz dysku, przeciągnij ją do Aplikacji i wybierz **Zastąp**.
 
