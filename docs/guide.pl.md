@@ -238,7 +238,7 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 |---|---|
 | Kabel się poluzował albo telefon się zablokował | Podłącz lub odblokuj telefon, a kopiowanie ruszy samo |
 | Dysk z kopiami został odłączony | Podłącz go ponownie |
-| Program został zamknięty albo zabrakło prądu | Podłącz telefon i kliknij **Dokończ** na pasku bocznym; na **Windows** otwórz okno zdjęć i kliknij w nim **Dokończ** |
+| Program został zamknięty albo zabrakło prądu | Uruchom program, gdy podłączone są ten sam telefon i dysk. Na **Windows** kopiowanie ruszy samo; na **macOS** i **Ubuntu** kliknij **Dokończ** na pasku bocznym, jeśli nie ruszy |
 
 **W telefonie nic się nie usuwa ani nie zmienia.** Ta wersja tylko kopiuje.
 

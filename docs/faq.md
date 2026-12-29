@@ -48,7 +48,7 @@ Over PTP the phone shows a Mac only the photos and films in DCIM and Pictures. W
 Not yet. This version only copies and never deletes or changes anything on the phone.
 
 **Copying from the phone was interrupted.**
-Nothing is lost. Connect the phone again, and copying goes on in the middle of the same file. If the program was closed, click **Finish**. [More](guide.md#copying-photos-and-films)
+Nothing is lost. Connect the phone again, and copying goes on in the middle of the same file. If the program was closed, start it again; on macOS and Ubuntu click **Finish** in the sidebar if copying does not start by itself. [More](guide.md#copying-photos-and-films)
 
 **Some photos were not copied.**
 The report at the end gives the reason. With iCloud Photos and **Optimize iPhone Storage** on, the original can be only in iCloud. Download it on the phone first or take it from iCloud.

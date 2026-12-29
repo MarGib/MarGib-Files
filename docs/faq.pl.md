@@ -48,7 +48,7 @@ Przez PTP telefon pokazuje Macowi tylko zdjęcia i filmy z DCIM i Pictures. Wind
 Jeszcze nie. Ta wersja tylko kopiuje i niczego w telefonie nie usuwa ani nie zmienia.
 
 **Kopiowanie z telefonu zostało przerwane.**
-Nic nie przepadło. Podłącz telefon ponownie, a kopiowanie ruszy od środka tego samego pliku. Jeśli program był zamknięty, kliknij **Dokończ**. [Więcej](guide.pl.md#kopiowanie-zdjęć-i-filmów)
+Nic nie przepadło. Podłącz telefon ponownie, a kopiowanie ruszy od środka tego samego pliku. Jeśli program był zamknięty, uruchom go ponownie; na macOS i Ubuntu kliknij **Dokończ** na pasku bocznym, jeśli kopiowanie nie ruszy samo. [Więcej](guide.pl.md#kopiowanie-zdjęć-i-filmów)
 
 **Część zdjęć się nie skopiowała.**
 Raport na końcu podaje powód. Przy włączonych Zdjęciach iCloud i opcji **Optymalizuj pamięć iPhone'a** oryginał może być tylko w iCloud. Najpierw pobierz go w telefonie albo weź z iCloud.

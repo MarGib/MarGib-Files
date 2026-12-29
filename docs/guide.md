@@ -238,7 +238,7 @@ Use a cable. Some cables only charge; then try another one.
 |---|---|
 | The cable came loose, or the phone locked itself | Connect or unlock the phone; copying goes on by itself |
 | The disk with the copies was unplugged | Plug it in again |
-| The program was closed, or the power went off | Connect the phone and click **Finish** in the sidebar; on **Windows** open the photo window and click **Finish it** |
+| The program was closed, or the power went off | Start the program with the same phone and disk connected. On **Windows** copying goes on by itself; on **macOS** and **Ubuntu** click **Finish** in the sidebar if it does not |
 
 **Nothing on the phone is deleted or changed.** This version only copies.
 
