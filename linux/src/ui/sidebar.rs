@@ -56,6 +56,10 @@ impl Default for Sidebar {
     }
 }
 
+fn is_server(disk: &Disk) -> bool {
+    disk.symbol == "network"
+}
+
 impl App {
     /// The gaps next to the sidebar and the preview move with the mouse; a double click brings the first width back.
     pub(super) fn let_sides_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
@@ -194,7 +198,7 @@ impl Sidebar {
     /// Disks with their names and free bytes.
     pub fn free_disks(&self) -> Vec<(PathBuf, String, u64)> {
         let disks = self.disks.borrow();
-        let own = disks.iter().filter(|d| d.symbol != "network" && d.symbol != PHONE);
+        let own = disks.iter().filter(|d| !is_server(d) && d.symbol != PHONE);
         own.filter_map(|d| Some((d.path.clone()?, d.name.clone(), d.space?.free.max(0) as u64))).collect()
     }
 
@@ -253,7 +257,7 @@ impl Sidebar {
         };
         let disks = self.disks.borrow();
         let (phones, disks): (Vec<_>, Vec<_>) = disks.iter().partition(|d| d.symbol == PHONE);
-        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
+        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         disks.into_iter().chain(servers).map(&entry).chain([Entry::Line]).chain(phones.into_iter().map(&entry)).collect()
     }
 }
@@ -353,12 +357,12 @@ impl App {
         }
         // A server is called as the user has called it
         let sites = sites::load();
-        for server in found.iter_mut().filter(|d| d.symbol == "network") {
+        for server in found.iter_mut().filter(|d| is_server(d)) {
             if let Some(mount) = &server.mount {
                 server.name = servers::mount_name(&sites, mount);
             }
         }
-        set_places(found.iter().filter(|d| d.symbol == "network").filter_map(|d| Some((d.path.clone()?, d.name.clone()))).collect());
+        set_places(found.iter().filter(|d| is_server(d)).filter_map(|d| Some((d.path.clone()?, d.name.clone()))).collect());
         (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
         let app = self.clone();
         spawn(async move {
@@ -413,12 +417,12 @@ impl App {
         }
         let disks = bar.disks.borrow().clone();
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
-        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
+        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         bar.heading(t("Phones"));
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         line.append(&Icon::new(PHONE, 17));
         line.append(&label(t("Photo Import"), "name"));
-        self.row(&line, t("Copy photos and videos…"), |app, _| app.import_photos(None));
+        self.row(&line, t("Copy photos and videos…"), None, |app, _| app.import_photos(None));
         phones.iter().for_each(|d| self.disk_row(d));
         if phones.is_empty()
             && let Some(maker) = bar.charging.get()
@@ -429,14 +433,14 @@ impl App {
             name.set_hexpand(true);
             line.append(&name);
             line.append(&label("●", "warn"));
-            self.row(&line, t("The phone is charging but not sharing its files"), |app, _| app.import_photos(None));
+            self.row(&line, t("The phone is charging but not sharing its files"), None, |app, _| app.import_photos(None));
         }
         let waiting = self.phones.unfinished.borrow().clone();
         for unfinished in waiting.into_iter().filter(|u| u.is_stopped) {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
             line.append(&Icon::new("play", 17));
             line.append(&label(&tf("Finish: {0}", &[&unfinished.head.phone_name]), "name"));
-            self.row(&line, t("Goes on with copying from where it stopped"), move |app, _| app.show_task(&unfinished));
+            self.row(&line, t("Goes on with copying from where it stopped"), None, move |app, _| app.show_task(&unfinished));
         }
         bar.heading(t("Disks"));
         disks.iter().for_each(|d| self.disk_row(d));
@@ -447,7 +451,8 @@ impl App {
         bar.mark(&self.panel(self.active()).path());
     }
 
-    pub(super) fn row(self: &Rc<Self>, content: &gtk::Box, tip: &str, go: impl Fn(&Rc<App>, usize) + 'static) -> gtk::Button {
+    /// `beside` lies on the row at the right: a button inside of another one would never be clicked.
+    pub(super) fn row(self: &Rc<Self>, content: &gtk::Box, tip: &str, beside: Option<&gtk::Button>, go: impl Fn(&Rc<App>, usize) + 'static) -> gtk::Button {
         let row = gtk::Button::builder().child(content).css_classes(["place"]).focusable(false).build();
         set_tip(&row, tip);
         let app = self.clone();
@@ -457,13 +462,21 @@ impl App {
             go(&app, side);
             app.list().grab_focus();
         });
-        self.sidebar.list.append(&row);
+        match beside {
+            Some(button) => {
+                let both = gtk::Overlay::builder().child(&row).build();
+                both.add_overlay(button);
+                self.sidebar.list.append(&both);
+            }
+            None => self.sidebar.list.append(&row),
+        }
         row
     }
 
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
-        self.path_row(symbol, name, path, &path.display().to_string(), None, move |app| {
+        let tip = sites::address_of(path).unwrap_or_else(|| path.display().to_string());
+        self.path_row(symbol, name, path, &tip, None, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {
                 let (app, own) = (app.clone(), own.clone());
@@ -502,12 +515,12 @@ impl App {
         }
         let target = path.to_path_buf();
         let tip = format!("{tip}\n{}", t("Click: active panel • Alt+click: opposite panel"));
-        let row = self.row(&line, &tip, move |app, side| app.navigate(side, &target));
+        let row = self.row(&line, &tip, None, move |app, side| app.visit(side, &target));
         row.update_property(&[gtk::accessible::Property::Label(name)]);
         let own = path.to_path_buf();
         self.add_menu(&row, move |app| {
             let own = own.clone();
-            let mut entries = app.places_to_open(move |app, side| app.navigate(side, &own));
+            let mut entries = app.places_to_open(move |app, side| app.visit(side, &own));
             entries.extend(more(app));
             entries
         });
@@ -539,16 +552,20 @@ impl App {
             info.append(&label(&free_text(space), "small"));
         }
         line.append(&info);
-        if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
+        let eject = disk.mount.as_ref().filter(|m| m.can_unmount() || m.can_eject()).map(|_| {
             let eject = icon_button("eject", 15, "small");
             eject.set_valign(gtk::Align::Start);
-            set_tip(&eject, &format!("{} {}", t("Safely eject"), disk.name));
+            eject.set_halign(gtk::Align::End);
+            eject.set_margin_top(6);
+            eject.set_margin_end(6);
+            info.set_margin_end(30);
+            set_tip(&eject, &format!("{} {}", t(if is_server(disk) { "Disconnect" } else { "Safely eject" }), disk.name));
             let (app, disk) = (self.clone(), disk.clone());
             eject.connect_clicked(move |_| app.eject(&disk));
-            line.append(&eject);
-        }
+            eject
+        });
         let own = disk.clone();
-        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), move |app, side| app.open_disk(side, &own));
+        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), eject.as_ref(), move |app, side| app.open_disk(side, &own));
         let own = disk.clone();
         self.add_menu(&row, move |app| app.disk_menu(&own));
         if let Some(path) = &disk.path {
@@ -600,7 +617,7 @@ impl App {
         }
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
             let (app, own) = (self.clone(), disk.clone());
-            entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t("Eject"), || false, move || app.eject(&own)) }));
+            entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t(if is_server(disk) { "Disconnect" } else { "Eject" }), || false, move || app.eject(&own)) }));
         }
         entries
     }
@@ -630,7 +647,7 @@ impl App {
     pub(super) fn server_to_leave(&self) -> Option<Disk> {
         let path = self.panel(self.active()).path();
         let disks = self.sidebar.disks.borrow();
-        let servers: Vec<_> = disks.iter().filter(|d| d.symbol == "network").collect();
+        let servers: Vec<_> = disks.iter().filter(|d| is_server(d)).collect();
         let own = servers.iter().find(|d| d.path.as_ref().is_some_and(|p| path.starts_with(p)));
         own.or(servers.first().filter(|_| servers.len() == 1)).map(|d| (*d).clone())
     }
@@ -639,7 +656,7 @@ impl App {
         let Some(mount) = disk.mount.clone() else { return };
         // A panel that shows the disk would keep it in use
         self.leave(disk.path.clone());
-        let (app, name, is_server) = (self.clone(), disk.name.clone(), disk.symbol == "network");
+        let (app, name, is_server) = (self.clone(), disk.name.clone(), is_server(disk));
         spawn(async move {
             let ask = gtk::MountOperation::new(Some(&app.window));
             let done = if mount.can_eject() {

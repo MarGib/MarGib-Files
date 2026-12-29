@@ -119,6 +119,10 @@ impl Config {
     /// Whether the setting is a harmless one.
     fn take(&mut self, kind: &str, name: &str, key: &str, value: &str) -> bool {
         let section = if name.is_empty() { kind.to_string() } else { format!("{kind} *") };
+        // Only signing starts a program
+        if key == "gpgsign" && ["commit", "tag"].contains(&kind) {
+            return value.eq_ignore_ascii_case("false");
+        }
         if !HARMLESS.iter().any(|(s, keys)| *s == section && keys.contains(&key)) {
             return false;
         }

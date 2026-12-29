@@ -160,7 +160,7 @@ impl Repository {
         if let Some(author) = &author {
             arguments.extend(["--regexp-ignore-case", "--fixed-strings", author]);
         }
-        arguments.push(if filter.is_file { "--follow" } else { "--no-follow" });
+        arguments.extend(if filter.is_file { &["--follow"] as &[_] } else { &["--no-follow", "--full-history"] });
         if filter.has_graph() {
             arguments.push("--topo-order");
         }
@@ -172,7 +172,10 @@ impl Repository {
         if filter.from.is_none() && present.is_none() && self.ask(["for-each-ref", "--count=1"]).run()?.is_empty() {
             return Ok(None);
         }
-        self.ask(arguments).paths([&filter.path]).stream().map(Some)
+        let ask = self.ask(arguments);
+        // Even the path of everything would leave out merges, and a whole side of one that took over the files of the other
+        let ask = if filter.path.as_os_str().is_empty() { ask.paths::<&Path>([]) } else { ask.paths([&filter.path]) };
+        ask.stream().map(Some)
     }
 
     /// Reads while it is wanted, and stops when it is dropped.

@@ -1,6 +1,7 @@
 //! Phones and cameras: which ones are there, the only way to each of them, and the copying that goes on.
 
 mod erase;
+mod files;
 pub mod look;
 mod report;
 mod window;

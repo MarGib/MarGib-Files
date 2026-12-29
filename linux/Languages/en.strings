@@ -1,5 +1,6 @@
 /* English. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(not shown now: {0})";
 "+ {0} more" = "+ {0} more";
 "@@ next: line {0}" = "@@ next: line {0}";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
@@ -34,6 +35,7 @@
 "All files" = "All files";
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
+"All folders" = "All folders";
 "All photos and videos" = "All photos and videos";
 "All servers were checked." = "All servers were checked.";
 "All Versions…" = "All Versions…";
@@ -55,6 +57,7 @@
 "Another program is using the phone" = "Another program is using the phone";
 "Another program is using the phone. Close it, and copying continues by itself." = "Another program is using the phone. Close it, and copying continues by itself.";
 "Another program is using this repository now. Try again in a moment." = "Another program is using this repository now. Try again in a moment.";
+"Any size" = "Any size";
 "Aperture" = "Aperture";
 "Appearance" = "Appearance";
 "Archive and Encryption" = "Archive and Encryption";
@@ -151,6 +154,8 @@
 "Choose a folder…" = "Choose a folder…";
 "Choose at least one folder." = "Choose at least one folder.";
 "choose files for the next commit|git" = "choose files for the next commit";
+"Choose files one by one" = "Choose files one by one";
+"Choose files…" = "Choose files…";
 "Choose…" = "Choose…";
 "Clean Up Merged Branches" = "Clean Up Merged Branches";
 "Clean Up Merged Branches…" = "Clean Up Merged Branches…";
@@ -208,6 +213,7 @@
 "Continue…" = "Continue…";
 "Coordinates" = "Coordinates";
 "Copied" = "Copied";
+"copied" = "copied";
 "Copied and verified" = "Copied and verified";
 "Copied to {0}: {1}" = "Copied to {0}: {1}";
 "Copied, but not verified." = "Copied, but not verified.";
@@ -238,6 +244,7 @@
 "copying commits|undo" = "copying commits";
 "Copying from {0} is under way. It continues when you open the program again." = "Copying from {0} is under way. It continues when you open the program again.";
 "Copying speed limit:" = "Copying speed limit:";
+"Copy|noun" = "Copy|noun";
 "Correct Commit" = "Correct Commit";
 "Correct Commit ({0})" = "Correct Commit ({0})";
 "Correct the last commit" = "Correct the last commit";
@@ -324,6 +331,7 @@
 "Disk of the Left Panel…" = "Disk of the Left Panel…";
 "Disk of the Right Panel…" = "Disk of the Right Panel…";
 "Disks" = "Disks";
+"Disks fail too. A second copy on another disk protects your photos." = "Disks fail too. A second copy on another disk protects your photos.";
 "Do you trust this repository?" = "Do you trust this repository?";
 "Documents" = "Documents";
 "Done" = "Done";
@@ -409,10 +417,12 @@
 "Find Duplicates (Left + Right)" = "Find Duplicates (Left + Right)";
 "find the commit that broke something|git" = "find the commit that broke something";
 "Find:" = "Find:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives.";
 "Finish" = "Finish";
 "Finish: {0}" = "Finish: {0}";
 "Finished." = "Finished.";
 "Finish…" = "Finish…";
+"First connection to {0}" = "First connection to {0}";
 "First line: {0} characters" = "First line: {0} characters";
 "First {0} results" = "First {0} results";
 "First {0} results. Search for more words or in a smaller folder." = "First {0} results. Search for more words or in a smaller folder.";
@@ -424,6 +434,7 @@
 "folder" = "folder";
 "Folder layout" = "Folder layout";
 "Folder:" = "Folder:";
+"Folders" = "Folders";
 "Folders before files" = "Folders before files";
 "Folders: {0}, files: {1} · {2}" = "Folders: {0}, files: {1} · {2}";
 "for example: Trip_[C]_" = "for example: Trip_[C]_";
@@ -518,6 +529,7 @@
 "Ignore" = "Ignore";
 "Ignore All {0}" = "Ignore All {0}";
 "ignored" = "ignored";
+"In a table with the largest ones at the top" = "In a table with the largest ones at the top";
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
@@ -573,6 +585,7 @@
 "Last Commit" = "Last Commit";
 "Latest Commits" = "Latest Commits";
 "Lavender" = "Lavender";
+"Leave empty if you log in with a key." = "Leave empty if you log in with a key.";
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Leave Out" = "Leave Out";
 "Left panel" = "Left panel";
@@ -715,6 +728,7 @@
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
+"Not saved on the server" = "Not saved on the server";
 "not sent yet" = "not sent yet";
 "Nothing changes. You can come back to this choice at any time." = "Nothing changes. You can come back to this choice at any time.";
 "Nothing disappears from the phone without your separate consent." = "Nothing disappears from the phone without your separate consent.";
@@ -732,6 +746,7 @@
 "of all branches|git" = "of all branches";
 "of what is prepared for the commit|git" = "of what is prepared for the commit";
 "Older than a year" = "Older than a year";
+"on another disk" = "on another disk";
 "On the left {0}, on the right {1}" = "On the left {0}, on the right {1}";
 "On the Server" = "On the Server";
 "on the server|branch" = "on the server";
@@ -739,6 +754,7 @@
 "One Column" = "One Column";
 "one line for each commit|git" = "one line for each commit";
 "One side has deleted the file, and the other one has changed it." = "One side has deleted the file, and the other one has changed it.";
+"One-time code:" = "One-time code:";
 "Only files kept in Git" = "Only files kept in Git";
 "only files that Git knows|git" = "only files that Git knows";
 "only from a date on|git" = "only from a date on";
@@ -777,6 +793,7 @@
 "Other Panel" = "Other Panel";
 "Output" = "Output";
 "Over 1 GB" = "Over 1 GB";
+"Overwrite" = "Overwrite";
 "own commits on top|git" = "own commits on top";
 "Pack" = "Pack";
 "Pack to ZIP" = "Pack to ZIP";
@@ -790,6 +807,7 @@
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
 "Part {0} of {1}, from line {2}" = "Part {0} of {1}, from line {2}";
 "Parts created: {0}" = "Parts created: {0}";
+"Password of the key:" = "Password of the key:";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
 "Paste" = "Paste";
@@ -805,6 +823,7 @@
 "Photos and videos" = "Photos and videos";
 "Photos and videos separately" = "Photos and videos separately";
 "Photos and videos together" = "Photos and videos together";
+"Photos and videos:" = "Photos and videos:";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
 "Photos only" = "Photos only";
@@ -939,6 +958,7 @@
 "Save and Next" = "Save and Next";
 "Save anyway" = "Save anyway";
 "Save as UTF-8" = "Save as UTF-8";
+"Save As…" = "Save As…";
 "Save Changes as Patch" = "Save Changes as Patch";
 "Save Changes as Patch…" = "Save Changes as Patch…";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
@@ -954,6 +974,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Search by a part of the name, by the text inside, or by both.";
 "Search files" = "Search files";
 "Search Files…" = "Search Files…";
+"Search in names" = "Search in names";
 "search in the files of the repository|git" = "search in the files of the repository";
 "Search results" = "Search results";
 "Search: {0}" = "Search: {0}";
@@ -1012,6 +1033,7 @@
 "show where branches have been|git" = "show where branches have been";
 "show who changed each line|git" = "show who changed each line";
 "Show {0} equal lines" = "Show {0} equal lines";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them.";
 "Shown: {0}, Esc clears the filter · {1}" = "Shown: {0}, Esc clears the filter · {1}";
 "Side by Side" = "Side by Side";
 "Sidebar" = "Sidebar";
@@ -1028,6 +1050,7 @@
 "solved in another program" = "solved in another program";
 "Some characters do not exist in this encoding." = "Some characters do not exist in this encoding.";
 "Some files differ." = "Some files differ.";
+"Somebody has changed this file on the server" = "Somebody has changed this file on the server";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "Something has changed in the meantime, so nothing was run. Run the command again.";
 "Something has changed since then, so it is not undone automatically." = "Something has changed since then, so it is not undone automatically.";
 "Something with this name is already there." = "Something with this name is already there.";
@@ -1080,6 +1103,7 @@
 "Take Over to the Current Branch…" = "Take Over to the Current Branch…";
 "Take the Other" = "Take the Other";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself.";
+"Taken" = "Taken";
 "taken {0}" = "taken {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal Here";
@@ -1112,6 +1136,7 @@
 "The commits were taken over." = "The commits were taken over.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "The connection was lost. The file is safe, but it may be called now: {0}";
 "The content is not in this repository." = "The content is not in this repository.";
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
@@ -1142,6 +1167,7 @@
 "The first {0} are shown." = "The first {0} are shown.";
 "The identifier of a commit, or the name of a branch or a tag:" = "The identifier of a commit, or the name of a branch or a tag:";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "The installed Git ({0}) is too old. Version {1} or newer is needed.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect.";
 "The largest files:" = "The largest files:";
 "The last change was made outside of this window. Undo it in the panel." = "The last change was made outside of this window. Undo it in the panel.";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "The last installation was interrupted. To finish it, open Terminal and enter this command:";
@@ -1193,6 +1219,7 @@
 "The server was checked." = "The server was checked.";
 "The system could not install the new version." = "The system could not install the new version.";
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
+"The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
 "The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
 "The system is installing something else now. Try again in a moment." = "The system is installing something else now. Try again in a moment.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "The tag marks {0}, for example as a version. It stays on this computer.";
@@ -1217,6 +1244,7 @@
 "There is no command {0}. Did you mean {1}?" = "There is no command {0}. Did you mean {1}?";
 "There is no main or master branch in this repository." = "There is no main or master branch in this repository.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
+"There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached.";
 "There is no such file" = "There is no such file";
 "There is no {0} in this repository." = "There is no {0} in this repository.";
 "There is nothing to undo." = "There is nothing to undo.";
@@ -1289,6 +1317,8 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from.";
 "This repository has its own programs. Click to decide whether you trust it." = "This repository has its own programs. Click to decide whether you trust it.";
 "This repository uses others inside of it (submodules). They can be brought from their servers too." = "This repository uses others inside of it (submodules). They can be brought from their servers too.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "This text is not correct." = "This text is not correct.";
 "This version is not in the repository any more." = "This version is not in the repository any more.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "This version is not in the repository any more. The folder is shown as it is now: {0}";
@@ -1428,6 +1458,7 @@
 "{0} of {1} files, {2} of {3}" = "{0} of {1} files, {2} of {3}";
 "{0} of {1} names change" = "{0} of {1} names change";
 "{0} on GitHub" = "{0} on GitHub";
+"{0} on {1}" = "{0} on {1}";
 "{0} per second" = "{0} per second";
 "{0} short" = "{0} short";
 "{0} stays free on the disk." = "{0} stays free on the disk.";

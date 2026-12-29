@@ -2,8 +2,9 @@
 
 use crate::disks::{is_built_in, is_near};
 use crate::folder::entries;
-use crate::names::exists;
-use crate::{Cancel, Error, Result, fail};
+use crate::names::{exists, free_name};
+use crate::text::tf;
+use crate::{Cancel, Error, Result, fail, links};
 use rustix::fs::{Advice, AtFlags, CWD, Dir, FileType, Mode, OFlags, RenameFlags, Timespec, Timestamps, XattrFlags};
 use rustix::io::Errno;
 use std::collections::HashSet;
@@ -172,11 +173,7 @@ pub struct Copy {
 pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
     let info = from.symlink_metadata()?;
     if info.is_symlink() {
-        let target = std::fs::read_link(from)?;
-        if how.replace {
-            let _ = std::fs::remove_file(to);
-        }
-        return Ok(std::os::unix::fs::symlink(target, to)?);
+        return copy_link(from, &std::fs::read_link(from)?, to, how, false);
     }
     if !info.is_file() {
         return Err(Errno::OPNOTSUPP.into());
@@ -227,10 +224,19 @@ fn fill(from: &Path, source: &mut File, mut target: File, to: &Path, info: &std:
     Ok(())
 }
 
+/// Puts the same link in another place. One that is moved from a server is deleted there afterwards.
+pub fn copy_link(from: &Path, target: &Path, to: &Path, how: Copy, moves: bool) -> Result<()> {
+    if how.replace {
+        let _ = std::fs::remove_file(to);
+    }
+    links::make(target, to)?;
+    if moves { delete(from, &Cancel::default()) } else { Ok(()) }
+}
+
 /// To another disk: the original is deleted only after the copy was written there and compared with it.
 pub fn move_to_other_disk(from: &Path, to: &Path, replace: bool, cancel: &Cancel, progress: Progress) -> Result<()> {
     copy_file(from, to, Copy { replace, verify: true }, cancel, progress)?;
-    Ok(std::fs::remove_file(from)?)
+    delete(from, cancel)
 }
 
 /// A new name on the same disk; never replaces anything. See [`is_other_disk`].
@@ -253,6 +259,9 @@ pub fn make_empty_file(path: &Path) -> Result<()> {
 
 /// Deletes for good. A link is removed itself, never what it points to.
 pub fn delete(path: &Path, cancel: &Cancel) -> Result<()> {
+    if links::delete(path, cancel)? {
+        return Ok(());
+    }
     let is_folder = path.symlink_metadata()?.is_dir();
     let name = CString::new(path.as_os_str().as_bytes()).map_err(|_| Errno::INVAL)?;
     delete_entry(CWD, &name, is_folder, cancel)
@@ -294,6 +303,40 @@ pub fn is_same_file(a: &Path, b: &Path) -> bool {
     x.nlink() == 1 || x.is_dir() || (folder(a) == folder(b) && lower(a) == lower(b))
 }
 
+/// Whether both paths are one folder although the system does not know it: what is made in one cannot be made in the
+/// other again. Only this reaches the server for sure, because the system answers other questions from memory. At worst
+/// an empty folder is left behind.
+pub fn is_hidden_same_folder(a: &Path, b: &Path) -> Result<bool> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let name = format!(".{:x}{:x}{PART}", std::process::id(), now.as_nanos());
+    let (a, b) = (a.join(&name), b.join(&name));
+    make_folder(&b)?;
+    let second = std::fs::create_dir(&a);
+    // Some servers do not say why they refuse
+    let is_same = second.as_ref().is_err_and(|e| e.kind() == std::io::ErrorKind::AlreadyExists || std::fs::remove_dir(&a).is_ok());
+    if second.is_ok() {
+        let _ = std::fs::remove_dir(&a);
+    }
+    let _ = std::fs::remove_dir(&b);
+    Ok(is_same)
+}
+
+/// Whether both paths are one file although the system does not know it, as through a link on a server. The second
+/// one gets another name for a moment, and then the first one is gone as well.
+pub fn is_hidden_same(a: &Path, b: &Path) -> Result<bool> {
+    let aside = free_name(b);
+    let answer = rename(b, &aside).and_then(|()| links::is_there(a));
+    // The connection can break at any point, so the server says whether the name is back
+    for _ in 0..30 {
+        match links::is_there(&aside) {
+            Ok(false) => return answer.map(|there| !there),
+            Ok(true) if rename(&aside, b).is_ok() => {}
+            _ => std::thread::sleep(Duration::from_secs(1)),
+        }
+    }
+    Err(Error::Text(tf("The connection was lost. The file is safe, but it may be called now: {0}", &[&aside.display()])))
+}
+
 /// Whether reading it could wait forever.
 pub fn is_special(path: &Path) -> bool {
     path.metadata().is_ok_and(|m| m.file_type().is_fifo() || m.file_type().is_socket() || m.file_type().is_char_device() || m.file_type().is_block_device())
@@ -315,7 +358,7 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
 /// permissions only when they are complete.
 pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
     // A link stays a link: what it points to is replaced
-    let path = &path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let path = &links::real(path);
     let old = path.metadata().ok();
     let part = part_path(path);
     let _ = std::fs::remove_file(&part);

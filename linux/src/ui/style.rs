@@ -1,9 +1,10 @@
 //! The theme on the screen: colors for the style sheet and for everything that is drawn by hand.
 
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, gio, glib, pango};
 use margib_core::text;
 use margib_core::theme::{Color, Theme};
+use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -93,7 +94,7 @@ pub fn apply(id: &str) {
         for (name, color) in mixed.into_iter().chain((0..6).map(|n| (format!("lane{n}"), theme.lane(n)))) {
             css += &format!("@define-color {name} {};\n", color.css());
         }
-        css += text::resource("style.css");
+        css += &letters(text::resource("style.css"));
         *s.theme.borrow_mut() = theme;
         *s.chosen.borrow_mut() = id.to_string();
         s.provider.load_from_string(&css);
@@ -102,6 +103,21 @@ pub fn apply(id: &str) {
     for window in gtk::Window::list_toplevels() {
         redraw(&window);
     }
+}
+
+/// Chinese, Japanese and Korean share characters that each of them writes in its own way. Without a named font the
+/// system could take them, and above all their commas and full stops, from the font of another one.
+fn letters(css: &str) -> Cow<'_, str> {
+    let own = match text::language() {
+        "ja" => "JP",
+        "zh-Hans" => "SC",
+        "ko" => "KR",
+        _ => return css.into(),
+    };
+    let system = gtk::Settings::default().and_then(|s| s.gtk_font_name()).and_then(|name| pango::FontDescription::from_string(&name).family());
+    let system = system.as_deref().unwrap_or("sans");
+    let css = css.replace("\", monospace", &format!("\", \"Noto Sans Mono CJK {own}\", monospace"));
+    format!("window, popover, tooltip {{ font-family: \"{system}\", \"Noto Sans CJK {own}\"; }}\n{css}").into()
 }
 
 fn redraw(widget: &gtk::Widget) {

@@ -1,5 +1,6 @@
 //! The window that copies photos: it leads to the cable, lets choose, shows the work and its result.
 
+use super::files::Files;
 use super::{Kept, Source, address_of, erase, group_title, is_phone, keep, kept, phones_in, report};
 use crate::ui::dialogs::{self, frame};
 use crate::ui::icons::Icon;
@@ -35,7 +36,10 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 
-const WIDTH: i32 = 640;
+const WIDTH: i32 = 720;
+/// So many folders are seen at once; more of them scroll
+const FOLDER_ROWS: i32 = 8;
+const ROW_HEIGHT: i32 = 30;
 const DAY: i64 = 86_400;
 /// When the list of a phone is read again
 const LATER: [Duration; 2] = [Duration::from_secs(3), Duration::from_secs(15)];
@@ -64,6 +68,14 @@ pub struct Window {
     /// A folder chosen by the user
     own: RefCell<Option<Source>>,
     source: RefCell<Option<Source>>,
+    /// Folders, or all files one by one
+    views: [gtk::ToggleButton; 2],
+    /// What belongs only to one of the two views
+    of_view: [RefCell<Vec<gtk::Widget>>; 2],
+    files: Rc<Files>,
+    /// The choice of folders that the files were marked for, and how many files there were then
+    marked_for: RefCell<Option<Wish>>,
+    marked: Cell<usize>,
     // What
     kinds: [gtk::ToggleButton; 3],
     period: gtk::DropDown,
@@ -220,6 +232,9 @@ impl Window {
         kinds[1].set_group(Some(&kinds[0]));
         kinds[2].set_group(Some(&kinds[0]));
         kinds[0].set_active(true);
+        let views = ["Folders", "All files"].map(|v| gtk::ToggleButton::builder().label(t(v)).css_classes(["segment"]).build());
+        views[1].set_group(Some(&views[0]));
+        views[0].set_active(true);
         let entry = || gtk::Entry::builder().css_classes(["field"]).placeholder_text("2026-07-14").width_chars(11).max_width_chars(11).build();
         let order = |f: Folders| {
             t(match f {
@@ -241,6 +256,11 @@ impl Window {
             sources: RefCell::default(),
             own: RefCell::default(),
             source: RefCell::default(),
+            views,
+            of_view: Default::default(),
+            files: Files::new(),
+            marked_for: RefCell::default(),
+            marked: Cell::default(),
             kinds,
             period: gtk::DropDown::from_strings(&[t("All dates")]),
             periods: RefCell::new(vec![Period::All]),
@@ -316,16 +336,26 @@ impl Window {
         let from = line(8);
         from.append(&self.from);
         from.append(&button(t("Choose…"), "button", move || form.choose_folder(true)));
-        choose.append(&titled(t("From where"), &from));
+        let views = gtk::Box::builder().css_classes(["segments"]).valign(gtk::Align::Center).build();
+        self.views.iter().for_each(|v| views.append(v));
+        from.append(&views);
+        self.from.set_factory(Some(&self.source_rows()));
+        let source = titled(t("From where"), &from);
+        source.append(&self.reading);
+        choose.append(&source);
 
-        let what = line(0);
+        let what = line(6);
         let segments = gtk::Box::builder().css_classes(["segments"]).build();
         self.kinds.iter().for_each(|k| segments.append(k));
         what.append(&segments);
+        what.append(&self.files.choices);
         self.period.set_hexpand(true);
         self.period.set_halign(gtk::Align::End);
         what.append(&self.period);
-        choose.append(&titled(t("What to copy"), &what));
+        let both = column(6);
+        both.append(&self.files.filters);
+        both.append(&what);
+        choose.append(&titled(t("What to copy"), &both));
         self.between.append(&label(t("From"), "note"));
         self.between.append(&self.days[0]);
         self.between.append(&label(t("To"), "note"));
@@ -333,17 +363,19 @@ impl Window {
         self.between.set_halign(gtk::Align::End);
         self.between.set_visible(false);
         choose.append(&self.between);
-        choose.append(
-            &gtk::ScrolledWindow::builder()
-                .hscrollbar_policy(gtk::PolicyType::Never)
-                .propagate_natural_height(true)
-                .max_content_height(196)
-                .css_classes(["box"])
-                .overflow(gtk::Overflow::Hidden)
-                .child(&self.groups)
-                .build(),
-        );
-        choose.append(&self.reading);
+        let groups = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .max_content_height(FOLDER_ROWS * ROW_HEIGHT)
+            .css_classes(["box"])
+            .overflow(gtk::Overflow::Hidden)
+            .child(&self.groups)
+            .build();
+        choose.append(&groups);
+        let table = column(6);
+        table.append(&self.files.table.root);
+        table.append(&self.files.shown_text);
+        choose.append(&table);
 
         let form = self.clone();
         let to = line(8);
@@ -361,9 +393,14 @@ impl Window {
         order.set_homogeneous(true);
         order.append(&self.folders);
         order.append(&self.apart);
-        choose.append(&titled(t("Folder layout"), &order));
+        let layout = titled(t("Folder layout"), &order);
+        choose.append(&layout);
         choose.append(&self.also_here);
         choose.append(&self.result);
+
+        *self.of_view[0].borrow_mut() = vec![segments.upcast(), groups.upcast(), layout.upcast(), self.result.clone().upcast()];
+        *self.of_view[1].borrow_mut() = vec![self.files.filters.clone().upcast(), self.files.choices.clone().upcast(), table.upcast()];
+        self.of_view[1].borrow().iter().for_each(|w| w.set_visible(false));
 
         self.pages.add_named(&self.guide, Some("guide"));
         self.pages.add_named(&choose, Some("choose"));
@@ -417,6 +454,14 @@ impl Window {
             let count = changed(|f| f.count());
             entry.connect_changed(move |_| count());
         }
+        let turn = changed(|f| f.change_view());
+        self.views[1].connect_toggled(move |_| turn());
+        let count = changed(|f| {
+            if f.is_table() {
+                f.count()
+            }
+        });
+        self.files.on_change(count);
         let count = changed(|f| f.count());
         self.also_here.connect_toggled(move |_| count());
     }
@@ -461,8 +506,10 @@ impl Window {
             let at = found.iter().position(|s| Some(&s.address) == selected.as_ref()).unwrap_or(0);
             if *own.sources.borrow() != found {
                 own.is_filling.set(true);
-                own.from.set_model(Some(&gtk::StringList::new(&found.iter().map(|s| s.title.as_str()).collect::<Vec<_>>())));
+                let titles: Vec<String> = found.iter().map(|s| s.title.clone()).collect();
+                // The rows ask for them at once
                 *own.sources.borrow_mut() = found;
+                own.from.set_model(Some(&gtk::StringList::new(&titles.iter().map(String::as_str).collect::<Vec<_>>())));
                 own.is_filling.set(false);
             }
             own.from.set_selected(at as u32);
@@ -617,6 +664,68 @@ impl Window {
         }
     }
 
+    // ── All files in a table ──
+
+    /// The names of phones and cards, with their pictures.
+    fn source_rows(self: &Rc<Self>) -> gtk::SignalListItemFactory {
+        let factory = gtk::SignalListItemFactory::new();
+        let own = Rc::downgrade(self);
+        factory.connect_bind(move |_, item| {
+            let (Some(form), Some(item)) = (own.upgrade(), item.downcast_ref::<gtk::ListItem>()) else { return };
+            let sources = form.sources.borrow();
+            let Some(source) = sources.get(item.position() as usize) else { return };
+            let row = line(8);
+            row.append(&Icon::new(if source.is_phone { "photosFromPhone" } else { "disk" }, 17));
+            row.append(&label(&source.title, "plain"));
+            item.set_child(Some(&row));
+        });
+        factory
+    }
+
+    fn is_table(&self) -> bool {
+        self.views[1].is_active()
+    }
+
+    /// The choice stays the same in both views.
+    fn change_view(self: &Rc<Self>) {
+        let is_table = self.is_table();
+        for (n, widgets) in self.of_view.iter().enumerate() {
+            widgets.borrow().iter().for_each(|w| w.set_visible((n == 1) == is_table));
+        }
+        let wish = self.folder_wish();
+        if !is_table {
+            // What was marked comes back, unless other folders are chosen before
+            *self.marked_for.borrow_mut() = wish;
+            return self.count();
+        }
+        self.also_here.set_visible(false);
+        if *self.marked_for.borrow() != wish {
+            *self.marked_for.borrow_mut() = wish;
+            self.marked.set(0);
+            self.files.pick(HashSet::new());
+        }
+        self.show_files();
+        self.files.focus();
+    }
+
+    /// Reads the table anew, and marks the files that came since the last time and belong to the chosen folders.
+    fn show_files(self: &Rc<Self>) {
+        if !self.is_table() || !self.is_read.get() {
+            return;
+        }
+        let (phone, place) = (self.phone.borrow().clone(), self.place.borrow().clone());
+        // Only then it is known what other disks have
+        if let Some(wish) = self.marked_for.borrow().as_ref().filter(|_| self.has_place.get()) {
+            let known = self.marked.replace(phone.items.len());
+            let is_new = |n: &usize| *n >= known && (wish.also_here || place.copy_of(&phone.items[*n], phone.converts) != plan::Copy::Elsewhere);
+            let mut picked = self.files.picked();
+            picked.extend(wish.units(&phone).iter().flat_map(|u| &u.items).filter(|n| is_new(n)));
+            self.files.pick(picked);
+        }
+        let own = self.clone();
+        spawn(async move { own.files.read(phone, place).await });
+    }
+
     // ── The list ──
 
     fn read_phone(self: &Rc<Self>, source: Source) {
@@ -624,6 +733,8 @@ impl Window {
         self.looks.replace(cancel.clone()).cancel();
         self.is_read.set(false);
         self.found.borrow_mut().clear();
+        self.marked_for.take();
+        self.views[0].set_active(true);
         *self.phone.borrow_mut() = Arc::default();
         self.show_groups();
         let line = self.app.line_to(&source);
@@ -716,17 +827,18 @@ impl Window {
         *self.phone.borrow_mut() = Arc::new(phone);
         self.is_read.set(true);
         if !self.found.borrow().is_empty() {
-            self.reading.set_text("");
+            let (count, size) = self.found.borrow().iter().fold((0, 0), |(n, size), i| (n + 1, size + i.size));
+            self.reading.set_text(&format!("{} {} · {}", t("Photos and videos:"), grouped(count), size_text(size as i64)));
         }
         self.show_groups();
         self.show_periods();
         self.count();
+        self.show_files();
         true
     }
 
     fn show_groups(self: &Rc<Self>) {
         let groups = scan::groups(&self.found.borrow());
-        self.reading.set_visible(!self.is_read.get() || groups.is_empty());
         let kept = self.source.borrow().as_ref().and_then(|s| kept(&s.address)).map(|k| k.groups).unwrap_or_default();
         let was: std::collections::HashMap<String, bool> = self.group_boxes.borrow().iter().map(|(g, b)| (g.path.clone(), b.is_active())).collect();
         while let Some(row) = self.groups.first_child() {
@@ -736,6 +848,8 @@ impl Window {
         let storages: HashSet<&str> = groups.iter().filter_map(|g| g.path.split('/').next()).collect();
         let has_storage = self.source.borrow().as_ref().is_some_and(|s| s.is_phone) && groups.iter().all(|g| g.path.contains('/'));
         let hides = has_storage && storages.len() == 1;
+        // Names, paths and numbers stand below each other
+        let columns = [0, 1].map(|_| gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal));
         let mut boxes = Vec::with_capacity(groups.len());
         let mut sums = Vec::with_capacity(groups.len());
         for group in groups {
@@ -746,7 +860,9 @@ impl Window {
             let check = gtk::CheckButton::builder().active(is_on).build();
             let names = line(8);
             names.set_hexpand(true);
-            names.append(&label(&group_title(&group.path), "plain"));
+            let title = label(&group_title(&group.path), "plain");
+            columns[0].add_widget(&title);
+            names.append(&title);
             let path = label(shown, "note");
             names.append(&path);
             check.set_child(Some(&names));
@@ -754,6 +870,8 @@ impl Window {
             row.append(&check);
             let sum =
                 [label(&tf("files: {0}", &[&grouped(group.count as i64)]), "note"), gtk::Label::builder().label(size_text(group.size as i64)).xalign(1.0).width_chars(9).build()];
+            sum[0].set_xalign(1.0);
+            columns[1].add_widget(&sum[0]);
             sum.iter().for_each(|l| row.append(l));
             sums.push(sum);
             self.groups.append(&row);
@@ -767,7 +885,7 @@ impl Window {
         }
         // Some rows are seen even where the window has little room
         if let Some(list) = self.groups.ancestor(gtk::ScrolledWindow::static_type()).and_downcast::<gtk::ScrolledWindow>() {
-            list.set_min_content_height(boxes.len().min(5) as i32 * 26);
+            list.set_min_content_height((boxes.len() as i32).min(5) * ROW_HEIGHT);
         }
         *self.group_boxes.borrow_mut() = boxes;
         *self.group_sums.borrow_mut() = sums;
@@ -874,22 +992,29 @@ impl Window {
             *own.place.borrow_mut() = Arc::new(place);
             own.has_place.set(true);
             own.count();
+            own.show_files();
         });
     }
 
     // ── Counting ──
 
     fn wish(&self) -> Option<Wish> {
+        if self.is_table() { Some(Wish { picked: Some(self.files.picked()), ..Wish::default() }) } else { self.folder_wish() }
+    }
+
+    fn folder_wish(&self) -> Option<Wish> {
         let kinds = self.kinds.iter().position(|k| k.is_active()).map_or(Kinds::All, |k| KINDS[k].0);
         let groups = self.group_boxes.borrow().iter().filter(|(_, b)| b.is_active()).map(|(g, _)| g.path.clone()).collect();
-        Some(Wish { kinds, dates: self.dates()?, groups, also_here: self.also_here.is_active() })
+        Some(Wish { kinds, dates: self.dates()?, groups, also_here: self.also_here.is_active(), picked: None })
     }
 
     fn count(self: &Rc<Self>) {
         let number = self.counts.get() + 1;
         self.counts.set(number);
         let Some(wish) = self.wish().filter(|_| self.is_read.get()) else { return self.show_choice() };
-        {
+        if self.is_table() {
+            self.files.set_dates(self.dates().unwrap_or_default());
+        } else {
             // The folders show what they have of the chosen kinds and dates
             let phone = self.phone.borrow();
             let found = phone.groups(wish.kinds, wish.dates);
@@ -908,7 +1033,7 @@ impl Window {
             let (plan, photos) = background(move || {
                 let plan = plan::make(&phone, &wish, &place);
                 // Only photos may fit where everything does not
-                let photos = (plan.short > 0 && wish.kinds == Kinds::All)
+                let photos = (plan.short > 0 && wish.kinds == Kinds::All && wish.picked.is_none())
                     .then(|| plan::make(&phone, &Wish { kinds: Kinds::Photos, ..wish }, &place))
                     .filter(|p| p.short == 0 && p.to_copy.files > 0);
                 (plan, photos)
@@ -926,6 +1051,7 @@ impl Window {
 
         self.guide_state.take();
         clear(&self.result);
+        self.note.set_css_classes(&["note"]);
         self.note.set_text(t("Nothing disappears from the phone without your separate consent."));
         self.show_copy_button(false);
     }
@@ -943,6 +1069,9 @@ impl Window {
     fn show_plan(self: &Rc<Self>, plan: &Plan, photos: Option<&Plan>, wish: &Wish) {
         self.show_choice();
         let sum = |s: &plan::Sum| tf("files: {0}, {1}", &[&grouped(s.files as i64), &size_text(s.bytes as i64)]);
+        if self.is_table() {
+            return self.show_table_plan(plan, &sum(&plan.to_copy));
+        }
         self.also_here.set_visible(plan.elsewhere.files > 0 || wish.also_here);
         self.also_here.set_label(Some(&tf("Copy also what another disk already has ({0})", &[&sum(&plan.elsewhere)])));
         let room = self.place.borrow().room.clone();
@@ -978,6 +1107,23 @@ impl Window {
             self.result.append(&notice("warn", "warning", t("This disk does not take files over 4 GB."), &format!("{}{more}", names.join(", "))));
         }
         self.show_copy_button(!plan.chosen.is_empty());
+    }
+
+    /// The same in two lines at the bottom, so that the table keeps its place.
+    fn show_table_plan(self: &Rc<Self>, plan: &Plan, sum: &str) {
+        let hidden = match self.files.hidden() {
+            0 => String::new(),
+            n => format!("  {}", tf("(not shown now: {0})", &[&grouped(n as i64)])),
+        };
+        let (more, is_bad) = match () {
+            () if plan.short > 0 => (tf("{0} short", &[&size_text(plan.short as i64)]), true),
+            () if !plan.too_large.is_empty() => (t("This disk does not take files over 4 GB.").to_string(), true),
+            () => (t("Nothing disappears from the phone without your separate consent.").to_string(), false),
+        };
+        self.note.set_css_classes(&[if is_bad { "problem" } else { "note" }]);
+        let title = tf("To copy: {0}", &[&sum]);
+        self.note.set_markup(&format!("<b>{}</b>{}\n{}", glib::markup_escape_text(&title), glib::markup_escape_text(&hidden), glib::markup_escape_text(&more)));
+        self.show_copy_button(!plan.chosen.is_empty() && plan.short == 0);
     }
 
     /// Only what really helps.
@@ -1026,6 +1172,8 @@ impl Window {
             let text = tf("files: {0}, {1}", &[&grouped(photos.to_copy.files as i64), &size_text(photos.to_copy.bytes as i64)]);
             add(t("Copy only the photos"), &text, button(t("Select"), "button", move || own.kinds[1].set_active(true)));
         }
+        let own = self.clone();
+        add(t("Choose files one by one"), t("In a table with the largest ones at the top"), button(t("Choose files…"), "button", move || own.views[1].set_active(true)));
         if list.first_child().is_some() {
             self.result.append(&titled(t("What you can do"), &list));
         }
@@ -1207,6 +1355,7 @@ impl Window {
         }
         if !task.line.phone().may_delete() {
             self.ended.append(&notice("info", "photosFromPhone", t("The files stay on the phone."), if DELETES { Refusal::Route.text() } else { "" }));
+            self.offer_second_copy(outcome, t("Disks fail too. A second copy on another disk protects your photos."));
             return None;
         }
         let bytes: u64 = outcome.checked.iter().map(|c| c.item.size).sum();
@@ -1229,14 +1378,19 @@ impl Window {
         keeps.set_active(true);
         self.ended.append(&titled(t("What to do with the files on the phone"), &list));
 
-        let second = notice("info", "disk", t("You have one copy now."), t("Before you clear the phone, make a second one on another disk. Disks break too."));
-        let (own, phone) = (self.clone(), head.phone.clone());
+        self.offer_second_copy(outcome, t("Before you clear the phone, make a second one on another disk. Disks break too."));
+        Some(deletes)
+    }
+
+    /// Unless another disk has them already.
+    fn offer_second_copy(self: &Rc<Self>, outcome: &Arc<Outcome>, why: &str) {
+        let second = notice("info", "disk", t("You have one copy now."), why);
+        let (own, phone) = (self.clone(), outcome.journal.head.phone.clone());
         second.append(&button(t("Make a second copy…"), "button", move || own.copy_again(&phone)));
         second.set_visible(false);
         self.ended.append(&second);
         let result = outcome.clone();
         spawn(async move { second.set_visible(!background(move || erase::has_second_copy(&result)).await) });
-        Some(deletes)
     }
 
     /// The same files to another disk.

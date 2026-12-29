@@ -172,6 +172,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 4. Haz clic en [Copy and verify]. Del teléfono no desaparece nada.
 ^photosFromPhone: | Copia los originales de un teléfono o una cámara.
 - Haz clic en el teléfono de la barra lateral para abrirlo en el panel como un disco. `Espacio` muestra un archivo y `F5` lo copia al otro panel. Una marca verde en «Todas las fotos y vídeos» significa que la copia sigue en el ordenador.
+- [All files] muestra todas las fotos y vídeos en una sola tabla. Busca en los nombres, filtra por tamaño, fecha, carpeta o [Without a copy] y marca archivos sueltos. `Espacio` muestra un archivo.
 - Las fotos que ya están en la carpeta se omiten, así que puedes repetir la importación cuando quieras.
 - Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
 - Lo mismo vale para el disco con las copias: vuelve a conectarlo y la copia sigue sola. Después de un corte de luz, la aplicación continúa la próxima vez que se inicia y vuelve a leer todo lo que ya había copiado.
@@ -248,6 +249,10 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 - {copyToOther:} descarga y sube archivos y carpetas enteras. Los archivos del servidor con el mismo nombre solo se reemplazan tras una pregunta.
 - Las contraseñas solo se guardan si eliges [Remember in the keyring]. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
 - Si la app no puede comprobar el certificado de un servidor FTPS, la app muestra su huella y pregunta. La contraseña solo se envía cuando lo aceptas.
+- SFTP entra con contraseña, con clave o con un agente SSH, y conoce los nombres de tu archivo `~/.ssh/config`. Con una clave, deja la contraseña vacía. En la primera conexión la app muestra la huella de la clave del servidor.
+- Escribe o pega una dirección como `sftp://user@server/folder` en el campo de la ruta para abrirla. Un marcador a un servidor se conecta solo.
+- El editor guarda directamente en el servidor. Si alguien ha cambiado allí el archivo mientras tanto, la app pregunta qué hacer.
+- En un servidor no hay papelera. Lo que elimines o reemplaces allí no se recupera.
 
 # git Git
 Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por ejemplo `main ●5 ↑2`: 5 archivos cambiados y 2 commits por enviar. `↓` indica commits por descargar. Haz clic para comprobar el servidor, descargar, enviar o cambiar de rama.

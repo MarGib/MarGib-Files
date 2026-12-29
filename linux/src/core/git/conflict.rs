@@ -7,7 +7,6 @@ use crate::trash;
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
-use std::time::SystemTime;
 
 /// Larger files are taken whole from one side
 const LARGEST: usize = 5 << 20;
@@ -64,7 +63,7 @@ pub struct Merged {
     encoding: Encoding,
     line_end: LineEnd,
     /// When the file on the disk was written
-    modified: Option<SystemTime>,
+    modified: Option<textfile::Stamp>,
 }
 
 /// Mine and then the other one.
@@ -162,10 +161,10 @@ impl Repository {
         self.ask(["cat-file", "blob", &version.id]).run()
     }
 
-    fn contents_on_disk(&self, file: &Conflicted) -> Option<(Vec<u8>, Option<SystemTime>)> {
+    fn contents_on_disk(&self, file: &Conflicted) -> Option<(Vec<u8>, Option<textfile::Stamp>)> {
         let path = self.place.root.join(&file.path);
         let info = path.symlink_metadata().ok().filter(|m| m.is_file() && m.len() <= 2 * LARGEST as u64)?;
-        Some((std::fs::read(path).ok()?, info.modified().ok()))
+        Some((std::fs::read(path).ok()?, info.modified().ok().map(|time| (time, info.len()))))
     }
 
     /// The two texts brought together. None for files that can only be taken whole.

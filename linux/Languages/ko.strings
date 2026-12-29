@@ -1,5 +1,6 @@
 /* 한국어 (Korean). Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(현재 표시 안 됨: {0})";
 "+ {0} more" = "외 {0}개";
 "@@ next: line {0}" = "@@ 다음: {0}행";
 "A disk that you connect now appears here by itself." = "지금 연결하는 디스크가 여기에 자동으로 나타납니다.";
@@ -34,6 +35,7 @@
 "All files" = "모든 파일";
 "All files are intact." = "모든 파일이 온전합니다.";
 "All Files in Subfolders" = "하위 폴더의 모든 파일";
+"All folders" = "모든 폴더";
 "All photos and videos" = "모든 사진 및 동영상";
 "All servers were checked." = "모든 서버를 확인했습니다.";
 "All Versions…" = "모든 버전…";
@@ -55,6 +57,7 @@
 "Another program is using the phone" = "다른 프로그램이 휴대전화를 사용 중";
 "Another program is using the phone. Close it, and copying continues by itself." = "다른 프로그램이 휴대전화를 사용 중입니다. 그 프로그램을 닫으면 복사가 자동으로 계속됩니다.";
 "Another program is using this repository now. Try again in a moment." = "다른 프로그램이 지금 이 저장소를 사용하고 있습니다. 잠시 후 다시 시도하세요.";
+"Any size" = "모든 크기";
 "Aperture" = "조리개";
 "Appearance" = "모양";
 "Archive and Encryption" = "압축 및 암호화";
@@ -151,6 +154,8 @@
 "Choose a folder…" = "폴더 선택…";
 "Choose at least one folder." = "폴더를 하나 이상 선택하세요.";
 "choose files for the next commit|git" = "다음 커밋에 넣을 파일 고르기";
+"Choose files one by one" = "파일을 하나씩 선택";
+"Choose files…" = "파일 선택…";
 "Choose…" = "선택…";
 "Clean Up Merged Branches" = "병합된 브랜치 정리";
 "Clean Up Merged Branches…" = "병합된 브랜치 정리…";
@@ -208,6 +213,7 @@
 "Continue…" = "계속…";
 "Coordinates" = "좌표";
 "Copied" = "복사함";
+"copied" = "복사됨";
 "Copied and verified" = "복사 및 확인됨";
 "Copied to {0}: {1}" = "{0}(으)로 복사함: {1}";
 "Copied, but not verified." = "복사했지만 확인하지 않았습니다.";
@@ -238,6 +244,7 @@
 "copying commits|undo" = "커밋 복사";
 "Copying from {0} is under way. It continues when you open the program again." = "{0}에서 복사하는 중입니다. 프로그램을 다시 열면 계속됩니다.";
 "Copying speed limit:" = "복사 속도 제한:";
+"Copy|noun" = "사본";
 "Correct Commit" = "커밋 수정";
 "Correct Commit ({0})" = "커밋 수정({0})";
 "Correct the last commit" = "마지막 커밋 수정";
@@ -324,6 +331,7 @@
 "Disk of the Left Panel…" = "왼쪽 패널의 디스크…";
 "Disk of the Right Panel…" = "오른쪽 패널의 디스크…";
 "Disks" = "디스크";
+"Disks fail too. A second copy on another disk protects your photos." = "디스크도 고장 납니다. 다른 디스크에 두 번째 사본을 두면 사진을 보호할 수 있습니다.";
 "Do you trust this repository?" = "이 저장소를 신뢰하시겠습니까?";
 "Documents" = "문서";
 "Done" = "완료";
@@ -409,10 +417,12 @@
 "Find Duplicates (Left + Right)" = "중복 파일 찾기 (왼쪽 + 오른쪽)";
 "find the commit that broke something|git" = "문제를 일으킨 커밋 찾기";
 "Find:" = "찾기:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "키 지문: {0}\n\n호스팅 회사가 알려 준 지문과 비교하세요.";
 "Finish" = "마저 완료";
 "Finish: {0}" = "마저 완료: {0}";
 "Finished." = "완료했습니다.";
 "Finish…" = "완료하기…";
+"First connection to {0}" = "{0}에 처음 연결";
 "First line: {0} characters" = "첫 줄: {0}자";
 "First {0} results" = "처음 {0}개 결과";
 "First {0} results. Search for more words or in a smaller folder." = "처음 {0}개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
@@ -424,6 +434,7 @@
 "folder" = "폴더";
 "Folder layout" = "폴더 구성";
 "Folder:" = "폴더:";
+"Folders" = "폴더";
 "Folders before files" = "폴더를 파일보다 먼저 표시";
 "Folders: {0}, files: {1} · {2}" = "폴더: {0}, 파일: {1} · {2}";
 "for example: Trip_[C]_" = "예: Trip_[C]_";
@@ -518,6 +529,7 @@
 "Ignore" = "무시";
 "Ignore All {0}" = "모든 {0} 무시";
 "ignored" = "무시됨";
+"In a table with the largest ones at the top" = "큰 파일이 맨 위에 오는 표에서";
 "In Selection Only" = "선택 영역에서만";
 "In the list of files" = "파일 목록에서";
 "In the selection:" = "선택 영역에서:";
@@ -573,6 +585,7 @@
 "Last Commit" = "마지막 커밋";
 "Latest Commits" = "최근 커밋";
 "Lavender" = "라벤더";
+"Leave empty if you log in with a key." = "키로 로그인하는 경우 비워 두세요.";
 "Leave one copy in every group." = "각 그룹에 사본을 하나는 남겨 두세요.";
 "Leave Out" = "제외";
 "Left panel" = "왼쪽 패널";
@@ -715,6 +728,7 @@
 "Not copied: {0}" = "복사하지 못함: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}의 공간이 부족합니다. 필요: {1}, 사용 가능: {2}. 아무것도 복사하지 않았습니다.";
 "Not enough space: {0} needed, {1} free." = "공간이 부족합니다. 필요: {0}, 사용 가능: {1}.";
+"Not saved on the server" = "서버에 저장되지 않음";
 "not sent yet" = "아직 푸시 안 됨";
 "Nothing changes. You can come back to this choice at any time." = "아무것도 바뀌지 않습니다. 언제든지 이 선택으로 돌아올 수 있습니다.";
 "Nothing disappears from the phone without your separate consent." = "따로 동의하지 않는 한 휴대전화에서 아무것도 사라지지 않습니다.";
@@ -732,6 +746,7 @@
 "of all branches|git" = "모든 브랜치";
 "of what is prepared for the commit|git" = "커밋하려고 준비한 내용";
 "Older than a year" = "1년 이상 지남";
+"on another disk" = "다른 디스크에 있음";
 "On the left {0}, on the right {1}" = "왼쪽: {0}, 오른쪽: {1}";
 "On the Server" = "서버";
 "on the server|branch" = "서버에 있음";
@@ -739,6 +754,7 @@
 "One Column" = "한 열로";
 "one line for each commit|git" = "커밋마다 한 줄";
 "One side has deleted the file, and the other one has changed it." = "한쪽은 파일을 삭제했고 다른 쪽은 변경했습니다.";
+"One-time code:" = "일회용 코드:";
 "Only files kept in Git" = "Git에 있는 파일만";
 "only files that Git knows|git" = "Git이 아는 파일만";
 "only from a date on|git" = "특정 날짜 이후만";
@@ -777,6 +793,7 @@
 "Other Panel" = "다른 패널";
 "Output" = "결과";
 "Over 1 GB" = "1 GB 초과";
+"Overwrite" = "덮어쓰기";
 "own commits on top|git" = "내 커밋을 맨 위로";
 "Pack" = "압축";
 "Pack to ZIP" = "ZIP으로 압축";
@@ -790,6 +807,7 @@
 "Part {0} is missing. Nothing was joined." = "{0}번째 조각이 없습니다. 아무것도 합치지 않았습니다.";
 "Part {0} of {1}, from line {2}" = "{1}개 중 {0}번째 부분, {2}행부터";
 "Parts created: {0}" = "만든 조각: {0}";
+"Password of the key:" = "키의 암호:";
 "Password. There is no way to recover it." = "암호. 잊어버리면 복구할 방법이 없습니다.";
 "Password:" = "암호:";
 "Paste" = "붙여넣기";
@@ -805,6 +823,7 @@
 "Photos and videos" = "사진 및 동영상";
 "Photos and videos separately" = "사진과 동영상 따로";
 "Photos and videos together" = "사진과 동영상 함께";
+"Photos and videos:" = "사진 및 비디오:";
 "Photos from a phone" = "휴대전화의 사진";
 "Photos from a Phone…" = "휴대전화의 사진…";
 "Photos only" = "사진만";
@@ -939,6 +958,7 @@
 "Save and Next" = "저장 후 다음";
 "Save anyway" = "그래도 저장";
 "Save as UTF-8" = "UTF-8로 저장";
+"Save As…" = "다른 이름으로 저장…";
 "Save Changes as Patch" = "변경 사항을 패치로 저장";
 "Save Changes as Patch…" = "변경 사항을 패치로 저장…";
 "Save changes to “{0}”?" = "“{0}”의 변경 사항을 저장하시겠습니까?";
@@ -954,6 +974,7 @@
 "Search by a part of the name, by the text inside, or by both." = "이름 일부, 파일 안의 텍스트 또는 둘 다로 검색합니다.";
 "Search files" = "파일 검색";
 "Search Files…" = "파일 검색…";
+"Search in names" = "이름에서 검색";
 "search in the files of the repository|git" = "저장소 파일에서 찾기";
 "Search results" = "검색 결과";
 "Search: {0}" = "검색: {0}";
@@ -1012,6 +1033,7 @@
 "show where branches have been|git" = "브랜치가 있던 곳 보기";
 "show who changed each line|git" = "줄마다 누가 바꿨는지 보기";
 "Show {0} equal lines" = "같은 행 {0}개 표시";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "표시: {1}개 중 {0}개. Ctrl+A를 누르면 표시된 파일이 모두 선택되고, 다시 누르면 해제됩니다.";
 "Shown: {0}, Esc clears the filter · {1}" = "표시됨: {0}, Esc로 필터 지우기 · {1}";
 "Side by Side" = "나란히 보기";
 "Sidebar" = "사이드바";
@@ -1028,6 +1050,7 @@
 "solved in another program" = "다른 프로그램에서 해결됨";
 "Some characters do not exist in this encoding." = "이 인코딩에 없는 문자가 있습니다.";
 "Some files differ." = "일부 파일이 다릅니다.";
+"Somebody has changed this file on the server" = "누군가 서버에서 이 파일을 변경했습니다";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "그 사이 변경된 것이 있어 아무것도 실행하지 않았습니다. 명령을 다시 실행하세요.";
 "Something has changed since then, so it is not undone automatically." = "그 이후 변경된 내용이 있어 자동으로 실행 취소하지 않습니다.";
 "Something with this name is already there." = "같은 이름의 항목이 이미 있습니다.";
@@ -1080,6 +1103,7 @@
 "Take Over to the Current Branch…" = "현재 브랜치로 가져오기…";
 "Take the Other" = "상대 것 사용";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "주소에서 암호를 빼세요. Git이 누구나 읽을 수 있는 파일에 저장하게 됩니다. 필요하면 Git이 직접 묻습니다.";
+"Taken" = "촬영일";
 "taken {0}" = "촬영 {0}";
 "Terminal" = "터미널";
 "Terminal Here" = "여기에서 터미널 열기";
@@ -1112,6 +1136,7 @@
 "The commits were taken over." = "커밋을 가져왔습니다.";
 "The computer does not fall asleep while files are being copied." = "파일을 복사하는 동안 컴퓨터가 절전 모드로 들어가지 않습니다.";
 "The connection ended before the whole file arrived." = "파일 전체가 도착하기 전에 연결이 끊어졌습니다.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "연결이 끊어졌습니다. 파일은 안전하지만 이름이 다음과 같이 바뀌었을 수 있습니다: {0}";
 "The content is not in this repository." = "내용이 이 저장소에 없습니다.";
 "The content is on the LFS server and not in the repository." = "내용이 저장소가 아니라 LFS 서버에 있습니다.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "내용은 같습니다. 권한이나 줄 끝 문자만 변경되었습니다.";
@@ -1142,6 +1167,7 @@
 "The first {0} are shown." = "처음 {0}개를 표시합니다.";
 "The identifier of a commit, or the name of a branch or a tag:" = "커밋의 식별자 또는 브랜치나 태그의 이름:";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "설치된 Git({0})이 너무 오래되었습니다. 버전 {1} 이상이 필요합니다.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "서버 {0}의 키가 이전과 다릅니다. 누군가 서버를 사칭하고 있거나 회사에서 키를 바꿨을 수 있습니다. 연결하기 전에 회사에 문의하세요.";
 "The largest files:" = "가장 큰 파일:";
 "The last change was made outside of this window. Undo it in the panel." = "마지막 변경은 이 창 밖에서 이루어졌습니다. 패널에서 실행 취소하세요.";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "지난번 설치가 중단되었습니다. 완료하려면 터미널을 열고 다음 명령을 입력하세요:";
@@ -1193,6 +1219,7 @@
 "The server was checked." = "서버를 확인했습니다.";
 "The system could not install the new version." = "시스템이 새 버전을 설치하지 못했습니다.";
 "The system did not give permission to install the new version." = "시스템이 새 버전 설치를 허용하지 않았습니다.";
+"The system does not tell which folders of this server are links, so nothing was done." = "시스템이 이 서버의 어떤 폴더가 링크인지 알려주지 않아 아무 작업도 하지 않았습니다.";
 "The system has no codec for it: {0}." = "시스템에 다음 코덱이 없습니다: {0}.";
 "The system is installing something else now. Try again in a moment." = "시스템이 지금 다른 항목을 설치하고 있습니다. 잠시 후 다시 시도하세요.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "태그는 {0}에 버전 같은 표시를 붙입니다. 이 컴퓨터에만 있습니다.";
@@ -1217,6 +1244,7 @@
 "There is no command {0}. Did you mean {1}?" = "{0} 명령이 없습니다. {1}을(를) 찾으셨나요?";
 "There is no main or master branch in this repository." = "이 저장소에는 main 또는 master 브랜치가 없습니다.";
 "There is no preview for this kind of file." = "이 종류의 파일은 미리 볼 수 없습니다.";
+"There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "서버 주소에 더 이상 저장소가 없습니다. 이동되었거나 삭제되었거나 디스크가 연결되어 있지 않을 수 있습니다.";
 "There is no such file" = "이 파일이 없음";
 "There is no {0} in this repository." = "이 저장소에 {0}이(가) 없습니다.";
 "There is nothing to undo." = "실행 취소할 작업이 없습니다.";
@@ -1289,6 +1317,8 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "이 저장소에는 Git이 실행하거나 사용할 자체 프로그램이나 설정이 있습니다. 폴더의 출처를 아는 경우에만 허용하세요.";
 "This repository has its own programs. Click to decide whether you trust it." = "이 저장소에는 자체 프로그램이 있습니다. 클릭하여 신뢰할지 결정하세요.";
 "This repository uses others inside of it (submodules). They can be brought from their servers too." = "이 저장소는 내부에 다른 저장소(서브모듈)를 사용합니다. 그것들도 해당 서버에서 가져올 수 있습니다.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "이 서버는 링크와 폴더를 구분하지 않습니다. 안에 다른 폴더를 가리키는 링크가 있으면 그 폴더의 파일도 삭제됩니다.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "이 서버는 링크와 폴더를 구분하지 않습니다. 안에 다른 폴더를 가리키는 링크가 있으면 그 폴더의 파일도 이동됩니다.";
 "This text is not correct." = "텍스트가 올바르지 않습니다.";
 "This version is not in the repository any more." = "이 버전은 더 이상 저장소에 없습니다.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "이 버전은 더 이상 저장소에 없습니다. 폴더를 현재 상태로 표시합니다: {0}";
@@ -1428,6 +1458,7 @@
 "{0} of {1} files, {2} of {3}" = "파일 {0}/{1}개, {2}/{3}";
 "{0} of {1} names change" = "이름 {1}개 중 {0}개가 바뀝니다";
 "{0} on GitHub" = "GitHub의 {0}";
+"{0} on {1}" = "{1}의 {0}";
 "{0} per second" = "초당 {0}";
 "{0} short" = "{0} 부족";
 "{0} stays free on the disk." = "디스크에 {0}이(가) 남습니다.";

@@ -98,6 +98,8 @@ pub enum Reason {
     NoAuthor,
     /// No server, or no branch to work with
     NoServer,
+    /// The address of the server leads to no repository
+    Gone,
     Unknown,
 }
 
@@ -117,7 +119,7 @@ impl From<crate::Error> for Problem {
 
 /// Knows an error by the English words of Git.
 pub fn reason(text: &str) -> Reason {
-    const SIGNS: [(Reason, &[&str]); 9] = [
+    const SIGNS: [(Reason, &[&str]); 10] = [
         (Reason::NotOwner, &["detected dubious ownership", "unsafe repository"]),
         (Reason::Busy, &[".lock': File exists"]),
         (Reason::ServerKey, &["Host key verification failed", "REMOTE HOST IDENTIFICATION HAS CHANGED"]),
@@ -139,7 +141,8 @@ pub fn reason(text: &str) -> Reason {
         ),
         (Reason::BothSides, &["Not possible to fast-forward"]),
         (Reason::NoAuthor, &["Please tell me who you are", "no email was given", "no name was given", "empty ident name", "useConfigOnly"]),
-        (Reason::NoServer, &["does not appear to be a git repository", "No configured push destination", "no upstream configured", "HEAD does not point to a branch"]),
+        (Reason::Gone, &["does not appear to be a git repository", "' not found", "' does not exist"]),
+        (Reason::NoServer, &["No configured push destination", "no upstream configured", "HEAD does not point to a branch"]),
         (Reason::Refused, &["hook declined", "protected branch"]),
     ];
     SIGNS.iter().find(|(_, signs)| signs.iter().any(|s| text.contains(s))).map_or(Reason::Unknown, |s| s.0)

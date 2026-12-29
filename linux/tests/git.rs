@@ -150,6 +150,27 @@ fn found<T>(answer: Result<T, Problem>) -> Vec<String> {
 }
 
 #[test]
+fn a_side_that_gave_way_in_a_merge_stays_in_history() {
+    let f = Folder::new("gave-way");
+    let r = f.repository("r");
+    f.git("r", &["checkout", "-qb", "side"]);
+    f.write("r/d/file", "side");
+    f.git("r", &["add", "."]);
+    f.git("r", &["commit", "-qm", "side"]);
+    f.git("r", &["checkout", "-q", "main"]);
+    f.write("r/d/file", "mine");
+    f.git("r", &["add", "."]);
+    f.git("r", &["commit", "-qm", "mine"]);
+    // Everything as on the other branch
+    f.git("r", &["merge", "-q", "-X", "theirs", "-m", "joined", "side"]);
+    let subjects = |path: &str, is_file| commits(&r, path, is_file).into_iter().map(|c| c.subject).filter(|s| ["side", "mine", "joined"].contains(&&**s)).collect::<Vec<_>>();
+    assert_eq!(subjects("", false)[0], "joined");
+    assert_eq!(subjects("", false).len(), 3);
+    assert_eq!(subjects("d", false).len(), 3);
+    assert!(subjects("d/file", true).contains(&"mine".to_string()));
+}
+
+#[test]
 fn repositories_are_found_without_git() {
     let f = Folder::new("find");
     f.repository("main");
@@ -573,7 +594,7 @@ fn a_server_gets_and_gives() {
     let Err(Problem::Git(Reason::Refused, words)) = one.push(&cancel, &mut |_| ()) else { panic!() };
     assert!(words.contains("not today"));
     f.git("one", &["remote", "set-url", "origin", "../nowhere.git"]);
-    assert_eq!(why(one.fetch(&cancel, &mut |_| ())), Reason::NoServer);
+    assert_eq!(why(one.fetch(&cancel, &mut |_| ())), Reason::Gone);
 }
 
 #[test]

@@ -1,10 +1,10 @@
 //! Two folders side by side: what is missing or older on one side, and files with the same content.
 
 use crate::checksums::sha256;
-use crate::folder::{Folder, Item, entries, look, open_dir, same_time, same_time_and_size};
+use crate::folder::{Folder, Info, Item, look, open_dir, same_time, same_time_and_size};
 use crate::names::sort_key;
 use crate::transfer::Source;
-use crate::{Cancel, Error, Result};
+use crate::{Cancel, Error, Result, links};
 use rustix::fs::FileType;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
@@ -214,7 +214,16 @@ fn look_inside(left: &Path, right: &Path, hidden: Option<bool>, until: Option<In
 /// Only files are asked for their size and date, so folders with few of them take next to no time.
 fn entries_of(path: &Path, cancel: &Cancel) -> Result<HashMap<OsString, Entry>> {
     let mut dir = open_dir(path)?;
-    let names = entries(&mut dir).collect::<Result<Vec<_>>>()?;
+    if let Some(list) = links::list(path, dir.fd()?, cancel) {
+        cancel.check()?;
+        let entry = |i: Info| match i {
+            _ if i.is_link => Entry::Link,
+            _ if i.is_folder() => Entry::Folder,
+            _ => Entry::File(i.size, i.modified),
+        };
+        return Ok(list.into_iter().map(|(name, info)| (OsString::from_vec(name.into_bytes()), entry(info))).collect());
+    }
+    let names = links::inside(path, &mut dir).into_iter().collect::<Result<Vec<_>>>()?;
     let fd = dir.fd()?;
     let mut all = HashMap::with_capacity(names.len());
     for (n, (name, kind)) in names.into_iter().enumerate() {
