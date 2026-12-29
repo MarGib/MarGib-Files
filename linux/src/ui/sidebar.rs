@@ -373,7 +373,7 @@ impl App {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         line.append(&Icon::new(PHONE, 17));
         line.append(&label(t("Photo Import"), "name"));
-        self.row(&line, t("Copy photos and films…"), |app, _| app.import_photos(None));
+        self.row(&line, t("Copy photos and videos…"), |app, _| app.import_photos(None));
         phones.iter().for_each(|d| self.disk_row(d));
         if phones.is_empty()
             && let Some(maker) = bar.charging.get()
@@ -520,7 +520,7 @@ impl App {
         let mut entries = self.places_to_open(move |app, side| app.open_disk(side, &own));
         if disk.symbol == PHONE {
             let (app, own) = (self.clone(), disk.address());
-            entries.push(Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and films…"), || false, move || app.import_photos(own.as_deref())) }));
+            entries.push(Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and videos…"), || false, move || app.import_photos(own.as_deref())) }));
         }
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
             let (app, own) = (self.clone(), disk.clone());

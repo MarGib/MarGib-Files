@@ -111,7 +111,7 @@
 "Copy and verify" = "Kopieren und prüfen";
 "Copy only the photos" = "Nur die Fotos kopieren";
 "Copy Path" = "Pfad kopieren";
-"Copy photos and films…" = "Fotos und Filme kopieren …";
+"Copy photos and videos…" = "Fotos und Filme kopieren …";
 "Copy selected" = "Auswahl kopieren";
 "Copy some now, the rest later" = "Einen Teil jetzt kopieren, den Rest später";
 "Copy to Other Panel" = "In den anderen Bereich kopieren";
@@ -240,7 +240,6 @@
 "Format XML" = "XML formatieren";
 "Forward" = "Vorwärts";
 "Found: {0}" = "Gefunden: {0}";
-"free" = "frei";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Freie Software: Du darfst sie für jeden Zweck nutzen, den Code ansehen, ändern und unter derselben Lizenz weitergeben. Ohne Gewährleistung.";
 "Free {0}" = "Frei: {0}";
 "Freed on the phone" = "Wird auf dem Telefon frei";
@@ -436,7 +435,7 @@
 "Photo Import" = "Fotoimport";
 "Photos" = "Fotos";
 "Photos and videos" = "Fotos und Videos";
-"Photos and videos apart" = "Fotos und Videos getrennt";
+"Photos and videos separately" = "Fotos und Videos getrennt";
 "Photos and videos together" = "Fotos und Videos zusammen";
 "Photos from a phone" = "Fotos vom Telefon";
 "Photos from a Phone…" = "Fotos vom Telefon …";
@@ -715,6 +714,7 @@
 "Verify the copies again" = "Kopien erneut prüfen";
 "Verifying the copy" = "Kopie wird geprüft";
 "Videos" = "Videos";
+"Videos|folder" = "Videos";
 "Videos only" = "Nur Videos";
 "Videos:" = "Videos:";
 "View" = "Ansehen";

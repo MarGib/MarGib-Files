@@ -111,7 +111,7 @@
 "Copy and verify" = "Copiar e verificar";
 "Copy only the photos" = "Copiar só as fotos";
 "Copy Path" = "Copiar Caminho";
-"Copy photos and films…" = "Copiar fotos e vídeos…";
+"Copy photos and videos…" = "Copiar fotos e vídeos…";
 "Copy selected" = "Copiar selecionados";
 "Copy some now, the rest later" = "Copiar uma parte agora, o resto depois";
 "Copy to Other Panel" = "Copiar para o Outro Painel";
@@ -240,7 +240,6 @@
 "Format XML" = "Formatar XML";
 "Forward" = "Avançar";
 "Found: {0}" = "Encontrados: {0}";
-"free" = "livres";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Software livre: você pode usá-lo para qualquer fim, ver o código, alterá-lo e distribuí-lo sob a mesma licença. Sem garantia.";
 "Free {0}" = "Livre {0}";
 "Freed on the phone" = "Liberado no telefone";
@@ -436,7 +435,7 @@
 "Photo Import" = "Importar fotos";
 "Photos" = "Fotos";
 "Photos and videos" = "Fotos e vídeos";
-"Photos and videos apart" = "Fotos e vídeos separados";
+"Photos and videos separately" = "Fotos e vídeos separados";
 "Photos and videos together" = "Fotos e vídeos juntos";
 "Photos from a phone" = "Fotos de um telefone";
 "Photos from a Phone…" = "Fotos de um Telefone…";
@@ -715,6 +714,7 @@
 "Verify the copies again" = "Verificar as cópias de novo";
 "Verifying the copy" = "Verificação da cópia";
 "Videos" = "Vídeos";
+"Videos|folder" = "Vídeos";
 "Videos only" = "Só vídeos";
 "Videos:" = "Vídeos:";
 "View" = "Ver";

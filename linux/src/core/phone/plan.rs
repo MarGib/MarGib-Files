@@ -49,6 +49,8 @@ pub struct Place {
     pub there: There,
     pub history: History,
     pub room: Option<Room>,
+    /// The folder for films that is there already, perhaps from another system or in another language
+    pub films: Option<&'static str>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
