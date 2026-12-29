@@ -1603,7 +1603,7 @@ static void TestPhonePanel(void) {
 
 /// Every file in one table: one choice in two views, filters that hide and never drop, and single photos.
 static void TestPhotoTable(MGDemoPhone *phone) {
-    MGPhoneWindow *w = PhoneWindow().windowController;
+    __block MGPhoneWindow *w = PhoneWindow().windowController;
     NSUInteger (^chosen)(void) = ^NSUInteger { return ((MGPlan *)[w valueForKey:@"plan"]).chosen.count; };
     void (^view)(NSInteger) = ^(NSInteger n) {
         NSSegmentedControl *c = Labelled(w.window.contentView, NSSegmentedControl.class, @"View");
@@ -1683,6 +1683,26 @@ static void TestPhotoTable(MGDemoPhone *phone) {
     [ButtonNamed(w.window.contentView, @"Copy and verify") performClick:nil];
     UNTIL(Exists(P(to, @"P0.JPG")) && Exists(P(to, @"P2.JPG")) && !MGPhoneWork.shared.running.count);
     CHECK([[NSData dataWithContentsOfFile:P(to, @"P1.JPG")] isEqualToData:[NSData dataWithContentsOfFile:P(card, @"DCIM/100CARD/P1.JPG")]] && Exists(P(card, @"DCIM/100CARD/P1.JPG")));
+    [PhoneWindow() performClose:nil];
+    UNTIL(!PhoneWindow());
+    // The next time the table says which ones have a copy that was verified, and which only lie there.
+    [NSFileManager.defaultManager removeItemAtPath:P(to, @"P2.JPG") error:nil];
+    [[NSMutableData dataWithLength:6000] writeToFile:P(card, @"DCIM/100CARD/P3.JPG") atomically:NO];
+    [NSFileManager.defaultManager copyItemAtPath:P(card, @"DCIM/100CARD/P3.JPG") toPath:P(to, @"P3.JPG") error:nil];
+    [app photosFrom:[MGPhotoFolder at:card]];
+    w = PhoneWindow().windowController;
+    [w setValue:to forKey:@"folder"];
+    [w setValue:@(MGLayoutNone) forKey:@"layout"];
+    [w performSelector:@selector(readFolder)];
+    UNTIL([w valueForKey:@"target"] && ButtonNamed(w.window.contentView, @"Copy and verify").enabled);
+    CHECK(chosen() == 4 && Says(w.window, @"To copy: files: 1, 4.9 KB"));
+    view(1);
+    list = ((MGPhotoTable *)[w valueForKey:@"table"]).table;
+    list.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES]];
+    NSString *(^state)(NSInteger) = ^(NSInteger row) { return ((NSTableCellView *)[list viewAtColumn:list.numberOfColumns - 1 row:row makeIfNecessary:YES]).textField.stringValue; };
+    CHECK(list.numberOfRows == 4 && [state(0) isEqualToString:@"verified"] && [state(1) isEqualToString:@"verified"] && !state(2).length && [state(3) isEqualToString:@"copied"]);
+    if (list.numberOfRows == 4) printf("states: %s, %s, %s, %s\n", state(0).UTF8String, state(1).UTF8String, state(2).UTF8String, state(3).UTF8String);
+    ShotOf(w.window, @"phone-table-copied");
     [PhoneWindow() performClose:nil];
     UNTIL(!PhoneWindow());
     [NSFileManager.defaultManager removeItemAtPath:card error:nil];
