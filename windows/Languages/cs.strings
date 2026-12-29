@@ -924,6 +924,8 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Toto vydání nemá soubor nebo kontrolní součet pro Windows. Nic nebylo nahrazeno.";
 "This repository has its own programs. Click to decide." = "Tento repozitář má vlastní programy. Klepnutím rozhodněte.";
 "This repository has no page on the Internet." = "Tento repozitář nemá stránku na internetu.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, smažou se i soubory v té jiné složce.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, přesunou se i soubory z té jiné složky.";
 "This server lets nobody in to files over SFTP." = "Tento server nezpřístupňuje soubory přes SFTP.";
 "This version only copies from phones and changes nothing on them." = "Tato verze z telefonů pouze kopíruje a nic v nich nemění.";
 "This video is in the {0} format." = "Tento film je ve formátu {0}.";

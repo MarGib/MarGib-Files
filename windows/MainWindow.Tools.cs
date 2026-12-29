@@ -458,7 +458,8 @@ public partial class MainWindow
     {
         await WorkAsync(T("Files with identical content"), T("Comparing contents…"), async () =>
         {
-            var groups = ProToolsService.SameContent(await SumsAsync(T("Files with identical content"), ProToolsService.SameSize(_leftItems.Concat(_rightItems))));
+            var sums = await SumsAsync(T("Files with identical content"), ProToolsService.SameSize(_leftItems.Concat(_rightItems)));
+            var groups = await Task.Run(() => ProToolsService.SameContent(sums));
             if (groups.Count == 0) return T("No duplicates.");
             var extra = ProDialogsService.ShowDuplicatesDialog(this, groups);
             foreach (var there in extra.Where(x => x.IsRemote).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());

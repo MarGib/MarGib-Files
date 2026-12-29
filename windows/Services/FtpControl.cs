@@ -17,6 +17,7 @@ internal sealed class FtpControl : IDisposable
     private TcpClient? _client;
     private Stream? _stream;
     private bool _isRefused;
+    private string _said = "";
     private readonly object _line = new();
 
     public FtpControl(RemoteSite site, string? password) => (_site, _password) = (site, password ?? "");
@@ -31,6 +32,19 @@ internal sealed class FtpControl : IDisposable
 
     /// <summary>Null when the server cannot be asked.</summary>
     public bool? IsFolder(string path) => Say("CWD " + path);
+
+    /// <summary>Where the server is after going into a folder. Null when it does not tell.</summary>
+    public string? PlaceOf(string folder)
+    {
+        lock (_line)
+        {
+            if (SayNow(new[] { "CWD " + folder, "PWD" }) != true) return null;
+            // The answer is 257 "/a folder" and any other words, with each " in the name written twice
+            string said = Encoding.UTF8.GetString(Encoding.GetEncoding(28591).GetBytes(_said));
+            int from = said.IndexOf('"'), to = said.LastIndexOf('"');
+            return to > from ? said.Substring(from + 1, to - from - 1).Replace("\"\"", "\"") : null;
+        }
+    }
 
     /// <summary>Whether the server did all of it. Null without a connection.</summary>
     private bool? Say(params string[] commands)
@@ -103,7 +117,7 @@ internal sealed class FtpControl : IDisposable
             if (next != '\n') { line.Append((char)next); continue; }
             string text = line.ToString();
             line.Clear();
-            if (text.Length >= 4 && text[3] == ' ' && int.TryParse(text.Substring(0, 3), out int number)) return number;
+            if (text.Length >= 4 && text[3] == ' ' && int.TryParse(text.Substring(0, 3), out int number)) { _said = text; return number; }
         }
     }
 

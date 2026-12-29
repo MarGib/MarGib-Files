@@ -924,6 +924,8 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Цей випуск не має файлу або контрольної суми для Windows. Нічого не замінено.";
 "This repository has its own programs. Click to decide." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити.";
 "This repository has no page on the Internet." = "Цей репозиторій не має сторінки в інтернеті.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде видалено.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде переміщено.";
 "This server lets nobody in to files over SFTP." = "Цей сервер не надає доступу до файлів через SFTP.";
 "This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
 "This video is in the {0} format." = "Це відео у форматі {0}.";

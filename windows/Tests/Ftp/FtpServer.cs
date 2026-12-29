@@ -30,7 +30,7 @@ internal sealed class FtpServer : IDisposable
 
     /// <summary>Called while a file arrives, with the number of its bytes.</summary>
     public Action<int>? OnBytes;
-    public bool RefusesReplacing, RefusesModes, RefusesNewNames;
+    public bool HidesLinks, RefusesReplacing, RefusesModes, RefusesNewNames;
 
     /// <summary>Gets the old name and the new one.</summary>
     public Func<string, string, bool>? RefusesRename;
@@ -95,7 +95,19 @@ internal sealed class FtpServer : IDisposable
         string folder = "/", from = "";
         long start = 0;
         string Full(string p) => p.StartsWith("/", StringComparison.Ordinal) ? p : folder.TrimEnd('/') + "/" + p;
-        string Real(string p) { lock (Files) return Files.TryGetValue(p, out var f) && f.Link != null ? Real(f.Link[0] == '/' ? f.Link : p.Substring(0, p.LastIndexOf('/') + 1) + f.Link) : p; }
+        string Real(string p)
+        {
+            // Links on the way count too
+            string at = "";
+            lock (Files)
+                foreach (string part in p.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (part == "..") at = at.Substring(0, Math.Max(0, at.LastIndexOf('/')));
+                    else if (Files.TryGetValue(at + "/" + part, out var f) && f.Link != null) at = Real(f.Link[0] == '/' ? f.Link : at + "/" + f.Link).TrimEnd('/');
+                    else at += "/" + part;
+            return at.Length == 0 ? "/" : at;
+        }
+        // The folder with its links followed, and the name itself
+        string At(string p) { p = Full(p).TrimEnd('/'); int slash = p.LastIndexOf('/'); return Real(p.Substring(0, slash + 1)).TrimEnd('/') + p.Substring(slash); }
         Say("220 ready");
         while (reader.ReadLine() is { } line)
         {
@@ -112,7 +124,7 @@ internal sealed class FtpServer : IDisposable
                 case "PROT": isSafe = rest == "P"; Say("200 ok"); break;
                 case "USER": Say("331 password"); break;
                 case "PASS": Say("230 in"); break;
-                case "PWD": Say($"257 \"{folder}\""); break;
+                case "PWD": Say($"257 \"{Real(folder).Replace("\"", "\"\"")}\" is where you are"); break;
                 case "CWD":
                     string into = Full(rest).Length > 1 ? Full(rest).TrimEnd('/') : "/";
                     if (!IsFolder(Real(into))) { Say("550 no such folder"); break; }
@@ -132,9 +144,9 @@ internal sealed class FtpServer : IDisposable
                     using (var c = data!.AcceptTcpClient())
                     using (var s = Safe(c.GetStream(), isSafe))
                     {
-                        string at = folder.TrimEnd('/') + "/";
+                        string at = Real(folder).TrimEnd('/') + "/";
                         string[] lines;
-                        lock (Files) lines = FoldersIn(at).Select(f => $"drwxr-xr-x 1 a a 0 Jan 1 2024 {f}\r\n").Concat(Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{f.Value.Mode} 1 a a {f.Value.Bytes.Length} Jan 1 2024 {f.Key.Substring(at.Length)}{(f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n")).ToArray();
+                        lock (Files) lines = FoldersIn(at).Select(f => $"drwxr-xr-x 1 a a 0 Jan 1 2024 {f}\r\n").Concat(Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{(HidesLinks && f.Value.Link != null ? "drwxr-xr-x" : f.Value.Mode)} 1 a a {f.Value.Bytes.Length} Jan 1 2024 {f.Key.Substring(at.Length)}{(!HidesLinks && f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n")).ToArray();
                         var b = utf8.GetBytes(string.Concat(lines));
                         s.Write(b, 0, b.Length);
                     }
@@ -142,7 +154,8 @@ internal sealed class FtpServer : IDisposable
                     break;
                 case "RETR":
                     byte[] whole;
-                    lock (Files) whole = Files[Real(Full(rest))].Bytes.Skip((int)start).ToArray();
+                    lock (Files) whole = Files.TryGetValue(Real(Full(rest)), out var asked) ? asked.Bytes.Skip((int)start).ToArray() : null!;
+                    if (whole == null) { Say("550 no such file"); break; }
                     start = 0;
                     Say("150 here it is");
                     using (var c = data!.AcceptTcpClient())
@@ -187,13 +200,13 @@ internal sealed class FtpServer : IDisposable
                     lock (Files) Say(Files.TryGetValue(Real(Full(rest)), out var sized) ? "213 " + sized.Bytes.Length : "550 no such file");
                     break;
                 case "DELE":
-                    lock (Files) Say(Files.Remove(Full(rest)) ? "250 deleted" : "550 no such file");
+                    lock (Files) Say(Files.Remove(At(rest)) ? "250 deleted" : "550 no such file");
                     break;
-                case "RNFR": from = Full(rest); lock (Files) Say(Files.ContainsKey(from) ? "350 and to" : "550 no such file"); break;
+                case "RNFR": from = At(rest); lock (Files) Say(Files.ContainsKey(from) ? "350 and to" : "550 no such file"); break;
                 case "RNTO":
                     lock (Files)
                     {
-                        string to = Full(rest);
+                        string to = At(rest);
                         if (RefusesRename?.Invoke(from, to) == true) { Say("550 Permission denied."); break; }
                         if (RefusesReplacing && Files.ContainsKey(to)) { Say("550 Cannot create a file when that file already exists."); break; }
                         Files[to] = Files[from];
@@ -218,7 +231,7 @@ internal sealed class FtpServer : IDisposable
                     lock (Files) Say(Files.ContainsKey(Full(rest)) || !Folders.Add(Full(rest).TrimEnd('/')) ? "550 File exists" : "257 made");
                     break;
                 case "RMD":
-                    string gone = Full(rest).TrimEnd('/');
+                    string gone = At(rest);
                     lock (Files) Say(Files.Keys.Concat(Folders).Any(k => k.StartsWith(gone + "/", StringComparison.Ordinal)) ? "550 Directory not empty" : Folders.Remove(gone) ? "250 gone" : "550 no such folder");
                     break;
                 case "MDTM": lock (Files) Say(Files.ContainsKey(Real(Full(rest))) ? "213 20240101120000" : "550 no such file"); break;

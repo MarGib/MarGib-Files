@@ -924,6 +924,8 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Deze versie heeft geen bestand of controlesom voor Windows. Er is niets vervangen.";
 "This repository has its own programs. Click to decide." = "Deze repository heeft eigen programma’s. Klik om te beslissen.";
 "This repository has no page on the Internet." = "Deze repository heeft geen pagina op internet.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verwijderd.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verplaatst.";
 "This server lets nobody in to files over SFTP." = "Deze server geeft geen toegang tot bestanden via SFTP.";
 "This version only copies from phones and changes nothing on them." = "Deze versie kopieert alleen van telefoons en verandert daar niets.";
 "This video is in the {0} format." = "Deze film heeft de indeling {0}.";

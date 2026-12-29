@@ -155,7 +155,8 @@ public sealed class ServerDraft
     {
         while (_isSending) await Task.Delay(100);
         _isSending = true;
-        string copy = Path.Combine(_folder + ".send", Path.GetFileName(File));
+        // A folder of its own for each try: the one of the last try may just be deleted
+        string sent = $"{_folder}.{Guid.NewGuid().ToString("N").Substring(0, 8)}.send", copy = Path.Combine(sent, Path.GetFileName(File));
         var job = new TransferJob { Title = T("Upload: {0}", Name) };
         job.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(TransferJob.IsPaused) && job.IsPaused) job.Cts.Cancel(); }; // the user has this file here and decides
         Task? copying = null;
@@ -165,7 +166,7 @@ public sealed class ServerDraft
             var state = StateOf(File) ?? throw new FileNotFoundException(T("It is no longer on this computer."));
             await Task.Run(() =>
             {
-                Directory.CreateDirectory(_folder + ".send");
+                Directory.CreateDirectory(sent);
                 using (var from = new FileStream(SafeCopy.Long(File), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 using (var to = new FileStream(SafeCopy.Long(copy), FileMode.Create)) from.CopyTo(to);
                 System.IO.File.SetLastWriteTimeUtc(SafeCopy.Long(copy), state.Item2);
@@ -210,7 +211,7 @@ public sealed class ServerDraft
         finally
         {
             _isSending = false;
-            _ = (copying ?? Task.CompletedTask).ContinueWith(_ => { try { Directory.Delete(_folder + ".send", true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } });
+            _ = (copying ?? Task.CompletedTask).ContinueWith(_ => { try { Directory.Delete(sent, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } });
         }
     }
 
@@ -287,6 +288,10 @@ public sealed class ServerDraft
     {
         var left = new List<(string, string, string, FileStream, string[])>();
         if (!Directory.Exists(ServerFolders.Opened)) return left;
+        // Of a program that was ended while it was sending
+        foreach (string sent in Directory.GetDirectories(ServerFolders.Opened, "*.send").Where(d => Directory.GetCreationTimeUtc(d) < DateTime.UtcNow.AddDays(-1)))
+            try { Directory.Delete(sent, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         foreach (string path in Directory.GetFiles(ServerFolders.Opened, "*.txt"))
         {
             FileStream? note = null;

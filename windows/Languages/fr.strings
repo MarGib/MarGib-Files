@@ -924,6 +924,8 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Cette version n’a pas de fichier ou de somme de contrôle pour Windows. Rien n’a été remplacé.";
 "This repository has its own programs. Click to decide." = "Ce dépôt a ses propres programmes. Cliquez pour décider.";
 "This repository has no page on the Internet." = "Ce dépôt n’a pas de page sur Internet.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Ce serveur ne distingue pas les liens des dossiers. S’il contient un lien vers un autre dossier, les fichiers de cet autre dossier seront aussi supprimés.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Ce serveur ne distingue pas les liens des dossiers. S’il contient un lien vers un autre dossier, les fichiers de cet autre dossier seront aussi déplacés.";
 "This server lets nobody in to files over SFTP." = "Ce serveur ne donne pas accès aux fichiers par SFTP.";
 "This version only copies from phones and changes nothing on them." = "Cette version copie seulement depuis les téléphones et n’y change rien.";
 "This video is in the {0} format." = "Ce film est au format {0}.";

@@ -65,6 +65,7 @@ public sealed class Sftp : IServerFiles
     public string FullPath(string path, CancellationToken cancel = default) => NamesOf(Ask(new Packet(RealPathOf).Text(path.Length == 0 ? "." : path), Names, cancel))[0].Name;
 
     public string RealPath(string path, CancellationToken cancel = default) => FullPath(path, cancel);
+    public string PlaceOf(string folder, CancellationToken cancel = default) => FullPath(folder, cancel);
 
     public List<ServerEntry> List(string folder, CancellationToken cancel = default)
     {

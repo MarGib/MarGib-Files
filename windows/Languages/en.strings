@@ -924,6 +924,8 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
 "This repository has its own programs. Click to decide." = "This repository has its own programs. Click to decide.";
 "This repository has no page on the Internet." = "This repository has no page on the Internet.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "This server lets nobody in to files over SFTP." = "This server lets nobody in to files over SFTP.";
 "This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "This video is in the {0} format." = "This video is in the {0} format.";

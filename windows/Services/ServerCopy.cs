@@ -64,6 +64,8 @@ public sealed class ServerCopy
         _undo = new UndoAction { Title = job.Title };
     }
 
+    private readonly ConcurrentDictionary<(string From, string To), Lazy<bool>> _ways = new();
+
     private bool IsInside => _from == _to;
     private CancellationToken Cancel => _stop.Token;
 
@@ -251,6 +253,13 @@ public sealed class ServerCopy
         {
             Cancel.ThrowIfCancellationRequested();
             var (from, there, e) = stack.Pop();
+            if (e.IsFolder && !e.IsLink && _from != null && (_isMove || !_from.Server.IsSftp))
+                try { e.IsLink = !_from.Do(f => f.IsItself(from, Cancel)); }
+                catch (ServerException ex) when (!ex.EndsAll)
+                {
+                    // Without the answer a move could empty another folder. A copy changes nothing there
+                    if (_isMove) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
+                }
             if (e.IsFolder && e.IsLink)
             {
                 // What a link points to stays where it is; following it could copy the same files without end
@@ -258,6 +267,8 @@ public sealed class ServerCopy
                 continue;
             }
             if (_made.Contains(there) || OldAt(there) is { } other && other.IsFolder != e.IsFolder) there = Free(there);
+            // Its files would stay, but an empty folder in it would be tidied away
+            if (e.IsFolder && _isMove && OldAt(there) != null && IsOneFolder(from, there)) { Fail(item.FullPath, $"{from}\n{T("Both panels show the same folder.")}"); continue; }
             _made.Add(there);
             steps.Add(new Step { From = from, To = there, Item = item.FullPath, Source = e, IsFolder = e.IsFolder, Old = OldAt(there) });
             if (!e.IsFolder) continue;
@@ -353,6 +364,7 @@ public sealed class ServerCopy
             Add(bytes, NameOf(s.From));
             _pace.Wait(bytes, Cancel);
         }
+        if (s.Replaces && IsOneFile(s)) throw new IOException(T("Both panels show the same folder."));
         try
         {
             if (IsInside && _isMove) MoveInside(s);
@@ -364,6 +376,20 @@ public sealed class ServerCopy
         lock (_count) _job.Finished = ++_finished;
         Add(s.Source.Size - before, NameOf(s.From));
     }
+
+    /// <summary>On another way the target can be the file itself. A move would delete it, and writing straight into it would empty it.</summary>
+    private bool IsOneFile(Step s)
+    {
+        if (NameOf(s.From) == NameOf(s.To) && IsOneFolder(FolderOf(_from, s.From), FolderOf(_to, s.To))) return true;
+        if (!_isMove || _from == null || _to == null || !_from.Server.Site.Host.Equals(_to.Server.Site.Host, StringComparison.OrdinalIgnoreCase)) return false;
+        // The file and a link to it
+        string Real(Line side, string path) => side.Do(f => f.RealPath(f.PlaceOf(FolderOf(side, path), Cancel).TrimEnd('/') + "/" + NameOf(path), Cancel));
+        return Real(_from, s.From) == Real(_to, s.To);
+    }
+
+    private bool IsOneFolder(string from, string to) => _ways.GetOrAdd((from, to), _ => new Lazy<bool>(() => SameFolder.Is(Side(_from), from, Side(_to), to))).Value;
+
+    private static SameFolder.Side? Side(Line? line) => line == null ? null : question => line.Do(question);
 
     private void Add(long bytes, string name)
     {

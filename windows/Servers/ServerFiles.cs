@@ -36,6 +36,21 @@ public sealed class ServerEntry
     public int Rights = -1;
 }
 
+internal static class ServerLinks
+{
+    /// <summary>False when a folder leads to another one. Nothing goes into it then to move or delete files.</summary>
+    /// <exception cref="ServerException">The server does not tell it.</exception>
+    public static bool IsItself(this IServerFiles files, string folder, CancellationToken cancel = default)
+    {
+        folder = folder.TrimEnd('/');
+        int slash = folder.LastIndexOf('/');
+        if (slash < 0) return true;
+        string above = files.PlaceOf(slash == 0 ? "/" : folder.Substring(0, slash), cancel), here = files.PlaceOf(folder, cancel);
+        // One letter can be written in two ways, and a Mac gives back the other one
+        return (above.TrimEnd('/') + folder.Substring(slash)).Normalize() == here.TrimEnd('/').Normalize();
+    }
+}
+
 /// <summary>The files of a server. Paths begin with "/" and everything may be called from many threads.</summary>
 public interface IServerFiles : IDisposable
 {
@@ -53,6 +68,12 @@ public interface IServerFiles : IDisposable
 
     /// <summary>Where a link leads in the end.</summary>
     string RealPath(string path, CancellationToken cancel = default);
+
+    /// <summary>
+    /// Where a folder really is, asked in another way than for links: some servers show a link to a folder as a plain
+    /// folder.
+    /// </summary>
+    string PlaceOf(string folder, CancellationToken cancel = default);
     void NewFolder(string path);
     void Rename(string from, string to);
     void DeleteFile(string path);

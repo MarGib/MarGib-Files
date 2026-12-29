@@ -32,6 +32,9 @@ internal sealed class SftpServer
     public int BreaksIn = int.MaxValue;
     public long FreeBlocks = 500;
 
+    /// <summary>Shows a link as what it leads to.</summary>
+    public bool HidesLinks;
+
     /// <summary>From here on it takes questions and never answers.</summary>
     public volatile bool IsSilent;
     public long Room = long.MaxValue;
@@ -202,7 +205,7 @@ internal sealed class SftpServer
                     return Say(id, Ok);
                 }
                 case 7: case 17: // about a link itself, or where it leads
-                    return Find(p.Text(), kind == 17) is { } found ? Attributes(new Out().Byte(105).Number(id), found).ToArray() : Say(id, Missing);
+                    return Find(p.Text(), kind == 17 || HidesLinks) is { } found ? Attributes(new Out().Byte(105).Number(id), found).ToArray() : Say(id, Missing);
                 case 9:
                 {
                     if (Find(p.Text()) is not { } node) return Say(id, Missing);
@@ -226,7 +229,7 @@ internal sealed class SftpServer
                     while (some.Count < 100 && handle.Names!.Count > 0) some.Add(handle.Names.Dequeue());
                     if (some.Count == 0) return Say(id, End);
                     var o = new Out().Byte(104).Number(id).Number((uint)some.Count);
-                    foreach (string name in some) Attributes(o.Text(name).Text("-rw-r--r-- " + name), Files.TryGetValue(handle.Path.TrimEnd('/') + "/" + name, out var node) ? node : new Node());
+                    foreach (string name in some) Attributes(o.Text(name).Text("-rw-r--r-- " + name), Find(handle.Path.TrimEnd('/') + "/" + name, HidesLinks) ?? new Node());
                     return o.ToArray();
                 }
                 case 13: case 15: // file, folder
