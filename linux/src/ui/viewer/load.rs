@@ -5,6 +5,7 @@ use super::super::editor::{Editor, LARGEST};
 use super::super::menu;
 use super::super::pictures::{self, Pdf};
 use super::super::player::Player;
+use super::super::set_name;
 use super::super::table::{Column, Table};
 use super::pages::{Contents, MOST_COLUMNS, ending, paper, pdf_view};
 use super::*;
@@ -339,6 +340,7 @@ impl Viewer {
                 return true;
             }
             let page = paper(&document);
+            set_name(&page, &display_name(&shown.path()));
             self.set_body(shown, &gtk::ScrolledWindow::builder().child(&page).build());
             page.grab_focus();
             return true;
@@ -367,7 +369,7 @@ impl Viewer {
             last.width = 0;
         }
         self.describe(&if is_cut { tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]) } else { format!("{} × {}", grouped(rows.len() as i64), width) });
-        let table = Table::new(&columns, false);
+        let table = Table::new(&display_name(&shown.path()), &columns, false);
         table.set(rows);
         self.set_body(shown, &table.root);
         table.focus();
@@ -431,6 +433,7 @@ impl Viewer {
             .bottom_margin(12)
             .css_classes(["code"])
             .build();
+        set_name(&text, &display_name(&shown.path()));
         self.set_body(shown, &gtk::ScrolledWindow::builder().child(&text).build());
         let count = Arc::new(Mutex::new(Contents::default()));
         let (path, own, stop) = (shown.path(), count.clone(), shown.closed.clone());

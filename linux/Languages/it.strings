@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "Il server non ha fatto entrare Git.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Il server non ha fatto entrare Git. Accedi una volta nel terminale, per esempio con git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Il server non risponde. Controlla indirizzo, porta e rete.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Il server non offre la cifratura. Nessuna password è stata inviata. Se vuoi collegarti senza cifratura, scegli FTP invece di FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "Sul server ci sono modifiche che non hai ancora. Prima scaricale.";
 "The server has not been checked yet" = "Il server non è ancora stato controllato";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Il server ha già questi commit, quindi non si cambiano più. Usa Unisci.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "Le tue modifiche sono ancora messe da parte.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Le tue modifiche in questi file andrebbero perse, quindi non è stato fatto nulla. Prima esegui il commit.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Le modifiche non registrate vengono messe da parte nel frattempo e alla fine tornano.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Le tue modifiche a “{0}” verranno eliminate da questo computer. Il file sul server resta com’è.";
 "Your own" = "Le tue";
 "Your own changes could not come back. They are still put aside in the Git window." = "Le tue modifiche non sono potute tornare. Sono ancora messe da parte nella finestra Git.";
 "Your own changes do not fit any more. Choose what stays." = "Le tue modifiche non combaciano più. Scegli cosa resta.";

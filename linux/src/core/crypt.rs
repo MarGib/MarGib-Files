@@ -1,7 +1,7 @@
 //! Encrypted files, the same on all systems: "MGFILES2", salt, start vector, AES-256-CBC, and HMAC-SHA256 over all of it.
 //! The key comes from the password through PBKDF2.
 
-use crate::files::write_whole;
+use crate::files::{set_rights, write_whole};
 use crate::{Cancel, Error, Result, fail};
 use gtk::glib;
 use openssl::hash::MessageDigest;
@@ -81,7 +81,7 @@ fn read_some(file: &mut impl Read, buffer: &mut [u8]) -> Result<usize> {
 /// Whoever could read the old file can read the new one, and nobody else.
 fn keep_rights(from: &File, to: &File) -> Result<()> {
     let mode = from.metadata()?.permissions().mode() & 0o666;
-    Ok(to.set_permissions(std::fs::Permissions::from_mode(mode | 0o600))?)
+    Ok(set_rights(to, mode | 0o600)?)
 }
 
 pub fn encrypt(from: &Path, to: &Path, password: &str, cancel: &Cancel) -> Result<()> {

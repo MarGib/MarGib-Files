@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "Сервер не впустив Git.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Сервер не впустив Git. Увійдіть один раз у терміналі, наприклад командою git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Сервер не підтримує шифрування. Пароль не надсилався. Якщо хочете під’єднатися без шифрування, виберіть FTP замість FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "На сервері є зміни, яких у вас ще немає. Спершу отримайте їх.";
 "The server has not been checked yet" = "Сервер ще не перевіряли";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Ці коміти вже на сервері, тож їх не змінюють. Скористайтеся злиттям.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "Ваші зміни досі відкладені.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Ваші зміни в цих файлах було б утрачено, тому нічого не зроблено. Спершу зробіть коміт.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Ваші незакомічені зміни тим часом відкладуться й наприкінці повернуться.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Ваші зміни у файлі «{0}» буде видалено з цього комп’ютера. Файл на сервері залишиться таким, як є.";
 "Your own" = "Свої";
 "Your own changes could not come back. They are still put aside in the Git window." = "Ваші зміни не змогли повернутися. Вони досі відкладені у вікні Git.";
 "Your own changes do not fit any more. Choose what stays." = "Ваші зміни більше не підходять. Оберіть, що залишити.";

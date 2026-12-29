@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "Le serveur a refusé l’accès à Git.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Le serveur a refusé l’accès à Git. Connectez-vous une fois dans le terminal, par exemple avec git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Le serveur ne répond pas. Vérifiez l’adresse, le port et le réseau.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Le serveur ne propose pas de chiffrement. Aucun mot de passe n’a été envoyé. Pour vous connecter sans chiffrement, choisissez FTP au lieu de FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "Le serveur a des modifications que vous n’avez pas encore. Récupérez-les d’abord.";
 "The server has not been checked yet" = "Le serveur n’a pas encore été vérifié";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Le serveur a déjà ces commits, ils ne sont donc plus modifiés. Utilisez Fusionner.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "Vos modifications sont toujours mises de côté.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Vos modifications dans ces fichiers seraient perdues, rien n’a donc été fait. Validez-les d’abord.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Vos modifications non validées sont mises de côté pendant ce temps et reviennent à la fin.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vos changements dans « {0} » seront supprimés de cet ordinateur. Le fichier sur le serveur reste tel quel.";
 "Your own" = "Les vôtres";
 "Your own changes could not come back. They are still put aside in the Git window." = "Vos modifications n’ont pas pu revenir. Elles sont toujours mises de côté dans la fenêtre Git.";
 "Your own changes do not fit any more. Choose what stays." = "Vos modifications ne s’ajustent plus. Choisissez ce qui reste.";

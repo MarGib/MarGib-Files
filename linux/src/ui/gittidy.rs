@@ -227,6 +227,7 @@ impl Tidy {
             }
         }
         self.list.remove_all();
+        super::set_name(&self.list, t("Put Unsent Commits in Order"));
         for n in 0..self.items.borrow().len() {
             self.list.append(&self.row(n, oldest));
         }
@@ -349,6 +350,7 @@ impl Tidy {
             let (window, content) = dialogs::frame(&own.window, t("Reword"), 520);
             window.set_modal(true);
             let text = gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).css_classes(["message"]).build();
+            super::set_name(&text, t("Reword"));
             text.buffer().set_text(&words);
             let scroll = gtk::ScrolledWindow::builder().child(&text).css_classes(["messagebox"]).min_content_height(150).build();
             content.append(&scroll);

@@ -128,7 +128,11 @@ impl App {
         let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
         paths.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         content.append(&paths);
-        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 230), number(t("Size"), 85), column(t("Modified"), 140)], true);
+        let table = Table::new(
+            t("Synchronize folders"),
+            &[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 230), number(t("Size"), 85), column(t("Modified"), 140)],
+            true,
+        );
         table.set(list.iter().map(|d| {
             vec![
                 d.name.clone(),
@@ -233,9 +237,10 @@ impl App {
     }
 
     fn show_texts(self: &Rc<Self>, left: &Path, right: &Path, rows: Vec<Row>, cells: Vec<Vec<String>>) {
-        let (window, content) = wide_frame(self, &format!("{} ↔ {}", display_name(left), display_name(right)), 1080, 640);
+        let title = format!("{} ↔ {}", display_name(left), display_name(right));
+        let (window, content) = wide_frame(self, &title, 1080, 640);
         let (l, r) = (left.display().to_string(), right.display().to_string());
-        let table = Table::new(&[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
+        let table = Table::new(&title, &[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
         table.root.add_css_class("code");
         table.set_kinds(
             rows.iter()
@@ -284,7 +289,7 @@ impl App {
     fn show_duplicates(self: &Rc<Self>, title: &str, groups: Vec<Vec<Twin>>) {
         let (window, content) = wide_frame(self, title, 920, 600);
         window.set_modal(true);
-        let table = Table::new(&[column(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)], true);
+        let table = Table::new(title, &[column(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)], true);
         // The first one of each group stays, unless the user says otherwise
         let checks: Vec<bool> = groups.iter().flat_map(|g| (0..g.len()).map(|n| n > 0)).collect();
         let twins: Rc<Vec<(usize, Twin)>> = Rc::new(groups.into_iter().enumerate().flat_map(|(n, g)| g.into_iter().map(move |t| (n, t))).collect());

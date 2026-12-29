@@ -42,7 +42,7 @@ pub fn show(app: &Rc<App>) {
     content.append(&fields);
     let plain = gtk::CheckButton::builder().label(t("Remove diacritics (ą → a)")).build();
     content.append(&plain);
-    let table = Table::new(&[column(t("Now"), 0), column(t("After"), 0)], false);
+    let table = Table::new(t("Rename many files"), &[column(t("Now"), 0), column(t("After"), 0)], false);
     content.append(&table.root);
     let note = label("", "small");
 

@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "Der Server hat Git nicht hineingelassen.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Der Server hat Git nicht hineingelassen. Melde dich einmal im Terminal an, zum Beispiel mit git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Der Server antwortet nicht. Prüfe Adresse, Port und Netzwerk.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Der Server bietet keine Verschlüsselung an. Es wurde kein Passwort gesendet. Wenn du dich ohne Verschlüsselung verbinden willst, wähle FTP statt FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "Auf dem Server sind Änderungen, die du noch nicht hast. Hole sie zuerst.";
 "The server has not been checked yet" = "Der Server wurde noch nicht geprüft";
 "The server has these commits already, so they are not changed any more. Use Merge." = "Der Server hat diese Commits schon, darum werden sie nicht mehr geändert. Nutze Zusammenführen.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "Deine Änderungen liegen noch beiseite.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Deine Änderungen in diesen Dateien würden verloren gehen, deshalb wurde nichts getan. Committe sie zuerst.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Deine nicht committeten Änderungen werden solange beiseitegelegt und kommen am Ende zurück.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Deine Änderungen an „{0}“ werden von diesem Computer gelöscht. Die Datei auf dem Server bleibt, wie sie ist.";
 "Your own" = "Eigene";
 "Your own changes could not come back. They are still put aside in the Git window." = "Deine eigenen Änderungen konnten nicht zurückkommen. Sie liegen noch im Git-Fenster beiseite.";
 "Your own changes do not fit any more. Choose what stays." = "Deine eigenen Änderungen passen nicht mehr. Wähle, was bleibt.";

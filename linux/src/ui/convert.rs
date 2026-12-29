@@ -152,7 +152,7 @@ impl App {
         window.set_modal(true);
         let list = Rc::new(RefCell::new(store::macros()));
         let is_empty = list.borrow().is_empty();
-        let table = Table::new(&[column(t("Name"), 200), column(t("Command"), 0)], false);
+        let table = Table::new(t("My commands"), &[column(t("Name"), 200), column(t("Command"), 0)], false);
         let show = {
             let (list, table) = (list.clone(), table.clone());
             Rc::new(move || table.set(list.borrow().iter().map(|(name, command)| vec![name.clone(), command.clone()])))

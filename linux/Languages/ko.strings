@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "서버가 Git의 접근을 허용하지 않았습니다.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "서버가 Git의 접근을 허용하지 않았습니다. 터미널에서 git fetch 등으로 한 번 로그인하세요.";
 "The server does not answer. Check the address, the port and the network." = "서버가 응답하지 않습니다. 주소, 포트, 네트워크를 확인하세요.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "서버가 암호화를 지원하지 않습니다. 비밀번호는 전송되지 않았습니다. 암호화 없이 연결하려면 FTPS 대신 FTP를 선택하세요.";
 "The server has changes that you do not have yet. Pull them first." = "서버에 아직 없는 변경 사항이 있습니다. 먼저 풀하세요.";
 "The server has not been checked yet" = "서버를 아직 확인하지 않음";
 "The server has these commits already, so they are not changed any more. Use Merge." = "이 커밋들은 이미 서버에 있어 더는 바꾸지 않습니다. 병합을 사용하세요.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "변경 사항은 아직 보관되어 있습니다.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "이 파일들의 변경 사항이 손실될 수 있어 아무 작업도 하지 않았습니다. 먼저 커밋하세요.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "커밋하지 않은 변경 사항은 그동안 보관했다가 끝나면 되돌립니다.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "“{0}”의 변경 사항이 이 컴퓨터에서 삭제됩니다. 서버의 파일은 그대로 유지됩니다.";
 "Your own" = "직접 추가한 대상";
 "Your own changes could not come back. They are still put aside in the Git window." = "내 변경 사항을 되돌리지 못했습니다. Git 창에 아직 보관되어 있습니다.";
 "Your own changes do not fit any more. Choose what stays." = "내 변경 사항이 더는 맞지 않습니다. 남길 내용을 고르세요.";

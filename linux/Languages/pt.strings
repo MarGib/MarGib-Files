@@ -1276,6 +1276,7 @@
 "The server did not let Git in." = "O servidor não deixou o Git entrar.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "O servidor não deixou o Git entrar. Entre uma vez pelo terminal, por exemplo com git fetch.";
 "The server does not answer. Check the address, the port and the network." = "O servidor não responde. Verifique o endereço, a porta e a rede.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "O servidor não oferece criptografia. Nenhuma senha foi enviada. Se você quiser se conectar sem criptografia, escolha FTP em vez de FTPS.";
 "The server has changes that you do not have yet. Pull them first." = "O servidor tem alterações que você ainda não tem. Baixe-as primeiro.";
 "The server has not been checked yet" = "O servidor ainda não foi verificado";
 "The server has these commits already, so they are not changed any more. Use Merge." = "O servidor já tem estes commits, então eles não são mais alterados. Use Mesclar.";
@@ -1512,6 +1513,7 @@
 "Your changes are still put aside." = "Suas alterações continuam guardadas.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Suas alterações nestes arquivos seriam perdidas, então nada foi feito. Faça o commit delas primeiro.";
 "Your changes that are not committed are put aside for this time and come back at the end." = "Suas alterações sem commit ficam guardadas enquanto isso e voltam no final.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Suas alterações em “{0}” serão apagadas deste computador. O arquivo no servidor fica como está.";
 "Your own" = "Seus";
 "Your own changes could not come back. They are still put aside in the Git window." = "Suas alterações não puderam voltar. Continuam guardadas na janela do Git.";
 "Your own changes do not fit any more. Choose what stays." = "Suas alterações não se encaixam mais. Escolha o que fica.";

@@ -201,7 +201,7 @@ impl GitWindow {
             last: Default::default(),
             work: Default::default(),
             said: Default::default(),
-            files: Files::new(true),
+            files: Files::new(t("Changes"), true),
             all: gtk::CheckButton::new(),
             count: label("", "dim"),
             message: gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).css_classes(["message"]).build(),
