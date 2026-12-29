@@ -32,8 +32,8 @@ Napisany natywnie dla każdego systemu.
 
 | System | Plik | Instalacja |
 |---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2,6 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1,3 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 | **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1,5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
@@ -55,7 +55,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 5 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 6 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
@@ -74,7 +74,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 |---|---|
 | **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z miejscami, chmurami, telefonami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
-| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu, przez kabel. Przerwane kopiowanie rusza dalej |
+| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu, przez kabel. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk |
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
@@ -102,7 +102,7 @@ Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastą
 
 ### Zdjęcia z telefonu, do ostatniego pliku
 
-Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem. **Na wszystkich systemach.**
+Poluzowany kabel, zamknięty program albo zanik prądu tylko wstrzymuje kopiowanie: rusza ono od środka tego samego pliku. Każda kopia jest jeszcze raz czytana z dysku i porównywana z tym, co wysłał telefon, a raport wymienia to, czego nie udało się skopiować, razem z powodem. W telefonie nic się nie usuwa. **Na wszystkich systemach;** sprawdzone na prawdziwym telefonie z Androidem na Windows, a na macOS i Ubuntu dotąd na udawanych telefonach.
 
 <img src="windows/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu na Windows">
 

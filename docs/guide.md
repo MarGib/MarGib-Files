@@ -58,7 +58,7 @@ This guide describes every function. The versions for all three systems have the
 
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
 - **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
-- **Above each panel:** back, forward, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
+- **Above each panel:** back, forward, the disk button, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
 
@@ -72,11 +72,12 @@ The next start opens the same tabs, folders and files, even after a power cut.
 | Go one folder up | `⌫` / `Backspace`, or click an earlier part of the path |
 | Go back and forward | the arrows above the panel |
 | Keep a folder at hand | the star above the panel adds it to bookmarks |
-| Work in several folders | `⌘T` / `Ctrl+T` opens a tab |
+| Work in several folders | `⌘T` / `Ctrl+T` opens a tab; the cross on it or the middle mouse button closes it |
+| Open a closed tab again | `⇧⌘T` / `Ctrl+Shift+T`, or right-click a tab |
 | See the same folder in both panels | `⌥⌘→` / `Ctrl+=` |
 | Type a path | `⌘L` / `Ctrl+L` |
 | Swap the panels | `⌘U` / `Ctrl+U` |
-| Choose a disk for a panel (**Windows**, **Ubuntu**) | `Alt+F1` for the left one, `Alt+F2` for the right one; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
+| Choose a disk for a panel | the disk button next to the path. Left panel: `⌥F1` / `Alt+F1`, right panel: `⌥F2` / `Alt+F2`; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
 | Stop waiting for a disk or server that does not answer | `Esc` |
 
 **All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. The same key returns to the normal view.
@@ -93,10 +94,10 @@ Click a column header to sort. Folders come before files; you can switch that of
 
 **Select several files:**
 
-- `Insert` (**macOS** and **Ubuntu** also `⇧Space`) marks the file and goes one row down.
+- `Insert` or `⇧Space` marks the file and goes one row down.
 - `⌘` or `Ctrl` click adds single files, `Shift` click adds a range.
 - `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. `−` deselects by pattern.
-- `*` inverts the selection. On **Windows** `+`, `−` and `*` are the keys of the number pad; the same commands are in the **Edit** menu.
+- `*` inverts the selection. The same commands are in the **Edit** menu.
 
 If nothing is marked, commands work on the row with the cursor.
 
@@ -126,7 +127,7 @@ The app shows the date and size of both files and marks the newer one. You choos
 
 | Choice | Result |
 |---|---|
-| **Keep both** | The arriving file gets a new name |
+| **Keep both** | The arriving file gets a number, such as "report (1).pdf" |
 | **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin, and undo brings it back |
 | **Replace only older** (**Windows:** **Only older**) | Only files older than the arriving ones are replaced |
 | **Skip** | The existing file stays as it is |
@@ -209,31 +210,51 @@ JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C
 
 ## 10. Photos from a phone or card
 
-Menu **Commands → Photos from a Phone…** (`⇧⌘I` / `Ctrl+Shift+I`), or click the phone in the sidebar.
+Menu **Commands → Photos from a Phone…** (`⇧⌘I` / `Ctrl+Shift+I`), or **Photo Import** in the sidebar.
 
-### iPhone, Android phone, camera
+### Connecting the phone
+
+Use a cable. Some cables only charge; then try another one.
+
+- **iPhone:** unlock it and tap **Trust**.
+- **Android on Windows and Ubuntu:** in the notification about USB choose **File transfer**.
+- **Android on macOS:** in the same notification choose **Transfer photos (PTP)**. The Mac then shows only the photos and films in the folders DCIM and Pictures. For the other folders use Windows or Ubuntu.
+
+### Copying photos and films
 
 | macOS | Windows |
 |---|---|
 | ![Photos from a phone on macOS](../macos/screenshots/07-phone.png) | ![Photos from a phone on Windows](../windows/screenshots/07-phone.png) |
 
-1. Connect the phone with a cable.
-   - **iPhone:** unlock it and tap **Trust**.
-   - **Android:** in the notification about USB choose **Transfer photos (PTP)**.
-2. Choose the target folder and, if you like, **A folder for every month**.
-3. Start copying.
+1. Choose the folders, photos or films or both, and the dates.
+2. Choose the target folder and its **Folder layout**, for example by year and month. The window shows at once whether everything fits.
+3. Click **Copy and verify**. You can hide the window and go on working.
 
-The app copies the originals. Photos that are already in the folder are skipped, so you can repeat the import at any time. If the cable comes loose or the phone locks itself, copying waits and continues in the middle of the same file.
+**Every copy is verified:** the app reads it again from the disk and compares it with what the phone sent. **Show the report** lists each file, also those that could not be copied, and why. Files that are already in the folder are not copied again, so you can repeat the import at any time.
 
-![A disconnected phone only pauses the copy](../macos/screenshots/08-phone-away.png)
+**After an interruption** copying goes on in the middle of the same file:
 
-At the end you get a list of files that could not be copied, with the reason. The most common one: with iCloud Photos on, some originals are only in iCloud and cannot be read over the cable.
+| What happened | What to do |
+|---|---|
+| The cable came loose, or the phone locked itself | Connect or unlock the phone; copying goes on by itself |
+| The disk with the copies was unplugged | Plug it in again |
+| The program was closed, or the power went off | Connect the phone and click **Finish** in the sidebar; on **Windows** open the photo window and click **Finish it** |
 
-On an iPhone, **Keep Originals** in **Settings → Apps → Photos** stops it from converting photos for computers. Copying is then faster too.
+**Nothing on the phone is deleted or changed.** This version only copies.
+
+> Tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone. Before you delete photos from the phone yourself, look at the report and open a few copies.
+
+With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first. On an iPhone, **Keep Originals** in **Settings → Apps → Photos** stops it from converting photos for computers. Copying is then faster too.
+
+### The phone in a panel
+
+Click the phone in the sidebar, and it opens in the panel like a disk, with its folders. **All photos and videos** (**Windows:** **All photos and films**) puts everything in one list with filters. On **macOS** and **Ubuntu** a green check mark there means that the file already has a copy on the computer.
+
+`Space` shows a file and `F5` copies it to the other panel, with the same verification. Commands that would change something on the phone are switched off.
 
 ### Memory card, USB disk, camera folder
 
-On **Windows** the same window copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **Ubuntu** it offers memory cards that hold a camera folder (`DCIM`). On **macOS** open the card in a panel and copy the files with `F5`.
+On **Windows** the photo window also copies from a card, a disk or any folder. On **Ubuntu** it offers memory cards that hold a camera folder (`DCIM`). On **macOS** open the card in a panel and copy the files with `F5`.
 
 ## 11. Files that are only in the cloud
 
@@ -401,7 +422,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. On **Ubuntu** a bar appears as on the Mac, and the new version is installed without a password. Folders and settings stay. Details: [macOS](installation.md#update), [Windows](installation.md#update-1), [Ubuntu](installation.md#update-2)
 
-> After every update macOS asks for access to your folders again, because the app has no paid Apple signature.
+> From version 3.2.3 on, an update keeps the access to your folders on macOS. After an update from an older version macOS asks about them once more.
 
 ## 25. What is different on Ubuntu
 
