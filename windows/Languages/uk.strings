@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Через кабель телефон не має кошика. Видалене не повернеться.";
 "All photos and videos" = "Усі фото й відео";
 "Copy photos and videos…" = "Копіювати фото й відео…";
+"Discard Changes" = "Відкинути зміни";
+"Discard Changes?" = "Відкинути зміни?";
 "In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
+"Later" = "Пізніше";
 "Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефона нічого не зникне.";
 "Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The subtitles inside this video are pictures, which cannot be shown." = "Субтитри в цьому фільмі є зображеннями, які неможливо показати.";
+"This cannot be undone." = "Це не можна скасувати.";
 "This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
 "Files on the phone are being changed. The list comes back afterwards." = "Файли на телефоні змінюються. Після цього список повернеться.";
 "Files over {0} can only be viewed." = "Файли понад {0} можна лише переглядати.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
 "You stopped it. Nothing goes on by itself." = "Ви зупинили це. Само нічого не продовжиться.";
 "You will see what was copied and verified." = "Ви побачите, що скопійовано й перевірено.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Ваші зміни у файлі «{0}» буде видалено з цього комп’ютера. Файл на сервері залишиться таким, як є.";
 "Your version stayed on the computer: {0}" = "Ваша версія залишилася на комп’ютері: {0}";
 "Zoom" = "Масштабувати";
 "{0} - files" = "{0} - файли";

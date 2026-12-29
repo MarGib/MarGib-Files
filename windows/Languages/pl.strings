@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Telefon nie ma kosza przez kabel. Tego, co usuniesz, nie da się odzyskać.";
 "All photos and videos" = "Wszystkie zdjęcia i filmy";
 "Copy photos and videos…" = "Kopiuj zdjęcia i filmy…";
+"Discard Changes" = "Odrzuć zmiany";
+"Discard Changes?" = "Odrzucić zmiany?";
 "In what was checked there are no differences." = "W tym, co sprawdzono, nie ma różnic.";
+"Later" = "Później";
 "Links that were skipped: {0}" = "Pominięte dowiązania: {0}";
 "Nothing disappears from the phone without your separate consent." = "Z telefonu nic nie zniknie bez Twojej osobnej zgody.";
 "Open folders that differ inside with a double click." = "Foldery, które różnią się w środku, otwórz podwójnym kliknięciem.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "Obrazu tego filmu nie da się obrócić.";
 "The program finds photos and videos" = "Program znajdzie zdjęcia i filmy";
 "The subtitles inside this video are pictures, which cannot be shown." = "Napisy w tym filmie są obrazkami, których nie można pokazać.";
+"This cannot be undone." = "Tego nie da się cofnąć.";
 "This version only copies from phones and changes nothing on them." = "Ta wersja tylko kopiuje z telefonów i niczego w nich nie zmienia.";
 "Files on the phone are being changed. The list comes back afterwards." = "Trwa zmienianie plików na telefonie. Lista wróci, gdy się skończy.";
 "Files over {0} can only be viewed." = "Pliki powyżej {0} można tylko przeglądać.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Masz wersję {0}. Foldery, karty, motyw i ustawienia zostaną.";
 "You stopped it. Nothing goes on by itself." = "Usuwanie zatrzymane przez Ciebie. Samo nie ruszy dalej.";
 "You will see what was copied and verified." = "Zobaczysz, co zostało skopiowane i sprawdzone.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Twoje zmiany w pliku „{0}” zostaną usunięte z tego komputera. Plik na serwerze zostaje taki, jaki jest.";
 "Your version stayed on the computer: {0}" = "Twoja wersja została na komputerze: {0}";
 "Zoom" = "Powiększ";
 "{0} - files" = "{0} - pliki";

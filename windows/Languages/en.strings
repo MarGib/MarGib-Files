@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "A phone has no Recycle Bin over a cable. What is deleted does not come back.";
 "All photos and videos" = "All photos and videos";
 "Copy photos and videos…" = "Copy photos and videos…";
+"Discard Changes" = "Discard Changes";
+"Discard Changes?" = "Discard Changes?";
 "In what was checked there are no differences." = "In what was checked there are no differences.";
+"Later" = "Later";
 "Links that were skipped: {0}" = "Links that were skipped: {0}";
 "Nothing disappears from the phone without your separate consent." = "Nothing disappears from the phone without your separate consent.";
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "The picture of this video cannot be rotated.";
 "The program finds photos and videos" = "The program finds photos and videos";
 "The subtitles inside this video are pictures, which cannot be shown." = "The subtitles inside this video are pictures, which cannot be shown.";
+"This cannot be undone." = "This cannot be undone.";
 "This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "Files on the phone are being changed. The list comes back afterwards." = "Files on the phone are being changed. The list comes back afterwards.";
 "Files over {0} can only be viewed." = "Files over {0} can only be viewed.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
 "You stopped it. Nothing goes on by itself." = "You stopped it. Nothing goes on by itself.";
 "You will see what was copied and verified." = "You will see what was copied and verified.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is.";
 "Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";
 "Zoom" = "Zoom";
 "{0} - files" = "{0} - files";

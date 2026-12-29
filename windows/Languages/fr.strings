@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Par le câble, un téléphone n’a pas de corbeille. Ce qui est supprimé ne revient pas.";
 "All photos and videos" = "Toutes les photos et vidéos";
 "Copy photos and videos…" = "Copier les photos et vidéos…";
+"Discard Changes" = "Abandonner les modifications";
+"Discard Changes?" = "Abandonner les modifications ?";
 "In what was checked there are no differences." = "Aucune différence dans ce qui a été vérifié.";
+"Later" = "Plus tard";
 "Links that were skipped: {0}" = "Liens ignorés : {0}";
 "Nothing disappears from the phone without your separate consent." = "Rien ne disparaît du téléphone sans votre accord séparé.";
 "Open folders that differ inside with a double click." = "Ouvrez d’un double-clic les dossiers qui diffèrent à l’intérieur.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "L’image de ce film ne peut pas être pivotée.";
 "The program finds photos and videos" = "Le programme trouve les photos et les vidéos";
 "The subtitles inside this video are pictures, which cannot be shown." = "Les sous-titres de ce film sont des images, qui ne peuvent pas être affichées.";
+"This cannot be undone." = "Cette action est irréversible.";
 "This version only copies from phones and changes nothing on them." = "Cette version copie seulement depuis les téléphones et n’y change rien.";
 "Files on the phone are being changed. The list comes back afterwards." = "Des fichiers sont en cours de modification sur le téléphone. La liste reviendra ensuite.";
 "Files over {0} can only be viewed." = "Les fichiers de plus de {0} peuvent seulement être consultés.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Vous avez la version {0}. Dossiers, onglets, thème et réglages sont conservés.";
 "You stopped it. Nothing goes on by itself." = "Vous avez arrêté. Rien ne reprend tout seul.";
 "You will see what was copied and verified." = "Vous verrez ce qui a été copié et vérifié.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vos modifications dans « {0} » seront supprimées de cet ordinateur. Le fichier sur le serveur reste tel quel.";
 "Your version stayed on the computer: {0}" = "Votre version est restée sur l’ordinateur : {0}";
 "Zoom" = "Réduire/agrandir";
 "{0} - files" = "{0} - fichiers";

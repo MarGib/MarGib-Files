@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Pelo cabo, um telefone não tem Lixeira. O que é excluído não volta.";
 "All photos and videos" = "Todas as fotos e vídeos";
 "Copy photos and videos…" = "Copiar fotos e vídeos…";
+"Discard Changes" = "Descartar alterações";
+"Discard Changes?" = "Descartar as alterações?";
 "In what was checked there are no differences." = "No que foi verificado não há diferenças.";
+"Later" = "Mais tarde";
 "Links that were skipped: {0}" = "Links ignorados: {0}";
 "Nothing disappears from the phone without your separate consent." = "Nada desaparece do telefone sem o seu consentimento separado.";
 "Open folders that differ inside with a double click." = "Abra com um clique duplo as pastas que diferem por dentro.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "A imagem deste filme não pode ser girada.";
 "The program finds photos and videos" = "O programa encontra fotos e vídeos";
 "The subtitles inside this video are pictures, which cannot be shown." = "As legendas deste filme são imagens, que não podem ser mostradas.";
+"This cannot be undone." = "Isso não pode ser desfeito.";
 "This version only copies from phones and changes nothing on them." = "Esta versão só copia dos telefones e não altera nada neles.";
 "Files on the phone are being changed. The list comes back afterwards." = "Os arquivos no telefone estão sendo alterados. A lista volta depois.";
 "Files over {0} can only be viewed." = "Arquivos com mais de {0} só podem ser visualizados.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Você tem a versão {0}. Pastas, abas, tema e ajustes permanecem.";
 "You stopped it. Nothing goes on by itself." = "Você parou. Nada continua sozinho.";
 "You will see what was copied and verified." = "Você verá o que foi copiado e verificado.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Suas alterações em “{0}” serão apagadas deste computador. O arquivo no servidor fica como está.";
 "Your version stayed on the computer: {0}" = "A sua versão ficou no computador: {0}";
 "Zoom" = "Zoom";
 "{0} - files" = "{0} - arquivos";

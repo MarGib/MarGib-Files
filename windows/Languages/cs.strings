@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Přes kabel telefon nemá koš. Co odstraníte, se nevrátí.";
 "All photos and videos" = "Všechny fotky a videa";
 "Copy photos and videos…" = "Kopírovat fotky a videa…";
+"Discard Changes" = "Zahodit změny";
+"Discard Changes?" = "Zahodit změny?";
 "In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou žádné rozdíly.";
+"Later" = "Později";
 "Links that were skipped: {0}" = "Vynechané odkazy: {0}";
 "Nothing disappears from the phone without your separate consent." = "Bez vašeho zvláštního souhlasu z telefonu nic nezmizí.";
 "Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
 "The program finds photos and videos" = "Program najde fotky a videa";
 "The subtitles inside this video are pictures, which cannot be shown." = "Titulky v tomto filmu jsou obrázky, které nelze zobrazit.";
+"This cannot be undone." = "Tohle nejde vrátit zpět.";
 "This version only copies from phones and changes nothing on them." = "Tato verze z telefonů pouze kopíruje a nic v nich nemění.";
 "Files on the phone are being changed. The list comes back afterwards." = "Soubory v telefonu se právě mění. Seznam se poté vrátí.";
 "Files over {0} can only be viewed." = "Soubory nad {0} lze jen prohlížet.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
 "You stopped it. Nothing goes on by itself." = "Zastavili jste to. Samo nic nepokračuje.";
 "You will see what was copied and verified." = "Uvidíte, co se zkopírovalo a ověřilo.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Vaše změny v souboru „{0}“ se z tohoto počítače smažou. Soubor na serveru zůstane, jak je.";
 "Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";
 "Zoom" = "Změnit velikost";
 "{0} - files" = "{0} - soubory";

@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via een kabel heeft een telefoon geen prullenbak. Wat verwijderd is, komt niet terug.";
 "All photos and videos" = "Alle foto’s en video’s";
 "Copy photos and videos…" = "Kopieer foto’s en video’s…";
+"Discard Changes" = "Wijzigingen weggooien";
+"Discard Changes?" = "Wijzigingen weggooien?";
 "In what was checked there are no differences." = "In wat is gecontroleerd zijn er geen verschillen.";
+"Later" = "Later";
 "Links that were skipped: {0}" = "Overgeslagen koppelingen: {0}";
 "Nothing disappears from the phone without your separate consent." = "Er verdwijnt niets van de telefoon zonder jouw aparte toestemming.";
 "Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The program finds photos and videos" = "Het programma vindt foto’s en video’s";
 "The subtitles inside this video are pictures, which cannot be shown." = "De ondertitels in deze film zijn afbeeldingen, die niet getoond kunnen worden.";
+"This cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
 "This version only copies from phones and changes nothing on them." = "Deze versie kopieert alleen van telefoons en verandert daar niets.";
 "Files on the phone are being changed. The list comes back afterwards." = "Bestanden op de telefoon worden gewijzigd. Daarna komt de lijst terug.";
 "Files over {0} can only be viewed." = "Bestanden boven {0} kunnen alleen worden bekeken.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
 "You stopped it. Nothing goes on by itself." = "Je hebt het gestopt. Niets gaat vanzelf verder.";
 "You will see what was copied and verified." = "Je ziet wat er is gekopieerd en gecontroleerd.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Je wijzigingen in ‘{0}’ worden van deze computer verwijderd. Het bestand op de server blijft zoals het is.";
 "Your version stayed on the computer: {0}" = "Jouw versie is op de computer gebleven: {0}";
 "Zoom" = "Vergroot/verklein";
 "{0} - files" = "{0} - bestanden";
