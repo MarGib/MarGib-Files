@@ -30,6 +30,7 @@ The three versions now have the same functions and the same look: each function 
 - Unpacked, split and joined files appear in the other panel. Several files of a ZIP can be taken out together.
 - On a disk without a Trash the app asks before it deletes for good.
 - Saved servers are a list with their addresses, and a double click connects.
+- Folders in the sidebar are named in the language of the app.
 
 ### Windows
 
