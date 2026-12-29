@@ -4,6 +4,7 @@
 #import "MGHistory.h"
 #import "MGLocalization.h"
 #import <copyfile.h>
+#import <os/lock.h>
 #import <sys/clonefile.h>
 #import <fcntl.h>
 #import <sys/mount.h>
@@ -36,6 +37,26 @@
     [_gate lock];
     if (!self.finished) { self.state = MGJobCancelled; [_gate broadcast]; }
     [_gate unlock];
+}
+
+static double limit;           // bytes a second for all copying together, 0 for none
+static CFAbsoluteTime next;    // when more bytes may follow
+static os_unfair_lock gate = OS_UNFAIR_LOCK_INIT;
++ (void)limitSpeed:(double)megabytes { os_unfair_lock_lock(&gate); limit = MAX(0, megabytes) * 1048576; next = 0; os_unfair_lock_unlock(&gate); }
++ (double)speedLimit { os_unfair_lock_lock(&gate); double now = limit; os_unfair_lock_unlock(&gate); return now; }
+
+- (void)pace:(int64_t)bytes {
+    os_unfair_lock_lock(&gate);
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent(), until = 0;
+    if (limit > 0 && bytes > 0) until = next = MAX(next, now) + bytes / limit;
+    os_unfair_lock_unlock(&gate);
+    // In short pieces, so that Cancel, Pause and another limit work at once.
+    while (until > (now = CFAbsoluteTimeGetCurrent()) && self.state != MGJobCancelled) {
+        usleep((useconds_t)(MIN(0.05, until - now) * 1e6));
+        os_unfair_lock_lock(&gate);
+        if (!limit || next < until - 1e-6) until = 0;
+        os_unfair_lock_unlock(&gate);
+    }
 }
 
 - (BOOL)proceed {
@@ -80,7 +101,6 @@
     MGJob *job;
     BOOL move;
     MGConflict conflict;
-    uint32_t bufferSize;
     int64_t total, done, currentBase;
     NSUInteger files, totalFiles;
     CFAbsoluteTime lastUpdate;
@@ -100,6 +120,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     if (what == COPYFILE_COPY_DATA && stage == COPYFILE_PROGRESS) {
         off_t copied = 0;
         copyfile_state_get(state, COPYFILE_STATE_COPIED, &copied);
+        [w->job pace:w->currentBase + copied - w->done];
         w->done = w->currentBase + copied;
         [w update:NO];
     }
@@ -134,6 +155,8 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     copyfile_state_t state = copyfile_state_alloc();
     copyfile_state_set(state, COPYFILE_STATE_STATUS_CB, CopyProgress);
     copyfile_state_set(state, COPYFILE_STATE_STATUS_CTX, (__bridge void *)self);
+    // In small steps a limit is kept evenly; without one, large steps are fastest.
+    uint32_t bufferSize = MGJob.speedLimit > 0 ? 64 << 10 : 1 << 20;
     copyfile_state_set(state, COPYFILE_STATE_BSIZE, &bufferSize);
     // COPYFILE_CLONE shares the blocks on APFS (instant, takes no space) and falls back to a normal copy elsewhere.
     int failed = copyfile(from, temp.fileSystemRepresentation, state, COPYFILE_ALL | COPYFILE_CLONE | COPYFILE_NOFOLLOW);
@@ -381,6 +404,30 @@ static void EndTurn(MGJob *job) {
     return names;
 }
 
+/// Two folders become one, so what matters is the files inside them. Only names that both have are looked at.
+static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMutableArray<NSArray<NSString *> *> *found) {
+    struct stat from, to;
+    if (found.count >= most || lstat(path.fileSystemRepresentation, &from) || lstat(target.fileSystemRepresentation, &to)) return;
+    if (from.st_dev == to.st_dev && from.st_ino == to.st_ino) return;
+    if (!S_ISDIR(from.st_mode) || !S_ISDIR(to.st_mode)) { [found addObject:@[path, target]]; return; }
+    @autoreleasepool {
+        for (NSString *name in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:path error:nil] sortedArrayUsingSelector:@selector(localizedStandardCompare:)])
+            FindClashes([path stringByAppendingPathComponent:name], [target stringByAppendingPathComponent:name], most, found);
+    }
+}
+
++ (NSArray<NSArray<NSString *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most {
+    NSMutableArray<NSArray<NSString *> *> *found = [NSMutableArray array];
+    for (NSString *path in paths) {
+        NSString *target = [folder stringByAppendingPathComponent:path.lastPathComponent];
+        NSUInteger before = found.count;
+        FindClashes(path, target, most, found);
+        // A folder that only gets new files still says that it is there.
+        if (found.count == before && before < most && [MGFileOps exists:target] && ![MGFileOps isSameFile:path as:target]) [found addObject:@[path, target]];
+    }
+    return found;
+}
+
 + (int64_t)sizeOf:(NSString *)path files:(NSUInteger *)files job:(MGJob *)job {
     struct stat st;
     if (lstat(path.fileSystemRepresentation, &st)) return 0;
@@ -389,7 +436,7 @@ static void EndTurn(MGJob *job) {
 }
 
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
-           conflict:(MGConflict)conflict bufferKB:(NSInteger)bufferKB completion:(void (^)(MGJob *))completion {
+           conflict:(MGConflict)conflict completion:(void (^)(MGJob *))completion {
     MGJob *job = [MGJob new];
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"),
                  paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count], folder.lastPathComponent];
@@ -400,7 +447,6 @@ static void EndTurn(MGJob *job) {
         w->job = job;
         w->move = move;
         w->conflict = conflict;
-        w->bufferSize = (uint32_t)MAX(64, bufferKB) * 1024;
 
         struct stat dst, src;
         BOOL haveDst = !stat(folder.fileSystemRepresentation, &dst);
@@ -485,7 +531,6 @@ static void EndTurn(MGJob *job) {
         w->job = job;
         w->move = YES;
         w->conflict = MGConflictKeepBoth;
-        w->bufferSize = 1 << 20;
         MGAction *done = [MGAction title:action.title], *failed = [MGAction title:action.title];
         NSUInteger count = action.steps.count, tried = 0;
         for (MGStep *s in undo ? action.steps.reverseObjectEnumerator : action.steps.objectEnumerator) {

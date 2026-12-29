@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Nejprve vyberte soubor nebo složku.";
 "Select one file." = "Vyberte jeden soubor.";
 "Reading the folder…" = "Načítání složky…";
-"“%@” already contains:" = "„%@“ už obsahuje:";
 "Keep both" = "Ponechat oba";
 "Replace" = "Nahradit";
 "Skip these" = "Přeskočit tyto";
@@ -180,13 +179,11 @@
 "Download: %@" = "Stahování: %@";
 "Upload: %@" = "Odesílání: %@";
 "Replace files on the server?" = "Nahradit soubory na serveru?";
-"Open the folder of the file first." = "Nejprve otevřete složku souboru.";
 "Copied: %@" = "Zkopírováno: %@";
 "Cut. Paste moves the files." = "Vyjmuto. Vložením se soubory přesunou.";
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
 "Path copied." = "Cesta zkopírována.";
 "New file" = "Nový soubor";
-"new.txt" = "nový.txt";
 "New folder" = "Nová složka";
 "Deleted: %@" = "Smazáno: %@";
 "Moved to Trash: %@" = "Přesunuto do koše: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Klávesy";
 "Keyboard shortcuts" = "Klávesové zkratky";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Na MacBooku držte pro F1–F12 klávesu fn, pokud není v Nastavení systému › Klávesnice zvoleno jinak.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "V panelech fungují i zkratky s Ctrl z verze pro Windows (Ctrl+H, Q, F, R, D, T, W).";
 "Dragging copies; hold Shift or ⌘ to move." = "Přetažením se kopíruje; pro přesun držte Shift nebo ⌘.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "Potom";
 "Two files would be named %@." = "Dva soubory by se jmenovaly %@.";
 "%lu of %lu names change" = "Změní se názvy: %lu z %lu";
+"Extensions stay as they are." = "Přípony zůstávají beze změny.";
 "Find:" = "Najít:";
 "Replace with:" = "Nahradit za:";
 "Prefix:" = "Předpona:";
 "Rename|many" = "Přejmenovat";
 "Renamed: %lu" = "Přejmenováno: %lu";
 "Synchronization needs a local folder in both panels." = "Synchronizace vyžaduje v obou panelech místní složku.";
+"differs inside: %lu" = "rozdíly uvnitř: %lu";
+"could not be checked" = "nepodařilo se zkontrolovat";
+"a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
+"Links to folders that were skipped: %lu" = "Přeskočené odkazy na složky: %lu";
+"In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou rozdíly.";
+"Folders that differ inside open with a double click." = "Složky, které se uvnitř liší, otevřete dvojitým kliknutím.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Obsah společných složek (%lu) nebyl porovnán. Udělá to synchronizace.";
+"Comparing folders…" = "Porovnávání složek…";
+"Folders checked: %@" = "Zkontrolované složky: %@";
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
 "→ to right" = "→ doprava";
 "← to left" = "← doleva";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Položky: %lu. Cíl: %@";
 "Unpack selected" = "Rozbalit vybrané";
 "Unpack all" = "Rozbalit vše";
-"Protocol" = "Protokol";
-"Server" = "Server";
-"User" = "Uživatel";
 "any name" = "libovolný název";
 "Name:" = "Název:";
 "Protocol:" = "Protokol:";
@@ -300,7 +303,6 @@
 "User:" = "Uživatel:";
 "Password:" = "Heslo:";
 "Folder:" = "Složka:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dvojitým kliknutím na uložený server se vyplní formulář. SFTP se otevře v Terminálu. Prosté FTP posílá hesla nešifrovaně.";
 "Remember in the Keychain" = "Zapamatovat v Klíčence";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS uchovává heslo zašifrované. Po aktualizaci MarGib Files se může zeptat na povolení.";
 "FTP, FTPS and SFTP sites" = "Servery FTP, FTPS a SFTP";
@@ -320,7 +322,6 @@
 "Language:" = "Jazyk:";
 "Text size:" = "Velikost textu:";
 "Sort new folders by:" = "Řadit nové složky podle:";
-"Copy buffer:" = "Vyrovnávací paměť:";
 "Tooltip delay:" = "Prodleva popisků:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Chybí: %@. Nic nebylo spojeno.";
 "Created" = "Vytvořeno";
 "Permissions" = "Oprávnění";
-"IMAGE" = "OBRÁZEK";
 "Dimensions" = "Rozměry";
 "Color profile" = "Barevný profil";
 "Date taken" = "Datum pořízení";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Hotovo (%@)";
 
 /* Themes */
-"System|theme" = "Systém";
+"Like the system" = "Jako systém";
 "Light|theme" = "Světlý";
 "Dark|theme" = "Tmavý";
 "Dark Ocean" = "Dark Ocean";
@@ -537,12 +537,9 @@
 "Nothing found" = "Nic nenalezeno";
 "No saved sites yet" = "Zatím žádné uložené servery";
 "will be merged" = "budou sloučeny";
-"arriving|newer" = "příchozí";
-"existing|newer" = "stávající";
-"same date" = "stejné datum";
+"newer" = "novější";
 "Arriving" = "Příchozí";
 "Already there" = "Již na místě";
-"Newer" = "Novější";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Nahrazené soubory jdou do koše a ⌘Z je vrátí.";
 "Nothing matches the filter" = "Filtru nic neodpovídá";
 "This folder is empty" = "Tato složka je prázdná";
@@ -582,7 +579,7 @@
 "Phone" = "Telefon";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
-"Copy photos and films…" = "Kopírovat fotky a videa…";
+"Copy photos and videos…" = "Kopírovat fotky a videa…";
 "Connected: %@" = "Připojeno: %@";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
 "Black or white" = "Černé nebo bílé";
@@ -610,7 +607,7 @@
 "Choose…" = "Vybrat…";
 "Where to" = "Kam";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "V tomto telefonu jsou zapnuté Fotky na iCloudu. Originály, které jsou jen na iCloudu, nelze přes kabel zkopírovat.";
-"Photos and films: %@ · %@" = "Fotky a videa: %@ · %@";
+"Photos and videos: %@ · %@" = "Fotky a videa: %@ · %@";
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "Waiting for a phone" = "Čeká se na telefon";
 "Not copied: %@" = "Nezkopírováno: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "Přesunout do Aplikací";
 "Another MarGib Files is still open. Quit it and try again." = "Je otevřený ještě jeden MarGib Files. Ukončete ho a zkuste to znovu.";
 "MarGib Files could not be moved." = "MarGib Files se nepodařilo přesunout.";
-"This film contains %@, which macOS cannot play." = "Tento film obsahuje %@, což macOS neumí přehrát.";
-"This film is damaged or not complete." = "Tento film je poškozený nebo neúplný.";
-"Finding every picture of the film…" = "Hledání všech snímků filmu…";
+"This video contains %@, which macOS cannot play." = "Tento film obsahuje %@, což macOS neumí přehrát.";
+"This video is damaged or not complete." = "Tento film je poškozený nebo neúplný.";
+"Finding every picture of the video…" = "Hledání všech snímků filmu…";
 "MarGib Files Help" = "Nápověda MarGib Files";
 "Author and License" = "Autor a licence";
 "GPL-3.0 License" = "Licence GPL-3.0";
@@ -753,7 +750,7 @@
 "Older than a year" = "Starší než rok";
 "Pause" = "Pozastavit";
 "Photos and videos" = "Fotky a videa";
-"Photos and videos apart" = "Fotky a videa zvlášť";
+"Photos and videos separately" = "Fotky a videa zvlášť";
 "Photos only" = "Jen fotky";
 "Photos:" = "Fotky:";
 "Photos|folder" = "Fotky";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "Co udělat se soubory v telefonu";
 "You have one copy now." = "Teď máte jednu kopii.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Tato verze z telefonu nic nemaže. Soubory můžete smazat přímo v telefonu.";
+
+/* The same on every system */
+"Changes of the file" = "Změny v souboru";
+"Choose a folder…" = "Vybrat složku…";
+"Copying speed limit:" = "Omezení rychlosti kopírování:";
+"Date, oldest first" = "Datum, nejstarší nejdřív";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dvojklik na uložený server se k němu připojí. SFTP se otevře v Terminálu. Prosté FTP posílá hesla nešifrovaně.";
+"Hidden files that differ and were skipped: %lu" = "Přeskočené skryté soubory, které se liší: %lu";
+"Lines that differ: %lu" = "Odlišné řádky: %lu";
+"Next difference" = "Další rozdíl";
+"No limit" = "Bez omezení";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Jeden z disků nemá Koš. Nahrazené soubory se smažou natrvalo.";
+"Paste a checksum to compare:" = "Vložte součet k porovnání:";
+"Previous difference" = "Předchozí rozdíl";
+"Show equal lines: %lu" = "Zobrazit stejné řádky: %lu";
+"Sort by: %@" = "Seřadit podle: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "V panelech fungují i zkratky s Ctrl z verze pro Windows.";
+"The checksums differ." = "Kontrolní součty se liší.";
+"The checksums match." = "Kontrolní součty souhlasí.";
+"The files are long, so only their beginning is compared." = "Soubory jsou dlouhé, proto se porovnává jen jejich začátek.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "Text je stejný. Liší se jen kódování nebo konce řádků.";
+"This disk has no Trash." = "Tento disk nemá Koš.";
+"Will be freed: %@" = "Uvolní se: %@";
+"added|line" = "přidaný";
+"changed|file" = "změněný";
+"further on: line %lu" = "dále: řádek %lu";
+"missing|file" = "chybí";
+"removed|line" = "odebraný";
+"Desktop|folder" = "Plocha";
+"Downloads|folder" = "Stahování";
+"Documents|folder" = "Dokumenty";
+"Pictures|folder" = "Obrázky";
+"Music|folder" = "Hudba";
+"Movies|folder" = "Filmy";
+"Applications|folder" = "Aplikace";
+"same date" = "stejné datum";
+"Files that already exist: %@" = "Soubory, které už existují: %@";
+"same date, other size" = "stejné datum, jiná velikost";

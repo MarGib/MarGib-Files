@@ -101,6 +101,8 @@ NSString *MGDisplayName(NSString *path);
 - (void)markCursor;
 - (void)computeSizes;
 - (void)focusList;
+/// Moves the cursor to the next file that fits, starting at `path`, and returns it; nil when there is none.
+- (MGItem *)step:(NSInteger)by from:(NSString *)path to:(BOOL (^)(MGItem *item))fits;
 - (void)focusFilter;
 - (void)editPath;
 @end

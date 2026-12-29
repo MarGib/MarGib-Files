@@ -39,7 +39,8 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// Symbols by index of the title, for the disk, the home folder and so on.
 @property (nonatomic, copy) NSDictionary<NSNumber *, NSString *> *symbols;
 @property (copy) void (^clicked)(NSUInteger index);
-@property (copy) void (^doubleClicked)(void);
+/// A click beside the names of the folders.
+@property (copy) MGBlock emptyClicked;
 /// Shows both new values.
 - (void)update;
 @end
@@ -47,6 +48,9 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// A path in a dialog. Leaves out whole folders at the beginning instead of cutting letters; the tooltip has all of it.
 @interface MGPathLabel : NSTextField
 + (instancetype)path:(NSString *)path prefix:(NSString *)prefix;
+/// Only as wide as its path, so that something else can stand right after it.
++ (instancetype)tight:(NSString *)path;
+@property (nonatomic, copy) NSString *path;
 @end
 
 /// A symbol on a coloured tile, the sign of a dialog.

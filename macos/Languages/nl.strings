@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Selecteer eerst een bestand of map.";
 "Select one file." = "Selecteer één bestand.";
 "Reading the folder…" = "Map wordt gelezen…";
-"“%@” already contains:" = "“%@” bevat al:";
 "Keep both" = "Bewaar beide";
 "Replace" = "Vervang";
 "Skip these" = "Sla deze over";
@@ -180,13 +179,11 @@
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Bestanden op de server vervangen?";
-"Open the folder of the file first." = "Open eerst de map van het bestand.";
 "Copied: %@" = "Gekopieerd: %@";
 "Cut. Paste moves the files." = "Geknipt. Plakken verplaatst de bestanden.";
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
 "Path copied." = "Pad gekopieerd.";
 "New file" = "Nieuw bestand";
-"new.txt" = "nieuw.txt";
 "New folder" = "Nieuwe map";
 "Deleted: %@" = "Verwijderd: %@";
 "Moved to Trash: %@" = "Naar prullenmand: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Toetsen";
 "Keyboard shortcuts" = "Toetscombinaties";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Houd op een MacBook fn ingedrukt voor F1–F12, tenzij Systeeminstellingen › Toetsenbord anders is ingesteld.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "De Ctrl-combinaties van de Windows-versie (Ctrl+H, Q, F, R, D, T, W) werken ook in de panelen.";
 "Dragging copies; hold Shift or ⌘ to move." = "Slepen kopieert; houd Shift of ⌘ ingedrukt om te verplaatsen.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "Straks";
 "Two files would be named %@." = "Twee bestanden zouden %@ heten.";
 "%lu of %lu names change" = "Namen die veranderen: %lu van %lu";
+"Extensions stay as they are." = "Extensies blijven ongewijzigd.";
 "Find:" = "Zoek:";
 "Replace with:" = "Vervang door:";
 "Prefix:" = "Voorvoegsel:";
 "Rename|many" = "Hernoem";
 "Renamed: %lu" = "Hernoemd: %lu";
 "Synchronization needs a local folder in both panels." = "Voor synchroniseren is in beide panelen een lokale map nodig.";
+"differs inside: %lu" = "verschillen erin: %lu";
+"could not be checked" = "kon niet worden gecontroleerd";
+"a file on one side, a folder on the other" = "een bestand aan de ene kant, een map aan de andere";
+"Links to folders that were skipped: %lu" = "Overgeslagen koppelingen naar mappen: %lu";
+"In what was checked there are no differences." = "In wat is gecontroleerd, zijn er geen verschillen.";
+"Folders that differ inside open with a double click." = "Mappen met verschillen erin open je met een dubbelklik.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "De inhoud van de gedeelde mappen (%lu) is niet vergeleken. Dat doet synchroniseren.";
+"Comparing folders…" = "Mappen vergelijken…";
+"Folders checked: %@" = "Gecontroleerde mappen: %@";
 "Both folders hold the same files." = "Beide mappen bevatten dezelfde bestanden.";
 "→ to right" = "→ naar rechts";
 "← to left" = "← naar links";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Onderdelen: %lu. Doel: %@";
 "Unpack selected" = "Pak selectie uit";
 "Unpack all" = "Pak alles uit";
-"Protocol" = "Protocol";
-"Server" = "Server";
-"User" = "Gebruiker";
 "any name" = "willekeurige naam";
 "Name:" = "Naam:";
 "Protocol:" = "Protocol:";
@@ -300,7 +303,6 @@
 "User:" = "Gebruiker:";
 "Password:" = "Wachtwoord:";
 "Folder:" = "Map:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dubbelklik op een bewaarde server om het formulier in te vullen. SFTP opent in Terminal. Gewoon FTP verstuurt wachtwoorden onversleuteld.";
 "Remember in the Keychain" = "Bewaar in de sleutelhanger";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS bewaart het wachtwoord versleuteld. Na een update van MarGib Files kan het om toestemming vragen.";
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- en SFTP-servers";
@@ -320,7 +322,6 @@
 "Language:" = "Taal:";
 "Text size:" = "Tekstgrootte:";
 "Sort new folders by:" = "Sorteer nieuwe mappen op:";
-"Copy buffer:" = "Kopieerbuffer:";
 "Tooltip delay:" = "Vertraging van tips:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Ontbreekt: %@. Er is niets samengevoegd.";
 "Created" = "Aangemaakt";
 "Permissions" = "Bevoegdheden";
-"IMAGE" = "AFBEELDING";
 "Dimensions" = "Afmetingen";
 "Color profile" = "Kleurprofiel";
 "Date taken" = "Opnamedatum";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Klaar (%@)";
 
 /* Themes */
-"System|theme" = "Systeem";
+"Like the system" = "Zoals het systeem";
 "Light|theme" = "Licht";
 "Dark|theme" = "Donker";
 "Dark Ocean" = "Dark Ocean";
@@ -537,12 +537,9 @@
 "Nothing found" = "Niets gevonden";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "will be merged" = "worden samengevoegd";
-"arriving|newer" = "inkomend";
-"existing|newer" = "bestaand";
-"same date" = "zelfde datum";
+"newer" = "nieuwer";
 "Arriving" = "Inkomend";
 "Already there" = "Al aanwezig";
-"Newer" = "Nieuwer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Vervangen bestanden gaan naar de prullenmand en ⌘Z haalt ze terug.";
 "Nothing matches the filter" = "Niets voldoet aan het filter";
 "This folder is empty" = "Deze map is leeg";
@@ -582,7 +579,7 @@
 "Phone" = "Telefoon";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
-"Copy photos and films…" = "Kopieer foto’s en films…";
+"Copy photos and videos…" = "Kopieer foto’s en films…";
 "Connected: %@" = "Verbonden: %@";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Black or white" = "Zwart of wit";
@@ -610,7 +607,7 @@
 "Choose…" = "Kies…";
 "Where to" = "Waarheen";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "iCloud-foto’s staat aan op deze telefoon. Originelen die alleen in iCloud staan, kunnen niet via de kabel worden gekopieerd.";
-"Photos and films: %@ · %@" = "Foto’s en films: %@ · %@";
+"Photos and videos: %@ · %@" = "Foto’s en films: %@ · %@";
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "Waiting for a phone" = "Wachten op een telefoon";
 "Not copied: %@" = "Niet gekopieerd: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "Verplaats naar Programma’s";
 "Another MarGib Files is still open. Quit it and try again." = "Er is nog een MarGib Files open. Stop die en probeer het opnieuw.";
 "MarGib Files could not be moved." = "MarGib Files kon niet worden verplaatst.";
-"This film contains %@, which macOS cannot play." = "Deze film bevat %@ en dat kan macOS niet afspelen.";
-"This film is damaged or not complete." = "Deze film is beschadigd of niet volledig.";
-"Finding every picture of the film…" = "Alle beelden van de film worden gezocht…";
+"This video contains %@, which macOS cannot play." = "Deze film bevat %@ en dat kan macOS niet afspelen.";
+"This video is damaged or not complete." = "Deze film is beschadigd of niet volledig.";
+"Finding every picture of the video…" = "Alle beelden van de film worden gezocht…";
 "MarGib Files Help" = "MarGib Files Help";
 "Author and License" = "Auteur en licentie";
 "GPL-3.0 License" = "GPL-3.0-licentie";
@@ -753,7 +750,7 @@
 "Older than a year" = "Ouder dan een jaar";
 "Pause" = "Pauzeer";
 "Photos and videos" = "Foto's en video's";
-"Photos and videos apart" = "Foto's en video's apart";
+"Photos and videos separately" = "Foto's en video's apart";
 "Photos only" = "Alleen foto's";
 "Photos:" = "Foto's:";
 "Photos|folder" = "Foto's";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "Wat te doen met de bestanden op de telefoon";
 "You have one copy now." = "Je hebt nu één kopie.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Deze versie verwijdert niets van de telefoon. Je kunt ze op de telefoon zelf verwijderen.";
+
+/* The same on every system */
+"Changes of the file" = "Wijzigingen in het bestand";
+"Choose a folder…" = "Map kiezen…";
+"Copying speed limit:" = "Snelheidslimiet bij kopiëren:";
+"Date, oldest first" = "Datum, oudste eerst";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dubbelklik op een bewaarde server om te verbinden. SFTP opent in Terminal. Gewoon FTP verstuurt wachtwoorden onversleuteld.";
+"Hidden files that differ and were skipped: %lu" = "Overgeslagen verborgen bestanden die verschillen: %lu";
+"Lines that differ: %lu" = "Verschillende regels: %lu";
+"Next difference" = "Volgend verschil";
+"No limit" = "Geen limiet";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Een van de schijven heeft geen prullenmand. Vervangen bestanden worden voorgoed verwijderd.";
+"Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
+"Previous difference" = "Vorige verschil";
+"Show equal lines: %lu" = "Toon gelijke regels: %lu";
+"Sort by: %@" = "Sorteer op: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "De Ctrl-combinaties van de Windows-versie werken ook in de panelen.";
+"The checksums differ." = "De controlesommen verschillen.";
+"The checksums match." = "De controlesommen komen overeen.";
+"The files are long, so only their beginning is compared." = "De bestanden zijn lang, daarom wordt alleen het begin vergeleken.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "De tekst is gelijk. Alleen de codering of de regeleinden verschillen.";
+"This disk has no Trash." = "Deze schijf heeft geen prullenmand.";
+"Will be freed: %@" = "Komt vrij: %@";
+"added|line" = "toegevoegd";
+"changed|file" = "gewijzigd";
+"further on: line %lu" = "verder: regel %lu";
+"missing|file" = "ontbreekt";
+"removed|line" = "verwijderd";
+"Desktop|folder" = "Bureaublad";
+"Downloads|folder" = "Downloads";
+"Documents|folder" = "Documenten";
+"Pictures|folder" = "Afbeeldingen";
+"Music|folder" = "Muziek";
+"Movies|folder" = "Films";
+"Applications|folder" = "Apps";
+"same date" = "zelfde datum";
+"Files that already exist: %@" = "Bestanden die al bestaan: %@";
+"same date, other size" = "zelfde datum, andere grootte";

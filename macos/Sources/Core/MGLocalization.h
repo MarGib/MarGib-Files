@@ -4,6 +4,8 @@
 /// The text in the current language. The key is the English text, which also appears when a translation is missing.
 /// "View|menu": what follows the bar only tells translators apart two uses of one word.
 NSString *L(NSString *key);
+/// A number that was written with a point, the way the current language writes it: 540.7 KB is 540,7 KB in Polish.
+NSString *MGDecimal(NSString *number);
 
 @interface MGLanguage : NSObject
 /// Complete languages first, then the others in alphabetical order.

@@ -92,13 +92,14 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
     return [text writeToFile:manifest atomically:YES encoding:NSUTF8StringEncoding error:error] ? count : -1;
 }
 
-+ (BOOL)verifyManifest:(NSString *)manifest ok:(NSUInteger *)ok failed:(NSUInteger *)failed missing:(NSUInteger *)missing error:(NSError **)error {
++ (BOOL)verifyManifest:(NSString *)manifest ok:(NSUInteger *)ok failed:(NSArray<NSString *> **)failed missing:(NSArray<NSString *> **)missing error:(NSError **)error {
     NSData *data = [NSData dataWithContentsOfFile:manifest options:0 error:error];
     if (!data) return NO;
     NSString *text = [self textFromData:data encoding:NULL];
     NSString *folder = manifest.stringByDeletingLastPathComponent;
     NSCharacterSet *hex = [NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"].invertedSet;
-    NSUInteger good = 0, bad = 0, gone = 0;
+    NSUInteger good = 0;
+    NSMutableArray *bad = [NSMutableArray array], *gone = [NSMutableArray array];
     for (NSString *raw in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
         // Manifests written on Windows start with a byte order mark.
         NSString *line = [raw stringByReplacingOccurrencesOfString:@"\uFEFF" withString:@""];
@@ -106,12 +107,12 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
         NSString *name = [[line substringFromIndex:64] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
         if ([name hasPrefix:@"*"]) name = [name substringFromIndex:1];
         NSString *path = [folder stringByAppendingPathComponent:name];
-        if (![MGFileOps exists:path]) { gone++; continue; }
+        if (![MGFileOps exists:path]) { [gone addObject:name]; continue; }
         NSString *digest = [self sha256:path md5:NULL error:nil];
-        if ([digest caseInsensitiveCompare:[line substringToIndex:64]] == NSOrderedSame && digest) good++; else bad++;
+        if ([digest caseInsensitiveCompare:[line substringToIndex:64]] == NSOrderedSame && digest) good++; else [bad addObject:name];
     }
     *ok = good; *failed = bad; *missing = gone;
-    if (!(good + bad + gone)) FAIL(MGError(L(@"This is not a SHA-256 list.")), NO);
+    if (!(good + bad.count + gone.count)) FAIL(MGError(L(@"This is not a SHA-256 list.")), NO);
     return YES;
 }
 
@@ -407,7 +408,7 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     if (item->isParent || !pattern.length) return NO;
     unichar first = [pattern characterAtIndex:0];
     if (first == '>' || first == '<') {
-        NSScanner *scanner = [NSScanner scannerWithString:[pattern substringFromIndex:1]];
+        NSScanner *scanner = [NSScanner scannerWithString:[[pattern substringFromIndex:1] stringByReplacingOccurrencesOfString:@"," withString:@"."]];
         double value;
         if (![scanner scanDouble:&value]) return NO;
         NSString *unit = [[pattern substringFromIndex:1 + scanner.scanLocation] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].uppercaseString;
@@ -430,26 +431,27 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     };
     for (MGItem *it in items) {
         if (it->isParent) continue;
+        NSString *size = [it.sizeText stringByReplacingOccurrencesOfString:@"," withString:@"."];   // the file is the same in every language
         if (csv) [s appendFormat:@"%@,%@,%lld,%@,%@\n", quote(it->name), quote(it->extension), it->size, it.modifiedText, quote(it.path)];
-        else if (md) [s appendFormat:@"| %@ | %@ | %@ | %@ |\n", [it->name stringByReplacingOccurrencesOfString:@"|" withString:@"\\|"], it->extension, it.sizeText, it.modifiedText];
-        else [s appendFormat:@"%10s  %16s  %@\n", it.sizeText.UTF8String, it.modifiedText.UTF8String, it->name];
+        else if (md) [s appendFormat:@"| %@ | %@ | %@ | %@ |\n", [it->name stringByReplacingOccurrencesOfString:@"|" withString:@"\\|"], it->extension, size, it.modifiedText];
+        else [s appendFormat:@"%10s  %16s  %@\n", size.UTF8String, it.modifiedText.UTF8String, it->name];
     }
     return s;
 }
 
-+ (NSString *)metadataOf:(NSString *)path {
++ (NSArray<NSArray<NSString *> *> *)metadataOf:(NSString *)path {
     struct stat st;
-    if (lstat(path.fileSystemRepresentation, &st)) return @(strerror(errno));
+    if (lstat(path.fileSystemRepresentation, &st)) return @[@[L(@"File"), @(strerror(errno))]];
     NSDateFormatter *date = [NSDateFormatter new];
     date.dateFormat = @"yyyy-MM-dd HH:mm:ss";
     NSString *(^when)(time_t) = ^(time_t t) { return [date stringFromDate:[NSDate dateWithTimeIntervalSince1970:t]]; };
     char mode[12];
     strmode(st.st_mode, mode);
     struct passwd *owner = getpwuid(st.st_uid);
-    NSMutableString *s = [NSMutableString string];
-    void (^row)(NSString *, NSString *) = ^(NSString *label, id value) { if (value) [s appendFormat:@"%@: %@\n", label, value]; };
+    NSMutableArray *rows = [NSMutableArray array];
+    void (^row)(NSString *, NSString *) = ^(NSString *label, id value) { if (value) [rows addObject:@[label, [value description]]]; };
     row(L(@"File"), path.lastPathComponent);
-    row(L(@"Size"), [NSString stringWithFormat:@"%@ (%lld B)", MGFormatBytes(st.st_size), st.st_size]);
+    row(L(@"Size"), st.st_size < 1024 ? MGFormatBytes(st.st_size) : [NSString stringWithFormat:@"%@ (%lld B)", MGFormatBytes(st.st_size), st.st_size]);
     row(L(@"Created"), when(st.st_birthtime));
     row(L(@"Modified"), when(st.st_mtime));
     row(L(@"Permissions"), [NSString stringWithFormat:@"%s %s", mode, owner ? owner->pw_name : ""]);
@@ -459,7 +461,6 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     if (source) CFRelease(source);
     if (image[@"PixelWidth"]) {
         NSDictionary *exif = image[@"{Exif}"], *tiff = image[@"{TIFF}"], *gps = image[@"{GPS}"];
-        [s appendFormat:@"\n[%@]\n", L(@"IMAGE")];
         row(L(@"Dimensions"), [NSString stringWithFormat:@"%@ × %@ px", image[@"PixelWidth"], image[@"PixelHeight"]]);
         row(@"DPI", image[@"DPIWidth"]);
         row(L(@"Color profile"), image[@"ProfileName"]);
@@ -468,12 +469,12 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
         row(L(@"Camera model"), tiff[@"Model"]);
         row(L(@"Lens"), exif[@"LensModel"]);
         double exposure = [exif[@"ExposureTime"] doubleValue];
-        if (exposure > 0) row(L(@"Exposure"), [NSString stringWithFormat:exposure < 1 ? @"1/%.0f s" : @"%.1f s", exposure < 1 ? 1 / exposure : exposure]);
-        if (exif[@"FNumber"]) row(L(@"Aperture"), [NSString stringWithFormat:@"f/%@", exif[@"FNumber"]]);
+        if (exposure > 0) row(L(@"Exposure"), MGDecimal([NSString stringWithFormat:exposure < 1 ? @"1/%.0f s" : @"%.1f s", exposure < 1 ? 1 / exposure : exposure]));
+        if (exif[@"FNumber"]) row(L(@"Aperture"), MGDecimal([NSString stringWithFormat:@"f/%@", exif[@"FNumber"]]));
         row(@"ISO", [exif[@"ISOSpeedRatings"] firstObject]);
         if (gps[@"Latitude"]) row(@"GPS", [NSString stringWithFormat:@"%@ %@, %@ %@", gps[@"Latitude"], gps[@"LatitudeRef"] ?: @"", gps[@"Longitude"], gps[@"LongitudeRef"] ?: @""]);
     }
-    return s;
+    return rows;
 }
 
 + (NSString *)stripDiacritics:(NSString *)text {
@@ -498,14 +499,4 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     return text ?: @"";
 }
 
-+ (NSString *)differenceBetween:(NSString *)left and:(NSString *)right error:(NSError **)error {
-    MGProcess *p = [MGProcess run:@"/usr/bin/diff" arguments:@[@"-U", @"2", left, right] folder:nil input:nil];
-    if (!p.status) return nil;
-    if (p.status != 1) FAIL(MGError(p.errorText), nil);
-    NSUInteger limit = 1 << 20;
-    BOOL cut = p.output.length > limit;
-    // Latin-1 as the last resort inside textFromData: a cut in the middle of a character must not lose the text.
-    NSString *text = [self textFromData:cut ? [p.output subdataWithRange:NSMakeRange(0, limit)] : p.output encoding:NULL];
-    return cut ? [text stringByAppendingString:@"\n…"] : text;
-}
 @end

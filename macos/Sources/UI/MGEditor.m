@@ -396,7 +396,7 @@ static const Command commands[] = {
     NSString *(^count)(NSString *) = ^(NSString *text) {
         NSUInteger c, w, l;
         [MGText count:text characters:&c words:&w lines:&l];
-        NSString *(^n)(NSUInteger) = ^(NSUInteger v) { return [NSNumberFormatter localizedStringFromNumber:@(v) numberStyle:NSNumberFormatterDecimalStyle]; };
+        NSString *(^n)(NSUInteger) = ^(NSUInteger v) { return MGFormatCount(v); };
         return [NSString stringWithFormat:L(@"Characters: %@\nWords: %@\nLines: %@"), n(c), n(w), n(l)];
     };
     NSRange r = _code.view.selectedRange;

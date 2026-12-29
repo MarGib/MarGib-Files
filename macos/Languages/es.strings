@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Selecciona primero un archivo o una carpeta.";
 "Select one file." = "Selecciona un archivo.";
 "Reading the folder…" = "Leyendo la carpeta…";
-"“%@” already contains:" = "«%@» ya contiene:";
 "Keep both" = "Conservar ambos";
 "Replace" = "Reemplazar";
 "Skip these" = "Omitir";
@@ -180,13 +179,11 @@
 "Download: %@" = "Descarga: %@";
 "Upload: %@" = "Subida: %@";
 "Replace files on the server?" = "¿Reemplazar los archivos del servidor?";
-"Open the folder of the file first." = "Abre primero la carpeta del archivo.";
 "Copied: %@" = "Copiado: %@";
 "Cut. Paste moves the files." = "Cortado. Pegar traslada los archivos.";
 "There are no files on the clipboard." = "No hay archivos en el portapapeles.";
 "Path copied." = "Ruta copiada.";
 "New file" = "Nuevo archivo";
-"new.txt" = "nuevo.txt";
 "New folder" = "Nueva carpeta";
 "Deleted: %@" = "Eliminado: %@";
 "Moved to Trash: %@" = "En la Papelera: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Teclas";
 "Keyboard shortcuts" = "Atajos de teclado";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "En un MacBook, mantén pulsada fn para F1–F12, salvo que Ajustes del Sistema › Teclado indique lo contrario.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "En los paneles también funcionan los atajos Ctrl de la versión de Windows (Ctrl+H, Q, F, R, D, T, W).";
 "Dragging copies; hold Shift or ⌘ to move." = "Al arrastrar se copia; mantén pulsada Mayúsculas o ⌘ para trasladar.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "Después";
 "Two files would be named %@." = "Dos archivos se llamarían %@.";
 "%lu of %lu names change" = "Nombres que cambian: %lu de %lu";
+"Extensions stay as they are." = "Las extensiones no cambian.";
 "Find:" = "Buscar:";
 "Replace with:" = "Reemplazar por:";
 "Prefix:" = "Prefijo:";
 "Rename|many" = "Renombrar";
 "Renamed: %lu" = "Renombrados: %lu";
 "Synchronization needs a local folder in both panels." = "La sincronización necesita una carpeta local en ambos paneles.";
+"differs inside: %lu" = "diferencias dentro: %lu";
+"could not be checked" = "no se pudo comprobar";
+"a file on one side, a folder on the other" = "un archivo en un lado, una carpeta en el otro";
+"Links to folders that were skipped: %lu" = "Enlaces a carpetas omitidos: %lu";
+"In what was checked there are no differences." = "No hay diferencias en lo que se comprobó.";
+"Folders that differ inside open with a double click." = "Las carpetas con diferencias dentro se abren con doble clic.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "No se comparó el contenido de las carpetas comunes (%lu). Lo hace la sincronización.";
+"Comparing folders…" = "Comparando carpetas…";
+"Folders checked: %@" = "Carpetas comprobadas: %@";
 "Both folders hold the same files." = "Las dos carpetas contienen los mismos archivos.";
 "→ to right" = "→ a la derecha";
 "← to left" = "← a la izquierda";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Elementos: %lu. Destino: %@";
 "Unpack selected" = "Extraer selección";
 "Unpack all" = "Extraer todo";
-"Protocol" = "Protocolo";
-"Server" = "Servidor";
-"User" = "Usuario";
 "any name" = "cualquier nombre";
 "Name:" = "Nombre:";
 "Protocol:" = "Protocolo:";
@@ -300,7 +303,6 @@
 "User:" = "Usuario:";
 "Password:" = "Contraseña:";
 "Folder:" = "Carpeta:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Un doble clic en un servidor guardado rellena el formulario. SFTP se abre en Terminal. El FTP simple envía las contraseñas sin cifrar.";
 "Remember in the Keychain" = "Recordar en el llavero";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS guarda la contraseña cifrada. Tras actualizar MarGib Files puede pedir permiso.";
 "FTP, FTPS and SFTP sites" = "Servidores FTP, FTPS y SFTP";
@@ -320,7 +322,6 @@
 "Language:" = "Idioma:";
 "Text size:" = "Tamaño del texto:";
 "Sort new folders by:" = "Ordenar carpetas por:";
-"Copy buffer:" = "Búfer de copia:";
 "Tooltip delay:" = "Retardo de las ayudas:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Falta: %@. No se ha unido nada.";
 "Created" = "Creado";
 "Permissions" = "Permisos";
-"IMAGE" = "IMAGEN";
 "Dimensions" = "Dimensiones";
 "Color profile" = "Perfil de color";
 "Date taken" = "Fecha de captura";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Listo (%@)";
 
 /* Themes */
-"System|theme" = "Sistema";
+"Like the system" = "Como el sistema";
 "Light|theme" = "Claro";
 "Dark|theme" = "Oscuro";
 "Dark Ocean" = "Océano oscuro";
@@ -537,12 +537,9 @@
 "Nothing found" = "Sin resultados";
 "No saved sites yet" = "Aún no hay servidores guardados";
 "will be merged" = "se combinarán";
-"arriving|newer" = "el que llega";
-"existing|newer" = "el existente";
-"same date" = "misma fecha";
+"newer" = "más reciente";
 "Arriving" = "Llega";
 "Already there" = "Ya existente";
-"Newer" = "Más reciente";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Los archivos sustituidos van a la papelera y ⌘Z los recupera.";
 "Nothing matches the filter" = "Nada coincide con el filtro";
 "This folder is empty" = "Esta carpeta está vacía";
@@ -582,7 +579,7 @@
 "Phone" = "Teléfono";
 "Photos from a phone" = "Fotos de un teléfono";
 "Photos from a Phone…" = "Fotos de un teléfono…";
-"Copy photos and films…" = "Copiar fotos y vídeos…";
+"Copy photos and videos…" = "Copiar fotos y vídeos…";
 "Connected: %@" = "Conectado: %@";
 "Toolbar icons:" = "Iconos de la barra de herramientas:";
 "Black or white" = "Negro o blanco";
@@ -610,7 +607,7 @@
 "Choose…" = "Elegir…";
 "Where to" = "Destino";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "Este teléfono tiene Fotos en iCloud activado. Los originales que solo están en iCloud no se pueden copiar por cable.";
-"Photos and films: %@ · %@" = "Fotos y vídeos: %@ · %@";
+"Photos and videos: %@ · %@" = "Fotos y vídeos: %@ · %@";
 "There are no photos on this phone." = "No hay fotos en este teléfono.";
 "Waiting for a phone" = "Esperando un teléfono";
 "Not copied: %@" = "Sin copiar: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "Mover a Aplicaciones";
 "Another MarGib Files is still open. Quit it and try again." = "Otro MarGib Files sigue abierto. Ciérralo e inténtalo de nuevo.";
 "MarGib Files could not be moved." = "No se pudo mover MarGib Files.";
-"This film contains %@, which macOS cannot play." = "Esta película contiene %@, que macOS no puede reproducir.";
-"This film is damaged or not complete." = "Esta película está dañada o incompleta.";
-"Finding every picture of the film…" = "Buscando todas las imágenes de la película…";
+"This video contains %@, which macOS cannot play." = "Esta película contiene %@, que macOS no puede reproducir.";
+"This video is damaged or not complete." = "Esta película está dañada o incompleta.";
+"Finding every picture of the video…" = "Buscando todas las imágenes de la película…";
 "MarGib Files Help" = "Ayuda de MarGib Files";
 "Author and License" = "Autor y licencia";
 "GPL-3.0 License" = "Licencia GPL-3.0";
@@ -753,7 +750,7 @@
 "Older than a year" = "De hace más de un año";
 "Pause" = "Pausar";
 "Photos and videos" = "Fotos y vídeos";
-"Photos and videos apart" = "Fotos y vídeos por separado";
+"Photos and videos separately" = "Fotos y vídeos por separado";
 "Photos only" = "Solo fotos";
 "Photos:" = "Fotos:";
 "Photos|folder" = "Fotos";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "Qué hacer con los archivos del teléfono";
 "You have one copy now." = "Ahora tienes una copia.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Esta versión no elimina nada del teléfono. Puedes eliminarlos en el propio teléfono.";
+
+/* The same on every system */
+"Changes of the file" = "Cambios del archivo";
+"Choose a folder…" = "Elegir una carpeta…";
+"Copying speed limit:" = "Límite de velocidad al copiar:";
+"Date, oldest first" = "Fecha, más antiguos primero";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Un doble clic en un servidor guardado conecta con él. SFTP se abre en Terminal. El FTP simple envía las contraseñas sin cifrar.";
+"Hidden files that differ and were skipped: %lu" = "Archivos ocultos distintos y omitidos: %lu";
+"Lines that differ: %lu" = "Líneas distintas: %lu";
+"Next difference" = "Siguiente diferencia";
+"No limit" = "Sin límite";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Uno de los discos no tiene Papelera. Los archivos reemplazados se eliminan para siempre.";
+"Paste a checksum to compare:" = "Pega una suma para comparar:";
+"Previous difference" = "Diferencia anterior";
+"Show equal lines: %lu" = "Mostrar líneas iguales: %lu";
+"Sort by: %@" = "Ordenar por: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "En los paneles también funcionan los atajos Ctrl de la versión de Windows.";
+"The checksums differ." = "Las sumas son distintas.";
+"The checksums match." = "Las sumas coinciden.";
+"The files are long, so only their beginning is compared." = "Los archivos son largos, por eso solo se compara el principio.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "El texto es el mismo. Solo cambian la codificación o los finales de línea.";
+"This disk has no Trash." = "Este disco no tiene Papelera.";
+"Will be freed: %@" = "Se liberará: %@";
+"added|line" = "añadida";
+"changed|file" = "cambiado";
+"further on: line %lu" = "más adelante: línea %lu";
+"missing|file" = "falta";
+"removed|line" = "quitada";
+"Desktop|folder" = "Escritorio";
+"Downloads|folder" = "Descargas";
+"Documents|folder" = "Documentos";
+"Pictures|folder" = "Imágenes";
+"Music|folder" = "Música";
+"Movies|folder" = "Películas";
+"Applications|folder" = "Aplicaciones";
+"same date" = "misma fecha";
+"Files that already exist: %@" = "Archivos que ya existen: %@";
+"same date, other size" = "misma fecha, otro tamaño";

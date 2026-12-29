@@ -7,7 +7,8 @@
 + (NSString *)sha256:(NSString *)path md5:(NSString **)md5 error:(NSError **)error;
 /// Writes "digest  name" lines for every file of `folder`. Returns the number of files, or -1.
 + (NSInteger)createManifest:(NSString *)manifest forFolder:(NSString *)folder error:(NSError **)error;
-+ (BOOL)verifyManifest:(NSString *)manifest ok:(NSUInteger *)ok failed:(NSUInteger *)failed missing:(NSUInteger *)missing error:(NSError **)error;
+/// `failed` and `missing` receive the names.
++ (BOOL)verifyManifest:(NSString *)manifest ok:(NSUInteger *)ok failed:(NSArray<NSString *> **)failed missing:(NSArray<NSString *> **)missing error:(NSError **)error;
 
 /// The .mgenc format is shared with the Windows version: "MGFILES2", 16 bytes of salt, 16 bytes of IV, AES-256-CBC with
 /// PKCS #7, and HMAC-SHA256 of all that. The password in UTF-8 (NFC) gives 64 bytes by PBKDF2-SHA256 with 600 000 rounds:
@@ -30,11 +31,10 @@
 + (BOOL)item:(MGItem *)item matches:(NSString *)pattern;
 /// Format is csv, md or txt.
 + (NSString *)export:(NSArray<MGItem *> *)items format:(NSString *)format;
-+ (NSString *)metadataOf:(NSString *)path;
+/// Pairs of a name and a value.
++ (NSArray<NSArray<NSString *> *> *)metadataOf:(NSString *)path;
 /// "Zażółć" → "Zazolc".
 + (NSString *)stripDiacritics:(NSString *)text;
 /// Decodes text files that are not UTF-8 too. `encoding` may be NULL.
 + (NSString *)textFromData:(NSData *)data encoding:(NSStringEncoding *)encoding;
-/// A readable difference between two text files; nil when they are identical.
-+ (NSString *)differenceBetween:(NSString *)left and:(NSString *)right error:(NSError **)error;
 @end

@@ -313,7 +313,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
             else {
                 [sums appendData:SumOf(data.bytes, data.length)];
                 if (![_disk write:data to:fd at:at error:&error]) { sums.length -= MGSum; tried = [self failed:MGDiskFailed because:error]; }
-                else at += data.length;
+                else { at += data.length; [self pace:data.length]; }
             }
             if (tried == MGGood && sums.length * (MGChunk / MGSum) >= Confirmed) confirm(NO);
         }

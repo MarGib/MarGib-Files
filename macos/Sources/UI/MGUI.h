@@ -55,6 +55,8 @@ NSStackView *MGRow(NSArray<NSView *> *views);
 NSStackView *MGColumn(NSArray<NSView *> *views);
 /// An invisible view that takes the free space of a row.
 NSView *MGSpacer(void);
+/// The control below its name, as wide as there is room.
+NSStackView *MGNamed(NSString *name, NSView *control);
 /// Label on the left, control on the right, labels aligned.
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows);
 /// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
@@ -72,7 +74,7 @@ void MGMenuImage(NSMenuItem *item, NSImage *image);
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
 NSSwitch *MGToggle(NSString *name, BOOL on);
 
-/// Opens `content` as a sheet of `parent`, with a symbol before the title. The last button closes on Escape; the first one is the default.
+/// Opens `content` as a sheet of `parent`, with a symbol before the title. “Cancel” closes on Escape, without one the last button; the first one is the default.
 NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
 void MGEndSheet(NSWindow *sheet);
 
@@ -96,14 +98,24 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (readonly) NSTableView *table;
 @property (nonatomic, copy) NSArray<NSArray<NSString *> *> *rows;
 @property (readonly) NSMutableIndexSet *checked;
+/// Rows that only tell something and have no box.
+@property (copy) NSIndexSet *told;
 /// The user has checked something, or no longer.
 @property (copy) MGBlock checkChanged;
 /// Columns with numbers, which end at one line.
 @property (nonatomic, copy) NSIndexSet *numbers;
+/// A list without titles: the second text of a row stands under the first one.
+@property (nonatomic) BOOL twoLines;
 /// 140 unless there is little room.
 @property (nonatomic) CGFloat leastHeight;
+/// As high as its rows, up to ten; the others are scrolled to.
+- (void)fitRows;
 @property (copy) void (^opened)(NSInteger row);
-@property (copy) NSColor *(^color)(NSInteger row);
+/// Another row is selected; -1 for none.
+@property (copy) void (^selected)(NSInteger row);
+/// The space key.
+@property (copy) void (^looked)(NSInteger row);
+@property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);
 /// A picture before each row; set it before the rows.
 @property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
 /// What an empty table says.

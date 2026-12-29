@@ -18,6 +18,13 @@
 @property (readonly) MGPreview *preview;
 /// Runs while "check for differences every 60 s" is on.
 @property NSTimer *autoSync;
+/// What the window of differences showed last; the check every minute does not show the same again.
+@property (copy) NSString *syncShown;
+/// Two folders are compared now. Only the newest comparison counts.
+@property BOOL syncing;
+@property NSUInteger syncTurn;
+/// The path of a file that a dialog shows in Quick Look.
+@property (copy) NSString *previewed;
 
 /// A short message in the corner of the window.
 - (void)toast:(NSString *)text;
@@ -40,7 +47,15 @@
 - (void)run:(NSString *)title work:(NSString *(^)(NSError **error))work;
 @end
 
+@interface MGMain (Start)
+/// How large the first window is when the screen has the room, and what its panels show.
++ (NSSize)startSize;
++ (NSString *)startFolder:(BOOL)onRight;
++ (void)takeNewStart:(NSUserDefaults *)defaults;
+@end
+
 @interface MGMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
+- (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
 /// Asks what to do with files that exist already.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;

@@ -168,7 +168,6 @@
 "Select a file or folder first." = "Select a file or folder first.";
 "Select one file." = "Select one file.";
 "Reading the folder…" = "Reading the folder…";
-"“%@” already contains:" = "“%@” already contains:";
 "Keep both" = "Keep both";
 "Replace" = "Replace";
 "Skip these" = "Skip these";
@@ -180,13 +179,11 @@
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Replace files on the server?";
-"Open the folder of the file first." = "Open the folder of the file first.";
 "Copied: %@" = "Copied: %@";
 "Cut. Paste moves the files." = "Cut. Paste moves the files.";
 "There are no files on the clipboard." = "There are no files on the clipboard.";
 "Path copied." = "Path copied.";
 "New file" = "New file";
-"new.txt" = "new.txt";
 "New folder" = "New folder";
 "Deleted: %@" = "Deleted: %@";
 "Moved to Trash: %@" = "Moved to Trash: %@";
@@ -243,7 +240,6 @@
 "Keys" = "Keys";
 "Keyboard shortcuts" = "Keyboard shortcuts";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too.";
 "Dragging copies; hold Shift or ⌘ to move." = "Dragging copies; hold Shift or ⌘ to move.";
 
 /* Dialogs */
@@ -263,12 +259,22 @@
 "After" = "After";
 "Two files would be named %@." = "Two files would be named %@.";
 "%lu of %lu names change" = "%lu of %lu names change";
+"Extensions stay as they are." = "Extensions stay as they are.";
 "Find:" = "Find:";
 "Replace with:" = "Replace with:";
 "Prefix:" = "Prefix:";
 "Rename|many" = "Rename";
 "Renamed: %lu" = "Renamed: %lu";
 "Synchronization needs a local folder in both panels." = "Synchronization needs a local folder in both panels.";
+"differs inside: %lu" = "differs inside: %lu";
+"could not be checked" = "could not be checked";
+"a file on one side, a folder on the other" = "a file on one side, a folder on the other";
+"Links to folders that were skipped: %lu" = "Links to folders that were skipped: %lu";
+"In what was checked there are no differences." = "In what was checked there are no differences.";
+"Folders that differ inside open with a double click." = "Folders that differ inside open with a double click.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "What is inside the folders on both sides (%lu) was not compared. Synchronizing does that.";
+"Comparing folders…" = "Comparing folders…";
+"Folders checked: %@" = "Folders checked: %@";
 "Both folders hold the same files." = "Both folders hold the same files.";
 "→ to right" = "→ to right";
 "← to left" = "← to left";
@@ -289,9 +295,6 @@
 "Entries: %lu. Target: %@" = "Entries: %lu. Target: %@";
 "Unpack selected" = "Unpack selected";
 "Unpack all" = "Unpack all";
-"Protocol" = "Protocol";
-"Server" = "Server";
-"User" = "User";
 "any name" = "any name";
 "Name:" = "Name:";
 "Protocol:" = "Protocol:";
@@ -300,7 +303,6 @@
 "User:" = "User:";
 "Password:" = "Password:";
 "Folder:" = "Folder:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted.";
 "Remember in the Keychain" = "Remember in the Keychain";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission.";
 "FTP, FTPS and SFTP sites" = "FTP, FTPS and SFTP sites";
@@ -320,7 +322,6 @@
 "Language:" = "Language:";
 "Text size:" = "Text size:";
 "Sort new folders by:" = "Sort new folders by:";
-"Copy buffer:" = "Copy buffer:";
 "Tooltip delay:" = "Tooltip delay:";
 
 /* Text editor */
@@ -461,7 +462,6 @@
 "Missing: %@. Nothing was joined." = "Missing: %@. Nothing was joined.";
 "Created" = "Created";
 "Permissions" = "Permissions";
-"IMAGE" = "IMAGE";
 "Dimensions" = "Dimensions";
 "Color profile" = "Color profile";
 "Date taken" = "Date taken";
@@ -482,7 +482,7 @@
 "Done (%@)" = "Done (%@)";
 
 /* Themes */
-"System|theme" = "System";
+"Like the system" = "Like the system";
 "Light|theme" = "Light";
 "Dark|theme" = "Dark";
 "Dark Ocean" = "Dark Ocean";
@@ -537,12 +537,9 @@
 "Nothing found" = "Nothing found";
 "No saved sites yet" = "No saved sites yet";
 "will be merged" = "will be merged";
-"arriving|newer" = "arriving";
-"existing|newer" = "existing";
-"same date" = "same date";
+"newer" = "newer";
 "Arriving" = "Arriving";
 "Already there" = "Already there";
-"Newer" = "Newer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Replaced files go to the Trash, and ⌘Z brings them back.";
 "Nothing matches the filter" = "Nothing matches the filter";
 "This folder is empty" = "This folder is empty";
@@ -582,7 +579,7 @@
 "Phone" = "Phone";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
-"Copy photos and films…" = "Copy photos and films…";
+"Copy photos and videos…" = "Copy photos and videos…";
 "Connected: %@" = "Connected: %@";
 "Toolbar icons:" = "Toolbar icons:";
 "Black or white" = "Black or white";
@@ -610,7 +607,7 @@
 "Choose…" = "Choose…";
 "Where to" = "Where to";
 "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable." = "iCloud Photos is on in this phone. Originals that are only in iCloud cannot be copied over the cable.";
-"Photos and films: %@ · %@" = "Photos and films: %@ · %@";
+"Photos and videos: %@ · %@" = "Photos and videos: %@ · %@";
 "There are no photos on this phone." = "There are no photos on this phone.";
 "Waiting for a phone" = "Waiting for a phone";
 "Not copied: %@" = "Not copied: %@";
@@ -664,9 +661,9 @@
 "Move to Applications" = "Move to Applications";
 "Another MarGib Files is still open. Quit it and try again." = "Another MarGib Files is still open. Quit it and try again.";
 "MarGib Files could not be moved." = "MarGib Files could not be moved.";
-"This film contains %@, which macOS cannot play." = "This film contains %@, which macOS cannot play.";
-"This film is damaged or not complete." = "This film is damaged or not complete.";
-"Finding every picture of the film…" = "Finding every picture of the film…";
+"This video contains %@, which macOS cannot play." = "This video contains %@, which macOS cannot play.";
+"This video is damaged or not complete." = "This video is damaged or not complete.";
+"Finding every picture of the video…" = "Finding every picture of the video…";
 "MarGib Files Help" = "MarGib Files Help";
 "Author and License" = "Author and License";
 "GPL-3.0 License" = "GPL-3.0 License";
@@ -753,7 +750,7 @@
 "Older than a year" = "Older than a year";
 "Pause" = "Pause";
 "Photos and videos" = "Photos and videos";
-"Photos and videos apart" = "Photos and videos apart";
+"Photos and videos separately" = "Photos and videos separately";
 "Photos only" = "Photos only";
 "Photos:" = "Photos:";
 "Photos|folder" = "Photos";
@@ -879,3 +876,41 @@
 "What to do with the files on the phone" = "What to do with the files on the phone";
 "You have one copy now." = "You have one copy now.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "This version deletes nothing from a phone. You can delete them on the phone itself.";
+
+/* The same on every system */
+"Changes of the file" = "Changes of the file";
+"Choose a folder…" = "Choose a folder…";
+"Copying speed limit:" = "Copying speed limit:";
+"Date, oldest first" = "Date, oldest first";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted.";
+"Hidden files that differ and were skipped: %lu" = "Hidden files that differ and were skipped: %lu";
+"Lines that differ: %lu" = "Lines that differ: %lu";
+"Next difference" = "Next difference";
+"No limit" = "No limit";
+"One of the disks has no Trash. Replaced files are deleted for good." = "One of the disks has no Trash. Replaced files are deleted for good.";
+"Paste a checksum to compare:" = "Paste a checksum to compare:";
+"Previous difference" = "Previous difference";
+"Show equal lines: %lu" = "Show equal lines: %lu";
+"Sort by: %@" = "Sort by: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "The Ctrl shortcuts of the Windows version work in the panels too.";
+"The checksums differ." = "The checksums differ.";
+"The checksums match." = "The checksums match.";
+"The files are long, so only their beginning is compared." = "The files are long, so only their beginning is compared.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "The text is the same. Only its encoding or the ends of its lines differ.";
+"This disk has no Trash." = "This disk has no Trash.";
+"Will be freed: %@" = "Will be freed: %@";
+"added|line" = "added";
+"changed|file" = "changed";
+"further on: line %lu" = "further on: line %lu";
+"missing|file" = "missing";
+"removed|line" = "removed";
+"Desktop|folder" = "Desktop";
+"Downloads|folder" = "Downloads";
+"Documents|folder" = "Documents";
+"Pictures|folder" = "Pictures";
+"Music|folder" = "Music";
+"Movies|folder" = "Movies";
+"Applications|folder" = "Applications";
+"same date" = "same date";
+"Files that already exist: %@" = "Files that already exist: %@";
+"same date, other size" = "same date, other size";
