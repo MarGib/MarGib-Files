@@ -96,7 +96,7 @@ static BOOL MakeFolder(MGSide *side, NSString *path, NSError **error) {
     return NO;
 }
 static BOOL TakeFolder(MGSide *side, NSString *path) {
-    if (!side->space) return !rmdir(path.fileSystemRepresentation);
+    if (!side->space) return [MGFileOps take:path];
     MGItem *it = [MGItem itemWithName:path.lastPathComponent directory:[side->space inside:path.stringByDeletingLastPathComponent] folder:YES];
     return [side->space.server removeOne:it error:nil];
 }
@@ -107,7 +107,8 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     NSString *from = it->directory, *there = to.stringByDeletingLastPathComponent, *pair = [NSString stringWithFormat:@"%@\n%@", from, there];
     __block NSError *e;
     if (!twins[pair]) twins[pair] = @([MGFileOps make:^BOOL(NSString *n) { NSError *x; BOOL good = MakeFolder(self->target, [there stringByAppendingPathComponent:n], &x); e = x; return good; }
-        takeOther:^BOOL(NSString *n) { return TakeFolder(self->source, [from stringByAppendingPathComponent:n]); } take:^BOOL(NSString *n) { return TakeFolder(self->target, [there stringByAppendingPathComponent:n]); }]);
+        other:^MGTwins(NSString *n) { return !self->source->space ? [MGFileOps folder:from has:n] : TakeFolder(self->source, [from stringByAppendingPathComponent:n]) ? MGTwinsYes : MGTwinsNo; }
+        take:^BOOL(NSString *n) { return TakeFolder(self->target, [there stringByAppendingPathComponent:n]); }]);
     MGTwins one = twins[pair].unsignedCharValue;
     if (one == MGTwinsDoubt) [job report:e ?: MGPosixError(EACCES, there)];
     return one != MGTwinsNo;
@@ -120,6 +121,9 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     va_end(list);
     [job report:MGError(text)];
 }
+
+/// A name is taken, or macOS may not know yet that it is.
+- (BOOL)isTaken:(NSString *)to by:(MGItem *)old { return old || (!target->space && [MGFileOps isFar:to.stringByDeletingLastPathComponent]); }
 
 /// Letters with accents as other systems write them: in one piece. What is on a server already keeps its name.
 - (NSString *)nameOf:(MGItem *)it { return target->space && !source->space ? Plain(it->name) : it->name; }
@@ -143,7 +147,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     if (old && it->isFolder != old->isFolder) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
     if (!old || !it->isFolder) {
         if (old && (conflict == MGConflictSkip || (conflict == MGConflictReplaceOlder && old->modified >= it->modified))) return NO;
-        if (old && move && [self stays:it at:to]) return NO;
+        if (move && !fresh && [self isTaken:to by:old] && [self stays:it at:to]) return NO;
         if (!old) to = [self unused:to like:it];
         if (!old && !fresh) [tops addObject:to];
     }
@@ -217,7 +221,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
         if (![job proceed]) return;
         NSString *path = it.path, *to = [folder stringByAppendingPathComponent:[self nameOf:it]];
         if (oneServer && it->isFolder && ([folder isEqualToString:path] || [folder hasPrefix:[path stringByAppendingString:@"/"]])) { [self report:L(@"%@: cannot copy a folder into itself"), it->name]; continue; }
-        if (move && conflict == MGConflictKeepBoth && [target at:to] && [self stays:it at:to]) continue;
+        if (move && conflict == MGConflictKeepBoth && [self isTaken:to by:[target at:to]] && [self stays:it at:to]) continue;
         // Of two files with one name that arrive together, from different folders, both stay.
         BOOL twice = [taken containsObject:Plain(to)];
         if (conflict == MGConflictKeepBoth || twice || (oneServer && [to isEqualToString:path])) {
@@ -454,8 +458,8 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     if (!arrived.count && !emptied.count) return;
     if (source->space) {
         // The new files may still be only in the memory of the Mac.
-        int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT) ? errno : 0;
-        if (!target->space && failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS) { [job report:MGPosixError(failed, folder)]; return; }
+        int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT);
+        if (!target->space && failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS && failed != ENOTTY) { [job report:MGPosixError(failed, folder)]; return; }
         MGServerSpace *space = source->space;
         MGSide *now = [MGSide of:space.key];
         for (MGFreight *f in files) {

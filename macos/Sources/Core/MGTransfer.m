@@ -228,16 +228,23 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
 
 static NSError *IsItself(NSString *path) { return MGError([NSString stringWithFormat:L(@"%@: source and destination are the same"), path.lastPathComponent]); }
 
+/// Both have the size, the kind and the time of one file.
+static BOOL Alike(struct stat a, struct stat b) { return a.st_size == b.st_size && a.st_mode == b.st_mode && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec; }
+
 /// A disk that is reached in two ways, such as a shared folder that was connected twice, has other numbers for the same file. Moving
-/// it onto itself would delete the only one. Files that differ are not the same, so the disks are seldom asked.
-- (MGTwins)twins:(NSString *)src :(struct stat)from :(NSString *)dst :(struct stat)to {
-    struct statfs a, b;
-    BOOL alike = from.st_size == to.st_size && from.st_mode == to.st_mode && from.st_mtimespec.tv_sec == to.st_mtimespec.tv_sec;
-    if (!alike && !statfs(src.fileSystemRepresentation, &a) && !statfs(dst.fileSystemRepresentation, &b) && (a.f_flags & b.f_flags & MNT_LOCAL)) return MGTwinsNo;
-    NSString *one = src.stringByDeletingLastPathComponent, *other = dst.stringByDeletingLastPathComponent, *pair = [NSString stringWithFormat:@"%@\n%@", one, other];
+/// it onto itself would delete the only one. Files that differ are not the same, so the disks are seldom asked. `to` is NULL when
+/// nothing seems to be there, which may be old news from a network disk.
+- (MGTwins)twins:(NSString *)src :(struct stat)from :(NSString *)dst :(const struct stat *)to {
+    NSString *one = src.stringByDeletingLastPathComponent, *other = dst.stringByDeletingLastPathComponent;
+    if (!to || !Alike(from, *to)) {
+        struct statfs a, b;
+        if (statfs(one.fileSystemRepresentation, &a) || statfs(other.fileSystemRepresentation, &b)) return MGTwinsNo;
+        if (a.f_flags & b.f_flags & MNT_LOCAL || (!to && !memcmp(&a.f_fsid, &b.f_fsid, sizeof a.f_fsid))) return MGTwinsNo;
+    }
+    NSString *pair = [NSString stringWithFormat:@"%@\n%@", one, other];
     twins = twins ?: [NSMutableDictionary dictionary];
     if (!twins[pair]) twins[pair] = @([MGFileOps make:^BOOL(NSString *n) { return !mkdir([other stringByAppendingPathComponent:n].fileSystemRepresentation, 0700); }
-        takeOther:^BOOL(NSString *n) { return !rmdir([one stringByAppendingPathComponent:n].fileSystemRepresentation); } take:^BOOL(NSString *n) { return !rmdir([other stringByAppendingPathComponent:n].fileSystemRepresentation); }]);
+        other:^MGTwins(NSString *n) { return [MGFileOps folder:one has:n]; } take:^BOOL(NSString *n) { return [MGFileOps take:[other stringByAppendingPathComponent:n]]; }]);
     return twins[pair].unsignedCharValue;
 }
 
@@ -267,11 +274,12 @@ static NSError *IsItself(NSString *path) { return MGError([NSString stringWithFo
             return NO;
         }
     }
-    MGTwins one = exists && move ? [self twins:src :from :dst :to] : MGTwinsNo;
+    MGTwins one = move ? [self twins:src :from :dst :exists ? &to : NULL] : MGTwinsNo;
     if (one == MGTwinsYes) return NO;   // it is where it was to go
     if (one == MGTwinsDoubt) { [job report:MGPosixError(EACCES, dst.stringByDeletingLastPathComponent)]; return NO; }
     if (move && !merge) {
-        BOOL oneVolume = !exists || from.st_dev == to.st_dev, replaced = exists && oneVolume && [self makeRoomAt:dst];
+        // A shared disk can show a link as the file that it leads to. With another name it would replace the only content, a copy has it.
+        BOOL oneVolume = !exists || (from.st_dev == to.st_dev && !(Alike(from, to) && [MGFileOps isFar:dst])), replaced = exists && oneVolume && [self makeRoomAt:dst];
         if (oneVolume && [MGFileOps rename:src to:dst error:nil]) { if (replaced) [self forgetOld]; [job.action moved:src to:dst]; return YES; }
         if (replaced) [self putBack];
         // Anything else, usually another volume: copy, then delete the original.
@@ -313,8 +321,8 @@ static NSError *IsItself(NSString *path) { return MGError([NSString stringWithFo
     if (!all.count) return YES;
     NSString *folder = all.lastObject->to.stringByDeletingLastPathComponent;
     // Servers and some file systems do not know this call; they have the file when it is closed.
-    int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT) ? errno : 0;
-    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS) { [job report:MGPosixError(failed, folder)]; return NO; }
+    int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT);
+    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS && failed != ENOTTY) { [job report:MGPosixError(failed, folder)]; return NO; }
     BOOL ok = YES;
     for (MGLeftover *l in all) {
         const char *from = l->from.fileSystemRepresentation;
@@ -335,6 +343,7 @@ static NSError *IsItself(NSString *path) { return MGError([NSString stringWithFo
 
 - (BOOL)processFolder:(NSString *)src to:(NSString *)dst merge:(BOOL)merge {
     if (!merge && mkdir(dst.fileSystemRepresentation, 0700)) { [job report:MGPosixError(errno, dst)]; return NO; }
+    if (!merge && twins) twins[[NSString stringWithFormat:@"%@\n%@", src, dst]] = @(MGTwinsNo);   // nobody had it before
     NSUInteger first = job.action.steps.count;
     if (!merge) [job.action created:dst];
     int fd = open(src.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
@@ -513,7 +522,7 @@ static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMut
             NSString *name = p.lastPathComponent.precomposedStringWithCanonicalMapping.lowercaseString;
             BOOL taken = !lstat(target.fileSystemRepresentation, &dst);
             // A copy beside itself makes sense, a new name after a move does not.
-            if (taken && move && conflict == MGConflictKeepBoth && !lstat(p.fileSystemRepresentation, &src) && [w twins:p :src :target :dst] == MGTwinsYes) continue;
+            if (taken && move && conflict == MGConflictKeepBoth && !lstat(p.fileSystemRepresentation, &src) && [w twins:p :src :target :&dst] == MGTwinsYes) continue;
             if (same || conflict == MGConflictKeepBoth || (taken && ([arrived containsObject:@(dst.st_ino)] || [arrived containsObject:name]))) { target = [MGFileOps freePathFor:target]; taken = NO; }
             [w process:p to:target];
             if (!lstat(target.fileSystemRepresentation, &src) && (!taken || src.st_ino != dst.st_ino || S_ISDIR(src.st_mode))) [arrived addObjectsFromArray:@[@(src.st_ino), name]];
