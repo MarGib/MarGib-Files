@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         (_leftSortMember, _leftSortDir) = (_rightSortMember, _rightSortDir) = ParseSortPreset(_defaultSort);
         ApplyLanguage();
         ApplyToolbarIconStyle(_toolbarIconStyle);
+        PrepareStrip();
         ApplyBars();
         LanguageChanged += ApplyLanguage;
         EditorOptions.Changed += () => SavePreferences();
@@ -195,6 +196,7 @@ public partial class MainWindow : Window
 
     private void UpdateActiveBorder()
     {
+        if (_folded == _leftActive) Unfold(); // the panel with the cursor is always open
         LeftPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "AccentBlue" : "BorderSubtle");
         RightPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "BorderSubtle" : "AccentBlue");
         GridLeft.IsActivePanel = _leftActive;
@@ -208,6 +210,7 @@ public partial class MainWindow : Window
     {
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
         (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), tab.Path);
+        if (_folded == isLeft) ShowStrip();
     }
 
     private async void PathBar_PartClicked(object? sender, PathPart part) => await OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part);
@@ -721,8 +724,6 @@ public partial class MainWindow : Window
         }
         static string FreeText(DriveEntry d) => d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
     }
-
-    private void PanelSplitter_DoubleClick(object sender, MouseButtonEventArgs e) => LeftCol.Width = RightCol.Width = new GridLength(1, GridUnitType.Star);
 
     private async void GridLeft_ItemActivated(object? sender, EventArgs e) => await OpenSelectedAsync(true);
 

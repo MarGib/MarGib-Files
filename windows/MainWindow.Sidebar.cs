@@ -39,7 +39,12 @@ public partial class MainWindow
     private const string IconUsb = "M8,3 H16 V9 H8 Z M6,9 H18 V18 A3,3 0 0 1 15,21 H9 A3,3 0 0 1 6,18 Z M10.5,5.8 V6.2 M13.5,5.8 V6.2";
     private const string IconNetwork = "M12,3 A9,9 0 1,0 12,21 A9,9 0 1,0 12,3 M3,12 H21 M12,3 A13,13 0 0,1 12,21 M12,3 A13,13 0 0,0 12,21";
     private const string IconBookmark = "M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z";
+    private const string IconPast = "M12,3.5 A8.5,8.5 0 1,0 12.01,3.5 M12,7.5 V12 L15.2,14";
     private const string IconPhone = "M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14";
+
+    private static readonly (string Name, string Folder)[] CloudFolders = { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") };
+
+    private static string DriveIcon(DriveType type) => type switch { DriveType.Removable => IconUsb, DriveType.Network => IconNetwork, _ => IconDisk };
 
     private List<DriveEntry> _drives = new() { new DriveEntry { Root = @"C:\", Type = DriveType.Fixed } };
     private readonly List<(Button Row, string Path)> _sidebarRows = new();
@@ -129,8 +134,7 @@ public partial class MainWindow
 
         AddProjects();
 
-        var clouds = new[] { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") }
-            .Select(c => (Label: c.Item1, Path: Path.Combine(user, c.Item2))).Where(c => Directory.Exists(c.Path)).ToList();
+        var clouds = CloudFolders.Select(c => (Label: c.Name, Path: Path.Combine(user, c.Folder))).Where(c => Directory.Exists(c.Path)).ToList();
         if (clouds.Count > 0)
         {
             AddHeading(T("Cloud"));
@@ -239,7 +243,7 @@ public partial class MainWindow
         }
 
         var dock = new DockPanel();
-        var icon = RowIcon(d.Type switch { DriveType.Removable => IconUsb, DriveType.Network => IconNetwork, _ => IconDisk });
+        var icon = RowIcon(DriveIcon(d.Type));
         icon.VerticalAlignment = VerticalAlignment.Top;
         icon.Margin = new Thickness(0, 1, 10, 0);
         dock.Children.Add(icon);

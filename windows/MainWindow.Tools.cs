@@ -90,6 +90,11 @@ public partial class MainWindow
     {
         var items = GetSelectedItems(ActiveGrid);
         string text = items.Count > 0 ? string.Join(Environment.NewLine, items.Select(i => i.FullPath)) : ActiveTab.Path;
+        CopyPath(text);
+    }
+
+    private void CopyPath(string text)
+    {
         try { System.Windows.Clipboard.SetText(text); ShowToast(T("Path copied.")); }
         catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); }
     }
@@ -376,6 +381,7 @@ public partial class MainWindow
         foreach (var it in _leftItems.Concat(_rightItems)) it.CompareTag = "";
         if (_comparing)
         {
+            Unfold();
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
             else if (await MarkDifferencesAsync() is var (left, right, different, folders, lineEnds))
             {

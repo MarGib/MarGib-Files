@@ -365,7 +365,7 @@ public partial class MainWindow
     /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
     private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
     {
-        if (!_autoSizes || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes < 0)) return;
+        if (!_autoSizes || _folded == isLeft || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes < 0)) return;
         var cts = new CancellationTokenSource();
         View(isLeft).Sizes = cts;
         var ct = cts.Token;

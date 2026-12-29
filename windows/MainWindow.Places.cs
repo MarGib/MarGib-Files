@@ -175,9 +175,10 @@ public partial class MainWindow
         if (place is ServerPlace) QueueBorder.Visibility = Visibility.Visible;
         try
         {
-            if (await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove) is { } job)
+            string to = OppositeTab.Path;
+            if (await place.CopyAsync(this, items, ActiveTab.Path, to, isMove) is { } job)
             {
-                if (job.Errors.Count > 0) ShowErrors(job);
+                if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
             }
         }
@@ -197,7 +198,7 @@ public partial class MainWindow
         {
             if (await place.SendAsync(this, items, to, isMove) is { } job)
             {
-                if (job.Errors.Count > 0) ShowErrors(job);
+                if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
             }
         }

@@ -158,6 +158,7 @@
 "chosen|Git" = "gekozen";
 "Clean Up Merged Branches…" = "Samengevoegde branches opruimen…";
 "Clear finished" = "Wis voltooide";
+"Click the strip or press Shift+F9 to bring it back." = "Klik op de strook of druk op Shift+F9 om het terug te halen.";
 "Click to see how to connect the phone" = "Klik om te zien hoe je de telefoon aansluit";
 "Click: active panel • Alt+click: opposite panel" = "Klik: actief paneel • Alt+klik: ander paneel";
 "Clone" = "Klonen";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "Hervat bij {0}";
 "copied" = "gekopieerd";
 "copied and verified" = "gekopieerd en gecontroleerd";
+"Copied to {0}: {1}" = "Gekopieerd naar {0}: {1}";
 "copied, stays on the phone: {0}" = "gekopieerd, blijft op de telefoon: {0}";
 "Copied." = "Gekopieerd.";
 "Copied. Paste with {0}" = "Gekopieerd. Plakken met {0}";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "Kopieer naar ander paneel";
 "Copy to Right Panel →" = "Kopieer naar rechterpaneel →";
 "Copy to the disk {0}" = "Kopieer naar schijf {0}";
+"Copy to: {0}" = "Kopiëren naar: {0}";
 "Copy:" = "Kopieer:";
 "Copying" = "Kopiëren";
 "copying commits|undo" = "overnemen van commits";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "Alles is opgelost. Rond af met de knop bovenaan.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Voorbeelden: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Schakel schermvullende weergave uit";
+"Expand Panel" = "Paneel uitklappen";
+"Expand Panel {0}" = "Paneel {0} uitklappen";
 "Expected: {0}" = "Verwacht: {0}";
 "Export File List…" = "Exporteer bestandenlijst…";
 "Exposure" = "Belichting";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Eerste {0} resultaten. Zoek op meer woorden of in een kleinere map.";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
+"Fold Other Panel" = "Andere paneel inklappen";
+"Fold This Panel" = "Dit paneel inklappen";
 "folder" = "map";
 "Folder" = "Map";
 "Folder layout" = "Mapindeling";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "Op {0} geplaatst.";
 "Moved to Recycle Bin: {0}" = "In de Prullenbak: {0}";
 "Moved to the Recycle Bin: {0}" = "Naar de prullenbak verplaatst: {0}";
+"Moved to {0}: {1}" = "Verplaatst naar {0}: {1}";
 "moving a branch|undo" = "verplaatsing van een branch";
 "Music" = "Muziek";
 "Mute (M)" = "Geluid uit (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "Synchroniseer mappen";
 "Synchronize Folders…" = "Synchroniseer mappen…";
 "Tabs to spaces" = "Tabs naar spaties";
+"Tabs: {0}" = "Tabbladen: {0}";
 "Tags:" = "Tags:";
 "Tags|Git" = "Tags";
 "Tag|Git" = "Tag";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Nu de oudste bestanden: {0}. De rest, {1}, kun je naar een andere schijf kopiëren.";
 "The Other Everywhere" = "Overal andere";
 "The Other|side" = "Andere";
+"The panel “{0}” is folded to this strip." = "Het paneel ‘{0}’ is ingeklapt tot deze strook.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "The phone did not answer." = "De telefoon antwoordde niet.";
 "The phone did not send the file to the end." = "De telefoon stuurde het bestand niet tot het einde.";

@@ -158,6 +158,7 @@
 "chosen|Git" = "wybrany";
 "Clean Up Merged Branches…" = "Posprzątaj scalone gałęzie…";
 "Clear finished" = "Wyczyść ukończone";
+"Click the strip or press Shift+F9 to bring it back." = "Kliknij pasek albo naciśnij Shift+F9, żeby wrócił.";
 "Click to see how to connect the phone" = "Kliknij, aby zobaczyć, jak podłączyć telefon";
 "Click: active panel • Alt+click: opposite panel" = "Kliknij: aktywny panel • Alt+klik: drugi panel";
 "Clone" = "Klonuj";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "Wznowiono od {0}";
 "copied" = "skopiowana";
 "copied and verified" = "skopiowany i sprawdzony";
+"Copied to {0}: {1}" = "Skopiowano do {0}: {1}";
 "copied, stays on the phone: {0}" = "skopiowany, zostaje na telefonie: {0}";
 "Copied." = "Skopiowano.";
 "Copied. Paste with {0}" = "Skopiowano. Wklej: {0}";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "Kopiuj do drugiego panelu";
 "Copy to Right Panel →" = "Kopiuj do prawego panelu →";
 "Copy to the disk {0}" = "Skopiuj na dysk {0}";
+"Copy to: {0}" = "Kopiuj do: {0}";
 "Copy:" = "Kopiowanie:";
 "Copying" = "Kopiowanie";
 "copying commits|undo" = "przeniesienie zatwierdzeń";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "Wszystko rozwiązane. Dokończ przyciskiem na górze.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Przykłady: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Wyłącz pełny ekran";
+"Expand Panel" = "Rozwiń panel";
+"Expand Panel {0}" = "Rozwiń panel {0}";
 "Expected: {0}" = "Powinno być: {0}";
 "Export File List…" = "Eksportuj listę plików…";
 "Exposure" = "Ekspozycja";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Pierwszych wyników: {0}. Zawęź szukanie: wpisz więcej słów albo wybierz mniejszy folder.";
 "Fjord" = "Fiord";
 "Focal length" = "Ogniskowa";
+"Fold Other Panel" = "Zwiń drugi panel";
+"Fold This Panel" = "Zwiń ten panel";
 "folder" = "folder";
 "Folder" = "Folder";
 "Folder layout" = "Układ folderów";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "Przeniesiono na {0}.";
 "Moved to Recycle Bin: {0}" = "W Koszu: {0}";
 "Moved to the Recycle Bin: {0}" = "Przeniesiono do Kosza: {0}";
+"Moved to {0}: {1}" = "Przeniesiono do {0}: {1}";
 "moving a branch|undo" = "przeniesienie gałęzi";
 "Music" = "Muzyka";
 "Mute (M)" = "Wycisz (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "Synchronizuj foldery";
 "Synchronize Folders…" = "Synchronizuj foldery…";
 "Tabs to spaces" = "Tabulatory na spacje";
+"Tabs: {0}" = "Karty: {0}";
 "Tags:" = "Etykiety:";
 "Tags|Git" = "Etykiety";
 "Tag|Git" = "Etykieta";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Teraz najstarsze pliki: {0}. Resztę, {1}, skopiujesz na inny dysk.";
 "The Other Everywhere" = "Wszędzie drugie";
 "The Other|side" = "Drugie";
+"The panel “{0}” is folded to this strip." = "Panel „{0}” jest zwinięty do tego paska.";
 "The passwords differ." = "Hasła są różne.";
 "The phone did not answer." = "Telefon nie odpowiedział.";
 "The phone did not send the file to the end." = "Telefon nie wysłał pliku do końca.";

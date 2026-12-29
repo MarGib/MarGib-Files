@@ -30,6 +30,7 @@ public partial class MainWindow
         }
 
         string path = item.FullPath, kind = item.FileKind, ext = item.Extension;
+        int wide = Math.Max(560, (int)(PreviewCol.ActualWidth * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX));
         TxtPreviewTitle.Text = item.Name;
         TxtPreviewTitle.ToolTip = path;
         var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.SizeDisplay, "", "", "", item.ModifiedDisplay };
@@ -51,7 +52,7 @@ public partial class MainWindow
                 return;
             }
             var (_, file, why) = (await place.FetchAsync(new[] { item }, (_, _) => { }, default))[0];
-            var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, 560, out facts[2])) : null;
+            var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, wide, out facts[2])) : null;
             if (load != _previewLoad) return;
             ShowFacts(facts);
             ShowPreview(picture, picture == null ? why ?? T("Press Space for Quick Look.") : null);
@@ -68,10 +69,10 @@ public partial class MainWindow
             try { facts[4] = (item.IsDirectory ? Directory.GetCreationTime(path) : File.GetCreationTime(path)).ToString("yyyy-MM-dd HH:mm"); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
             if (item.IsDirectory || text != null) return;
-            if (kind == "img" && ext != "svg") image = Pictures.Load(path, 560, out facts[2]);
-            else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, 560);
+            if (kind == "img" && ext != "svg") image = Pictures.Load(path, wide, out facts[2]);
+            else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, wide);
             // A film on a server would have to be read in part before one frame of it is known
-            else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, 560, out facts[2], out facts[3]);
+            else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, wide, out facts[2], out facts[3]);
             else if (kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg") text = ReadTextStart(path);
         });
         if (load != _previewLoad) return;

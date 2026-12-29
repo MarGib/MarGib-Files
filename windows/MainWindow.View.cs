@@ -31,12 +31,11 @@ public partial class MainWindow
 
     private void ApplyBars()
     {
-        SidebarCol.MinWidth = _sidebarVisible ? NarrowestSidebar : 0;
-        SidebarCol.Width = new GridLength(_sidebarVisible ? _sidebarWidth : 0);
-        SidebarGap.Width = new GridLength(_sidebarVisible ? 7 : 0);
-        SidebarBorder.Visibility = Shown(_sidebarVisible);
-        PreviewCol.Width = new GridLength(_showPreviewPane ? 300 : 0);
-        PreviewPaneBorder.Visibility = Shown(_showPreviewPane);
+        Glide(() =>
+        {
+            SidebarBorder.Visibility = Shown(_sidebarVisible);
+            PreviewPaneBorder.Visibility = Shown(_showPreviewPane);
+        });
         CommandLine.Visibility = Shown(_showCommandLine);
         KeyBar.Visibility = Shown(_showKeyBar);
         ToolbarPanel.Visibility = Shown(_showToolbar);
@@ -47,11 +46,6 @@ public partial class MainWindow
 
     private const double SidebarWidth = 203, NarrowestSidebar = 160;
     private double _sidebarWidth = SidebarWidth;
-
-    private void SidebarSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) { _sidebarWidth = SidebarCol.ActualWidth; SavePreferences(); }
-
-    /// <summary>A double click brings the first width back.</summary>
-    private void SidebarSplitter_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { _sidebarWidth = SidebarWidth; ApplyBars(); }
 
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
     private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); _ = ReadProjectsAsync(); }
@@ -110,7 +104,8 @@ public partial class MainWindow
         _rightTabs.AddRange(left);
         _rightTabIdx = index;
         await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
-        SwitchPanel(); // the cursor stays with the folder it was in
+        if (_folded == null) SwitchPanel(); // the cursor stays with the folder it was in
+        else { ShowStrip(); FocusGridRow(ActiveGrid); UpdateInlinePreview(ActiveGrid.SelectedItem); }
     }
 
     private async void BtnLeftAddTab_Click(object sender, RoutedEventArgs e) => await AddTabAsync(true);
@@ -219,6 +214,7 @@ public partial class MainWindow
             System.Windows.Automation.AutomationProperties.SetName(button, _commands[id].Title().TrimEnd('…'));
         }
         BtnLeftStar.ToolTip = BtnRightStar.ToolTip = T("Bookmarks");
+        BtnLeftFold.ToolTip = BtnRightFold.ToolTip = $"{T("Fold This Panel")} ({ShowKeys("Shift+F9")})";
         TxtLeftFilter.ToolTip = TxtRightFilter.ToolTip = T("Filter: part of a name, *.jpg, >10MB, <50KB");
         TxtCmdBar.ToolTip = TxtCmdHint.Text = T("Command, or cd folder");
         TxtQueueTitle.Text = T("Transfers");
@@ -227,7 +223,7 @@ public partial class MainWindow
         BtnWinMin.ToolTip = T("Minimize");
         BtnWinMax.ToolTip = T("Zoom");
         BtnWinClose.ToolTip = T("Close");
-        foreach (FrameworkElement one in new FrameworkElement[] { BtnSidebarToggle, BtnLeftStar, BtnRightStar, TxtLeftFilter, TxtRightFilter, TxtCmdBar, BtnHideQueue, BtnWinMin, BtnWinMax, BtnWinClose })
+        foreach (FrameworkElement one in new FrameworkElement[] { BtnSidebarToggle, BtnLeftStar, BtnRightStar, BtnLeftFold, BtnRightFold, TxtLeftFilter, TxtRightFilter, TxtCmdBar, BtnHideQueue, BtnWinMin, BtnWinMax, BtnWinClose })
             System.Windows.Automation.AutomationProperties.SetName(one, (string)one.ToolTip);
         System.Windows.Automation.AutomationProperties.SetName(GridLeft, T("Left panel"));
         System.Windows.Automation.AutomationProperties.SetName(GridRight, T("Right panel"));
@@ -336,6 +332,10 @@ public partial class MainWindow
         GitOptions.SideBySide = Text("gitSideBySide", "") switch { "1" => true, "0" => false, _ => null };
         EditorOptions.TextSize = Number("editorSize", StartValues.EditorTextSize, 8, 36);
         _sidebarWidth = Number("sidebarWidth", SidebarWidth, NarrowestSidebar, SidebarCol.MaxWidth);
+        _panelShare = Number("panelShare", 0.5, 0.05, 0.95);
+        _previewWidth = Number("previewWidth", PreviewWidth, NarrowestPreview, 5000);
+        _pictureShare = Number("pictureShare", -0.6, -0.95, 0.95);
+        _foldHints = (int)Number("foldHints", 0, 0, FoldHints);
         _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
         _showPreviewPane = Flag("preview", StartValues.Preview);
         _showCommandLine = Flag("commandLine", StartValues.CommandLine);
@@ -371,6 +371,7 @@ public partial class MainWindow
         }
 
         _leftActive = Text("active", "left") != "right";
+        if (Text("foldedPanel", "") is ("left" or "right") and var folded && folded == "left" != _leftActive) Fold(folded == "left");
 
         double width = Number("width", 0, 700, 20_000), height = Number("height", 0, 400, 20_000);
         double x = Number("x", double.NaN, -20_000, 20_000), y = Number("y", double.NaN, -20_000, 20_000);
@@ -402,6 +403,7 @@ public partial class MainWindow
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"active={(_leftActive ? "left" : "right")}",
+            $"foldedPanel={_folded switch { true => "left", false => "right", _ => "" }}", $"foldHints={_foldHints}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
             $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "toolbarOrder=" + string.Join(",", _toolbarOrder),

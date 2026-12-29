@@ -158,6 +158,7 @@
 "chosen|Git" = "已选择";
 "Clean Up Merged Branches…" = "清理已合并的分支…";
 "Clear finished" = "清除已完成项";
+"Click the strip or press Shift+F9 to bring it back." = "点击窄条或按 Shift+F9 可将其恢复。";
 "Click to see how to connect the phone" = "点击查看如何连接手机";
 "Click: active panel • Alt+click: opposite panel" = "单击：活动面板 • Alt+单击：另一侧面板";
 "Clone" = "克隆";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "已从 {0} 继续";
 "copied" = "已复制";
 "copied and verified" = "已复制并验证";
+"Copied to {0}: {1}" = "已复制到 {0}：{1}";
 "copied, stays on the phone: {0}" = "已复制，留在手机上：{0}";
 "Copied." = "已复制。";
 "Copied. Paste with {0}" = "已复制。按 {0} 粘贴";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "复制到另一面板";
 "Copy to Right Panel →" = "复制到右侧面板 →";
 "Copy to the disk {0}" = "复制到磁盘 {0}";
+"Copy to: {0}" = "复制到：{0}";
 "Copy:" = "复制：";
 "Copying" = "正在复制";
 "copying commits|undo" = "复制提交";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "已全部解决。请用上方的按钮完成。";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "示例：*.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "退出全屏";
+"Expand Panel" = "展开面板";
+"Expand Panel {0}" = "展开面板 {0}";
 "Expected: {0}" = "预期：{0}";
 "Export File List…" = "导出文件列表…";
 "Exposure" = "曝光";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "前 {0} 个结果。请输入更多词语或选择更小的文件夹。";
 "Fjord" = "峡湾";
 "Focal length" = "焦距";
+"Fold Other Panel" = "收起另一个面板";
+"Fold This Panel" = "收起此面板";
 "Folder" = "文件夹";
 "folder" = "文件夹";
 "Folder layout" = "文件夹结构";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "已移到 {0} 之上。";
 "Moved to Recycle Bin: {0}" = "已移到回收站：{0}";
 "Moved to the Recycle Bin: {0}" = "已移到回收站：{0}";
+"Moved to {0}: {1}" = "已移动到 {0}：{1}";
 "moving a branch|undo" = "移动分支";
 "Music" = "音乐";
 "Mute (M)" = "静音 (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "同步文件夹";
 "Synchronize Folders…" = "同步文件夹…";
 "Tabs to spaces" = "制表符转换为空格";
+"Tabs: {0}" = "标签页：{0}";
 "Tags:" = "标签：";
 "Tags|Git" = "标签";
 "Tag|Git" = "标签";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "现在复制最早的文件：{0}。其余 {1} 可以复制到另一个磁盘。";
 "The Other Everywhere" = "全部采用对方的";
 "The Other|side" = "对方的";
+"The panel “{0}” is folded to this strip." = "面板“{0}”已收起为此窄条。";
 "The passwords differ." = "两次输入的密码不一致。";
 "The phone did not answer." = "手机没有响应。";
 "The phone did not send the file to the end." = "手机没有完整发送文件。";

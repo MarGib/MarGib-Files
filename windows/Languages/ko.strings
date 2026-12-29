@@ -158,6 +158,7 @@
 "chosen|Git" = "선택됨";
 "Clean Up Merged Branches…" = "병합된 브랜치 정리…";
 "Clear finished" = "완료된 항목 지우기";
+"Click the strip or press Shift+F9 to bring it back." = "띠를 클릭하거나 Shift+F9를 누르면 다시 펼쳐집니다.";
 "Click to see how to connect the phone" = "클릭하면 휴대전화 연결 방법이 표시됩니다";
 "Click: active panel • Alt+click: opposite panel" = "클릭: 활성 패널 • Alt+클릭: 반대쪽 패널";
 "Clone" = "복제";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "{0}부터 이어서 재생";
 "copied" = "복사됨";
 "copied and verified" = "복사 및 확인됨";
+"Copied to {0}: {1}" = "{0}(으)로 복사함: {1}";
 "copied, stays on the phone: {0}" = "복사됨, 휴대전화에 남음: {0}";
 "Copied." = "복사했습니다.";
 "Copied. Paste with {0}" = "복사했습니다. 붙여넣기: {0}";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "다른 패널로 복사";
 "Copy to Right Panel →" = "오른쪽 패널로 복사 →";
 "Copy to the disk {0}" = "디스크 {0}에 복사";
+"Copy to: {0}" = "복사 위치: {0}";
 "Copy:" = "복사:";
 "Copying" = "복사 중";
 "copying commits|undo" = "커밋 복사";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "모두 해결되었습니다. 위의 버튼으로 마치세요.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "예: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "전체 화면 종료";
+"Expand Panel" = "패널 펼치기";
+"Expand Panel {0}" = "패널 {0} 펼치기";
 "Expected: {0}" = "예상 값: {0}";
 "Export File List…" = "파일 목록 내보내기…";
 "Exposure" = "노출";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "처음 {0}개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
 "Fjord" = "피오르";
 "Focal length" = "초점 거리";
+"Fold Other Panel" = "다른 패널 접기";
+"Fold This Panel" = "이 패널 접기";
 "Folder" = "폴더";
 "folder" = "폴더";
 "Folder layout" = "폴더 구성";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "{0} 위로 옮겼습니다.";
 "Moved to Recycle Bin: {0}" = "휴지통으로 이동함: {0}";
 "Moved to the Recycle Bin: {0}" = "휴지통으로 옮김: {0}";
+"Moved to {0}: {1}" = "{0}(으)로 이동함: {1}";
 "moving a branch|undo" = "브랜치 이동";
 "Music" = "음악";
 "Mute (M)" = "음소거 (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "폴더 동기화";
 "Synchronize Folders…" = "폴더 동기화…";
 "Tabs to spaces" = "탭을 공백으로 변환";
+"Tabs: {0}" = "탭: {0}";
 "Tags:" = "태그:";
 "Tags|Git" = "태그";
 "Tag|Git" = "태그";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "지금은 가장 오래된 파일: {0}. 나머지 {1}은(는) 다른 디스크에 복사할 수 있습니다.";
 "The Other Everywhere" = "모두 상대 것";
 "The Other|side" = "상대 것";
+"The panel “{0}” is folded to this strip." = "‘{0}’ 패널이 이 띠로 접혀 있습니다.";
 "The passwords differ." = "암호가 서로 다릅니다.";
 "The phone did not answer." = "휴대전화가 응답하지 않았습니다.";
 "The phone did not send the file to the end." = "휴대전화가 파일을 끝까지 보내지 않았습니다.";

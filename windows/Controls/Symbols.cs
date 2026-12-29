@@ -46,7 +46,7 @@ internal static class Symbols
 
     public const string Branch = "M6,3 A2.6,2.6 0 1,0 6,8.2 A2.6,2.6 0 1,0 6,3 M6,8.2 V15.8 M6,15.8 A2.6,2.6 0 1,0 6,21 A2.6,2.6 0 1,0 6,15.8 M18,3 A2.6,2.6 0 1,0 18,8.2 A2.6,2.6 0 1,0 18,3 M18,8.2 C18,13 6,11 6,15.8";
 
-    static Symbols() => Shapes["gitBranch"] = Geometry.Parse(Branch);
+    static Symbols() => (Shapes["gitBranch"], Shapes["foldPanel"]) = (Geometry.Parse(Branch), Geometry.Parse("M3,4 H21 V20 H3 Z M16,4 V20 M6.5,12 H12.5 M10,9.5 L12.5,12 L10,14.5"));
 
     public static void Learn(string id, Geometry shape) => Shapes[id] = shape;
 

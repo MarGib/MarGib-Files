@@ -143,6 +143,7 @@ public partial class MainWindow
         // View
         Add("toggleSidebar", () => T(_sidebarVisible ? "Hide Sidebar" : "Show Sidebar"), "F9 Ctrl+Shift+L", Do(ToggleSidebar));
         Add("togglePreview", () => T(_showPreviewPane ? "Hide Preview" : "Show Preview"), "Ctrl+Q", Do(TogglePreview));
+        Add("foldPanel", () => T(_folded == null ? "Fold Other Panel" : "Expand Panel"), "Shift+F9", Do(ToggleFold));
         Add("toggleCommandLine", () => T(_showCommandLine ? "Hide Command Line" : "Show Command Line"), "Ctrl+F9", Do(() => { _showCommandLine = !_showCommandLine; ApplyBars(); }));
         Add("toggleKeyBar", () => T(_showKeyBar ? "Hide Function Keys" : "Show Function Keys"), "", Do(() => { _showKeyBar = !_showKeyBar; ApplyBars(); }));
         Add("toggleHidden", () => T(_showHidden ? "Hide Hidden Files" : "Show Hidden Files"), "Ctrl+H", ToggleHiddenAsync);
@@ -246,7 +247,7 @@ public partial class MainWindow
             "undo", "redo", "-", "cut", "copy", "copyImage", "paste", "pasteMove", "copyPath", "-",
             "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
         Top("View|menu",
-            "toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
+            "toggleSidebar", "togglePreview", "foldPanel", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
             "toggleFlat", Group("sort", "Sort by", "sortName", "sortExtension", "sortSizeBytes", "sortModified", "sortFileKind", "sortAttributesText"), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
             "switchToolbar", "customizeToolbar", "-", "switchFullScreen");
         Top("Go|menu",
@@ -493,6 +494,7 @@ public partial class MainWindow
     {
         KeyBar.Children.Clear();
         KeyBar.ColumnDefinitions.Clear();
+        _targets.Clear();
         foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
@@ -504,6 +506,11 @@ public partial class MainWindow
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
             row.Children.Add(cap);
             row.Children.Add(text);
+            if (id is "copyToOther" or "moveToOther")
+            {
+                _targets.Add(new NameLine { IsBold = false, Color = "AccentBlue", MaxWidth = 160, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed });
+                row.Children.Add(_targets[_targets.Count - 1]);
+            }
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
             System.Windows.Automation.AutomationProperties.SetName(button, T(title));
             button.Click += async (_, _) => await command.Run();
@@ -513,6 +520,7 @@ public partial class MainWindow
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition());
             KeyBar.Children.Add(button);
         }
+        FitTargets();
     }
 
     // ── Keyboard ──

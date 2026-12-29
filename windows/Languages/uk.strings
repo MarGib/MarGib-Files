@@ -158,6 +158,7 @@
 "chosen|Git" = "вибрано";
 "Clean Up Merged Branches…" = "Прибрати злиті гілки…";
 "Clear finished" = "Прибрати завершені";
+"Click the strip or press Shift+F9 to bring it back." = "Натисніть смужку або Shift+F9, щоб повернути її.";
 "Click to see how to connect the phone" = "Клацніть, щоб побачити, як під’єднати телефон";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
 "Clone" = "Клонувати";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "Продовжено з {0}";
 "copied" = "скопійована";
 "copied and verified" = "скопійовано й перевірено";
+"Copied to {0}: {1}" = "Скопійовано до {0}: {1}";
 "copied, stays on the phone: {0}" = "скопійовано, залишається в телефоні: {0}";
 "Copied." = "Скопійовано.";
 "Copied. Paste with {0}" = "Скопійовано. Вставити: {0}";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "Копіювати на іншу панель";
 "Copy to Right Panel →" = "Копіювати на праву панель →";
 "Copy to the disk {0}" = "Скопіювати на диск {0}";
+"Copy to: {0}" = "Копіювати до: {0}";
 "Copy:" = "Копіювання:";
 "Copying" = "Копіювання";
 "copying commits|undo" = "перенесення комітів";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "Усе вирішено. Завершіть кнопкою вгорі.";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Приклади: *.jpg   фото?.png   >10MB   <50KB";
 "Exit Full Screen" = "Вийти з повноекранного режиму";
+"Expand Panel" = "Розгорнути панель";
+"Expand Panel {0}" = "Розгорнути панель {0}";
 "Expected: {0}" = "Очікувалося: {0}";
 "Export File List…" = "Експортувати список файлів…";
 "Exposure" = "Витримка";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "Перші результати: {0}. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
+"Fold Other Panel" = "Згорнути іншу панель";
+"Fold This Panel" = "Згорнути цю панель";
 "folder" = "папка";
 "Folder" = "Папка";
 "Folder layout" = "Структура папок";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "Перенесено на {0}.";
 "Moved to Recycle Bin: {0}" = "У Кошику: {0}";
 "Moved to the Recycle Bin: {0}" = "Переміщено до Кошика: {0}";
+"Moved to {0}: {1}" = "Переміщено до {0}: {1}";
 "moving a branch|undo" = "перенесення гілки";
 "Music" = "Музика";
 "Mute (M)" = "Вимкнути звук (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "Синхронізувати папки";
 "Synchronize Folders…" = "Синхронізувати папки…";
 "Tabs to spaces" = "Табуляції на пробіли";
+"Tabs: {0}" = "Вкладки: {0}";
 "Tags:" = "Теги:";
 "Tags|Git" = "Мітки";
 "Tag|Git" = "Мітка";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Зараз найстаріші файли: {0}. Решту, {1}, можна скопіювати на інший диск.";
 "The Other Everywhere" = "Усюди інше";
 "The Other|side" = "Інше";
+"The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone did not answer." = "Телефон не відповів.";
 "The phone did not send the file to the end." = "Телефон не надіслав файл до кінця.";

@@ -60,7 +60,7 @@ public partial class MainWindow
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();
         if (job == null) return;
-        if (job.Errors.Count > 0) ShowErrors(job);
+        if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(dest, sources.Count, isMove);
         RemoveJobLater(job);
     }
 
@@ -121,17 +121,19 @@ public partial class MainWindow
     }
 
     /// <summary>A place outside the lists, such as a tab or a row of the sidebar, takes files that are dropped on it.</summary>
-    private void AcceptFiles(FrameworkElement target, string? dest)
+    private void AcceptFiles(FrameworkElement target, string? dest) => AcceptFiles(target, () => dest);
+
+    private void AcceptFiles(FrameworkElement target, Func<string?> dest)
     {
         target.AllowDrop = true;
         void Over(object sender, DragEventArgs e)
         {
-            e.Effects = EffectOf(e, dest);
+            e.Effects = EffectOf(e, dest());
             e.Handled = true;
         }
         target.DragEnter += Over;
         target.DragOver += Over;
-        target.Drop += async (_, e) => { e.Handled = true; if (dest != null) await DropAsync(dest, e); };
+        target.Drop += async (_, e) => { e.Handled = true; if (dest() is { } folder) await DropAsync(folder, e); };
     }
 
     private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !HasFiles(e.Data) || dest == null ? DragDropEffects.None

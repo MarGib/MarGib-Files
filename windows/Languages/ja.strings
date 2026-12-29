@@ -158,6 +158,7 @@
 "chosen|Git" = "選択済み";
 "Clean Up Merged Branches…" = "マージ済みブランチを整理…";
 "Clear finished" = "完了した項目を消去";
+"Click the strip or press Shift+F9 to bring it back." = "帯をクリックするか Shift+F9 を押すと元に戻ります。";
 "Click to see how to connect the phone" = "クリックするとスマートフォンの接続方法が表示されます";
 "Click: active panel • Alt+click: opposite panel" = "クリック: アクティブなパネル • Alt+クリック: 反対側のパネル";
 "Clone" = "クローン";
@@ -215,6 +216,7 @@
 "Continued at {0}" = "{0}から再開しました";
 "copied" = "コピー済み";
 "copied and verified" = "コピーして検証済み";
+"Copied to {0}: {1}" = "{0} にコピーしました: {1}";
 "copied, stays on the phone: {0}" = "コピー済み、スマートフォンに残ります: {0}";
 "Copied." = "コピーしました。";
 "Copied. Paste with {0}" = "コピーしました。貼り付け: {0}";
@@ -240,6 +242,7 @@
 "Copy to Other Panel" = "反対側のパネルにコピー";
 "Copy to Right Panel →" = "右のパネルにコピー →";
 "Copy to the disk {0}" = "ディスク「{0}」にコピー";
+"Copy to: {0}" = "コピー先: {0}";
 "Copy:" = "コピー:";
 "Copying" = "コピー中";
 "copying commits|undo" = "コミットのコピー";
@@ -382,6 +385,8 @@
 "Everything is solved. Finish it with the button at the top." = "すべて解決しました。上のボタンで完了してください。";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "例: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "全画面表示を解除";
+"Expand Panel" = "パネルを開く";
+"Expand Panel {0}" = "パネル {0} を開く";
 "Expected: {0}" = "期待される値: {0}";
 "Export File List…" = "ファイル一覧を書き出す…";
 "Exposure" = "露出";
@@ -435,6 +440,8 @@
 "First {0} results. Search for more words or in a smaller folder." = "最初の {0} 件。語を増やすか、小さいフォルダーで検索してください。";
 "Fjord" = "フィヨルド";
 "Focal length" = "焦点距離";
+"Fold Other Panel" = "もう一方のパネルを折りたたむ";
+"Fold This Panel" = "このパネルを折りたたむ";
 "Folder" = "フォルダー";
 "folder" = "フォルダー";
 "Folder layout" = "フォルダーの構成";
@@ -646,6 +653,7 @@
 "Moved onto {0}." = "{0} の上に移しました。";
 "Moved to Recycle Bin: {0}" = "ごみ箱に移動しました: {0}";
 "Moved to the Recycle Bin: {0}" = "ごみ箱に移動: {0}";
+"Moved to {0}: {1}" = "{0} に移動しました: {1}";
 "moving a branch|undo" = "ブランチの移動";
 "Music" = "ミュージック";
 "Mute (M)" = "消音 (M)";
@@ -1043,6 +1051,7 @@
 "Synchronize folders" = "フォルダーを同期";
 "Synchronize Folders…" = "フォルダーを同期…";
 "Tabs to spaces" = "タブを空白に変換";
+"Tabs: {0}" = "タブ: {0}";
 "Tags:" = "タグ:";
 "Tags|Git" = "タグ";
 "Tag|Git" = "タグ";
@@ -1133,6 +1142,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "今回は最も古いファイル: {0}。残りの {1} は別のディスクにコピーできます。";
 "The Other Everywhere" = "すべて相手側";
 "The Other|side" = "相手側";
+"The panel “{0}” is folded to this strip." = "パネル「{0}」はこの帯に折りたたまれています。";
 "The passwords differ." = "パスワードが一致しません。";
 "The phone did not answer." = "スマートフォンが応答しませんでした。";
 "The phone did not send the file to the end." = "スマートフォンがファイルを最後まで送信しませんでした。";
