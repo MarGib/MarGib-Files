@@ -34,6 +34,8 @@ The three versions now have the same functions and the same look: each function 
 
 ### Windows
 
+- **Important fix: moving a link to a folder with `F6` no longer moves the files of the folder it leads to.** It happened when the target was on another disk or already had a folder with this name. Now the link is skipped, and the app says so.
+- **Important fix: a file is no longer replaced by itself** when both panels show the same folder, one of them through a link. Before, it went to the Recycle Bin after **Replace**.
 - **Subtitles and sound tracks from inside a video,** a picture over the time bar and a button that starts from the beginning.
 - **All conflicts in one window** instead of one question after another.
 - `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar.
@@ -95,6 +97,7 @@ The three versions now have the same functions and the same look: each function 
 
 - **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. Corrected in 3.2.4.
 - **Ubuntu:** deleting or moving a folder on an SFTP, FTP or SMB server also deletes the files of folders that it links to. Versions 3.2.1 and 3.2.2 do the same. Corrected in 3.2.4 for SFTP and FTP; for SMB the app warns first.
+- **Windows:** moving a link to a folder to another disk, or onto a folder with the same name, moves the files of the folder it leads to. Moving a file onto itself through a link and choosing **Replace** puts it in the Recycle Bin. Versions 3.2.1 and 3.2.2 do the same. Corrected in 3.2.4.
 
 ## 3.2.2
 
