@@ -9,7 +9,7 @@ use gtk::glib;
 use gtk::prelude::*;
 use margib_core::archive::{self, Archive, Unpacked};
 use margib_core::history::{self, Step};
-use margib_core::names::{display_name, exists, free_path, size_text};
+use margib_core::names::{display_name, exists, free_path, readable, size_text};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, Error, Result, checksums};
 use std::cell::RefCell;
@@ -186,7 +186,7 @@ impl App {
             app.refresh_both(app.active(), Cursor::default()).await;
             let Some(Unpacked { made, skipped }) = done else { return };
             remember(&name, made);
-            app.toast(&tf("Unpacked to: {0}", &[&target.display()]));
+            app.toast(&tf("Unpacked to: {0}", &[&readable(&target)]));
             if !skipped.is_empty() {
                 dialogs::info(&app.window, title, &list_of_problems(&skipped));
             }
@@ -209,7 +209,7 @@ impl App {
         let table = Table::new(&display_name(path), &[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
         table.set(entries.iter().map(|e| vec![e.name.clone(), size_text(e.size), size_text(e.packed)]));
         content.append(&table.root);
-        let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &target.display()]), "small");
+        let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &readable(&target)]), "small");
         let indexes: Vec<usize> = entries.iter().map(|e| e.index).collect();
         let cancel = Cancel::default();
         let unpack = {
@@ -239,7 +239,7 @@ impl App {
                     match done {
                         Ok(Ok(Unpacked { made, skipped })) => {
                             remember(&name, made);
-                            note.set_text(&tf("Unpacked to: {0}", &[&folder.display()]));
+                            note.set_text(&tf("Unpacked to: {0}", &[&readable(&folder)]));
                             if !skipped.is_empty() {
                                 dialogs::info(&window, t("Unpack"), &list_of_problems(&skipped));
                             }

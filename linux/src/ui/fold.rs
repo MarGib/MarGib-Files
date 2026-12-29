@@ -9,6 +9,7 @@ use super::{App, label};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, pango};
+use margib_core::names::readable;
 use margib_core::text::{t, tf};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::Path;
@@ -247,7 +248,7 @@ impl App {
         fold.text.set(&name, &rest);
         fold.way.set_symbol(if side == 0 { "forward" } else { "back" });
         fold.place.set_symbol(symbol);
-        fold.strip.set_tooltip_text(Some(&format!("{}\nShift+F9", path.display())));
+        fold.strip.set_tooltip_text(Some(&format!("{}\nShift+F9", readable(&path))));
         fold.strip.update_property(&[gtk::accessible::Property::Label(&tf("Expand Panel {0}", &[&name]))]);
         fold.targets.borrow().iter().for_each(|l| l.set_text(&format!("→ {name}")));
     }

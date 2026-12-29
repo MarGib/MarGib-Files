@@ -8,7 +8,7 @@ use gtk::gdk;
 use gtk::prelude::*;
 use margib_core::folder::kind_of;
 use margib_core::metadata::{self, Rows, place_text};
-use margib_core::names::{date_text, display_name, size_text};
+use margib_core::names::{date_text, display_name, readable, size_text};
 use margib_core::naming::Known;
 use margib_core::store::{self, TAGS};
 use margib_core::text::{t, tf};
@@ -52,7 +52,7 @@ fn file(path: &Path) -> (i64, String, Rows) {
     if let Some(tag) = store::tags_in(folder).get(path) {
         rows.push((t("Color tag").into(), t(TAGS[*tag as usize].0).into()));
     }
-    rows.push((t("Folder").into(), folder.display().to_string()));
+    rows.push((t("Folder").into(), readable(folder)));
     let changed = date_text(changed);
     (size, if changed.is_empty() { changed } else { tf("modified {0}", &[&changed]) }, rows)
 }
