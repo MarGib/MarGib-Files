@@ -1,0 +1,5 @@
+# Every byte matters to the tests
+* -text
+make.py text
+*.md text
+cases.json text

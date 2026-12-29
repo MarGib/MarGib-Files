@@ -2,6 +2,7 @@
 
 pub mod album;
 pub mod archive;
+pub mod archives;
 pub mod checksums;
 pub mod codepage;
 pub mod connection;
