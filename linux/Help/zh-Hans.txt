@@ -310,7 +310,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 - 可能包含密码或密钥的文件以及非常大的文件不会被选中，并会说明原因。[Ignore]会将该文件写入 `.gitignore`。右键单击文件可忽略所有相同扩展名的文件。
 - 当文件有多处更改时，比较中的每个部分都有一个复选框。只会提交选中的部分，磁盘上的文件保持不变。[Correct the last commit]会更改其描述并加入选中的文件，前提是该提交还不在服务器上。
 - Git 窗口会记录每次操作之前的状态。按 `Ctrl+Z` 或单击窗口底部的[Undo]可撤销最近一次操作，重新启动后也可以，只要它还不在服务器上。你的文件不会丢失。显示仓库全部内容的其他程序会多显示一个条目 `refs/margib/undo`；它永远不会被发送。
-- **合并**：右键单击一个分支，将其合并到你的分支。窗口会提前说明哪些文件会有冲突。遇到冲突时，选择[Take Mine]、[Take the Other]或[Take Both]，也可以自己写出结果。[Break Off and Return]会恢复到之前的状态。
+- **合并**：右键单击一个分支，将其合并到你的分支。窗口会提前说明哪些文件会有冲突。遇到冲突时，选择[Take Mine]、[Take the Other]或[Take Both]，也可以自己写出结果。[Abort and Return]会恢复到之前的状态。
 - 历史记录上方的[Put in Order]可以更改尚未推送的提交的顺序、说明和数量。对于已在服务器上的提交，请使用[Revert Safely…]：它会创建一个撤销这些更改的新提交。
 - **Git 命令行**位于 Git 窗口底部（`Ctrl+L`）。`Tab` 接受建议，`↑` 返回之前的命令。如果某个命令会造成丢失，程序会先明确显示将丢失什么。这里只运行 Git；管道和其他程序请在终端中使用。
 | `Ctrl+1` `Ctrl+2` | 更改、历史记录
@@ -324,7 +324,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 - 推送前，提交仅保留在您的计算机上。可能包含密码或密钥的文件不会被勾选。
 - 有些仓库会运行自带的程序。应用会先询问：[Do you trust this repository?] 您可以在设置中取消信任。
 - 如果没有安装 Git，路径旁会显示 [Install Git]。单击一次即可安装。
-- 应用使用系统中的 Git，绝不会看到您的密码。如果 GitHub 拒绝了 Git 的访问，请选择 [Log In with the Browser]。
+- 应用使用系统中的 Git，绝不会看到您的密码。如果 GitHub 拒绝了 Git 的访问，请选择 [Sign In with the Browser]。
 - 使用 SSH 密钥时，仓库地址以 `git@github.com:` 开头。要更改地址，请在终端中键入：`git remote set-url origin git@github.com:name/repository.git`
 > {settings:} 中的开关：[Show Git in folders] 和 [Files that Git ignores are pale]。
 

@@ -310,7 +310,7 @@ impl App {
                 None => (t("To log in with the browser, a small free program of GitHub is needed. Its name is gh.").to_string(), guide.install.borrow().clone()),
                 Some(_) => (
                     t("You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub.").to_string(),
-                    t("Log In with the Browser").into(),
+                    t("Sign In with the Browser").into(),
                 ),
             };
             guide.text.set_text(&text);

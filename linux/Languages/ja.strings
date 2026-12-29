@@ -20,6 +20,8 @@
 "a typed command|undo" = "入力したコマンド";
 "A version from the past can only be read." = "過去のバージョンは読み取り専用です。";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "ファイル .z01、.z02 に分割された ZIP アーカイブは開けません。先に、作成したプログラムで結合してください。";
+"Abort" = "中断";
+"Abort and Return" = "中断して元に戻す";
 "about {0} h {1} min" = "約{0}時間{1}分";
 "about {0} min" = "約{0}分";
 "Add" = "追加";
@@ -107,8 +109,6 @@
 "Branches" = "ブランチ";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "これらのコミットにはブランチのマージが含まれ、失われてしまいます。マージを使ってください。";
 "Branches:" = "ブランチ:";
-"Break Off" = "中断";
-"Break Off and Return" = "中断して元に戻す";
 "Bring Back" = "元に戻す";
 "bring back files as they were|git" = "ファイルを元の状態に戻す";
 "Bring Them" = "取得する";
@@ -564,6 +564,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "スマートフォンがOneDriveなどで写真を同期している場合、そこからも写真が消えることがあります。ディスク上のコピーは残ります。";
 "Ignore" = "無視";
 "Ignore All {0}" = "すべての{0}を無視";
+"Ignore Spaces" = "空白を無視";
 "ignored" = "無視";
 "In a table with the largest ones at the top" = "大きい順に並んだ表で";
 "In Selection Only" = "選択範囲のみ";
@@ -652,7 +653,6 @@
 "list, create or delete branches|git" = "ブランチの一覧、作成、削除";
 "Location" = "場所";
 "Log In to GitHub…" = "GitHubにログイン…";
-"Log In with the Browser" = "ブラウザでログイン";
 "Logging in did not work." = "ログインできませんでした。";
 "look at a version without a branch|git" = "ブランチなしでバージョンを見る";
 "Look for new versions by itself" = "新しいバージョンを自動的に確認する";
@@ -731,7 +731,7 @@
 "Name:" = "名前:";
 "Network|menu" = "ネットワーク";
 "New Branch" = "新規ブランチ";
-"New Branch Here…" = "ここから新規ブランチ…";
+"New Branch from Here…" = "ここから新規ブランチ…";
 "New Branch…" = "新規ブランチ…";
 "New file" = "新規ファイル";
 "New File…" = "新規ファイル…";
@@ -1124,10 +1124,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "表示中: {0}、Escでフィルタを解除 · {1}";
 "Side by Side" = "左右に並べて表示";
 "Sidebar" = "サイドバー";
+"Sign In with the Browser" = "ブラウザでログイン";
 "Size" = "サイズ";
 "Size of one part in MB:" = "分割サイズ (MB):";
 "Skip" = "スキップ";
-"Skip Spaces" = "空白を無視";
 "Skip these" = "これらをスキップ";
 "Skip verification" = "検証をスキップ";
 "Smaller subtitles" = "字幕を小さく";

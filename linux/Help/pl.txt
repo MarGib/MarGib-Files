@@ -310,7 +310,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 - Pliki, które mogą zawierać hasła lub klucze, oraz bardzo duże nie są zaznaczone i mówią dlaczego. [Ignore] dopisuje taki plik do `.gitignore`. Prawy przycisk na pliku pozwala ignorować wszystkie z tą samą końcówką.
 - Gdy plik ma zmiany w kilku miejscach, każdy fragment ma w porównaniu pole wyboru. Zatwierdzone zostaną tylko zaznaczone, a plik na dysku się nie zmienia. [Correct the last commit] zmienia jego opis i dodaje zaznaczone pliki, dopóki nie ma go na serwerze.
 - Okno Git zapisuje stan sprzed każdej operacji. `Ctrl+Z` albo [Undo] na dole okna cofa ostatnią z nich, także po ponownym uruchomieniu, dopóki nie ma jej na serwerze. Twoje pliki nie przepadają. Programy, które pokazują wszystko w repozytorium, pokażą jeden wpis więcej, `refs/margib/undo`; nigdy nie jest wysyłany.
-- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Abort and Return] przywraca stan sprzed łączenia.
 - [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
 - **Wiersz poleceń Git** jest na dole okna Git (`Ctrl+L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, program pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.
 | `Ctrl+1` `Ctrl+2` | Zmiany albo historia
@@ -324,7 +324,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 - Zatwierdzenie zostaje na Twoim komputerze, dopóki go nie wyślesz. Pliki, w których może być hasło lub klucz, nie są zaznaczone.
 - Niektóre repozytoria uruchamiają własne programy. Aplikacja najpierw o nie pyta: [Do you trust this repository?] Zaufanie możesz cofnąć w ustawieniach.
 - Gdy brakuje Gita, przy ścieżce widać [Install Git]. Jedno kliknięcie go instaluje.
-- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Log In with the Browser].
+- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Sign In with the Browser].
 - Z kluczem SSH adres repozytorium zaczyna się od `git@github.com:`. Aby go zmienić, wpisz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
 > Przełączniki w {settings:}: [Show Git in folders] oraz [Files that Git ignores are pale].
 

@@ -20,6 +20,8 @@
 "a typed command|undo" = "napsaný příkaz";
 "A version from the past can only be read." = "Verzi z minulosti lze jen číst.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Archiv ZIP rozdělený na soubory .z01, .z02 nelze otevřít. Nejprve jej spojte v programu, který jej vytvořil.";
+"Abort" = "Přerušit";
+"Abort and Return" = "Přerušit a vrátit se";
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
@@ -107,8 +109,6 @@
 "Branches" = "Větve";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Mezi těmito commity jsou sloučení větví, která by se ztratila. Použijte Sloučit.";
 "Branches:" = "Větve:";
-"Break Off" = "Přerušit";
-"Break Off and Return" = "Přerušit a vrátit se";
 "Bring Back" = "Vrátit zpět";
 "bring back files as they were|git" = "vrátit soubory do původní podoby";
 "Bring Them" = "Stáhnout";
@@ -564,6 +564,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Pokud telefon synchronizuje fotky, například s OneDrivem, mohou zmizet i tam. Kopie na disku zůstane.";
 "Ignore" = "Ignorovat";
 "Ignore All {0}" = "Ignorovat všechny {0}";
+"Ignore Spaces" = "Přeskočit mezery";
 "ignored" = "ignorovaný";
 "In a table with the largest ones at the top" = "V tabulce, největší nahoře";
 "In Selection Only" = "Jen ve výběru";
@@ -652,7 +653,6 @@
 "list, create or delete branches|git" = "vypsat, založit nebo smazat větve";
 "Location" = "Místo";
 "Log In to GitHub…" = "Přihlásit ke GitHubu…";
-"Log In with the Browser" = "Přihlásit přes prohlížeč";
 "Logging in did not work." = "Přihlášení se nezdařilo.";
 "look at a version without a branch|git" = "prohlédnout verzi bez větve";
 "Look for new versions by itself" = "Sám hledat nové verze";
@@ -731,7 +731,7 @@
 "Name:" = "Název:";
 "Network|menu" = "Síť";
 "New Branch" = "Nová větev";
-"New Branch Here…" = "Nová větev odsud…";
+"New Branch from Here…" = "Nová větev odsud…";
 "New Branch…" = "Nová větev…";
 "New file" = "Nový soubor";
 "New File…" = "Nový soubor…";
@@ -1124,10 +1124,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Zobrazeno: {0}, Esc zruší filtr · {1}";
 "Side by Side" = "Vedle sebe";
 "Sidebar" = "Boční panel";
+"Sign In with the Browser" = "Přihlásit přes prohlížeč";
 "Size" = "Velikost";
 "Size of one part in MB:" = "Velikost jedné části v MB:";
 "Skip" = "Přeskočit";
-"Skip Spaces" = "Přeskočit mezery";
 "Skip these" = "Přeskočit tyto";
 "Skip verification" = "Přeskočit ověření";
 "Smaller subtitles" = "Menší titulky";

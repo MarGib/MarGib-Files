@@ -20,6 +20,8 @@
 "a typed command|undo" = "введена команда";
 "A version from the past can only be read." = "Версію з минулого можна лише читати.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Архів ZIP, розрізаний на файли .z01, .z02, не можна відкрити. Спочатку з’єднайте його програмою, якою він створений.";
+"Abort" = "Перервати";
+"Abort and Return" = "Перервати й повернутися";
 "about {0} h {1} min" = "близько {0} год {1} хв";
 "about {0} min" = "близько {0} хв";
 "Add" = "Додати";
@@ -107,8 +109,6 @@
 "Branches" = "Гілки";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Серед цих комітів є злиття гілок, які б пропали. Скористайтеся злиттям.";
 "Branches:" = "Гілки:";
-"Break Off" = "Перервати";
-"Break Off and Return" = "Перервати й повернутися";
 "Bring Back" = "Повернути";
 "bring back files as they were|git" = "повернути файли до попереднього стану";
 "Bring Them" = "Отримати";
@@ -564,6 +564,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
 "Ignore" = "Ігнорувати";
 "Ignore All {0}" = "Ігнорувати всі {0}";
+"Ignore Spaces" = "Не зважати на пробіли";
 "ignored" = "ігнорований";
 "In a table with the largest ones at the top" = "У таблиці, найбільші вгорі";
 "In Selection Only" = "Лише у виділеному";
@@ -652,7 +653,6 @@
 "list, create or delete branches|git" = "показати, створити або видалити гілки";
 "Location" = "Місце";
 "Log In to GitHub…" = "Увійти в GitHub…";
-"Log In with the Browser" = "Увійти через браузер";
 "Logging in did not work." = "Увійти не вдалося.";
 "look at a version without a branch|git" = "переглянути версію без гілки";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
@@ -731,7 +731,7 @@
 "Name:" = "Назва:";
 "Network|menu" = "Мережа";
 "New Branch" = "Нова гілка";
-"New Branch Here…" = "Нова гілка звідси…";
+"New Branch from Here…" = "Нова гілка звідси…";
 "New Branch…" = "Нова гілка…";
 "New file" = "Новий файл";
 "New File…" = "Новий файл…";
@@ -1124,10 +1124,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Показано: {0}, Esc очищає фільтр · {1}";
 "Side by Side" = "Поруч";
 "Sidebar" = "Бокова панель";
+"Sign In with the Browser" = "Увійти через браузер";
 "Size" = "Розмір";
 "Size of one part in MB:" = "Розмір однієї частини в МБ:";
 "Skip" = "Пропустити";
-"Skip Spaces" = "Не зважати на пробіли";
 "Skip these" = "Пропустити ці";
 "Skip verification" = "Пропустити перевірку";
 "Smaller subtitles" = "Менші субтитри";

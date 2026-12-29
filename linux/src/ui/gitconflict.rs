@@ -119,7 +119,7 @@ impl Conflicts {
             owner: OnceCell::new(),
             strip: gtk::Box::builder().spacing(10).css_classes(["notice", "warn"]).visible(false).build(),
             words: gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).build(),
-            abort: make(t("Break Off and Return"), "button"),
+            abort: make(t("Abort and Return"), "button"),
             root: gtk::Box::builder().spacing(8).vexpand(true).visible(false).build(),
             list: gtk::ListBox::builder().css_classes(["shelf"]).build(),
             files: Default::default(),
@@ -425,7 +425,7 @@ impl Conflicts {
         let (Some(owner), Some(standing)) = (self.owner(), self.standing.borrow().clone()) else { return };
         let own = self.clone();
         spawn(async move {
-            let title = t("Break Off and Return");
+            let title = t("Abort and Return");
             let message = t("Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.");
             let has_work = own.is_edited.get() || own.files.borrow().iter().any(|f| f.1);
             let ask = if !standing.is_own && standing.what.is_some() {
@@ -435,7 +435,7 @@ impl Conflicts {
             } else {
                 ""
             };
-            if !ask.is_empty() && !dialogs::confirm(&owner.window, title, ask, t("Break Off"), false).await {
+            if !ask.is_empty() && !dialogs::confirm(&owner.window, title, ask, t("Abort"), false).await {
                 return;
             }
             let desk = Desk::Window(owner.clone());

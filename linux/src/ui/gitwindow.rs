@@ -687,7 +687,7 @@ impl GitWindow {
                     w.compare_with_main(branch);
                 }
             }));
-            list.push(entry("plus", t("New Branch Here…"), |w, p| {
+            list.push(entry("plus", t("New Branch from Here…"), |w, p| {
                 if let Place::Branch(branch) = p {
                     w.app.new_branch(&Desk::Window(w.clone()), &w.repo, Some((branch.last.id.clone(), branch.name.clone())));
                 }

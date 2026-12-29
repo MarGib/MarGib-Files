@@ -310,7 +310,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 - Los archivos que pueden contener contraseñas o claves, y los muy grandes, no están marcados y dicen por qué. [Ignore] escribe ese archivo en `.gitignore`. Haz clic derecho en un archivo para ignorar todos los de la misma extensión.
 - Cuando un archivo tiene cambios en varios sitios, cada parte tiene una casilla en la comparación. Solo se registran las marcadas, y el archivo del disco queda como está. [Correct the last commit] cambia su descripción y añade los archivos marcados, mientras no esté en el servidor.
 - La ventana de Git anota el estado anterior a cada operación. `Ctrl+Z` o [Undo] en la parte inferior de la ventana deshace la última, también después de reiniciar, mientras no esté en el servidor. Tus archivos no se pierden. Los programas que muestran todo el repositorio muestran una entrada más, `refs/margib/undo`; nunca se envía.
-- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
+- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Abort and Return] devuelve el estado anterior.
 - [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
 - **La línea de comandos de Git** está abajo en la ventana Git (`Ctrl+L`). `Tab` acepta una sugerencia, `↑` vuelve a los comandos anteriores. Antes de un comando que haría perder algo, la aplicación muestra qué exactamente. Aquí solo funciona Git; las tuberías y otros programas van en el Terminal.
 | `Ctrl+1` `Ctrl+2` | Cambios o historial
@@ -324,7 +324,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 - Un commit se queda en tu ordenador hasta que lo envíes. Los archivos que pueden contener una contraseña o una clave no están marcados.
 - Algunos repositorios ejecutan programas propios. La app pregunta antes: [Do you trust this repository?] Puedes retirar la confianza en los ajustes.
 - Si falta Git, la ruta muestra [Install Git]. Un clic lo instala.
-- La app usa el Git del sistema y nunca ve tu contraseña. Si GitHub no deja entrar a Git, elige [Log In with the Browser].
+- La app usa el Git del sistema y nunca ve tu contraseña. Si GitHub no deja entrar a Git, elige [Sign In with the Browser].
 - Con una clave SSH, la dirección del repositorio empieza por `git@github.com:`. Para cambiarla, escribe en el Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Opciones en {settings:}: [Show Git in folders] y [Files that Git ignores are pale].
 

@@ -20,6 +20,8 @@
 "a typed command|undo" = "eingegebener Befehl";
 "A version from the past can only be read." = "Eine frühere Version kann man nur lesen.";
 "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Ein in Dateien .z01, .z02 geteiltes ZIP-Archiv kann nicht geöffnet werden. Fügen Sie es zuerst mit dem Programm zusammen, das es erstellt hat.";
+"Abort" = "Abbrechen";
+"Abort and Return" = "Abbrechen und zurück";
 "about {0} h {1} min" = "etwa {0} Std. {1} Min.";
 "about {0} min" = "etwa {0} Min.";
 "Add" = "Hinzufügen";
@@ -107,8 +109,6 @@
 "Branches" = "Branches";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Unter diesen Commits sind Zusammenführungen, die verloren gingen. Nutze Zusammenführen.";
 "Branches:" = "Zweige:";
-"Break Off" = "Abbrechen";
-"Break Off and Return" = "Abbrechen und zurück";
 "Bring Back" = "Zurückholen";
 "bring back files as they were|git" = "Dateien wiederherstellen";
 "Bring Them" = "Holen";
@@ -564,6 +564,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Wenn das Telefon seine Fotos synchronisiert, zum Beispiel mit OneDrive, können sie auch dort verschwinden. Die Kopie auf dem Datenträger bleibt.";
 "Ignore" = "Ignorieren";
 "Ignore All {0}" = "Alle {0} ignorieren";
+"Ignore Spaces" = "Leerzeichen ignorieren";
 "ignored" = "ignoriert";
 "In a table with the largest ones at the top" = "In einer Tabelle, die größten oben";
 "In Selection Only" = "Nur in der Auswahl";
@@ -652,7 +653,6 @@
 "list, create or delete branches|git" = "Zweige anzeigen, anlegen oder löschen";
 "Location" = "Ort";
 "Log In to GitHub…" = "Bei GitHub anmelden…";
-"Log In with the Browser" = "Über den Browser anmelden";
 "Logging in did not work." = "Die Anmeldung hat nicht geklappt.";
 "look at a version without a branch|git" = "eine Version ohne Zweig ansehen";
 "Look for new versions by itself" = "Selbst nach neuen Versionen suchen";
@@ -731,7 +731,7 @@
 "Name:" = "Name:";
 "Network|menu" = "Netzwerk";
 "New Branch" = "Neuer Branch";
-"New Branch Here…" = "Neuer Branch von hier…";
+"New Branch from Here…" = "Neuer Branch von hier…";
 "New Branch…" = "Neuer Branch…";
 "New file" = "Neue Datei";
 "New File…" = "Neue Datei …";
@@ -1124,10 +1124,10 @@
 "Shown: {0}, Esc clears the filter · {1}" = "Angezeigt: {0}, Esc löscht den Filter · {1}";
 "Side by Side" = "Nebeneinander";
 "Sidebar" = "Seitenleiste";
+"Sign In with the Browser" = "Über den Browser anmelden";
 "Size" = "Größe";
 "Size of one part in MB:" = "Größe eines Teils in MB:";
 "Skip" = "Überspringen";
-"Skip Spaces" = "Leerzeichen ignorieren";
 "Skip these" = "Überspringen";
 "Skip verification" = "Prüfung überspringen";
 "Smaller subtitles" = "Kleinere Untertitel";

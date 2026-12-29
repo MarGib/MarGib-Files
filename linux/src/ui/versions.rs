@@ -224,7 +224,7 @@ impl Versions {
             name: small("diffname"),
             added: small("added"),
             removed: small("removed"),
-            skip: gtk::CheckButton::builder().label(t("Skip Spaces")).css_classes(["check"]).build(),
+            skip: gtk::CheckButton::builder().label(t("Ignore Spaces")).css_classes(["check"]).build(),
             moves: ["up", "down"].map(|symbol| icon_button(symbol, 14, "small")),
             place: small("dim"),
             edit: button(&format!("{} F4", t("Edit")), "button", || ()),
