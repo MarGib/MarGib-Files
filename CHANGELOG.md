@@ -38,6 +38,10 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - Copying from a phone was tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone.
 - On macOS an Android phone shows only the photos and films in its folders DCIM and Pictures.
 
+### Known issues
+
+- **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. The correction is planned for 3.2.4.
+
 ## 3.2.2
 
 ### macOS and Windows

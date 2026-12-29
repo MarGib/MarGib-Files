@@ -289,7 +289,7 @@ Lista kończy się na 5000 wyników.
 > [!WARNING]
 > Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
 
-- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane; otwórz ten podfolder w obu panelach.
+- Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane, nawet gdy aplikacja pisze, że po obu stronach są takie same pliki; otwórz ten podfolder w obu panelach.
 - Synchronizacja nigdy nie usuwa pliku, którego nie ma po drugiej stronie.
 - **Sprawdzaj różnice co 60 s** powtarza sprawdzanie i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje bez Twojej zgody.
 
