@@ -247,6 +247,8 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 | Dysk z kopiami został odłączony | Podłącz go ponownie |
 | Program został zamknięty albo zabrakło prądu | Uruchom program, gdy podłączone są ten sam telefon i dysk. Na **Windows** kopiowanie ruszy samo; na **macOS** i **Ubuntu** kliknij **Dokończ** na pasku bocznym, jeśli nie ruszy |
 
+![Odłączony telefon tylko wstrzymuje kopiowanie](../macos/screenshots/08-phone-away.png)
+
 **W telefonie nic się nie usuwa ani nie zmienia.** Ta wersja tylko kopiuje.
 
 > Sprawdzone na prawdziwym telefonie z Androidem (Samsung Galaxy S25 Ultra) na Windows. Na macOS i Ubuntu dotąd tylko w testach na udawanym telefonie, a na żadnym systemie jeszcze nie na prawdziwym iPhonie. Zanim samodzielnie usuniesz zdjęcia z telefonu, zajrzyj do raportu i otwórz kilka kopii.
@@ -259,7 +261,16 @@ Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi fo
 
 `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu, z takim samym sprawdzeniem. Polecenia, które zmieniłyby coś w telefonie, są wyłączone.
 
+| macOS | Windows |
+|---|---|
+| ![Telefon w panelu na macOS](../macos/screenshots/27-phone-panel.png) | ![Wszystkie zdjęcia i filmy telefonu na Windows](../windows/screenshots/27-phone-panel.png) |
+
+<details>
+<summary><b>Telefon w panelu na Ubuntu</b></summary>
+
 ![Telefon w panelu na Ubuntu](../linux/screenshots/27-phone-panel.png)
+
+</details>
 
 ### Karta pamięci, dysk USB, folder aparatu
 

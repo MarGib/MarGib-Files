@@ -104,7 +104,7 @@ Both files are shown side by side with date and size. Keep both, replace, replac
 
 A loose cable, a closed program or a power cut only pauses the copy: it goes on in the middle of the same file. Every copy is read again from the disk and compared with what the phone sent, and a report lists what could not be copied, with the reason. Nothing on the phone is deleted. **On all systems;** tested with a real Android phone on Windows, and with simulated phones on macOS and Ubuntu so far.
 
-<img src="windows/screenshots/07-phone.png" width="620" alt="Photos from a phone on Windows">
+<img src="windows/screenshots/07-phone.png" width="520" alt="Photos from a phone on Windows">
 
 ### A player that finds the subtitles
 

@@ -104,7 +104,7 @@ Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastą
 
 Poluzowany kabel, zamknięty program albo zanik prądu tylko wstrzymuje kopiowanie: rusza ono od środka tego samego pliku. Każda kopia jest jeszcze raz czytana z dysku i porównywana z tym, co wysłał telefon, a raport wymienia to, czego nie udało się skopiować, razem z powodem. W telefonie nic się nie usuwa. **Na wszystkich systemach;** sprawdzone na prawdziwym telefonie z Androidem na Windows, a na macOS i Ubuntu dotąd na udawanych telefonach.
 
-<img src="windows/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu na Windows">
+<img src="windows/screenshots/07-phone.png" width="520" alt="Zdjęcia z telefonu na Windows">
 
 ### Odtwarzacz, który sam znajduje napisy
 

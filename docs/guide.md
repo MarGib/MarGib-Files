@@ -247,6 +247,8 @@ Use a cable. Some cables only charge; then try another one.
 | The disk with the copies was unplugged | Plug it in again |
 | The program was closed, or the power went off | Start the program with the same phone and disk connected. On **Windows** copying goes on by itself; on **macOS** and **Ubuntu** click **Finish** in the sidebar if it does not |
 
+![A disconnected phone only pauses the copy](../macos/screenshots/08-phone-away.png)
+
 **Nothing on the phone is deleted or changed.** This version only copies.
 
 > Tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone. Before you delete photos from the phone yourself, look at the report and open a few copies.
@@ -259,7 +261,16 @@ Click the phone in the sidebar, and it opens in the panel like a disk, with its 
 
 `Space` shows a file and `F5` copies it to the other panel, with the same verification. Commands that would change something on the phone are switched off.
 
+| macOS | Windows |
+|---|---|
+| ![A phone in a panel on macOS](../macos/screenshots/27-phone-panel.png) | ![All photos and films of a phone on Windows](../windows/screenshots/27-phone-panel.png) |
+
+<details>
+<summary><b>A phone in a panel on Ubuntu</b></summary>
+
 ![A phone in a panel on Ubuntu](../linux/screenshots/27-phone-panel.png)
+
+</details>
 
 ### Memory card, USB disk, camera folder
 
