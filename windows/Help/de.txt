@@ -240,12 +240,18 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 ^joinFiles: | Setzt die Teile wieder zusammen. Wähle den ersten aus, .001.
 
 # servers Server
-^siteManager: | Sichert Server und öffnet sie. FTP und FTPS öffnen sich im Bereich, SFTP im Terminal.
+^siteManager: | Sichert Server und öffnet sie im Bereich: FTP, FTPS und SFTP.
 ^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
 ^disconnect: | Beendet die Verbindung.
 - {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
+- Auf einem Server arbeitest du wie auf einem Datenträger: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` und `Space`, außerdem Suchen, Vergleichen, Prüfsummen und ZIP. Farbige Tags, Terminal und Befehlszeile funktionieren nur auf Datenträgern.
+- Auf einem Server gibt es keinen Papierkorb. Was du dort löschst oder ersetzt, kommt nicht zurück.
+- `Enter` lädt eine Datei herunter und öffnet sie in ihrem Programm. Jedes Speichern geht zurück auf den Server. Hat jemand die Datei dort inzwischen geändert, fragt die App, was geschehen soll. Änderungen, die sich nicht senden ließen, bleiben auf dem Computer, und die App bietet an, sie später zu senden.
 - Passwörter werden nur gesichert, wenn du [Remember in the Credential Manager of Windows] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
 - Kann Windows das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
+- SFTP meldet sich mit Passwort, Schlüssel oder SSH-Agent an und kennt die Namen aus deiner Datei `.ssh\config`. Mit einem Schlüssel lass das Passwort leer. Bei der ersten Verbindung zeigt die App den Fingerabdruck des Serverschlüssels.
+- Bricht die Verbindung ab, bleibt die Liste stehen, und [Connect again] holt sie zurück. Das Kopieren verbindet sich selbst erneut und läuft weiter.
+- SFTP wurde unter Windows 11 geprüft. Funktioniert unter Windows 10 ein Passwort nicht, melde dich mit einem Schlüssel an.
 
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft in der Eingabeaufforderung.

@@ -240,12 +240,18 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 ^joinFiles: | Riunisce le parti. Seleziona la prima, .001.
 
 # servers Server
-^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale.
+^siteManager: | Salva i server e li apre nel pannello: FTP, FTPS e SFTP.
 ^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Chiude la connessione.
 - {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
+- Su un server lavori come su un disco: `F2`, `F4`, `F5`, `F6`, `F7`, `F8` e `Space`, e anche ricerca, confronto, checksum e ZIP. I tag colorati, il Terminale e la riga di comando funzionano solo sui dischi.
+- Sul server non c’è il Cestino. Ciò che elimini o sostituisci lì non si recupera.
+- `Enter` scarica un file e lo apre nel suo programma. Ogni salvataggio torna sul server. Se nel frattempo qualcuno ha modificato il file, l’app chiede cosa fare. Le modifiche che non è stato possibile inviare restano sul computer, e l’app propone di inviarle più tardi.
 - Le password vengono salvate solo se scegli [Remember in the Credential Manager of Windows]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
 - Se Windows non può verificare il certificato di un server FTPS, l’app ne mostra l’impronta e chiede. La password viene inviata solo dopo il tuo consenso.
+- SFTP accede con una password, una chiave o un agente SSH, e conosce i nomi del tuo file `.ssh\config`. Con una chiave lascia vuota la password. Alla prima connessione l’app mostra l’impronta della chiave del server.
+- Se la connessione si interrompe, l’elenco resta, e [Connect again] lo ripristina. La copia si riconnette da sola e continua.
+- SFTP è stato verificato su Windows 11. Se su Windows 10 la password non funziona, accedi con una chiave.
 
 # commands Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Prompt dei comandi.
