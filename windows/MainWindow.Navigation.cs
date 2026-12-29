@@ -119,6 +119,8 @@ public partial class MainWindow
                 await NavigateAsync(isLeft, now, recordHistory: false);
                 return;
             }
+            // A server can also be connected by going back to it, or by a bookmark
+            if (place is ServerPlace { Server.IsOpen: true } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
             if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
