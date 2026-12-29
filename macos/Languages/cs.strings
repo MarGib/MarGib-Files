@@ -915,7 +915,6 @@
 "%@ was not saved on the server." = "%@ nebyl uložen na server.";
 "A server has no Trash." = "Server nemá Koš.";
 "A server has no Trash: what is replaced there cannot be brought back." = "Server nemá Koš: co se tam nahradí, nelze vrátit.";
-"Changes that have not reached the server" = "Změny, které nedorazily na server";
 "Connect Again" = "Připojit znovu";
 "Connection" = "Připojení";
 "Delete checked…" = "Smazat zaškrtnuté…";
@@ -987,3 +986,8 @@
 "The certificate of %@ is not the one you accepted before." = "Certifikát serveru %@ není ten, který jste dříve přijali.";
 "Trust this certificate" = "Důvěřovat tomuto certifikátu";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Jiný počítač se může za tento server vydávat. Pokračujte jen tehdy, když se otisk shoduje s tím od vlastníka serveru.";
+"“%@” was changed on this Mac, and the changes have not reached the server %@." = "Soubor „%@“ byl na tomto Macu změněn a změny se nedostaly na server %@.";
+"Discard Changes…" = "Zahodit změny…";
+"Discard Changes" = "Zahodit změny";
+"Discard Changes?" = "Zahodit změny?";
+"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is." = "Vaše změny v souboru „%@“ budou z tohoto Macu smazány. Soubor na serveru zůstane, jak je.";
