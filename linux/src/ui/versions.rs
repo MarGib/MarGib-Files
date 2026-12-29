@@ -220,7 +220,7 @@ impl Versions {
             }),
             list: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "changes"]).overflow(gtk::Overflow::Hidden).width_request(190).build(),
             count: small("dim"),
-            files: Files::new(false),
+            files: Files::new(t("Changed Files"), false),
             name: small("diffname"),
             added: small("added"),
             removed: small("removed"),

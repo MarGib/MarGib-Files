@@ -206,7 +206,7 @@ impl App {
 
     fn show_archive(self: &Rc<Self>, path: &Path, target: &Path, entries: Vec<archive::Entry>) {
         let (window, content) = wide_frame(self, &display_name(path), 780, 540);
-        let table = Table::new(&[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
+        let table = Table::new(&display_name(path), &[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
         table.set(entries.iter().map(|e| vec![e.name.clone(), size_text(e.size), size_text(e.packed)]));
         content.append(&table.root);
         let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &target.display()]), "small");
@@ -314,7 +314,7 @@ impl App {
             let names: Vec<_> = files.iter().map(|f| display_name(f)).collect();
             let Some(sums) = app.work(t("Checksums"), t("Calculating…"), move |cancel| checksums::of_files(&files, cancel)).await else { return };
             let (window, content) = wide_frame(&app, t("Checksums"), 1080, 480);
-            let table = Table::new(&[column(t("Name"), 0), column("SHA-256", 520), column("MD5", 270)], true);
+            let table = Table::new(t("Checksums"), &[column(t("Name"), 0), column("SHA-256", 520), column("MD5", 270)], true);
             table.root.add_css_class("sums");
             table.set(names.iter().zip(&sums).map(|(name, sums)| match sums {
                 Ok((sha, md5)) => vec![name.clone(), sha.clone(), md5.clone()],

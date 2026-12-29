@@ -212,6 +212,7 @@ impl Conflicts {
             top.append(&self.side_names[n]);
             top.append(&self.takes[n]);
             side.append(&top);
+            super::set_name(&self.sides[n], t(["Mine|side", "The Other|side"][n]));
             self.sides[n].set_editable(false);
             self.sides[n].set_cursor_visible(false);
             side.append(&self.side_scrolls[n]);

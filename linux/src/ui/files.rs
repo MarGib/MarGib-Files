@@ -68,10 +68,11 @@ fn call(handler: &Handler) {
 }
 
 impl Files {
-    pub fn new(has_checks: bool) -> Rc<Self> {
+    pub fn new(name: &str, has_checks: bool) -> Rc<Self> {
         let rows = gio::ListStore::new::<gtk::StringObject>();
         let selection = gtk::SingleSelection::new(Some(rows.clone()));
         let view = gtk::ListView::builder().model(&selection).css_classes(["files"]).vexpand(true).build();
+        super::set_name(&view, name);
         let root = gtk::ScrolledWindow::builder().child(&view).hscrollbar_policy(gtk::PolicyType::Never).build();
         let files = Rc::new(Files {
             root,

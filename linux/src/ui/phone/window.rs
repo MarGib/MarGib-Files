@@ -371,6 +371,7 @@ impl Window {
             .overflow(gtk::Overflow::Hidden)
             .child(&self.groups)
             .build();
+        crate::ui::set_name(&self.groups, t("Photos and videos"));
         choose.append(&groups);
         let table = column(6);
         table.append(&self.files.table.root);

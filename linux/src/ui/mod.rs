@@ -133,10 +133,15 @@ pub fn set_tip(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>), text: &s
     widget.update_property(&[gtk::accessible::Property::Label(text)]);
 }
 
+/// What a screen reader says about something without a title of its own.
+pub fn set_name(widget: &impl IsA<gtk::Accessible>, name: &str) {
+    widget.update_property(&[gtk::accessible::Property::Label(name)]);
+}
+
 /// A row of a list, with the name that a screen reader says.
 pub fn add_row(list: &gtk::ListBox, child: &impl IsA<gtk::Widget>, name: &str) {
     let row = gtk::ListBoxRow::builder().child(child).build();
-    row.update_property(&[gtk::accessible::Property::Label(name)]);
+    set_name(&row, name);
     list.append(&row);
 }
 

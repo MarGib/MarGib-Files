@@ -65,7 +65,7 @@ impl Files {
         let this = Rc::new(Files {
             filters: gtk::Box::builder().spacing(6).build(),
             choices: gtk::Box::builder().spacing(6).build(),
-            table: Table::new(&columns, true),
+            table: Table::new(t("Photos and videos"), &columns, true),
             shown_text: label("", "note"),
             search: gtk::SearchEntry::builder().placeholder_text(t("Search in names")).hexpand(true).search_delay(150).css_classes(["field"]).build(),
             chips: ["Photos", "Videos", "Without a copy"].map(chip),

@@ -3,7 +3,7 @@
 use super::panel::Cursor;
 use super::style::{background, spawn};
 use super::tools::field;
-use super::{App, dialogs, label};
+use super::{App, dialogs, label, set_name};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -530,6 +530,7 @@ async fn choose(app: &Rc<App>, failed: Option<Failed>) -> Option<(Site, String)>
     window.set_modal(true);
     let (sender, receiver) = oneshot::channel();
     let list = gtk::ListBox::builder().css_classes(["sites"]).build();
+    set_name(&list, t("FTP, FTPS and SFTP sites"));
     let form = Rc::new(Form {
         window: window.clone(),
         sites: RefCell::new(sites::load()),

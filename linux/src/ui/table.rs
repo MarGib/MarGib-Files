@@ -48,10 +48,15 @@ fn paint(cell: &gtk::Label, item: &gtk::ListItem, kinds: &RefCell<Vec<&'static s
 }
 
 impl Table {
-    pub fn new(columns: &[Column], many: bool) -> Self {
+    pub fn new(name: &str, columns: &[Column], many: bool) -> Self {
         let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
         let selection: gtk::SelectionModel = if many { gtk::MultiSelection::new(Some(rows.clone())).upcast() } else { gtk::SingleSelection::new(Some(rows.clone())).upcast() };
         let view = gtk::ColumnView::builder().model(&selection).hexpand(true).vexpand(true).build();
+        super::set_name(&view, name);
+        // The rows are in a list of their own inside of it
+        if let Some(list) = view.last_child() {
+            super::set_name(&list, name);
+        }
         let kinds: Rc<RefCell<Vec<&'static str>>> = Rc::default();
         let mut all = Vec::with_capacity(columns.len());
         for (n, column) in columns.iter().enumerate() {

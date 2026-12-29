@@ -918,6 +918,7 @@ impl Editor {
         });
         let list = gtk::ListView::new(Some(gtk::NoSelection::new(Some(self.result_lines.clone()))), Some(factory));
         list.set_single_click_activate(true);
+        super::set_name(&list, t("Search results"));
         let own = Rc::downgrade(self);
         list.connect_activate(move |_, n| {
             if let Some(editor) = own.upgrade() {

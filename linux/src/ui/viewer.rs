@@ -513,6 +513,7 @@ impl Viewer {
             let read = move || std::fs::read(&path).ok().and_then(|bytes| Rtf::read(&bytes));
             let Some(document) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
             let page = paper(&document);
+            super::set_name(&page, &display_name(&self.path));
             self.set_body(&gtk::ScrolledWindow::builder().child(&page).build());
             page.grab_focus();
             return true;
@@ -538,7 +539,7 @@ impl Viewer {
             last.width = 0;
         }
         self.describe(&if is_cut { tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]) } else { format!("{} × {}", grouped(rows.len() as i64), width) });
-        let table = Table::new(&columns, false);
+        let table = Table::new(&display_name(&self.path), &columns, false);
         table.set(rows);
         self.set_body(&table.root);
         table.focus();
@@ -567,6 +568,7 @@ impl Viewer {
             .bottom_margin(12)
             .css_classes(["code"])
             .build();
+        super::set_name(&text, &display_name(&self.path));
         self.set_body(&gtk::ScrolledWindow::builder().child(&text).build());
         let count = Arc::new(Mutex::new(Contents::default()));
         let (path, own, stop) = (self.path.clone(), count.clone(), self.closed.clone());

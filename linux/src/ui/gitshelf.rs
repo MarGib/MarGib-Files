@@ -67,7 +67,7 @@ impl Shelf {
             delete: button(t("Delete…"), "button", || ()),
             name: wrapped("commitname"),
             about: wrapped("commitabout"),
-            files: Files::new(false),
+            files: Files::new(t("Changed Files"), false),
             diff: DiffPane::new(app, &[]),
             shown: Default::default(),
             show_number: Default::default(),

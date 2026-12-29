@@ -193,7 +193,7 @@ impl History {
             about: wrapped("commitabout"),
             text: wrapped("words"),
             text_scroll: gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(96).build(),
-            files: Files::new(false),
+            files: Files::new(t("Changed Files"), false),
             diff: DiffPane::new(app, &[&compare]),
             compare,
             first: Default::default(),
