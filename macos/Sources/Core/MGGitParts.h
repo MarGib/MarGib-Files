@@ -107,6 +107,24 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property (atomic) CFAbsoluteTime slowUntil;
 @end
 
+/// One commit of "git log -z" for +[MGGitCommit parse:].
+extern NSString *const MGGitLogFormat;
+
+@interface MGGit (Sending)
+/// "git push" with these words at its end.
+- (MGGitSent)send:(NSArray<NSString *> *)what stop:(MGGitStop)stop progress:(MGGitProgress)progress error:(NSError **)error;
+@end
+
+@interface MGGit (Halfway)
+/// The folder of this program inside of the one of Git.
+- (NSString *)ownFolder:(NSError **)error;
+/// After all conflicts are solved the changes stand in the files, not prepared, as they were before. The entry stays.
+- (BOOL)finishShelf:(NSError **)error;
+/// Takes away everything that came from the entry. Its files had no other changes, or Git would have refused.
+- (BOOL)abortShelf:(NSError **)error;
+- (NSArray<MGGitCommit *> *)log:(NSArray<NSString *> *)what error:(NSError **)error;
+@end
+
 @interface MGGit (Versions)
 /// The name of an empty folder, which depends on the kind of the repository.
 - (NSString *)nothing:(NSError **)error;

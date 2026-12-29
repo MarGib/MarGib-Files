@@ -111,7 +111,7 @@ static const char *LastZero(const char *bytes, NSUInteger length) {
     while (length-- > 0) if (!bytes[length]) return bytes + length;
     return NULL;
 }
-static NSString *const Format = @"--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
+NSString *const MGGitLogFormat = @"--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
 
 @implementation MGGitLog {
     MGGit *_git;
@@ -164,7 +164,7 @@ static NSString *const Format = @"--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
     MGGit *git = _git;
     BOOL hasChanges = _hasChanges, graph = self.hasGraph;
     __weak MGGitLog *me = self;
-    NSArray *(^command)(NSString *) = ^(NSString *head) { return [me command:@[Format] head:head]; };
+    NSArray *(^command)(NSString *) = ^(NSString *head) { return [me command:@[MGGitLogFormat] head:head]; };
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSError *error;
         NSString *head = [git commitOf:@"HEAD" error:&error];

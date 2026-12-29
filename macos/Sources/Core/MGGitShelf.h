@@ -27,6 +27,8 @@ typedef NS_ENUM(NSInteger, MGGitUnshelved) {
 - (NSArray<MGGitChange *> *)filesOfShelved:(MGGitShelved *)entry error:(NSError **)error;
 - (MGGitDiff *)diff:(MGGitChange *)file inShelved:(MGGitShelved *)entry error:(NSError **)error;
 /// Brings the changes back. The entry goes away, unless it is to be kept or something did not fit.
+/// The same without a way back to the entry, for what the program itself has put aside.
+- (MGGitUnshelved)unshelveUnseen:(MGGitShelved *)entry;
 - (MGGitUnshelved)unshelve:(MGGitShelved *)entry keep:(BOOL)keep error:(NSError **)error;
 /// Throws an entry away, with a way back.
 - (BOOL)dropShelved:(MGGitShelved *)entry error:(NSError **)error;

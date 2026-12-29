@@ -354,7 +354,7 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
         if (parts.count < 3) continue;
         if ([parts[0] isEqualToString:@"!"]) { *reason = MGHas(parts[2], @"(fetch first)") || MGHas(parts[2], @"(non-fast-forward)") ? MGGitBehind : MGGitRefused; return MGGitSentNo; }
         if ([parts[0] isEqualToString:@"="]) return MGGitSentNothing;
-        if ([@[@" ", @"*", @"+"] containsObject:parts[0]]) return MGGitSentDone;
+        if ([@[@" ", @"*", @"+", @"-"] containsObject:parts[0]]) return MGGitSentDone;
     }
     *reason = 0;
     return MGGitSentNo;
@@ -364,10 +364,11 @@ MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger change
     NSString *remote, *branch;
     BOOL isNew;
     if (![self target:&remote branch:&branch isNew:&isNew]) { if (error) *error = MGGitError(MGGitNoServer, nil); return MGGitSentNo; }
-    NSMutableArray *command = [NSMutableArray arrayWithObjects:@"push", @"--porcelain", @"--progress", @"--no-recurse-submodules", nil];
-    if (isNew) [command addObject:@"--set-upstream"];
-    [command addObjectsFromArray:@[@"--", remote, [@"HEAD:refs/heads/" stringByAppendingString:branch]]];
-    MGGitCall *call = [self act:command];
+    NSArray *what = @[@"--", remote, [@"HEAD:refs/heads/" stringByAppendingString:branch]];
+    return [self send:isNew ? [@[@"--set-upstream"] arrayByAddingObjectsFromArray:what] : what stop:stop progress:progress error:error];
+}
+- (MGGitSent)send:(NSArray<NSString *> *)what stop:(MGGitStop)stop progress:(MGGitProgress)progress error:(NSError **)error {
+    MGGitCall *call = [self act:[@[@"push", @"--porcelain", @"--progress", @"--no-recurse-submodules"] arrayByAddingObjectsFromArray:what]];
     call.stop = stop;
     call.progress = progress;
     MGGitAnswer *answer = [call answer:error];

@@ -20,6 +20,8 @@ typedef NS_ERROR_ENUM(MGGitDomain, MGGitReason) {
     MGGitRefused, MGGitNoAuthor, MGGitNoServer,
     MGGitMeanwhile,         // these files are not any more what the user has seen: `files`
     MGGitSentAlready,       // a server has it, so it stays as it is
+    MGGitConflicted,        // files have to be solved first
+    MGGitHasMerges,         // branches were joined in these commits, and moving them would flatten that
 };
 @class MGGitFound, MGGitDiff, MGGitCommit, MGGitBranch, MGGitCall;
 @interface NSError (MGGit)

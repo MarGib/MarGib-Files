@@ -139,7 +139,7 @@ static NSError *Said(NSError *e) {
         }
         if (!_facts) {
             NSError *e;
-            MGGitAnswer *answer = [[_git ask:@[@"log", @"--max-count=1", @"--no-show-signature", @"--no-color", @"--encoding=UTF-8", @"-z", @"--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s", _commit, @"--"]] answer:&e];
+            MGGitAnswer *answer = [[_git ask:@[@"log", @"--max-count=1", @"--no-show-signature", @"--no-color", @"--encoding=UTF-8", @"-z", MGGitLogFormat, _commit, @"--"]] answer:&e];
             _facts = answer && !answer.code ? [MGGitCommit parse:answer.output].firstObject : nil;
             if (!_facts) { if (error) *error = answer ? MGError(L(@"This version is not in the repository any more.")) : Said(e); return nil; }
         }

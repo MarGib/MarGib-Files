@@ -128,6 +128,49 @@ NSString *const MGGitComingBack = @"margib-coming-back";
     return MGGitUnshelvedNot;
 }
 
+- (MGGitUnshelved)unshelveUnseen:(MGGitShelved *)entry {
+    MGGitUnshelved done = [self bringBack:entry error:nil];
+    if (done == MGGitUnshelvedWhole) [self forget:entry error:nil];
+    return done;
+}
+
+/// Files of the entry whose changes did not fit; nil for an error.
+- (NSArray<MGGitChange *> *)filesComingBack:(NSError **)error {
+    NSString *identifier = MGUTF8(MGSmallFile(MGJoined(self.place.own, MGGitComingBack)));
+    if (!identifier.length) return @[];
+    NSArray<MGGitShelved *> *all = [self shelved:error];
+    for (MGGitShelved *s in all) if ([s.commit.identifier isEqualToString:MGTrimmed(identifier)]) return [self filesOfShelved:s error:error];
+    return all ? @[] : nil;
+}
+- (BOOL)unprepare:(NSArray<MGGitChange *> *)files error:(NSError **)error {
+    unlink(MGJoined(self.place.own, MGGitComingBack).fileSystemRepresentation);
+    NSMutableArray *paths = [NSMutableArray array];
+    for (MGGitChange *c in files) [paths addObjectsFromArray:c.paths];
+    return !paths.count || [[self act:@"reset --quiet" on:paths] run:error];
+}
+- (BOOL)finishShelf:(NSError **)error {
+    NSArray *files = [self check:YES error:error] ? [self filesComingBack:error] : nil;
+    return files && [self unprepare:files error:error];
+}
+- (BOOL)throwAway:(NSString *)path error:(NSError **)error { NSString *whole = MGJoined(self.place.root, path); return ![MGFileOps exists:whole] || [MGFileOps trash:whole error:error]; }
+- (BOOL)abortShelf:(NSError **)error {
+    NSArray<MGGitChange *> *files = [self check:YES error:error] ? [self filesComingBack:error] : nil;
+    NSMutableArray<NSString *> *known = files ? [[self conflicts:error] mutableCopy] : nil, *old = [NSMutableArray array];
+    if (!known) return NO;
+    for (MGGitChange *c in files) {
+        if (!c.isUntracked && c.sign != MGSignNew) [known addObjectsFromArray:c.paths];
+        else if (![known containsObject:c.path] && ![self throwAway:c.path error:error]) return NO;
+    }
+    // A file that both sides have added is not in the last version when only the entry has it.
+    for (NSString *path in [NSOrderedSet orderedSetWithArray:known]) {
+        NSData *last = [[self ask:@[@"ls-tree", @"-z", @"--name-only", @"--full-tree", @"HEAD", @"--", path]] run:error];
+        if (!last) return NO;
+        if (last.length) { [old addObject:path]; continue; }
+        if (![[self act:@"rm --quiet --cached --ignore-unmatch" on:@[path]] run:error] || ![self throwAway:path error:error]) return NO;
+    }
+    return (!old.count || [[self act:@"restore --quiet --source=HEAD --staged --worktree" on:old] run:error]) && [self unprepare:files error:error];
+}
+
 - (BOOL)dropShelved:(MGGitShelved *)entry error:(NSError **)error {
     NSString *before = [self targetOf:Shelf error:error];
     if (!before.length) return before != nil;
