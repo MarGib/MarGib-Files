@@ -116,6 +116,12 @@ pub fn is_attached(path: &Path) -> bool {
     all.is_some_and(|list| list.flatten().any(|e| e.path() == server))
 }
 
+/// Whether the path is on a stick or another disk that is not in the computer now.
+pub fn is_unplugged(path: &Path) -> bool {
+    let is_outside = |path: &Path| path.starts_with("/media") || path.starts_with("/run/media");
+    is_outside(path) && !last_mount(&mounts(), path).is_some_and(|m| is_outside(&m.point))
+}
+
 /// A disk that is always there. Ubuntu shows USB sticks and memory cards in /media.
 pub fn is_built_in(path: &Path) -> bool {
     !path.starts_with("/media") && !path.starts_with("/run/media") && is_near(path)

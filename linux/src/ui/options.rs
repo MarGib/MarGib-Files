@@ -17,6 +17,7 @@ pub struct Options {
     pub confirm_delete: bool,
     pub folders_first: bool,
     pub typing_filters: bool,
+    pub remember_folders: bool,
     pub auto_sizes: bool,
     pub check_updates: bool,
     pub attributes: bool,
@@ -82,6 +83,7 @@ impl Options {
             confirm_delete: s.flag("confirmDelete", false),
             folders_first: s.flag("foldersFirst", true),
             typing_filters: s.flag("typingFilters", true),
+            remember_folders: s.flag("rememberFolders", true),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
             attributes: s.flag("attributes", false),
@@ -124,7 +126,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 29] {
+    fn values(&self) -> [(&'static str, String); 30] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -135,6 +137,7 @@ impl Options {
             ("confirmDelete", flag(self.confirm_delete)),
             ("foldersFirst", flag(self.folders_first)),
             ("typingFilters", flag(self.typing_filters)),
+            ("rememberFolders", flag(self.remember_folders)),
             ("autoSizes", flag(self.auto_sizes)),
             ("checkUpdates", flag(self.check_updates)),
             ("attributes", flag(self.attributes)),

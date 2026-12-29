@@ -108,12 +108,20 @@ pub struct Label {
     pub letter: Option<char>,
 }
 
-pub fn labels() -> Vec<Label> {
+static KNOWN: LazyLock<Mutex<Vec<Label>>> = LazyLock::new(|| {
     let read = |line: &String| {
         let mut parts = line.split('\t');
         Some(Label { path: parts.next()?.into(), name: parts.next()?.into(), letter: parts.next()?.chars().next() })
     };
-    read_lines(LABELS).iter().filter_map(read).collect()
+    Mutex::new(read_lines(LABELS).iter().filter_map(read).collect())
+});
+
+pub fn labels() -> Vec<Label> {
+    KNOWN.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+pub fn letter_of(labels: &[Label], path: &Path) -> Option<char> {
+    labels.iter().find(|l| l.path == path).and_then(|l| l.letter)
 }
 
 /// Gives the bookmarks names and letters. A letter that another bookmark has moves over.
@@ -129,7 +137,9 @@ pub fn set_labels(fresh: Vec<Label>) {
     }
     let is_worth = |l: &&Label| (!l.name.is_empty() || l.letter.is_some()) && is_bookmark(&l.path) && l.path.to_str().is_some_and(|p| !p.contains(['\t', '\n']));
     let line = |l: &Label| format!("{}\t{}\t{}", l.path.display(), l.name.replace('\t', " "), l.letter.map(String::from).unwrap_or_default());
-    write_lines(LABELS, all.iter().filter(is_worth).map(line).collect::<Vec<_>>());
+    all.retain(|l| is_worth(&l));
+    write_lines(LABELS, all.iter().map(line).collect::<Vec<_>>());
+    *KNOWN.lock().unwrap_or_else(|e| e.into_inner()) = all;
 }
 
 pub fn capital(letter: char) -> char {

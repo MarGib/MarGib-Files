@@ -97,6 +97,10 @@ impl App {
         self.mine.projects().borrow().has(path)
     }
 
+    pub fn project_paths(&self) -> Vec<PathBuf> {
+        self.mine.projects().borrow().list().into_iter().map(|p| p.path).collect()
+    }
+
     /// The user works in it: its Git window was opened, or it was added by hand.
     pub fn add_project(self: &Rc<Self>, repo: &Repo) {
         if self.mine.projects().borrow_mut().add(&repo.place.root) {

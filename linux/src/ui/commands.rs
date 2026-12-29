@@ -10,6 +10,7 @@ use gtk::prelude::*;
 use margib_core::archives;
 use margib_core::disks::is_near;
 use margib_core::folder::By;
+use margib_core::goto::View;
 use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
 use margib_core::text::{self, t};
@@ -41,6 +42,7 @@ impl Command {
                 // “/” brings the selection back
                 if matches!(self.id, "copyToOther" | "moveToOther" | "pack" | "moveToTrash" | "deleteForever" | "rename" | "multiRename" | "selectAll" | "invertSelection") {
                     app.keep_selection(app.active());
+                    app.count_visit(app.active());
                 }
                 (self.run)(app)
             }
@@ -87,6 +89,8 @@ impl Command {
             "restoreSelection" => "undo",
             "properties" => "metadata",
             "renameOnly" => "rename",
+            "goTo" => "search",
+            "recentFolders" => "gitHistory",
             "openOutside" => "share",
             "browseArchive" => "openSelected",
             "gitInstall" => "gitWindow",
@@ -236,6 +240,8 @@ static COMMANDS: &[Command] = &[
     command("goForward", |_| "Forward", "Alt+→", |a| a.go_forward(a.active())),
     command("goUp", |_| "Parent Folder", "Backspace Alt+↑", |a| a.go_up(a.active())).list_only(),
     command("goHome", |_| "Home", "Alt+Home", |a| a.navigate(a.active(), &gtk::glib::home_dir())),
+    command("goTo", |_| "Go To…", "Ctrl+P", |a| a.show_goto(View::All)),
+    command("recentFolders", |_| "Recent Folders", "Alt+↓", |a| a.show_goto(View::Recent)).list_only(),
     command("editPath", |_| "Go to Folder…", "Ctrl+L", |a| a.edit_path(a.active())),
     command("leftDisk", |_| "Disk of the Left Panel…", "Ctrl+F1", |a| a.show_disks(0)),
     command("rightDisk", |_| "Disk of the Right Panel…", "Ctrl+F2", |a| a.show_disks(1)),
@@ -288,6 +294,11 @@ static COMMANDS: &[Command] = &[
     command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files/blob/main/LICENSE")),
 ];
 
+/// The commands that can run now, for the field that finds them by name.
+pub fn usable(app: &App) -> impl Iterator<Item = &'static Command> {
+    COMMANDS.iter().filter(|c| !matches!(c.id, "goTo" | "recentFolders") && c.refusal(app).is_none() && c.can_run(app))
+}
+
 pub fn find(id: &str) -> Option<&'static Command> {
     COMMANDS.iter().find(|c| c.id == id)
 }
@@ -332,6 +343,7 @@ fn parse_keys(keys: &str) -> Option<(gdk::Key, Mods)> {
             "←" => key = Some(gdk::Key::Left),
             "→" => key = Some(gdk::Key::Right),
             "↑" => key = Some(gdk::Key::Up),
+            "↓" => key = Some(gdk::Key::Down),
             "," => key = Some(gdk::Key::comma),
             "=" => key = Some(gdk::Key::equal),
             "-" => key = Some(gdk::Key::minus),
@@ -441,7 +453,24 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.extend([Entry::Group("sort", t("Sort by").into(), by), Entry::Line, theme_menu(app), icon_menu(app), language_menu(app), Entry::Line]);
             list.extend(menu::entries(&["refresh", "-", "switchToolbar", "customizeToolbar", "-", "switchFullScreen"]));
         }
-        "Go|menu" => add(&["goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-", "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab"]),
+        "Go|menu" => add(&[
+            "goTo",
+            "recentFolders",
+            "-",
+            "goBack",
+            "goForward",
+            "goUp",
+            "goHome",
+            "editPath",
+            "leftDisk",
+            "rightDisk",
+            "-",
+            "switchPanel",
+            "sameFolder",
+            "swapPanels",
+            "nextTab",
+            "previousTab",
+        ]),
         "Commands" => add(&[
             "search",
             "photosFromPhone",

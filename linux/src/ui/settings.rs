@@ -8,6 +8,7 @@ use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 use margib_core::names::decimal;
+use margib_core::places;
 use margib_core::text::{LANGUAGES, language, plain, t, tf};
 use margib_core::theme::{self, Theme};
 use std::rc::Rc;
@@ -76,6 +77,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
         ],
     ));
     let sorts = [("date_desc", "Date, newest first"), ("date_asc", "Date, oldest first"), ("name_asc", "Name"), ("ext_asc", "Ext"), ("size_desc", "Size")];
+    let clear = super::tools::button(t("Clear"), "button", places::forget_all);
     cards.append(&card(
         "File list",
         &[
@@ -88,6 +90,13 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             switch(app, "Column with attributes", now.attributes, |o, on| o.attributes = on),
             switch(app, "Calculate folder sizes automatically", now.auto_sizes, |o, on| o.auto_sizes = on),
             switch(app, "Typing filters the list", now.typing_filters, |o, on| o.typing_filters = on),
+            switch(app, "Remember recent folders", now.remember_folders, |o, on| {
+                o.remember_folders = on;
+                if !on {
+                    places::forget_all();
+                }
+            }),
+            row("Recent folders", &clear),
         ],
     ));
     let limits = [0, 1, 5, 10, 25, 50, 100, 200].map(|n| (n.to_string(), if n == 0 { t("No limit").to_string() } else { format!("{n} MB/s") }));

@@ -1,6 +1,7 @@
 //! Opening and refreshing folders in the panels.
 
 use super::fit::Fit;
+use super::goto::bookmark_name;
 use super::list::{Event, FileList, Place, sign_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
@@ -16,6 +17,7 @@ use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder,
 use margib_core::names::{display_name, folder_above, grouped, is_place, now, readable, size_text, space_text};
 use margib_core::patterns::Patterns;
 use margib_core::place::{self, Likeness, Wish};
+use margib_core::places;
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
@@ -479,6 +481,8 @@ impl App {
                 typed => app.go_to_typed(side, app.full_path(side, typed)),
             }
         });
+        let app = self.clone();
+        super::complete::attach(&panel.path_field, true, move || app.panel(side).path());
         let keys = gtk::EventControllerKey::new();
         let app = self.clone();
         keys.connect_key_pressed(move |_, key, _, _| {
@@ -929,6 +933,7 @@ impl App {
     }
 
     pub fn show_head(self: &Rc<Self>, side: usize) {
+        self.linger(side);
         let panel = self.panel(side);
         let path = panel.path();
         let home = glib::home_dir();
@@ -1469,7 +1474,7 @@ impl App {
     }
 
     /// The path may lead into an archive, which only the disk knows.
-    fn go_to_typed(self: &Rc<Self>, side: usize, path: PathBuf) {
+    pub fn go_to_typed(self: &Rc<Self>, side: usize, path: PathBuf) {
         let app = self.clone();
         spawn(async move {
             let own = path.clone();
@@ -1622,11 +1627,15 @@ impl App {
                 (0..2).for_each(|side| app.show_head(side));
             },
         );
-        let mut entries = vec![Entry::Choice(Choice { symbol: if marked { "minus" } else { "plus" }, ..toggle }), Entry::Line];
+        let mut entries = vec![Entry::Choice(Choice { symbol: if marked { "minus" } else { "plus" }, ..toggle })];
+        entries.extend(marked.then(|| self.rename_bookmark_entry(&path)));
+        entries.push(Entry::Line);
+        let labels = places::labels();
         for bookmark in store::bookmarks() {
             let app = self.clone();
-            let title = display_name(&bookmark);
-            entries.push(Entry::Choice(Choice { symbol: "bookmark", ..Choice::new(title, || false, move || app.visit(side, &bookmark)) }));
+            let title = bookmark_name(&labels, &bookmark);
+            let note = places::letter_of(&labels, &bookmark).map(|l| gtk::Label::new(Some(&l.to_string())));
+            entries.push(Entry::Choice(Choice { symbol: "bookmark", note, ..Choice::new(title, || false, move || app.visit(side, &bookmark)) }));
         }
         menu::popup(self, &self.panel(side).star, None, entries);
     }

@@ -1,5 +1,6 @@
 //! The panel on the left: places, bookmarks, cloud folders and disks.
 
+use super::goto::bookmark_name;
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::{background, blocking, spawn};
@@ -9,8 +10,10 @@ use gtk::{gdk, gio, glib};
 use margib_core::clouds::{self, Choices, Cloud};
 use margib_core::connection;
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, is_place, set_places, space_text};
+use margib_core::goto::Kind;
+use margib_core::names::{is_place, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
+use margib_core::places;
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
 use std::cell::{Cell, OnceCell, RefCell};
@@ -225,6 +228,15 @@ impl Sidebar {
         let disks = self.disks.borrow();
         let own = disks.iter().filter(|d| !is_server(d) && d.symbol != PHONE);
         own.filter_map(|d| Some((d.path.clone()?, d.name.clone(), d.space?.free.max(0) as u64))).collect()
+    }
+
+    /// Disks, clouds and servers with their folders. One that is not attached yet has none.
+    pub fn places(&self) -> Vec<(Kind, String, Option<PathBuf>)> {
+        let clouds = self.clouds.borrow();
+        let of_clouds = clouds.iter().map(|c| (Kind::Cloud, c.disk.name.clone(), c.disk.path.clone()));
+        let disks = self.disks.borrow();
+        let rest = disks.iter().filter(|d| d.symbol != PHONE && d.cloud.is_none());
+        of_clouds.chain(rest.map(|d| (if is_server(d) { Kind::Server } else { Kind::Disk }, d.name.clone(), d.path.clone()))).collect()
     }
 
     pub(super) fn heading(&self, text: &str) -> gtk::Label {
@@ -487,7 +499,7 @@ impl App {
 
         bar.heading(t("Places"));
         let home = glib::home_dir();
-        self.place_row("goHome", t("Home"), &home);
+        self.place_row("goHome", t("Home"), &home, None);
         use glib::UserDirectory as Dir;
         for (symbol, name, dir) in [
             ("desktop", "Desktop", Dir::Desktop),
@@ -498,13 +510,21 @@ impl App {
             ("videos", "Videos", Dir::Videos),
         ] {
             if let Some(path) = glib::user_special_dir(dir).filter(|p| *p != home && disks::is_folder(p)) {
-                self.place_row(symbol, t(name), &path);
+                self.place_row(symbol, t(name), &path, None);
             }
         }
         let bookmarks = store::bookmarks();
         if !bookmarks.is_empty() {
             bar.heading(t("Bookmarks"));
-            bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
+            let labels = places::labels();
+            for path in &bookmarks {
+                let letter = places::letter_of(&labels, path).map(|l| {
+                    let end = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                    end.append(&label(&l.to_string(), "small"));
+                    end
+                });
+                self.place_row("bookmark", &bookmark_name(&labels, path), path, letter.as_ref());
+            }
         }
         self.show_projects();
         let attached = self.show_clouds();
@@ -567,12 +587,13 @@ impl App {
         row
     }
 
-    fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
+    fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path, end: Option<&gtk::Box>) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
         let tip = sites::address_of(path).unwrap_or_else(|| path.display().to_string());
-        self.path_row(symbol, name, path, &tip, None, move |app| {
+        self.path_row(symbol, name, path, &tip, end, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {
+                entries.push(app.rename_bookmark_entry(&own));
                 let (app, own) = (app.clone(), own.clone());
                 let remove = Choice::new(
                     t("Remove from Bookmarks"),
@@ -735,6 +756,16 @@ impl App {
             entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t(if is_server(disk) { "Disconnect" } else { "Eject" }), || false, move || app.eject(&own)) }));
         }
         entries
+    }
+
+    /// Opens a disk that is not attached yet, by its name.
+    pub fn open_place(self: &Rc<Self>, side: usize, name: &str) {
+        let is_it = |d: &&Disk| d.path.is_none() && d.name == name;
+        let own = self.sidebar.disks.borrow().iter().find(is_it).cloned();
+        let cloud = || self.sidebar.clouds.borrow().iter().map(|c| &c.disk).find(is_it).cloned();
+        if let Some(disk) = own.or_else(cloud) {
+            self.open_disk(side, &disk);
+        }
     }
 
     /// Attaches the disk first when it is not attached yet.

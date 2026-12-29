@@ -518,3 +518,8 @@ popover.share > contents { padding: 13px 14px; }
 .sharecard .good icon { color: @good; }
 .sharecard .warned icon { color: @warn; }
 .tiny { font-size: 12px; }
+
+.goto { background: @popup; color: @text; border: 1px solid @border; border-radius: 12px; padding: 10px; margin: 46px 12px 12px 12px; box-shadow: 0 8px 28px alpha(black, 0.35); }
+.goto entry.field { min-height: 32px; }
+.goto .files > row:selected label { color: @selection_text; }
+.goto .small { padding: 0 8px; }

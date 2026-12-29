@@ -11,6 +11,7 @@ mod code;
 mod columns;
 mod commands;
 mod compare;
+mod complete;
 mod convert;
 mod dialogs;
 mod diff;
@@ -31,6 +32,7 @@ mod gitshelf;
 mod gitside;
 mod gittidy;
 mod gitwindow;
+mod goto;
 mod help;
 mod icons;
 mod keys;
@@ -77,7 +79,7 @@ use list::FileList;
 use margib_core::Cancel;
 use margib_core::store::Settings;
 use margib_core::text::{self, plain, t};
-use margib_core::transfer;
+use margib_core::{places, transfer};
 use options::Options;
 use panel::Panel;
 use std::cell::{Cell, OnceCell, RefCell};
@@ -129,6 +131,9 @@ pub struct App {
     git: git::State,
     /// The word on the key F5, which takes files out of an archive
     copy_name: RefCell<gtk::Label>,
+    /// Everything in the window, with what lies above it
+    layer: gtk::Overlay,
+    goto: goto::GoTo,
     versions: RefCell<Option<Rc<versions::Versions>>>,
 }
 
@@ -233,6 +238,8 @@ impl App {
             help: Default::default(),
             git: Default::default(),
             copy_name: Default::default(),
+            layer: Default::default(),
+            goto: Default::default(),
             versions: Default::default(),
         });
         app.build_window();
@@ -349,10 +356,11 @@ impl App {
         ] {
             all.append(part);
         }
-        let overlay = gtk::Overlay::builder().child(&all).build();
+        let overlay = &self.layer;
+        overlay.set_child(Some(&all));
         overlay.add_overlay(&self.toast);
-        self.let_panels_fold(&middle, &overlay);
-        self.window.set_child(Some(&overlay));
+        self.let_panels_fold(&middle, overlay);
+        self.window.set_child(Some(overlay));
         self.place_window();
         let app = self.clone();
         self.window.connect_is_active_notify(move |window| {
@@ -648,6 +656,7 @@ impl App {
             s.set("height", height.to_string());
         }
         s.save();
+        places::save();
     }
 
     // ── Messages ──
@@ -697,6 +706,9 @@ impl App {
         let is_sign = matches!(key, gdk::Key::plus | gdk::Key::minus | gdk::Key::slash);
         if is_sign && (mods - Mods::SHIFT_MASK - Mods::ALT_MASK).is_empty() {
             mods -= Mods::SHIFT_MASK;
+        }
+        if let Some(is_own) = self.goto_key(key, typed, mods) {
+            return is_own;
         }
         let side = self.active();
         let panel = &self.panels[side];
