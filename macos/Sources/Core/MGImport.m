@@ -131,7 +131,8 @@ typedef NS_ENUM(NSInteger, MGTried) {
 /// As long as it takes. NO when cancelled.
 - (BOOL)waitForPhone {
     while ([self proceed]) {
-        NSString *message = MGPhoneMessage([self phoneState]);
+        MGPhoneState state = [self phoneState];
+        NSString *message = state == MGPhoneAway && [_source respondsToSelector:@selector(awayText)] ? _source.awayText : MGPhoneMessage(state);
         if (message && !self.problem) { _shown = 0; [self show:_done]; }
         self.problem = message;
         if (!message) return YES;
@@ -690,6 +691,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
             c->checkedNow = YES;
             c->checkedTime = after->date;
             c->checkedOn = [_disk attachmentOf:path];
+            [self.journal checked:c];   // without this line it only counts as copied
             self.verified++;
         }
         return wrong;

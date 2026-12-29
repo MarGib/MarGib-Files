@@ -180,6 +180,8 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
 - Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
+- [All files] pokazuje każde zdjęcie i film w jednej tabeli. Szukaj w nazwach, filtruj według rozmiaru, daty, folderu lub [Without a copy] i zaznaczaj pojedyncze pliki. `Spacja` pokazuje plik.
+- [Choose…] obok telefonu bierze zdjęcia z folderu, na przykład z karty pamięci.
 - Mac pokazuje z telefonu tylko zdjęcia i filmy. Telefon z Androidem pokazuje je po wybraniu „Przesyłanie zdjęć (PTP)”.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
@@ -252,11 +254,15 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 
 # servers network Serwery
 !servers
-^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu. Jedno kliknięcie pokazuje dane serwera, dwuklik łączy.
+^siteManager: | Zapisuje serwery i otwiera je w panelu: FTP, FTPS i SFTP. Jedno kliknięcie pokazuje dane serwera, dwuklik łączy.
 ^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
 ^disconnect: | Kończy połączenie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the Keychain]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
+- Gdy macOS nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
+- Serwer działa jak każdy inny folder: można na nim zmieniać nazwy, szukać, porównywać, synchronizować i otwierać archiwa. Nie ma Kosza, więc program pyta przed usunięciem, a tego nie da się cofnąć.
+- Otwórz plik na serwerze, zmień go i zapisz: program wyśle go z powrotem. Poprzednia wersja zostaje na tym Macu.
+- Gdy połączenie się zerwie, kopiowanie czeka, łączy się ponownie i rusza od środka pliku.
 
 # commands terminal Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.

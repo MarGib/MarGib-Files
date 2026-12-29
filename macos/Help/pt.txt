@@ -180,6 +180,8 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 4. Clique em [Copy and verify]. Nada desaparece do telefone.
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
 - Clique no telefone na barra lateral para abri-lo no painel como um disco. `Espaço` mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
+- [All files] mostra todas as fotos e vídeos em uma só tabela. Procure nos nomes, filtre por tamanho, data, pasta ou [Without a copy] e marque arquivos avulsos. `Espaço` mostra um arquivo.
+- [Choose…] ao lado do telefone pega fotos de uma pasta, por exemplo de um cartão de memória.
 - Um Mac mostra apenas as fotos e os filmes de um telefone. Um telefone Android os mostra depois de escolher “Transferir fotos (PTP)”.
 - As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
 - Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
@@ -252,11 +254,15 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 
 # servers network Servidores
 !servers
-^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal. Um clique mostra os dados do site, um clique duplo conecta.
+^siteManager: | Salva servidores e os abre no painel: FTP, FTPS e SFTP. Um clique mostra os dados de um servidor, um clique duplo conecta.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
 - As senhas só são salvas se você escolher [Remember in the Keychain]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
+- Quando o macOS não consegue verificar o certificado de um servidor FTPS, o aplicativo mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
+- Um servidor funciona como qualquer outra pasta: você pode renomear, buscar, comparar, sincronizar e abrir arquivos compactados nele. Ele não tem Lixo, então o programa pergunta antes de excluir, e isso não pode ser desfeito.
+- Abra um arquivo do servidor, altere e salve: o programa o envia de volta. A versão anterior fica neste Mac.
+- Se a conexão cair, a cópia espera, conecta de novo e continua no meio do arquivo.
 
 # commands terminal Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Terminal.

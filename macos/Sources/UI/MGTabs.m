@@ -1,5 +1,6 @@
 #import "MGTabs.h"
 #import "MGLocalization.h"
+#import "MGPanel.h"
 #import "MGTheme.h"
 
 enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
@@ -24,7 +25,7 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
     if (!(self = [super initWithFrame:frame])) return nil;
     _pointed = _pressed = _waiting = -1;
     [self addTrackingArea:[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseMoved | NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil]];
-    [self registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    [self registerForDraggedTypes:@[NSPasteboardTypeFileURL, MGServerPaths]];
     self.accessibilityElement = YES;
     self.accessibilityRole = NSAccessibilityTabGroupRole;
     return self;

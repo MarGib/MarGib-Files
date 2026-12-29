@@ -10,13 +10,13 @@ static NSString *root;
 #define EQUAL(a, b) do { id _a = (a), _b = (b); CHECK([_a isEqual:_b], @"got %@, expected %@", _a, _b); } while (0)
 
 static NSString *P(NSString *relative) { return [root stringByAppendingPathComponent:relative]; }
-static void Write(NSString *relative, NSString *text) {
+__attribute__((unused)) static void Write(NSString *relative, NSString *text) {
     [NSFileManager.defaultManager createDirectoryAtPath:P(relative).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
     [text writeToFile:P(relative) atomically:NO encoding:NSUTF8StringEncoding error:nil];
 }
 __attribute__((unused)) static NSString *Read(NSString *relative) { return [NSString stringWithContentsOfFile:P(relative) encoding:NSUTF8StringEncoding error:nil]; }
-static void MakeFolder(NSString *relative) { [NSFileManager.defaultManager createDirectoryAtPath:P(relative) withIntermediateDirectories:YES attributes:nil error:nil]; }
-static void SetDate(NSString *relative, time_t t) {
+__attribute__((unused)) static void MakeFolder(NSString *relative) { [NSFileManager.defaultManager createDirectoryAtPath:P(relative) withIntermediateDirectories:YES attributes:nil error:nil]; }
+__attribute__((unused)) static void SetDate(NSString *relative, time_t t) {
     struct timeval times[2] = { { t, 0 }, { t, 0 } };
     utimes(P(relative).fileSystemRepresentation, times);
 }

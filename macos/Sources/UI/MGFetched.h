@@ -1,4 +1,4 @@
-// Files of a phone that were brought to this Mac only to be looked at. They are gone when the program ends.
+// Files of a phone or a server that were brought to this Mac only to be looked at. They are gone when the program ends.
 #import "MGSpace.h"
 #import "MGUI.h"
 
@@ -13,5 +13,9 @@
 - (void)pictureOf:(MGItem *)item then:(void (^)(NSImage *picture))then;
 /// What was shown last, until the next file is there.
 @property (copy) NSString *shown;
+/// An empty folder for copies, which only this user can read. It is gone when the program ends.
+- (NSString *)newFolder;
+/// Gives up what the user waits for. NO when that is nothing.
+- (BOOL)stop;
 - (void)forget;
 @end

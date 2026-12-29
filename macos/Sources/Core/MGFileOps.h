@@ -22,6 +22,9 @@ typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
 + (BOOL)take:(NSString *)folder;
 /// On a disk of another computer, so what macOS says about it may be old.
 + (BOOL)isFar:(NSString *)path;
+/// A real folder on a network disk where a link to another folder looks the same, so nobody can tell what is deleted with it. Asks no server
+/// unless the path is on such a disk.
++ (BOOL)mayBeElsewhere:(NSString *)path;
 /// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.

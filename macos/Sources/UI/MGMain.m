@@ -5,6 +5,7 @@
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
 #import "MGFetched.h"
+#import "MGServerWork.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
 #import "MGPlayer.h"
@@ -111,6 +112,12 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         BOOL (^plays)(MGItem *) = ^BOOL(MGItem *it) { return !it->isFolder && !it->isRemote && [MGPlayer canPlay:it.path]; };
         return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
     };
+    [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
+    MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
+    MGEditor.titled = ^NSString *(NSString *path) {
+        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
+        return nil;
+    };
     window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
     _window = window;
     _window.title = @"MarGib Files";
@@ -177,7 +184,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
     // Not needed for the first picture, so it does not delay it.
-    if (!NSClassFromString(@"MGUITests")) for (NSString *later in @[@"watchPhones", @"watchUpdates"]) [self performSelector:NSSelectorFromString(later) withObject:nil afterDelay:1];
+    if (!NSClassFromString(@"MGUITests")) for (NSString *later in @[@"watchPhones", @"watchUpdates", @"watchServers"]) [self performSelector:NSSelectorFromString(later) withObject:nil afterDelay:1];
 }
 
 /// The user may have been in System Settings and changed what the function keys do.
@@ -220,6 +227,8 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 /// Nothing is running that a restart would interrupt, and no question is open.
 - (BOOL)idle { return !_queue.busy && !_working && !_window.attachedSheet && !NSApp.modalWindow; }
 
+- (void)watchServers { [MGAway offerLeft:self]; }
+
 - (void)watchUpdates {
     __weak MGMain *me = self;
     [MGUpdate welcome:^(NSString *text, BOOL worked) {
@@ -257,13 +266,15 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGFetched.shared forget]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGAway finish]; [MGFetched.shared forget]; [MGUpdate.shared finish]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
 }
 - (void)leftDisk:(id)sender { [_left showDisks]; }
 - (void)rightDisk:(id)sender { [_right showDisks]; }
+
+- (void)serversChanged { _sidebar.servers = MGServer.connected; }
 
 - (void)placesChanged {
     _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
@@ -507,6 +518,8 @@ static void Fill(NSView *box, NSView *view) {
         [panel focusList];
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
+    _sidebar.servers = MGServer.connected;
+    _sidebar.disconnected = ^(NSString *key) { [me leaveServer:key]; };
     _sidebar.phones = MGPhones.shared.phones;
     MGPhoneWork.shared.app = self;
     _sidebar.phoneChosen = ^(id<MGPhotoSource> phone) { [me photosFrom:phone]; };
@@ -574,6 +587,7 @@ static void Fill(NSView *box, NSView *view) {
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
+    [self serversChanged];
     if (panel == _active) [self showFolder];
     if (panel != _left && panel != _right) return;
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
@@ -589,8 +603,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     [self panelBecameActive:panel];
-    if (panel.place.site) [self upload:paths to:folder on:panel.place.site];
-    else [self transfer:paths to:folder move:move];
+    [self transfer:paths to:folder move:move];
 }
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
@@ -603,6 +616,7 @@ static void Fill(NSView *box, NSView *view) {
     });
 }
 
+- (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *))done { [self hand:path to:target done:done]; }
 - (void)panel:(MGPanel *)panel open:(MGItem *)item { [self openItem:item]; }
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }

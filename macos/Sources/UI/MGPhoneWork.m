@@ -2,6 +2,8 @@
 #import "MGLocalization.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
+#import "MGFileOps.h"
+#import "MGPhotoFolder.h"
 
 @implementation MGPhoneWork {
     NSMutableArray<MGImport *> *_running;
@@ -48,6 +50,8 @@
         self->_unfinished = found;
         for (MGJournal *j in found.copy) {
             if (j.stopped || ![reachable containsObject:j.path]) continue;
+            MGPhotoFolder *card = [MGPhotoFolder known:j.phone];
+            if (card && [MGFileOps isFolder:card.path]) { [self goOn:j from:card]; continue; }
             for (MGPhone *phone in MGPhones.shared.phones) if ([phone.identity isEqualToString:j.phone]) { [self goOn:j from:phone]; break; }
         }
         [self.app placesChanged];
@@ -98,7 +102,7 @@
 - (MGImport *)goOn:(MGJournal *)journal from:(id<MGPhotoSource>)phone {
     for (MGImport *i in _running) if ([i.journal.path isEqualToString:journal.path]) return i;
     _unfinished = [_unfinished filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGJournal *j, id _) { return ![j.path isEqualToString:journal.path]; }]];
-    MGImport *import = [self start:journal from:phone ?: [MGPhones.shared phone:journal.phone name:journal.phoneName]];
+    MGImport *import = [self start:journal from:phone ?: [MGPhotoFolder known:journal.phone] ?: [MGPhones.shared phone:journal.phone name:journal.phoneName]];
     [self.app placesChanged];
     return import;
 }

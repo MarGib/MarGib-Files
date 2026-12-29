@@ -361,7 +361,7 @@ static void AddTags(NSMenu *menu) {
 - (void)switchFullScreen:(id)sender { [self.window toggleFullScreen:sender]; }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
-    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *writing, *deleting, *looking;
+    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking;
     static NSHashTable<NSMenuItem *> *said;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
@@ -375,6 +375,7 @@ static void AddTags(NSMenu *menu) {
         writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
         looking = set(@"view: quickLook: toggleFlat:");
+        realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
@@ -401,17 +402,17 @@ static void AddTags(NSMenu *menu) {
     }
     if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
-    if ([localOnly containsObject:action] && self.active.place.site) return NO;
-    // In a folder of a phone the tooltip says why a command is grey.
+    // In a folder of a phone or a server the tooltip says why a command is grey.
     id<MGSpace> space = self.active.place.space;
     NSString *why = nil;
     if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
     else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
     else if (space && [action isEqualToString:@"moveToOther:"]) why = [space refuses:MGNeedMove];
-    else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedRealPath];
+    else if (space && [realOnly containsObject:action]) why = [space refuses:MGNeedRealPath];
+    else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedCopy];
     if (why || [said containsObject:item]) item.toolTip = why;
     if (why) { [said addObject:item]; return NO; }
-    if ([action isEqualToString:@"disconnect:"]) return self.active.place.site != nil;
+    if ([action isEqualToString:@"disconnect:"]) return self.active.place.server != nil;
     if ([action isEqualToString:@"closeTab:"]) return self.active.tabCount > 1;
     if ([action isEqualToString:@"reopenTab:"]) return self.active.canReopenTab;
     if ([action isEqualToString:@"saveDocument:"]) return NO;

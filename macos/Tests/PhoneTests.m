@@ -7,6 +7,7 @@
 #import "MGLine.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
+#import "MGPhotoFolder.h"
 #import "MGLocalization.h"
 #import <ImageCaptureCore/ImageCaptureCore.h>
 #import <ImageIO/ImageIO.h>
@@ -955,6 +956,54 @@ static void TestSkipping(void) {
     Wait(i);
     CHECK(i.end == MGImportDone && !i.verified && [i.detail isEqualToString:@"Copied, but not verified."] && !i.journal.copies[0]->checkedNow, @"%@", i.detail);
     CheckCopies(phone, i, __LINE__);
+    // The table of the window tells a checked copy from one that was only written, also after a restart.
+    NSUInteger (^checked)(NSString *) = ^NSUInteger(NSString *folder) {
+        MGTarget *t = [MGTarget read:folder journals:[MGJournal allIn:Journals()] phone:phone.identity disk:MGCopyDisk.real cancelled:nil];
+        [t match:[[MGAlbum alloc] initWithPhotos:phone->list] cancelled:nil];
+        for (int n = 0; n < 5; n++) CHECK(t.marks[n] == 1, @"%d", n);
+        return t.checked.count;
+    };
+    CHECK(checked(i.journal.target) == 0);
+    MGImport *j = Begin(phone, JournalFor(phone, phone->list, @"looked", Flat(), MGCopyDisk.real), MGCopyDisk.real);
+    Wait(j);
+    CHECK(j.verified == 5 && checked(j.journal.target) == 5 && [MGJournal open:j.journal.path].copies[4]->checkedOnce);
+}
+
+/// A memory card or any other folder instead of a phone. It is taken out in the middle.
+static void TestFolder(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *card = P(@"card"), *away = P(@"card away");
+    [fm createDirectoryAtPath:[card stringByAppendingPathComponent:@"DCIM/100CARD"] withIntermediateDirectories:YES attributes:nil error:nil];
+    [fm createDirectoryAtPath:[card stringByAppendingPathComponent:@".hidden"] withIntermediateDirectories:YES attributes:nil error:nil];
+    for (int n = 0; n < 6; n++) {
+        NSMutableData *d = [NSMutableData dataWithLength:3000000 + n];
+        Fill(d.mutableBytes, 7 + n, 0, d.length);
+        [d writeToFile:[card stringByAppendingPathComponent:[NSString stringWithFormat:@"DCIM/100CARD/ż%d.JPG", n]] atomically:NO];
+    }
+    for (NSString *other in @[@"notes.txt", @".hidden/a.jpg"]) [[NSData dataWithBytes:"x" length:1] writeToFile:[card stringByAppendingPathComponent:other] atomically:NO];
+    [[NSData dataWithBytes:"top" length:3] writeToFile:[card stringByAppendingPathComponent:@"top.png"] atomically:NO];
+    MGPhotoFolder *source = [MGPhotoFolder at:card];
+    CHECK([[MGPhotoFolder known:source.identity].path isEqualToString:source.path] && ![MGPhotoFolder known:@"0123"] && !source.mayDelete && ![source remove:nil error:nil]);
+    [source open];
+    for (int n = 0; n < 500 && source.state != MGPhoneReady; n++) usleep(10000);
+    CHECK(source.photos.count == 7 && [[source.photos valueForKeyPath:@"folder"] containsObject:@"DCIM/100CARD"], @"%@", source.photos);
+    MGPhoto *last = [source at:@"DCIM/100CARD/ż5.JPG"].firstObject;
+    CHECK(last && last->size == 3000005 && [source read:last at:3000000 length:100 error:nil].length == 5 && ![source at:@"DCIM/none.jpg"].count);
+    MGJournal *j = [MGJournal new];
+    j.phone = source.identity;
+    j.phoneName = source.name;
+    j.target = P(@"from card");
+    j.volume = [MGCopyDisk.real volumeOf:P(@"")];
+    CHECK([j beginWith:source.photos in:Journals() error:nil]);
+    [fm moveItemAtPath:card toPath:away error:nil];
+    MGImport *i = [MGImport importInto:j from:source disk:MGCopyDisk.real completion:^(MGImport *done) { ended = done; }];
+    for (int n = 0; n < 500 && !i.problem; n++) { usleep(10000); [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.001]]; }
+    CHECK([i.problem hasPrefix:@"The disk with the photos is not connected."], @"%@", i.problem);
+    [fm moveItemAtPath:away toPath:card error:nil];
+    Wait(i);
+    CHECK(i.end == MGImportDone && i.verified == 7 && !i.failed.count, @"%ld %lu %@", i.end, i.verified, [i.failed.firstObject description]);
+    for (MGCopy *c in j.copies) CHECK([[NSData dataWithContentsOfFile:[card stringByAppendingPathComponent:c->photo->path]] isEqualToData:[NSData dataWithContentsOfFile:[j.target stringByAppendingPathComponent:c->place]]], @"%@ %d %@ %@", c->photo->path, c->state, c->place, c->why);
+    [source close];
 }
 
 #pragma mark A sudden end
@@ -1308,17 +1357,17 @@ static void TestSpace(void) {
     EQUAL([MGPhoneSpace identityOf:[MGPhoneSpace keyOf:@"Ż/ó %1:2"]], @"Ż/ó %1:2");
     CHECK([[MGPhoneSpace keyOf:@"a/b"] rangeOfString:@"/"].location == NSNotFound);
 
-    NSArray<MGItem *> *top = [space list:key flat:NO];
+    NSArray<MGItem *> *top = [space list:key flat:NO cancelled:nil error:nil];
     EQUAL(Names(top), (@[@"All photos and videos", @"DCIM"]));
     int64_t all = 1000 + (30 << 20);
     for (int i = 0; i < 40; i++) all += 200000 + i * 1000;
     MGItem *album = Named(top, @"All photos and videos"), *dcim = Named(top, @"DCIM");
     CHECK(album->size == all && dcim->size == all && dcim->isFolder && dcim->isRemote && dcim->modified == 1750000000 + 39 * 86400, @"%lld %lld", album->size, all);
     CHECK([space isAlbum:album.path] && ![space isAlbum:key] && ![space above:key] && [[space above:album.path] isEqualToString:key] && [[space titleOf:album.path] isEqualToString:album->name] && [[space titleOf:key] isEqualToString:@"Test phone"]);
-    NSArray<MGItem *> *files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    NSArray<MGItem *> *files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(files.count == 43 && files[0]->isParent && [files[0].path isEqualToString:in(@"DCIM")] && [Named(files, @"Deep").path isEqualToString:in(@"DCIM/100APPLE/Deep")], @"%lu", files.count);
     CHECK(!Named(files, @"huge.mov")->sizeKnown && [Named(files, @"huge.mov").sizeText hasPrefix:@"> 4"] && ![space isQuick:Named(files, @"huge.mov")]);
-    CHECK([space list:in(@"DCIM/100APPLE") flat:YES].count == 43 && [space list:album.path flat:NO].count == 44 && [space list:in(@"DCIM/nothing") flat:NO].count == 1);
+    CHECK([space list:in(@"DCIM/100APPLE") flat:YES cancelled:nil error:nil].count == 43 && [space list:album.path flat:NO cancelled:nil error:nil].count == 44 && [space list:in(@"DCIM/nothing") flat:NO cancelled:nil error:nil].count == 1);
     CHECK([space photosOf:@[album]].count == 43 && [space photosOf:@[dcim]].count == 43 && [space photosOf:(@[Named(files, @"Deep"), Named(files, @"huge.mov")])].lastObject == huge);
     for (MGNeed need = MGNeedWrite; need <= MGNeedRealPath; need++) CHECK(need == MGNeedMove || [space refuses:need].length);
     CHECK(![space refuses:MGNeedMove]);
@@ -1333,16 +1382,16 @@ static void TestSpace(void) {
     below.base = @"DCIM/100APPLE";
     MGImport *i = Import(phone, @"copy", below, nil);
     CHECK(i.end == MGImportDone && [MGFileOps exists:P(@"copy/Deep/er/x.jpg")] && [MGFileOps exists:P(@"copy/DCIM/101APPLE/Film.MOV")], @"%@", FilesIn(@"copy"));
-    files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(Named(files, @"IMG_0003.HEIC")->copied && Named(files, @"IMG_0004.HEIC")->copied);
     [NSFileManager.defaultManager removeItemAtPath:P(@"copy/IMG_0003.HEIC") error:nil];
     Write(@"copy/IMG_0004.HEIC", @"something else");
-    files = [space list:in(@"DCIM/100APPLE") flat:NO];
+    files = [space list:in(@"DCIM/100APPLE") flat:NO cancelled:nil error:nil];
     CHECK(!Named(files, @"IMG_0003.HEIC")->copied && !Named(files, @"IMG_0004.HEIC")->copied && Named(files, @"IMG_0005.HEIC")->copied);
 
     // Looking at a file
     NSError *error = nil;
-    MGItem *one = Named(files, @"IMG_0003.HEIC"), *film = Named([space list:in(@"DCIM/101APPLE") flat:NO], @"Film.MOV");
+    MGItem *one = Named(files, @"IMG_0003.HEIC"), *film = Named([space list:in(@"DCIM/101APPLE") flat:NO cancelled:nil error:nil], @"Film.MOV");
     CHECK([space isQuick:one] && ![space isQuick:film]);
     CHECK([space fetch:one to:P(@"look/a.HEIC") cancelled:nil error:&error] && IsCopy(phone, one->handle, P(@"look/a.HEIC")), @"%@", error);
     CHECK([space fetch:film to:P(@"look/f.MOV") cancelled:nil error:&error] && IsCopy(phone, film->handle, P(@"look/f.MOV")), @"%@", error);
@@ -1354,7 +1403,7 @@ static void TestSpace(void) {
     CHECK(![space fetch:one to:P(@"look/c.HEIC") cancelled:nil error:&error] && error.localizedDescription.length);
     phone->now = MGPhoneAway;
     CHECK(![space fetch:film to:P(@"look/d.MOV") cancelled:nil error:&error] && [error.localizedDescription containsString:@"Test phone"], @"%@", error);
-    CHECK([space list:in(@"DCIM") flat:NO].count == 1 && [space.waits containsString:@"Connect the phone"]);
+    CHECK([space list:in(@"DCIM") flat:NO cancelled:nil error:nil].count == 1 && [space.waits containsString:@"Connect the phone"]);
     phone->now = MGPhoneReady;
     CHECK(!space.waits);
     EQUAL(FilesIn(@"look"), (@[@"a.HEIC", @"b.HEIC", @"f.MOV"]));   // nothing in part is left
@@ -1364,7 +1413,7 @@ static void TestSpace(void) {
     [phone add:@"Internal storage/DCIM/Camera/1.jpg" size:10 date:1];
     [phone add:@"Internal storage/Pictures/2.jpg" size:20 date:2];
     space = [[MGPhoneSpace alloc] initWithSource:phone];
-    top = [space list:space.key flat:NO];
+    top = [space list:space.key flat:NO cancelled:nil error:nil];
     EQUAL(Names(top), (@[@"All photos and videos", @"DCIM", @"Pictures"]));
     EQUAL([space above:Named(top, @"DCIM").path], space.key);
     EQUAL([space inside:Named(top, @"DCIM").path], @"Internal storage/DCIM");
@@ -1376,7 +1425,7 @@ static void TestLine(void) {
     MGFakePhone *phone = PhoneWith(60, 400 << 20);
     phone->slow = 0.01;
     MGPhoneSpace *space = [[MGPhoneSpace alloc] initWithSource:phone];
-    NSArray<MGItem *> *files = [space list:[space.key stringByAppendingPathComponent:@"DCIM/100APPLE"] flat:NO];
+    NSArray<MGItem *> *files = [space list:[space.key stringByAppendingPathComponent:@"DCIM/100APPLE"] flat:NO cancelled:nil error:nil];
     __block int looked = 0;
     __block double longest = 0;
     _Atomic(BOOL) over = NO, *isOver = &over;
@@ -1561,7 +1610,7 @@ int main(int count, const char **arguments) {
         else {
             MGLanguage.current = @"en";
             const char *only = getenv("MG_ONLY");
-            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing, TestPartOfList, TestEmptyList };
+            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing, TestPartOfList, TestEmptyList, TestFolder };
             const int all = sizeof tests / sizeof *tests;
             for (int i = 0; i < all; i++) if (!only || atoi(only) == i) tests[i]();
             if (!only || atoi(only) == all) TestKilling(arguments[0]);

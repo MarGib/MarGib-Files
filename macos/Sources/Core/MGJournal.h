@@ -27,6 +27,7 @@ typedef NS_ENUM(uint8_t, MGCopyState) {
     NSString *why;           // it was not copied, or not deleted
     MGCopyState state;
     BOOL converted;          // the system brought it as a whole, so the sums are not those of the phone's own bytes
+    BOOL checkedOnce;        // read again and compared, at some time
     // Known only to the program that runs now
     BOOL copiedNow, checkedNow;
     struct timespec checkedTime;
@@ -66,6 +67,8 @@ typedef NS_ENUM(uint8_t, MGCopyState) {
 // Every call is written down at once. NO when the disk of this Mac does not take it.
 - (BOOL)copy:(MGCopy *)copy sums:(NSData *)sums from:(NSUInteger)piece length:(int64_t)length;
 - (BOOL)copy:(MGCopy *)copy became:(MGCopyState)state place:(NSString *)place why:(NSString *)why;
+/// The copy was read again from the disk and is right.
+- (BOOL)checked:(MGCopy *)copy;
 /// The phone has another file under this path now, or everything has to come again.
 - (BOOL)copy:(MGCopy *)copy restartsAs:(MGPhoto *)photo;
 - (BOOL)finish;

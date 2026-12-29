@@ -7,6 +7,7 @@ typedef NS_ENUM(NSInteger, MGNeed) {
     MGNeedWrite,      // put files in, or change them
     MGNeedDelete,
     MGNeedMove,       // take them away once they are copied
+    MGNeedCopy,       // give copies of them to a tool of this program
     MGNeedRealPath,   // give them to something that needs a file on a disk
 };
 
@@ -18,8 +19,8 @@ typedef NS_ENUM(NSInteger, MGNeed) {
 - (NSString *)above:(NSString *)path;
 /// What the user has to do, or to wait for, before there is something to see; nil when it is there.
 @property (readonly) NSString *waits;
-/// Reads a folder, or with `flat` all files below it. In the background.
-- (NSMutableArray<MGItem *> *)list:(NSString *)path flat:(BOOL)flat;
+/// Reads a folder, or with `flat` all files below it. In the background. nil and an error when it cannot be read.
+- (NSMutableArray<MGItem *> *)list:(NSString *)path flat:(BOOL)flat cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 /// The list holds the photos and films of many folders.
 - (BOOL)isAlbum:(NSString *)path;
 /// Why something cannot be done here; nil when it can.
@@ -35,6 +36,17 @@ typedef NS_ENUM(NSInteger, MGNeed) {
 - (void)leave;
 /// The next list asks for everything anew.
 - (void)forget;
+@optional
+/// These exist where nothing refuses MGNeedWrite. None of them takes the place of something that is there. In the background.
+- (BOOL)makeFolder:(NSString *)path error:(NSError **)error;
+- (BOOL)makeFile:(NSString *)path error:(NSError **)error;
+- (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error;
+/// The size of a folder with everything inside; -1 when it could not be found out.
+- (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled;
+/// What is free, in bytes; -1 when nobody knows.
+- (int64_t)freeAt:(NSString *)path;
+/// The path for use outside this program.
+- (NSString *)addressOf:(NSString *)path;
 @end
 
 /// `object` is the space: it has other files now, or waits for something else. Main thread.

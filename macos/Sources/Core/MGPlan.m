@@ -118,21 +118,24 @@ static void Add(NSMutableDictionary *all, id key, MGThere *t) {
 - (void)match:(MGAlbum *)album cancelled:(BOOL (^)(void))cancelled {
     uint8_t *marks = calloc(album.photos.count + 1, 1);
     NSMutableSet<NSString *> *used = [NSMutableSet set];
+    NSMutableIndexSet *checked = [NSMutableIndexSet indexSet];
     NSUInteger i = 0;
     for (MGPhoto *p in album.photos) {
         @autoreleasepool {
             if (i % 256 == 0 && cancelled && cancelled()) break;
             NSString *path = nil;
             // With another date it may be another photo. Copying looks into it; until then it counts as not copied.
-            if ([self knownCopyOf:p at:&path without:nil]) { if (p->date > 0 && ![[MGThere at:path] hasDateOf:p]) path = nil; }
+            MGCopy *known = [self knownCopyOf:p at:&path without:nil];
+            if (known) { if (p->date > 0 && ![[MGThere at:path] hasDateOf:p]) path = nil; }
             else { MGThere *there = [self probableCopyOf:p used:used]; path = there ? there->path : nil; }
-            if (path) { marks[i] = 1; [used addObject:path]; }
+            if (path) { marks[i] = 1; [used addObject:path]; if (known && known->checkedOnce) [checked addIndex:i]; }
             else for (MGCopy *c in [_past copiesOf:p]) if (![[_past journalOf:c].volume isEqualToString:_volume]) marks[i] = 2;
             i++;
         }
     }
     free(_marks);
     _marks = marks;
+    _checked = checked;
 }
 @end
 

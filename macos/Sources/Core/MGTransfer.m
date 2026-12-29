@@ -1,8 +1,10 @@
 #import "MGTransfer.h"
+#import "MGCarry.h"
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGLocalization.h"
+#import "MGServerSpace.h"
 #import <copyfile.h>
 #import <os/lock.h>
 #import <sys/clonefile.h>
@@ -472,6 +474,7 @@ static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMut
 
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(MGConflict)conflict completion:(void (^)(MGJob *))completion {
+    if ([MGCarry carries:paths to:folder]) return [MGCarry transfer:paths to:folder move:move conflict:conflict completion:completion];
     MGJob *job = [MGJob new];
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"),
                  paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count], folder.lastPathComponent];
@@ -535,9 +538,25 @@ static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMut
 }
 
 /// Performs one step backwards or forwards. The step then describes where the files are now.
+/// Servers have no Trash. So a new file or folder goes away only while there is nothing in it.
++ (BOOL)step:(MGStep *)s undo:(BOOL)undo on:(MGServerSpace *)space error:(NSError **)error {
+    if (s->kind == MGStepMoved) return [space rename:undo ? s->to : s->from to:undo ? s->from : s->to error:error];
+    if (!undo) return [s->from isEqualToString:@"/"] ? [space makeFolder:s->to error:error] : [space makeFile:s->to error:error];
+    MGItem *it = [space.server itemAt:[space inside:s->to] error:error];
+    if (!it || (!it->isFolder && it->size)) { if (error) *error = *error ?: MGPosixError(it ? ENOTEMPTY : ENOENT, s->to); return NO; }
+    s->from = it->isFolder ? @"/" : @"";
+    return [space.server removeOne:it error:error];
+}
+
 + (BOOL)step:(MGStep *)s undo:(BOOL)undo worker:(MGTransferWorker *)w {
     MGJob *job = w->job;
     NSError *error;
+    MGServerSpace *space = [MGServerSpace at:s->to];
+    if (space) {
+        if ([self step:s undo:undo on:space error:&error]) return YES;
+        [job report:error];
+        return NO;
+    }
     if (s->kind == MGStepFolderRemoved) {
         int failed = undo ? mkdir(s->from.fileSystemRepresentation, 0755) : rmdir(s->from.fileSystemRepresentation);
         if (failed) [job report:MGPosixError(errno, s->from)];

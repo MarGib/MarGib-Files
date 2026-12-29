@@ -3,7 +3,7 @@
 #
 #   ./build.sh           build/MarGib Files.app for this Mac's processor
 #   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
-#   ./build.sh test      run all tests (test-core, test-phone, test-ui, test-languages: one part)
+#   ./build.sh test      run all tests (test-core, test-phone, test-servers, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh test-themes   can every text of every window be read, in all themes
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.4
+VERSION=3.2.5
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -153,13 +153,21 @@ run_phone() {
     mkdir -p build
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
-    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem,MGLine,MGSpace,MGPhoneSpace,MGErase,MGPhone}.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -o $out
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
-    for part in {0..18}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
+    for part in {0..19}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
     for part in "${pids[@]}"; do wait "$part" || failed=1; done
     return $failed
+}
+
+# Servers of the test's own on this Mac: the sshd of macOS with keys made for it, and a program in the place of ssh that asks for a password.
+run_servers() {
+    mkdir -p build
+    clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/server-tests
+    ./build/server-tests ../shared/ssh-prompts.json
 }
 
 # The complete application plus the driver from Tests/UITests.m.
@@ -231,11 +239,11 @@ run_languages() {
     return $status
 }
 
-run_parts() {   # the window tests in four groups at the same time, each with its own files, settings and name
+run_parts() {   # the window tests in five groups at the same time, each with its own files, settings and name
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4; do
+    for part in 1 2 3 4 5; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)
@@ -365,9 +373,10 @@ test_update() {
 
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
-    test) run_core; run_phone; run_interface; run_languages "${languages[@]}" ;;
+    test) run_core; run_phone; run_servers; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
     test-phone) run_phone "${2:-}" ;;
+    test-servers) run_servers ;;
     test-build) build_test_app ;;   # for several parts of the tests with MG_BUILT=1
     test-ui) if [ -n "${MG_ONLY:-}" ]; then run_interface; else run_parts; fi ;;
     test-update) test_update ;;
