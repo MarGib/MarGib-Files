@@ -206,4 +206,33 @@ internal static partial class Program
         var disks = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady && d.DriveFormat == "NTFS").Select(d => d.Name).ToList();
         foreach (string x in disks) foreach (string y in disks) Same((x == y).ToString(), SafeCopy.IsSame(x, y).ToString(), x + " and " + y);
     }
+
+    /// <summary>Windows keeps answers of a server for a while. The folders are listed before each trial, so that there is something to keep.</summary>
+    public static void OldAnswersOfAServerDoNotCount()
+    {
+        string root = Tree(), other = Path.Combine(root, "other");
+        if (Far(other) is not { } far || Far(other, "127.0.0.1") is not { } farther) return;
+        string to = Path.Combine(Far(root)!, "to");
+        for (int i = 0; i < 80; i++)
+        {
+            foreach (string folder in new[] { far, farther, to }) Directory.GetFileSystemEntries(folder);
+            Same("True", SafeCopy.IsOneFolder(i % 2 == 0 ? far : other, farther).ToString(), "one folder, trial " + i);
+            Same("False", SafeCopy.IsOneFolder(far, to).ToString(), "two folders, trial " + i);
+        }
+        Same("", string.Join(" ", Directory.GetFiles(Path.Combine(root, "to"))), "left behind");
+        Untouched(root, "after 80 trials");
+    }
+
+    public static void AFolderThatCannotBeWrittenIsReadAsBefore()
+    {
+        string root = Tree(), other = Path.Combine(root, "other"), to = Path.Combine(root, "to");
+        if (Far(other) is not { } far) return;
+        File.WriteAllText(Path.Combine(to, "precious.txt"), "old");
+        string who = Environment.UserDomainName + "\\" + Environment.UserName;
+        Cmd($"icacls \"{other}\" /deny \"{who}:(WD)\"");
+        try { Same("", string.Join(" ", Move(Path.Combine(far, "precious.txt"), to, false)), "errors"); }
+        finally { Cmd($"icacls \"{other}\" /remove:d \"{who}\""); }
+        Same("p", File.ReadAllText(Path.Combine(to, "precious.txt")), "copied");
+        Untouched(root, "after copying");
+    }
 }

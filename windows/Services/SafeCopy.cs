@@ -117,11 +117,20 @@ public static class SafeCopy
         }
     }
 
+    /// <summary>
+    /// Windows remembers what a server has said, so looking for the file on the other way could find an old answer. Only the
+    /// server itself can tell that a name is taken.
+    /// </summary>
     public static bool IsOneFolder(string a, string b)
     {
+        const int exists = unchecked((int)0x80070050), inUse = unchecked((int)0x80070020);
         string name = Guid.NewGuid().ToString("N") + PartSuffix;
-        using var trial = new FileStream(Long(Path.Combine(b, name)), FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.DeleteOnClose);
-        return File.Exists(Long(Path.Combine(a, name)));
+        using var trial = Make(b);
+        try { using (Make(a)) return false; }
+        catch (IOException ex) when (ex.HResult is exists or inUse) { return true; }
+        catch (UnauthorizedAccessException) { return File.Exists(Long(Path.Combine(a, name))); } // nothing can be moved out of there
+
+        FileStream Make(string folder) => new(Long(Path.Combine(folder, name)), FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.DeleteOnClose);
     }
 
     /// <summary>On another computer in the network, also under the letter of a disk.</summary>
