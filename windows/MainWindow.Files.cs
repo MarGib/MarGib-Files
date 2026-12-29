@@ -53,6 +53,7 @@ public partial class MainWindow
     private async Task RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
     {
         TransferJob? job = null;
+        if (isMove && !await MayMoveAsync(sources)) return;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
@@ -64,6 +65,17 @@ public partial class MainWindow
         if (job == null) return;
         if (job.Errors.Count > 0) ShowErrors(job);
         RemoveJobLater(job);
+    }
+
+    /// <summary>
+    /// Asks before files in folders of a server in the network are moved one by one: links there look like folders. A folder
+    /// that only gets a new path goes with its links as they are.
+    /// </summary>
+    private async Task<bool> MayMoveAsync(List<TransferService.Source> sources)
+    {
+        bool isBlind = await Task.Run(() => sources.Exists(s => s.IsDirectory && SafeCopy.IsFar(s.Path)
+            && (!string.Equals(Path.GetPathRoot(s.Path), Path.GetPathRoot(s.Target), StringComparison.OrdinalIgnoreCase) || Directory.Exists(SafeCopy.Long(s.Target)) || File.Exists(SafeCopy.Long(s.Target)))));
+        return !isBlind || DialogsService.ShowConfirm(this, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
     }
 
     private void ShowErrors(TransferJob job)
@@ -354,7 +366,9 @@ public partial class MainWindow
             ? T("Delete permanently: {0}?\nThis cannot be undone.", what)
             : T("Move to the Recycle Bin: {0}?", what);
         if (forever && !hasBin) question += "\n\n" + T("This disk has no Recycle Bin.");
-        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever)) { FocusGridRow(ActiveGrid); return; }
+        bool isBlind = forever && items.Exists(i => i.IsDirectory) && SafeCopy.IsFar(folder);
+        if (isBlind) question += "\n\n" + T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.");
+        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind)) { FocusGridRow(ActiveGrid); return; }
 
         using var work = BeginFileWork();
         if (work == null) return;

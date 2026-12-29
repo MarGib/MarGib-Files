@@ -794,6 +794,8 @@
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} names change" = "{0} of {1} names change";
 "Extensions stay as they are." = "Extensions stay as they are.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too.";
 "{0} short" = "{0} short";
 "{0} stays free on the disk." = "{0} stays free on the disk.";
 "{0}, files: {1}" = "{0}, files: {1}";

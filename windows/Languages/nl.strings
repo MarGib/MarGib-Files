@@ -794,6 +794,8 @@
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} names change" = "Namen die veranderen: {0} van {1}";
 "Extensions stay as they are." = "Extensies blijven ongewijzigd.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verwijderd.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Deze server maakt geen onderscheid tussen koppelingen en mappen. Als er een koppeling naar een andere map in zit, worden de bestanden in die andere map ook verplaatst.";
 "{0} short" = "{0} te weinig";
 "{0} stays free on the disk." = "Er blijft {0} vrij op de schijf.";
 "{0}, files: {1}" = "{0}, bestanden: {1}";

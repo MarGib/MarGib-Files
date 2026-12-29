@@ -81,24 +81,54 @@ public static class SafeCopy
         File.Delete(Long(source));
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     private struct FileInformation { public uint Attributes; public long Created, Read, Written; public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow; }
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, out FileInformation information);
 
-    /// <summary>Whether two paths lead to one file. When Windows does not tell, the names decide, as they always did.</summary>
-    public static bool IsSameFile(string a, string b)
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string path, int access, FileShare share, IntPtr security, FileMode mode, int flags, IntPtr template);
+
+    /// <summary>
+    /// Whether two paths lead to one file or folder: through a link, another letter of a disk or a share. In doubt this is an
+    /// error, because the one that is replaced would be the only one.
+    /// </summary>
+    public static bool IsSame(string a, string b)
     {
-        try
+        if (Ask(a) is not { } p || Ask(b) is not { } q) return false;
+        bool isFar = IsFar(a) || IsFar(b);
+        // Two shares of one server count as two disks
+        if ((p.IndexHigh | p.IndexLow) != 0 && (p.IndexHigh, p.IndexLow, p.SizeHigh, p.SizeLow, p.Written) == (q.IndexHigh, q.IndexLow, q.SizeHigh, q.SizeLow, q.Written) && (isFar || p.Volume == q.Volume)) return true;
+        if (!isFar) return false;
+        // Not every server has numbers for its files, but what is put into a folder is there on every way to it
+        if (Directory.Exists(Long(a))) return IsOneFolder(a, b);
+        return string.Equals(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase) && IsOneFolder(Path.GetDirectoryName(a)!, Path.GetDirectoryName(b)!);
+
+        // Nothing when it is not there, as behind a link that leads nowhere
+        static FileInformation? Ask(string path)
         {
-            using var x = new FileStream(Long(a), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
-            using var y = new FileStream(Long(b), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
-            return GetFileInformationByHandle(x.SafeFileHandle, out var p) && GetFileInformationByHandle(y.SafeFileHandle, out var q)
-                && (p.IndexHigh | p.IndexLow) != 0 && (p.Volume, p.IndexHigh, p.IndexLow) == (q.Volume, q.IndexHigh, q.IndexLow);
+            const int notFound = 2, noPath = 3, evenAFolder = 0x02000000;
+            using var file = CreateFileW(Long(path), 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, evenAFolder, IntPtr.Zero);
+            if (!file.IsInvalid && GetFileInformationByHandle(file, out var found)) return found;
+            int error = Marshal.GetLastWin32Error();
+            return error is notFound or noPath ? null : throw new IOException(new Win32Exception(error).Message);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    public static bool IsOneFolder(string a, string b)
+    {
+        string name = Guid.NewGuid().ToString("N") + PartSuffix;
+        using var trial = new FileStream(Long(Path.Combine(b, name)), FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 1, FileOptions.DeleteOnClose);
+        return File.Exists(Long(Path.Combine(a, name)));
+    }
+
+    /// <summary>On another computer in the network, also under the letter of a disk.</summary>
+    public static bool IsFar(string path)
+    {
+        try { return path.StartsWith(@"\\", StringComparison.Ordinal) || new DriveInfo(Path.GetPathRoot(path)!).DriveType == DriveType.Network; }
+        catch (ArgumentException) { return true; }
     }
 
     /// <summary>A folder that only leads to another one.</summary>
