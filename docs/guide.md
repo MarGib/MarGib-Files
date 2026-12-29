@@ -408,7 +408,7 @@ The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` 
 - **Editing:** saving sends the file back to the server. If somebody has changed it there in the meantime, the app asks whether to cancel, save under another name or overwrite. `Enter` opens a file in its program, and what you save there goes back too.
 - **Not sent?** On **macOS** and **Windows** a change that could not be sent stays on the computer, and the app offers it again later.
 - **A broken connection:** on **macOS** (SFTP) and **Windows** copying connects again by itself, and a large file continues in the middle. When the server stays away, the transfer waits for you. On **Ubuntu** connect again and repeat the copying.
-- **Only on disks:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server.
+- **Tags and Terminal:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server. On **Ubuntu** they do, because the system shows the server as a folder. The commands still run on your computer, not on the server.
 - On **Windows** SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
 
 ### Windows shares (SMB)

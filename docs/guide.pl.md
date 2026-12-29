@@ -408,7 +408,7 @@ Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` ko
 - **Edycja:** zapis odsyła plik na serwer. Jeśli ktoś go tam w tym czasie zmienił, aplikacja pyta, czy anulować, zapisać pod inną nazwą, czy nadpisać. `Enter` otwiera plik w jego programie, a to, co tam zapiszesz, też wraca na serwer.
 - **Nie udało się wysłać?** Na **macOS** i **Windows** taka zmiana zostaje na komputerze, a aplikacja później znów proponuje jej wysłanie.
 - **Zerwane połączenie:** na **macOS** (SFTP) i **Windows** kopiowanie samo łączy się ponownie, a duży plik rusza od środka. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Na **Ubuntu** połącz się ponownie i powtórz kopiowanie.
-- **Tylko na dyskach:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera.
+- **Etykiety i Terminal:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera. Na **Ubuntu** działają, bo system pokazuje serwer jako folder. Polecenia i tak wykonuje Twój komputer, a nie serwer.
 - Na **Windows** SFTP sprawdzono w Windows 11. Jeśli w Windows 10 hasło nie działa, zaloguj się kluczem.
 
 ### Udziały Windows (SMB)
