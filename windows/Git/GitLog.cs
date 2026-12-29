@@ -119,6 +119,8 @@ public sealed partial class GitRepository
     {
         var all = LogOptions.Concat(new[] { "--format=" + format, scope.IsFile ? "--follow" : "--no-follow" }).Concat(more).ToList();
         if (scope.HasGraph) all.Add("--topo-order");
+        // Without it a side that gave way in a merge would not be shown
+        if (scope.Path.Length > 0 && !scope.IsFile) all.Add("--full-history");
         if (scope.Email.Length > 0) all.AddRange(new[] { "--regexp-ignore-case", "--fixed-strings", $"--author=<{scope.Email}>" });
         all.AddRange(StartOf(scope));
         return Ask(all.ToArray()).Paths(scope.Path.Length > 0 ? new[] { scope.Path } : new string[0]);
