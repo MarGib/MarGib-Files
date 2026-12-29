@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "De expressie duurt te lang.";
 "The file changed on the phone during copying." = "Het bestand veranderde op de telefoon tijdens het kopiëren.";
 "The file is done when something is chosen in every conflict." = "Het bestand is klaar als je in elk conflict iets hebt gekozen.";
+"The file may be damaged, or it may need another program." = "Het bestand is misschien beschadigd of heeft een ander programma nodig.";
 "The file may be damaged, or it needs another program." = "Het bestand is misschien beschadigd, of er is een ander programma voor nodig.";
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The file was different in every reading." = "Het bestand was bij elke lezing anders.";

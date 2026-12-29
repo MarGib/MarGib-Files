@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "表达式耗时过长。";
 "The file changed on the phone during copying." = "复制过程中手机上的文件发生了更改。";
 "The file is done when something is chosen in every conflict." = "在每个冲突中都做出选择后，文件即可完成。";
+"The file may be damaged, or it may need another program." = "文件可能已损坏，或需要其他程序。";
 "The file may be damaged, or it needs another program." = "文件可能已损坏，或者需要其他程序。";
 "The file was changed by another program." = "文件已被其他程序更改。";
 "The file was different in every reading." = "每次读取的文件内容都不同。";

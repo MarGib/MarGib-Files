@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "Výraz trvá příliš dlouho.";
 "The file changed on the phone during copying." = "Soubor se v telefonu během kopírování změnil.";
 "The file is done when something is chosen in every conflict." = "Soubor bude hotový, až v každém konfliktu něco vyberete.";
+"The file may be damaged, or it may need another program." = "Soubor může být poškozený nebo vyžaduje jiný program.";
 "The file may be damaged, or it needs another program." = "Soubor je možná poškozený nebo potřebuje jiný program.";
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The file was different in every reading." = "Soubor byl při každém čtení jiný.";

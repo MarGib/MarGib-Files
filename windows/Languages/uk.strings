@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "Вираз виконується надто довго.";
 "The file changed on the phone during copying." = "Файл змінився в телефоні під час копіювання.";
 "The file is done when something is chosen in every conflict." = "Файл буде готовий, коли ви оберете щось у кожному конфлікті.";
+"The file may be damaged, or it may need another program." = "Файл може бути пошкоджений або потребувати іншої програми.";
 "The file may be damaged, or it needs another program." = "Файл може бути пошкоджений або потребує іншої програми.";
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The file was different in every reading." = "Файл був іншим під час кожного читання.";

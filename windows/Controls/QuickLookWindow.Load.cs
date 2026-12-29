@@ -273,7 +273,7 @@ internal sealed partial class QuickLookWindow
             var missing = await Task.Run(() => Codecs.MissingFor(path));
             if (shown.IsClosed) return;
             if (missing.Count > 0) Fill(shown, Codecs.Explain(this, path, missing, OpenElsewhere, async () => await ShowFileAsync(shown, entry)));
-            else ShowNothing(shown, T("There is no preview for this kind of file."));
+            else ShowNothing(shown, T(shown.Kind == "img" ? "The file may be damaged, or it may need another program." : "There is no preview for this kind of file."));
             return;
         }
 

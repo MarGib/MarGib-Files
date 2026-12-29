@@ -164,18 +164,14 @@ internal sealed partial class QuickLookWindow : Window
         _root.RowDefinitions.Add(new RowDefinition());
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        _root.ColumnDefinitions.Add(new ColumnDefinition());
-        _root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _side.Width = ColumnWidth;
         _side.SetResourceReference(Border.BackgroundProperty, "BgCard");
         _side.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
-        Grid.SetColumn(_side, 1);
-        foreach (var part in new UIElement[] { _deck, _bar })
-        {
-            Grid.SetColumnSpan(part, 2);
-            System.Windows.Controls.Panel.SetZIndex(part, 1);
-        }
-        foreach (var part in new UIElement[] { _stage, _side, _deck, _bar }) _root.Children.Add(part);
+        // Not columns of the grid: it would measure the list with endless height, and that makes a row for every file
+        DockPanel.SetDock(_side, Dock.Right);
+        var top = new DockPanel { Children = { _side, _stage } };
+        foreach (var part in new UIElement[] { _deck, _bar }) System.Windows.Controls.Panel.SetZIndex(part, 1);
+        foreach (var part in new UIElement[] { top, _deck, _bar }) _root.Children.Add(part);
 
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 6, 8, 2) };
         foreach (var tab in _tabs) tabs.Children.Add(tab);

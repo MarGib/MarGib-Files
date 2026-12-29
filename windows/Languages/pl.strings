@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "Wyrażenie działa zbyt długo.";
 "The file changed on the phone during copying." = "Plik zmienił się na telefonie podczas kopiowania.";
 "The file is done when something is chosen in every conflict." = "Plik będzie gotowy, gdy wybierzesz coś w każdym konflikcie.";
+"The file may be damaged, or it may need another program." = "Plik może być uszkodzony albo wymaga innego programu.";
 "The file may be damaged, or it needs another program." = "Plik może być uszkodzony albo wymaga innego programu.";
 "The file was changed by another program." = "Plik zmienił inny program.";
 "The file was different in every reading." = "Plik był inny przy każdym odczycie.";

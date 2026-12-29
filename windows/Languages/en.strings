@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "The expression takes too long.";
 "The file changed on the phone during copying." = "The file changed on the phone during copying.";
 "The file is done when something is chosen in every conflict." = "The file is done when something is chosen in every conflict.";
+"The file may be damaged, or it may need another program." = "The file may be damaged, or it may need another program.";
 "The file may be damaged, or it needs another program." = "The file may be damaged, or it needs another program.";
 "The file was changed by another program." = "The file was changed by another program.";
 "The file was different in every reading." = "The file was different in every reading.";

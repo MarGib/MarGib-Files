@@ -1213,6 +1213,7 @@
 "The expression takes too long." = "正規表現の処理に時間がかかりすぎています。";
 "The file changed on the phone during copying." = "コピー中に、スマートフォンでファイルが変更されました。";
 "The file is done when something is chosen in every conflict." = "すべての競合で選択すると、ファイルが完了になります。";
+"The file may be damaged, or it may need another program." = "ファイルが破損しているか、別のプログラムが必要な可能性があります。";
 "The file may be damaged, or it needs another program." = "ファイルが壊れているか、別のプログラムが必要な可能性があります。";
 "The file was changed by another program." = "ファイルが別のプログラムによって変更されました。";
 "The file was different in every reading." = "読み取るたびにファイルの内容が異なりました。";
