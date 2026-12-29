@@ -62,7 +62,13 @@ Put them in the same folder, with a name like the video: `Film.mkv` and `Film.sr
 ## Network
 
 **Can I move files to or from a server?**
-Copying works everywhere. Moving works on Ubuntu, but not on macOS and Windows: there copy the files, check them and then delete the originals.
+Yes, since version 3.2.5 on all systems. A server opens in a panel, and `F6` moves files there as on a disk. [Working on a server](guide.md#working-on-a-server)
+
+**Can I get back a file that I deleted on a server?**
+Not with the app. A server has no Trash, so the app asks before it deletes. Perhaps the owner of the server has a backup.
+
+**The app says that the key of my SFTP server has changed.**
+The server may have been installed anew, or another computer pretends to be it. Ask the owner of the server for the present fingerprint before you connect.
 
 **Windows says that the certificate of my server is unknown.**
 The app shows the fingerprint of the certificate and sends your password only after you accept it. Compare the fingerprint with the one from the owner of the server.

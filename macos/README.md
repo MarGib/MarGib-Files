@@ -21,7 +21,7 @@ This page is for developers and for those who like details. To use the app, see 
 
 | Folder | Contents |
 |---|---|
-| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, videos, FTP. No windows |
+| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, videos, servers. No windows |
 | [`Sources/UI`](Sources/UI) | Windows, panels, menus, themes, player, editor |
 | [`Help`](Help) | The manual: a text per language and its pictures |
 | [`Languages`](Languages) | One file per language and [the rules for translators](Languages/README.md) |

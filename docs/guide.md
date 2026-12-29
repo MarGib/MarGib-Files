@@ -234,7 +234,7 @@ Use a cable. Some cables only charge; then try another one.
 
 </details>
 
-1. Choose the folders, photos or videos or both, and the dates.
+1. Choose the folders, photos or videos or both, and the dates. To pick single files, switch from **Folders** to **All files**: a table with search and filters by size, date, folder or **Without a copy**.
 2. Choose the target folder and its **Folder layout**, for example by year and month. The window shows at once whether everything fits.
 3. Click **Copy and verify**. You can hide the window and go on working.
 
@@ -275,7 +275,7 @@ Click the phone in the sidebar, and it opens in the panel like a disk, with its 
 
 ### Memory card, USB disk, camera folder
 
-On **Windows** and **Ubuntu** the photo window also copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **macOS** open the card in a panel and copy the files with `F5`.
+The photo window also copies from a card, a disk or any folder, with the same verification: click **Choose…** next to **From where**.
 
 ## 11. Files that are only in the cloud
 
@@ -309,7 +309,7 @@ The list ends at 5,000 results.
 <img src="../windows/screenshots/11-sync.png" width="720" alt="Synchronization">
 
 > [!WARNING]
-> Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin, and undo brings them back. Network and some USB disks have none, so check the list first.
+> Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin, and undo brings them back. Servers, network disks and some USB disks have none, so check the list first.
 
 - Folders that are on both sides are checked inside, on every level. One that differs has its own row with the number of differences. A double click opens it in both panels, where you can synchronize it.
 - Files are compared by name, size and date, not by their contents.
@@ -382,13 +382,40 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 ## 21. FTP, SFTP and Windows shares
 
-<img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="FTP sites">
+<img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="Window with saved servers">
 
-- **FTP and FTPS** open in the active panel. Menu **Network → FTP, FTPS and SFTP Sites…** `F5` downloads or uploads files and whole folders. Files with the same names are replaced only after a question. On **macOS** and **Windows** moving is not supported: copy, check and then delete the originals.
-- **SFTP** opens in a terminal window with the `sftp` program of the system. On **Ubuntu** it opens in the panel, like FTP.
-- **Windows shares (SMB):** **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`. On **Ubuntu** the app warns before it deletes or moves a folder there: such a server does not tell links from folders, and when the folder holds a link to another folder, the files of that other folder go too. Agree only when you know that there are no links inside.
+### Opening a server
 
-The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager, on **Ubuntu** in the keyring. When **Windows** does not know the certificate of an FTPS server, the app shows its fingerprint and sends the password only after you accept it. **Ubuntu** asks as well, and does so at every connection, because the system does not remember your answer. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
+1. Choose **Network → FTP, FTPS and SFTP Sites…**
+2. Choose the protocol and enter the server, the user and the password. With an SSH key leave the password empty.
+3. Click **Connect**. The server opens in the active panel, and it appears under **Servers** in the sidebar, where you can also disconnect it.
+
+You can also type or paste an address such as `sftp://user@server/folder` into the path field.
+
+- **SFTP** uses your keys, the SSH agent and the names from `~/.ssh/config`. On the first connection the app shows the fingerprint of the server's key; compare it with the one from the owner of the server. If the key changes later, the app does not connect and says why.
+- **FTPS:** when the certificate of the server is not known, **Windows** and **Ubuntu** show its fingerprint and send the password only after you accept it. Ubuntu asks at every connection, because the system does not remember your answer. **macOS** connects only when it trusts the certificate.
+- **FTP** sends passwords unencrypted, so choose SFTP or FTPS when the server offers them.
+
+The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager, on **Ubuntu** in the keyring.
+
+### Working on a server
+
+The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` moves, `F7` makes a folder, `F8` deletes and `Space` shows a file. Searching, comparing and synchronizing work too, and files can go from one server to another.
+
+> [!WARNING]
+> A server has no Trash. What you delete or replace there does not come back.
+
+- **Editing:** saving sends the file back to the server. If somebody has changed it there in the meantime, the app asks whether to cancel, save under another name or overwrite. `Enter` opens a file in its program, and what you save there goes back too.
+- **Not sent?** On **macOS** and **Windows** a change that could not be sent stays on the computer, and the app offers it again later.
+- **A broken connection:** on **macOS** (SFTP) and **Windows** copying connects again by itself, and a large file continues in the middle. When the server stays away, the transfer waits for you. On **Ubuntu** connect again and repeat the copying.
+- **Only on disks:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server.
+- On **Windows** SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
+
+### Windows shares (SMB)
+
+Choose **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`.
+
+On a network drive a link to another folder can look like an ordinary folder. When you delete or move it, the files of that other folder can go too. The app warns before that; on **macOS** before a folder is moved to another disk or deleted for good. Agree only when you know that there are no links inside.
 
 ## 22. Command line and your own commands
 
@@ -455,7 +482,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 |---|---|
 | Disks of the panels | `Ctrl+F1` and `Ctrl+F2`, because `Alt+F1` and `Alt+F2` belong to Ubuntu |
 | Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
-| FTP, SFTP and SMB | Work through a component of the system (GVfs). Passwords are in the keyring, and the certificate of an FTPS server has to be accepted at every connection |
+| FTP, SFTP and SMB | Work through a component of the system (GVfs). The certificate of an FTPS server has to be accepted at every connection. After a broken connection copying does not go on by itself |
 | Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |

@@ -62,7 +62,13 @@ Umieść je w tym samym folderze, z nazwą jak film: `Film.mkv` i `Film.srt`. `C
 ## Sieć
 
 **Czy mogę przenosić pliki na serwer i z serwera?**
-Kopiowanie działa wszędzie. Przenoszenie działa na Ubuntu, ale nie na macOS i Windows: tam skopiuj pliki, sprawdź je, a potem usuń oryginały.
+Tak, od wersji 3.2.5 na wszystkich systemach. Serwer otwiera się w panelu, a `F6` przenosi tam pliki tak jak na dysku. [Praca na serwerze](guide.pl.md#praca-na-serwerze)
+
+**Czy da się odzyskać plik usunięty na serwerze?**
+Nie w aplikacji. Serwer nie ma Kosza, dlatego aplikacja pyta przed usunięciem. Może kopię zapasową ma właściciel serwera.
+
+**Aplikacja pisze, że klucz mojego serwera SFTP się zmienił.**
+Serwer mógł zostać zainstalowany od nowa albo podszywa się pod niego inny komputer. Zanim się połączysz, zapytaj właściciela serwera o aktualny odcisk.
 
 **Windows pisze, że nie zna certyfikatu mojego serwera.**
 Aplikacja pokazuje odcisk certyfikatu i wysyła hasło dopiero wtedy, gdy go zaakceptujesz. Porównaj odcisk z tym, który podaje właściciel serwera.

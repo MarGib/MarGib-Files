@@ -74,13 +74,13 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 |---|---|
 | **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z miejscami, chmurami, telefonami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
-| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu, przez kabel. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk |
+| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu przez kabel albo z karty pamięci. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk |
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
 | **Porządek** | Porównywanie i synchronizacja folderów ze sprawdzaniem wszystkich podfolderów, porównywanie plików tekstowych obok siebie, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
-| **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
+| **Sieć** | Serwery SFTP, FTP i FTPS otwierają się w panelu jak folder: kopiowanie, przenoszenie, zmiana nazw, edycja, szukanie i synchronizacja. Udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
 | **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 

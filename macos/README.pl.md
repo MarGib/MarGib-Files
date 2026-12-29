@@ -21,7 +21,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 
 | Folder | Zawartość |
 |---|---|
-| [`Sources/Core`](Sources/Core) | Czytanie folderów, kopiowanie, historia, archiwa, telefony, filmy, FTP. Bez okien |
+| [`Sources/Core`](Sources/Core) | Czytanie folderów, kopiowanie, historia, archiwa, telefony, filmy, serwery. Bez okien |
 | [`Sources/UI`](Sources/UI) | Okna, panele, menu, motywy, odtwarzacz, edytor |
 | [`Help`](Help) | Instrukcja: tekst w każdym języku i zdjęcia |
 | [`Languages`](Languages) | Jeden plik na język i [zasady tłumaczenia](Languages/README.md) |

@@ -234,7 +234,7 @@ Użyj kabla. Niektóre kable tylko ładują; wtedy spróbuj innego.
 
 </details>
 
-1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty.
+1. Wybierz foldery, zdjęcia, filmy lub jedno i drugie oraz daty. Pojedyncze pliki wybierzesz po przełączeniu z **Foldery** na **Wszystkie pliki**: to tabela z szukaniem i filtrami według rozmiaru, daty, folderu lub **Bez kopii**.
 2. Wybierz folder docelowy i **Układ folderów**, na przykład według roku i miesiąca. Okno od razu pokazuje, czy wszystko się zmieści.
 3. Kliknij **Kopiuj i sprawdź**. Okno można ukryć i pracować dalej.
 
@@ -275,7 +275,7 @@ Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi fo
 
 ### Karta pamięci, dysk USB, folder aparatu
 
-Na **Windows** i **Ubuntu** okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu: kliknij **Wybierz…** obok **Skąd**. Na **macOS** otwórz kartę w panelu i skopiuj pliki przez `F5`.
+Okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu, z takim samym sprawdzeniem: kliknij **Wybierz…** obok **Skąd**.
 
 ## 11. Pliki, które są tylko w chmurze
 
@@ -309,7 +309,7 @@ Lista kończy się na 5000 wyników.
 <img src="../windows/screenshots/11-sync.png" width="720" alt="Synchronizacja">
 
 > [!WARNING]
-> Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
+> Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca. Serwery, dyski sieciowe i niektóre dyski USB nie mają Kosza, dlatego najpierw sprawdź listę.
 
 - Foldery, które są po obu stronach, są sprawdzane w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic. Podwójne kliknięcie otwiera go w obu panelach i tam możesz go zsynchronizować.
 - Pliki są porównywane według nazwy, rozmiaru i daty, a nie zawartości.
@@ -382,13 +382,40 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 ## 21. FTP, SFTP i udziały Windows
 
-<img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="Serwery FTP">
+<img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="Okno z zapisanymi serwerami">
 
-- **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Sieć → Serwery FTP, FTPS i SFTP…** `F5` pobiera lub wysyła pliki i całe foldery. Pliki o tych samych nazwach są zastępowane dopiero po pytaniu. Na **macOS** i **Windows** przenoszenie nie jest obsługiwane: skopiuj, sprawdź, a potem usuń oryginały.
-- **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`. Na **Ubuntu** otwiera się w panelu, tak jak FTP.
-- **Udziały Windows (SMB):** **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`. Na **Ubuntu** aplikacja ostrzega, zanim usunie lub przeniesie tam folder: taki serwer nie odróżnia dowiązań od folderów, a gdy w folderze jest dowiązanie do innego folderu, znikną też pliki z tamtego. Zgódź się tylko wtedy, gdy wiesz, że w środku nie ma dowiązań.
+### Otwieranie serwera
 
-Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy. Gdy **Windows** nie zna certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i wysyła hasło dopiero po Twojej zgodzie. **Ubuntu** też pyta, i to przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. Zwykły FTP wysyła hasła bez szyfrowania, więc wybieraj FTPS lub SFTP, gdy serwer je ma.
+1. Wybierz **Sieć → Serwery FTP, FTPS i SFTP…**
+2. Wybierz protokół i wpisz serwer, użytkownika i hasło. Jeśli logujesz się kluczem SSH, zostaw hasło puste.
+3. Kliknij **Połącz**. Serwer otworzy się w aktywnym panelu i pojawi się na pasku bocznym w grupie **Serwery**, gdzie można go też rozłączyć.
+
+Możesz też wpisać lub wkleić w polu ścieżki adres, na przykład `sftp://użytkownik@serwer/folder`.
+
+- **SFTP** korzysta z Twoich kluczy, agenta SSH i nazw z pliku `~/.ssh/config`. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera; porównaj go z tym, który podaje właściciel serwera. Jeśli klucz później się zmieni, aplikacja nie łączy się i mówi dlaczego.
+- **FTPS:** gdy certyfikat serwera nie jest znany, **Windows** i **Ubuntu** pokazują jego odcisk i wysyłają hasło dopiero po Twojej zgodzie. Ubuntu pyta przy każdym połączeniu, bo system nie zapamiętuje odpowiedzi. **macOS** łączy się tylko wtedy, gdy ufa certyfikatowi.
+- **FTP** wysyła hasła bez szyfrowania, więc wybieraj SFTP lub FTPS, gdy serwer je ma.
+
+Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku kluczy, na **Windows** w Menedżerze poświadczeń, a na **Ubuntu** w bazie kluczy.
+
+### Praca na serwerze
+
+Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` kopiuje, `F6` przenosi, `F7` tworzy folder, `F8` usuwa, a `Spacja` pokazuje plik. Działa też szukanie, porównywanie i synchronizacja, a pliki można przesłać z jednego serwera na drugi.
+
+> [!WARNING]
+> Serwer nie ma Kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
+
+- **Edycja:** zapis odsyła plik na serwer. Jeśli ktoś go tam w tym czasie zmienił, aplikacja pyta, czy anulować, zapisać pod inną nazwą, czy nadpisać. `Enter` otwiera plik w jego programie, a to, co tam zapiszesz, też wraca na serwer.
+- **Nie udało się wysłać?** Na **macOS** i **Windows** taka zmiana zostaje na komputerze, a aplikacja później znów proponuje jej wysłanie.
+- **Zerwane połączenie:** na **macOS** (SFTP) i **Windows** kopiowanie samo łączy się ponownie, a duży plik rusza od środka. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Na **Ubuntu** połącz się ponownie i powtórz kopiowanie.
+- **Tylko na dyskach:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera.
+- Na **Windows** SFTP sprawdzono w Windows 11. Jeśli w Windows 10 hasło nie działa, zaloguj się kluczem.
+
+### Udziały Windows (SMB)
+
+Wybierz **Sieć → Połącz z udziałem Windows (SMB)…**, a potem wpisz `\\serwer\udział` lub `smb://serwer/udział`.
+
+Na dysku sieciowym dowiązanie do innego folderu może wyglądać jak zwykły folder. Gdy je usuniesz lub przeniesiesz, mogą zniknąć też pliki z tamtego folderu. Aplikacja przed tym ostrzega; na **macOS** przed przeniesieniem folderu na inny dysk i przed usunięciem na stałe. Zgódź się tylko wtedy, gdy wiesz, że w środku nie ma dowiązań.
 
 ## 22. Wiersz poleceń i własne polecenia
 
@@ -455,7 +482,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 |---|---|
 | Dyski paneli | `Ctrl+F1` i `Ctrl+F2`, bo `Alt+F1` i `Alt+F2` należą do Ubuntu |
 | Kolumna z atrybutami | Pokazuje uprawnienia (`rwx`), bo Linux nie ma atrybutów takich jak Windows |
-| FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Hasła są w bazie kluczy, a certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu |
+| FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu. Po zerwanym połączeniu kopiowanie nie rusza samo |
 | Filmy i muzyka | Kodeki są pakietami systemu i instalują się razem z aplikacją |
 | Zdjęcia z iPhone'a (HEIC) | Też potrzebują dwóch pakietów systemu, które od wersji 3.2.2 instalują się razem z aplikacją |
 | Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka albo prosi, by spróbować ponownie |

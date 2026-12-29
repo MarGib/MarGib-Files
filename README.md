@@ -74,13 +74,13 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 |---|---|
 | **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
-| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk |
+| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable, or from a memory card. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk |
 | **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
 | **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, with a check of all subfolders, compare text files side by side, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
-| **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
+| **Network** | SFTP, FTP and FTPS servers open in a panel like a folder: copy, move, rename, edit, search and synchronize. Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
 | **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 

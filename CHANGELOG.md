@@ -2,6 +2,52 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.5
+
+A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macOS, Windows and Ubuntu.
+
+### On all systems
+
+- **You work on a server as on a disk.** Copy, move, rename, edit, delete, search, compare and synchronize, with the same keys. Files can also be copied from one server to another.
+- **A file on a server can be edited in place.** `F4` opens it and saving sends it back. If somebody has changed it in the meantime, the app asks what to do: cancel, save under another name or overwrite.
+- **SFTP logs in with a password, a key or an SSH agent** and knows the names from your `~/.ssh/config`. The first connection shows the fingerprint of the server's key. If that key changes later, the app does not connect and says why.
+- **Type or paste an address** such as `sftp://user@server/folder` into the path field to open it.
+- **Connected servers have their own place in the sidebar,** with a button that disconnects.
+- **The window for photos from a phone has a clearer layout,** and all three systems now have its table **All files**: search in the names, filter by size, date, folder or **Without a copy**, and tick single files.
+
+### macOS
+
+- **SFTP, FTP and FTPS files can now be moved, renamed, edited and deleted.** Before, SFTP opened in Terminal, and on FTP you could only copy.
+- **An interrupted SFTP transfer goes on by itself.** The app connects again, and a large file continues in the middle. A file on the server is replaced only when the new one has arrived whole.
+- **A change that could not be sent is not lost.** It stays on the Mac, and the app offers it again at the next start.
+- **Photos can also come from a folder or a memory card,** with the same verification: **Choose…** next to **From where**.
+- **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is moved to another disk or deleted for good.
+- New window for servers: the saved ones on the left, the details on the right.
+- New files that get a number keep their extension: "New file (1).txt".
+- Renaming many files no longer closes the app when a name would end up empty.
+
+### Windows
+
+- **SFTP opens in a panel** instead of a console window, and FTP files can now be moved, renamed, edited and deleted too.
+- **Files of a server open in their programs,** and every save goes back. Changes that could not be sent are offered again later.
+- **A broken connection loses nothing.** Copying connects again by itself and continues a large file in the middle, a file on the server is replaced only by a whole one, and the panel keeps its list with the button **Connect again**.
+- Checksums, ZIP and encryption work on files of a server too.
+- The window for photos from a phone is as high as its contents, and the folders stand in columns.
+- The speed limit of copying is kept also with many small files and after a pause.
+
+### Ubuntu
+
+- Servers opened in a panel before, too. New are the address in the path field, the group in the sidebar and the question before a file changed by somebody else is overwritten.
+- **SFTP asks in plain words.** The password of a key and a one-time code are asked for by their names, and a changed key of the server is refused with an explanation.
+- A bookmark to a server connects by itself, and a copied path of a file on a server is its address, without the password.
+- Saving a link on a server changes the file it leads to, and the link stays a link.
+- The speed limit of copying counts from the moment you set it.
+
+### Known issues
+
+- **Windows 10:** SFTP was checked on Windows 11 only. With the older OpenSSH of Windows 10 a password may not work; log in with a key then.
+- **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
+
 ## 3.2.4
 
 The three versions now have the same functions and the same look: each function in the best form that one of them had.
@@ -62,7 +108,7 @@ The three versions now have the same functions and the same look: each function 
 
 ### Known issues
 
-- **macOS:** on a network drive, a link made on the server can look like an ordinary folder. Moving such a folder to another disk, or deleting it for good, can then also take the files of the folder it leads to. A warning before that comes in 3.2.5.
+- **macOS:** on a network drive, a link made on the server can look like an ordinary folder. Moving such a folder to another disk, or deleting it for good, can then also take the files of the folder it leads to. Corrected in 3.2.5: the app warns before that.
 - **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
 
 ## 3.2.3
