@@ -178,6 +178,7 @@ impl App {
     pub fn finish() {
         phone::look::forget_fetched();
         margib_core::share::tidy();
+        margib_core::store::finish();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
 

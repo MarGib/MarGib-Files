@@ -273,6 +273,16 @@ pub(super) fn new_popover(position: gtk::PositionType) -> gtk::Popover {
     popover
 }
 
+/// On Wayland the system lets a popover open only as the answer to the latest key. When another one comes while the popover
+/// is still being made, GTK 4.14 shows neither this popover nor any other until the program ends. So everything slow
+/// comes first, and then the program asks which key was the latest.
+pub(super) fn open(popover: &gtk::Popover) {
+    WidgetExt::realize(popover);
+    popover.measure(gtk::Orientation::Vertical, -1);
+    popover.display().sync();
+    popover.popup();
+}
+
 /// Opens a menu at a widget. It is gone again when it closes.
 pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64)>, entries: Vec<Entry>) -> gtk::Popover {
     let popover = new_popover(gtk::PositionType::Bottom);
@@ -299,7 +309,7 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
             popover.unparent();
         });
     });
-    popover.popup();
+    open(&popover);
     popover
 }
 
@@ -420,7 +430,7 @@ impl Bar {
             self.popover.set_pointing_to(Some(&gdk::Rectangle::new(place.x() as i32, place.y() as i32, place.width() as i32, place.height() as i32)));
         }
         self.mark(Some(n));
-        self.popover.popup();
+        open(&self.popover);
         // It takes the first row by itself when it appears, but not when it only gets other rows
         if self.popover.focus_child().is_none() {
             self.popover.child_focus(gtk::DirectionType::TabForward);
