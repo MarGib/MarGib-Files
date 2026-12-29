@@ -794,6 +794,8 @@
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
 "Extensions stay as they are." = "Přípony zůstávají beze změny.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, smažou se i soubory v té jiné složce.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Tento server nerozlišuje odkazy od složek. Pokud je uvnitř odkaz na jinou složku, přesunou se i soubory z té jiné složky.";
 "{0} short" = "Chybí {0}";
 "{0} stays free on the disk." = "Na disku zůstane volných {0}.";
 "{0}, files: {1}" = "{0}, soubory: {1}";

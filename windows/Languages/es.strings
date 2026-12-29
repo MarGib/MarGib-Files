@@ -794,6 +794,8 @@
 "{0} of {1}" = "{0} de {1}";
 "{0} of {1} names change" = "Nombres que cambian: {0} de {1}";
 "Extensions stay as they are." = "Las extensiones no cambian.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Este servidor no distingue los enlaces de las carpetas. Si dentro hay un enlace a otra carpeta, también se eliminarán los archivos de esa otra carpeta.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Este servidor no distingue los enlaces de las carpetas. Si dentro hay un enlace a otra carpeta, también se moverán los archivos de esa otra carpeta.";
 "{0} short" = "Faltan {0}";
 "{0} stays free on the disk." = "Quedarán {0} libres en el disco.";
 "{0}, files: {1}" = "{0}, archivos: {1}";

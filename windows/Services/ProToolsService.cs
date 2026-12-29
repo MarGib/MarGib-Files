@@ -249,7 +249,8 @@ public static class ProToolsService
                         using var sha = SHA256.Create();
                         string sum = BitConverter.ToString(sha.ComputeHash(file));
                         if (!bySum.TryGetValue(sum, out var same)) bySum[sum] = same = new List<FileEntryItem>();
-                        same.Add(it);
+                        // The one file on two ways is not a duplicate, and deleting it would delete the only one
+                        if (!same.Exists(x => SafeCopy.IsSame(x.FullPath, it.FullPath))) same.Add(it);
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 }
