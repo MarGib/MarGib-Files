@@ -1,7 +1,7 @@
 //! Links to folders on servers. The system shows them in its folder for servers as if they were the folders themselves, so
 //! whoever goes through a tree of folders would leave it through them. Only the service for servers tells what they are.
 
-use crate::disks::{is_near, mount_of};
+use crate::disks::{is_near, mount_of, server_of};
 use crate::folder::entries;
 use crate::{Cancel, Error, Result, fail};
 use gtk::{gio, glib, prelude::*};
@@ -44,6 +44,17 @@ pub fn target(path: &Path) -> Result<Option<PathBuf>> {
     let Some(file) = on_server(path)? else { return Ok(None) };
     let info = file.query_info(ASKED, OWN, NOTHING).map_err(error)?;
     Ok(is_link(&info).then(|| info.symlink_target().unwrap_or_default()))
+}
+
+/// The file that a link leads to in the end, on a disk and on a server.
+pub fn real(path: &Path) -> PathBuf {
+    let mut path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    for _ in 0..8 {
+        let Ok(Some(target)) = target(&path) else { break };
+        let folder = if target.is_absolute() { server_of(&path) } else { path.parent().map(Into::into) };
+        path = folder.unwrap_or_default().join(target.strip_prefix("/").unwrap_or(&target));
+    }
+    path
 }
 
 /// The names in an open folder with their types. A link is always a link here.

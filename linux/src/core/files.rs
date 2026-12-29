@@ -323,7 +323,7 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
 /// permissions only when they are complete.
 pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
     // A link stays a link: what it points to is replaced
-    let path = &path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let path = &links::real(path);
     let old = path.metadata().ok();
     let part = part_path(path);
     let _ = std::fs::remove_file(&part);

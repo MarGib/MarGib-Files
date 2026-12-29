@@ -51,6 +51,8 @@ fn links_to_folders_are_never_entered() {
     is_safe();
 
     let tree = make(&server);
+    files::replace_whole(&tree.join("to file"), b"changed").unwrap();
+    assert!(fs::read(tree.join("file")).unwrap() == b"changed" && links::target(&tree.join("to file")).unwrap().is_some());
     files::delete(&tree.join("far"), &Cancel::default()).unwrap();
     is_safe();
     files::delete(&tree, &Cancel::default()).unwrap();
