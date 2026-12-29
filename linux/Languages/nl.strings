@@ -600,6 +600,7 @@
 "The chosen folders have no such files from this time." = "De gekozen mappen hebben geen zulke bestanden uit deze periode.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "De verbinding is verbroken. Het bestand is veilig, maar heet nu misschien: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copy differs from the file on the phone." = "De kopie verschilt van het bestand op de telefoon.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
