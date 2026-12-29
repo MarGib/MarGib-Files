@@ -113,6 +113,8 @@ public partial class MainWindow
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
+            // A server can also be connected by going back to it, or by a bookmark
+            if (place is ServerPlace { Server.IsOpen: true } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
             if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
