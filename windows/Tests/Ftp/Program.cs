@@ -217,6 +217,30 @@ internal static partial class Program
         Same("", string.Join(" ", Send(server).Errors), "errors where the rights are the same");
     }
 
+    /// <summary>What was written in the editor arrives on a server that has no command for rights.</summary>
+    public static void AnEditedTextIsSaved()
+    {
+        foreach (bool refuses in new[] { false, true })
+        {
+            using var server = new FtpServer { RefusesModes = refuses };
+            server.Put("/page.html", Old, "-rwxr-xr-x");
+            var place = new ServerPlace("ftp://test", new Server(new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p"));
+            var draft = ServerDraft.Fetch(place, "/page.html", (_, _) => { }, default);
+            try
+            {
+                foreach (string text in new[] { "first", "second" })
+                {
+                    Thread.Sleep(30);
+                    File.WriteAllText(draft.File, text);
+                    draft.SendAsync(null!).Wait();
+                    Same(text, server.Get("/page.html"), $"the text, rights refused: {refuses}");
+                    Same(false.ToString(), draft.IsChanged.ToString(), "still to be sent");
+                }
+            }
+            finally { ServerDraft.CloseAll(); }
+        }
+    }
+
     public static void ALinkStaysALink()
     {
         using var server = new FtpServer();

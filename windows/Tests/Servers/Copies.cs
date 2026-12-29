@@ -300,8 +300,23 @@ internal static partial class Program
             ServerDraft.CloseAll();
             Same("mine", File.ReadAllText(file), "what was not sent stays");
             Same(false, File.Exists(draft.File), "what was sent goes");
-            Directory.Delete(Path.GetDirectoryName(file)!, true);
-            File.Delete(Path.GetDirectoryName(file) + ".txt");
+
+            // Every start finds it again until something is decided
+            for (int start = 0; start < 2; start++)
+            {
+                bool isFound = false;
+                foreach (var found in ServerDraft.Left())
+                {
+                    isFound |= found.File == file;
+                    if (found.File == file && start == 1) ServerDraft.Discard(found.Folder, found.Note);
+                    else found.Note.Dispose();
+                }
+                Same(true, isFound, "found at start " + start);
+                Same(start == 0, File.Exists(file), "after start " + start);
+            }
+            Same(false, ServerDraft.Left().Count(l => { l.Note.Dispose(); return l.File == file; }) > 0, "discarded changes come again");
+            Same(false, File.Exists(Path.GetDirectoryName(file) + ".txt"), "the note stays");
+            Same("again somebody else", files.Get("/real/a?.txt"), "the file on the server");
         }
         finally { ServerDraft.CloseAll(); }
     }

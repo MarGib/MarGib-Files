@@ -12,7 +12,10 @@
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via cavo un telefono non ha un cestino. Ciò che elimini non torna indietro.";
 "All photos and videos" = "Tutte le foto e i video";
 "Copy photos and videos…" = "Copia foto e video…";
+"Discard Changes" = "Scarta le modifiche";
+"Discard Changes?" = "Scartare le modifiche?";
 "In what was checked there are no differences." = "In ciò che è stato controllato non ci sono differenze.";
+"Later" = "Più tardi";
 "Links that were skipped: {0}" = "Collegamenti ignorati: {0}";
 "Nothing disappears from the phone without your separate consent." = "Niente sparisce dal telefono senza un tuo consenso separato.";
 "Open folders that differ inside with a double click." = "Apri con un doppio clic le cartelle diverse all’interno.";
@@ -240,6 +243,7 @@
 "The picture of this video cannot be rotated." = "L’immagine di questo film non si può ruotare.";
 "The program finds photos and videos" = "Il programma trova foto e video";
 "The subtitles inside this video are pictures, which cannot be shown." = "I sottotitoli di questo film sono immagini che non si possono mostrare.";
+"This cannot be undone." = "Questa azione non si può annullare.";
 "This version only copies from phones and changes nothing on them." = "Questa versione copia soltanto dai telefoni e non vi cambia nulla.";
 "Files on the phone are being changed. The list comes back afterwards." = "I file sul telefono sono in fase di modifica. L’elenco tornerà al termine.";
 "Files over {0} can only be viewed." = "I file oltre {0} si possono solo visualizzare.";
@@ -790,6 +794,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Hai la versione {0}. Cartelle, schede, tema e impostazioni restano.";
 "You stopped it. Nothing goes on by itself." = "Hai interrotto tu. Nulla riprende da solo.";
 "You will see what was copied and verified." = "Vedrai che cosa è stato copiato e verificato.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Le tue modifiche a “{0}” verranno eliminate da questo computer. Il file sul server resta com’è.";
 "Your version stayed on the computer: {0}" = "La tua versione è rimasta sul computer: {0}";
 "Zoom" = "Ridimensiona";
 "{0} - files" = "{0} - file";

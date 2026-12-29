@@ -96,14 +96,20 @@ public static class DialogsService
         return result;
     }
 
-    /// <summary>True to send it now, false to show where it is, null to ask again another time.</summary>
-    public static bool? AskAboutUnsent(Window owner, string name, string server)
+    public enum Unsent { AskLater, Discard, Show, Send }
+
+    /// <summary>What to do with changes that did not reach their server.</summary>
+    public static Unsent AskAboutUnsent(Window owner, string name, string server)
     {
-        bool? result = null;
-        var win = Ui.Dialog(owner, T("Not saved on the server"), 540);
-        var show = Ui.Button(win, T("Show the file"), () => { result = false; win.Close(); });
-        var send = Ui.Button(win, T("Send"), () => { result = true; win.Close(); }, main: true);
-        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("“{0}” was changed on this computer, and the changes have not reached the server {1}.", name, server)), Ui.Bottom(null, show, Ui.Cancel(win), send));
+        var result = Unsent.AskLater;
+        var win = Ui.Dialog(owner, T("Not saved on the server"), 600);
+        Button Way(string title, Unsent way, bool main = false) => Ui.Button(win, title, () => { result = way; win.Close(); }, main);
+        var later = Way(T("Later"), Unsent.AskLater);
+        later.IsCancel = true;
+        var discard = Way(T("Discard Changes"), Unsent.Discard);
+        var show = Way(T("Show the file"), Unsent.Show);
+        var send = Way(T("Send"), Unsent.Send, true);
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("“{0}” was changed on this computer, and the changes have not reached the server {1}.", name, server)), Ui.Bottom(null, later, discard, show, send));
         win.ShowDialog();
         return result;
     }
