@@ -147,6 +147,8 @@ NSString *const MGGitLogFormat = @"--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s"
     if (_mail.length && ![options containsObject:@"--fixed-strings"]) [all addObjectsFromArray:@[@"--regexp-ignore-case", @"--fixed-strings"]];
     if (_mail.length) [all addObject:[@"--author=" stringByAppendingString:_mail]];
     if (_isFile) [all addObject:@"--follow"]; else [all addObject:@"--topo-order"];
+    // Otherwise Git leaves out the side of a merge whose version of the folder was not taken.
+    if (_path.length && !_isFile) [all addObject:@"--full-history"];
     if (_from) [all addObject:_from];
     else {
         [all addObjectsFromArray:@[@"--branches", @"--remotes", @"--tags"]];

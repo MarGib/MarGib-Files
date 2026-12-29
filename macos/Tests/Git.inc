@@ -651,8 +651,29 @@ static void TestGitBranches(void) {
     CHECK([git createBranch:@"fix" at:nil error:nil] && [StatusOf(git).branch isEqualToString:@"fix"] && [git target:NULL branch:&branch isNew:NULL] && [branch isEqualToString:@"fix"] && [git branches:nil].count == 2);
 }
 
+/// The side of a merge that was not taken belongs to the history of a folder too.
+static void TestSideThatGaveWay(void) {
+    MGGit *git = Repository(@"git/gave-way");
+    void (^step)(NSString *, NSString *) = ^(NSString *text, NSString *subject) {
+        Write(@"git/gave-way/texts/a.txt", text);
+        Sh(@"git/gave-way", @"add -A");
+        Sh(@"git/gave-way", [@"commit -qm " stringByAppendingString:subject]);
+    };
+    MakeFolder(@"git/gave-way/texts");
+    step(@"1\n", @"Start");
+    Sh(@"git/gave-way", @"switch -qc side");
+    step(@"2\n", @"Side");
+    Sh(@"git/gave-way", @"switch -q -");
+    step(@"3\n", @"Mine");
+    Sh(@"git/gave-way", @"merge -q -s ours side -m Together");
+    NSSet *there = [NSSet setWithArray:[Past(git, @"texts", NO) valueForKey:@"subject"]];
+    NSSet *all = [NSSet setWithArray:@[@"Start", @"Side", @"Mine"]];
+    CHECK([all isSubsetOfSet:there], @"%@", there);
+}
+
 /// The graph, the search, and two versions next to each other.
 static void TestGitPast(void) {
+    TestSideThatGaveWay();
     MGGit *git = Repository(@"git/past");
     NSString *f = @"git/past";
     MGGitLog *log;
