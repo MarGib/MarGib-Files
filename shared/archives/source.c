@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <io.h>
+#include <stdio.h>
 #include <windows.h>
 #else
 #include <unistd.h>

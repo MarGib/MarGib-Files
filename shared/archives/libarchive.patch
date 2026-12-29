@@ -626,6 +626,17 @@
  	/* Set up a more descriptive format name. */
          archive_string_empty(&zip->format_name);
  	archive_string_sprintf(&zip->format_name, "ZIP %d.%d (%s)",
+--- a/libarchive/archive_string.c
++++ b/libarchive/archive_string.c
+@@ -1830,7 +1830,7 @@
+  * So we should make a string conversion between CP_ACP and CP_OEMCP
+  * for compatibility.
+  */
+-#if defined(_WIN32) && !defined(__CYGWIN__)
++#if 0 /* MarGib Files: names stay as they are in the archive, the program finds out their code page */
+ struct archive_string_conv *
+ archive_string_default_conversion_for_read(struct archive *a)
+ {
 --- a/libarchive/archive_write_set_format_zip.c
 +++ b/libarchive/archive_write_set_format_zip.c
 @@ -180,6 +180,8 @@

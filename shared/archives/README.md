@@ -20,7 +20,8 @@ through the standard input and the archive leaves through the standard output.
 | `deflate.c` | the compression of ZIP and TAR.GZ on all processors |
 | `crypto.c` | AES, SHA and HMAC from the system: OpenSSL, CommonCrypto or CNG |
 | `libarchive.patch` | what libarchive 3.8.12 lacks, see below |
-| `build.sh` | builds it on Linux |
+| `build.sh`, `config-linux.h` | build it on Linux |
+| `build-windows.sh`, `config-windows.h` | build it for 64-bit Windows, on any system, with Zig |
 | `cases/` | archives for the tests of all three systems |
 
 ## Libraries
