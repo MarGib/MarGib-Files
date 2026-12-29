@@ -94,6 +94,12 @@ Speed, current file, files done and left, remaining time. Pause and continue whe
 
 ![Transfer queue on Windows](windows/screenshots/03-transfers.png)
 
+### A server like any other folder
+
+Open an SFTP, FTP or FTPS server in a panel and use the same keys as on a disk. `F4` edits a file on the server in place, and the app asks before it overwrites a change made by somebody else. **On all systems; the picture shows macOS.**
+
+![A server open in a panel on macOS](macos/screenshots/28-server-panel.png)
+
 ### No guessing when a file already exists
 
 Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. One window covers all of them. **On all systems.**

@@ -94,6 +94,12 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 
 ![Kolejka transferów na Windows](windows/screenshots/03-transfers.png)
 
+### Serwer jak każdy inny folder
+
+Otwórz serwer SFTP, FTP lub FTPS w panelu i używaj tych samych klawiszy co na dysku. `F4` edytuje plik na serwerze na miejscu, a aplikacja pyta, zanim nadpisze zmianę zrobioną przez kogoś innego. **Na wszystkich systemach; obraz pokazuje macOS.**
+
+![Serwer otwarty w panelu na macOS](macos/screenshots/28-server-panel.png)
+
 ### Bez zgadywania, gdy plik już istnieje
 
 Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. Jedno okno obejmuje wszystkie naraz. **Na wszystkich systemach.**

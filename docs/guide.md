@@ -400,6 +400,8 @@ The password is **saved only if you choose it**: on **macOS** in the Keychain, o
 
 ### Working on a server
 
+![A server open in the right panel, on macOS](../macos/screenshots/28-server-panel.png)
+
 The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` moves, `F7` makes a folder, `F8` deletes and `Space` shows a file. Searching, comparing and synchronizing work too, and files can go from one server to another.
 
 > [!WARNING]

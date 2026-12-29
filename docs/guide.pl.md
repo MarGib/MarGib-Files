@@ -400,6 +400,8 @@ Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku
 
 ### Praca na serwerze
 
+![Serwer otwarty w prawym panelu, na macOS](../macos/screenshots/28-server-panel.png)
+
 Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` kopiuje, `F6` przenosi, `F7` tworzy folder, `F8` usuwa, a `Spacja` pokazuje plik. Działa też szukanie, porównywanie i synchronizacja, a pliki można przesłać z jednego serwera na drugi.
 
 > [!WARNING]
