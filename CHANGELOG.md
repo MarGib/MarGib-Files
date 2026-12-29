@@ -57,6 +57,10 @@ The three versions now have the same functions and the same look: each function 
 - Packing and unpacking can be undone.
 - The next start brings back the sorting, the file under the cursor and the active panel. The width of the sidebar can be changed.
 
+### Known issues
+
+- **macOS:** on a network drive, a link made on the server can look like an ordinary folder. Moving such a folder to another disk, or deleting it for good, can then also take the files of the folder it leads to. A warning before that comes in 3.2.5.
+
 ## 3.2.3
 
 ### On all systems
