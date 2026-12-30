@@ -346,7 +346,7 @@ Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ru
 # updates Versiones nuevas
 La app busca por sí sola una versión nueva, al abrirse y después cada pocas horas. Cuando la hay, un botón en la parte superior lo indica y espera a que hagas clic.
 1. Haz clic en [Update and Restart].
-2. La app descarga la versión nueva, compara su suma de comprobación con la publicada por el autor y se vuelve a abrir. Carpetas, pestañas, tema y ajustes se conservan.
+2. La app descarga la versión nueva, comprueba la firma del autor y se vuelve a abrir. Carpetas, pestañas, tema y ajustes se conservan.
 - Las copias en curso terminan antes.
 - Si algo sale mal, se queda la versión actual. Aunque la nueva no se inicie, vuelve la anterior.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
@@ -359,7 +359,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferencia de archivos”. Prueba otro cable, porque algunos solo cargan. Un teléfono que el Explorador muestra como conectado puede estar solo por Wi-Fi.
 **Una película no se reproduce.** Usa el botón del reproductor que la abre en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
-**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques.
+**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo se conecta a los servidores que tú indiques y a los lugares donde busca versiones nuevas. Los eliges en los ajustes.
 
 # about Autor y licencia
 @about

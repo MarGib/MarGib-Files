@@ -346,7 +346,7 @@ When a folder belongs to a Git repository, its branch appears beside the path: t
 # updates New versions
 The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.
 1. Click [Update and Restart].
-2. The app downloads the new version, compares its checksum with the one published by the author and opens again. Folders, tabs, theme and settings stay.
+2. The app downloads the new version, checks the signature of the author and opens again. Folders, tabs, theme and settings stay.
 - Copying that is under way is finished first.
 - If anything goes wrong, the present version stays. Even when the new one does not start, the old one comes back.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
@@ -359,7 +359,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge. A phone in Explorer under “Connected” may be there over Wi-Fi only.
 **A video does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
-**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
+**Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose them in the settings.
 
 # about Author and license
 @about

@@ -90,6 +90,7 @@
 "Attr" = "Attr.";
 "Author" = "Autor";
 "Author and License" = "Autor und Lizenz";
+"Author’s server" = "Server des Autors";
 "Automatic checking is off." = "Automatische Prüfung ist aus.";
 "Back" = "Zurück";
 "Bamboo" = "Bambus";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: Dateien mit Konflikt: {0}";
 "Git: only on this computer" = "Git: nur auf diesem Computer";
 "Git: something is not finished yet" = "Git: etwas ist noch nicht abgeschlossen";
-"GitHub cannot be reached. Try again later." = "GitHub ist nicht erreichbar. Versuche es später noch einmal.";
 "GitHub did not let Git in." = "GitHub hat Git nicht hereingelassen.";
 "go back to where it began|git" = "zum Anfang zurückkehren";
 "go on after solving conflicts|git" = "nach dem Lösen der Konflikte fortfahren";
@@ -648,6 +648,7 @@
 "Location" = "Ort";
 "look at a version without a branch|git" = "eine Version ohne Zweig ansehen";
 "Look for new versions by itself" = "Selbst nach neuen Versionen suchen";
+"Look for new versions on:" = "Nach neuen Versionen suchen auf:";
 "look what is new on the server|git" = "nachsehen, was auf dem Server neu ist";
 "Looking for a new version…" = "Suche nach einer neuen Version …";
 "Looking for photos that are already there…" = "Suche nach Fotos, die schon da sind…";
@@ -732,6 +733,7 @@
 "New Repository" = "Neues Repository";
 "New Tab" = "Neuer Tab";
 "New Tag…" = "Neues Tag…";
+"New versions cannot be checked now. Try again later." = "Neue Versionen können gerade nicht geprüft werden. Versuche es später noch einmal.";
 "Newer" = "Neuer";
 "newer, replaces the older" = "neuer, ersetzt die ältere";
 "new|Git" = "neu";
@@ -751,6 +753,7 @@
 "No duplicates." = "Keine Duplikate.";
 "No limit" = "Kein Limit";
 "no password" = "kein Passwort";
+"No place is selected, so MarGib Files does not look for new versions." = "Es ist kein Ort ausgewählt, daher sucht MarGib Files nicht nach neuen Versionen.";
 "No saved sites yet" = "Noch keine gespeicherten Server";
 "No subfolders" = "Keine Unterordner";
 "No Subtitles" = "Keine Untertitel";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Auch die Namen der Dateien sind verborgen. Ein verlorenes Passwort lässt sich nicht wiederherstellen.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Die Namen der Dateien bleiben sichtbar. Der Empfänger braucht vielleicht ein weiteres Programm. Ein verlorenes Passwort lässt sich nicht wiederherstellen.";
 "The new archive could not be read back, so it was not kept." = "Das neue Archiv ließ sich nicht wieder lesen und wurde deshalb nicht behalten.";
+"The new version cannot be downloaded now. Try again later." = "Die neue Version kann gerade nicht geladen werden. Versuche es später noch einmal.";
 "The new version did not start. The previous version has been restored." = "Die neue Version ist nicht gestartet. Die vorherige wurde wiederhergestellt.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Die neuesten oben. Ziehe einen Commit an eine andere Stelle oder drücke Alt+↑ und Alt+↓.";
 "The old file is on the server under the name {0}." = "Die alte Datei liegt auf dem Server unter dem Namen {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Dieses Passwort passt nicht. Versuche es noch einmal.";
 "This photo is in the {0} format." = "Dieses Foto hat das Format {0}.";
 "This photo records where it was taken" = "In diesem Foto steht, wo es aufgenommen wurde";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Dieser Version fehlt die Datei oder die Prüfsumme für Windows. Nichts wurde ersetzt.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Das entfernt die Daten, mit denen Git verlorene Commits findet. Die Rückkehrpunkte dieses Programms bleiben.";
 "This repository has its own programs. Click to decide." = "Dieses Repository hat eigene Programme. Zum Entscheiden klicken.";
 "This repository has no page on the Internet." = "Dieses Repository hat keine Seite im Internet.";

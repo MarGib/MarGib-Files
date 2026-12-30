@@ -346,7 +346,7 @@ Když složka patří do repozitáře Git, je vedle cesty vidět její větev: p
 # updates Nové verze
 Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodin. Když nějaká je, objeví se nahoře tlačítko a čeká, až na něj kliknete.
 1. Klikněte na [Update and Restart].
-2. Aplikace stáhne novou verzi, porovná její kontrolní součet s tím od autora a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
+2. Aplikace stáhne novou verzi, ověří podpis autora a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
 - Probíhající kopírování se nejdřív dokončí.
 - Když se cokoli nepovede, zůstane současná verze. I když se nová nespustí, vrátí se stará.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
@@ -359,7 +359,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí. Telefon, který Průzkumník ukazuje jako připojený, tam může být jen přes Wi-Fi.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Vybíráte je v nastavení.
 
 # about Autor a licence
 @about

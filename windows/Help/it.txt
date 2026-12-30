@@ -346,7 +346,7 @@ Quando una cartella appartiene a un repository Git, il suo branch appare accanto
 # updates Nuove versioni
 L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Quando c’è, un pulsante in alto lo segnala e aspetta il tuo clic.
 1. Fai clic su [Update and Restart].
-2. L’app scarica la nuova versione, confronta il suo checksum con quello pubblicato dall’autore e si riavvia. Cartelle, schede, tema e impostazioni restano.
+2. L’app scarica la nuova versione, controlla la firma dell’autore e si riavvia. Cartelle, schede, tema e impostazioni restano.
 - Le copie in corso vengono prima completate.
 - Se qualcosa va storto, resta la versione attuale. Anche se la nuova non si avvia, torna quella vecchia.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
@@ -359,7 +359,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare. Un telefono che Esplora file mostra come connesso può esserci solo tramite Wi-Fi.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
-**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.
+**L’app invia dati?** No. Non ha account né tracciamento. Si collega solo ai server che indichi tu e ai luoghi in cui cerca nuove versioni. Li scegli nelle impostazioni.
 
 # about Autore e licenza
 @about

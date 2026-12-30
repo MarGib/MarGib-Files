@@ -26,7 +26,7 @@ namespace MarGibFiles.Controls;
 public sealed record AppSetup
 {
     public string Theme = "", Language = "", Icons = "", DefaultSort = "";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, Attributes, ShowGit, DimIgnored;
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, UpdateFromServer, UpdateFromGitHub, Attributes, ShowGit, DimIgnored;
     public double SpeedLimit, FontSize;
     public int TooltipDelayMs;
 }
@@ -108,7 +108,7 @@ internal sealed class SettingsWindow : Window
             Switch("Ask before moving to Recycle Bin", now.ConfirmDelete, (s, on) => s.ConfirmDelete = on),
             Row(T("Copying speed limit:"), Choice("limit", StartValues.SpeedLimits.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
             Row(T("Tooltip delay:"), Choice("delay", StartValues.TooltipDelays.Union(new[] { now.TooltipDelayMs }).OrderBy(x => x).Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v)),
-            Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on)));
+            Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on), UpdatePlaces(now)));
 
         var git = new List<FrameworkElement>
         {
@@ -187,6 +187,32 @@ internal sealed class SettingsWindow : Window
         var row = Row(T(text), box);
         row.MouseLeftButtonUp += (_, _) => box.IsChecked = box.IsChecked != true; // the switch itself handles its own clicks
         return row;
+    }
+
+    /// <summary>Where new versions are looked for. It stays open when they are looked for only by hand.</summary>
+    private StackPanel UpdatePlaces(AppSetup now)
+    {
+        var none = Ui.Note(T("No place is selected, so MarGib Files does not look for new versions."));
+        none.Margin = new Thickness(0, 0, 0, 9);
+        var places = new WrapPanel();
+        void Place(string id, string title, bool on, Action<AppSetup, bool> set)
+        {
+            var box = Ui.Check(title, on);
+            (box.Margin, box.Tag) = (new Thickness(places.Children.Count == 0 ? 0 : 18, 0, 0, 0), id);
+            void Set(bool isOn)
+            {
+                Change(s => set(s, isOn));
+                Tell();
+            }
+            box.Checked += (_, _) => Set(true);
+            box.Unchecked += (_, _) => Set(false);
+            places.Children.Add(box);
+        }
+        void Tell() => none.Visibility = places.Children.Cast<CheckBox>().Any(b => b.IsChecked == true) ? Visibility.Collapsed : Visibility.Visible;
+        Place("updateServer", T("Author’s server"), now.UpdateFromServer, (s, on) => s.UpdateFromServer = on);
+        Place("updateGitHub", "GitHub", now.UpdateFromGitHub, (s, on) => s.UpdateFromGitHub = on);
+        Tell();
+        return new StackPanel { Children = { Row(T("Look for new versions on:"), places), none } };
     }
 
     private ComboBox Choice<V>(string tag, IEnumerable<(V Value, string Title)> items, V selected, Action<AppSetup, V> set)

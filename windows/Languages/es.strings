@@ -90,6 +90,7 @@
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor y licencia";
+"Author’s server" = "Servidor del autor";
 "Automatic checking is off." = "La comprobación automática está desactivada.";
 "Back" = "Atrás";
 "Bamboo" = "Bambú";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: archivos con conflicto: {0}";
 "Git: only on this computer" = "Git: solo en este ordenador";
 "Git: something is not finished yet" = "Git: algo está sin terminar";
-"GitHub cannot be reached. Try again later." = "No se puede conectar con GitHub. Inténtalo más tarde.";
 "GitHub did not let Git in." = "GitHub no ha dejado entrar a Git.";
 "go back to where it began|git" = "volver al punto de partida";
 "go on after solving conflicts|git" = "seguir tras resolver conflictos";
@@ -648,6 +648,7 @@
 "Location" = "Lugar";
 "look at a version without a branch|git" = "ver una versión sin rama";
 "Look for new versions by itself" = "Buscar nuevas versiones por sí solo";
+"Look for new versions on:" = "Buscar nuevas versiones en:";
 "look what is new on the server|git" = "ver qué hay nuevo en el servidor";
 "Looking for a new version…" = "Buscando una versión nueva…";
 "Looking for photos that are already there…" = "Buscando fotos que ya están…";
@@ -732,6 +733,7 @@
 "New Repository" = "Repositorio nuevo";
 "New Tab" = "Nueva pestaña";
 "New Tag…" = "Nueva etiqueta…";
+"New versions cannot be checked now. Try again later." = "Ahora no se puede comprobar si hay nuevas versiones. Inténtalo más tarde.";
 "Newer" = "Más reciente";
 "newer, replaces the older" = "más reciente, reemplaza al antiguo";
 "new|Git" = "nuevo";
@@ -751,6 +753,7 @@
 "No duplicates." = "No hay duplicados.";
 "No limit" = "Sin límite";
 "no password" = "sin contraseña";
+"No place is selected, so MarGib Files does not look for new versions." = "No hay ningún lugar seleccionado, así que MarGib Files no busca nuevas versiones.";
 "No saved sites yet" = "Aún no hay servidores guardados";
 "No subfolders" = "Sin subcarpetas";
 "No Subtitles" = "Sin subtítulos";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Los nombres de los archivos también quedan ocultos. Una contraseña perdida no se puede recuperar.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Los nombres de los archivos quedan visibles. El destinatario puede necesitar otro programa. Una contraseña perdida no se puede recuperar.";
 "The new archive could not be read back, so it was not kept." = "El nuevo archivo comprimido no se pudo volver a leer, por lo que no se ha guardado.";
+"The new version cannot be downloaded now. Try again later." = "Ahora no se puede descargar la nueva versión. Inténtalo más tarde.";
 "The new version did not start. The previous version has been restored." = "La nueva versión no se inició. Se ha restaurado la anterior.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Los más nuevos arriba. Arrastra un commit para moverlo o pulsa Alt+↑ y Alt+↓.";
 "The old file is on the server under the name {0}." = "El archivo antiguo está en el servidor con el nombre {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Esta contraseña no es válida. Inténtalo de nuevo.";
 "This photo is in the {0} format." = "Esta foto está en formato {0}.";
 "This photo records where it was taken" = "Esta foto guarda dónde se tomó";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Esta versión no tiene archivo o suma de comprobación para Windows. No se ha reemplazado nada.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Elimina los datos con los que Git encuentra commits perdidos. Los puntos de retorno de este programa se conservan.";
 "This repository has its own programs. Click to decide." = "Este repositorio tiene programas propios. Haz clic para decidir.";
 "This repository has no page on the Internet." = "Este repositorio no tiene página en Internet.";

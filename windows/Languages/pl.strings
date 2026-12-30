@@ -90,6 +90,7 @@
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor i licencja";
+"Author’s server" = "Serwer autora";
 "Automatic checking is off." = "Wyłączono automatyczne sprawdzanie.";
 "Back" = "Wstecz";
 "Bamboo" = "Bambus";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: pliki z konfliktem: {0}";
 "Git: only on this computer" = "Git: tylko na tym komputerze";
 "Git: something is not finished yet" = "Git: coś nie jest jeszcze dokończone";
-"GitHub cannot be reached. Try again later." = "Nie można połączyć się z GitHubem. Spróbuj później.";
 "GitHub did not let Git in." = "GitHub nie wpuścił Gita.";
 "go back to where it began|git" = "wróć do stanu sprzed rozpoczęcia";
 "go on after solving conflicts|git" = "kontynuuj po rozwiązaniu konfliktów";
@@ -648,6 +648,7 @@
 "Location" = "Miejsce";
 "look at a version without a branch|git" = "obejrzyj wersję bez gałęzi";
 "Look for new versions by itself" = "Sam szuka nowych wersji";
+"Look for new versions on:" = "Szukaj nowych wersji na:";
 "look what is new on the server|git" = "sprawdź, co nowego na serwerze";
 "Looking for a new version…" = "Szukam nowej wersji…";
 "Looking for photos that are already there…" = "Szukam zdjęć, które już tam są…";
@@ -732,6 +733,7 @@
 "New Repository" = "Nowe repozytorium";
 "New Tab" = "Nowa karta";
 "New Tag…" = "Nowa etykieta…";
+"New versions cannot be checked now. Try again later." = "Nie można teraz sprawdzić, czy jest nowa wersja. Spróbuj później.";
 "Newer" = "Nowszy";
 "newer, replaces the older" = "nowszy, zastąpi starszy";
 "new|Git" = "nowy";
@@ -751,6 +753,7 @@
 "No duplicates." = "Brak duplikatów.";
 "No limit" = "Bez limitu";
 "no password" = "bez hasła";
+"No place is selected, so MarGib Files does not look for new versions." = "Nie wybrano żadnego miejsca, więc MarGib Files nie szuka nowych wersji.";
 "No saved sites yet" = "Nie ma jeszcze zapisanych serwerów";
 "No subfolders" = "Bez podfolderów";
 "No Subtitles" = "Bez napisów";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Nazwy plików też są ukryte. Zgubionego hasła nie da się odzyskać.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Nazwy plików będą widoczne. Odbiorca może potrzebować dodatkowego programu. Zgubionego hasła nie da się odzyskać.";
 "The new archive could not be read back, so it was not kept." = "Nowego archiwum nie dało się odczytać, więc nie zostało zachowane.";
+"The new version cannot be downloaded now. Try again later." = "Nie można teraz pobrać nowej wersji. Spróbuj później.";
 "The new version did not start. The previous version has been restored." = "Nowa wersja nie uruchomiła się. Przywrócono poprzednią.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Najnowsze na górze. Przeciągnij, żeby zmienić kolejność, albo naciśnij Alt+↑ i Alt+↓.";
 "The old file is on the server under the name {0}." = "Stary plik jest na serwerze pod nazwą {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "To hasło nie pasuje. Spróbuj ponownie.";
 "This photo is in the {0} format." = "To zdjęcie jest w formacie {0}.";
 "This photo records where it was taken" = "W tym zdjęciu zapisano, gdzie je zrobiono";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "To wydanie nie ma pliku albo sumy kontrolnej dla Windows. Niczego nie zastąpiono.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Usunie dane, z których Git odzyskuje zgubione zatwierdzenia. Punkty powrotu tego programu zostają.";
 "This repository has its own programs. Click to decide." = "To repozytorium ma własne programy. Kliknij, aby zdecydować.";
 "This repository has no page on the Internet." = "To repozytorium nie ma strony w internecie.";

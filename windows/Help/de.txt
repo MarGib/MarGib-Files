@@ -346,7 +346,7 @@ Gehört ein Ordner zu einem Git-Repository, steht sein Branch neben dem Pfad: di
 # updates Neue Versionen
 Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.
 1. Klicke auf [Update and Restart].
-2. Die App lädt die neue Version, vergleicht ihre Prüfsumme mit der vom Autor veröffentlichten und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
+2. Die App lädt die neue Version, prüft die Signatur des Autors und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
 - Laufendes Kopieren wird zuerst beendet.
 - Geht etwas schief, bleibt die jetzige Version. Auch wenn die neue nicht startet, kommt die alte zurück.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
@@ -359,7 +359,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur. Ein Telefon, das der Explorer unter „Verbunden“ zeigt, ist vielleicht nur über WLAN da.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
-**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.
+**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Du wählst sie in den Einstellungen.
 
 # about Autor und Lizenz
 @about

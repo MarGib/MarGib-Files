@@ -90,6 +90,7 @@
 "Attr" = "Атр.";
 "Author" = "Автор";
 "Author and License" = "Автор і ліцензія";
+"Author’s server" = "Сервер автора";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
 "Bamboo" = "Бамбук";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: файлів з конфліктом: {0}";
 "Git: only on this computer" = "Git: лише на цьому комп’ютері";
 "Git: something is not finished yet" = "Git: щось іще не завершено";
-"GitHub cannot be reached. Try again later." = "Не вдалося з’єднатися з GitHub. Спробуйте пізніше.";
 "GitHub did not let Git in." = "GitHub не впустив Git.";
 "go back to where it began|git" = "повернутися до початку";
 "go on after solving conflicts|git" = "продовжити після розв’язання конфліктів";
@@ -648,6 +648,7 @@
 "Location" = "Місце";
 "look at a version without a branch|git" = "переглянути версію без гілки";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
+"Look for new versions on:" = "Шукати нові версії на:";
 "look what is new on the server|git" = "перевірити, що нового на сервері";
 "Looking for a new version…" = "Пошук нової версії…";
 "Looking for photos that are already there…" = "Пошук фото, які вже там є…";
@@ -732,6 +733,7 @@
 "New Repository" = "Новий репозиторій";
 "New Tab" = "Нова вкладка";
 "New Tag…" = "Нова мітка…";
+"New versions cannot be checked now. Try again later." = "Зараз не вдається перевірити нові версії. Спробуйте пізніше.";
 "Newer" = "Новіший";
 "newer, replaces the older" = "новіший, замінить старіший";
 "new|Git" = "новий";
@@ -751,6 +753,7 @@
 "No duplicates." = "Дублікатів немає.";
 "No limit" = "Без обмеження";
 "no password" = "без пароля";
+"No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
 "No saved sites yet" = "Збережених серверів ще немає";
 "No subfolders" = "Без підпапок";
 "No Subtitles" = "Без субтитрів";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Назви файлів теж приховані. Втрачений пароль неможливо відновити.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Назви файлів залишаться видимими. Отримувачеві може знадобитися інша програма. Втрачений пароль неможливо відновити.";
 "The new archive could not be read back, so it was not kept." = "Новий архів не вдалося прочитати, тому його не збережено.";
+"The new version cannot be downloaded now. Try again later." = "Зараз не вдається завантажити нову версію. Спробуйте пізніше.";
 "The new version did not start. The previous version has been restored." = "Нова версія не запустилася. Відновлено попередню.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Найновіші вгорі. Перетягніть коміт, щоб перемістити його, або натисніть Alt+↑ чи Alt+↓.";
 "The old file is on the server under the name {0}." = "Старий файл є на сервері під назвою {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Цей пароль не підходить. Спробуйте ще раз.";
 "This photo is in the {0} format." = "Це фото у форматі {0}.";
 "This photo records where it was taken" = "У цьому фото записано, де його зроблено";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Цей випуск не має файлу або контрольної суми для Windows. Нічого не замінено.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Це видалить дані, за якими Git знаходить втрачені коміти. Точки повернення цієї програми залишаться.";
 "This repository has its own programs. Click to decide." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити.";
 "This repository has no page on the Internet." = "Цей репозиторій не має сторінки в інтернеті.";

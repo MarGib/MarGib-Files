@@ -90,6 +90,7 @@
 "Attr" = "属性";
 "Author" = "作者";
 "Author and License" = "作者与许可证";
+"Author’s server" = "作者的服务器";
 "Automatic checking is off." = "自动检查已关闭。";
 "Back" = "后退";
 "Bamboo" = "竹林";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git：有冲突的文件：{0}";
 "Git: only on this computer" = "Git：仅在此计算机上";
 "Git: something is not finished yet" = "Git：有操作尚未完成";
-"GitHub cannot be reached. Try again later." = "无法连接 GitHub。请稍后重试。";
 "GitHub did not let Git in." = "GitHub 拒绝了 Git 的访问。";
 "go back to where it began|git" = "回到开始之前";
 "go on after solving conflicts|git" = "解决冲突后继续";
@@ -648,6 +648,7 @@
 "Location" = "位置";
 "look at a version without a branch|git" = "不用分支查看某个版本";
 "Look for new versions by itself" = "自动检查新版本";
+"Look for new versions on:" = "检查新版本的位置：";
 "look what is new on the server|git" = "查看服务器上的新内容";
 "Looking for a new version…" = "正在查找新版本…";
 "Looking for photos that are already there…" = "正在查找已有的照片…";
@@ -732,6 +733,7 @@
 "New Repository" = "新建仓库";
 "New Tab" = "新建标签页";
 "New Tag…" = "新建标签…";
+"New versions cannot be checked now. Try again later." = "目前无法检查新版本。请稍后重试。";
 "Newer" = "较新";
 "newer, replaces the older" = "较新，替换较旧的";
 "new|Git" = "新";
@@ -751,6 +753,7 @@
 "No duplicates." = "没有重复文件。";
 "No limit" = "无限制";
 "no password" = "无密码";
+"No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
 "No saved sites yet" = "尚无已保存的站点";
 "No subfolders" = "无子文件夹";
 "No Subtitles" = "无字幕";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "文件名也会被隐藏。丢失的密码无法找回。";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "文件名仍然可见。接收者可能需要其他程序才能打开。丢失的密码无法找回。";
 "The new archive could not be read back, so it was not kept." = "新压缩包无法读回，因此未保留。";
+"The new version cannot be downloaded now. Try again later." = "目前无法下载新版本。请稍后重试。";
 "The new version did not start. The previous version has been restored." = "新版本未能启动。已恢复先前的版本。";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "最新的在最上面。拖动提交即可移动，也可以按 Alt+↑ 和 Alt+↓。";
 "The old file is on the server under the name {0}." = "旧文件在服务器上，名称为 {0}。";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "此密码不匹配。请重试。";
 "This photo is in the {0} format." = "此照片为 {0} 格式。";
 "This photo records where it was taken" = "此照片记录了拍摄地点";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "此发行版没有适用于 Windows 的文件或校验和。未替换任何内容。";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "这会删除 Git 用来找回丢失提交的数据。本程序的恢复点会保留。";
 "This repository has its own programs. Click to decide." = "此仓库自带程序。点击以作出决定。";
 "This repository has no page on the Internet." = "此仓库在互联网上没有页面。";

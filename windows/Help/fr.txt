@@ -346,7 +346,7 @@ Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté 
 # updates Nouvelles versions
 L’app cherche seule une nouvelle version, à l’ouverture puis toutes les quelques heures. S’il y en a une, un bouton en haut l’annonce et attend que vous cliquiez.
 1. Cliquez sur [Update and Restart].
-2. L’app télécharge la nouvelle version, compare sa somme de contrôle à celle publiée par l’auteur et se relance. Dossiers, onglets, thème et réglages sont conservés.
+2. L’app télécharge la nouvelle version, vérifie la signature de l’auteur et se relance. Dossiers, onglets, thème et réglages sont conservés.
 - Les copies en cours se terminent d’abord.
 - En cas de problème, la version actuelle reste en place. Même si la nouvelle ne démarre pas, l’ancienne revient.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
@@ -359,7 +359,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger. Un téléphone que l’Explorateur montre comme connecté n’est peut-être là que par Wi-Fi.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
-**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.
+**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez et aux emplacements où elle cherche les nouvelles versions. Vous les choisissez dans les réglages.
 
 # about Auteur et licence
 @about

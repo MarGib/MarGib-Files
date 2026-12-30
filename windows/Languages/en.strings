@@ -90,6 +90,7 @@
 "Attr" = "Attr";
 "Author" = "Author";
 "Author and License" = "Author and License";
+"Author’s server" = "Author’s server";
 "Automatic checking is off." = "Automatic checking is off.";
 "Back" = "Back";
 "Bamboo" = "Bamboo";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: files with a conflict: {0}";
 "Git: only on this computer" = "Git: only on this computer";
 "Git: something is not finished yet" = "Git: something is not finished yet";
-"GitHub cannot be reached. Try again later." = "GitHub cannot be reached. Try again later.";
 "GitHub did not let Git in." = "GitHub did not let Git in.";
 "go back to where it began|git" = "go back to where it began";
 "go on after solving conflicts|git" = "go on after solving conflicts";
@@ -648,6 +648,7 @@
 "Location" = "Location";
 "look at a version without a branch|git" = "look at a version without a branch";
 "Look for new versions by itself" = "Look for new versions by itself";
+"Look for new versions on:" = "Look for new versions on:";
 "look what is new on the server|git" = "look what is new on the server";
 "Looking for a new version…" = "Looking for a new version…";
 "Looking for photos that are already there…" = "Looking for photos that are already there…";
@@ -732,6 +733,7 @@
 "New Repository" = "New Repository";
 "New Tab" = "New Tab";
 "New Tag…" = "New Tag…";
+"New versions cannot be checked now. Try again later." = "New versions cannot be checked now. Try again later.";
 "Newer" = "Newer";
 "newer, replaces the older" = "newer, replaces the older";
 "new|Git" = "new";
@@ -751,6 +753,7 @@
 "No duplicates." = "No duplicates.";
 "No limit" = "No limit";
 "no password" = "no password";
+"No place is selected, so MarGib Files does not look for new versions." = "No place is selected, so MarGib Files does not look for new versions.";
 "No saved sites yet" = "No saved sites yet";
 "No subfolders" = "No subfolders";
 "No Subtitles" = "No Subtitles";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "The names of the files are hidden as well. A lost password cannot be recovered.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.";
 "The new archive could not be read back, so it was not kept." = "The new archive could not be read back, so it was not kept.";
+"The new version cannot be downloaded now. Try again later." = "The new version cannot be downloaded now. Try again later.";
 "The new version did not start. The previous version has been restored." = "The new version did not start. The previous version has been restored.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓.";
 "The old file is on the server under the name {0}." = "The old file is on the server under the name {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "This password does not fit. Try again.";
 "This photo is in the {0} format." = "This photo is in the {0} format.";
 "This photo records where it was taken" = "This photo records where it was taken";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "This removes the data from which Git finds lost commits. The points to go back to of this program stay.";
 "This repository has its own programs. Click to decide." = "This repository has its own programs. Click to decide.";
 "This repository has no page on the Internet." = "This repository has no page on the Internet.";

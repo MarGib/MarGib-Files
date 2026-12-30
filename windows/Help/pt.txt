@@ -346,7 +346,7 @@ Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do cam
 # updates Novas versões
 O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.
 1. Clique em [Update and Restart].
-2. O aplicativo baixa a nova versão, compara a soma de verificação com a publicada pelo autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
+2. O aplicativo baixa a nova versão, verifica a assinatura do autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
 - As cópias em andamento terminam antes.
 - Se algo der errado, a versão atual permanece. Mesmo que a nova não abra, a antiga volta.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
@@ -359,7 +359,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam. Um telefone que o Explorador mostra como conectado pode estar lá só pelo Wi-Fi.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
-**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.
+**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes.
 
 # about Autor e licença
 @about

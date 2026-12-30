@@ -90,6 +90,7 @@
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur et licence";
+"Author’s server" = "Serveur de l’auteur";
 "Automatic checking is off." = "La vérification automatique est désactivée.";
 "Back" = "Précédent";
 "Bamboo" = "Bambou";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git : fichiers en conflit : {0}";
 "Git: only on this computer" = "Git : seulement sur cet ordinateur";
 "Git: something is not finished yet" = "Git : quelque chose n’est pas terminé";
-"GitHub cannot be reached. Try again later." = "GitHub est injoignable. Réessayez plus tard.";
 "GitHub did not let Git in." = "GitHub n’a pas laissé entrer Git.";
 "go back to where it began|git" = "revenir au point de départ";
 "go on after solving conflicts|git" = "continuer après les conflits";
@@ -648,6 +648,7 @@
 "Location" = "Lieu";
 "look at a version without a branch|git" = "voir une version sans branche";
 "Look for new versions by itself" = "Rechercher seul les nouvelles versions";
+"Look for new versions on:" = "Chercher les nouvelles versions sur :";
 "look what is new on the server|git" = "voir ce qu’il y a de nouveau sur le serveur";
 "Looking for a new version…" = "Recherche d’une nouvelle version…";
 "Looking for photos that are already there…" = "Recherche des photos déjà présentes…";
@@ -732,6 +733,7 @@
 "New Repository" = "Nouveau dépôt";
 "New Tab" = "Nouvel onglet";
 "New Tag…" = "Nouvelle étiquette…";
+"New versions cannot be checked now. Try again later." = "Impossible de vérifier les nouvelles versions pour le moment. Réessayez plus tard.";
 "Newer" = "Plus récent";
 "newer, replaces the older" = "plus récent, remplace l’ancien";
 "new|Git" = "nouveau";
@@ -751,6 +753,7 @@
 "No duplicates." = "Aucun doublon.";
 "No limit" = "Aucune limite";
 "no password" = "sans mot de passe";
+"No place is selected, so MarGib Files does not look for new versions." = "Aucun emplacement n’est sélectionné, MarGib Files ne cherche donc pas de nouvelles versions.";
 "No saved sites yet" = "Aucun serveur enregistré";
 "No subfolders" = "Sans sous-dossiers";
 "No Subtitles" = "Sans sous-titres";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Les noms des fichiers sont cachés eux aussi. Un mot de passe perdu ne peut pas être récupéré.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Les noms des fichiers restent visibles. Le destinataire aura peut-être besoin d’un autre programme. Un mot de passe perdu ne peut pas être récupéré.";
 "The new archive could not be read back, so it was not kept." = "La nouvelle archive n’a pas pu être relue ; elle n’a donc pas été gardée.";
+"The new version cannot be downloaded now. Try again later." = "Impossible de télécharger la nouvelle version pour le moment. Réessayez plus tard.";
 "The new version did not start. The previous version has been restored." = "La nouvelle version n’a pas démarré. La précédente a été rétablie.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Les plus récents en haut. Faites glisser un commit pour le déplacer, ou appuyez sur Alt+↑ et Alt+↓.";
 "The old file is on the server under the name {0}." = "L’ancien fichier se trouve sur le serveur sous le nom {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Ce mot de passe ne convient pas. Réessayez.";
 "This photo is in the {0} format." = "Cette photo est au format {0}.";
 "This photo records where it was taken" = "Cette photo indique où elle a été prise";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Cette version n’a pas de fichier ou de somme de contrôle pour Windows. Rien n’a été remplacé.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Cela supprime les données grâce auxquelles Git retrouve les commits perdus. Les points de retour de ce programme restent.";
 "This repository has its own programs. Click to decide." = "Ce dépôt a ses propres programmes. Cliquez pour décider.";
 "This repository has no page on the Internet." = "Ce dépôt n’a pas de page sur Internet.";

@@ -90,6 +90,7 @@
 "Attr" = "Attr.";
 "Author" = "Autore";
 "Author and License" = "Autore e licenza";
+"Author’s server" = "Server dell’autore";
 "Automatic checking is off." = "Il controllo automatico è disattivato.";
 "Back" = "Indietro";
 "Bamboo" = "Bambù";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: file con conflitti: {0}";
 "Git: only on this computer" = "Git: solo su questo computer";
 "Git: something is not finished yet" = "Git: qualcosa non è ancora concluso";
-"GitHub cannot be reached. Try again later." = "GitHub non è raggiungibile. Riprova più tardi.";
 "GitHub did not let Git in." = "GitHub non ha lasciato entrare Git.";
 "go back to where it began|git" = "torna al punto di partenza";
 "go on after solving conflicts|git" = "continua dopo aver risolto i conflitti";
@@ -648,6 +648,7 @@
 "Location" = "Luogo";
 "look at a version without a branch|git" = "guarda una versione senza ramo";
 "Look for new versions by itself" = "Cerca da solo nuove versioni";
+"Look for new versions on:" = "Cerca nuove versioni su:";
 "look what is new on the server|git" = "guarda che cosa c’è di nuovo sul server";
 "Looking for a new version…" = "Ricerca di una nuova versione…";
 "Looking for photos that are already there…" = "Ricerca delle foto già presenti…";
@@ -732,6 +733,7 @@
 "New Repository" = "Nuovo repository";
 "New Tab" = "Nuova scheda";
 "New Tag…" = "Nuovo tag…";
+"New versions cannot be checked now. Try again later." = "Al momento non è possibile verificare se ci sono nuove versioni. Riprova più tardi.";
 "Newer" = "Più recente";
 "newer, replaces the older" = "più recente, sostituisce il vecchio";
 "new|Git" = "nuovo";
@@ -751,6 +753,7 @@
 "No duplicates." = "Nessun duplicato.";
 "No limit" = "Nessun limite";
 "no password" = "nessuna password";
+"No place is selected, so MarGib Files does not look for new versions." = "Nessun luogo è selezionato, quindi MarGib Files non cerca nuove versioni.";
 "No saved sites yet" = "Nessun server salvato";
 "No subfolders" = "Senza sottocartelle";
 "No Subtitles" = "Nessun sottotitolo";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Anche i nomi dei file sono nascosti. Una password persa non si può recuperare.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "I nomi dei file restano visibili. Il destinatario potrebbe aver bisogno di un altro programma. Una password persa non si può recuperare.";
 "The new archive could not be read back, so it was not kept." = "Il nuovo archivio non si è potuto rileggere, quindi non è stato conservato.";
+"The new version cannot be downloaded now. Try again later." = "Al momento non è possibile scaricare la nuova versione. Riprova più tardi.";
 "The new version did not start. The previous version has been restored." = "La nuova versione non si è avviata. È stata ripristinata la precedente.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "I più recenti in alto. Trascina un commit per spostarlo, oppure premi Alt+↑ e Alt+↓.";
 "The old file is on the server under the name {0}." = "Il vecchio file è sul server con il nome {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Questa password non va bene. Riprova.";
 "This photo is in the {0} format." = "Questa foto è in formato {0}.";
 "This photo records where it was taken" = "Questa foto indica dove è stata scattata";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Questa versione non ha il file o il checksum per Windows. Nulla è stato sostituito.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Rimuove i dati con cui Git ritrova i commit perduti. I punti di ritorno di questo programma restano.";
 "This repository has its own programs. Click to decide." = "Questo repository ha programmi propri. Fai clic per decidere.";
 "This repository has no page on the Internet." = "Questo repository non ha una pagina su Internet.";

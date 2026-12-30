@@ -90,6 +90,7 @@
 "Attr" = "속성";
 "Author" = "만든 사람";
 "Author and License" = "만든 사람 및 라이선스";
+"Author’s server" = "제작자 서버";
 "Automatic checking is off." = "자동 확인이 꺼져 있습니다.";
 "Back" = "뒤로";
 "Bamboo" = "대나무";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: 충돌 파일: {0}";
 "Git: only on this computer" = "Git: 이 컴퓨터에만 있음";
 "Git: something is not finished yet" = "Git: 아직 끝나지 않은 작업이 있습니다";
-"GitHub cannot be reached. Try again later." = "GitHub에 연결할 수 없습니다. 나중에 다시 시도하세요.";
 "GitHub did not let Git in." = "GitHub이 Git의 접근을 허용하지 않았습니다.";
 "go back to where it began|git" = "시작 전으로 돌아가기";
 "go on after solving conflicts|git" = "충돌 해결 후 계속";
@@ -648,6 +648,7 @@
 "Location" = "위치";
 "look at a version without a branch|git" = "브랜치 없이 버전 보기";
 "Look for new versions by itself" = "새 버전 자동 확인";
+"Look for new versions on:" = "새 버전을 확인할 곳:";
 "look what is new on the server|git" = "서버의 새 내용 확인";
 "Looking for a new version…" = "새 버전을 찾는 중…";
 "Looking for photos that are already there…" = "이미 있는 사진을 찾는 중…";
@@ -732,6 +733,7 @@
 "New Repository" = "새 저장소";
 "New Tab" = "새로운 탭";
 "New Tag…" = "새 태그…";
+"New versions cannot be checked now. Try again later." = "지금은 새 버전을 확인할 수 없습니다. 나중에 다시 시도하세요.";
 "Newer" = "더 최신";
 "newer, replaces the older" = "더 최신이므로 이전 파일을 바꾸기";
 "new|Git" = "새 파일";
@@ -751,6 +753,7 @@
 "No duplicates." = "중복 파일이 없습니다.";
 "No limit" = "제한 없음";
 "no password" = "암호 없음";
+"No place is selected, so MarGib Files does not look for new versions." = "선택한 곳이 없으므로 MarGib Files가 새 버전을 확인하지 않습니다.";
 "No saved sites yet" = "아직 저장된 사이트가 없음";
 "No subfolders" = "하위 폴더 없음";
 "No Subtitles" = "자막 없음";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "파일 이름도 숨겨집니다. 잃어버린 암호는 복구할 수 없습니다.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "파일 이름은 그대로 보입니다. 받는 사람에게 다른 프로그램이 필요할 수 있습니다. 잃어버린 암호는 복구할 수 없습니다.";
 "The new archive could not be read back, so it was not kept." = "새 압축 파일을 다시 읽을 수 없어 보관하지 않았습니다.";
+"The new version cannot be downloaded now. Try again later." = "지금은 새 버전을 다운로드할 수 없습니다. 나중에 다시 시도하세요.";
 "The new version did not start. The previous version has been restored." = "새 버전이 시작되지 않았습니다. 이전 버전을 복원했습니다.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "최신 항목이 맨 위에 있습니다. 커밋을 끌거나 Alt+↑, Alt+↓를 눌러 옮기세요.";
 "The old file is on the server under the name {0}." = "이전 파일은 서버에 {0}(이)라는 이름으로 있습니다.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "이 암호는 맞지 않습니다. 다시 시도하세요.";
 "This photo is in the {0} format." = "이 사진은 {0} 형식입니다.";
 "This photo records where it was taken" = "이 사진에 촬영 장소가 기록되어 있습니다";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "이 릴리스에는 Windows용 파일이나 체크섬이 없습니다. 아무것도 교체하지 않았습니다.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Git이 잃어버린 커밋을 찾는 데 쓰는 데이터를 삭제합니다. 이 프로그램의 복원 지점은 남습니다.";
 "This repository has its own programs. Click to decide." = "이 저장소에는 자체 프로그램이 있습니다. 클릭하여 결정하세요.";
 "This repository has no page on the Internet." = "이 저장소는 인터넷에 페이지가 없습니다.";

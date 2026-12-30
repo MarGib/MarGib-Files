@@ -90,6 +90,7 @@
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur en licentie";
+"Author’s server" = "Server van de auteur";
 "Automatic checking is off." = "Automatische controle is uit.";
 "Back" = "Terug";
 "Bamboo" = "Bamboe";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: bestanden met conflict: {0}";
 "Git: only on this computer" = "Git: alleen op deze computer";
 "Git: something is not finished yet" = "Git: iets is nog niet afgerond";
-"GitHub cannot be reached. Try again later." = "GitHub is niet bereikbaar. Probeer het later opnieuw.";
 "GitHub did not let Git in." = "GitHub liet Git niet binnen.";
 "go back to where it began|git" = "teruggaan naar het begin";
 "go on after solving conflicts|git" = "doorgaan na het oplossen van conflicten";
@@ -648,6 +648,7 @@
 "Location" = "Locatie";
 "look at a version without a branch|git" = "een versie zonder branch bekijken";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
+"Look for new versions on:" = "Zoek naar nieuwe versies op:";
 "look what is new on the server|git" = "kijken wat er nieuw is op de server";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "Looking for photos that are already there…" = "Zoeken naar foto’s die er al zijn…";
@@ -732,6 +733,7 @@
 "New Repository" = "Nieuwe repository";
 "New Tab" = "Nieuw tabblad";
 "New Tag…" = "Nieuwe tag…";
+"New versions cannot be checked now. Try again later." = "Er kan nu niet op nieuwe versies worden gecontroleerd. Probeer het later opnieuw.";
 "Newer" = "Nieuwer";
 "newer, replaces the older" = "nieuwer, vervangt het oudere";
 "new|Git" = "nieuw";
@@ -751,6 +753,7 @@
 "No duplicates." = "Geen duplicaten.";
 "No limit" = "Geen limiet";
 "no password" = "geen wachtwoord";
+"No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "No subfolders" = "Geen submappen";
 "No Subtitles" = "Geen ondertitels";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Ook de namen van de bestanden zijn verborgen. Een verloren wachtwoord is niet te herstellen.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "De namen van de bestanden blijven zichtbaar. De ontvanger heeft misschien een ander programma nodig. Een verloren wachtwoord kan niet worden hersteld.";
 "The new archive could not be read back, so it was not kept." = "Het nieuwe archief kon niet worden teruggelezen en is daarom niet bewaard.";
+"The new version cannot be downloaded now. Try again later." = "De nieuwe versie kan nu niet worden gedownload. Probeer het later opnieuw.";
 "The new version did not start. The previous version has been restored." = "De nieuwe versie is niet gestart. De vorige is hersteld.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "De nieuwste bovenaan. Sleep een commit om die te verplaatsen, of druk op Alt+↑ en Alt+↓.";
 "The old file is on the server under the name {0}." = "Het oude bestand staat op de server onder de naam {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Dit wachtwoord past niet. Probeer het opnieuw.";
 "This photo is in the {0} format." = "Deze foto heeft de indeling {0}.";
 "This photo records where it was taken" = "In deze foto staat waar hij is genomen";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Deze versie heeft geen bestand of controlesom voor Windows. Er is niets vervangen.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Dit verwijdert de gegevens waarmee Git verloren commits terugvindt. De terugkeerpunten van dit programma blijven.";
 "This repository has its own programs. Click to decide." = "Deze repository heeft eigen programma’s. Klik om te beslissen.";
 "This repository has no page on the Internet." = "Deze repository heeft geen pagina op internet.";

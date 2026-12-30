@@ -90,6 +90,7 @@
 "Attr" = "属性";
 "Author" = "作成者";
 "Author and License" = "作者とライセンス";
+"Author’s server" = "作者のサーバー";
 "Automatic checking is off." = "自動確認はオフです。";
 "Back" = "戻る";
 "Bamboo" = "竹";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: 競合のあるファイル: {0}";
 "Git: only on this computer" = "Git: このコンピューターのみ";
 "Git: something is not finished yet" = "Git: まだ完了していない操作があります";
-"GitHub cannot be reached. Try again later." = "GitHubに接続できません。後でもう一度お試しください。";
 "GitHub did not let Git in." = "GitHubがGitの接続を許可しませんでした。";
 "go back to where it began|git" = "始める前に戻る";
 "go on after solving conflicts|git" = "競合の解決後に続ける";
@@ -648,6 +648,7 @@
 "Location" = "場所";
 "look at a version without a branch|git" = "ブランチなしでバージョンを見る";
 "Look for new versions by itself" = "新しいバージョンを自動的に確認する";
+"Look for new versions on:" = "新しいバージョンの確認先：";
 "look what is new on the server|git" = "サーバーの新着を確認";
 "Looking for a new version…" = "新しいバージョンを確認中…";
 "Looking for photos that are already there…" = "すでにある写真を探しています…";
@@ -732,6 +733,7 @@
 "New Repository" = "新しいリポジトリ";
 "New Tab" = "新規タブ";
 "New Tag…" = "新規タグ…";
+"New versions cannot be checked now. Try again later." = "現在、新しいバージョンを確認できません。後でもう一度お試しください。";
 "Newer" = "新しい";
 "newer, replaces the older" = "新しいため、古い方を置き換え";
 "new|Git" = "新規";
@@ -751,6 +753,7 @@
 "No duplicates." = "重複はありません。";
 "No limit" = "制限なし";
 "no password" = "パスワードなし";
+"No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
 "No saved sites yet" = "保存済みのサイトはまだありません";
 "No subfolders" = "サブフォルダーなし";
 "No Subtitles" = "字幕なし";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "ファイル名も隠されます。失くしたパスワードは復元できません。";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "ファイル名は見えたままです。受け取る人は別のプログラムが必要な場合があります。忘れたパスワードは元に戻せません。";
 "The new archive could not be read back, so it was not kept." = "新しいアーカイブを読み返せなかったため、残しませんでした。";
+"The new version cannot be downloaded now. Try again later." = "現在、新しいバージョンをダウンロードできません。後でもう一度お試しください。";
 "The new version did not start. The previous version has been restored." = "新しいバージョンが起動しませんでした。以前のバージョンに戻しました。";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "新しいものが上です。ドラッグするか、Alt+↑ と Alt+↓ で移動します。";
 "The old file is on the server under the name {0}." = "古いファイルは{0}という名前でサーバーにあります。";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "このパスワードは一致しません。もう一度お試しください。";
 "This photo is in the {0} format." = "この写真は {0} 形式です。";
 "This photo records where it was taken" = "この写真には撮影場所が記録されています";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "このリリースにはWindows用のファイルまたはチェックサムがありません。何も置き換えていません。";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Git が失われたコミットを探すためのデータを削除します。このプログラムの復元ポイントは残ります。";
 "This repository has its own programs. Click to decide." = "このリポジトリには独自のプログラムがあります。クリックして決めてください。";
 "This repository has no page on the Internet." = "このリポジトリにはインターネット上のページがありません。";

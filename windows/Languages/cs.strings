@@ -90,6 +90,7 @@
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor a licence";
+"Author’s server" = "Server autora";
 "Automatic checking is off." = "Automatická kontrola je vypnutá.";
 "Back" = "Zpět";
 "Bamboo" = "Bambus";
@@ -520,7 +521,6 @@
 "Git: files with a conflict: {0}" = "Git: soubory s konfliktem: {0}";
 "Git: only on this computer" = "Git: jen v tomto počítači";
 "Git: something is not finished yet" = "Git: něco ještě není dokončeno";
-"GitHub cannot be reached. Try again later." = "GitHub není dostupný. Zkuste to později.";
 "GitHub did not let Git in." = "GitHub nepustil Git dovnitř.";
 "go back to where it began|git" = "vrátit se na začátek";
 "go on after solving conflicts|git" = "pokračovat po vyřešení konfliktů";
@@ -648,6 +648,7 @@
 "Location" = "Místo";
 "look at a version without a branch|git" = "prohlédnout verzi bez větve";
 "Look for new versions by itself" = "Sám hledat nové verze";
+"Look for new versions on:" = "Hledat nové verze na:";
 "look what is new on the server|git" = "zjistit, co je nového na serveru";
 "Looking for a new version…" = "Hledání nové verze…";
 "Looking for photos that are already there…" = "Hledají se fotky, které už tam jsou…";
@@ -732,6 +733,7 @@
 "New Repository" = "Nový repozitář";
 "New Tab" = "Nová karta";
 "New Tag…" = "Nová značka…";
+"New versions cannot be checked now. Try again later." = "Nové verze teď nelze zkontrolovat. Zkuste to později.";
 "Newer" = "Novější";
 "newer, replaces the older" = "novější, nahradí starší";
 "new|Git" = "nový";
@@ -751,6 +753,7 @@
 "No duplicates." = "Žádné duplikáty.";
 "No limit" = "Bez omezení";
 "no password" = "bez hesla";
+"No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
 "No saved sites yet" = "Zatím žádné uložené servery";
 "No subfolders" = "Bez podsložek";
 "No Subtitles" = "Bez titulků";
@@ -1266,6 +1269,7 @@
 "The names of the files are hidden as well. A lost password cannot be recovered." = "Skryté jsou i názvy souborů. Ztracené heslo nelze obnovit.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Názvy souborů zůstanou viditelné. Příjemce může potřebovat další program. Ztracené heslo nelze obnovit.";
 "The new archive could not be read back, so it was not kept." = "Nový archiv se nepodařilo zpětně přečíst, proto nebyl zachován.";
+"The new version cannot be downloaded now. Try again later." = "Novou verzi teď nelze stáhnout. Zkuste to později.";
 "The new version did not start. The previous version has been restored." = "Nová verze se nespustila. Byla obnovena předchozí.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Nejnovější nahoře. Commit přesunete tažením nebo klávesami Alt+↑ a Alt+↓.";
 "The old file is on the server under the name {0}." = "Starý soubor je na serveru pod názvem {0}.";
@@ -1426,7 +1430,6 @@
 "This password does not fit. Try again." = "Toto heslo nesedí. Zkuste to znovu.";
 "This photo is in the {0} format." = "Tato fotka je ve formátu {0}.";
 "This photo records where it was taken" = "V této fotce je zapsáno, kde vznikla";
-"This release has no file or no checksum for Windows. Nothing was replaced." = "Toto vydání nemá soubor nebo kontrolní součet pro Windows. Nic nebylo nahrazeno.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Odstraní data, podle kterých Git nachází ztracené commity. Body návratu tohoto programu zůstanou.";
 "This repository has its own programs. Click to decide." = "Tento repozitář má vlastní programy. Klepnutím rozhodněte.";
 "This repository has no page on the Internet." = "Tento repozitář nemá stránku na internetu.";

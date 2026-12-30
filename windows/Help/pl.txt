@@ -346,7 +346,7 @@ Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: lic
 # updates Nowe wersje
 Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
 1. Kliknij [Update and Restart].
-2. Aplikacja pobiera nową wersję, porównuje jej sumę kontrolną z tą, którą podał autor, i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
+2. Aplikacja pobiera nową wersję, sprawdza podpis autora i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
 - Trwające kopiowanie najpierw się kończy.
 - Gdy coś pójdzie nie tak, zostaje obecna wersja. Nawet jeśli nowa się nie uruchomi, wraca poprzednia.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
@@ -359,7 +359,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują. Telefon widoczny w Eksploratorze w części „Połączono” może być tam tylko przez Wi-Fi.
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które sam wpiszesz, i z miejscami, w których szuka nowych wersji. Wybierasz je w ustawieniach.
 
 # about Autor i licencja
 @about
