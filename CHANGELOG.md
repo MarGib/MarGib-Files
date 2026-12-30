@@ -14,13 +14,20 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 - **macOS:** a file that disappears from the folder of the cloud is copied again. Before, the backup could show **sending** for good.
 - **macOS:** the window names the cloud that lacks files and says why, and before the first check after a start it says that the clouds were not checked.
 - **macOS:** after a restart the app asks about all copied files again. Freeing the space in iCloud is tried again when it did not work the first time.
-- **Ubuntu:** after a restart the app no longer says that Dropbox does not tell whether it has sent the files.
+- **Ubuntu:** after a start, before the first check, a backup says **not checked yet**, and not **copied**.
 
 ### macOS
 
 - **Preview:** a photo with a letter such as "ó" in its name is found again after it was renamed, deleted or brought back.
-- **Preview:** no empty moment between one photo and the next, and no message that a file is gone right after renaming it.
+- **Preview:** no empty moment between one photo and the next.
+- **Preview:** a photo shows also when its name changed while it was loading.
 - **Servers:** when a website sends changes at once, an open panel of the server shows the new size and date by itself.
+
+### Ubuntu
+
+- **Packing names all files that cannot be read** and packs the rest. When nothing can be read, no empty archive is made.
+- **Share…** as a ZIP asks before it leaves out a file that cannot be read. Before, it left the file out without a word.
+- **Preview:** a photo shows also when its name changed while it was loading.
 
 ## 3.6.0
 
