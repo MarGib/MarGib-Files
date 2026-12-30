@@ -61,7 +61,7 @@ static void MGGitSymbolIn(NSImage *image, NSRect frame, CGFloat points) {
 /// Words that can be pressed.
 static MGHoverButton *Link(NSString *title, MGBlock run) {
     MGHoverButton *b = [MGHoverButton title:title run:run];
-    b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSForegroundColorAttributeName: MGTheme.current.accent, NSFontAttributeName: [NSFont systemFontOfSize:12] }];
+    b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSForegroundColorAttributeName: MGReadable(MGTheme.current.accent, MGTheme.current.background), NSFontAttributeName: [NSFont systemFontOfSize:12] }];
     return b;
 }
 

@@ -8,25 +8,6 @@
 static NSAttributedStringKey const Key = @"MGKey", Code = @"MGCode";   // text drawn as a key of the keyboard, or as something to type
 enum { Indent = 34, PageWidth = 740, PageMargin = 36, PictureWidth = 720 };
 
-/// The colour of the theme for words: dark or light enough to read on `ground` (4.5 : 1).
-static NSColor *MGReadable(NSColor *color, NSColor *ground) {
-    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
-        __block NSColor *result;
-        [look performAsCurrentDrawingAppearance:^{
-            NSColor *paper = [ground colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            result = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            double back = MGLuminance(paper);
-            NSColor *end = back > 0.18 ? NSColor.blackColor : NSColor.whiteColor;
-            for (int i = 0; i < 40; i++) {
-                double front = MGLuminance(result);
-                if ((MAX(front, back) + 0.05) / (MIN(front, back) + 0.05) >= 4.6) break;
-                result = [[result blendedColorWithFraction:0.04 ofColor:end] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            }
-        }];
-        return result;
-    }];
-}
-
 #pragma mark Commands
 
 /// What the menus say about a command.

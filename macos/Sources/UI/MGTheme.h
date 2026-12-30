@@ -65,3 +65,6 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 + (NSFont *)signs;
 + (CGFloat)rowHeight;
 @end
+
+/// The colour of the theme for words: dark or light enough to read on `ground` (4.5 : 1).
+NSColor *MGReadable(NSColor *color, NSColor *ground);
