@@ -312,7 +312,7 @@ static void Note(void) {
 static id Of(id value, Class kind) { return [value isKindOfClass:kind] ? value : nil; }
 
 /// What macOS wrote about the end of a program: `code` and the like first, then its frames.
-static NSArray<NSString *> *Report(int pid, time_t since) {
+static NSArray<NSString *> *Report(int pid, time_t since, time_t *when) {
     NSString *folder = MGLog.reports;
     for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil]) {
         struct stat st;
@@ -324,6 +324,7 @@ static NSArray<NSString *> *Report(int pid, time_t since) {
         NSUInteger skip = end ? (NSUInteger)(end - (const char *)data.bytes) : data.length;
         NSDictionary *r = [NSJSONSerialization JSONObjectWithData:[data subdataWithRange:NSMakeRange(skip, data.length - skip)] options:0 error:nil];
         if (![r isKindOfClass:NSDictionary.class] || [r[@"pid"] intValue] != pid) continue;
+        *when = st.st_mtimespec.tv_sec;
         // Its format may change with any macOS, so nothing in it is taken for granted.
         NSDictionary *exception = Of(r[@"exception"], NSDictionary.class), *termination = Of(r[@"termination"], NSDictionary.class);
         NSString *signal = Of(exception[@"signal"], NSString.class) ?: [NSString stringWithFormat:@"%@:%@", termination[@"namespace"] ?: @"unknown", termination[@"code"] ?: @""];
@@ -378,10 +379,11 @@ static BOOL Look(void) {
         struct stat st;
         BOOL own = !lstat(Crash(pid).fileSystemRepresentation, &st) && st.st_mtimespec.tv_sec >= since;
         NSString *left = own ? [NSString stringWithContentsOfFile:Crash(pid) encoding:NSUTF8StringEncoding error:nil] : nil;
-        NSArray<NSString *> *why = left.length ? [left componentsSeparatedByString:@"\n"] : Report(pid, since);
+        time_t when = own ? st.st_mtimespec.tv_sec : since;
+        NSArray<NSString *> *why = left.length ? [left componentsSeparatedByString:@"\n"] : Report(pid, since, &when);
         if (why) {
             crashed = YES;
-            NSString *line = [MGLog line:Time(own ? [NSDate dateWithTimeIntervalSince1970:st.st_mtimespec.tv_sec] : NSDate.date) kind:@"crash" area:@"app" fields:
+            NSString *line = [MGLog line:Time([NSDate dateWithTimeIntervalSince1970:when]) kind:@"crash" area:@"app" fields:
                 @[@[@"version", was[@"version"] ?: @"unknown"], @[@"doing", was[@"doing"].length ? was[@"doing"] : @"nothing"]]];
             [lines addObject:[NSString stringWithFormat:@"%@ %@", line, why[0]]];
             [lines addObjectsFromArray:[why subarrayWithRange:NSMakeRange(1, why.count - 1)]];
