@@ -130,7 +130,6 @@ make_disk() {   # application, image
     hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
     local status=0
     { ditto "$1" "$disk/MarGib Files.app" && ln -s /Applications "$disk/Applications" && "$work/make-disk" "$disk" Assets/AppIcon.icns; } || status=1
-    rm -rf "$disk/.fseventsd" "$disk/.Trashes"
     hdiutil detach -quiet "$disk" || { sleep 2; hdiutil detach -quiet -force "$disk"; }
     [ $status = 0 ] && mkdir -p "$(dirname "$2")" && hdiutil convert -quiet -ov -format ULMO -o "$2" "$work/disk.dmg" || status=1
     rm -rf "$work"
