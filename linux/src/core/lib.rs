@@ -2,6 +2,7 @@
 
 pub mod album;
 pub mod archives;
+pub mod backup;
 pub mod checksums;
 pub mod clouds;
 pub mod codepage;

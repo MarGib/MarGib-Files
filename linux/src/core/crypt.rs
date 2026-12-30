@@ -84,36 +84,85 @@ fn keep_rights(from: &File, to: &File) -> Result<()> {
     Ok(set_rights(to, mode | 0o600)?)
 }
 
+pub type Salt = [u8; SALT];
+
+/// What a password and a salt make. Counting it takes a part of a second, so many files share one.
+pub struct Key {
+    pub salt: Salt,
+    secret: Secret,
+}
+
+impl Key {
+    pub fn new(password: &str, salt: Salt) -> Result<Key> {
+        Ok(Key { salt, secret: derive(&usual_form(password).0, &salt, ROUNDS, 64)? })
+    }
+
+    pub fn random_salt() -> Result<Salt> {
+        let mut salt = [0; SALT];
+        rand::rand_bytes(&mut salt).map_err(failed)?;
+        Ok(salt)
+    }
+}
+
+/// How large a file gets.
+pub fn coded_size(size: u64) -> u64 {
+    (HEAD + TAG) as u64 + (size / 16 + 1) * 16
+}
+
+/// The end of a file, which no other contents have.
+pub fn mark(path: &Path) -> Result<i64> {
+    let mut file = File::open(path)?;
+    file.seek(SeekFrom::End(-8))?;
+    let mut end = [0; 8];
+    file.read_exact(&mut end)?;
+    Ok(i64::from_le_bytes(end))
+}
+
+/// The salt of an encrypted file of today's form.
+pub fn salt_of(path: &Path) -> Option<Salt> {
+    let mut head = [0; HEAD];
+    File::open(path).ok()?.read_exact(&mut head).ok()?;
+    head.starts_with(MAGIC).then(|| head[MAGIC.len()..][..SALT].try_into().ok())?
+}
+
 pub fn encrypt(from: &Path, to: &Path, password: &str, cancel: &Cancel) -> Result<()> {
     let mut source = File::open(from)?;
-    let mut head = [0; HEAD];
-    head[..MAGIC.len()].copy_from_slice(MAGIC);
-    rand::rand_bytes(&mut head[MAGIC.len()..]).map_err(failed)?;
-    let (salt, start) = head[MAGIC.len()..].split_at(SALT);
-    let key = derive(&usual_form(password).0, salt, ROUNDS, 64)?;
-    let (aes_key, mac_key) = key.0.split_at(32);
-    let mut aes = Crypter::new(Cipher::aes_256_cbc(), Mode::Encrypt, aes_key, Some(start)).map_err(failed)?;
-    let mac_key = PKey::hmac(mac_key).map_err(failed)?;
-    let mut mac = Signer::new(MessageDigest::sha256(), &mac_key).map_err(failed)?;
+    let key = Key::new(password, Key::random_salt()?)?;
     cancel.expect(source.metadata()?.len());
     write_whole(to, |file| {
         keep_rights(&source, file)?;
-        file.write_all(&head)?;
-        mac.update(&head).map_err(failed)?;
-        let (mut plain, mut coded) = (Secret(vec![0; CHUNK]), vec![0; CHUNK + 32]);
-        loop {
-            cancel.check()?;
-            let n = read_some(&mut source, &mut plain.0)?;
-            cancel.advance(n);
-            let size = if n > 0 { aes.update(&plain.0[..n], &mut coded) } else { aes.finalize(&mut coded) }.map_err(failed)?;
-            file.write_all(&coded[..size])?;
-            mac.update(&coded[..size]).map_err(failed)?;
-            if n == 0 {
-                break;
-            }
-        }
-        Ok(file.write_all(&mac.sign_to_vec().map_err(failed)?)?)
+        encrypt_into(&mut source, file, &key, cancel, &mut |_| {})
     })
+}
+
+/// `seen` gets the bytes as they were.
+pub fn encrypt_into(source: &mut File, file: &mut File, key: &Key, cancel: &Cancel, seen: &mut dyn FnMut(&[u8])) -> Result<()> {
+    let mut head = [0; HEAD];
+    let (magic, rest) = head.split_at_mut(MAGIC.len());
+    let (salt, start) = rest.split_at_mut(SALT);
+    magic.copy_from_slice(MAGIC);
+    salt.copy_from_slice(&key.salt);
+    rand::rand_bytes(start).map_err(failed)?;
+    let (aes_key, mac_key) = key.secret.0.split_at(32);
+    let mut aes = Crypter::new(Cipher::aes_256_cbc(), Mode::Encrypt, aes_key, Some(start)).map_err(failed)?;
+    let mac_key = PKey::hmac(mac_key).map_err(failed)?;
+    let mut mac = Signer::new(MessageDigest::sha256(), &mac_key).map_err(failed)?;
+    file.write_all(&head)?;
+    mac.update(&head).map_err(failed)?;
+    let (mut plain, mut coded) = (Secret(vec![0; CHUNK]), vec![0; CHUNK + 32]);
+    loop {
+        cancel.check()?;
+        let n = read_some(source, &mut plain.0)?;
+        seen(&plain.0[..n]);
+        cancel.advance(n);
+        let size = if n > 0 { aes.update(&plain.0[..n], &mut coded) } else { aes.finalize(&mut coded) }.map_err(failed)?;
+        file.write_all(&coded[..size])?;
+        mac.update(&coded[..size]).map_err(failed)?;
+        if n == 0 {
+            break;
+        }
+    }
+    Ok(file.write_all(&mac.sign_to_vec().map_err(failed)?)?)
 }
 
 struct Coded<'a> {
@@ -172,8 +221,12 @@ impl Coded<'_> {
     }
 }
 
-/// The new form is checked as a whole before anything is written.
 pub fn decrypt(from: &Path, to: &Path, password: &str, cancel: &Cancel) -> Result<()> {
+    decrypt_with(from, to, password, &mut None, cancel)
+}
+
+/// The new form is checked as a whole before anything is written. The key of the last file is used again when it fits.
+pub fn decrypt_with(from: &Path, to: &Path, password: &str, last: &mut Option<Key>, cancel: &Cancel) -> Result<()> {
     let mut source = File::open(from)?;
     let size = source.metadata()?.len();
     let mut head = [0; HEAD];
@@ -184,9 +237,13 @@ pub fn decrypt(from: &Path, to: &Path, password: &str, cancel: &Cancel) -> Resul
         cancel.expect(size * 2);
         let (salt, start) = head[MAGIC.len()..].split_at(SALT);
         let mut file = Coded { source, begin: HEAD as u64, end: size - TAG as u64, start: start.try_into().unwrap_or_default(), cancel };
-        let key = derive(&secret.0, salt, ROUNDS, 64)?;
-        file.check_tag(&key.0[32..])?;
-        return file.write(to, &key.0[..32]);
+        let salt = salt.try_into().unwrap_or_default();
+        let key = match last {
+            Some(key) if key.salt == salt => key,
+            _ => last.insert(Key { salt, secret: derive(&secret.0, &salt, ROUNDS, 64)? }),
+        };
+        file.check_tag(&key.secret.0[32..])?;
+        return file.write(to, &key.secret.0[..32]);
     }
     let begin = SALT + START;
     if n < begin || size < (begin + 16) as u64 {

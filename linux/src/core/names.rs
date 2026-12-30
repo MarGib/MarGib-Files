@@ -58,7 +58,7 @@ pub fn grouped(number: i64) -> String {
     out
 }
 
-fn date(seconds: i64, format: &str) -> String {
+pub(crate) fn date(seconds: i64, format: &str) -> String {
     let time = glib::DateTime::from_unix_local(seconds).and_then(|d| d.format(format));
     time.map(|d| d.to_string()).unwrap_or_default()
 }

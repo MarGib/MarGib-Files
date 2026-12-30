@@ -65,15 +65,15 @@ impl Mine {
     }
 
     pub fn websites(&self) -> Vec<Website> {
-        self.projects().borrow().websites()
+        self.projects().borrow().entries()
     }
 
     pub fn put_website(&self, site: &Website) {
-        self.projects().borrow_mut().put_website(site);
+        self.projects().borrow_mut().put(site);
     }
 
     pub fn remove_website(&self, id: &str) {
-        self.projects().borrow_mut().remove_website(id);
+        self.projects().borrow_mut().take_out::<Website>(id);
     }
 }
 

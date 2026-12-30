@@ -5,7 +5,7 @@ use super::kept::Kept;
 use super::record::{Record, There};
 use super::skip::Skip;
 use crate::Result;
-use crate::projects::Fields;
+use crate::projects::{Entry, Fields};
 use crate::sites::Site;
 use gtk::glib;
 use std::path::{Path, PathBuf};
@@ -32,24 +32,14 @@ pub struct Website {
     pub certificate: String,
 }
 
-impl Website {
-    pub fn new(name: &str, here: &Path, server: Site) -> Website {
-        Website {
-            id: super::ask::random_name(),
-            name: name.into(),
-            here: here.into(),
-            there: PathBuf::from(&server.folder),
-            server: Site { folder: String::new(), ..server },
-            address: String::new(),
-            skip: Skip::usual(),
-            at_once: false,
-            together: true,
-            direct: false,
-            certificate: String::new(),
-        }
+impl Entry for Website {
+    const KIND: &str = "www";
+
+    fn id(&self) -> &str {
+        &self.id
     }
 
-    pub(crate) fn read(fields: &Fields) -> Option<Website> {
+    fn read(fields: &Fields) -> Option<Website> {
         let text = |name: &str| fields.get(name).and_then(|f| f.get::<String>()).cloned().unwrap_or_default();
         let flag = |name: &str| fields.get(name).and_then(|f| f.get::<bool>()).copied().unwrap_or(false);
         let rules: Vec<String> = fields.get("skip")?.get::<Vec<JsonValue>>()?.iter().filter_map(|r| r.get::<String>().cloned()).collect();
@@ -72,11 +62,10 @@ impl Website {
         (is_known && site.here.is_absolute() && site.there.is_absolute()).then_some(site)
     }
 
-    pub(crate) fn write(&self) -> Fields {
+    fn write(&self) -> Fields {
         let text = |t: &str| JsonValue::from(t.to_string());
         let rules: Vec<JsonValue> = self.skip.rules().iter().map(|r| text(r)).collect();
         let fields = [
-            ("kind", text(crate::projects::WEBSITE)),
             ("id", text(&self.id)),
             ("name", text(&self.name)),
             ("path", text(&self.here.to_string_lossy())),
@@ -93,6 +82,24 @@ impl Website {
             ("certificate", text(&self.certificate)),
         ];
         fields.into_iter().map(|(key, value)| (key.to_string(), value)).collect()
+    }
+}
+
+impl Website {
+    pub fn new(name: &str, here: &Path, server: Site) -> Website {
+        Website {
+            id: super::ask::random_name(),
+            name: name.into(),
+            here: here.into(),
+            there: PathBuf::from(&server.folder),
+            server: Site { folder: String::new(), ..server },
+            address: String::new(),
+            skip: Skip::usual(),
+            at_once: false,
+            together: true,
+            direct: false,
+            certificate: String::new(),
+        }
     }
 
     /// The address of a file for visitors. A page that stands for its folder is the folder.

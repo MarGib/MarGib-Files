@@ -266,7 +266,7 @@ impl Work {
     }
 
     fn look_through(&self) -> HashMap<PathBuf, (PathBuf, Here)> {
-        files_here(&self.site.here, &self.site.skip, &self.cancel).map(|f| f.files).unwrap_or_default()
+        files_here(&self.site.here, &self.site.skip, true, &self.cancel).map(|f| f.files).unwrap_or_default()
     }
 
     /// False when the system cannot watch any more folders.

@@ -113,11 +113,14 @@ pub struct Files {
     pub files: HashMap<PathBuf, (PathBuf, Here)>,
     pub skipped: Vec<PathBuf>,
     pub closed: Vec<PathBuf>,
+    pub links: usize,
+    /// With names that cannot be written down in a record
+    pub odd: Vec<PathBuf>,
 }
 
-/// Links to files count as files, links to folders are not entered.
-pub fn files_here(top: &Path, skip: &Skip, cancel: &Cancel) -> Result<Files> {
-    let mut all = Files { files: HashMap::new(), skipped: Vec::new(), closed: Vec::new() };
+/// Links to folders are not entered. Links to files count as files only when it is asked for.
+pub fn files_here(top: &Path, skip: &Skip, with_links: bool, cancel: &Cancel) -> Result<Files> {
+    let mut all = Files { files: HashMap::new(), skipped: Vec::new(), closed: Vec::new(), links: 0, odd: Vec::new() };
     let mut folders = vec![PathBuf::new()];
     while let Some(folder) = folders.pop() {
         cancel.check()?;
@@ -131,10 +134,11 @@ pub fn files_here(top: &Path, skip: &Skip, cancel: &Cancel) -> Result<Files> {
         };
         for entry in entries {
             let entry = entry?;
+            let path = folder.join(entry.file_name());
             if !is_fit(&entry.file_name()) {
+                all.odd.push(path);
                 continue;
             }
-            let path = folder.join(entry.file_name());
             if skip.has(&path) {
                 all.skipped.push(path);
                 continue;
@@ -142,6 +146,11 @@ pub fn files_here(top: &Path, skip: &Skip, cancel: &Cancel) -> Result<Files> {
             let Ok(kind) = entry.file_type() else { continue };
             if kind.is_dir() {
                 folders.push(path);
+                continue;
+            }
+            if kind.is_symlink() && !with_links {
+                all.links += 1;
+                all.closed.push(key(&path));
                 continue;
             }
             let Ok(about) = (if kind.is_symlink() { entry.path().metadata() } else { entry.metadata() }) else { continue };
@@ -247,7 +256,7 @@ impl Survey {
 /// Compares what is here now with what the server had at the last look. The record learns about files that were only
 /// touched, and about those that are gone everywhere.
 pub fn survey(top: &Path, skip: &Skip, theirs: &Theirs, record: &mut Record, cancel: &Cancel) -> Result<Survey> {
-    let here = files_here(top, skip, cancel)?;
+    let here = files_here(top, skip, true, cancel)?;
     // A disk that is not there leaves an empty folder. That never means that everything was deleted
     if here.files.is_empty() && !record.sent.is_empty() {
         return fail("The folder of the website is empty. Is its disk connected?");
