@@ -641,7 +641,6 @@
 "MarGib Files is now version %@." = "MarGib Files 现在是 %@ 版。";
 "MarGib Files was not updated." = "MarGib Files 未更新。";
 "The new version did not start, so version %@ is back." = "新版本未能启动，因此已恢复 %@ 版。";
-"GitHub cannot be reached. Try again later." = "无法连接 GitHub。请稍后重试。";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "下载的文件已损坏，或并非来自作者。未作任何更改。";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ 需要 macOS %@ 或更高版本。";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "无法在当前位置替换 MarGib Files。请先将其移到“应用程序”文件夹，或联系此 Mac 的管理员。";
@@ -1950,3 +1949,18 @@
 "On this disk a name cannot end with a dot or a space." = "在此磁盘上，名称不能以句点或空格结尾。";
 "Pattern" = "模式";
 "This disk does not allow “%@” in a name." = "此磁盘不允许名称中含有“%@”。";
+"Look for new versions on:" = "检查新版本的位置：";
+"Author’s server" = "作者的服务器";
+"No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
+"The new version cannot be downloaded now. Try again later." = "目前无法下载新版本。请稍后重试。";
+"New versions cannot be checked now. Try again later." = "目前无法检查新版本。请稍后重试。";
+"Own server" = "自己的服务器";
+"Newest version there: %@" = "该处的最新版本：%@";
+"There is no version for this system at this address." = "此地址没有适用于本系统的版本。";
+"No list of versions can be read at this address." = "无法从此地址读取版本列表。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "请输入以 https:// 开头的地址或文件夹。在本地网络中也可使用 http://。";
+"Choose the version to install:" = "选择要安装的版本：";
+"not newer than yours" = "不比您的版本新";
+"no answer" = "无响应";
+"Check|button" = "检查";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Files 会连接您在网络中输入的地址，例如服务器或存放新版本的位置。";

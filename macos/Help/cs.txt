@@ -395,7 +395,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Probíhající kopírování se nejdřív dokončí.
 - Když se cokoli nepovede, zůstane současná verze.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
-| [Look for new versions by itself] | Přepínač je v nastavení.
+| [Look for new versions by itself] | Přepínač je v nastavení spolu s místy, kde se hledá: server autora, GitHub a [Own server]. Může to být adresa ve vaší síti, která funguje i bez internetu, nebo složka na disku či připojeném sdíleném svazku. Nejprve tam nahrajte soubory nové verze a nakonec `releases.json`, uspořádané jako na serveru autora. Je-li zaškrtnutý jen vlastní server, rozhodujete o nové verzi sami. Je-li zaškrtnuto více míst, okno ukáže, co které nabízí, a vy si vyberete. Instalují se jen verze podepsané autorem.
 > Od verze 3.2.3 zůstává přístup ke složkám po aktualizaci zachován. Po přechodu ze starší verze se na ně macOS zeptá ještě jednou.
 
 # problems lifepreserver Otázky a problémy
@@ -406,7 +406,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Ta si vyberete v nastavení a hledání lze vypnout.
 
 # about person.crop.circle Autor a licence
 @about

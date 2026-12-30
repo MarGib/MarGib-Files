@@ -656,7 +656,6 @@
 "MarGib Files is now version %@." = "MarGib Files тепер має версію %@.";
 "MarGib Files was not updated." = "MarGib Files не оновлено.";
 "The new version did not start, so version %@ is back." = "Нова версія не запустилася, тому повернулася версія %@.";
-"GitHub cannot be reached. Try again later." = "Не вдалося з’єднатися з GitHub. Спробуйте пізніше.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Завантажений файл пошкоджений або не від автора. Нічого не змінено.";
 "MarGib Files %@ needs macOS %@ or newer." = "Для MarGib Files %@ потрібна macOS %@ або новіша.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files не можна замінити там, де він зараз. Спершу перемістіть його в папку «Програми» або зверніться до того, хто керує цим Mac.";
@@ -1952,3 +1951,18 @@
 "On this disk a name cannot end with a dot or a space." = "На цьому диску назва не може закінчуватися крапкою або пробілом.";
 "Pattern" = "Шаблон";
 "This disk does not allow “%@” in a name." = "Цей диск не дозволяє «%@» у назві.";
+"Look for new versions on:" = "Шукати нові версії на:";
+"Author’s server" = "Сервер автора";
+"No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
+"The new version cannot be downloaded now. Try again later." = "Зараз не вдається завантажити нову версію. Спробуйте пізніше.";
+"New versions cannot be checked now. Try again later." = "Зараз не вдається перевірити нові версії. Спробуйте пізніше.";
+"Own server" = "Власний сервер";
+"Newest version there: %@" = "Найновіша версія там: %@";
+"There is no version for this system at this address." = "За цією адресою немає версії для цієї системи.";
+"No list of versions can be read at this address." = "За цією адресою не вдається прочитати список версій.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Введіть адресу, що починається з https://, або теку. У локальній мережі працює також http://.";
+"Choose the version to install:" = "Виберіть версію для встановлення:";
+"not newer than yours" = "не новіша за вашу";
+"no answer" = "немає відповіді";
+"Check|button" = "Перевірити";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Files з’єднується у вашій мережі з адресами, які ви вкажете, наприклад із сервером або місцем з новими версіями.";

@@ -12,6 +12,7 @@
 #import "MGArchiveSpace.h"
 #import "MGProcess.h"
 #import "MGTools.h"
+#import "MGUpdate.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 
@@ -27,7 +28,7 @@ static NSString *Close(void) { return L(@"Close"); }
 
 /// ⌘W and Escape close it.
 @interface MGSettingsWindow : NSWindow
-@property MGFieldWatcher *watcher;
+@property MGFieldWatcher *watcher, *address;
 - (void)useTheme;
 @end
 @implementation MGSettingsWindow
@@ -35,6 +36,10 @@ static NSString *Close(void) { return L(@"Close"); }
     NSColor *own = MGTheme.current.dialog;
     self.backgroundColor = own ?: NSColor.windowBackgroundColor;
     self.titlebarAppearsTransparent = own != nil;
+}
+- (void)close {
+    [self makeFirstResponder:nil];   // what is being typed counts
+    [super close];
 }
 - (void)closeTab:(id)sender { [self performClose:sender]; }
 - (void)cancelOperation:(id)sender { [self performClose:sender]; }
@@ -729,6 +734,33 @@ static void Redraw(NSView *view) {
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return MGToggle(name, [d boolForKey:key]); };
     NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes"), *updatesName = L(@"Look for new versions by itself"), *gitName = L(@"Show Git in folders"), *dimName = L(@"Dim files that Git ignores");
     NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates"), *git = toggle(gitName, @"git"), *dim = toggle(dimName, @"gitDim");
+    NSButton *(^tick)(NSString *, NSString *) = ^(NSString *title, NSString *key) {
+        NSButton *b = [NSButton checkboxWithTitle:title target:nil action:nil];
+        b.state = [d boolForKey:key];
+        return b;
+    };
+    NSButton *fromServer = tick(L(@"Author’s server"), @"updateFromServer"), *fromGitHub = tick(@"GitHub", @"updateFromGitHub"), *fromOwn = tick(L(@"Own server"), @"updateFromOwnServer");
+    NSTextField *nowhere = MGNote(L(@"No place is selected, so MarGib Files does not look for new versions."));
+    nowhere.hidden = fromServer.state || fromGitHub.state || fromOwn.state;
+    NSTextField *address = MGField([d stringForKey:@"updateOwnServer"], @"https://", 260), *result = MGNote(@"");
+    address.accessibilityLabel = L(@"Own server");
+    address.cell.sendsActionOnEndEditing = YES;
+    address.cell.scrollable = YES;
+    address.enabled = fromOwn.state;
+    result.hidden = YES;
+    [address setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    __block MGBlock ask;
+    MGButton *look = [MGButton title:L(@"Check|button") run:^{ ask(); }];
+    look.controlSize = NSControlSizeSmall;
+    look.enabled = fromOwn.state;
+    NSTextField *placesName = MGLabel([L(@"Look for new versions on:") stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" :：\u00a0"]], nil);
+    [placesName setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+    NSStackView *placesLine = MGRow(@[placesName, MGSpacer(), fromServer, fromGitHub]), *ownLine = MGRow(@[fromOwn, address, look]), *places = MGColumn(@[placesLine, ownLine, result, nowhere]);
+    [placesLine.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+    [ownLine.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+    for (NSTextField *f in @[result, nowhere]) [f.widthAnchor constraintEqualToAnchor:places.widthAnchor].active = YES;
+    places.spacing = 0;
+    places.edgeInsets = NSEdgeInsetsMake(0, 0, 4, 0);
     NSPopUpButton *trusted = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
     [self fillTrusted:trusted];
     NSPopUpButton *clouds = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
@@ -745,7 +777,7 @@ static void Redraw(NSView *view) {
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing], @[L(@"Clouds in the sidebar:"), clouds]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates]]),
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates], @[places]]),
         MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 820 };
     cards.spacing = 16;
@@ -780,11 +812,50 @@ static void Redraw(NSView *view) {
     }
     __weak MGMain *me = self;
     __weak MGSettingsWindow *shown = window;
+    __weak NSView *inside = cards;   // the watcher belongs to the window that they are in
     theme.changed = ^(NSString *name) {
         [MGTheme use:name];
         [me rebuild];
         [shown useTheme];
+        MGColorField(address, @"https://", NO);
+        result.textColor = nowhere.textColor = MGTheme.quiet;
         Redraw(shown.contentView);
+    };
+    void (^say)(NSTextField *, NSString *) = ^(NSTextField *note, NSString *text) {   // nil takes it away
+        if (text) note.stringValue = text;
+        if (note.hidden == !text) return;
+        note.hidden = !text;
+        NSView *all = inside;
+        if (shown.contentView != all) return;   // that one can be scrolled
+        NSRect place = shown.frame;
+        [all layoutSubtreeIfNeeded];
+        [shown setContentSize:all.fittingSize];
+        [shown setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
+    };
+    __block NSUInteger asked = 0;   // an answer about an address that has changed since then is of no use
+    MGFieldWatcher *typed = window.address = [MGFieldWatcher new];
+    typed.changed = ^{
+        NSString *proper = [MGUpdatePlace proper:address.stringValue], *kept = proper ?: @"";
+        if (proper && ![proper isEqualToString:address.stringValue]) address.stringValue = proper;
+        if ([kept isEqualToString:[d stringForKey:@"updateOwnServer"] ?: @""]) return;
+        asked++;
+        [d setObject:kept forKey:@"updateOwnServer"];   // never one with a password in it
+        say(result, proper || !address.stringValue.length ? nil : L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too."));
+        if (fromOwn.state) [MGUpdate.shared placesChanged];
+    };
+    address.target = typed;
+    address.action = @selector(toggled:);
+    ask = ^{
+        [shown makeFirstResponder:nil];
+        NSString *proper = [MGUpdatePlace proper:address.stringValue];
+        if (!proper) { say(result, L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too.")); [shown makeFirstResponder:address]; return; }
+        NSUInteger mine = ++asked;
+        say(result, L(@"Looking for a new version…"));
+        [MGUpdate.shared ask:[MGUpdatePlace own:proper] then:^(MGRelease *newest, BOOL isList) {
+            if (mine != asked) return;
+            say(result, newest ? [NSString stringWithFormat:L(@"Newest version there: %@"), newest.version] : isList ? L(@"There is no version for this system at this address.") : L(@"No list of versions can be read at this address."));
+            NSAccessibilityPostNotificationWithUserInfo(shown, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: result.stringValue });
+        }];
     };
     MGFieldWatcher *watcher = window.watcher = [MGFieldWatcher new];
     watcher.changed = ^{
@@ -809,6 +880,15 @@ static void Redraw(NSView *view) {
         keep(@"NSInitialToolTipDelay", delays[delay.indexOfSelectedItem]);
         [@{ @"showHidden": hidden, @"confirmDelete": confirm, @"updates": updates, @"autoSizes": sizes, @"typeToFilter": typing, @"foldersFirst": folders, @"attributes": attributes, @"git": git, @"gitDim": dim }
             enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSSwitch *s, BOOL *stop) { keep(key, s.state ? @YES : @NO); }];
+        BOOL server = keep(@"updateFromServer", fromServer.state ? @YES : @NO), gitHub = keep(@"updateFromGitHub", fromGitHub.state ? @YES : @NO), own = keep(@"updateFromOwnServer", fromOwn.state ? @YES : @NO);
+        if (server || gitHub || own) [MGUpdate.shared placesChanged];
+        say(nowhere, fromServer.state || fromGitHub.state || fromOwn.state ? nil : nowhere.stringValue);
+        if (own) {
+            address.enabled = look.enabled = fromOwn.state;
+            asked++;
+            say(result, nil);
+            if (fromOwn.state && !address.stringValue.length) [shown makeFirstResponder:address];
+        }
         if (MGRecent.shared.isOn != (recent.state == NSControlStateValueOn)) MGRecent.shared.isOn = recent.state;
         MGUseCommanderKeys(commander.indexOfSelectedItem == 1);
         if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
@@ -821,7 +901,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, git, dim, recent, commander]) {
+    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, fromServer, fromGitHub, fromOwn, git, dim, recent, commander]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

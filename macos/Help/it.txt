@@ -395,7 +395,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 - Le copie in corso vengono prima completate.
 - Se qualcosa va storto, resta la versione attuale.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
-| [Look for new versions by itself] | L’interruttore è nelle impostazioni.
+| [Look for new versions by itself] | L’interruttore è nelle impostazioni, insieme ai luoghi in cui cercare: il server dell’autore, GitHub e [Own server]. Quest’ultimo può essere un indirizzo della tua rete, che funziona anche senza internet, o una cartella su un disco o una condivisione collegata. Metti lì prima i file della nuova versione e per ultimo `releases.json`, disposti come sul server dell’autore. Se è selezionato solo il tuo server, decidi tu quando arriva una nuova versione. Se sono selezionati più luoghi, una finestra mostra che cosa ha ciascuno e scegli tu. Vengono installate solo le versioni firmate dall’autore.
 > Dalla versione 3.2.3 un aggiornamento mantiene l’accesso alle cartelle. Dopo il passaggio da una versione precedente macOS lo chiede ancora una volta.
 
 # problems lifepreserver Domande e problemi
@@ -406,7 +406,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
-**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.
+**L’app invia dati?** No. Non ha account né tracciamento. Si collega solo ai server che indichi tu e ai luoghi in cui cerca nuove versioni. Li scegli nelle impostazioni, e la ricerca si può disattivare.
 
 # about person.crop.circle Autore e licenza
 @about

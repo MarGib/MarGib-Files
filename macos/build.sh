@@ -54,15 +54,13 @@ copy_help() {
 
 # What macOS says when it asks about a folder, in the language of the user.
 copy_descriptions() {
-    local text file code key
-    text=$(sed -n 's/.*<key>NSDesktopFolderUsageDescription<\/key><string>\(.*\)<\/string>.*/\1/p' Info.plist)
+    local file code key
     for file in Languages/*.strings; do
         code=$(basename "$file" .strings)
-        local said=$(sed -n "s/^\"$text\" = \"\(.*\)\";\$/\1/p" "$file")
-        [ -n "$said" ] || continue
         mkdir -p "$1/$code.lproj"
-        for key in DesktopFolder DocumentsFolder DownloadsFolder RemovableVolumes NetworkVolumes FileProviderDomain; do
-            echo "\"NS${key}UsageDescription\" = \"$said\";"
+        for key in DesktopFolder DocumentsFolder DownloadsFolder RemovableVolumes NetworkVolumes FileProviderDomain LocalNetwork; do
+            local text=$(sed -n "s/.*<key>NS${key}UsageDescription<\\/key><string>\\(.*\\)<\\/string>.*/\\1/p" Info.plist)
+            sed -n "s/^\"$text\" = \"\\(.*\\)\";\$/\"NS${key}UsageDescription\" = \"\\1\";/p" "$file"
         done | plutil -convert binary1 -o "$1/$code.lproj/InfoPlist.strings" -
     done
 }
@@ -328,9 +326,10 @@ take_help_pictures() {
     du -ch Help/*.mp4
 }
 
-# A list of releases as GitHub sends it, with one version whose files are in `folder`.
+# The list of versions on a server, with one version. Its files are in the folder with the whole number.
 write_feed() {   # folder, version
-    echo "[{\"tag_name\":\"v$2\",\"draft\":false,\"prerelease\":false,\"html_url\":\"file://$1/\",\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg.sig\"}]}]" > "$1/releases.json"
+    mkdir -p "$1/$2.0"; mv "$1"/MarGibFiles-macOS.dmg* "$1/$2.0/"
+    echo "[{\"tag_name\":\"v$2.0\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\"}]}]" > "$1/releases.json"
 }
 
 # The whole way with nothing public: a trial application with a name, settings and a key of its own finds a version in a folder.
@@ -345,7 +344,7 @@ test_update() {
     /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$UPDATE_KEY"
     key=$(/usr/bin/openssl ec -in "$UPDATE_KEY" -pubout -outform DER 2>/dev/null | tail -c 65 | base64)
     mkdir -p "$work"/{old,new,bad,feed}
-    FLAGS+=(-DMG_UPDATE_TRIAL "-DMG_UPDATE_FEED=\"file://$work/feed/releases.json\"" "-DMG_UPDATE_KEY=\"$key\"")
+    FLAGS+=(-DMG_UPDATE_TRIAL "-DMG_UPDATE_SERVER=\"file://$work/feed\"" "-DMG_UPDATE_KEY=\"$key\"")
     local plain=("${FLAGS[@]}")
     build() { VERSION=$1; FLAGS=("${plain[@]}" "-DMG_VERSION=\"$1\"" -Wno-macro-redefined ${3:-}); build_app "$(uname -m)" "$work/$2" >/dev/null; }
     build 3.1 old; build 9.0 new; build 9.0 bad -DMG_UPDATE_BROKEN

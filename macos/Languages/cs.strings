@@ -656,7 +656,6 @@
 "MarGib Files is now version %@." = "MarGib Files má teď verzi %@.";
 "MarGib Files was not updated." = "MarGib Files nebyl aktualizován.";
 "The new version did not start, so version %@ is back." = "Nová verze se nespustila, proto se vrátila verze %@.";
-"GitHub cannot be reached. Try again later." = "GitHub není dostupný. Zkuste to později.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Stažený soubor je poškozený nebo nepochází od autora. Nic se nezměnilo.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ vyžaduje macOS %@ nebo novější.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files nelze na tomto místě nahradit. Nejprve ho přesuňte do složky Aplikace nebo se obraťte na správce tohoto Macu.";
@@ -1952,3 +1951,18 @@
 "On this disk a name cannot end with a dot or a space." = "Na tomto disku nesmí název končit tečkou ani mezerou.";
 "Pattern" = "Vzor";
 "This disk does not allow “%@” in a name." = "Tento disk nedovoluje v názvu „%@“.";
+"Look for new versions on:" = "Hledat nové verze na:";
+"Author’s server" = "Server autora";
+"No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
+"The new version cannot be downloaded now. Try again later." = "Novou verzi teď nelze stáhnout. Zkuste to později.";
+"New versions cannot be checked now. Try again later." = "Nové verze teď nelze zkontrolovat. Zkuste to později.";
+"Own server" = "Vlastní server";
+"Newest version there: %@" = "Nejnovější verze tam: %@";
+"There is no version for this system at this address." = "Na této adrese není verze pro tento systém.";
+"No list of versions can be read at this address." = "Na této adrese nelze načíst seznam verzí.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Zadejte adresu, která začíná na https://, nebo složku. V místní síti funguje i http://.";
+"Choose the version to install:" = "Vyberte verzi k instalaci:";
+"not newer than yours" = "není novější než vaše";
+"no answer" = "žádná odpověď";
+"Check|button" = "Zkontrolovat";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Files se ve vaší síti připojuje k adresám, které sami zadáte, například k serveru nebo k místu s novými verzemi.";

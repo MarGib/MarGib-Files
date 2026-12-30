@@ -641,7 +641,6 @@
 "MarGib Files is now version %@." = "MarGib Filesはバージョン%@になりました。";
 "MarGib Files was not updated." = "MarGib Filesはアップデートされませんでした。";
 "The new version did not start, so version %@ is back." = "新しいバージョンが起動しなかったため、バージョン%@に戻しました。";
-"GitHub cannot be reached. Try again later." = "GitHubに接続できません。後でもう一度お試しください。";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "ダウンロードしたファイルが破損しているか、作者のものではありません。何も変更していません。";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@にはmacOS %@以降が必要です。";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "現在の場所ではMarGib Filesを置き換えられません。先に「アプリケーション」フォルダに移動するか、このMacの管理者に相談してください。";
@@ -1950,3 +1949,18 @@
 "On this disk a name cannot end with a dot or a space." = "このディスクでは、名前の末尾にピリオドやスペースは使えません。";
 "Pattern" = "パターン";
 "This disk does not allow “%@” in a name." = "このディスクでは名前に「%@」を使えません。";
+"Look for new versions on:" = "新しいバージョンの確認先：";
+"Author’s server" = "作者のサーバ";
+"No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
+"The new version cannot be downloaded now. Try again later." = "現在、新しいバージョンをダウンロードできません。後でもう一度お試しください。";
+"New versions cannot be checked now. Try again later." = "現在、新しいバージョンを確認できません。後でもう一度お試しください。";
+"Own server" = "自分のサーバ";
+"Newest version there: %@" = "そこにある最新バージョン:%@";
+"There is no version for this system at this address." = "このアドレスには、このシステム用のバージョンがありません。";
+"No list of versions can be read at this address." = "このアドレスからバージョンの一覧を読み取れません。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "https:// で始まるアドレスかフォルダを入力してください。ローカルネットワークでは http:// も使えます。";
+"Choose the version to install:" = "インストールするバージョンを選んでください:";
+"not newer than yours" = "お使いのものより新しくありません";
+"no answer" = "応答なし";
+"Check|button" = "確認";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Filesは、ネットワーク内のあなたが入力したアドレス（サーバや新しいバージョンの保存先など）に接続します。";

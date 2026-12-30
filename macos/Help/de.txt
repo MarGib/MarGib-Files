@@ -395,7 +395,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Laufendes Kopieren wird zuerst beendet.
 - Geht etwas schief, bleibt die jetzige Version.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
-| [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
+| [Look for new versions by itself] | Der Schalter ist in den Einstellungen, zusammen mit den Orten, an denen gesucht wird: Server des Autors, GitHub und [Own server]. Das kann eine Adresse in deinem Netzwerk sein, die auch ohne Internet funktioniert, oder ein Ordner auf einem Laufwerk oder einer verbundenen Freigabe. Lege dort zuerst die Dateien der neuen Version ab und zuletzt `releases.json`, so angeordnet wie auf dem Server des Autors. Ist nur der eigene Server ausgewählt, entscheidest du allein, wann eine neue Version kommt. Sind mehrere Orte ausgewählt, zeigt ein Fenster, was es wo gibt, und du wählst. Installiert werden nur Versionen mit der Signatur des Autors.
 > Ab Version 3.2.3 bleibt der Zugriff auf die Ordner beim Update erhalten. Nach dem Update von einer älteren Version fragt macOS noch einmal danach.
 
 # problems lifepreserver Fragen und Probleme
@@ -406,7 +406,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
-**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.
+**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Diese wählst du in den Einstellungen, und die Suche lässt sich abschalten.
 
 # about person.crop.circle Autor und Lizenz
 @about

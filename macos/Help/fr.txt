@@ -395,7 +395,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - Les copies en cours se terminent d’abord.
 - En cas de problème, la version actuelle reste en place.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
-| [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
+| [Look for new versions by itself] | L’interrupteur se trouve dans les réglages, avec les emplacements où chercher : le serveur de l’auteur, GitHub et [Own server]. Ce dernier peut être une adresse de votre réseau, qui fonctionne aussi sans Internet, ou un dossier sur un disque ou un partage connecté. Déposez-y d’abord les fichiers de la nouvelle version et `releases.json` en dernier, disposés comme sur le serveur de l’auteur. Si seul votre propre serveur est coché, vous décidez vous-même quand arrive une nouvelle version. Si plusieurs emplacements sont cochés, une fenêtre montre ce que chacun propose et vous choisissez. Seules les versions signées par l’auteur sont installées.
 > À partir de la version 3.2.3, une mise à jour conserve l’accès aux dossiers. Après le passage depuis une version plus ancienne, macOS le redemande une dernière fois.
 
 # problems lifepreserver Questions et problèmes
@@ -406,7 +406,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
-**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.
+**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez et aux emplacements où elle cherche de nouvelles versions. Vous les choisissez dans les réglages, et cette recherche peut être désactivée.
 
 # about person.crop.circle Auteur et licence
 @about

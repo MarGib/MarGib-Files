@@ -656,7 +656,6 @@
 "MarGib Files is now version %@." = "MarGib Files ya tiene la versión %@.";
 "MarGib Files was not updated." = "MarGib Files no se ha actualizado.";
 "The new version did not start, so version %@ is back." = "La versión nueva no se abrió, así que ha vuelto la versión %@.";
-"GitHub cannot be reached. Try again later." = "No se puede conectar con GitHub. Inténtalo más tarde.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "El archivo descargado está dañado o no procede del autor. No se ha cambiado nada.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ necesita macOS %@ o posterior.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files no se puede reemplazar donde está ahora. Muévelo primero a la carpeta Aplicaciones o pregunta a quien administra este Mac.";
@@ -1952,3 +1951,18 @@
 "On this disk a name cannot end with a dot or a space." = "En este disco un nombre no puede terminar con un punto ni un espacio.";
 "Pattern" = "Patrón";
 "This disk does not allow “%@” in a name." = "Este disco no permite «%@» en un nombre.";
+"Look for new versions on:" = "Buscar nuevas versiones en:";
+"Author’s server" = "Servidor del autor";
+"No place is selected, so MarGib Files does not look for new versions." = "No hay ningún lugar seleccionado, así que MarGib Files no busca nuevas versiones.";
+"The new version cannot be downloaded now. Try again later." = "Ahora no se puede descargar la nueva versión. Inténtalo más tarde.";
+"New versions cannot be checked now. Try again later." = "Ahora no se puede comprobar si hay nuevas versiones. Inténtalo más tarde.";
+"Own server" = "Servidor propio";
+"Newest version there: %@" = "Última versión allí: %@";
+"There is no version for this system at this address." = "En esta dirección no hay ninguna versión para este sistema.";
+"No list of versions can be read at this address." = "No se puede leer ninguna lista de versiones en esta dirección.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Escribe una dirección que empiece por https:// o una carpeta. En una red local también funciona http://.";
+"Choose the version to install:" = "Elige la versión que quieres instalar:";
+"not newer than yours" = "no es más reciente que la tuya";
+"no answer" = "sin respuesta";
+"Check|button" = "Comprobar";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Files se conecta, en tu red, a las direcciones que tú indiques, por ejemplo un servidor o un lugar con nuevas versiones.";

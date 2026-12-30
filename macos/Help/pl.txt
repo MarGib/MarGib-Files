@@ -395,7 +395,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Trwające kopiowanie najpierw się kończy.
 - Gdy coś pójdzie nie tak, zostaje obecna wersja.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
-| [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+| [Look for new versions by itself] | Przełącznik jest w ustawieniach, razem z miejscami, w których aplikacja szuka: serwer autora, GitHub i [Own server]. Własny serwer to adres w Twojej sieci, który działa też bez internetu, albo folder na dysku lub podłączonym udziale. Najpierw wgraj tam pliki nowej wersji, a na końcu `releases.json`, w takim układzie jak na serwerze autora. Gdy zaznaczysz tylko własny serwer, sam decydujesz, kiedy pojawi się nowa wersja. Gdy zaznaczysz kilka miejsc, okno pokaże, co ma każde z nich, a Ty wybierzesz. Instalowane są tylko wersje podpisane przez autora.
 > Od wersji 3.2.3 aktualizacja zachowuje dostęp do folderów. Po przejściu ze starszej wersji macOS zapyta o nie jeszcze raz.
 
 # problems lifepreserver Pytania i problemy
@@ -406,7 +406,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które wpiszesz, i z miejscami, w których szuka nowych wersji. Te miejsca wybierzesz w ustawieniach, a szukanie można wyłączyć.
 
 # about person.crop.circle Autor i licencja
 @about

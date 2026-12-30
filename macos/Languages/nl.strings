@@ -656,7 +656,6 @@
 "MarGib Files is now version %@." = "MarGib Files heeft nu versie %@.";
 "MarGib Files was not updated." = "MarGib Files is niet bijgewerkt.";
 "The new version did not start, so version %@ is back." = "De nieuwe versie startte niet, dus versie %@ is terug.";
-"GitHub cannot be reached. Try again later." = "GitHub is niet bereikbaar. Probeer het later opnieuw.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Het gedownloade bestand is beschadigd of komt niet van de auteur. Er is niets gewijzigd.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ heeft macOS %@ of nieuwer nodig.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files kan op deze plek niet worden vervangen. Verplaats het eerst naar de map Programma’s of vraag het aan de beheerder van deze Mac.";
@@ -1952,3 +1951,18 @@
 "On this disk a name cannot end with a dot or a space." = "Op deze schijf mag een naam niet eindigen op een punt of spatie.";
 "Pattern" = "Patroon";
 "This disk does not allow “%@” in a name." = "Op deze schijf mag “%@” niet in een naam staan.";
+"Look for new versions on:" = "Zoek naar nieuwe versies op:";
+"Author’s server" = "Server van de auteur";
+"No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
+"The new version cannot be downloaded now. Try again later." = "De nieuwe versie kan nu niet worden gedownload. Probeer het later opnieuw.";
+"New versions cannot be checked now. Try again later." = "Er kan nu niet op nieuwe versies worden gecontroleerd. Probeer het later opnieuw.";
+"Own server" = "Eigen server";
+"Newest version there: %@" = "Nieuwste versie daar: %@";
+"There is no version for this system at this address." = "Op dit adres is er geen versie voor dit systeem.";
+"No list of versions can be read at this address." = "Op dit adres kan geen lijst met versies worden gelezen.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Voer een adres in dat begint met https://, of een map. In een lokaal netwerk werkt http:// ook.";
+"Choose the version to install:" = "Kies de versie die je wilt installeren:";
+"not newer than yours" = "niet nieuwer dan de jouwe";
+"no answer" = "geen antwoord";
+"Check|button" = "Controleer";
+"MarGib Files connects to addresses in your network that you enter yourself, for example a server or a place with new versions." = "MarGib Files maakt in je netwerk verbinding met adressen die je zelf invoert, bijvoorbeeld een server of een plek met nieuwe versies.";

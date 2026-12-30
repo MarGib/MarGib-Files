@@ -1231,6 +1231,7 @@ static void TestUpdate(void) {
     CHECK([MGDirectory spaceAt:NSTemporaryDirectory() free:&free] > free && free > 0 && ![MGDirectory spaceAt:@"/no/such/place" free:&free] && !free);
     CHECK(MGCompareVersions(@"3.1", @"3.1.0") == NSOrderedSame && MGCompareVersions(@"3.2", @"3.10") == NSOrderedAscending && MGCompareVersions(@"4", @"3.9.9") == NSOrderedDescending);
     NSString *base = @"https://github.com/MarGib/MarGib-Files/releases/";
+    MGUpdatePlace *gitHub = [MGUpdatePlace gitHub:@"https://api.github.com/" files:base];
     NSDictionary *(^release)(NSString *, NSArray *, NSDictionary *) = ^(NSString *tag, NSArray *names, NSDictionary *more) {
         NSMutableArray *files = [NSMutableArray array];
         for (NSString *n in names) [files addObject:@{ @"name": n, @"browser_download_url": [NSString stringWithFormat:@"%@download/%@/%@", base, tag, n] }];
@@ -1239,7 +1240,7 @@ static void TestUpdate(void) {
         return d;
     };
     NSArray *mac = @[@"MarGibFiles-macOS.dmg", @"MarGibFiles-macOS.dmg.sig", @"MarGibFiles.exe"], *windows = @[@"MarGibFiles.exe"];
-    NSString *(^newest)(NSArray *, NSString *) = ^(NSArray *all, NSString *own) { return [MGRelease newestIn:[NSJSONSerialization dataWithJSONObject:all options:0 error:nil] after:own].version ?: @"-"; };
+    NSString *(^newest)(NSArray *, NSString *) = ^(NSArray *all, NSString *own) { return [MGRelease newestIn:[NSJSONSerialization dataWithJSONObject:all options:0 error:nil] after:own at:gitHub].version ?: @"-"; };
     NSArray *all = @[release(@"v3.5.0", windows, @{}), release(@"v3.4.0", mac, @{ @"draft": @YES }), release(@"v3.3.1", mac, @{ @"prerelease": @YES }), release(@"v3.3.0", @[@"MarGibFiles-macOS.dmg"], @{}),
                      release(@"v3.1.0", mac, @{}), release(@"v3.2.0", mac, @{}), release(@"nightly", mac, @{})];
     EQUAL(newest(all, @"3.1"), @"3.2");   // not the ones for Windows only, drafts, trials and those without a signature
@@ -1247,7 +1248,7 @@ static void TestUpdate(void) {
     EQUAL(newest(all, @"4.0"), @"-");
     EQUAL(newest(@[], @"3.1"), @"-");
     EQUAL(newest(@[@1, @{}, @{ @"tag_name": @5 }, @{ @"tag_name": @"v9.0", @"assets": @"x" }, @{ @"tag_name": @"v9.0", @"assets": @[@3, @{ @"name": @"MarGibFiles-macOS.dmg", @"browser_download_url": @7 }] }], @"3.1"), @"-");
-    CHECK(![MGRelease newestIn:nil after:@"3.1"] && ![MGRelease newestIn:[@"{\"message\":\"no\"}" dataUsingEncoding:NSUTF8StringEncoding] after:@"3.1"]);
+    CHECK(![MGRelease newestIn:nil after:@"3.1" at:gitHub] && ![MGRelease newestIn:[@"{\"message\":\"no\"}" dataUsingEncoding:NSUTF8StringEncoding] after:@"3.1" at:gitHub]);
     NSMutableDictionary *elsewhere = [release(@"v9.0.0", @[], @{}) mutableCopy];   // files from another place are not taken
     elsewhere[@"assets"] = @[@{ @"name": mac[0], @"browser_download_url": @"https://example.com/a.dmg" }, @{ @"name": mac[1], @"browser_download_url": @"https://example.com/a.sig" }];
     EQUAL(newest(@[elsewhere], @"3.1"), @"-");
@@ -1777,12 +1778,15 @@ static void TestLookList(void) {
 
 #include "Git.inc"
 
+#include "Updates.inc"
+
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         FindReader();
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "comfort")) { TestComfort(); TestClouds(); TestOrders(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
@@ -1799,7 +1803,7 @@ int main(int argc, const char *argv[]) {
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
         TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
         TestSearchAndDuplicates(); TestCompare(); TestArchives(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
-        TestFileCount(); TestUpdate();
+        TestFileCount(); TestUpdate(); TestUpdatePlaces();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);
         {   // an application can be replaced in any folder that belongs to the user, and there is a clear answer elsewhere

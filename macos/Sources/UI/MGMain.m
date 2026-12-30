@@ -23,6 +23,7 @@
 #import "MGVisuals.h"
 #import "MGUpdate.h"
 #import "MGUpdateBar.h"
+#import "MGUpdateChoice.h"
 
 /// The button of macOS in the toolbar asks the split view; it passes the wish on, see -toggleSidebar: of MGMain.
 @interface MGOuterSplit : NSSplitViewController
@@ -70,7 +71,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"updateFromServer": @YES, @"updateFromGitHub": @NO, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
     [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
@@ -277,11 +278,13 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     if (_checking) return;
     if (update.state > MGUpdateAvailable) { [self toast:_updateBar.accessibilityLabel]; return; }   // it is already on its way
     _checking = YES;
+    NSArray<MGUpdatePlace *> *places = MGUpdatePlace.chosen;
+    if (places.count > 1) { MGChooseUpdate(self.window, YES, ^{ self->_checking = NO; }); return; }
     [self toast:L(@"Looking for a new version…") symbol:@"arrow.triangle.2.circlepath" color:MGTheme.current.accent busy:YES];
     [update check:^(NSError *error) {
         self->_checking = NO;
         [self hideToast];
-        if (error) MGAlert(self.window, error.localizedDescription, L(@"Check the internet connection."));
+        if (error) MGAlert(self.window, error.localizedDescription, places.count && !places[0].isOwn ? L(@"Check the internet connection.") : nil);
         else if (!update.found) MGAlert(self.window, [NSString stringWithFormat:L(@"You have the newest version, %@."), @MG_VERSION], nil);
         else MGAsk(self.window, [NSString stringWithFormat:L(@"MarGib Files %@ is available."), update.found.version],
             [NSString stringWithFormat:L(@"You have version %@. Folders, tabs, theme and settings stay."), @MG_VERSION],

@@ -395,7 +395,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 - Copying that is under way is finished first.
 - If anything goes wrong, the present version stays.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
-| [Look for new versions by itself] | The switch is in the settings.
+| [Look for new versions by itself] | The switch is in the settings, with the places to look in: the author’s server, GitHub and [Own server]. An own server can be an address in your network, which also works without the internet, or a folder on a disk or a connected drive. Put the files of the new version there first and `releases.json` last, just as they are on the author’s server. If only the own server is ticked, you alone decide when a new version comes. When several places are ticked, a window shows what each of them has and you choose. Only versions signed by the author are installed.
 > From version 3.2.3 on, an update keeps the access to your folders. After an update from an older version macOS asks about them once more.
 
 # problems lifepreserver Questions and problems
@@ -406,7 +406,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
 **A video does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
-**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
+**Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose those in the settings, and you can turn that off.
 
 # about person.crop.circle Author and license
 @about

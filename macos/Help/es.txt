@@ -395,7 +395,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 - Las copias en curso terminan antes.
 - Si algo sale mal, se queda la versión actual.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
-| [Look for new versions by itself] | El interruptor está en los ajustes.
+| [Look for new versions by itself] | El interruptor está en los ajustes, junto con los lugares donde buscar: el servidor del autor, GitHub y [Own server]. Este puede ser una dirección de tu red, que funciona también sin internet, o una carpeta en un disco o en un recurso conectado. Pon allí primero los archivos de la nueva versión y al final `releases.json`, dispuestos como en el servidor del autor. Si solo está marcado tu servidor, tú decides cuándo llega una nueva versión. Si hay varios lugares marcados, una ventana muestra lo que tiene cada uno y tú eliges. Solo se instalan versiones firmadas por el autor.
 > Desde la versión 3.2.3, una actualización conserva el acceso a las carpetas. Al pasar desde una versión anterior, macOS vuelve a preguntar una vez más.
 
 # problems lifepreserver Preguntas y problemas
@@ -406,7 +406,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferir fotos (PTP)”. Prueba otro cable, porque algunos solo cargan.
 **Una película no se reproduce.** Usa el botón del reproductor que la abre en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
-**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques.
+**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo se conecta a los servidores que tú indiques y a los lugares donde busca nuevas versiones. Los eliges en los ajustes, y la búsqueda se puede desactivar.
 
 # about person.crop.circle Autor y licencia
 @about

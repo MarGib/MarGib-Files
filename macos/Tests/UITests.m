@@ -2097,6 +2097,7 @@ static void TestToolbar(void) {
     CHECK(!hidden.on);
 }
 
+static void PretendUpdate(MGUpdateState state);
 static void TestDialogs(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *before = MGTheme.current.name;
@@ -2164,7 +2165,64 @@ static void TestDialogs(void) {
     MGLanguage.current = @"en";
     [app rebuild];
     Send(@"settings:");
+    CloseSettings();   // this one is Polish still
+    Send(@"settings:");
+    // Where new versions are looked for. Without any place the window says so, there and in the answer to the command.
+    NSButton *(^box)(NSString *) = ^NSButton *(NSString *title) { return Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); };
+    NSTextField *nowhere = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue hasPrefix:@"No place is selected"]; });
+    CHECK(box(@"Author’s server").state && !box(@"GitHub").state && nowhere && nowhere.hidden);
+    CGFloat high = Settings().frame.size.height;
+    [app performSelector:@selector(followUpdates)];
+    PretendUpdate(MGUpdateAvailable);
+    [box(@"Author’s server") performClick:nil];
+    CHECK(!nowhere.hidden && ![d boolForKey:@"updateFromServer"] && (Settings().frame.size.height > high || Settings().contentView != nowhere.superview) && [[app valueForKey:@"updateBar"] isHidden]);
+    [Settings() layoutIfNeeded];
+    CheckFits(Settings().contentView, @"settings without places");
+    ShotOf(Settings(), @"settings-no-places");
     CloseSettings();
+    Send(@"checkForUpdates:");
+    UNTIL(Sheet() != nil);
+    CHECK(Says(Sheet(), @"No place is selected") && !Says(Sheet(), @"internet connection"));
+    Press(@"OK");
+    UNTIL(!Sheet());
+    Send(@"settings:");
+    // An own place: here a folder. The field waits for its box, takes only what can be used, and Check asks only there.
+    NSTextField *place = Labelled(Settings().contentView, NSTextField.class, @"Own server");
+    NSButton *look = box(@"Check");
+    NSTextField *(^note)(NSString *) = ^NSTextField *(NSString *start) { return Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && !v.hidden && [((NSTextField *)v).stringValue hasPrefix:start]; }); };
+    nowhere = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue hasPrefix:@"No place is selected"]; });
+    CHECK(place && look && !place.enabled && !look.enabled && nowhere && !nowhere.hidden);
+    [box(@"Own server") performClick:nil];
+    CHECK(place.enabled && look.enabled && place.currentEditor && [d boolForKey:@"updateFromOwnServer"] && nowhere.hidden);
+    for (NSString *bad in @[@"http://example.org", @"https://ola:secret@example.org", @"nas"]) {
+        place.stringValue = bad;
+        [look performClick:nil];
+        CHECK(note(@"Enter an address that begins with https://") && ![d stringForKey:@"updateOwnServer"].length);
+    }
+    NSString *mirror = P(NSTemporaryDirectory(), [@"margib mirror " stringByAppendingString:NSUUID.UUID.UUIDString]);
+    [NSFileManager.defaultManager createDirectoryAtPath:mirror withIntermediateDirectories:YES attributes:nil error:nil];
+    place.stringValue = [mirror stringByAppendingString:@"/"];
+    [look performClick:nil];
+    CHECK([place.stringValue isEqualToString:mirror] && [[d stringForKey:@"updateOwnServer"] isEqualToString:mirror]);
+    UNTIL(note(@"No list of versions can be read at this address."));
+    void (^list)(NSString *) = ^(NSString *text) { [text writeToFile:P(mirror, @"releases.json") atomically:YES encoding:NSUTF8StringEncoding error:nil]; };
+    list(@"[]");
+    [look performClick:nil];
+    UNTIL(note(@"There is no version for this system at this address."));
+    list(@"[{\"tag_name\":\"v1.5.0\",\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\"}]}]");
+    [look performClick:nil];
+    UNTIL(note(@"Newest version there: 1.5"));
+    [Settings() layoutIfNeeded];
+    CheckFits(Settings().contentView, @"settings with an own place");
+    ShotOf(Settings(), @"settings-own-place");
+    // Typed and not finished with Return: closing the window counts.
+    [Settings() makeFirstResponder:place];
+    place.currentEditor.string = @"https://files.example.org/margib/";
+    [[NSNotificationCenter defaultCenter] postNotificationName:NSTextDidChangeNotification object:place.currentEditor];
+    CloseSettings();
+    CHECK([[d stringForKey:@"updateOwnServer"] isEqualToString:@"https://files.example.org/margib"]);
+    for (NSString *key in @[@"updateFromServer", @"updateFromGitHub", @"updateFromOwnServer", @"updateOwnServer"]) [d removeObjectForKey:key];
+    [NSFileManager.defaultManager removeItemAtPath:mirror error:nil];
 
     // The View menu says what each command will do now.
     NSString *(^titleOf)(NSString *) = ^NSString *(NSString *action) {
@@ -4236,7 +4294,7 @@ static void CheckFitsInside(NSView *v, NSString *where) {
 static NSArray<MGJob *> *ShowTransfers(void);
 static void EndTransfers(NSArray<MGJob *> *jobs);
 
-/// The bar about a new version, without GitHub.
+/// The bar about a new version, without a server.
 static void PretendUpdate(MGUpdateState state) {
     MGRelease *r = [MGRelease new];
     [r setValue:@"3.2" forKey:@"version"];
@@ -4287,11 +4345,65 @@ static void TestUpdate(void) {
     says();
     Press(@"Update and Restart");
     UNTIL(installed == 1);
-    trouble = [NSError errorWithDomain:@"test" code:1 userInfo:@{ NSLocalizedDescriptionKey: L(@"GitHub cannot be reached. Try again later.") }];
+    trouble = [NSError errorWithDomain:@"test" code:1 userInfo:@{ NSLocalizedDescriptionKey: L(@"New versions cannot be checked now. Try again later.") }];
     Send(@"checkForUpdates:");
-    CHECK([says() containsString:@"GitHub cannot be reached"] && [says() containsString:@"Check the internet connection."]);
+    CHECK([says() containsString:@"New versions cannot be checked now"] && [says() containsString:@"Check the internet connection."]);
     Press(@"OK"); UNTIL(!Sheet());
     method_setImplementation(look, looks);
+    // Several places: a window at once, a line for each, the highest version chosen until the user takes another one.
+    trouble = nil;
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"updateFromGitHub"];
+    MGUpdateOffer *(^offer)(NSString *, BOOL, BOOL, NSString *) = ^(NSString *name, BOOL waiting, BOOL answered, NSString *version) {
+        MGUpdateOffer *o = [MGUpdateOffer new];
+        MGUpdatePlace *p = [MGUpdatePlace own:@"/nowhere"];
+        MGRelease *r = version ? [MGRelease new] : nil;
+        [p setValue:name forKey:@"name"];
+        [r setValue:version forKey:@"version"];
+        [o setValue:p forKey:@"place"]; [o setValue:@(waiting) forKey:@"waiting"]; [o setValue:@(answered) forKey:@"answered"]; [o setValue:r forKey:@"newest"];
+        return o;
+    };
+    __block void (^step)(NSArray *);
+    Method many = class_getInstanceMethod(MGUpdate.class, @selector(checkEach:then:)), choose = class_getInstanceMethod(MGUpdate.class, @selector(install:of:));
+    IMP manys = method_setImplementation(many, imp_implementationWithBlock(^(id me, void (^each)(NSArray *), id then) { step = each; each(@[offer(@"Own server", YES, NO, nil), offer(@"Author’s server", YES, NO, nil), offer(@"GitHub", YES, NO, nil)]); }));
+    __block NSString *took;
+    IMP chooses = method_setImplementation(choose, imp_implementationWithBlock(^(id me, MGRelease *r, NSArray *offers) { took = r.version; }));
+    NSButton *(^line)(NSString *) = ^NSButton *(NSString *part) { return Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title containsString:part]; }); };
+    Send(@"checkForUpdates:"); Send(@"checkForUpdates:");
+    CHECK([says() containsString:@"Looking for a new version…"] && !ButtonNamed(Sheet().contentView, @"Update and Restart").enabled && line(@"GitHub: …"));
+    NSArray *two = @[offer(@"Own server", NO, YES, @"98.0"), offer(@"Author’s server", YES, NO, nil), offer(@"GitHub", NO, NO, nil)];
+    step(two);
+    CHECK([says() containsString:@"Choose the version to install:"] && line(@"98.0   Own server").state && ButtonNamed(Sheet().contentView, @"Update and Restart").enabled && !line(@"GitHub: no answer").enabled);
+    two = @[two[0], offer(@"Author’s server", NO, YES, @"99.1"), offer(@"GitHub", NO, YES, @"1.0")];
+    step(two);   // a higher one comes later
+    CHECK(line(@"99.1   Author’s server").state && !line(@"98.0").state && !line(@"1.0   GitHub: not newer than yours").enabled);
+    CheckFits(Sheet().contentView, @"choice of versions");
+    ShotOf(Sheet(), @"update-choice");
+    [line(@"98.0") performClick:nil];
+    step(two);   // the choice of the user stays
+    CHECK(line(@"98.0").state && !line(@"99.1").state);
+    Press(@"Update and Restart"); UNTIL(!Sheet());
+    CHECK([took isEqualToString:@"98.0"]);
+    Send(@"checkForUpdates:");
+    step(@[offer(@"Own server", NO, YES, @"1.0"), offer(@"GitHub", NO, YES, nil)]);
+    CHECK([says() containsString:@"You have the newest version, "] && !ButtonNamed(Sheet().contentView, @"Update and Restart").enabled);
+    step(@[offer(@"Own server", NO, NO, nil), offer(@"GitHub", NO, NO, nil)]);
+    CHECK([says() containsString:@"New versions cannot be checked now"]);
+    Press(@"Not Now"); UNTIL(!Sheet());
+    // The bar opens it only when there is something to choose.
+    installed = 0;
+    PretendUpdate(MGUpdateAvailable);
+    bar = [app valueForKey:@"updateBar"];
+    [update setValue:@[offer(@"Own server", NO, YES, @"98.0"), offer(@"GitHub", NO, YES, @"98.0")] forKey:@"offers"];
+    [ButtonNamed(bar, @"Update and Restart") performClick:nil];
+    CHECK(installed == 1 && !Sheet());
+    [update setValue:two forKey:@"offers"];
+    [ButtonNamed(bar, @"Update and Restart") performClick:nil];
+    CHECK([says() containsString:@"Choose the version to install:"] && installed == 1 && line(@"99.1").state);
+    Press(@"Not Now"); UNTIL(!Sheet());
+    [update setValue:nil forKey:@"offers"];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"updateFromGitHub"];
+    method_setImplementation(many, manys);
+    method_setImplementation(choose, chooses);
     method_setImplementation(take, takes);
     PretendUpdate(MGUpdateAvailable);
     __block int ended = 0;
