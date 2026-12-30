@@ -62,7 +62,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 | Próby na własnych komputerach i odsyłanie tego, co słabe | Pisanie i uruchamianie testów, szukanie przyczyn błędów i ich poprawianie |
 | Odpowiedzialność za to, co trafia do Ciebie | Opisy i tłumaczenia |
 
-Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyczne i próby na prawdziwych komputerach. Znajdowały błędy, także poważne, przed wydaniem i po nim, a [lista zmian](CHANGELOG.md) je wymienia.
+Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyczne i próby na prawdziwych komputerach. Znajdowały błędy, także poważne, przed wydaniem i po nim, a [lista zmian](CHANGELOG.md) je wymienia. AI może wykonać pracę, ale nie może za mnie wiedzieć, czy jest dobra.
 
 > „AI mnoży to, co wnosisz. Wiedzę eksperta razy sto. Błędy laika też razy sto, tylko że on się z nich jeszcze ucieszy.”
 >

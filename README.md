@@ -62,7 +62,7 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 | Trying the versions on my own computers and sending back what is weak | Writing and running tests, finding the causes of faults and fixing them |
 | Responsibility for what reaches you | Descriptions and translations |
 
-The tool makes mistakes, and so do I. That is why every version goes through automatic tests and trials on real computers. They found faults, serious ones too, before and after a release, and the [list of changes](CHANGELOG.md) names them.
+The tool makes mistakes, and so do I. That is why every version goes through automatic tests and trials on real computers. They found faults, serious ones too, before and after a release, and the [list of changes](CHANGELOG.md) names them. AI can do the work, but it cannot know for me whether the work is good.
 
 > “AI multiplies what you bring to it. An expert's knowledge, a hundredfold. A novice's mistakes, a hundredfold too, except that the novice will be delighted with them.”
 >
