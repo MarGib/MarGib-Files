@@ -194,6 +194,12 @@ pub async fn ask(
     receiver.await.ok()
 }
 
+/// The window that has the keyboard now, or the one given when another program has it.
+pub fn front(main: &impl IsA<gtk::Window>) -> gtk::Window {
+    let windows = gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok());
+    windows.into_iter().find(|w| w.is_active()).unwrap_or_else(|| main.clone().upcast())
+}
+
 /// Asks for a password, for a new one twice. `wrong` tells what was not right with the one before.
 pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool, wrong: &str) -> Option<String> {
     let (window, content) = frame(parent, title, 460);
