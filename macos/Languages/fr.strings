@@ -2289,3 +2289,5 @@
 "Delete Log" = "Supprimer le journal";
 "No problems have been recorded." = "Aucun problème n’a été enregistré.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files s’est fermé de façon inattendue la dernière fois. Ce que l’on sait se trouve dans le menu Aide, « Journal des problèmes ».";
+"%@: Choose a Folder…" = "%@ : choisir un dossier…";
+"%@ is installed, but its folder was not found." = "%@ est installé, mais son dossier est introuvable.";

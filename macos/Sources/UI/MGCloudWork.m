@@ -37,12 +37,14 @@ static __weak NSPopUpButton *settingsList;   // while the settings are open
     panel.canChooseDirectories = YES;
     panel.canChooseFiles = NO;
     panel.prompt = L(@"Add");
+    NSString *lost = [sender isKindOfClass:NSString.class] ? sender : MGClouds.shared.lost.firstObject;   // the likely one is chosen already
     panel.message = L(@"A folder that was not found");
     MGCloudChooser *chooser = [MGCloudChooser new];
     NSPopUpButton *service = chooser.service = [NSPopUpButton new];
     for (NSString *name in MGClouds.services) if (![name isEqualToString:@"iCloud Drive"]) [service addItemWithTitle:name];
     [service.menu addItem:NSMenuItem.separatorItem];
     [service addItemWithTitle:L(@"Other…")];
+    if (lost) [service selectItemWithTitle:lost];
     service.target = chooser;
     service.action = @selector(choose:);
     NSStackView *row = MGRow(@[MGLabel(L(@"Service:"), nil), service]);

@@ -2287,3 +2287,5 @@
 "Delete Log" = "기록 삭제";
 "No problems have been recorded." = "기록된 문제가 없습니다.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "지난번에 MarGib Files가 예기치 않게 종료되었습니다. 알려진 내용은 도움말 메뉴의 “문제 기록”에 있습니다.";
+"%@: Choose a Folder…" = "%@: 폴더 선택…";
+"%@ is installed, but its folder was not found." = "%@이(가) 설치되어 있지만 폴더를 찾을 수 없습니다.";

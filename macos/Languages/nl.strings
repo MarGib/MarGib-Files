@@ -2289,3 +2289,5 @@
 "Delete Log" = "Logboek verwijderen";
 "No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files is de vorige keer onverwacht gestopt. Wat bekend is, staat in het menu Help, “Probleemlogboek”.";
+"%@: Choose a Folder…" = "%@: Kies een map…";
+"%@ is installed, but its folder was not found." = "%@ is geïnstalleerd, maar de map is niet gevonden.";

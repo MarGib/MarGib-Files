@@ -2287,3 +2287,5 @@
 "Delete Log" = "記録を削除";
 "No problems have been recorded." = "記録された問題はありません。";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "前回、MarGib Filesが予期せず終了しました。わかっていることは「ヘルプ」メニューの「問題の記録」にあります。";
+"%@: Choose a Folder…" = "%@: フォルダを選択…";
+"%@ is installed, but its folder was not found." = "%@はインストールされていますが、フォルダが見つかりません。";

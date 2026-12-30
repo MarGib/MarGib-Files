@@ -40,7 +40,7 @@
 /// Where the row with this `ident` is seen now; nil when it is not.
 - (NSView *)viewOf:(NSString *)ident;
 /// Asks for a folder of a cloud that was not found.
-@property (copy) dispatch_block_t addCloud;
+@property (copy) void (^addCloud)(NSString *service);   // nil when it is not known
 /// After a cloud was hidden: where it can be brought back.
 @property (copy) dispatch_block_t cloudHidden;
 /// Every few seconds while the window can be seen.

@@ -21,6 +21,7 @@
     BOOL projects;          // the heading above them
     BOOL clouds;            // the same
     MGCloud *cloud;
+    NSString *lost;         // a cloud whose program is here, but whose folder is not known
 }
 @property (readonly) BOOL isHeading;
 @property (readonly) BOOL hasGauge;      // how full it is: a disk, or an account that tells
@@ -29,7 +30,7 @@
 @property (readonly) NSString *usedText, *freeText;
 @end
 @implementation MGSpot
-- (BOOL)isHeading { return !path && !imports && !unfinished && !project; }
+- (BOOL)isHeading { return !path && !imports && !unfinished && !project && !lost; }
 - (BOOL)hasGauge { return disk || (cloud && size > 0); }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
@@ -229,6 +230,11 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         s->free = c.free;
         [spots addObject:s];
     }
+    for (NSString *service in MGClouds.shared.lost) {
+        MGSpot *s = Spot([NSString stringWithFormat:L(@"%@: Choose a Folder…"), service], @"cloud", nil);
+        s->lost = service;
+        [spots addObject:s];
+    }
     section(L(@"Clouds"), spots);
     if (spots.count) all[all.count - spots.count - 1]->clouds = YES;
 
@@ -408,6 +414,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     NSInteger row = _table.clickedRow;
     if (row >= 0 && _spots[row]->project.run) _spots[row]->project.run();
     else if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
+    else if (row >= 0 && _spots[row]->lost) self.addCloud(_spots[row]->lost);
     else if (row >= 0 && _spots[row]->unfinished) self.finishChosen(_spots[row]->unfinished.unsignedIntegerValue);
     else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
@@ -445,7 +452,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    if (!s->cloud) cell.toolTip = s->project ? s->project.tip : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    if (!s->cloud) cell.toolTip = s->project ? s->project.tip : s->lost ? [NSString stringWithFormat:L(@"%@ is installed, but its folder was not found."), s->lost] : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
     NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || s->project || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
@@ -562,6 +569,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         return item;
     };
     if (_spots[row]->unfinished) return;
+    if (_spots[row]->lost) { add(L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveLost:)); return; }
     if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and videos…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
     if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
@@ -575,7 +583,8 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
 }
-- (void)addCloudFolder:(NSMenuItem *)item { if (self.addCloud) self.addCloud(); }
+- (void)addCloudFolder:(NSMenuItem *)item { if (self.addCloud) self.addCloud(nil); }
+- (void)leaveLost:(NSMenuItem *)item { [MGClouds.shared forgetLost:((MGSpot *)item.representedObject)->lost]; }
 - (void)leaveCloud:(NSMenuItem *)item {
     MGCloud *cloud = ((MGSpot *)item.representedObject)->cloud;
     if (cloud.isAdded) { [MGClouds.shared remove:cloud]; return; }

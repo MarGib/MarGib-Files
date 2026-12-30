@@ -2287,3 +2287,5 @@
 "Delete Log" = "删除日志";
 "No problems have been recorded." = "没有记录任何问题。";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "上次 MarGib Files 意外退出。已知信息在“帮助”菜单的“问题日志”中。";
+"%@: Choose a Folder…" = "%@：选取文件夹…";
+"%@ is installed, but its folder was not found." = "已安装 %@，但未找到其文件夹。";

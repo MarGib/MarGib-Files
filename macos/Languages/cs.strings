@@ -2289,3 +2289,5 @@
 "Delete Log" = "Smazat protokol";
 "No problems have been recorded." = "Nebyly zaznamenány žádné problémy.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files se naposledy neočekávaně ukončil. Co je známo, najdete v nabídce Nápověda, „Protokol problémů“.";
+"%@: Choose a Folder…" = "%@: Vybrat složku…";
+"%@ is installed, but its folder was not found." = "Program %@ je nainstalovaný, ale jeho složka nebyla nalezena.";

@@ -561,7 +561,7 @@ static void Fill(NSView *box, NSView *view) {
     [self startClouds];
     _sidebar = [MGSidebar new];
     _sidebar.versionPressed = ^{ [me checkForUpdates:nil]; };
-    _sidebar.addCloud = ^{ [me addCloud:nil]; };
+    _sidebar.addCloud = ^(NSString *service) { [me addCloud:service]; };
     _sidebar.cloudHidden = ^{ [me toast:L(@"Hidden clouds come back in Settings.")]; };
     _sidebar.opened = ^(NSString *path, BOOL other) {
         MGPanel *panel = other ? me.other : me.active;

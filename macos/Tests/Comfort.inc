@@ -159,6 +159,12 @@ static void TestClouds(void) {
         NSArray *disks = @[mac, @{ @"path": P(@"pCloud Drive"), @"kind": @"pcloudfs", @"size": i ? @1000 : @500, @"free": @12 }];
         for (MGCloud *c in [MGClouds cloudsIn:home added:nil disks:disks]) if (c.isDisk) CHECK([c.title isEqualToString:@"pCloud"] && (i ? c.size == -1 && c.free == -1 : c.size == 500 && c.free == 12));
     }
+    // Their programs are here, but not their folders.
+    NSString *programs = P(@"Programs");
+    CHECK(![MGClouds lostIn:@[] programs:@[programs]].count);
+    MakeFolder(@"Programs/MEGAsync.app"); MakeFolder(@"Programs/pCloud Drive.app");
+    EQUAL(([MGClouds lostIn:@[] programs:@[@"/not/there", programs]]), (@[@"MEGA", @"pCloud"]));
+    EQUAL(([MGClouds lostIn:[MGClouds cloudsIn:home added:nil disks:nil] programs:@[programs]]), (@[@"pCloud"]));
     CHECK([MGClouds freeIn:@"53492861764 bytes of quota remaining in personal account\n"] == 53492861764 && [MGClouds freeIn:@"error"] == -1 && [MGClouds freeIn:nil] == -1);
     CHECK([[MGClouds serviceOf:@"mega-firma"] isEqualToString:@"MEGA"] && [[MGClouds serviceOf:@"pCloudDrive"] isEqualToString:@"pCloud"] && [[MGClouds serviceOf:@"OneDrive - Example"] isEqualToString:@"OneDrive"] && ![MGClouds serviceOf:@"boxes"] && ![MGClouds serviceOf:@"Megabytes"]);
 }

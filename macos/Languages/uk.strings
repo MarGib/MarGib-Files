@@ -2289,3 +2289,5 @@
 "Delete Log" = "Видалити журнал";
 "No problems have been recorded." = "Жодних проблем не записано.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "Минулого разу MarGib Files несподівано закрився. Усе, що відомо, є в меню «Довідка», «Журнал проблем».";
+"%@: Choose a Folder…" = "%@: Вибрати папку…";
+"%@ is installed, but its folder was not found." = "Програму %@ встановлено, але її папку не знайдено.";

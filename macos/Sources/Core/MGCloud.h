@@ -31,6 +31,10 @@
 @property (readonly) NSArray<MGCloud *> *all;
 /// Without the hidden ones.
 @property (readonly) NSArray<MGCloud *> *shown;
+/// MEGA and pCloud let their folder be anywhere: the ones whose program is here, but whose folder is not known.
+@property (readonly) NSArray<NSString *> *lost;
++ (NSArray<NSString *> *)lostIn:(NSArray<MGCloud *> *)clouds programs:(NSArray<NSString *> *)folders;
+- (void)forgetLost:(NSString *)service;
 /// Called after something changed.
 @property (copy) dispatch_block_t changed;
 /// Looks again, in the background. When the last look is younger than `seconds`, only what changed the settings is looked at.

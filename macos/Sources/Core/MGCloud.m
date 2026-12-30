@@ -19,6 +19,7 @@
 
 @implementation MGClouds {
     NSArray<MGCloud *> *_all;
+    NSArray<NSString *> *_lost;
     CFAbsoluteTime _looked, _asked;
     int64_t _iCloud;
     BOOL _looking, _again;
@@ -221,7 +222,23 @@ static MGCloud *Provided(NSString *name, NSString *path) {
     return all;
 }
 
++ (NSArray<NSString *> *)lostIn:(NSArray<MGCloud *> *)clouds programs:(NSArray<NSString *> *)folders {
+    NSSet<NSString *> *found = [NSSet setWithArray:[clouds valueForKey:@"service"]];
+    NSMutableArray<NSString *> *lost = [NSMutableArray array];
+    for (NSArray<NSString *> *s in @[@[@"MEGA", @"MEGAsync.app", @"MEGA.app"], @[@"pCloud", @"pCloud Drive.app", @"pCloud.app"]]) {
+        if ([found containsObject:s[0]]) continue;
+        BOOL here = NO;
+        for (NSString *f in folders) here |= IsFolder([f stringByAppendingPathComponent:s[1]]) || IsFolder([f stringByAppendingPathComponent:s[2]]);
+        if (here) [lost addObject:s[0]];
+    }
+    return lost;
+}
+
 #pragma mark The clouds of this user
+
+static NSArray<NSString *> *Programs(void) { return @[@"/Applications", [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"]]; }
+static NSArray *Added(void) { return [NSUserDefaults.standardUserDefaults arrayForKey:@"clouds"] ?: @[]; }
+static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDefaults stringArrayForKey:@"cloudsHidden"] ?: @[]; }
 
 + (MGClouds *)shared {
     static MGClouds *shared;
@@ -230,9 +247,14 @@ static MGCloud *Provided(NSString *name, NSString *path) {
     return shared;
 }
 - (NSArray<MGCloud *> *)all { return _all; }
-
-static NSArray *Added(void) { return [NSUserDefaults.standardUserDefaults arrayForKey:@"clouds"] ?: @[]; }
-static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDefaults stringArrayForKey:@"cloudsHidden"] ?: @[]; }
+- (NSArray<NSString *> *)lost {
+    NSArray<NSString *> *hidden = Hidden();
+    return [_lost filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *s, NSDictionary *b) { return ![hidden containsObject:s]; }]] ?: @[];
+}
+- (void)forgetLost:(NSString *)service {
+    [NSUserDefaults.standardUserDefaults setObject:[Hidden() arrayByAddingObject:service] forKey:@"cloudsHidden"];
+    if (self.changed) self.changed();
+}
 
 - (BOOL)isHidden:(MGCloud *)cloud { return [Hidden() containsObject:cloud.path]; }
 - (NSArray<MGCloud *> *)shown {
@@ -250,10 +272,11 @@ static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDe
 }
 - (MGCloud *)cloudOf:(NSString *)path { return [self cloudOf:path root:NULL]; }
 
-- (void)take:(NSArray<MGCloud *> *)found {
+- (void)take:(NSArray<MGCloud *> *)found lost:(NSArray<NSString *> *)lost {
     for (MGCloud *c in found) if ([c.service isEqualToString:@"iCloud Drive"]) c.free = _iCloud;
-    if ([found isEqualToArray:_all]) return;
+    if ([found isEqualToArray:_all] && [lost isEqualToArray:_lost ?: @[]]) return;
     _all = found;
+    _lost = lost;
     if (self.changed) self.changed();
 }
 
@@ -268,15 +291,16 @@ static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDe
         NSArray *all = [MGClouds cloudsIn:home added:added disks:MGClouds.disks];
         found = all;
         dispatch_semaphore_signal(ready);
-        dispatch_async(dispatch_get_main_queue(), ^{ [self looked:all]; });
+        NSArray *lost = [MGClouds lostIn:all programs:Programs()];
+        dispatch_async(dispatch_get_main_queue(), ^{ [self looked:all lost:lost]; });
     });
     if (!dispatch_semaphore_wait(ready, dispatch_time(DISPATCH_TIME_NOW, 40 * NSEC_PER_MSEC))) _all = found;   // a disk that sleeps does not hold up the window
 }
 
-- (void)looked:(NSArray<MGCloud *> *)found {
+- (void)looked:(NSArray<MGCloud *> *)found lost:(NSArray<NSString *> *)lost {
     _looking = NO;
     _looked = CFAbsoluteTimeGetCurrent();
-    [self take:found];
+    [self take:found lost:lost];
     if (_again) { _again = NO; [self lookAfter:0]; }
     else [self askQuota];
 }
@@ -288,8 +312,8 @@ static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDe
     NSArray *added = Added();
     NSString *home = NSHomeDirectory();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        NSArray *all = [MGClouds cloudsIn:home added:added disks:MGClouds.disks];
-        dispatch_async(dispatch_get_main_queue(), ^{ [self looked:all]; });
+        NSArray *all = [MGClouds cloudsIn:home added:added disks:MGClouds.disks], *lost = [MGClouds lostIn:all programs:Programs()];
+        dispatch_async(dispatch_get_main_queue(), ^{ [self looked:all lost:lost]; });
     });
 }
 

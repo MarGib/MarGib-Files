@@ -156,6 +156,21 @@ static void TestCloudPlaces(void) {
     CHECK([fm fileExistsAtPath:own]);
     CHECK([SpotMenu(@"Clouds") indexOfItemWithTitle:@"Add a Cloud Folder…"] >= 0);
 
+    // The program of MEGA without its folder: a row that asks for it, until it is known or hidden.
+    [fm createDirectoryAtPath:at(@"Applications/MEGAsync.app") withIntermediateDirectories:YES attributes:nil error:nil];
+    [MGClouds.shared lookAfter:0];
+    NSString *asks = @"MEGA: Choose a Folder…";
+    UNTIL([Spots(@"title") containsObject:asks]);
+    CheckFits(cell([Spots(@"title") indexOfObject:asks]), @"a cloud without its folder");
+    Shot(@"clouds-lost");
+    [app addCloud:own service:@"MEGA"];
+    UNTIL([Spots(@"title") containsObject:@"MEGA"] && ![Spots(@"title") containsObject:asks]);
+    Choose(SpotMenu(@"MEGA"), @"Remove from the Sidebar");
+    UNTIL([Spots(@"title") containsObject:asks]);
+    Choose(SpotMenu(asks), @"Hide in the Sidebar");
+    CHECK(![Spots(@"title") containsObject:asks] && ![Spots(@"title") containsObject:@"MEGA"]);
+    [fm removeItemAtPath:at(@"Applications") error:nil];
+
     method_setImplementation(disks, real);
     [app.left go:before];
     UNTIL([app.left.path isEqualToString:before]);
