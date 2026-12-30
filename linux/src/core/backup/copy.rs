@@ -6,6 +6,7 @@ use super::versions::stamp;
 use crate::crypt::{self, Key};
 use crate::disks;
 use crate::files::{is_other_disk, rename_new, set_rights};
+use crate::log::{self, Area};
 use crate::names::{decimal, exists, size_text};
 use crate::text::{t, tf};
 use crate::transfer::{self, Work};
@@ -45,6 +46,15 @@ pub enum Fault {
 }
 
 impl Fault {
+    fn log(&self, path: &Path, target: &Target) {
+        if let Fault::File(e) = self {
+            return log::problem(Area::Cloud, Some(path), Some(&target.path), e);
+        }
+        let name = format!("{self:?}");
+        let fields = [("path", &*path.to_string_lossy()), ("to", &target.path.to_string_lossy()), ("msg", &self.text(target))];
+        log::error(Area::Cloud, name.split('(').next().unwrap_or_default(), &fields);
+    }
+
     pub fn text(&self, target: &Target) -> String {
         match self {
             Fault::Busy => t("It was being changed while it was copied.").into(),
@@ -437,6 +447,7 @@ impl Run {
     }
 
     pub fn run(&self, memory: &Path, key: Option<&Key>, records: &mut [Record]) -> Report {
+        let _doing = log::doing(Area::Cloud);
         let hold = || self.rest();
         let copier = Copier { backup: &self.backup, memory, key, stamp: stamp(crate::names::now()), cancel: &self.cancel, leaves_room: self.leaves_room, hold: &hold };
         let mut report = Report { copied: vec![Vec::new(); self.backup.targets.len()], ..Default::default() };
@@ -481,6 +492,7 @@ impl Run {
                 Err(fault) => report.faults.push((n, task.shown.clone(), fault)),
             }
         }
+        report.faults.iter().for_each(|(n, path, why)| why.log(path, &self.backup.targets[*n]));
         records.iter().for_each(Record::keep);
         let _ = std::fs::remove_dir(parts_folder(memory));
         let mut shown = self.shown();

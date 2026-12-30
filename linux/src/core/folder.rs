@@ -1,5 +1,6 @@
 //! Folders: fast reading, the rows of a panel and their order.
 
+use crate::log::{self, Area};
 use crate::names::{folder_above, readable, sort_key};
 use crate::place::{self, Likeness, Place};
 use crate::sizes;
@@ -484,6 +485,7 @@ impl Folder {
             folder.add_parent();
         }
         if let Err(e) = folder.fill(hidden, cancel) {
+            unread(path, &e);
             folder.error = Some(e.to_string());
         }
         folder
@@ -545,6 +547,7 @@ impl Folder {
                 Ok(dir) => dir,
                 Err(e) => {
                     if at.as_os_str().is_empty() {
+                        unread(path, &e);
                         list.error = Some(e.to_string());
                     }
                     continue;
@@ -677,7 +680,20 @@ pub fn mode_text(mode: u32) -> String {
 /// Shared between the panel and the threads that count sizes.
 pub type SharedFolder = Arc<Folder>;
 
-/// For errors that belong to a file: its path and the reason.
+/// That a folder is not there any more, the panel says itself.
+fn unread(path: &Path, why: &Error) {
+    if !matches!(why, Error::Io(e) if e.kind() == std::io::ErrorKind::NotFound) {
+        log::problem(Area::Other, Some(path), None, why);
+    }
+}
+
+/// For errors that belong to a file: its path and the reason. They go into the problem log too.
 pub fn with_path(path: &Path, error: Error) -> String {
+    with_paths(path, None, error)
+}
+
+/// With the place where the file should have come to.
+pub fn with_paths(path: &Path, to: Option<&Path>, error: Error) -> String {
+    log::file(path, to, &error);
     format!("{}\n{error}", readable(path))
 }

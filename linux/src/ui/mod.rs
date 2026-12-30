@@ -60,6 +60,7 @@ mod pictures;
 mod playback;
 mod player;
 mod preview;
+mod problemlog;
 mod projects;
 mod queue;
 mod search;
@@ -86,6 +87,7 @@ mod websetup;
 mod website;
 mod webwindow;
 
+use glib_unix::unix_signal_add_local_once;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use icons::Icon;
@@ -96,6 +98,7 @@ use margib_core::text::{self, plain, t};
 use margib_core::{places, transfer};
 use options::Options;
 use panel::Panel;
+use rustix::process::{Signal, getpid, kill_process};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -204,6 +207,7 @@ impl App {
         margib_core::share::tidy();
         APP.with(|a| a.get().into_iter().for_each(|app| app.leave_backups()));
         margib_core::store::finish();
+        margib_core::log::finish();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
 
@@ -213,6 +217,7 @@ impl App {
         let options = Options::load(&settings);
         text::set_language(&options.language);
         commands::set_like_commander(options.commander_keys);
+        problemlog::set_on(options.problem_log);
         archives::start();
         style::apply(&options.theme);
         style::set_code_size(options.code.size);
@@ -280,6 +285,16 @@ impl App {
         app.start_websites();
         app.start_backups();
         app.offer_unsent();
+        // Logging out is an ordinary end, and the process ends as it would without this
+        for signal in [Signal::HUP, Signal::TERM] {
+            unix_signal_add_local_once(signal.as_raw(), move || {
+                margib_core::log::finish();
+                // By then the signal does again what it does by default
+                glib::idle_add_local_once(move || {
+                    let _ = kill_process(getpid(), signal);
+                });
+            });
+        }
         app
     }
 
@@ -350,6 +365,8 @@ impl App {
         let body = fit::Fit::new(true);
         body.set_vexpand(true);
         body.append(&self.sidebar.root);
+        let app = Rc::downgrade(self);
+        self.sidebar.version.connect_clicked(move |_| app.upgrade().iter().for_each(|app| app.check_for_updates()));
         body.append(&middle);
         body.append(&self.preview.root);
         self.let_sides_be_resized(&body, &middle);
@@ -574,6 +591,9 @@ impl App {
         let places = |o: &Options| (o.update_from_server, o.update_from_github, o.update_from_own, o.update_own.clone());
         if places(&now) != places(&before) {
             self.change_update_places();
+        }
+        if now.problem_log != before.problem_log {
+            problemlog::set_on(now.problem_log);
         }
         if now.preview != before.preview || now.language != before.language || now.commander_keys != before.commander_keys {
             self.show_preview();

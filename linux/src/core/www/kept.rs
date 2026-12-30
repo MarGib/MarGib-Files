@@ -1,6 +1,7 @@
 //! Earlier versions of files from the server. They stay on this computer: on the server anybody could read them.
 
 use super::record::Record;
+use crate::log::{self, Area};
 use crate::names::now;
 use crate::{Cancel, Result, checksums};
 use openssl::sha::sha256;
@@ -115,7 +116,7 @@ impl Kept {
         let line = [head.as_bytes(), event.path.as_os_str().as_bytes(), b"\n"].concat();
         let file = File::options().append(true).create(true).mode(0o600).open(self.folder.join("history"));
         if let Err(e) = file.and_then(|mut f| f.write_all(&line)) {
-            eprintln!("{e}");
+            log::problem(Area::Sync, Some(&self.folder), None, &e.into());
         }
     }
 

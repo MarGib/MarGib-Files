@@ -22,6 +22,8 @@ pub struct Options {
     pub commander_keys: bool,
     pub auto_sizes: bool,
     pub check_updates: bool,
+    /// Whether problems are written down on this computer
+    pub problem_log: bool,
     /// Where to look for new versions
     pub update_from_server: bool,
     pub update_from_github: bool,
@@ -95,6 +97,7 @@ impl Options {
             commander_keys: s.flag("commanderKeys", false),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
+            problem_log: s.flag("problemLog", true),
             update_from_server: s.flag("updateFromServer", true),
             update_from_github: s.flag("updateFromGitHub", false),
             update_from_own: s.flag("updateFromOwnServer", false),
@@ -139,7 +142,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 35] {
+    fn values(&self) -> [(&'static str, String); 36] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -154,6 +157,7 @@ impl Options {
             ("commanderKeys", flag(self.commander_keys)),
             ("autoSizes", flag(self.auto_sizes)),
             ("checkUpdates", flag(self.check_updates)),
+            ("problemLog", flag(self.problem_log)),
             ("updateFromServer", flag(self.update_from_server)),
             ("updateFromGitHub", flag(self.update_from_github)),
             ("updateFromOwnServer", flag(self.update_from_own)),

@@ -392,6 +392,7 @@
 "Delete Files?" = "Smazat soubory?";
 "Delete from the phone: {0}" = "Smazat z telefonu: {0}";
 "Delete Line" = "Smazat řádek";
+"Delete Log" = "Smazat protokol";
 "Delete on the Server" = "Smazat na serveru";
 "Delete on the server: {0}" = "Smazat na serveru: {0}";
 "Delete on the Server?" = "Smazat na serveru?";
@@ -673,6 +674,7 @@
 "Hide Function Keys" = "Skrýt funkční klávesy";
 "Hide Hidden Files" = "Nezobrazovat skryté soubory";
 "Hide in the Sidebar" = "Skrýt v bočním panelu";
+"Hide names" = "Skrýt názvy";
 "Hide Preview" = "Skrýt náhled";
 "Hide Sidebar" = "Skrýt boční panel";
 "Hide the queue" = "Skrýt frontu";
@@ -735,6 +737,7 @@
 "It is not known what will disappear." = "Není známo, co zmizí.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Je potřeba název a adresa začínající https:// nebo program v tomto počítači.";
 "It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Zůstává v tomto počítači. Obsahuje názvy souborů a chybové zprávy, nikdy hesla ani obsah souborů.";
 "It was being changed while it was copied." = "Během kopírování se měnil.";
 "It was not among the confirmed files." = "Nebyl mezi potvrzenými soubory.";
 "it will go as one ZIP" = "odejde jako jeden ZIP";
@@ -826,6 +829,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Schránky obvykle přijmou do 25 MB a příloha cestou naroste o třetinu.";
 "Make a second copy…" = "Udělat druhou kopii…";
 "Make Smaller" = "Zmenšit";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files se naposledy neočekávaně ukončil. Co je známo, najdete v nabídce Nápověda, „Protokol problémů“.";
 "MarGib Files Help" = "Nápověda MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files má teď verzi {0}.";
 "MarGib Files Settings" = "Nastavení MarGib Files";
@@ -961,6 +965,7 @@
 "no password" = "bez hesla";
 "No phone is connected" = "Žádný telefon není připojen";
 "No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
+"No problems have been recorded." = "Nebyly zaznamenány žádné problémy.";
 "No program is set for this kind of file." = "Pro tento druh souboru není nastaven žádný program.";
 "No saved sites yet" = "Zatím žádné uložené servery";
 "No server is connected." = "Žádný server není připojen.";
@@ -1157,6 +1162,7 @@
 "Previous track (B)" = "Předchozí skladba (B)";
 "Previous video (B)" = "Předchozí video (B)";
 "Probably files with a conflict: {0}" = "Pravděpodobně souborů s konfliktem: {0}";
+"Problem Log" = "Protokol problémů";
 "program" = "program";
 "Program: {0}" = "Program: {0}";
 "Programs are not started from inside an archive. Copy it out first (F5)." = "Programy se nespouštějí zevnitř archivu. Nejdřív jej zkopírujte ven (F5).";
@@ -1204,6 +1210,7 @@
 "Recent Folders" = "Poslední složky";
 "Recent folders" = "Poslední složky";
 "Recent patterns" = "Poslední vzory";
+"Record problems" = "Zaznamenávat problémy";
 "record the chosen changes|git" = "zapsat vybrané změny";
 "Recorded" = "Nahráno";
 "recorded {0}" = "nahráno {0}";

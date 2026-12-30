@@ -427,6 +427,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen„Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
+**Etwas funktioniert nicht, oder das Programm hat sich von selbst beendet.** {problemLog} zeigt, was schiefgegangen ist. [Save As…] macht daraus eine Datei, und [Hide names] entfernt die Namen. Wenn das Programm nicht startet, ist es die Datei `~/.local/state/margib-files/log.txt`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur an den Orten, die du in den Einstellungen gewählt hast, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst, und mit denen deiner Git-Repositorys.
 
 # about Autor und Lizenz

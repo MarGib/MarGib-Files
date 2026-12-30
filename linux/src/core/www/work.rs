@@ -6,6 +6,7 @@ use super::send::{Allowed, Sender, turn};
 use super::server::{Problem, Remote, Result};
 use super::site::{Books, Website};
 use crate::Cancel;
+use crate::log::{self, Area};
 use crate::names::{decimal, now, size_text};
 use crate::text::{t, tf};
 use crate::transfer::{self, Work};
@@ -191,6 +192,7 @@ impl Job {
 
     /// Works until everything is done or refused. One bad file does not stop the others.
     pub fn run(&self) -> Problems {
+        let _doing = log::doing(Area::Sync);
         let problems = Mutex::new(Vec::new());
         // Pages come after what they show
         for part in 0..3 {
@@ -200,6 +202,7 @@ impl Job {
             }
         }
         let problems = problems.into_inner().unwrap_or_else(|e| e.into_inner());
+        problems.iter().for_each(|(path, why)| why.log(Area::Sync, &self.site.here.join(path)));
         self.books.record().keep();
         let mut shown = lock(&self.shown);
         let is_cancelled = self.cancel.is_set();

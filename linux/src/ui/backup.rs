@@ -17,6 +17,7 @@ use margib_core::backup::plan::{Backup, When, fits_password};
 use margib_core::backup::sending::{self, Sending};
 use margib_core::backup::time::{Diary, is_battery_low, is_due};
 use margib_core::crypt::Key;
+use margib_core::log::{self, Area};
 use margib_core::names::{grouped, now, readable};
 use margib_core::text::{t, tf};
 use margib_core::transfer::Work;
@@ -257,6 +258,7 @@ impl App {
             }
             Err(e) => {
                 if !matches!(e, Error::Cancelled) {
+                    log::problem(Area::Cloud, None, None, &e);
                     safe.problem.replace(Some(e.to_string()));
                 }
                 self.show_backup(safe);

@@ -5,6 +5,7 @@ use super::style::{background, blocking, spawn};
 use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::log::{self, Area};
 use margib_core::signature;
 use margib_core::store::{read_lines, write_lines};
 use margib_core::text::{t, tf};
@@ -83,6 +84,15 @@ fn unreachable() -> String {
 
 fn untrusted() -> String {
     t("The downloaded file is damaged or does not come from the author. Nothing was changed.").to_string()
+}
+
+/// For the problem log, which does not need to know the address of the user's own server.
+fn word_of(place: &Source) -> &'static str {
+    match place {
+        Source::Own(_) => "own",
+        Source::Server => "author",
+        Source::GitHub => "github",
+    }
 }
 
 /// What a place has said.
@@ -379,6 +389,9 @@ impl App {
             let (app, place) = (self.clone(), place.clone());
             glib::spawn_future_local(async move {
                 let said = newest_in(&place).await.map_or(Said::Nothing, Said::Newest);
+                if said == Said::Nothing {
+                    log::error(Area::Update, "no-list", &[("at", word_of(&place))]);
+                }
                 app.updates.said.borrow_mut()[n].1 = said;
                 app.show_what_places_say();
             })
@@ -478,6 +491,7 @@ impl App {
                 Err(why) => {
                     write_lines(WANTED, []);
                     app.offer_update();
+                    log::error(Area::Update, "app", &[("version", &found.version), ("msg", &why)]);
                     dialogs::info(&app.window, t("MarGib Files was not updated."), &why);
                 }
             }
@@ -545,8 +559,9 @@ impl App {
             self.set_update_state(State::Loading);
             result = self.download_update(&found.version, place, attempt, &files).await;
             go_on()?;
-            if result.is_ok() {
-                break;
+            match &result {
+                Ok(()) => break,
+                Err(why) => log::error(Area::Update, "download", &[("version", &found.version), ("at", word_of(place)), ("msg", why)]),
             }
         }
         result?;
@@ -651,6 +666,7 @@ impl App {
         use std::os::unix::process::CommandExt;
         if self.updates.restarts.get() {
             let error = std::process::Command::new(PROGRAM).exec();
+            // The window is gone already, and so is the log
             eprintln!("{PROGRAM}: {error}");
         }
     }

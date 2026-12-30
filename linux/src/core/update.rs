@@ -14,6 +14,12 @@ pub const VERSION: &str = match option_env!("MARGIB_VERSION") {
     Some(version) => version,
     None => env!("CARGO_PKG_VERSION"),
 };
+
+/// "MarGib Files 3.2.1"
+pub fn name() -> String {
+    format!("MarGib Files {VERSION}")
+}
+
 pub const FILE: &str = "MarGibFiles-Ubuntu-amd64.deb";
 /// The author's own server. This is the only place in the program with its address.
 const SERVER: &str = "https://files.margib.smallhost.pl";

@@ -85,7 +85,9 @@ entry.field.filter { margin: 0 2px 0 4px; }
 .key.off { opacity: .45; }
 
 /* Sidebar */
-.sidebar { padding: 8px 6px; }
+.sidebar { padding: 8px 6px 3px; }
+.version { background: none; border: none; box-shadow: none; padding: 1px 10px; min-height: 0; color: @dim; font-size: 11px; font-weight: normal; }
+.version:hover { color: @accent; }
 .heading { font-size: 11px; font-weight: 600; color: @dim; margin: 10px 4px 3px 10px; }
 .heading:first-child { margin-top: 2px; }
 .place { padding: 5px 10px; border-radius: 7px; }

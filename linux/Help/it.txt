@@ -427,6 +427,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Aggiungi i codec con il comando mostrato dal lettore, oppure usa il suo pulsante che apre il film in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
+**Qualcosa non funziona, o l’app si è chiusa da sola.** {problemLog} mostra che cosa è andato storto. [Save As…] ne fa un file, e [Hide names] toglie i nomi. Se l’app non si apre, il file è `~/.local/state/margib-files/log.txt`.
 **L’app invia dati?** No. Non ha account né tracciamento. Controlla solo, nei luoghi scelti nelle impostazioni, se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu e a quelli dei tuoi repository Git.
 
 # about Autore e licenza

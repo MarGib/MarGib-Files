@@ -334,6 +334,7 @@ static COMMANDS: &[Command] = &[
     command("aboutAuthor", |_| "Author and License", "", super::dialogs::about),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
+    command("problemLog", |_| "Problem Log", "", super::problemlog::show),
     command("github", |_| "MarGib Files — GitHub", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files")),
     command("linkedin", |_| "LinkedIn: Mariusz Gibki", "", |a| a.open_link("https://www.linkedin.com/in/mariuszgibki")),
     command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files/blob/main/LICENSE")),
@@ -561,7 +562,11 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             add(if app.web_here().is_some() { &["openWebsite", "terminalThere", "-"] } else { &["saveWebsite", "-"] });
             add(&["gitClone", "-", "disconnect"]);
         }
-        _ => add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
+        _ => {
+            add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor", "blog", "github", "linkedin", "license", "-"]);
+            let app = app.clone();
+            list.push(Entry::Choice(menu::Choice::new(margib_core::update::name(), || false, move || app.check_for_updates())));
+        }
     }
     list
 }

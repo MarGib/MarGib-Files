@@ -8,6 +8,7 @@ use super::{App, label};
 use gtk::prelude::*;
 use margib_core::archives::{self, Format, Options, Strength, common_folder};
 use margib_core::history::{self, Step};
+use margib_core::log::{Area, Noted};
 use margib_core::names::{display_name, free_path, name_problem, size_text};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, sizes};
@@ -233,7 +234,7 @@ impl App {
             let place = folder.join(name);
             let target = background(move || free_path(place)).await;
             let place = target.clone();
-            let Some(skipped) = app.work(title, t("Packing…"), move |cancel| archives::pack(&paths, &place, &options, cancel)).await else { return };
+            let Some(skipped) = app.work(title, t("Packing…"), move |cancel| archives::pack(&paths, &place, &options, cancel).noted(Area::Archive, &place)).await else { return };
             history::record(format!("{title}: {}", display_name(&target)), vec![Step::Made { to: target.clone(), bin: None }]);
             let name = target.file_name().map(|n| n.to_os_string());
             let is_here = target.parent() == Some(&app.panel(side).path());

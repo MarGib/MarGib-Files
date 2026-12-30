@@ -81,6 +81,9 @@ impl Repository {
 
     pub(super) fn send_to(&self, arguments: &[&str], cancel: &Cancel, progress: &mut dyn FnMut(Progress)) -> Result<Sent> {
         let answer = self.act(arguments).cancel(cancel).on_progress(progress).answer()?;
+        if answer.code != 0 {
+            answer.log("push");
+        }
         match parse(&String::from_utf8_lossy(&answer.out)) {
             Some(Err(Problem::Git(why, summary))) => Err(Problem::Git(why, cleaned(format!("{summary}\n{}", answer.err).trim()))),
             Some(sent) if answer.code == 0 => sent,

@@ -10,7 +10,8 @@ use super::super::table::{Column, Table};
 use super::pages::{Contents, MOST_COLUMNS, ending, paper, pdf_view};
 use super::*;
 use margib_core::documents::{self, Rtf};
-use margib_core::names::grouped;
+use margib_core::log::{self, Area};
+use margib_core::names::{grouped, readable};
 use margib_core::textfile;
 use std::sync::{Arc, Mutex};
 
@@ -322,9 +323,17 @@ impl Viewer {
                 // The editor has a button for that of its own
                 self.bar.edit.set_visible(false);
             }
-            Err(e) if !matches!(e, margib_core::Error::Text(_)) => self.show_nothing(shown, &e.to_string()),
+            Err(e) if !matches!(e, margib_core::Error::Text(_)) => {
+                log::problem(Area::Preview, Some(&path), None, &e);
+                self.show_nothing(shown, &e.to_string());
+            }
             _ if edit => self.show_nothing(shown, t("This is not a text file.")),
-            _ => self.show_nothing(shown, t("There is no preview for this kind of file.")),
+            _ => {
+                if kind == Kind::Pdf {
+                    log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", "pdf")]);
+                }
+                self.show_nothing(shown, t("There is no preview for this kind of file."));
+            }
         }
     }
 
@@ -403,6 +412,7 @@ impl Viewer {
         let path = shown.path();
         let missing = addons::missing_for(&path, Kind::Img);
         if missing.is_empty() {
+            log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", &ending(&path))]);
             return self.show_nothing(shown, t("There is no preview for this kind of file."));
         }
         self.clear_deck();

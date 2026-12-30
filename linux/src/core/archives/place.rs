@@ -8,6 +8,7 @@ use crate::disks::Space;
 use crate::files::{self, Mark};
 use crate::folder::{Folder, Info};
 use crate::history::Step;
+use crate::log::{self, Area, Noted};
 use crate::names::display_name;
 use crate::place::{self, Likeness, Place, Wish};
 use crate::text::{t, tf};
@@ -428,7 +429,7 @@ impl ArchivePlace {
             return Ok(known.clone());
         }
         *open = None;
-        let mut archive = Archive::open(&file, &PASSWORDS, &ask_password, cancel)?;
+        let mut archive = Archive::open(&file, &PASSWORDS, &ask_password, cancel).noted(Area::Archive, &self.path)?;
         let language = *self.language.lock().unwrap();
         if let Some(language) = language {
             archive.read_names_as(language);
@@ -444,6 +445,7 @@ impl ArchivePlace {
 
     /// Changes files in the archive. All of it is done or nothing.
     pub fn change(&self, changes: &Changes, ask: Option<&Ask>, cancel: &Cancel) -> Result<Changed> {
+        let _doing = log::doing(Area::Archive);
         let _one = self.change.lock().unwrap_or_else(PoisonError::into_inner);
         let real = self.path.canonicalize()?;
         let old = File::open(&real)?;

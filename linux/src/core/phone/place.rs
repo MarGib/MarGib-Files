@@ -6,6 +6,7 @@ use super::there::stamp_of;
 use super::{Away, Entry, Item, Tried, Trouble, scan};
 use crate::disks::Space;
 use crate::folder::{Folder, Info};
+use crate::log::{self, Area};
 use crate::place::{Place, Wish};
 use crate::text::{t, tf};
 use crate::theme::Kind;
@@ -259,7 +260,12 @@ impl Place for PhonePlace {
         };
         if let Err(trouble) = result {
             folder.asks_again = matches!(trouble, Trouble::Away(Away::Locked | Away::Busy));
-            folder.error = Some(self.why(trouble));
+            let is_known = matches!(trouble, Trouble::Cancelled | Trouble::Away(Away::Missing | Away::Locked | Away::Busy));
+            let why = self.why(trouble);
+            if !is_known {
+                log::error(Area::Phone, "app", &[("path", &crate::names::readable(path)), ("msg", &why)]);
+            }
+            folder.error = Some(why);
         }
         folder
     }

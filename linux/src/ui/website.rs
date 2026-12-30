@@ -9,6 +9,7 @@ use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::folder::{Item, Way};
+use margib_core::log::Area;
 use margib_core::names::{date_text, grouped, now};
 use margib_core::sites::{self, Site};
 use margib_core::text::{t, tf};
@@ -534,7 +535,10 @@ impl App {
                 self.set_survey(web, survey);
             }
             Err(Problem::Cancelled) => {}
-            Err(e) => drop(web.problem.replace(Some(e.to_string()))),
+            Err(e) => {
+                e.log(Area::Sync, &web.site.borrow().here);
+                web.problem.replace(Some(e.to_string()));
+            }
         }
         self.show_web_everywhere(web);
         is_done
@@ -562,6 +566,7 @@ impl App {
         if let Ok((survey, done)) = result {
             self.set_survey(web, survey);
             if let Err(e) = done.or_else(|e| if matches!(e, Problem::Cancelled) { Ok(()) } else { Err(e) }) {
+                e.log(Area::Sync, &web.site.borrow().here);
                 dialogs::info(&self.window_of_server(&web.site.borrow().server), t("Check Contents"), &e.to_string());
             }
         }

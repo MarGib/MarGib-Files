@@ -18,6 +18,8 @@ pub enum Event {
     /// It cannot be played: a missing codec, if that is known, and what the system says about it.
     Failed {
         codec: String,
+        /// Of the error, the same in every language
+        code: String,
         reason: String,
     },
     /// A film without sound, because the named codec is missing.
@@ -209,7 +211,9 @@ impl Playback {
                 if self.can_do_without_card() {
                     return None;
                 }
-                Some(self.fail(error.error().message().to_string()))
+                let error = error.error();
+                let code = format!("{}-{}", error.domain().as_str().trim_end_matches("-error-quark"), error.code());
+                Some(self.fail(code, error.message().to_string()))
             }
             MessageView::Element(element) => {
                 let missing = element.structure().filter(|s| s.name() == "missing-plugin")?;
@@ -246,7 +250,7 @@ impl Playback {
                 let codec = |sound: bool| missing.iter().find(|m| m.0 == sound).map(|m| m.1.clone());
                 if !self.is_audio && self.bin.property::<i32>("n-video") == 0 && codec(false).is_some() {
                     drop(missing);
-                    return Some(self.fail(String::new()));
+                    return Some(self.fail(String::new(), String::new()));
                 }
                 let silent = codec(true).filter(|_| self.bin.property::<i32>("n-audio") == 0);
                 Some(silent.map_or(Event::Ready, Event::Silent))
@@ -289,12 +293,12 @@ impl Playback {
         format!("{FILM}{more}")
     }
 
-    fn fail(&self, reason: String) -> Event {
+    fn fail(&self, code: String, reason: String) -> Event {
         self.is_over.set(true);
         self.set_state(gst::State::Null);
         let missing = self.missing.borrow();
         let codec = missing.iter().find(|m| m.0 == self.is_audio).or(missing.first()).map(|m| m.1.clone()).unwrap_or_default();
-        Event::Failed { codec, reason }
+        Event::Failed { codec, code, reason }
     }
 
     pub fn about(&self) -> About {

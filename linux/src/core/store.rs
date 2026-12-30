@@ -1,5 +1,6 @@
 //! What the program remembers: settings, bookmarks, color tags and own commands.
 
+use crate::log::{self, Area};
 use crate::names::exists;
 use gtk::glib;
 use std::collections::{BTreeMap, HashMap};
@@ -86,7 +87,7 @@ fn write(path: &Path, text: &str) {
         std::fs::rename(&fresh, path)
     };
     if let Err(e) = write() {
-        eprintln!("{}: {e}", path.display());
+        log::problem(Area::App, Some(path), None, &e.into());
     }
 }
 

@@ -3,6 +3,7 @@
 use super::ask::Ask;
 use super::ask::Question;
 use super::{ftp::Ftp, sftp::Sftp, shell::Shell};
+use crate::log::{self, Area};
 use crate::sites::Site;
 use crate::text::{t, tf};
 use crate::{Cancel, Error};
@@ -47,6 +48,18 @@ impl Problem {
     /// Whether the same thing may work in a moment.
     pub fn is_passing(&self) -> bool {
         matches!(self, Problem::Lost(_))
+    }
+
+    /// Into the problem log. A mistyped password and the wish to stop are no problems.
+    pub fn log(&self, area: Area, path: &Path) {
+        let words = match self {
+            Problem::Cancelled | Problem::Login | Problem::NeedsUser => return,
+            Problem::Here(e) => return log::problem(area, Some(path), None, e),
+            Problem::Lost(words) if !words.is_empty() => words.clone(),
+            _ => self.to_string(),
+        };
+        let name = format!("{self:?}");
+        log::error(area, name.split('(').next().unwrap_or_default(), &[("path", &path.to_string_lossy()), ("msg", &words)]);
     }
 }
 

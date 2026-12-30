@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::connection::{self, Contact, server_with};
 use margib_core::disks;
+use margib_core::log::{self, Area};
 use margib_core::names::add_place;
 use margib_core::sites::{self, PROTOCOLS, Site, clean_host, share_address, usual_port};
 use margib_core::text::{t, tf};
@@ -90,6 +91,7 @@ impl App {
             // The system keeps SMB and FTP servers attached, whether they answer or not
             failures += 1;
             if failures == 30 {
+                log::error(Area::Server, "silent", &[("server", &sites::address_of(&server).unwrap_or_default())]);
                 return Err(Refusal { why: silence().into(), is_final: false });
             }
             glib::timeout_future(Duration::from_millis(100)).await;
@@ -270,6 +272,7 @@ impl App {
         if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
             return Err(Failure::GaveUp);
         }
+        log::error(Area::Server, &format!("gio:{}", why.code()), &[("server", address), ("msg", why.message())]);
         // Ubuntu has these packages from the beginning, but they can be removed
         let is_unknown = !gio::Vfs::default().supported_uri_schemes().iter().any(|s| address.starts_with(&format!("{s}:")));
         if is_unknown || why.matches(gio::IOErrorEnum::NotMounted) {

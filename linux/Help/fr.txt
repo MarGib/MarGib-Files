@@ -427,6 +427,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Ajoutez les codecs avec la commande que montre le lecteur, ou utilisez son bouton qui ouvre le film dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
+**Quelque chose ne marche pas, ou l’application s’est fermée toute seule.** {problemLog} montre ce qui n’a pas fonctionné. [Save As…] en fait un fichier, et [Hide names] retire les noms. Si l’application ne s’ouvre pas, le fichier est `~/.local/state/margib-files/log.txt`.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle vérifie seulement, aux emplacements choisis dans les réglages, s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez et à ceux de vos dépôts Git.
 
 # about Auteur et licence

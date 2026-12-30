@@ -427,6 +427,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam.
 **Um vídeo não é reproduzido.** Adicione os codecs com o comando que o reprodutor mostra ou use o botão dele que abre o vídeo em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
+**Algo não funciona, ou o aplicativo fechou sozinho.** {problemLog} mostra o que deu errado. [Save As…] faz disso um arquivo, e [Hide names] tira os nomes. Se o aplicativo não abrir, o arquivo é `~/.local/state/margib-files/log.txt`.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só verifica, nos locais escolhidos nos ajustes, se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar e aos dos seus repositórios Git.
 
 # about Autor e licença

@@ -19,6 +19,7 @@ use margib_core::git::past::{self, Seen};
 use margib_core::git::{self, Repository, blame};
 use margib_core::history;
 use margib_core::lines::{self, Tool};
+use margib_core::log::{Area, Noted};
 use margib_core::names::{display_name, grouped, size_text};
 use margib_core::place::{Place, Wish};
 use margib_core::sites;
@@ -523,7 +524,7 @@ impl Editor {
             && let Some(archive) = archives::of(origin)
         {
             let (to, own) = (origin.clone(), text.clone());
-            let write = move |cancel: &Cancel| archive.save(&to, &textfile::bytes(&own, encoding, line_end)?, cancel);
+            let write = move |cancel: &Cancel| archive.save(&to, &textfile::bytes(&own, encoding, line_end)?, cancel).noted(Area::Archive, &to);
             let done = self.app.work(&title, t("Writing the archive…"), write).await;
             let Some(done) = done else {
                 self.view.set_editable(self.editing.get());
@@ -534,7 +535,7 @@ impl Editor {
             mark.replace(now);
             self.app.forget_contents(&self.path);
         }
-        let saved = background(move || textfile::save(&path, &text, encoding, line_end)).await;
+        let saved = background(move || textfile::save(&path, &text, encoding, line_end).noted(Area::Other, &path)).await;
         self.view.set_editable(self.editing.get());
         match saved {
             Ok(modified) => {

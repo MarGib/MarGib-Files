@@ -5,6 +5,7 @@ use super::reader::{Failure, Frame, Guard, Reader, program_is_missing, send, sta
 use crate::disks::is_near;
 use crate::files::{part_path, write_whole};
 use crate::folder::{open_dir, with_path};
+use crate::log::{self, Area};
 use crate::names::sort_key;
 use crate::text::t;
 use crate::{Cancel, Error, Result, links, place};
@@ -231,6 +232,7 @@ pub(super) fn make(items: &mut Vec<Item>, skipped: &mut Vec<String>, file: &mut 
 
 /// Packs files and folders, and reads the new archive back. Gives back what had to be left out, with the reason.
 pub fn pack(paths: &[PathBuf], target: &Path, options: &Options, cancel: &Cancel) -> Result<Vec<String>> {
+    let _doing = log::doing(Area::Archive);
     let List { mut items, mut skipped, .. } = list(paths, cancel)?;
     if options.format == Format::Seven {
         // Files that are only stored would break the others into parts

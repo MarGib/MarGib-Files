@@ -392,6 +392,7 @@
 "Delete Files?" = "Bestanden verwijderen?";
 "Delete from the phone: {0}" = "Van de telefoon verwijderen: {0}";
 "Delete Line" = "Regel verwijderen";
+"Delete Log" = "Logboek verwijderen";
 "Delete on the Server" = "Op de server verwijderen";
 "Delete on the server: {0}" = "Op de server verwijderen: {0}";
 "Delete on the Server?" = "Op de server verwijderen?";
@@ -673,6 +674,7 @@
 "Hide Function Keys" = "Verberg functietoetsen";
 "Hide Hidden Files" = "Verberg verborgen bestanden";
 "Hide in the Sidebar" = "Verbergen in de navigatiekolom";
+"Hide names" = "Namen verbergen";
 "Hide Preview" = "Verberg voorvertoning";
 "Hide Sidebar" = "Verberg navigatiekolom";
 "Hide the queue" = "Verberg de wachtrij";
@@ -735,6 +737,7 @@
 "It is not known what will disappear." = "Het is niet bekend wat er verdwijnt.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Er is een naam nodig, en een adres dat met https:// begint of een programma op deze computer.";
 "It stays on this computer until you push it." = "Blijft op deze computer tot je het verstuurt.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Het blijft op deze computer. Er staan bestandsnamen en foutmeldingen in, nooit wachtwoorden of de inhoud van bestanden.";
 "It was being changed while it was copied." = "Het werd tijdens het kopiëren gewijzigd.";
 "It was not among the confirmed files." = "Het stond niet tussen de bevestigde bestanden.";
 "it will go as one ZIP" = "gaat als één ZIP";
@@ -826,6 +829,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Postvakken nemen meestal tot 25 MB aan, en een bijlage wordt onderweg een derde groter.";
 "Make a second copy…" = "Tweede kopie maken…";
 "Make Smaller" = "Verkleinen";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files is de vorige keer onverwacht gestopt. Wat bekend is, staat in het menu Help, “Probleemlogboek”.";
 "MarGib Files Help" = "MarGib Files Help";
 "MarGib Files is now version {0}." = "MarGib Files heeft nu versie {0}.";
 "MarGib Files Settings" = "Instellingen van MarGib Files";
@@ -961,6 +965,7 @@
 "no password" = "geen wachtwoord";
 "No phone is connected" = "Geen telefoon aangesloten";
 "No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
+"No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
 "No program is set for this kind of file." = "Voor dit soort bestand is geen programma ingesteld.";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "No server is connected." = "Er is geen server verbonden.";
@@ -1157,6 +1162,7 @@
 "Previous track (B)" = "Vorig nummer (B)";
 "Previous video (B)" = "Vorige video (B)";
 "Probably files with a conflict: {0}" = "Waarschijnlijk bestanden met conflict: {0}";
+"Problem Log" = "Probleemlogboek";
 "program" = "programma";
 "Program: {0}" = "Programma: {0}";
 "Programs are not started from inside an archive. Copy it out first (F5)." = "Programma’s worden niet vanuit een archief gestart. Kopieer het eerst eruit (F5).";
@@ -1204,6 +1210,7 @@
 "Recent Folders" = "Recente mappen";
 "Recent folders" = "Recente mappen";
 "Recent patterns" = "Recente patronen";
+"Record problems" = "Problemen vastleggen";
 "record the chosen changes|git" = "gekozen wijzigingen vastleggen";
 "Recorded" = "Opgenomen";
 "recorded {0}" = "opgenomen {0}";

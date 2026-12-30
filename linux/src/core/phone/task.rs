@@ -7,6 +7,7 @@ use super::line::Line;
 use super::order::Order;
 use super::target::RealDisk;
 use super::{Away, Item};
+use crate::log::{self, Area};
 use crate::names::{decimal, display_name, grouped, size_text};
 use crate::text::{t, tf};
 use crate::transfer::{State, Work};
@@ -176,6 +177,7 @@ impl Task {
 
     /// Begins with files, or goes on with a journal. Takes hours, so it needs a thread of its own.
     pub fn run(&self, journal: std::io::Result<Journal>) {
+        let _doing = log::doing(Area::Phone);
         let mut journal = match journal {
             Ok(journal) => journal,
             Err(e) => return self.end(End::Disk(e), Vec::new(), None),
@@ -209,7 +211,17 @@ impl Task {
     }
 
     fn end(&self, end: End, checked: Vec<Checked>, journal: Option<Journal>) {
+        match &end {
+            End::Disk(e) => log::problem(Area::Phone, None, None, &std::io::Error::from(e.kind()).into()),
+            End::Full | End::BadDisk => log::error(Area::Phone, &format!("{end:?}"), &[]),
+            End::Done | End::Cancelled => {}
+        }
         let journal = journal.unwrap_or_else(Journal::empty);
+        for file in &journal.files {
+            if let journal::State::Failed(why) = &file.state {
+                log::error(Area::Phone, "app", &[("path", &file.item.path), ("msg", why)]);
+            }
+        }
         self.inside.lock().unwrap().outcome = Some(Arc::new(Outcome { end, checked, journal, erased: None }));
     }
 

@@ -11,6 +11,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::archives::place::{self as archives, Changes};
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
+use margib_core::log::{self, Area};
 use margib_core::names::{display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Place, Wish};
 use margib_core::text::{t, tf};
@@ -687,6 +688,7 @@ pub fn has_browser() -> bool {
 }
 
 pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<String>) {
+    let _doing = log::doing(Area::Delete);
     let (mut steps, mut errors) = (Vec::new(), Vec::new());
     for path in paths {
         let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };

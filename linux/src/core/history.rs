@@ -1,6 +1,7 @@
 //! Undo and redo of file operations. Only paths are kept; nothing is overwritten, and what is removed goes to the Trash.
 
 use crate::files::{self, Copy, Mark};
+use crate::log::{self, Area};
 use crate::names::exists;
 use crate::text::t;
 use crate::{Cancel, Result, fail, trash};
@@ -204,6 +205,7 @@ pub enum Direction {
 
 /// Undoes or repeats the last action. Tells what happened, and whether anything changed.
 pub fn run(direction: Direction) -> (String, bool) {
+    let _doing = log::doing(Area::Undo);
     let back = direction == Direction::Undo;
     let next = {
         let mut history = HISTORY.lock().unwrap();
@@ -221,6 +223,7 @@ pub fn run(direction: Direction) -> (String, bool) {
     steps.retain_mut(|step| match if back { undo(step) } else { redo(step) } {
         Ok(()) => true,
         Err(e) => {
+            log::problem(Area::Undo, None, None, &e);
             problem.get_or_insert_with(|| e.to_string());
             false
         }

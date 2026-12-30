@@ -392,6 +392,7 @@
 "Delete Files?" = "Excluir os arquivos?";
 "Delete from the phone: {0}" = "Excluir do telefone: {0}";
 "Delete Line" = "Excluir linha";
+"Delete Log" = "Excluir registro";
 "Delete on the Server" = "Excluir no servidor";
 "Delete on the server: {0}" = "Apagar no servidor: {0}";
 "Delete on the Server?" = "Excluir no servidor?";
@@ -673,6 +674,7 @@
 "Hide Function Keys" = "Ocultar Teclas de Função";
 "Hide Hidden Files" = "Não Mostrar Arquivos Ocultos";
 "Hide in the Sidebar" = "Ocultar na barra lateral";
+"Hide names" = "Ocultar nomes";
 "Hide Preview" = "Ocultar Pré-visualização";
 "Hide Sidebar" = "Ocultar Barra Lateral";
 "Hide the queue" = "Ocultar a fila";
@@ -735,6 +737,7 @@
 "It is not known what will disappear." = "Não se sabe o que vai desaparecer.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "É preciso um nome e um endereço que comece com https:// ou um programa deste computador.";
 "It stays on this computer until you push it." = "Fica neste computador até você enviar.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Ele fica neste computador. Contém nomes de arquivos e mensagens de erro, nunca senhas nem o conteúdo dos arquivos.";
 "It was being changed while it was copied." = "Ele estava sendo alterado durante a cópia.";
 "It was not among the confirmed files." = "Não estava entre os arquivos confirmados.";
 "it will go as one ZIP" = "irá como um único ZIP";
@@ -826,6 +829,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "As caixas costumam aceitar até 25 MB, e um anexo cresce um terço no caminho.";
 "Make a second copy…" = "Fazer uma segunda cópia…";
 "Make Smaller" = "Reduzir";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "O MarGib Files fechou inesperadamente da última vez. O que se sabe está no menu Ajuda, “Registro de problemas”.";
 "MarGib Files Help" = "Ajuda do MarGib Files";
 "MarGib Files is now version {0}." = "O MarGib Files agora está na versão {0}.";
 "MarGib Files Settings" = "Ajustes do MarGib Files";
@@ -961,6 +965,7 @@
 "no password" = "sem senha";
 "No phone is connected" = "Nenhum telefone conectado";
 "No place is selected, so MarGib Files does not look for new versions." = "Nenhum local está selecionado, então o MarGib Files não busca novas versões.";
+"No problems have been recorded." = "Nenhum problema foi registrado.";
 "No program is set for this kind of file." = "Nenhum programa está definido para este tipo de arquivo.";
 "No saved sites yet" = "Nenhum servidor salvo ainda";
 "No server is connected." = "Nenhum servidor está conectado.";
@@ -1157,6 +1162,7 @@
 "Previous track (B)" = "Faixa anterior (B)";
 "Previous video (B)" = "Vídeo anterior (B)";
 "Probably files with a conflict: {0}" = "Arquivos provavelmente com conflito: {0}";
+"Problem Log" = "Registro de problemas";
 "program" = "programa";
 "Program: {0}" = "Programa: {0}";
 "Programs are not started from inside an archive. Copy it out first (F5)." = "Programas não são iniciados de dentro de um arquivo compactado. Copie para fora primeiro (F5).";
@@ -1204,6 +1210,7 @@
 "Recent Folders" = "Pastas recentes";
 "Recent folders" = "Pastas recentes";
 "Recent patterns" = "Padrões recentes";
+"Record problems" = "Registrar problemas";
 "record the chosen changes|git" = "registrar as alterações escolhidas";
 "Recorded" = "Gravado";
 "recorded {0}" = "gravado em {0}";

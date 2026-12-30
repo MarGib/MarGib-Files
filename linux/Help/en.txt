@@ -427,6 +427,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
 **A video does not play.** Add the codecs with the command that the player shows, or use its button that opens the video in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
+**Something does not work, or the app closed by itself.** {problemLog} shows what went wrong. [Save As…] makes one file of it, and [Hide names] takes the names out. If the app does not open, the file is `~/.local/state/margib-files/log.txt`.
 **Does the app send any data?** No. It has no account and no tracking. It only asks the places that you chose in the settings whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter and to those of your Git repositories.
 
 # about Author and license

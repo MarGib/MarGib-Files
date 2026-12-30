@@ -22,6 +22,7 @@ pub mod goto;
 pub mod history;
 pub mod lines;
 pub mod links;
+pub mod log;
 pub mod manual;
 pub mod metadata;
 pub mod names;

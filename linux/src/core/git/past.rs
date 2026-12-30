@@ -7,6 +7,7 @@ use super::trust::Trusted;
 use super::{Git, Repository, find};
 use crate::disks::Space;
 use crate::folder::{Folder, Info};
+use crate::log::{self, Area};
 use crate::names::{date_text, display_name};
 use crate::place::{Likeness, Place, Wish};
 use crate::text::t;
@@ -286,6 +287,7 @@ impl Place for PastPlace {
     fn read(&self, path: &Path, hidden: bool, cancel: &Cancel, _done: &dyn Fn(usize)) -> Folder {
         let mut folder = Folder::in_place(path, true);
         if let Err(e) = self.fill(&mut folder, hidden, cancel) {
+            log::problem(Area::Git, Some(path), None, &e);
             folder.error = Some(e.to_string());
         }
         folder

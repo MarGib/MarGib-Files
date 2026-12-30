@@ -5,8 +5,9 @@ use crate::connection::{self, Contact};
 use crate::copyto;
 use crate::disks::{disk_of, is_attached, is_built_in, is_near, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
-use crate::folder::{open_dir, with_path};
+use crate::folder::{open_dir, with_path, with_paths};
 use crate::history::{self, Step};
+use crate::log::{self, Area};
 use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, readable, size_text};
 use crate::patterns::Patterns;
 use crate::place::{self, Place};
@@ -225,6 +226,7 @@ impl Job {
     }
 
     fn do_everything(&self) -> Vec<String> {
+        let _doing = log::doing(if self.moves { Area::Move } else { Area::Copy });
         let mut run = Run {
             job: self,
             tasks: Vec::new(),
@@ -272,6 +274,7 @@ impl Job {
                 state.failed = true;
                 state.detail = e.to_string();
                 if !matches!(e, Error::Cancelled) {
+                    log::file(&self.target, None, &e);
                     errors.push(e.to_string());
                 }
             }
@@ -440,7 +443,7 @@ impl Run<'_> {
             match result {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
-                    self.errors.push(with_path(&task.from, connection::reason(&task.to, e)));
+                    self.errors.push(with_paths(&task.from, Some(&task.to), connection::reason(&task.to, e)));
                     self.lost += (before + task.size - self.done).clamp(0, task.size);
                     if task.is_folder() {
                         closed.push(task.to.clone());

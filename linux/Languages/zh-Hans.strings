@@ -392,6 +392,7 @@
 "Delete Files?" = "删除文件？";
 "Delete from the phone: {0}" = "从手机中删除：{0}";
 "Delete Line" = "删除行";
+"Delete Log" = "删除日志";
 "Delete on the Server" = "从服务器删除";
 "Delete on the server: {0}" = "从服务器上删除：{0}";
 "Delete on the Server?" = "在服务器上删除？";
@@ -673,6 +674,7 @@
 "Hide Function Keys" = "隐藏功能键";
 "Hide Hidden Files" = "隐藏隐藏文件";
 "Hide in the Sidebar" = "在侧边栏中隐藏";
+"Hide names" = "隐藏名称";
 "Hide Preview" = "隐藏预览";
 "Hide Sidebar" = "隐藏侧边栏";
 "Hide the queue" = "隐藏队列";
@@ -735,6 +737,7 @@
 "It is not known what will disappear." = "不知道会丢失什么。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "需要名称，以及以 https:// 开头的地址或此电脑上的程序。";
 "It stays on this computer until you push it." = "推送前仅保留在此计算机上。";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "日志只保存在这台电脑上。其中包含文件名和错误信息，绝不包含密码或文件内容。";
 "It was being changed while it was copied." = "复制时它正在被更改。";
 "It was not among the confirmed files." = "它不在您确认删除的文件之中。";
 "it will go as one ZIP" = "将打包为一个 ZIP";
@@ -826,6 +829,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "邮箱通常最多接收 25 MB，而附件在发送过程中会增大三分之一。";
 "Make a second copy…" = "再制作一份副本…";
 "Make Smaller" = "缩小";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "上次 MarGib Files 意外退出。已知信息在“帮助”菜单的“问题日志”中。";
 "MarGib Files Help" = "MarGib Files 帮助";
 "MarGib Files is now version {0}." = "MarGib Files 现在是 {0} 版。";
 "MarGib Files Settings" = "MarGib Files 设置";
@@ -961,6 +965,7 @@
 "no password" = "无密码";
 "No phone is connected" = "未连接手机";
 "No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
+"No problems have been recorded." = "没有记录任何问题。";
 "No program is set for this kind of file." = "没有为此类文件设置打开程序。";
 "No saved sites yet" = "尚无已保存的站点";
 "No server is connected." = "未连接任何服务器。";
@@ -1157,6 +1162,7 @@
 "Previous track (B)" = "上一首 (B)";
 "Previous video (B)" = "上一个视频 (B)";
 "Probably files with a conflict: {0}" = "可能有冲突的文件：{0}";
+"Problem Log" = "问题日志";
 "program" = "程序";
 "Program: {0}" = "程序：{0}";
 "Programs are not started from inside an archive. Copy it out first (F5)." = "不能从压缩包内启动程序。请先将其复制出来 (F5)。";
@@ -1204,6 +1210,7 @@
 "Recent Folders" = "最近的文件夹";
 "Recent folders" = "最近的文件夹";
 "Recent patterns" = "最近的模式";
+"Record problems" = "记录问题";
 "record the chosen changes|git" = "提交所选更改";
 "Recorded" = "录制时间";
 "recorded {0}" = "录制于 {0}";

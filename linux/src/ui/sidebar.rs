@@ -15,6 +15,7 @@ use margib_core::names::{is_place, readable, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::places;
 use margib_core::text::{t, tf};
+use margib_core::update;
 use margib_core::{Cancel, place, sites, store};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
@@ -53,7 +54,9 @@ pub(super) struct CloudRow {
 }
 
 pub struct Sidebar {
-    pub root: gtk::ScrolledWindow,
+    pub root: gtk::Box,
+    /// The name and the version, always at the bottom
+    pub version: gtk::Button,
     list: gtk::Box,
     rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
     disks: RefCell<Vec<Disk>>,
@@ -69,9 +72,14 @@ pub struct Sidebar {
 impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let version = gtk::Button::builder().label(update::name()).css_classes(["version"]).halign(gtk::Align::Start).focusable(false).build();
+        let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(false).css_classes(["card", "sidebar"]).build();
+        root.append(&scroll);
+        root.append(&version);
         Sidebar {
             root,
+            version,
             list,
             rows: Default::default(),
             disks: RefCell::new(vec![Disk::system()]),

@@ -15,6 +15,7 @@ use margib_core::conflicts::{Answer, Conflict, Decision};
 use margib_core::disks::is_near;
 use margib_core::folder::{SharedFolder, with_path};
 use margib_core::history::{self, Step};
+use margib_core::log::{Area, Noted};
 use margib_core::names::{display_name, exists, free_path, readable, size_text};
 use margib_core::place::{self, Place, Wish};
 use margib_core::text::{LANGUAGES, t, tf};
@@ -231,7 +232,7 @@ impl App {
         let (app, archive) = (self.clone(), archive.clone());
         spawn(async move {
             let name = display_name(&archive.path);
-            let look = move |cancel: &margib_core::Cancel| Ok((archive.test(cancel)?, archive.open(cancel)?));
+            let look = move |cancel: &margib_core::Cancel| Ok((archive.test(cancel).noted(Area::Archive, &archive.path)?, archive.open(cancel)?));
             let Some((damaged, about)) = app.work(&name, t("Checking…"), look).await else { return };
             let text = match damaged.len() {
                 0 if about.has_sums => tf("The archive is whole. Files: {0}", &[&about.files]),
@@ -248,7 +249,7 @@ impl App {
     pub async fn change_archive(self: &Rc<Self>, folder: &Path, title: &str, changes: Changes, window: Option<&gtk::Window>) -> Option<Changed> {
         let archive = archives::of(folder)?;
         let ask = window.map(|w| self.asking(w));
-        self.work(title, t("Writing the archive…"), move |cancel| archive.change(&changes, ask.as_ref(), cancel)).await
+        self.work(title, t("Writing the archive…"), move |cancel| archive.change(&changes, ask.as_ref(), cancel).noted(Area::Archive, &archive.path)).await
     }
 
     /// A change that needs no question: a new name, a new folder, or something that goes away.

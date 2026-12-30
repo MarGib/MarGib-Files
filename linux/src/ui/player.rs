@@ -12,7 +12,8 @@ use super::{App, addons, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
 use margib_core::disks;
-use margib_core::names::{decimal, display_name};
+use margib_core::log::{self, Area};
+use margib_core::names::{decimal, display_name, readable};
 use margib_core::positions;
 use margib_core::subtitles::{EXTENSIONS, Subtitles, beside};
 use margib_core::text::{LANGUAGES, language, t, tf};
@@ -407,7 +408,7 @@ impl Player {
                 media.set_volume(habits().volume, habits().is_muted);
                 *self.media.borrow_mut() = Some(media);
             }
-            Err(e) => self.show_failure("", e.message()),
+            Err(e) => self.show_failure("", "", e.message()),
         }
     }
 
@@ -453,11 +454,14 @@ impl Player {
                     viewer.media_has_ended();
                 }
             }
-            Event::Failed { codec, reason } => self.show_failure(&codec, &reason),
+            Event::Failed { codec, code, reason } => self.show_failure(&codec, &code, &reason),
         }
     }
 
-    fn show_failure(self: &Rc<Self>, codec: &str, reason: &str) {
+    fn show_failure(self: &Rc<Self>, codec: &str, code: &str, reason: &str) {
+        let code = [code, if codec.is_empty() { "app" } else { "codec" }].into_iter().find(|c| !c.is_empty()).unwrap_or_default();
+        // In English and only for experts
+        log::error(Area::Media, code, &[("path", &readable(&self.path.borrow())), ("codec", codec), ("msg", reason)]);
         self.set_full(false);
         self.is_failed.set(true);
         self.set_playing(false);
@@ -466,8 +470,6 @@ impl Player {
         if codec.is_empty() {
             // What the system adds to a missing codec says nothing more
             why.push(t("The file may be damaged, or it may need another program.").to_string());
-            // In English and only for experts
-            eprintln!("{}: {reason}", self.path.borrow().display());
         } else {
             why.push(tf("The system has no codec for it: {0}.", &[&codec]));
         }

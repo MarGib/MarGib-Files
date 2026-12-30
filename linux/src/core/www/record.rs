@@ -2,6 +2,7 @@
 //! the clock of the server does not matter, and a change on both sides is known for sure.
 
 use super::server::Entry;
+use crate::log::{self, Area};
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::fs::{File, Metadata};
@@ -152,7 +153,7 @@ impl Record {
     fn write(&mut self, line: &[u8]) {
         let open = || File::options().append(true).create(true).mode(0o600).open(&self.path);
         if self.file.is_none() {
-            self.file = open().map_err(|e| eprintln!("{}: {e}", self.path.display())).ok();
+            self.file = open().map_err(|e| log::problem(Area::Sync, Some(&self.path), None, &e.into())).ok();
         }
         if let Some(file) = &mut self.file {
             let _ = file.write_all(line);

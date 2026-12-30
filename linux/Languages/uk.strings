@@ -392,6 +392,7 @@
 "Delete Files?" = "Видалити файли?";
 "Delete from the phone: {0}" = "Видалити з телефону: {0}";
 "Delete Line" = "Видалити рядок";
+"Delete Log" = "Видалити журнал";
 "Delete on the Server" = "Видалити на сервері";
 "Delete on the server: {0}" = "Видалити на сервері: {0}";
 "Delete on the Server?" = "Видалити на сервері?";
@@ -673,6 +674,7 @@
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
 "Hide in the Sidebar" = "Приховати на боковій панелі";
+"Hide names" = "Приховати назви";
 "Hide Preview" = "Сховати перегляд";
 "Hide Sidebar" = "Сховати бокову панель";
 "Hide the queue" = "Сховати чергу";
@@ -735,6 +737,7 @@
 "It is not known what will disappear." = "Невідомо, що зникне.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Потрібні назва й адреса, що починається з https://, або програма на цьому комп’ютері.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Він залишається на цьому комп’ютері. У ньому є назви файлів і повідомлення про помилки, але ніколи немає паролів чи вмісту файлів.";
 "It was being changed while it was copied." = "Він змінювався під час копіювання.";
 "It was not among the confirmed files." = "Його не було серед підтверджених файлів.";
 "it will go as one ZIP" = "піде одним ZIP";
@@ -826,6 +829,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Скриньки зазвичай приймають до 25 МБ, а вкладення дорогою зростає на третину.";
 "Make a second copy…" = "Зробити другу копію…";
 "Make Smaller" = "Зменшити";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "Минулого разу MarGib Files несподівано закрився. Усе, що відомо, є в меню «Довідка», «Журнал проблем».";
 "MarGib Files Help" = "Довідка MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files тепер має версію {0}.";
 "MarGib Files Settings" = "Параметри MarGib Files";
@@ -961,6 +965,7 @@
 "no password" = "без пароля";
 "No phone is connected" = "Телефон не підключено";
 "No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
+"No problems have been recorded." = "Жодних проблем не записано.";
 "No program is set for this kind of file." = "Для цього типу файлів не вибрано програму.";
 "No saved sites yet" = "Збережених серверів ще немає";
 "No server is connected." = "Немає з’єднання з жодним сервером.";
@@ -1157,6 +1162,7 @@
 "Previous track (B)" = "Попередня композиція (B)";
 "Previous video (B)" = "Попереднє відео (B)";
 "Probably files with a conflict: {0}" = "Імовірно файлів з конфліктом: {0}";
+"Problem Log" = "Журнал проблем";
 "program" = "програма";
 "Program: {0}" = "Програма: {0}";
 "Programs are not started from inside an archive. Copy it out first (F5)." = "Програми не запускаються зсередини архіву. Спершу скопіюйте її назовні (F5).";
@@ -1204,6 +1210,7 @@
 "Recent Folders" = "Останні папки";
 "Recent folders" = "Останні папки";
 "Recent patterns" = "Останні шаблони";
+"Record problems" = "Записувати проблеми";
 "record the chosen changes|git" = "зафіксувати вибрані зміни";
 "Recorded" = "Записано";
 "recorded {0}" = "записано {0}";
