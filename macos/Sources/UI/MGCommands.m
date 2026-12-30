@@ -873,7 +873,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         grid.rows = rows;
         __block __weak NSWindow *sheet;
         sheet = MGSheet(self.window, @"checkmark.seal", L(@"Some files differ."), MGColumn(@[MGNote([counts stringByReplacingOccurrencesOfString:@"\n" withString:@"   "]), grid]), NSMakeSize(520, 340), @[
-            [MGButton title:L(@"Copy") run:^{ MGCopyText([[rows valueForKey:@"firstObject"] componentsJoinedByString:@"\n"]); }],
+            [MGButton title:L(@"Copy") run:^{ MGCopyText([[changed arrayByAddingObjectsFromArray:gone] componentsJoinedByString:@"\n"]); }],
             [MGButton title:L(@"Close") run:^{ MGEndSheet(sheet); }]]);
     });
     }];

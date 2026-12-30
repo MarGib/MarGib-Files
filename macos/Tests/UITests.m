@@ -3977,6 +3977,8 @@ static void TestOtherCommands(void) {
         if ([answer hasPrefix:@"Some"]) {   // which ones they are
             MGGrid *names = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
             CHECK(([names.rows isEqual:@[@[@"one.txt", @"changed"], @[@"fresh.txt", @"missing"]]]));
+            Press(@"Copy");
+            CHECK([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:@"one.txt\nfresh.txt"]);
         }
         Press([answer hasPrefix:@"Some"] ? @"Close" : @"OK");
         write(P(a, @"one.txt"), @"SAME");

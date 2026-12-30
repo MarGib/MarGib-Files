@@ -156,6 +156,15 @@ static void TestCloudPlaces(void) {
     CHECK([fm fileExistsAtPath:own]);
     CHECK([SpotMenu(@"Clouds") indexOfItemWithTitle:@"Add a Cloud Folder…"] >= 0);
 
+    // The panel that asks for a folder offers every service, and "Other" at the end.
+    [app addCloud:nil];
+    UNTIL([Sheet() isKindOfClass:NSOpenPanel.class]);
+    NSOpenPanel *chooser = (id)Sheet();
+    NSPopUpButton *offered = (id)Find(chooser.accessoryView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; });
+    CHECK([offered itemWithTitle:@"MEGA"] && [offered itemWithTitle:@"pCloud"] && [offered itemWithTitle:@"Dropbox"] && ![offered itemWithTitle:@"iCloud Drive"] && [offered.lastItem.title isEqualToString:@"Other…"]);
+    [chooser cancel:nil];
+    UNTIL(!Sheet());
+
     // The program of MEGA without its folder: a row that asks for it, until it is known or hidden.
     [fm createDirectoryAtPath:at(@"Applications/MEGAsync.app") withIntermediateDirectories:YES attributes:nil error:nil];
     [MGClouds.shared lookAfter:0];

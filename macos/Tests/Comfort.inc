@@ -159,6 +159,14 @@ static void TestClouds(void) {
         NSArray *disks = @[mac, @{ @"path": P(@"pCloud Drive"), @"kind": @"pcloudfs", @"size": i ? @1000 : @500, @"free": @12 }];
         for (MGCloud *c in [MGClouds cloudsIn:home added:nil disks:disks]) if (c.isDisk) CHECK([c.title isEqualToString:@"pCloud"] && (i ? c.size == -1 && c.free == -1 : c.size == 500 && c.free == 12));
     }
+    // The other name that the program of MEGA gives its folder.
+    for (NSString *f in @[@"MEGAsync", @"MEGASync"]) {
+        MakeFolder([@"mega home" stringByAppendingPathComponent:f]);
+        EQUAL(CloudTitles(P(@"mega home"), nil, nil), (@[@"MEGA"]));
+        CHECK([[MGClouds serviceOf:f] isEqualToString:@"MEGA"]);
+        [NSFileManager.defaultManager removeItemAtPath:[P(@"mega home") stringByAppendingPathComponent:f] error:nil];
+    }
+    CHECK([NSSet setWithArray:MGClouds.services].count == MGClouds.services.count && MGClouds.services.count == 11);
     // Their programs are here, but not their folders.
     NSString *programs = P(@"Programs");
     CHECK(![MGClouds lostIn:@[] programs:@[programs]].count);

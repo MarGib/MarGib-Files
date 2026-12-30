@@ -29,9 +29,13 @@
 /// In the order of the list. What a folder is called on the disk, and the name of the service.
 static NSArray<NSArray<NSString *> *> *Known(void) {
     return @[@[@"icloud", @"iCloud Drive"], @[@"googledrive", @"Google Drive"], @[@"onedrive", @"OneDrive"], @[@"sharepoint", @"SharePoint"], @[@"dropbox", @"Dropbox"], @[@"box", @"Box"],
-             @[@"mega", @"MEGA"], @[@"nextcloud", @"Nextcloud"], @[@"owncloud", @"ownCloud"], @[@"pcloud", @"pCloud"], @[@"protondrive", @"Proton Drive"]];
+             @[@"mega", @"MEGA"], @[@"megasync", @"MEGA"], @[@"nextcloud", @"Nextcloud"], @[@"owncloud", @"ownCloud"], @[@"pcloud", @"pCloud"], @[@"protondrive", @"Proton Drive"]];
 }
-+ (NSArray<NSString *> *)services { return [Known() valueForKey:@"lastObject"]; }
++ (NSArray<NSString *> *)services {
+    NSMutableOrderedSet<NSString *> *all = [NSMutableOrderedSet orderedSet];
+    for (NSArray<NSString *> *k in Known()) [all addObject:k[1]];
+    return all.array;
+}
 + (NSString *)serviceOf:(NSString *)name {
     NSString *plain = [[name.lowercaseString stringByReplacingOccurrencesOfString:@" " withString:@""] stringByReplacingOccurrencesOfString:@"_" withString:@""];
     NSString *best;
@@ -187,7 +191,7 @@ static MGCloud *Provided(NSString *name, NSString *path) {
     // From version 33 on the settings of Nextcloud are its own. Without the permission for everything macOS would ask about them.
     if (MGDirectory.hasFullAccess) Nextcloud([home stringByAppendingPathComponent:@"Library/Containers/com.nextcloud.desktopclient/Data/Library/Preferences/Nextcloud/nextcloud.cfg"], ^(NSString *path, NSString *account) { take(named(@"Nextcloud", account, path)); });
     // A folder with a known name also without a trace of its program.
-    for (NSString *name in @[@"Google Drive", @"OneDrive", @"Dropbox", @"Box", @"Nextcloud", @"ownCloud", @"MEGA"]) take(named(name, nil, [home stringByAppendingPathComponent:name]));
+    for (NSString *name in @[@"Google Drive", @"OneDrive", @"Dropbox", @"Box", @"Nextcloud", @"ownCloud", @"MEGA", @"MEGAsync", @"MEGASync"]) take(named([self serviceOf:name], nil, [home stringByAppendingPathComponent:name]));
     for (NSDictionary<NSString *, NSString *> *a in added) {
         if (![a isKindOfClass:NSDictionary.class] || ![a[@"path"] isKindOfClass:NSString.class] || ![a[@"service"] isKindOfClass:NSString.class]) continue;
         MGCloud *c = named(a[@"service"], nil, a[@"path"]);
