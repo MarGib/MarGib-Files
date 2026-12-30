@@ -126,7 +126,7 @@ impl App {
 
     pub fn edit_website(self: &Rc<Self>, site: &Website, is_new: bool) {
         let title = if is_new { t("New Website") } else { t("Settings of the Website") };
-        let (window, body) = dialogs::frame(&self.window, title, 660);
+        let (window, body) = dialogs::frame(&self.window_of_server(&site.server), title, 660);
         window.set_modal(true);
         let entry = |text: &str| gtk::Entry::builder().text(text).activates_default(true).build();
         let (name, address) = (entry(&site.name), entry(&site.address));

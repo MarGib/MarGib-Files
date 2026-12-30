@@ -918,6 +918,10 @@ impl App {
         self.webs.windows.borrow().clone()
     }
 
+    pub fn window_of_server(&self, server: &margib_core::sites::Site) -> gtk::Window {
+        self.site_windows().iter().find(|w| w.web.site.borrow().server == *server).map_or_else(|| self.window.clone().upcast(), |w| w.window.clone())
+    }
+
     fn site_window_closed(self: &Rc<Self>, own: &Rc<SiteWindow>) {
         self.webs.windows.borrow_mut().retain(|w| !Rc::ptr_eq(w, own));
         let id = own.web.id();

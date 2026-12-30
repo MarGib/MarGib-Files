@@ -714,7 +714,8 @@ impl App {
 
     /// None is a refusal.
     async fn ask_for_server(self: &Rc<Self>, name: &str, server: &Site, question: Question) -> Option<String> {
-        let window = self.window.clone();
+        // Over the window that waits for the answer, or it would stay behind the main one
+        let window = self.window_of_server(server);
         let ask = |prompt: String| {
             let window = window.clone();
             async move { dialogs::password(&window, name, &prompt, t("Connect"), false, "").await }
