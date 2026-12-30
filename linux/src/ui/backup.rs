@@ -621,8 +621,13 @@ impl App {
         let Some(found) = found else {
             return make(t("not checked yet").into(), "dim", "gitHistory", t("The clouds were not checked.").into());
         };
-        if let Some(missing) = found.arrived.get(n).map(|a| a.missing).filter(|m| *m > 0) {
-            return make(tf("waits, files: {0}", &[&grouped(missing as i64)]), "warn", "gitHistory", t("These files are missing or different there.").into());
+        match found.arrived.get(n) {
+            Some(arrived) if arrived.missing > 0 => {
+                let word = tf("waits, files: {0}", &[&grouped(arrived.missing as i64)]);
+                return make(word, "warn", "gitHistory", t("These files are missing or different there.").into());
+            }
+            Some(arrived) if !arrived.is_whole => return make(t("waits").into(), "warn", "gitHistory", t("Folders that cannot be read").into()),
+            _ => {}
         }
         match safe.sending.borrow().get(n) {
             Some(Sending::Sent) => make(t("sent").into(), "good", "check", tf("{0} has confirmed it.", &[&target.service])),

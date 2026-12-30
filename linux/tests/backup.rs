@@ -805,12 +805,13 @@ fn what_cannot_be_copied_is_not_sent() {
     let found = p.look();
     found.lines.iter().for_each(|l| margib_core::backup::look::leave(&p.backup, l, &mut records, &Cancel::default()).unwrap());
     records.iter().for_each(margib_core::www::record::Record::keep);
-    assert!(p.look().lines.is_empty() && p.look().arrived[0].missing == 0);
+    assert!(p.look().lines.is_empty() && p.look().arrived[0].missing == 1);
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
     fs::remove_file(p.home("Projekty/Notatki.md")).unwrap();
     assert_eq!(p.sending(&program, 0), Sending::Sent);
     // A folder of the user is not there now
     fs::rename(p.home("Obrazy"), p.home("Elsewhere")).unwrap();
+    assert!(!p.look().arrived[0].is_whole);
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
 }
 

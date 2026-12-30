@@ -129,7 +129,7 @@ impl Alarm {
 pub struct Arrived {
     /// Without the ending of encrypted files, only for a cloud whose program can be asked
     pub files: Vec<PathBuf>,
-    /// Files of the copy that are not there as they are here, without those that the user has left alone
+    /// Files of the copy that are not there as they are here, also when the user has decided so
     pub missing: usize,
     /// Every file of the copy is there as it is here
     pub is_whole: bool,
@@ -389,9 +389,8 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
                 let arrived = &mut look.arrived[n];
                 // What the user has left alone may be the same without being there
                 let is_same = one.as_ref().is_some_and(|o| o.state == State::Same);
-                arrived.missing += usize::from(!is_same);
                 match clouds[n].as_ref().and_then(|t| t.files.get(&line.path)).filter(|_| is_same) {
-                    None => arrived.is_whole = false,
+                    None => (arrived.missing, arrived.is_whole) = (arrived.missing + 1, false),
                     Some((shown, _)) if super::sending::can_tell(target) => arrived.files.push(shown.clone()),
                     Some(_) => {}
                 }
