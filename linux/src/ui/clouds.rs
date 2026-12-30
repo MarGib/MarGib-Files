@@ -58,7 +58,7 @@ impl App {
 
     pub(super) async fn add_cloud(self: &Rc<Self>) {
         let dialog = gtk::FileDialog::builder().title(t("Add a Cloud Folder…").trim_end_matches('…')).initial_folder(&gio::File::for_path(glib::home_dir())).build();
-        let parent = self.window.application().and_then(|a| a.active_window()).unwrap_or_else(|| self.window.clone().upcast());
+        let parent = dialogs::front(&self.window);
         let Some(folder) = dialog.select_folder_future(Some(&parent)).await.ok().and_then(|f| f.path()) else { return };
         let Some(service) = ask_service(&parent, &folder).await else { return };
         self.change_clouds(|c| {

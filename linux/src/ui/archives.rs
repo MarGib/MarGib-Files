@@ -59,7 +59,7 @@ fn put_away(paths: Vec<PathBuf>) -> (Vec<Step>, Vec<String>) {
 
 impl App {
     async fn ask_archive_password(self: &Rc<Self>, name: &str, was_wrong: bool) -> Option<String> {
-        let parent = self.window.application().and_then(|a| a.active_window()).unwrap_or_else(|| self.window.clone().upcast());
+        let parent = dialogs::front(&self.window);
         let name = name.rsplit('/').next().unwrap_or(name);
         let problem = if was_wrong { t("This password does not fit. Try again.") } else { "" };
         let title = tf("“{0}” is protected with a password", &[&name]);
