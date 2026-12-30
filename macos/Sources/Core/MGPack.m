@@ -152,7 +152,7 @@ static NSData *Head(MGPacking *it, const struct stat *st) {
         close(fd);
     }
     free(buffer);
-    if (*bad != NSNotFound) return nil;
+    if (*bad != NSNotFound) { [w end]; return nil; }
     if (goes) [w send:'Q' bytes:NULL length:0];
     return [w finish];
 }

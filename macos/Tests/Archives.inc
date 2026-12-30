@@ -80,6 +80,35 @@ static void TestArchive(void) {
     CHECK([MGPack pack:@[P(@"zm/locked")] to:P(@"zm/part.zip") format:MGPackZip strength:MGPackFast password:nil moved:nil skipped:&skipped error:&error], @"%@", error);
     CHECK(skipped.count == 1 && [skipped[0] hasPrefix:@"no.txt"], @"%@", skipped);
     EQUAL(Packed(@"zm/part.zip"), (@[@"locked/", @"locked/yes.txt"]));
+    // Shorter, or closed, or gone in the middle of the work: begun again without it, whole, and nothing else is touched.
+    chmod(P(@"zm/locked/no.txt").fileSystemRepresentation, 0600);
+    NSMutableData *noise = [NSMutableData dataWithLength:3 << 20];
+    arc4random_buf(noise.mutableBytes, noise.length);
+    for (int round = 0; round < 30; round++) @autoreleasepool {
+        MGPackFormat f = round % MGPackFormatCount;
+        int way = round % 3;
+        MakeFolder(@"zm/run");
+        [noise writeToFile:P(@"zm/run/a.bin") atomically:NO]; [noise writeToFile:P(@"zm/run/b.bin") atomically:NO]; Write(@"zm/run/c.txt", @"last");
+        NSString *to = [NSString stringWithFormat:@"zm/run%d.%@", round, [MGPack endingOf:f]], *victim = P(way == 1 ? @"zm/run/c.txt" : @"zm/run/b.bin"), *victimName = victim.lastPathComponent;
+        __block BOOL done = NO;
+        NSError *e;
+        NSArray<NSString *> *out;
+        BOOL good = [MGPack pack:@[P(@"zm/run")] to:P(to) format:f strength:MGPackFast password:nil moved:^BOOL(int64_t d, int64_t all, NSString *n) {
+            if (!done && [n hasSuffix:way ? @"a.bin" : @"b.bin"]) { done = YES; if (!way) truncate(victim.fileSystemRepresentation, 300000); else if (way == 1) chmod(victim.fileSystemRepresentation, 0); else unlink(victim.fileSystemRepresentation); }
+            return YES;
+        } skipped:&out error:&e];
+        CHECK(good && done, @"%d %@", round, e);
+        CHECK(out.count == 1 && [out[0] hasPrefix:victimName], @"%d %@", round, out);
+        EQUAL(Packed(to), (way == 1 ? @[@"run/", @"run/a.bin", @"run/b.bin"] : @[@"run/", @"run/a.bin", @"run/c.txt"]));
+        CHECK(![[MGArchive open:P(to) cancelled:nil error:nil] test:^BOOL(int64_t d, int64_t all) { return YES; }].count, @"%d", round);
+        CHECK([[NSData dataWithContentsOfFile:P(@"zm/run/a.bin")] isEqual:noise]);
+        if (way == 1) chmod(victim.fileSystemRepresentation, 0600);
+        [NSFileManager.defaultManager removeItemAtPath:P(@"zm/run") error:nil];
+    }
+    // The only file cannot be read: said, and nothing is made.
+    chmod(P(@"zm/locked/no.txt").fileSystemRepresentation, 0); error = nil;
+    CHECK(![MGPack pack:@[P(@"zm/locked/no.txt")] to:P(@"zm/alone.zip") format:MGPackZip strength:MGPackFast password:nil moved:nil skipped:nil error:&error] && [error.localizedDescription hasPrefix:@"no.txt: "], @"%@", error);
+    CHECK(![MGFileOps exists:P(@"zm/alone.zip")]);
     // Given up: nothing stays.
     CHECK(![MGPack pack:@[P(@"zm/locked")] to:P(@"zm/stop.zip") format:MGPackZip strength:MGPackFast password:nil moved:^BOOL(int64_t d, int64_t a, NSString *n) { return NO; } skipped:nil error:&error]);
     for (NSString *left in [NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"zm") error:nil]) CHECK(![left hasPrefix:@".mg-"] && ![left isEqualToString:@"stop.zip"], @"%@", left);
