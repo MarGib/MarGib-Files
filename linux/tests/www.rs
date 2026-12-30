@@ -10,11 +10,14 @@ use margib_core::www::send::Sender;
 use margib_core::www::server::{Entry, Kind, Problem, Remote};
 use margib_core::www::sftp::{Sftp, ending};
 use margib_core::www::site::{Books, Website};
+use margib_core::www::watch::{Phase, Reason, Watcher, Why};
+use margib_core::www::work::{Job, Line};
 use margib_core::www::{ask, compare, server};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tinyjson::JsonValue;
@@ -23,6 +26,11 @@ struct Sshd {
     child: Child,
     folder: PathBuf,
     port: u16,
+}
+
+fn connect(folder: &Path, port: u16, ask: Ask) -> server::Result<Sftp> {
+    let site = Site { protocol: "SFTP".into(), host: "127.0.0.1".into(), port, ..Default::default() };
+    Sftp::connect_with(&site, env!("CARGO_BIN_EXE_margib-files").as_ref(), &["-F".into(), folder.join("ssh").display().to_string()], None, ask, &Cancel::default())
 }
 
 impl Sshd {
@@ -61,8 +69,12 @@ impl Sshd {
     }
 
     fn connect(&self, ask: Ask) -> server::Result<Sftp> {
-        let site = Site { protocol: "SFTP".into(), host: "127.0.0.1".into(), port: self.port, ..Default::default() };
-        Sftp::connect_with(&site, env!("CARGO_BIN_EXE_margib-files").as_ref(), &["-F".into(), self.folder.join("ssh").display().to_string()], None, ask, &Cancel::default())
+        connect(&self.folder, self.port, ask)
+    }
+
+    fn signal(&self, name: &str) {
+        // The part of the server that serves a connection
+        assert!(Command::new("pkill").args([name, "-P", &self.child.id().to_string()]).status().is_ok());
     }
 
     fn known(&self) -> Sftp {
@@ -229,12 +241,7 @@ fn everything_over_sftp() {
 fn a_silent_server_holds_up_nobody() {
     let Some(sshd) = Sshd::start("silent") else { return };
     let server = Arc::new(sshd.known());
-    let signal = |name: &str| {
-        // The part of the server that serves this connection
-        let children = Command::new("pkill").args([name, "-P", &sshd.child.id().to_string()]).status();
-        assert!(children.is_ok());
-    };
-    signal("-STOP");
+    sshd.signal("-STOP");
     let cancel = Cancel::default();
     let (own, stop, path) = (server.clone(), cancel.clone(), sshd.folder.join("site"));
     let work = std::thread::spawn(move || own.list(&path, &stop));
@@ -243,7 +250,7 @@ fn a_silent_server_holds_up_nobody() {
     cancel.cancel();
     assert!(matches!(work.join().unwrap(), Err(Problem::Cancelled)));
     assert!(start.elapsed() < Duration::from_millis(200));
-    signal("-KILL");
+    sshd.signal("-KILL");
     assert!(matches!(server.list(Path::new("/"), &Cancel::default()), Err(Problem::Lost(_))));
     assert!(!server.is_open());
 }
@@ -339,7 +346,7 @@ struct Trial {
     sshd: Sshd,
     server: Sftp,
     site: Website,
-    books: Books,
+    books: Arc<Books>,
 }
 
 impl Trial {
@@ -348,12 +355,17 @@ impl Trial {
         fs::create_dir(sshd.folder.join("here")).unwrap();
         let server = Site { protocol: "SFTP".into(), folder: sshd.folder.join("site").display().to_string(), ..Default::default() };
         let site = Website::new("trial", &sshd.folder.join("here"), server);
-        let books = Books::open_at(&sshd.folder.join("books")).unwrap();
+        let books = Arc::new(Books::open_at(&sshd.folder.join("books")).unwrap());
         Some(Trial { server: sshd.known(), site, books, sshd })
     }
 
     fn look(&self) -> Survey {
-        compare::survey(&self.site.here, &self.site.there, &self.site.skip, &mut self.books.record(), &self.server, &Cancel::default(), &mut |_| {}).unwrap()
+        self.try_to_look().unwrap()
+    }
+
+    fn try_to_look(&self) -> margib_core::Result<Survey> {
+        let theirs = compare::look_there(&self.site.there, &self.site.skip, &self.server, &Cancel::default(), &mut |_| {}).unwrap();
+        compare::survey(&self.site.here, &self.site.skip, &theirs, &mut self.books.record(), &Cancel::default())
     }
 
     fn states(&self) -> Vec<(String, State)> {
@@ -430,7 +442,7 @@ fn a_website_from_the_first_look_on() {
     assert_eq!(found, of(&first));
     assert_eq!(survey.skipped, [".env", ".git"].map(PathBuf::from));
     assert_eq!(survey.small_unchecked(), (2, 8));
-    compare::check_contents(&trial.site.here, &trial.site.there, &mut survey, &mut trial.books.record(), &trial.server, &|_| true, &Cancel::default()).unwrap();
+    compare::check_contents(&trial.site.here, &trial.site.there, &mut survey, &trial.books.record, &trial.server, &|_| true, &Cancel::default()).unwrap();
     assert_eq!((survey.same, survey.count(|s| s == State::Differs), survey.count(|s| s == State::Unchecked)), (1, 2, 0));
 
     trial.send_all();
@@ -469,10 +481,9 @@ fn a_website_from_the_first_look_on() {
 
     // A disk that is not there is not a deleted website
     fs::remove_dir_all(&trial.site.here).unwrap();
-    let look = || compare::survey(&trial.site.here, &trial.site.there, &trial.site.skip, &mut trial.books.record(), &trial.server, &none, &mut |_| {});
-    assert!(look().is_err());
+    assert!(trial.try_to_look().is_err());
     fs::create_dir(&trial.site.here).unwrap();
-    assert!(matches!(look(), Err(Problem::Here(_))));
+    assert!(trial.try_to_look().is_err());
 }
 
 #[test]
@@ -555,4 +566,139 @@ fn changes_of_others_are_never_replaced() {
     let (states, x) = (trial.states(), Row { path: "door/x".into(), here_path: "door/x".into(), there_path: "door/x".into(), here: None, there: None, state: State::New });
     assert!(states.iter().all(|s| !s.0.starts_with("door")));
     assert!(matches!(trial.sender(&trial.server).send(&x, &none), Err(Problem::Changed)));
+}
+
+impl Trial {
+    fn line(&self) -> Arc<Line> {
+        self.counted_line(Arc::default())
+    }
+
+    /// Counts how many times it has connected.
+    fn counted_line(&self, count: Arc<AtomicUsize>) -> Arc<Line> {
+        let (folder, port) = (self.sshd.folder.clone(), self.sshd.port);
+        let open = move |_, _: &Cancel| {
+            count.fetch_add(1, Ordering::Relaxed);
+            Ok(Arc::new(connect(&folder, port, Arc::new(|_| None))?) as Arc<dyn Remote>)
+        };
+        Arc::new(Line::new(&self.site, Box::new(open)))
+    }
+}
+
+fn wait(what: &str, is: impl Fn() -> bool) {
+    let start = Instant::now();
+    while !is() {
+        assert!(start.elapsed() < Duration::from_secs(8), "{what}");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn many_files_go_together_and_go_on_after_a_break() {
+    let Some(trial) = Trial::start("many") else { return };
+    for n in 0..300 {
+        trial.here(&format!("f{}/page{n}.html", n % 7), format!("{n}").repeat(20_000));
+        trial.here(&format!("img/{n}.png"), format!("{n}").repeat(20_000));
+    }
+    let connected = Arc::<AtomicUsize>::default();
+    let job = Arc::new(Job::sending(trial.site.clone(), trial.books.clone(), trial.counted_line(connected.clone()), How::ByHand, trial.look().rows));
+    let own = job.clone();
+    let work = std::thread::spawn(move || own.run());
+    // While some files are there and others are not
+    wait("started", || trial.site.there.join("img").read_dir().is_ok_and(|d| d.count() > 20));
+    trial.sshd.signal("-KILL");
+    let problems = work.join().unwrap();
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(connected.load(Ordering::Relaxed), 2);
+    let server = trial.sshd.known();
+    let theirs = compare::look_there(&trial.site.there, &trial.site.skip, &server, &Cancel::default(), &mut |_| {}).unwrap();
+    let survey = compare::survey(&trial.site.here, &trial.site.skip, &theirs, &mut trial.books.record(), &Cancel::default()).unwrap();
+    assert_eq!((survey.rows.len(), survey.same, trial.left_overs()), (0, 600, 0));
+    assert_eq!(trial.books.kept.history().len(), 600);
+}
+
+#[test]
+fn saved_files_go_at_once() {
+    let Some(trial) = Trial::start("once") else { return };
+    trial.here("index.html", "one");
+    trial.here("theirs.html", "one");
+    trial.here("old/page.html", "one");
+    trial.here(".git/HEAD", "ref: refs/heads/main\n");
+    trial.here(".git/config", "");
+    fs::create_dir_all(trial.site.here.join(".git/refs")).unwrap();
+    fs::create_dir_all(trial.site.here.join(".git/objects")).unwrap();
+    trial.send_all();
+    // Changed before it was switched on, so it waits
+    trial.here("early.html", "early");
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    let there = |path: &str| trial.is_there(path);
+    let is = |path: &str, text: &str| there(path).is_some_and(|t| t == text.as_bytes());
+
+    let start = Instant::now();
+    trial.here("index.html", "two");
+    wait("saved", || is("index.html", "two"));
+    assert!(start.elapsed() < Duration::from_secs(2));
+    wait("ready", || watcher.status().phase == Phase::Ready);
+    assert_eq!(watcher.status().last.unwrap().0, Path::new("index.html"));
+
+    // As editors do it, in a new folder, and a whole folder at once
+    fs::write(trial.site.here.join("x.new"), "three").unwrap();
+    fs::rename(trial.site.here.join("x.new"), trial.site.here.join("index.html")).unwrap();
+    trial.here("a/b/c.css", "css");
+    fs::create_dir_all(trial.sshd.folder.join("whole/in")).unwrap();
+    fs::write(trial.sshd.folder.join("whole/in/x.js"), "js").unwrap();
+    fs::rename(trial.sshd.folder.join("whole"), trial.site.here.join("whole")).unwrap();
+    wait("three", || is("index.html", "three") && is("a/b/c.css", "css") && is("whole/in/x.js", "js"));
+    trial.here("whole/in/x.js", "js 2");
+    wait("in a new folder", || is("whole/in/x.js", "js 2"));
+
+    // Nothing is deleted there, and a change of somebody else stays
+    trial.there("theirs.html", "not mine");
+    trial.here("theirs.html", "mine, longer");
+    fs::rename(trial.site.here.join("old"), trial.site.here.join("new")).unwrap();
+    trial.here("empty.css", "");
+    trial.here("conflict.php", "a\n<<<<<<< HEAD\nb\n");
+    trial.here(".env", "password");
+    wait("moved", || is("new/page.html", "one") && watcher.status().held.len() == 4);
+    let held = watcher.status().held;
+    let why = |path: &str| held[Path::new(path)].clone();
+    assert_eq!([why("theirs.html"), why("old/page.html"), why("empty.css"), why("conflict.php")], [Why::Both, Why::Gone, Why::Empty, Why::Conflict]);
+    assert!(is("theirs.html", "not mine") && is("old/page.html", "one") && there(".env").is_none() && there("early.html").is_none());
+
+    // Written all the time, and the last one counts
+    for n in 0..1000 {
+        fs::write(trial.site.here.join(format!("busy{}.txt", n % 10)), n.to_string()).unwrap();
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    wait("busy", || (0..10).all(|n| is(&format!("busy{n}.txt"), &(990 + n).to_string())));
+
+    // Without the server, and then with it again
+    trial.sshd.signal("-KILL");
+    trial.here("index.html", "four");
+    wait("four", || is("index.html", "four"));
+    wait("ready again", || watcher.status().phase == Phase::Ready);
+
+    // Another branch, and too much at once
+    watcher.go_on();
+    wait("held", || watcher.status().held.is_empty());
+    trial.here("index.html", "five");
+    trial.here(".git/HEAD", "ref: refs/heads/new look\n");
+    let stopped = || matches!(watcher.status().phase, Phase::Stopped(_));
+    wait("branch", stopped);
+    assert_eq!(watcher.status().phase, Phase::Stopped(Reason::Many(1, Some(("main".into(), "new look".into())))));
+    watcher.go_on();
+    wait("goes on", || !stopped());
+    for n in 0..25 {
+        trial.here(&format!("many/{n}.html"), "1");
+    }
+    wait("many", stopped);
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(is("index.html", "four") && there("many/0.html").is_none());
+    watcher.go_on();
+    wait("goes on", || !stopped());
+
+    // The disk goes away
+    fs::rename(&trial.site.here, trial.sshd.folder.join("away")).unwrap();
+    wait("no folder", || watcher.status().phase == Phase::Stopped(Reason::NoFolder));
+    assert!(is("index.html", "four"));
 }

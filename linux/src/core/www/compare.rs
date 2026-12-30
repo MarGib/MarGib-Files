@@ -3,13 +3,14 @@
 use super::kept::TEXT;
 use super::record::{Here, Record, Sent, There, key};
 use super::server::{self, Kind, Problem, Remote, is_fit};
-use super::skip::Skip;
+use super::skip::{Skip, is_own};
 use crate::names::now;
 use crate::{Cancel, Error, Result, checksums, fail};
 use openssl::sha::Sha256;
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum State {
@@ -145,6 +146,45 @@ pub fn files_here(top: &Path, skip: &Skip, cancel: &Cancel) -> Result<Files> {
     Ok(all)
 }
 
+/// What was on the server at the last look, and what this program has done there since.
+#[derive(Clone, Debug, Default)]
+pub struct Theirs {
+    /// By their keys, with the path in the letters of the server
+    pub files: HashMap<PathBuf, (PathBuf, There)>,
+    /// Links and other things that are no files are left alone, also when a file here has their name
+    strange: HashSet<PathBuf>,
+    skipped: Vec<PathBuf>,
+    closed: Vec<PathBuf>,
+    pub at: i64,
+}
+
+/// Reads the whole folder on the server. `tell` gets the number of files on the way.
+pub fn look_there(top: &Path, skip: &Skip, server: &dyn Remote, cancel: &Cancel, tell: &mut dyn FnMut(usize)) -> server::Result<Theirs> {
+    let mut theirs = Theirs::default();
+    let closed = server.walk(top, cancel, &mut |path, entry| {
+        if skip.has(path) {
+            if !is_own(path) {
+                theirs.skipped.push(path.into());
+            }
+            return false;
+        }
+        match entry.kind {
+            Kind::File => {
+                theirs.files.insert(key(path), (path.into(), There::of(entry)));
+                if theirs.files.len() % 100 == 0 {
+                    tell(theirs.files.len());
+                }
+            }
+            Kind::Folder => {}
+            _ => drop(theirs.strange.insert(key(path))),
+        }
+        true
+    })?;
+    theirs.closed = closed.iter().map(|p| key(p)).collect();
+    theirs.at = now();
+    Ok(theirs)
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Survey {
     /// Everything that is not the same
@@ -153,6 +193,7 @@ pub struct Survey {
     pub skipped: Vec<PathBuf>,
     /// Folders on one of the sides that could not be read. Nothing is said about what is inside
     pub closed: Vec<PathBuf>,
+    /// When the server was looked at
     pub at: i64,
 }
 
@@ -168,52 +209,30 @@ impl Survey {
     }
 }
 
-/// Looks at both sides. The record learns about files that were only touched, and about those that are gone everywhere.
-pub fn survey(top: &Path, there: &Path, skip: &Skip, record: &mut Record, server: &dyn Remote, cancel: &Cancel, tell: &mut dyn FnMut(usize)) -> server::Result<Survey> {
+/// Compares what is here now with what the server had at the last look. The record learns about files that were only
+/// touched, and about those that are gone everywhere.
+pub fn survey(top: &Path, skip: &Skip, theirs: &Theirs, record: &mut Record, cancel: &Cancel) -> Result<Survey> {
     let here = files_here(top, skip, cancel)?;
     // A disk that is not there leaves an empty folder. That never means that everything was deleted
     if here.files.is_empty() && !record.sent.is_empty() {
-        return Err(Problem::Here(fail::<()>("The folder of the website is empty. Is its disk connected?").err().unwrap_or(Error::Cancelled)));
+        return fail("The folder of the website is empty. Is its disk connected?");
     }
-    let mut on_server: HashMap<PathBuf, (PathBuf, There)> = HashMap::new();
-    let mut skipped: HashSet<PathBuf> = here.skipped.into_iter().collect();
-    // Links and other things that are no files are left alone, also when a file here has their name
-    let mut strange: HashSet<PathBuf> = HashSet::new();
-    let closed_there = server.walk(there, cancel, &mut |path, entry| {
-        if skip.has(path) {
-            if !path.to_string_lossy().ends_with(".old") && !path.to_string_lossy().ends_with(".part") {
-                skipped.insert(path.into());
-            }
-            return false;
-        }
-        match entry.kind {
-            Kind::File => {
-                on_server.insert(key(path), (path.into(), There::of(entry)));
-                if on_server.len() % 100 == 0 {
-                    tell(on_server.len());
-                }
-            }
-            Kind::Folder => {}
-            _ => drop(strange.insert(key(path))),
-        }
-        true
-    })?;
-    let closed: Vec<PathBuf> = here.closed.into_iter().chain(closed_there.iter().map(|p| key(p))).collect();
-    let mut survey = Survey { skipped: skipped.into_iter().collect(), closed, at: now(), ..Default::default() };
-    let mut names: HashSet<&PathBuf> = here.files.keys().chain(on_server.keys()).collect();
+    let skipped: HashSet<PathBuf> = here.skipped.into_iter().filter(|p| !is_own(p)).chain(theirs.skipped.iter().cloned()).collect();
+    let closed = here.closed.into_iter().chain(theirs.closed.iter().cloned()).collect();
+    let mut survey = Survey { skipped: skipped.into_iter().collect(), closed, at: theirs.at, ..Default::default() };
     let known: Vec<PathBuf> = record.sent.keys().cloned().collect();
-    names.extend(&known);
+    let names: HashSet<&PathBuf> = here.files.keys().chain(theirs.files.keys()).chain(&known).collect();
     for name in names {
         cancel.check()?;
-        let is_out = |list: &[PathBuf]| list.iter().any(|c| name.starts_with(c));
-        if strange.iter().any(|s| name.starts_with(s)) || is_out(&survey.closed) || skip.has_within(name) {
+        let is_below = |above: &PathBuf| name.starts_with(above);
+        if theirs.strange.iter().any(is_below) || survey.closed.iter().any(is_below) || skip.has_within(name) {
             continue;
         }
-        let (own, other) = (here.files.get(name), on_server.get(name));
+        let (own, other) = (here.files.get(name), theirs.files.get(name));
         let sent = record.sent.get(name).cloned();
         let is_changed = match (&sent, own) {
             (Some(sent), Some((path, here))) => match is_changed(sent, *here, &top.join(path), cancel) {
-                Err(Error::Cancelled) => return Err(Problem::Cancelled),
+                Err(Error::Cancelled) => return Err(Error::Cancelled),
                 // It cannot be read now, so nothing is known
                 Err(_) => continue,
                 Ok(is_changed) => is_changed,
@@ -223,7 +242,9 @@ pub fn survey(top: &Path, there: &Path, skip: &Skip, record: &mut Record, server
         let state = judge(sent.as_ref(), own.map(|o| o.1), is_changed, other.map(|o| &o.1));
         match (state, sent, own, other) {
             (State::Same, Some(sent), Some((_, here)), Some((_, there))) => {
-                record.set(name, Sent { here: *here, there: *there, ..sent });
+                // A look at one file tells more than a list
+                let there = There { exact: there.exact.or(sent.there.exact), ..*there };
+                record.set(name, Sent { here: *here, there, ..sent });
                 survey.same += 1;
                 continue;
             }
@@ -261,7 +282,15 @@ impl Write for Count {
 }
 
 /// Compares the contents of files that have the same size but no record. Those that are the same come into the record.
-pub fn check_contents(top: &Path, there: &Path, survey: &mut Survey, record: &mut Record, server: &dyn Remote, only: &dyn Fn(&Row) -> bool, cancel: &Cancel) -> server::Result<()> {
+pub fn check_contents(
+    top: &Path,
+    there: &Path,
+    survey: &mut Survey,
+    record: &Mutex<Record>,
+    server: &dyn Remote,
+    only: &dyn Fn(&Row) -> bool,
+    cancel: &Cancel,
+) -> server::Result<()> {
     let mut rows = std::mem::take(&mut survey.rows);
     let mut result = Ok(());
     rows.retain_mut(|row| {
@@ -281,7 +310,7 @@ pub fn check_contents(top: &Path, there: &Path, survey: &mut Survey, record: &mu
         }
         let Ok(sum) = sum else { return true };
         if super::kept::hex(&count.0.finish()) == sum {
-            record.set(&row.path, Sent { here, sum, there: on_server, at: now() });
+            record.lock().unwrap_or_else(|e| e.into_inner()).set(&row.path, Sent { here, sum, there: on_server, at: now() });
             survey.same += 1;
             return false;
         }

@@ -57,7 +57,7 @@ impl Skip {
     pub fn has(&self, path: &Path) -> bool {
         let name = path.file_name().unwrap_or_default().as_bytes();
         // What this program leaves behind for a moment is never a part of the website
-        name.starts_with(b".mg-") && (name.ends_with(b".part") || name.ends_with(b".old"))
+        is_own(path)
             || self.0.iter().any(|rule| match rule.strip_prefix('/') {
                 Some(top) => fits(top.as_bytes(), path.as_os_str().as_bytes()),
                 None => fits(rule.as_bytes(), name),
@@ -68,6 +68,12 @@ impl Skip {
     pub fn has_within(&self, path: &Path) -> bool {
         path.ancestors().filter(|p| !p.as_os_str().is_empty()).any(|p| self.has(p))
     }
+}
+
+/// A file of this program that is only on its way.
+pub fn is_own(path: &Path) -> bool {
+    let name = path.file_name().unwrap_or_default().as_bytes();
+    name.starts_with(b".mg-") && (name.ends_with(b".part") || name.ends_with(b".old"))
 }
 
 pub fn is_secret(rule: &str) -> bool {

@@ -1,7 +1,8 @@
 //! A website as the user has saved it, and what the program remembers about it.
 
+use super::compare::{Row, Theirs};
 use super::kept::Kept;
-use super::record::Record;
+use super::record::{Record, There};
 use super::skip::Skip;
 use crate::Result;
 use crate::projects::Fields;
@@ -118,6 +119,8 @@ impl Website {
 pub struct Books {
     pub record: Mutex<Record>,
     pub kept: Kept,
+    /// None before the first look at the server
+    pub theirs: Mutex<Option<Theirs>>,
 }
 
 impl Books {
@@ -129,10 +132,24 @@ impl Books {
         let kept = Kept::new(folder)?;
         let record = Record::open(&folder.join("record"));
         kept.tidy(&record);
-        Ok(Books { record: Mutex::new(record), kept })
+        Ok(Books { record: Mutex::new(record), kept, theirs: Mutex::default() })
     }
 
     pub fn record(&self) -> std::sync::MutexGuard<'_, Record> {
         self.record.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub fn theirs(&self) -> std::sync::MutexGuard<'_, Option<Theirs>> {
+        self.theirs.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// What this program has just done on the server or seen there.
+    pub fn now_there(&self, row: &Row, there: Option<There>) {
+        if let Some(theirs) = &mut *self.theirs() {
+            match there {
+                Some(there) => drop(theirs.files.insert(row.path.clone(), (row.there_path.clone(), there))),
+                None => drop(theirs.files.remove(&row.path)),
+            }
+        }
     }
 }

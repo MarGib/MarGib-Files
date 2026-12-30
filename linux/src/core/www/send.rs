@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Smaller files are sent from their beginning again
@@ -39,18 +39,22 @@ pub struct Sender<'a> {
     /// One number for all files that go together
     pub group: i64,
     pub allowed: Allowed,
+    /// Waits as long as the user has paused the work
+    pub hold: &'a (dyn Fn() + Sync),
     /// Folders that are there for sure
-    folders: Mutex<HashSet<PathBuf>>,
+    pub folders: Arc<Mutex<HashSet<PathBuf>>>,
 }
 
 /// Reads a file and counts its sum on the way.
 struct Reader<'a> {
     file: &'a mut File,
     sum: Sha256,
+    hold: &'a (dyn Fn() + Sync),
 }
 
 impl Read for Reader<'_> {
     fn read(&mut self, into: &mut [u8]) -> std::io::Result<usize> {
+        (self.hold)();
         let size = self.file.read(into)?;
         self.sum.update(&into[..size]);
         Ok(size)
@@ -79,7 +83,7 @@ fn is_same(seen: Option<&There>, found: Option<&Entry>) -> bool {
 impl<'a> Sender<'a> {
     pub fn new(site: &'a Website, books: &'a Books, server: &'a dyn Remote, how: How) -> Self {
         let allowed = Allowed { no_copy: false, direct: site.direct };
-        Sender { site, books, server, how, group: now(), allowed, folders: Mutex::default() }
+        Sender { site, books, server, how, group: now(), allowed, hold: &|| (), folders: Arc::default() }
     }
 
     /// Makes the folders above a file.
@@ -164,6 +168,7 @@ impl<'a> Sender<'a> {
         let start = Instant::now();
         let old = server.look(&target, cancel)?;
         if !is_same(row.there.as_ref(), old.as_ref()) {
+            self.books.now_there(row, old.as_ref().filter(|e| e.kind == Kind::File).map(There::of));
             return self.is_there_already(row, &target, old.as_ref(), here, cancel);
         }
         let before = match &old {
@@ -179,7 +184,7 @@ impl<'a> Sender<'a> {
             match if self.allowed.direct && old.is_some() { Err(Problem::NoSwap) } else { self.put_whole(row, file, here, source, &target, old.as_ref(), mode, start, cancel) } {
                 Err(Problem::NoSwap | Problem::Denied) if self.allowed.direct && old.is_some() && (before.is_some() || self.allowed.no_copy) => {
                     file.rewind()?;
-                    let mut reader = Reader { file, sum: Sha256::new() };
+                    let mut reader = Reader { file, sum: Sha256::new(), hold: self.hold };
                     server.store(&mut reader, &target, 0, cancel)?;
                     server.dress(&target, None, Some(here.seconds()), cancel)?;
                     hex(&reader.sum.finish())
@@ -192,6 +197,7 @@ impl<'a> Sender<'a> {
         let after = Some(sum.clone()).filter(|s| self.books.kept.has(s));
         // Files from the history are not the ones that are here, and the next look has to see that
         self.books.record().set(&row.path, Sent { here, sum, there: There::of(&there), at });
+        self.books.now_there(row, Some(There::of(&there)));
         self.books.kept.note(&Event { at, group: self.group, how: self.how, before, after, path: row.path.clone() });
         Ok(())
     }
@@ -229,7 +235,7 @@ impl<'a> Sender<'a> {
         };
         self.books.record().begin(&row.path, Begun { part: part.clone(), here, sum: None });
         let whole = self.site.there.join(&part);
-        let mut reader = Reader { file, sum: Sha256::new() };
+        let mut reader = Reader { file, sum: Sha256::new(), hold: self.hold };
         if from > 0 {
             std::io::copy(&mut (&mut reader).take(from), &mut std::io::sink())?;
             cancel.advance(from as usize);
@@ -289,6 +295,7 @@ impl<'a> Sender<'a> {
         let before = record.sent.get(&row.path).map(|s| s.sum.clone()).filter(|s| self.books.kept.has(s));
         record.set(&row.path, Sent { here, sum, there: There::of(found), at });
         drop(record);
+        self.books.now_there(row, Some(There::of(found)));
         self.books.kept.note(&Event { at, group: self.group, how: self.how, before, after, path: row.path.clone() });
         Ok(())
     }
@@ -306,6 +313,7 @@ impl<'a> Sender<'a> {
             self.books.kept.note(&Event { at: now(), group: self.group, how: How::Deleted, before, after: None, path: row.path.clone() });
         }
         self.books.record().forget(&row.path);
+        self.books.now_there(row, None);
         Ok(())
     }
 
