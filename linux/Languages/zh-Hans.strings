@@ -222,6 +222,7 @@
 "Choose files…" = "选择文件…";
 "Choose File…" = "选择文件…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "请选择 Windows 电脑上的 wincmd.ini 文件。程序只读取它。";
+"Choose the version to install:" = "选择要安装的版本：";
 "Choose…" = "选择…";
 "Chosen: {0} of {1}" = "已选择：{0}/{1}";
 "Clean Up Merged Branches" = "清理已合并的分支";
@@ -490,6 +491,7 @@
 "Enter a password." = "请输入密码。";
 "Enter an address that begins with http:// or https://." = "请输入以 http:// 或 https:// 开头的地址。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "请输入以 https:// 开头的地址或文件夹。在本地网络中也可使用 http://。";
 "Enter Full Screen" = "进入全屏";
 "Enter opens here · {0} in the other panel · Esc closes" = "Enter 在此打开 · {0} 在另一面板打开 · Esc 关闭";
 "Enter the folder of the website." = "请输入网站的文件夹。";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "服务器上较新：{0}";
 "newer, replaces the older" = "较新，替换较旧的";
 "Newer: {0}" = "较新：{0}";
+"Newest version there: {0}" = "该处的最新版本：{0}";
 "new|file" = "新";
 "Next" = "下一个";
 "Next Conflict" = "下一个冲突";
@@ -941,6 +944,7 @@
 "Next track (N)" = "下一首 (N)";
 "Next video (N)" = "下一个视频 (N)";
 "Next|found" = "下一个";
+"no answer" = "无响应";
 "No branches yet" = "尚无分支";
 "no changes" = "没有更改";
 "No changes" = "没有更改";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "此提交未更改任何文件。";
 "No folders" = "不分文件夹";
 "No limit" = "无限制";
+"No list of versions can be read at this address." = "无法从此地址读取版本列表。";
 "no password" = "无密码";
 "No phone is connected" = "未连接手机";
 "No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "并非所有内容都在服务器上";
 "Not everything was copied, so nothing was removed from the archive." = "并非所有文件都已复制，因此没有从压缩包中移除任何内容。";
 "not installed" = "未安装";
+"not newer than yours" = "不比您的版本新";
 "Not Now" = "以后";
 "Not restored: {0}" = "未恢复：{0}";
 "Not saved on the server" = "未保存到服务器";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "超过 1 GB";
 "Overwrite" = "覆盖";
 "own commits on top|git" = "自己的提交放在最上面";
+"Own server" = "自己的服务器";
 "Owner" = "所有者";
 "Pack" = "压缩";
 "Packed: {0} ({1})" = "已压缩：{0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "无法预览此类文件。";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "服务器地址处已没有仓库。它可能已被移动或删除，或者其磁盘未连接。";
 "There is no such file" = "没有此文件";
+"There is no version for this system at this address." = "此地址没有适用于本系统的版本。";
 "There is no web browser on this computer." = "此电脑上没有网页浏览器。";
 "There is no {0} in this repository." = "此仓库中没有 {0}。";
 "There is not enough space for it." = "空间不足。";

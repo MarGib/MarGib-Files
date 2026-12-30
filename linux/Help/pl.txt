@@ -415,6 +415,8 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Trwające kopiowanie najpierw się kończy.
 - Gdy system właśnie instaluje własne aktualizacje, aplikacja czeka na ich koniec i robi resztę sama, także po zamknięciu i ponownym otwarciu.
 - Gdy coś pójdzie nie tak, zostaje obecna wersja. Jeśli w trakcie instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
+- Gdy wybrane jest więcej niż jedno miejsce, [Check for Updates…] pokazuje wersję z każdego, a Ty wybierasz. Zainstalować można tylko nowszą.
+- [Own server] to kopia w Twojej sieci: adres albo folder, w którym jest `releases.json` i folder wersji. Pliki stamtąd też muszą mieć podpis autora. Jeśli chcesz sam decydować, kiedy aktualizować, wybierz tylko to miejsce.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
 | [Look for new versions by itself] | Przełącznik jest w ustawieniach. Pod nim wybierasz, gdzie szukać: na serwerze autora, na GitHubie albo w obu miejscach.
 

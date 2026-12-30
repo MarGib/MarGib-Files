@@ -222,6 +222,7 @@
 "Choose files…" = "Kies bestanden…";
 "Choose File…" = "Bestand kiezen…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "Kies het bestand wincmd.ini van de computer met Windows. Het programma leest het alleen.";
+"Choose the version to install:" = "Kies de versie die je wilt installeren:";
 "Choose…" = "Kies…";
 "Chosen: {0} of {1}" = "Gekozen: {0} van {1}";
 "Clean Up Merged Branches" = "Samengevoegde branches opruimen";
@@ -490,6 +491,7 @@
 "Enter a password." = "Voer een wachtwoord in.";
 "Enter an address that begins with http:// or https://." = "Voer een adres in dat begint met http:// of https://.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Voer een adres in dat begint met https:// of ssh://, of zoals git@server:pad.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Voer een adres in dat begint met https://, of een map. In een lokaal netwerk werkt http:// ook.";
 "Enter Full Screen" = "Schakel schermvullende weergave in";
 "Enter opens here · {0} in the other panel · Esc closes" = "Enter opent hier · {0} in het andere paneel · Esc sluit";
 "Enter the folder of the website." = "Voer de map van de website in.";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "Nieuwer op de server: {0}";
 "newer, replaces the older" = "nieuwer, vervangt het oudere";
 "Newer: {0}" = "Nieuwer: {0}";
+"Newest version there: {0}" = "Nieuwste versie daar: {0}";
 "new|file" = "nieuw";
 "Next" = "Volgende";
 "Next Conflict" = "Volgend conflict";
@@ -941,6 +944,7 @@
 "Next track (N)" = "Volgend nummer (N)";
 "Next video (N)" = "Volgende video (N)";
 "Next|found" = "Volgende";
+"no answer" = "geen antwoord";
 "No branches yet" = "Nog geen branches";
 "no changes" = "geen wijzigingen";
 "No changes" = "Geen wijzigingen";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "In deze commit zijn geen bestanden gewijzigd.";
 "No folders" = "Geen mappen";
 "No limit" = "Geen limiet";
+"No list of versions can be read at this address." = "Op dit adres kan geen lijst met versies worden gelezen.";
 "no password" = "geen wachtwoord";
 "No phone is connected" = "Geen telefoon aangesloten";
 "No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "Niet alles staat op de server";
 "Not everything was copied, so nothing was removed from the archive." = "Niet alles is gekopieerd, dus er is niets uit het archief verwijderd.";
 "not installed" = "niet geïnstalleerd";
+"not newer than yours" = "niet nieuwer dan de jouwe";
 "Not Now" = "Niet nu";
 "Not restored: {0}" = "Niet teruggezet: {0}";
 "Not saved on the server" = "Niet op de server bewaard";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "Groter dan 1 GB";
 "Overwrite" = "Overschrijven";
 "own commits on top|git" = "eigen commits bovenop";
+"Own server" = "Eigen server";
 "Owner" = "Eigenaar";
 "Pack" = "Pak in";
 "Packed: {0} ({1})" = "Ingepakt: {0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Op het adres van de server staat geen repository meer. Misschien is die verplaatst of verwijderd, of is de schijf niet aangesloten.";
 "There is no such file" = "Dit bestand is er niet";
+"There is no version for this system at this address." = "Op dit adres is er geen versie voor dit systeem.";
 "There is no web browser on this computer." = "Er is geen webbrowser op deze computer.";
 "There is no {0} in this repository." = "{0} bestaat niet in deze repository.";
 "There is not enough space for it." = "Hiervoor is niet genoeg ruimte.";

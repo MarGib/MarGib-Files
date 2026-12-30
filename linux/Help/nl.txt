@@ -415,6 +415,8 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 - Lopend kopieerwerk wordt eerst afgemaakt.
 - Als het systeem net zijn eigen updates installeert, wacht de app tot die klaar zijn en gaat dan vanzelf verder, ook na sluiten en opnieuw openen.
 - Als er iets misgaat, blijft de huidige versie staan. Valt de stroom uit tijdens de installatie, dan noemt de app bij de volgende start de opdracht die haar afmaakt.
+- Als er meer dan één plek is gekozen, toont [Check for Updates…] de versie van elke plek en kies jij. Alleen een nieuwere versie kan worden geïnstalleerd.
+- [Own server] is een kopie in je netwerk: een adres of een map met `releases.json` en een map voor de versie. Ook bestanden daarvandaan hebben de handtekening van de auteur nodig. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen. Daaronder kies je waar er wordt gezocht: op de server van de auteur, op GitHub of op allebei.
 

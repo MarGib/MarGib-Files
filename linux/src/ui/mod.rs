@@ -77,6 +77,7 @@ mod toolbar;
 mod tools;
 mod unsent;
 mod update;
+mod updatechoice;
 mod versions;
 mod viewer;
 mod webfiles;
@@ -570,7 +571,8 @@ impl App {
             style::apply(&now.theme);
         }
         self.apply_options();
-        if (now.update_from_server, now.update_from_github) != (before.update_from_server, before.update_from_github) {
+        let places = |o: &Options| (o.update_from_server, o.update_from_github, o.update_from_own, o.update_own.clone());
+        if places(&now) != places(&before) {
             self.change_update_places();
         }
         if now.preview != before.preview || now.language != before.language || now.commander_keys != before.commander_keys {

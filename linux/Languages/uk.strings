@@ -222,6 +222,7 @@
 "Choose files…" = "Вибрати файли…";
 "Choose File…" = "Вибрати файл…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "Виберіть файл wincmd.ini з комп’ютера з Windows. Програма лише читає його.";
+"Choose the version to install:" = "Виберіть версію для встановлення:";
 "Choose…" = "Вибрати…";
 "Chosen: {0} of {1}" = "Вибрано: {0} з {1}";
 "Clean Up Merged Branches" = "Прибрати злиті гілки";
@@ -490,6 +491,7 @@
 "Enter a password." = "Введіть пароль.";
 "Enter an address that begins with http:// or https://." = "Введіть адресу, що починається з http:// або https://.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Введіть адресу, що починається з https://, або теку. У локальній мережі працює також http://.";
 "Enter Full Screen" = "На весь екран";
 "Enter opens here · {0} in the other panel · Esc closes" = "Enter відкриває тут · {0} на іншій панелі · Esc закриває";
 "Enter the folder of the website." = "Введіть папку сайту.";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "Новіших на сервері: {0}";
 "newer, replaces the older" = "новіший, замінить старіший";
 "Newer: {0}" = "Новіших: {0}";
+"Newest version there: {0}" = "Найновіша версія там: {0}";
 "new|file" = "новий";
 "Next" = "Наступний";
 "Next Conflict" = "Наступний конфлікт";
@@ -941,6 +944,7 @@
 "Next track (N)" = "Наступна композиція (N)";
 "Next video (N)" = "Наступне відео (N)";
 "Next|found" = "Наступний";
+"no answer" = "немає відповіді";
 "No branches yet" = "Гілок ще немає";
 "no changes" = "без змін";
 "No changes" = "Без змін";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "У цьому коміті не змінився жоден файл.";
 "No folders" = "Без папок";
 "No limit" = "Без обмеження";
+"No list of versions can be read at this address." = "За цією адресою не вдається прочитати список версій.";
 "no password" = "без пароля";
 "No phone is connected" = "Телефон не підключено";
 "No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "Не все є на сервері";
 "Not everything was copied, so nothing was removed from the archive." = "Скопійовано не все, тому з архіву нічого не вилучено.";
 "not installed" = "не встановлено";
+"not newer than yours" = "не новіша за вашу";
 "Not Now" = "Не зараз";
 "Not restored: {0}" = "Не відновлено: {0}";
 "Not saved on the server" = "Не збережено на сервері";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "Понад 1 ГБ";
 "Overwrite" = "Перезаписати";
 "own commits on top|git" = "власні коміти зверху";
+"Own server" = "Власний сервер";
 "Owner" = "Власник";
 "Pack" = "Запакувати";
 "Packed: {0} ({1})" = "Запаковано: {0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "За адресою сервера більше немає репозиторію. Можливо, його перемістили чи видалили, або його диск не підключено.";
 "There is no such file" = "Такого файлу немає";
+"There is no version for this system at this address." = "За цією адресою немає версії для цієї системи.";
 "There is no web browser on this computer." = "На цьому комп’ютері немає веббраузера.";
 "There is no {0} in this repository." = "У цьому репозиторії немає {0}.";
 "There is not enough space for it." = "Для цього бракує місця.";

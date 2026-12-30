@@ -415,6 +415,8 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 - Le copie in corso vengono prima completate.
 - Se il sistema sta installando i propri aggiornamenti, l’app aspetta la fine e continua da sola, anche dopo essere stata chiusa e riaperta.
 - Se qualcosa va storto, resta la versione attuale. Se manca la corrente durante l’installazione, al prossimo avvio l’app indica il comando che la completa.
+- Se è scelto più di un luogo, [Check for Updates…] mostra la versione di ciascuno e scegli tu. Si può installare solo una versione più recente.
+- [Own server] è una copia nella tua rete: un indirizzo o una cartella con `releases.json` e una cartella per la versione. Anche i file presi da lì devono avere la firma dell’autore. Se vuoi decidere tu quando aggiornare, scegli solo questo luogo.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
 | [Look for new versions by itself] | L’interruttore è nelle impostazioni. Sotto scegli dove cercare: sul server dell’autore, su GitHub o su entrambi.
 

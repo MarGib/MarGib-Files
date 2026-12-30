@@ -415,6 +415,8 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Probíhající kopírování se nejdřív dokončí.
 - Když systém právě instaluje vlastní aktualizace, aplikace počká na jejich konec a pokračuje sama, i po zavření a novém otevření.
 - Když se cokoli nepovede, zůstane současná verze. Pokud během instalace vypadne proud, aplikace při dalším spuštění ukáže příkaz, který ji dokončí.
+- Je-li vybráno více míst, [Check for Updates…] ukáže verzi z každého a vy si vyberete. Nainstalovat lze jen novější.
+- [Own server] je kopie ve vaší síti: adresa nebo složka, ve které je `releases.json` a složka verze. I soubory odtud musí mít podpis autora. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
 | [Look for new versions by itself] | Přepínač je v nastavení. Pod ním vyberete, kde se má hledat: na serveru autora, na GitHubu nebo na obou místech.
 

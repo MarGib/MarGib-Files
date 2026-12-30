@@ -222,6 +222,7 @@
 "Choose files…" = "Choisir les fichiers…";
 "Choose File…" = "Choisir un fichier…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "Choisissez le fichier wincmd.ini de l’ordinateur sous Windows. Le programme ne fait que le lire.";
+"Choose the version to install:" = "Choisissez la version à installer :";
 "Choose…" = "Choisir…";
 "Chosen: {0} of {1}" = "Choisis : {0} sur {1}";
 "Clean Up Merged Branches" = "Nettoyer les branches fusionnées";
@@ -490,6 +491,7 @@
 "Enter a password." = "Saisissez un mot de passe.";
 "Enter an address that begins with http:// or https://." = "Saisissez une adresse qui commence par http:// ou https://.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Saisissez une adresse commençant par https:// ou ssh://, ou du type git@serveur:chemin.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Saisissez une adresse commençant par https:// ou un dossier. Sur un réseau local, http:// fonctionne aussi.";
 "Enter Full Screen" = "Activer le plein écran";
 "Enter opens here · {0} in the other panel · Esc closes" = "Entrée ouvre ici · {0} dans l’autre panneau · Échap ferme";
 "Enter the folder of the website." = "Saisissez le dossier du site.";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "Plus récents sur le serveur : {0}";
 "newer, replaces the older" = "plus récent, remplace l’ancien";
 "Newer: {0}" = "Plus récents : {0}";
+"Newest version there: {0}" = "Dernière version à cet endroit : {0}";
 "new|file" = "nouveau";
 "Next" = "Suivant";
 "Next Conflict" = "Conflit suivant";
@@ -941,6 +944,7 @@
 "Next track (N)" = "Morceau suivant (N)";
 "Next video (N)" = "Vidéo suivante (N)";
 "Next|found" = "Suivant";
+"no answer" = "pas de réponse";
 "No branches yet" = "Pas encore de branches";
 "no changes" = "aucune modification";
 "No changes" = "Aucune modification";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "Aucun fichier n’a changé dans ce commit.";
 "No folders" = "Sans dossiers";
 "No limit" = "Aucune limite";
+"No list of versions can be read at this address." = "Impossible de lire une liste de versions à cette adresse.";
 "no password" = "sans mot de passe";
 "No phone is connected" = "Aucun téléphone branché";
 "No place is selected, so MarGib Files does not look for new versions." = "Aucun emplacement n’est sélectionné, MarGib Files ne cherche donc pas de nouvelles versions.";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "Tout n’est pas sur le serveur";
 "Not everything was copied, so nothing was removed from the archive." = "Tout n’a pas été copié, donc rien n’a été retiré de l’archive.";
 "not installed" = "non installé";
+"not newer than yours" = "pas plus récente que la vôtre";
 "Not Now" = "Pas maintenant";
 "Not restored: {0}" = "Non restaurés : {0}";
 "Not saved on the server" = "Non enregistré sur le serveur";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "Plus de 1 Go";
 "Overwrite" = "Écraser";
 "own commits on top|git" = "ses propres commits par-dessus";
+"Own server" = "Serveur personnel";
 "Owner" = "Propriétaire";
 "Pack" = "Compresser";
 "Packed: {0} ({1})" = "Compressé : {0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "Il n’y a pas d’aperçu pour ce type de fichier.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Il n’y a plus de dépôt à l’adresse du serveur. Il a peut-être été déplacé ou supprimé, ou son disque n’est pas connecté.";
 "There is no such file" = "Ce fichier n’existe pas";
+"There is no version for this system at this address." = "Il n’y a pas de version pour ce système à cette adresse.";
 "There is no web browser on this computer." = "Il n’y a pas de navigateur web sur cet ordinateur.";
 "There is no {0} in this repository." = "{0} n’existe pas dans ce dépôt.";
 "There is not enough space for it." = "Il n’y a pas assez de place.";

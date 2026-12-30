@@ -222,6 +222,7 @@
 "Choose files…" = "ファイルを選択…";
 "Choose File…" = "ファイルを選択…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "Windows のコンピューターにある wincmd.ini を選んでください。読み取るだけで、変更しません。";
+"Choose the version to install:" = "インストールするバージョンを選んでください：";
 "Choose…" = "選択…";
 "Chosen: {0} of {1}" = "選択: {0}/{1}";
 "Clean Up Merged Branches" = "マージ済みブランチを整理";
@@ -490,6 +491,7 @@
 "Enter a password." = "パスワードを入力してください。";
 "Enter an address that begins with http:// or https://." = "http:// または https:// で始まるアドレスを入力してください。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// か ssh:// で始まるアドレス、または git@server:path の形で入力してください。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "https:// で始まるアドレスかフォルダーを入力してください。ローカルネットワークでは http:// も使えます。";
 "Enter Full Screen" = "全画面表示にする";
 "Enter opens here · {0} in the other panel · Esc closes" = "Enter でここに開く · {0} で反対側のパネル · Esc で閉じる";
 "Enter the folder of the website." = "ウェブサイトのフォルダーを入力してください。";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "サーバーのほうが新しい: {0}";
 "newer, replaces the older" = "新しいため、古い方を置き換え";
 "Newer: {0}" = "新しい: {0}";
+"Newest version there: {0}" = "そこにある最新バージョン：{0}";
 "new|file" = "新規";
 "Next" = "次へ";
 "Next Conflict" = "次の競合";
@@ -941,6 +944,7 @@
 "Next track (N)" = "次の曲 (N)";
 "Next video (N)" = "次の動画 (N)";
 "Next|found" = "次へ";
+"no answer" = "応答なし";
 "No branches yet" = "ブランチはまだありません";
 "no changes" = "変更なし";
 "No changes" = "変更なし";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "このコミットで変更されたファイルはありません。";
 "No folders" = "フォルダーなし";
 "No limit" = "制限なし";
+"No list of versions can be read at this address." = "このアドレスからバージョンの一覧を読み取れません。";
 "no password" = "パスワードなし";
 "No phone is connected" = "スマートフォンが接続されていません";
 "No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "サーバーにないものがあります";
 "Not everything was copied, so nothing was removed from the archive." = "すべてをコピーできなかったため、アーカイブからは何も削除していません。";
 "not installed" = "未インストール";
+"not newer than yours" = "お使いのものより新しくありません";
 "Not Now" = "後で";
 "Not restored: {0}" = "復元できなかったもの: {0}";
 "Not saved on the server" = "サーバーに保存されませんでした";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "1 GB超";
 "Overwrite" = "上書き";
 "own commits on top|git" = "自分のコミットを上に";
+"Own server" = "自分のサーバー";
 "Owner" = "所有者";
 "Pack" = "圧縮";
 "Packed: {0} ({1})" = "圧縮しました: {0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "サーバーのアドレスにはもうリポジトリがありません。移動または削除されたか、ディスクが接続されていない可能性があります。";
 "There is no such file" = "このファイルはありません";
+"There is no version for this system at this address." = "このアドレスには、このシステム用のバージョンがありません。";
 "There is no web browser on this computer." = "このコンピューターにはWebブラウザーがありません。";
 "There is no {0} in this repository." = "このリポジトリに{0}はありません。";
 "There is not enough space for it." = "空き容量が足りません。";

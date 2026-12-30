@@ -415,6 +415,8 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Laufendes Kopieren wird zuerst beendet.
 - Wenn das System gerade eigene Updates installiert, wartet die App auf das Ende und macht von selbst weiter, auch nachdem sie geschlossen und wieder geöffnet wurde.
 - Geht etwas schief, bleibt die jetzige Version. Fällt während der Installation der Strom aus, nennt die App beim nächsten Start den Befehl, der sie abschließt.
+- Sind mehrere Orte gewählt, zeigt [Check for Updates…] die Version von jedem, und du wählst aus. Installiert werden kann nur eine neuere.
+- [Own server] ist eine Kopie in deinem Netzwerk: eine Adresse oder ein Ordner mit `releases.json` und einem Ordner für die Version. Auch Dateien von dort brauchen die Signatur des Autors. Wenn du selbst entscheiden willst, wann aktualisiert wird, wähle nur diesen Ort.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen. Darunter wählst du, wo gesucht wird: auf dem Server des Autors, auf GitHub oder auf beiden.
 

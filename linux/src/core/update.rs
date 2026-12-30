@@ -1,7 +1,9 @@
 //! Finds a newer version among those that are published on the server of the author or on GitHub.
 
+use gtk::glib;
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use std::net::IpAddr;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -20,41 +22,62 @@ const GITHUB: &str = "https://github.com/MarGib/MarGib-Files/releases";
 /// A place with published versions. A list of them never says where the files are, so it cannot send the program elsewhere.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Source {
+    /// A copy that somebody keeps for themselves: an address or a folder, see [`own_place`]
+    Own(String),
     Server,
     GitHub,
-    /// Stands in for the server in a trial
-    Folder(String),
 }
 
 impl Source {
-    fn root(&self) -> &str {
-        match self {
-            Source::Folder(folder) => folder,
-            _ => SERVER,
-        }
-    }
-
     pub fn list(&self) -> String {
         match self {
+            Source::Own(root) => format!("{root}/releases.json"),
+            Source::Server => format!("{SERVER}/releases.json"),
             Source::GitHub => "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30".into(),
-            _ => format!("{}/releases.json", self.root()),
         }
     }
 
     pub fn file(&self, version: &str, name: &str) -> String {
         match self {
+            Source::Own(root) => format!("{root}/{version}/{name}"),
+            Source::Server => format!("{SERVER}/{version}/{name}"),
             Source::GitHub => format!("{GITHUB}/download/v{version}/{name}"),
-            _ => format!("{}/{version}/{name}", self.root()),
         }
     }
 
-    /// The page about a version
-    pub fn page(&self, version: &str) -> Option<String> {
-        match self {
-            Source::Server => Some(format!("{SERVER}/{version}/")),
-            Source::GitHub => Some(format!("{GITHUB}/tag/v{version}")),
-            Source::Folder(_) => None,
-        }
+    /// The page about a version. A copy may have only the files.
+    pub fn page(&self, version: &str) -> String {
+        if *self == Source::GitHub { format!("{GITHUB}/tag/v{version}") } else { format!("{SERVER}/{version}/") }
+    }
+}
+
+/// The address or the folder of a copy as it was typed, without what the program adds by itself. None when it cannot be one.
+pub fn own_place(typed: &str) -> Option<String> {
+    let place = typed.trim();
+    let place = place.strip_suffix("/releases.json").unwrap_or(place).trim_end_matches('/');
+    if place.starts_with('/') {
+        return Some(place.into());
+    }
+    let address = glib::Uri::parse(place, glib::UriFlags::NONE).ok()?;
+    let is_plain = address.userinfo().is_none() && address.query().is_none() && address.fragment().is_none() && address.host().is_some_and(|h| !h.is_empty());
+    (is_plain && is_allowed(place)).then(|| place.into())
+}
+
+/// Encrypted, or in the local network, where few servers have a certificate. The signature protects the files there as well.
+pub fn is_allowed(address: &str) -> bool {
+    let Ok(address) = glib::Uri::parse(address, glib::UriFlags::ENCODED) else { return false };
+    match address.scheme().as_str() {
+        "https" => true,
+        "http" => address.host().is_some_and(|h| is_local(&h.to_ascii_lowercase())),
+        _ => false,
+    }
+}
+
+fn is_local(host: &str) -> bool {
+    match host.parse() {
+        Ok(IpAddr::V4(ip)) => ip.is_private() || ip.is_link_local() || ip.is_loopback(),
+        Ok(IpAddr::V6(ip)) => ip.is_unique_local() || ip.is_unicast_link_local() || ip.is_loopback(),
+        Err(_) => !host.is_empty() && (!host.contains(['.', ':']) || [".local", ".lan", ".internal", ".home.arpa"].iter().any(|end| host.ends_with(end))),
     }
 }
 

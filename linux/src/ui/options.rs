@@ -25,6 +25,9 @@ pub struct Options {
     /// Where to look for new versions
     pub update_from_server: bool,
     pub update_from_github: bool,
+    pub update_from_own: bool,
+    /// As it was typed
+    pub update_own: String,
     pub attributes: bool,
     pub sidebar: bool,
     pub preview: bool,
@@ -94,6 +97,8 @@ impl Options {
             check_updates: s.flag("checkUpdates", true),
             update_from_server: s.flag("updateFromServer", true),
             update_from_github: s.flag("updateFromGitHub", false),
+            update_from_own: s.flag("updateFromOwnServer", false),
+            update_own: text("updateOwnServer", ""),
             attributes: s.flag("attributes", false),
             sidebar: s.flag("sidebar", true),
             preview: s.flag("preview", false),
@@ -134,7 +139,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 33] {
+    fn values(&self) -> [(&'static str, String); 35] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -151,6 +156,8 @@ impl Options {
             ("checkUpdates", flag(self.check_updates)),
             ("updateFromServer", flag(self.update_from_server)),
             ("updateFromGitHub", flag(self.update_from_github)),
+            ("updateFromOwnServer", flag(self.update_from_own)),
+            ("updateOwnServer", self.update_own.clone()),
             ("attributes", flag(self.attributes)),
             ("sidebar", flag(self.sidebar)),
             ("preview", flag(self.preview)),

@@ -222,6 +222,7 @@
 "Choose files…" = "Vybrat soubory…";
 "Choose File…" = "Vybrat soubor…";
 "Choose the file wincmd.ini from the computer with Windows. The program only reads it." = "Vyberte soubor wincmd.ini z počítače s Windows. Program ho jen čte.";
+"Choose the version to install:" = "Vyberte verzi k instalaci:";
 "Choose…" = "Vybrat…";
 "Chosen: {0} of {1}" = "Vybráno: {0} z {1}";
 "Clean Up Merged Branches" = "Uklidit sloučené větve";
@@ -490,6 +491,7 @@
 "Enter a password." = "Zadejte heslo.";
 "Enter an address that begins with http:// or https://." = "Zadejte adresu, která začíná na http:// nebo https://.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Zadejte adresu, která začíná https:// nebo ssh://, nebo ve tvaru git@server:cesta.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Zadejte adresu, která začíná na https://, nebo složku. V místní síti funguje i http://.";
 "Enter Full Screen" = "Na celou obrazovku";
 "Enter opens here · {0} in the other panel · Esc closes" = "Enter otevře tady · {0} v druhém panelu · Esc zavře";
 "Enter the folder of the website." = "Zadejte složku webu.";
@@ -931,6 +933,7 @@
 "Newer on the server: {0}" = "Novější na serveru: {0}";
 "newer, replaces the older" = "novější, nahradí starší";
 "Newer: {0}" = "Novější: {0}";
+"Newest version there: {0}" = "Nejnovější verze tam: {0}";
 "new|file" = "nový";
 "Next" = "Další";
 "Next Conflict" = "Další konflikt";
@@ -941,6 +944,7 @@
 "Next track (N)" = "Další skladba (N)";
 "Next video (N)" = "Další video (N)";
 "Next|found" = "Další";
+"no answer" = "žádná odpověď";
 "No branches yet" = "Zatím žádné větve";
 "no changes" = "beze změn";
 "No changes" = "Beze změn";
@@ -953,6 +957,7 @@
 "No files have changed in this commit." = "V tomto commitu se nezměnil žádný soubor.";
 "No folders" = "Bez složek";
 "No limit" = "Bez omezení";
+"No list of versions can be read at this address." = "Na této adrese nelze načíst seznam verzí.";
 "no password" = "bez hesla";
 "No phone is connected" = "Žádný telefon není připojen";
 "No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
@@ -978,6 +983,7 @@
 "Not everything is on the server" = "Na serveru není všechno";
 "Not everything was copied, so nothing was removed from the archive." = "Nezkopírovalo se všechno, proto z archivu nic nezmizelo.";
 "not installed" = "nenainstalováno";
+"not newer than yours" = "není novější než vaše";
 "Not Now" = "Teď ne";
 "Not restored: {0}" = "Neobnoveno: {0}";
 "Not saved on the server" = "Na server neuloženo";
@@ -1077,6 +1083,7 @@
 "Over 1 GB" = "Nad 1 GB";
 "Overwrite" = "Přepsat";
 "own commits on top|git" = "vlastní commity navrch";
+"Own server" = "Vlastní server";
 "Owner" = "Vlastník";
 "Pack" = "Zabalit";
 "Packed: {0} ({1})" = "Zabaleno: {0} ({1})";
@@ -1700,6 +1707,7 @@
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Na adrese serveru už žádný repozitář není. Možná byl přesunut nebo smazán, nebo není připojen jeho disk.";
 "There is no such file" = "Tento soubor zde není";
+"There is no version for this system at this address." = "Na této adrese není verze pro tento systém.";
 "There is no web browser on this computer." = "V tomto počítači není webový prohlížeč.";
 "There is no {0} in this repository." = "V tomto repozitáři není {0}.";
 "There is not enough space for it." = "Není na to dost místa.";

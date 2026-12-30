@@ -415,6 +415,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 - Copying that is under way is finished first.
 - When the system is just installing its own updates, the app waits until they end and goes on by itself, also after it was closed and opened again.
 - If anything goes wrong, the present version stays. When the power goes off during the installation, the app says at the next start which command finishes it.
+- When more than one place is chosen, [Check for Updates…] shows the version of each, and you choose. Only a newer version can be installed.
+- [Own server] is a copy in your network: an address or a folder with `releases.json` and a folder for the version. Files from there need the signature of the author too. If you want to decide yourself when to update, choose only this place.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings. Below it you choose where to look: on the author’s server, on GitHub or on both.
 

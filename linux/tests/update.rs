@@ -1,5 +1,5 @@
 use margib_core::signature::{is_signed, is_signed_with};
-use margib_core::update::{FILE, Release, Source, choose, compare, is_held, newest, version_of};
+use margib_core::update::{FILE, Release, Source, choose, compare, is_held, newest, own_place, version_of};
 use std::cmp::Ordering::{Equal, Greater, Less};
 use tinyjson::JsonValue;
 
@@ -47,9 +47,42 @@ fn the_program_makes_the_addresses() {
     let server = Source::Server.list().strip_suffix("/releases.json").unwrap().to_string();
     assert!(server.starts_with("https://"));
     assert_eq!(Source::Server.file("3.6.0", FILE), format!("{server}/3.6.0/{FILE}"));
-    assert_eq!(Source::Server.page("3.6.0"), Some(format!("{server}/3.6.0/")));
+    assert_eq!(Source::Server.page("3.6.0"), format!("{server}/3.6.0/"));
     assert_eq!(Source::GitHub.file("3.6.0", FILE), format!("https://github.com/MarGib/MarGib-Files/releases/download/v3.6.0/{FILE}"));
-    assert_eq!(Source::Folder("/a".into()).file("3.6.0", FILE), format!("/a/3.6.0/{FILE}"));
+    assert_eq!(Source::Own("/a".into()).file("3.6.0", FILE), format!("/a/3.6.0/{FILE}"));
+}
+
+#[test]
+fn an_own_place_is_an_address_or_a_folder() {
+    for (typed, place) in [
+        (" https://server.example.com/margib/ ", "https://server.example.com/margib"),
+        ("https://server.example.com:8443/releases.json", "https://server.example.com:8443"),
+        ("http://192.168.1.20:8080", "http://192.168.1.20:8080"),
+        ("http://raspberrypi.local:8080/", "http://raspberrypi.local:8080"),
+        ("http://NAS/files", "http://NAS/files"),
+        ("http://[fe80::1]/x", "http://[fe80::1]/x"),
+        ("/media/alex/copy ż/", "/media/alex/copy ż"),
+    ] {
+        assert_eq!(own_place(typed).as_deref(), Some(place));
+    }
+    for wrong in [
+        "",
+        "copy",
+        "https://",
+        "http://example.com",
+        "http://8.8.8.8",
+        "http://172.32.0.1",
+        "http://[2001:db8::1]",
+        "http://local.example.com",
+        "https://alex:secret@example.com",
+        "https://example.com/?a",
+        "https://example.com/#a",
+        "smb://nas/copy",
+        "file:///copy",
+        "ftp://nas",
+    ] {
+        assert_eq!(own_place(wrong), None, "{wrong}");
+    }
 }
 
 #[test]

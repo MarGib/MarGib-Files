@@ -415,6 +415,8 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 - As cópias em andamento terminam antes.
 - Se o sistema estiver instalando as próprias atualizações, o aplicativo espera o fim e continua sozinho, também depois de ser fechado e aberto de novo.
 - Se algo der errado, a versão atual permanece. Se faltar energia durante a instalação, o aplicativo indica na próxima abertura o comando que a conclui.
+- Quando mais de um local está escolhido, [Check for Updates…] mostra a versão de cada um e você escolhe. Só é possível instalar uma versão mais nova.
+- [Own server] é uma cópia na sua rede: um endereço ou uma pasta com `releases.json` e uma pasta para a versão. Os arquivos de lá também precisam da assinatura do autor. Se quiser decidir quando atualizar, escolha só este local.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes. Abaixo dela, você escolhe onde buscar: no servidor do autor, no GitHub ou em ambos.
 

@@ -3,7 +3,8 @@
 use super::commands::icon_dot;
 use super::icons::dot;
 use super::options::Options;
-use super::style::{ICON_STYLES, rgba};
+use super::style::{ICON_STYLES, rgba, spawn};
+use super::update::{NOWHERE, newest_in};
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
@@ -11,6 +12,7 @@ use margib_core::names::decimal;
 use margib_core::places;
 use margib_core::text::{LANGUAGES, language, plain, t, tf};
 use margib_core::theme::{self, Theme};
+use margib_core::update::{self, Source};
 use std::rc::Rc;
 
 pub fn show(app: &Rc<App>) {
@@ -198,26 +200,83 @@ fn switch(app: &Rc<App>, title: &'static str, on: bool, set: fn(&mut Options, bo
 
 /// Where the program looks for new versions, with a line that says so when that is nowhere.
 fn update_places(app: &Rc<App>) -> gtk::Widget {
-    let boxes = gtk::Box::new(gtk::Orientation::Horizontal, 14);
-    let nowhere = label(t(super::update::NOWHERE), "dim");
-    nowhere.set_wrap(true);
-    nowhere.add_css_class("settingsrow");
     let now = app.options().clone();
-    let places: [(&str, bool, fn(&mut Options, bool)); 2] =
-        [(t("Author’s server"), now.update_from_server, |o, on| o.update_from_server = on), ("GitHub", now.update_from_github, |o, on| o.update_from_github = on)];
-    nowhere.set_visible(!places.iter().any(|p| p.1));
-    for (name, on, set) in places {
+    let note = |text: &str| {
+        let note = label(text, "dim");
+        note.set_wrap(true);
+        note.add_css_class("settingsrow");
+        note
+    };
+    let nowhere = note(t(NOWHERE));
+    nowhere.set_visible(!now.update_from_server && !now.update_from_github && !now.update_from_own);
+    let check = |name: &str, on: bool, set: fn(&mut Options, bool)| {
         let check = gtk::CheckButton::builder().label(name).active(on).build();
         let (app, nowhere) = (app.clone(), nowhere.clone());
         check.connect_toggled(move |check| {
             app.change(|o| set(o, check.is_active()));
             let now = app.options();
-            nowhere.set_visible(!now.update_from_server && !now.update_from_github);
+            nowhere.set_visible(!now.update_from_server && !now.update_from_github && !now.update_from_own);
         });
-        boxes.append(&check);
+        check
+    };
+    let boxes = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+    boxes.append(&check(t("Author’s server"), now.update_from_server, |o, on| o.update_from_server = on));
+    boxes.append(&check("GitHub", now.update_from_github, |o, on| o.update_from_github = on));
+
+    let own = check(t("Own server"), now.update_from_own, |o, on| o.update_from_own = on);
+    let field = gtk::Entry::builder().text(&now.update_own).placeholder_text("https://…").hexpand(true).valign(gtk::Align::Center).css_classes(["field"]).build();
+    field.update_property(&[gtk::accessible::Property::Label(t("Own server"))]);
+    let said = note("");
+    said.set_visible(false);
+    let keep = {
+        let (app, field) = (app.clone(), field.clone());
+        move || app.change(|o| o.update_own = field.text().trim().into())
+    };
+    let look = {
+        let (field, said, keep) = (field.clone(), said.clone(), keep.clone());
+        Rc::new(move || {
+            keep();
+            said.set_visible(true);
+            let Some(place) = update::own_place(&field.text()) else {
+                return said.set_text(t("Enter an address that begins with https://, or a folder. In a local network http:// works too."));
+            };
+            said.set_text(t("Checking…"));
+            let (field, said, typed) = (field.clone(), said.clone(), field.text());
+            spawn(async move {
+                let found = newest_in(&Source::Own(place)).await;
+                if field.text() == typed {
+                    said.set_text(&match found {
+                        Some(Some(version)) => tf("Newest version there: {0}", &[&version]),
+                        Some(None) => t("There is no version for this system at this address.").into(),
+                        None => t("No list of versions can be read at this address.").into(),
+                    });
+                }
+            });
+        })
+    };
+    let (again, own_look) = (said.clone(), look.clone());
+    field.connect_changed(move |_| again.set_visible(false));
+    field.connect_activate(move |_| own_look());
+    // Not with every letter. A window that closes takes the field away before the focus leaves it.
+    let leave = gtk::EventControllerFocus::new();
+    let kept = keep.clone();
+    leave.connect_leave(move |_| kept());
+    field.add_controller(leave);
+    field.connect_unmap(move |_| keep());
+    let button = super::tools::button(t("Check|server"), "button", move || look());
+    button.set_valign(gtk::Align::Center);
+    let line = gtk::Box::builder().spacing(10).css_classes(["settingsrow"]).build();
+    line.append(&own);
+    line.append(&field);
+    line.append(&button);
+    for part in [field.upcast_ref::<gtk::Widget>(), button.upcast_ref()] {
+        own.bind_property("active", part, "sensitive").sync_create().build();
     }
+
     let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
     all.append(&row("Look for new versions on:", &boxes));
+    all.append(&line);
+    all.append(&said);
     all.append(&nowhere);
     all.upcast()
 }
