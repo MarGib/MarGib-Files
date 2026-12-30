@@ -308,7 +308,7 @@ Un site est un dossier de cet ordinateur relié à son dossier sur un serveur. O
 - [History of Sending] indique ce qui a été envoyé et quand. Les versions précédentes du serveur restent 30 jours sur cet ordinateur, jusqu’à 500 Mo, et [Put Back] en remet une sur le serveur.
 - Les fichiers qui ne sont pas pour les visiteurs, comme `.git`, `node_modules` et `.env` avec des mots de passe, sont ignorés. La liste est dans [Settings of the Website…].
 - Avec [Panels Walk Together], un dossier ouvert dans un panneau s’ouvre aussi dans l’autre.
-- Certains anciens serveurs ne proposent que SCP. Un panneau ne peut pas les afficher, mais un site peut y être envoyé. L’app reconnaît un tel serveur toute seule, il n’y a rien à régler.
+- Certains anciens serveurs ne proposent que SCP. L’app reconnaît un tel serveur toute seule, il n’y a rien à régler.
 
 # commands Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd dossier` change de dossier, tout le reste s’exécute dans l’Invite de commandes.

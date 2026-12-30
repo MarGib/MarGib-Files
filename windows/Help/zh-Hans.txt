@@ -308,7 +308,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 - [History of Sending]列出发送的内容和时间。服务器上以前的版本会在此电脑上保留 30 天，最多 500 MB，使用[Put Back]可将其恢复到服务器。
 - 不面向访客的文件（例如 `.git`、`node_modules` 和含有密码的 `.env`）会被排除。列表位于[Settings of the Website…]。
 - 启用[Panels Walk Together]后，在一个面板中打开的文件夹也会在另一个面板中打开。
-- 有些旧服务器仅支持 SCP。面板无法显示它们，但可以向它们发送网站。程序会自动识别这类服务器，无需任何设置。
+- 有些旧服务器仅支持 SCP。程序会自动识别这类服务器，无需任何设置。
 
 # commands 命令行
 ^toggleCommandLine: | 面板下方用于输入命令的一行。`cd folder` 会切换文件夹，其他命令都在命令提示符中运行。

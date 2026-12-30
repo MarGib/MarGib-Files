@@ -308,7 +308,7 @@ Eine Website ist ein Ordner auf diesem Computer, verbunden mit ihrem Ordner auf 
 - [History of Sending] zeigt, was wann gesendet wurde. Die früheren Versionen vom Server bleiben 30 Tage auf diesem Computer, bis zu 500 MB, und [Put Back] bringt eine davon auf den Server zurück.
 - Dateien, die nicht für Besucher sind, etwa `.git`, `node_modules` und `.env` mit Passwörtern, werden weggelassen. Die Liste steht unter [Settings of the Website…].
 - Mit [Panels Walk Together] öffnet sich ein Ordner, den du in einem Bereich öffnest, auch im anderen.
-- Manche alten Server bieten nur SCP. Kein Bereich kann sie zeigen, aber eine Website lässt sich dorthin senden. Das Programm erkennt so einen Server von selbst, einzustellen ist nichts.
+- Manche alten Server bieten nur SCP. Das Programm erkennt so einen Server von selbst, einzustellen ist nichts.
 
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft in der Eingabeaufforderung.

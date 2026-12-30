@@ -308,7 +308,7 @@ Un sitio es una carpeta de este ordenador unida a su carpeta en un servidor. Abr
 - [History of Sending] muestra qué se envió y cuándo. Las versiones anteriores del servidor se quedan 30 días en este ordenador, hasta 500 MB, y [Put Back] devuelve una al servidor.
 - Los archivos que no son para los visitantes, como `.git`, `node_modules` y `.env` con contraseñas, se omiten. La lista está en [Settings of the Website…].
 - Con [Panels Walk Together], una carpeta abierta en un panel se abre también en el otro.
-- Algunos servidores antiguos solo ofrecen SCP. Un panel no puede mostrarlos, pero se les puede enviar un sitio. La app reconoce sola un servidor así y no hay nada que ajustar.
+- Algunos servidores antiguos solo ofrecen SCP. La app reconoce sola un servidor así y no hay nada que ajustar.
 
 # commands Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd carpeta` cambia de carpeta, todo lo demás se ejecuta en el Símbolo del sistema.

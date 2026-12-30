@@ -17,7 +17,7 @@ internal static partial class Program
         Console.OutputEncoding = Encoding.UTF8;
         Directory.CreateDirectory(Folder);
         if (args.Length == 2 && args[0] == "speed") { Speed(int.Parse(args[1])); return 0; }
-        if (args.Length == 2 && args[0] == "serve") { Serve(int.Parse(args[1])); return 0; }
+        if (args.Length == 2 && args[0] is "serve" or "serveold") { Serve(int.Parse(args[1]), args[0] == "serveold"); return 0; }
         ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         int failed = 0, passed = 0;
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => args.Length == 0 || args.Contains(m.Name)))
@@ -494,9 +494,9 @@ internal static partial class Program
     }
 
     /// <summary>A server to try the program with. The password is "test".</summary>
-    private static void Serve(int port)
+    private static void Serve(int port, bool isOld)
     {
-        using var server = new SshServer(port) { Password = "test" };
+        using var server = new SshServer(port) { Password = "test", HasSftp = !isOld, Shell = isOld ? StartShell : null };
         var files = server.Files;
         foreach (string folder in new[] { "/home", "/home/tester", "/home/tester/public_html", "/home/tester/public_html/images", "/home/tester/Dokumenty", "/home/tester/.config", "/etc" }) files.Folder(folder);
         files.Put("/home/tester/public_html/index.html", "<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Example</h1>\n  </body>\n</html>\n");

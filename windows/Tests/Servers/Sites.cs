@@ -29,6 +29,8 @@ internal static partial class Program
             _connect = cancel => (IWebsiteFiles)_ftp.ForCopying(cancel);
         }
 
+        public TestSite(Func<IWebsiteFiles> connect, string root) : this() => (_connect, Site) = (_ => connect(), Website.Of("example.org", Here, "sftp://jan@example.org", root));
+
         private TestSite()
         {
             WebWork.Waits = new[] { 0, 0, 0, 0, 0, 0, 0, 0, 1 };

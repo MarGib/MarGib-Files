@@ -308,7 +308,7 @@ Web je složka na tomto počítači propojená se svou složkou na serveru. Otev
 - [History of Sending] ukazuje, co a kdy bylo odesláno. Předchozí verze ze serveru zůstávají na tomto počítači 30 dní, nejvýš 500 MB, a [Put Back] vrátí vybranou na server.
 - Soubory, které nejsou pro návštěvníky, třeba `.git`, `node_modules` a `.env` s hesly, se vynechávají. Seznam je v [Settings of the Website…].
 - Se zapnutou volbou [Panels Walk Together] se složka otevřená v jednom panelu otevře i v druhém.
-- Některé staré servery nabízejí jen SCP. Panel je nezobrazí, ale web na ně odeslat lze. Aplikace takový server pozná sama a nic se nenastavuje.
+- Některé staré servery nabízejí jen SCP. Aplikace takový server pozná sama a nic se nenastavuje.
 
 # commands Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Příkazovém řádku.

@@ -308,7 +308,7 @@ Een website is een map op deze computer, gekoppeld aan de map op een server. Ope
 - [History of Sending] toont wat er wanneer is verzonden. De eerdere versies van de server blijven 30 dagen op deze computer, tot 500 MB, en [Put Back] zet er een terug op de server.
 - Bestanden die niet voor bezoekers zijn, zoals `.git`, `node_modules` en `.env` met wachtwoorden, worden overgeslagen. De lijst staat in [Settings of the Website…].
 - Met [Panels Walk Together] opent een map die je in het ene paneel opent ook in het andere.
-- Sommige oude servers bieden alleen SCP. Een paneel kan ze niet tonen, maar je kunt er wel een website naartoe verzenden. De app herkent zo’n server vanzelf, je hoeft niets in te stellen.
+- Sommige oude servers bieden alleen SCP. De app herkent zo’n server vanzelf, je hoeft niets in te stellen.
 
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Opdrachtprompt uitgevoerd.

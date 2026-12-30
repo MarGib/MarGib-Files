@@ -28,7 +28,10 @@ public static class Ssh
     /// <param name="answer">Gets each question of ssh and gives the answer. Null means that the user gave up, and then nothing more is sent to the server.</param>
     /// <exception cref="OperationCanceledException">Stopped, or given up by the user.</exception>
     /// <param name="more">Further settings, used only by the checks.</param>
-    public static IServerFiles Connect(string host, int port, string user, Func<string, string?> answer, CancellationToken cancel, params string[] more)
+    public static IServerFiles Connect(string host, int port, string user, Func<string, string?> answer, CancellationToken cancel, params string[] more) => Connect(host, port, user, answer, false, cancel, more);
+
+    /// <param name="isOld">The server has no SFTP, and commands of its shell do instead.</param>
+    public static IServerFiles Connect(string host, int port, string user, Func<string, string?> answer, bool isOld, CancellationToken cancel, params string[] more)
     {
         if (Program is not { } ssh) throw new ServerException(ServerTrouble.NoSsh);
         string name = "MarGibFiles-" + Guid.NewGuid().ToString("N");
@@ -49,7 +52,7 @@ public static class Ssh
         };
         arguments.AddRange(more);
         if (port != 22) arguments.Add("-p" + port); // a port given here would win over the one that the user has set for this server
-        arguments.AddRange(new[] { "-s", "--", user.Length > 0 ? user + "@" + host : host, "sftp" });
+        arguments.AddRange(new[] { isOld ? "-T" : "-s", "--", user.Length > 0 ? user + "@" + host : host, isOld ? "exec sh" : "sftp" });
 
         var environment = Environment.GetEnvironmentVariables().Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value!, StringComparer.OrdinalIgnoreCase);
         environment["SSH_ASKPASS"] = helper.Path;
@@ -62,7 +65,7 @@ public static class Ssh
 
         var process = ChildProcess.OpenHelper(ssh, arguments, helper.Folder, environment);
         using var stop = ended.Token.Register(process.Dispose);
-        try { return new Sftp(process.Output!, process.Input, process); }
+        try { return isOld ? new ShellFiles(process.Output!, process.Input, process) : new Sftp(process.Output!, process.Input, process); }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
             ended.Token.ThrowIfCancellationRequested();

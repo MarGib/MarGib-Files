@@ -148,7 +148,7 @@ public partial class MainWindow
         {
             var host = state.Host;
             if (state.IsLooking) parts.Add(state.LookText);
-            else if (host is { Sending: > 0 }) parts.Add(T("Sending {0}…", T("Files: {0}", host.Sending)));
+            else if (host is { Sending: > 0 }) parts.Add(T("Sending {0}…", T("files: {0}", host.Sending)));
             else if (host is { Pause: not WebPause.None }) parts.Add(T("Paused: it waits for your decision"));
             else if (state.Notice(out _) is var (title, _)) parts.Add(title);
             else if (host is { Last: { At.Ticks: > 0 } last }) parts.Add(T("Sent: {0}, {1}", WebNames.NameOf(last.Path), last.At.ToString("T")));

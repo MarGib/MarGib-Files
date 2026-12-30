@@ -22,7 +22,7 @@ public sealed class Server
     private CancellationTokenSource _open = new();
     private IServerFiles? _shown;
     private string? _password;
-    private bool _asksEachTime;
+    private bool _asksEachTime, _isOld;
 
     private readonly Func<CancellationToken, IServerFiles>? _connect;
 
@@ -193,7 +193,7 @@ public sealed class Server
                 string? answer = AskNow(kind, question);
                 if (kind == SshQuestion.Passphrase && !string.IsNullOrEmpty(answer)) opened[key] = answer!;
                 return answer;
-            }, cancel);
+            }, _isOld, cancel);
             _password = password;
             _asksEachTime |= asksEachTime;
             foreach (var (key, phrase) in opened.Select(o => (o.Key, o.Value))) _passphrases[key] = phrase;
@@ -204,6 +204,13 @@ public sealed class Server
         {
             _password = null;
             throw new ServerException(ServerTrouble.WrongLogin);
+        }
+        catch (ServerException ex) when (ex.Trouble == ServerTrouble.NoSftp && !_isOld)
+        {
+            // The login was good, so the password is not asked for again
+            (_password, _isOld) = (password, true);
+            try { return ConnectSsh(cancel, isQuiet); }
+            catch (ServerException) { _isOld = false; throw ex; }
         }
         catch (ServerException ex) { Refused(ex); throw; }
     }
