@@ -1702,7 +1702,6 @@
 "Quality" = "音质";
 "Recorded" = "录制时间";
 "Remove place and camera data" = "移除地点和相机数据";
-"Save and Next" = "保存并继续";
 "Send by E-mail…" = "通过电子邮件发送…";
 "Share" = "共享";
 "Share…" = "共享…";
@@ -1721,7 +1720,6 @@
 "counting…" = "计算中…";
 "not installed" = "未安装";
 "program" = "程序";
-"saved in the file" = "已保存在文件中";
 "Change…" = "更改…";
 "Track|music" = "曲目";
 "Track number" = "音轨号";
@@ -1734,8 +1732,8 @@
 "Choose a Program…" = "选择程序…";
 "Continue Anyway" = "仍然继续";
 "Copied to %@" = "已复制到：%@";
-"Copy All (%@)" = "全部拷贝 (%@)";
-"Copy to %@ (F5)" = "拷贝到 %@ (F5)";
+"Copy All (%@)" = "全部复制 (%@)";
+"Copy to %@ (F5)" = "复制到 %@ (F5)";
 "Could not remove the data from %@" = "无法移除 %@ 中的数据";
 "Cover" = "封面";
 "Download and Open" = "下载并打开";
@@ -1781,7 +1779,7 @@
 "The files have %@. Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "文件大小为 %@。邮箱通常最多接收 25 MB，而附件在发送时会增大三分之一。";
 "The last change was made elsewhere. Undo it in the panel." = "上次更改是在别处进行的。请在面板中撤销。";
 "The panel “%@” is folded into this strip. Click the strip or press ⇧F9 to bring it back." = "面板“%@”已收起到此窄条中。点按窄条或按 ⇧F9 即可恢复。";
-"The path was copied." = "已拷贝路径。";
+"The path was copied." = "已复制路径。";
 "The place is recorded in %@ of %@ photos" = "%@ 张照片记录了地点，共 %@ 张";
 "The program does not remove the place from films" = "程序不会移除影片中的地点";
 "The star adds a place." = "星标可添加位置。";
@@ -1805,3 +1803,5 @@
 "macOS Sharing" = "macOS 共享";
 "page" = "网页";
 "taken %@" = "拍摄于 %@";
+"Save and Next" = "存储并继续";
+"saved in the file" = "已存储在文件中";

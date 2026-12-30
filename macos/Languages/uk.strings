@@ -1704,7 +1704,6 @@
 "Quality" = "Якість";
 "Recorded" = "Записано";
 "Remove place and camera data" = "Вилучити місце та дані камери";
-"Save and Next" = "Зберегти й далі";
 "Send by E-mail…" = "Надіслати поштою…";
 "Share" = "Поділитися";
 "Share…" = "Поділитися…";
@@ -1723,7 +1722,6 @@
 "counting…" = "рахую…";
 "not installed" = "не встановлено";
 "program" = "програма";
-"saved in the file" = "збережено у файлі";
 "Change…" = "Змінити…";
 "Track|music" = "Композиція";
 "Track number" = "Номер";
@@ -1807,3 +1805,5 @@
 "macOS Sharing" = "Вікно macOS";
 "page" = "сторінка";
 "taken %@" = "знято %@";
+"Save and Next" = "Зберегти й далі";
+"saved in the file" = "збережено у файлі";

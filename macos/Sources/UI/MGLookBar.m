@@ -251,14 +251,20 @@ enum { BarHigh = 54 };
     _name.frame = NSMakeRect(x - 2, 9, MAX(0, name), 18);
     _pencil.hidden = !_canName;
     _pencil.frame = NSMakeRect(x + name + 2, 6, 24, 22);
+    for (NSUInteger n = _facts.count; n; n--) {
+        _line.stringValue = [[_facts subarrayWithRange:NSMakeRange(0, n)] componentsJoinedByString:@" · "];
+        if (ceil(_line.intrinsicContentSize.width) + 4 <= space) break;
+    }
     _line.frame = NSMakeRect(x - 2, 29, space, 16);
     CGFloat answer = _answer.hidden ? 0 : MIN(ceil(_answer.fittingSize.width), space * 0.6);
     CGFloat words = MIN(ceil(_said.intrinsicContentSize.width) + 6, space - (answer ? answer + 8 : 0));
     _said.frame = NSMakeRect(x - 2, 29, words, 16);
     _answer.frame = NSMakeRect(x + words + 8, 27, answer, 20);
     _name.toolTip = _name.stringValue;
-    _line.toolTip = _line.stringValue;
+    _line.toolTip = [_facts componentsJoinedByString:@" · "];
 }
+
+- (void)setFacts:(NSArray<NSString *> *)facts { _facts = [facts copy]; self.needsLayout = YES; }
 
 - (void)say:(NSString *)text button:(NSString *)title run:(MGBlock)run {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hush) object:nil];

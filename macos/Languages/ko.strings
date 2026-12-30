@@ -1702,7 +1702,6 @@
 "Quality" = "품질";
 "Recorded" = "녹화 날짜";
 "Remove place and camera data" = "장소와 카메라 정보 제거";
-"Save and Next" = "저장 후 다음";
 "Send by E-mail…" = "이메일로 보내기…";
 "Share" = "공유";
 "Share…" = "공유…";
@@ -1721,7 +1720,6 @@
 "counting…" = "계산 중…";
 "not installed" = "설치되지 않음";
 "program" = "프로그램";
-"saved in the file" = "파일에 저장되어 있음";
 "Change…" = "변경…";
 "Track|music" = "곡";
 "Track number" = "트랙 번호";
@@ -1805,3 +1803,5 @@
 "macOS Sharing" = "macOS 공유";
 "page" = "페이지";
 "taken %@" = "촬영 %@";
+"Save and Next" = "저장 후 다음";
+"saved in the file" = "파일에 저장되어 있음";

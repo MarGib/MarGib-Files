@@ -60,7 +60,7 @@ static void TestLook(void) {
     CHECK(look.list.files.count == 7 && look.list.kind == MGKindImage);
     CHECK([look.bar.counter.stringValue isEqualToString:@"1 of 7"] && look.bar.steps && !look.bar.back.enabled);
     CHECK(look.showsSide && !look.side.hidden && look.side.frame.size.width == 252);
-    CHECK([look.bar.line.stringValue containsString:@"1600 × 1001"]);
+    CHECK([look.bar.facts[0] isEqualToString:@"1600 × 1001"]);
     UNTIL([look.side pictureOf:P(folder, @"img3.jpg")] != NULL);
     [look.window layoutIfNeeded];
     CheckFits(look.window.contentView, @"pictures");

@@ -363,9 +363,7 @@ static __weak MGMain *app;
 /// What is known from the list, until the file itself was read.
 - (void)tellLine {
     MGItem *it = _list.current.item;
-    NSArray *line = _media.line ?: @[it->extension, it.sizeText];
-    _bar.line.stringValue = [line componentsJoinedByString:@" · "];
-    _bar.needsLayout = YES;
+    _bar.facts = _media.line ?: @[it->extension, it.sizeText];
     [_side tell:_media of:it];
 }
 

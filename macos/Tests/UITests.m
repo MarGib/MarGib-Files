@@ -2692,6 +2692,7 @@ static void TestFilm(void) {
 
 #include "Look.inc"
 #include "Share.inc"
+#include "ShareWords.inc"
 #include "Fold.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
@@ -4563,6 +4564,7 @@ static void TestLanguage(NSString *code) {
         Press(L(d[2]));
         UNTIL(Sheet() == nil);
     }
+    TestLookWords(code);
     TestGitWords(code);
     TestHelp(code);
     Send(@"settings:");

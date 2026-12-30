@@ -1702,7 +1702,6 @@
 "Quality" = "品質";
 "Recorded" = "録画日時";
 "Remove place and camera data" = "場所とカメラの情報を削除";
-"Save and Next" = "保存して次へ";
 "Send by E-mail…" = "メールで送信…";
 "Share" = "共有";
 "Share…" = "共有…";
@@ -1721,7 +1720,6 @@
 "counting…" = "計算中…";
 "not installed" = "未インストール";
 "program" = "プログラム";
-"saved in the file" = "ファイルに保存されています";
 "Change…" = "変更…";
 "Track|music" = "曲";
 "Track number" = "トラック番号";
@@ -1805,3 +1803,5 @@
 "macOS Sharing" = "macOS の共有";
 "page" = "ページ";
 "taken %@" = "撮影日 %@";
+"Save and Next" = "保存して次へ";
+"saved in the file" = "ファイルに保存されています";

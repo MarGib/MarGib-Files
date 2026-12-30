@@ -1704,7 +1704,6 @@
 "Quality" = "Qualität";
 "Recorded" = "Aufgenommen";
 "Remove place and camera data" = "Ort und Kameradaten entfernen";
-"Save and Next" = "Speichern und weiter";
 "Send by E-mail…" = "Per E-Mail senden…";
 "Share" = "Teilen";
 "Share…" = "Teilen…";
@@ -1723,7 +1722,6 @@
 "counting…" = "wird gezählt…";
 "not installed" = "nicht installiert";
 "program" = "Programm";
-"saved in the file" = "in der Datei gespeichert";
 "Change…" = "Ändern…";
 "Track|music" = "Musiktitel";
 "Track number" = "Titelnummer";
@@ -1807,3 +1805,5 @@
 "macOS Sharing" = "macOS-Teilen";
 "page" = "Seite";
 "taken %@" = "aufgenommen %@";
+"Save and Next" = "Sichern und weiter";
+"saved in the file" = "in der Datei gesichert";

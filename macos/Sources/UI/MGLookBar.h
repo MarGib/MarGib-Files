@@ -24,6 +24,8 @@
 @property (readonly) MGButton *back, *next, *pencil, *trash, *other, *share, *list, *more;
 @property (readonly) MGGitButton *open;
 @property (readonly) NSTextField *counter, *name, *line;
+/// What the line says. The last ones are left out where there is no room for them.
+@property (nonatomic, copy) NSArray<NSString *> *facts;
 /// The buttons for going on stand beside the counter. Otherwise they are with those for playing.
 @property (nonatomic) BOOL steps;
 @property (nonatomic) BOOL canName;

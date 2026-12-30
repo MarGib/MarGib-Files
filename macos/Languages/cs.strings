@@ -1704,7 +1704,6 @@
 "Quality" = "Kvalita";
 "Recorded" = "Nahráno";
 "Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
-"Save and Next" = "Uložit a další";
 "Send by E-mail…" = "Odeslat e-mailem…";
 "Share" = "Sdílet";
 "Share…" = "Sdílet…";
@@ -1723,7 +1722,6 @@
 "counting…" = "počítám…";
 "not installed" = "nenainstalováno";
 "program" = "program";
-"saved in the file" = "uloženo v souboru";
 "Change…" = "Změnit…";
 "Track|music" = "Skladba";
 "Track number" = "Číslo";
@@ -1807,3 +1805,5 @@
 "macOS Sharing" = "Sdílení macOS";
 "page" = "stránka";
 "taken %@" = "pořízeno %@";
+"Save and Next" = "Uložit a další";
+"saved in the file" = "uloženo v souboru";
