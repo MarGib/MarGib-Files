@@ -157,7 +157,7 @@ static void OpenSites(void) {
 }
 
 /// A server in a panel: the real SFTP of this Mac, which sees only the folder "Server" beside the demo folders.
-static void ServerShot(void) {
+static void ServerShot(void (^shoot)(void)) {
     NSString *home = P(left.stringByDeletingLastPathComponent, @"Server"), *tool = P(home, @"sftp");
     NSFileManager *fm = NSFileManager.defaultManager;
     for (NSString *name in @[@"www/assets", @"www/blog", @"www/images"]) [fm createDirectoryAtPath:P(home, name) withIntermediateDirectories:YES attributes:nil error:nil];
@@ -189,7 +189,7 @@ static void ServerShot(void) {
     UNTIL(Shows(app.right, @"index.html") && [[[app valueForKey:@"sidebar"] valueForKey:@"servers"] count]);
     Select(app.right, @[@"index.html"]);
     Wait(1);
-    Shot(@"28-server-panel");
+    shoot();
     Send(@"disconnect:");
     [app.right go:before];
     UNTIL([app.right.path isEqualToString:before]);
@@ -213,7 +213,7 @@ static void TakeScreenshots(void) {
     if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) {   // only the pictures of servers
-        DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot();
+        DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot(^{ Shot(@"28-server-panel"); });
         return;
     }
     NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
@@ -251,7 +251,7 @@ static void TakeScreenshots(void) {
     OpenSites();
     Shot(@"15-ftp-sites");
     CloseSheet();
-    ServerShot();
+    ServerShot(^{ Shot(@"28-server-panel"); });
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);
     Shot(@"16-duplicates");

@@ -245,7 +245,7 @@ Kopia przenosi pliki z folderów tego komputera do folderów jednej lub kilku ch
 - [Restore…] odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez tego programu.
 - Z hasłem pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Decrypt (.mgenc)…]. Zapomnianego hasła nikt nie odzyska.
 - Nowe hasło zaczyna nowy folder z pełną kopią. Starsza kopia zostaje na swoim miejscu i otwiera się starszym hasłem.
-- Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB. Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
+- Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB (lub 5% dysku). Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
 
 # search magnifyingglass Wyszukiwanie
 !search

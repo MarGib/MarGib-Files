@@ -72,13 +72,15 @@ build_app() {   # architectures, output folder
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     local libraries=(-lz) archs=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
-    for a in $1; do archs+=(-arch "$a"); done
-    # The symbols stay beside the application, for reports of crashes. In the program itself they are removed.
+    # The symbols stay beside the application, for reports of crashes. In the program itself they are removed. Each processor has a file
+    # of its own for them: with one name the second would take the place of the first.
     local objects; objects=$(mktemp -d)
-    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" -gline-tables-only -Wl,-object_path_lto,"$objects" \
+    for a in $1; do archs+=(-arch "$a" "-Xarch_$a" "-Wl,-object_path_lto,$objects/$a.o"); done
+    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" -gline-tables-only \
         Sources/Core/*.m Sources/UI/*.m "${libraries[@]}" -o "$app/Contents/MacOS/MarGibFiles"
     rm -rf "$2/MarGibFiles.dSYM"
     mv "$app/Contents/MacOS/MarGibFiles.dSYM" "$2/"   # clang has made it
+    for a in $1; do dwarfdump --arch="$a" "$2/MarGibFiles.dSYM" | grep DW_TAG_compile_unit > /dev/null || { echo "no symbols for $a"; return 1; }; done
     rm -rf "$objects"
     strip -rSTx "$app/Contents/MacOS/MarGibFiles"
     sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/;s/@ID@/$ID/" Info.plist > "$app/Contents/Info.plist"
@@ -321,7 +323,7 @@ take_screenshots() {
     return $failed
 }
 
-# The pictures of the page "See how it looks" in build/page: [languages] [themes] [main,git,editor,media], each with commas; all without them.
+# The pictures of the page "See how it looks" in build/page: [languages] [themes] [main,git,editor,media,server], each with commas; all without them.
 take_page_pictures() {
     mkdir -p build/page
     MG_PAGE=1 MG_PAGE_LANGUAGES="${1:-}" MG_PAGE_THEMES="${2:-}" MG_PAGE_WINDOWS="${3:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/page}" take_screenshots

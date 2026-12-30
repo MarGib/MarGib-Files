@@ -245,7 +245,7 @@ Una copia de seguridad copia carpetas de este ordenador en las carpetas de una o
 - [Restore…] trae la última copia o una versión anterior a una carpeta nueva. Las copias son archivos normales, así que también puedes tomarlas de la nube sin esta app.
 - Con una contraseña, los archivos se cifran antes de llegar a la nube. Cada uno se abre también con [Decrypt (.mgenc)…]. Nadie puede recuperar una contraseña olvidada.
 - Una contraseña nueva empieza una carpeta nueva con una copia completa. La copia anterior se queda en su sitio y se abre con la contraseña anterior.
-- La copia espera cuando falta una nube, la batería está baja, la conexión es de uso medido o quedarían menos de 5 GB libres en este ordenador. También se detiene y pregunta cuando muchos archivos cambian a la vez, porque así actúan los programas de rescate.
+- La copia espera cuando falta una nube, la batería está baja, la conexión es de uso medido o quedarían menos de 5 GB (o el 5 % del disco) libres en este ordenador. También se detiene y pregunta cuando muchos archivos cambian a la vez, porque así actúan los programas de rescate.
 
 # search magnifyingglass Buscar
 !search

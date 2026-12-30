@@ -35,16 +35,19 @@ static NSString *PageKind(void) {
     return @{ @"pl": @"Obraz JPEG", @"de": @"JPEG-Bild", @"fr": @"Image JPEG", @"es": @"Imagen JPEG", @"it": @"Immagine JPEG", @"pt": @"Imagem JPEG", @"nl": @"JPEG-afbeelding", @"cs": @"Obrázek JPEG",
               @"uk": @"Зображення JPEG", @"ja": @"JPEGイメージ", @"zh-Hans": @"JPEG图像", @"ko": @"JPEG 이미지" }[MGLanguage.current] ?: @"JPEG image";
 }
+/// The pages show the pictures longer than this version is the newest one.
+static void NoVersion(void) {
+    NSView *version = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title hasPrefix:@"MarGib Files "]; });
+    CHECK(version != nil);
+    version.hidden = YES;
+}
 static void PageMain(NSString *name) {
     [app.left focusList];
     Select(app.left, @[@"Mountains.jpg"]);
     __block NSTextField *kind;
     UNTIL((kind = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue isEqualToString:@"JPEG image"]; })) != nil);
     kind.stringValue = PageKind();
-    // The pages show the pictures longer than this version is the newest one.
-    NSView *version = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title hasPrefix:@"MarGib Files "]; });
-    CHECK(version != nil);
-    version.hidden = YES;
+    NoVersion();
     PageShot(app.window, name);
 }
 static void PageGit(NSString *name) {
@@ -92,10 +95,24 @@ static void TakePagePictures(void) {
     };
     NSArray *themes = words(@"MG_PAGE_THEMES", @"light,samurai,bamboo,sakura,sepia,fjord,lavender,dark,ocean,dracula,solarized,contrast,matrix,orange,sahara");
     NSArray *windows = words(@"MG_PAGE_WINDOWS", @"main,git,editor,media");
+    NSArray *languages = words(@"MG_PAGE_LANGUAGES", @"pl,en,de,fr,es,it,pt,nl,cs,uk,ja,zh,ko");
+    if ([windows containsObject:@"server"]) {   // for the front page, in one theme
+        DemoSites();
+        ServerShot(^{
+            for (NSString *code in languages) {
+                MGLanguage.current = [code isEqualToString:@"zh"] ? @"zh-Hans" : code;
+                Look(@"Dark Ocean");
+                [app.right focusList];
+                NoVersion();
+                PageShot(app.window, [@"server-" stringByAppendingString:code]);
+            }
+        });
+        MGSite.saved = @[];
+    }
     BOOL preview = NO;
     [MGProjects.shared add:P(home, @"Documents/Website")];   // in the sidebar of the first picture too
     Wait(1.5);
-    for (NSString *code in words(@"MG_PAGE_LANGUAGES", @"pl,en,de,fr,es,it,pt,nl,cs,uk,ja,zh,ko")) {
+    for (NSString *code in languages) {
         MGLanguage.current = [code isEqualToString:@"zh"] ? @"zh-Hans" : code;
         for (NSString *slug in themes) @autoreleasepool {
             NSString *theme = PageTheme(slug);
@@ -107,7 +124,7 @@ static void TakePagePictures(void) {
                 if ([what isEqualToString:@"main"]) PageMain(name);
                 else if ([what isEqualToString:@"git"]) PageGit(name);
                 else if ([what isEqualToString:@"editor"]) PageEditor(name);
-                else if ([slug isEqualToString:@"dark"]) PageMedia(name);   // a film is dark in every theme
+                else if ([what isEqualToString:@"media"] && [slug isEqualToString:@"dark"]) PageMedia(name);   // a film is dark in every theme
             }
         }
     }
