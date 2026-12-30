@@ -549,7 +549,8 @@ static BOOL IsWhole(NSString *app) {
     if (![image writeToFile:file options:0 error:error]) return nil;
     if ([MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", @"-quiet", @"-nobrowse", @"-readonly", @"-noautoopen", @"-mountpoint", disk, file] folder:nil input:nil].status) { *error = Untrusted(); return nil; }
     BOOL copied = [fm copyItemAtPath:[disk stringByAppendingPathComponent:@"MarGib Files.app"] toPath:app error:error];
-    [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", @"-quiet", @"-force", disk] folder:nil input:nil];
+    // Busy at times, for example while Spotlight looks at it. Left behind it would stay among the disks until the next start of the Mac.
+    for (int i = 0; i < 4 && [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", @"-quiet", @"-force", disk] folder:nil input:nil].status; i++) usleep(500000);
     [fm removeItemAtPath:file error:nil];
     if (!copied) return nil;
     NSDictionary *about = [NSDictionary dictionaryWithContentsOfURL:[NSURL fileURLWithPath:[app stringByAppendingPathComponent:@"Contents/Info.plist"]] error:nil];
