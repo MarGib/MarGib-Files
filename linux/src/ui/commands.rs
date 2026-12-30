@@ -117,6 +117,7 @@ impl Command {
             "gitPast" => "gitHistory",
             "gitProject" => "bookmark",
             "gitClone" => "gitPull",
+            "fromCommander" => "swapPanels",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,

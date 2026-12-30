@@ -190,6 +190,7 @@ fn files_of_the_program() {
     }
     places::visit(Path::new("/x\ny"), 40);
     places::save();
+    store::finish();
     let file = store::config_path("places.ini");
     assert_eq!(fs::read_to_string(&file).unwrap(), format!("30\t2\t{}\n20\t1\t{}\n", a.display(), b.display()));
     assert_eq!(std::os::unix::fs::PermissionsExt::mode(&fs::metadata(&file).unwrap().permissions()) & 0o777, 0o600);
@@ -201,11 +202,13 @@ fn files_of_the_program() {
     assert_eq!((places::visits().len(), places::visits()[0].path.to_str()), (200, Some("/299")));
     places::forget_all();
     places::save();
+    store::finish();
     assert!(!file.exists() && places::visits().is_empty());
 
     // Names of bookmarks
     store::toggle_bookmark(&a);
     store::toggle_bookmark(&b);
+    store::finish();
     let before = fs::read(store::config_path("bookmarks.ini")).unwrap();
     let label = |path: &Path, name: &str, letter| Label { path: path.into(), name: name.into(), letter };
     places::set_labels(vec![label(&b, "Nasz ślub", Some('ś')), label(Path::new("/none"), "x", None)]);
@@ -244,10 +247,10 @@ fn files_of_the_program() {
 
     let settings = base.join("wincmd.ini");
     fs::write(&settings, b"[DirMenu]\nmenu1=Zdj\xeacia\ncmd1=cd D:\\Foto\n").unwrap();
-    let text = commander::read(&settings, "pl").unwrap();
+    let text = commander::text_of(&commander::read(&settings).unwrap(), commander::page_of("pl"));
     assert_eq!(commander::favourites(&text, &[]).0[0].name, "Zdjęcia");
     fs::write(&settings, vec![b'x'; (4 << 20) + 1]).unwrap();
-    assert!(commander::read(&settings, "pl").is_err());
+    assert!(commander::read(&settings).is_err());
     fs::remove_dir_all(&base).unwrap();
 }
 
