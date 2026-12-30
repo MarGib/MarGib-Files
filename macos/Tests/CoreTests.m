@@ -2,6 +2,7 @@
 //   ./build.sh test
 #import "MGCompanions.h"
 #import "MGLookList.h"
+#import "MGShare.h"
 #import "MGMedia.h"
 #import "MGGitBlame.h"
 #import "MGGitClone.h"
@@ -11,6 +12,7 @@
 #import "MGPicture.h"
 #import <AppKit/AppKit.h>
 #import <ImageIO/ImageIO.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGLevels.h"
@@ -1564,6 +1566,207 @@ static void TestLanguage(void) {
 }
 
 /// The order of the window for looking, names of companions, and what is read from a file.
+#pragma mark Sharing
+
+/// A picture with a place, a camera, a name and a way it is turned.
+static NSData *Photo(CFStringRef type, int wide, int high, int turned, BOOL clear, BOOL place) {
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceDisplayP3);
+    CGContextRef c = CGBitmapContextCreate(NULL, wide, high, 8, 0, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    if (!clear) { CGContextSetRGBFillColor(c, 0.2, 0.5, 0.8, 1); CGContextFillRect(c, CGRectMake(0, 0, wide, high)); }
+    CGContextSetRGBFillColor(c, 1, 0.1, 0.1, 1);
+    CGContextFillRect(c, CGRectMake(0, high / 2, wide / 2, high - high / 2));   // red above on the left
+    CGImageRef image = CGBitmapContextCreateImage(c);
+    CGContextRelease(c);
+    NSMutableDictionary *about = [@{ (id)kCGImagePropertyExifDictionary: @{ (id)kCGImagePropertyExifDateTimeOriginal: @"2026:07:14 12:30:00", (id)kCGImagePropertyExifOffsetTimeOriginal: @"+02:00", (id)kCGImagePropertyExifLensModel: @"SecretLens", (id)kCGImagePropertyExifBodySerialNumber: @"SECRET99" },
+        (id)kCGImagePropertyTIFFDictionary: @{ (id)kCGImagePropertyTIFFMake: @"SecretMake", (id)kCGImagePropertyTIFFArtist: @"SecretName" }, (id)kCGImagePropertyOrientation: @(turned) } mutableCopy];
+    if (place) about[(id)kCGImagePropertyGPSDictionary] = @{ (id)kCGImagePropertyGPSLatitude: @35.2718, (id)kCGImagePropertyGPSLatitudeRef: @"N", (id)kCGImagePropertyGPSLongitude: @23.5412, (id)kCGImagePropertyGPSLongitudeRef: @"E" };
+    NSMutableData *out = [NSMutableData data];
+    CGImageDestinationRef to = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)out, type, 1, NULL);
+    CGImageDestinationAddImage(to, image, (__bridge CFDictionaryRef)about);
+    CGImageDestinationFinalize(to);
+    CFRelease(to);
+    CGImageRelease(image);
+    return out;
+}
+static NSDictionary *AboutPhoto(NSData *d) {
+    CGImageSourceRef s = CGImageSourceCreateWithData((__bridge CFDataRef)d, NULL);
+    NSDictionary *all = s ? (__bridge_transfer NSDictionary *)CGImageSourceCopyPropertiesAtIndex(s, 0, NULL) : nil;
+    if (s) CFRelease(s);
+    return all;
+}
+/// Every point of the picture, turned as it is meant to be seen, in sRGB.
+static NSData *PointsOf(NSData *d, int side) {
+    CGImageSourceRef s = CGImageSourceCreateWithData((__bridge CFDataRef)d, NULL);
+    CGImageRef image = s ? CGImageSourceCreateThumbnailAtIndex(s, 0, (__bridge CFDictionaryRef)@{ (id)kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id)kCGImageSourceCreateThumbnailWithTransform: @YES, (id)kCGImageSourceThumbnailMaxPixelSize: @(side) }) : NULL;
+    if (s) CFRelease(s);
+    if (!image) return nil;
+    size_t w = CGImageGetWidth(image), h = CGImageGetHeight(image);
+    NSMutableData *all = [NSMutableData dataWithLength:w * h * 4];
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef c = CGBitmapContextCreate(all.mutableBytes, w, h, 8, w * 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    CGContextDrawImage(c, CGRectMake(0, 0, w, h), image);
+    CGContextRelease(c);
+    CGImageRelease(image);
+    return all;
+}
+static BOOL Tells(NSData *d) {
+    for (NSString *secret in @[@"Secret", @"SECRET", @"GPS", @"MyFilm"]) if ([d rangeOfData:[secret dataUsingEncoding:NSUTF8StringEncoding] options:0 range:NSMakeRange(0, d.length)].location != NSNotFound) return YES;
+    NSDictionary *a = AboutPhoto(d);
+    return a[(id)kCGImagePropertyGPSDictionary] || a[(id)kCGImagePropertyTIFFDictionary][(id)kCGImagePropertyTIFFMake] || a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifLensModel];
+}
+static MGShareWork *Shared(NSArray *paths, BOOL clean, BOOL small) {
+    MGShareWork *w = [[MGShareWork alloc] initWithPaths:paths clean:clean small:small];
+    __block BOOL done = NO;
+    [w start:^(MGShareWork *one) { done = YES; }];
+    for (int i = 0; i < 3000 && !done; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    CHECK(done && w.isDone && w.fraction == 1, "not done");
+    return w;
+}
+
+static void TestShare(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *place = [root stringByAppendingPathComponent:@"share"], *desk = [root stringByAppendingPathComponent:@"desk"];
+    [fm createDirectoryAtPath:place withIntermediateDirectories:YES attributes:nil error:nil];
+    MGShareDesk.path = desk;
+    NSString *(^put)(NSString *, NSData *) = ^(NSString *name, NSData *d) { NSString *p = [place stringByAppendingPathComponent:name]; [d writeToFile:p atomically:YES]; return p; };
+    NSString *jpeg = UTTypeJPEG.identifier, *png = UTTypePNG.identifier, *heic = UTTypeHEIC.identifier, *tiff = UTTypeTIFF.identifier;
+
+    // The points stay the same to the last one, and only the day and the turn are left.
+    for (int turned = 1; turned <= 8; turned++) {
+        NSMutableData *d = [Photo((__bridge CFStringRef)jpeg, 640, 400, turned, NO, YES) mutableCopy];
+        CHECK(Tells(d), "the sample tells nothing");
+        [d appendData:[@"....MyFilm with its own place" dataUsingEncoding:NSUTF8StringEncoding]];   // as phones do
+        NSData *clean = MGCleanPicture(d);
+        NSDictionary *a = AboutPhoto(clean);
+        CHECK(clean && !Tells(clean), "turned %d still tells", turned);
+        CHECK([PointsOf(clean, 640) isEqual:PointsOf(d, 640)], "turned %d: other points", turned);
+        EQUAL([a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifDateTimeOriginal] description], @"2026:07:14 12:30:00");
+        EQUAL([a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifOffsetTimeOriginal] description], @"+02:00");
+        CHECK([(a[(id)kCGImagePropertyOrientation] ?: @1) intValue] == turned, "%@", a[(id)kCGImagePropertyOrientation]);
+        CHECK([a[(id)kCGImagePropertyProfileName] isEqual:AboutPhoto(d)[(id)kCGImagePropertyProfileName]], "%@", a[(id)kCGImagePropertyProfileName]);
+        EQUAL(MGCleanPicture(clean), clean);
+    }
+    NSData *drawn = Photo((__bridge CFStringRef)png, 300, 200, 1, YES, YES), *cleanDrawn = MGCleanPicture(drawn);
+    CHECK(cleanDrawn && !Tells(cleanDrawn) && [PointsOf(cleanDrawn, 300) isEqual:PointsOf(drawn, 300)], "PNG");
+    CHECK(!MGCleanPicture(Photo((__bridge CFStringRef)heic, 300, 200, 1, NO, YES)) && !MGCleanPicture(NSData.data) && !MGCleanPicture([@"no picture at all, only words" dataUsingEncoding:NSUTF8StringEncoding]), "others");
+
+    // Damaged ones: either nothing, or something that says nothing.
+    srand(331);
+    for (NSData *good in @[Photo((__bridge CFStringRef)jpeg, 40, 30, 6, NO, YES), Photo((__bridge CFStringRef)png, 40, 30, 1, NO, YES)]) for (int i = 0; i < 6000; i++) {
+        NSMutableData *d = [good mutableCopy];
+        for (int k = rand() % 6; k >= 0; k--) ((uint8_t *)d.mutableBytes)[rand() % MIN(d.length, i % 2 ? 700u : d.length)] = rand();
+        if (i % 3 == 0) d.length = rand() % d.length;
+        NSData *exact = [NSData dataWithBytes:d.bytes length:d.length], *clean = MGCleanPicture(exact);   // its own block, so that reading past the end is seen
+        if (clean) CHECK([clean rangeOfData:[@"Secret" dataUsingEncoding:NSUTF8StringEncoding] options:0 range:NSMakeRange(0, clean.length)].location == NSNotFound, "damaged %d", i);
+    }
+
+    // Copies
+    NSString *large = put(@"Beach.jpg", Photo((__bridge CFStringRef)jpeg, 3000, 2000, 6, NO, YES)), *little = put(@"Little.jpg", Photo((__bridge CFStringRef)jpeg, 800, 600, 1, NO, YES)), *phone = put(@"IMG_1.heic", Photo((__bridge CFStringRef)heic, 2400, 1600, 1, NO, YES)),
+        *logo = put(@"Logo.png", Photo((__bridge CFStringRef)png, 2600, 1300, 1, YES, YES)), *scan = put(@"Scan.tiff", Photo((__bridge CFStringRef)tiff, 500, 700, 3, NO, NO)), *words = put(@"Words.txt", [@"words" dataUsingEncoding:NSUTF8StringEncoding]), *bad = put(@"Bad.jpg", [NSData dataWithBytes:"\xFF\xD8\xFF broken" length:10]);
+    CHECK(MGTellsPlace(large) && MGTellsPlace(phone) && !MGTellsPlace(scan) && !MGTellsPlace(words) && !MGTellsPlace(bad), "place");
+    NSArray *paths = @[large, little, phone, logo, scan, words];
+    NSArray *before = [paths valueForKey:@"self"];
+    NSMutableArray *sums = [NSMutableArray array];
+    for (NSString *p in before) [sums addObject:[NSData dataWithContentsOfFile:p]];
+    MGShareWork *w = Shared(paths, YES, YES);
+    EQUAL([w.files valueForKey:@"lastPathComponent"], (@[@"Beach.jpg", @"Little.jpg", @"IMG_1.jpg", @"Logo.png", @"Scan.jpg", @"Words.txt"]));
+    CHECK(!w.failed.count && !w.error && w.size > 1000, "%@ %@", w.failed, w.error);
+    int sides[] = { 2048, 800, 2048, 2048, 700 };
+    for (int i = 0; i < 5; i++) {
+        NSData *d = [NSData dataWithContentsOfFile:w.files[i]];
+        NSDictionary *a = AboutPhoto(d);
+        CHECK(!Tells(d), "%@ tells", w.files[i]);
+        CHECK(MAX([a[(id)kCGImagePropertyPixelWidth] intValue], [a[(id)kCGImagePropertyPixelHeight] intValue]) == sides[i], "%@ %@", w.files[i], a);
+        if (i != 1 && i != 3) CHECK([(a[(id)kCGImagePropertyOrientation] ?: @1) intValue] == 1, "%@", a);
+        CHECK(![w.files[i] hasPrefix:place], "%@ is the original", w.files[i]);
+    }
+    const uint8_t *seen = [PointsOf([NSData dataWithContentsOfFile:w.files[0]], 2048) bytes];   // turned by 6: what was above on the left is above on the right
+    NSData *beach = [NSData dataWithContentsOfFile:w.files[0]];
+    int wide = [AboutPhoto(beach)[(id)kCGImagePropertyPixelWidth] intValue], high = [AboutPhoto(beach)[(id)kCGImagePropertyPixelHeight] intValue];
+    CHECK(wide == 1365 && high == 2048, "%d %d", wide, high);
+    NSData *points = PointsOf(beach, 2048);
+    seen = points.bytes;
+    CHECK(seen[(100 * wide + wide - 100) * 4] > 200 && seen[(100 * wide + 100) * 4] < 120, "not turned well: %d %d", seen[(100 * wide + wide - 100) * 4], seen[(100 * wide + 100) * 4]);
+    struct stat st;
+    CHECK(!stat([w.files[0] stringByDeletingLastPathComponent].fileSystemRepresentation, &st) && (st.st_mode & 0777) == 0700, "%o", st.st_mode);
+    CHECK([fm contentsOfDirectoryAtPath:desk error:nil].count == 1, "one folder for one share");
+    [w cancel];
+    for (int i = 0; i < 300 && [fm fileExistsAtPath:desk]; i++) usleep(10000);
+    CHECK(![fm fileExistsAtPath:desk], "an empty folder is left");
+
+    w = Shared(paths, YES, NO);
+    CHECK([[NSData dataWithContentsOfFile:w.files[0]] isEqual:MGCleanPicture(sums[0])], "the original size is not written again");
+    CHECK([AboutPhoto([NSData dataWithContentsOfFile:w.files[2]])[(id)kCGImagePropertyPixelWidth] intValue] == 2400 && !Tells([NSData dataWithContentsOfFile:w.files[2]]), "HEIC in full size");
+    [w cancel];
+    w = Shared(paths, NO, YES);
+    CHECK(MGTellsPlace(w.files[0]) && MGTellsPlace(w.files[1]) && MGTellsPlace(w.files[2]), "with the place when that is wanted");
+    CHECK([(AboutPhoto([NSData dataWithContentsOfFile:w.files[0]])[(id)kCGImagePropertyOrientation] ?: @1) intValue] == 1, "turned twice");
+    [w cancel];
+    for (NSUInteger i = 0; i < paths.count; i++) CHECK([[NSData dataWithContentsOfFile:paths[i]] isEqual:sums[i]], "%@ was changed", paths[i]);
+
+    // What cannot be cleaned is named and never goes as it is; names that are the same stand side by side.
+    [fm createDirectoryAtPath:[place stringByAppendingPathComponent:@"b"] withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *twin = put(@"b/little.JPG", sums[1]);
+    w = Shared(@[little, bad, twin, phone, put(@"IMG_1.jpg", sums[1])], YES, YES);
+    EQUAL(w.failed, @[@"Bad.jpg"]);
+    CHECK(w.files.count == 4 && [NSSet setWithArray:[w.files valueForKeyPath:@"lastPathComponent.lowercaseString"]].count == 4, "%@", w.files);
+    for (NSString *f in w.files) CHECK(!Tells([NSData dataWithContentsOfFile:f]), "%@", f);
+    [w cancel];
+
+    // Given up in the middle
+    MGShareWork *stopped = [[MGShareWork alloc] initWithPaths:@[large, phone, logo, large, phone, logo, large, phone] clean:YES small:YES];
+    __block BOOL heard = NO;
+    [stopped start:^(MGShareWork *one) { heard = YES; }];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.15]];
+    [stopped cancel];
+    for (int i = 0; i < 1000 && (i < 60 || [fm fileExistsAtPath:desk]); i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    CHECK(!heard && ![fm fileExistsAtPath:desk], "given up, but something is left");
+
+    // A folder becomes an archive.
+    MGShareWork *pack = [[MGShareWork alloc] initWithPaths:@[place] clean:YES small:YES];
+    pack.packs = YES;
+    heard = NO;
+    [pack start:^(MGShareWork *one) { heard = YES; }];
+    for (int i = 0; i < 1000 && !heard; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    EQUAL([pack.files.firstObject lastPathComponent], @"share.zip");
+    CHECK([MGArchive entriesOf:pack.files.firstObject error:nil].count > 5, "%@", pack.error);
+
+    // After a day it is gone, and nothing else is.
+    NSString *mine = [desk stringByAppendingPathComponent:@"notes"], *old = [pack.files.firstObject stringByDeletingLastPathComponent];
+    [fm createDirectoryAtPath:mine withIntermediateDirectories:YES attributes:nil error:nil];
+    [MGShareDesk sweep];
+    CHECK([fm fileExistsAtPath:old] && [fm fileExistsAtPath:mine], "too soon");
+    [fm setAttributes:@{ NSFileCreationDate: [NSDate dateWithTimeIntervalSinceNow:-25 * 3600] } ofItemAtPath:old error:nil];
+    [fm setAttributes:@{ NSFileCreationDate: [NSDate dateWithTimeIntervalSinceNow:-25 * 3600] } ofItemAtPath:mine error:nil];
+    [MGShareDesk sweep];
+    CHECK(![fm fileExistsAtPath:old] && [fm fileExistsAtPath:mine], "after a day");
+    [fm removeItemAtPath:mine error:nil];
+    symlink(place.fileSystemRepresentation, [desk stringByAppendingPathComponent:NSUUID.UUID.UUIDString].fileSystemRepresentation);
+    [MGShareDesk sweep];
+    CHECK([fm fileExistsAtPath:large], "through a link");
+
+    // Places
+    CHECK(MGSharePlace.chosen.count == 6 && MGSharePlace.all.count == 16 && !MGSharePlace.last, "places");
+    for (MGSharePlace *p in MGSharePlace.all) CHECK(p.name.length && (p.page ? [p.page.scheme isEqualToString:@"https"] : p.scheme.length), "%@", p.ident);
+    for (NSString *no in @[@"http://a.example", @"file:///etc/passwd", @"javascript:alert(1)", @"https://", @"https://me:secret@a.example/", @"/bin/sh", @"", @"ssh://a.example"]) CHECK(![MGSharePlace add:@"No" address:no], "%@", no);
+    CHECK(![MGSharePlace add:@"  " address:@"https://a.example/"], "without a name");
+    MGSharePlace *own = [MGSharePlace add:@" My page " address:@"a.example/new"], *program = [MGSharePlace add:@"Mail" address:@"/System/Applications/Mail.app"];
+    EQUAL(own.name, @"My page");
+    EQUAL(own.page.absoluteString, @"https://a.example/new");
+    EQUAL(program.program, @"/System/Applications/Mail.app");
+    MGSharePlace.last = own;
+    EQUAL(MGSharePlace.last.ident, own.ident);
+    MGSharePlace.chosen = @[own, [MGSharePlace named:@"x"]];
+    CHECK(!MGSharePlace.last && MGSharePlace.chosen.count == 2 && [MGSharePlace.chosen[0].ident isEqualToString:own.ident], "chosen");
+    [MGSharePlace remove:own];
+    [MGSharePlace remove:program];
+    CHECK(MGSharePlace.chosen.count == 1 && MGSharePlace.all.count == 16, "removed");
+    for (NSString *key in @[@"sharePlaces", @"shareOwn", @"shareLast"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
+    MGShareDesk.path = nil;
+}
+
 static void TestLookList(void) {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *place = [root stringByAppendingPathComponent:@"look"];
@@ -1635,7 +1838,7 @@ int main(int argc, const char *argv[]) {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
-        if (argc > 1 && !strcmp(argv[1], "archives")) { TestLookList(); TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
@@ -1662,7 +1865,7 @@ int main(int argc, const char *argv[]) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestGit();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit();
     end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
