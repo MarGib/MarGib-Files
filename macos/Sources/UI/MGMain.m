@@ -1,4 +1,5 @@
 #import "MGMain.h"
+#import "MGArchiveWork.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
@@ -109,6 +110,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [MGSharing sweep]; });
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
     [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    [self watchArchives];
     MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
     MGGitWindow.folder = ^NSString *{ return me.active.path; };
     MGGitWindow.search = ^(NSString *folder, NSString *text, NSWindow *parent) { [me searchIn:folder for:text on:parent]; };
@@ -276,7 +278,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
@@ -600,7 +602,18 @@ static void Fill(NSView *box, NSView *view) {
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
+    [self showKeys];
     [_sidebar showPath:_active.place.isLocalFolder || _active.place.space ? path : nil];
+}
+
+/// Keys that do nothing where the panel is are grey and say why. What is copied out of an archive is unpacked.
+- (void)showKeys {
+    NSString *path = _active.path;
+    id<MGSpace> space = _active.place.space;
+    const NSInteger needs[] = { MGNeedWrite, -1, MGNeedWrite, -1, MGNeedMove, MGNeedWrite, MGNeedDelete };   // F2 to F8
+    for (NSUInteger i = 0; i < sizeof needs / sizeof *needs; i++) [_keyRow refuse:needs[i] < 0 ? nil : [space refuses:(MGNeed)needs[i]] at:i];
+    [_keyRow name:[MGArchiveSpace at:path] ? L(@"Extract") : L(@"Copy") at:3];
+    [self nameFoldedTarget];
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
@@ -618,7 +631,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;
     if (!_preview.hidden) [_preview show:panel.cursor];
-    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookOn] : [QLPreviewPanel.sharedPreviewPanel reloadData];
+    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookSoon] : [QLPreviewPanel.sharedPreviewPanel reloadData];
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
@@ -627,6 +640,7 @@ static void Fill(NSView *box, NSView *view) {
 }
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
+    if (MGIsCancelled(error)) return;   // no password
     BOOL denied = [error.domain isEqualToString:NSPOSIXErrorDomain] && (error.code == EPERM || error.code == EACCES);
     if (!denied) { MGShowError(_window, error); return; }
     MGAsk(_window, L(@"macOS does not allow reading this folder."),
@@ -641,7 +655,7 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
-- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill { [self showGitCard:panel at:pill]; }
+- (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill { if ([MGArchiveSpace at:panel.path]) [self showArchiveCard:panel at:pill]; else [self showGitCard:panel at:pill]; }
 - (void)panelChangedGit:(MGPanel *)panel { if (panel == _active) [self showGitCommands]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }

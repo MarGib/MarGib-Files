@@ -6,9 +6,9 @@
 #import "MGEditor.h"
 #import "MGDiffView.h"
 #import "MGFetched.h"
-#import "MGArchive.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGArchiveWork.h"
 #import "MGFold.h"
 #import "MGLook.h"
 #import "MGSharing.h"
@@ -71,10 +71,15 @@ NSString *MGShortcutText(NSMenuItem *item) {
 #pragma mark Opening and viewing
 
 - (void)openItem:(MGItem *)it {
+    if ([MGArchive isArchiveName:it->name] && (!it->isRemote || [MGSpaces canCopy:it.path])) { [self enter:it tab:NO]; return; }
     if ([MGServerSpace at:it.path]) { [self openAway:it editing:NO]; return; }
-    if (it->isRemote) { [self look:it]; return; }
-    if ([it->extension isEqualToString:@"ZIP"]) { [NSApp sendAction:@selector(browseArchive:) to:self from:nil]; return; }
-    [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:it.path] configuration:[NSWorkspaceOpenConfiguration configuration]
+    if ([MGArchiveSpace at:it.path]) { [self openPacked:it]; return; }
+    if (it->isRemote) [self look:it]; else [self openHere:it.path];
+}
+
+/// With the program that macOS has for it.
+- (void)openHere:(NSString *)path {
+    [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:path] configuration:[NSWorkspaceOpenConfiguration configuration]
                        completionHandler:^(NSRunningApplication *app, NSError *error) {
         if (error) dispatch_async(dispatch_get_main_queue(), ^{ [self refuse:error]; });
     }];
@@ -111,10 +116,10 @@ NSString *MGShortcutText(NSMenuItem *item) {
     MGServerSpace *server = [MGServerSpace at:it.path];
     BOOL phone = ![MGSpaces canCopy:it.path];
     void (^bring)(void) = ^{
-        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : phone ? L(@"Fetching from the phone…") : L(@"Reading the version…") symbol:[MGSpaces of:it.path].symbol color:MGTheme.current.accent busy:YES];
+        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : phone ? L(@"Fetching from the phone…") : [MGArchiveSpace at:it.path] ? L(@"Unpacking…") : L(@"Reading the version…") symbol:[MGSpaces of:it.path].symbol color:MGTheme.current.accent busy:YES];
         [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
             [self hideToast];
-            if (error) { [self refuse:error]; return; }
+            if (error) { if (!MGIsCancelled(error)) [self refuse:error]; return; }
             if (!path) return;
             MGItem *here = !phone ? [MGItem itemAtPath:path] : nil;
             if (here && [MGEditor reads:here]) { [self read:here]; return; }
@@ -124,7 +129,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
         }];
     };
     if ([fetched known:it] || [[MGSpaces of:it.path] isQuick:it]) bring();
-    else if ([MGGitSpace at:it.path]) [self roomFor:it->size then:bring];
+    else if ([MGGitSpace at:it.path] || [MGArchiveSpace at:it.path]) [self roomFor:it->size then:bring];
     else if (server) [self roomFor:it->size then:^{ MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); }); }];
     else if (it->size > Largest || !it->sizeKnown) MGAlert(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText]);
     else MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the phone first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); });
@@ -148,6 +153,10 @@ NSString *MGShortcutText(NSMenuItem *item) {
 }
 
 /// The preview follows the cursor. What is large stays where it is until the user asks for it.
+- (void)lookSoon {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(lookOn) object:nil];
+    if ([MGArchiveSpace at:self.active.path]) [self performSelector:@selector(lookOn) withObject:nil afterDelay:0.15]; else [self lookOn];
+}
 - (void)lookOn {
     MGItem *it = self.active.cursor;
     if (!it || it->isFolder || !it->isRemote || ![[MGSpaces of:it.path] isQuick:it]) return;
@@ -395,7 +404,7 @@ enum { MostClashes = 200 };
     struct stat from, to;
     NSString *beware = move ? Beware(paths) : @"";
     BOOL renamed = beware.length && !lstat(paths[0].fileSystemRepresentation, &from) && !stat(folder.fileSystemRepresentation, &to) && from.st_dev == to.st_dev && ![MGTransfer conflictsOf:paths in:folder].count;
-    MGBlock go = ^{ [self transferNow:paths to:folder move:move on:window done:done]; };
+    MGBlock go = ^{ [self trust:paths then:^{ [self transferNow:paths to:folder move:move on:window done:done]; }]; };
     if (!beware.length || renamed) { go(); return; }
     MGAsk(window, [NSString stringWithFormat:L(@"Move: %@?"), Describe(paths)], [beware stringByAppendingString:Names(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) go(); else if (done) done(nil); });
 }
@@ -589,10 +598,11 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 - (void)copyPath:(id)sender {
     NSArray<NSString *> *paths = self.active.targetPaths;
     if (!paths.count) paths = @[self.active.path];
+    MGArchiveSpace *archive = [MGArchiveSpace at:self.active.path];
     MGServerSpace *server = self.active.place.server;
-    if (server) {
+    if (server || archive) {
         NSMutableArray *addresses = [NSMutableArray array];
-        for (NSString *path in paths) [addresses addObject:[server addressOf:path]];
+        for (NSString *path in paths) [addresses addObject:archive ? [MGArchiveSpace plain:path] : [server addressOf:path]];
         paths = addresses;
     }
     MGCopyText([paths componentsJoinedByString:@"\n"]);
@@ -733,47 +743,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 #pragma mark Archives, parts, encryption
 
-- (void)pack:(id)sender {
-    NSArray<MGItem *> *targets = self.toolTargets;
-    if (!targets) return;
-    NSArray<NSString *> *paths = [targets valueForKey:@"path"];
-    NSString *folder = [MGArchive commonFolderOf:paths];   // files of a search come from many
-    NSString *name = targets.count == 1 ? (targets[0]->isFolder ? targets[0]->name : targets[0]->name.stringByDeletingPathExtension) : folder.lastPathComponent;
-    MGPrompt(self.window, L(@"Pack to ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], L(@"Pack"), NO, ^(NSString *value) {
-        if (![value.pathExtension.lowercaseString isEqualToString:@"zip"]) value = [value stringByAppendingString:@".zip"];
-        NSError *invalid = [MGFileOps validateName:value];
-        if (invalid) { [self refuse:invalid]; return; }
-        NSString *zip = [[self deskFor:folder] stringByAppendingPathComponent:value];
-        [self borrow:targets then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Packing…") work:^NSString *(NSError **error) {
-            BOOL good = [MGArchive pack:[here valueForKey:@"path"] to:zip error:error];
-            done();
-            if (!good) return nil;
-            NSString *size = [MGItem itemAtPath:zip].sizeText;
-            [self created:zip title:[NSString stringWithFormat:@"%@: %@", L(@"Pack to ZIP"), value]];
-            return [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, size];
-        }]; }];
-    });
-}
-
 /// What is made from a file goes to the other panel, like a copy. Next to the file when that panel shows no folder.
-- (NSString *)resultFolder:(MGItem *)it { return !self.other.place.found && ![self.other.place.space refuses:MGNeedWrite] ? self.other.path : it->directory; }
-
-- (void)unpack:(id)sender {
-    MGItem *it = self.toolFile;
-    if (!it) return;
-    NSString *folder = [MGFileOps freePathFor:[[self deskFor:[self resultFolder:it]] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]];
-    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self run:L(@"Unpacking…") work:^NSString *(NSError **error) {
-        BOOL good = [MGArchive unpack:here[0].path entries:nil to:folder error:error];
-        done();
-        if (good) {
-            NSString *text = [NSString stringWithFormat:L(@"Unpacked to: %@"), folder.lastPathComponent];
-            [self created:folder title:text];
-            return text;
-        }
-        rmdir(folder.fileSystemRepresentation);   // only when nothing came out
-        return nil;
-    }]; }];
-}
+- (NSString *)resultFolder:(MGItem *)it { return [self writableFor:self.other.place.found ? it->directory : self.other.path]; }
 
 - (void)splitFile:(id)sender {
     MGItem *it = self.toolFile;
@@ -1017,11 +988,14 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     [self.right redraw];
 }
 
-/// Files of a version have no dates of their own, so what is in them counts. This takes a moment longer.
+/// Files of a version have no dates of their own, and an archive keeps sums of its files, so what is in them counts. This takes a moment longer.
 - (void)compareContents {
     MGPanel *here = self.left, *there = self.right;
-    MGGitSpace *one = [MGGitSpace at:here.path], *two = [MGGitSpace at:there.path];
+    id<MGSpace> (^telling)(NSString *) = ^id<MGSpace>(NSString *path) { id<MGSpace> s = [MGSpaces of:path]; return [s respondsToSelector:@selector(item:like:cancelled:)] ? s : nil; };
+    id<MGSpace> one = telling(here.path), two = telling(there.path);
     if (!one && !two) return;
+    BOOL archives = [MGArchiveSpace at:here.path] && [MGArchiveSpace at:there.path], versions = [MGGitSpace at:here.path] && [MGGitSpace at:there.path], poor = NO;
+    for (MGPanel *p in @[here, there]) { MGArchive *a = [MGArchiveSpace at:p.path].archive; poor |= a && !a.hasSums; }
     if (!one) { MGPanel *p = here; here = there; there = p; one = two; two = nil; }
     NSArray<MGItem *> *items = here.items, *others = there.items;
     NSMutableDictionary<NSString *, MGItem *> *twins = [NSMutableDictionary dictionary];
@@ -1040,7 +1014,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         dispatch_apply(pairs.count, DISPATCH_APPLY_AUTO, ^(size_t i) {
             MGItem *x = pairs[i][0], *y = pairs[i][1];
             (void)found;
-            likeness[i] = two ? [x->handle isEqual:y->handle] ? MGLikeSame : MGLikeDifferent : y->isRemote ? MGLikeUnknown : [one item:x like:y.path cancelled:^BOOL { return stop; }];
+            likeness[i] = versions ? [x->handle isEqual:y->handle] ? MGLikeSame : MGLikeDifferent : archives ? [MGArchiveSpace item:x as:y] : y->isRemote ? MGLikeUnknown : [one item:x like:y.path cancelled:^BOOL { return stop; }];
         });
     }, ^{
         [watch invalidate];
@@ -1059,6 +1033,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         else [said addObject:L(@"The files have the same content.")];
         if (ends) [said addObject:[NSString stringWithFormat:L(@"Same text, other line ends: %lu"), ends]];
         if (unknown) [said addObject:[NSString stringWithFormat:L(@"Could not be read: %lu"), unknown]];
+        if (poor) [said addObject:L(@"Only sizes and times were compared, not the contents.")];
         [self toast:[said componentsJoinedByString:@"\n"]];
         [here redraw];
         [there redraw];
@@ -1132,11 +1107,13 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         MGServerSpace *server = self.active.place.server;
         if (path) folder = path;
         else if (server && ![typed hasPrefix:@"~"] && typed.length) folder = [server outside:(folder.absolutePath ? folder : [[server inside:self.active.path] stringByAppendingPathComponent:folder]).stringByStandardizingPath];
+        else if (!folder.absolutePath && [MGArchiveSpace at:self.active.path]) folder = [[MGArchiveSpace plain:self.active.path] stringByAppendingPathComponent:folder];
         else if (!folder.absolutePath) {
             if (![self allows:MGNeedRealPath]) return;
             folder = [self.active.path stringByAppendingPathComponent:folder];
         }
-        [self.active go:folder];
+        folder = [MGServerSpace pathOfAddress:folder] ?: folder;
+        [self.active find:[MGSpaces of:folder] ? folder : folder.stringByStandardizingPath];
         [self.active focusList];
     } else if ([self allows:MGNeedRealPath]) [MGProcess runInTerminal:command folder:self.active.path];
 }

@@ -356,9 +356,14 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     if (card.shown) { [card close]; card = nil; return; }
     if (MGGitRepo.isMissing) { [MGGitWork howToInstallIn:self.window]; return; }
     MGGitRepo *repo = panel.repo;
-    if (!repo) return;
+    if (repo) [self showCard:[self gitCard:repo at:pill] at:pill];
+}
+
+- (BOOL)closeCard { BOOL open = card.shown; [card close]; card = nil; return open; }
+
+- (void)showCard:(NSView *)view at:(NSView *)pill {
     NSViewController *controller = [NSViewController new];
-    controller.view = [self gitCard:repo at:pill];
+    controller.view = view;
     card = [NSPopover new];
     card.behavior = NSPopoverBehaviorTransient;
     card.animates = MGMotion();
@@ -376,11 +381,10 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
 }
 
 - (NSView *)gitCard:(MGGitRepo *)repo at:(NSView *)pill {
-    enum { Margin = 14, Least = 300 };
     MGTheme *theme = MGTheme.current;
     __weak MGMain *me = self;
     NSMutableArray<NSView *> *stops = [NSMutableArray array];
-    void (^after)(MGBlock) = ^(MGBlock run) { [card close]; card = nil; dispatch_async(dispatch_get_main_queue(), run); };
+    void (^after)(MGBlock) = ^(MGBlock run) { [me closeCard]; dispatch_async(dispatch_get_main_queue(), run); };
 
     MGGitAddress *address = repo.look.address;
     MGGitStatus *status = repo.status;
@@ -447,32 +451,35 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
         if (item.hidden || item.action == @selector(gitFetch:) || item.action == @selector(gitPull:) || item.action == @selector(gitPush:)) continue;
         if (item.separatorItem) {
             if ([views.lastObject isKindOfClass:NSBox.class] || views.lastObject == server) continue;
-            NSBox *line = [NSBox new];
-            line.boxType = NSBoxCustom;
-            line.borderWidth = 0;
-            line.fillColor = theme.border;
-            [line.heightAnchor constraintEqualToConstant:1].active = YES;
-            [views addObject:line];
+            [views addObject:MGGitRule()];
             continue;
         }
         BOOL can = item.submenu || [self validateMenuItem:item];   // also gives it the right title
         NSMenu *branches = item.submenu;
         SEL action = item.action;
-        MGGitCardRow *row = [MGGitCardRow title:item.title run:^{
-            after(^{
-                if (branches) [branches popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, pill.flipped ? NSMaxY(pill.bounds) + 4 : -4) inView:pill];
-                else [NSApp sendAction:action to:me from:nil];
-            });
+        NSButton *row = [self cardRow:item.title symbol:branches ? @"arrow.triangle.branch" : MGSymbolOf(NSStringFromSelector(action)) keys:branches ? @"›" : item.keyEquivalent.length ? MGShortcutText(item) : nil run:^{
+            if (branches) [branches popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, pill.flipped ? NSMaxY(pill.bounds) + 4 : -4) inView:pill];
+            else [NSApp sendAction:action to:me from:nil];
         }];
-        row.bordered = NO;
-        row.image = branches ? MGSymbol(@"arrow.triangle.branch", nil) : MGSymbol(MGSymbolOf(NSStringFromSelector(action)), nil);
-        row.keys = branches ? @"›" : item.keyEquivalent.length ? MGShortcutText(item) : nil;
         row.enabled = can;
-        row.accessibilityLabel = item.title;
         [stops addObject:row];
         [views addObject:row];
     }
+    return [self cardOf:views stops:stops];
+}
 
+- (NSButton *)cardRow:(NSString *)title symbol:(NSString *)symbol keys:(NSString *)keys run:(MGBlock)run {
+    __weak MGMain *me = self;
+    MGGitCardRow *row = [MGGitCardRow title:title run:^{ [me closeCard]; dispatch_async(dispatch_get_main_queue(), run); }];
+    row.bordered = NO;
+    row.image = MGSymbol(symbol, nil);
+    row.keys = keys;
+    row.accessibilityLabel = title;
+    return row;
+}
+
+- (NSView *)cardOf:(NSArray<NSView *> *)views stops:(NSArray<NSView *> *)stops {
+    enum { Margin = 14, Least = 300 };
     MGPopCard *all = [MGPopCard new];
     all.stops = stops;
     NSView *last;

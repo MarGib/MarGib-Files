@@ -315,7 +315,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 /// Another program was given files of a server.
 - (void)hand:(NSString *)path to:(NSString *)target done:(void (^)(NSError *))done {
     NSString *desk = MGFetched.shared.newFolder;
-    [self fetch:@[@[@[path], desk]] title:[NSString stringWithFormat:L(@"From the server: %@"), path.lastPathComponent] then:^(BOOL whole) {
+    [self fetch:@[@[@[path], desk]] title:[MGServerSpace at:path] ? [NSString stringWithFormat:L(@"From the server: %@"), path.lastPathComponent] : [NSString stringWithFormat:@"%@ %@", L(@"Copy:"), path.lastPathComponent] then:^(BOOL whole) {
         NSString *name = whole ? [NSFileManager.defaultManager contentsOfDirectoryAtPath:desk error:nil].firstObject : nil;
         __block NSError *error;
         MGBackground(^{
@@ -331,7 +331,6 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 #pragma mark Files that are open
 
 - (void)openAway:(MGItem *)item editing:(BOOL)editing {
-    if (!editing && [item->extension isEqualToString:@"ZIP"]) { [NSApp sendAction:@selector(browseArchive:) to:self from:nil]; return; }
     void (^show)(MGAway *) = ^(MGAway *away) {
         if (editing) { [MGEditor open:away.here editing:YES failed:^(NSError *error) { MGShowError(self.window, error); }]; return; }
         [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:away.here] configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:^(NSRunningApplication *app, NSError *error) {

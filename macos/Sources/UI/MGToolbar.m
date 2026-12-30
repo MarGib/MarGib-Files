@@ -10,7 +10,7 @@ static NSArray<NSArray *> *Tools(void) {
         @[@"newFolder:", L(@"New Folder"), NSColor.systemGreenColor], @[@"search:", L(@"Search files (⇧⌘F)"), NSColor.systemBlueColor], @[@"siteManager:", L(@"FTP / SFTP"), NSColor.systemTealColor],
         @[@"photosFromPhone:", L(@"Photos from a phone"), NSColor.systemPinkColor],
         @[@"comparePanels:", L(@"Compare panels"), NSColor.systemRedColor], @[@"syncFolders:", L(@"Synchronize folders"), NSColor.systemTealColor],
-        @[@"multiRename:", L(@"Rename many files"), NSColor.systemPurpleColor], @[@"pack:", L(@"Pack to ZIP"), NSColor.systemOrangeColor], @[@"unpack:", L(@"Unpack"), NSColor.systemBrownColor],
+        @[@"multiRename:", L(@"Rename many files"), NSColor.systemPurpleColor], @[@"pack:", L(@"Pack"), NSColor.systemOrangeColor], @[@"unpack:", L(@"Unpack"), NSColor.systemBrownColor],
         @[@"checksums:", L(@"Checksums"), NSColor.systemIndigoColor], @[@"folderSizes:", L(@"Folder sizes"), NSColor.systemPinkColor],
         @[@"terminalHere:", L(@"Terminal here"), NSColor.systemGreenColor], @[@"toggleHidden:", L(@"Hidden files (⇧⌘.)"), NSColor.systemYellowColor], @[@"toggleDark:", L(@"Light / dark"), NSColor.systemOrangeColor],
         @[@"togglePreview:", L(@"Preview pane"), NSColor.systemIndigoColor],

@@ -13,6 +13,8 @@
 /// "/Users/alex/photos.zip/2024" for a path of a panel, and the other way round: nil when no archive lies on the way. The second one asks the disk.
 + (NSString *)plain:(NSString *)path;
 + (NSString *)fromPlain:(NSString *)path;
+/// Two files of archives, by their sums, or by size and time where one has none.
++ (MGLikeness)item:(MGItem *)one as:(MGItem *)other;
 /// The file on a disk in which a path lies, or the path itself.
 + (NSString *)onDisk:(NSString *)path;
 /// Whether a tab still shows something of this key. Lists and passwords stay in memory only so long.

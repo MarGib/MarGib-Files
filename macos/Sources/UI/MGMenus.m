@@ -4,6 +4,7 @@
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGArchive.h"
 #import "MGUI.h"
 
 enum { Cmd = NSEventModifierFlagCommand, Shift = NSEventModifierFlagShift, Opt = NSEventModifierFlagOption, Ctrl = NSEventModifierFlagControl };
@@ -153,9 +154,9 @@ void MGAddTags(NSMenu *menu) {
     MGAddTags(m);
     Line(m);
     NSMenu *archive = Group(m, L(@"Archive and Encryption"), @"archivebox");
-    Add(archive, L(@"Pack to ZIP…"), @"pack:", @"", 0);
+    Add(archive, L(@"Pack…"), @"pack:", @"", 0);
     Add(archive, L(@"Unpack"), @"unpack:", @"", 0);
-    Add(archive, L(@"Browse Inside ZIP…"), @"browseArchive:", @"", 0);
+    Add(archive, L(@"Open Archive"), @"browseArchive:", @"", 0);
     Line(archive);
     Add(archive, L(@"Split File…"), @"splitFile:", @"", 0);
     Add(archive, L(@"Join Parts (.001)"), @"joinFiles:", @"", 0);
@@ -358,7 +359,10 @@ void MGAddTags(NSMenu *menu) {
         Add(m, L(@"Duplicate"), @"duplicate:", @"", 0);
         MGAddTags(m);
         Line(m);
-        Add(m, L(@"Pack to ZIP…"), @"pack:", @"", 0);
+        Add(m, L(@"Pack…"), @"pack:", @"", 0);
+        MGItem *one = panel.targets.count == 1 && !panel.targets[0]->isFolder ? panel.targets[0] : nil;
+        if (one && [MGArchive isArchiveName:one->name]) Add(m, L(@"Unpack"), @"unpack:", @"", 0);
+        else if (one && [MGArchive isArchiveInside:one->name]) Add(m, L(@"Open as Archive"), @"browseArchive:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);

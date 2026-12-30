@@ -80,7 +80,7 @@ BOOL MGNeedsFn(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:@
 
 - (void)drawRect:(NSRect)dirty {
     MGTheme *theme = MGTheme.current;
-    [self drawHover];
+    if (self.enabled) [self drawHover]; else CGContextSetAlpha(NSGraphicsContext.currentContext.CGContext, 0.4);
     NSAttributedString *title = self.attributedTitle;
     NSSize size = title.size;
     NSPoint at = NSMakePoint(floor((self.bounds.size.width - size.width) / 2), floor((self.bounds.size.height - size.height) / 2));
@@ -252,6 +252,28 @@ enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
     _titles = titles;
     for (NSUInteger i = 0; i < titles.count; i++) _buttons[i].attributedTitle = titles[i];
     self.needsLayout = YES;
+}
+
+- (void)name:(NSString *)name at:(NSUInteger)i {
+    NSAttributedString *old = _plain[i];
+    NSRange words = NSMakeRange([(MGKeyButton *)_buttons[i] keyLength] + 3, 0);
+    words.length = old.length - words.location;
+    if ([[old.string substringWithRange:words] isEqualToString:name]) return;
+    NSMutableAttributedString *s = [old mutableCopy];
+    [s replaceCharactersInRange:words withString:name];
+    NSMutableArray *all = [_plain mutableCopy];
+    all[i] = s;
+    _plain = all;
+    _buttons[i].accessibilityLabel = name;
+    _buttons[i].toolTip = [NSString stringWithFormat:@"%@ (%@)", name, [s.string substringToIndex:words.location - 3]];
+    [self add:nil to:@[]];
+}
+
+- (void)refuse:(NSString *)why at:(NSUInteger)i {
+    NSButton *b = _buttons[i];
+    if (b.enabled == !why) return;
+    b.enabled = !why;
+    b.toolTip = why ?: [NSString stringWithFormat:@"%@ (%@)", b.accessibilityLabel, [_plain[i].string substringToIndex:[(MGKeyButton *)b keyLength]]];
 }
 
 /// The title with every font `less` points smaller.

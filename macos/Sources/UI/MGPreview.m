@@ -1,6 +1,7 @@
 #import "MGPreview.h"
 #import "MGDirectory.h"
 #import "MGFetched.h"
+#import "MGArchiveSpace.h"
 #import "MGServerSpace.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
@@ -107,7 +108,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
         [self fact:FactCreated is:nil];
     }
     // Holding an arrow key must not start hundreds of previews, and even less questions to a server.
-    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : 0.08];
+    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : _item && [MGArchiveSpace at:_item.path] ? 0.15 : 0.08];
 }
 
 /// As wide as the pane and as high as the picture needs, but never higher than wide and a third.

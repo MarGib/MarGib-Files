@@ -36,6 +36,8 @@ typedef NSString *(^MGPasswordAsker)(NSString *name, BOOL wrong);
 + (BOOL)isArchive:(NSString *)path;
 /// The same by the name alone. Documents and programs that are ZIP files inside are not among them.
 + (BOOL)isArchiveName:(NSString *)name;
+/// Documents and programs that are archives inside. They open in their programs, and as archives only when asked.
++ (BOOL)isArchiveInside:(NSString *)name;
 /// The name without what the archive added: "photos.tar.gz", "photos.part2.rar" and "photos.7z.001" give "photos".
 + (NSString *)stemOf:(NSString *)name;
 /// How the user is asked, on any thread but the main one. Passwords that have worked are tried first; they are nowhere but in memory.

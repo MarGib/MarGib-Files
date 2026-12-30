@@ -1,5 +1,4 @@
 // The larger dialogs: search, multi-rename, synchronization, sites, own commands, archives, duplicates, settings.
-#import "MGArchive.h"
 #import "MGGitFind.h"
 #import "MGGitSpace.h"
 #import "MGCarry.h"
@@ -8,6 +7,7 @@
 #import "MGLocalization.h"
 #import "MGLook.h"
 #import "MGMain.h"
+#import "MGArchiveSpace.h"
 #import "MGProcess.h"
 #import "MGTools.h"
 #import "MGUI.h"
@@ -51,12 +51,14 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     __block NSString *folder = start;
     MGServerSpace *started = [MGServerSpace at:start];
     MGGitSpace *past = [MGGitSpace at:start];   // everything is looked for in this version, not on the disk
-    NSString *inside = [past inside:start], *shown = started ? [started addressOf:start] : !past ? start.stringByAbbreviatingWithTildeInPath
+    MGArchiveSpace *packed = [MGArchiveSpace at:start];   // the names of all its files are here already
+    BOOL fixed = past || packed;
+    NSString *inside = [past inside:start], *shown = packed ? [MGArchiveSpace plain:start].stringByAbbreviatingWithTildeInPath : started ? [started addressOf:start] : !past ? start.stringByAbbreviatingWithTildeInPath
         : inside.length ? [[past titleOf:past.key] stringByAppendingPathComponent:inside] : [past titleOf:start];
     NSTextField *place = MGField(shown, nil, 180), *name = MGField(@"", nil, 180), *text = MGField(wanted ?: @"", nil, 180);
-    place.enabled = !past;
+    place.enabled = !fixed;
     NSButton *tracked = [NSButton checkboxWithTitle:L(@"Only files kept in Git") target:nil action:nil];
-    tracked.hidden = past || started || !self.active.repo;
+    tracked.hidden = fixed || started || !self.active.repo;
     NSTextField *status = MGLabel(@" ", MGTheme.quiet);
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<MGItem *> *found = [NSMutableArray array];
@@ -71,7 +73,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     lines.hidden = YES;
     for (MGGrid *g in @[grid, lines]) [g hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
-    NSArray *(^Row)(MGItem *) = ^(MGItem *it) { return @[it->name, past ? [past inside:it->directory] : FolderOf(it), it.sizeText, it.modifiedText]; };
+    NSArray *(^Row)(MGItem *) = ^(MGItem *it) { return @[it->name, past ? [past inside:it->directory] : packed ? [packed inside:it->directory] : FolderOf(it), it.sizeText, it.modifiedText]; };
     __block NSUInteger ticket = 0;
     __block __weak NSWindow *sheet;
 
@@ -85,14 +87,14 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         if (!n.length && !t.length) return;
         BOOL git = past || (tracked.state && !tracked.hidden);
         lines.hidden = !(grid.hidden = git && t.length);
-        NSString *address = past ? nil : [MGServerSpace pathOfAddress:place.stringValue], *typed = address ?: place.stringValue.stringByExpandingTildeInPath.stringByStandardizingPath;
+        NSString *address = fixed ? nil : [MGServerSpace pathOfAddress:place.stringValue], *typed = address ?: place.stringValue.stringByExpandingTildeInPath.stringByStandardizingPath;
         MGServerSpace *server = [MGServerSpace at:address];
         BOOL isFolder;
-        if (!past && !server && (!typed.absolutePath || ![NSFileManager.defaultManager fileExistsAtPath:typed isDirectory:&isFolder] || !isFolder)) {
+        if (!fixed && !server && (!typed.absolutePath || ![NSFileManager.defaultManager fileExistsAtPath:typed isDirectory:&isFolder] || !isFolder)) {
             status.stringValue = MGPosixError(ENOENT, place.stringValue).localizedDescription;
             return;
         }
-        folder = past ? start : typed;
+        folder = fixed ? start : typed;
         status.stringValue = L(@"Searching…");
         NSMutableArray *rows = [NSMutableArray array];
         NSString *where = folder;
@@ -124,7 +126,11 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
                     status.stringValue = [NSString stringWithFormat:L(@"Found: %lu"), rows.count];
                 });
             } error:&e];
-            else if (server) [server search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
+            else if (packed) {
+                NSMutableArray<MGItem *> *hits = [NSMutableArray array];
+                for (MGItem *it in [packed below:where cancelled:over error:&e]) if (!it->isFolder && hits.count < Limit && [MGTools name:it->name fits:n]) [hits addObject:it];
+                if (hits.count) found_(hits);
+            } else if (server) [server search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
             else [MGTools search:where name:n text:t limit:Limit cancelled:over found:found_];
             error = e;
         }, ^{
@@ -159,7 +165,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         [self.active focusList];
     };
     grid.opened = go;
-    grid.looked = ^(NSInteger row) { if ([MGLook shows:found[row]]) [MGLook open:found[row] among:found chosen:nil from:nil]; else if (past) [self look:found[row]]; else [self preview:found[row]]; };
+    grid.looked = ^(NSInteger row) { if ([MGLook shows:found[row]]) [MGLook open:found[row] among:found chosen:nil from:nil]; else if (fixed) [self look:found[row]]; else [self preview:found[row]]; };
     lines.opened = lines.looked = ^(NSInteger row) { [self showHit:hits[row] failed:^(NSError *e) { status.stringValue = e.localizedDescription; }]; };
     MGButton *choose = [MGButton title:L(@"Choose…") run:^{
         NSOpenPanel *panel = [NSOpenPanel openPanel];
@@ -173,10 +179,12 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         }];
     }];
     choose.accessibilityLabel = L(@"Choose a folder…");
+    NSStackView *words = MGNamed(L(@"text inside files (optional)"), text);
+    words.hidden = packed != nil;
     NSStackView *beside = MGRow(@[choose, tracked]);
-    NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), MGNamed(L(@"text inside files (optional)"), text)]), *where = MGRow(@[MGNamed(L(@"Folder"), place), beside]);
-    choose.hidden = beside.hidden = past != nil;
-    [(past ? place : beside).trailingAnchor constraintEqualToAnchor:where.trailingAnchor].active = YES;   // the path gets all the room
+    NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), words]), *where = MGRow(@[MGNamed(L(@"Folder"), place), beside]);
+    choose.hidden = beside.hidden = fixed;
+    [(fixed ? place : beside).trailingAnchor constraintEqualToAnchor:where.trailingAnchor].active = YES;   // the path gets all the room
     fields.distribution = NSStackViewDistributionFillEqually;
     where.alignment = NSLayoutAttributeBottom;
     MGButton *feed = [MGButton title:L(@"Feed to panel") run:^{
@@ -188,7 +196,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         [self.active goTo:place select:nil];
         [self.active focusList];
     }];
-    feed.hidden = past != nil;
+    feed.hidden = fixed;
     sheet = MGSheet(parent, @"magnifyingglass", L(@"Search files"), MGColumn(@[fields, where, grid, lines, status]), NSMakeSize(920, 600), @[
         [MGButton title:L(@"Search") run:begin],
         [MGButton title:L(@"Go to file") run:^{ go((grid.hidden ? lines : grid).table.selectedRow); }],
@@ -611,53 +619,6 @@ static NSString *Shown(NSString *folder) { MGServerSpace *server = [MGServerSpac
         sheet = MGSheet(self.window, @"doc.on.doc", L(@"Files with identical content"), MGColumn(@[grid, sum]), NSMakeSize(920, 600), @[remove,
             [MGButton title:Close() run:^{ MGEndSheet(sheet); [self preview:nil]; }]]);
     });
-}
-
-#pragma mark Archive
-
-- (void)browseArchive:(id)sender {
-    MGItem *it = self.toolTargets.firstObject;
-    if (!it) return;
-    NSString *target = !self.other.place.found && ![self.other.place.space refuses:MGNeedWrite] ? self.other.path : it->directory;
-    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self browse:here[0].path of:it to:target done:done]; }];
-}
-
-- (void)browse:(NSString *)path of:(MGItem *)it to:(NSString *)target done:(MGBlock)done {
-    __block NSError *error;
-    __block NSArray<MGArchiveEntry *> *entries;
-    MGBackground(^{ NSError *e; entries = [MGArchive entriesOf:path error:&e]; error = e; }, ^{
-        if (entries) { [self show:entries of:it at:path to:target done:done]; return; }
-        done();
-        MGShowError(self.window, error);
-    });
-}
-
-- (void)show:(NSArray<MGArchiveEntry *> *)entries of:(MGItem *)it at:(NSString *)path to:(NSString *)target done:(MGBlock)done {
-    NSMutableArray *rows = [NSMutableArray array];
-    for (MGArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : MGFormatBytes(e.size), e.isFolder ? @"" : MGFormatBytes(e.packedSize)]];
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
-    grid.numbers = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)];
-    grid.table.allowsMultipleSelection = YES;
-    grid.icon = ^(NSInteger row) { return MGIconFor([MGItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
-    grid.rows = rows;
-    __block __weak NSWindow *sheet;
-    void (^extract)(NSArray<NSString *> *, NSString *) = ^(NSArray<NSString *> *chosen, NSString *folder) {
-        MGEndSheet(sheet);
-        [self run:L(@"Unpacking…") work:^NSString *(NSError **e) {
-            BOOL good = [MGArchive unpack:path entries:chosen to:folder error:e];
-            done();
-            if (good) [self deliver:folder];
-            return good ? [NSString stringWithFormat:L(@"Unpacked to: %@"), [MGServerSpace at:target] ? it->name.stringByDeletingPathExtension : folder] : nil;
-        }];
-    };
-    sheet = MGSheet(self.window, @"archivebox", it->name, MGColumn(@[[MGPathLabel path:Shown(target) prefix:[NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, @""]], grid]),
-        NSMakeSize(700, 440), @[
-        [MGButton title:L(@"Unpack selected") run:^{
-            NSIndexSet *rows = grid.table.selectedRowIndexes;
-            if (rows.count) extract([[entries objectsAtIndexes:rows] valueForKey:@"name"], [self deskFor:target]); else NSBeep();
-        }],
-        [MGButton title:L(@"Unpack all") run:^{ extract(nil, [MGFileOps freePathFor:[[self deskFor:target] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]]); }],
-        [MGButton title:Close() run:^{ done(); MGEndSheet(sheet); }]]);
 }
 
 #pragma mark Own commands

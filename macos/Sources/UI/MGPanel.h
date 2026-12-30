@@ -50,7 +50,7 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *error))done;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
-- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill;
+- (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill;
 /// The folder came into a repository, left it, or something there is different.
 - (void)panelChangedGit:(MGPanel *)panel;
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
@@ -87,6 +87,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)refreshGit;
 
 - (void)go:(NSString *)path;
+/// The same for a path that somebody has typed: a file is selected in its folder, and an archive opens like a folder.
+- (void)find:(NSString *)path;
 - (void)goTo:(MGPlace *)place select:(NSString *)name;
 - (void)back;
 - (void)forward;

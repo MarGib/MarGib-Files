@@ -63,6 +63,10 @@ NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows);
 @interface MGButtonBar : NSView
 /// Puts words after the titles of some buttons, nil for none.
 - (void)add:(NSString *)words to:(NSArray<NSNumber *> *)indexes;
+/// Another word behind the key.
+- (void)name:(NSString *)name at:(NSUInteger)index;
+/// A grey button with the reason as its tooltip; nil makes it work again.
+- (void)refuse:(NSString *)why at:(NSUInteger)index;
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
 @end
 

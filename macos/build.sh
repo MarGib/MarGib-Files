@@ -239,11 +239,11 @@ run_languages() {
     return $status
 }
 
-run_parts() {   # the window tests in six groups at the same time, each with its own files, settings and name
+run_parts() {   # the window tests in seven groups at the same time, each with its own files, settings and name
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4 5 6; do
+    for part in 1 2 3 4 5 6 7; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)
@@ -314,7 +314,7 @@ write_feed() {   # folder, version
 # The whole way with nothing public: a trial application with a name, settings and a key of its own finds a version in a folder.
 # UPDATE_PLACE is where it lives, for example /Applications.
 test_update() {
-    local work place app status=0 key kind i seen
+    local work place app status=0 key kind i seen looked
     work=$(mktemp -d /private/tmp/margib-update.XXXXXX)
     place="${UPDATE_PLACE:-$work}" app="${UPDATE_PLACE:-$work}/MarGib Update Trial.app"
     [ ! -e "$app" ] || { echo "$app already exists"; return 1; }
@@ -349,12 +349,14 @@ test_update() {
         [ -z "${UPDATE_DOWNLOADED:-}" ] || xattr -w com.apple.quarantine "00c1;$(printf %x "$(date +%s)");Safari;" "$app"
         open "$app"
         [ -z "${UPDATE_DOWNLOADED:-}" ] || { sleep 1; pgrep -fl "/AppTranslocation/.*MarGib Update Trial" >/dev/null && echo "started from a temporary copy"; }
-        for i in $(seq 80); do   # the good one must arrive, the others must not
+        looked=no
+        for i in $(seq 1800); do   # the good one must arrive, the others must not; behind a locked screen macOS needs two minutes for a disk image
             sleep 0.25
+            pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && looked=yes
             [ "$(version)" != 9.0 ] || seen=yes
             [ $kind = good ] && [ "$(version)" = 9.0 ] && break
             [ $kind = broken ] && [ "$(version)" = 9.0 ] && break
-            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && break
+            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && ! pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && break
         done
         [ $kind != broken ] || sleep 14   # the new one cannot start, the old one has to return
         sleep 3
@@ -362,7 +364,7 @@ test_update() {
         [ $kind != good ] || wanted=9.0
         running && alive=yes
         end
-        echo "$kind: 9.0 was in place: $seen, version now $now, running: $alive, tabs $(defaults read $ID leftTabs | tr -d '\n '), tab $(defaults read $ID leftTab), theme $(defaults read $ID theme)"
+        echo "$kind: the disk image was opened: $looked, 9.0 was in place: $seen, version now $now, running: $alive, tabs $(defaults read $ID leftTabs | tr -d '\n '), tab $(defaults read $ID leftTab), theme $(defaults read $ID theme)"
         [ "$now" = $wanted ] && [ $alive = yes ] && { [ $kind = good ] || [ $kind = broken ] || [ $seen = no ]; } && { [ $kind != broken ] || [ $seen = yes ]; } || { echo "FAIL $kind"; status=1; }
         codesign --verify --strict "$app" || status=1
     done

@@ -66,6 +66,8 @@
 - (BOOL)copiesFromLook:(NSEvent *)event;
 - (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
+/// Opens a file of a disk in the program that macOS has for it.
+- (void)openHere:(NSString *)path;
 /// Asks what to do with files that exist already.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
 /// The questions are asked on `window`. `done` hears nil when the user gave up.
@@ -76,10 +78,15 @@
 - (void)reloadShowing:(NSArray<NSString *> *)paths;
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict;
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict done:(void (^)(MGJob *job))done;
+/// Something new for Undo; what is meant for a server goes there. From any thread.
+- (void)created:(NSString *)path title:(NSString *)title;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
 - (void)runCommand:(NSString *)command;
 /// Selected files that a tool can have a copy of; tells the user why when there are none.
 - (NSArray<MGItem *> *)toolTargets;
+/// The only one, or nil.
+- (MGItem *)toolFile;
 /// Says why not, when a folder does not take it.
 - (BOOL)allows:(MGNeed)need;
 - (BOOL)allows:(MGNeed)need in:(MGPanel *)panel;
@@ -87,8 +94,9 @@
 - (void)deleteOnServer:(NSArray<MGItem *> *)items;
 /// A file of a phone or a server comes to this Mac and is shown.
 - (void)look:(MGItem *)it;
-/// The preview panel is open and the cursor is on another file of a phone.
-- (void)lookOn;
+/// The preview panel is open and the cursor is on another file of a space. In an archive it follows after a moment, so that a held
+/// arrow key unpacks nothing.
+- (void)lookSoon;
 - (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *error))failed;
 /// A file from the list of a dialog; the panels stay as they are. nil closes it.
 - (void)preview:(MGItem *)it;
@@ -166,6 +174,12 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)showGitCommands;
 /// Opens and closes the card with the commands under the branch of a panel.
 - (void)showGitCard:(MGPanel *)panel at:(NSView *)pill;
+/// The parts of such a card: anything below each other, rows with commands, and what the arrow keys go through.
+- (NSView *)cardOf:(NSArray<NSView *> *)views stops:(NSArray<NSView *> *)stops;
+- (NSButton *)cardRow:(NSString *)title symbol:(NSString *)symbol keys:(NSString *)keys run:(MGBlock)run;
+- (void)showCard:(NSView *)view at:(NSView *)pill;
+/// YES when one was open.
+- (BOOL)closeCard;
 /// Titles that depend on where the panel is.
 - (void)nameGit:(NSMenuItem *)item;
 - (BOOL)canGit:(NSString *)action;

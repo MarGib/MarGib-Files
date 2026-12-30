@@ -42,7 +42,7 @@ static MGKind KindForExtension(NSString *ext) {
             { MGKindPDF, "PDF" },
             { MGKindDocument, "DOC DOCX ODT RTF RTFD EPUB PAGES" },
             { MGKindSheet, "XLS XLSX CSV ODS PPT PPTX NUMBERS KEY" },
-            { MGKindArchive, "ZIP RAR 7Z TAR GZ TGZ BZ2 XZ ZST ISO DMG" },
+            { MGKindArchive, "ZIP RAR 7Z TAR GZ TGZ TAZ BZ2 TBZ TBZ2 XZ TXZ ZST TZST LZ TLZ LZMA Z CAB LHA LZH CPIO DEB ISO DMG" },
             { MGKindAudio, "MP3 FLAC WAV OGG OGA M4A AAC WMA AIFF AIF OPUS CAF" },
             { MGKindVideo, "MP4 MKV AVI MOV WEBM WMV M4V 3GP MTS M2TS MPG MPEG OGV" },
             { MGKindCode, "CS PY JS TS JSX TSX JSON XML HTML CSS SQL YML YAML CPP C H M MM SWIFT JAVA GO RS PHP RB PLIST" },

@@ -247,7 +247,7 @@ enum { MostValues = 48 };
 #pragma mark Path
 
 @interface MGCrumb : MGButton
-@property BOOL last;
+@property BOOL last, isFile;
 @property (copy) NSString *symbol;
 @end
 
@@ -286,14 +286,15 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (void)mouseDown:(NSEvent *)e { }   // the window does not move
 - (void)mouseUp:(NSEvent *)e { if (self.emptyClicked && NSPointInRect([self convertPoint:e.locationInWindow fromView:nil], self.bounds)) self.emptyClicked(); }
 
-- (MGCrumb *)crumb:(NSString *)title symbol:(NSString *)symbol last:(BOOL)last run:(MGBlock)run {
+- (MGCrumb *)crumb:(NSString *)title symbol:(NSString *)symbol last:(BOOL)last file:(BOOL)file run:(MGBlock)run {
     MGCrumb *b = [MGCrumb title:title run:run];
     b.bordered = NO;
     b.last = last;
+    b.isFile = file;
     b.refusesFirstResponder = YES;
     b.font = [NSFont systemFontOfSize:12 weight:last ? NSFontWeightSemibold : NSFontWeightRegular];
     b.lineBreakMode = NSLineBreakByTruncatingMiddle;
-    NSColor *color = last ? MGTheme.current.text : MGTheme.current.dim;
+    NSColor *color = file ? MGReadable(MGTheme.current.accent, MGTheme.current.chrome) : last ? MGTheme.current.text : MGTheme.current.dim;
     b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSFontAttributeName: b.font, NSForegroundColorAttributeName: color }];
     if (symbol) {
         b.image = MGNeon(MGSymbol(symbol, nil), 11, MGTheme.current.accent);
@@ -309,13 +310,14 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
         // The way there is mostly the same as before, and only its end is new.
         MGCrumb *old = i < _crumbs.count ? _crumbs[i] : nil;
         NSString *symbol = _symbols[@(i)];
-        if (old && old.last == (i + 1 == _titles.count) && [old.accessibilityLabel isEqualToString:_titles[i]] && (old.symbol == symbol || [old.symbol isEqualToString:symbol])) { [crumbs addObject:old]; continue; }
-        MGCrumb *b = [self crumb:_titles[i] symbol:_symbols[@(i)] last:i + 1 == _titles.count run:^{ if (me.clicked) me.clicked(i); }];
+        BOOL file = [_files containsIndex:i];
+        if (old && old.isFile == file && old.last == (i + 1 == _titles.count) && [old.accessibilityLabel isEqualToString:_titles[i]] && (old.symbol == symbol || [old.symbol isEqualToString:symbol])) { [crumbs addObject:old]; continue; }
+        MGCrumb *b = [self crumb:_titles[i] symbol:_symbols[@(i)] last:i + 1 == _titles.count file:file run:^{ if (me.clicked) me.clicked(i); }];
         b.accessibilityLabel = _titles[i];
         b.symbol = symbol;
         [crumbs addObject:b];
     }
-    if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
+    if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO file:NO run:^{ [me showHidden]; }];
     _more.toolTip = _more.accessibilityLabel = L(@"Folders above");
     _crumbs = crumbs;
     NSMutableArray *views = crumbs.mutableCopy;

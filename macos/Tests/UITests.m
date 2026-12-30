@@ -297,19 +297,9 @@ static void TestFiles(void) {
     Select(app.left, @[@"packed.zip"]);
     Send(@"unpack:");
     UNTIL(Shows(app.right, @"packed"));   // like a copy
-    CHECK(Exists(P(right, @"packed/Photos/IMG_1.jpg")));
-    // Several entries at once, and none of the others.
-    Select(app.left, @[@"packed.zip"]);
-    Send(@"browseArchive:");
-    UNTIL(Sheet() != nil);
-    MGGrid *entries = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
-    [entries.table selectRowIndexes:[entries.rows indexesOfObjectsPassingTest:^BOOL(NSArray *row, NSUInteger i, BOOL *stop) { return [@[@"Photos/IMG_1.jpg", @"renamed.txt"] containsObject:row[0]]; }] byExtendingSelection:NO];
-    CHECK(entries.table.numberOfSelectedRows == 2);
-    Press(@"Unpack selected");
-    UNTIL(Exists(P(right, @"Photos/IMG_1.jpg")) && Exists(P(right, @"renamed.txt")));
-    CHECK([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(right, @"Photos") error:nil].count == 1);
-    for (NSString *n in @[@"packed", @"Photos", @"renamed.txt"]) [NSFileManager.defaultManager removeItemAtPath:P(right, n) error:nil];
-    UNTIL(!Shows(app.right, @"packed") && !Shows(app.right, @"renamed.txt"));
+    UNTIL(Exists(P(right, @"packed/Photos/IMG_1.jpg")) && !app.queue.busy);
+    [NSFileManager.defaultManager removeItemAtPath:P(right, @"packed") error:nil];
+    UNTIL(!Shows(app.right, @"packed"));
     // Files of several folders, out of one list, become one archive in the folder that holds them all.
     [app.left goTo:({ MGPlace *p = [MGPlace path:left]; p.found = @[[MGItem itemAtPath:P(left, @"Photos/IMG_1.jpg")], [MGItem itemAtPath:P(left, @"renamed.txt")]]; p; }) select:nil];
     UNTIL(app.left.place.found && Shows(app.left, @"renamed.txt") && Shows(app.left, @"IMG_1.jpg"));
@@ -318,13 +308,11 @@ static void TestFiles(void) {
     Type(0, @"collected");
     Press(@"Pack");
     UNTIL(Exists(P(left, @"collected.zip")));
-    CHECK([[[[MGArchive entriesOf:P(left, @"collected.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)] isEqual:(@[@"IMG_1.jpg", @"renamed.txt"])]);
+    CHECK([[[[MGArchive open:P(left, @"collected.zip") cancelled:nil error:nil].top->inside valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)] isEqual:(@[@"IMG_1.jpg", @"renamed.txt"])]);
     Send(@"goUp:");
     UNTIL(app.left.place.isLocalFolder && Shows(app.left, @"collected.zip"));
     [NSFileManager.defaultManager removeItemAtPath:P(left, @"collected.zip") error:nil];
     UNTIL(!Shows(app.left, @"collected.zip"));
-    Send(@"browseArchive:");
-    Press(@"Close");
 
     Select(app.left, @[@"renamed.txt"]);
     Send(@"encrypt:");
@@ -2694,6 +2682,7 @@ static void TestFilm(void) {
 #include "Share.inc"
 #include "ShareWords.inc"
 #include "Fold.inc"
+#include "Packed.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
 static void TestSession(void) {
@@ -3138,9 +3127,11 @@ static void TestServer(void) {
     [app.right focusList];
     Select(app.right, @[@"packed.zip"]);
     Send(@"browseArchive:");
-    UNTIL(Sheet() && Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && ((MGGrid *)v).rows.count >= 7; }));
-    Press(@"Unpack all");
-    UNTIL(Exists(P(ours, @"packed/extra.txt")) && !Sheet());
+    UNTIL([MGArchiveSpace at:app.right.path] && Shows(app.right, @"extra.txt") && Shows(app.right, @"Photos"));
+    Send(@"unpack:");
+    UNTIL(Exists(P(ours, @"packed/extra.txt")) && !app.queue.busy);
+    Send(@"goUp:");
+    UNTIL([app.right.path isEqualToString:space.key] && [app.right.cursor->name isEqualToString:@"packed.zip"]);
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     [app.right focusList];
@@ -4421,7 +4412,7 @@ static void TestLanguage(NSString *code) {
     NSFileManager *fm = NSFileManager.defaultManager;
     [fm copyItemAtPath:P(left, @"notes.txt") toPath:P(right, @"notes.txt") error:nil];
     [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-1e5] } ofItemAtPath:P(right, @"notes.txt") error:nil];
-    [MGArchive pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") error:nil];
+    [MGPack pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") format:MGPackZip strength:MGPackNormal password:nil moved:nil skipped:nil error:nil];
     WriteTone(P(left, @"tone.wav"));
     // Everything that these windows can say: a file of the same date but another size, a hidden one, texts that differ.
     [@"one\ntwo\nthree\n" writeToFile:P(left, @"aaa.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
@@ -4434,7 +4425,7 @@ static void TestLanguage(NSString *code) {
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
         @[@[], @"siteManager:", @"Cancel"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
-        @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
+        @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip", @"notes.txt"], @"pack:", @"Cancel"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
         @[@[@"aaa.txt"], @"diffFiles:", @"Close"], @[@[@"aaa.txt"], @"checksums:", @"Close"], @[@[@"aaa.txt", @"zażółć.txt"], @"checksums:", @"Close"], @[@[@"aaa.txt"], @"metadata:", @"Close"], @[@[], @"findDuplicates:", @"Close"],
@@ -4656,6 +4647,8 @@ static void RunTests(NSString *domain) {
         exit(failures != 0);
     }
     Shot(@"start");
+    const char *reader = getenv("MG_READER");   // instead of the one in the application
+    if (reader) MGReader.program = @(reader);
     // Whoever works on this Mac meanwhile keeps the clipboard.
     NSPasteboard *own = [NSPasteboard pasteboardWithUniqueName];
     method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));
@@ -4721,6 +4714,7 @@ static void RunTests(NSString *domain) {
         TestOtherCommands();
     }
     if (!part || part == 6) TestGit();
+    if (!part || part == 7) TestPacked();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

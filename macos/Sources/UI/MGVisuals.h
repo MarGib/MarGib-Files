@@ -40,6 +40,8 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 @property (nonatomic, copy) NSArray<NSString *> *titles;
 /// Symbols by index of the title, for the disk, the home folder and so on.
 @property (nonatomic, copy) NSDictionary<NSNumber *, NSString *> *symbols;
+/// Names that stand out: files that are open like folders.
+@property (nonatomic, copy) NSIndexSet *files;
 @property (copy) void (^clicked)(NSUInteger index);
 /// A click beside the names of the folders.
 @property (copy) MGBlock emptyClicked;

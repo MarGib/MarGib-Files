@@ -224,6 +224,12 @@ static MGPasswordAsker asker;
     return numbers != MGNumbersNone || Among(name.pathExtension, Whole) || Among(name.pathExtension, Single);
 }
 
++ (BOOL)isArchiveInside:(NSString *)name {
+    static NSSet<NSString *> *endings;
+    if (!endings) endings = [NSSet setWithArray:[@"docx xlsx pptx odt ods odp epub jar war apk ipa xpi crx vsix whl nupkg cbz cbr cb7 kmz 3mf sketch" componentsSeparatedByString:@" "]];
+    return [endings containsObject:name.pathExtension.lowercaseString];
+}
+
 + (NSString *)stemOf:(NSString *)name {
     MGNumbers numbers;
     NSInteger number;

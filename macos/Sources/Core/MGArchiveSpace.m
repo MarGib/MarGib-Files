@@ -4,10 +4,11 @@
 #import "MGFileOps.h"
 #import "MGGitParts.h"
 #import "MGLocalization.h"
-#import "MGServer.h"
+#import "MGServerSpace.h"
 #import <copyfile.h>
 #import <fcntl.h>
 #import <sys/clonefile.h>
+#import <sys/mount.h>
 #import <sys/stat.h>
 #import <sys/xattr.h>
 #import <zlib.h>
@@ -15,6 +16,7 @@
 static NSString *const Start = @"archive:";
 enum { Deepest = 4 };                       // archives in archives
 static const int64_t Quick = 64 << 20;      // more is not unpacked for a look that nobody asked for
+static const int64_t LeastLeft = 1 << 30;   // on the disk, by files whose size is not known before
 static const char Quarantine[] = "com.apple.quarantine";
 
 @implementation MGArchiveSpace {
@@ -24,7 +26,7 @@ static const char Quarantine[] = "com.apple.quarantine";
     struct timespec _time;                  // of the archive when it was read
     int64_t _length;
     BOOL _old;                              // the next reading asks the disk again
-    int _shown;
+    _Atomic(int) _shown;   // by panels and by work in the background
     NSLock *_opening;
 }
 @synthesize key = _key;
@@ -62,15 +64,21 @@ static NSString *Outer(NSString *path) {
 - (NSString *)inside:(NSString *)path { return path.length > _key.length ? [path substringFromIndex:_key.length + 1] : @""; }
 + (NSString *)plain:(NSString *)path {
     NSString *outer = Outer(path);
-    if (!outer) return path;
+    MGServerSpace *server = outer ? nil : [MGServerSpace at:path];
+    if (!outer) return server ? [server addressOf:path] : path;
     NSUInteger slash = [path rangeOfString:@"/"].location;
     return MGJoined([self plain:outer], slash == NSNotFound ? @"" : [path substringFromIndex:slash + 1]);
 }
 + (NSString *)fromPlain:(NSString *)path {
     NSString *file = path;
     struct stat st;
-    while (file.length > 1 && lstat(file.fileSystemRepresentation, &st)) file = file.stringByDeletingLastPathComponent;
-    if (file.length < 2 || stat(file.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) || ![MGArchive isArchive:file]) return nil;
+    if ([MGSpaces of:path]) {   // a server is not asked: the name has to do
+        NSArray<NSString *> *parts = path.pathComponents;
+        NSUInteger at = [parts indexOfObjectPassingTest:^BOOL(NSString *part, NSUInteger i, BOOL *stop) { return i && [MGArchive isArchiveName:part]; }];
+        if (at == NSNotFound || ![MGServerSpace at:path]) return nil;
+        file = [NSString pathWithComponents:[parts subarrayWithRange:NSMakeRange(0, at + 1)]];
+    } else while (file.length > 1 && lstat(file.fileSystemRepresentation, &st)) file = file.stringByDeletingLastPathComponent;
+    if (![MGSpaces of:path] && (file.length < 2 || stat(file.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) || ![MGArchive isArchive:file])) return nil;
     NSString *way = [self pathInto:file];
     for (NSString *part in [path substringFromIndex:file.length].pathComponents) {
         if ([part isEqualToString:@"/"]) continue;
@@ -88,14 +96,23 @@ static NSString *Outer(NSString *path) {
     if (path.length > _key.length) return path.stringByDeletingLastPathComponent;
     return _path.stringByDeletingLastPathComponent;
 }
-- (NSString *)instead:(NSString *)path { NSString *file = [MGArchiveSpace onDisk:_path]; return [MGFileOps exists:file] ? nil : file.stringByDeletingLastPathComponent; }
+/// The beginning of the archive when it has not that folder any more, and where it lay when it is gone.
+- (NSString *)instead:(NSString *)path {
+    if ([MGFileOps exists:[MGArchiveSpace onDisk:_path]]) return path.length > _key.length ? _key : nil;
+    return [MGArchiveSpace onDisk:_path].stringByDeletingLastPathComponent;
+}
 - (NSString *)waits { return nil; }
 - (BOOL)isAlbum:(NSString *)path { return NO; }
 - (NSString *)refuses:(MGNeed)need {
     return need == MGNeedCopy ? nil : need == MGNeedRealPath ? L(@"This works only with files on a disk. Copy them first (F5).") : L(@"This archive can only be read. Unpack it to a folder to change its files.");
 }
 - (NSString *)addressOf:(NSString *)path { return [MGArchiveSpace plain:path]; }
-- (NSString *)note { NSString *part = self.archive.missing; return part ? [NSString stringWithFormat:L(@"Part %@ is missing."), part] : nil; }
+- (NSString *)note {
+    MGArchive *a = self.archive;
+    NSString *part = a.missing;
+    if (part) return [NSString stringWithFormat:L(@"Part %@ is missing."), part];
+    return a.size > 0 ? [NSString stringWithFormat:@"%@ · %@", L(@"Read only"), [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)]] : L(@"Read only");
+}
 - (NSData *)pictureOf:(MGItem *)item cancelled:(BOOL (^)(void))cancelled { return nil; }
 /// What is locked, or lies behind much else, waits for a clear wish.
 - (BOOL)isQuick:(MGItem *)item {
@@ -159,6 +176,12 @@ static NSString *Outer(NSString *path) {
 - (void)setLanguage:(NSString *)language { @synchronized (self) { _language = [language copy]; _old = YES; } }
 
 - (MGArchive *)open:(BOOL (^)(void))cancelled error:(NSError **)error {
+    [self enter];   // no tab may show it yet, and its copy must not be swept away meanwhile
+    MGArchive *a = [self read:cancelled error:error];
+    [self leave];
+    return a;
+}
+- (MGArchive *)read:(BOOL (^)(void))cancelled error:(NSError **)error {
     // Two panels can ask at once, and a password is asked for only once.
     while (![_opening lockBeforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]]) if (cancelled && cancelled()) return nil;
     MGArchive *a;
@@ -239,6 +262,11 @@ static void Below(MGPacked *top, NSString *path, BOOL folders, NSMutableArray<MG
 #pragma mark Content
 
 - (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
+    [self enter];
+    [self take:loads tally:tally arrived:arrived];
+    [self leave];
+}
+- (void)take:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
     MGJob *job = tally.job;
     BOOL (^stopped)(void) = ^BOOL { return job.state == MGJobCancelled; };
     NSError *problem;
@@ -262,14 +290,22 @@ static void Below(MGPacked *top, NSString *path, BOOL folders, NSMutableArray<MG
     }
     __block int fd = -1;
     __block NSError *failed;
+    __block int64_t written = 0, checked = 0;
     [a read:files cancelled:stopped begun:^(MGPacked *f) {
         MGLoad *l = bySource[@(f->source)].firstObject;
         failed = nil;
+        written = checked = 0;
         [tally now:l->item->name];
         fd = open(l->here.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, l->mode >= 0 ? l->mode & 0777 : 0644);
         if (fd < 0) failed = MGPosixError(errno, l->here.stringByDeletingLastPathComponent);
     } more:^BOOL(MGPacked *f, const void *bytes, NSUInteger length) {
         if (![tally moved:(int64_t)length]) return NO;
+        written += (int64_t)length;
+        if (f->size < 0 && written > checked + (64 << 20)) {
+            struct statfs disk;
+            checked = written;
+            if (!fstatfs(fd, &disk) && (int64_t)disk.f_bavail * disk.f_bsize < LeastLeft) { failed = MGError([NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(written + LeastLeft), MGFormatBytes((int64_t)disk.f_bavail * disk.f_bsize)]); return NO; }
+        }
         for (const char *p = bytes; length && !failed;) {
             ssize_t n = write(fd, p, length);
             if (n < 0 && errno == EINTR) continue;
@@ -325,6 +361,18 @@ static void Below(MGPacked *top, NSString *path, BOOL folders, NSMutableArray<MG
 
 #pragma mark Comparing
 
+/// ZIP keeps every other second, and old archives the time without the zone.
+static BOOL SameTime(int64_t a, int64_t b) { int64_t apart = llabs(a - b); return a && b && (apart <= 2 || llabs(apart - 3600) <= 2); }
+
++ (MGLikeness)item:(MGItem *)one as:(MGItem *)other {
+    MGPacked *a = one->handle, *b = other->handle;
+    if (!a || !b || a->kind != b->kind) return MGLikeDifferent;
+    if (a->kind == MGPackedLink) return [a->target isEqualToString:b->target] ? MGLikeSame : MGLikeDifferent;
+    if (a->size >= 0 && b->size >= 0 && a->size != b->size) return MGLikeDifferent;
+    if (a->hasSum && b->hasSum) return a->sum == b->sum ? MGLikeSame : MGLikeDifferent;
+    return a->size >= 0 && b->size >= 0 && SameTime(a->time, b->time) ? MGLikeSame : MGLikeUnknown;
+}
+
 - (MGLikeness)item:(MGItem *)item like:(NSString *)file cancelled:(BOOL (^)(void))cancelled {
     MGPacked *e = item->handle;
     struct stat st;
@@ -337,9 +385,7 @@ static void Below(MGPacked *top, NSString *path, BOOL folders, NSMutableArray<MG
     }
     if (!S_ISREG(st.st_mode) || (e->size >= 0 && e->size != st.st_size)) return MGLikeDifferent;
     if (!e->hasSum) {
-        // ZIP keeps every other second, and old archives the time without the zone.
-        int64_t apart = llabs((int64_t)st.st_mtime - e->time);
-        return e->size >= 0 && e->time && (apart <= 2 || llabs(apart - 3600) <= 2) ? MGLikeSame : MGLikeUnknown;
+        return e->size >= 0 && SameTime(e->time, st.st_mtime) ? MGLikeSame : MGLikeUnknown;
     }
     if (st.st_flags & SF_DATALESS) return MGLikeUnknown;   // reading what is only in the cloud would download it
     int fd = open(file.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);

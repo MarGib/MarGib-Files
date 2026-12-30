@@ -1,4 +1,5 @@
 #import "MGPanel.h"
+#import "MGArchiveSpace.h"
 #import "MGFold.h"
 #import "MGGitPill.h"
 #import "MGFetched.h"
@@ -528,6 +529,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSStackView *_chipRow;
     id<MGSpace> _space;               // knows that this panel shows it
     MGPathBar *_crumbs;
+    NSArray<NSString *> *_way;   // the path behind each of its names
     MGGitPill *_pill;
     MGGitLook *_look;                 // of the folder on screen; nil outside of a repository
     MGGitLook *_listedLook;           // the same, of the list that is being replaced
@@ -1156,45 +1158,56 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 - (NSView *)pathBar { return _crumbs; }
 
+/// What the path is called outside of this program; nil when the path itself is the best there is.
+static NSString *AddressOf(MGPlace *place) { return place.server ? [place.server addressOf:place.path] : [MGArchiveSpace at:place.path] ? [MGArchiveSpace plain:place.path] : nil; }
+
 - (void)showCrumbs {
     MGPlace *place = self.place;
     NSMutableArray<NSString *> *titles = [NSMutableArray array];
     NSMutableDictionary<NSNumber *, NSString *> *symbols = [NSMutableDictionary dictionary];
+    NSMutableIndexSet *files = [NSMutableIndexSet indexSet];
+    _way = nil;
     if (place.found) { [titles addObject:place.title]; symbols[@0] = place.changes ? @"arrow.triangle.branch" : @"magnifyingglass"; }
     else {
-        NSString *path = @"", *home = NSHomeDirectory();
-        id<MGSpace> space = place.space;
-        for (NSString *part in place.path.pathComponents) {
-            BOOL root = !path.length;
-            path = [path stringByAppendingPathComponent:part];
-            if (root) symbols[@0] = space ? space.symbol : nil;   // the button before the path shows the disk
-            else if ([path isEqualToString:home]) symbols[@(titles.count)] = @"house";
-            [titles addObject:space ? [space titleOf:path] : !root ? part : MGDisplayName(@"/")];
+        NSString *home = NSHomeDirectory();
+        for (NSString *path in _way = WayTo(place.path)) {
+            id<MGSpace> space = [MGSpaces of:path];
+            if ([path isEqualToString:home]) symbols[@(titles.count)] = @"house";
+            else if ([MGArchiveSpace at:path]) { if ([space.key isEqualToString:path]) [files addIndex:titles.count]; }
+            else if (!titles.count) symbols[@0] = space.symbol;   // the button before the path shows the disk
+            [titles addObject:space ? [space titleOf:path] : path.length > 1 ? path.lastPathComponent : MGDisplayName(path)];
         }
         if (place.flat) { symbols[@(titles.count)] = @"list.bullet.indent"; [titles addObject:L(@"All files inside")]; }
     }
     _crumbs.titles = titles;
     _crumbs.symbols = symbols;
-    [_pill show:_repo];
+    _crumbs.files = files;
+    [self showPill];
     [_crumbs update];
     _crumbs.toolTip = _crumbs.accessibilityLabel = place.space ? [titles componentsJoinedByString:@" / "] : place.path;
-    if (place.server) _crumbs.toolTip = [place.server addressOf:place.path];
+    if (AddressOf(place)) _crumbs.toolTip = AddressOf(place);
+}
+
+/// Every folder on the way to a path. An archive in a folder is one of them.
+static NSArray<NSString *> *WayTo(NSString *path) {
+    NSMutableArray<NSString *> *way = [NSMutableArray array];
+    MGArchiveSpace *archive = [MGArchiveSpace at:path];
+    if (archive) [way addObjectsFromArray:WayTo(archive.path.stringByDeletingLastPathComponent)];
+    NSString *at = @"";
+    for (NSString *part in path.pathComponents) [way addObject:at = [at stringByAppendingPathComponent:part]];
+    return way;
 }
 
 - (void)crumbClicked:(NSUInteger)index {
-    MGPlace *here = self.place;
-    if (here.found) return;
-    NSArray *parts = here.path.pathComponents;
-    if (here.flat && index + 1 == parts.count) { [self toggleFlat]; [self focusList]; return; }
-    if (index + 1 >= parts.count) return;
-    MGPlace *place = [MGPlace path:[NSString pathWithComponents:[parts subarrayWithRange:NSMakeRange(0, index + 1)]]];
-    [self goTo:place select:here.space ? MGDisplayName([place.path stringByAppendingPathComponent:parts[index + 1]]) : parts[index + 1]];
+    if (index + 1 == _way.count && self.place.flat) { [self toggleFlat]; [self focusList]; return; }
+    if (index + 1 >= _way.count) return;
+    NSString *next = _way[index + 1];
+    [self goTo:[MGPlace path:_way[index]] select:[MGSpaces of:next] ? MGDisplayName(next) : next.lastPathComponent];
     [self focusList];
 }
 
 - (void)editPath {
-    MGServerSpace *server = self.place.server;
-    _pathField.stringValue = server ? [server addressOf:self.path] : self.path;
+    _pathField.stringValue = AddressOf(self.place) ?: self.path;
     _crumbs.hidden = YES;
     _pathField.hidden = NO;
     [self.window makeFirstResponder:_pathField];
@@ -1214,10 +1227,22 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGServerSpace *server = self.place.server;
     // An address of a server works in every panel. On a server a path is one of the server.
     NSString *path = [MGServerSpace pathOfAddress:text] ?: server && [text hasPrefix:@"/"] ? [MGServerSpace pathOfAddress:text] ?: [server outside:text.stringByStandardizingPath] : text.stringByExpandingTildeInPath.stringByStandardizingPath;
-    MGPlace *place = [MGPlace path:path];
-    MGItem *file = place.space ? nil : [MGItem itemAtPath:place.path];
-    if (file && !file->isFolder) [self goTo:[MGPlace path:file->directory] select:file->name];
-    else [self goTo:place select:nil];
+    [self find:path];
+}
+
+- (void)find:(NSString *)path {
+    if ([MGSpaces of:path]) { [self goTo:[MGPlace path:[MGArchiveSpace fromPlain:path] ?: path] select:nil]; return; }
+    NSUInteger ticket = ++_generation;
+    __block MGItem *file;
+    __block NSString *inside;
+    MGBackground(^{
+        file = [MGItem itemAtPath:path];
+        if (file ? !file->isFolder && [MGArchive isArchiveName:file->name] : YES) inside = [MGArchiveSpace fromPlain:path];
+    }, ^{
+        if (self->_generation != ticket) return;
+        if (file && !file->isFolder && !inside) [self goTo:[MGPlace path:file->directory] select:file->name];
+        else [self goTo:[MGPlace path:inside ?: path] select:nil];
+    });
 }
 
 #pragma mark Tabs
@@ -1246,7 +1271,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 - (NSArray<NSString *> *)tabPaths {
     NSMutableArray *paths = [NSMutableArray array];
-    for (MGTab *t in _tabs) [paths addObject:t.place.server ? NSHomeDirectory() : t.place.path];
+    for (MGTab *t in _tabs) [paths addObject:[MGServerSpace at:[MGArchiveSpace onDisk:t.place.path]] ? NSHomeDirectory() : t.place.path];
     return paths;
 }
 
@@ -1665,8 +1690,13 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 }
 
 - (NSString *)folderInRepository { return _look.folder; }
-- (void)pillClicked { [_owner panel:self showsGitAt:_pill]; }
+- (void)pillClicked { [_owner panel:self showsCardAt:_pill]; }
 - (void)refreshGit { if (_repo) [_repo refresh:_look.folder]; }
+
+- (void)showPill {
+    MGArchive *archive = self.place.found ? nil : [MGArchiveSpace at:self.path].archive;
+    if (archive) [_pill showArchive:archive]; else [_pill show:_repo];
+}
 
 - (NSString *)gitText {
     MGGitStatus *status = _repo.status;
@@ -1698,7 +1728,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 /// Draws again only what is different.
 - (void)showGit {
-    [_pill show:_repo];
+    [self showPill];
     _crumbs.needsLayout = YES;
     BOOL signs = [self putSigns], room = _repo != nil;   // for the signs beside the names
     if (signs || room != _hadRoom) [self redraw]; else [self showStatus];
