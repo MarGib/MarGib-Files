@@ -14,7 +14,8 @@ use tinyjson::JsonValue;
 pub const SERVICES: [&str; 10] = ["iCloud Drive", "Google Drive", "OneDrive", "Dropbox", "Box", "MEGA", "Nextcloud", "ownCloud", "pCloud", "Proton Drive"];
 const FIRST: usize = 4;
 /// Folders with these names in the home folder are believed without anything else.
-const KNOWN: [&str; 5] = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"];
+const KNOWN: [(&str, &str); 7] =
+    [("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("Nextcloud", "Nextcloud"), ("MEGA", "MEGA"), ("MEGASync", "MEGA"), ("MEGAsync", "MEGA")];
 /// The disk of pCloud. Without its program an empty folder stays there, and what lies in it goes nowhere.
 const PCLOUD: &str = "pCloudDrive";
 /// Where the program of MEGA keeps its things: from its package, and from Flatpak
@@ -69,8 +70,8 @@ fn real(path: &Path) -> PathBuf {
 
 /// "OneDrive - Firma" and "Dropbox (Firma)" are second accounts.
 fn known(name: &str) -> Option<(&'static str, &str)> {
-    KNOWN.iter().find_map(|service| {
-        let rest = name.strip_prefix(service)?;
+    KNOWN.iter().find_map(|(folder, service)| {
+        let rest = name.strip_prefix(folder)?;
         let account = rest.strip_prefix(" - ").or_else(|| rest.strip_prefix(" (")?.strip_suffix(')'));
         if rest.is_empty() { Some((*service, "")) } else { Some((*service, account?)) }
     })
@@ -266,7 +267,7 @@ pub fn around(path: &Path) -> Option<bool> {
 
 /// Whether a cloud looks after the path, by all that is known and by the names alone.
 pub fn is_cloud(path: &Path) -> bool {
-    let has = |name: &str| KNOWN.iter().chain(&["pCloud", PCLOUD]).any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
+    let has = |name: &str| KNOWN.iter().map(|k| k.0).chain(["pCloud", PCLOUD]).any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
     around(path).is_some() || path.components().any(|c| c.as_os_str().to_str().is_some_and(has))
 }
 
@@ -423,7 +424,8 @@ mod tests {
             assert_eq!(short(found), [&[("pCloud".into(), Some(PCLOUD.into()), true)], &mega[..]].concat());
         }
         assert!(["MEGA", "pCloud"].iter().all(|s| has_program(s, &home, &home) && !has_program(s, &home.join("none"), &home)));
-        assert!(is_cloud(&disk.join("a")) && is_cloud(Path::new("/x/pCloud Drive/a")) && !is_cloud(Path::new("/x/pCloudy/a")));
+        assert_eq!(["MEGASync", "MEGAsync", "MEGA", "MEGA Downloads", "MEGAsync Downloads"].map(|n| known(n).map(|k| k.0)), [Some("MEGA"), Some("MEGA"), Some("MEGA"), None, None]);
+        assert!(is_cloud(Path::new("/x/MEGASync/a")) && is_cloud(&disk.join("a")) && is_cloud(Path::new("/x/pCloud Drive/a")) && !is_cloud(Path::new("/x/pCloudy/a")));
         std::fs::remove_dir_all(home).unwrap();
     }
 
