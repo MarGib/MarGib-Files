@@ -126,7 +126,12 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
         return nil;
     };
-    MGEditor.origin = ^NSString *(NSString *path) { return [MGFetched.shared originOf:path]; };
+    MGEditor.origin = ^MGItem *(NSString *path) { return [MGFetched.shared originOf:path]; };
+    MGEditor.original = ^NSString *(MGItem *item, BOOL open) {
+        NSString *why = [[MGSpaces of:item.path] refuses:MGNeedWrite];
+        if (!why && open) [me openAway:item editing:YES];
+        return why;
+    };
     window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
     _window = window;
     _window.title = @"MarGib Files";

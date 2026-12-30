@@ -17,6 +17,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - A repository with programs of its own runs them only after you say that you trust it.
 - **Names with national letters in old ZIP archives** are read and unpacked correctly.
 - **Copy Image** puts the picture itself on the clipboard. In Quick Look `⌘C` copies the file.
+- **`Edit` in a text from a server opens the file itself**, not the copy that was fetched for reading. A version from the past stays read-only. Before, such changes could be lost.
 - Buttons, fields and lists have names for VoiceOver.
 - The app also speaks Japanese, Chinese and Korean. The manual has a chapter about Git, with new pictures.
 
