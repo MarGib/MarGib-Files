@@ -1,4 +1,5 @@
 #import "MGLook.h"
+#import "MGArchiveSpace.h"
 #import "MGFetched.h"
 #import "MGFileOps.h"
 #import "MGDirectory.h"
@@ -443,7 +444,8 @@ static __weak MGMain *app;
         return;
     }
     if (!asked && ![[MGSpaces of:it.path] isQuick:it]) {
-        [self message:[MGSpaces of:it.path].symbol text:[NSString stringWithFormat:L(@"This file has %@ and is not on this Mac."), it.sizeText] views:@[[MGButton title:L(@"Fetch and Open") run:^{ MGLook *s = me; if (s) { s->_asked = YES; [s clearMessage]; [s load]; } }]]];
+        BOOL packed = [MGArchiveSpace at:it.path] != nil;
+        [self message:[MGSpaces of:it.path].symbol text:[NSString stringWithFormat:packed ? L(@"%@ after unpacking") : L(@"This file has %@ and is not on this Mac."), it.sizeText] views:@[[MGButton title:packed ? L(@"Open") : L(@"Fetch and Open") run:^{ MGLook *s = me; if (s) { s->_asked = YES; [s clearMessage]; [s load]; } }]]];
         return;
     }
     NSUInteger ticket = _ticket;
