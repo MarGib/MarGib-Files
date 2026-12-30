@@ -236,7 +236,7 @@ Un backup copia le cartelle di questo computer nelle cartelle di uno o più clou
 - [Restore…] riporta l’ultima copia o una versione precedente in una nuova cartella. Le copie sono file normali, quindi puoi prenderle dal cloud anche senza questa app.
 - Con una password i file vengono cifrati prima di arrivare nel cloud. Ognuno si apre anche con [Decrypt (.mgenc)…]. Nessuno può recuperare una password dimenticata.
 - Una nuova password inizia una nuova cartella con una copia completa. La copia precedente resta al suo posto e si apre con la password precedente.
-- La copia attende quando un cloud non c’è, la batteria è scarica, la connessione è a consumo o su questo computer resterebbero meno di 5 GB liberi. Si ferma e chiede anche quando molti file cambiano insieme, perché così si comportano i ransomware.
+- La copia attende quando un cloud non c’è, la batteria è scarica, la connessione è a consumo o su questo computer resterebbero meno di 5 GB liberi, o del 5% su un disco grande. Si ferma e chiede anche quando molti file cambiano insieme, perché così si comportano i ransomware.
 
 == Ordine nei file
 # search Cercare

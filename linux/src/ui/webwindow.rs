@@ -271,7 +271,7 @@ impl SiteWindow {
         self.diff.put_below_head(&self.legends);
         right.append(&self.diff.root);
         let settings = self.app.settings.borrow();
-        self.columns.set_sizes(settings.number("webWidth.side", super::columns::LEFT_WIDTH + 14.0, 100.0, 1000.0), settings.number("webWidth.list", 0.42, 0.1, 0.9));
+        self.columns.set_sizes(settings.number("webWidth.side", super::columns::LEFT_WIDTH + 30.0, 100.0, 1000.0), settings.number("webWidth.list", 0.42, 0.1, 0.9));
         drop(settings);
         body.append(&self.columns);
     }

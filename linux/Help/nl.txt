@@ -236,7 +236,7 @@ Een back-up kopieert mappen van deze computer naar de mappen van een of meer clo
 - [Restore…] zet de laatste kopie of een eerdere versie in een nieuwe map. De kopieën zijn gewone bestanden, dus je kunt ze ook zonder deze app uit de cloud halen.
 - Met een wachtwoord worden de bestanden versleuteld voordat ze in de cloud komen. Elk bestand gaat ook open met [Decrypt (.mgenc)…]. Niemand kan een vergeten wachtwoord terughalen.
 - Een nieuw wachtwoord begint een nieuwe map met een volledige kopie. De oudere kopie blijft waar ze is en gaat open met het oudere wachtwoord.
-- De kopie wacht als een cloud er niet is, de accu bijna leeg is, de verbinding een datalimiet heeft of er minder dan 5 GB vrij zou blijven op deze computer. Ze stopt ook en vraagt het als veel bestanden tegelijk veranderen, want zo gedraagt gijzelsoftware zich.
+- De kopie wacht als een cloud er niet is, de accu bijna leeg is, de verbinding een datalimiet heeft of er minder dan 5 GB, of 5% van een grote schijf, vrij zou blijven op deze computer. Ze stopt ook en vraagt het als veel bestanden tegelijk veranderen, want zo gedraagt gijzelsoftware zich.
 
 == Orde in je bestanden
 # search Zoeken

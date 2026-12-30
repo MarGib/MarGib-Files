@@ -236,7 +236,7 @@ A backup copies folders of this computer into the folders of one or several clou
 - [Restore…] brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without this app.
 - With a password the files are encrypted before they reach the cloud. Each one also opens with [Decrypt (.mgenc)…]. Nobody can recover a forgotten password.
 - A new password begins a new folder with a whole copy. The older copy stays where it is and opens with the older password.
-- The copy waits when a cloud is not there, when the battery is low, when the connection is metered, and when less than 5 GB would stay free on this computer. It also stops and asks when many files change at once, because that is how programs that lock files for a ransom behave.
+- The copy waits when a cloud is not there, when the battery is low, when the connection is metered, and when less than 5 GB, or 5% of a large disk, would stay free on this computer. It also stops and asks when many files change at once, because that is how programs that lock files for a ransom behave.
 
 == Order in your files
 # search Searching
