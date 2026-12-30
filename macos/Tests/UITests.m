@@ -1601,24 +1601,22 @@ static void TestPhonePanel(void) {
     CHECK([[NSData dataWithContentsOfFile:seen] isEqual:picture]);
     if (hidden) Send(@"togglePreview:");
     Send(@"quickLook:");
-    UNTIL([MGFetched.shared.shown isEqualToString:seen] && app.previewItems.count == 1);
-    UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
-    Wait(0.3);
-    Send(@"quickLook:");
-    if (!Locked(@"Quick Look closes")) UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    UNTIL([MGLook.current.here isEqualToString:seen] && !MGLook.current.message);
+    // What is large asks first, and what is very large has to be copied.
     Select(app.left, @[@"Film.mov"]);
+    MGItem *film = app.left.cursor;
     Send(@"quickLook:");
-    UNTIL(Sheet() != nil);
-    CHECK(Says(Sheet(), [NSString stringWithFormat:@"This file has %@ and has to be fetched from the phone first.", MGFormatBytes(40 << 20)]));
-    [ButtonNamed(Sheet().contentView, @"Cancel") performClick:nil];
-    UNTIL(!Sheet());
-    CHECK(![MGFetched.shared known:app.left.cursor]);
+    UNTIL([MGLook.current.list.current.path isEqualToString:film.path] && MGLook.current.message != nil);
+    CHECK(Says(MGLook.current.window, [NSString stringWithFormat:@"This file has %@ and is not on this Mac.", MGFormatBytes(40 << 20)]) && ButtonNamed(MGLook.current.message, @"Fetch and Open"));
+    Wait(0.5);
+    CHECK(![MGFetched.shared known:film] && !MGLook.current.here);
     Select(app.left, @[@"Long.mov"]);
     Send(@"view:");
-    UNTIL(Sheet() != nil);
-    CHECK(!ButtonNamed(Sheet().contentView, @"Fetch"));
-    [ButtonNamed(Sheet().contentView, @"OK") performClick:nil];
-    UNTIL(!Sheet());
+    UNTIL([MGLook.current.list.current.item->name isEqualToString:@"Long.mov"] && MGLook.current.message != nil);
+    CHECK(Says(MGLook.current.window, @"Copy it to the computer first (F5).") && !ButtonNamed(MGLook.current.message, @"Fetch and Open"));
+    CheckFits(MGLook.current.window.contentView, @"a film of the phone");
+    [MGLook.current.window performClose:nil];
+    UNTIL(!MGLook.current);
 
     // What cannot be done says why.
     for (NSString *a in @[@"rename:", @"newFolder:", @"paste:", @"setTag:"]) CHECK([Tip(a) containsString:@"cannot be changed"]);

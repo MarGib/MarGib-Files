@@ -1,6 +1,8 @@
 #import "MGLook.h"
 #import "MGFetched.h"
 #import "MGFileOps.h"
+#import "MGDirectory.h"
+#import "MGGitSpace.h"
 #import "MGHistory.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
@@ -94,7 +96,8 @@ static __weak MGMain *app;
         look.panel = panel;
         look.place = panel.path;
         look->_all = chosen ? items : nil;
-        look->_asked = YES;
+        // A large file of a phone or a server comes only when that was said once more.
+        look->_asked = !item->isRemote || [MGFetched.shared known:item] || [MGGitSpace at:item.path] || [[MGSpaces of:item.path] isQuick:item];
         [look take:list];
         [look.window makeKeyAndOrderFront:nil];
     };
@@ -428,18 +431,32 @@ static __weak MGMain *app;
     NSString *known = [fetched known:it];
     if (known) { [self open:known]; return; }
     __weak MGLook *me = self;
+    BOOL phone = ![MGSpaces canCopy:it.path];
+    if (phone && (it->size > 500 << 20 || !it->sizeKnown)) {
+        [self message:[MGSpaces of:it.path].symbol text:[NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText] views:@[]];
+        return;
+    }
     if (!asked && ![[MGSpaces of:it.path] isQuick:it]) {
         [self message:[MGSpaces of:it.path].symbol text:[NSString stringWithFormat:L(@"This file has %@ and is not on this Mac."), it.sizeText] views:@[[MGButton title:L(@"Fetch and Open") run:^{ MGLook *s = me; if (s) { s->_asked = YES; [s clearMessage]; [s load]; } }]]];
         return;
     }
     NSUInteger ticket = _ticket;
     __block BOOL over = NO;
-    [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
-        over = YES;
+    __block int64_t room = 0;
+    MGBackground(^{ [MGDirectory spaceAt:NSTemporaryDirectory() free:&room]; }, ^{
         if (self->_ticket != ticket) return;
-        if (path) [self open:path];
-        else if (error) [self message:@"exclamationmark.triangle" text:error.localizedDescription views:@[]];
-    }];
+        if (room && it->size + (100 << 20) > room) {
+            over = YES;
+            [self message:@"externaldrive.badge.exclamationmark" text:[NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(it->size), MGFormatBytes(room)] views:@[]];
+            return;
+        }
+        [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
+            over = YES;
+            if (self->_ticket != ticket) return;
+            if (path) [self open:path];
+            else if (error) [self message:@"exclamationmark.triangle" text:error.localizedDescription views:@[]];
+        }];
+    });
     [self waitingAfter:0.4 ticket:ticket unless:^BOOL{ return over; }];
 }
 

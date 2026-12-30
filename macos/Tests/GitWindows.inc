@@ -200,7 +200,7 @@ static void TestGit(void) {
     CHECK(pill.open && !pill.toolTip);
     ShotOf(cardWindow(), @"git-card");
     [app showGitCard:app.left at:pill];
-    UNTIL(!cardWindow() && !pill.open && pill.toolTip.length);
+    if (!Locked(@"the card of Git closes")) UNTIL(!cardWindow() && !pill.open && pill.toolTip.length);
 
     // Only changed files
     Send(@"gitOnlyChanged:");
