@@ -1,4 +1,5 @@
 #import "MGCarry.h"
+#import "MGArchiveChange.h"
 #import "MGCopyOrder.h"
 #import "MGDirectory.h"
 #import "MGFileOps.h"
@@ -78,8 +79,9 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
 @public
     MGJob *job;
     BOOL move;
+    MGArchiveSpace *leaves;                              // files go away from this archive once all of them have arrived
     MGConflict conflict;
-    MGCopyOrder *order;                                      // nil for a plain copy
+    MGCopyOrder *order;                                  // nil for a plain copy
     MGSide *source, *target;
     NSMutableArray<MGFreight *> *files;
     NSMutableArray<NSString *> *folders;                 // to make, each before those inside it
@@ -301,6 +303,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
         struct timespec times[2] = { { 0, UTIME_NOW }, { dates[f].longLongValue, 0 } };
         utimensat(AT_FDCWD, f.fileSystemRepresentation, times, 0);
     }
+    if (leaves) [self dropPacked:arrived whole:whole folder:folder];
     if (move) [self dropOriginals:arrived whole:whole folder:folder];
     // A move cannot be taken back: that would throw away the only copy.
     else if (!target->space) for (NSString *t in tops) if ([MGFileOps exists:t]) [job.action created:t];
@@ -564,6 +567,20 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     return YES;
 }
 
+/// From an archive nothing goes away unless everything has arrived.
+- (void)dropPacked:(NSSet<MGFreight *> *)arrived whole:(NSArray<MGItem *> *)whole folder:(NSString *)folder {
+    if (!files.count && !whole.count) return;
+    int failed = target->space ? 0 : sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT);
+    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS && failed != ENOTTY) [job report:MGPosixError(failed, folder)];
+    if (![job proceed]) return;
+    if (arrived.count < files.count || job.errorCount) { [self report:@"%@", L(@"Not everything was copied, so nothing was removed from the archive.")]; return; }
+    MGArchiveChange *change = [MGArchiveChange of:leaves job:job];
+    for (MGItem *it in whole) [change remove:[leaves inside:it.path]];
+    for (MGFreight *f in files) [change remove:[leaves inside:f->from.path]];
+    NSError *e;
+    if (![change commit:&e] && job.state != MGJobCancelled) [job report:e];
+}
+
 /// An original goes away only when its copy is safe, and when it is still the same file.
 - (void)dropOriginals:(NSSet<MGFreight *> *)arrived whole:(NSArray<MGItem *> *)whole folder:(NSString *)folder {
     if (!arrived.count && !emptied.count) return;
@@ -694,16 +711,24 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
     MGJob *job = [MGJob new];
     MGServerSpace *there = [MGServerSpace at:folder];
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"), paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count],
-                 there ? [there titleOf:folder] : folder.lastPathComponent];
+                 there ? [there titleOf:folder] : [MGSpaces of:folder] ? [[MGSpaces of:folder] titleOf:folder] : folder.lastPathComponent];
     job.action.title = job.title;
     job.moves = move;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        if ([MGArchiveSpace at:folder]) {
+            [MGArchiveChange carry:paths into:folder move:move conflict:conflict order:order job:job];
+            for (NSString *p in paths) if (![MGSpaces of:p]) [MGDirectory invalidateSizeOf:p];
+            Finish(job, completion);
+            return;
+        }
         MGCarrier *c = [MGCarrier new];
         c->job = job;
         c->conflict = conflict;
         c->order = order;
         c->source = [MGSide of:paths.firstObject];
         c->move = move && !(c->source->place && !c->source->space);   // what can only be read stays
+        MGArchiveSpace *packed = move ? [MGArchiveSpace at:paths.firstObject] : nil;
+        if (packed && [packed open:nil error:nil] && !packed.closed) c->leaves = packed;
         c->target = [MGSide of:folder];
         c->twins = [NSMutableDictionary dictionary];
         c->files = [NSMutableArray array];

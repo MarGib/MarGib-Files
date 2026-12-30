@@ -338,6 +338,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
 static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
     NSMutableArray *paths = [NSMutableArray array];
     for (MGStep *s in action.steps) {
+        if (s->kind == MGStepPacked) continue;
         NSString *path = !undone ? (s->kind == MGStepMoved || s->kind == MGStepCreated ? s->to : nil) : s->kind == MGStepCreated ? nil : s->from;
         if (path) [paths addObject:path];
     }
@@ -416,7 +417,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
     if (![self allows:MGNeedWrite in:to] || (move && ![self allows:MGNeedMove])) return;
     if (from.place.space && ![MGSpaces canCopy:from.path]) {
-        if (to.place.server) [self toast:L(@"Copy through a local folder.")];
+        if (to.place.server || [MGArchiveSpace at:to.path]) [self toast:L(@"Copy through a local folder.")];
         else [self copyFromPhone:from.targets to:to.path move:move];
         return;
     }
@@ -542,15 +543,16 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 #pragma mark Creating, renaming, deleting
 
-- (void)create:(NSString *)title value:(NSString *)value make:(BOOL (^)(NSString *path, NSError **error))make {
+- (void)create:(NSString *)title value:(NSString *)value folder:(BOOL)isFolder make:(BOOL (^)(NSString *path, NSError **error))make {
     if (![self allows:MGNeedWrite] || self.active.place.found) return;
     MGPanel *panel = self.active;
     NSString *folder = panel.path;
     MGServerSpace *server = panel.place.server;
+    MGArchiveSpace *archive = [MGArchiveSpace at:folder];
     NSMutableSet *names = [NSMutableSet set];
-    for (MGItem *it in server ? panel.items : nil) [names addObject:it->name];
-    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value] like:@"" taken:^BOOL(NSString *p) { return server ? [names containsObject:p.lastPathComponent] : [MGFileOps exists:p]; }].lastPathComponent;
-    MGPrompt(self.window, title, server ? [server addressOf:folder] : folder, value, L(@"Create"), NO, ^(NSString *name) {
+    for (MGItem *it in server || archive ? panel.items : nil) [names addObject:it->name];
+    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value] like:@"" taken:^BOOL(NSString *p) { return server || archive ? [names containsObject:p.lastPathComponent] : [MGFileOps exists:p]; }].lastPathComponent;
+    MGPrompt(self.window, title, server ? [server addressOf:folder] : archive ? [archive addressOf:folder] : folder, value, L(@"Create"), NO, ^(NSString *name) {
         NSError *error = [MGFileOps validateName:name];
         NSString *path = [folder stringByAppendingPathComponent:name];
         MGBlock made = ^{
@@ -558,6 +560,16 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
             [panel reloadSelecting:name];
             [(panel == self.left ? self.right : self.left) reload];
         };
+        if (archive && !error) {
+            [self change:folder title:[NSString stringWithFormat:@"%@: %@", title, name] work:^(MGArchiveSpace *s, MGArchiveChange *change) {
+                if (isFolder) { [change folder:[s inside:path]]; return; }
+                NSString *empty = [MGFetched.shared.newFolder stringByAppendingPathComponent:@"empty"];
+                [NSData.data writeToFile:empty atomically:NO];
+                chmod(empty.fileSystemRepresentation, 0644);
+                [change add:empty as:[s inside:path] replacing:nil];
+            } then:^{ [panel reloadSelecting:name]; [(panel == self.left ? self.right : self.left) reload]; }];
+            return;
+        }
         if (server && !error) { [self ask:^BOOL(NSError **e) { return make(path, e); } then:made]; return; }
         if (!error) make(path, &error);
         if (error) { [self refuse:error]; return; }
@@ -573,7 +585,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 
 - (void)newFile:(id)sender {
-    [self create:L(@"New file") value:[L(@"New file") stringByAppendingString:@".txt"] make:^BOOL(NSString *path, NSError **error) {
+    [self create:L(@"New file") value:[L(@"New file") stringByAppendingString:@".txt"] folder:NO make:^BOOL(NSString *path, NSError **error) {
         MGServerSpace *server = [MGServerSpace at:path];
         if (server) return [server makeFile:path error:error];
         return [MGFileOps createEmptyFile:path error:error] && (([MGEditor open:path editing:YES failed:nil]), YES);
@@ -581,7 +593,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 
 - (void)newFolder:(id)sender {
-    [self create:L(@"New folder") value:L(@"New folder") make:^BOOL(NSString *path, NSError **error) {
+    [self create:L(@"New folder") value:L(@"New folder") folder:YES make:^BOOL(NSString *path, NSError **error) {
         MGServerSpace *server = [MGServerSpace at:path];
         if (server) return [server makeFolder:path error:error];
         return [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:NO attributes:nil error:error];
@@ -607,6 +619,11 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
             [panel reloadSelecting:name];
             [(panel == self.left ? self.right : self.left) reload];
         };
+        if ([MGArchiveSpace at:path] && !error) {
+            [self change:path title:[NSString stringWithFormat:@"%@: %@", L(@"Rename"), it->name] work:^(MGArchiveSpace *s, MGArchiveChange *change) { [change name:[s inside:it.path] as:[s inside:path]]; }
+                    then:^{ [panel reloadSelecting:name]; [(panel == self.left ? self.right : self.left) reload]; }];
+            return;
+        }
         MGServerSpace *server = [MGServerSpace at:path];
         if (server && !error) { [self ask:^BOOL(NSError **e) { return [server rename:it.path to:path error:e]; } then:renamed]; return; }
         if (!error) [MGFileOps rename:it.path to:path error:&error];
@@ -656,7 +673,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     NSArray<MGItem *> *items = self.toolTargets;
     if (!items.count) return;
     [self.active noteSelection];
-    if (items[0]->isRemote) [self deleteOnServer:items]; else [self deletePaths:[items valueForKey:@"path"] permanently:permanently];
+    if ([MGArchiveSpace at:items[0].path]) [self removePacked:items];
+    else if (items[0]->isRemote) [self deleteOnServer:items]; else [self deletePaths:[items valueForKey:@"path"] permanently:permanently];
 }
 - (void)deleteOnServer:(NSArray<MGItem *> *)items {
     if ([self removeWeb:items]) return;

@@ -5,6 +5,9 @@
 #import "MGGitParts.h"
 #import "MGLocalization.h"
 #import "MGServerSpace.h"
+#import "MGZip.h"
+#import "MGTools.h"
+#import "MGArchiveChange.h"
 #import <copyfile.h>
 #import <fcntl.h>
 #import <sys/clonefile.h>
@@ -14,6 +17,7 @@
 #import <zlib.h>
 
 static NSString *const Start = @"archive:";
+static MGItem *Item(MGPacked *e, NSString *directory);
 enum { Deepest = 4 };                       // archives in archives
 static const int64_t Quick = 64 << 20;      // more is not unpacked for a look that nobody asked for
 static const int64_t LeastLeft = 1 << 30;   // on the disk, by files whose size is not known before
@@ -25,6 +29,7 @@ static const char Quarantine[] = "com.apple.quarantine";
     NSString *_language;
     struct timespec _time;                  // of the archive when it was read
     int64_t _length;
+    NSString *_closed;
     BOOL _old;                              // the next reading asks the disk again
     _Atomic(int) _shown;   // by panels and by work in the background
     NSLock *_opening;
@@ -62,6 +67,7 @@ static NSString *Outer(NSString *path) {
 + (NSString *)onDisk:(NSString *)path { for (NSString *p; (p = Outer(path));) path = p; return path; }
 
 - (NSString *)inside:(NSString *)path { return path.length > _key.length ? [path substringFromIndex:_key.length + 1] : @""; }
+- (NSString *)outside:(NSString *)inside { return inside.length ? [_key stringByAppendingFormat:@"/%@", inside] : _key; }
 + (NSString *)plain:(NSString *)path {
     NSString *outer = Outer(path);
     MGServerSpace *server = outer ? nil : [MGServerSpace at:path];
@@ -104,14 +110,14 @@ static NSString *Outer(NSString *path) {
 - (NSString *)waits { return nil; }
 - (BOOL)isAlbum:(NSString *)path { return NO; }
 - (NSString *)refuses:(MGNeed)need {
-    return need == MGNeedCopy ? nil : need == MGNeedRealPath ? L(@"This works only with files on a disk. Copy them first (F5).") : L(@"This archive can only be read. Unpack it to a folder to change its files.");
+    return need == MGNeedCopy ? nil : need == MGNeedRealPath ? L(@"This works only with files on a disk. Copy them first (F5).") : self.closed;
 }
 - (NSString *)addressOf:(NSString *)path { return [MGArchiveSpace plain:path]; }
 - (NSString *)note {
     MGArchive *a = self.archive;
     NSString *part = a.missing;
     if (part) return [NSString stringWithFormat:L(@"Part %@ is missing."), part];
-    return a.size > 0 ? [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)] : L(@"Read only");
+    return a.size > 0 || !self.closed ? [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)] : L(@"Read only");
 }
 - (NSData *)pictureOf:(MGItem *)item cancelled:(BOOL (^)(void))cancelled { return nil; }
 /// What is locked, or lies behind much else, waits for a clear wish.
@@ -131,7 +137,9 @@ static NSString *Outer(NSString *path) {
 
 - (void)drop {
     NSString *copy;
-    @synchronized (self) { _archive = nil; copy = _copy; _copy = nil; }
+    BOOL open;
+    @synchronized (self) { open = _archive != nil; _archive = nil; copy = _copy; _copy = nil; }
+    if (open && ![MGSpaces of:_path]) [MGArchiveChange forget:_path];
     // A large file takes the disk a while.
     if (copy) dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ [NSFileManager.defaultManager removeItemAtPath:copy.stringByDeletingLastPathComponent error:nil]; });
 }
@@ -172,6 +180,35 @@ static NSString *Outer(NSString *path) {
 }
 
 - (MGArchive *)archive { @synchronized (self) { return _archive; } }
+- (NSString *)closed { @synchronized (self) { return _archive ? _closed : L(@"This archive can only be read. Unpack it to a folder to change its files."); } }
+
+/// A ZIP in one file on a disk of this Mac can be changed, unless there is something unusual about it.
+static NSString *WhyNot(MGArchive *a, NSString *file) {
+    NSString *only = L(@"This archive can only be read. Unpack it to a folder to change its files.");
+    if (![a.format isEqualToString:@"ZIP"] || a.parts.count > 1 || a.missing || [MGFileOps isFar:file]) return only;
+    int fd = open(file.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return only;
+    MGZip *zip = [MGZip of:fd from:0];
+    NSString *why = !zip || zip.count != a.all.count ? only : zip.isSigned ? L(@"This archive is digitally signed. A change would break the signature.") : nil;
+    close(fd);
+    return why;
+}
+
+- (void)adopt:(MGArchive *)a {
+    struct stat st;
+    if (stat(a.path.fileSystemRepresentation, &st)) return;
+    NSString *language = self.language;
+    if (language) [a readNamesAs:language];
+    @synchronized (self) { _archive = a; _closed = nil; _old = NO; _time = st.st_mtimespec; _length = st.st_size; }
+}
+
+- (MGItem *)now:(NSString *)path error:(NSError **)error {
+    MGArchive *a = [self open:nil error:error];
+    MGPacked *e = [a at:[self inside:path]];
+    if (a && !e && error) *error = MGPosixError(ENOENT, path.lastPathComponent);
+    return e ? Item(e, path.stringByDeletingLastPathComponent) : nil;
+}
+
 - (NSString *)language { @synchronized (self) { return _language; } }
 - (void)setLanguage:(NSString *)language { @synchronized (self) { _language = [language copy]; _old = YES; } }
 
@@ -196,9 +233,18 @@ static NSString *Outer(NSString *path) {
             else { _archive = nil; _old = NO; }
             language = _language;
         }
-        if (!a && (a = [MGArchive open:file cancelled:cancelled error:&e])) {
+        if (!a) a = [MGArchive open:file cancelled:cancelled error:&e];
+        // Another program may be writing it just now. So it is asked once more before it is called damaged.
+        if (!a && !MGIsCancelled(e) && !(cancelled && cancelled()) && time(NULL) - st.st_mtimespec.tv_sec < 5) {
+            usleep(400000);
+            stat(file.fileSystemRepresentation, &st);
+            a = [MGArchive open:file cancelled:cancelled error:&e];
+            if (a) e = nil;
+        }
+        if (a && !self.archive) {
             if (language) [a readNamesAs:language];
-            @synchronized (self) { _archive = a; _time = st.st_mtimespec; _length = st.st_size; }
+            NSString *closed = [MGSpaces of:_path] ? L(@"This archive can only be read. Unpack it to a folder to change its files.") : WhyNot(a, file);
+            @synchronized (self) { _archive = a; _closed = closed; _time = st.st_mtimespec; _length = st.st_size; }
         }
     }
     [_opening unlock];
@@ -258,6 +304,40 @@ static void Below(MGPacked *top, NSString *path, BOOL folders, NSMutableArray<MG
     return f ? items : nil;
 }
 - (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled { MGPacked *f = [self folder:path cancelled:cancelled error:nil]; return f ? f->size : -1; }
+
+- (void)search:(NSString *)folder name:(NSString *)name text:(NSString *)text limit:(NSUInteger)limit cancelled:(BOOL (^)(void))cancelled found:(void (^)(NSArray<MGItem *> *))found error:(NSError **)error {
+    [self enter];
+    NSMutableArray<MGItem *> *hits = [NSMutableArray array];
+    NSMapTable<MGPacked *, MGItem *> *items = [NSMapTable strongToStrongObjectsMapTable];
+    NSMutableArray<MGPacked *> *files = [NSMutableArray array];
+    for (MGItem *it in [self below:folder cancelled:cancelled error:error]) {
+        if (it->isFolder || ![MGTools name:it->name fits:name]) continue;
+        MGPacked *p = it->handle;
+        if (!text.length) { if (hits.count < limit) [hits addObject:it]; }
+        else if (p->kind == MGPackedFile && p->size <= MGTools.largestSearched) { [files addObject:p]; [items setObject:it forKey:p]; }
+    }
+    if (hits.count) found(hits.copy);
+    if (files.count) {
+        __block NSMutableData *all;
+        __block NSUInteger count = 0;
+        __block CFAbsoluteTime sent = CFAbsoluteTimeGetCurrent();
+        BOOL (^over)(void) = ^BOOL { return count >= limit || (cancelled && cancelled()); };
+        [self.archive read:files cancelled:over begun:^(MGPacked *p) { all = [NSMutableData dataWithCapacity:(NSUInteger)MAX(p->size, 0)]; }
+            more:^BOOL(MGPacked *p, const void *bytes, NSUInteger length) {
+                if (all.length + length > (NSUInteger)MGTools.largestSearched) return YES;   // it told another size
+                [all appendBytes:bytes length:length];
+                return YES;
+            } over:^(MGPacked *p, NSError *e) {
+                if (!e && !over() && [MGTools data:all containsText:text]) { [hits addObject:[items objectForKey:p]]; count++; }
+                if (!hits.count || CFAbsoluteTimeGetCurrent() - sent < 0.15) return;
+                found(hits.copy);
+                [hits removeAllObjects];
+                sent = CFAbsoluteTimeGetCurrent();
+            }];
+        if (hits.count) found(hits);
+    }
+    [self leave];
+}
 
 #pragma mark Content
 

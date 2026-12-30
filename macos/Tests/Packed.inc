@@ -36,6 +36,7 @@ static void TestPacked(void) {
     Zip(room, @[@"-qr", @"many.zip", @"Trip", @"beside.txt"]);
     Zip(room, @[@"-qr", @"-P", @"right", @"locked.zip", @"beside.txt"]);
     Zip(room, @[@"-qr", @"outer.zip", @"one.zip"]);
+    CHECK([MGProcess run:@"/usr/bin/tar" arguments:@[@"-cf", @"many.tar", @"Trip", @"beside.txt"] folder:room input:nil].status == 0);
     [fm copyItemAtPath:P(room, @"one.zip") toPath:P(room, @"paper.docx") error:nil];
     [@"no archive at all" writeToFile:P(room, @"broken.zip") atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
@@ -80,8 +81,8 @@ static void TestPacked(void) {
     UNTIL([app.left.path isEqualToString:room] && [app.left.cursor->name isEqualToString:@"beside.txt"]);
 
     // What cannot be done is grey and says why; copying out is called what it is.
-    [app.left go:In(P(room, @"many.zip"), nil)];
-    UNTIL([app.left.path isEqualToString:In(P(room, @"many.zip"), nil)] && Shows(app.left, @"Trip"));
+    [app.left go:In(P(room, @"many.tar"), nil)];
+    UNTIL([app.left.path isEqualToString:In(P(room, @"many.tar"), nil)] && Shows(app.left, @"Trip"));
     [app.left focusList];
     Select(app.left, @[@"beside.txt"]);
     NSMenuItem *(^item)(NSString *) = ^(NSString *action) { return [[NSMenuItem alloc] initWithTitle:@"x" action:NSSelectorFromString(action) keyEquivalent:@""]; };
@@ -107,6 +108,9 @@ static void TestPacked(void) {
     Send(@"copyToOther:");
     CHECK(!Sheet() && !app.queue.busy && [AllTexts(app.window) containsString:@"This archive can only be read."]);
     [app.left focusList];
+    NSView *closed = OpenCard();
+    CHECK([AllTexts(closed.window) containsString:@"Read only"]);
+    [app closeCard];
 
     // Programs do not start; other files open as a copy that nobody can change by mistake.
     [app.left go:In(P(room, @"many.zip"), @"Trip")];
@@ -127,7 +131,7 @@ static void TestPacked(void) {
     [app.left go:In(P(room, @"many.zip"), nil)];
     UNTIL([app.left.path isEqualToString:In(P(room, @"many.zip"), nil)] && Shows(app.left, @"Trip"));
     NSView *card = OpenCard();
-    CHECK([AllTexts(card.window) containsString:@"files: 6, folders: 3"] && [AllTexts(card.window) containsString:@"Read only"]);
+    CHECK([AllTexts(card.window) containsString:@"files: 6, folders: 3"] && ![AllTexts(card.window) containsString:@"Read only"]);
     for (NSString *title in @[@"Unpack to taken", @"Unpack to a New Folder Here", @"Unpack to…", @"Check Whether the Archive Is Whole", @"Compare with the Other Panel", @"Open in Another Program"]) CHECK(ButtonNamed(card, title).enabled);
     CHECK(!ButtonNamed(card, @"Letters in Names"));
     CheckFits(card, @"archive card");
@@ -280,7 +284,7 @@ static void TestPacked(void) {
     Press(@"Pack");
     UNTIL(Exists(P(out, @"again.zip")) && !app.queue.busy);
 
-    // Only ZIP is made with a password here. A 7Z whose names are secret too asks before it shows anything.
+    // A 7Z whose names are secret too asks before it shows anything.
     NSString *cases = [fm.currentDirectoryPath stringByAppendingPathComponent:@"../shared/archives/cases"];
     [fm copyItemAtPath:P(cases, @"hidden-names.7z") toPath:P(room, @"secret.7z") error:nil];
     [app.left go:In(P(room, @"secret.7z"), nil)];
@@ -315,6 +319,144 @@ static void TestPacked(void) {
     Send(@"refresh:");
     UNTIL([app.left.path isEqualToString:room]);
     if (Sheet()) Press(@"OK");
+    [app.left go:left];
+    [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+    [fm removeItemAtPath:room error:nil];
+    [fm removeItemAtPath:out error:nil];
+}
+
+static NSString *Inside(NSString *archive, NSString *file) {
+    MGResult *r = [MGProcess run:@"/usr/bin/unzip" arguments:@[@"-p", archive, file] folder:nil input:nil];
+    return r.status ? nil : [[NSString alloc] initWithData:r.output encoding:NSUTF8StringEncoding];
+}
+
+/// A ZIP is changed like a folder, and everything can be taken back.
+static void TestPackedChanges(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *room = P(left, @"changed"), *out = P(right, @"beside"), *zip = P(room, @"box.zip"), *key = In(zip, nil);
+    [fm createDirectoryAtPath:P(room, @"d/e") withIntermediateDirectories:YES attributes:nil error:nil];
+    [fm createDirectoryAtPath:P(out, @"set") withIntermediateDirectories:YES attributes:nil error:nil];
+    [@"one" writeToFile:P(room, @"d/one.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"two words" writeToFile:P(room, @"d/e/two.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"top" writeToFile:P(room, @"top.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"new" writeToFile:P(out, @"set/new.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"other top" writeToFile:P(out, @"top.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"goes in" writeToFile:P(out, @"mover.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    Zip(room, @[@"-qr", @"box.zip", @"d", @"top.txt"]);
+    NSData *first = [NSData dataWithContentsOfFile:zip];
+    [app.left go:key];
+    [app.right go:out];
+    UNTIL([app.left.path isEqualToString:key] && Shows(app.left, @"top.txt") && [app.right.path isEqualToString:out] && Shows(app.right, @"set"));
+    [app.left focusList];
+    Select(app.left, @[@"top.txt"]);
+    NSMenuItem *(^item)(NSString *) = ^(NSString *action) { return [[NSMenuItem alloc] initWithTitle:@"x" action:NSSelectorFromString(action) keyEquivalent:@""]; };
+    for (NSString *action in @[@"rename:", @"newFolder:", @"newFile:", @"moveToTrash:", @"moveToOther:", @"edit:"]) CHECK([app validateMenuItem:item(action)]);
+    for (NSString *action in @[@"multiRename:", @"setTag:", @"terminalHere:"]) CHECK(![app validateMenuItem:item(action)]);
+    for (NSButton *b in app.keyRow.subviews) CHECK(b.enabled);
+    CHECK([[app menuForPanel:app.left] indexOfItemWithTitle:@"Remove from the archive"] >= 0);
+
+    // F7, F2 and F8.
+    Send(@"newFolder:");
+    UNTIL(Sheet() != nil);
+    Type(0, @"fresh");
+    Press(@"Create");
+    UNTIL(Shows(app.left, @"fresh") && [app.left.cursor->name isEqualToString:@"fresh"]);
+    Send(@"newFile:");
+    UNTIL(Sheet() != nil);
+    Type(0, @"empty.txt");
+    Press(@"Create");
+    UNTIL(Shows(app.left, @"empty.txt") && [Inside(zip, @"empty.txt") isEqualToString:@""]);
+    Select(app.left, @[@"d"]);
+    Send(@"renameOne:");
+    UNTIL(Sheet() != nil);
+    Type(0, @"dir");
+    Press(@"Rename");
+    UNTIL(Shows(app.left, @"dir") && !Shows(app.left, @"d") && [Inside(zip, @"dir/e/two.txt") isEqualToString:@"two words"]);
+    Select(app.left, @[@"dir", @"top.txt"]);
+    Send(@"moveToTrash:");
+    UNTIL(Sheet() && Says(Sheet(), @"Remove from the archive: 2 items?") && Says(Sheet(), @"This can be undone as long as the archive is open."));
+    CheckFits(Sheet().contentView, @"removing from an archive");
+    Shot(@"archive remove");
+    Press(@"Remove");
+    UNTIL(!Shows(app.left, @"dir") && !Shows(app.left, @"top.txt") && Shows(app.left, @"fresh"));
+    for (int i = 0; i < 4; i++) { NSString *title = app.history.undoable.title; Send(@"undo:"); UNTIL(![app.history.undoable.title isEqualToString:title]); }
+    UNTIL([[NSData dataWithContentsOfFile:zip] isEqualToData:first] && Shows(app.left, @"d") && !Shows(app.left, @"fresh"));
+    Send(@"redo:");
+    UNTIL(Shows(app.left, @"fresh"));
+    Send(@"undo:");
+    UNTIL(!Shows(app.left, @"fresh"));
+
+    // F5 into it, with a name that is there already.
+    [app.right focusList];
+    UNTIL(app.active == app.right);
+    Select(app.right, @[@"set", @"top.txt"]);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() && [AllTexts(Sheet()) containsString:@"⌘Z brings replaced files back as long as the archive is open."]);
+    CheckFits(Sheet().contentView, @"same names in an archive");
+    Shot(@"archive clash");
+    Press(@"Replace");
+    UNTIL(!app.queue.busy && [Inside(zip, @"top.txt") isEqualToString:@"other top"] && [Inside(zip, @"set/new.txt") isEqualToString:@"new"] && Shows(app.left, @"set"));
+    Send(@"undo:");
+    UNTIL([[NSData dataWithContentsOfFile:zip] isEqualToData:first] && !Shows(app.left, @"set"));
+    CHECK(Exists(P(out, @"set/new.txt")));
+    // F6 into it and out of it.
+    Select(app.right, @[@"mover.txt"]);
+    Send(@"moveToOther:");
+    UNTIL(!app.queue.busy && [Inside(zip, @"mover.txt") isEqualToString:@"goes in"] && !Exists(P(out, @"mover.txt")) && Shows(app.left, @"mover.txt"));
+    [app.left focusList];
+    UNTIL(app.active == app.left);
+    Select(app.left, @[@"d"]);
+    Send(@"moveToOther:");
+    UNTIL(!app.queue.busy && [Text(P(out, @"d/e/two.txt")) isEqualToString:@"two words"] && !Shows(app.left, @"d"));
+    CHECK(!Inside(zip, @"d/one.txt"));
+    Send(@"undo:");
+    UNTIL(Shows(app.left, @"d") && !Exists(P(out, @"d")) && [Inside(zip, @"d/one.txt") isEqualToString:@"one"]);
+    Send(@"undo:");
+    UNTIL([Text(P(out, @"mover.txt")) isEqualToString:@"goes in"] && !Shows(app.left, @"mover.txt"));
+
+    // F4: what is saved goes back into the archive, and can be taken back.
+    Select(app.left, @[@"top.txt"]);
+    Send(@"edit:");
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"top.txt – box.zip")) != nil && CodeIn(w).editable);
+    void (^write)(NSString *) = ^(NSString *text) {
+        [CodeIn(w).view insertText:text replacementRange:NSMakeRange(0, 0)];
+        [w.windowController performSelector:@selector(saveDocument:) withObject:nil];
+    };
+    write(@"edited ");
+    UNTIL([Inside(zip, @"top.txt") isEqualToString:@"edited top"] && !app.queue.busy);
+    UNTIL([AllTexts(app.window) containsString:@"Saved in the archive: top.txt"] || [AllTexts(w) containsString:@"Saved in the archive: top.txt"]);
+    ShotOf(w, @"archive editor");
+    // Somebody else changes the file there in the meantime.
+    [@"from outside" writeToFile:P(room, @"top.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    Wait(1.1);
+    Zip(room, @[@"-q", @"box.zip", @"top.txt"]);
+    write(@"again ");
+    UNTIL(w.attachedSheet && Says(w.attachedSheet, @"This file in the archive was changed in the meantime."));
+    CheckFits(w.attachedSheet.contentView, @"a file changed in the archive");
+    CHECK([Inside(zip, @"top.txt") isEqualToString:@"from outside"]);
+    [ButtonNamed(w.attachedSheet.contentView, @"Overwrite") performClick:nil];
+    UNTIL([Inside(zip, @"top.txt") isEqualToString:@"again edited top"] && !app.queue.busy);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+
+    // A text inside is found.
+    [app.window makeKeyAndOrderFront:nil];
+    [app.left focusList];
+    Send(@"search:");
+    UNTIL(Sheet() != nil);
+    Type(1, @"two WORDS");
+    Press(@"Search");
+    MGGrid *found = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && !v.hidden; });
+    UNTIL(found.rows.count == 1 && [found.rows[0][0] isEqualToString:@"two.txt"] && [found.rows[0][1] isEqualToString:@"d/e"]);
+    Press(@"Close");
+    UNTIL(!Sheet());
+
+    // When no panel shows it any more, there is nothing left to undo in it.
+    [app.left go:room];
+    UNTIL([app.left.path isEqualToString:room] && Shows(app.left, @"box.zip"));
+    for (int i = 0; i < 60 && [app.history.undoable.title length] && [MGArchiveSpace at:key]; i++) Wait(0.1);
     [app.left go:left];
     [app.right go:right];
     UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);

@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.5.0
+VERSION=3.5.1
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
@@ -173,7 +173,7 @@ run_phone() {
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -lz -o $out
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -framework Network -lz -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
     for part in {0..19}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done

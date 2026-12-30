@@ -420,7 +420,7 @@ void MGAddTags(NSMenu *menu) {
             Add(m, L(@"Permissions…"), @"rights:", @"", 0);
             Line(m);
         } else if (panel.keeper.web.address.length) { Add(m, L(@"Open Website"), @"openWebsite:", @"", 0); Line(m); }
-        Add(m, panel.place.server ? L(@"Delete on the Server") : L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        Add(m, panel.place.server ? L(@"Delete on the Server") : [MGArchiveSpace at:panel.path] ? L(@"Remove from the archive") : L(@"Move to Trash"), @"moveToTrash:", @"", 0);
         Line(m);
         Add(m, L(@"Info in Finder"), @"finderInfo:", @"", 0);
         Decorate(m);
@@ -489,7 +489,7 @@ void MGAddTags(NSMenu *menu) {
         needsTarget = set(@"rename: renameOne: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
-        writing = set(@"newFile: newFolder: rename: renameOne: multiRename: paste: pasteMove: setTag: edit: duplicate:");
+        writing = set(@"newFile: newFolder: rename: renameOne: multiRename: paste: pasteMove: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
         ofWebs = set(@"saveAsWebsite: siteHistory: openWebsite: websiteSettings: terminalThere: rights:");
         looking = set(@"view: quickLook: toggleFlat:");
@@ -525,7 +525,7 @@ void MGAddTags(NSMenu *menu) {
     // In a folder of a phone or a server the tooltip says why a command is grey.
     id<MGSpace> space = self.active.place.space;
     NSString *why = nil;
-    if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
+    if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite] ?: [action isEqualToString:@"multiRename:"] && [MGArchiveSpace at:self.active.path] ? [space refuses:MGNeedRealPath] : nil;
     else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
     else if (space && ([action isEqualToString:@"moveToOther:"] || [action isEqualToString:@"moveTo:"])) why = [space refuses:MGNeedMove];
     else if (space && [realOnly containsObject:action]) why = [space refuses:MGNeedRealPath];

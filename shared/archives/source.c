@@ -120,7 +120,7 @@ static int64_t plain_read(const Source *s, const Cipher *c, int64_t at, uint8_t 
     else if ((got -= 16) <= 0) return 0;
     size_t whole = (size_t)got & ~(size_t)15;
     if (whole <= skip) return 0;
-    if (!aes_cbc_decrypt(c->key, c->bits, buffer, buffer + 16, whole)) return -1;
+    if (!aes_cbc(0, c->key, c->bits, buffer, buffer + 16, whole)) return -1;
     size_t give = whole - skip < size ? whole - skip : size;
     memcpy(to, buffer + 16 + skip, give);
     return (int64_t)give;

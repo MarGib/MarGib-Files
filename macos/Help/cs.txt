@@ -290,10 +290,12 @@ Stiskněte `Enter` na archivu a otevře se jako složka: ZIP, 7Z, RAR, TAR, ISO,
 | `F3` | Zobrazí soubor z archivu bez rozbalení.
 ^unpack: | Rozbalí celý archiv do druhého panelu, do vlastní složky.
 ^browseArchive: | Ukáže také, co je uvnitř souborů DOCX, JAR a podobných, které `Enter` otevírá v jejich programech.
-^pack: | Vytvoří ZIP, 7Z, TAR.GZ, TAR.XZ nebo TAR.ZST z označených souborů, i z více složek. ZIP může mít heslo.
+^pack: | Vytvoří ZIP, 7Z, TAR.GZ, TAR.XZ nebo TAR.ZST z označených souborů, i z více složek. ZIP i 7Z mohou mít heslo.
 - Kliknutí na název formátu vedle cesty ukáže více: rozbalení jinam, kontrolu, zda je archiv celý, porovnání s druhým panelem a jiná písmena v názvech.
 - Archiv z více částí se otevře z kterékoli z nich.
-> Archivy lze jen číst. Chcete-li něco změnit, rozbalte, upravte a znovu zabalte.
+- ZIP lze měnit jako složku: kopírovat do něj soubory, upravovat je klávesou `F4`, přejmenovávat, mazat a vytvářet nové složky. `⌘Z` to vrátí zpět, dokud je archiv otevřený.
+- Hledání funguje i uvnitř archivu, podle názvu nebo podle textu v souborech.
+> Ostatní archivy, podepsané a rozdělené na části lze jen číst. Chcete-li v nich něco změnit, rozbalte, upravte a znovu zabalte.
 
 # encrypt lock Šifrování
 ^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.

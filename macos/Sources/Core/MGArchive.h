@@ -1,6 +1,7 @@
 // Archives that can be looked through like folders: ZIP, 7z, RAR, TAR and more. A small program reads them (see MGReader.h), and here
 // is what they mean: parts, names, passwords and folders. Nothing here belongs on the main thread, unless it says so.
 #import "MGReader.h"
+#import <sys/stat.h>
 
 typedef NS_ENUM(uint8_t, MGPackedKind) {
     MGPackedFile, MGPackedFolder, MGPackedLink,
@@ -53,6 +54,8 @@ typedef NSString *(^MGPasswordAsker)(NSString *name, BOOL wrong);
 /// "ZIP", "RAR", "TAR.GZ".
 @property (readonly) NSString *format;
 @property (readonly) MGPacked *top;
+/// Every entry in the order of the archive, also folders that are named twice. Those that lead out of it have their names as they are.
+@property (readonly) NSArray<MGPacked *> *all;
 - (MGPacked *)at:(NSString *)path;
 @property (readonly) NSUInteger fileCount, folderCount;
 @property (readonly) int64_t size, packedSize;
@@ -75,6 +78,12 @@ typedef NSString *(^MGPasswordAsker)(NSString *name, BOOL wrong);
 /// Returns why the rest could not be read; the files it stands for are told one by one as well.
 - (void)read:(NSArray<MGPacked *> *)files cancelled:(BOOL (^)(void))cancelled begun:(void (^)(MGPacked *file))begun
         more:(BOOL (^)(MGPacked *file, const void *bytes, NSUInteger length))more over:(void (^)(MGPacked *file, NSError *error))over;
+/// The password that opens its files; asks when it is not known yet. nil when nothing is locked, or the user has none.
+- (NSString *)password:(BOOL (^)(void))cancelled;
+/// The file is still the one that was read.
+- (BOOL)isStill:(const struct stat *)now;
+/// It has got another name since it was read.
+- (void)lies:(NSString *)path;
 /// The password of this file is known or not needed.
 - (BOOL)canRead:(MGPacked *)file;
 /// Reads everything and compares the sums. Gives back what is damaged, nil when it was cancelled. `moved` hears of bytes of the archive.

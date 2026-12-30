@@ -4,6 +4,7 @@
 
 #if defined(__APPLE__)
 #include <CommonCrypto/CommonCrypto.h>
+#include <CommonCrypto/CommonRandom.h>
 
 struct Sha256 { CC_SHA256_CTX state; };
 
@@ -25,9 +26,10 @@ int hmac_sha256(const void *key, size_t key_size, const void *bytes, size_t size
 int pbkdf2_sha256(const char *password, size_t password_size, const uint8_t *salt, size_t salt_size, uint32_t rounds, uint8_t out[32]) {
     return CCKeyDerivationPBKDF(kCCPBKDF2, password, password_size, salt, salt_size, kCCPRFHmacAlgSHA256, rounds, out, 32) == kCCSuccess;
 }
-int aes_cbc_decrypt(const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
+int random_bytes(uint8_t *to, size_t size) { return CCRandomGenerateBytes(to, size) == kCCSuccess; }
+int aes_cbc(int encrypts, const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
     size_t done = 0;
-    return CCCrypt(kCCDecrypt, kCCAlgorithmAES, 0, key, (size_t)bits / 8, iv, bytes, size, bytes, size, &done) == kCCSuccess && done == size;
+    return CCCrypt(encrypts ? kCCEncrypt : kCCDecrypt, kCCAlgorithmAES, 0, key, (size_t)bits / 8, iv, bytes, size, bytes, size, &done) == kCCSuccess && done == size;
 }
 
 #elif defined(_WIN32)
@@ -70,7 +72,8 @@ int hmac_sha256(const void *key, size_t key_size, const void *bytes, size_t size
 int pbkdf2_sha256(const char *password, size_t password_size, const uint8_t *salt, size_t salt_size, uint32_t rounds, uint8_t out[32]) {
     return keyed_sha() && !BCryptDeriveKeyPBKDF2(keyed_sha(), (PUCHAR)password, (ULONG)password_size, (PUCHAR)salt, (ULONG)salt_size, rounds, out, 32, 0);
 }
-int aes_cbc_decrypt(const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
+int random_bytes(uint8_t *to, size_t size) { return !BCryptGenRandom(NULL, to, (ULONG)size, BCRYPT_USE_SYSTEM_PREFERRED_RNG); }
+int aes_cbc(int encrypts, const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
     static BCRYPT_ALG_HANDLE aes;
     static BCRYPT_KEY_HANDLE ready;
     static uint8_t last[32];
@@ -90,12 +93,13 @@ int aes_cbc_decrypt(const uint8_t *key, int bits, const uint8_t iv[16], uint8_t 
         last_bits = bits;
     }
     memcpy(chain, iv, 16);
-    return !BCryptDecrypt(ready, bytes, (ULONG)size, NULL, chain, 16, bytes, (ULONG)size, &done, 0) && done == size;
+    return !(encrypts ? BCryptEncrypt : BCryptDecrypt)(ready, bytes, (ULONG)size, NULL, chain, 16, bytes, (ULONG)size, &done, 0) && done == size;
 }
 
 #else
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
+#include <openssl/rand.h>
 
 struct Sha256 { EVP_MD_CTX *state; };
 
@@ -121,14 +125,38 @@ int hmac_sha256(const void *key, size_t key_size, const void *bytes, size_t size
 int pbkdf2_sha256(const char *password, size_t password_size, const uint8_t *salt, size_t salt_size, uint32_t rounds, uint8_t out[32]) {
     return PKCS5_PBKDF2_HMAC(password, (int)password_size, salt, (int)salt_size, (int)rounds, EVP_sha256(), 32, out);
 }
-int aes_cbc_decrypt(const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
+int random_bytes(uint8_t *to, size_t size) { return RAND_bytes(to, (int)size) == 1; }
+int aes_cbc(int encrypts, const uint8_t *key, int bits, const uint8_t iv[16], uint8_t *bytes, size_t size) {
     static EVP_CIPHER_CTX *state;
     int done = 0;
     if (!state && !(state = EVP_CIPHER_CTX_new())) return 0;
-    return EVP_DecryptInit_ex(state, bits == 128 ? EVP_aes_128_cbc() : EVP_aes_256_cbc(), NULL, key, iv) && EVP_CIPHER_CTX_set_padding(state, 0)
-        && EVP_DecryptUpdate(state, bytes, &done, bytes, (int)size) && done == (int)size;
+    return EVP_CipherInit_ex(state, bits == 128 ? EVP_aes_128_cbc() : EVP_aes_256_cbc(), NULL, key, iv, encrypts) && EVP_CIPHER_CTX_set_padding(state, 0)
+        && EVP_CipherUpdate(state, bytes, &done, bytes, (int)size) && done == (int)size;
 }
 #endif
+
+// ── 7z ──
+
+int seven_key(const uint8_t *password, size_t password_size, const uint8_t *salt, size_t salt_size, int rounds, uint8_t key[32]) {
+    // Salt, password and a counter, many times over, hashed in larger pieces
+    size_t one = salt_size + password_size + 8, times = (size_t)1 << rounds, in_piece = times < 64 ? times : 64;
+    uint8_t *piece = malloc(one * in_piece);
+    Sha256 *hash = sha256_start();
+    int good = piece && hash;
+    for (size_t i = 0; good && i < times; i += in_piece) {
+        for (size_t k = 0; k < in_piece; k++) {
+            uint8_t *to = piece + one * k;
+            if (!i) {
+                if (salt_size) memcpy(to, salt, salt_size);
+                memcpy(to + salt_size, password, password_size);
+            }
+            for (int b = 0; b < 8; b++) to[one - 8 + (size_t)b] = (uint8_t)((uint64_t)(i + k) >> 8 * b);
+        }
+        good = sha256_add(hash, piece, one * in_piece);
+    }
+    free(piece);
+    return sha256_end(hash, key) && good;
+}
 
 // ── RAR 3 and 4 ──
 

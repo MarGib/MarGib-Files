@@ -45,8 +45,8 @@ int deflate_data(const void *bytes, size_t size);
 int deflate_end(void);
 int deflate_finish(void);  // waits for all of them
 
-// The writer of 7z. Each gives 0 or an error code.
-int seven_start(int strength);
+// The writer of 7z. With a password the names are encrypted as well. Each gives 0 or an error code.
+int seven_start(int strength, const char *password);
 int seven_item(const Item *item);
 int seven_data(const void *bytes, size_t size);
 int seven_end(void);

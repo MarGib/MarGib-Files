@@ -125,7 +125,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     MGGitWindow.search = ^(NSString *folder, NSString *text, NSWindow *parent) { [me searchIn:folder for:text on:parent]; };
     MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
     MGEditor.titled = ^NSString *(NSString *path) {
-        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
+        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [MGArchiveSpace at:a.path] ? [NSString stringWithFormat:@"%@ – %@", path.lastPathComponent, [MGArchiveSpace at:a.path].path.lastPathComponent] : [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
         return nil;
     };
     MGEditor.origin = ^MGItem *(NSString *path) { return [MGFetched.shared originOf:path]; };

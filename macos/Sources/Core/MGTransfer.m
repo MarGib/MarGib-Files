@@ -1,4 +1,5 @@
 #import "MGTransfer.h"
+#import "MGArchiveChange.h"
 #import "MGCarry.h"
 #import "MGCopyOrder.h"
 #import "MGDirectory.h"
@@ -638,6 +639,11 @@ static void EndTurn(MGJob *job) {
 + (BOOL)step:(MGStep *)s undo:(BOOL)undo worker:(MGTransferWorker *)w {
     MGJob *job = w->job;
     NSError *error;
+    if (s->kind == MGStepPacked) {
+        if ([MGArchiveChange perform:s undo:undo error:&error]) return YES;
+        [job report:error];
+        return NO;
+    }
     MGServerSpace *space = [MGServerSpace at:s->to];
     if (space) {
         if ([self step:s undo:undo on:space error:&error]) return YES;
@@ -682,9 +688,12 @@ static void EndTurn(MGJob *job) {
         w->conflict = MGConflictKeepBoth;
         MGAction *done = [MGAction title:action.title], *failed = [MGAction title:action.title];
         NSUInteger count = action.steps.count, tried = 0;
+        // Files go into an archive or out of it, and are deleted on the other side. When one half fails, the other must not happen.
+        BOOL packed = NO;
+        for (MGStep *s in action.steps) packed |= s->kind == MGStepPacked;
         for (MGStep *s in undo ? action.steps.reverseObjectEnumerator : action.steps.objectEnumerator) {
             @autoreleasepool {
-                BOOL ok = [job proceed] && [self step:s undo:undo worker:w];
+                BOOL ok = [job proceed] && !(packed && failed.steps.count) && [self step:s undo:undo worker:w];
                 [ok ? done.steps : failed.steps addObject:s];
                 job.fraction = (double)++tried / count;
                 for (NSString *p in @[s->from ?: @"", s->to ?: @""]) if (p.length) [MGDirectory invalidateSizeOf:p];

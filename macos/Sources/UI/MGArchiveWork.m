@@ -90,7 +90,7 @@ static NSSegmentedControl *Choice(NSArray<NSString *> *titles, NSInteger chosen,
         NSError *invalid = [MGFileOps validateName:typed];
         if (invalid) { MGShowError(s->_sheet, invalid); return; }
         [d setInteger:f forKey:@"packFormat"];
-        NSString *key = f == MGPackZip ? s.password : @"";
+        NSString *key = [MGPack takesPassword:f] ? s.password : @"";
         MGPackStrength strength = (MGPackStrength)s->_strength.selectedSegment;
         [s close];
         then(typed, f, strength, key.length ? key : nil);
@@ -125,9 +125,11 @@ static NSSegmentedControl *Choice(NSArray<NSString *> *titles, NSInteger chosen,
 
 /// Everything that depends on something else in the window.
 - (void)update {
-    BOOL zip = _format.selectedSegment == MGPackZip, locked = zip && self.password.length;
+    MGPackFormat format = (MGPackFormat)_format.selectedSegment;
+    BOOL locks = [MGPack takesPassword:format], locked = locks && self.password.length;
+    _warning.stringValue = format == MGPackSeven ? L(@"The names of the files are hidden as well. A lost password cannot be recovered.") : L(@"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.");
     _note.stringValue = @[L(@"Opens on every computer."), L(@"Usually the smallest file."), L(@"For Linux and servers."), L(@"Smaller than TAR.GZ, but slower."), L(@"Very fast, but needs newer programs.")][(NSUInteger)_format.selectedSegment];
-    _keys.hidden = !zip;
+    _keys.hidden = !locks;
     _warning.hidden = !locked;
     _repeat.hidden = !locked || _seen;
     BOOL same = !locked || _seen || [_again.stringValue isEqualToString:_secret.stringValue];
@@ -172,13 +174,18 @@ static NSSegmentedControl *Choice(NSArray<NSString *> *titles, NSInteger chosen,
         for (MGPanel *p in me ? @[me.left, me.right] : @[]) for (NSString *path in p.tabPaths) if ([[MGSpaces of:path].key isEqualToString:key]) return YES;
         return NO;
     };
+    MGArchiveChange.forgotten = ^(NSString *path) { [me.history forgetArchive:path]; };
     MGArchive.asks = ^NSString *(NSString *name, BOOL wrong) {
         __block NSString *password;
         dispatch_semaphore_t answered = dispatch_semaphore_create(0);
         dispatch_async(dispatch_get_main_queue(), ^{
             if (!me.window) { dispatch_semaphore_signal(answered); return; }
+            // It belongs to the window that wants to read, and to the last sheet on it.
+            NSWindow *asks = NSApp.keyWindow;
+            if (!asks.visible || (!asks.sheetParent && !asks.canBecomeMainWindow)) asks = me.window;
+            while (asks.attachedSheet) asks = asks.attachedSheet;
             NSString *why = L(@"The program remembers it only while the archive is open.");
-            MGAskText(me.window, [NSString stringWithFormat:L(@"“%@” is protected with a password"), name], wrong ? L(@"This password does not fit. Try again.") : why, L(@"Continue"), YES, ^(NSString *typed) {
+            MGAskText(asks, [NSString stringWithFormat:L(@"“%@” is protected with a password"), name], wrong ? L(@"This password does not fit. Try again.") : why, L(@"Continue"), YES, ^(NSString *typed) {
                 password = typed;
                 dispatch_semaphore_signal(answered);
             });
@@ -186,6 +193,53 @@ static NSSegmentedControl *Choice(NSArray<NSString *> *titles, NSInteger chosen,
         dispatch_semaphore_wait(answered, DISPATCH_TIME_FOREVER);
         return password;
     };
+}
+
+#pragma mark Changing
+
+- (BOOL)takes:(NSArray<NSString *> *)paths into:(NSString *)folder {
+    MGArchiveSpace *to = [MGArchiveSpace at:folder];
+    id<MGSpace> from = [MGSpaces of:paths.firstObject];
+    if (!to || !from || from == to) return YES;
+    [self toast:L(@"Copy through a local folder.")];
+    return NO;
+}
+
+- (BOOL)change:(NSString *)folder title:(NSString *)title work:(void (^)(MGArchiveSpace *, MGArchiveChange *))work then:(MGBlock)then {
+    MGArchiveSpace *space = [MGArchiveSpace at:folder];
+    if (space.closed) { [self toast:space.closed]; return NO; }
+    MGJob *job = [MGJob new];
+    job.title = job.action.title = title;
+    job.symbol = @"doc.zipper";
+    [space enter];
+    MGBackground(^{
+        MGArchiveChange *change = [MGArchiveChange of:space job:job];
+        work(space, change);
+        NSError *e;
+        if (![change commit:&e]) { if (MGIsCancelled(e)) [job cancel]; else [job report:e]; }
+        [job endWithDetail:L(@"Done")];
+    }, ^{
+        [space leave];
+        [self.history record:job.action];
+        if (job.state == MGJobFailed) MGShowError(self.window, MGError(job.detail));
+        if (then && job.state == MGJobDone) then(); else [self reloadBoth];
+    });
+    // Usually over at once.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!job.finished) [self.queue add:job]; });
+    return YES;
+}
+
+- (void)removePacked:(NSArray<MGItem *> *)items {
+    NSArray<NSString *> *paths = [items valueForKey:@"path"];
+    MGArchiveSpace *space = [MGArchiveSpace at:paths[0]];
+    if (space.closed) { [self toast:space.closed]; return; }
+    // The question and what it means are one text in the translations.
+    NSArray<NSString *> *text = [[NSString stringWithFormat:L(@"Remove from the archive: %@?\nThis can be undone as long as the archive is open."), MGDescribe(paths)] componentsSeparatedByString:@"\n"];
+    MGAsk(self.window, text[0], [NSString stringWithFormat:@"%@\n\n%@", MGNamesOf(paths), text.lastObject], @[L(@"Remove"), L(@"Cancel")], YES, ^(NSInteger i) {
+        if (!i) [self change:paths[0] title:[NSString stringWithFormat:@"%@: %@", L(@"Remove from the archive"), MGDescribe(paths)] work:^(MGArchiveSpace *s, MGArchiveChange *change) {
+            for (NSString *p in paths) [change remove:[s inside:p]];
+        } then:nil];
+    });
 }
 
 #pragma mark Opening
@@ -309,9 +363,10 @@ static BOOL IsProgram(MGItem *it) {
 }
 
 - (NSString *)writableFor:(NSString *)folder {
-    if (![[MGSpaces of:folder] refuses:MGNeedWrite]) return folder;
+    BOOL (^writes)(NSString *) = ^BOOL(NSString *f) { return ![MGArchiveSpace at:f] && ![[MGSpaces of:f] refuses:MGNeedWrite]; };
+    if (writes(folder)) return folder;
     MGPlace *there = self.other.place;
-    if (!there.found && ![there.space refuses:MGNeedWrite]) return there.path;
+    if (!there.found && writes(there.path)) return there.path;
     NSString *disk = [MGArchiveSpace onDisk:folder];
     if (![disk isEqualToString:folder]) disk = disk.stringByDeletingLastPathComponent;
     return [[MGSpaces of:disk] refuses:MGNeedWrite] ? NSHomeDirectory() : disk;
@@ -436,7 +491,12 @@ static BOOL IsProgram(MGItem *it) {
     void (^say)(NSString *, NSColor *) = ^(NSString *text, NSColor *color) { NSTextField *line = MGNote(text); line.textColor = color; line.font = [NSFont systemFontOfSize:NSFont.systemFontSize]; [views addObject:line]; };
     NSString *counts = [NSString stringWithFormat:@"%@, %@", [NSString stringWithFormat:L(@"files: %@"), MGFormatCount(a.fileCount)], [NSString stringWithFormat:L(@"folders: %@"), MGFormatCount(a.folderCount)]];
     say(counts, theme.dim);
-    say(a.size > 0 ? [NSString stringWithFormat:@"%@  ·  %@", [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)], L(@"Read only")] : L(@"Read only"), theme.dim);
+    NSMutableArray<NSString *> *facts = [NSMutableArray array];
+    if (a.size > 0) [facts addObject:[NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)]];
+    if (space.closed) [facts addObject:L(@"Read only")];
+    if (facts.count) say([facts componentsJoinedByString:@"  ·  "], theme.dim);
+    // The usual reason needs no words; a signature does.
+    if (space.closed && [space.closed isEqualToString:L(@"This archive is digitally signed. A change would break the signature.")]) say(space.closed, theme.dim);
     if (a.encrypted) say(L(@"Protected with a password"), theme.dim);
     if (a.missing) {
         NSTextField *note = MGNote([NSString stringWithFormat:@"%@ %@", [NSString stringWithFormat:L(@"Part %@ is missing."), a.missing], L(@"Files that lie in the other parts can be copied.")]);
@@ -453,7 +513,7 @@ static BOOL IsProgram(MGItem *it) {
     MGBlock (^after)(MGBlock) = ^MGBlock(MGBlock run) { return ^{ [me closeCard]; dispatch_async(dispatch_get_main_queue(), run); }; };
     NSString *beside = [MGArchiveSpace onDisk:space.path].stringByDeletingLastPathComponent;
     BOOL here = ![[MGSpaces of:beside] refuses:MGNeedWrite];
-    if (!there.found && ![there.space refuses:MGNeedWrite]) {
+    if (!there.found && ![there.space refuses:MGNeedWrite] && ![MGArchiveSpace at:there.path]) {
         MGGitButton *out = MGGitPush([NSString stringWithFormat:L(@"Unpack to %@"), there.title], @"shippingbox", after(^{ [me unpack:space to:there.path]; }));
         out.stressed = YES;
         out.toolTip = there.path;

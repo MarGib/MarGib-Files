@@ -1,6 +1,7 @@
 #import "MGGitSpace.h"
 #import "MGWebWindow.h"
 #import "MGServerWork.h"
+#import "MGArchiveWork.h"
 #import "MGCarry.h"
 #import "MGEditor.h"
 #import "MGFetched.h"
@@ -289,6 +290,7 @@ static NSString *Called(NSArray<MGItem *> *items) { return items.count == 1 ? it
 static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → folder on a server
 
 - (NSString *)deskFor:(NSString *)folder {
+    if ([MGArchiveSpace at:folder]) folder = [self writableFor:folder];
     if (![MGServerSpace at:folder]) return folder;
     NSString *desk = MGFetched.shared.newFolder;
     if (!desks) desks = [NSMutableDictionary dictionary];
@@ -337,6 +339,8 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 #pragma mark Files that are open
 
 - (void)openAway:(MGItem *)item editing:(BOOL)editing {
+    MGArchiveSpace *archive = [MGArchiveSpace at:item.path];
+    if (archive.closed || (archive && item->kind == MGKindLink)) { [self toast:archive.closed ?: L(@"This works only with files on a disk. Copy them first (F5).")]; return; }
     void (^show)(MGAway *) = ^(MGAway *away) {
         if (editing) {
             [MGEditor closeReading:[MGFetched.shared known:item]];
@@ -351,7 +355,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     if (old) { show(old); return; }   // it is open, and what was changed there is not to be lost
     MGBlock start = ^{
         MGAway *away = [MGAway of:item];
-        [self fetch:@[@[@[item.path], away.here.stringByDeletingLastPathComponent]] title:[NSString stringWithFormat:L(@"From the server: %@"), item->name] then:^(BOOL whole) {
+        [self fetch:@[@[@[item.path], away.here.stringByDeletingLastPathComponent]] title:[MGServerSpace at:item.path] ? [NSString stringWithFormat:L(@"From the server: %@"), item->name] : [NSString stringWithFormat:@"%@ %@", L(@"Copy:"), item->name] then:^(BOOL whole) {
             if (!whole || ![MGFileOps exists:away.here]) { [away forget]; return; }
             [away arrived:self];
             show(away);
@@ -359,6 +363,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     };
     if ([[MGSpaces of:item.path] isQuick:item]) { start(); return; }
     [self roomFor:item->size then:^{
+        if ([MGArchiveSpace at:item.path]) { start(); return; }
         MGAsk(self.window, item->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), item.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) start(); });
     }];
 }
@@ -370,6 +375,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     __weak MGMain *_app;
     int64_t _size;           // what the server had when it was fetched or sent
     time_t _modified;
+    mode_t _mode;            // of a file in an archive
     struct stat _sent, _seen;   // what is on the server, and what was looked at last
     BOOL _open, _sending, _again;
 }
@@ -408,6 +414,7 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
     MGAway *a = [[self alloc] initWithRoot:[self.folder stringByAppendingPathComponent:NSUUID.UUID.UUIDString] path:item.path];
     a->_size = item->size;
     a->_modified = item->modified;
+    a->_mode = item->mode & 0777;
     [NSFileManager.defaultManager createDirectoryAtPath:a->_here.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
     chmod(self.folder.fileSystemRepresentation, 0700);
     return a;
@@ -429,7 +436,7 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)note:(struct stat)st {
     _sent = _seen = st;
     NSString *here = _here, *original = self.original, *note = [_root stringByAppendingPathComponent:@"about.plist"];
-    NSDictionary *about = @{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) };
+    NSDictionary *about = @{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"mode": @(_mode), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) };
     dispatch_async(MGAway.disk, ^{
         [NSFileManager.defaultManager removeItemAtPath:original error:nil];
         [NSFileManager.defaultManager copyItemAtPath:here toPath:original error:nil];   // costs no space: APFS shares it
@@ -476,12 +483,14 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 }
 
 - (NSWindow *)window { return [MGEditor windowOf:_here] ?: _app.window; }
+- (MGArchiveSpace *)archive { return [MGArchiveSpace at:_path]; }
+- (NSString *)unsaved { return self.archive ? L(@"Not saved in the archive") : L(@"Not saved on the server"); }
 - (NSString *)name { return _path.lastPathComponent; }
 
 - (void)failed:(NSString *)why {
     _sending = NO;
-    [MGEditor tell:L(@"Not saved on the server") bad:YES about:_here];
-    MGAlert(self.window, [NSString stringWithFormat:L(@"%@ was not saved on the server."), self.name], [NSString stringWithFormat:@"%@\n\n%@", why, L(@"Your version is safe on this Mac. Save it again to try once more; otherwise the program offers it at the next start.")]);
+    [MGEditor tell:self.unsaved bad:YES about:_here];
+    MGAlert(self.window, [NSString stringWithFormat:self.archive ? L(@"%@ was not saved in the archive.") : L(@"%@ was not saved on the server."), self.name], [NSString stringWithFormat:@"%@\n\n%@", why, L(@"Your version is safe on this Mac. Save it again to try once more; otherwise the program offers it at the next start.")]);
     [self goOn];
 }
 - (void)goOn { _sending = NO; if (_again) { _again = NO; [self check]; } }
@@ -492,25 +501,26 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     struct stat st;
     if (stat(_here.fileSystemRepresentation, &st)) { [self goOn]; return; }
     MGServerSpace *space = [MGServerSpace at:_path];
+    MGArchiveSpace *archive = self.archive;
     __block NSError *error;
     __block BOOL other = NO;
     MGBackground(^{
         if (anyway) return;
         NSError *e;
-        MGItem *now = [space now:self->_path error:&e];
+        MGItem *now = archive ? [archive now:self->_path error:&e] : [space now:self->_path error:&e];
         error = e;
         if (!now) return;
         other = now->size != self->_size || now->modified != self->_modified;
         enum { Compared = 5 << 20 };
-        if (other || space.server.exactDates || now->size > Compared || !now->size) return;
+        if (other || archive || space.server.exactDates || now->size > Compared || !now->size) return;
         // FTP tells only minutes, so the content has to decide.
         NSData *there = [space.server start:[space inside:self->_path] length:now->size error:nil], *ours = [NSData dataWithContentsOfFile:self.original];
         other = there && ours && ![there isEqualToData:ours];
     }, ^{
         if (error) { [self failed:error.localizedDescription]; return; }
         if (!other) { [self upload:self->_here as:self->_path stat:st]; return; }
-        [MGEditor tell:L(@"Not saved on the server") bad:YES about:self->_here];
-        MGAsk(self.window, L(@"Somebody has changed this file on the server."), [NSString stringWithFormat:L(@"%@ is not the same any more as when you opened it. Overwriting it would lose those changes."), self.name],
+        [MGEditor tell:self.unsaved bad:YES about:self->_here];
+        MGAsk(self.window, archive ? L(@"This file in the archive was changed in the meantime.") : L(@"Somebody has changed this file on the server."), [NSString stringWithFormat:L(@"%@ is not the same any more as when you opened it. Overwriting it would lose those changes."), self.name],
               @[L(@"Overwrite"), L(@"Save As…"), L(@"Cancel")], YES, ^(NSInteger i) {
             if (i == 0) [self send:YES]; else if (i == 1) [self saveAs]; else [self goOn];
         });
@@ -520,7 +530,7 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)saveAs {
     NSWindow *window = self.window;
     NSString *free = [MGFileOps freePathFor:_path like:_here taken:^BOOL(NSString *p) { return [p isEqualToString:self->_path]; }].lastPathComponent;
-    MGAskValue(window, L(@"Save As"), L(@"In the same folder on the server"), free, L(@"Save"), ^(NSString *name) {
+    MGAskValue(window, L(@"Save As"), self.archive ? [MGArchiveSpace plain:_path.stringByDeletingLastPathComponent] : L(@"In the same folder on the server"), free, L(@"Save"), ^(NSString *name) {
         NSError *error = name ? [MGFileOps validateName:name] : nil;
         if (error) MGShowError(window, error);
         struct stat st;
@@ -534,23 +544,26 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)upload:(NSString *)file as:(NSString *)path stat:(struct stat)st {
     BOOL own = [path isEqualToString:_path];
     MGMain *app = _app;
+    if (self.archive) chmod(file.fileSystemRepresentation, _mode ?: 0644);   // it gets the rights that it had there
     [app.queue add:[MGTransfer transfer:@[file] to:path.stringByDeletingLastPathComponent move:NO conflict:own ? MGConflictReplace : MGConflictSkip completion:^(MGJob *j) {
         if (j.state != MGJobDone || j.errorCount) {
             if ([j.detail containsString:[MGServer unsafe:path.lastPathComponent]]) [self offerOverwrite:st]; else [self failed:j.detail ?: @""];
             return;
         }
+        if ([MGArchiveSpace at:path]) [app.history record:j.action];
         [self landed:path stat:st];
     }]];
 }
 
 - (void)landed:(NSString *)path stat:(struct stat)st {
     MGServerSpace *space = [MGServerSpace at:path];
+    MGArchiveSpace *archive = [MGArchiveSpace at:path];
     __block MGItem *now;
-    MGBackground(^{ now = [space now:path error:nil]; }, ^{
+    MGBackground(^{ now = archive ? [archive now:path error:nil] : [space now:path error:nil]; }, ^{
         self->_path = path;
         if (now) { self->_size = now->size; self->_modified = now->modified; }
         [self note:st];
-        NSString *text = [NSString stringWithFormat:L(@"Saved on the server: %@"), self.name];
+        NSString *text = [NSString stringWithFormat:archive ? L(@"Saved in the archive: %@") : L(@"Saved on the server: %@"), self.name];
         if ([MGEditor windowOf:self->_here]) [MGEditor tell:text bad:NO about:self->_here];
         else [self->_app toast:text];
         for (MGPanel *p in self->_app ? @[self->_app.left, self->_app.right] : @[]) if ([p.path isEqualToString:path.stringByDeletingLastPathComponent]) [p reload];
@@ -605,10 +618,12 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     NSDictionary *about = [NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingPathComponent:@"about.plist"]];
     NSString *path = about[@"path"], *name = path.lastPathComponent;
     MGServerSpace *space = [MGServerSpace at:path];
-    NSString *text = [NSString stringWithFormat:L(@"“%@” was changed on this Mac, and the changes have not reached the server %@."), name, space.server.title ?: [path componentsSeparatedByString:@"/"].firstObject];
-    MGAsk(app.window, L(@"Not saved on the server"), text, @[L(@"Send"), L(@"Show File"), L(@"Discard Changes…"), L(@"Later")], NO, ^(NSInteger i) {
+    MGArchiveSpace *archive = [MGArchiveSpace at:path];
+    NSString *text = archive ? [NSString stringWithFormat:L(@"“%@” was changed, and the changes have not reached the archive %@."), name, archive.path.lastPathComponent]
+        : [NSString stringWithFormat:L(@"“%@” was changed on this Mac, and the changes have not reached the server %@."), name, space.server.title ?: [path componentsSeparatedByString:@"/"].firstObject];
+    MGAsk(app.window, archive ? L(@"Not saved in the archive") : L(@"Not saved on the server"), text, @[archive ? L(@"Save") : L(@"Send"), L(@"Show File"), L(@"Discard Changes…"), L(@"Later")], NO, ^(NSInteger i) {
         if (i == 2) {
-            NSString *lost = [NSString stringWithFormat:L(@"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is."), name];
+            NSString *lost = [NSString stringWithFormat:archive ? L(@"Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is.") : L(@"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is."), name];
             MGAsk(app.window, L(@"Discard Changes?"), [NSString stringWithFormat:@"%@\n%@", lost, L(@"This cannot be undone.")], @[L(@"Discard Changes"), L(@"Cancel")], YES, ^(NSInteger sure) {
                 if (!sure) [NSFileManager.defaultManager removeItemAtPath:root error:nil];
                 [self offer:sure ? left : others on:app];
@@ -616,11 +631,12 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
             return;
         }
         if (i == 1) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:[[root stringByAppendingPathComponent:@"file"] stringByAppendingPathComponent:name]]]];
-        if (!i && space) {
+        if (!i && (space || archive)) {
             MGAway *a = [[MGAway alloc] initWithRoot:root path:path];
             a->_app = app;
             a->_size = [about[@"size"] longLongValue];
             a->_modified = [about[@"modified"] longValue];
+            a->_mode = [about[@"mode"] unsignedShortValue];
             a->_sent.st_size = [about[@"sentSize"] longLongValue];
             a->_sent.st_mtimespec = (struct timespec){ [about[@"sentTime"] longValue], [about[@"sentNano"] longValue] };
             [a follow];

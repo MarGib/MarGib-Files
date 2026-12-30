@@ -100,7 +100,7 @@ static NSString *Said(MGConflict c) { return c == MGConflictReplace ? L(@"Replac
         _older.enabled = NO;
         [views addObject:MGNote(L(@"This server does not tell exact times, so nobody can say which file is older."))];
     }
-    [views addObject:MGNote(there ? L(@"A server has no Trash: what is replaced there cannot be brought back.") : _trash ? L(@"Replaced files go to the Trash, and ⌘Z brings them back.") : L(@"One of the disks has no Trash. Replaced files are deleted for good."))];
+    [views addObject:MGNote(there ? L(@"A server has no Trash: what is replaced there cannot be brought back.") : [MGArchiveSpace at:_folder] ? L(@"⌘Z brings replaced files back as long as the archive is open.") : _trash ? L(@"Replaced files go to the Trash, and ⌘Z brings them back.") : L(@"One of the disks has no Trash. Replaced files are deleted for good."))];
     _all = MGColumn(views);
     MGButton *(^answer)(MGConflict) = ^(MGConflict c) { return [MGButton title:c == MGConflictSkip ? L(@"Skip these") : Said(c) run:^{ [me answer:c]; }]; };
     _answers = @[answer(MGConflictKeepBoth), answer(MGConflictReplace), answer(MGConflictSkip)];
@@ -482,6 +482,7 @@ static NSString *Written(NSString *path) {
     struct stat from, to;
     NSString *beware = order.move ? MGBeware(paths) : @"";
     BOOL renamed = beware.length && !lstat(paths[0].fileSystemRepresentation, &from) && !stat(order.folder.fileSystemRepresentation, &to) && from.st_dev == to.st_dev && ![MGTransfer conflictsOf:paths in:order.folder].count;
+    if (![self takes:paths into:order.folder]) { if (done) done(nil); return; }
     MGBlock go = ^{ [self trust:paths then:^{ [self lookFor:order answer:answer on:window done:done]; }]; };
     if (!beware.length || renamed) { go(); return; }
     MGAsk(window, [NSString stringWithFormat:L(@"Move: %@?"), MGDescribe(paths)], [beware stringByAppendingString:MGNamesOf(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) go(); else if (done) done(nil); });
@@ -521,7 +522,7 @@ static NSString *Written(NSString *path) {
         error = e;
         if (!pairs.count || answer != MGConflictAsk) return;
         rows = Rows(pairs, folder);
-        trash = server || [MGFileOps hasTrash:folder];
+        trash = server || [MGArchiveSpace at:folder] || [MGFileOps hasTrash:folder];
     }, ^{
         over = YES;
         if (waiting) MGEndSheet(waiting);

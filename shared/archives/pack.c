@@ -197,7 +197,7 @@ int pack(void) {
             if (size != 2 || body[0] > TAR_ZSTD || body[1] > STRONG) die();
             format = body[0];
             if (format != SEVEN) start(body[1], password);
-            else if (seven_start(body[1])) return failed();
+            else if (seven_start(body[1], password)) return failed();
         } else if (type == 'E' && size >= 40 && format >= 0) {
             size_t name = le32(body + 32), link = le32(body + 36);
             if (name > size - 40 || link != size - 40 - name) die();

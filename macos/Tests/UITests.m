@@ -4838,7 +4838,7 @@ static void RunTests(NSString *domain) {
         TestOtherCommands();
     }
     if (!part || part == 6) TestGit();
-    if (!part || part == 7) TestPacked();
+    if (!part || part == 7) TestPacked(); TestPackedChanges();
     if (!part || part == 8) TestHandy();
     if (!part || part == 9) TestWebWindows();
     if (!part || part == 10) TestBackupWindows();

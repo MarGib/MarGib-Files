@@ -6,9 +6,6 @@
 #import <fcntl.h>
 #import <sys/stat.h>
 
-/// Something that goes in.
-@interface MGPacking : NSObject { @public NSString *path, *name, *target; struct stat st; }
-@end
 @implementation MGPacking
 @end
 
@@ -16,6 +13,7 @@
 
 static NSString *const Endings[] = { @"zip", @"7z", @"tar.gz", @"tar.xz", @"tar.zst" };
 + (NSString *)endingOf:(MGPackFormat)format { return Endings[format]; }
++ (BOOL)takesPassword:(MGPackFormat)format { return format == MGPackZip || format == MGPackSeven; }
 + (MGPackFormat)formatOf:(NSString *)name {
     name = name.lowercaseString;
     for (MGPackFormat f = 0; f < MGPackFormatCount; f++) if ([name hasSuffix:[@"." stringByAppendingString:Endings[f]]]) return f;
@@ -119,12 +117,17 @@ static NSData *Head(MGPacking *it, const struct stat *st) {
     return all;
 }
 
++ (NSString *)whyNot:(NSString *)path code:(int)code {
+    // ESTALE stands for a file that has become shorter.
+    return [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, code == ESTALE ? L(@"The file became shorter while it was being read.") : @(strerror(code))];
+}
+
 /// Gives everything to the program. `bad` is a file that cannot be read, of which a part may be in the archive already.
-static NSError *Write(NSArray<MGPacking *> *items, int file, MGPackFormat format, MGPackStrength strength, NSString *password, BOOL (^stopped)(void), BOOL (^moved)(int64_t, NSString *), NSUInteger *bad, int *why) {
++ (NSError *)write:(NSArray<MGPacking *> *)items to:(int)file format:(MGPackFormat)format strength:(MGPackStrength)strength password:(NSString *)password stopped:(BOOL (^)(void))stopped moved:(BOOL (^)(int64_t, NSString *))moved bad:(NSUInteger *)bad why:(int *)why {
     enum { Part = 1 << 18 };
     MGReader *w = [MGReader packTo:file cancelled:stopped];
     if (w->code) return w.error;
-    NSData *secret = format == MGPackZip && password.length ? [password dataUsingEncoding:NSUTF8StringEncoding] : nil;
+    NSData *secret = password.length ? [password dataUsingEncoding:NSUTF8StringEncoding] : nil;
     BOOL goes = !secret || [w send:'P' bytes:secret.bytes length:secret.length];
     goes = goes && [w send:'O' bytes:(uint8_t[]){ format, strength } length:2];
     char *buffer = malloc(Part);
@@ -168,7 +171,7 @@ static BOOL Check(NSString *path, NSUInteger count, NSString *password, BOOL (^s
 + (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)path format:(MGPackFormat)format strength:(MGPackStrength)strength password:(NSString *)password
        moved:(BOOL (^)(int64_t, int64_t, NSString *))moved skipped:(NSArray<NSString *> **)skipped error:(NSError **)error {
     if ([MGFileOps exists:path]) { if (error) *error = MGPosixError(EEXIST, path); return NO; }
-    if (format != MGPackZip) password = nil;
+    if (![self takesPassword:format]) password = nil;
     NSMutableArray<NSString *> *left = [NSMutableArray array];
     __block int64_t done = 0, all = 0;
     __block BOOL stop = NO;
@@ -194,7 +197,7 @@ static BOOL Check(NSString *path, NSUInteger count, NSString *password, BOOL (^s
         done = 0;
         NSUInteger bad = NSNotFound;
         int why = 0;
-        failure = Write(items, file, format, strength, password, stopped, ^BOOL(int64_t n, NSString *now) { done = n; name = now; return !stopped(); }, &bad, &why);
+        failure = [self write:items to:file format:format strength:strength password:password stopped:stopped moved:^BOOL(int64_t n, NSString *now) { done = n; name = now; return !stopped(); } bad:&bad why:&why];
         if (bad == NSNotFound) {
             name = path.lastPathComponent;
             if (!failure && !stop && !Check(temp, items.count, password, stopped, ^BOOL(double part) { done = size + (int64_t)(part * size); return !stopped(); }) && !stop)
@@ -202,8 +205,7 @@ static BOOL Check(NSString *path, NSUInteger count, NSString *password, BOOL (^s
             break;
         }
         // This happens to a disk that breaks, or to a file that is just being written. Without it, from the beginning.
-        if (why == ESTALE) [left addObject:[NSString stringWithFormat:@"%@: %@", items[bad]->path.lastPathComponent, L(@"The file became shorter while it was being read.")]];
-        else Skip(left, items[bad]->path, why);
+        [left addObject:[self whyNot:items[bad]->path code:why]];
         [items removeObjectAtIndex:bad];
         if (!items.count) failure = MGError(left.lastObject);
         else if (ftruncate(file, 0) || lseek(file, 0, SEEK_SET)) failure = MGPosixError(errno, temp);

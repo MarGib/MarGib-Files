@@ -211,6 +211,7 @@ static MGPasswordAsker asker;
     NSMutableDictionary<NSNumber *, MGRawName *> *_raw;   // by the place in _all
     NSMutableDictionary<NSString *, MGPacked *> *_byPath;
     NSString *_proven;                     // a password that has opened a file of it
+    struct stat _seen;                     // the first part, before it was read
 }
 
 + (void)setAsks:(MGPasswordAsker)block { asker = [block copy]; }
@@ -334,6 +335,7 @@ static NSString *Text(const uint8_t *p, NSUInteger length) { return [[NSString a
     a->_parts = PartsOf(path, &missing, error);
     a->_missing = missing;
     if (!a->_parts) return nil;
+    stat(a->_parts[0].fileSystemRepresentation, &a->_seen);
     MGKeys *keys = [MGKeys new];
     for (;;) {
         MGReader *reader = [MGReader start:@"list" parts:a->_parts password:keys->now numbers:nil cancelled:cancelled];
@@ -502,6 +504,19 @@ static NSString *Text(const uint8_t *p, NSUInteger length) { return [[NSString a
     // More than this, packed 200 times smaller, is hardly ever honest.
     const int64_t huge = 10000000000;
     return size > huge && size / MAX(_packedSize, 1) > 200;
+}
+
+- (BOOL)isStill:(const struct stat *)now {
+    return now->st_dev == _seen.st_dev && now->st_ino == _seen.st_ino && now->st_size == _seen.st_size && now->st_mtimespec.tv_sec == _seen.st_mtimespec.tv_sec && now->st_mtimespec.tv_nsec == _seen.st_mtimespec.tv_nsec;
+}
+- (void)lies:(NSString *)path { _path = path; _parts = @[path]; stat(path.fileSystemRepresentation, &_seen); }
+
+- (NSString *)password:(BOOL (^)(void))cancelled {
+    for (MGPacked *e in _all) if (e->encrypted && e->kind == MGPackedFile) {
+        MGKeys *keys = [MGKeys new];
+        return [self prove:keys with:e cancelled:cancelled] ? keys->now : nil;
+    }
+    return nil;
 }
 
 - (BOOL)canRead:(MGPacked *)file { @synchronized (self) { return !file->encrypted || _proven; } }

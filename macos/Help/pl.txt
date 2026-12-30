@@ -290,10 +290,12 @@ Naciśnij `Enter` na archiwum, a otworzy się jak folder: ZIP, 7Z, RAR, TAR, ISO
 | `F3` | Pokazuje plik z archiwum bez rozpakowywania.
 ^unpack: | Rozpakowuje całe archiwum do drugiego panelu, do osobnego folderu.
 ^browseArchive: | Pokazuje też, co jest w środku plików DOCX, JAR i podobnych, które `Enter` otwiera w ich programach.
-^pack: | Tworzy ZIP, 7Z, TAR.GZ, TAR.XZ lub TAR.ZST z zaznaczonych plików, także z kilku folderów. ZIP może mieć hasło.
+^pack: | Tworzy ZIP, 7Z, TAR.GZ, TAR.XZ lub TAR.ZST z zaznaczonych plików, także z kilku folderów. ZIP i 7Z mogą mieć hasło.
 - Kliknięcie nazwy formatu obok ścieżki pokazuje więcej: rozpakowanie w inne miejsce, sprawdzenie, czy archiwum jest całe, porównanie z drugim panelem i inne litery w nazwach.
 - Archiwum w kilku częściach otwiera się z dowolnej z nich.
-> Archiwa można tylko czytać. Żeby coś zmienić, rozpakuj, zmień i spakuj ponownie.
+- ZIP można zmieniać jak folder: kopiować do niego pliki, edytować je klawiszem `F4`, zmieniać nazwy, usuwać i tworzyć nowe foldery. `⌘Z` cofa to, dopóki archiwum jest otwarte.
+- Szukanie działa także wewnątrz archiwum, po nazwie i po tekście w plikach.
+> Inne archiwa, a także podpisane i podzielone na części, można tylko czytać. Żeby coś w nich zmienić, rozpakuj, zmień i spakuj ponownie.
 
 # encrypt lock Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.

@@ -30,6 +30,16 @@
 /// The list, read again when the archive has changed. In the background.
 - (MGArchive *)open:(BOOL (^)(void))cancelled error:(NSError **)error;
 - (NSString *)inside:(NSString *)path;
+- (NSString *)outside:(NSString *)inside;
+/// Why nothing can be changed in it; nil when it can. Known when it was opened.
+@property (readonly) NSString *closed;
+/// The archive was written anew, and this is its list already.
+- (void)adopt:(MGArchive *)archive;
+/// What has a path now. In the background.
+- (MGItem *)now:(NSString *)path error:(NSError **)error;
+/// Finds files below a folder by name, and by a text in those that are not too large. They are read once, in the order of the archive.
+- (void)search:(NSString *)folder name:(NSString *)name text:(NSString *)text limit:(NSUInteger)limit
+     cancelled:(BOOL (^)(void))cancelled found:(void (^)(NSArray<MGItem *> *batch))found error:(NSError **)error;
 /// Names that are not Unicode are read as those of this language from now on.
 @property (copy) NSString *language;
 @end

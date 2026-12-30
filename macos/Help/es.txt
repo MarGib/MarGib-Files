@@ -290,10 +290,12 @@ Pulsa `Enter` en un archivo comprimido y se abre como una carpeta: ZIP, 7Z, RAR,
 | `F3` | Muestra un archivo de dentro sin descomprimirlo.
 ^unpack: | Descomprime todo en el otro panel, en una carpeta propia.
 ^browseArchive: | Muestra también lo que hay dentro de DOCX, JAR y archivos parecidos, que `Enter` abre en sus programas.
-^pack: | Crea un ZIP, 7Z, TAR.GZ, TAR.XZ o TAR.ZST con los archivos marcados, también de varias carpetas. Un ZIP puede tener contraseña.
+^pack: | Crea un ZIP, 7Z, TAR.GZ, TAR.XZ o TAR.ZST con los archivos marcados, también de varias carpetas. Un ZIP y un 7Z pueden tener contraseña.
 - Un clic en el nombre del formato junto a la ruta muestra más: descomprimir en otro sitio, comprobar que está entero, compararlo con el otro panel y otras letras en los nombres.
 - Un archivo en varias partes se abre desde cualquiera de ellas.
-> Los archivos comprimidos solo se pueden leer. Para cambiar algo, descomprime, cámbialo y vuelve a comprimir.
+- Un ZIP se puede cambiar como una carpeta: copia archivos en él, edítalos con `F4`, cambia nombres, elimina y crea carpetas. `⌘Z` lo deshace mientras el ZIP esté abierto.
+- La búsqueda también funciona dentro de un archivo comprimido, por nombre o por texto.
+> Los demás formatos, los firmados y los divididos en partes solo se pueden leer. Para cambiar algo, descomprime, cámbialo y vuelve a comprimir.
 
 # encrypt lock Cifrado
 ^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.

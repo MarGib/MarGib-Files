@@ -59,7 +59,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     __block NSString *folder = start;
     MGServerSpace *started = [MGServerSpace at:start];
     MGGitSpace *past = [MGGitSpace at:start];   // everything is looked for in this version, not on the disk
-    MGArchiveSpace *packed = [MGArchiveSpace at:start];   // the names of all its files are here already
+    MGArchiveSpace *packed = [MGArchiveSpace at:start];   // the list of all its files is here already
     BOOL fixed = past || packed;
     NSString *inside = [past inside:start], *shown = packed ? [MGArchiveSpace plain:start].stringByAbbreviatingWithTildeInPath : started ? [started addressOf:start] : !past ? start.stringByAbbreviatingWithTildeInPath
         : inside.length ? [[past titleOf:past.key] stringByAppendingPathComponent:inside] : [past titleOf:start];
@@ -134,11 +134,8 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
                     status.stringValue = [NSString stringWithFormat:L(@"Found: %lu"), rows.count];
                 });
             } error:&e];
-            else if (packed) {
-                NSMutableArray<MGItem *> *hits = [NSMutableArray array];
-                for (MGItem *it in [packed below:where cancelled:over error:&e]) if (!it->isFolder && hits.count < Limit && [MGTools name:it->name fits:n]) [hits addObject:it];
-                if (hits.count) found_(hits);
-            } else if (server) [server search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
+            else if (packed) [packed search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
+            else if (server) [server search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
             else [MGTools search:where name:n text:t limit:Limit cancelled:over found:found_];
             error = e;
         }, ^{
@@ -188,7 +185,6 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     }];
     choose.accessibilityLabel = L(@"Choose a folder…");
     NSStackView *words = MGNamed(L(@"text inside files (optional)"), text);
-    words.hidden = packed != nil;
     NSStackView *beside = MGRow(@[choose, tracked]);
     NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), words]), *where = MGRow(@[MGNamed(L(@"Folder"), place), beside]);
     choose.hidden = beside.hidden = fixed;
@@ -260,7 +256,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 }
 
 - (void)multiRename:(id)sender {
-    if (![self allows:MGNeedWrite]) return;
+    if (![self allows:MGNeedWrite] || ([MGArchiveSpace at:self.active.path] && ![self allows:MGNeedRealPath])) return;
     [self.active noteSelection];
     NSArray<MGItem *> *items = self.active.targets;
     if (items.count < 2) items = [self.active.items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, NSDictionary *b) { return !it->isFolder; }]];
@@ -326,7 +322,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 /// Compares the two folders (one level, as shown) and lets the user choose what to copy where.
 - (void)syncQuietly:(BOOL)quietly {
     BOOL fits = YES;
-    for (MGPanel *p in @[self.left, self.right]) fits &= !p.place.flat && !p.place.found && ![p.place.space refuses:MGNeedWrite];
+    for (MGPanel *p in @[self.left, self.right]) fits &= !p.place.flat && !p.place.found && ![p.place.space refuses:MGNeedWrite] && ![MGArchiveSpace at:p.path];
     if (!fits) {
         if (!quietly) [self toast:L(@"Synchronization needs a folder in both panels.")];
         return;

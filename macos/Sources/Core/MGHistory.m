@@ -29,6 +29,11 @@
 - (void)trashed:(NSString *)path to:(NSString *)trash { [self add:MGStepTrashed from:path to:trash]; }
 - (void)removedFolder:(NSString *)path { [self add:MGStepFolderRemoved from:path to:nil]; }
 - (void)madeFolder:(NSString *)path { [self add:MGStepFolderMade from:nil to:path]; }
+- (void)changed:(NSString *)archive before:(uint64_t)before after:(uint64_t)after {
+    [self add:MGStepPacked from:archive to:archive];
+    _steps.lastObject->before = before;
+    _steps.lastObject->after = after;
+}
 @end
 
 NSNotificationName const MGFilesMoved = @"MGFilesMoved";
@@ -56,6 +61,13 @@ enum { MostActions = 100 };
 - (void)forget:(MGAction *)action {
     [_undo removeObjectIdenticalTo:action];
     [_redo removeObjectIdenticalTo:action];
+}
+
+- (void)forgetArchive:(NSString *)path {
+    for (NSMutableArray<MGAction *> *list in @[_undo, _redo]) for (MGAction *a in list.copy) {
+        // As a whole: the rest of a move out of it would throw away the only copies.
+        for (MGStep *s in a.steps) if (s->kind == MGStepPacked && [s->to isEqualToString:path]) { [list removeObjectIdenticalTo:a]; break; }
+    }
 }
 
 - (MGAction *)takeForUndo:(BOOL)undo {

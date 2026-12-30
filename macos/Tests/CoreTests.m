@@ -793,6 +793,7 @@ static void TestCompare(void) {
 }
 
 #include "Archives.inc"
+#include "Changes.inc"
 #include "Comfort.inc"
 
 /// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
@@ -1807,7 +1808,8 @@ int main(int argc, const char *argv[]) {
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "comfort")) { TestComfort(); TestClouds(); TestOrders(); goto end; }
-        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "changes")) { FindReader(); TestChanges(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestChanges(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
@@ -1821,7 +1823,7 @@ int main(int argc, const char *argv[]) {
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
         TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
-        TestSearchAndDuplicates(); TestCompare(); TestArchives(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
+        TestSearchAndDuplicates(); TestCompare(); TestArchives(); TestChanges(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate(); TestUpdatePlaces();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);
