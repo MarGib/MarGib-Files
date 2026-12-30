@@ -210,7 +210,7 @@ impl Web {
     /// Why nothing is sent at once now: in short, and what it means.
     pub fn notice(&self) -> Option<(String, String)> {
         let status = self.status.borrow();
-        let nothing = t("Nothing has been sent yet.").to_string();
+        let nothing = t("Nothing was sent yet.").to_string();
         Some(match &status.phase {
             Phase::Stopped(Reason::Many(count, branches)) => {
                 let branch = branches.as_ref().map(|(from, to)| tf("The Git branch has changed: {0} → {1}.", &[from, to]));

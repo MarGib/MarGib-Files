@@ -114,7 +114,7 @@ impl App {
         content.append(&dialogs::text(&list_of_problems(&names)));
         content.append(&dialogs::text(what));
         let (answer, receiver) = dialogs::Answer::new(&window);
-        let made = dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Skip These"), "button", Some(false)), (t("Replace"), "danger", Some(true))]);
+        let made = dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Skip these"), "button", Some(false)), (t("Replace"), "danger", Some(true))]);
         window.set_default_widget(Some(&made[1]));
         window.present();
         made[1].grab_focus();

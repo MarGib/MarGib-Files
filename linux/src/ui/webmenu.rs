@@ -112,14 +112,14 @@ impl App {
         if web.is_looking() {
             act(t("Cancel"), "button", |_, web| web.stop_looking());
         } else {
-            act(t("Check"), "button", |app, web| app.check_web(web, true));
+            act(t("Check Server"), "button", |app, web| app.check_web(web, true));
         }
         let waits = web.count(Way::Up) + web.count(Way::Both);
         match &web.status.borrow().phase {
             Phase::Stopped(Reason::Login) | Phase::NoConnection => act(t("Connect again"), "primary", |app, web| app.connect_web(web)),
-            Phase::Stopped(Reason::Server(_)) => act(t("Go On"), "primary", |app, web| app.connect_web(web)),
+            Phase::Stopped(Reason::Server(_)) => act(t("Continue"), "primary", |app, web| app.connect_web(web)),
             _ if waits > 0 => act(&tf("See changes: {0}", &[&waits]), "primary", |app, web| app.open_site_window(web)),
-            Phase::Stopped(_) => act(t("Go On"), "primary", |app, web| app.connect_web(web)),
+            Phase::Stopped(_) => act(t("Continue"), "primary", |app, web| app.connect_web(web)),
             _ => {}
         }
         head.append(&line);
