@@ -96,29 +96,29 @@
     <category>FileManager</category>
   </categories>
   <url type="homepage">https://files.margib.smallhost.pl</url>
-  <url type="bugtracker">https://github.com/MarGib/MarGib-Files/issues</url>
+  <url type="bugtracker">https://files.margib.smallhost.pl/en/author/</url>
   <url type="help">https://files.margib.smallhost.pl</url>
-  <url type="vcs-browser">https://github.com/MarGib/MarGib-Files</url>
+  <url type="vcs-browser">https://files.margib.smallhost.pl</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/01-dual-pane.png</image>
+      <image>https://files.margib.smallhost.pl/assets/pane.webp</image>
       <caption>Two folders side by side</caption>
       <caption xml:lang="pl">Dwa foldery obok siebie</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/04-light-preview.png</image>
+      <image>https://files.margib.smallhost.pl/assets/ubuntu.webp</image>
       <caption>A light theme and the preview pane</caption>
       <caption xml:lang="pl">Jasny motyw i panel podglądu</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/09-player.png</image>
+      <image>https://files.margib.smallhost.pl/assets/player-ubuntu.webp</image>
       <caption>The player with subtitles</caption>
       <caption xml:lang="pl">Odtwarzacz z napisami</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/14-editor.png</image>
-      <caption>The text and code editor</caption>
-      <caption xml:lang="pl">Edytor tekstu i kodu</caption>
+      <image>https://files.margib.smallhost.pl/assets/git.webp</image>
+      <caption>Git with the history of a project</caption>
+      <caption xml:lang="pl">Git z historią projektu</caption>
     </screenshot>
   </screenshots>
   <provides>

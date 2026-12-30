@@ -1,11 +1,11 @@
 [package]
 name = "margib-files"
-version = "3.5.1"
+version = "3.5.2"
 edition = "2024"
 rust-version = "1.92"
 license = "GPL-3.0-only"
 description = "Fast file manager with two panels"
-repository = "https://github.com/MarGib/MarGib-Files"
+repository = "https://files.margib.smallhost.pl"
 publish = false
 
 [lib]

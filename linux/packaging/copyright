@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: MarGib Files
-Source: https://github.com/MarGib/MarGib-Files
+Source: https://files.margib.smallhost.pl
 
 Files: *
 Copyright: 2026 Mariusz Gibki
