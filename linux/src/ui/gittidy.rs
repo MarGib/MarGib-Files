@@ -400,7 +400,7 @@ fn dot(title: &str, about: &str, has_above: bool, has_below: bool, is_sent: bool
     let above = line(has_above);
     above.set_height_request(5);
     graph.append(&above);
-    graph.append(&gtk::Box::builder().width_request(10).height_request(10).css_classes([if is_sent { "ring" } else { "bead" }]).build());
+    graph.append(&gtk::Box::builder().width_request(10).height_request(10).css_classes([if is_sent { "hollow" } else { "bead" }]).build());
     let below = line(has_below);
     below.set_vexpand(true);
     graph.append(&below);

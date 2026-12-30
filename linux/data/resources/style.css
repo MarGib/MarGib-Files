@@ -149,11 +149,6 @@ progressbar.full progress { background: @bad; }
 .notice.bad > icon { color: @bad; }
 .notice.info > icon { color: @accent; }
 .strong { font-weight: 600; }
-.segments { border: 1px solid @control; border-radius: 6px; }
-.segment { padding: 4px 12px; border-radius: 5px; }
-.segment:hover { background: @hover; }
-.segment:checked { background: @button; color: @button_text; }
-.segment:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
 .place-field { background: @input; border: 1px solid @control; border-radius: 6px; padding: 4px 10px; min-height: 22px; }
 .place-field icon { color: @accent; }
 .groups { background: @bg; color: @text; }
@@ -384,7 +379,7 @@ entry.field.wrong { border-color: @bad; }
 .viewbar .button { padding: 5px 9px; min-width: 18px; min-height: 20px; }
 .viewbar .button:checked { border-color: @accent; color: @accent; }
 .viewbar .link { padding: 0 6px; }
-.said { color: @text; }
+.told { color: @text; }
 .count { font-feature-settings: "tnum"; }
 .namefield { background: @input; border: 1px solid @accent; border-radius: 6px; box-shadow: 0 0 0 1px @accent; }
 .namefield entry { background: none; border: none; box-shadow: none; outline: none; color: @text; caret-color: @accent; min-height: 28px; padding: 0 9px; }
@@ -395,7 +390,7 @@ entry.field.wrong { border-color: @bad; }
 .column { background: @bg; border-left: 1px solid @border; }
 .column .segments { margin: 8px; border-color: transparent; background: none; }
 .column .segment:checked { background: @surface; color: @text; box-shadow: 0 0 0 1px @control; }
-.part { padding: 0 8px 4px 12px; }
+.columnpart { padding: 0 8px 4px 12px; }
 .album { background: none; color: @text; }
 .album > row { margin: 0 8px; padding: 6px 8px; border-radius: 8px; min-height: 44px; }
 .album > row:hover { background: @hover; }
@@ -403,7 +398,7 @@ entry.field.wrong { border-color: @bad; }
 .album > row:selected label { color: @selection_text; }
 .album > row:focus-visible { outline: 2px solid @accent; outline-offset: -2px; }
 .album .filename { font-size: 12.5px; }
-.details { padding: 6px 14px 14px; }
+.datapage { padding: 6px 14px 14px; }
 .picture { background: @bg; margin: 12px; }
 .viewer.fullscreen .picture { background: #000000; margin: 0; }
 .viewer.fullscreen .picture:focus-visible, .picture:focus-visible { outline: none; }
@@ -484,7 +479,7 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .outcome { padding: 12px 14px; }
 .orderfoot { padding: 12px; }
 .bead { background: @accent; border-radius: 5px; }
-.ring { border: 2px solid @accent; border-radius: 5px; min-width: 6px; min-height: 6px; }
+.hollow { border: 2px solid @accent; border-radius: 5px; min-width: 6px; min-height: 6px; }
 .thread { background: @accent; }
 .order > row:drop(active) { box-shadow: 0 0 0 2px @accent; border-radius: 8px; }
 
@@ -495,7 +490,7 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .strip.flash { background: @selection_idle; }
 .strip upright { color: @text; }
 .key .target { font-size: 12.5px; color: @accent; }
-.hint { background: @popup; padding: 9px 14px; font-size: 12.5px; box-shadow: 0 4px 14px alpha(black, 0.3); }
+.foldhint { background: @popup; padding: 9px 14px; font-size: 12.5px; box-shadow: 0 4px 14px alpha(black, 0.3); }
 
 /* Sharing */
 popover.share > contents { padding: 13px 14px; }

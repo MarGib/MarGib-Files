@@ -178,7 +178,7 @@ fn place_row(app: &Rc<App>, place: (f64, f64)) -> gtk::Box {
 
 /// The contents of the column.
 pub fn column(app: &Rc<App>, facts: &Facts) -> gtk::Box {
-    let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).css_classes(["details"]).build();
+    let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).css_classes(["datapage"]).build();
     if let Some(cover) = &facts.cover {
         all.append(&gtk::Image::builder().paintable(cover).pixel_size(150).halign(gtk::Align::Start).build());
     }
