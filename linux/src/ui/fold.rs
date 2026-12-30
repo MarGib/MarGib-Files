@@ -121,7 +121,7 @@ impl Default for Fold {
             way,
             place,
             text,
-            hint: gtk::Box::builder().css_classes(["card", "hint"]).spacing(12).halign(gtk::Align::Start).valign(gtk::Align::Start).visible(false).build(),
+            hint: gtk::Box::builder().css_classes(["card", "foldhint"]).spacing(12).halign(gtk::Align::Start).valign(gtk::Align::Start).visible(false).build(),
             hint_number: Cell::default(),
             targets: RefCell::default(),
         }
