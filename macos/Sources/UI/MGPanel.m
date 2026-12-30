@@ -1,4 +1,5 @@
 #import "MGPanel.h"
+#import "MGFold.h"
 #import "MGGitPill.h"
 #import "MGFetched.h"
 #import "MGIcons.h"
@@ -511,6 +512,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 #pragma mark Panel
 
 @implementation MGPanel {
+    NSView *_body;                                   // all that is not to be seen in a folded panel
+    MGFoldStrip *_strip;
+    MGButton *_foldButton;
+    NSLayoutConstraint *_least, *_narrow, *_bodyEnd, *_bodyWide;
     __weak id<MGPanelOwner> _owner;
     NSString *_name, *_key;
     NSMutableArray<MGTab *> *_tabs;
@@ -624,10 +629,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _filter.hidden = YES;
     [_filter.widthAnchor constraintEqualToConstant:120].active = YES;
     _filterButton = [MGNeonButton symbol:@"line.3.horizontal.decrease" tip:_filter.toolTip run:^{ [me focusFilter]; }];
+    _foldButton = [MGNeonButton symbol:isLeft ? @"arrow.left.to.line" : @"arrow.right.to.line" tip:L(@"Fold This Panel") run:^{ MGPanel *s = me; [s->_owner panel:s wantsFold:YES]; }];
+    _foldButton.hidden = YES;
     NSStackView *navigation = MGRow(@[_back, _forward,
         [MGNeonButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
         _disk, _crumbs, _pathField, _filter, _filterButton, _star,
-        [MGNeonButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
+        [MGNeonButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }], _foldButton]);
     navigation.spacing = 1;
     navigation.detachesHiddenViews = YES;
 
@@ -711,9 +718,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [NSLayoutConstraint activateConstraints:@[
         [_frame.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:3], [_frame.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-3],
         [_frame.topAnchor constraintEqualToAnchor:self.topAnchor], [_frame.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
-        [all.leadingAnchor constraintEqualToAnchor:_frame.leadingAnchor constant:2], [all.trailingAnchor constraintEqualToAnchor:_frame.trailingAnchor constant:-2],
+        [all.leadingAnchor constraintEqualToAnchor:_frame.leadingAnchor constant:2], _bodyEnd = [all.trailingAnchor constraintEqualToAnchor:_frame.trailingAnchor constant:-2],
         [all.topAnchor constraintEqualToAnchor:_frame.topAnchor], [all.bottomAnchor constraintEqualToAnchor:_frame.bottomAnchor],
-        [self.widthAnchor constraintGreaterThanOrEqualToConstant:300]]];
+        _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:300]]];
+    _narrow = [self.widthAnchor constraintEqualToConstant:MGFoldedWidth];
+    _body = all;
     self.active = NO;
 }
 
@@ -751,6 +760,43 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (void)open:(NSMenu *)menu below:(NSView *)button { [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMaxY(button.bounds) + 7) inView:button]; }
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
 - (void)syncOpposite { [_owner panelWantsOppositeFolder:self]; }
+
+- (void)setFolded:(BOOL)folded {
+    if (_folded == folded) return;
+    _folded = folded;
+    _least.active = NO;
+    _narrow.active = NO;
+    // What is in it keeps its size, so nothing has to be laid out again.
+    _bodyEnd.active = NO;
+    if (folded) _bodyWide = [_body.widthAnchor constraintEqualToConstant:_body.frame.size.width];
+    _bodyWide.active = folded;
+    _bodyEnd.active = !folded;
+    (folded ? _narrow : _least).active = YES;
+    _body.hidden = _frame.hidden = folded;
+    if (folded && !_strip) {
+        __weak MGPanel *me = self;
+        _strip = [[MGFoldStrip alloc] initWithFrame:self.bounds];
+        _strip.panel = self;
+        _strip.opensLeft = [_key isEqualToString:@"right"];
+        _strip.pressed = ^{ MGPanel *s = me; [s->_owner panel:s wantsFold:NO]; [s focusList]; };
+        _strip.dropped = ^NSDragOperation(id<NSDraggingInfo> info, BOOL done) { MGPanel *s = me; return s ? [s drop:info on:s->_selectedTab done:done] : NSDragOperationNone; };
+        _strip.translatesAutoresizingMaskIntoConstraints = NO;
+        [self addSubview:_strip];
+        [NSLayoutConstraint activateConstraints:@[[_strip.widthAnchor constraintEqualToConstant:MGFoldedWidth], [_strip.topAnchor constraintEqualToAnchor:self.topAnchor], [_strip.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
+            _strip.opensLeft ? [_strip.trailingAnchor constraintEqualToAnchor:self.trailingAnchor] : [_strip.leadingAnchor constraintEqualToAnchor:self.leadingAnchor]]];
+    }
+    _strip.hidden = !folded;
+    _strip.needsDisplay = YES;
+    if (!folded) [self measureNewFolders];
+}
+- (void)setCanFold:(BOOL)can { _canFold = can; self.needsLayout = YES; }
+- (void)layout {
+    enum { RoomForButton = 400 };
+    BOOL hide = !self.canFold || self.bounds.size.width < RoomForButton;
+    if (_foldButton.hidden != hide) _foldButton.hidden = hide;
+    [super layout];
+}
+- (void)flashStrip { if (_folded) [_strip flash]; }
 
 - (void)setActive:(BOOL)active {
     _active = active;
@@ -1075,10 +1121,11 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     [self showTabs];
     [self showFreeSpace];
     [self measureNewFolders];
+    _strip.needsDisplay = YES;
     [_owner panelChangedFolder:self];
 }
 
-- (void)measureNewFolders { if ([NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO]; }
+- (void)measureNewFolders { if (!_folded && [NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO]; }
 
 /// Asked in the background: a sleeping or distant disk may take its time to answer.
 - (void)showFreeSpace {
@@ -1577,8 +1624,8 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 - (void)clearMarks { for (MGItem *it in _all) it->marked = NO; }
 - (void)plainClick { [self clearMarks]; [self redraw]; }
-- (void)focusList { [self.window makeFirstResponder:_table]; }
-- (void)focusFilter { [self showFilterField:YES]; [self.window makeFirstResponder:_filter]; }
+- (void)focusList { if (_folded) [_owner panel:self wantsFold:NO]; [self.window makeFirstResponder:_table]; }
+- (void)focusFilter { if (_folded) [_owner panel:self wantsFold:NO]; [self showFilterField:YES]; [self.window makeFirstResponder:_filter]; }
 - (void)tableGotFocus { [_owner panelBecameActive:self]; }
 
 - (void)openItem:(MGItem *)it {

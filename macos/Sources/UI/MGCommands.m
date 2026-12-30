@@ -10,6 +10,7 @@
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGPicture.h"
+#import "MGFold.h"
 #import "MGLook.h"
 #import "MGProcess.h"
 #import "MGTools.h"
@@ -332,6 +333,7 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
         [self.history record:job.action];   // also what a cancelled job did
         if (job.state == MGJobDone) { [self.left unmark:paths]; [self.right unmark:paths]; }
         [self reloadShowing:Results(job.action, NO)];
+        if ([folder isEqualToString:self.foldedPanel.path]) [self.foldedPanel flashStrip];
         if (done) done(job);
     }]];
 }
@@ -993,6 +995,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 - (void)toggleFlat:(id)sender { [self.active toggleFlat]; }
 
 - (void)comparePanels:(id)sender {
+    [self unfold];
     if ((self.left.place.isSpread && !self.left.place.found) || (self.right.place.isSpread && !self.right.place.found)) { [self toast:L(@"Turn off the list of all files first.")]; return; }
     NSArray<MGItem *> *left = self.left.items, *right = self.right.items;
     BOOL shown = NO;
@@ -1185,6 +1188,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 - (void)togglePreview:(id)sender {
     self.preview.hidden = !self.preview.hidden;
     [NSUserDefaults.standardUserDefaults setBool:!self.preview.hidden forKey:@"preview"];
+    [self shareFolded];
     [self recolorToolbar];
     if (!self.preview.hidden) [self.preview show:self.active.cursor];
 }

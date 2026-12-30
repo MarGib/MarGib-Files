@@ -11,6 +11,7 @@
 #import "MGServerWork.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
+#import "MGFold.h"
 #import "MGLook.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
@@ -37,24 +38,15 @@
 }
 @end
 
-/// The panels have frames of their own, so the gap between them needs no line.
-@interface MGSplit : NSSplitView
-@end
-@implementation MGSplit
-- (NSColor *)dividerColor { return NSColor.clearColor; }
-@end
-
 enum { ToastWidth = 460 };
 
 /// Where macOS keeps the width of the sidebar.
 static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 
 @implementation MGMain {
-    NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
     NSStackView *_commandRow;
-    MGButtonBar *_keyRow;
     MGOuterSplit *_outer;   // the sidebar and the rest
     MGSidebar *_sidebar;
     MGGitProjects *_projects;
@@ -382,7 +374,8 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     _right = [[MGPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [MGPreview new];
     [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:225].active = YES;
-    _split = [MGSplit new];
+    _split = [MGPanelSplit new];
+    [self connectSplit];
     _split.vertical = YES;
     _split.dividerStyle = NSSplitViewDividerStyleThin;
     for (NSView *v in @[_left, _right, _preview]) [_split addArrangedSubview:v];
@@ -511,6 +504,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     MGPanel *first = rightActive ? _right : _left;
     [self panelBecameActive:first];
     _window.initialFirstResponder = nil;
+    [self foldAsBefore];
     [first focusList];
 }
 
@@ -531,7 +525,7 @@ static void Fill(NSView *box, NSView *view) {
     _sidebar.opened = ^(NSString *path, BOOL other) {
         MGPanel *panel = other ? me.other : me.active;
         [panel go:path];
-        [panel focusList];
+        if (!panel.folded) [panel focusList];   // its strip shows where it went
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
     _sidebar.servers = MGServer.connected;
@@ -587,6 +581,7 @@ static void Fill(NSView *box, NSView *view) {
 #pragma mark Panels
 
 - (void)panelBecameActive:(MGPanel *)panel {
+    if (panel.folded) [self unfold];
     if (_active == panel) return;
     _active = panel;
     _left.active = panel == _left;
@@ -608,13 +603,14 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panelChangedFolder:(MGPanel *)panel {
     [self serversChanged];
-    if (panel == _active) [self showFolder];
+    if (panel == _active) [self showFolder]; else if (panel.folded) [self nameFoldedTarget];
     if (panel != _left && panel != _right) return;
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
     [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];
 }
 
+- (void)panel:(MGPanel *)panel wantsFold:(BOOL)fold { if (fold) [self fold:panel dragged:NO]; else if (panel.folded) [self unfold]; }
 - (void)panelListed:(MGPanel *)panel { [MGLook.current panelListed:panel]; }
 
 - (void)panelChangedSelection:(MGPanel *)panel {
@@ -624,7 +620,7 @@ static void Fill(NSView *box, NSView *view) {
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
-    [self panelBecameActive:panel];
+    if (!panel.folded) [self panelBecameActive:panel];
     [self transfer:paths to:folder move:move];
 }
 

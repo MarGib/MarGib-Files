@@ -17,6 +17,8 @@
 @property (readonly) MGQueue *queue;
 @property (readonly) MGHistory *history;
 @property (readonly) MGPreview *preview;
+@property (readonly) NSSplitView *split;       // the panels and the preview
+@property (readonly) MGButtonBar *keyRow;
 /// Runs while "check for differences every 60 s" is on.
 @property NSTimer *autoSync;
 /// What the window of differences showed last; the check every minute does not show the same again.
@@ -69,6 +71,7 @@
 /// The questions are asked on `window`. `done` hears nil when the user gave up.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *job))done;
 - (void)performUndo:(BOOL)undo;
+- (void)togglePreview:(id)sender;
 /// Reads both panels again and shows what is new there.
 - (void)reloadShowing:(NSArray<NSString *> *)paths;
 /// Does not ask. Can be undone.

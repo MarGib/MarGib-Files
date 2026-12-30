@@ -28,6 +28,7 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
     [self registerForDraggedTypes:@[NSPasteboardTypeFileURL, MGServerPaths]];
     self.accessibilityElement = YES;
     self.accessibilityRole = NSAccessibilityTabGroupRole;
+    self.accessibilityLabel = L(@"Tabs");
     return self;
 }
 

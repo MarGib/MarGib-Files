@@ -60,6 +60,12 @@ static void Failed(void);
 - (void)stopDownload;
 - (void)showCaptionsMenu;
 @end
+/// Behind a locked screen the windows of the system do not go away and nothing sounds, which says nothing about the program.
+static BOOL Locked(NSString *what) {
+    if (![((__bridge_transfer NSDictionary *)CGSessionCopyCurrentDictionary())[@"CGSSessionScreenIsLocked"] boolValue]) return NO;
+    if (what) printf("skipped behind a locked screen: %s\n", what.UTF8String);
+    return YES;
+}
 static MGMain *app;
 static NSString *home, *left, *right;
 
@@ -149,7 +155,7 @@ static BOOL Shows(MGPanel *panel, NSString *name) {
 /// The application may always picture its own windows, so no Screen Recording permission is needed.
 static NSBitmapImageRep *PictureOf(NSWindow *window) {
     CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
-    CGImageRef image = capture ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
+    CGImageRef image = capture && !Locked(nil) ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
     NSBitmapImageRep *rep = image ? [[NSBitmapImageRep alloc] initWithCGImage:image] : nil;
     if (!rep) {
         NSView *frame = window.contentView.superview;
@@ -378,7 +384,7 @@ static void TestCopyFromLook(NSString *folder) {
         class_replaceMethod(QLPreviewPanel.class, @selector(isKeyWindow), before, method_getTypeEncoding(method));
     }
     Send(@"quickLook:");
-    UNTIL(!panel.visible);
+    if (!Locked(@"Quick Look closes")) UNTIL(!panel.visible);
     Select(app.left, @[@"sight.png"]);
     CHECK([app.pictureToCopy->name isEqualToString:@"sight.png"] && [app validateMenuItem:item] && [[app menuForPanel:app.left] indexOfItemWithTitle:@"Copy Image"] > 0);
     Send(@"copyImage:");
@@ -475,7 +481,7 @@ static void TestTools(void) {
     if (NSApp.active) CHECK(QLPreviewPanel.sharedPreviewPanel.dataSource == app);
     printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
     Send(@"quickLook:");
-    UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    if (!Locked(@"Quick Look closes")) UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
     TestCopyFromLook(left);
     [NSFileManager.defaultManager removeItemAtPath:P(left, @"table.csv") error:nil];
     [app.left reload];
@@ -1599,7 +1605,7 @@ static void TestPhonePanel(void) {
     UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
     Wait(0.3);
     Send(@"quickLook:");
-    UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    if (!Locked(@"Quick Look closes")) UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
     Select(app.left, @[@"Film.mov"]);
     Send(@"quickLook:");
     UNTIL(Sheet() != nil);
@@ -2687,6 +2693,7 @@ static void TestFilm(void) {
 }
 
 #include "Look.inc"
+#include "Fold.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
 static void TestSession(void) {
@@ -2739,14 +2746,14 @@ static void TestPlayer(void) {
     __block NSWindow *w;
     UNTIL((w = WindowTitled(@"tone.wav")) != nil && PlayerOf(w));
     NSSlider *seek = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSlider.class]; });
-    if (w.occlusionState & NSWindowOcclusionStateVisible) UNTIL(seek.doubleValue > 0.1);
+    if (w.occlusionState & NSWindowOcclusionStateVisible && !Locked(@"the film moves on")) UNTIL(seek.doubleValue > 0.1);
     NSView *spectrum = Find(w.contentView, ^BOOL(NSView *v) { return [NSStringFromClass(v.class) isEqualToString:@"MGSpectrum"]; });
     __block id samples;
     UNTIL((samples = [spectrum valueForKey:@"samples"]) != nil);
     if (!samples) return;
     Ivar ring = class_getInstanceVariable([samples class], "ring");
     float *level = (float *)((char *)(__bridge void *)samples + ivar_getOffset(ring));
-    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 4096; i++) sound |= level[i] != 0; sound; }));
+    if (!Locked(@"sound")) UNTIL(({ BOOL sound = NO; for (int i = 0; i < 4096; i++) sound |= level[i] != 0; sound; }));
     [w performClose:nil];
     UNTIL(!w.visible);
 }
@@ -4144,7 +4151,7 @@ static void CheckNames(NSView *v, NSString *where) {
     BOOL text = [v isKindOfClass:NSTextField.class], list = [v isKindOfClass:NSTableView.class], button = [v isKindOfClass:NSButton.class];
     // The bar between two panes, the numbers of lines and the strip of differences only help the mouse: keys do the same.
     static NSSet *aids;
-    aids = aids ?: [NSSet setWithArray:MGWords(@"MGSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip")];
+    aids = aids ?: [NSSet setWithArray:MGWords(@"MGPanelSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip")];
     BOOL own = [NSStringFromClass(v.class) hasPrefix:@"MG"] && ![aids containsObject:NSStringFromClass(v.class)] && ![v isKindOfClass:NSControl.class] && ![v isKindOfClass:NSText.class]
         && class_getMethodImplementation(v.class, @selector(mouseDown:)) != class_getMethodImplementation(NSView.class, @selector(mouseDown:));
     BOOL counts = button || list || own || (text && ((NSTextField *)v).editable) || [v isKindOfClass:NSSegmentedControl.class] || [v isKindOfClass:NSSlider.class] || [v isKindOfClass:NSStepper.class]
@@ -4680,6 +4687,7 @@ static void RunTests(NSString *domain) {
         TestCursor();
         TestPathBar();
         TestSameFolder();
+        TestFold();
         TestArrivals();
         TestSidebar();
         TestContrast();

@@ -227,7 +227,7 @@ NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows) {
 
 @implementation MGButtonBar {
     NSArray<NSButton *> *_buttons;
-    NSArray<NSAttributedString *> *_titles;
+    NSArray<NSAttributedString *> *_titles, *_plain;
 }
 
 enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
@@ -235,10 +235,23 @@ enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
     _buttons = buttons;
-    _titles = [buttons valueForKey:@"attributedTitle"];
+    _titles = _plain = [buttons valueForKey:@"attributedTitle"];
     self.subviews = buttons;
     [self.heightAnchor constraintEqualToConstant:buttons.firstObject.intrinsicContentSize.height].active = YES;
     return self;
+}
+
+- (void)add:(NSString *)words to:(NSArray<NSNumber *> *)indexes {
+    NSMutableArray *titles = [_plain mutableCopy];
+    for (NSNumber *n in words ? indexes : @[]) {
+        NSMutableAttributedString *s = [_plain[n.unsignedIntegerValue] mutableCopy];
+        [s appendAttributedString:[[NSAttributedString alloc] initWithString:words attributes:[s attributesAtIndex:s.length - 1 effectiveRange:NULL]]];
+        titles[n.unsignedIntegerValue] = s;
+    }
+    if ([titles isEqualToArray:_titles]) return;
+    _titles = titles;
+    for (NSUInteger i = 0; i < titles.count; i++) _buttons[i].attributedTitle = titles[i];
+    self.needsLayout = YES;
 }
 
 /// The title with every font `less` points smaller.

@@ -1,3 +1,4 @@
+#import "MGFold.h"
 #import "MGEditor.h"
 #import "MGGitSpace.h"
 #import "MGIcons.h"
@@ -43,7 +44,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
         @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
-        @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
+        @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleFold:": @"arrow.right.to.line", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
         @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
@@ -201,6 +202,8 @@ void MGAddTags(NSMenu *menu) {
     Add(m, @"", @"toggleSidebar:", @"s", Cmd | Ctrl);
     Alias(m, @"toggleSidebar:", F(9), 0);
     Add(m, @"", @"togglePreview:", @"p", Cmd | Opt);
+    Add(m, @"", @"toggleFold:", @"0", Cmd | Opt);
+    Alias(m, @"toggleFold:", F(9), Shift);
     Add(m, @"", @"toggleCommandLine:", @"l", Cmd | Opt);
     Add(m, @"", @"toggleKeyBar:", @"", 0);
     Add(m, @"", @"toggleHidden:", @".", Cmd | Shift);
@@ -409,6 +412,7 @@ void MGAddTags(NSMenu *menu) {
     NSString *action = NSStringFromSelector(item.action), *title = nil;
     if ([action isEqualToString:@"toggleSidebar:"]) title = self.showsSidebar ? L(@"Hide Sidebar") : L(@"Show Sidebar");
     else if ([action isEqualToString:@"togglePreview:"]) title = self.preview.hidden ? L(@"Show Preview") : L(@"Hide Preview");
+    else if ([action isEqualToString:@"toggleFold:"]) title = self.foldedPanel ? L(@"Expand Panel") : L(@"Fold the Other Panel");
     else if ([action isEqualToString:@"toggleCommandLine:"]) title = self.showsCommandLine ? L(@"Hide Command Line") : L(@"Show Command Line");
     else if ([action isEqualToString:@"toggleKeyBar:"]) title = self.showsKeyBar ? L(@"Hide Function Keys") : L(@"Show Function Keys");
     else if ([action isEqualToString:@"toggleHidden:"]) title = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"] ? L(@"Hide Hidden Files") : L(@"Show Hidden Files");

@@ -61,6 +61,8 @@ NSStackView *MGNamed(NSString *name, NSView *control);
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows);
 /// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
 @interface MGButtonBar : NSView
+/// Puts words after the titles of some buttons, nil for none.
+- (void)add:(NSString *)words to:(NSArray<NSNumber *> *)indexes;
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
 @end
 
