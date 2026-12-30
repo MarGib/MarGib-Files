@@ -269,8 +269,8 @@ pub fn author(app: &Rc<App>) -> gtk::Box {
         t("Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty.")
     )));
     for (symbol, title, address) in [
+        ("homePage", "MarGib Files: files.margib.smallhost.pl", margib_core::update::SERVER),
         ("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
-        ("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
         ("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"),
     ] {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);

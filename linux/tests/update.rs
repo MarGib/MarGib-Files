@@ -1,5 +1,5 @@
 use margib_core::signature::{is_signed, is_signed_with};
-use margib_core::update::{FILE, Release, Source, choose, compare, is_held, newest, own_place, version_of};
+use margib_core::update::{FILE, Release, Source, choose, compare, is_held, newest, own_place, page, version_of};
 use std::cmp::Ordering::{Equal, Greater, Less};
 use tinyjson::JsonValue;
 
@@ -47,7 +47,7 @@ fn the_program_makes_the_addresses() {
     let server = Source::Server.list().strip_suffix("/releases.json").unwrap().to_string();
     assert!(server.starts_with("https://"));
     assert_eq!(Source::Server.file("3.6.0", FILE), format!("{server}/3.6.0/{FILE}"));
-    assert_eq!(Source::Server.page("3.6.0"), format!("{server}/3.6.0/"));
+    assert_eq!(page("3.6.0"), format!("{server}/3.6.0/"));
     assert_eq!(Source::GitHub.file("3.6.0", FILE), format!("https://github.com/MarGib/MarGib-Files/releases/download/v3.6.0/{FILE}"));
     assert_eq!(Source::Own("/a".into()).file("3.6.0", FILE), format!("/a/3.6.0/{FILE}"));
 }

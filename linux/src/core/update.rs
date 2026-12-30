@@ -22,7 +22,7 @@ pub fn name() -> String {
 
 pub const FILE: &str = "MarGibFiles-Ubuntu-amd64.deb";
 /// The author's own server. This is the only place in the program with its address.
-const SERVER: &str = "https://files.margib.smallhost.pl";
+pub const SERVER: &str = "https://files.margib.smallhost.pl";
 const GITHUB: &str = "https://github.com/MarGib/MarGib-Files/releases";
 
 /// A place with published versions. A list of them never says where the files are, so it cannot send the program elsewhere.
@@ -32,6 +32,11 @@ pub enum Source {
     Own(String),
     Server,
     GitHub,
+}
+
+/// The page about a version. A copy may have only the files, so it is always the author's.
+pub fn page(version: &str) -> String {
+    format!("{SERVER}/{version}/")
 }
 
 impl Source {
@@ -51,10 +56,6 @@ impl Source {
         }
     }
 
-    /// The page about a version. A copy may have only the files.
-    pub fn page(&self, version: &str) -> String {
-        if *self == Source::GitHub { format!("{GITHUB}/tag/v{version}") } else { format!("{SERVER}/{version}/") }
-    }
 }
 
 /// The address or the folder of a copy as it was typed, without what the program adds by itself. None when it cannot be one.

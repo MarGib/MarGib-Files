@@ -95,9 +95,9 @@
     <category>System</category>
     <category>FileManager</category>
   </categories>
-  <url type="homepage">https://github.com/MarGib/MarGib-Files</url>
+  <url type="homepage">https://files.margib.smallhost.pl</url>
   <url type="bugtracker">https://github.com/MarGib/MarGib-Files/issues</url>
-  <url type="help">https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.md</url>
+  <url type="help">https://files.margib.smallhost.pl</url>
   <url type="vcs-browser">https://github.com/MarGib/MarGib-Files</url>
   <screenshots>
     <screenshot type="default">
@@ -135,7 +135,7 @@
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="@VERSION@" date="@DATE@">
-      <url type="details">https://github.com/MarGib/MarGib-Files/releases</url>
+      <url type="details">https://files.margib.smallhost.pl</url>
     </release>
   </releases>
 </component>

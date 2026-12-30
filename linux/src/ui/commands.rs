@@ -335,9 +335,9 @@ static COMMANDS: &[Command] = &[
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
     command("problemLog", |_| "Problem Log", "", super::problemlog::show),
-    command("github", |_| "MarGib Files — GitHub", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files")),
+    command("homePage", |_| "MarGib Files: files.margib.smallhost.pl", "", |a| a.open_link(margib_core::update::SERVER)),
     command("linkedin", |_| "LinkedIn: Mariusz Gibki", "", |a| a.open_link("https://www.linkedin.com/in/mariuszgibki")),
-    command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files/blob/main/LICENSE")),
+    command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://www.gnu.org/licenses/gpl-3.0.html")),
 ];
 
 /// The commands that can run now, for the field that finds them by name.
@@ -563,7 +563,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             add(&["gitClone", "-", "disconnect"]);
         }
         _ => {
-            add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor", "blog", "github", "linkedin", "license", "-"]);
+            add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor", "homePage", "blog", "linkedin", "license", "-"]);
             let app = app.clone();
             list.push(Entry::Choice(menu::Choice::new(margib_core::update::name(), || false, move || app.check_for_updates())));
         }

@@ -33,7 +33,7 @@ packaging/licences.py | gzip -9n > "$doc/libraries.gz"
 install -Dm644 ../shared/archives/libarchive-licence.txt "$doc/libarchive-licence.txt"
 mkdir -p "$root/usr/share/man/man1"
 gzip -9n < packaging/margib-files.1 > "$root/usr/share/man/man1/margib-files.1.gz"
-printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/MarGib/MarGib-Files/releases\n\n -- Mariusz Gibki <margib@users.noreply.github.com>  %s\n' \
+printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://files.margib.smallhost.pl\n\n -- Mariusz Gibki <margib@users.noreply.github.com>  %s\n' \
   "$version" "$(date -Ru -d "@$SOURCE_DATE_EPOCH")" | gzip -9n > "$doc/changelog.gz"
 
 # The libraries it needs are read from the program itself
@@ -54,7 +54,7 @@ Recommends: git, gvfs, gvfs-backends, gvfs-fuse$codecs, heif-gdk-pixbuf, libheif
 Suggests: gnome-bluetooth-sendto
 Section: utils
 Priority: optional
-Homepage: https://github.com/MarGib/MarGib-Files
+Homepage: https://files.margib.smallhost.pl
 Description: Fast file manager with two panels
  MarGib Files shows two folders side by side and copies, moves and compares
  files between them. It has tabs, a queue of transfers, undo, folder sizes,

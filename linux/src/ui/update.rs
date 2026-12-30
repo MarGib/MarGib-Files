@@ -192,11 +192,6 @@ pub fn what_stays() -> String {
     tf("You have version {0}. Folders, tabs, theme and settings stay.", &[&VERSION])
 }
 
-/// About the version, in the first place that has it.
-fn page(found: &Release) -> Option<String> {
-    Some(found.from.first()?.page(&found.version))
-}
-
 fn is_half_installed() -> bool {
     let output = std::process::Command::new("dpkg-query").args(["--show", "--showformat=${db:Status-Status}", "margib-files"]).output();
     let status = output.map(|o| o.stdout).unwrap_or_default();
@@ -253,7 +248,7 @@ impl App {
         let app = Rc::downgrade(self);
         own.news.connect_clicked(move |_| {
             let Some(app) = app.upgrade() else { return };
-            let page = app.updates.found.borrow().as_ref().and_then(page);
+            let page = app.updates.found.borrow().as_ref().map(|found| update::page(&found.version));
             if let Some(page) = page {
                 app.open_link(&page);
             }
@@ -656,7 +651,7 @@ impl App {
         own.go.set_label(t(if state == State::Installed { "Restart Now" } else { "Update and Restart" }));
         own.cancel.set_label(t(if is_busy { "Later" } else { "Cancel" }));
         own.progress.set_visible(state == State::Loading);
-        own.news.set_visible(state == State::Available && page(found).is_some());
+        own.news.set_visible(state == State::Available);
         own.go.set_visible(matches!(state, State::Available | State::Installed));
         own.cancel.set_visible((State::Loading..State::Installing).contains(&state));
     }
