@@ -112,6 +112,11 @@ impl App {
         self.phones.fetched.borrow().files.iter().find(|f| f.1 == path).map_or_else(|| path.into(), |f| f.0.0.clone())
     }
 
+    /// The copy has other contents now than the file had when it was fetched, so it is no answer to the next look.
+    pub fn forget_contents(&self, copy: &Path) {
+        self.phones.fetched.borrow_mut().files.iter_mut().filter(|f| f.1 == copy).for_each(|f| f.0.1 = -1);
+    }
+
     /// The same for a file that is known only by its path.
     pub async fn one_local_file(self: &Rc<Self>, path: &Path) -> Option<PathBuf> {
         let Some(place) = place::of(path) else { return Some(path.into()) };

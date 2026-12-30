@@ -169,11 +169,12 @@ impl List<'_> {
     }
 }
 
-/// Files and folders with everything below them, under the given names. Gives back also what cannot be read.
-pub(super) fn list_as(sources: &[(PathBuf, String)], cancel: &Cancel) -> Result<(Vec<Item>, Vec<String>)> {
+/// A file or a folder with everything below it, under the given name.
+pub(super) fn list_as(path: &Path, name: &str, skipped: &mut Vec<String>, cancel: &Cancel) -> Result<Vec<Item>> {
     let mut list = List { items: Vec::new(), skipped: Vec::new(), cancel };
-    sources.iter().try_for_each(|(path, name)| list.add(path.clone(), name.into(), true))?;
-    Ok((list.items, list.skipped))
+    list.add(path.to_path_buf(), name.into(), true)?;
+    skipped.append(&mut list.skipped);
+    Ok(list.items)
 }
 
 /// Files and folders, also from different places. They lie side by side in the archive; those that share a name keep

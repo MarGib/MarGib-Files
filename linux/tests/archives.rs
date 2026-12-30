@@ -1,10 +1,10 @@
 //! The archives of `shared/archives/cases`, the same on every system, and what is only on this one.
 
-use margib_core::archives::place::Changes;
+use margib_core::archives::place::{Changed, Changes};
 use margib_core::archives::{Archive, Entry, Format, Kind, Options, Passwords, Strength, is_archive, opens_as_folder, pack, place};
 use margib_core::place::{Place, Wish};
 use margib_core::text::set_language;
-use margib_core::transfer::{Choice, Conflict, Job, Source};
+use margib_core::transfer::{Ask, Choice, Conflict, Job, Source};
 use margib_core::{Cancel, Error, Result};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
@@ -688,16 +688,17 @@ struct Plan<'a> {
     add: &'a [(&'a Path, &'a str)],
 }
 
-fn change(archive: &Path, plan: Plan) -> Result<(margib_core::history::Step, Vec<String>)> {
+fn change(archive: &Path, plan: Plan) -> Result<Changed> {
     let top = place::path_into(archive);
     let changes = Changes {
         remove: plan.remove.iter().map(|p| top.join(p)).collect(),
         rename: plan.rename.iter().map(|(from, to)| (top.join(from), top.join(to))).collect(),
         folders: plan.folders.iter().map(|p| top.join(p)).collect(),
         add: plan.add.iter().map(|(from, to)| Source { from: from.into(), to: top.join(to) }).collect(),
+        version: None,
     };
     place::of(&top).unwrap();
-    place::of(&top).and_then(|_| margib_core::archives::place::of(&top)).unwrap().change(&changes, &Cancel::default())
+    place::of(&top).and_then(|_| margib_core::archives::place::of(&top)).unwrap().change(&changes, None, &Cancel::default())
 }
 
 /// Every entry with what is in it. Another program looks at the archive too, when it is there.
@@ -771,6 +772,23 @@ fn a_zip_changes_without_losing_anything() {
 }
 
 #[test]
+fn a_saved_file_in_a_zip_keeps_its_rights() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    let mut expected = state(&archive);
+    let top = place::path_into(&archive);
+    margib_core::place::of(&top).unwrap();
+    let place = place::of(&top).unwrap();
+    let before = place.mark_of(&top.join("in/run.sh"));
+    place.save(&top.join("in/run.sh"), b"echo new", &Cancel::default()).unwrap();
+    expected.insert("in/run.sh".into(), Some("echo new".into()));
+    assert_eq!(state(&archive), expected);
+    let list = place.read(&top.join("in"), true, &Cancel::default(), &|_| ());
+    assert_eq!(list.items.iter().find(|i| list.path_of(i).ends_with("run.sh")).unwrap().mode & 0o777, 0o755);
+    assert_ne!(place.mark_of(&top.join("in/run.sh")), before);
+}
+
+#[test]
 fn emptied_folders_of_a_zip_stay() {
     let folder = Folder::new();
     let archive = zip(&folder, None);
@@ -813,6 +831,42 @@ fn a_refused_change_leaves_the_zip_alone() {
         assert!(std::fs::read(&archive).unwrap() == before, "plan {n}");
         is_alone(&archive);
     }
+}
+
+#[test]
+fn taken_names_in_a_zip_are_asked_about() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    let before = state(&archive);
+    let new = folder.0.join("new/in");
+    std::fs::create_dir_all(new.join("a.bin")).unwrap();
+    std::fs::create_dir_all(new.join("empty")).unwrap();
+    for (name, content) in [("a.bin/deep", "deep"), ("empty/x", "x"), ("z.txt", "newer"), ("run.sh", "other")] {
+        std::fs::write(new.join(name), content).unwrap();
+    }
+    let top = place::path_into(&archive);
+    margib_core::place::of(&top).unwrap();
+    let changes = Changes { add: vec![Source { from: new.clone(), to: top.join("in") }], ..Changes::default() };
+    let put = |choice: Choice| {
+        let ask: Ask = Box::new(move |list| {
+            assert!(list.iter().any(|c| c.to.ends_with("in/z.txt")));
+            assert!(!list.iter().any(|c| c.from_folder && c.to_folder), "folders that meet are one");
+            choice.into()
+        });
+        place::of(&top).unwrap().change(&changes, Some(&ask), &Cancel::default())
+    };
+    assert!(matches!(put(Choice::Cancel), Err(Error::Cancelled)));
+    assert_eq!(state(&archive), before);
+    assert!(put(Choice::Skip).unwrap().whole.is_empty(), "something stayed behind");
+    let mut expected = before;
+    expected.insert("in/empty/x".into(), Some("x".into()));
+    assert_eq!(state(&archive), expected);
+    assert_eq!(put(Choice::KeepBoth).unwrap().whole, std::slice::from_ref(&new));
+    for (name, content) in [("in/a (1).bin/deep", "deep"), ("in/z (1).txt", "newer"), ("in/run (1).sh", "other"), ("in/empty/x (1)", "x")] {
+        expected.insert(name.into(), Some(content.into()));
+    }
+    expected.insert("in/a (1).bin".into(), None);
+    assert_eq!(state(&archive), expected);
 }
 
 #[test]

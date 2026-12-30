@@ -30,9 +30,9 @@ fn a_change_in_a_zip_is_undone_and_repeated() {
     let count = || place.read(&top.join("in"), true, &cancel, &|_| ()).items.iter().filter(|i| !i.is_parent).count();
     let mut contents = vec![std::fs::read(&archive).unwrap()];
     for name in ["a", "b", "c"] {
-        let (step, skipped) = place.change(&Changes { remove: vec![top.join("in").join(name)], ..Changes::default() }, &cancel).unwrap();
-        assert!(skipped.is_empty());
-        history::record(name, vec![step]);
+        let done = place.change(&Changes { remove: vec![top.join("in").join(name)], ..Changes::default() }, None, &cancel).unwrap();
+        assert!(done.skipped.is_empty());
+        history::record(name, vec![done.step]);
         contents.push(std::fs::read(&archive).unwrap());
     }
     for (direction, at) in [(Undo, 2), (Undo, 1), (Undo, 0), (Redo, 1), (Redo, 2), (Undo, 1), (Undo, 0), (Redo, 1), (Redo, 2), (Redo, 3), (Undo, 2)] {

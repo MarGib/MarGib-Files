@@ -4,12 +4,17 @@
 use super::pack::{self, Format, Item, Options};
 use super::zip::{Part, Writer, Zip};
 use super::{Archive, Entry, damaged, list};
+use crate::conflicts::{Conflict, Decision};
+use crate::names::numbered;
 use crate::text::{t, tf};
+use crate::transfer::Ask;
 use crate::{Cancel, Error, Result, files, place};
 use gtk::glib;
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsString;
 use std::fs::File;
-use std::path::Path;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 /// Everything that one action changes. Paths are those of the entries, without a slash at the end.
@@ -150,6 +155,44 @@ fn decide<'a>(archive: &'a Archive, plan: &Plan) -> Result<Fate<'a>> {
     Ok(fate)
 }
 
+/// Asks about new files whose names are taken, and gives them the names they get.
+pub(super) fn settle(archive: &Archive, top: &Path, add: &mut Vec<Item>, ask: &Ask) -> Result<()> {
+    let mut there: HashMap<&str, &Entry> = archive.entries.iter().map(|e| (e.path.as_str(), e)).collect();
+    let size = |is_folder, size| if is_folder { 0 } else { size };
+    let conflict = |item: &Item| {
+        let old = there.get(item.name.to_str()?).filter(|old| !(old.is_folder() && item.is_folder()))?;
+        Some(Conflict {
+            from: item.path.clone(),
+            to: top.join(&item.name),
+            from_size: size(item.is_folder(), item.info.len() as i64),
+            to_size: size(old.is_folder(), old.size.unwrap_or(0) as i64),
+            from_time: item.info.mtime(),
+            to_time: old.time.unwrap_or(0),
+            from_folder: item.is_folder(),
+            to_folder: old.is_folder(),
+        })
+    };
+    let list: Vec<Conflict> = add.iter().filter_map(conflict).collect();
+    if list.is_empty() {
+        return Ok(());
+    }
+    let decisions = ask(list.clone()).decisions(&list).ok_or(Error::Cancelled)?;
+    let mut taken: HashSet<OsString> = there.drain().map(|(path, _)| path.into()).chain(add.iter().map(|i| i.name.clone())).collect();
+    // A folder takes along everything in it
+    for (conflict, decision) in list.iter().zip(decisions).filter(|(_, d)| *d != Decision::Replace) {
+        let Ok(old) = conflict.to.strip_prefix(top) else { continue };
+        let new = numbered(old).find(|name| !taken.contains(name.as_os_str())).filter(|_| decision == Decision::KeepBoth);
+        taken.extend(new.clone().map(PathBuf::into_os_string));
+        add.retain_mut(|item| {
+            let Ok(rest) = Path::new(&item.name).strip_prefix(old) else { return true };
+            let Some(new) = &new else { return false };
+            item.name = if rest.as_os_str().is_empty() { new.into() } else { new.join(rest).into() };
+            true
+        });
+    }
+    Ok(())
+}
+
 /// Date and time as MS-DOS kept them: from 1980, in local time, every second second.
 fn dos_time() -> (u16, u16) {
     let Ok(now) = glib::DateTime::now_local() else { return (0, 33) };
@@ -174,15 +217,15 @@ fn pack_new(plan: &mut Plan, password: Option<String>, cancel: &Cancel) -> Resul
     made.map(|()| (Some(file), skipped))
 }
 
-/// Writes the changed archive in the place of the old one. Gives back the old file, which is still open, and what could
-/// not be read.
-pub(super) fn change(archive: &Archive, target: &Path, old: File, mut plan: Plan, password: Option<String>, cancel: &Cancel) -> Result<(File, Vec<String>)> {
+/// Writes the changed archive in the place of the old one, which stays open. What cannot be read is taken out of the plan;
+/// the reasons are given back.
+pub(super) fn change(archive: &Archive, target: &Path, old: &File, plan: &mut Plan, password: Option<String>, cancel: &Cancel) -> Result<Vec<String>> {
     if plan.folders.iter().chain(plan.rename.iter().map(|r| &r.1)).any(|name| name.len() > 60_000) {
         return Err(rustix::io::Errno::NAMETOOLONG.into());
     }
-    let (new, skipped) = pack_new(&mut plan, password, cancel)?;
-    let fate = decide(archive, &plan)?;
-    let zip = Zip::read(&old)?;
+    let (new, skipped) = pack_new(plan, password, cancel)?;
+    let fate = decide(archive, plan)?;
+    let zip = Zip::read(old)?;
     if fate.entries.iter().any(|(n, entry)| zip.parts.get(*n).is_none_or(|part| !is_same(part, &entry.path))) {
         return Err(damaged());
     }
@@ -195,11 +238,11 @@ pub(super) fn change(archive: &Archive, target: &Path, old: File, mut plan: Plan
             &[&crate::names::size_text(size as i64), &crate::names::size_text(space.free)],
         )));
     }
-    let (time, own) = (dos_time(), &old);
+    let time = dos_time();
     let write = |to: &mut File, path: &Path| {
         cancel.restart(size);
         let mut writer = Writer::new(to, cancel);
-        let comment = writer.copy(own, zip, |n, part| match fate.names.get(&n) {
+        let comment = writer.copy(old, zip, |n, part| match fate.names.get(&n) {
             _ if fate.gone.contains(&n) => None,
             Some(name) => Some(Some(if part.is_folder() { format!("{name}/") } else { name.clone() })),
             None => Some(None),
@@ -221,6 +264,6 @@ pub(super) fn change(archive: &Archive, target: &Path, old: File, mut plan: Plan
             _ => Err(Error::Text(t("The new archive could not be read back, so it was not kept.").into())),
         }
     };
-    files::replace_open(target, &old, write)?;
-    Ok((old, skipped))
+    files::replace_open(target, old, write)?;
+    Ok(skipped)
 }

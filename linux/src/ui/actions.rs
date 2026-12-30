@@ -8,11 +8,11 @@ use super::style::{background, blocking, spawn};
 use super::taken::{self, Taken};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use margib_core::archives::place as archives;
+use margib_core::archives::place::{self as archives, Changes};
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{display_name, exists, free_path, name_problem};
-use margib_core::place::{self, Wish};
+use margib_core::place::{self, Place, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use margib_core::transfer::{Ask, Choice, Conflict, Job, Refusal, Source};
@@ -53,6 +53,12 @@ impl App {
     }
 
     fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
+        if !paths.is_empty() && archives::of(&target).is_some() {
+            return self.put_into_archive(paths, target, moves);
+        }
+        if let Some(archive) = paths.first().filter(|_| moves).and_then(|p| archives::of(p)).filter(|a| a.refuses(Wish::Move).is_none()) {
+            return self.move_out_of_archive(archive, paths, target);
+        }
         if paths.first().is_some_and(|p| !p.is_absolute()) {
             return self.copy_from_place(paths, target, moves);
         }
@@ -99,12 +105,10 @@ impl App {
         });
     }
 
-    /// The same, with questions over the given window, until everything is done.
-    pub async fn carry(self: &Rc<Self>, window: &gtk::Window, moves: bool, make: impl FnOnce(Ask) -> Job) -> Arc<Job> {
-        let (side, row) = (self.active(), self.list().cursor());
-        let parent = window;
+    /// Asks about files that exist already, from any thread but the main one.
+    pub fn asking(&self, window: &gtk::Window) -> Ask {
         let window = glib::SendWeakRef::from(window.downgrade());
-        let ask = move |list: Vec<Conflict>| {
+        Box::new(move |list: Vec<Conflict>| {
             let (sender, receiver) = mpsc::channel();
             let window = window.clone();
             glib::MainContext::default().invoke(move || {
@@ -117,7 +121,14 @@ impl App {
                 });
             });
             receiver.recv().unwrap_or(Choice::Cancel.into())
-        };
+        })
+    }
+
+    /// The same, with questions over the given window, until everything is done.
+    pub async fn carry(self: &Rc<Self>, window: &gtk::Window, moves: bool, make: impl FnOnce(Ask) -> Job) -> Arc<Job> {
+        let (side, row) = (self.active(), self.list().cursor());
+        let parent = window;
+        let ask = self.asking(window);
         let connect = move |server: &Path, asks: bool| {
             let (sender, receiver) = mpsc::channel();
             let server = server.to_path_buf();
@@ -130,7 +141,7 @@ impl App {
             });
             receiver.recv().unwrap_or(Err(Refusal { why: String::new(), is_final: true }))
         };
-        let job = Arc::new(make(Box::new(ask)).connecting(Box::new(connect)));
+        let job = Arc::new(make(ask).connecting(Box::new(connect)));
         self.queue.add(job.clone());
         let work = job.clone();
         let errors = blocking(move || work.run()).await.unwrap_or_default();
@@ -326,6 +337,19 @@ impl App {
             let (side, folder) = (app.active(), app.panel(app.active()).path());
             let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
             let path = folder.join(&name);
+            if archives::of(&folder).is_some() {
+                let title = format!("{title}: {name}");
+                let empty = if is_folder { Ok(None) } else { background(empty_file).await.map(Some) };
+                let changes = match empty {
+                    Ok(None) => Changes { folders: vec![path], ..Changes::default() },
+                    Ok(Some(from)) => Changes { add: vec![Source { from, to: path }], ..Changes::default() },
+                    Err(e) => return dialogs::info(&app.window, &title, &e.to_string()),
+                };
+                if app.change_in_archive(&folder, title, changes, Cursor { name: Some(name.into()), row: None }).await && !is_folder && app.active() == side {
+                    app.view_selected(true);
+                }
+                return;
+            }
             if let Err(refusal) = app.reach(&folder, false).await {
                 return dialogs::info(&app.window, title, &refusal.why);
             }
@@ -382,6 +406,11 @@ impl App {
                 return;
             }
             let to = folder.join(&name);
+            if archives::of(&folder).is_some() {
+                let title = format!("{}: {old}", t("Rename"));
+                app.change_in_archive(&folder, title, Changes { rename: vec![(path, to)], ..Changes::default() }, Cursor { name: Some(name.into()), row: None }).await;
+                return;
+            }
             if let Err(refusal) = app.reach(&folder, false).await {
                 return dialogs::info(&app.window, t("Rename"), &refusal.why);
             }
@@ -419,6 +448,9 @@ impl App {
             return;
         }
         let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
+        if archives::of(first).is_some() {
+            return self.delete_in_archive(paths, what);
+        }
         let app = self.clone();
         let row = self.list().cursor();
         let folder = self.list().folder();
@@ -455,6 +487,23 @@ impl App {
                 }
             }
             app.delete_now(paths, forever, Some(row)).await;
+        });
+    }
+
+    /// An archive has no Trash, but the change can be undone as long as the archive is open.
+    fn delete_in_archive(self: &Rc<Self>, paths: Vec<PathBuf>, what: String) {
+        let (app, row) = (self.clone(), Some(self.list().cursor()));
+        spawn(async move {
+            let title = t("Remove from the archive");
+            let question = tf("Remove from the archive: {0}?\nThis can be undone as long as the archive is open.", &[&what]);
+            if app.options().confirm_delete && !dialogs::confirm(&app.window, title, &question, t("Delete"), false).await {
+                return;
+            }
+            let first = paths[0].clone();
+            let title = format!("{title}: {what}");
+            if app.change_in_archive(&first, title.clone(), Changes { remove: paths, ..Changes::default() }, Cursor { name: None, row }).await {
+                app.toast(&title);
+            }
         });
     }
 
@@ -592,6 +641,13 @@ impl App {
             None => {}
         }
     }
+}
+
+/// A new file in an archive begins as one here.
+fn empty_file() -> margib_core::Result<PathBuf> {
+    let path = place::cache_folder("empty")?.join("empty");
+    std::fs::write(&path, "")?;
+    Ok(path)
 }
 
 fn is_shift(drop: &gtk::DropTarget) -> bool {

@@ -12,7 +12,7 @@ use crate::names::display_name;
 use crate::place::{self, Likeness, Place, Wish};
 use crate::text::{t, tf};
 use crate::theme::Kind as FileKind;
-use crate::transfer::Source;
+use crate::transfer::{Ask, Source};
 use crate::{Cancel, Error, Result, fail};
 use gtk::glib;
 use std::collections::{HashMap, VecDeque};
@@ -43,7 +43,7 @@ pub fn set_asker(ask: impl Fn(&str, bool) -> Option<String> + Send + Sync + 'sta
     let _ = ASKER.set(Box::new(ask));
 }
 
-fn ask(name: &str, was_wrong: bool) -> Option<String> {
+fn ask_password(name: &str, was_wrong: bool) -> Option<String> {
     ASKER.get()?(name, was_wrong)
 }
 
@@ -162,8 +162,24 @@ pub struct Changes {
     pub remove: Vec<PathBuf>,
     pub rename: Vec<(PathBuf, PathBuf)>,
     pub folders: Vec<PathBuf>,
-    /// Files and folders of a disk. Files of the same names are replaced.
+    /// Files and folders of a disk. Without a question files of the same names are replaced.
     pub add: Vec<Source>,
+    /// The archive has to be the one of [`ArchivePlace::version`] still
+    pub version: Option<Version>,
+}
+
+/// Tells one state of an archive from another.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct Version(Mark);
+
+/// What has become of a change.
+pub struct Changed {
+    /// Undoes it
+    pub step: Step,
+    /// Files that could not be read, with the reasons
+    pub skipped: Vec<String>,
+    /// Those of `Changes::add` that are in the archive with everything in them
+    pub whole: Vec<PathBuf>,
 }
 
 struct Opened {
@@ -314,7 +330,7 @@ impl Opened {
     }
 
     fn one_way(&self, mut files: VecDeque<(u32, u32, &Entry)>, cancel: &Cancel, each: &mut dyn FnMut(u32, &mut dyn Read) -> Result<()>) -> Result<()> {
-        let mut keys = Keys::new(&PASSWORDS, &ask);
+        let mut keys = Keys::new(&PASSWORDS, &ask_password);
         if let Some((number, _, entry)) = files.iter().find(|f| f.2.is_encrypted) {
             self.prove(&mut keys, *number, entry, cancel)?;
         }
@@ -412,7 +428,7 @@ impl ArchivePlace {
             return Ok(known.clone());
         }
         *open = None;
-        let mut archive = Archive::open(&file, &PASSWORDS, &ask, cancel)?;
+        let mut archive = Archive::open(&file, &PASSWORDS, &ask_password, cancel)?;
         let language = *self.language.lock().unwrap();
         if let Some(language) = language {
             archive.read_names_as(language);
@@ -422,9 +438,12 @@ impl ArchivePlace {
         Ok(open.insert(Arc::new(Opened::new(archive, now, language))).clone())
     }
 
-    /// Changes files in the archive. All of it is done or nothing. Gives back what is needed to undo it, and what could
-    /// not be read.
-    pub fn change(&self, changes: &Changes, cancel: &Cancel) -> Result<(Step, Vec<String>)> {
+    pub fn version(&self, cancel: &Cancel) -> Result<Version> {
+        Ok(Version(self.opened(cancel)?.stamp))
+    }
+
+    /// Changes files in the archive. All of it is done or nothing.
+    pub fn change(&self, changes: &Changes, ask: Option<&Ask>, cancel: &Cancel) -> Result<Changed> {
         let _one = self.change.lock().unwrap_or_else(PoisonError::into_inner);
         let real = self.path.canonicalize()?;
         let old = File::open(&real)?;
@@ -432,30 +451,61 @@ impl ArchivePlace {
         if let Some(why) = *self.refusal.lock().unwrap() {
             return fail(why);
         }
-        if open.stamp != files::mark(&old.metadata()?) {
+        if open.stamp != files::mark(&old.metadata()?) || changes.version.is_some_and(|v| v.0 != open.stamp) {
             return fail("Another program has changed this file in the meantime, so nothing was written.");
         }
         let inside = |path: &Path| self.inside(path).into_owned();
-        let sources: Vec<_> = changes.add.iter().map(|s| (s.from.clone(), inside(&s.to))).collect();
-        let (add, mut skipped) = pack::list_as(&sources, cancel)?;
-        let plan = Plan {
+        let mut skipped = Vec::new();
+        let mut sources = Vec::with_capacity(changes.add.len());
+        let mut plan = Plan {
             remove: changes.remove.iter().map(|p| inside(p)).collect(),
             rename: changes.rename.iter().map(|(from, to)| (inside(from), inside(to))).collect(),
             folders: changes.folders.iter().map(|p| inside(p)).collect(),
-            add,
+            add: Vec::new(),
         };
+        for source in &changes.add {
+            let before = skipped.len();
+            let mut items = pack::list_as(&source.from, &inside(&source.to), &mut skipped, cancel)?;
+            sources.push((&source.from, items.len(), skipped.len() == before));
+            plan.add.append(&mut items);
+        }
+        if let Some(ask) = ask {
+            change::settle(&open.archive, Path::new(&self.key), &mut plan.add, ask)?;
+        }
+        if !changes.add.is_empty() && plan.add.is_empty() {
+            return Err(if skipped.is_empty() { Error::Cancelled } else { Error::Text(skipped.join("\n")) });
+        }
         // New files are locked with the same password as the others
         let locked = open.archive.entries.iter().find(|e| e.is_encrypted).filter(|_| plan.add.iter().any(|i| !i.is_folder()));
         let mut password = None;
         if let Some((entry, number)) = locked.and_then(|e| Some((e, e.number?))) {
-            let mut keys = Keys::new(&PASSWORDS, &ask);
+            let mut keys = Keys::new(&PASSWORDS, &ask_password);
             open.prove(&mut keys, number, entry, cancel)?;
             password = Some(open.proven.lock().unwrap().clone().ok_or_else(damaged)?);
         }
-        let (old, unread) = change::change(&open.archive, &real, old, plan, password, cancel)?;
+        skipped.append(&mut change::change(&open.archive, &real, &old, &mut plan, password, cancel)?);
         self.is_old.store(true, Relaxed);
-        skipped.extend(unread);
-        Ok((Step::swapped(&real, old)?, skipped))
+        let is_whole = |(path, count, is_read): &(&PathBuf, usize, bool)| *is_read && plan.add.iter().filter(|i| i.path.starts_with(path)).count() == *count;
+        let whole = sources.into_iter().filter(is_whole).map(|s| s.0.clone()).collect();
+        Ok(Changed { step: Step::swapped(&real, old)?, skipped, whole })
+    }
+
+    /// Writes new contents of one file, which keeps its rights.
+    pub fn save(&self, path: &Path, bytes: &[u8], cancel: &Cancel) -> Result<Changed> {
+        static NUMBER: AtomicU32 = AtomicU32::new(0);
+        let open = self.opened(cancel)?;
+        let mode = open.at(&self.inside(path)).last().map_or(0o644, |n| info(open.entry(*n)).mode & 0o777);
+        let folder = place::cache_folder(&format!("saved-{}", NUMBER.fetch_add(1, Relaxed)))?;
+        let write = || {
+            let from = folder.join("file");
+            std::fs::write(&from, bytes)?;
+            // Without the right to read it could not be packed
+            files::set_rights(&File::open(&from)?, mode | 0o400)?;
+            self.change(&Changes { add: vec![Source { from, to: path.into() }], ..Changes::default() }, None, cancel)
+        };
+        let done = write();
+        let _ = std::fs::remove_dir_all(&folder);
+        done
     }
 
     /// The list that is there already. Asks no disk.
@@ -504,7 +554,7 @@ impl ArchivePlace {
 
     /// Reads everything and compares the sums. Gives back what is damaged.
     pub fn test(&self, cancel: &Cancel) -> Result<Vec<String>> {
-        self.opened(cancel)?.archive.test(&ask, cancel)
+        self.opened(cancel)?.archive.test(&ask_password, cancel)
     }
 
     fn fill(&self, folder: &mut Folder, hidden: bool, cancel: &Cancel) -> Result<()> {

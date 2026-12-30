@@ -77,7 +77,7 @@ impl App {
         content.append(&dialogs::text(&tf("“{0}” already contains:", &[&display_name(&folder)])));
 
         let rows: Rc<Vec<Conflict>> = Rc::new(order.iter().take(SHOWN).map(|n| list[*n].clone()).collect());
-        let table = Table::new(&window.title().unwrap_or_default(), &[column(t("Name"), 0), column(t("Arriving"), 232), column(t("Already there"), 232)], true);
+        let table = Table::new(&window.title().unwrap_or_default(), &[column(t("Name"), 0), column(t("Arriving"), 250), column(t("Already there"), 250)], true);
         let own = rows.clone();
         table.add_icons(move |n| own.get(n).map(|c| if c.to_folder { Kind::Dir } else { kind_of(&c.to) }));
         let decisions: Rc<RefCell<Vec<Decision>>> = Rc::new(RefCell::new(rows.iter().map(Conflict::suggestion).collect()));
@@ -124,7 +124,9 @@ impl App {
         content.append(&older);
         let kept = trash::is_available(&list[0].to);
         let is_far = !list[0].from.is_absolute();
-        let note = dialogs::text(t(if kept && is_far {
+        let note = dialogs::text(t(if !list[0].to.is_absolute() {
+            "Ctrl+Z brings replaced files back as long as the archive is open."
+        } else if kept && is_far {
             "Replaced files go to the Trash."
         } else if kept {
             "Replaced files go to the Trash, and Ctrl+Z brings them back."

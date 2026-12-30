@@ -231,7 +231,7 @@ impl App {
         let made = dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None)]);
         let accept = gtk::Button::builder().label(t("Copy")).css_classes(["primary"]).build();
         let moves = gtk::CheckButton::builder().label(t("Move instead of copying")).hexpand(true).halign(gtk::Align::Start).build();
-        let refusal = place::of(&own).and_then(|p| p.refuses(Wish::Move));
+        let refusal = place::of(&own).and_then(|p| p.refuses(Wish::Move).or_else(|| p.refuses(Wish::RealPath)));
         moves.set_sensitive(refusal.is_none());
         moves.set_tooltip_text(refusal);
         if let Some(line) = made[0].parent().and_downcast::<gtk::Box>() {

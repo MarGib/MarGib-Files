@@ -3,21 +3,26 @@
 use super::badge::Badge;
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
+use super::panel::Cursor;
 use super::style::{background, spawn};
 use super::tools::list_of_problems;
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use margib_core::archives::place::{self as archives, About, ArchivePlace};
+use margib_core::archives::place::{self as archives, About, ArchivePlace, Changed, Changes};
 use margib_core::archives::{is_archive, is_archive_name, opens_as_folder, stem};
+use margib_core::conflicts::{Answer, Conflict, Decision};
 use margib_core::disks::is_near;
-use margib_core::folder::SharedFolder;
+use margib_core::folder::{SharedFolder, with_path};
+use margib_core::history::{self, Step};
 use margib_core::names::{display_name, exists, free_path, readable, size_text};
-use margib_core::place;
+use margib_core::place::{self, Place, Wish};
 use margib_core::text::{LANGUAGES, t, tf};
-use margib_core::transfer::{Job, Source};
+use margib_core::transfer::{self, Ask, Job, Source, Work};
+use margib_core::{fail, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, mpsc};
 
 /// An archive in an archive is copied out before it is opened, and a larger one only after a question
@@ -36,6 +41,20 @@ pub fn start() {
         });
         receiver.recv().ok().flatten()
     });
+}
+
+/// Files that are in an archive now go to the Trash. Where there is none they stay.
+fn put_away(paths: Vec<PathBuf>) -> (Vec<Step>, Vec<String>) {
+    let (mut steps, mut left) = (Vec::new(), Vec::new());
+    for path in paths {
+        let result =
+            if is_near(&path) && trash::is_available(&path) { trash::put(&path) } else { fail("It is in the archive now, and stays here too, because this disk has no Trash.") };
+        match result {
+            Ok(bin) => steps.push(Step::Trashed { from: path, bin }),
+            Err(e) => left.push(with_path(&path, e)),
+        }
+    }
+    (steps, left)
 }
 
 impl App {
@@ -177,7 +196,7 @@ impl App {
         head.append(&title);
         let counts = [tf("files: {0}", &[&about.files]), tf("folders: {0}", &[&about.folders]), tf("{0} after unpacking", &[&size_text(about.unpacked)])];
         head.append(&label(&counts.join(" • "), "small"));
-        let limits = [about.is_encrypted.then(|| t("Protected with a password")), Some(t("Read only"))];
+        let limits = [about.is_encrypted.then(|| t("Protected with a password")), archive.refuses(Wish::Write).map(|_| t("Read only"))];
         head.append(&label(&limits.into_iter().flatten().collect::<Vec<_>>().join(" • "), "small"));
         if let Some(target) = beside {
             let words = target.components().rev().take(2).filter(|c| matches!(c, std::path::Component::Normal(_))).map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>();
@@ -220,6 +239,94 @@ impl App {
                 count => format!("{}\n\n{}", tf("Damaged files: {0}", &[&count]), list_of_problems(&damaged)),
             };
             dialogs::info(&app.window, &name, &text);
+        });
+    }
+
+    // ── Changes inside ──
+
+    /// Writes changes into the archive in which `folder` lies, and remembers how to undo them. None when nothing was done.
+    pub async fn change_archive(self: &Rc<Self>, folder: &Path, title: &str, changes: Changes, window: Option<&gtk::Window>) -> Option<Changed> {
+        let archive = archives::of(folder)?;
+        let ask = window.map(|w| self.asking(w));
+        self.work(title, t("Writing the archive…"), move |cancel| archive.change(&changes, ask.as_ref(), cancel)).await
+    }
+
+    /// A change that needs no question: a new name, a new folder, or something that goes away.
+    pub async fn change_in_archive(self: &Rc<Self>, folder: &Path, title: String, changes: Changes, cursor: Cursor) -> bool {
+        let side = self.active();
+        let Some(done) = self.change_archive(folder, &title, changes, None).await else { return false };
+        history::record(title, vec![done.step]);
+        self.refresh_both(side, cursor).await;
+        true
+    }
+
+    /// F5 and F6 into an archive. What was moved goes to the Trash once the archive with it was read back.
+    pub fn put_into_archive(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
+        let what = if let [one] = &paths[..] { display_name(one) } else { paths.len().to_string() };
+        let title = format!("{}: {what} → {}", t(if moves { "Move" } else { "Copy" }), display_name(&target));
+        let app = self.clone();
+        spawn(async move {
+            let (side, row) = (app.active(), app.list().cursor());
+            let name = |from: &PathBuf| Some(target.join(from.file_name()?));
+            if !paths[0].is_absolute() {
+                // Another folder of the same archive
+                if !moves || archives::of(&paths[0]).map(|a| a.path.clone()) != archives::of(&target).map(|a| a.path.clone()) {
+                    return app.toast(t("This works only with files on a disk. Copy them first (F5)."));
+                }
+                let rename = paths.iter().filter_map(|from| Some((from.clone(), name(from)?))).filter(|(from, to)| from != to).collect();
+                app.change_in_archive(&target, title, Changes { rename, ..Changes::default() }, Cursor { name: None, row: Some(row) }).await;
+                return;
+            }
+            if moves && paths.iter().any(|p| archives::on_disk(&target).starts_with(p)) {
+                return app.toast(t("A folder cannot be put inside itself."));
+            }
+            if let Err(refusal) = app.reach(&paths[0], false).await {
+                return dialogs::info(&app.window, &title, &refusal.why);
+            }
+            let add = paths.iter().filter_map(|from| Some(Source { to: name(from)?, from: from.clone() })).collect();
+            let Some(done) = app.change_archive(&target, &title, Changes { add, ..Changes::default() }, Some(app.window.upcast_ref())).await else { return };
+            let (mut steps, mut problems) = (vec![done.step], done.skipped);
+            if moves {
+                let whole = done.whole;
+                let (gone, left) = background(move || put_away(whole)).await;
+                steps.extend(gone);
+                problems.extend(left);
+            }
+            history::record(title.clone(), steps);
+            app.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
+            if problems.is_empty() { app.toast(&title) } else { dialogs::info(&app.window, &title, &list_of_problems(&problems)) }
+        });
+    }
+
+    /// F6 out of an archive: only when every file has arrived they disappear from it.
+    pub fn move_out_of_archive(self: &Rc<Self>, archive: Arc<ArchivePlace>, paths: Vec<PathBuf>, target: PathBuf) {
+        let app = self.clone();
+        spawn(async move {
+            let (own, first) = (archive.clone(), paths[0].clone());
+            if !app.is_wanted(&archive, paths.clone()).await {
+                return;
+            }
+            let Some(version) = background(move || own.version(&margib_core::Cancel::default()).ok()).await else { return };
+            let sources: Vec<_> = paths.iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from: from.clone() })).collect();
+            let place = archive.clone();
+            let left = Arc::new(AtomicBool::new(false));
+            let is_left = left.clone();
+            let make = move |ask: Ask| {
+                let ask = move |list: Vec<Conflict>| {
+                    let answer = ask(list.clone()).decisions(&list);
+                    is_left.store(answer.as_ref().is_none_or(|d| d.contains(&Decision::Skip)), Relaxed);
+                    answer.map_or(transfer::Choice::Cancel.into(), Answer::Each)
+                };
+                Job::from_place(place, sources, &target, Some(Box::new(ask)))
+            };
+            let job = app.carry(app.window.upcast_ref(), true, make).await;
+            let state = job.state();
+            if state.failed || job.cancel.is_set() || left.load(Relaxed) {
+                return app.toast(t("Not everything was copied, so nothing was removed from the archive."));
+            }
+            let title = format!("{}: {}", t("Remove from the archive"), if paths.len() == 1 { display_name(&first) } else { paths.len().to_string() });
+            let row = Some(app.list().cursor());
+            app.change_in_archive(&first, title, Changes { remove: paths, version: Some(version), ..Changes::default() }, Cursor { name: None, row }).await;
         });
     }
 

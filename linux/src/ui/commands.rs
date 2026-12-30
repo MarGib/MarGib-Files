@@ -63,6 +63,7 @@ impl Command {
             "copyTo" if app.phones.place(&app.panel(own).path()).is_some() => refuses(own, Wish::RealPath),
             "newFolder" => refuses(own, Wish::NewFolder),
             "newFile" | "edit" | "paste" | "pasteMove" => refuses(own, Wish::Write),
+            "multiRename" if app.archive_of(own).is_some() => refuses(own, Wish::RealPath),
             "rename" | "multiRename" => refuses(own, Wish::Rename),
             "moveToTrash" | "deleteForever" => refuses(own, Wish::Delete),
             "syncFolders" | "toggleAutoSync" | "diffFiles" | "findDuplicates" => refuses(own, Wish::RealPath).or_else(|| refuses(other, Wish::RealPath)),

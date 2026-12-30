@@ -190,7 +190,7 @@ impl App {
         let app = self.clone();
         spawn(async move {
             if let Some(path) = app.local_file(&folder, n, true).await {
-                app.view_in(&path, false, album);
+                app.view_in(&path, edit, album);
             }
         });
     }

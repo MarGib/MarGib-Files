@@ -321,7 +321,7 @@ impl Viewer {
 
     pub(super) fn transfer(self: &Rc<Self>, moves: bool) {
         let (Some(path), target) = (self.own_path(), self.target()) else { return };
-        if let Some(why) = place::of(&target).and_then(|p| p.refuses(Wish::Write)) {
+        if let Some(why) = place::of(&target).and_then(|p| p.refuses(Wish::Write).or_else(|| p.refuses(Wish::RealPath))) {
             return self.say(why);
         }
         if path.parent() == Some(&target) {
