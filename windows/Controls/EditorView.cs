@@ -38,7 +38,7 @@ internal sealed class EditorView : DockPanel
 {
     private const int SearchedAtOnce = 1_500_000;
 
-    private readonly Window _window;
+    private readonly QuickLookWindow _window;
     private readonly string _path, _name, _title;
     private readonly CodeView _view = new();
     private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -57,7 +57,7 @@ internal sealed class EditorView : DockPanel
     private TextDocument Text => _view.Document;
 
     /// <param name="send">Brings the saved file to where it belongs, when that is not here.</param>
-    public EditorView(Window window, string path, bool edits, Func<Window, Task>? send = null, string? title = null)
+    public EditorView(QuickLookWindow window, string path, bool edits, Func<Window, Task>? send = null, string? title = null)
     {
         (_send, _title) = (send, title ?? Path.GetFileName(path));
         (_window, _path, _name, _edits) = (window, path, Path.GetFileName(path), edits);
@@ -146,8 +146,8 @@ internal sealed class EditorView : DockPanel
         else
         {
             Add(T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{_path}\""), "");
-            Add(T("Open"), OpenElsewhere, "");
-            Add(T("Edit"), BeginEditing, "F4", true);
+            Add(T("Open"), _window.OpenElsewhere, "");
+            if (_window.WhyNoEdit == null) Add(T("Edit"), BeginEditing, "F4", true);
         }
         _view.IsReadOnly = !_edits;
         _encodingButton.IsHitTestVisible = _endsButton.IsHitTestVisible = _edits;
@@ -155,15 +155,9 @@ internal sealed class EditorView : DockPanel
         ShowStatus();
     }
 
-    private void OpenElsewhere()
-    {
-        try { Process.Start(new ProcessStartInfo(_path) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(_window, _name, ex.Message, "✕", "#EF4444"); }
-    }
-
     private void BeginEditing()
     {
-        if (_edits || !_isLoaded) return;
+        if (_edits || !_isLoaded || _window.EditsReal()) return;
         if (_isCut) { DialogsService.ShowInfo(_window, _name, T("Files over {0} can only be viewed.", FileEntryItem.FormatBytes(EditorService.LargestEdited))); return; }
         _edits = true;
         MakeButtons();
@@ -478,7 +472,7 @@ internal sealed class EditorView : DockPanel
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(T("Select All"), _view.SelectAll, "Ctrl+A"));
         menu.Items.Add(Item(T("Find"), () => ShowFind(false), "Ctrl+F"));
-        if (!_edits) { menu.Items.Add(new Separator()); menu.Items.Add(Item(T("Edit"), BeginEditing, "F4")); return; }
+        if (!_edits) { if (_window.WhyNoEdit == null) { menu.Items.Add(new Separator()); menu.Items.Add(Item(T("Edit"), BeginEditing, "F4")); } return; }
         menu.Items.Add(new Separator());
         foreach (var item in TextMenu()) menu.Items.Add(item);
     }

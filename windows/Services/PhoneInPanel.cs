@@ -261,14 +261,21 @@ internal sealed partial class PhoneInPanel : IPlace
         {
             if (total <= LargestCache) return;
             total -= f.Length;
-            try { f.Directory!.Delete(true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            try { Remove(f.Directory!); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+    }
+
+    /// <summary>What was opened in another program is protected, and Windows deletes nothing that is.</summary>
+    private static void Remove(DirectoryInfo folder)
+    {
+        foreach (var f in folder.GetFiles("*", SearchOption.AllDirectories)) if (f.IsReadOnly) f.IsReadOnly = false;
+        folder.Delete(true);
     }
 
     /// <summary>Previews are not copies, and nothing of them stays after the program.</summary>
     public static void ClearCache()
     {
-        try { if (Directory.Exists(Cache)) Directory.Delete(Cache, true); }
+        try { if (Directory.Exists(Cache)) Remove(new DirectoryInfo(Cache)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 

@@ -106,6 +106,14 @@ public static class Places
         return place;
     }
 
+    private static readonly Dictionary<string, FileEntryItem> Copies = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A file of a place came to this computer only to be looked at.</summary>
+    internal static void Remember(string copy, FileEntryItem item) => Copies[copy] = item;
+
+    /// <summary>The file that such a copy was made of. A change belongs there, because the copy disappears. Null for a file of a disk.</summary>
+    internal static FileEntryItem? RealOf(string path) => Copies.TryGetValue(path, out var item) ? item : null;
+
     /// <summary>Servers that are connected.</summary>
     internal static IEnumerable<ServerPlace> Servers => Known.Values.OfType<ServerPlace>().Where(p => p.Server.IsOpen);
 
