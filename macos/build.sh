@@ -26,11 +26,29 @@ copy_languages() {
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
 }
 
-# The manual: a text per language, the pictures, the license. And the table of the editor.
+# The program beside the application that reads and makes archives. It is built once, and again when something of it changes.
+make_reader() {   # architectures, output file
+    local made="build/read-archive-${1// /-}"
+    mkdir -p build
+    if [ ! -f "$made" ] || [ -n "$(find ../shared/archives -maxdepth 1 -newer "$made" -type f)" ]; then
+        MIN_MACOS=$MIN_MACOS ../shared/archives/build-macos.sh "$made" "$1"
+    fi
+    mkdir -p "$(dirname "$2")"
+    cp "$made" "$2"
+}
+
+# For the tests, unless they are to use another one.
+test_reader() {
+    [ -z "${MG_READER:-}" ] || return 0
+    make_reader "$(uname -m)" build/read-archive
+    export MG_READER="$PWD/build/read-archive"
+}
+
+# The manual: a text per language, the pictures, the licenses. And the table of the editor.
 copy_help() {
     mkdir -p "$1/Help"
     cp Help/*.txt Help/*.mp4 "$1/Help/"
-    cp ../LICENSE "$1/Help/LICENSE.txt"
+    { cat ../LICENSE; printf '\n\n\n'; cat ../shared/archives/licences-macos.txt; } > "$1/Help/LICENSE.txt"
     cp ../shared/syntax.json "$1/"   # the languages that the editor colours
 }
 
@@ -64,6 +82,8 @@ build_app() {   # architectures, output folder
     copy_languages "$app/Contents/Resources"
     copy_help "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
+    make_reader "$1" "$app/Contents/Helpers/read-archive"
+    sign_code "$app/Contents/Helpers/read-archive"
     sign_code "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
 }
@@ -99,7 +119,7 @@ make_disk() {   # application, image
     [ ! -e "$disk" ] || { echo "$disk is in use, eject it first"; return 1; }
     work=$(mktemp -d)
     clang -fobjc-arc -framework Cocoa Assets/MakeDisk.m -o "$work/make-disk"
-    hdiutil create -quiet -size 12m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
+    hdiutil create -quiet -size 24m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
     hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
     local status=0
     { ditto "$1" "$disk/MarGib Files.app" && ln -s /Applications "$disk/Applications" && "$work/make-disk" "$disk" Assets/AppIcon.icns; } || status=1
@@ -145,6 +165,7 @@ run_core() {
         -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -lz -o build/core-tests
     cp ../shared/*.json build/
     start_ftp
+    test_reader
     ./build/core-tests ${MG_ONLY:-}
 }
 
@@ -172,6 +193,7 @@ run_servers() {
 
 # The complete application plus the driver from Tests/UITests.m.
 build_test_app() {
+    test_reader
     [ -z "${MG_BUILT:-}" ] || return 0   # several parts of the tests can share one build
     mkdir -p build
     local libraries=(-lz)

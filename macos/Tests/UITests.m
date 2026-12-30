@@ -4635,6 +4635,8 @@ static void MenuShots(void) {
 static void RunTests(NSString *domain) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
+    const char *reader = getenv("MG_READER");   // instead of the one in the application
+    if (reader) MGReader.program = @(reader);
     if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
         if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"rest"]) { MeasureRest(); exit(0); }
         MeasureFeel();
@@ -4648,8 +4650,6 @@ static void RunTests(NSString *domain) {
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }
-    const char *reader = getenv("MG_READER");   // instead of the one in the application
-    if (reader) MGReader.program = @(reader);
     NSString *language = NSProcessInfo.processInfo.environment[@"MG_LANGUAGE"];
     if (language) {
         TestLanguage(language);

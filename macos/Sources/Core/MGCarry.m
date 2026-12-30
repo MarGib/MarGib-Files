@@ -726,6 +726,7 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
     MGJob *job = [MGJob new];
     __block BOOL whole = NO;
     dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    if (cancelled && cancelled()) return NO;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         [space fetch:@[l] tally:[[MGTally alloc] initWithJob:job bytes:l->size files:1] arrived:^(MGLoad *x) { whole = YES; }];
         dispatch_semaphore_signal(done);

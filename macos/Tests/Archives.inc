@@ -2,6 +2,7 @@
 #import "MGArchiveSpace.h"
 #import "MGCarry.h"
 #import "MGPack.h"
+#import <zlib.h>
 
 static NSString *Into(NSString *archive, NSString *inside) { NSString *top = [MGArchiveSpace pathInto:P(archive)]; return inside.length ? [top stringByAppendingPathComponent:inside] : top; }
 static BOOL Pack(NSArray<NSString *> *paths, NSString *to, MGPackFormat format, NSString *password, NSError **error) {
@@ -261,9 +262,111 @@ static void TestOldNames(void) {
     MGLanguage.current = before;
 }
 
+/// What the files of an archive really contain: path, then its size and sum, or the error. They are read in one go, as F5 does.
+static NSDictionary<NSString *, NSString *> *Sums(MGArchive *a) {
+    NSMutableArray<MGPacked *> *files = [NSMutableArray array], *queue = [NSMutableArray arrayWithObject:a.top];
+    for (NSUInteger i = 0; i < queue.count; i++) for (MGPacked *e in queue[i]->inside) { if (e->inside) [queue addObject:e]; else if (e->kind == MGPackedFile) [files addObject:e]; }
+    NSMutableDictionary<NSString *, NSString *> *sums = [NSMutableDictionary dictionary];
+    __block uLong sum = 0;
+    __block int64_t size = 0;
+    [a read:files cancelled:nil begun:^(MGPacked *e) { sum = crc32(0, NULL, 0); size = 0; }
+       more:^BOOL(MGPacked *e, const void *bytes, NSUInteger length) { sum = crc32_z(sum, bytes, length); size += (int64_t)length; return YES; }
+       over:^(MGPacked *e, NSError *error) { sums[e->path] = error ? [@"!" stringByAppendingString:error.localizedDescription] : [NSString stringWithFormat:@"%lld %lu", size, sum]; }];
+    CHECK(sums.count == files.count, @"%@: %lu of %lu", a.path.lastPathComponent, (unsigned long)sums.count, (unsigned long)files.count);
+    return sums;
+}
+
+/// The archives that the versions for all systems have to read alike, made by many programs. Then each one with a wrong byte or without
+/// its end: a damaged file is never taken for a good one, and nothing waits forever.
+static void TestCases(void) {
+    NSString *folder = [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:@"../shared/archives/cases"], *before = MGLanguage.current;
+    NSDictionary *all = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:[folder stringByAppendingPathComponent:@"cases.json"]] options:0 error:nil];
+    NSMutableDictionary<NSString *, NSString *> *passwords = [NSMutableDictionary dictionary];
+    CHECK([all[@"cases"] count] >= 60);
+    for (NSDictionary *c in all[@"cases"]) @autoreleasepool {
+        NSString *name = c[@"files"][0], *password = c[@"password"], *path = [folder stringByAppendingPathComponent:name];
+        passwords[name] = password;
+        MGLanguage.current = c[@"language"] ?: @"en";
+        [MGArchive forgetPasswords];
+        __block int asked = 0;
+        // Without a password, with a wrong one, and with the right one at last.
+        if (password) {
+            MGArchive.asks = ^NSString *(NSString *n, BOOL wrong) { return asked++ ? nil : @"wrong"; };
+            MGArchive *closed = [MGArchive open:path cancelled:nil error:nil];
+            CHECK(!closed == [c[@"names_need_password"] boolValue], @"%@", name);
+            if (closed) for (NSString *said in Sums(closed).objectEnumerator) CHECK([said hasPrefix:@"!"] || [said hasPrefix:@"0 "], @"%@ was read: %@", name, said);
+            CHECK(asked == 2, @"%@ asked %d", name, asked);
+            MGArchive.asks = ^NSString *(NSString *n, BOOL wrong) { return wrong ? nil : password; };
+        } else MGArchive.asks = ^NSString *(NSString *n, BOOL wrong) { asked++; return nil; };
+        NSError *error;
+        // Any part opens the whole.
+        MGArchive *a = [MGArchive open:[folder stringByAppendingPathComponent:[c[@"files"] lastObject]] cancelled:nil error:&error];
+        if (c[@"error"]) { CHECK(!a && error, @"%@", name); continue; }
+        CHECK(a, @"%@: %@", name, error);
+        if (!a) continue;
+        CHECK([a.path isEqualToString:path] || a.parts.count == [c[@"files"] count], @"%@ %@", a.path, a.parts);
+        CHECK(!a.missing && a.unsafe.count == [c[@"unsafe"] unsignedIntegerValue], @"%@ %@ %@", name, a.missing, a.unsafe);
+        CHECK(a.hasOldNames == [c[@"has_old_names"] boolValue], @"%@", name);
+        NSDictionary<NSString *, NSString *> *sums = Sums(a), *fails = c[@"fails"];
+        BOOL usual = [c[@"entries"] isKindOfClass:NSString.class];
+        for (NSDictionary *e in usual ? all[@"content"] : c[@"entries"]) {
+            NSString *wanted = e[@"path"], *kind = e[@"kind"];
+            MGPacked *found = [a at:wanted];
+            CHECK(found, @"%@: %@ is not in %@", name, wanted, sums.allKeys);
+            if (!found) continue;
+            if (found->inside && [kind isEqualToString:@"link"]) continue;   // other files need it as a folder, so the link has got another name
+            MGPackedKind right = ([kind isEqualToString:@"folder"] ? MGPackedFolder : [kind isEqualToString:@"link"] ? MGPackedLink : [kind isEqualToString:@"copy"] ? MGPackedCopy : found->kind);
+            CHECK(found->kind == right, @"%@: %@ %d", name, wanted, found->kind);
+            if (e[@"target"] && [kind isEqualToString:@"link"]) EQUAL(found->target, e[@"target"]);
+            if (e[@"time"] && !found->inside) CHECK(llabs((int64_t)found->time - [e[@"time"] longLongValue]) <= 14 * 3600, @"%@: %@ %ld", name, wanted, found->time);
+            if (fails[wanted]) CHECK([sums[wanted] hasPrefix:@"!"], @"%@: %@ %@", name, wanted, sums[wanted]);
+            else if (!fails && e[@"crc"] && found->kind == MGPackedFile && !c[@"same_names"]) {
+                CHECK(([sums[wanted] hasSuffix:[NSString stringWithFormat:@" %@", e[@"crc"]]]), @"%@: %@ %@", name, wanted, sums[wanted]);
+                if ([e[@"size"] isKindOfClass:NSNumber.class]) CHECK(found->size == [e[@"size"] longLongValue], @"%@: %@", name, wanted);
+            }
+        }
+        if (!password) CHECK(!asked, @"%@", name);
+        NSArray<NSString *> *bad = [a test:^BOOL(int64_t done, int64_t whole) { return YES; }];
+        CHECK(bad && (bad.count > 0) == (fails != nil), @"%@: %@", name, bad);
+    }
+    MGLanguage.current = before;
+    NSMutableDictionary<NSString *, NSString *> *good = [NSMutableDictionary dictionary];
+    for (NSDictionary *e in all[@"content"]) if ([e[@"kind"] isEqualToString:@"file"]) good[e[@"path"]] = [NSString stringWithFormat:@"%@ %@", e[@"size"], e[@"crc"]];
+    MGArchive.asks = ^NSString *(NSString *n, BOOL wrong) { return wrong ? nil : passwords[NSThread.currentThread.threadDictionary[@"case"]]; };
+    [MGArchive forgetPasswords];
+    MakeFolder(@"zc");
+    enum { Turns = 24 };
+    NSArray<NSString *> *names = all[@"damage"];
+    NSLock *lock = [NSLock new];
+    __block double slowest = 0;
+    __block NSUInteger silent = 0;
+    dispatch_apply(names.count * Turns, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^(size_t i) { @autoreleasepool {
+        NSString *name = names[i / Turns], *path = P([NSString stringWithFormat:@"zc/%zu/%@", i, name]);
+        int turn = i % Turns;
+        NSMutableData *bytes = [NSMutableData dataWithContentsOfFile:[folder stringByAppendingPathComponent:name]];
+        NSUInteger at = bytes.length * (NSUInteger)(2 * (turn / 2) + 1) / Turns;
+        if (turn % 2) bytes.length = at; else ((uint8_t *)bytes.mutableBytes)[at] ^= 1 << (turn / 2 % 8);
+        [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [bytes writeToFile:path atomically:NO];
+        NSThread.currentThread.threadDictionary[@"case"] = name;
+        CFAbsoluteTime since = CFAbsoluteTimeGetCurrent();
+        MGArchive *a = [MGArchive open:path cancelled:nil error:nil];
+        NSDictionary<NSString *, NSString *> *sums = a ? Sums(a) : nil;
+        double took = CFAbsoluteTimeGetCurrent() - since;
+        [lock lock];
+        slowest = MAX(slowest, took);
+        // A wrong byte in a name or a date is not seen by every format, but it does not touch the content.
+        for (NSString *p in sums) if (good[p] && ![sums[p] hasPrefix:@"!"] && ![sums[p] isEqualToString:good[p]]) { silent++; CHECK(NO, @"%@ %d: %@ is wrong without a word: %@", name, turn, p, sums[p]); }
+        [lock unlock];
+    } });
+    CHECK(!silent && slowest < 20, @"%lu %.1f s", (unsigned long)silent, slowest);
+    MGArchive.asks = nil;
+    [MGArchive forgetPasswords];
+}
+
 static void FindReader(void) {
     const char *program = getenv("MG_READER");
     MGReader.program = program ? @(program) : [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:@"build/read-archive"];
     [MGSpaces kind:@"archive:" made:^id<MGSpace>(NSString *key) { return [MGArchiveSpace new:key]; }];
 }
-static void TestArchives(void) { TestArchive(); TestHarmful(); TestLocked(); TestArchiveSpace(); TestOldNames(); }
+static void TestArchives(void) { TestArchive(); TestHarmful(); TestLocked(); TestArchiveSpace(); TestOldNames(); TestCases(); }
