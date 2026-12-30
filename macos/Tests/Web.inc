@@ -370,6 +370,101 @@ static void TestAtOnceGit(NSString *us, NSString *them, MGServerSpace *space) {
     k.atOnce = NO;
 }
 
+/// The program ended in the middle, a server that allows little, large files, and many of them.
+static void TestWebOdds(NSString *us, NSString *them, MGServerSpace *space) {
+    Folder(us); Folder(them);
+    MGWeb *w = Fresh(us, [space outside:them]);
+    NSString *(^near)(NSString *) = ^(NSString *f) { return In(us, f); }, *(^far)(NSString *) = ^(NSString *f) { return In(them, f); };
+    for (NSString *f in @[@"a.html", @"b.html", @"c.html", @"d.html"]) Dated(near(f), @"one", 1700000000);
+    CHECK(!Problems(SendAll(w, nil)).length);
+    for (NSString *f in @[@"a.html", @"b.html", @"c.html"]) Dated(near(f), @"two", 1700001000);
+    // a: replaced, and nobody noted it. b: the old one stepped aside. c: only a part. d: another date, the same content.
+    NSArray *parts = @[@".mg-000000000000000a.part", @".mg-000000000000000b.part", @".mg-000000000000000c.part", @".mg-000000000000000d.part"];
+    [@[@"a.html", @"b.html", @"c.html", @"d.html"] enumerateObjectsUsingBlock:^(NSString *f, NSUInteger i, BOOL *stop) {
+        MGWebEntry *e = [MGWebEntry new];
+        MGWebSide *s = [MGWebTree fileAt:near(f)];
+        e->size = e->thereSize = s->size; e->time = s->time; e->thereTime = s->time / 1000000000; e->mode = 0644; e->sum = MGWebSum(near(f)); e->name = parts[i];
+        [w.record began:f entry:e];
+    }];
+    Dated(far(@"a.html"), @"two", 1700001000);
+    rename(far(@"b.html").fileSystemRepresentation, far(@".mg-000000000000000b.old").fileSystemRepresentation);
+    Put(far(parts[1]), @"two"); Put(far(parts[2]), @"t");
+    Dated(far(@"d.html"), @"one", 1700005000);
+    MGWebLook *look = LookAt(w);
+    CHECK([States(look) isEqualToString:@"b.html:send c.html:send"] && !w.record.begun.count, "%@", States(look));
+    CHECK([Text(far(@"b.html")) isEqualToString:@"one"] && [NSFileManager.defaultManager contentsOfDirectoryAtPath:them error:nil].count == 4);
+
+    // A folder where nobody may make a file: only straight into the one that is there, and only when the user agrees.
+    chmod(them.fileSystemRepresentation, 0555);
+    NSArray<MGWebTask *> *tasks = SendAll(w, @[@"b.html"]);
+    CHECK(tasks[0]->trouble == MGWebUnsafe && [Text(far(@"b.html")) isEqualToString:@"one"], "%@", Problems(tasks));
+    w.direct = YES;
+    tasks = SendAll(w, @[@"b.html"]);
+    CHECK(tasks[0]->done && [Text(far(@"b.html")) isEqualToString:@"two"], "%@", Problems(tasks));
+    MGWebKept *kept = [MGWebKept of:w];
+    CHECK([Text([kept fileOf:kept.history[0].changes[0].before]) isEqualToString:@"one"]);
+    chmod(them.fileSystemRepresentation, 0755);
+    w.direct = NO;
+
+    // Too large to be kept: a question first.
+    NSString *big = near(@"big.bin");
+    Noise(big, 21 << 20);
+    CHECK(!Problems(SendAll(w, @[@"big.bin"])).length && Same(big, far(@"big.bin")));
+    Noise(big, 22 << 20);
+    tasks = SendAll(w, @[@"big.bin"]);
+    CHECK(tasks[0]->trouble == MGWebNoCopy && !Same(big, far(@"big.bin")));
+    tasks[0]->withoutCopy = YES;
+    [MGWebSend send:tasks of:w job:[MGJob new] kind:MGWebByHand];
+    CHECK(tasks[0]->done && Same(big, far(@"big.bin")) && kept.history[0].changes[0].lost, "%@", Problems(tasks));
+    Gone(big); Gone(far(@"big.bin"));
+
+    // Links on both sides, and what must not be replaced.
+    Folder(far(@"outside")); Put(far(@"outside/x.html"), @"x"); symlink("outside", far(@"linked").fileSystemRepresentation); symlink("d.html", far(@"alias.html").fileSystemRepresentation);
+    Put(near(@"alias.html"), @"mine"); Folder(In(root, @"elsewhere")); Put(In(root, @"elsewhere/y.html"), @"y"); symlink(In(root, @"elsewhere").fileSystemRepresentation, near(@"away").fileSystemRepresentation);
+    Put(far(@"Logo.png"), @"1"); Put(near(@"logo.png"), @"2");
+    look = LookAt(w);
+    NSString *now = States(look);
+    CHECK([now containsString:@"alias.html:link"] && [now containsString:@"linked:link"] && ![now containsString:@"linked/"] && ![now containsString:@"away"] && look.here.links == 1 && look.there.links == 2, "%@ %lu %lu", now, look.here.links, look.there.links);
+    tasks = Tasks(look, @[@"alias.html"]);
+    [MGWebSend send:tasks of:w job:[MGJob new] kind:MGWebByHand];
+    CHECK(!tasks[0]->done && [Text(far(@"d.html")) isEqualToString:@"one"]);
+    // Without a folder on the server nothing is sent, and nothing counts as deleted.
+    NSError *e;
+    rename(them.fileSystemRepresentation, [them stringByAppendingString:@"-off"].fileSystemRepresentation);
+    CHECK(![MGWebTree there:w seen:nil cancelled:nil error:&e] && e);
+    tasks = Tasks([MGWebLook at:w here:[MGWebTree here:w cancelled:nil error:nil] there:nil], @[@"c.html", @"alias.html"]);
+    [MGWebSend send:tasks of:w job:[MGJob new] kind:MGWebByHand];
+    CHECK(tasks.count == 2 && !tasks[0]->done && !tasks[1]->done && ![NSFileManager.defaultManager fileExistsAtPath:them], "%@", Problems(tasks));
+    rename([them stringByAppendingString:@"-off"].fileSystemRepresentation, them.fileSystemRepresentation);
+
+    // Earlier versions do not grow for ever.
+    int64_t size = kept.size;
+    [kept clear];
+    CHECK(!kept.history.count && kept.size <= size && [kept fileOf:[w.record at:@"b.html"]->sum], "%lld %lld", size, kept.size);
+
+    // 20 000 files.
+    NSString *many = [us stringByAppendingString:@"-many"], *there = [them stringByAppendingString:@"-many"];
+    for (int d = 0; d < 200; d++) { NSString *f = [NSString stringWithFormat:@"d%d", d]; Folder(In(many, f)); for (int i = 0; i < 100; i++) Put(In(many, [NSString stringWithFormat:@"%@/f%d.html", f, i]), @"page"); }
+    Folder(there);
+    w = Fresh(many, [space outside:there]);
+    double t = Now();
+    tasks = SendAll(w, nil);
+    double sent = Now() - t;
+    CHECK(tasks.count == 20000 && !Problems(tasks).length, "%.300s", Problems(tasks).UTF8String);
+    t = Now();
+    look = LookAt(w);
+    double looked = Now() - t;
+    CHECK(look.same == 20000 && !look.files.count);
+    t = Now();
+    MGWebTree *here = [MGWebTree here:w cancelled:nil error:nil];
+    look = [MGWebLook at:w here:here there:look.there];
+    double alone = Now() - t;
+    t = Now();
+    MGWebRecord *again = [[MGWebRecord alloc] initWithFile:In(w.place, @"record")];
+    CHECK(again.count == 20000);
+    printf("20 000 files: sent in %.1f s, compared in %.2f s, only this Mac in %.3f s, the record read in %.3f s\n", sent, looked, alone, Now() - t);
+}
+
 static void TestWebs(int port) {
     MGServer.ask = ^(MGServer *s, MGQuestion *q) { Yes(q); };
     MGWeb.folder = In(root, @"sites");
@@ -383,8 +478,12 @@ static void TestWebs(int port) {
         if (text) Dated(In(them, path), text, time(NULL) - 1000 + moment++); else Gone(In(them, path));
     }, ^(NSString *path) { return Text(In(them, path)); });
 
+    if (atoi(getenv("MG_WEB") ?: "1") != 2) {
     TestAtOnce(@"SFTP", In(root, @"once-here"), In(root, @"once-there"), space);
     TestAtOnceGit(In(root, @"git-here"), In(root, @"git-there"), space);
+    }
+
+    TestWebOdds(In(root, @"odd-here"), In(root, @"odd-there"), space);
 
     // FTP servers with other clocks, with and without exact dates.
     for (NSString *clock in @[@"18000", @"-10800!", @"old18000"]) {

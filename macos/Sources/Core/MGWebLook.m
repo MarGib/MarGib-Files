@@ -149,7 +149,8 @@ static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
     MGServer *server = web.server;
     NSArray<NSString *> *level = @[@""];
     BOOL dots = NO;
-    for (int depth = 0; level.count && depth < Deepest; depth++) {
+    NSError *problem;   // outlives the pool below
+    for (int depth = 0; level.count && depth < Deepest && !problem; depth++) {
         NSMutableArray<NSString *> *next = [NSMutableArray array];
         for (NSUInteger at = 0; at < level.count; at += AtOnce) @autoreleasepool {
             NSArray<NSString *> *some = [level subarrayWithRange:NSMakeRange(at, MIN((NSUInteger)AtOnce, level.count - at))];
@@ -161,7 +162,7 @@ static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
                 NSError *e = [lists[i] isKindOfClass:NSError.class] ? lists[i] : nil;
                 if (e) {
                     // Without a connection, or without the first folder, nothing at all is known.
-                    if (!some[i].length || MGIsLost(e) || [MGServer needsUser:e]) { if (error) *error = e; return nil; }
+                    if (!some[i].length || MGIsLost(e) || [MGServer needsUser:e]) { problem = e; break; }
                     tree->_closed[[MGWebRecord keyOf:some[i]]] = e;
                     continue;
                 }
@@ -178,10 +179,12 @@ static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
                     if (twin) tree->_files[key]->link = YES;
                 }
             }
+            if (problem) break;
             if (seen) seen(tree->_files.count);
         }
         level = next;
     }
+    if (problem) { if (error) *error = problem; return nil; }
     tree->_hides = !dots && !server.knowsSeconds;
     return tree;
 }
