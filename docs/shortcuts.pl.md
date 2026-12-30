@@ -72,7 +72,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Działanie | macOS | Windows | Ubuntu |
 |---|---|---|---|
 | Szukaj plików | `⇧⌘F`, `⌥F7` | `Ctrl+Shift+F`, `Alt+F7` | `Ctrl+Shift+F`, `Alt+F7` |
-| Import zdjęć | `⇧⌘I` | `Ctrl+Shift+I` | `Ctrl+Shift+I` |
+| Zdjęcia z telefonu | `⇧⌘I` | `Ctrl+Shift+I` | `Ctrl+Shift+I` |
 | Zmień wiele nazw | `⇧⌘M`, `⌃M` | `Ctrl+Shift+M`, `Ctrl+M` | `Ctrl+Shift+M`, `Ctrl+M` |
 | Porównaj panele | `⌘K` | `Ctrl+K` | `Ctrl+K` |
 | Synchronizuj foldery; dla strony Porównaj i wyślij | `⇧⌘K` | `Ctrl+Shift+K` | `Ctrl+Shift+K` |
