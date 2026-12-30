@@ -548,7 +548,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 `F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all thirteen languages. On **macOS** it has pictures too. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
-- **Author and License**, and links to the blog, this page and LinkedIn
+- **Author and License**, and links to the page of the app, the blog and LinkedIn. On **Ubuntu** the window also lists the libraries used, with their licenses
 - **Check for Updates…**
 - **Moving from Total Commander…**: [favourite folders, servers and keys](#30-moving-from-total-commander)
 - **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself

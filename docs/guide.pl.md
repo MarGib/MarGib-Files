@@ -548,7 +548,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 `F1` (na **macOS** także `⌘?`) otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, z wyszukiwarką i listą tematów, we wszystkich trzynastu językach. Na **macOS** są tam też zdjęcia. W menu **Pomoc** są też:
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
-- **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
+- **Autor i licencja** oraz odnośniki do strony programu, bloga i LinkedIn. Na **Ubuntu** okno podaje też użyte biblioteki z ich licencjami
 - **Sprawdź aktualizacje…**
 - **Przesiadka z Total Commandera…**: [ulubione foldery, serwery i klawisze](#30-przesiadka-z-total-commandera)
 - **Dziennik problemów**: błędy i nagłe zamknięcia aplikacji. **Zapisz jako…** tworzy jeden plik, a **Ukryj nazwy** usuwa nazwy plików i folderów. Nie ma w nim haseł ani zawartości plików i sam nigdy nie opuszcza komputera
