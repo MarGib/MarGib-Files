@@ -213,15 +213,8 @@ internal static class BackupDialog
             if (now.Targets.Count == 0) { Say(T("Choose at least one cloud.")); return; }
             if (password?.Length == 0) { Say(T("Enter a password.")); first1.Focus(); return; }
             if (password != null && password != second.Text) { Say(T("The passwords differ.")); second.Focus(); return; }
-            // Readable and encrypted files, or two passwords, never lie in one folder
             bool isOther = !isNew && (password != null || encrypts.IsChecked == true != old.IsEncrypted);
             if (isOther) now = now.Anew();
-            if (isNew || isOther)
-            {
-                string top = Path.GetDirectoryName(now.Folder)!, own = Backup.FolderName(now.Name), folder = own;
-                for (int n = 2; used.Contains(Path.Combine(top, folder), StringComparer.OrdinalIgnoreCase); n++) folder = $"{own} ({n})";
-                now = now.With(folder: Path.Combine(top, folder));
-            }
             if (encrypts.IsChecked != true) now = now.With(salt: "");
             save.IsEnabled = false;
             try
@@ -229,6 +222,7 @@ internal static class BackupDialog
                 var (why, key) = await Task.Run(() => (Wrong(now), password == null ? null : Tried(password)));
                 if (why.Length > 0) { Say(why); return; }
                 if (key != null) now = now.With(salt: key.SaltText);
+                if (isNew || isOther) now = await Task.Run(() => now.InOwnFolder(used, isOther));
                 result = new BackupWish { Plan = now, Key = key, Password = password ?? "", Remembers = remembers.IsChecked == true, IsOther = isOther };
                 win.Close();
             }

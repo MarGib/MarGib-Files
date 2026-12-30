@@ -276,6 +276,48 @@ internal static partial class Program
         catch (InvalidOperationException) { }
     }
 
+    /// <summary>Every new password begins from nothing in a folder of its own, however often it changes.</summary>
+    public static void EveryPasswordHasAFolderOfItsOwn()
+    {
+        foreach (bool copiesBetween in new[] { true, false })
+        {
+            using var c = new Clouds(2);
+            c.Write(c.Here("a.txt"), "content");
+            c.Write(c.Here(@"in\b.txt"), "more");
+            var folders = new List<string>();
+            string old = "";
+            foreach (string password in new[] { "", "one", "two", "three", "four", "one" })
+            {
+                if (folders.Count > 0)
+                {
+                    // As in the window: the list of copies knows only the one that is replaced
+                    c.Dispose();
+                    c.Backup = c.Backup.Anew().With(copiesSecrets: false, salt: password.Length > 0 ? Encryption.Key.Of(password).SaltText : "").InOwnFolder(new[] { c.Backup.Folder }, isOther: true);
+                }
+                c.Password = password.Length > 0 ? password : null;
+                Same(false, folders.Contains(c.Backup.Folder), c.Backup.Folder);
+                folders.Add(c.Backup.Folder);
+                if (!copiesBetween && password is "two" or "three") continue;
+                Same(4, c.Copy().Count(t => t.IsDone), "everything is copied again");
+                Same("", c.States());
+                for (int cloud = 0; cloud < 2; cloud++)
+                {
+                    var pieces = BackupPast.AsOf(c.Backup, c.Backup.Targets[cloud], c.Books[cloud], null, default);
+                    Same(2, pieces.Count);
+                    string back = Path.Combine(c.Top, "back " + Guid.NewGuid().ToString("N"));
+                    Same(0, BackupPast.Restore(pieces, back, c.Password, null, default).Count);
+                    Same("content more", File.ReadAllText(Path.Combine(back, @"Documents\a.txt")) + " " + File.ReadAllText(Path.Combine(back, @"Documents\in\b.txt")));
+                    if (password.Length > 0) Same(2, BackupPast.Restore(pieces, back + "x", old + "!", null, default).Count);
+                }
+                old = password;
+            }
+            // A new copy of the same name does not come into a folder with encrypted files, but finds readable ones again
+            var fresh = Backup.Of("Work", @"Copies\PC\Work", "Earlier versions", new[] { c.Here("") }).With(targets: c.Backup.Targets);
+            Same(@"Copies\PC\Work", fresh.InOwnFolder(new string[0], isOther: false).Folder);
+            Same(false, Directory.Exists(fresh.With(salt: Encryption.Key.Of("x").SaltText).InOwnFolder(new string[0], isOther: false) is var locked ? locked.BaseOf(locked.Targets[0]) : ""));
+        }
+    }
+
     public static void ABackupBringsBackTheFilesOfAnEarlierDay()
     {
         using var c = new Clouds();

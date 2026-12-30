@@ -93,6 +93,30 @@ public sealed class Backup : IEquatable<Backup>
         return other;
     }
 
+    /// <summary>
+    /// With a folder in the clouds that no other copy has. Readable and encrypted files, or those with two passwords, never lie
+    /// in one: the program would take old files, which the new password does not open, for copied ones.
+    /// </summary>
+    /// <param name="used">Folders of other copies, also of the one that this one follows.</param>
+    /// <param name="isOther">It follows another copy, whose files stay where they are.</param>
+    public Backup InOwnFolder(IReadOnlyCollection<string> used, bool isOther)
+    {
+        string top = Path.GetDirectoryName(Folder)!, own = FolderName(Name), folder = own;
+        bool IsTaken(string path) => used.Contains(path, StringComparer.OrdinalIgnoreCase) || Targets.Select(t => Path.Combine(t.Path, path)).Any(there => Directory.Exists(there) && (isOther || IsEncrypted || HasEncrypted(there)));
+        // Later than all that were there, because a cloud that is away now cannot tell what it has
+        int n = 1;
+        if (isOther) n = Math.Max(1, used.Append(Folder).Select(f => Path.GetFileName(f)).Where(f => f.StartsWith(own + " (", StringComparison.OrdinalIgnoreCase) && f.EndsWith(")", StringComparison.Ordinal)).Select(f => int.TryParse(f.Substring(own.Length + 2).TrimEnd(')'), out int known) ? known : 1).DefaultIfEmpty(1).Max());
+        if (n > 1) folder = $"{own} ({++n})";
+        while (IsTaken(Path.Combine(top, folder))) folder = $"{own} ({++n})";
+        return With(folder: Path.Combine(top, folder));
+
+        static bool HasEncrypted(string there)
+        {
+            try { return Directory.EnumerateFiles(there, "*" + Encryption.Extension, SearchOption.AllDirectories).Any(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; } // in doubt another one
+        }
+    }
+
     /// <summary>With one more folder; null when it is there already. Two folders of one name are told apart by the one above.</summary>
     public Backup? Add(string path)
     {
