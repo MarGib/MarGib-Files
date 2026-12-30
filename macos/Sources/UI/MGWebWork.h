@@ -6,6 +6,8 @@
 @interface MGMain (Web)
 /// Follows the sites, also those that no panel shows.
 - (void)watchWebs;
+/// Only for what needs the user. macOS asks once whether it may.
+- (void)notify:(NSString *)ident title:(NSString *)title text:(NSString *)text;
 /// The site of the active panel, or else of the other one.
 @property (readonly) MGWebKeeper *website;
 /// The two folders of the panels, when one is on this Mac and the other one on a server; a saved site, or only a pair. nil otherwise.

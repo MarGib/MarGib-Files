@@ -16,6 +16,7 @@
 @property (copy) dispatch_block_t run;
 /// Adds what else can be done with it to a menu.
 @property (copy) void (^commands)(NSMenu *menu);
+@property NSString *ident;                // to find it again
 @end
 
 @interface MGSidebar : NSView <NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate>
@@ -34,6 +35,10 @@
 /// The part "My Projects", and the commands for all of them.
 @property (nonatomic, copy) NSArray<MGProjectRow *> *projects;
 @property (copy) void (^projectCommands)(NSMenu *menu);
+/// The part "Backups"; it is not there without any.
+@property (nonatomic, copy) NSArray<MGProjectRow *> *backups;
+/// Where the row with this `ident` is seen now; nil when it is not.
+- (NSView *)viewOf:(NSString *)ident;
 /// Asks for a folder of a cloud that was not found.
 @property (copy) dispatch_block_t addCloud;
 /// After a cloud was hidden: where it can be brought back.

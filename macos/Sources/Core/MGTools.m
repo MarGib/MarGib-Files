@@ -3,6 +3,7 @@
 #import "MGFileOps.h"
 #import "MGLocalization.h"
 #import "MGProcess.h"
+#import "MGTransfer.h"
 #import <CommonCrypto/CommonCrypto.h>
 #import <CommonCrypto/CommonRandom.h>
 #import <ImageIO/ImageIO.h>
@@ -47,6 +48,38 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
     for (size_t i = 0; i < n; i++) snprintf(text + 2 * i, 3, "%02x", bytes[i]);
     return @(text);
 }
+
+/// Keys from the password: the first 32 bytes for AES, the other 32 for the check (only in the present format).
+static void MakeKeys(NSString *password, const uint8_t *salt, unsigned rounds, uint8_t *keys, size_t length) {
+    // The same letters may be written in two ways, and the two systems prefer different ones.
+    NSData *secret = [password.precomposedStringWithCanonicalMapping dataUsingEncoding:NSUTF8StringEncoding];
+    CCKeyDerivationPBKDF(kCCPBKDF2, secret.bytes, secret.length, salt, SaltSize, kCCPRFHmacAlgSHA256, rounds, keys, length);
+}
+
+@implementation MGSecret { NSMutableDictionary<NSData *, NSData *> *_keys; }
+- (instancetype)initWithPassword:(NSString *)password salt:(NSData *)salt {
+    self = [super init];
+    _password = [password copy];
+    _keys = [NSMutableDictionary dictionary];
+    NSMutableData *new = [NSMutableData dataWithLength:SaltSize];
+    if (salt.length != SaltSize && CCRandomGenerateBytes(new.mutableBytes, SaltSize)) return nil;
+    _salt = salt.length == SaltSize ? [salt copy] : new;
+    return self;
+}
+- (void)keys:(uint8_t *)keys length:(size_t)length salt:(const uint8_t *)salt rounds:(unsigned)rounds {
+    NSData *key = [NSData dataWithBytes:salt length:SaltSize], *known;
+    @synchronized (self) {
+        known = _keys[key];
+        if (known.length != length) {
+            NSMutableData *made = [NSMutableData dataWithLength:length];
+            MakeKeys(_password, salt, rounds, made.mutableBytes, length);
+            if (_keys.count > 20) [_keys removeAllObjects];
+            _keys[key] = known = made;
+        }
+    }
+    memcpy(keys, known.bytes, length);
+}
+@end
 
 @implementation MGTools
 
@@ -118,13 +151,6 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
 
 #pragma mark Encryption
 
-/// Keys from the password: the first 32 bytes for AES, the other 32 for the check (only in the present format).
-static void MakeKeys(NSString *password, const uint8_t *salt, unsigned rounds, uint8_t *keys, size_t length) {
-    // The same letters may be written in two ways, and the two systems prefer different ones.
-    NSData *secret = [password.precomposedStringWithCanonicalMapping dataUsingEncoding:NSUTF8StringEncoding];
-    CCKeyDerivationPBKDF(kCCPBKDF2, secret.bytes, secret.length, salt, SaltSize, kCCPRFHmacAlgSHA256, rounds, keys, length);
-}
-
 /// Writes a file under a temporary name and gives it the right one when `write` succeeded, so nothing half done is left.
 static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int out)) {
     NSString *temp = [target.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString]];
@@ -137,15 +163,27 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
     return YES;
 }
 
++ (int64_t)encryptedSize:(int64_t)size { return HeaderSize + (size / kCCBlockSizeAES128 + 1) * kCCBlockSizeAES128 + CheckSize; }
+
 + (BOOL)encrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
+    return [self encrypt:source to:target secret:[[MGSecret alloc] initWithPassword:password salt:nil] sum:NULL job:nil error:error];
+}
++ (BOOL)decrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
+    return [self decrypt:source to:target secret:[[MGSecret alloc] initWithPassword:password salt:nil] error:error];
+}
+
++ (BOOL)encrypt:(NSString *)source to:(NSString *)target secret:(MGSecret *)secret sum:(NSString **)sum job:(MGJob *)job error:(NSError **)error {
     if ([MGFileOps exists:target]) FAIL(MGPosixError(EEXIST, target), NO);
     int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
     if (in < 0) FAIL(MGPosixError(errno, source), NO);
+    __block CC_SHA256_CTX all;
+    CC_SHA256_Init(&all);
     BOOL done = WriteWhole(target, error, ^NSError *(int out) {
         uint8_t header[HeaderSize], keys[2 * kCCKeySizeAES256];
         memcpy(header, Mark, MarkSize);
-        if (CCRandomGenerateBytes(header + MarkSize, HeaderSize - MarkSize)) return MGPosixError(EIO, target);
-        MakeKeys(password, header + MarkSize, KeyRounds, keys, sizeof keys);
+        if (!secret || CCRandomGenerateBytes(header + MarkSize + SaltSize, kCCBlockSizeAES128)) return MGPosixError(EIO, target);
+        memcpy(header + MarkSize, secret.salt.bytes, SaltSize);
+        [secret keys:keys length:sizeof keys salt:header + MarkSize rounds:KeyRounds];
         __block CCHmacContext check;
         CCHmacInit(&check, kCCHmacAlgSHA256, keys + kCCKeySizeAES256, kCCKeySizeAES256);
         CCCryptorRef cryptor = NULL;
@@ -154,6 +192,7 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
 
         int (^write)(const uint8_t *, size_t) = ^int(const uint8_t *bytes, size_t n) {
             CCHmacUpdate(&check, bytes, n);
+            CC_SHA256_Update(&all, bytes, (CC_LONG)n);
             return WriteAll(out, bytes, n);
         };
         uint8_t *buffer = malloc(ChunkSize + kCCBlockSizeAES128), print[CheckSize];
@@ -161,20 +200,25 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
         int code = write(header, sizeof header);
         if (!code) code = ReadChunks(in, INT64_MAX, ^int(const uint8_t *bytes, size_t n) {
             size_t produced = 0;
+            if (job && ![job proceed]) return ECANCELED;
             return CCCryptorUpdate(cryptor, bytes, n, buffer, ChunkSize + kCCBlockSizeAES128, &produced) ? EIO : write(buffer, produced);
         });
         if (!code) code = CCCryptorFinal(cryptor, buffer, ChunkSize, &last) ? EIO : write(buffer, last);
         CCHmacFinal(&check, print);
         if (!code) code = WriteAll(out, print, sizeof print);
+        CC_SHA256_Update(&all, print, sizeof print);
         free(buffer);
         CCCryptorRelease(cryptor);
         return code ? MGPosixError(code, target) : nil;
     });
     close(in);
+    uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256_Final(digest, &all);
+    if (sum) *sum = Hex(digest, sizeof digest);
     return done;
 }
 
-+ (BOOL)decrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
++ (BOOL)decrypt:(NSString *)source to:(NSString *)target secret:(MGSecret *)secret error:(NSError **)error {
     if ([MGFileOps exists:target]) FAIL(MGPosixError(EEXIST, target), NO);
     int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
     if (in < 0) FAIL(MGPosixError(errno, source), NO);
@@ -187,7 +231,7 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
     int64_t start = checked ? HeaderSize : HeaderSize - MarkSize, length = st.st_size - start - (checked ? CheckSize : 0);
     if (!read || length < kCCBlockSizeAES128 || length % kCCBlockSizeAES128) { close(in); FAIL(damaged(), NO); }
     const uint8_t *salt = checked ? header + MarkSize : header;
-    MakeKeys(password, salt, checked ? KeyRounds : OldKeyRounds, keys, checked ? sizeof keys : kCCKeySizeAES256);
+    [secret keys:keys length:checked ? sizeof keys : kCCKeySizeAES256 salt:salt rounds:checked ? KeyRounds : OldKeyRounds];
 
     if (checked) {   // nothing is decrypted before the whole file has proved right
         __block CCHmacContext check;

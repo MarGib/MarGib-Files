@@ -235,6 +235,16 @@ Kvůli úspoře místa jsou některé soubory jen na serveru. Vedle názvu mají
 - Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
 
 == Pořádek v souborech
+# backup checkmark.shield Zálohy do cloudů
+Záloha kopíruje složky tohoto počítače do složek jednoho nebo více cloudů: ručně, denně nebo po změnách. Soubory pak odešlou programy cloudů. Aplikace se nikdy nepřihlašuje k vašim účtům.
+^backup: | Založí zálohu vybraných složek. Před prvním kopírováním uvidíte vše v náhledu a bez vašeho souhlasu se nic nezkopíruje.
+| [Backups] | Skupina v postranním panelu. `↑` s číslem znamená soubory na cestě, `!` něco, co čeká na vás. Kliknutí ukáže stav v každém cloudu.
+- Záloha sama nic nemaže. Soubor, který jste smazali tady, zůstane v cloudech, a soubor, který tam někdo změnil, se nikdy nepřepíše bez dotazu.
+- Nahrazené soubory jdou do složky [Earlier versions] vedle zálohy. Zmizí odtud, jen když v náhledu uvolníte místo.
+- [Restore…] vrátí poslední zálohu nebo dřívější verzi do nové složky. Zálohy jsou obyčejné soubory, takže si je z cloudu vezmete i bez této aplikace.
+- S heslem se soubory zašifrují dřív, než se dostanou do cloudu. Každý otevřete i příkazem [Decrypt (.mgenc)…]. Zapomenuté heslo nikdo neobnoví.
+- Záloha čeká, když cloud není k dispozici, baterie je slabá, připojení je účtováno podle dat nebo by na počítači zbylo méně než 5 GB. Zastaví se a zeptá i tehdy, když se naráz změní mnoho souborů, protože tak se chovají vyděračské programy.
+
 # search magnifyingglass Hledání
 !search
 ^search: | Prohledá aktivní složku a vše v ní.
@@ -425,7 +435,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 # about person.crop.circle Autor a licence
 @about
 ^openBlog: | Novinky a články autora.
-^openGitHub: | Zdrojový kód, nové verze a místo pro hlášení chyb.
+^openPage: | Stránka aplikace s novými verzemi, novinkami a příručkami.
 ^openLinkedIn: | Profesní profil autora.
 ^about: | Verze aplikace.
 **Licence:** GNU General Public License, verze 3. Aplikaci smíte používat k jakémukoli účelu, prohlížet si její kód, měnit ho a předávat dál. Když ji předáte dál, i změněnou, platí stejná licence a patří k ní zdrojový kód. Záruka se neposkytuje.

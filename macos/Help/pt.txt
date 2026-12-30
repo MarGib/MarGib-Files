@@ -235,6 +235,16 @@ Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma peque
 - Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
 
 == Ordem nos arquivos
+# backup checkmark.shield Backups nas nuvens
+Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: manualmente, todos os dias ou após alterações. Depois os programas das nuvens enviam os arquivos. O app nunca entra nas suas contas.
+^backup: | Cria um backup das pastas selecionadas. Antes da primeira cópia você vê tudo na prévia, e nada é copiado sem o seu acordo.
+| [Backups] | O grupo na barra lateral. `↑` com um número indica arquivos a caminho, e `!` algo que espera por você. Um clique mostra o estado em cada nuvem.
+- O backup não exclui nada sozinho. Um arquivo excluído aqui fica nas nuvens, e um que alguém alterou lá nunca é sobrescrito sem perguntar.
+- Arquivos substituídos vão para a pasta [Earlier versions] ao lado da cópia. Só saem de lá quando você libera o espaço na prévia.
+- [Restore…] traz a última cópia ou uma versão anterior para uma nova pasta. As cópias são arquivos comuns, então dá para pegá-las na nuvem mesmo sem este app.
+- Com uma senha, os arquivos são criptografados antes de chegar à nuvem. Cada um também abre com [Decrypt (.mgenc)…]. Ninguém recupera uma senha esquecida.
+- A cópia espera quando uma nuvem não está lá, a bateria está fraca, a conexão é limitada ou restariam menos de 5 GB livres neste computador. Ela também para e pergunta quando muitos arquivos mudam de uma vez, porque é assim que agem os programas de resgate.
+
 # search magnifyingglass Buscar
 !search
 ^search: | Busca na pasta ativa e em tudo dentro dela.
@@ -425,7 +435,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 # about person.crop.circle Autor e licença
 @about
 ^openBlog: | Notícias e artigos do autor.
-^openGitHub: | O código-fonte, novas versões e um lugar para relatar erros.
+^openPage: | A página do app, com novas versões, novidades e manuais.
 ^openLinkedIn: | O perfil profissional do autor.
 ^about: | A versão do aplicativo.
 **Licença:** GNU General Public License, versão 3. Você pode usar o aplicativo para qualquer fim, ver o código, alterá-lo e passá-lo adiante. Se o passar adiante, mesmo alterado, vale a mesma licença e o código-fonte vai junto. Não há garantia.

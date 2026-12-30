@@ -59,8 +59,8 @@ NSString *MGSymbolOf(NSString *action) {
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"cloneRepository:": @"square.and.arrow.down.on.square", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
-        @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
-        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openPage:": @"globe", @"openBlog:": @"globe",
+        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"backup:": @"checkmark.shield", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
         @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
         @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitIgnore:": @"eye.slash", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
@@ -318,6 +318,8 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
     Add(m, L(@"Clone Repository…"), @"cloneRepository:", @"", 0);
     Line(m);
+    Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
+    Line(m);
     Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
     Add(m, L(@"History of Sending"), @"siteHistory:", @"", 0);
     Add(m, L(@"Open Website"), @"openWebsite:", @"", 0);
@@ -344,7 +346,7 @@ void MGAddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Author and License"), @"aboutAuthor:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
-    Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
+    Add(m, @"MarGib Files: files.margib.smallhost.pl", @"openPage:", @"", 0);
     Add(m, @"LinkedIn: Mariusz Gibki", @"openLinkedIn:", @"", 0);
     Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
     Line(m);
@@ -394,6 +396,7 @@ void MGAddTags(NSMenu *menu) {
         Line(m);
         Add(m, L(@"Pack…"), @"pack:", @"", 0);
         MGItem *one = panel.targets.count == 1 && !panel.targets[0]->isFolder ? panel.targets[0] : nil;
+        if (panel.place.isLocalFolder && panel.targets.count && panel.targets[0]->isFolder) Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
         if (one && [MGArchive isArchiveName:one->name]) Add(m, L(@"Unpack"), @"unpack:", @"", 0);
         else if (one && [MGArchive isArchiveInside:one->name]) Add(m, L(@"Open as Archive"), @"browseArchive:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
@@ -480,7 +483,7 @@ void MGAddTags(NSMenu *menu) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
+        always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openPage: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
         needsTarget = set(@"rename: renameOne: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
@@ -493,7 +496,7 @@ void MGAddTags(NSMenu *menu) {
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
         localOnly = set(@"newFile: newFolder: rename: renameOne: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
-                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: copyTo: moveTo: quickLook: toggleFlat:");
+                        "backup: syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: copyTo: moveTo: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
     [self nameByState:item];

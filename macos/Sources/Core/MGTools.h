@@ -1,6 +1,16 @@
 // The file tools: checksums, encryption, split and join, search, duplicates, export, metadata.
 // All of them block and are meant to run off the main thread.
 #import "MGItem.h"
+@class MGJob;
+
+/// A password with the keys that were made from it. Making them takes a quarter of a second for each salt, so files with the same salt share them.
+/// Safe on many threads.
+@interface MGSecret : NSObject
+/// `salt` is that of the files to come; nil for a new one.
+- (instancetype)initWithPassword:(NSString *)password salt:(NSData *)salt;
+@property (readonly) NSString *password;
+@property (readonly) NSData *salt;
+@end
 
 @interface MGTools : NSObject
 /// Lower-case hex digests, computed in one pass. `md5` may be NULL.
@@ -15,6 +25,11 @@
 /// 32 for AES, 32 for the HMAC. Files without the mark are older: 100 000 rounds, 32 bytes, no HMAC. They can only be read.
 + (BOOL)encrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error;
 + (BOOL)decrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error;
+/// The same for many files. `sum` gets the SHA-256 of what was written, `job` is told of every piece and may stop it.
++ (BOOL)encrypt:(NSString *)source to:(NSString *)target secret:(MGSecret *)secret sum:(NSString **)sum job:(MGJob *)job error:(NSError **)error;
++ (BOOL)decrypt:(NSString *)source to:(NSString *)target secret:(MGSecret *)secret error:(NSError **)error;
+/// How large a file is when it is encrypted.
++ (int64_t)encryptedSize:(int64_t)size;
 
 /// Writes name.001, name.002... Returns the number of parts, or 0.
 + (NSUInteger)split:(NSString *)path into:(NSString *)folder partSize:(int64_t)partSize error:(NSError **)error;

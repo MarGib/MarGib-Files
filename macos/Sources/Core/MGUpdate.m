@@ -138,8 +138,8 @@ static NSArray *List(NSData *answer) {
         r->_version = Short(number);
         NSString *folder = place->_server ? [NSString stringWithFormat:@"%@/%@/", place->_server, number] : nil;
         NSURL *(^address)(NSDictionary *, NSString *) = ^(NSDictionary *file, NSString *name) { return folder ? [NSURL URLWithString:[folder stringByAppendingString:name]] : Address(file[@"browser_download_url"], place); };
-        // A copy has only the files. What is new stands on the server of the author.
-        r->_page = place->_isOwn ? [NSURL URLWithString:[NSString stringWithFormat:@"%s/%@/", MG_UPDATE_SERVER, number]] : folder ? [NSURL URLWithString:folder] : Address(one[@"html_url"], place);
+        // The files may come from anywhere. What is new stands on the server of the author.
+        r->_page = [NSURL URLWithString:[NSString stringWithFormat:@"%s/%@/", MG_UPDATE_SERVER, number]];
         NSArray *files = one[@"assets"];
         for (NSDictionary *f in [files isKindOfClass:NSArray.class] ? files : @[]) {
             if (![f isKindOfClass:NSDictionary.class]) continue;

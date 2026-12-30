@@ -1119,7 +1119,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 
 - (void)disconnect:(id)sender { MGServerSpace *server = self.active.place.server; if (server) [self leaveServer:server.key]; }
-- (void)openGitHub:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files"]]; }
+- (void)openPage:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://files.margib.smallhost.pl"]]; }
 - (void)openBlog:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://margib.blogspot.com"]]; }
 - (void)openLinkedIn:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://www.linkedin.com/in/mariuszgibki"]]; }
 
@@ -1128,7 +1128,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     middle.alignment = NSTextAlignmentCenter;
     NSDictionary *look = @{ NSForegroundColorAttributeName: MGTheme.quiet, NSFontAttributeName: [NSFont systemFontOfSize:11], NSParagraphStyleAttributeName: middle };
     NSMutableAttributedString *credits = [[NSMutableAttributedString alloc] initWithString:[L(@"Author") stringByAppendingString:@": Mariusz Gibki (MarGib)\n"] attributes:look];
-    for (NSString *page in @[@"margib.blogspot.com", @"github.com/MarGib/MarGib-Files", @"linkedin.com/in/mariuszgibki"]) {
+    for (NSString *page in @[@"margib.blogspot.com", @"files.margib.smallhost.pl", @"linkedin.com/in/mariuszgibki"]) {
         NSMutableDictionary *link = [look mutableCopy];
         link[NSLinkAttributeName] = [NSURL URLWithString:[@"https://" stringByAppendingString:page]];
         [credits appendAttributedString:[[NSAttributedString alloc] initWithString:page attributes:link]];

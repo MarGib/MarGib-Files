@@ -1795,12 +1795,15 @@ static void TestLookList(void) {
 #include "Git.inc"
 
 #include "Updates.inc"
+#include "Backup.inc"
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         FindReader();
+        if (argc > 2 && !strcmp(argv[1], "backup-child")) return BackupChild(argv[2]);
+        if (argc > 1 && !strcmp(argv[1], "backup")) { TestBackups(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "comfort")) { TestComfort(); TestClouds(); TestOrders(); goto end; }
@@ -1832,7 +1835,7 @@ int main(int argc, const char *argv[]) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit(); TestBackups();
     end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);

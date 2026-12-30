@@ -4095,6 +4095,7 @@ static void LookActive(void) {
 
 #include "GitWindows.inc"
 #include "WebWindows.inc"
+#include "Backups.inc"
 
 #pragma mark Languages
 
@@ -4679,6 +4680,7 @@ static void TestLanguage(NSString *code) {
     TestPackedWords(code);
     TestGitWords(code);
     TestHandyWords(code);
+    TestBackupWords(code);
     TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];
@@ -4839,6 +4841,7 @@ static void RunTests(NSString *domain) {
     if (!part || part == 7) TestPacked();
     if (!part || part == 8) TestHandy();
     if (!part || part == 9) TestWebWindows();
+    if (!part || part == 10) TestBackupWindows();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

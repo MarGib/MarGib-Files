@@ -40,7 +40,7 @@ static void TestUpdatePlaces(void) {
     EQUAL(r.version, @"3.6");
     EQUAL(r.file.absoluteString, @"https://example.org/3.6.0/MarGibFiles-macOS.dmg");
     EQUAL(r.signature.absoluteString, @"https://example.org/3.6.0/MarGibFiles-macOS.dmg.sig");
-    EQUAL(r.page.absoluteString, @"https://example.org/3.6.0/");
+    EQUAL(r.page.absoluteString, @"https://files.margib.smallhost.pl/3.6.0/");
     for (NSString *bad in @[@"v3.6", @"3.6.0.1", @"v3.6.0\n", @"v3.6.0/..", @"../9.9.9", @"v99999.0.0", @"vv3.6.0", @"", @"v３.6.0"]) CHECK(![MGRelease newestIn:list(@[bad]) after:@"3.5.1" at:own], @"%@", bad);
     CHECK([MGRelease isList:list(@[])] && ![MGRelease isList:[@"<html>" dataUsingEncoding:NSUTF8StringEncoding]] && ![MGRelease isList:[@"{}" dataUsingEncoding:NSUTF8StringEncoding]] && ![MGRelease isList:nil]);
     // The higher one wins, and with equal ones the first place, while the other one is kept.

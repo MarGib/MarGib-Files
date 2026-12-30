@@ -35,7 +35,7 @@ static void ReadMenu(NSMenu *menu, NSMutableDictionary<NSString *, MGCommandName
 
 /// Commands that can be started from the page: they only open something.
 static BOOL Opens(NSString *action) {
-    return [@[@"openBlog:", @"openGitHub:", @"openLinkedIn:", @"openLicense:", @"about:", @"settings:", @"fullAccess:", @"shortcuts:"] containsObject:action];
+    return [@[@"openBlog:", @"openPage:", @"openLinkedIn:", @"openLicense:", @"about:", @"settings:", @"fullAccess:", @"shortcuts:"] containsObject:action];
 }
 
 #pragma mark Drawing

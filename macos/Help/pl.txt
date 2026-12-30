@@ -235,6 +235,16 @@ Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą 
 - Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
 
 == Porządek w plikach
+# backup checkmark.shield Kopie do chmur
+Kopia przenosi pliki z folderów tego komputera do folderów jednej lub kilku chmur: ręcznie, codziennie albo po zmianach. Dalej wysyłają je programy tych chmur. Program nigdy nie loguje się na Twoje konta.
+^backup: | Zakłada kopię zaznaczonych folderów. Przed pierwszą kopią widzisz wszystko w podglądzie i bez Twojej zgody nic się nie skopiuje.
+| [Backups] | Grupa na pasku bocznym. `↑` z liczbą oznacza pliki w drodze, a `!` coś, co czeka na Ciebie. Kliknięcie pokazuje stan w każdej chmurze.
+- Kopia sama niczego nie usuwa. Plik usunięty tutaj zostaje w chmurach, a plik zmieniony tam przez kogoś nigdy nie zostanie zastąpiony bez pytania.
+- Zastąpione pliki trafiają do folderu [Earlier versions] obok kopii. Znikają stamtąd tylko wtedy, gdy zwolnisz miejsce w podglądzie.
+- [Restore…] odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez tego programu.
+- Z hasłem pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Decrypt (.mgenc)…]. Zapomnianego hasła nikt nie odzyska.
+- Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB. Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
+
 # search magnifyingglass Wyszukiwanie
 !search
 ^search: | Przeszukuje aktywny folder i wszystko, co jest w środku.
@@ -425,7 +435,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 # about person.crop.circle Autor i licencja
 @about
 ^openBlog: | Nowości i artykuły autora.
-^openGitHub: | Kod źródłowy, nowe wersje i miejsce na zgłaszanie błędów.
+^openPage: | Strona programu z nowymi wersjami, nowościami i podręcznikami.
 ^openLinkedIn: | Profil zawodowy autora.
 ^about: | Wersja aplikacji.
 **Licencja:** GNU General Public License, wersja 3. Możesz używać aplikacji w dowolnym celu, zaglądać do jej kodu, zmieniać go i przekazywać dalej. Przy przekazywaniu, także po zmianach, obowiązuje ta sama licencja i trzeba udostępnić kod źródłowy. Nie ma gwarancji.

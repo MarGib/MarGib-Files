@@ -64,20 +64,20 @@ static NSArray<NSString *> *Wishes(void);
     NSString *now = k.pause ? [MGWebPill reasonOf:k] : k.held.count ? [NSString stringWithFormat:L(@"Files that wait for your decision: %@"), MGFormatCount(k.held.count)] : nil, *before = [told objectForKey:k];
     if (now == before || [now isEqualToString:before]) return;
     if (now) [told setObject:now forKey:k]; else [told removeObjectForKey:k];
-    if (now && k.atOnce && !NSApp.active && k.pause != MGWebPauseLeft) [self notify:k.web text:now];
+    if (now && k.atOnce && !NSApp.active && k.pause != MGWebPauseLeft) [self notify:k.web.ident title:k.web.name text:now];
 }
 
 /// Only for what needs the user, and only while the program is not in front. macOS asks once whether it may.
-- (void)notify:(MGWeb *)web text:(NSString *)text {
+- (void)notify:(NSString *)ident title:(NSString *)title text:(NSString *)text {
     if (NSClassFromString(@"MGUITests") || !NSBundle.mainBundle.bundleIdentifier) return;
     [[NSBundle bundleWithPath:@"/System/Library/Frameworks/UserNotifications.framework"] load];   // it is not needed before
     id center = ((id (*)(id, SEL))objc_msgSend)(NSClassFromString(@"UNUserNotificationCenter"), NSSelectorFromString(@"currentNotificationCenter"));
-    NSMutableDictionary *content = [@{ @"title": web.name ?: @"", @"body": text } mutableCopy];
+    NSMutableDictionary *content = [@{ @"title": title ?: @"", @"body": text } mutableCopy];
     void (^allowed)(BOOL, NSError *) = ^(BOOL yes, NSError *e) {
         if (!yes) return;
         id c = [NSClassFromString(@"UNMutableNotificationContent") new];
         [c setValuesForKeysWithDictionary:content];
-        id request = ((id (*)(id, SEL, id, id, id))objc_msgSend)(NSClassFromString(@"UNNotificationRequest"), NSSelectorFromString(@"requestWithIdentifier:content:trigger:"), web.ident, c, nil);
+        id request = ((id (*)(id, SEL, id, id, id))objc_msgSend)(NSClassFromString(@"UNNotificationRequest"), NSSelectorFromString(@"requestWithIdentifier:content:trigger:"), ident, c, nil);
         ((void (*)(id, SEL, id, id))objc_msgSend)(center, NSSelectorFromString(@"addNotificationRequest:withCompletionHandler:"), request, nil);
     };
     ((void (*)(id, SEL, NSUInteger, id))objc_msgSend)(center, NSSelectorFromString(@"requestAuthorizationWithOptions:completionHandler:"), 1 << 2, allowed);

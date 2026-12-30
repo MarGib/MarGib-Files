@@ -22,6 +22,8 @@
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGWebPill.h"
+#import "MGBackupWindow.h"
+#import "MGBackupWork.h"
 #import "MGWebWork.h"
 #import "MGUpdate.h"
 #import "MGUpdateBar.h"
@@ -201,6 +203,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 
     [self watchGit];
     [self watchWebs];
+    [self watchBackups];
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
@@ -295,7 +298,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGBackupKeeper end]; [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
@@ -373,7 +376,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     return [self copiesEnd];
 }
 - (NSApplicationTerminateReply)copiesEnd {
-    if (!_queue.busy) return NSTerminateNow;
+    if (_queue.running <= MGBackupKeeper.queued) return NSTerminateNow;   // a backup goes on by itself the next time
     NSArray<MGImport *> *imports = MGPhoneWork.shared.running;
     if (imports.count == _queue.running) {   // these go on by themselves the next time
         MGAsk(_window, [NSString stringWithFormat:L(@"Copying from %@ is under way. It continues when you open the program again."), imports.firstObject.journal.phoneName], @"", @[L(@"Quit"), L(@"Keep copying")], NO, ^(NSInteger i) {
@@ -609,6 +612,7 @@ static void Fill(NSView *box, NSView *view) {
     [MGHelp refresh];
     [MGGitWindow refresh];
     [MGWebWindow refresh];
+    [MGBackupWindow refresh];
     [MGPhoneWindow rebuild];
 }
 

@@ -1,4 +1,5 @@
 #import "MGWebWindow.h"
+#import "MGFrameHeader.h"
 #import "MGGitPanes.h"
 #import "MGGitPill.h"
 #import "MGLocalization.h"
@@ -8,50 +9,9 @@
 #import "MGWebRun.h"
 #import "MGWebWork.h"
 
-enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFrom = 1100, Pages = 6 };
+enum { Side = 12, LeastWidth = 900, LeastHeight = 560, WideFrom = 1100, Pages = 6 };
 static const NSTimeInterval Fresh = 60;         // seconds for which a comparison is good enough
 static const int64_t MostText = 2 << 20;     // of a file that is only looked at
-
-#pragma mark Header
-
-/// The site on the left, the buttons on the right. The path gives way first, then the words of the buttons.
-@interface MGWebHeader : NSView
-@property NSImageView *sign;
-@property NSTextField *name;
-@property MGWebPill *pill;
-@property NSArray<MGGitButton *> *buttons;
-@end
-@implementation MGWebHeader
-- (void)layout {
-    [super layout];
-    enum { Gap = 8, LeastName = 60 };
-    CGFloat width = self.bounds.size.width, middle = self.bounds.size.height / 2, left = self.window.styleMask & NSWindowStyleMaskFullScreen ? 16 : 90, right = width - Side, all = 0;
-    NSMutableArray<MGGitButton *> *seen = [NSMutableArray array];
-    for (MGGitButton *b in self.buttons) if (!b.hidden) { [seen addObject:b]; b.imagePosition = NSImageLeading; b.title = b.accessibilityLabel; all += b.fittingSize.width + Gap; }
-    CGFloat name = self.name.intrinsicContentSize.width + 6, pill = [self.pill fit:1000];
-    for (int round = 0; round < 2; round++) for (MGGitButton *b in seen) {
-        if (left + 28 + MIN(name, 160) + MIN(pill, 300) + all + 3 * Gap <= width || !b.title.length || b.stressed != round) continue;
-        all -= b.fittingSize.width;
-        b.title = @"";
-        b.imagePosition = NSImageOnly;
-        all += MAX(34, b.fittingSize.width);
-    }
-    for (MGGitButton *b in seen.reverseObjectEnumerator) {
-        NSSize size = b.fittingSize;
-        size.width = MAX(size.width, 34);
-        b.frame = NSMakeRect(right - size.width, floor(middle - size.height / 2), size.width, size.height);
-        right -= size.width + Gap;
-    }
-    self.sign.frame = NSMakeRect(left, floor(middle - 11), 22, 22);
-    left += 28;
-    CGFloat room = right - 2 * Gap - left, high = self.name.intrinsicContentSize.height;
-    name = MIN(name, MAX(LeastName, room - pill - Gap));
-    self.name.frame = NSMakeRect(left, floor(middle - high / 2), name, high);
-    left += name + Gap;
-    self.pill.frame = NSMakeRect(left, floor(middle - 12), [self.pill fit:MAX(0, right - Gap - left)], 24);
-}
-- (BOOL)mouseDownCanMoveWindow { return YES; }
-@end
 
 #pragma mark Rows
 
@@ -98,7 +58,8 @@ static NSString *KeyOf(MGWebFile *f) { return [NSString stringWithFormat:@"%d %@
 
 @implementation MGWebWindow {
     __weak MGMain *_app;
-    MGWebHeader *_header;
+    MGFrameHeader *_header;
+    MGWebPill *_pill;
     NSView *_body, *_left, *_center, *_right;
     MGGitSplit *_split;
     NSTextField *_same, *_asked;
@@ -254,16 +215,16 @@ static NSMutableArray<MGWebWindow *> *windows;
     [_popover close];
     _popover = nil;
 
-    _header = [MGWebHeader new];
+    _header = [MGFrameHeader new];
     _header.sign = [NSImageView imageViewWithImage:[MGSymbol(@"globe", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:17 weight:NSFontWeightSemibold]]];
     _header.sign.contentTintColor = theme.accent;
     _header.name = MGLabel(web.name, theme.text);
     _header.name.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
     _header.name.toolTip = [NSString stringWithFormat:@"%@\n%@", web.here, [web.server addressOf:[web insideOf:@""]]];
-    _header.pill = [MGWebPill new];
-    _header.pill.lead = web.server.site.host.length ? web.server.site.host : web.server.title;
-    _header.pill.pressed = ^{ [me pillPressed]; };
-    _header.pill.switched = ^(BOOL on) { MGWebWindow *w = me; if (w) [w->_app turnAtOnce:on of:w.keeper in:w.window]; };
+    _header.pill = _pill = [MGWebPill new];
+    _pill.lead = web.server.site.host.length ? web.server.site.host : web.server.title;
+    _pill.pressed = ^{ [me pillPressed]; };
+    _pill.switched = ^(BOOL on) { MGWebWindow *w = me; if (w) [w->_app turnAtOnce:on of:w.keeper in:w.window]; };
     _header.buttons = @[MGGitPush(L(@"Check Server"), @"arrow.triangle.2.circlepath", ^{ [me compareSides]; }),
         MGGitPush(@"", @"arrow.down.to.line", ^{ me.page = MGWebPageNewer; }),
         MGGitPush(@"", @"arrow.up.to.line", ^{ me.page = MGWebPageSend; }),
@@ -351,7 +312,7 @@ static NSMutableArray<MGWebWindow *> *windows;
     for (NSView *v in @[_header, _body, foot]) { v.translatesAutoresizingMaskIntoConstraints = NO; [all addSubview:v]; }
     [NSLayoutConstraint activateConstraints:@[
         [_header.topAnchor constraintEqualToAnchor:all.topAnchor], [_header.leadingAnchor constraintEqualToAnchor:all.leadingAnchor], [_header.trailingAnchor constraintEqualToAnchor:all.trailingAnchor],
-        [_header.heightAnchor constraintEqualToConstant:HeaderHeight],
+        [_header.heightAnchor constraintEqualToConstant:MGFrameHeaderHeight],
         [_body.topAnchor constraintEqualToAnchor:_header.bottomAnchor], [_body.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_body.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side],
         [foot.topAnchor constraintEqualToAnchor:_body.bottomAnchor constant:7], [foot.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side + 6], [foot.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side - 6],
         [foot.bottomAnchor constraintEqualToAnchor:all.bottomAnchor constant:-8]]];
@@ -444,7 +405,7 @@ static NSMutableArray<MGWebWindow *> *windows;
 }
 
 - (void)showHeader {
-    [_header.pill show:_keeper];
+    [_pill show:_keeper];
     NSUInteger up = [self countOf:MGWebPageSend], down = [self countOf:MGWebPageNewer];
     _header.buttons[0].enabled = !_keeper.isComparing;
     void (^name)(NSUInteger, NSString *, NSUInteger, MGWebPage) = ^(NSUInteger at, NSString *words, NSUInteger count, MGWebPage page) {

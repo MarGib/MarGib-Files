@@ -235,6 +235,16 @@ Um Platz zu sparen, liegen manche Dateien nur auf dem Server. Neben ihrem Namen 
 - Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
 
 == Ordnung in den Dateien
+# backup checkmark.shield Backups in Clouds
+Ein Backup kopiert Ordner dieses Computers in die Ordner einer oder mehrerer Clouds, von Hand, täglich oder nach Änderungen. Danach senden die Programme der Clouds die Dateien. Das Programm meldet sich nie in deinen Konten an.
+^backup: | Legt ein Backup der ausgewählten Ordner an. Vor der ersten Kopie siehst du alles in der Vorschau, und ohne deine Zustimmung wird nichts kopiert.
+| [Backups] | Die Gruppe in der Seitenleiste. `↑` mit einer Zahl heißt, dass Dateien noch unterwegs sind, `!`, dass etwas auf dich wartet. Ein Klick zeigt den Stand in jeder Cloud.
+- Das Backup löscht nichts von selbst. Eine Datei, die du hier gelöscht hast, bleibt in den Clouds, und eine, die dort jemand geändert hat, wird nie ohne Frage überschrieben.
+- Ersetzte Dateien kommen in den Ordner [Earlier versions] neben der Kopie. Sie verschwinden dort nur, wenn du in der Vorschau Platz freigibst.
+- [Restore…] holt die letzte Kopie oder eine frühere Version in einen neuen Ordner. Die Kopien sind gewöhnliche Dateien, du kommst also auch ohne dieses Programm an sie heran.
+- Mit einem Passwort werden die Dateien verschlüsselt, bevor sie in die Cloud kommen. Jede lässt sich auch mit [Decrypt (.mgenc)…] öffnen. Ein vergessenes Passwort kann niemand wiederherstellen.
+- Die Kopie wartet, wenn eine Cloud nicht da ist, der Akku schwach ist, die Verbindung nach Daten abgerechnet wird oder auf diesem Computer weniger als 5 GB frei blieben. Sie hält auch an und fragt, wenn sich viele Dateien auf einmal ändern, denn so verhalten sich Erpressungsprogramme.
+
 # search magnifyingglass Suchen
 !search
 ^search: | Durchsucht den aktiven Ordner und alles darin.
@@ -425,7 +435,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 # about person.crop.circle Autor und Lizenz
 @about
 ^openBlog: | Neuigkeiten und Artikel des Autors.
-^openGitHub: | Der Quellcode, neue Versionen und ein Ort, um Fehler zu melden.
+^openPage: | Die Seite der App mit neuen Versionen, Neuigkeiten und Handbüchern.
 ^openLinkedIn: | Das berufliche Profil des Autors.
 ^about: | Die Version der App.
 **Lizenz:** GNU General Public License, Version 3. Du darfst die App für jeden Zweck nutzen, ihren Code ansehen, ändern und weitergeben. Gibst du sie weiter, auch verändert, gilt dieselbe Lizenz und der Quellcode gehört dazu. Es gibt keine Garantie.

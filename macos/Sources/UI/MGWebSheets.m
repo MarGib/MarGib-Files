@@ -1,52 +1,10 @@
 // The windows about a website: its settings, and the rights of files on a server.
 #import "MGWebWork.h"
+#import "MGChips.h"
 #import "MGGitViews.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 #import "MGWebRun.h"
-
-/// Patterns next to each other, as many in a line as there is room for. Each of them goes away with a click.
-@interface MGWebChips : NSView
-@property (nonatomic, copy) NSArray<NSString *> *patterns;
-@property (copy) void (^removed)(NSString *pattern);
-@end
-@implementation MGWebChips
-- (BOOL)isFlipped { return YES; }
-- (void)setPatterns:(NSArray<NSString *> *)patterns {
-    _patterns = [patterns copy];
-    __weak MGWebChips *me = self;
-    NSMutableArray *views = [NSMutableArray array];
-    for (NSString *p in patterns) {
-        MGButton *b = [MGButton title:p run:^{ if (me.removed) me.removed(p); }];
-        b.image = [MGSymbol(@"xmark", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:8 weight:NSFontWeightSemibold]];
-        b.imagePosition = NSImageTrailing;
-        b.bezelStyle = NSBezelStyleRecessed;
-        b.showsBorderOnlyWhileMouseInside = NO;
-        b.controlSize = NSControlSizeSmall;
-        b.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-        b.toolTip = [NSString stringWithFormat:@"%@: %@", L(@"Remove"), p];
-        b.accessibilityLabel = b.toolTip;
-        [views addObject:b];
-    }
-    self.subviews = views;
-    [self place];
-}
-- (void)place {
-    enum { Gap = 6 };
-    CGFloat x = 0, y = 0, high = 0, width = self.superview ? self.superview.bounds.size.width : self.bounds.size.width;
-    for (NSView *v in self.subviews) {
-        NSSize size = v.fittingSize;
-        size.width = MIN(size.width, width);
-        if (x && x + size.width > width) { x = 0; y += high + Gap; }
-        v.frame = NSMakeRect(x, y, size.width, size.height);
-        x += size.width + Gap;
-        high = size.height;
-    }
-    NSSize all = NSMakeSize(width, y + high);
-    if (!NSEqualSizes(all, self.frame.size)) [super setFrameSize:all];
-}
-- (void)resizeWithOldSuperviewSize:(NSSize)old { [self place]; }
-@end
 
 /// A text in a card, which would touch its edges.
 static NSView *MGPadded(NSView *view) {
@@ -72,7 +30,7 @@ static NSView *MGPadded(NSView *view) {
     name.accessibilityLabel = L(@"Name");
     address.accessibilityLabel = L(@"Address for visitors, for “Open Website”");
 
-    MGWebChips *chips = [[MGWebChips alloc] initWithFrame:NSMakeRect(0, 0, 480, 80)];
+    MGChips *chips = [[MGChips alloc] initWithFrame:NSMakeRect(0, 0, 480, 80)];
     NSScrollView *scroll = [NSScrollView new];
     scroll.documentView = chips;
     scroll.hasVerticalScroller = YES;
@@ -80,10 +38,10 @@ static NSView *MGPadded(NSView *view) {
     scroll.drawsBackground = NO;
     [scroll.heightAnchor constraintEqualToConstant:98].active = YES;
     chips.autoresizingMask = NSViewWidthSizable;
-    chips.patterns = web.skipped;
+    chips.words = web.skipped;
     __block __weak NSWindow *sheet;
-    __weak MGWebChips *some = chips;
-    void (^take)(NSString *) = ^(NSString *p) { NSMutableArray *rest = [some.patterns mutableCopy]; [rest removeObject:p]; some.patterns = rest; };
+    __weak MGChips *some = chips;
+    void (^take)(NSString *) = ^(NSString *p) { NSMutableArray *rest = [some.words mutableCopy]; [rest removeObject:p]; some.words = rest; };
     chips.removed = ^(NSString *p) {
         if (![MGWeb guardsSecrets:p]) { take(p); return; }
         MGAsk(sheet, L(@"Send files with passwords?"), L(@"These files usually hold passwords. On the server everybody who knows the address could download them."), @[L(@"Remove"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) take(p); });
@@ -94,7 +52,7 @@ static NSView *MGPadded(NSView *view) {
     MGBlock add = ^{
         NSString *p = [typed.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         while (p.length > 1 && [p hasSuffix:@"/"]) p = [p substringToIndex:p.length - 1];
-        if (p.length && ![p isEqualToString:@"/"] && ![some.patterns containsObject:p]) some.patterns = [some.patterns arrayByAddingObject:p];
+        if (p.length && ![p isEqualToString:@"/"] && ![some.words containsObject:p]) some.words = [some.words arrayByAddingObject:p];
         typed.stringValue = @"";
     };
     MGButton *plus = [MGButton title:L(@"Add") run:add];
@@ -126,8 +84,8 @@ static NSView *MGPadded(NSView *view) {
         NSString *called = [name.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         web.name = called.length ? called : web.here.lastPathComponent;
         web.address = good;
-        BOOL skips = ![web.skipped isEqualToArray:some.patterns], on = toggle.state;
-        web.skipped = some.patterns;
+        BOOL skips = ![web.skipped isEqualToArray:some.words], on = toggle.state;
+        web.skipped = some.words;
         [web save];
         MGEndSheet(sheet);
         if (skips) [k did:@[]];

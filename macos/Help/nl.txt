@@ -235,6 +235,16 @@ Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een
 - Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
 
 == Orde in je bestanden
+# backup checkmark.shield Back-ups naar clouds
+Een back-up kopieert mappen van deze computer naar de mappen van een of meer clouds, handmatig, elke dag of na wijzigingen. De programma’s van de clouds versturen de bestanden daarna. De app meldt zich nooit aan bij je accounts.
+^backup: | Maakt een back-up van de geselecteerde mappen. Vóór de eerste kopie zie je alles in het voorbeeld, en zonder jouw akkoord wordt niets gekopieerd.
+| [Backups] | De groep in de zijbalk. `↑` met een getal betekent dat er nog bestanden onderweg zijn, `!` dat er iets op je wacht. Een klik toont de stand in elke cloud.
+- De back-up verwijdert niets uit zichzelf. Een bestand dat je hier hebt verwijderd blijft in de clouds, en een dat daar is gewijzigd wordt nooit zonder vragen overschreven.
+- Vervangen bestanden gaan naar de map [Earlier versions] naast de kopie. Ze verdwijnen daar alleen als je in het voorbeeld ruimte vrijmaakt.
+- [Restore…] zet de laatste kopie of een eerdere versie in een nieuwe map. De kopieën zijn gewone bestanden, dus je kunt ze ook zonder deze app uit de cloud halen.
+- Met een wachtwoord worden de bestanden versleuteld voordat ze in de cloud komen. Elk bestand gaat ook open met [Decrypt (.mgenc)…]. Niemand kan een vergeten wachtwoord terughalen.
+- De kopie wacht als een cloud er niet is, de accu bijna leeg is, de verbinding een datalimiet heeft of er minder dan 5 GB vrij zou blijven op deze computer. Ze stopt ook en vraagt het als veel bestanden tegelijk veranderen, want zo gedraagt gijzelsoftware zich.
+
 # search magnifyingglass Zoeken
 !search
 ^search: | Doorzoekt de actieve map en alles daarin.
@@ -425,7 +435,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 # about person.crop.circle Auteur en licentie
 @about
 ^openBlog: | Nieuws en artikelen van de auteur.
-^openGitHub: | De broncode, nieuwe versies en een plek om fouten te melden.
+^openPage: | De pagina van de app, met nieuwe versies, nieuws en handleidingen.
 ^openLinkedIn: | Het professionele profiel van de auteur.
 ^about: | De versie van de app.
 **Licentie:** GNU General Public License, versie 3. Je mag de app voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven. Geef je de app door, ook gewijzigd, dan geldt dezelfde licentie en hoort de broncode erbij. Er is geen garantie.

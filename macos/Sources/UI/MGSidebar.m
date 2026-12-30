@@ -159,22 +159,29 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     _servers = servers.copy;
     [self reload];
 }
-- (void)setProjects:(NSArray<MGProjectRow *> *)projects {
-    NSArray<MGProjectRow *> *before = _projects ?: @[];
-    _projects = projects.copy;
-    BOOL same = before.count == projects.count;
-    for (NSUInteger i = 0; same && i < projects.count; i++) same = MGSame(before[i].path, projects[i].path);
+- (void)setProjects:(NSArray<MGProjectRow *> *)projects { NSArray *before = _projects ?: @[]; _projects = projects.copy; [self change:before to:_projects ?: @[]]; }
+- (void)setBackups:(NSArray<MGProjectRow *> *)backups { NSArray *before = _backups ?: @[]; _backups = backups.copy; [self change:before to:_backups ?: @[]]; }
+- (void)change:(NSArray<MGProjectRow *> *)before to:(NSArray<MGProjectRow *> *)now {
+    BOOL same = before.count == now.count;
+    for (NSUInteger i = 0; same && i < now.count; i++) same = MGSame(before[i].path, now[i].path) && MGSame(before[i].ident, now[i].ident);
     if (!same) { [self reload]; return; }
     // Other numbers only: nothing else is looked at again.
     NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
-    for (NSUInteger row = 0, i = 0; row < _spots.count && i < projects.count; row++) {
-        if (!_spots[row]->project) continue;
-        _spots[row]->project = projects[i];
-        _spots[row]->title = projects[i].name;
-        if (![before[i] looksLike:projects[i]]) [rows addIndex:row];
-        i++;
+    for (NSUInteger row = 0; row < _spots.count; row++) {
+        NSUInteger i = _spots[row]->project ? [before indexOfObjectIdenticalTo:_spots[row]->project] : NSNotFound;
+        if (i == NSNotFound) continue;
+        _spots[row]->project = now[i];
+        _spots[row]->title = now[i].name;
+        if (![before[i] looksLike:now[i]]) [rows addIndex:row];
     }
     if (rows.count) [_table reloadDataForRowIndexes:rows columnIndexes:[NSIndexSet indexSetWithIndex:0]];
+}
+- (NSView *)viewOf:(NSString *)ident {
+    for (NSUInteger row = 0; row < _spots.count; row++) if (ident && [_spots[row]->project.ident isEqualToString:ident]) {
+        [_table scrollRowToVisible:row];
+        return [_table viewAtColumn:0 row:row makeIfNecessary:YES];
+    }
+    return nil;
 }
 - (void)setUnfinished:(NSArray *)unfinished { _unfinished = unfinished.copy; [self reload]; }
 
@@ -224,6 +231,14 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
     section(L(@"Clouds"), spots);
     if (spots.count) all[all.count - spots.count - 1]->clouds = YES;
+
+    spots = [NSMutableArray array];
+    for (MGProjectRow *b in _backups) {
+        MGSpot *s = Spot(b.name, b.symbol, nil);
+        s->project = b;
+        [spots addObject:s];
+    }
+    section(L(@"Backups"), spots);
 
     MGSpot *import = Spot(L(@"Photo Import"), @"square.and.arrow.down.on.square", nil);
     import->imports = YES;

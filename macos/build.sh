@@ -13,10 +13,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.4.0
+VERSION=3.5.0
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DMG_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
@@ -160,7 +160,7 @@ run_core() {
     check_languages
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -lz -o build/core-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -framework IOKit -framework Network -lz -o build/core-tests
     cp ../shared/*.json build/
     start_ftp
     test_reader
@@ -185,7 +185,7 @@ run_phone() {
 run_servers() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -lz -o build/server-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -framework IOKit -framework Network -lz -o build/server-tests
     ./build/server-tests ../shared/ssh-prompts.json
 }
 
@@ -263,7 +263,7 @@ run_parts() {   # the window tests in groups at the same time, each with its own
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4 5 6 7 8 9; do
+    for part in 1 2 3 4 5 6 7 8 9 10; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)
