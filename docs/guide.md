@@ -338,13 +338,13 @@ The sidebar shows the clouds whose programs run on this computer. A click opens 
 | Google Drive | Its folder or its own disk | On **Ubuntu** through the settings of the system or rclone |
 | OneDrive | A folder for every account, private or from work | |
 | Dropbox | A folder for every account | |
-| MEGA | The folder that you synchronize in the MEGA app | You choose its place in MEGA. If it is not in the sidebar, add it by hand |
+| MEGA | The folder that you synchronize in the MEGA app | It can be anywhere, and it is found while MEGA is running |
 | pCloud | The disk **pCloud Drive** | The files are in the cloud and take almost no room on the computer |
 | Nextcloud, ownCloud | A folder for every connection | |
 
-**A cloud is missing?** Right-click the heading **Clouds**, choose the folder and the service. From then on it works like one that was found, also as a place for backups. A right-click on a cloud hides it. Both are in the settings too.
+**A cloud is missing?** Right-click the heading **Clouds**, choose the folder and the service. From then on it works like one that was found, also as a place for backups. A right-click on a cloud hides it. Both are in the settings too. When a program such as MEGA is installed but its folder cannot be seen, its row says so, and a click leads to adding the folder.
 
-**MEGA, step by step:** install the MEGA app, sign in there and choose a folder to synchronize. Then open MarGib Files; if MEGA is not under **Clouds**, add that folder.
+**MEGA, step by step:** install the MEGA app, sign in there and choose a folder to synchronize. It appears under **Clouds** while MEGA is running. If it does not, right-click the heading **Clouds** and add that folder.
 
 **pCloud, step by step:** install pCloud Drive and sign in there. Its disk then appears under **Clouds**. When pCloud is closed, the disk disappears, and backups wait until it is back.
 
@@ -719,7 +719,7 @@ Backups have their own group in the sidebar. `↑` with a number means that file
 - A file that somebody has changed in the cloud is not replaced without asking.
 - Replaced files go to a folder with earlier versions. They leave it only when you free up space in the preview.
 - **Restore…** brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without the app.
-- **With a password** the files are encrypted before they reach the cloud. Each of them also opens with [Decrypt](#18-encryption).
+- **With a password** the files are encrypted before they reach the cloud. Each of them also opens with [Decrypt](#18-encryption). A new password begins a new folder with a full copy; the older one stays and opens with the older password.
 
 The backup waits when the folder of the cloud is missing or empty, when the battery is low or the connection is metered, and when less than 5 GB would stay free. When very many files change at once, it stops and asks, because programs that lock files for a ransom behave like that.
 

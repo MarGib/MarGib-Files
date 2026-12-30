@@ -338,13 +338,13 @@ Pasek boczny pokazuje chmury, których programy działają na tym komputerze. Kl
 | Google Drive | Jej folder albo osobny dysk | Na **Ubuntu** przez ustawienia systemu albo rclone |
 | OneDrive | Folder każdego konta, prywatnego i firmowego | |
 | Dropbox | Folder każdego konta | |
-| MEGA | Folder, który synchronizujesz w programie MEGA | Jego miejsce wybierasz w MEGA. Jeśli nie ma go na pasku, dodaj go ręcznie |
+| MEGA | Folder, który synchronizujesz w programie MEGA | Może leżeć gdziekolwiek, a widać go, gdy MEGA działa |
 | pCloud | Dysk **pCloud Drive** | Pliki są w chmurze i prawie nie zajmują miejsca na komputerze |
 | Nextcloud, ownCloud | Folder każdego połączenia | |
 
-**Brakuje chmury?** Kliknij prawym przyciskiem nagłówek **Chmury**, wskaż folder i wybierz usługę. Od tej pory działa jak znaleziona sama, także jako miejsce na kopie zapasowe. Prawy przycisk na chmurze ją ukrywa. Jedno i drugie jest też w ustawieniach.
+**Brakuje chmury?** Kliknij prawym przyciskiem nagłówek **Chmury**, wskaż folder i wybierz usługę. Od tej pory działa jak znaleziona sama, także jako miejsce na kopie zapasowe. Prawy przycisk na chmurze ją ukrywa. Jedno i drugie jest też w ustawieniach. Gdy program, na przykład MEGA, jest zainstalowany, a jego folderu nie widać, mówi o tym jego wiersz, a kliknięcie prowadzi do dodania folderu.
 
-**MEGA krok po kroku:** zainstaluj program MEGA, zaloguj się w nim i wybierz folder do synchronizacji. Potem otwórz MarGib Files; jeśli MEGA nie ma w grupie **Chmury**, dodaj ten folder.
+**MEGA krok po kroku:** zainstaluj program MEGA, zaloguj się w nim i wybierz folder do synchronizacji. Pojawi się w grupie **Chmury**, gdy MEGA działa. Jeśli go tam nie ma, kliknij prawym przyciskiem nagłówek **Chmury** i dodaj ten folder.
 
 **pCloud krok po kroku:** zainstaluj pCloud Drive i zaloguj się w nim. Jego dysk pojawi się w grupie **Chmury**. Gdy pCloud jest zamknięty, dysk znika, a kopie zapasowe czekają na jego powrót.
 
@@ -719,7 +719,7 @@ Kopie mają swoją grupę na pasku bocznym. `↑` z liczbą oznacza pliki w drod
 - Pliku, który ktoś zmienił w chmurze, aplikacja nie zastępuje bez pytania.
 - Zastąpione pliki trafiają do folderu z wcześniejszymi wersjami. Znikają dopiero wtedy, gdy zwolnisz miejsce w podglądzie.
 - **Przywróć…** odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez aplikacji.
-- **Z hasłem** pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Odszyfruj](#18-szyfrowanie).
+- **Z hasłem** pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Odszyfruj](#18-szyfrowanie). Nowe hasło zaczyna nowy folder z pełną kopią, a starsza kopia zostaje i otwiera się starszym hasłem.
 
 Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba lub połączenie jest płatne za ilość danych i gdy zostałoby mniej niż 5 GB wolnego miejsca. Gdy naraz zmieni się bardzo wiele plików, zatrzymuje się i pyta, bo tak działają programy, które blokują pliki dla okupu.
 

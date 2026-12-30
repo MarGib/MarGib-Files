@@ -25,7 +25,7 @@ Chroni go macOS. Otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 Zdarza się to raz, po aktualizacji z wersji starszej niż 3.2.3. Następne aktualizacje zachowują dostęp. Kliknij **Pozwól**, a gdy pytanie się nie pojawi, otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 
 **Na pasku nie ma mojej chmury MEGA lub pCloud.**
-Najpierw sprawdź, czy jej program działa i jest zalogowany. MEGA synchronizuje folder, który sam wybierasz, więc kliknij prawym przyciskiem nagłówek **Chmury** i dodaj ten folder. pCloud to dysk **pCloud Drive** i widać go tylko wtedy, gdy jego program działa. [Więcej o chmurach](guide.pl.md#11-chmury)
+Najpierw sprawdź, czy jej program działa i jest zalogowany. MEGA synchronizuje folder, który sam wybierasz; jeśli nadal go nie ma, kliknij prawym przyciskiem nagłówek **Chmury** i dodaj ten folder. pCloud to dysk **pCloud Drive** i widać go tylko wtedy, gdy jego program działa. [Więcej o chmurach](guide.pl.md#11-chmury)
 
 **Co oznacza mała chmurka przy pliku?**
 Plik jest tylko w chmurze, na przykład w iCloud lub OneDrive, żeby oszczędzać miejsce na komputerze. Pobierze się, gdy go otworzysz lub skopiujesz.
