@@ -139,7 +139,7 @@ impl Help {
 
     // ── Contents ──
 
-    /// Topics with all the words that were typed.
+    /// Topics with all the words that were typed, the best one is shown.
     fn list_topics(self: &Rc<Self>) {
         while let Some(child) = self.contents.first_child() {
             self.contents.remove(&child);
@@ -147,14 +147,17 @@ impl Help {
         self.rows.borrow_mut().clear();
         let typed = self.search.text().to_lowercase();
         let words: Vec<_> = typed.split_whitespace().collect();
+        let has_all = |text: &str| words.iter().all(|w| text.contains(w));
+        // A topic named like that goes before those that only mention it
+        let mut found: Vec<_> = self.topics.iter().enumerate().filter(|(_, topic)| has_all(&self.plain_text(topic).to_lowercase())).collect();
+        if !words.is_empty() {
+            found.sort_by_cached_key(|(_, topic)| {
+                let title = topic.title.to_lowercase();
+                (title != typed.trim(), !has_all(&title))
+            });
+        }
         let mut group = "";
-        for (n, topic) in self.topics.iter().enumerate() {
-            if !words.is_empty() {
-                let text = self.plain_text(topic).to_lowercase();
-                if !words.iter().all(|w| text.contains(w)) {
-                    continue;
-                }
-            }
+        for (n, topic) in found {
             if topic.group != group {
                 group = topic.group;
                 self.contents.append(&label(group, "heading"));
@@ -171,7 +174,7 @@ impl Help {
         }
         let first = {
             let rows = self.rows.borrow();
-            rows.iter().find(|r| r.0 == self.shown.get()).or(rows.first()).map(|r| r.0)
+            rows.iter().find(|r| words.is_empty() && r.0 == self.shown.get()).or(rows.first()).map(|r| r.0)
         };
         match first {
             Some(n) => self.turn_to(n),
