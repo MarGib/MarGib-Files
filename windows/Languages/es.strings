@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "elegir archivos para el próximo commit";
 "Choose files one by one" = "Elegir archivos uno a uno";
 "Choose files…" = "Elegir archivos…";
+"Choose the version to install:" = "Elige la versión que quieres instalar:";
 "Choose this disk" = "Elegir este disco";
 "Choose to browse in the wizard, and paste the path there: {0}" = "En el asistente, elige examinar y pega allí la ruta: {0}";
 "Choose…" = "Elegir…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Escribe un nombre.";
 "Enter a number of megabytes." = "Introduce un número de megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Escribe una dirección que empiece por https:// o ssh://, o como git@servidor:ruta.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Escribe una dirección que empiece por https://. En una red local también funciona http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Escribe una dirección que empiece por https:// o una carpeta. En una red local también funciona http://.";
 "Enter Full Screen" = "Usar pantalla completa";
 "Enter the server and the share." = "Introduce el servidor y el recurso compartido.";
 "Errors" = "Errores";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Vídeo siguiente (N)";
 "Next:" = "Siguiente:";
 "Next…" = "Siguiente…";
+"no answer" = "sin respuesta";
 "No changes" = "Sin cambios";
 "no changes|Git" = "sin cambios";
 "No date" = "Sin fecha";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "No hay espacio suficiente en {0}: se necesitan {1} y hay {2} libres. No se ha copiado nada.";
 "Not enough space: {0} needed, {1} free." = "Espacio insuficiente: se necesitan {0}, libres {1}.";
 "not installed" = "no instalado";
+"not newer than yours" = "no es más reciente que la tuya";
 "not on the server yet|Git" = "aún no está en el servidor";
 "Not saved on the server" = "No guardado en el servidor";
 "Notes and photos" = "Notas y fotos";

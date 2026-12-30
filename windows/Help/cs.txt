@@ -351,7 +351,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Když se cokoli nepovede, zůstane současná verze. I když se nová nespustí, vrátí se stará.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
 | [Look for new versions by itself] | Přepínač je v nastavení.
-| [Own server] | Kopie vydání, například ve firemní síti: `releases.json` a složka verze, stejně jako na serveru autora. Seznam zkopírujte nakonec. Podpis autora platí i zde. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo.
+| [Own server] | Kopie vydání, na serveru nebo ve sdílené složce vaší sítě: `releases.json` a složka verze, stejně jako na serveru autora. Seznam zkopírujte nakonec. Podpis autora platí i zde. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo. Je-li míst více, uvidíte verzi z každého a vyberete si.
 
 # problems Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a samotných Windows jsou přístupné jen správcům.

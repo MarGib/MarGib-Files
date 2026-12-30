@@ -351,7 +351,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Geht etwas schief, bleibt die jetzige Version. Auch wenn die neue nicht startet, kommt die alte zurück.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
-| [Own server] | Eine Kopie der Versionen, zum Beispiel im Firmennetz: `releases.json` und der Ordner der Version, wie auf dem Server des Autors. Kopiere die Liste zuletzt. Die Signatur des Autors gilt auch hier. Willst du selbst entscheiden, wann aktualisiert wird, wähle nur diesen Ort.
+| [Own server] | Eine Kopie der Versionen, auf einem Server oder in einem freigegebenen Ordner deines Netzwerks: `releases.json` und der Ordner der Version, wie auf dem Server des Autors. Kopiere die Liste zuletzt. Die Signatur des Autors gilt auch hier. Willst du selbst entscheiden, wann aktualisiert wird, wähle nur diesen Ort. Bei mehreren Orten siehst du die Version von jedem und wählst eine aus.
 
 # problems Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und von Windows selbst sind nur für Administratoren offen.

@@ -227,10 +227,10 @@ internal sealed class SettingsWindow : Window
         {
             Keep();
             string asked = address.Text;
-            if (Releases.AddressOf(asked) == null) { Say(T("Enter an address that begins with https://. In a local network http:// works too.")); return; }
+            if (Releases.AddressOf(asked) == null) { Say(T("Enter an address that begins with https://, or a folder. In a local network http:// works too.")); return; }
             Say(T("Checking…"));
-            var (_, hasAnswer, newest) = await Releases.AskAsync(ReleasePlace.Own, asked);
-            if (address.Text == asked) Say(newest != null ? T("Newest version there: {0}", newest.Version) : T(hasAnswer ? "There is no version for this system at this address." : "No list of versions can be read at this address."));
+            var said = await Releases.AskAsync(ReleasePlace.Own, asked);
+            if (address.Text == asked) Say(said.Newest != null ? T("Newest version there: {0}", said.Newest.Version) : T(said.HasAnswer ? "There is no version for this system at this address." : "No list of versions can be read at this address."));
         };
         address.TextChanged += (_, _) => Say("");
         address.LostKeyboardFocus += (_, _) => Keep();

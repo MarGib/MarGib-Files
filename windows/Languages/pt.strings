@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "escolher arquivos para o próximo commit";
 "Choose files one by one" = "Escolher arquivos um a um";
 "Choose files…" = "Escolher arquivos…";
+"Choose the version to install:" = "Escolha a versão a instalar:";
 "Choose this disk" = "Escolher este disco";
 "Choose to browse in the wizard, and paste the path there: {0}" = "No assistente, escolha procurar e cole ali o caminho: {0}";
 "Choose…" = "Escolher…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Digite um nome.";
 "Enter a number of megabytes." = "Digite um número de megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Digite um endereço que comece com https:// ou ssh://, ou como git@servidor:caminho.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Digite um endereço que comece com https://. Em uma rede local, http:// também funciona.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Digite um endereço que comece com https:// ou uma pasta. Em uma rede local, http:// também funciona.";
 "Enter Full Screen" = "Entrar em Tela Cheia";
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
 "Errors" = "Erros";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Próximo vídeo (N)";
 "Next:" = "Próximo:";
 "Next…" = "Avançar…";
+"no answer" = "sem resposta";
 "No changes" = "Sem alterações";
 "no changes|Git" = "sem alterações";
 "No date" = "Sem data";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Espaço insuficiente em {0}: são precisos {1}, há {2} livres. Nada foi copiado.";
 "Not enough space: {0} needed, {1} free." = "Espaço insuficiente: {0} necessários, {1} livres.";
 "not installed" = "não instalado";
+"not newer than yours" = "não é mais recente que a sua";
 "not on the server yet|Git" = "ainda não está no servidor";
 "Not saved on the server" = "Não salvo no servidor";
 "Notes and photos" = "Notas e fotos";

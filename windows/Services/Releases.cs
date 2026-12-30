@@ -8,6 +8,7 @@ using System.Net.Cache;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using MarGibFiles.Models;
 
@@ -23,6 +24,14 @@ public sealed class Release
     /// <summary>Three numbers.</summary>
     public string Version = "";
     public string File = "", Signature = "";
+}
+
+/// <summary>What a place has said. Without an answer the newest version is null too.</summary>
+public sealed class PlaceAnswer
+{
+    public ReleasePlace Place;
+    public bool HasAnswer;
+    public Release? Newest;
 }
 
 /// <summary>What the user has chosen in the settings; null as long as the start value holds, which a later version may change.</summary>
@@ -64,29 +73,41 @@ public static class Releases
     // ── Looking ──
 
     /// <summary>Asks one place, for the newest version that it has, which can also be older than this one.</summary>
-    public static Task<(ReleasePlace Place, bool HasAnswer, Release? Newest)> AskAsync(ReleasePlace place, string ownServer) => Task.Run(() =>
+    public static Task<PlaceAnswer> AskAsync(ReleasePlace place, string ownServer) => Task.Run(() =>
     {
         try
         {
-            string own = place == ReleasePlace.Own ? AddressOf(ownServer) ?? throw new FormatException() : "";
-            string from = place switch { ReleasePlace.Own => own + "/releases.json", ReleasePlace.Server => Server + "/releases.json", _ => GitHubList };
-            string files = place switch { ReleasePlace.Own => own + "/", ReleasePlace.Server => Server + "/", _ => GitHubFiles + "/v" };
-            return (place, true, Newest(Encoding.UTF8.GetString(Get(from, LargestList, ListTime)), place, files));
+            string own = place == ReleasePlace.Own ? AddressOf(ownServer)?.TrimEnd('\\') ?? throw new FormatException() : "", slash = IsFolder(own + "\\") ? "\\" : "/";
+            string from = place switch { ReleasePlace.Own => own + slash + "releases.json", ReleasePlace.Server => Server + "/releases.json", _ => GitHubList };
+            string files = place switch { ReleasePlace.Own => own + slash, ReleasePlace.Server => Server + "/", _ => GitHubFiles + "/v" };
+            return new PlaceAnswer { Place = place, HasAnswer = true, Newest = Newest(Encoding.UTF8.GetString(Get(from, LargestList, ListTime)), place, files) };
         }
-        catch (Exception ex) when (IsNoAnswer(ex)) { return (place, false, null); }
+        catch (Exception ex) when (IsNoAnswer(ex)) { return new PlaceAnswer { Place = place }; }
     });
 
-    /// <summary>The places that have the newest version after the given one, in the order in which they are to be tried.</summary>
-    public static List<Release> After(string installed, IEnumerable<Release?> answers)
-    {
-        var newer = answers.OfType<Release>().Where(r => Compare(r.Version, installed) > 0).ToList();
-        return newer.Where(r => newer.TrueForAll(other => Compare(other.Version, r.Version) <= 0)).OrderBy(r => r.Place).ToList();
-    }
+    /// <summary>What is newer than the given version, the highest first.</summary>
+    public static List<Release> After(string installed, IEnumerable<Release?> answers) =>
+        answers.OfType<Release>().Where(r => Compare(r.Version, installed) > 0).OrderByDescending(r => new Version(r.Version)).ThenBy(r => r.Place).ToList();
 
-    /// <summary>The address of a server of the user without what is not needed; null when it is none that may be asked.</summary>
+    /// <summary>The chosen one, and the other places with the same version, for when the first fails.</summary>
+    public static List<Release> Same(Release chosen, IEnumerable<Release?> answers) =>
+        answers.OfType<Release>().Where(r => r != chosen && r.Version == chosen.Version).OrderBy(r => r.Place).Prepend(chosen).ToList();
+
+    /// <summary>A whole path on a disk, or in a folder that another computer shares.</summary>
+    private static bool IsFolder(string typed) => Regex.IsMatch(typed, @"^([A-Za-z]:|\\\\[^\\/?.*][^\\/]*[\\/][^\\/]+)([\\/]|\z)");
+
+    /// <summary>The address of a server of the user, or a folder, without what is not needed; null when it is none that may be asked.</summary>
     public static string? AddressOf(string typed)
     {
         typed = typed.Trim();
+        if (IsFolder(typed))
+        {
+            const string File = @"\releases.json";
+            string folder = typed.Replace('/', '\\').TrimEnd('\\');
+            if (folder.IndexOfAny(new[] { '?', '*', '"', '<', '>', '|' }) >= 0) return null;
+            if (folder.EndsWith(File, StringComparison.OrdinalIgnoreCase)) folder = folder.Substring(0, folder.Length - File.Length);
+            return folder.Length == 2 ? folder + '\\' : folder;
+        }
         if (typed.IndexOfAny(new[] { '?', '#', '@' }) >= 0 || !Uri.TryCreate(typed, UriKind.Absolute, out var address) || !MayAsk(address)) return null;
         string whole = address.AbsoluteUri.TrimEnd('/');
         const string List = "/releases.json";
@@ -123,7 +144,7 @@ public static class Releases
             string version = Text(one, "tag_name").TrimStart('v');
             if (best != null && Compare(version, best.Version) <= 0) continue;
             var files = Regex.Match(one, "\"assets\"\\s*:\\s*\\[(.*)\\]", RegexOptions.Singleline) is { Success: true } m ? Objects(m.Groups[1].Value) : new List<string>();
-            string file = $"{address}{version}/{FileName}";
+            string file = address + version + (address.EndsWith("\\", StringComparison.Ordinal) ? '\\' : '/') + FileName;
             if (files.Exists(f => Text(f, "name") == FileName) && files.Exists(f => Text(f, "name") == FileName + ".sig")) best = new Release { Place = place, Version = version, File = file, Signature = file + ".sig" };
         }
         return best;
@@ -133,6 +154,39 @@ public static class Releases
     internal static int Compare(string a, string b) => new Version(a).CompareTo(new Version(b));
 
     // ── Taking ──
+
+    /// <summary>One at a time: a shared folder that has gone can hold a read for minutes, and nothing ends it.</summary>
+    private static readonly SemaphoreSlim Reading = new(1);
+
+    /// <summary>A file of a folder, read as a whole, so nobody can change it between the check and the installation.</summary>
+    private static byte[] Read(string path, int most)
+    {
+        if (!Reading.Wait(ListTime)) throw new IOException(path);
+        byte[]? all = null;
+        Exception? problem = null;
+        int steps = 0;
+        var end = new ManualResetEventSlim();
+        new Thread(() =>
+        {
+            try
+            {
+                using var from = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                if (from.Length > most) throw new IOException(path);
+                var bytes = new byte[from.Length];
+                for (int at = 0, size; at < bytes.Length; at += size)
+                {
+                    if ((size = from.Read(bytes, at, Math.Min(1 << 20, bytes.Length - at))) == 0) throw new EndOfStreamException(path);
+                    Interlocked.Increment(ref steps);
+                }
+                all = bytes;
+            }
+            catch (Exception ex) { problem = ex; }
+            finally { Reading.Release(); end.Set(); }
+        }) { IsBackground = true }.Start();
+        for (int seen = -1, now; !end.Wait(ListTime); seen = now)
+            if ((now = Volatile.Read(ref steps)) == seen || now == 0) throw new IOException(path);
+        return all ?? throw new IOException(path, problem);
+    }
 
     /// <summary>Takes the file from the first place that has a good one, and writes it only then.</summary>
     /// <returns>True when it is there. False when no place could give it; null when what they gave is not from the author.</returns>
@@ -164,11 +218,12 @@ public static class Releases
         return info.ProductName == "MarGib Files" && $"{info.FileMajorPart}.{info.FileMinorPart}.{info.FileBuildPart}" is var inside && Compare(inside, version) == 0;
     }
 
-    // ── The network ──
+    // ── The network and folders ──
 
     /// <summary>Tells nothing about the user, not even the version of the program.</summary>
     private static byte[] Get(string address, int most, TimeSpan time)
     {
+        if (IsFolder(address)) return Read(address, most);
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         var clock = Stopwatch.StartNew();
         Uri at = new(address), from = at;

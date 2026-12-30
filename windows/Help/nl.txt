@@ -351,7 +351,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 - Als er iets misgaat, blijft de huidige versie staan. Ook als de nieuwe niet start, komt de oude terug.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.
-| [Own server] | Een kopie van de versies, bijvoorbeeld in het netwerk van een bedrijf: `releases.json` en de map van de versie, zoals op de server van de auteur. Kopieer de lijst als laatste. De handtekening van de auteur telt ook hier. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek.
+| [Own server] | Een kopie van de versies, op een server of in een gedeelde map van je netwerk: `releases.json` en de map van de versie, zoals op de server van de auteur. Kopieer de lijst als laatste. De handtekening van de auteur telt ook hier. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek. Bij meerdere plekken zie je de versie van elke plek en kies je er een.
 
 # problems Vragen en problemen
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van Windows zelf zijn alleen open voor beheerders.

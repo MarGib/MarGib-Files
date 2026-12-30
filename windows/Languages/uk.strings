@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "вибрати файли для наступного коміту";
 "Choose files one by one" = "Вибрати файли по одному";
 "Choose files…" = "Вибрати файли…";
+"Choose the version to install:" = "Виберіть версію для встановлення:";
 "Choose this disk" = "Вибрати цей диск";
 "Choose to browse in the wizard, and paste the path there: {0}" = "У майстрі виберіть огляд і вставте туди шлях: {0}";
 "Choose…" = "Вибрати…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Введіть назву.";
 "Enter a number of megabytes." = "Введіть кількість мегабайтів.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Введіть адресу, що починається з https://. У локальній мережі працює також http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Введіть адресу, що починається з https://, або папку. У локальній мережі працює також http://.";
 "Enter Full Screen" = "На весь екран";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Errors" = "Помилки";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Наступне відео (N)";
 "Next:" = "Наступні:";
 "Next…" = "Далі…";
+"no answer" = "немає відповіді";
 "No changes" = "Без змін";
 "no changes|Git" = "без змін";
 "No date" = "Без дати";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
 "not installed" = "не встановлено";
+"not newer than yours" = "не новіша за вашу";
 "not on the server yet|Git" = "ще не на сервері";
 "Not saved on the server" = "Не збережено на сервері";
 "Notes and photos" = "Нотатки й фото";

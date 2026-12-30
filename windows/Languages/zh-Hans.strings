@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "选择下次提交的文件";
 "Choose files one by one" = "逐个选择文件";
 "Choose files…" = "选择文件…";
+"Choose the version to install:" = "选择要安装的版本：";
 "Choose this disk" = "选择此磁盘";
 "Choose to browse in the wizard, and paste the path there: {0}" = "请在向导中选择浏览，并在那里粘贴路径：{0}";
 "Choose…" = "选择…";
@@ -401,7 +402,7 @@
 "Enter a name." = "请输入名称。";
 "Enter a number of megabytes." = "请输入以 MB 为单位的数字。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
-"Enter an address that begins with https://. In a local network http:// works too." = "请输入以 https:// 开头的地址。在本地网络中也可使用 http://。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "请输入以 https:// 开头的地址或文件夹。在本地网络中也可使用 http://。";
 "Enter Full Screen" = "进入全屏";
 "Enter the server and the share." = "请输入服务器和共享名称。";
 "Errors" = "错误";
@@ -749,6 +750,7 @@
 "Next video (N)" = "下一个视频 (N)";
 "Next:" = "后一个：";
 "Next…" = "下一步…";
+"no answer" = "无响应";
 "No changes" = "没有更改";
 "no changes|Git" = "没有更改";
 "No date" = "无日期";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
 "Not enough space: {0} needed, {1} free." = "空间不足：需要 {0}，可用 {1}。";
 "not installed" = "未安装";
+"not newer than yours" = "不比您的版本新";
 "not on the server yet|Git" = "尚未推送到服务器";
 "Not saved on the server" = "未保存到服务器";
 "Notes and photos" = "笔记和照片";

@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "choose files for the next commit";
 "Choose files one by one" = "Choose files one by one";
 "Choose files…" = "Choose files…";
+"Choose the version to install:" = "Choose the version to install:";
 "Choose this disk" = "Choose this disk";
 "Choose to browse in the wizard, and paste the path there: {0}" = "Choose to browse in the wizard, and paste the path there: {0}";
 "Choose…" = "Choose…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Enter a name.";
 "Enter a number of megabytes." = "Enter a number of megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Enter an address that begins with https:// or ssh://, or like git@server:path.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Enter an address that begins with https://. In a local network http:// works too.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Enter an address that begins with https://, or a folder. In a local network http:// works too.";
 "Enter Full Screen" = "Enter Full Screen";
 "Enter the server and the share." = "Enter the server and the share.";
 "Errors" = "Errors";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Next video (N)";
 "Next:" = "Next:";
 "Next…" = "Next…";
+"no answer" = "no answer";
 "No changes" = "No changes";
 "no changes|Git" = "no changes";
 "No date" = "No date";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
 "not installed" = "not installed";
+"not newer than yours" = "not newer than yours";
 "not on the server yet|Git" = "not on the server yet";
 "Not saved on the server" = "Not saved on the server";
 "Notes and photos" = "Notes and photos";

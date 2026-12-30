@@ -50,7 +50,9 @@ internal static class ReleaseChecks
             ("http://10.1.2.3", "http://10.1.2.3"), ("http://172.16.0.1", "http://172.16.0.1"), ("http://172.31.0.1:81", "http://172.31.0.1:81"), ("http://192.168.1.5", "http://192.168.1.5"), ("http://169.254.1.1", "http://169.254.1.1"), ("http://127.0.0.1", "http://127.0.0.1"),
             ("http://[::1]", "http://[::1]"), ("http://[fd00::1]:80", "http://[fd00::1]"), ("http://[fe80::1]", "http://[fe80::1]"),
             ("http://server.example.com", null), ("http://172.32.0.1", null), ("http://172.15.0.1", null), ("http://192.169.0.1", null), ("http://8.8.8.8", null), ("http://134744072", null), ("http://[2001:db8::1]", null), ("http://local.example.com", null),
-            ("https://name:word@server.example.com", null), ("https://server.example.com/?a=1", null), ("https://server.example.com/#a", null), ("server.example.com", null), ("ftp://nas", null), ("file:///C:/files", null), (@"\\nas\files", null), ("https://", null), ("", null)
+            ("https://name:word@server.example.com", null), ("https://server.example.com/?a=1", null), ("https://server.example.com/#a", null), ("server.example.com", null), ("ftp://nas", null), ("file:///C:/files", null), ("smb://nas/files", null), ("files", null), (@"\files", null), (@"\\nas", null), (@"\\?\C:\files", null), (@"\\.\C:\files", null), (@"C:\fi*les", null),
+            (@" C:\files\ ", @"C:\files"), ("d:/files/releases.json", @"d:\files"), (@"E:\", @"E:\"), (@"\\nas\files", @"\\nas\files"), (@"\\nas.lan\files\margib\", @"\\nas.lan\files\margib"), (@"\\192.168.1.5\files", @"\\192.168.1.5\files"),
+            ("https://", null), ("", null)
         }) Check.Same(address, Releases.AddressOf(typed), typed);
 
         Uri safe = new("https://a.example/"), local = new("http://nas/"), far = new("http://a.example/");
@@ -131,7 +133,7 @@ internal static class ReleaseChecks
         host.Give("/hub", Host.List("3.5.3"));
         Check.Same("GitHub:3.5.3 answer", Find(Author, Hub), "one of two");
         host.Give("/author/releases.json", Host.List("3.5.2"));
-        Check.Same("GitHub:3.5.3 answer", Find(Author, Hub), "the higher one");
+        Check.Same("GitHub:3.5.3 Server:3.5.2 answer", Find(Author, Hub), "the higher one first");
         Check.Same("Server:3.5.2 answer", Find(Author), "only the chosen place");
         host.Give("/author/releases.json", Host.List("3.5.3"));
         host.Give("/copy/releases.json", Host.List("3.5.3"));
@@ -189,6 +191,30 @@ internal static class ReleaseChecks
             Check.Same("foreign", Take("0.0.1", Of(ReleasePlace.Server, "9.9.9")), "an old file under a new number");
             Put(ReleasePlace.Server, inside, Encoding.ASCII.GetBytes("MZ and nothing more"), "good");
             Check.Same("foreign", Take("0.0.1", own), "no program");
+            Release other = Of(ReleasePlace.Own, "9.9.9");
+            Check.Same("Server GitHub", string.Join(" ", Releases.Same(own, new[] { other, hub, own, null }).Select(x => x.Place)), "only the same version steps in");
+
+            // A folder instead of a server
+            string folder = Directory.CreateDirectory(target + "-folder").FullName, version = Directory.CreateDirectory(Path.Combine(folder, inside)).FullName;
+            try
+            {
+                Check.True(!Releases.AskAsync(ReleasePlace.Own, folder).Result.HasAnswer, "an empty folder");
+                File.WriteAllText(Path.Combine(folder, "releases.json"), Host.List(inside));
+                var copy = Releases.AskAsync(ReleasePlace.Own, folder + @"\").Result.Newest!;
+                Check.Same(Path.Combine(version, "MarGibFiles.exe"), copy.File);
+                Check.Same("no file", Take("0.0.1", copy), "a list without files");
+                File.Copy(us, copy.File);
+                File.WriteAllText(copy.Signature, "bad");
+                Check.Same("foreign", Take("0.0.1", copy), "a bad signature in the folder");
+                File.WriteAllText(copy.Signature, "good");
+                Check.Same("taken", Take("0.0.1", copy), "from the folder");
+                using (new FileStream(copy.File, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) Check.Same("no file", Take("0.0.1", copy), "a file that is locked");
+                var clock = Stopwatch.StartNew();
+                Check.True(!Releases.AskAsync(ReleasePlace.Own, @"\\192.0.2.1\files").Result.HasAnswer, "a share that is not there");
+                Check.True(clock.Elapsed.TotalSeconds < 32, $"it took {clock.Elapsed}");
+            }
+            finally { Directory.Delete(folder, true); }
+
             // The connection breaks in the middle
             host.Pages[$"/{ReleasePlace.Server}/{inside}.exe"] = c => { c.Response.ContentLength64 = exe.Length; c.Response.OutputStream.Write(exe, 0, exe.Length / 2); c.Response.OutputStream.Flush(); c.Response.Abort(); };
             Check.Same("no file", Take("0.0.1", own), "half of the file");

@@ -351,7 +351,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 - Se qualcosa va storto, resta la versione attuale. Anche se la nuova non si avvia, torna quella vecchia.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
 | [Look for new versions by itself] | L’interruttore è nelle impostazioni.
-| [Own server] | Una copia delle versioni, per esempio nella rete di un’azienda: `releases.json` e la cartella della versione, come sul server dell’autore. Copia l’elenco per ultimo. La firma dell’autore vale anche qui. Per decidere tu quando aggiornare, seleziona solo questo luogo.
+| [Own server] | Una copia delle versioni, su un server o in una cartella condivisa della tua rete: `releases.json` e la cartella della versione, come sul server dell’autore. Copia l’elenco per ultimo. La firma dell’autore vale anche qui. Per decidere tu quando aggiornare, seleziona solo questo luogo. Con più luoghi vedi la versione di ciascuno e scegli.
 
 # problems Domande e problemi
 **Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e di Windows stesso sono aperte solo agli amministratori.

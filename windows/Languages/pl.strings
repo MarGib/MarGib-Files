@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "wybierz pliki do następnego zatwierdzenia";
 "Choose files one by one" = "Wybierz pliki pojedynczo";
 "Choose files…" = "Wybierz pliki…";
+"Choose the version to install:" = "Wybierz wersję do zainstalowania:";
 "Choose this disk" = "Wybierz ten dysk";
 "Choose to browse in the wizard, and paste the path there: {0}" = "W kreatorze wybierz przeglądanie i wklej tam ścieżkę: {0}";
 "Choose…" = "Wybierz…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Wpisz nazwę.";
 "Enter a number of megabytes." = "Wpisz liczbę megabajtów.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Wpisz adres, który zaczyna się od https:// albo ssh://, lub w postaci git@serwer:ścieżka.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Wpisz adres, który zaczyna się od https://. W sieci lokalnej działa też http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Wpisz adres, który zaczyna się od https://, albo folder. W sieci lokalnej działa też http://.";
 "Enter Full Screen" = "Włącz pełny ekran";
 "Enter the server and the share." = "Wpisz serwer i udział.";
 "Errors" = "Błędy";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Następny film (N)";
 "Next:" = "Następne:";
 "Next…" = "Dalej…";
+"no answer" = "brak odpowiedzi";
 "No changes" = "Bez zmian";
 "no changes|Git" = "bez zmian";
 "No date" = "Bez daty";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Za mało miejsca na {0}: potrzeba {1}, wolne {2}. Niczego nie skopiowano.";
 "Not enough space: {0} needed, {1} free." = "Za mało miejsca: potrzeba {0}, wolne {1}.";
 "not installed" = "nie zainstalowany";
+"not newer than yours" = "nie jest nowsza od Twojej";
 "not on the server yet|Git" = "jeszcze nie wysłane";
 "Not saved on the server" = "Nie zapisano na serwerze";
 "Notes and photos" = "Notatki i zdjęcia";

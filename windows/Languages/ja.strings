@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "次のコミットに入れるファイルを選ぶ";
 "Choose files one by one" = "ファイルを 1 つずつ選ぶ";
 "Choose files…" = "ファイルを選択…";
+"Choose the version to install:" = "インストールするバージョンを選んでください：";
 "Choose this disk" = "このディスクを選択";
 "Choose to browse in the wizard, and paste the path there: {0}" = "ウィザードで参照を選び、そこにパスを貼り付けてください: {0}";
 "Choose…" = "選択…";
@@ -401,7 +402,7 @@
 "Enter a name." = "名前を入力してください。";
 "Enter a number of megabytes." = "サイズをMB単位で入力してください。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// か ssh:// で始まるアドレス、または git@server:path の形で入力してください。";
-"Enter an address that begins with https://. In a local network http:// works too." = "https:// で始まるアドレスを入力してください。ローカルネットワークでは http:// も使えます。";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "https:// で始まるアドレスかフォルダーを入力してください。ローカルネットワークでは http:// も使えます。";
 "Enter Full Screen" = "全画面表示にする";
 "Enter the server and the share." = "サーバーと共有名を入力してください。";
 "Errors" = "エラー";
@@ -749,6 +750,7 @@
 "Next video (N)" = "次の動画 (N)";
 "Next:" = "次:";
 "Next…" = "次へ…";
+"no answer" = "応答なし";
 "No changes" = "変更なし";
 "no changes|Git" = "変更なし";
 "No date" = "日付なし";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}の空き容量が足りません。{1}必要ですが、空きは{2}です。何もコピーしていません。";
 "Not enough space: {0} needed, {1} free." = "空き容量が足りません。{0}必要ですが、空きは{1}です。";
 "not installed" = "未インストール";
+"not newer than yours" = "お使いのものより新しくありません";
 "not on the server yet|Git" = "まだサーバーにありません";
 "Not saved on the server" = "サーバーに保存されませんでした";
 "Notes and photos" = "メモと写真";

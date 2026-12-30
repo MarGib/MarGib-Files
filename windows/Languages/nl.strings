@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "bestanden kiezen voor de volgende commit";
 "Choose files one by one" = "Kies bestanden één voor één";
 "Choose files…" = "Kies bestanden…";
+"Choose the version to install:" = "Kies de versie die je wilt installeren:";
 "Choose this disk" = "Kies deze schijf";
 "Choose to browse in the wizard, and paste the path there: {0}" = "Kies in de wizard voor bladeren en plak daar het pad: {0}";
 "Choose…" = "Kies…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Voer een naam in.";
 "Enter a number of megabytes." = "Voer een aantal megabytes in.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Voer een adres in dat begint met https:// of ssh://, of zoals git@server:pad.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Voer een adres in dat begint met https://. In een lokaal netwerk werkt http:// ook.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Voer een adres in dat begint met https://, of een map. In een lokaal netwerk werkt http:// ook.";
 "Enter Full Screen" = "Schakel schermvullende weergave in";
 "Enter the server and the share." = "Voer de server en de gedeelde map in.";
 "Errors" = "Fouten";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Volgende video (N)";
 "Next:" = "Volgende:";
 "Next…" = "Volgende…";
+"no answer" = "geen antwoord";
 "No changes" = "Geen wijzigingen";
 "no changes|Git" = "geen wijzigingen";
 "No date" = "Geen datum";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
 "Not enough space: {0} needed, {1} free." = "Te weinig ruimte: {0} nodig, {1} vrij.";
 "not installed" = "niet geïnstalleerd";
+"not newer than yours" = "niet nieuwer dan de jouwe";
 "not on the server yet|Git" = "nog niet op de server";
 "Not saved on the server" = "Niet op de server bewaard";
 "Notes and photos" = "Notities en foto’s";

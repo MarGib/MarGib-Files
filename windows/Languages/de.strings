@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "Dateien für den nächsten Commit wählen";
 "Choose files one by one" = "Dateien einzeln wählen";
 "Choose files…" = "Dateien wählen…";
+"Choose the version to install:" = "Wähle die Version, die installiert werden soll:";
 "Choose this disk" = "Diesen Datenträger wählen";
 "Choose to browse in the wizard, and paste the path there: {0}" = "Wähle im Assistenten „Durchsuchen“ und füge dort den Pfad ein: {0}";
 "Choose…" = "Wählen …";
@@ -401,7 +402,7 @@
 "Enter a name." = "Gib einen Namen ein.";
 "Enter a number of megabytes." = "Gib eine Anzahl Megabyte ein.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Gib eine Adresse ein, die mit https:// oder ssh:// beginnt, oder wie git@server:pfad.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Gib eine Adresse ein, die mit https:// beginnt. Im lokalen Netzwerk geht auch http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Gib eine Adresse ein, die mit https:// beginnt, oder einen Ordner. Im lokalen Netzwerk geht auch http://.";
 "Enter Full Screen" = "Vollbild einschalten";
 "Enter the server and the share." = "Gib den Server und die Freigabe ein.";
 "Errors" = "Fehler";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Nächstes Video (N)";
 "Next:" = "Danach:";
 "Next…" = "Weiter…";
+"no answer" = "keine Antwort";
 "No changes" = "Keine Änderungen";
 "no changes|Git" = "keine Änderungen";
 "No date" = "Ohne Datum";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Zu wenig Platz auf {0}: {1} nötig, {2} frei. Es wurde nichts kopiert.";
 "Not enough space: {0} needed, {1} free." = "Zu wenig Platz: {0} nötig, {1} frei.";
 "not installed" = "nicht installiert";
+"not newer than yours" = "nicht neuer als deine";
 "not on the server yet|Git" = "noch nicht auf dem Server";
 "Not saved on the server" = "Nicht auf dem Server gespeichert";
 "Notes and photos" = "Notizen und Fotos";

@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "choisir les fichiers du prochain commit";
 "Choose files one by one" = "Choisir les fichiers un par un";
 "Choose files…" = "Choisir les fichiers…";
+"Choose the version to install:" = "Choisissez la version à installer :";
 "Choose this disk" = "Choisir ce disque";
 "Choose to browse in the wizard, and paste the path there: {0}" = "Dans l’assistant, choisissez de parcourir et collez-y le chemin : {0}";
 "Choose…" = "Choisir…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Saisissez un nom.";
 "Enter a number of megabytes." = "Saisissez un nombre de mégaoctets.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Saisissez une adresse commençant par https:// ou ssh://, ou du type git@serveur:chemin.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Saisissez une adresse commençant par https://. Sur un réseau local, http:// fonctionne aussi.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Saisissez une adresse commençant par https:// ou un dossier. Sur un réseau local, http:// fonctionne aussi.";
 "Enter Full Screen" = "Activer le plein écran";
 "Enter the server and the share." = "Saisissez le serveur et le partage.";
 "Errors" = "Erreurs";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Vidéo suivante (N)";
 "Next:" = "Suivant :";
 "Next…" = "Suivant…";
+"no answer" = "pas de réponse";
 "No changes" = "Aucune modification";
 "no changes|Git" = "aucun changement";
 "No date" = "Sans date";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Espace insuffisant sur {0} : {1} nécessaires, {2} libres. Rien n’a été copié.";
 "Not enough space: {0} needed, {1} free." = "Espace insuffisant : {0} nécessaires, {1} libres.";
 "not installed" = "non installé";
+"not newer than yours" = "pas plus récente que la vôtre";
 "not on the server yet|Git" = "pas encore sur le serveur";
 "Not saved on the server" = "Non enregistré sur le serveur";
 "Notes and photos" = "Notes et photos";

@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "scegli i file per il prossimo commit";
 "Choose files one by one" = "Scegli i file uno per uno";
 "Choose files…" = "Scegli i file…";
+"Choose the version to install:" = "Scegli la versione da installare:";
 "Choose this disk" = "Scegli questo disco";
 "Choose to browse in the wizard, and paste the path there: {0}" = "Nella procedura guidata scegli di sfogliare e incolla lì il percorso: {0}";
 "Choose…" = "Scegli…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Inserisci un nome.";
 "Enter a number of megabytes." = "Inserisci un numero di megabyte.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Inserisci un indirizzo che inizia con https:// o ssh://, o del tipo git@server:percorso.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Inserisci un indirizzo che inizi con https://. In una rete locale funziona anche http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Inserisci un indirizzo che inizi con https:// oppure una cartella. In una rete locale funziona anche http://.";
 "Enter Full Screen" = "Attiva modalità a tutto schermo";
 "Enter the server and the share." = "Inserisci il server e la condivisione.";
 "Errors" = "Errori";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Video successivo (N)";
 "Next:" = "Successivo:";
 "Next…" = "Avanti…";
+"no answer" = "nessuna risposta";
 "No changes" = "Nessuna modifica";
 "no changes|Git" = "nessuna modifica";
 "No date" = "Senza data";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Spazio insufficiente su {0}: servono {1}, liberi {2}. Non è stato copiato nulla.";
 "Not enough space: {0} needed, {1} free." = "Spazio insufficiente: servono {0}, liberi {1}.";
 "not installed" = "non installato";
+"not newer than yours" = "non più recente della tua";
 "not on the server yet|Git" = "non ancora sul server";
 "Not saved on the server" = "Non salvato sul server";
 "Notes and photos" = "Note e foto";

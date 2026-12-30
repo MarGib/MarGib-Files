@@ -166,6 +166,7 @@
 "choose files for the next commit|git" = "vybrat soubory do příštího commitu";
 "Choose files one by one" = "Vybrat soubory po jednom";
 "Choose files…" = "Vybrat soubory…";
+"Choose the version to install:" = "Vyberte verzi k instalaci:";
 "Choose this disk" = "Vybrat tento disk";
 "Choose to browse in the wizard, and paste the path there: {0}" = "V průvodci zvolte procházení a vložte tam cestu: {0}";
 "Choose…" = "Vybrat…";
@@ -401,7 +402,7 @@
 "Enter a name." = "Zadejte název.";
 "Enter a number of megabytes." = "Zadejte počet megabajtů.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Zadejte adresu, která začíná https:// nebo ssh://, nebo ve tvaru git@server:cesta.";
-"Enter an address that begins with https://. In a local network http:// works too." = "Zadejte adresu, která začíná na https://. V místní síti funguje i http://.";
+"Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Zadejte adresu, která začíná na https://, nebo složku. V místní síti funguje i http://.";
 "Enter Full Screen" = "Na celou obrazovku";
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
 "Errors" = "Chyby";
@@ -749,6 +750,7 @@
 "Next video (N)" = "Další video (N)";
 "Next:" = "Následující:";
 "Next…" = "Dále…";
+"no answer" = "žádná odpověď";
 "No changes" = "Beze změn";
 "no changes|Git" = "beze změn";
 "No date" = "Bez data";
@@ -773,6 +775,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "Not enough space: {0} needed, {1} free." = "Málo místa: potřeba {0}, volno {1}.";
 "not installed" = "nenainstalováno";
+"not newer than yours" = "není novější než vaše";
 "not on the server yet|Git" = "zatím není na serveru";
 "Not saved on the server" = "Neuloženo na serveru";
 "Notes and photos" = "Poznámky a fotky";
