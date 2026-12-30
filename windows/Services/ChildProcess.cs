@@ -22,7 +22,7 @@ internal sealed class ChildProcess : IDisposable
     private readonly uint _id;
     private readonly Reader? _out;
     private readonly Reader _err;
-    private readonly bool _isHelper;
+    private readonly bool _endsWithUs;
 
     private int _isClosed;
 
@@ -57,7 +57,7 @@ internal sealed class ChildProcess : IDisposable
             stdout?.DisposeLocalCopyOfClientHandle();
             stderr.DisposeLocalCopyOfClientHandle();
         }
-        (Input, _isHelper) = (stdin, isHelper);
+        (Input, _endsWithUs) = (stdin, isHelper || memory > 0);
         if (most is { } kept) _out = new Reader(stdout!, kept, null, tell);
         else Output = stdout;
         _err = new Reader(stderr, isHelper ? 1 << 16 : 1 << 20, onLine);
@@ -166,7 +166,13 @@ internal sealed class ChildProcess : IDisposable
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _isClosed, 1) != 0) return;
-        if (_isHelper) Stop();
+        if (_endsWithUs)
+        {
+            // Until it has ended it holds its files, and nobody could begin them again
+            Stop();
+            using var ended = new ManualResetEvent(false) { SafeWaitHandle = new Microsoft.Win32.SafeHandles.SafeWaitHandle(_process, false) };
+            ended.WaitOne(Patience);
+        }
         if (Output != null) try { Input.Dispose(); } catch (IOException) { } // otherwise it is closed when all is sent
         Output?.Dispose();
         CloseHandle(_process);

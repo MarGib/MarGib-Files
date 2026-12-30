@@ -217,6 +217,8 @@ internal sealed partial class QuickLookWindow
     {
         if (_album!.Rename(from, to) is { } entry) _list.Refresh(entry);
         if (!_shown.Path.Equals(from, StringComparison.OrdinalIgnoreCase)) return;
+        // It was still being read under its old name, or that name was already missing
+        if (!_shown.IsOpen) { Start(to, false, false, 80); return; }
         _shown.Path = to;
         if (_player != null) _player.FilePath = to;
         if (_shown.Picture != null) AutomationProperties.SetName(_shown.Picture, Path.GetFileName(to));

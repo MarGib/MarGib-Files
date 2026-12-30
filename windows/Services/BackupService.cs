@@ -159,11 +159,16 @@ public sealed class BackupState
         Changed?.Invoke();
         try
         {
-            return Survey = await DoAsync((plan, books) =>
+            Survey = await DoAsync((plan, books) =>
             {
                 BackupCopy.Repair(plan, books);
                 return BackupLook.Survey(plan, books, n => { _found = n; TellSoon(); }, stop.Token);
             }, isQuiet);
+            // What was confirmed once does not hold for a file that is gone
+            var gone = Plan.Targets.Where((t, i) => Survey.Missing.ElementAtOrDefault(i) > 0 && Diary.Of(t).IsSent).ToList();
+            foreach (var target in gone) Diary.Of(target).IsSent = false;
+            if (gone.Count > 0) Diary.Save();
+            return Survey;
         }
         catch (OperationCanceledException) { return null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Problem = ex.Message; return null; }
@@ -318,6 +323,9 @@ public sealed class BackupState
         if (Survey?.Clouds.ElementAtOrDefault(n) is { } stop and not BackupStop.None) return new(T("waits"), "AccentRed", "!", Say(stop, n));
         if (page.Failing != default) return new(T("not copied"), "AccentRed", "!", page.Why);
         if (page.Done == default) return new(T("not copied yet"), "TextSecondary", "–", T("The first copy begins in the preview."));
+        if (Survey == null) return new(T("The clouds were not checked.").TrimEnd('.', '。'), "TextSecondary", "–", "");
+        if (Survey.Missing.ElementAtOrDefault(n) is > 0 and var missing)
+            return new(T("waits"), "AccentAmber", "!", T("files: {0}", missing.ToString("N0")) + (Survey.Refused.Exists(r => r.EndsWith("\t" + target.Name, StringComparison.Ordinal)) ? "\n" + T("Names that {0} does not take", target.Service) : ""));
         if (page.IsSent) return new(T("sent"), "AccentGreen", "✓", T("{0} has confirmed it.", target.Service));
         if (Left[n] > 0) return new(T("sending: {0} left", Left[n].ToString("N0")), "AccentAmber", "↑", T("Copied to its folder. The program of {0} sends it.", target.Service));
         return new(T("copied|files"), "TextSecondary", "✓", T("This program does not tell others whether it has sent the files. Look at its icon."));

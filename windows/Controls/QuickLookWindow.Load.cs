@@ -90,12 +90,13 @@ internal sealed partial class QuickLookWindow
     private async void SayOpening(Shown shown, int rest)
     {
         await Task.Delay(rest + 400);
-        if (!shown.IsClosed && !shown.IsFilled) _stage.Child = Center(Ui.Note(T("Opening…")));
+        // The picture before stays until this one can be drawn. An empty place between two photos would flash
+        if (!shown.IsClosed && !shown.IsFilled && !(shown.Kind == "img" && _stage.Child is PhotoView)) _stage.Child = Center(Ui.Note(T("Opening…")));
     }
 
     private void Fill(Shown shown, UIElement content)
     {
-        shown.IsFilled = true;
+        shown.IsFilled = shown.IsOpen = true;
         _stage.Child = content;
     }
 
@@ -106,6 +107,7 @@ internal sealed partial class QuickLookWindow
         if (_list.Thumbnail(entry)?.Picture is not { } small) return;
         double by = 6000.0 / Math.Max(small.PixelWidth, small.PixelHeight);
         Fill(shown, new PhotoView(small, new System.Windows.Size(small.PixelWidth * by, small.PixelHeight * by), isStandIn: true));
+        shown.IsOpen = false;
     }
 
     private void ShowText(string path, bool edits)
@@ -114,7 +116,7 @@ internal sealed partial class QuickLookWindow
         (MinWidth, MinHeight) = (720, 360);
         _deck.Child = null;
         Content = _text = new EditorView(this, path, edits, _send, _title) { GoesTo = _at };
-        _shown.IsFilled = true;
+        _shown.IsFilled = _shown.IsOpen = true;
         _at = null;
     }
 
@@ -316,6 +318,7 @@ internal sealed partial class QuickLookWindow
         about.Children.Add(name);
         about.Children.Add(note);
         Fill(shown, Center(about));
+        shown.IsOpen = false;
         return about;
     }
 

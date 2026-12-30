@@ -59,6 +59,9 @@ public sealed class BackupSurvey
     /// <summary>Why a cloud is left out this time, in the order of the clouds.</summary>
     public BackupStop[] Clouds = Array.Empty<BackupStop>();
 
+    /// <summary>Files of this computer that are not in a cloud as they are here, for any reason, in the order of the clouds.</summary>
+    public int[] Missing = Array.Empty<int>();
+
     /// <summary>Sources that are not there, or that are empty all at once. Nothing is said about their files.</summary>
     public readonly List<BackupSource> Away = new();
     public readonly List<string> Skipped = new(), Links = new(), Closed = new(), Secrets = new(), OnlyInCloud = new(), Refused = new();
@@ -69,6 +72,9 @@ public sealed class BackupSurvey
 
     /// <summary>All folders and all clouds were there.</summary>
     public bool IsWhole => Away.Count == 0 && Clouds.All(c => c == BackupStop.None);
+
+    /// <summary>And every cloud has every file.</summary>
+    public bool IsCopied => IsWhole && Missing.All(n => n == 0);
 
     public int ToCopy => Rows.Sum(r => r.Cells.Count(c => c?.IsToCopy == true));
     public int ToDecide => Rows.Count(r => r.Group == BackupGroup.ChangedThere);
@@ -111,7 +117,7 @@ public static class BackupLook
     /// <param name="progress">Gets the number of files so far.</param>
     public static BackupSurvey Survey(Backup backup, IReadOnlyList<WebBooks> books, Action<int>? progress = null, CancellationToken cancel = default)
     {
-        var survey = new BackupSurvey { Clouds = new BackupStop[backup.Targets.Count] };
+        var survey = new BackupSurvey { Clouds = new BackupStop[backup.Targets.Count], Missing = new int[backup.Targets.Count] };
         var records = books.Select(RecordOf).ToList();
         var mine = LookHere(backup, survey, records, progress, cancel);
         survey.Files = mine.Count;
@@ -144,8 +150,9 @@ public static class BackupLook
                     row.Cells[i]!.IsRefused = true;
                     survey.Refused.Add(row.Path + "\t" + backup.Targets[i].Name);
                 }
+                if (here != null && row.Cells[i]!.State != WebState.Same) survey.Missing[i]++;
             }
-            if (row.Group != BackupGroup.Same) survey.Rows.Add(row); else if (here != null) survey.Same++;
+            if (row.Group != BackupGroup.Same) survey.Rows.Add(row); else if (here != null && !row.Cells.Any(c => c?.IsRefused == true)) survey.Same++;
         }
         for (int i = 0; i < refreshed.Count; i++) books[i].Remember(refreshed[i]);
         survey.Rows.Sort((a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Path, b.Path));

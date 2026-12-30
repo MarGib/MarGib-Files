@@ -165,8 +165,55 @@ internal static partial class Program
 
             File.Delete(c.There("b.txt"));
             Same(1, Left(), "a file that is gone");
+            state.Diary.Of(target).IsSent = true;
+            state.LookAsync().Wait();
+            Same(false, new BackupDiary(c.Backup.OwnMemory).Of(target).IsSent, "sent, but a file is gone");
         }
         finally { CfUnregisterSyncRoot(target.Path); }
+    }
+
+    /// <summary>"Copied" and "sent" are only said when every file is in the cloud, whatever the reason is that one is not.</summary>
+    public static void CopiedMeansEveryFile()
+    {
+        using var c = new Clouds(2);
+        var state = new BackupState(c.Backup);
+        string Of(int cloud) => state.StandingOf(cloud).Color + " " + state.StandingOf(cloud).Sign;
+        void Look() => state.LookAsync().Wait();
+        foreach (var t in c.Backup.Targets) state.Diary.Write(t, "", DateTime.UtcNow);
+        Same("TextSecondary –", Of(0), "nobody has looked yet");
+        c.Write(c.Here("a.txt"), "one");
+        c.Write(c.Here("b.txt"), "two");
+        c.Copy();
+        Look();
+        Same("True 0 0", $"{state.Survey!.IsCopied} {string.Join(" ", state.Survey.Missing)}");
+        Same("TextSecondary ✓", Of(0));
+        // Gone there, after it was confirmed
+        state.Diary.Of(c.Backup.Targets[0]).IsSent = true;
+        Same("AccentGreen ✓", Of(0));
+        File.Delete(c.There("a.txt"));
+        Look();
+        Same("True False 1 0", $"{state.Survey.IsWhole} {state.Survey.IsCopied} {string.Join(" ", state.Survey.Missing)}");
+        Same(0, BackupState.TasksOf(state.Survey).Count, "the user decides about it");
+        Same("AccentAmber ! TextSecondary ✓", Of(0) + " " + Of(1));
+        Same(false, state.Diary.Of(c.Backup.Targets[0]).IsSent);
+        // Another file with the same name
+        c.Write(c.There("a.txt"), "other", 9);
+        Look();
+        Same("AccentAmber !", Of(0));
+        // A name that this cloud does not take
+        c.Write(c.There("a.txt"), "one");
+        Look();
+        Same("TextSecondary ✓", Of(0));
+        state.Stop();
+        var one = c.Backup.Targets[0];
+        c.Backup = c.Backup.With(targets: new[] { new BackupTarget(one.Id, one.Name, "OneDrive", one.Path, false) });
+        c.Write(c.Here("a_vti_b.txt"), "refused");
+        c.Copy();
+        state = new BackupState(c.Backup);
+        Look();
+        Same("False 1 1", $"{state.Survey!.IsCopied} {state.Survey.Missing[0]} {state.Survey.Refused.Count}");
+        Same("AccentAmber !", Of(0));
+        state.Stop();
     }
 
     private static void Confirm(string file)

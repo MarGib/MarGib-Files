@@ -357,7 +357,7 @@ internal sealed class BackupWindow : Window
         _head.Visibility = Items.Any() ? Visibility.Visible : Visibility.Collapsed;
         _empty.Text = _files.Items.Count > 0 ? "" : _state.IsLooking ? _state.LookText : T(_page switch
         {
-            BackupView.Versions when _versions == null => "Reading…", BackupView.Versions => "There are no earlier versions yet.", _ when survey == null => "The clouds were not checked.", BackupView.ToCopy => survey!.IsWhole ? "Everything is copied." : "There is nothing more to copy now.", _ => "There is nothing here."
+            BackupView.Versions when _versions == null => "Reading…", BackupView.Versions => "There are no earlier versions yet.", _ when survey == null => "The clouds were not checked.", BackupView.ToCopy => survey!.IsCopied ? "Everything is copied." : "There is nothing more to copy now.", _ => "There is nothing here."
         });
     }
 

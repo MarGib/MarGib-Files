@@ -90,10 +90,10 @@ public partial class MainWindow
             var view = SiteOf(isLeft);
             if (view.State != state) continue;
             ShowSite(isLeft);
-            // The list of the server is read again when something has been sent into its folder
+            // The list of the server is read again when something has been sent. The last file tells nothing about the folders of those before it
             if (!view.IsThere || state.Host is not { Sending: 0 } host || host.Last.At == view.Sent) continue;
             view.Sent = host.Last.At;
-            if (host.Last.Path.StartsWith(view.Inside, StringComparison.Ordinal)) _ = RefreshPanelAsync(isLeft);
+            _ = RefreshPanelAsync(isLeft);
         }
         if (SignOf(state) is var sign && (!_siteSigns.TryGetValue(state.Site.Id, out var before) || before != sign))
         {
