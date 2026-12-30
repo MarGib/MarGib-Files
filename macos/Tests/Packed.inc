@@ -380,7 +380,7 @@ static void TestPackedChanges(void) {
     Shot(@"archive remove");
     Press(@"Remove");
     UNTIL(!Shows(app.left, @"dir") && !Shows(app.left, @"top.txt") && Shows(app.left, @"fresh"));
-    for (int i = 0; i < 4; i++) { NSString *title = app.history.undoable.title; Send(@"undo:"); UNTIL(![app.history.undoable.title isEqualToString:title]); }
+    for (int i = 0; i < 4; i++) Send(@"undo:");   // faster than they can be carried out
     UNTIL([[NSData dataWithContentsOfFile:zip] isEqualToData:first] && Shows(app.left, @"d") && !Shows(app.left, @"fresh"));
     Send(@"redo:");
     UNTIL(Shows(app.left, @"fresh"));

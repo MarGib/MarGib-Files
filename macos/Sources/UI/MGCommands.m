@@ -368,7 +368,8 @@ static BOOL undoWaits;
 
 - (void)performUndo:(BOOL)undo {
     static BOOL performing;
-    if (performing) return;
+    static NSInteger more;   // pressed again before the last one was over
+    if (performing) { more += undo ? 1 : -1; return; }
     if (undo && deleting) { undoWaits = YES; return; }
     MGAction *action = [self.history takeForUndo:undo];
     if (!action) return;
@@ -379,6 +380,9 @@ static BOOL undoWaits;
         [self reloadShowing:Results(done, undo)];
         if (j.state == MGJobFailed) [self refuse:MGError(j.detail)];
         else if (j.state == MGJobDone) [self toast:[NSString stringWithFormat:undo ? L(@"Undone: %@") : L(@"Done again: %@"), action.title]];
+        NSInteger next = j.state == MGJobDone ? more : 0;
+        more = next ? next - (next > 0 ? 1 : -1) : 0;
+        if (next) [self performUndo:next > 0];
     }];
     // Usually over at once. Only work that takes time, on another disk, needs a line in the queue.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!job.finished) [self.queue add:job]; });
