@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "Složka webu tu není";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "Složka webu je na serveru nebo v cloudu, kde systém o změnách neinformuje. „Porovnat a odeslat“ funguje.";
 "The folder of this cloud is not there now." = "Složka tohoto cloudu tu teď není.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Složka této kopie v {0} obsahuje soubory s jiným heslem, proto se tam nic nekopíruje. Změňte heslo v nastavení zálohy a začne nová složka.";
 "The folder of {0} is not there, the copy waits." = "Složka {0} tu není, záloha čeká.";
 "The folder “{0}” cannot be read." = "Složku „{0}“ nelze přečíst.";
 "The folder “{0}” will be created" = "Složka „{0}“ bude vytvořena";

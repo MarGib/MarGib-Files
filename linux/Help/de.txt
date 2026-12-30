@@ -235,6 +235,7 @@ Ein Backup kopiert Ordner dieses Computers in die Ordner einer oder mehrerer Clo
 - Ersetzte Dateien kommen in den Ordner [Earlier versions] neben der Kopie. Sie verschwinden dort nur, wenn du in der Vorschau Platz freigibst.
 - [Restore…] holt die letzte Kopie oder eine frühere Version in einen neuen Ordner. Die Kopien sind gewöhnliche Dateien, du kommst also auch ohne dieses Programm an sie heran.
 - Mit einem Passwort werden die Dateien verschlüsselt, bevor sie in die Cloud kommen. Jede lässt sich auch mit [Decrypt (.mgenc)…] öffnen. Ein vergessenes Passwort kann niemand wiederherstellen.
+- Ein neues Passwort beginnt einen neuen Ordner mit einer vollständigen Kopie. Die ältere Kopie bleibt, wo sie ist, und öffnet sich mit dem älteren Passwort.
 - Die Kopie wartet, wenn eine Cloud nicht da ist, der Akku schwach ist, die Verbindung nach Daten abgerechnet wird oder auf diesem Computer weniger als 5 GB frei blieben. Sie hält auch an und fragt, wenn sich viele Dateien auf einmal ändern, denn so verhalten sich Erpressungsprogramme.
 
 == Ordnung in den Dateien

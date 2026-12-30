@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "The folder of the website is not there";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works.";
 "The folder of this cloud is not there now." = "The folder of this cloud is not there now.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins.";
 "The folder of {0} is not there, the copy waits." = "The folder of {0} is not there, the copy waits.";
 "The folder “{0}” cannot be read." = "The folder “{0}” cannot be read.";
 "The folder “{0}” will be created" = "The folder “{0}” will be created";

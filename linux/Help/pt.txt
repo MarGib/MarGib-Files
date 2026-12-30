@@ -235,6 +235,7 @@ Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: ma
 - Arquivos substituídos vão para a pasta [Earlier versions] ao lado da cópia. Só saem de lá quando você libera o espaço na prévia.
 - [Restore…] traz a última cópia ou uma versão anterior para uma nova pasta. As cópias são arquivos comuns, então dá para pegá-las na nuvem mesmo sem este app.
 - Com uma senha, os arquivos são criptografados antes de chegar à nuvem. Cada um também abre com [Decrypt (.mgenc)…]. Ninguém recupera uma senha esquecida.
+- Uma nova senha inicia uma nova pasta com uma cópia completa. A cópia anterior fica onde está e abre com a senha anterior.
 - A cópia espera quando uma nuvem não está lá, a bateria está fraca, a conexão é limitada ou restariam menos de 5 GB livres neste computador. Ela também para e pergunta quando muitos arquivos mudam de uma vez, porque é assim que agem os programas de resgate.
 
 == Ordem nos arquivos

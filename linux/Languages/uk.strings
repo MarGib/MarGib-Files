@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "Папки сайту немає";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "Папка сайту розташована на сервері або в хмарі, де система не повідомляє про зміни. «Порівняти й надіслати» працює.";
 "The folder of this cloud is not there now." = "Папки цієї хмари зараз немає.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Папка цієї копії в {0} містить файли з іншим паролем, тому туди нічого не копіюється. Змініть пароль у налаштуваннях копії, і почнеться нова папка.";
 "The folder of {0} is not there, the copy waits." = "Папки {0} немає, копія чекає.";
 "The folder “{0}” cannot be read." = "Не вдається прочитати папку «{0}».";
 "The folder “{0}” will be created" = "Папку «{0}» буде створено";

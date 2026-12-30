@@ -235,6 +235,7 @@ Une sauvegarde copie des dossiers de cet ordinateur dans les dossiers d’un ou 
 - Les fichiers remplacés vont dans le dossier [Earlier versions] à côté de la copie. Ils n’en partent que si vous libérez la place dans l’aperçu.
 - [Restore…] ramène la dernière copie ou une version antérieure dans un nouveau dossier. Les copies sont des fichiers ordinaires : vous pouvez aussi les reprendre dans le cloud sans cette app.
 - Avec un mot de passe, les fichiers sont chiffrés avant d’arriver dans le cloud. Chacun s’ouvre aussi avec [Decrypt (.mgenc)…]. Personne ne peut retrouver un mot de passe oublié.
+- Un nouveau mot de passe commence un nouveau dossier avec une copie complète. L’ancienne copie reste à sa place et s’ouvre avec l’ancien mot de passe.
 - La copie attend quand un cloud n’est pas là, que la batterie est faible, que la connexion est facturée au volume ou qu’il resterait moins de 5 Go sur cet ordinateur. Elle s’arrête aussi et demande quand beaucoup de fichiers changent d’un coup, car c’est ainsi qu’agissent les rançongiciels.
 
 == Mettre de l’ordre

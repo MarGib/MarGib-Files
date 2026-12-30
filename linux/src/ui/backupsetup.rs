@@ -7,11 +7,11 @@ use super::tools::{bottom, button, cancel_button, field};
 use super::{App, dialogs, keyring, label, set_name};
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use margib_core::backup::plan::{Backup, Target, When, folder_name, try_password};
+use margib_core::backup::plan::{Backup, Target, When, try_password};
 use margib_core::clouds::has_program;
 use margib_core::crypt::Key;
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, folded, grouped, readable, size_text};
+use margib_core::names::{display_name, grouped, readable, size_text};
 use margib_core::text::{t, tf};
 use margib_core::www::ask::random_name;
 use margib_core::www::compare::files_here;
@@ -433,14 +433,6 @@ impl Setup {
         self.problem.set_visible(!why.is_empty());
     }
 
-    /// A folder in the clouds that no other backup of this program uses.
-    fn own_folder(&self, plan: &Backup) -> PathBuf {
-        let name = folder_name(&plan.name);
-        let used: Vec<String> = self.app.safes().iter().map(|s| folded(&s.plan.borrow().folder.to_string_lossy())).collect();
-        let names = std::iter::once(name.clone()).chain((2..).map(|n| format!("{name} ({n})")));
-        names.map(|n| plan.folder.with_file_name(n)).find(|f| !used.contains(&folded(&f.to_string_lossy()))).unwrap_or_else(|| plan.folder.clone())
-    }
-
     async fn finish(self: &Rc<Self>) {
         self.say("");
         let mut plan = Backup {
@@ -474,9 +466,8 @@ impl Setup {
             plan.is_approved = false;
             plan.copies_secrets = None;
         }
-        if self.is_new || is_other {
-            plan.folder = self.own_folder(&plan);
-        }
+        let others: Option<Vec<PathBuf>> = (self.is_new || is_other).then(|| self.app.safes().iter().map(|s| s.plan.borrow().folder.clone()).collect());
+        let is_new = self.is_new;
         if !self.encrypts.is_active() {
             plan.salt = None;
         }
@@ -491,11 +482,20 @@ impl Setup {
                     return Err(Error::Text(tf("The program of {0} does not seem to work with this folder. Start it and sign in first.", &[&target.name])));
                 }
             }
-            let Some(password) = password else { return Ok((own, None)) };
-            let salt = Key::random_salt()?;
-            let key = Key::new(&password, salt)?;
-            try_password(&own.memory(), &key, &password)?;
-            Ok((Backup { salt: Some(salt), ..own }, Some(key)))
+            let mut own = own;
+            let key = match password {
+                None => None,
+                Some(password) => {
+                    let key = Key::new(&password, Key::random_salt()?)?;
+                    try_password(&own.memory(), &key, &password)?;
+                    own.salt = Some(key.salt);
+                    Some(key)
+                }
+            };
+            if let Some(others) = others {
+                own.take_folder(&Backup::folder_list(), &others, is_new)?;
+            }
+            Ok((own, key))
         };
         let result = blocking(check).await.unwrap_or(Err(Error::Cancelled));
         self.save.set_sensitive(true);

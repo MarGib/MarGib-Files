@@ -290,10 +290,10 @@ impl App {
                     }
                 }
             };
-            let memory = plan.memory();
+            let (asked, memory) = (plan.clone(), plan.memory());
             let own = password.clone();
             let key = background(move || -> margib_core::Result<Key> {
-                let is_checked = fits_password(&memory, &own)?;
+                let is_checked = fits_password(&asked, &memory, &own)?;
                 let key = Key::new(&own, salt)?;
                 if !is_checked {
                     margib_core::backup::plan::try_password(&memory, &key, &own)?;
@@ -582,7 +582,7 @@ impl App {
             return make(t("waits").into(), "bad", "warning", wait.text(target));
         }
         // A look has found the cloud again, so the reason of the last time is over
-        let is_back = found.is_some() && [Wait::Away, Wait::Emptied].iter().any(|w| w.text(target) == past.why);
+        let is_back = found.is_some() && [Wait::Away, Wait::Emptied, Wait::Foreign].iter().any(|w| w.text(target) == past.why);
         if past.failing > 0 && !is_back {
             return make(t("not copied").into(), "bad", "warning", past.why);
         }

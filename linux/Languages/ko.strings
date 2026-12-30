@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "웹사이트 폴더가 없습니다";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "웹사이트 폴더가 서버나 클라우드에 있어 시스템이 변경을 알려 주지 않습니다. “비교하고 보내기”는 사용할 수 있습니다.";
 "The folder of this cloud is not there now." = "이 클라우드의 폴더가 지금 없습니다.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "{0}에 있는 이 사본의 폴더에 다른 암호를 쓰는 파일이 있어 아무것도 복사하지 않습니다. 백업 설정에서 암호를 변경하면 새 폴더에서 시작합니다.";
 "The folder of {0} is not there, the copy waits." = "{0} 폴더가 없어 복사가 대기 중입니다.";
 "The folder “{0}” cannot be read." = "폴더 “{0}”을(를) 읽을 수 없습니다.";
 "The folder “{0}” will be created" = "“{0}” 폴더가 만들어집니다";

@@ -235,6 +235,7 @@ Záloha kopíruje složky tohoto počítače do složek jednoho nebo více cloud
 - Nahrazené soubory jdou do složky [Earlier versions] vedle zálohy. Zmizí odtud, jen když v náhledu uvolníte místo.
 - [Restore…] vrátí poslední zálohu nebo dřívější verzi do nové složky. Zálohy jsou obyčejné soubory, takže si je z cloudu vezmete i bez této aplikace.
 - S heslem se soubory zašifrují dřív, než se dostanou do cloudu. Každý otevřete i příkazem [Decrypt (.mgenc)…]. Zapomenuté heslo nikdo neobnoví.
+- Nové heslo začíná novou složku s úplnou kopií. Starší kopie zůstane na svém místě a otevře se starším heslem.
 - Záloha čeká, když cloud není k dispozici, baterie je slabá, připojení je účtováno podle dat nebo by na počítači zbylo méně než 5 GB. Zastaví se a zeptá i tehdy, když se naráz změní mnoho souborů, protože tak se chovají vyděračské programy.
 
 == Pořádek v souborech

@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "Nie ma folderu strony";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "Folder strony jest na serwerze lub w chmurze, gdzie system nie informuje o zmianach. „Porównaj i wyślij” działa.";
 "The folder of this cloud is not there now." = "Nie ma teraz folderu tej chmury.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Folder tej kopii w {0} zawiera pliki z innym hasłem, więc nic nie jest tam kopiowane. Zmień hasło w ustawieniach kopii, a zacznie się nowy folder.";
 "The folder of {0} is not there, the copy waits." = "Nie ma folderu: {0}. Kopia czeka.";
 "The folder “{0}” cannot be read." = "Nie można odczytać folderu „{0}”.";
 "The folder “{0}” will be created" = "Folder „{0}” zostanie utworzony";

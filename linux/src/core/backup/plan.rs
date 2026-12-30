@@ -6,6 +6,7 @@ use crate::text::t;
 use crate::www::skip::{Skip, USUAL, is_secret};
 use crate::{Error, Result, disks, names};
 use gtk::glib;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use tinyjson::JsonValue;
 
@@ -120,6 +121,36 @@ impl Backup {
         target.path.join(&self.folder)
     }
 
+    /// Finds a folder that nothing is in and that no backup has ever had, and writes it down among the old ones.
+    /// Files that can be read and encrypted ones, or two passwords, never lie together. Only a new copy that is not
+    /// encrypted goes on in the folder that is there: its files can be compared. `others` are the folders in use.
+    pub fn take_folder(&mut self, list: &Path, others: &[PathBuf], is_new: bool) -> Result<()> {
+        let old = match std::fs::read_to_string(list) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            old => old.unwrap_or_default(),
+        };
+        // A new copy that can be read minds only the encrypted ones
+        let may_go_on = is_new && self.salt.is_none();
+        let same = |path: &str| names::folded(path);
+        let written = old.lines().filter_map(|l| l.split_once(' ')).filter(|(kind, _)| !may_go_on || *kind == "encrypted").map(|(_, folder)| same(folder));
+        let used: Vec<String> = others.iter().map(|o| same(&o.to_string_lossy())).chain(written).collect();
+        let is_free = |folder: &Path| {
+            let holds = |target: &Target| if may_go_on { super::look::holds_coded(&target.path.join(folder)) } else { names::exists(&target.path.join(folder)) };
+            !used.contains(&same(&folder.to_string_lossy())) && !self.targets.iter().any(holds)
+        };
+        let name = folder_name(&self.name);
+        let names = std::iter::once(name.clone()).chain((2..).map(|n| format!("{name} ({n})")));
+        let Some(folder) = names.map(|n| self.folder.with_file_name(n)).find(|f| is_free(f)) else { return Ok(()) };
+        self.folder = folder;
+        // A cloud that is away now, or a copy that never began, does not make the folder free again
+        std::fs::create_dir_all(list.parent().unwrap_or(Path::new("/")))?;
+        let mut file = std::fs::File::options().create(true).append(true).open(list)?;
+        let kind = if self.salt.is_some() { "encrypted" } else { "plain" };
+        file.write_all(format!("{kind} {}\n", self.folder.display()).as_bytes())?;
+        file.sync_all()?;
+        Ok(())
+    }
+
     pub fn there(&self, target: &Target, path: &Path) -> PathBuf {
         self.base(target).join(self.name_there(path))
     }
@@ -141,6 +172,11 @@ impl Backup {
     /// Everything that the program remembers about it.
     pub fn memory(&self) -> PathBuf {
         glib::user_data_dir().join("margib-files/backups").join(&self.id)
+    }
+
+    /// Where the folders of all backups are written down, also of those that the program has forgotten.
+    pub fn folder_list() -> PathBuf {
+        glib::user_data_dir().join("margib-files/backups/folders")
     }
 
     /// Why these folders cannot be copied there.
@@ -275,12 +311,13 @@ pub fn try_password(memory: &Path, key: &crate::crypt::Key, password: &str) -> R
     result
 }
 
-/// Whether this is the password of the backup. False when nothing here can tell it, then it has to be given like a new one.
-pub fn fits_password(memory: &Path, password: &str) -> Result<bool> {
-    let (check, back) = (memory.join("check.mgenc"), memory.join("check.back"));
-    if !names::exists(&check) {
-        return Ok(false);
-    }
+/// Whether this is the password of the backup. A file in one of the clouds tells it when this computer does not know.
+/// False when there is none, then it has to be given like a new one.
+pub fn fits_password(backup: &Backup, memory: &Path, password: &str) -> Result<bool> {
+    let back = memory.join("check.back");
+    let own = Some(memory.join("check.mgenc")).filter(|f| crate::crypt::salt_of(f).is_some_and(|salt| backup.salt == Some(salt)));
+    let Some(check) = own.or_else(|| super::look::smallest_coded(backup)) else { return Ok(false) };
+    std::fs::create_dir_all(memory)?;
     let _ = std::fs::remove_file(&back);
     let result = crate::crypt::decrypt(&check, &back, password, &crate::Cancel::default());
     let _ = std::fs::remove_file(&back);

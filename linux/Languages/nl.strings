@@ -1594,6 +1594,7 @@
 "The folder of the website is not there" = "De map van de website is er niet";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "De map van de website staat op een server of in een cloud, waar het systeem wijzigingen niet meldt. “Vergelijken en verzenden” werkt wel.";
 "The folder of this cloud is not there now." = "De map van deze cloud is er nu niet.";
+"The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "De map van deze kopie in {0} bevat bestanden met een ander wachtwoord, dus er wordt niets naartoe gekopieerd. Wijzig het wachtwoord in de instellingen van de back-up, dan begint een nieuwe map.";
 "The folder of {0} is not there, the copy waits." = "De map van {0} is er niet, de kopie wacht.";
 "The folder “{0}” cannot be read." = "De map “{0}” kan niet worden gelezen.";
 "The folder “{0}” will be created" = "De map ‘{0}’ wordt gemaakt";

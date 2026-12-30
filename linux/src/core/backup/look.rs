@@ -18,6 +18,8 @@ const CLOSE: i64 = 2;
 const MANY: usize = 20;
 /// In a record: the user does not want this file in the cloud as long as it does not change
 const LEFT: u64 = u64::MAX;
+/// So many files of an account are asked for their password when no record knows them
+const ASKED: usize = 50;
 /// The longest path that OneDrive takes, without its own folder
 const LONGEST: usize = 400;
 
@@ -28,6 +30,8 @@ pub enum Wait {
     Away,
     /// The folder is there, but the copy in it is gone
     Emptied,
+    /// Files with another password are in the folder of the copy
+    Foreign,
     Other(String),
 }
 
@@ -35,6 +39,10 @@ impl Wait {
     pub fn text(&self, target: &Target) -> String {
         match self {
             Wait::Away => tf("The folder of {0} is not there, the copy waits.", &[&target.name]),
+            Wait::Foreign => tf(
+                "The folder of this copy in {0} holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins.",
+                &[&target.name],
+            ),
             Wait::Emptied => tf("The copy is no longer in {0}. Check whether its program is signed in.", &[&target.name]),
             Wait::Other(why) => why.clone(),
         }
@@ -223,6 +231,42 @@ fn list_cloud(backup: &Backup, target: &Target, is_known: bool, cancel: &Cancel)
     Ok(Theirs { files, closed: all.closed })
 }
 
+/// The encrypted files of a folder.
+fn coded(base: &Path) -> Vec<(PathBuf, Here)> {
+    let all = files_here(base, &Skip::new(Vec::<String>::new()), false, &Cancel::default());
+    let is_coded = |path: &Path| path.file_name().and_then(OsStr::to_str).is_some_and(|n| crypt::plain_name(n).is_some());
+    all.map(|all| all.files.into_values().filter(|(path, _)| is_coded(path)).map(|(path, here)| (base.join(path), here)).collect()).unwrap_or_default()
+}
+
+pub fn holds_coded(base: &Path) -> bool {
+    !coded(base).is_empty()
+}
+
+/// A file of the copy that can tell the password, the one that is read soonest.
+pub fn smallest_coded(backup: &Backup) -> Option<PathBuf> {
+    let mut all: Vec<_> = backup.targets.iter().filter(|t| is_there(t)).flat_map(|t| coded(&backup.base(t))).collect();
+    all.sort_by_key(|(_, here)| here.size);
+    all.into_iter().map(|a| a.0).find(|file| crypt::salt_of(file) == backup.salt)
+}
+
+/// Whether the folder holds files with another password. Every password has a salt of its own, and it is at the beginning
+/// of each file. The files that this backup has put there itself need no look.
+fn is_foreign(backup: &Backup, target: &Target, theirs: &Theirs, record: &Record) -> bool {
+    let is_own = |path: &Path, there: &There| record.sent.get(path).is_some_and(|s| !s.sum.is_empty() && s.there.size == there.size && is_close(s.there.time, there.time));
+    let to_ask = theirs.files.iter().filter(|(path, (_, there))| !is_own(path, there)).map(|(_, (shown, _))| backup.there(target, shown));
+    let is_other = |file: PathBuf| crypt::salt_of(&file).is_some_and(|salt| Some(salt) != backup.salt);
+    // Every answer of an account takes a while
+    backup.is_encrypted() && to_ask.take(if target.is_disk { ASKED } else { usize::MAX }).any(is_other)
+}
+
+/// The same just before the first file goes into a folder, which may have been filled since the look.
+pub fn check_folder(backup: &Backup, target: &Target, record: &Record, cancel: &Cancel) -> std::result::Result<(), Wait> {
+    match list_cloud(backup, target, false, cancel) {
+        Ok(theirs) if is_foreign(backup, target, &theirs, record) => Err(Wait::Foreign),
+        theirs => theirs.map(drop),
+    }
+}
+
 pub fn size_there(backup: &Backup, size: u64) -> u64 {
     if backup.is_encrypted() { crypt::coded_size(size) } else { size }
 }
@@ -282,6 +326,7 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
         cancel.check()?;
         super::copy::repair(backup, target, memory, record);
         let theirs = list_cloud(backup, target, !record.sent.is_empty(), cancel);
+        let theirs = theirs.and_then(|theirs| if is_foreign(backup, target, &theirs, record) { Err(Wait::Foreign) } else { Ok(theirs) });
         cancel.check()?;
         look.waits.push(theirs.as_ref().err().cloned());
         // An emptied folder is shown file by file, so that the user can begin again

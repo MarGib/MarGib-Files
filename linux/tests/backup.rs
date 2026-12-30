@@ -351,8 +351,8 @@ fn encrypted_copies_open_with_the_password() {
     let key = Key::new("zażółć", p.backup.salt.unwrap()).unwrap();
     try_password(&p.memory(), &key, "zażółć").unwrap();
     assert!(try_password(&p.memory(), &key, "other").is_err());
-    assert!(margib_core::backup::plan::fits_password(&p.memory(), "zażółć").unwrap());
-    assert!(margib_core::backup::plan::fits_password(&p.memory(), "nie").is_err());
+    assert!(margib_core::backup::plan::fits_password(&p.backup, &p.memory(), "zażółć").unwrap());
+    assert!(margib_core::backup::plan::fits_password(&p.backup, &p.memory(), "nie").is_err());
     // Without a key nothing readable gets there
     assert!(p.copy_with(tasks(&p.look()), None).is_empty());
     assert!(p.all(&p.top.join("cloud0")).is_empty());
@@ -553,4 +553,128 @@ fn what_is_left_alone_waits_for_the_next_change() {
     assert!(p.copy().is_empty());
     assert_eq!((read(p.cloud(0, "Projekty/Budżet.txt")), read(p.cloud(1, "Projekty/Budżet.txt"))), ("mine".into(), "mine".into()));
     assert_eq!(p.versions(0), ["Projekty/Budżet.txt"]);
+}
+
+/// What the settings do when the password is changed.
+fn change_password(p: &mut Place, password: &str, n: usize) -> Key {
+    let old = p.backup.folder.clone();
+    let key = Key::new(password, Key::random_salt().unwrap()).unwrap();
+    p.backup.id = format!("backup{n}");
+    p.backup.targets.iter_mut().enumerate().for_each(|(c, t)| t.id = format!("c{c}-{n}"));
+    p.backup.salt = Some(key.salt);
+    p.backup.take_folder(&p.top.join("folders"), &[old], n == 0).unwrap();
+    key
+}
+
+#[test]
+fn every_password_begins_a_new_folder() {
+    // With a copy after each change, without any, and with a cloud that is away meanwhile
+    std::thread::scope(|all| {
+        all.spawn(|| change_passwords("passwords", [true; 5], false));
+        all.spawn(|| change_passwords("passwords-none", [false, false, false, false, true], false));
+        all.spawn(|| change_passwords("passwords-away", [true; 5], true));
+    });
+}
+
+fn change_passwords(name: &str, copies: [bool; 5], is_away: bool) {
+    let mut p = Place::new(name, 2);
+    p.backup.folder = p.backup.folder.with_file_name("other");
+    let mut folders: Vec<(PathBuf, &str)> = Vec::new();
+    for (n, password) in ["first", "second", "third", "first", "fourth"].into_iter().enumerate() {
+        let hidden = p.top.join("hidden");
+        if is_away {
+            fs::rename(&p.backup.targets[1].path, &hidden).unwrap();
+        }
+        let key = change_password(&mut p, password, n);
+        if is_away {
+            fs::rename(&hidden, &p.backup.targets[1].path).unwrap();
+        }
+        assert!(!folders.iter().any(|f| f.0 == p.backup.folder), "{:?} again", p.backup.folder);
+        folders.push((p.backup.folder.clone(), password));
+        if !copies[n] {
+            continue;
+        }
+        write(&p.home(&format!("Projekty/new{n}.txt")), password, 10);
+        assert_eq!(tasks(&p.look()).len(), 4 + n.min(if copies[0] { n } else { 0 }), "a whole copy");
+        assert!(p.copy_with(tasks(&p.look()), Some(&key)).is_empty());
+        assert!(p.look().lines.is_empty());
+        // Every folder so far opens with its own password and with no other
+        for (at, (folder, own)) in folders.iter().enumerate().filter(|(at, _)| copies[*at]) {
+            let plan = Backup { folder: folder.clone(), ..p.backup.clone() };
+            for target in 0..2 {
+                let files = as_of(&plan, &plan.targets[target], None, None, &Cancel::default()).unwrap();
+                let to = p.top.join(format!("back-{n}-{at}-{target}"));
+                assert!(restore(&files, &to, Some(own), &Cancel::default()).unwrap().is_empty());
+                assert_eq!(read(to.join(format!("Projekty/new{at}.txt"))), *own);
+                if *own != password && target == 0 {
+                    assert_eq!(restore(&files, &to.join("wrong"), Some(password), &Cancel::default()).unwrap().len(), files.len());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn passwords_never_share_a_folder() {
+    let mut p = Place::new("foreign", 2);
+    let first = change_password(&mut p, "first", 0);
+    assert!(p.copy_with(tasks(&p.look()), Some(&first)).is_empty());
+    let before = p.all(&p.cloud(0, ""));
+    // The folder is used again with another password, as 3.5.1 did it. The other cloud goes on
+    let second = Key::new("second", Key::random_salt().unwrap()).unwrap();
+    p.backup.salt = Some(second.salt);
+    p.backup.targets.iter_mut().for_each(|t| t.id += "x");
+    fs::remove_dir_all(p.cloud(1, "")).unwrap();
+    let seen = tasks(&p.look());
+    assert_eq!(p.look().waits, [Some(Wait::Foreign), None]);
+    assert!(seen.iter().all(|t| t.to.len() == 1 && t.to[0].0 == 1));
+    // The files came after the look
+    fs::rename(p.cloud(0, ""), p.top.join("aside")).unwrap();
+    let all = tasks(&p.look());
+    fs::rename(p.top.join("aside"), p.cloud(0, "")).unwrap();
+    write(&p.home("Projekty/new.txt"), "new", 10);
+    let faults = p.copy_with(all, Some(&second));
+    assert!(faults.iter().all(|f| f.0 == 0) && matches!(faults[0].2, Fault::Cloud(Wait::Foreign)), "{faults:?}");
+    assert_eq!(p.all(&p.cloud(0, "")), before);
+    assert_eq!(p.all(&p.cloud(1, "")).len(), 3);
+    // A record that has once taken such files for its own does not hide them
+    for (path, sent) in open_records(&p.backup, &p.memory()).unwrap()[1].sent.clone() {
+        open_records(&p.backup, &p.memory()).unwrap()[0].set(&path, margib_core::www::record::Sent { sum: String::new(), ..sent });
+    }
+    assert_eq!(p.look().waits, [Some(Wait::Foreign), None]);
+    // A key that does not belong to the backup writes nothing
+    let to_new = tasks(&p.look());
+    assert!(!to_new.is_empty());
+    p.copy_with(to_new, Some(&first));
+    assert_eq!(p.all(&p.cloud(1, "")).len(), 3);
+}
+
+#[test]
+fn a_copy_tells_its_password() {
+    let mut p = Place::new("tells", 1);
+    let key = change_password(&mut p, "first", 0);
+    let fits = |p: &Place, word: &str| margib_core::backup::plan::fits_password(&p.backup, &p.memory(), word);
+    assert!(!fits(&p, "any").unwrap());
+    assert!(p.copy_with(tasks(&p.look()), Some(&key)).is_empty());
+    // As on another computer
+    fs::remove_dir_all(p.memory()).unwrap();
+    assert!(fits(&p, "first").unwrap());
+    assert!(fits(&p, "second").is_err());
+}
+
+#[test]
+fn a_readable_copy_goes_on_in_its_folder() {
+    let mut p = Place::new("goes-on", 1);
+    let (name, list) = (p.backup.folder.clone(), p.top.join("folders"));
+    p.backup.take_folder(&list, &[], true).unwrap();
+    assert!(p.copy_with(tasks(&p.look()), None).is_empty());
+    p.backup.take_folder(&list, &[], true).unwrap();
+    assert_eq!(p.backup.folder, name);
+    // Encrypted ones never go there, and readable ones never to them
+    change_password(&mut p, "first", 0);
+    let coded = p.backup.folder.clone();
+    assert_ne!(coded, name);
+    p.backup.salt = None;
+    p.backup.take_folder(&list, &[coded.clone()], false).unwrap();
+    assert!(p.backup.folder != name && p.backup.folder != coded);
 }

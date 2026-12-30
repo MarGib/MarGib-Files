@@ -128,7 +128,6 @@ impl Completer {
             gdk::Key::Tab => 1 - 2 * i32::from(mods.contains(Mods::SHIFT_MASK)),
             gdk::Key::Escape if self.popover.is_visible() => {
                 self.stop();
-                self.done.replace(self.field.upgrade().map(|f| f.text().into()).unwrap_or_default());
                 return true;
             }
             _ => return false,

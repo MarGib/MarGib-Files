@@ -281,8 +281,11 @@ impl Copier<'_> {
         let inside = self.backup.folder.join(&there);
         let file = target.path.join(&inside);
         let here = Here::of(&from.metadata()?);
-        if self.backup.is_encrypted() != self.key.is_some() {
+        if self.backup.salt != self.key.map(|k| k.salt) {
             return Err(Fault::Cancelled);
+        }
+        if self.key.is_some() && record.sent.is_empty() {
+            super::look::check_folder(self.backup, target, record, self.cancel).map_err(Fault::Cloud)?;
         }
         check_room(target, size_there(self.backup, here.size), self.leaves_room)?;
         self.check_there(target, &file, seen)?;
