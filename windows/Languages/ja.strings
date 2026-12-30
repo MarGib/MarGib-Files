@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "コミットの修正";
 "could not be checked" = "確認できませんでした";
 "Could not be sent" = "送信できませんでした";
+"Could not read {0}" = "{0} を読み取れませんでした";
 "Could not remove the data from {0}" = "{0} から情報を削除できませんでした";
 "counting…" = "計算中…";
 "Counting…" = "集計中…";

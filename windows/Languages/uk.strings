@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "виправлення коміту";
 "could not be checked" = "не вдалося перевірити";
 "Could not be sent" = "Не вдалося надіслати";
+"Could not read {0}" = "Не вдалося прочитати: {0}";
 "Could not remove the data from {0}" = "Не вдалося вилучити дані з {0}";
 "counting…" = "рахую…";
 "Counting…" = "Підрахунок…";

@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "커밋 수정";
 "could not be checked" = "확인하지 못했습니다";
 "Could not be sent" = "보내지 못했습니다";
+"Could not read {0}" = "{0}을(를) 읽지 못했습니다";
 "Could not remove the data from {0}" = "{0}에서 정보를 제거하지 못했습니다";
 "counting…" = "계산 중…";
 "Counting…" = "계산 중…";

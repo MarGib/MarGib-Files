@@ -150,7 +150,15 @@ internal static partial class Program
             c.Write(c.Here("a.txt"), "three", 5);
             foreach (var t in c.Copy()) Same(true, t.IsDone, t.Stop + t.Said);
             Same(1, Left(), "a new version");
+            // Space is freed file by file, and never for one that the cloud has not confirmed
+            bool IsFreed(string path) => ((int)File.GetAttributes(c.There(path)) & 0x100000) != 0;
+            Same(false, IsFreed("a.txt") || IsFreed("b.txt"), "nobody has asked for it");
+            var frees = c.Backup.With(freesSpace: true);
+            Same(1, BackupState.LeftIn(frees, target, c.Books[0]));
+            Same("False True", IsFreed("a.txt") + " " + IsFreed("b.txt"));
             Confirm(c.There("a.txt"));
+            Same(0, BackupState.LeftIn(frees, target, c.Books[0]));
+            Same(true, IsFreed("a.txt"));
 
             // A copy that is stopped takes back what was said about the one before
             var state = new BackupState(c.Backup);

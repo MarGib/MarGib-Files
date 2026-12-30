@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "oprava commitu";
 "could not be checked" = "nepodařilo se zkontrolovat";
 "Could not be sent" = "Nepodařilo se odeslat";
+"Could not read {0}" = "Nepodařilo se přečíst: {0}";
 "Could not remove the data from {0}" = "Nepodařilo se odstranit údaje z {0}";
 "counting…" = "počítám…";
 "Counting…" = "Počítám…";

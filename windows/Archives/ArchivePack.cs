@@ -103,6 +103,9 @@ public static class ArchivePack
         try
         {
             Make(items, part, wish, skipped, cancel);
+            // An archive of nothing would look like a copy of the files
+            if (items.Count == 0 || items.TrueForAll(i => i.IsFolder) && skipped.Exists(s => s.Item2 != null))
+                throw new ArchiveException(ArchiveTrouble.NotMade, string.Join("\n", skipped.Take(12).Select(s => s.Item2 == null ? s.Item1 : $"{s.Item1}: {s.Item2.Message}")) + (skipped.Count > 12 ? $"\n… +{skipped.Count - 12}" : ""));
             File.Move(DirectoryReader.LongPath(part), DirectoryReader.LongPath(target));
         }
         finally { File.Delete(DirectoryReader.LongPath(part)); }

@@ -91,6 +91,22 @@ internal static class PackChecks
         Check.Same("from good.txt", string.Join(" ", Archive.Open(target, new ArchivePasswords(), (_, _) => null, null, default).Entries.Select(e => e.Name)));
     });
 
+    /// <summary>Nothing could be read: an empty archive would look like a copy of the files.</summary>
+    public static void NothingIsNotPacked() => InFolder(folder =>
+    {
+        string locked = Make(Path.Combine(folder, "from"), "locked.txt", Noise(1000, 3)), target = Path.Combine(folder, "a.zip");
+        using (new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            foreach (string chosen in new[] { locked, Path.GetDirectoryName(locked)!, Path.Combine(folder, "not there") })
+            {
+                try { ArchivePack.Pack(new[] { chosen }, target, new PackWish(), default); Check.True(false, "packed " + chosen); }
+                catch (ArchiveException ex) { Check.True(ex.Trouble == ArchiveTrouble.NotMade && ex.Detail.Contains(Path.GetFileName(chosen == Path.GetDirectoryName(locked) ? locked : chosen) + ": "), ex.Message); }
+                Check.Same("from", string.Join(" ", Directory.GetFileSystemEntries(folder).Select(Path.GetFileName)));
+            }
+        string empty = Directory.CreateDirectory(Path.Combine(folder, "empty")).FullName;
+        ArchivePack.Pack(new[] { empty }, target, new PackWish(), default);
+        Check.Same("empty", string.Join(" ", Archive.Open(target, new ArchivePasswords(), (_, _) => null, null, default).Entries.Select(e => e.Name)));
+    });
+
     public static void SameNames() => InFolder(folder =>
     {
         string target = Path.Combine(folder, "a.7z");
