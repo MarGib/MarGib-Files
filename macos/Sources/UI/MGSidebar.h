@@ -23,6 +23,8 @@
 @property (copy) void (^opened)(NSString *path, BOOL other);
 @property (copy) void (^dropped)(NSArray<NSString *> *paths, NSString *folder, BOOL move);
 @property (copy) void (^failed)(NSError *error);
+/// The name of the program with its version, at the very bottom, was pressed.
+@property (copy) dispatch_block_t versionPressed;
 /// Phones and cameras on a cable.
 @property (nonatomic, copy) NSArray<id<MGPhotoSource>> *phones;
 @property (copy) void (^phoneChosen)(id<MGPhotoSource> phone);

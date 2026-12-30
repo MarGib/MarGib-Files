@@ -347,7 +347,8 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     NSInteger row = [table rowForView:self];
     if (row < 0 || row >= (NSInteger)self.list.count) return;
     MGTheme *theme = MGTheme.current;
-    [row & 1 ? theme.stripe : theme.background set];
+    CGFloat gap = self.list.gapOf ? self.list.gapOf(row) : 0;
+    [row & 1 && !self.list.gapOf ? theme.stripe : theme.background set];
     NSRectFill(self.bounds);
     BOOL strong = self.selected && self.emphasized;
     NSColor *over, *highlight = [theme selection:&over];
@@ -359,7 +360,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
         strong = NO;
     } else if (self.selected) {
         [strong ? highlight : [theme.text colorWithAlphaComponent:0.1] set];
-        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 5, 0.5) xRadius:6 yRadius:6] fill];
+        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(NSMakeRect(0, gap, self.bounds.size.width, self.bounds.size.height - gap), 5, 0.5) xRadius:6 yRadius:6] fill];
     }
     self.list.draw(row, (MGGitRow){ NSInsetRect(self.bounds, 12, 0), self.selected, strong ? over : nil });
 }

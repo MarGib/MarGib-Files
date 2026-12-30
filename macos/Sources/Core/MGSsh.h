@@ -38,6 +38,8 @@ MGSshEnd MGSshEndOf(NSString *errors);
 - (void)close;
 /// The question helper is needed only until the connection stands.
 - (void)connected;
+/// The command for Terminal that signs in and stays in `folder`.
++ (NSString *)terminalFor:(NSString *)host user:(NSString *)user port:(NSInteger)port folder:(NSString *)folder;
 /// The name behind a short name in ~/.ssh/config.
 + (NSString *)realNameOf:(NSString *)host;
 

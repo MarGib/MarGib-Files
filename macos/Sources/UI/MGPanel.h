@@ -4,7 +4,7 @@
 #import "MGServerSpace.h"
 #import "MGTools.h"
 
-@class MGGitRepo, MGPanel;
+@class MGGitRepo, MGPanel, MGWebKeeper;
 
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
@@ -26,6 +26,11 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 @property BOOL changes;
 /// Shows every file below `path` instead of the folder itself.
 @property BOOL flat;
+/// It is not there, and this says so; `make` creates it.
+@property (copy) NSString *missing;
+/// What it says then, for a folder of which nobody knows yet whether it is there.
+@property (copy) NSString *absent;
+@property (copy) dispatch_block_t make;
 /// The file the keyboard was on when the panel left.
 @property (copy) NSString *cursor;
 + (instancetype)path:(NSString *)path;
@@ -55,6 +60,7 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
 - (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill;
+- (void)panel:(MGPanel *)panel sendsAtOnce:(BOOL)on;
 /// The folder came into a repository, left it, or something there is different.
 - (void)panelChangedGit:(MGPanel *)panel;
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
@@ -85,6 +91,11 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 /// The repository that the folder belongs to, nil for none, and the way there from its own folder.
 @property (readonly) MGGitRepo *repo;
 @property (readonly) NSString *folderInRepository;
+/// The website that the folder belongs to, on either side, nil for none, and the way there from its folder.
+@property (readonly) MGWebKeeper *keeper;
+@property (readonly) NSString *folderInWebsite;
+/// Shows a folder that is not there, with a button that creates it.
+- (void)goMissing:(NSString *)path text:(NSString *)text make:(dispatch_block_t)make;
 /// Where menus about the folder open.
 @property (readonly) NSView *pathBar;
 /// Asks Git again, because time has passed.

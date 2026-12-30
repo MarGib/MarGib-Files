@@ -9,7 +9,7 @@
 #import "MGSidebar.h"
 #import "MGUI.h"
 
-@class MGGitHit;
+@class MGGitHit, MGDiff;
 @interface MGMain : NSObject <NSApplicationDelegate, NSWindowDelegate, MGPanelOwner>
 @property (readonly) NSWindow *window;
 @property (readonly) MGPanel *left, *right, *active;
@@ -71,6 +71,9 @@
 - (void)openHere:(NSString *)path;
 /// What follows every copy: Undo knows it, and the panels show it.
 - (void)finished:(MGJob *)job of:(NSArray<NSString *> *)paths to:(NSString *)folder;
+/// In the editor, on a disk.
+- (void)editFile:(NSString *)path;
+- (void)showDiff:(MGDiff *)diff from:(NSString *)left to:(NSString *)right on:(NSWindow *)window;
 /// The differences of two texts.
 - (void)compare:(MGItem *)left with:(MGItem *)right;
 - (void)performUndo:(BOOL)undo;

@@ -4094,6 +4094,7 @@ static void LookActive(void) {
 }
 
 #include "GitWindows.inc"
+#include "WebWindows.inc"
 
 #pragma mark Languages
 
@@ -4207,7 +4208,7 @@ static void CheckNames(NSView *v, NSString *where) {
     BOOL text = [v isKindOfClass:NSTextField.class], list = [v isKindOfClass:NSTableView.class], button = [v isKindOfClass:NSButton.class];
     // The bar between two panes, the numbers of lines and the strip of differences only help the mouse: keys do the same.
     static NSSet *aids;
-    aids = aids ?: [NSSet setWithArray:MGWords(@"MGPanelSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip")];
+    aids = aids ?: [NSSet setWithArray:MGWords(@"MGPanelSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip MGWebPill")];
     BOOL own = [NSStringFromClass(v.class) hasPrefix:@"MG"] && ![aids containsObject:NSStringFromClass(v.class)] && ![v isKindOfClass:NSControl.class] && ![v isKindOfClass:NSText.class]
         && class_getMethodImplementation(v.class, @selector(mouseDown:)) != class_getMethodImplementation(NSView.class, @selector(mouseDown:));
     BOOL counts = button || list || own || (text && ((NSTextField *)v).editable) || [v isKindOfClass:NSSegmentedControl.class] || [v isKindOfClass:NSSlider.class] || [v isKindOfClass:NSStepper.class]
@@ -4837,6 +4838,7 @@ static void RunTests(NSString *domain) {
     if (!part || part == 6) TestGit();
     if (!part || part == 7) TestPacked();
     if (!part || part == 8) TestHandy();
+    if (!part || part == 9) TestWebWindows();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

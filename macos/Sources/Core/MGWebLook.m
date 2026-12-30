@@ -143,11 +143,14 @@ static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
     return tree;
 }
 
-+ (instancetype)there:(MGWeb *)web seen:(void (^)(NSUInteger))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+- (void)forget:(NSString *)path { _files[path] = nil; [self forget:path deep:YES]; }
+
++ (instancetype)there:(MGWeb *)web seen:(void (^)(NSUInteger))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error { return [self there:web in:@[@""] seen:seen cancelled:cancelled error:error]; }
++ (instancetype)there:(MGWeb *)web in:(NSArray<NSString *> *)folders seen:(void (^)(NSUInteger))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
     enum { AtOnce = 256, Deepest = 200 };
     MGWebTree *tree = [self new];
     MGServer *server = web.server;
-    NSArray<NSString *> *level = @[@""];
+    NSArray<NSString *> *level = folders;
     BOOL dots = NO;
     NSError *problem;   // outlives the pool below
     for (int depth = 0; level.count && depth < Deepest && !problem; depth++) {

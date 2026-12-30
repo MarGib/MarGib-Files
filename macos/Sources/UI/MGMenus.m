@@ -1,3 +1,4 @@
+#import "MGWebWork.h"
 #import "MGFold.h"
 #import "MGEditor.h"
 #import "MGGitSpace.h"
@@ -54,6 +55,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
         @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"goTo:": @"magnifyingglass", @"recentFolders:": @"clock", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
+        @"saveAsWebsite:": @"globe.badge.chevron.backward", @"siteHistory:": @"clock", @"openWebsite:": @"globe", @"websiteSettings:": @"gearshape", @"terminalThere:": @"terminal", @"rights:": @"lock.doc",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"cloneRepository:": @"square.and.arrow.down.on.square", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
@@ -316,6 +318,13 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
     Add(m, L(@"Clone Repository…"), @"cloneRepository:", @"", 0);
     Line(m);
+    Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
+    Add(m, L(@"History of Sending"), @"siteHistory:", @"", 0);
+    Add(m, L(@"Open Website"), @"openWebsite:", @"", 0);
+    Add(m, L(@"Settings of the Website…"), @"websiteSettings:", @"", 0);
+    Line(m);
+    Add(m, L(@"Terminal on the Server"), @"terminalThere:", @"", 0);
+    Add(m, L(@"Permissions…"), @"rights:", @"", 0);
     Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
 
     m = top(L(@"Window"));
@@ -338,6 +347,8 @@ void MGAddTags(NSMenu *menu) {
     Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
     Add(m, @"LinkedIn: Mariusz Gibki", @"openLinkedIn:", @"", 0);
     Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
+    Line(m);
+    Add(m, @"MarGib Files " @MG_VERSION, @"checkForUpdates:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
     // These two change with the folder.
@@ -401,7 +412,12 @@ void MGAddTags(NSMenu *menu) {
             Decorate(git);
         }
         Line(m);
-        Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        if (panel.place.server) {
+            if (!panel.keeper && panel.targets.count == 1 && panel.targets[0]->isFolder && self.other.place.isLocalFolder) Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0).tag = 1;
+            Add(m, L(@"Permissions…"), @"rights:", @"", 0);
+            Line(m);
+        } else if (panel.keeper.web.address.length) { Add(m, L(@"Open Website"), @"openWebsite:", @"", 0); Line(m); }
+        Add(m, panel.place.server ? L(@"Delete on the Server") : L(@"Move to Trash"), @"moveToTrash:", @"", 0);
         Line(m);
         Add(m, L(@"Info in Finder"), @"finderInfo:", @"", 0);
         Decorate(m);
@@ -411,7 +427,10 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"New Folder…"), @"newFolder:", @"", 0);
     Add(m, L(@"Paste"), @"paste:", @"", 0);
     Line(m);
-    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
+    if (panel.place.server) {
+        if (!panel.keeper && self.other.place.isLocalFolder) Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
+        Add(m, L(@"Terminal on the Server"), @"terminalThere:", @"", 0);
+    } else Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"Refresh"), @"refresh:", @"", 0);
     Decorate(m);
     return m;
@@ -449,14 +468,14 @@ void MGAddTags(NSMenu *menu) {
     else if ([action isEqualToString:@"switchToolbar:"]) title = !self.window || self.window.toolbar.visible ? L(@"Hide Toolbar") : L(@"Show Toolbar");
     else if ([action isEqualToString:@"switchFullScreen:"]) title = self.window.styleMask & NSWindowStyleMaskFullScreen ? L(@"Exit Full Screen") : L(@"Enter Full Screen");
     if (title) item.title = title;
-    if ([action hasPrefix:@"git"]) [self nameGit:item];
+    if ([action hasPrefix:@"git"]) [self nameGit:item]; else [self nameWeb:item];
 }
 
 - (void)switchToolbar:(id)sender { [self.window toggleToolbarShown:sender]; }
 - (void)switchFullScreen:(id)sender { [self.window toggleFullScreen:sender]; }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
-    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking;
+    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking, *ofWebs;
     static NSHashTable<NSMenuItem *> *said;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
@@ -469,6 +488,7 @@ void MGAddTags(NSMenu *menu) {
         said = [NSHashTable weakObjectsHashTable];
         writing = set(@"newFile: newFolder: rename: renameOne: multiRename: paste: pasteMove: setTag: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
+        ofWebs = set(@"saveAsWebsite: siteHistory: openWebsite: websiteSettings: terminalThere: rights:");
         looking = set(@"view: quickLook: toggleFlat:");
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
         localOnly = set(@"newFile: newFolder: rename: renameOne: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
@@ -477,8 +497,7 @@ void MGAddTags(NSMenu *menu) {
     });
     NSString *action = NSStringFromSelector(item.action);
     [self nameByState:item];
-    if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
-    else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:MGTheme.current.name];
+    if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:MGTheme.current.name];
     else if ([action isEqualToString:@"useLanguage:"]) item.state = [item.representedObject isEqual:MGLanguage.current];
     else if ([action isEqualToString:@"useToolbarColor:"]) item.state = [item.representedObject isEqual:[NSUserDefaults.standardUserDefaults stringForKey:@"toolbarColor"]];
     else if ([action isEqualToString:@"sortBy:"]) item.state = item.tag == self.active.sortKey;
@@ -499,6 +518,7 @@ void MGAddTags(NSMenu *menu) {
     if ([action isEqualToString:@"copyImage:"] && !self.pictureToCopy) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
     if ([action hasPrefix:@"git"]) return [self canGit:action];
+    if ([ofWebs containsObject:action]) return [self canWeb:action];
     // In a folder of a phone or a server the tooltip says why a command is grey.
     id<MGSpace> space = self.active.place.space;
     NSString *why = nil;

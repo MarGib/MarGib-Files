@@ -49,10 +49,14 @@ NSString *MGWebSign(MGWebState state);
 /// nil when the folder of the site is not there or has nothing in it although it had: that never means that everything was deleted.
 + (instancetype)here:(MGWeb *)web cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 + (instancetype)there:(MGWeb *)web seen:(void (^)(NSUInteger files))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
+/// The same for some folders with all that is in them.
++ (instancetype)there:(MGWeb *)web in:(NSArray<NSString *> *)folders seen:(void (^)(NSUInteger files))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 /// The server as it was after the last sending.
 + (instancetype)noted:(MGWeb *)web;
 /// Looks again at some files or folders of this Mac; nil for all of it, as `here:`.
 - (void)lookAt:(NSArray<NSString *> *)paths of:(MGWeb *)web;
+/// Forgets a file, or a folder with all that is in it.
+- (void)forget:(NSString *)path;
 /// What a list of the server has just told about one folder.
 - (void)saw:(NSArray<MGItem *> *)items in:(NSString *)folder of:(MGWeb *)web;
 /// Files of the server by their paths; NSNull for those that are not there, and nil when it does not answer.

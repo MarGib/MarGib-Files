@@ -20,6 +20,7 @@
 #import "MGTools.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
+#import "MGWebWork.h"
 
 /// Pasting after "Cut" moves the files, as long as nothing else was copied in between.
 static NSInteger cutChange = -1;
@@ -75,6 +76,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
 
 - (void)openItem:(MGItem *)it {
     if ([MGArchive isArchiveName:it->name] && (!it->isRemote || [MGSpaces canCopy:it.path])) { [self enter:it tab:NO]; return; }
+    NSString *twin = [self twinOf:it];
+    if (twin) { [self openHere:twin]; return; }
     if ([MGServerSpace at:it.path]) { [self openAway:it editing:NO]; return; }
     if ([MGArchiveSpace at:it.path]) { [self openPacked:it]; return; }
     if (it->isRemote) [self look:it]; else [self openHere:it.path];
@@ -285,9 +288,14 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (void)edit:(id)sender {
     MGItem *it = self.toolFile;
     if (!it || ![self allows:MGNeedWrite]) return;
-    if (it->isRemote) { [self openAway:it editing:YES]; return; }
+    // Of a website the file of this Mac, when both are the same: what is saved there goes the way of all other changes.
+    NSString *twin = [self twinOf:it];
+    if (it->isRemote && !twin) { [self openAway:it editing:YES]; return; }
+    [self editFile:twin ?: it.path];
+}
+- (void)editFile:(NSString *)path {
     __weak typeof(self) me = self;
-    [MGEditor open:it.path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
+    [MGEditor open:path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
 }
 
 - (void)revealInFinder:(id)sender {
@@ -417,7 +425,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         else [self startTransfer:paths to:to.path move:NO conflict:MGConflictKeepBoth];   // "photo (1).jpg"
         return;
     }
-    [self transfer:paths to:to.path move:move];
+    if (move || from.place.found || ![self carryWeb:paths to:to.path]) [self transfer:paths to:to.path move:move];
 }
 
 - (void)copyToOther:(id)sender { [self sendToOther:NO]; }
@@ -651,6 +659,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     if (items[0]->isRemote) [self deleteOnServer:items]; else [self deletePaths:[items valueForKey:@"path"] permanently:permanently];
 }
 - (void)deleteOnServer:(NSArray<MGItem *> *)items {
+    if ([self removeWeb:items]) return;
     NSArray<NSString *> *paths = [items valueForKey:@"path"];
     MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), MGDescribe(paths)],
           [NSString stringWithFormat:@"%@ %@\n\n%@", L(@"A server has no Trash."), L(@"This cannot be undone."), MGNamesOf(paths)],
@@ -969,12 +978,12 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     MGBackground(^{ NSError *e; diff = [MGDiff from:one[0].path to:two[0].path error:&e]; error = e; done(); doneToo(); }, ^{
         if (error) [self refuse:error];
         else if (!diff) [self toast:L(@"The files are identical.")];
-        else [self showDiff:diff from:left to:right];
+        else [self showDiff:diff from:left to:right on:self.window];
     });
     }]; }];
 }
 
-- (void)showDiff:(MGDiff *)diff from:(NSString *)left to:(NSString *)right {
+- (void)showDiff:(MGDiff *)diff from:(NSString *)left to:(NSString *)right on:(NSWindow *)window {
     MGDiffView *view = [MGDiffView new];
     view.sideBySide = YES;
     [view show:diff file:right.lastPathComponent];
@@ -991,8 +1000,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     NSString *count = [NSString stringWithFormat:L(@"Lines that differ: %lu"), diff.different];
     if (diff.isCut) count = [NSString stringWithFormat:@"%@   %@", count, L(@"The files are long, so only their beginning is compared.")];
     __block __weak NSWindow *sheet;
-    sheet = MGSheet(self.window, @"doc.text.magnifyingglass", [NSString stringWithFormat:@"%@ ↔ %@", left.lastPathComponent, right.lastPathComponent],
-        MGColumn(@[names, text, MGLabel(count, MGTheme.quiet)]), NSMakeSize(MIN(1080, self.window.frame.size.width - 20), 600), @[
+    sheet = MGSheet(window, @"doc.text.magnifyingglass", [NSString stringWithFormat:@"%@ ↔ %@", left.lastPathComponent, right.lastPathComponent],
+        MGColumn(@[names, text, MGLabel(count, MGTheme.quiet)]), NSMakeSize(MIN(1080, window.frame.size.width - 20), 600), @[
         [MGButton title:L(@"Next difference") run:^{ if (![view step:1]) [view goToPlace:0]; }],
         [MGButton title:L(@"Previous difference") run:^{ if (![view step:-1] && view.places) [view goToPlace:view.places - 1]; }],
         [MGButton title:L(@"Close") run:^{ MGEndSheet(sheet); }]]);

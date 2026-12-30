@@ -32,6 +32,8 @@ enum { MGWebKeepMost = 20 << 20 };
 + (void)send:(NSArray<MGWebTask *> *)tasks of:(MGWeb *)web job:(MGJob *)job kind:(MGWebKind)kind;
 /// Deletes on the server, and only there.
 + (void)remove:(NSArray<MGWebTask *> *)tasks of:(MGWeb *)web job:(MGJob *)job;
+/// Deletes folders there that have nothing left in them, and those inside of them. NO when something stays.
++ (BOOL)sweep:(NSArray<NSString *> *)folders of:(MGWeb *)web;
 /// Brings files here. What they replace goes to the Trash. A file that is not there any more goes there, too.
 + (void)fetch:(NSArray<MGWebTask *> *)tasks of:(MGWeb *)web job:(MGJob *)job;
 /// Finds out what became of files that were on their way when the program or the connection ended. NO without a connection.

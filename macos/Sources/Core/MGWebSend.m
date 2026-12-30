@@ -321,6 +321,24 @@ static BOOL MakeFolders(NSArray<MGWebTask *> *tasks, MGWeb *web, NSError **error
     }
 }
 
++ (BOOL)sweep:(NSArray<NSString *> *)folders of:(MGWeb *)web {
+    BOOL all = YES;
+    for (NSString *f in folders) {
+        NSString *path = [web insideOf:f];
+        NSMutableArray<NSString *> *inside = [NSMutableArray array];
+        NSArray<MGItem *> *items = [web.server list:path cancelled:nil error:nil];
+        BOOL files = !items;
+        for (MGItem *it in items) {
+            if (it->isParent) continue;
+            if (it->isFolder && !(it->attributes & MGAttrLink)) [inside addObject:[f stringByAppendingPathComponent:it->name]]; else files = YES;
+        }
+        if (inside.count && ![self sweep:inside of:web]) files = YES;
+        // A server refuses to take away a folder with something in it, so nothing can be lost here.
+        if (files || ![web.server removeOne:[MGItem itemWithName:path.lastPathComponent directory:path.stringByDeletingLastPathComponent folder:YES] error:nil]) all = NO;
+    }
+    return all;
+}
+
 /// The Trash, or where a disk has none the kept versions.
 static BOOL Aside(NSString *path, MGWeb *web, NSError **error) {
     if ([MGFileOps trash:path error:error]) return YES;

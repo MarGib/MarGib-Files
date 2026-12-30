@@ -50,6 +50,9 @@ void MGKeepPattern(NSString *pattern) {
 @implementation MGOutside
 static void (^opener)(NSArray<NSURL *> *, NSURL *);
 static BOOL (^informer)(NSArray<NSURL *> *);
+static void (^typist)(NSString *);
++ (void (^)(NSString *))terminal { return typist; }
++ (void)setTerminal:(void (^)(NSString *))block { typist = [block copy]; }
 + (void (^)(NSArray<NSURL *> *, NSURL *))open { return opener; }
 + (void)setOpen:(void (^)(NSArray<NSURL *> *, NSURL *))block { opener = [block copy]; }
 + (BOOL (^)(NSArray<NSURL *> *))info { return informer; }

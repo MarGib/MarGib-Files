@@ -21,6 +21,8 @@
 #import "MGLook.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
+#import "MGWebPill.h"
+#import "MGWebWork.h"
 #import "MGUpdate.h"
 #import "MGUpdateBar.h"
 #import "MGUpdateChoice.h"
@@ -198,6 +200,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }
 
     [self watchGit];
+    [self watchWebs];
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
@@ -362,6 +365,14 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {
     if (![MGEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
+    // Changes of a website that wait are asked about first; then the same as always.
+    if ([self websHoldEnd:^(BOOL goes) {
+        if (!goes) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
+        if ([self copiesEnd] == NSTerminateNow) [NSApp replyToApplicationShouldTerminate:YES];
+    }]) return NSTerminateLater;
+    return [self copiesEnd];
+}
+- (NSApplicationTerminateReply)copiesEnd {
     if (!_queue.busy) return NSTerminateNow;
     NSArray<MGImport *> *imports = MGPhoneWork.shared.running;
     if (imports.count == _queue.running) {   // these go on by themselves the next time
@@ -542,6 +553,7 @@ static void Fill(NSView *box, NSView *view) {
     __weak MGMain *me = self;
     [self startClouds];
     _sidebar = [MGSidebar new];
+    _sidebar.versionPressed = ^{ [me checkForUpdates:nil]; };
     _sidebar.addCloud = ^{ [me addCloud:nil]; };
     _sidebar.cloudHidden = ^{ [me toast:L(@"Hidden clouds come back in Settings.")]; };
     _sidebar.opened = ^(NSString *path, BOOL other) {
@@ -596,6 +608,7 @@ static void Fill(NSView *box, NSView *view) {
     [_right continueFrom:right];
     [MGHelp refresh];
     [MGGitWindow refresh];
+    [MGWebWindow refresh];
     [MGPhoneWindow rebuild];
 }
 
@@ -603,6 +616,7 @@ static void Fill(NSView *box, NSView *view) {
 
 #pragma mark Panels
 
+- (void)panel:(MGPanel *)panel sendsAtOnce:(BOOL)on { [self turnAtOnce:on of:panel.keeper in:self.window]; }
 - (void)panelBecameActive:(MGPanel *)panel {
     if (panel.folded) [self unfold];
     if (_active == panel) return;
@@ -640,6 +654,7 @@ static void Fill(NSView *box, NSView *view) {
     if (panel == _active) [self showFolder]; else if (panel.folded) [self nameFoldedTarget];
     if (panel != _left && panel != _right) return;
     [self arrived:panel];
+    [self walkWith:panel];
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
     [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];
@@ -656,7 +671,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     if (!panel.folded) [self panelBecameActive:panel];
-    [self transfer:paths to:folder move:move];
+    if (move || ![self carryWeb:paths to:folder]) [self transfer:paths to:folder move:move];
 }
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
@@ -675,7 +690,7 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
-- (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill { if ([MGArchiveSpace at:panel.path]) [self showArchiveCard:panel at:pill]; else [self showGitCard:panel at:pill]; }
+- (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill { if ([pill isKindOfClass:MGWebPill.class]) [self showWebCard:panel at:pill]; else if ([MGArchiveSpace at:panel.path]) [self showArchiveCard:panel at:pill]; else [self showGitCard:panel at:pill]; }
 - (void)panelChangedGit:(MGPanel *)panel { if (panel == _active) [self showGitCommands]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }

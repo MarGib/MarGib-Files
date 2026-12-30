@@ -292,6 +292,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 - (BOOL)makeFile:(NSString *)path error:(NSError **)error { return NO; }
 - (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error { return NO; }
 - (BOOL)removeOne:(MGItem *)item error:(NSError **)error { return NO; }
+- (BOOL)set:(NSString *)path mode:(int)mode error:(NSError **)error { return NO; }
 - (NSDictionary<NSString *, NSNumber *> *)standing:(NSArray<NSString *> *)folders care:(MGCare)care { return nil; }
 - (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
 - (void)send:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
@@ -431,6 +432,9 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
         NSError *gone;
         return ![s facts:&f of:from follow:NO error:&gone] && gone.code == MGSftpMissing && [s facts:&f of:to follow:NO error:nil];
     } cancelled:nil error:error];
+}
+- (BOOL)set:(NSString *)path mode:(int)mode error:(NSError **)error {
+    return [self once:^BOOL(MGSftp *s, NSError **e) { return [s set:path mode:(uint32_t)mode modified:0 error:e]; } already:nil cancelled:nil error:error];
 }
 - (BOOL)removeOne:(MGItem *)item error:(NSError **)error {
     NSString *path = item.path;
@@ -813,6 +817,9 @@ static NSString *From(NSString *path) { return [path hasPrefix:@"/"] ? [path sub
     if (!letters && ![self isFree:to error:error]) return NO;
     if (letters) for (MGItem *it in [self list:to.stringByDeletingLastPathComponent cancelled:nil error:nil]) if ([it->name isEqualToString:to.lastPathComponent]) FAIL(MGPosixError(EEXIST, to));
     return [self command:@[[@"RNFR " stringByAppendingString:From(from)], [@"RNTO " stringByAppendingString:From(to)]] path:from error:error];
+}
+- (BOOL)set:(NSString *)path mode:(int)mode error:(NSError **)error {
+    return [self command:@[[NSString stringWithFormat:@"SITE CHMOD %03o %@", mode & 07777, From(path)]] path:path error:error];
 }
 - (BOOL)removeOne:(MGItem *)item error:(NSError **)error {
     BOOL folder = item->isFolder && !(item->attributes & MGAttrLink);

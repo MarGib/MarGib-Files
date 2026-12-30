@@ -105,6 +105,8 @@ typedef NS_ENUM(uint8_t, MGCare) { MGCareNone, MGCareMove, MGCareDelete };
 - (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error;
 /// For good, with everything inside, and of links only the links.
 - (void)remove:(NSArray<MGItem *> *)items job:(MGJob *)job;
+/// Who may read, write and run it: 0644.
+- (BOOL)set:(NSString *)path mode:(int)mode error:(NSError **)error;
 /// A file, a link or an empty folder.
 - (BOOL)removeOne:(MGItem *)item error:(NSError **)error;
 

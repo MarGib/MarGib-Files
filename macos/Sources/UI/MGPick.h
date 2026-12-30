@@ -12,6 +12,8 @@ void MGKeepPattern(NSString *pattern);
 /// The programs for all these files, the usual one first. `usual` tells whether that one opens them by itself. In the background.
 + (NSArray<NSURL *> *)programsFor:(NSArray<MGItem *> *)items usual:(BOOL *)usual;
 @property (class, copy) void (^open)(NSArray<NSURL *> *files, NSURL *program);
+/// A command for a new window of Terminal.
+@property (class, copy) void (^terminal)(NSString *command);
 /// The window with everything the Finder knows about files.
 @property (class, copy) BOOL (^info)(NSArray<NSURL *> *files);
 @end

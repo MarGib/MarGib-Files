@@ -397,6 +397,7 @@ NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
     [NSLayoutConstraint activateConstraints:@[
         [inside.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12], [inside.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
         [inside.topAnchor constraintEqualToAnchor:box.topAnchor constant:2], [inside.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-2]]];
+    if (!title) return box;
     NSTextField *heading = MGLabel(title, MGTheme.quiet);
     heading.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
     NSStackView *all = MGColumn(@[heading, box]);

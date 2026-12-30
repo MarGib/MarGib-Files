@@ -9,6 +9,7 @@
 #import "MGLocalization.h"
 #import "MGProjects.h"
 #import "MGVisuals.h"
+#import "MGWebPill.h"
 
 #pragma mark Card
 
@@ -369,10 +370,10 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     card.animates = MGMotion();
     card.contentViewController = controller;
     card.appearance = MGTheme.current.appearance;
-    MGGitPill *sign = [pill isKindOfClass:MGGitPill.class] ? (MGGitPill *)pill : nil;
-    sign.open = YES;
+    id sign = [pill isKindOfClass:MGGitPill.class] || [pill isKindOfClass:MGWebPill.class] ? pill : nil;
+    [sign setOpen:YES];
     __block id closed = [NSNotificationCenter.defaultCenter addObserverForName:NSPopoverDidCloseNotification object:card queue:nil usingBlock:^(NSNotification *n) {
-        sign.open = NO;
+        [sign setOpen:NO];
         [NSNotificationCenter.defaultCenter removeObserver:closed];
         closed = nil;
     }];

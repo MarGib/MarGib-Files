@@ -34,6 +34,11 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 @property (nonatomic) double fraction;
 @end
 
+/// Takes what it can use of a space and returns how wide it is.
+@protocol MGFits <NSObject>
+- (CGFloat)fit:(CGFloat)space;
+@end
+
 /// The folders of a path as buttons. Names are never cut in half: when space is short, the first folders move
 /// into a "…" menu. Only a single name wider than the whole bar is shortened.
 @interface MGPathBar : NSView
@@ -48,7 +53,7 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// Shows both new values.
 - (void)update;
 /// Stands right behind the last name. Folders at the beginning make room for it.
-@property (nonatomic) MGGitPill *pill;
+@property (nonatomic) NSView<MGFits> *pill;
 /// Stands at the end of the bar. It is left out when the last name would have to be shortened for it.
 @property (nonatomic) NSView *tail;
 @end

@@ -2,9 +2,9 @@
 // Behind the path of an archive: its format, how many files it has, and a lock when it has a password.
 #import "MGArchive.h"
 #import "MGGitRepo.h"
-#import "MGUI.h"
+#import "MGVisuals.h"
 
-@interface MGGitPill : MGButton
+@interface MGGitPill : MGButton <MGFits>
 /// Its card is open: the tooltip would lie on it.
 @property (nonatomic) BOOL open;
 /// nil hides it.

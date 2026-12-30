@@ -1,4 +1,5 @@
 #import "MGSsh.h"
+#import "MGProcess.h"
 #import "MGFileOps.h"
 #import <signal.h>
 #import <spawn.h>
@@ -131,6 +132,13 @@ MGSshEnd MGSshEndOf(NSString *errors) {
 
 static NSString *tool;
 static NSArray<NSString *> *extra;
++ (NSString *)terminalFor:(NSString *)host user:(NSString *)user port:(NSInteger)port folder:(NSString *)folder {
+    NSMutableArray<NSString *> *words = [NSMutableArray arrayWithObjects:@"ssh", @"-t", @"-oRemoteCommand=none", nil];
+    if (port && port != 22) [words addObjectsFromArray:@[@"-p", @(port).stringValue]];
+    NSString *there = [NSString stringWithFormat:@"cd %@ && exec \"$SHELL\" -l", [MGProcess quote:folder]];
+    [words addObjectsFromArray:@[@"--", [MGProcess quote:user.length ? [NSString stringWithFormat:@"%@@%@", user, host] : host], [MGProcess quote:there]]];
+    return [words componentsJoinedByString:@" "];
+}
 + (NSString *)tool { return tool ?: @"/usr/bin/ssh"; }
 + (void)setTool:(NSString *)path { tool = [path copy]; }
 + (NSArray<NSString *> *)extra { return extra ?: @[]; }

@@ -316,6 +316,20 @@ Files encrypted here open in the Windows version, and the other way round.
 ^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*`.
 > Commands run with your own rights. Add only those that you understand.
 
+# website globe.badge.chevron.backward Websites
+A website is a folder on this computer joined with its folder on a server. Open one in the left panel and the other in the right, then choose [Save as Website…]. From then on it waits under [My Projects], and a badge above the panel shows how many files wait to be sent.
+| [Compare and Send…] | Shows what is to be sent, what is newer on the server and what was changed in both places, with the differences in each text. You tick the files, and nothing is sent before you press the button.
+^toggleAutoSync: | Sends every file as soon as you save it. The app stops and asks when somebody has changed the same file on the server, when more than 20 files change at one time and when something would have to be deleted there.
+^openWebsite: | Opens the website in your browser, at the address that visitors use.
+^rights: | Shows and changes who may read, write and run the files on the server.
+^terminalThere: | Opens a terminal in the same folder on the server. This needs a server with SSH.
+- Nothing on the server is deleted without you. A file that you have deleted here stays unticked in the list, and it disappears from the server only when you tick it.
+- A new file takes the place of the old one only after all of it has arrived, so visitors never get half a page. When a server cannot do that, the app says so and asks first.
+- [History of Sending] lists what was sent and when. The earlier versions from the server stay on this computer for 30 days, up to 500 MB, and [Put Back] returns one to the server.
+- Files that are not for visitors, such as `.git`, `node_modules` and `.env` with passwords, are left out. The list is in [Settings of the Website…].
+- With [Panels Walk Together] a folder opened in one panel opens in the other one too.
+- Some old servers offer only SCP. A panel cannot show them, but a website can be sent to them. The app recognizes such a server by itself, and there is nothing to set.
+
 # git arrow.triangle.branch Git and GitHub
 !git
 In a folder of a Git repository the branch stands next to the path, with the number of changed files. A cloud means that the repository is on a server, a laptop that it is only on this Mac. Click the branch to see all commands. The Git menu and its button in the toolbar are there only in such a folder.

@@ -316,6 +316,20 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 ^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `du -sh {dir}/*`.
 > Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
 
+# website globe.badge.chevron.backward Weby
+Web je složka na tomto počítači propojená se svou složkou na serveru. Otevřete jednu v levém panelu a druhou v pravém a zvolte [Save as Website…]. Od té chvíle je v části [My Projects] a štítek nad panelem ukazuje, kolik souborů čeká na odeslání.
+| [Compare and Send…] | Ukáže, co je k odeslání, co je na serveru novější a co se změnilo na obou místech, i s rozdíly v textu. Soubory zaškrtnete vy a nic se neodešle, dokud nestisknete tlačítko.
+^toggleAutoSync: | Odešle každý soubor hned po uložení. Aplikace se zastaví a zeptá, když někdo změnil stejný soubor na serveru, když se naráz změní víc než 20 souborů a když by se tam mělo něco smazat.
+^openWebsite: | Otevře web v prohlížeči, na adrese pro návštěvníky.
+^rights: | Ukáže a změní, kdo smí soubory na serveru číst, zapisovat a spouštět.
+^terminalThere: | Otevře terminál ve stejné složce na serveru. Server musí mít SSH.
+- Bez vás se na serveru nic nesmaže. Soubor, který jste smazali tady, není v seznamu zaškrtnutý a ze serveru zmizí, až když ho zaškrtnete.
+- Nový soubor nahradí starý, teprve až dorazí celý, takže návštěvníci nikdy nedostanou půlku stránky. Když to server neumí, aplikace to řekne a nejdřív se zeptá.
+- [History of Sending] ukazuje, co a kdy bylo odesláno. Předchozí verze ze serveru zůstávají na tomto počítači 30 dní, nejvýš 500 MB, a [Put Back] vrátí vybranou na server.
+- Soubory, které nejsou pro návštěvníky, třeba `.git`, `node_modules` a `.env` s hesly, se vynechávají. Seznam je v [Settings of the Website…].
+- Se zapnutou volbou [Panels Walk Together] se složka otevřená v jednom panelu otevře i v druhém.
+- Některé staré servery nabízejí jen SCP. Panel je nezobrazí, ale web na ně odeslat lze. Aplikace takový server pozná sama a nic se nenastavuje.
+
 # git arrow.triangle.branch Git a GitHub
 !git
 Ve složce repozitáře Git je vedle cesty větev s počtem změněných souborů. Obláček znamená, že je repozitář na serveru, notebook, že je jen na tomto Macu. Kliknutím na větev uvidíte všechny příkazy. Nabídka Git a její ikona na panelu nástrojů jsou vidět jen v takové složce.

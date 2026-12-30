@@ -123,11 +123,22 @@ enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
     scroll.autohidesScrollers = YES;
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:scroll];
+    __weak MGSidebar *me = self;
+    MGButton *version = [MGButton title:@"MarGib Files " @MG_VERSION run:^{ if (me.versionPressed) me.versionPressed(); }];
+    version.bordered = NO;
+    version.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    version.contentTintColor = MGTheme.current.dim;
+    version.toolTip = L(@"Check for Updates…");
+    version.refusesFirstResponder = YES;
+    [version setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    version.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:version];
     [NSLayoutConstraint activateConstraints:@[
         [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
-        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
+        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:version.topAnchor constant:-4],
+        [version.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:SideInset], [version.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-SideInset],
+        [version.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-8]]];
     [self reload];
-    __weak MGSidebar *me = self;
     _clock = [NSTimer scheduledTimerWithTimeInterval:8 repeats:YES block:^(NSTimer *t) { if (me.window.occlusionState & NSWindowOcclusionStateVisible) { [me measure]; if (me.seen) me.seen(); } }];
     _clock.tolerance = 3;
     return self;
@@ -432,7 +443,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         NSMutableAttributedString *text = [NSMutableAttributedString new];
         for (NSString *number in s->project.numbers) {
             if (text.length) [text appendAttributedString:[[NSAttributedString alloc] initWithString:@"  "]];
-            [text appendAttributedString:[[NSAttributedString alloc] initWithString:number attributes:@{ NSForegroundColorAttributeName: [number hasPrefix:@"●"] ? [theme ink:theme.warn] : theme.text }]];
+            [text appendAttributedString:[[NSAttributedString alloc] initWithString:number attributes:@{ NSForegroundColorAttributeName: [number isEqualToString:@"●"] ? [theme ink:theme.good] : [number hasPrefix:@"●"] || [number isEqualToString:@"!"] ? [theme ink:theme.warn] : theme.text }]];
         }
         [text addAttribute:NSFontAttributeName value:[NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightSemibold] range:NSMakeRange(0, text.length)];
         NSTextField *numbers = [NSTextField labelWithAttributedString:text];
@@ -526,6 +537,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         item.target = self;
         MGMenuImage(item, MGSymbol(@"plus", nil));
     }
+    if (row >= 0 && _spots[row]->project.run && _spots[row]->project.commands) _spots[row]->project.commands(menu);
     if (row < 0 || _spots[row].isHeading || _spots[row]->project.run) return;
     NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
         NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];

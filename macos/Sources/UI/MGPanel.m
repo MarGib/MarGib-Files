@@ -7,6 +7,7 @@
 #import "MGFold.h"
 #import "MGGoTo.h"
 #import "MGGitPill.h"
+#import "MGWebPill.h"
 #import "MGFetched.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
@@ -293,7 +294,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSColor *dim = strong ? [over colorWithAlphaComponent:0.9] : tint ? theme.dimOnColor : theme.dim;
     NSColor *text = strong ? over : it->marked ? theme.marked : it->isParent ? theme.dim : theme.text;
     if (it->attributes & MGAttrHidden) text = [text colorWithAlphaComponent:0.75];
-    if (it->ignored) { text = [text colorWithAlphaComponent:strong ? 0.7 : 0.5]; dim = [dim colorWithAlphaComponent:strong ? 0.7 : 0.6]; }
+    if (it->ignored || it->skipped) { text = [text colorWithAlphaComponent:strong ? 0.7 : 0.5]; dim = [dim colorWithAlphaComponent:strong ? 0.7 : 0.6]; }
     NSFont *font = MGTheme.font, *digits = MGTheme.digits;
 
     for (NSInteger c = 0; c < table.numberOfColumns; c++) {
@@ -309,9 +310,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                                               : IconOver(it, strong ? NSColor.whiteColor : nil);
                 NSSize size = image.size;
                 [image drawInRect:NSMakeRect(cell.origin.x + 1 + floor((IconSide - size.width) / 2), floor((cell.size.height - size.height) / 2), size.width, size.height)
-                         fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & MGAttrHidden || it->ignored ? 0.5 : 1 respectFlipped:YES hints:nil];
+                         fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & MGAttrHidden || it->ignored || it->skipped ? 0.5 : 1 respectFlipped:YES hints:nil];
                 cell.origin.x += 28;
                 cell.size.width -= 28;
+                if (((MGTable *)table).panel.keeper) {
+                    if (it->web) DrawText(it->web == '^' ? @"↑" : it->web == 'v' ? @"↓" : @"!", NSMakeRect(NSMaxX(cell) - 14, 0, 14, cell.size.height), MGTheme.signs, strong ? over : tint ? theme.text : [theme ink:it->web == '!' ? theme.warn : theme.info], NSTextAlignmentCenter);
+                    cell.size.width -= SignWidth;
+                }
                 if (((MGTable *)table).panel.repo) {
                     if (it->sign) DrawText(MGSignLetter(it->sign), NSMakeRect(NSMaxX(cell) - 14, 0, 14, cell.size.height), MGTheme.signs, strong ? over : tint ? theme.text : [MGGitPill colorFor:it->sign], NSTextAlignmentCenter);
                     cell.size.width -= SignWidth;
@@ -382,9 +387,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSString *folder = self.folder;
     NSString *compared = it->compare == MGCompareUnique ? L(@"only here") : it->compare == MGCompareNewer ? L(@"newer|file") : it->compare == MGCompareDifferent ? L(@"different|file") : nil;
     NSString *git = it->ignored ? L(@"ignored by Git") : it->sign ? [@"Git: " stringByAppendingString:[MGGitPill wordFor:it->sign]] : nil;
-    return [NSString stringWithFormat:@"%@%@, %@, %@%@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
+    NSString *web = it->web ? it->web == '^' ? L(@"to send") : it->web == 'v' ? L(@"newer on the server") : L(@"needs your decision") : it->skipped ? L(@"never sent") : nil;
+    return [NSString stringWithFormat:@"%@%@, %@, %@%@%@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
             compared ? [@", " stringByAppendingString:compared] : it->inCloud ? [@", " stringByAppendingString:L(@"only in the cloud|file")] : it->copied ? [@", " stringByAppendingString:L(@"There is a copy on a disk")] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @"",
-            git ? [@", " stringByAppendingString:git] : @""];
+            git ? [@", " stringByAppendingString:git] : @"", web ? [@", " stringByAppendingString:web] : @""];
 }
 @end
 
@@ -553,6 +559,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     MGPathBar *_crumbs;
     NSArray<NSString *> *_way;   // the path behind each of its names
     MGGitPill *_pill;
+    MGWebPill *_webPill;
+    NSString *_inWeb;                 // the way here from the folder of the website
+    NSArray *_webItems, *_webSkips;   // for which it is known what is never sent
+    NSUInteger _leftOut;
+    BOOL _hadWeb;
+    MGButton *_make;
     MGGitLook *_look;                 // of the folder on screen; nil outside of a repository
     MGGitLook *_listedLook;           // the same, of the list that is being replaced
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
@@ -638,6 +650,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _crumbs.emptyClicked = ^{ [me editPath]; };
     _pill = [MGGitPill title:@"" run:^{ [me pillClicked]; }];
     _pill.bordered = NO;
+    _webPill = [MGWebPill new];
+    _webPill.pressed = ^{ MGPanel *s = me; [s->_owner panel:s showsCardAt:s->_webPill]; };
+    _webPill.switched = ^(BOOL on) { MGPanel *s = me; [s->_owner panel:s sendsAtOnce:on]; };
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(webChanged:) name:MGWebMoved object:nil];
     _crumbs.pill = _pill;
     _crumbs.tail = [MGNeonButton symbol:isLeft ? @"rectangle.righthalf.inset.filled.arrow.right" : @"rectangle.lefthalf.inset.filled.arrow.left"
                                     tip:[L(@"Show This Folder in the Other Panel") stringByAppendingString:@" (⌥⌘→)"] run:^{ [me syncOpposite]; }];
@@ -720,7 +736,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _again.controlSize = NSControlSizeSmall;
     _again.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     _again.hidden = YES;
-    NSStackView *footer = MGRow(@[_status, MGSpacer(), _again, _free]);
+    _make = [MGButton title:L(@"Create Folder") run:^{ MGPlace *p = me.place; if (p.make) p.make(); }];
+    _make.controlSize = _again.controlSize;
+    _make.font = _again.font;
+    _make.hidden = YES;
+    NSStackView *footer = MGRow(@[_status, MGSpacer(), _make, _again, _free]);
 
     _frame = [NSBox new];
     _frame.boxType = NSBoxCustom;
@@ -774,7 +794,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (it->copied) return [NSString stringWithFormat:@"%@\n%@", it->name, L(@"There is a copy on a disk")];
     if (it->inCloud) return [NSString stringWithFormat:@"%@\n%@", it->name, L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it.")];
     CGFloat width = [it->name sizeWithAttributes:@{ NSFontAttributeName: MGTheme.font }].width;
-    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 - (_repo ? SignWidth : 0) ? it->name : nil;
+    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 - (_repo ? SignWidth : 0) - (_keeper ? SignWidth : 0) ? it->name : nil;
 }
 
 - (void)showDisks {
@@ -958,6 +978,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         [MGDirectory sort:items by:_sortKey ascending:_ascending foldersFirst:folders];
         ++_generation;
         [self useLook:known->look];
+        [self useWeb:place];
         BOOL there = !name || [items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }] != NSNotFound;
         [self arrive:place with:items hidden:hidden record:record select:name keep:NO];
         [self placeChanged];
@@ -980,6 +1001,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         if (self->_generation != ticket) return;
         NSError *error;
         NSMutableArray<MGItem *> *items;
+        NSArray<MGItem *> *seen;
         // Before the list is read, so that no change can fall between the two.
         dispatch_source_t watcher = place.isLocalFolder ? [self watcherFor:place.path] : nil;
         if (place.found) {
@@ -991,6 +1013,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             [MGDirectory updateSizeRatios:items];
         } else if (place.space) {
             items = [place.space list:place.path flat:place.flat cancelled:stale error:&error];
+            if (server && !place.flat) seen = [items copy];   // with the hidden ones
             if (!hidden) [items removeObjectsAtIndexes:[items indexesOfObjectsPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return (it->attributes & MGAttrHidden) != 0; }]];
         }
         else if (place.flat) items = [MGDirectory listTree:place.path showHidden:hidden cancelled:stale error:&error];
@@ -1007,9 +1030,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 self->_watcher = watcher;
             }
             if (error) { [self failed:error place:place reload:keep]; return; }
+            place.missing = nil;
             [self useLook:look];
+            [self useWeb:place];
+            if (seen && self->_keeper) [self->_keeper saw:seen in:self->_inWeb];
             if (keep && !name && !self->_wanted && Same(items, self->_all)) {   // nothing to draw again
                 [self showGit];
+                [self showWeb];
                 [self->_repo refresh:look.folder];
                 [self showStatus];
                 [self showFreeSpace];
@@ -1118,6 +1145,8 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 }
 
 - (void)failed:(NSError *)error place:(MGPlace *)place reload:(BOOL)reload {
+    if (reload && place.missing && !MGIsLost(error)) return;   // it is still not there
+    if (place.absent && !MGIsLost(error) && !MGIsCancelled(error) && !(place.server && [MGServer needsUser:error])) { [self goMissing:place.path text:place.absent make:place.make]; return; }
     // What was read last from a server stays, and is grey. It asks nothing by itself: each question may count as a wrong login.
     if (place.server && _all && place.server == self.place.server && (reload || MGIsLost(error))) { self.lost = error; return; }
     if (MGIsCancelled(error) && _all) { [self showStatus]; return; }
@@ -1469,6 +1498,7 @@ static NSArray<NSString *> *WayTo(NSString *path) {
             it->compare = compared[key(it)].unsignedCharValue;
         }
     [self putSigns];
+    [self putWeb];
     _showing = YES;
     [self applyFilter];
     [_table reloadData];
@@ -1634,12 +1664,16 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     if (targets.count > 1) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
     NSString *git = self.gitText;
     if (git) text = [NSString stringWithFormat:@"%@ · %@", text, git];
+    NSString *web = self.webText;
+    if (web) text = [NSString stringWithFormat:@"%@ · %@", text, web];
     if (self.isFiltered) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
     BOOL filtered = self.isFiltered;
     _hint.hidden = folders + files > 0;
     id<MGSpace> space = _hint.hidden ? nil : self.place.space;
-    if (space.waits) { [_hint symbol:space.symbol text:space.waits]; _status.stringValue = @""; }
+    _make.hidden = !self.place.make || !self.place.missing;
+    if (self.place.missing) { [_hint symbol:@"questionmark.folder" text:self.place.missing]; _status.stringValue = @""; }
+    else if (space.waits) { [_hint symbol:space.symbol text:space.waits]; _status.stringValue = @""; }
     else if (!_hint.hidden) [_hint symbol:filtered ? @"line.3.horizontal.decrease.circle" : @"folder" text:filtered ? L(@"Nothing matches the filter") : L(@"This folder is empty")];
 }
 
@@ -1778,7 +1812,94 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 
 - (void)showPill {
     MGArchive *archive = self.place.found ? nil : [MGArchiveSpace at:self.path].archive;
-    if (archive) [_pill showArchive:archive]; else [_pill show:_repo];
+    BOOL web = _keeper && self.place.server;
+    if (web) [_webPill show:_keeper];
+    else if (archive) [_pill showArchive:archive];
+    else [_pill show:_repo];
+    _crumbs.pill = web ? _webPill : _pill;
+}
+
+#pragma mark Website
+
+- (void)useWeb:(MGPlace *)place {
+    NSString *inside;
+    MGWeb *web = place.found || (place.space && !place.server) ? nil : [MGWeb at:place.path relative:&inside];
+    _keeper = [MGWebKeeper of:web];
+    _inWeb = inside;
+    if (!web) return;
+    [_keeper refresh];
+    // What the server has is asked once, and never with a question for the user.
+    if (place.server && web.compared && !_keeper.compared && !_keeper.isComparing) [_keeper compare:NO then:nil];
+}
+- (NSString *)folderInWebsite { return _keeper ? _inWeb : nil; }
+
+- (void)goMissing:(NSString *)path text:(NSString *)text make:(MGBlock)make {
+    MGPlace *place = [MGPlace path:path];
+    place.missing = text;
+    place.make = make;
+    ++_generation;
+    _loading = NO;
+    if (_watcher) { dispatch_source_cancel(_watcher); _watcher = nil; }
+    [self useLook:nil];
+    [self useWeb:place];
+    [self arrive:place with:@[[MGItem parentItemForDirectory:path remote:place.space != nil]] hidden:NO record:YES select:nil keep:NO];
+    [self placeChanged];
+}
+
+- (void)webChanged:(NSNotification *)n { if (n.object == _keeper) [self showWeb]; }
+- (void)showWeb {
+    [self showPill];
+    _crumbs.needsLayout = YES;
+    BOOL signs = [self putWeb], room = _keeper != nil;
+    if (signs || room != _hadWeb) [self redraw]; else [self showStatus];
+    _hadWeb = room;
+}
+
+/// Writes into the files of the list what waits. YES when something is new.
+- (BOOL)putWeb {
+    MGPlace *place = self.place;
+    MGWeb *web = _keeper.web;
+    BOOL changed = NO, look = web && (_webItems != _all || _webSkips != web.skipped), outside = look && _inWeb.length && [web skipsAnywhere:_inWeb];
+    if (look) _leftOut = 0;
+    NSString *top = place.path, *folder = nil, *base = nil;
+    for (MGItem *it in _all) {
+        if (it->isParent) continue;
+        uint8_t sign = 0;
+        BOOL skipped = web && !look && it->skipped;
+        if (web) {
+            if (folder != it->directory) {
+                folder = it->directory;
+                NSString *below = [folder isEqualToString:top] ? @"" : folder.length > top.length ? [folder substringFromIndex:top.length + ![top hasSuffix:@"/"]] : @"";
+                base = !below.length ? _inWeb : [_inWeb stringByAppendingPathComponent:below];
+            }
+            NSString *path = base.length ? [NSString stringWithFormat:@"%@/%@", base, it->name] : it->name, *s = [_keeper signOf:path];
+            sign = !s ? 0 : [s isEqualToString:@"↑"] ? '^' : [s isEqualToString:@"↓"] ? 'v' : '!';
+            if (look) { skipped = outside || (place.flat ? [web skipsAnywhere:path] : [web skips:path]); _leftOut += skipped; }
+        }
+        if (it->web == sign && it->skipped == skipped) continue;
+        it->web = sign;
+        it->skipped = skipped;
+        changed = YES;
+    }
+    _webItems = web ? _all : nil;
+    _webSkips = web.skipped;
+    return changed;
+}
+
+- (NSString *)webText {
+    if (!_keeper) return nil;
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+    if (self.place.server) {
+        MGJob *job = _keeper.job;
+        if (_keeper.isComparing) [parts addObject:[NSString stringWithFormat:L(@"Checking the server… files: %@"), MGFormatCount(_keeper.seen)]];
+        else if (_keeper.isSending && job.current.length) [parts addObject:[NSString stringWithFormat:L(@"Sending %@…"), job.current]];
+        else if (_keeper.lastSent) [parts addObject:[NSString stringWithFormat:L(@"Sent: %@, %@"), _keeper.lastSent.lastPathComponent, [NSDateFormatter localizedStringFromDate:_keeper.lastTime dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]]];
+        if (_keeper.down) [parts addObject:[NSString stringWithFormat:L(@"Newer on the server: %@"), MGFormatCount(_keeper.down)]];
+    } else {
+        if (_keeper.up) [parts addObject:[NSString stringWithFormat:L(@"To send: %@"), MGFormatCount(_keeper.up)]];
+        if (_leftOut) [parts addObject:[NSString stringWithFormat:L(@"Left out: %@"), MGFormatCount(_leftOut)]];
+    }
+    return parts.count ? [parts componentsJoinedByString:@" · "] : nil;
 }
 
 - (NSString *)gitText {

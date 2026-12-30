@@ -1,4 +1,5 @@
 #import "MGGitSpace.h"
+#import "MGWebWindow.h"
 #import "MGServerWork.h"
 #import "MGCarry.h"
 #import "MGEditor.h"
@@ -167,19 +168,19 @@
 }
 
 - (void)server:(MGServer *)server asks:(MGQuestion *)q {
-    NSWindow *open;
+    NSWindow *open, *window = [MGWebWindow windowOf:server] ?: self.window;
     if (q.kind == MGAsksHostKey) {
         NSString *text = [NSString stringWithFormat:L(@"Fingerprint of the key: %@\n\nCompare it with the one that the hosting company tells you."), q.fingerprint ?: q.text];
-        open = MGAsk(self.window, [NSString stringWithFormat:L(@"First connection to %@."), q.host ?: server.site.host], text, @[L(@"Connect"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
+        open = MGAsk(window, [NSString stringWithFormat:L(@"First connection to %@."), q.host ?: server.site.host], text, @[L(@"Connect"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
     } else if (q.kind == MGAsksCertificate) {
         NSString *title = [NSString stringWithFormat:q.changed ? L(@"The certificate of %@ is not the one you accepted before.") : L(@"macOS cannot verify the certificate of %@."), q.host];
         NSString *text = [NSString stringWithFormat:@"%@\n\n%@\nSHA-256: %@", L(@"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server."), q.text, q.fingerprint];
-        open = MGAsk(self.window, title, text, @[L(@"Trust this certificate"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
+        open = MGAsk(window, title, text, @[L(@"Trust this certificate"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
     } else {
         NSString *title = q.kind == MGAsksPassphrase ? [NSString stringWithFormat:L(@"Passphrase of the key %@"), q.key.lastPathComponent ?: @""]
             : q.kind == MGAsksPassword ? [NSString stringWithFormat:L(@"Password for %@"), server.title] : [NSString stringWithFormat:L(@"%@ asks:"), server.title];
         BOOL secret = q.kind != MGAsksOther || [q.text rangeOfString:@"pass" options:NSCaseInsensitiveSearch].length;
-        open = MGAskText(self.window, title, q.kind == MGAsksOther ? q.text : q.kind == MGAsksPassword ? [server addressOf:@""] : nil, L(@"Continue"), secret, ^(NSString *answer) { [q answer:answer]; });
+        open = MGAskText(window, title, q.kind == MGAsksOther ? q.text : q.kind == MGAsksPassword ? [server addressOf:@""] : nil, L(@"Continue"), secret, ^(NSString *answer) { [q answer:answer]; });
     }
     __weak NSWindow *asking = open;
     q.over = ^{ dispatch_async(dispatch_get_main_queue(), ^{ NSWindow *w = asking; [w.sheetParent endSheet:w returnCode:NSModalResponseCancel]; }); };

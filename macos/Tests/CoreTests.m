@@ -364,6 +364,23 @@ static void TestLinksAndItself(void) {
     CheckNoTemporaryFiles();
 }
 
+/// Every file under `relative` with its content; what undo has to bring back exactly.
+static NSDictionary *Snapshot(NSString *relative) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
+        NSString *path = [relative stringByAppendingPathComponent:f];
+        all[f] = [MGFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
+    }
+    return all;
+}
+
+/// The tests use the real Trash; they take out exactly what they put in.
+static void EmptyTrashOf(MGAction *action) {
+    for (MGStep *s in action.steps)
+        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
+            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![MGFileOps exists:path], @"%@", path); }
+}
+
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
 static void TestOtherVolume(void) {
     NSString *image = P(@"disk.dmg"), *mount = P(@"disk");
@@ -394,6 +411,22 @@ static void TestOtherVolume(void) {
     EQUAL(@(Transfer(@[@"v/r/same.txt"], @"disk", YES, MGConflictReplace).state), @(MGJobDone));
     EQUAL(Read(@"disk/same.txt"), @"new");
     CHECK(![MGFileOps exists:P(@"v/r/same.txt")]);
+    CheckNoTemporaryFiles();
+    // Undo brings back what was replaced, in both directions between two disks.
+    for (int back = 0; back < 2; back++) for (int way = 0; way < 4; way++) {
+        NSString *from = back ? @"disk/undo" : @"v/undo", *to = back ? @"v/undone" : @"disk/undone";
+        for (NSString *f in @[from, to]) [NSFileManager.defaultManager removeItemAtPath:P(f) error:nil];
+        Write([from stringByAppendingString:@"/d/one.txt"], @"new one"); Write([to stringByAppendingString:@"/d/one.txt"], @"old one"); Write([to stringByAppendingString:@"/d/only.txt"], @"only here");
+        NSDictionary *a = Snapshot(from), *b = Snapshot(to);
+        MGAction *did = Transfer(@[[from stringByAppendingString:way & 2 ? @"/d" : @"/d/one.txt"]], way & 2 ? to : [to stringByAppendingString:@"/d"], way & 1, MGConflictReplace).action;
+        EQUAL(Read([to stringByAppendingString:@"/d/one.txt"]), @"new one");
+        for (int i = 0; i < 2; i++) {
+            did = Perform(did, YES, YES);
+            EQUAL(Snapshot(from), a); EQUAL(Snapshot(to), b);
+            if (!i) did = Perform(did, NO, YES);
+        }
+        EmptyTrashOf(did);
+    }
     CheckNoTemporaryFiles();
     // A file that somebody still writes to while it is being moved keeps its original.
     [big writeToFile:P(@"v/log.bin") atomically:NO];
@@ -801,16 +834,6 @@ static void TestShell(void) {
     CHECK(![MGFileOps exists:P(@"sh/run")]);   // the script removes itself
 }
 
-/// Every file under `relative` with its content; what undo has to bring back exactly.
-static NSDictionary *Snapshot(NSString *relative) {
-    NSMutableDictionary *all = [NSMutableDictionary dictionary];
-    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
-        NSString *path = [relative stringByAppendingPathComponent:f];
-        all[f] = [MGFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
-    }
-    return all;
-}
-
 static void TestRemote(void) {
     MGItem *it = [MGRemote itemFromLine:@"-rw-r--r--   1 user group  4096 Dec 12  2024 my  file.txt" folder:@"/pub"];
     EQUAL(it.path, @"/pub/my  file.txt");
@@ -1128,13 +1151,6 @@ static void TestTree(void) {
     NSError *error;
     [MGDirectory listTree:P(@"nowhere") showHidden:NO cancelled:never error:&error];
     CHECK(error != nil);
-}
-
-/// The tests use the real Trash; they take out exactly what they put in.
-static void EmptyTrashOf(MGAction *action) {
-    for (MGStep *s in action.steps)
-        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
-            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![MGFileOps exists:path], @"%@", path); }
 }
 
 /// Undo restores the exact state before, redo the exact state after, twice in a row.

@@ -76,7 +76,7 @@ NSImage *MGSymbol(NSString *name, NSString *description);
 /// Pictures of menu commands stay visible also on macOS 27, which hides them by default.
 void MGMenuImage(NSMenuItem *item, NSImage *image);
 
-/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
+/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right. The heading can be nil.
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
 /// Somebody is choosing a Chinese, Japanese or Korean sign: Return, Esc and the arrows belong to that.
 BOOL MGIsComposing(NSWindow *window);

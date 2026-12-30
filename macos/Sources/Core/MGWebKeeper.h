@@ -1,6 +1,7 @@
 // What a website is doing: which files wait, what the server has, and, when the user wants it, every change on its way there at once.
 // One for each site, shared by the panels and the windows. Main thread, except where it says something else.
 #import "MGWebSend.h"
+#import "MGTransfer.h"
 
 /// The object is the keeper.
 extern NSNotificationName const MGWebMoved;
@@ -41,6 +42,9 @@ typedef NS_ENUM(uint8_t, MGWebPause) {
 - (void)refresh;
 /// Compares both sides. `ask`: the server may ask for a password; otherwise it stays as it was when it wants one. `then` gets nil when it worked.
 - (void)compare:(BOOL)ask then:(void (^)(NSError *error))then;
+/// Looks at some files and folders on both sides as they are at this moment. All files there, also those that are the same; nil and the reason
+/// when the server does not answer.
+- (void)lookAt:(NSArray<NSString *> *)paths then:(void (^)(NSArray<MGWebFile *> *files, NSError *error))then;
 @property (readonly) BOOL isComparing;
 /// How many files of the server were seen until now.
 @property (readonly) NSUInteger seen;
@@ -61,10 +65,13 @@ typedef NS_ENUM(uint8_t, MGWebPause) {
 /// Files that do not go by themselves, with the reason in words.
 @property (readonly) NSDictionary<NSString *, NSString *> *held;
 @property (readonly) BOOL isSending;
+/// The job that is on its way now.
+@property (readonly) MGJob *job;
 /// There is no connection now; it is tried again and again.
 @property (readonly) NSString *problem;
-@property (readonly) NSString *lastSent;
-@property (readonly) NSDate *lastTime;
+/// Somebody else who sends something says so here.
+@property (copy) NSString *lastSent;
+@property NSDate *lastTime;
 /// The user has seen it: what waits goes now.
 - (void)resume;
 /// Sends what waits, and calls back when nothing does any more or nothing can go on.

@@ -15,6 +15,7 @@
 #import "MGUpdate.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
+#import "MGWebWork.h"
 
 static NSString *Cancel(void) { return L(@"Cancel"); }
 static NSString *Close(void) { return L(@"Close"); }
@@ -538,9 +539,10 @@ static NSString *Shown(NSString *folder) { MGServerSpace *server = [MGServerSpac
         copy, [MGButton title:Cancel() run:^{ MGEndSheet(sheet); }]]);
 }
 
-- (void)syncFolders:(id)sender { [self syncQuietly:NO]; }
+- (void)syncFolders:(id)sender { if (self.website || self.webOfPanels) [self compareAndSend:sender]; else [self syncQuietly:NO]; }
 
 - (void)toggleAutoSync:(id)sender {
+    if (self.website) { [self turnAtOnce:!self.website.atOnce of:self.website in:self.window]; return; }
     if (self.autoSync) {
         [self.autoSync invalidate];
         self.autoSync = nil;
@@ -698,6 +700,19 @@ static void Redraw(NSView *view) {
 }
 
 /// A window of its own that stays open while the work goes on. Every change applies at once.
+
+/// What to type instead. macOS lets http through only to some names of a local network, so for the others it is not spoken of.
+static NSString *WrongAddress(NSString *typed) {
+    NSString *all = L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too.");
+    NSURL *address = [NSURL URLWithString:[typed stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]];
+    if ([address.scheme.lowercaseString isEqualToString:@"http"]) for (NSString *ending in @[@".lan", @".internal", @".home.arpa"]) {
+        if (![address.host.lowercaseString hasSuffix:ending]) continue;
+        NSRange end = [all rangeOfString:@"[.。] ?" options:NSRegularExpressionSearch];
+        return end.length ? [[all substringToIndex:NSMaxRange(end)] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] : all;
+    }
+    return all;
+}
+
 - (void)settings:(id)sender {
     if (self.settingsWindow.visible) { [self.settingsWindow makeKeyAndOrderFront:nil]; return; }
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -840,7 +855,7 @@ static void Redraw(NSView *view) {
         if ([kept isEqualToString:[d stringForKey:@"updateOwnServer"] ?: @""]) return;
         asked++;
         [d setObject:kept forKey:@"updateOwnServer"];   // never one with a password in it
-        say(result, proper || !address.stringValue.length ? nil : L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too."));
+        say(result, proper || !address.stringValue.length ? nil : WrongAddress(address.stringValue));
         if (fromOwn.state) [MGUpdate.shared placesChanged];
     };
     address.target = typed;
@@ -848,7 +863,7 @@ static void Redraw(NSView *view) {
     ask = ^{
         [shown makeFirstResponder:nil];
         NSString *proper = [MGUpdatePlace proper:address.stringValue];
-        if (!proper) { say(result, L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too.")); [shown makeFirstResponder:address]; return; }
+        if (!proper) { say(result, WrongAddress(address.stringValue)); [shown makeFirstResponder:address]; return; }
         NSUInteger mine = ++asked;
         say(result, L(@"Looking for a new version…"));
         [MGUpdate.shared ask:[MGUpdatePlace own:proper] then:^(MGRelease *newest, BOOL isList) {

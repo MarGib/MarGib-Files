@@ -316,6 +316,20 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 ^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `du -sh {dir}/*`.
 > Os comandos rodam com os seus direitos. Adicione só os que você entende.
 
+# website globe.badge.chevron.backward Sites
+Um site é uma pasta deste computador ligada à pasta dele em um servidor. Abra uma no painel esquerdo e a outra no direito e escolha [Save as Website…]. A partir daí ele fica em [My Projects], e um selo acima do painel mostra quantos arquivos esperam o envio.
+| [Compare and Send…] | Mostra o que há para enviar, o que é mais novo no servidor e o que mudou nos dois lados, com as diferenças nos textos. Você marca os arquivos, e nada é enviado antes de apertar o botão.
+^toggleAutoSync: | Envia cada arquivo assim que você o salva. O app para e pergunta quando alguém alterou o mesmo arquivo no servidor, quando mais de 20 arquivos mudam de uma vez e quando seria preciso apagar algo lá.
+^openWebsite: | Abre o site no navegador, no endereço dos visitantes.
+^rights: | Mostra e altera quem pode ler, escrever e executar os arquivos no servidor.
+^terminalThere: | Abre um terminal na mesma pasta do servidor. O servidor precisa ter SSH.
+- Nada é apagado do servidor sem você. Um arquivo que você apagou aqui fica desmarcado na lista e só some do servidor se você o marcar.
+- Um arquivo novo só toma o lugar do antigo depois de chegar inteiro, então os visitantes nunca recebem meia página. Se um servidor não consegue fazer isso, o app avisa e pergunta antes.
+- [History of Sending] mostra o que foi enviado e quando. As versões anteriores do servidor ficam 30 dias neste computador, até 500 MB, e [Put Back] devolve uma ao servidor.
+- Arquivos que não são para os visitantes, como `.git`, `node_modules` e `.env` com senhas, ficam de fora. A lista está em [Settings of the Website…].
+- Com [Panels Walk Together], uma pasta aberta em um painel abre também no outro.
+- Alguns servidores antigos só oferecem SCP. Um painel não consegue mostrá-los, mas dá para enviar um site a eles. O app reconhece um servidor assim sozinho, e não há nada para configurar.
+
 # git arrow.triangle.branch Git e GitHub
 !git
 Em uma pasta de um repositório Git, o ramo aparece ao lado do caminho, com o número de arquivos alterados. Uma nuvem significa que o repositório está em um servidor; um laptop, que está só neste Mac. Clique no ramo para ver todos os comandos. O menu Git e seu ícone na barra de ferramentas só aparecem em uma pasta assim.

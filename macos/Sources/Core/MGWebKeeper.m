@@ -254,12 +254,67 @@ static int Weight(NSString *sign) { return [sign isEqualToString:@"!"] ? 3 : [si
 }
 - (void)stopComparing { _stop = YES; }
 
+- (void)lookAt:(NSArray<NSString *> *)paths then:(void (^)(NSArray<MGWebFile *> *, NSError *))then {
+    MGWeb *web = _web;
+    [self refresh];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSMutableArray<NSString *> *keys = [NSMutableArray array], *folders = [NSMutableArray array], *files = [NSMutableArray array];
+        for (NSString *p in paths) [keys addObject:[MGWebRecord keyOf:p]];
+        MGWebTree *here = [MGWebTree new];
+        [here lookAt:paths of:web];
+        __block NSError *e;
+        MGServer *server = web.server;
+        [server allow];
+        [server many:paths.count do:^(NSUInteger i) {
+            NSError *problem;
+            MGWebEntry *known = [web.record at:keys[i]];
+            MGItem *it = [server itemAt:[web insideOf:(known ? known->name : nil) ?: paths[i]] error:&problem];
+            @synchronized (files) {
+                // FTP has one answer for a folder that is not there and for one that nobody may see. Sending finds out which.
+                if (problem && (server.exactDates || MGIsLost(problem) || MGIsCancelled(problem) || [MGServer needsUser:problem])) e = problem;
+                else if (it && it->isFolder && !(it->attributes & MGAttrLink)) [folders addObject:paths[i]];
+                else if (it) [files addObject:(known ? known->name : nil) ?: paths[i]];
+            }
+        }];
+        MGWebTree *there = e || !folders.count ? nil : [MGWebTree there:web in:folders seen:nil cancelled:nil error:&e];
+        NSDictionary<NSString *, id> *single = e ? nil : !files.count ? @{} : [MGWebTree now:files of:web error:&e];
+        if (!e && there.closed.count) e = there.closed.allValues.firstObject;
+        if (e || !single) { dispatch_async(dispatch_get_main_queue(), ^{ then(nil, e); }); return; }
+        dispatch_async(self->_queue, ^{
+            if (!self->_there) self->_there = [MGWebTree noted:web];
+            for (NSString *k in keys) [self->_there forget:k];
+            [self->_there.files addEntriesFromDictionary:there.files ?: @{}];
+            for (NSString *name in single) if (single[name] != NSNull.null) self->_there.files[[MGWebRecord keyOf:name]] = single[name];
+            [self->_dirty addObjectsFromArray:paths];
+            [self examine];
+            NSDictionary<NSString *, MGWebSide *> *now = [self->_there.files copy];
+            dispatch_async(dispatch_get_main_queue(), ^{   // after what `examine` publishes
+                NSMutableDictionary<NSString *, MGWebFile *> *all = [NSMutableDictionary dictionary];
+                BOOL (^ours)(NSString *) = ^BOOL(NSString *path) {
+                    for (NSString *k in keys) if (!k.length || [path isEqualToString:k] || ([path hasPrefix:k] && [path characterAtIndex:k.length] == '/')) return YES;
+                    return NO;
+                };
+                for (MGWebFile *f in self->_look.files) if (ours(f->path)) all[f->path] = f;
+                for (NSString *path in here.files) {
+                    if (all[path] || !now[path]) continue;
+                    MGWebFile *f = all[path] = [MGWebFile new];
+                    f->path = path;
+                    f->here = here.files[path];
+                    f->there = now[path];
+                    f->entry = [web.record at:path];
+                }
+                then([all.allValues sortedArrayUsingComparator:^(MGWebFile *a, MGWebFile *b) { return [a->path compare:b->path options:NSCaseInsensitiveSearch | NSNumericSearch]; }], nil);
+            });
+        });
+    });
+}
+
 #pragma mark At once
 
 - (NSString *)refusal {
-    if ([MGFileOps isFar:_web.here]) return L(@"This folder is on another computer, where macOS does not tell of every change. “Compare and send” works.");
+    if ([MGFileOps isFar:_web.here]) return L(@"The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works.");
     if (!_web.compared) return L(@"Compare both sides once before changes are sent at once.");
-    for (MGWebFile *f in _look.files) if (f->state == MGWebDiffers || f->state == MGWebUnchecked) return L(@"Some files are different on both sides and nobody knows which one counts. Decide that first.");
+    for (MGWebFile *f in _look.files) if (f->state == MGWebDiffers || f->state == MGWebUnchecked) return L(@"First decide about the files that differ. Then changes can be sent at once.");
     return nil;
 }
 
@@ -295,12 +350,12 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
     static NSSet<NSString *> *pages;
     if (!pages) pages = [NSSet setWithArray:@[@"html", @"htm", @"php", @"css", @"js", @"mjs"]];
     NSString *ending = path.pathExtension.lowercaseString;
-    if (!f->here->size && [pages containsObject:ending]) return L(@"The file is empty now.");
-    if (f->here->size > Largest) return L(@"The file is larger than 100 MB.");
+    if (!f->here->size && [pages containsObject:ending]) return L(@"The file is empty now");
+    if (f->here->size > Largest) return L(@"A large file is not sent by itself");
     if (f->here->size > 8 << 20) return nil;
     NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:nil];
     const char *at = data.bytes, *end = at + data.length;
-    for (const char *p = at; p < end && (p = memmem(p, end - p, "<<<<<<<", 7)); p++) if ((p == at || p[-1] == '\n') && !memchr(at, 0, MIN(data.length, 8000u))) return L(@"The file has marks of a conflict of Git.");
+    for (const char *p = at; p < end && (p = memmem(p, end - p, "<<<<<<<", 7)); p++) if ((p == at || p[-1] == '\n') && !memchr(at, 0, MIN(data.length, 8000u))) return L(@"Signs of an unfinished Git conflict are in it");
     return nil;
 }
 

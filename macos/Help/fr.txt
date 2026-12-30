@@ -316,6 +316,20 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 ^macros: | Conserve les commandes que vous utilisez souvent. `{dir}` désigne le dossier actuel, par exemple `du -sh {dir}/*`.
 > Les commandes s’exécutent avec vos propres droits. N’ajoutez que celles que vous comprenez.
 
+# website globe.badge.chevron.backward Sites web
+Un site est un dossier de cet ordinateur relié à son dossier sur un serveur. Ouvrez l’un dans le panneau gauche et l’autre dans le droit, puis choisissez [Save as Website…]. Vous le retrouvez ensuite dans [My Projects], et un badge au-dessus du panneau indique combien de fichiers attendent d’être envoyés.
+| [Compare and Send…] | Montre ce qui est à envoyer, ce qui est plus récent sur le serveur et ce qui a été modifié des deux côtés, avec les différences dans les textes. Vous cochez les fichiers, et rien n’est envoyé avant que vous n’appuyiez sur le bouton.
+^toggleAutoSync: | Envoie chaque fichier dès que vous l’enregistrez. L’app s’arrête et demande si quelqu’un a modifié le même fichier sur le serveur, si plus de 20 fichiers changent à la fois ou s’il faudrait y supprimer quelque chose.
+^openWebsite: | Ouvre le site dans votre navigateur, à l’adresse des visiteurs.
+^rights: | Montre et modifie qui peut lire, écrire et exécuter les fichiers sur le serveur.
+^terminalThere: | Ouvre un terminal dans le même dossier du serveur. Il faut un serveur avec SSH.
+- Rien n’est supprimé du serveur sans vous. Un fichier supprimé ici reste décoché dans la liste et ne disparaît du serveur que si vous le cochez.
+- Un nouveau fichier ne prend la place de l’ancien qu’une fois arrivé en entier : les visiteurs ne reçoivent jamais une moitié de page. Si un serveur ne sait pas le faire, l’app le dit et demande d’abord.
+- [History of Sending] indique ce qui a été envoyé et quand. Les versions précédentes du serveur restent 30 jours sur cet ordinateur, jusqu’à 500 Mo, et [Put Back] en remet une sur le serveur.
+- Les fichiers qui ne sont pas pour les visiteurs, comme `.git`, `node_modules` et `.env` avec des mots de passe, sont ignorés. La liste est dans [Settings of the Website…].
+- Avec [Panels Walk Together], un dossier ouvert dans un panneau s’ouvre aussi dans l’autre.
+- Certains anciens serveurs ne proposent que SCP. Un panneau ne peut pas les afficher, mais un site peut y être envoyé. L’app reconnaît un tel serveur toute seule, il n’y a rien à régler.
+
 # git arrow.triangle.branch Git et GitHub
 !git
 Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, avec le nombre de fichiers modifiés. Un nuage signifie que le dépôt est sur un serveur, un ordinateur qu’il est seulement sur ce Mac. Cliquez sur la branche pour voir toutes les commandes. Le menu Git et son icône dans la barre d’outils n’apparaissent que dans un tel dossier.
