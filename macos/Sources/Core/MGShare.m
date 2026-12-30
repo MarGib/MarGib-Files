@@ -164,8 +164,8 @@ NSData *MGCleanPicture(NSData *file) {
 
 #pragma mark What a file is
 
-MGShareKind MGShareKindOf(NSString *path) {
-    if ([MGFileOps isFolder:path]) return MGShareFolder;
+MGShareKind MGShareKindOf(NSString *path) { return [MGFileOps isFolder:path] ? MGShareFolder : MGShareKindNamed(path); }
+MGShareKind MGShareKindNamed(NSString *path) {
     UTType *type = [UTType typeWithFilenameExtension:path.pathExtension];
     return [type conformsToType:UTTypeImage] && ![type conformsToType:UTTypeSVG] && ![type conformsToType:UTTypePDF] ? MGSharePicture : [type conformsToType:UTTypeAudiovisualContent] && ![type conformsToType:UTTypeAudio] ? MGShareFilm : MGShareOther;
 }

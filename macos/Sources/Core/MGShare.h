@@ -7,6 +7,8 @@ NSData *MGCleanPicture(NSData *file);
 
 typedef NS_ENUM(NSInteger, MGShareKind) { MGShareOther, MGSharePicture, MGShareFilm, MGShareFolder };
 MGShareKind MGShareKindOf(NSString *path);
+/// Only by the name, of what is no folder.
+MGShareKind MGShareKindNamed(NSString *path);
 /// Whether the file says where it was taken. Reads only its beginning. Off the main thread.
 BOOL MGTellsPlace(NSString *path);
 

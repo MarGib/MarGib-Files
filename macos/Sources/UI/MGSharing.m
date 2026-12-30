@@ -154,7 +154,7 @@ enum { MostMail = 18 << 20 };
     if (!items.count) return;
     NSWindow *window = view.window;
     void (^start)(NSArray<MGItem *> *, MGBlock) = ^(NSArray<MGItem *> *here, MGBlock done) {
-        MGSharing *s = [[self alloc] initWithPaths:[here valueForKey:@"path"] window:window];
+        MGSharing *s = [[self alloc] initWithItems:here window:window];
         s->_say = say;
         s->_view = view;
         s->_rect = rect;
@@ -218,7 +218,8 @@ enum { MostMail = 18 << 20 };
 
 #pragma mark Copies
 
-- (instancetype)initWithPaths:(NSArray<NSString *> *)paths window:(NSWindow *)window {
+- (instancetype)initWithItems:(NSArray<MGItem *> *)items window:(NSWindow *)window {
+    NSArray<NSString *> *paths = [items valueForKey:@"path"];
     if (!(self = [super init])) return nil;
     _paths = paths;
     _window = window;
@@ -228,8 +229,9 @@ enum { MostMail = 18 << 20 };
     _small = ![NSUserDefaults.standardUserDefaults boolForKey:Original];
     _packs = paths.count > MGShareMost;
     NSMutableOrderedSet *kinds = [NSMutableOrderedSet orderedSet];
-    for (NSString *p in paths) {
-        MGShareKind kind = MGShareKindOf(p);
+    for (MGItem *it in items) {   // what the list knows, without asking the disk
+        NSString *p = it.path;
+        MGShareKind kind = it->isFolder ? MGShareFolder : MGShareKindNamed(p);
         if (kind == MGShareFolder) _packs = YES;
         if (kind == MGShareFilm) _films++;
         if (kind != MGSharePicture) continue;

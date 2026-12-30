@@ -172,7 +172,7 @@ static MGHoverButton *Cross(MGBlock run) {
     [self close];
     MGTheme *theme = MGTheme.current;
     BOOL photo = YES;
-    for (NSString *f in files) photo &= MGShareKindOf(f) == MGSharePicture;
+    for (NSString *f in files) photo &= MGShareKindNamed(f) == MGSharePicture;
     enum { Face = 84 };
     CGFloat x = Side + Face + 12, w = Wide - x - Side, y = Side;
     NSMutableArray<NSView *> *views = [NSMutableArray array];

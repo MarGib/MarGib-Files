@@ -406,13 +406,28 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
 
 - (NSString *)original { return [_root stringByAppendingPathComponent:@"original"]; }
 
+static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec; }
+
+/// Files of the program itself are written and read here, one after the other. The window never waits for a busy disk.
++ (dispatch_queue_t)disk {
+    static dispatch_queue_t disk;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ disk = dispatch_queue_create("away", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INITIATED, 0)); });
+    return disk;
+}
+
 /// What the server has, for the comparison with what will be there, and for a start after a crash.
 - (void)note:(struct stat)st {
     _sent = _seen = st;
-    [NSFileManager.defaultManager removeItemAtPath:self.original error:nil];
-    [NSFileManager.defaultManager copyItemAtPath:_here toPath:self.original error:nil];   // costs no space: APFS shares it
-    [@{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) }
-        writeToFile:[_root stringByAppendingPathComponent:@"about.plist"] atomically:YES];
+    NSString *here = _here, *original = self.original, *note = [_root stringByAppendingPathComponent:@"about.plist"];
+    NSDictionary *about = @{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) };
+    dispatch_async(MGAway.disk, ^{
+        [NSFileManager.defaultManager removeItemAtPath:original error:nil];
+        [NSFileManager.defaultManager copyItemAtPath:here toPath:original error:nil];   // costs no space: APFS shares it
+        struct stat copied;   // saved once more meanwhile: that is a change, and nothing to compare with
+        if (!stat(original.fileSystemRepresentation, &copied) && !Same(copied, st)) unlink(original.fileSystemRepresentation);
+        [about writeToFile:note atomically:YES];
+    });
 }
 
 - (void)arrived:(MGMain *)app {
@@ -433,8 +448,6 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
     FSEventStreamStart(stream);
 }
 
-static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec; }
-
 - (BOOL)changed { struct stat st; return !stat(_here.fileSystemRepresentation, &st) && !Same(st, _sent); }
 
 - (void)check {
@@ -442,8 +455,15 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     if (stat(_here.fileSystemRepresentation, &st) || Same(st, _seen)) return;   // gone for a moment while a program exchanges it
     if (_sending) { _again = YES; return; }
     _seen = st;
-    if (Same(st, _sent) || [NSFileManager.defaultManager contentsEqualAtPath:_here andPath:self.original]) return;   // only touched
-    [self send:NO];
+    if (Same(st, _sent)) return;
+    NSString *here = _here, *original = self.original;
+    dispatch_async(MGAway.disk, ^{
+        if ([NSFileManager.defaultManager contentsEqualAtPath:here andPath:original]) return;   // only touched
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!self->_open) return;
+            if (self->_sending) { self->_again = YES; self->_seen = (struct stat){0}; } else [self send:NO];
+        });
+    });
 }
 
 - (NSWindow *)window { return [MGEditor windowOf:_here] ?: _app.window; }
@@ -562,10 +582,11 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
     _open = NO;
     [all removeObject:self];
-    [NSFileManager.defaultManager removeItemAtPath:_root error:nil];
+    NSString *root = _root;
+    dispatch_async(MGAway.disk, ^{ [NSFileManager.defaultManager removeItemAtPath:root error:nil]; });
 }
 
-+ (void)finish { for (MGAway *a in self.all) if (!a->_open || !a.changed) [a forget]; }
++ (void)finish { for (MGAway *a in self.all) if (!a->_open || !a.changed) [a forget]; dispatch_sync(self.disk, ^{}); }
 
 /// Asks about one file after the other: each of them can be sent, kept for later or given up.
 + (void)offer:(NSArray<NSString *> *)left on:(MGMain *)app {
