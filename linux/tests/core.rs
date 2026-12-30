@@ -172,6 +172,40 @@ fn conflicts_follow_the_choice() {
     assert_eq!((p.read("from/a.txt"), p.read("to/a.txt")), ("new".into(), "old".into()));
 }
 
+/// Give a folder on another disk with a Trash in `MARGIB_TEST_DISK`, as the disks of the system have none.
+#[test]
+fn replaced_files_come_back_with_undo() {
+    let disk = std::env::var_os("MARGIB_TEST_DISK").map(PathBuf::from);
+    for (moves, is_far) in [(false, false), (true, false), (false, true), (true, true)] {
+        let p = place(&format!("back-{moves}-{is_far}"));
+        let to = match (&disk, is_far) {
+            (_, false) => p.path("to"),
+            (Some(disk), _) => disk.join(format!("margib-back-{moves}-{}", std::process::id())),
+            (None, _) => continue,
+        };
+        let sources = [p.write("from/a.txt", "new a"), p.write("from/tree/deep/b.txt", "new b"), p.path("from/tree")];
+        fs::create_dir_all(to.join("tree/deep")).unwrap();
+        for (name, text) in [("a.txt", "old a"), ("tree/deep/b.txt", "old b"), ("tree/own.txt", "own")] {
+            fs::write(to.join(name), text).unwrap();
+        }
+        let there = |name: &str| fs::read_to_string(to.join(name)).unwrap();
+        assert_eq!(transfer(&[sources[0].clone(), sources[2].clone()], &to, moves, Choice::Replace), [""; 0]);
+        let new = |when: &str| {
+            assert_eq!((there("a.txt"), there("tree/deep/b.txt"), there("tree/own.txt")), ("new a".into(), "new b".into(), "own".into()), "{when}, {moves}, {is_far}");
+            assert_eq!(exists(&sources[0]) || exists(&sources[1]), !moves, "{when}, {moves}, {is_far}");
+        };
+        new("first");
+        for _ in 0..2 {
+            let (message, _) = history::run(Direction::Undo);
+            assert_eq!((there("a.txt"), there("tree/deep/b.txt"), there("tree/own.txt")), ("old a".into(), "old b".into(), "own".into()), "{message}, {moves}, {is_far}");
+            assert_eq!((p.read("from/a.txt"), p.read("from/tree/deep/b.txt")), ("new a".into(), "new b".into()), "{message}");
+            history::run(Direction::Redo);
+            new("again");
+        }
+        fs::remove_dir_all(&to).unwrap();
+    }
+}
+
 #[test]
 fn moving_merges_folders() {
     let p = place("move");
