@@ -55,7 +55,9 @@ pub fn reason(path: &Path, why: Error) -> Error {
     let is_vague = matches!(&why, Error::Io(e) if Errno::from_io_error(e) == Some(Errno::IO));
     let server = is_vague.then(|| server_with(path)).flatten().filter(|s| address_of(s).is_some_and(|a| a.starts_with("ftp")));
     match server {
-        Some(server) if contact(&server) == Contact::Here => Error::Text(t("The server refused. You probably have no permission to change files there.").into()),
+        Some(server) if contact(&server) == Contact::Here => {
+            std::io::Error::new(std::io::ErrorKind::PermissionDenied, t("The server refused. You probably have no permission to change files there.")).into()
+        }
         _ => why,
     }
 }

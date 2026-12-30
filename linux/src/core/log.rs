@@ -224,7 +224,10 @@ fn name_of(e: &std::io::Error) -> String {
     let names = names!(ACCESS AGAIN BADF BUSY CONNABORTED CONNREFUSED CONNRESET DQUOT EXIST FBIG HOSTDOWN HOSTUNREACH INTR INVAL IO ISDIR LOOP MFILE
         NAMETOOLONG NETDOWN NETUNREACH NFILE NODEV NOENT NOEXEC NOMEM NOSPC NOSYS NOTCONN NOTDIR NOTEMPTY NOTSUP NXIO OVERFLOW PERM PIPE PROTO ROFS
         SPIPE STALE TIMEDOUT TXTBSY XDEV);
-    let Some(own) = Errno::from_io_error(e) else { return format!("{:?}", e.kind()) };
+    let Some(own) = Errno::from_io_error(e) else {
+        let of_glib = e.get_ref().and_then(|e| e.downcast_ref::<glib::Error>());
+        return of_glib.map_or_else(|| format!("{:?}", e.kind()), |e| format!("gio:{}", e.code()));
+    };
     match names.iter().find(|n| n.0 == own) {
         Some((Errno::ACCESS, _)) => "EACCES".into(),
         Some((_, name)) => format!("E{name}"),

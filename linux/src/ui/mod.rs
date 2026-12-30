@@ -736,10 +736,13 @@ impl App {
 
     /// A short note in the corner that goes away by itself.
     pub fn toast(self: &Rc<Self>, text: &str) {
+        self.toast_for(Duration::from_millis(2200 + 40 * text.chars().count().min(120) as u64), text);
+    }
+
+    fn toast_for(self: &Rc<Self>, time: Duration, text: &str) {
         let number = self.show_note(text);
         let app = self.clone();
-        let time = 2200 + 40 * text.chars().count().min(120) as u64;
-        glib::timeout_add_local_once(Duration::from_millis(time), move || app.hide_note(number));
+        glib::timeout_add_local_once(time, move || app.hide_note(number));
     }
 
     /// A note that stays until it is hidden by its number, or another one comes.

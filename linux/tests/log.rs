@@ -59,7 +59,10 @@ fn a_run_after_a_crash() {
         log::file(Path::new("/tmp/x"), None, &Error::Cancelled);
     }
     log::problem(Area::Server, None, None, &Error::Text("https://ola:TAJNE-haslo@example.com/a?b=TAJNE-haslo".into()));
+    let refused = gtk::glib::Error::new(gtk::gio::IOErrorEnum::NotSupported, "It cannot do that");
+    log::problem(Area::Move, None, None, &std::io::Error::other(refused).into());
     let now = log::read();
+    assert!(now.contains("error move code=gio:15 msg=\"It cannot do that\""), "{now}");
     assert_eq!(now.matches("error copy code=EIO path=\"/tmp/TAJNE").count(), 20, "{now}");
     assert!(own.join("running-3").exists() && !own.join("running-1").exists() && !own.join("crash-1.txt").exists());
     assert!(now.contains(" start app version=") && now.contains("previous=crash"), "{now}");

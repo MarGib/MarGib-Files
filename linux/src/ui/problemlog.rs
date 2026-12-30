@@ -10,10 +10,12 @@ use margib_core::log;
 use margib_core::text::t;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Duration;
 
 /// Called when the start has found traces of a crash.
 fn tell_of_crash() {
-    App::running().iter().for_each(|app| app.toast(t("MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”.")));
+    let text = t("MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”.");
+    App::running().iter().for_each(|app| app.toast_for(Duration::from_secs(10), text));
 }
 
 pub fn set_on(is_on: bool) {

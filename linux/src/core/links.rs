@@ -16,7 +16,7 @@ const ASKED: &str = "standard::name,standard::type,standard::is-symlink,standard
 const NOTHING: Option<&gio::Cancellable> = None;
 
 fn error(e: glib::Error) -> Error {
-    if e.matches(gio::IOErrorEnum::PermissionDenied) { Errno::ACCESS.into() } else { Error::Text(e.message().into()) }
+    if e.matches(gio::IOErrorEnum::PermissionDenied) { Errno::ACCESS.into() } else { std::io::Error::other(e).into() }
 }
 
 /// The same for a change of a file. FTP servers give no reason, and the words for that tell nothing.

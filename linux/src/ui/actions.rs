@@ -11,7 +11,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::archives::place::{self as archives, Changes};
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
-use margib_core::log::{self, Area};
+use margib_core::log::{self, Area, Noted};
 use margib_core::names::{display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Place, Wish};
 use margib_core::text::{t, tf};
@@ -364,7 +364,7 @@ impl App {
             match app
                 .work_at(&folder, move || {
                     let result = if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) };
-                    result.map_err(|e| connection::reason(&new, e))
+                    result.map_err(|e| connection::reason(&new, e)).noted(Area::Other, &new)
                 })
                 .await
             {
@@ -422,7 +422,7 @@ impl App {
                 return dialogs::info(&app.window, t("Rename"), &refusal.why);
             }
             let (own, new) = (path.clone(), to.clone());
-            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e))).await {
+            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e)).noted(Area::Move, &own)).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -687,12 +687,12 @@ async fn read_all(stream: gio::InputStream) -> String {
     String::from_utf8_lossy(&all).into_owned()
 }
 
-/// Deletes files, or puts them into the Trash. Gives the number of it in the history, and what went wrong.
 /// Without one the system would fetch the page itself to learn what it is.
 pub fn has_browser() -> bool {
     gio::AppInfo::default_for_uri_scheme("https").is_some()
 }
 
+/// Deletes files, or puts them into the Trash. Gives the number of it in the history, and what went wrong.
 pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<String>) {
     let _doing = log::doing(Area::Delete);
     let (mut steps, mut errors) = (Vec::new(), Vec::new());
