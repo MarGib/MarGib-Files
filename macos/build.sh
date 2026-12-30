@@ -243,7 +243,7 @@ run_parts() {   # the window tests in seven groups at the same time, each with i
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4 5 6 7; do
+    for part in 1 2 3 4 5 6 7 8; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)

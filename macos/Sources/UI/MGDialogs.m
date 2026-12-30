@@ -728,11 +728,13 @@ static void Redraw(NSView *view) {
     NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates"), *git = toggle(gitName, @"git"), *dim = toggle(dimName, @"gitDim");
     NSPopUpButton *trusted = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
     [self fillTrusted:trusted];
+    NSPopUpButton *clouds = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    [self fillClouds:clouds];
     MGThemePicker *theme = [MGThemePicker new];
     theme.selected = MGTheme.current.name;
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
-        MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
+        MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing], @[L(@"Clouds in the sidebar:"), clouds]]),
         MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]]),
         MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 820 };

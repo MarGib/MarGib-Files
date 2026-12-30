@@ -2683,6 +2683,7 @@ static void TestFilm(void) {
 #include "ShareWords.inc"
 #include "Fold.inc"
 #include "Packed.inc"
+#include "Handy.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
 static void TestSession(void) {
@@ -4716,6 +4717,7 @@ static void RunTests(NSString *domain) {
     }
     if (!part || part == 6) TestGit();
     if (!part || part == 7) TestPacked();
+    if (!part || part == 8) TestHandy();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

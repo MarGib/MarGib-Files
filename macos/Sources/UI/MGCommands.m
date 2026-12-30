@@ -8,6 +8,7 @@
 #import "MGFetched.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGCloud.h"
 #import "MGArchiveWork.h"
 #import "MGFold.h"
 #import "MGLook.h"
@@ -415,7 +416,16 @@ enum { MostClashes = 200 };
     __block NSArray<NSArray<MGItem *> *> *pairs;
     __block NSError *error;
     BOOL server = [MGCarry carries:paths to:folder];
+    MGCloud *cloud = [MGClouds.shared cloudOf:folder];
+    __block int64_t needed = 0;
     MGBackground(^{
+        if (cloud.free >= 0 && cloud && !server && [MGClouds.shared cloudOf:paths[0]] != cloud) {
+            CFAbsoluteTime late = CFAbsoluteTimeGetCurrent() + 2;   // only a hint, and not worth more
+            for (NSString *path in paths) {
+                MGItem *it = [MGItem itemAtPath:path];
+                needed += !it ? 0 : it->isFolder ? MAX(0, [MGDirectory measure:path cancelled:^BOOL { return CFAbsoluteTimeGetCurrent() > late; }]) : it->size;
+            }
+        }
         if (server) { NSError *e; pairs = [MGCarry clashesOf:paths in:folder most:MostClashes + 1 error:&e]; error = e; return; }
         NSMutableArray *found = [NSMutableArray array];
         for (NSArray<NSString *> *clash in [MGTransfer clashesOf:paths in:folder most:MostClashes + 1]) {
@@ -425,8 +435,11 @@ enum { MostClashes = 200 };
         pairs = found;
     }, ^{
         if (!pairs) { if (!MGIsCancelled(error)) MGShowError(window, error); stop(); }
-        else if (!pairs.count) start(MGConflictKeepBoth);
-        else [self askAbout:pairs in:folder on:window then:start stop:stop];
+        else {
+            MGBlock go = ^{ if (pairs.count) [self askAbout:pairs in:folder on:window then:start stop:stop]; else start(MGConflictKeepBoth); };
+            if (!cloud || cloud.free < 0 || needed <= cloud.free) go();
+            else MGAsk(window, [NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(needed), MGFormatBytes(cloud.free)], cloud.title, @[move ? L(@"Move") : L(@"Copy"), L(@"Cancel")], YES, ^(NSInteger i) { if (i) stop(); else go(); });
+        }
     });
 }
 
@@ -710,9 +723,10 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently {
     if (!paths.count) return;
-    MGBlock start = ^{ [self remove:paths permanently:permanently]; };
-    if (!permanently && ![NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"]) { start(); return; }
-    NSString *names = Names(paths);
+    BOOL asks = permanently || [NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"];
+    MGBlock start = ^{ [self beforeDeleting:paths asked:asks then:^{ [self remove:paths permanently:permanently]; }]; };
+    if (!asks) { start(); return; }
+    NSString *names = [[self cloudWarning:paths] stringByAppendingString:Names(paths)];
     if (permanently) names = [NSString stringWithFormat:@"%@%@\n\n%@", Beware(paths), names, L(@"This cannot be undone.")];
     MGAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?") : L(@"Move to Trash: %@?"), Describe(paths)], names,
           @[permanently ? L(@"Delete") : L(@"Move to Trash"), L(@"Cancel")], permanently, ^(NSInteger i) { if (!i) start(); });

@@ -1,10 +1,12 @@
 #import "MGCloud.h"
+#import "MGDirectory.h"
 #import "MGProcess.h"
 #import <sys/mount.h>
 #import <sys/stat.h>
 
 @interface MGCloud ()
 @property (readwrite) NSString *service, *account, *path, *title;
+@property (readwrite) NSArray<NSString *> *others;
 @property (readwrite) BOOL isAdded, isDisk;
 @property (readwrite) int64_t size, free;
 @end
@@ -139,12 +141,19 @@ static MGCloud *Provided(NSString *name, NSString *path) {
 
 + (NSArray<MGCloud *> *)cloudsIn:(NSString *)home added:(NSArray<NSDictionary<NSString *, NSString *> *> *)added disks:(NSArray<NSDictionary *> *)disks {
     NSMutableArray<MGCloud *> *all = [NSMutableArray array];
-    NSMutableSet<NSString *> *known = [NSMutableSet set];
+    NSMutableDictionary<NSString *, MGCloud *> *known = [NSMutableDictionary dictionary];
     void (^take)(MGCloud *) = ^(MGCloud *c) {
         if (!c.path.isAbsolutePath || !IsFolder(c.path)) return;
         NSString *real = Real(c.path);
-        if (!real || [real isEqualToString:@"/"] || [real isEqualToString:Real(home)] || [known containsObject:real]) return;
-        [known addObject:real];
+        if (!real || [real isEqualToString:@"/"] || [real isEqualToString:Real(home)]) return;
+        MGCloud *same = known[real];
+        if (same) {
+            NSString *other = c.path.stringByStandardizingPath;
+            if (![other isEqualToString:same.path] && ![same.others containsObject:other]) same.others = [same.others ?: @[] arrayByAddingObject:other];
+            if (!same.account) same.account = c.account;
+            return;
+        }
+        known[real] = c;
         if (!c.isDisk) c.size = c.free = -1;
         c.path = c.path.stringByStandardizingPath;
         [all addObject:c];
@@ -174,8 +183,10 @@ static MGCloud *Provided(NSString *name, NSString *path) {
     Dropbox(home, ^(NSString *path, NSString *account) { take(named(@"Dropbox", account, path)); });
     for (NSString *service in @[@"Nextcloud", @"ownCloud"])
         Nextcloud([home stringByAppendingPathComponent:[NSString stringWithFormat:@"Library/Preferences/%@/%@.cfg", service, service.lowercaseString]], ^(NSString *path, NSString *account) { take(named(service, account, path)); });
+    // From version 33 on the settings of Nextcloud are its own. Without the permission for everything macOS would ask about them.
+    if (MGDirectory.hasFullAccess) Nextcloud([home stringByAppendingPathComponent:@"Library/Containers/com.nextcloud.desktopclient/Data/Library/Preferences/Nextcloud/nextcloud.cfg"], ^(NSString *path, NSString *account) { take(named(@"Nextcloud", account, path)); });
     // A folder with a known name also without a trace of its program.
-    for (NSString *name in @[@"Dropbox", @"Nextcloud", @"ownCloud", @"MEGA"]) take(named(name, nil, [home stringByAppendingPathComponent:name]));
+    for (NSString *name in @[@"Google Drive", @"OneDrive", @"Dropbox", @"Box", @"Nextcloud", @"ownCloud", @"MEGA"]) take(named(name, nil, [home stringByAppendingPathComponent:name]));
     for (NSDictionary<NSString *, NSString *> *a in added) {
         if (![a isKindOfClass:NSDictionary.class] || ![a[@"path"] isKindOfClass:NSString.class] || ![a[@"service"] isKindOfClass:NSString.class]) continue;
         MGCloud *c = named(a[@"service"], nil, a[@"path"]);
@@ -228,11 +239,16 @@ static NSArray<NSString *> *Hidden(void) { return [NSUserDefaults.standardUserDe
     NSArray<NSString *> *hidden = Hidden();
     return [_all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGCloud *c, NSDictionary *b) { return ![hidden containsObject:c.path]; }]];
 }
-- (MGCloud *)cloudOf:(NSString *)path {
+- (MGCloud *)cloudOf:(NSString *)path root:(NSString **)root {
     MGCloud *best;
-    for (MGCloud *c in _all) if (([path isEqualToString:c.path] || [path hasPrefix:[c.path stringByAppendingString:@"/"]]) && c.path.length > best.path.length) best = c;
+    NSString *at;
+    for (MGCloud *c in _all)
+        for (NSString *p in c.others ? [@[c.path] arrayByAddingObjectsFromArray:c.others] : @[c.path])
+            if ([path hasPrefix:p] && (path.length == p.length || [path characterAtIndex:p.length] == '/') && p.length > at.length) { best = c; at = p; }
+    if (root) *root = at;
     return best;
 }
+- (MGCloud *)cloudOf:(NSString *)path { return [self cloudOf:path root:NULL]; }
 
 - (void)take:(NSArray<MGCloud *> *)found {
     for (MGCloud *c in found) if ([c.service isEqualToString:@"iCloud Drive"]) c.free = _iCloud;

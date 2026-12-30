@@ -6,6 +6,7 @@
 @property (readonly) NSString *service;   // "Google Drive"
 @property (readonly) NSString *account;   // an address or a firm; nil when it is not known
 @property (readonly) NSString *path;
+@property (readonly) NSArray<NSString *> *others;   // links that lead to the same folder
 /// The service, and the firm or account when there are several of it. An address is never shown whole unless nothing else tells two rows apart.
 @property (readonly) NSString *title;
 @property (readonly) BOOL isAdded;        // by the user
@@ -36,7 +37,8 @@
 - (void)lookAfter:(NSTimeInterval)seconds;
 /// The first look, for which the window may wait a moment, but never longer.
 - (void)start;
-/// The cloud that a path lies in.
+/// The cloud that a path lies in; `root` gets the part of the path that is the cloud itself.
+- (MGCloud *)cloudOf:(NSString *)path root:(NSString **)root;
 - (MGCloud *)cloudOf:(NSString *)path;
 - (BOOL)isHidden:(MGCloud *)cloud;
 - (void)hide:(MGCloud *)cloud hidden:(BOOL)hidden;

@@ -125,6 +125,18 @@ NSColor *MGColorOf(NSString *action);
 /// The shortcut of a menu command as it is written: "⇧⌘F".
 NSString *MGShortcutText(NSMenuItem *item);
 
+@interface MGMain (Clouds)
+/// Finds the clouds, and tells the window when they change.
+- (void)startClouds;
+- (void)addCloud:(id)sender;
+/// Fills the list of the settings.
+- (void)fillClouds:(NSPopUpButton *)list;
+/// Asks once for each cloud whether files may be deleted there, because they disappear from other devices as well.
+- (void)beforeDeleting:(NSArray<NSString *> *)paths asked:(BOOL)asked then:(MGBlock)go;
+/// What a question about deleting says in addition; empty when the files are in no cloud.
+- (NSString *)cloudWarning:(NSArray<NSString *> *)paths;
+@end
+
 @interface MGMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
 - (void)photosFrom:(id<MGPhotoSource>)phone;

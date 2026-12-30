@@ -32,6 +32,10 @@
 /// The part "My Projects", and the commands for all of them.
 @property (nonatomic, copy) NSArray<MGProjectRow *> *projects;
 @property (copy) void (^projectCommands)(NSMenu *menu);
+/// Asks for a folder of a cloud that was not found.
+@property (copy) dispatch_block_t addCloud;
+/// After a cloud was hidden: where it can be brought back.
+@property (copy) dispatch_block_t cloudHidden;
 /// Every few seconds while the window can be seen.
 @property (copy) dispatch_block_t seen;
 /// Names of phones whose copying was not finished.

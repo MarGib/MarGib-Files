@@ -1,4 +1,5 @@
 #import "MGMain.h"
+#import "MGCloud.h"
 #import "MGArchiveWork.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
@@ -200,6 +201,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (void)applicationDidBecomeActive:(NSNotification *)n {
     if (_window && _showsFn != MGNeedsFn()) [self rebuild];
     [_sidebar measure];
+    [MGClouds.shared lookAfter:30];
     [_left refreshGit];
     [_right refreshGit];
 }
@@ -210,6 +212,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (void)volumesChanged:(NSNotification *)n {
     [self readAccess];
     [self placesChanged];
+    [MGClouds.shared lookAfter:0];
     [MGPhoneWork.shared lookAround];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
@@ -525,7 +528,10 @@ static void Fill(NSView *box, NSView *view) {
 - (void)arrange:(NSView *)content {
     enum { SidebarLeast = 170, SidebarMost = 280, InlineLeast = 860 };
     __weak MGMain *me = self;
+    [self startClouds];
     _sidebar = [MGSidebar new];
+    _sidebar.addCloud = ^{ [me addCloud:nil]; };
+    _sidebar.cloudHidden = ^{ [me toast:L(@"Hidden clouds come back in Settings.")]; };
     _sidebar.opened = ^(NSString *path, BOOL other) {
         MGPanel *panel = other ? me.other : me.active;
         [panel go:path];

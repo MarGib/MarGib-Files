@@ -1,4 +1,5 @@
 #import "MGPanel.h"
+#import "MGCloud.h"
 #import "MGArchiveSpace.h"
 #import "MGFold.h"
 #import "MGGitPill.h"
@@ -1135,6 +1136,8 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     id<MGSpace> space = place.space;
     if (place.found || (space && ![space respondsToSelector:@selector(freeAt:)])) { _free.stringValue = !place.found && [space respondsToSelector:@selector(note)] && space.note ? space.note : @""; _free.toolTip = nil; return; }
     NSString *path = place.path;
+    // On the disk of this Mac there is always another number than in the account.
+    MGCloud *cloud = space ? nil : [MGClouds.shared cloudOf:path];
     __block NSString *free, *shorter;
     __weak MGPanel *me = self;
     MGBackground(^{
@@ -1144,17 +1147,20 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
             free = shorter = room < 0 ? @"" : MGFormatSpace(room, 0);
             return;
         }
+        if (cloud) return;
         [MGDirectory spaceAt:path free:&room];
         shorter = MGFormatSpace(room, 0);
         free = [MGDirectory freeSpaceText:path];
     }, ^{
         MGPanel *panel = me;
         if (!panel || panel.place.found || ![panel.path isEqualToString:path]) return;
-        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), shorter] : @"";
+        NSString *text = cloud ? cloud.free >= 0 ? [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(cloud.free, 0)] : @"" : free.length ? [NSString stringWithFormat:L(@"Free %@"), shorter] : @"";
         if (![panel->_free.stringValue isEqualToString:text]) panel->_free.stringValue = text;
         panel->_free.toolTip = free;
     });
 }
+
+- (void)cloudsChanged { [self showCrumbs]; [self showFreeSpace]; }
 
 - (NSView *)pathBar { return _crumbs; }
 
@@ -1167,18 +1173,24 @@ static NSString *AddressOf(MGPlace *place) { return place.server ? [place.server
     NSMutableDictionary<NSNumber *, NSString *> *symbols = [NSMutableDictionary dictionary];
     NSMutableIndexSet *files = [NSMutableIndexSet indexSet];
     _way = nil;
+    MGCloud *cloud = nil;
     if (place.found) { [titles addObject:place.title]; symbols[@0] = place.changes ? @"arrow.triangle.branch" : @"magnifyingglass"; }
     else {
-        NSString *home = NSHomeDirectory();
-        for (NSString *path in _way = WayTo(place.path)) {
+        NSString *home = NSHomeDirectory(), *root;
+        cloud = [MGClouds.shared cloudOf:place.path root:&root];
+        NSArray<NSString *> *way = WayTo(place.path);
+        NSUInteger start = cloud ? [way indexOfObject:root] : 0;
+        if (start == NSNotFound) { start = 0; cloud = nil; }
+        for (NSString *path in _way = [way subarrayWithRange:NSMakeRange(start, way.count - start)]) {
             id<MGSpace> space = [MGSpaces of:path];
             if ([path isEqualToString:home]) symbols[@(titles.count)] = @"house";
             else if ([MGArchiveSpace at:path]) { if ([space.key isEqualToString:path]) [files addIndex:titles.count]; }
             else if (!titles.count) symbols[@0] = space.symbol;   // the button before the path shows the disk
-            [titles addObject:space ? [space titleOf:path] : path.length > 1 ? path.lastPathComponent : MGDisplayName(path)];
+            [titles addObject:cloud && !titles.count ? cloud.title : space ? [space titleOf:path] : path.length > 1 ? path.lastPathComponent : MGDisplayName(path)];
         }
         if (place.flat) { symbols[@(titles.count)] = @"list.bullet.indent"; [titles addObject:L(@"All files inside")]; }
     }
+    _disk.image = MGSymbol(cloud ? @"cloud" : @"internaldrive", _disk.toolTip);
     _crumbs.titles = titles;
     _crumbs.symbols = symbols;
     _crumbs.files = files;

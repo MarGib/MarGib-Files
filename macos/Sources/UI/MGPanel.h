@@ -94,6 +94,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)forward;
 - (void)up;
 - (void)reload;
+/// The clouds changed: the path and the space below may read differently.
+- (void)cloudsChanged;
 - (void)reloadSelecting:(NSString *)name;
 /// Reads the folder again after a command. What it made or brought back here is selected, or on the side without the keyboard only scrolled to.
 - (void)reloadShowing:(NSArray<NSString *> *)paths;
