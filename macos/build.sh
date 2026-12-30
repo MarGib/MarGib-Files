@@ -10,6 +10,7 @@
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
 #   ./build.sh page-pictures  take the pictures of the page: [languages] [themes] [windows], for example "pl,en light main"
+#   ./build.sh manual-pictures take the other pictures of the handbook, in Polish and English; [parts], for example "look,share"
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -330,6 +331,16 @@ take_page_pictures() {
     MG_PAGE=1 MG_PAGE_LANGUAGES="${1:-}" MG_PAGE_THEMES="${2:-}" MG_PAGE_WINDOWS="${3:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/page}" take_screenshots
 }
 
+# Every language in a run of its own, because the pictures change the sample files.
+take_manual_pictures() {
+    local code
+    mkdir -p build/manual
+    start_ftp
+    for code in ${MG_MANUAL_LANGUAGES:-pl en}; do
+        MG_MANUAL=$code MG_MANUAL_ONLY="${1:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/manual}" take_screenshots
+    done
+}
+
 # One small film per picture, a second for every language; nothing takes less space.
 take_help_pictures() {
     local folder width=1328   # as large as the page shows them on a sharp screen
@@ -429,9 +440,10 @@ case "${1:-}" in
     page-pictures) shift; take_page_pictures "$@" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
+    manual-pictures) shift; take_manual_pictures "$@" ;;
     help-pictures) take_help_pictures ;;
     release)
         build_app "arm64 x86_64" build/release
         make_disk "build/release/MarGib Files.app" ../releases/MarGibFiles-macOS.dmg ;;
-    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

@@ -800,11 +800,11 @@ static NSString *WrongAddress(NSString *typed) {
                                                                      backing:NSBackingStoreBuffered defer:YES];
     window.releasedWhenClosed = NO;
     window.title = L(@"MarGib Files Settings");
-    window.contentView = cards;
     [window useTheme];
-    [window setContentSize:cards.fittingSize];
-    CGFloat room = [window contentRectForFrameRect:(self.window.screen ?: NSScreen.mainScreen).visibleFrame].size.height, wide = cards.fittingSize.width;
-    if (cards.fittingSize.height > room) {   // a small screen: the same cards, to be scrolled
+    // Arranging everything is the slowest step here, so it happens before the window has it, and only once.
+    const NSSize fits = cards.fittingSize;
+    CGFloat room = [window contentRectForFrameRect:(self.window.screen ?: NSScreen.mainScreen).visibleFrame].size.height, wide = fits.width;
+    if (fits.height > room) {   // a small screen: the same cards, to be scrolled
         NSScrollView *scroll = [NSScrollView new];
         NSView *page = [MGFlipped new];
         scroll.hasVerticalScroller = YES;
@@ -812,7 +812,6 @@ static NSString *WrongAddress(NSString *typed) {
         page.translatesAutoresizingMaskIntoConstraints = cards.translatesAutoresizingMaskIntoConstraints = NO;
         [page addSubview:cards];
         scroll.documentView = page;
-        window.contentView = scroll;
         for (NSView *inside in @[page, cards]) {
             NSView *around = inside == cards ? page : scroll.contentView;
             [NSLayoutConstraint activateConstraints:@[[inside.topAnchor constraintEqualToAnchor:around.topAnchor], [inside.leadingAnchor constraintEqualToAnchor:around.leadingAnchor],
@@ -820,6 +819,10 @@ static NSString *WrongAddress(NSString *typed) {
         }
         [cards.bottomAnchor constraintEqualToAnchor:page.bottomAnchor].active = YES;
         [window setContentSize:NSMakeSize(wide + [NSScroller scrollerWidthForControlSize:NSControlSizeRegular scrollerStyle:NSScroller.preferredScrollerStyle] * (NSScroller.preferredScrollerStyle == NSScrollerStyleLegacy), room)];
+        window.contentView = scroll;
+    } else {
+        [window setContentSize:fits];
+        window.contentView = cards;
     }
     __weak MGMain *me = self;
     __weak MGSettingsWindow *shown = window;
