@@ -32,9 +32,9 @@ Napisany natywnie dla każdego systemu.
 
 | System | Plik | Instalacja |
 |---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>3,7 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>2,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
-| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>2,5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>5,8 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4,2 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3,7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -76,7 +76,7 @@ Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyc
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 9 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 14 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z miejscami, w których ma szukać nowych wersji. Wybierasz je sam.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.

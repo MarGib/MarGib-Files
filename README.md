@@ -32,9 +32,9 @@ Written natively for each system.
 
 | System | File | Installation |
 |---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>3.7 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>2.4 MB | None, [one portable file](docs/installation.md#windows) |
-| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>2.5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>5.8 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4.2 MB | None, [one portable file](docs/installation.md#windows) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3.7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -76,7 +76,7 @@ The tool makes mistakes, and so do I. That is why every version goes through aut
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** All three downloads together take less than 9 MB, because each version uses what its system already contains.
+- **Small.** All three downloads together take less than 14 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, to the server of a Git repository when you click, and to the places that you choose for new versions.
 - **Open.** The complete source code is here, under GPL-3.0.
