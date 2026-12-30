@@ -539,7 +539,7 @@ static MGHelp *help;
         [list.trailingAnchor constraintEqualToAnchor:side.view.trailingAnchor], [list.bottomAnchor constraintEqualToAnchor:side.view.bottomAnchor constant:-8],
         [_nothing.topAnchor constraintEqualToAnchor:_search.bottomAnchor constant:24], [_nothing.leadingAnchor constraintEqualToAnchor:_search.leadingAnchor], [_nothing.trailingAnchor constraintEqualToAnchor:_search.trailingAnchor]]];
     NSSplitViewItem *bar = [NSSplitViewItem sidebarWithViewController:side];
-    bar.minimumThickness = 260;
+    bar.minimumThickness = 276;
     bar.maximumThickness = 340;
     bar.canCollapse = NO;
     NSSplitViewController *split = [NSSplitViewController new];
@@ -547,7 +547,7 @@ static MGHelp *help;
     [split addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:main]];
     w.contentViewController = split;
     [w setContentSize:NSMakeSize(1040, 720)];
-    [split.splitView setPosition:296 ofDividerAtIndex:0];
+    [split.splitView setPosition:316 ofDividerAtIndex:0];
     [w center];
     w.frameAutosaveName = @"help";
     return self;
