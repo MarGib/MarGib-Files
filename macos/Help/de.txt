@@ -57,11 +57,15 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 | `Home` `End` | Erste und letzte Zeile.
 | `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet. Verlässt auch die Liste aller Unterordner.
 ^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
+| [Open With] | Im Menü der rechten Maustaste. Bietet die Programme an, die die Datei kennen; das Standardprogramm bleibt.
 ^goBack: | Kehrt zum vorigen Ordner zurück.
 ^goForward: | Geht wieder vor.
 ^goUp: | Öffnet den übergeordneten Ordner.
 ^goHome: | Öffnet deinen Benutzerordner.
 ^editPath: | Pfad tippen oder einsetzen und `↩` drücken.
+^goTo: | Tippe ein paar Buchstaben eines Namens. Gefunden werden Lesezeichen, letzte Ordner, Tabs, Laufwerke, Server, Projekte und Befehle. `↩` öffnet hier, `⌘↩` im anderen Bereich. Ein Pfad geht auch, und `⇥` ergänzt ihn.
+| {goTo:} {goTo:} | Zweimal gedrückt: nur die Lesezeichen. Gib einem per Rechtsklick einen Buchstaben, dann öffnet es diese eine Taste.
+^recentFolders: | Die Ordner, in denen du warst. Die Liste bleibt auf diesem Computer; in den Einstellungen kannst du sie leeren oder abschalten.
 ^switchPanel: | Macht den anderen Bereich aktiv.
 ^leftDisk: | Zeigt alle Laufwerke für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
 ^rightDisk: | Dasselbe für den rechten Bereich.
@@ -90,6 +94,10 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^selectPattern: | Wählt nach einem Muster aus, etwa `*.jpg`, `photo?.png` oder `>10MB`.
 ^deselectPattern: | Nimmt Dateien nach einem Muster aus der Auswahl.
 ^invertSelection: | Wählt alles aus, was nicht ausgewählt war.
+^selectType: | Wählt alle Dateien vom selben Typ wie die unter dem Cursor. Auf einem Ordner: alle Ordner.
+^deselectType: | Nimmt dieselben Dateien aus der Auswahl.
+^restoreSelection: | Holt die Auswahl von vor dem letzten Kopieren, Umbenennen oder Ähnlichem zurück. Noch einmal: die davor.
+- Ein Semikolon verbindet Muster. `*.jpg; *.png` heißt eines von beiden, `!kopie*` lässt weg, `<7d` ist neuer als sieben Tage; es gibt auch `h`, `w` und `y` für Stunden, Wochen und Jahre. `*.jpg; >10MB` findet große Fotos.
 > Ist nichts markiert, wirken Befehle auf die Zeile mit dem Cursor.
 
 # copy doc.on.doc Kopieren und bewegen
@@ -97,6 +105,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 Übertragungen laufen im Hintergrund, du kannst also weiterarbeiten. Jede zeigt Fortschritt, Tempo, Restzeit und Anzahl der Dateien und hat Tasten für Pause und Abbruch. Ein kleiner Balken erscheint auch im Dock.
 ^copyToOther: | Kopiert die markierten Dateien in den Ordner des anderen Bereichs.
 ^moveToOther: | Bewegt sie dorthin.
+^copyTo: | Kopiert in jeden Ordner, den du eintippst, unter neuen Namen oder nur Dateien, die zu einem Muster passen. `[C]` im Namen ist ein Zähler. Dasselbe Fenster kann auch bewegen statt kopieren.
 ^copy: | Merkt sich die Dateien. Du kannst sie hier oder im Finder einsetzen.
 ^cut: | Merkt sich die Dateien zum Bewegen.
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
@@ -115,6 +124,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
 | [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
 | [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Decide one by one] | Jede Datei bekommt eine eigene Wahl. {space} ändert sie, `F3` zeigt beide Dateien, `↩` macht weiter.
 | [Cancel] | Es wird nichts kopiert.
 > Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
 
@@ -123,6 +133,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^newFile: | Erstellt eine leere Textdatei.
 ^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren markierten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
+^finderInfo: | Öffnet das Fenster des Systems mit Rechten, Daten und Größe der Dateien.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten. Auf einem Laufwerk ohne Papierkorb fragt es, bevor es endgültig löscht.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
 ^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
@@ -130,7 +141,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 == Hineinschauen
 # preview eye Übersicht und Vorschau
-^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt. `N` und `B` gehen zur nächsten und zur vorigen Datei.
+^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {look} öffnet und schließt. `N` und `B` gehen zur nächsten und zur vorigen Datei.
 ^copyImage: | Kopiert das Bild selbst, um es in eine Nachricht oder ein Dokument einzufügen.
 ^view: | Zeigt den Text einer Datei, auch einer großen. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
@@ -139,7 +150,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 # player play.rectangle Player
 !player
-{space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
+{look} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
 | {space} | Wiedergabe oder Pause
 | `←` `→` | 10 Sekunden zurück oder vor, mit `⇧` 60 Sekunden
 | `Home` `End` | Anfang, kurz vor dem Ende
@@ -182,7 +193,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 # editor doc.text Text lesen und bearbeiten
 !editor
-{space} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
+{look} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
 ^edit: | Schaltet das Bearbeiten ein, im selben Fenster und an derselben Stelle. Die Taste [Edit] tut dasselbe.
 ^saveDocument: | Sichert die Änderungen. Kodierung und Zeilenenden der Datei bleiben, wie sie waren.
 | `⌘F` | Sucht, zeigt die Zahl der Treffer und markiert jede Stelle, auch neben dem Rollbalken
@@ -206,7 +217,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 3. Wähle, was kopiert wird, den Zielordner und [Folder layout].
 4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
-- Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
+- Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. {look} zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
 - [All files] zeigt alle Fotos und Videos in einer Tabelle. Suche in den Namen, filtere nach Größe, Datum, Ordner oder [Without a copy] und wähle einzelne Dateien. Die `Leertaste` zeigt eine Datei.
 - [Choose…] neben dem Telefon nimmt Fotos aus einem Ordner, zum Beispiel von einer Speicherkarte.
 - Ein Mac zeigt von einem Telefon nur Fotos und Filme. Ein Android-Telefon zeigt sie, sobald du „Fotos übertragen (PTP)“ wählst.
@@ -218,8 +229,10 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud icloud Dateien in der Cloud
-iCloud Drive, Google Drive, Dropbox und OneDrive stehen in der Seitenleiste, wenn sie auf deinem Mac eingerichtet sind.
+Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Mac sind: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA und pCloud.
 Um Platz zu sparen, liegen manche Dateien nur auf dem Server. Neben ihrem Namen steht eine kleine Wolke. Es wird nichts geladen, bis du die Datei öffnest oder kopierst, und dann siehst du den Fortschritt.
+- Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
+- Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
 
 == Ordnung in den Dateien
 # search magnifyingglass Suchen
@@ -354,6 +367,25 @@ In einem Ordner eines Git-Repositorys steht der Branch neben dem Pfad, mit der Z
 @keys
 Auch die Kurzbefehle der Windows-Version funktionieren, mit `⌃` als Strg: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Dieselbe Liste in einem kleinen Fenster mit Suchfeld.
+
+# commander arrow.right.square Umstieg vom Total Commander
+^fromCommander: | Übernimmt deine FTP-Server aus den Einstellungen des Total Commander. Das Programm liest die Dateien nur, und deine Passwörter nie. Bevorzugte Ordner mit Laufwerksbuchstaben werden nur gezeigt, denn es gibt sie nur in Windows.
+Die meisten Tasten sind gleich. Hier steht nur, was woanders ist: links die Taste aus Total Commander, rechts, was hier dasselbe tut.
+| `Ctrl+D` Favoriten-Ordner | {goTo:} zweimal, dann der Buchstabe des Lesezeichens
+| {space} Markiert eine Datei | {mark}
+| `Ctrl+L` Größen der Ordner | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wahl des Laufwerks | {leftDisk:} {rightDisk:}
+| `F2` Liest den Ordner neu | {refresh:}
+| `Ctrl+S` Schnellfilter | Einfach lostippen oder {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Sortieren | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Baum der Ordner | {goTo:} und ein paar Buchstaben des Namens
+| `Ctrl+←` `Ctrl+→` Der Ordner im anderen Bereich | {sameFolder:}
+| `Shift+F2` Vergleicht die Ordner | {comparePanels:}
+| Synchronisieren, Vergleich nach Inhalt | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Ein Klick auf den Server in der Seitenleiste oder [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Der Pfad als Text | {copyPath:}
+> In den Einstellungen gibt es die Tasten [As in Total Commander]. Dann öffnet `⌃D` die Lesezeichen, `⌃L` berechnet die Ordnergrößen und {space} markiert eine Datei.
+**Was es hier nicht gibt:** Plugins, eigene Schaltflächenleisten und Kommentare zu Dateien.
 
 # updates arrow.down.app Neue Versionen
 !update

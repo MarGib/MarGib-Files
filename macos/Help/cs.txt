@@ -57,11 +57,15 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 | `Home` `End` | První a poslední řádek.
 | `Esc` | Přestane čekat na disk nebo server, který neodpovídá. Opustí také seznam ze všech podsložek.
 ^openSelected: | Otevře složku nebo soubor pod kurzorem.
+| [Open With] | V nabídce pravého tlačítka. Nabídne programy, které soubor znají; výchozí program se nemění.
 ^goBack: | Vrátí se do předchozí složky.
 ^goForward: | Jde zase vpřed.
 ^goUp: | Otevře nadřazenou složku.
 ^goHome: | Otevře vaši domovskou složku.
 ^editPath: | Napište nebo vložte cestu a stiskněte `↩`.
+^goTo: | Napište několik písmen názvu. Najde záložky, poslední složky, karty, disky, servery, projekty a příkazy. `↩` otevře zde, `⌘↩` v druhém panelu. Můžete zadat i cestu a `⇥` ji doplní.
+| {goTo:} {goTo:} | Dvakrát: jen záložky. Pravým tlačítkem dáte záložce písmeno a otevře ji tato jediná klávesa.
+^recentFolders: | Složky, ve kterých jste byli. Seznam zůstává v tomto počítači a v nastavení ho můžete vymazat nebo vypnout.
 ^switchPanel: | Aktivuje druhý panel.
 ^leftDisk: | Vypíše disky pro levý panel, i když je boční panel skrytý.
 ^rightDisk: | Totéž pro pravý panel.
@@ -90,6 +94,10 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^selectPattern: | Vybere podle vzoru, například `*.jpg`, `foto?.png` nebo `>10MB`.
 ^deselectPattern: | Odebere soubory z výběru podle vzoru.
 ^invertSelection: | Vybere vše, co vybráno nebylo.
+^selectType: | Vybere všechny soubory stejného typu jako soubor pod kurzorem. Na složce: všechny složky.
+^deselectType: | Odebere tytéž soubory z výběru.
+^restoreSelection: | Vrátí výběr z doby před posledním kopírováním, přejmenováním nebo jinou prací. Znovu: předchozí.
+- Vzory spojuje středník. `*.jpg; *.png` je jedno, nebo druhé, `!kopie*` vynechá, `<7d` je novější než sedm dní; jsou tu i `h`, `w` a `y` pro hodiny, týdny a roky. `*.jpg; >10MB` najde velké fotky.
 > Když není nic označeno, příkazy pracují s řádkem pod kurzorem.
 
 # copy doc.on.doc Kopírování a přesouvání
@@ -97,6 +105,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje průběh, rychlost, zbývající čas a počet souborů a má tlačítka pro pozastavení a zrušení. Malý ukazatel je i v Docku.
 ^copyToOther: | Zkopíruje označené soubory do složky v druhém panelu.
 ^moveToOther: | Přesune je tam.
+^copyTo: | Zkopíruje do libovolné zadané složky, pod novými názvy nebo jen soubory, které odpovídají vzoru. `[C]` v názvu je počítadlo. Totéž okno umí i přesouvat místo kopírování.
 ^copy: | Zapamatuje si soubory. Vložit je můžete zde nebo ve Finderu.
 ^cut: | Zapamatuje si soubory k přesunu.
 ^paste: | Zkopíruje zapamatované soubory do této složky.
@@ -115,6 +124,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | [Replace] | Příchozí soubor nahradí ten starý.
 | [Replace only files that are older] | Novější soubory zůstanou, jak jsou.
 | [Skip these] | Tyto soubory se nezkopírují, všechny ostatní ano.
+| [Decide one by one] | Každý soubor má vlastní volbu. {space} ji změní, `F3` ukáže oba soubory, `↩` pokračuje.
 | [Cancel] | Nezkopíruje se nic.
 > Nahrazené soubory jdou do koše a {undo:} je vrátí.
 
@@ -123,6 +133,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 ^newFile: | Vytvoří prázdný textový soubor.
 ^rename: | Změní název. Přípona zůstane mimo výběr. Při více označených souborech změní všechny názvy najednou.
 ^duplicate: | Vytvoří kopii ve stejné složce.
+^finderInfo: | Otevře okno systému s právy, daty a velikostí souborů.
 ^moveToTrash: | Přesune soubory do koše. V nastavení můžete zvolit, aby se předem ptal. Na disku bez koše se před trvalým smazáním zeptá.
 ^deleteForever: | Smaže bez koše. Vždy se zeptá a nelze to vrátit.
 ^undo: | Vrátí kopírování, přesun, přejmenování, nové soubory a složky i koš.
@@ -130,7 +141,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 
 == Pohled dovnitř
 # preview eye Rychlý náhled a panel náhledu
-^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {space} ho otevře i zavře. `N` a `B` přejdou na další a předchozí soubor.
+^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {look} ho otevře i zavře. `N` a `B` přejdou na další a předchozí soubor.
 ^copyImage: | Zkopíruje samotný obrázek, abyste ho mohli vložit do zprávy nebo dokumentu.
 ^view: | Ukáže text souboru, i velkého. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
@@ -139,7 +150,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 
 # player play.rectangle Přehrávač
 !player
-{space} nebo `F3` na zvukovém či obrazovém souboru otevře přehrávač. Pokračuje tam, kde jste minule skončili.
+{look} nebo `F3` na zvukovém či obrazovém souboru otevře přehrávač. Pokračuje tam, kde jste minule skončili.
 | {space} | Přehrát nebo pozastavit
 | `←` `→` | 10 sekund zpět nebo vpřed, s `⇧` 60 sekund
 | `Home` `End` | Začátek, blízko konce
@@ -182,7 +193,7 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 
 # editor doc.text Čtení a úpravy textu
 !editor
-{space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
+{look} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
 ^edit: | Zapne úpravy ve stejném okně a na stejném místě. Totéž dělá tlačítko [Edit].
 ^saveDocument: | Uloží změny. Kódování a konce řádků souboru zůstanou, jaké byly.
 | `⌘F` | Hledá, ukáže počet výskytů a označí každé místo, i vedle posuvníku
@@ -206,7 +217,7 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 3. Vyberte, co kopírovat, cílovou složku a [Folder layout].
 4. Klikněte na [Copy and verify]. Z telefonu nic nezmizí.
 ^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
-- Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. `Mezerník` soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
+- Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. {look} soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
 - [All files] ukáže všechny fotky a videa v jedné tabulce. Hledejte v názvech, filtrujte podle velikosti, data, složky nebo [Without a copy] a označujte jednotlivé soubory. `Mezerník` soubor ukáže.
 - [Choose…] vedle telefonu vezme fotky ze složky, například z paměťové karty.
 - Mac z telefonu ukazuje jen fotky a filmy. Telefon s Androidem je ukáže, když zvolíte „Přenos fotek (PTP)“.
@@ -218,8 +229,10 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud icloud Soubory v cloudu
-iCloud Drive, Google Drive, Dropbox a OneDrive jsou v bočním panelu, pokud je máte na Macu nastavené.
+Boční panel ukazuje cloudy, jejichž programy jsou na tomto Macu: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA a pCloud.
 Kvůli úspoře místa jsou některé soubory jen na serveru. Vedle názvu mají malý obláček. Nic se nestahuje, dokud soubor neotevřete nebo nezkopírujete, a pak vidíte průběh.
+- Volné místo je vidět, jen když ho cloud sděluje. Kolik je volných v tomto počítači, říká nápověda u řádku.
+- Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
 
 == Pořádek v souborech
 # search magnifyingglass Hledání
@@ -354,6 +367,25 @@ Ve složce repozitáře Git je vedle cesty větev s počtem změněných soubor�
 @keys
 Fungují i zkratky z verze pro Windows, s `⌃` jako Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Stejný seznam v malém okně s vyhledávacím polem.
+
+# commander arrow.right.square Přechod z Total Commanderu
+^fromCommander: | Převezme servery FTP z nastavení Total Commanderu. Program soubory jen čte a hesla nečte vůbec. Oblíbené složky s písmeny disků jen ukáže, protože existují jen ve Windows.
+Většina kláves je stejná. Zde je jen to, co je jinde: vlevo klávesa z Total Commanderu, vpravo to, co to dělá zde.
+| `Ctrl+D` Oblíbené složky | Dvakrát {goTo:}, pak písmeno záložky
+| {space} Označí soubor | {mark}
+| `Ctrl+L` Velikosti složek | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Výběr disku | {leftDisk:} {rightDisk:}
+| `F2` Načte složku znovu | {refresh:}
+| `Ctrl+S` Rychlý filtr | Prostě začněte psát, nebo {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Řazení | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Strom složek | {goTo:} a několik písmen názvu
+| `Ctrl+←` `Ctrl+→` Složka v druhém panelu | {sameFolder:}
+| `Shift+F2` Porovná složky | {comparePanels:}
+| Synchronizace, porovnání obsahu | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Kliknutí na server v bočním panelu, nebo [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Cesta jako text | {copyPath:}
+> V nastavení jsou klávesy [As in Total Commander]. Pak `⌃D` otevře záložky, `⌃L` spočítá velikosti složek a {space} označí soubor.
+**Co tu není:** zásuvné moduly, vlastní panely tlačítek a komentáře k souborům.
 
 # updates arrow.down.app Nové verze
 !update

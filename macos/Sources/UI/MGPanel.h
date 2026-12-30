@@ -143,6 +143,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)toggleFlat;
 @property (nonatomic, copy) NSString *filter;
 - (void)markCursor;
+/// The same without a step, and a folder is measured.
+- (void)markHere;
 /// Notes what is chosen now, for restoreSelection:. The row of the cursor alone is not a choice.
 - (void)noteSelection;
 /// What was chosen before that, each time one step further back. Gives how many files it found, and how many are gone.

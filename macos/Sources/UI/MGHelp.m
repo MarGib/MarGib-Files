@@ -1,4 +1,5 @@
 #import "MGHelp.h"
+#import "MGCommanderWork.h"
 #import "MGIcons.h"
 #import <AVFoundation/AVFoundation.h>
 #import "MGLocalization.h"
@@ -219,6 +220,7 @@ static NSMutableParagraphStyle *Paragraph(CGFloat before, CGFloat after) {
             while (name.length && [@":：… \u00A0\u202F" containsString:[name substringFromIndex:name.length - 1]]) name = [name substringToIndex:name.length - 1];
             [self add:name with:strong];
         } else if ([inside isEqualToString:@"space"]) [self addBoxed:L(@"Space|key") as:Key with:look];
+        else if ([inside isEqualToString:@"look"]) [self addBoxed:MGLookKey() as:Key with:look];
         else if ([inside isEqualToString:@"mark"]) [self addBoxed:[@"⇧" stringByAppendingString:L(@"Space|key")] as:Key with:look];
         else {
             MGCommandName *c = self->_commands[inside];

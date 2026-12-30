@@ -3,6 +3,7 @@
 #import "MGGitSpace.h"
 #import "MGGoTo.h"
 #import "MGCarry.h"
+#import "MGCommanderWork.h"
 #import "MGServerWork.h"
 #import "MGPhoto.h"
 #import "MGLocalization.h"
@@ -736,12 +737,15 @@ static void Redraw(NSView *view) {
     NSSwitch *recent = MGToggle(recentName, MGRecent.shared.isOn);
     MGButton *forget = [MGButton title:L(@"Clear") run:^{ [MGRecent.shared clear]; }];
     forget.controlSize = NSControlSizeSmall;
+    NSPopUpButton *commander = [NSPopUpButton new];
+    [commander addItemsWithTitles:@[@"MarGib Files", L(@"As in Total Commander")]];
+    [commander selectItemAtIndex:MGCommanderKeys()];
     MGThemePicker *theme = [MGThemePicker new];
     theme.selected = MGTheme.current.name;
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing], @[L(@"Clouds in the sidebar:"), clouds]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates]]),
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates]]),
         MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 820 };
     cards.spacing = 16;
@@ -806,6 +810,7 @@ static void Redraw(NSView *view) {
         [@{ @"showHidden": hidden, @"confirmDelete": confirm, @"updates": updates, @"autoSizes": sizes, @"typeToFilter": typing, @"foldersFirst": folders, @"attributes": attributes, @"git": git, @"gitDim": dim }
             enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSSwitch *s, BOOL *stop) { keep(key, s.state ? @YES : @NO); }];
         if (MGRecent.shared.isOn != (recent.state == NSControlStateValueOn)) MGRecent.shared.isOn = recent.state;
+        MGUseCommanderKeys(commander.indexOfSelectedItem == 1);
         if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
         if (words) MGLanguage.current = code;
         if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
@@ -816,7 +821,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, git, dim, recent]) {
+    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, git, dim, recent, commander]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

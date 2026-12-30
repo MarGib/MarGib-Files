@@ -74,6 +74,8 @@
 /// The differences of two texts.
 - (void)compare:(MGItem *)left with:(MGItem *)right;
 - (void)performUndo:(BOOL)undo;
+/// Of what is selected, or of an array with one file.
+- (void)rename:(id)sender;
 - (void)togglePreview:(id)sender;
 /// Reads both panels again and shows what is new there.
 - (void)reloadShowing:(NSArray<NSString *> *)paths;

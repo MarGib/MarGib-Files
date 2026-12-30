@@ -1,4 +1,8 @@
 #import "MGCommander.h"
+#import "MGFileOps.h"
+#import "MGLocalization.h"
+#import <fcntl.h>
+#import <sys/stat.h>
 
 @implementation MGBrought @end
 
@@ -184,5 +188,63 @@ static BOOL IsWindowsPath(NSString *p) {
         [taken addObject:b];
     }
     return taken;
+}
+@end
+
+@implementation MGCommanderFile
+enum { MostBytes = 4 << 20, MostSteps = 3 };
+
+/// Never more than there can be in such a file, and never from anything that is no file.
+static NSData *Small(NSString *path, NSError **error) {
+    int file = open(path.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    struct stat st;
+    if (file < 0 || fstat(file, &st)) { if (error) *error = MGPosixError(errno, path); if (file >= 0) close(file); return nil; }
+    NSMutableData *data = [NSMutableData dataWithLength:S_ISREG(st.st_mode) && st.st_size <= MostBytes ? (NSUInteger)st.st_size : 0];
+    ssize_t got = data.length ? pread(file, data.mutableBytes, data.length, 0) : 0;
+    if (got < 0 && error) *error = MGPosixError(errno, path);
+    close(file);
+    if (got < 0) return nil;
+    data.length = got;
+    return data;
+}
+
++ (instancetype)read:(NSString *)path page:(int)page error:(NSError **)error {
+    NSData *first = Small(path, error);
+    if (!first) return nil;
+    NSString *folder = path.stringByDeletingLastPathComponent;
+    NSMutableDictionary<NSString *, NSString *> *beside = [NSMutableDictionary dictionary];
+    for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil]) beside[n.lowercaseString] = n;
+    NSString *(^text)(NSString *) = ^NSString *(NSString *name) {
+        NSString *real = beside[name.lowercaseString];
+        NSData *data = real ? Small([folder stringByAppendingPathComponent:real], NULL) : nil;
+        return data ? [MGCommander textOf:data page:page] : nil;
+    };
+    NSString *chosen = [MGCommander textOf:first page:page];
+    MGCommanderFile *f = [self new];
+    // The chosen file counts first, then the one that has it by custom.
+    NSArray<MGBrought *> *(^look)(NSString *, NSArray<MGBrought *> *(^)(NSString *, NSString **)) = ^NSArray<MGBrought *> *(NSString *usual, NSArray<MGBrought *> *(^parse)(NSString *, NSString **)) {
+        for (NSString *start in @[chosen, text(usual) ?: @""]) {
+            NSString *now = start, *other;
+            for (int i = 0; i <= MostSteps; i++) {
+                other = nil;
+                NSArray *found = parse(now, &other);
+                if (found.count) return found;
+                if (!other) break;
+                other = [other componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"\\/"]].lastObject;
+                now = text(other);
+                if (!now) { f->_missing = other; break; }
+            }
+        }
+        return @[];
+    };
+    f->_folders = look(@"wincmd.ini", ^(NSString *t, NSString **other) {
+        NSArray *skipped;
+        NSArray *found = [MGCommander foldersIn:t environment:@{} skipped:&skipped redirect:other];
+        if (skipped.count) f->_skipped = skipped;
+        return found;
+    });
+    f->_servers = look(@"wcx_ftp.ini", ^(NSString *t, NSString **other) { return [MGCommander serversIn:t redirect:other]; });
+    if (!f->_skipped) f->_skipped = @[];
+    return f;
 }
 @end

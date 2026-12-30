@@ -1,6 +1,7 @@
 #import "MGMain.h"
 #import "MGCloud.h"
 #import "MGArchiveWork.h"
+#import "MGCommanderWork.h"
 #import "MGCopyTo.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
@@ -426,6 +427,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     __weak MGMain *me = self;
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         SEL action = functions[i].action;
+        if (action == @selector(quickLook:) && MGCommanderKeys()) continue;   // there Space marks
         MGKeyButton *b = [MGKeyButton title:@"" run:^{ [NSApp sendAction:action to:me from:nil]; }];
         NSString *key = _showsFn && action != @selector(quickLook:) ? [@"fn " stringByAppendingString:functions[i].key] : functions[i].key;
         NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[key stringByAppendingString:@"   "]

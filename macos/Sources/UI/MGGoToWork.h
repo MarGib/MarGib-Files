@@ -4,6 +4,7 @@
 
 @interface MGMain (GoTo)
 - (void)goTo:(id)sender;
+- (void)bookmarks:(id)sender;
 - (void)recentFolders:(id)sender;
 /// Everything there is to go to now. Asks no disk.
 - (NSArray<MGWayTo *> *)waysToGo;

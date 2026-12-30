@@ -57,11 +57,15 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 | `Home` `End` | Primeira e última linha.
 | `Esc` | Para de esperar por um disco ou servidor que não responde. Também sai da lista de todas as subpastas.
 ^openSelected: | Abre a pasta ou o arquivo sob o cursor.
+| [Open With] | No menu do botão direito. Oferece os programas que conhecem o arquivo; o padrão não muda.
 ^goBack: | Volta à pasta anterior.
 ^goForward: | Avança de novo.
 ^goUp: | Abre a pasta superior.
 ^goHome: | Abre a sua pasta de início.
 ^editPath: | Digite ou cole um caminho e pressione `↩`.
+^goTo: | Digite algumas letras de um nome. Encontra favoritos, pastas recentes, abas, discos, servidores, projetos e comandos. `↩` abre aqui, `⌘↩` no outro painel. Um caminho também serve, e `⇥` o completa.
+| {goTo:} {goTo:} | Duas vezes: só os favoritos. Com o botão direito você dá uma letra a um favorito, e essa única tecla o abre.
+^recentFolders: | As pastas em que você esteve. A lista fica neste computador; nos ajustes você pode limpá-la ou desativá-la.
 ^switchPanel: | Ativa o outro painel.
 ^leftDisk: | Lista os discos para o painel esquerdo, mesmo com a barra lateral oculta.
 ^rightDisk: | O mesmo para o painel direito.
@@ -90,6 +94,10 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^selectPattern: | Seleciona por um padrão como `*.jpg`, `foto?.png` ou `>10MB`.
 ^deselectPattern: | Retira arquivos da seleção por um padrão.
 ^invertSelection: | Seleciona tudo o que não estava selecionado.
+^selectType: | Seleciona todos os arquivos do mesmo tipo que o que está sob o cursor. Em uma pasta: todas as pastas.
+^deselectType: | Tira esses mesmos arquivos da seleção.
+^restoreSelection: | Traz de volta a seleção de antes da última cópia, renomeação ou outra operação. De novo: a anterior.
+- O ponto e vírgula une padrões. `*.jpg; *.png` é um ou outro, `!cópia*` exclui, `<7d` é mais novo que sete dias; há também `h`, `w` e `y` para horas, semanas e anos. `*.jpg; >10MB` encontra as fotos grandes.
 > Quando nada está marcado, os comandos agem na linha do cursor.
 
 # copy doc.on.doc Copiar e mover
@@ -97,6 +105,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 As transferências correm em segundo plano, então você pode continuar trabalhando. Cada uma mostra o progresso, a velocidade, o tempo restante e o número de arquivos, com botões de pausa e cancelamento. Uma pequena barra aparece também no Dock.
 ^copyToOther: | Copia os arquivos marcados para a pasta do outro painel.
 ^moveToOther: | Move para lá.
+^copyTo: | Copia para qualquer pasta que você digitar, com nomes novos ou só os arquivos que combinam com um padrão. `[C]` em um nome é um contador. A mesma janela pode mover em vez de copiar.
 ^copy: | Memoriza os arquivos. Você pode colá-los aqui ou no Finder.
 ^cut: | Memoriza os arquivos para movê-los.
 ^paste: | Copia para esta pasta os arquivos memorizados.
@@ -115,6 +124,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | [Replace] | O arquivo que chega toma o lugar do antigo.
 | [Replace only files that are older] | Os arquivos mais novos ficam como estão.
 | [Skip these] | Estes arquivos não são copiados, todos os outros são.
+| [Decide one by one] | Cada arquivo tem a própria escolha. {space} a muda, `F3` mostra os dois arquivos, `↩` continua.
 | [Cancel] | Nada é copiado.
 > Os arquivos substituídos vão para o Lixo, e {undo:} os traz de volta.
 
@@ -123,6 +133,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^newFile: | Cria um arquivo de texto vazio.
 ^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos marcados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
+^finderInfo: | Abre a janela do sistema com as permissões, as datas e o tamanho dos arquivos.
 ^moveToTrash: | Move arquivos para o Lixo. Nos ajustes você pode escolher que pergunte antes. Em um disco sem Lixo, pergunta antes de apagar de vez.
 ^deleteForever: | Exclui sem passar pelo Lixo. Sempre pergunta, e não pode ser desfeito.
 ^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e o Lixo.
@@ -130,7 +141,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 
 == Ver o conteúdo
 # preview eye Visualização Rápida e prévia
-^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha. `N` e `B` vão para o próximo arquivo e o anterior.
+^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {look} abre e fecha. `N` e `B` vão para o próximo arquivo e o anterior.
 ^copyImage: | Copia a própria imagem, para colar em uma mensagem ou documento.
 ^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
@@ -139,7 +150,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 
 # player play.rectangle Reprodutor
 !player
-{space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
+{look} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
 | {space} | Reproduzir ou pausar
 | `←` `→` | 10 segundos para trás ou para a frente, com `⇧` 60 segundos
 | `Home` `End` | Início, perto do fim
@@ -182,7 +193,7 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 
 # editor doc.text Ler e editar texto
 !editor
-{space} ou `F3` em um arquivo de texto ou de código o abre na hora com números de linha e cores da sintaxe de 29 linguagens. `Esc` ou {space} fecha.
+{look} ou `F3` em um arquivo de texto ou de código o abre na hora com números de linha e cores da sintaxe de 29 linguagens. `Esc` ou {space} fecha.
 ^edit: | Liga a edição, na mesma janela e no mesmo lugar. O botão [Edit] faz o mesmo.
 ^saveDocument: | Salva as alterações. A codificação e os fins de linha do arquivo continuam como estavam.
 | `⌘F` | Busca, mostra quantas vezes o texto aparece e marca cada lugar, também ao lado da barra de rolagem
@@ -206,7 +217,7 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 3. Escolha o que copiar, a pasta de destino e [Folder layout].
 4. Clique em [Copy and verify]. Nada desaparece do telefone.
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
-- Clique no telefone na barra lateral para abri-lo no painel como um disco. `Espaço` mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
+- Clique no telefone na barra lateral para abri-lo no painel como um disco. {look} mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
 - [All files] mostra todas as fotos e vídeos em uma só tabela. Procure nos nomes, filtre por tamanho, data, pasta ou [Without a copy] e marque arquivos avulsos. `Espaço` mostra um arquivo.
 - [Choose…] ao lado do telefone pega fotos de uma pasta, por exemplo de um cartão de memória.
 - Um Mac mostra apenas as fotos e os filmes de um telefone. Um telefone Android os mostra depois de escolher “Transferir fotos (PTP)”.
@@ -218,8 +229,10 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud icloud Arquivos na nuvem
-iCloud Drive, Google Drive, Dropbox e OneDrive aparecem na barra lateral quando estão configurados no seu Mac.
+A barra lateral mostra as nuvens cujos programas estão neste Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA e pCloud.
 Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma pequena nuvem ao lado do nome. Nada é baixado até você abrir ou copiar o arquivo, e então você vê o progresso.
+- O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
+- Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
 
 == Ordem nos arquivos
 # search magnifyingglass Buscar
@@ -354,6 +367,25 @@ Em uma pasta de um repositório Git, o ramo aparece ao lado do caminho, com o n�
 @keys
 Os atalhos da versão para Windows também funcionam, com `⌃` no lugar de Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | A mesma lista em uma janela pequena com campo de busca.
+
+# commander arrow.right.square Mudança do Total Commander
+^fromCommander: | Traz seus servidores FTP dos ajustes do Total Commander. O programa apenas lê os arquivos e nunca as suas senhas. As pastas favoritas com letras de disco são só mostradas, porque existem apenas no Windows.
+A maioria das teclas é igual. Aqui está só o que fica em outro lugar: à esquerda a tecla do Total Commander, à direita o que faz isso aqui.
+| `Ctrl+D` Pastas favoritas | {goTo:} duas vezes, depois a letra do favorito
+| {space} Marca um arquivo | {mark}
+| `Ctrl+L` Tamanho das pastas | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Escolha do disco | {leftDisk:} {rightDisk:}
+| `F2` Lê a pasta de novo | {refresh:}
+| `Ctrl+S` Filtro rápido | Basta começar a digitar, ou {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Ordenação | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Árvore de pastas | {goTo:} e algumas letras do nome
+| `Ctrl+←` `Ctrl+→` A pasta no outro painel | {sameFolder:}
+| `Shift+F2` Compara as pastas | {comparePanels:}
+| Sincronizar, comparar o conteúdo | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Um clique no servidor na barra lateral, ou [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` O caminho como texto | {copyPath:}
+> Nos ajustes há as teclas [As in Total Commander]. Então `⌃D` abre os favoritos, `⌃L` calcula o tamanho das pastas e {space} marca um arquivo.
+**O que não há aqui:** plugins, barras de botões próprias e comentários de arquivos.
 
 # updates arrow.down.app Novas versões
 !update

@@ -2,6 +2,7 @@
 #import "MGPattern.h"
 #import "MGCloud.h"
 #import "MGArchiveSpace.h"
+#import "MGCommanderWork.h"
 #import "MGCompleter.h"
 #import "MGFold.h"
 #import "MGGoTo.h"
@@ -489,7 +490,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         { 'l', NO, "editPath:" }, { 'p', NO, "goTo:" }, { 'b', NO, "toggleFlat:" }, { 'i', NO, "metadata:" }, { 'k', NO, "comparePanels:" }, { 'o', NO, "openSelected:" }, { 'u', NO, "swapPanels:" },
         { 'z', NO, "undo:" }, { 'y', NO, "redo:" }, { ',', NO, "settings:" }, { '=', NO, "sameFolder:" }, { NSF5FunctionKey, NO, "refresh:" }, { NSF9FunctionKey, NO, "toggleCommandLine:" },
         { 'n', YES, "newFolder:" }, { 't', YES, "reopenTab:" }, { 'z', YES, "redo:" }, { 'v', YES, "pasteMove:" }, { 'c', YES, "copyPath:" }, { 'f', YES, "search:" },
-        { 'm', YES, "multiRename:" }, { 'k', YES, "syncFolders:" }, { 'i', YES, "photosFromPhone:" }, { 'l', YES, "toggleSidebar:" }, { NSF9FunctionKey, YES, "switchToolbar:" },
+        { 'm', NO, "multiRename:" }, { 'm', YES, "multiRename:" }, { 'k', YES, "syncFolders:" }, { 'i', YES, "photosFromPhone:" }, { 'l', YES, "toggleSidebar:" }, { NSF9FunctionKey, YES, "switchToolbar:" },
     };
     static const MGSortKey orders[] = { MGSortName, MGSortExtension, MGSortSize, MGSortModified, MGSortKind, MGSortAttributes };
     NSEventModifierFlags flags = event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl);
@@ -498,6 +499,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if ((flags & ~NSEventModifierFlagShift) == NSEventModifierFlagControl) {
         if (key == NSTabCharacter || key == NSBackTabCharacter) { [self.panel nextTab:shift ? -1 : 1]; return; }
         if (!shift && key >= '1' && key <= '6') { [self.panel sortBy:orders[key - '1']]; return; }
+        if (!shift && MGCommanderKeys() && (key == 'd' || key == 'l')) { [NSApp sendAction:key == 'd' ? @selector(bookmarks:) : @selector(folderSizes:) to:nil from:self]; return; }
         for (size_t i = 0; i < sizeof control / sizeof *control; i++)
             if (control[i].key == key && control[i].shift == shift && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
     }
@@ -518,7 +520,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             case NSTabCharacter: case NSBackTabCharacter: [NSApp sendAction:@selector(switchPanel:) to:nil from:self]; return;
             case NSDeleteCharacter: case NSBackspaceCharacter: [self.panel up]; return;
             case NSDeleteFunctionKey: [NSApp sendAction:shift ? @selector(deleteForever:) : @selector(moveToTrash:) to:nil from:self]; return;
-            case ' ': if (shift) [self.panel markCursor]; else [NSApp sendAction:@selector(quickLook:) to:nil from:self]; return;
+            case ' ': if (shift) [self.panel markCursor]; else if (MGCommanderKeys()) [self.panel markHere]; else [NSApp sendAction:@selector(quickLook:) to:nil from:self]; return;
             case NSInsertFunctionKey: case NSHelpFunctionKey: [self.panel markCursor]; return;
             case NSHomeFunctionKey: [self moveTo:0 extend:shift]; return;
             case NSEndFunctionKey: [self moveTo:self.numberOfRows - 1 extend:shift]; return;
@@ -1700,6 +1702,15 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     [self redraw];
 }
 
+/// Space of Total Commander: the cursor stays, and a folder tells how large it is.
+- (void)markHere {
+    MGItem *it = self.cursor;
+    if (!it || it->isParent) return;
+    it->marked = !it->marked;
+    if (it->marked && it->isFolder && !it->sizeKnown && !(it->attributes & MGAttrLink)) [self measure:@[it] now:YES];
+    [self redraw];
+}
+
 - (void)clearMarks { for (MGItem *it in _all) it->marked = NO; }
 - (void)plainClick { [self noteSelection]; [self clearMarks]; [self redraw]; }
 
@@ -1913,17 +1924,23 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 - (void)measureFolders:(BOOL)all {
     id<MGSpace> space = self.place.space;
     if (space && (!all || ![space respondsToSelector:@selector(measure:cancelled:)])) return;   // a server is asked only when the user wants it
-    NSUInteger ticket = _generation;
     NSMutableArray<MGItem *> *folders = [NSMutableArray array];
     for (MGItem *it in _all)
         if (it->isFolder && !it->isParent && !(it->attributes & MGAttrLink) && (all || (!it->sizeKnown && ![MGDirectory holdsGuarded:it.path]))) [folders addObject:it];
-    if (!folders.count) return;
+    [self measure:folders now:all];
+}
+
+/// `now`: somebody waits for it.
+- (void)measure:(NSArray<MGItem *> *)folders now:(BOOL)now {
+    id<MGSpace> space = self.place.space;
+    if (!folders.count || (space && ![space respondsToSelector:@selector(measure:cancelled:)])) return;
+    NSUInteger ticket = _generation;
     static NSOperationQueue *queue;
     if (!queue) {
         queue = [NSOperationQueue new];
         queue.maxConcurrentOperationCount = 4;
     }
-    queue.qualityOfService = all ? NSQualityOfServiceUserInitiated : NSQualityOfServiceUtility;
+    queue.qualityOfService = now ? NSQualityOfServiceUserInitiated : NSQualityOfServiceUtility;
     for (MGItem *it in folders) {
         NSString *path = it.path;
         [queue addOperationWithBlock:^{

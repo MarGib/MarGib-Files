@@ -57,11 +57,15 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 | `Home` `End` | Eerste en laatste rij.
 | `Esc` | Stopt met wachten op een schijf of server die niet antwoordt. Verlaat ook de lijst van alle submappen.
 ^openSelected: | Opent de map of het bestand onder de cursor.
+| [Open With] | In het menu van de rechtermuisknop. Biedt de programma’s aan die het bestand kennen; het standaardprogramma blijft.
 ^goBack: | Gaat terug naar de vorige map.
 ^goForward: | Gaat weer vooruit.
 ^goUp: | Opent de bovenliggende map.
 ^goHome: | Opent je thuismap.
 ^editPath: | Typ of plak een pad en druk op `↩`.
+^goTo: | Typ een paar letters van een naam. Zo vind je bladwijzers, recente mappen, tabbladen, schijven, servers, projecten en opdrachten. `↩` opent hier, `⌘↩` in het andere paneel. Een pad kan ook, en `⇥` vult het aan.
+| {goTo:} {goTo:} | Twee keer: alleen de bladwijzers. Geef er met de rechtermuisknop een letter aan, dan opent die ene toets hem.
+^recentFolders: | De mappen waar je geweest bent. De lijst blijft op deze computer; in de instellingen kun je hem wissen of uitzetten.
 ^switchPanel: | Maakt het andere paneel actief.
 ^leftDisk: | Toont alle schijven voor het linkerpaneel, ook als de zijbalk verborgen is.
 ^rightDisk: | Hetzelfde voor het rechterpaneel.
@@ -90,6 +94,10 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^selectPattern: | Selecteert met een patroon zoals `*.jpg`, `foto?.png` of `>10MB`.
 ^deselectPattern: | Haalt bestanden met een patroon uit de selectie.
 ^invertSelection: | Selecteert alles wat niet geselecteerd was.
+^selectType: | Selecteert alle bestanden van hetzelfde type als dat onder de cursor. Op een map: alle mappen.
+^deselectType: | Haalt dezelfde bestanden uit de selectie.
+^restoreSelection: | Brengt de selectie terug van vóór het laatste kopiëren, hernoemen of ander werk. Nog een keer: die daarvoor.
+- Een puntkomma verbindt patronen. `*.jpg; *.png` is het een of het ander, `!kopie*` laat weg, `<7d` is nieuwer dan zeven dagen; er zijn ook `h`, `w` en `y` voor uren, weken en jaren. `*.jpg; >10MB` vindt de grote foto’s.
 > Als er niets is gemarkeerd, werken opdrachten op de rij met de cursor.
 
 # copy doc.on.doc Kopiëren en verplaatsen
@@ -97,6 +105,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht toont voortgang, snelheid, resterende tijd en het aantal bestanden, met knoppen voor pauze en annuleren. In het Dock verschijnt ook een kleine balk.
 ^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
 ^moveToOther: | Verplaatst ze daarheen.
+^copyTo: | Kopieert naar elke map die je typt, onder nieuwe namen, of alleen de bestanden die bij een patroon passen. `[C]` in een naam is een teller. Hetzelfde venster kan ook verplaatsen in plaats van kopiëren.
 ^copy: | Onthoudt de bestanden. Je kunt ze hier of in Finder plakken.
 ^cut: | Onthoudt de bestanden om ze te verplaatsen.
 ^paste: | Kopieert de onthouden bestanden naar deze map.
@@ -115,6 +124,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
 | [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
 | [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
+| [Decide one by one] | Elk bestand krijgt een eigen keuze. {space} wijzigt die, `F3` toont beide bestanden, `↩` gaat door.
 | [Cancel] | Er wordt niets gekopieerd.
 > Vervangen bestanden gaan naar de prullenmand en {undo:} haalt ze terug.
 
@@ -123,6 +133,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^newFile: | Maakt een leeg tekstbestand.
 ^rename: | Wijzigt de naam. De extensie blijft buiten de selectie. Bij meerdere gemarkeerde bestanden wijzigt het alle namen tegelijk.
 ^duplicate: | Maakt een kopie in dezelfde map.
+^finderInfo: | Opent het venster van het systeem met rechten, datums en grootte van de bestanden.
 ^moveToTrash: | Verplaatst bestanden naar de prullenmand. In de instellingen kun je kiezen dat er eerst wordt gevraagd. Op een schijf zonder prullenmand vraagt het voordat het definitief verwijdert.
 ^deleteForever: | Verwijdert zonder prullenmand. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
 ^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de prullenmand ongedaan.
@@ -130,7 +141,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 
 == Bekijken
 # preview eye Snelle weergave en voorvertoning
-^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
+^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {look} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
 ^copyImage: | Kopieert de afbeelding zelf, om die in een bericht of document te plakken.
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
@@ -139,7 +150,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 
 # player play.rectangle Speler
 !player
-{space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
+{look} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
 | {space} | Afspelen of pauze
 | `←` `→` | 10 seconden terug of vooruit, met `⇧` 60 seconden
 | `Home` `End` | Begin, vlak voor het einde
@@ -182,7 +193,7 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 
 # editor doc.text Tekst lezen en bewerken
 !editor
-{space} of `F3` op een tekst- of codebestand opent het meteen met regelnummers en syntaxiskleuren voor 29 talen. `Esc` of {space} sluit het.
+{look} of `F3` op een tekst- of codebestand opent het meteen met regelnummers en syntaxiskleuren voor 29 talen. `Esc` of {space} sluit het.
 ^edit: | Zet bewerken aan, in hetzelfde venster en op dezelfde plaats. De knop [Edit] doet hetzelfde.
 ^saveDocument: | Bewaart de wijzigingen. De codering en regeleinden van het bestand blijven zoals ze waren.
 | `⌘F` | Zoekt, toont hoe vaak de tekst voorkomt en markeert elke plaats, ook naast de schuifbalk
@@ -206,7 +217,7 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
 4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
-- Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
+- Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. {look} toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
 - [All files] toont alle foto’s en video’s in één tabel. Zoek in de namen, filter op grootte, datum, map of [Without a copy] en vink losse bestanden aan. `Spatie` toont een bestand.
 - [Choose…] naast de telefoon neemt foto’s uit een map, bijvoorbeeld van een geheugenkaart.
 - Een Mac toont van een telefoon alleen foto’s en films. Een Android-telefoon toont ze zodra je “Foto’s overzetten (PTP)” kiest.
@@ -218,8 +229,10 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud icloud Bestanden in de cloud
-iCloud Drive, Google Drive, Dropbox en OneDrive staan in de navigatiekolom als ze op je Mac zijn ingesteld.
+De navigatiekolom toont de clouds waarvan het programma op deze Mac staat: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA en pCloud.
 Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
+- Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
+- Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
 
 == Orde in je bestanden
 # search magnifyingglass Zoeken
@@ -354,6 +367,25 @@ In een map van een Git-repository staat de branch naast het pad, met het aantal 
 @keys
 De sneltoetsen van de Windows-versie werken ook, met `⌃` als Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Dezelfde lijst in een klein venster met een zoekveld.
+
+# commander arrow.right.square Overstappen van Total Commander
+^fromCommander: | Neemt je FTP-servers over uit de instellingen van Total Commander. Het programma leest de bestanden alleen en nooit je wachtwoorden. Favoriete mappen met schijfletters worden alleen getoond, want die bestaan alleen in Windows.
+De meeste toetsen zijn hetzelfde. Hier staat alleen wat ergens anders zit: links de toets van Total Commander, rechts wat het hier doet.
+| `Ctrl+D` Favoriete mappen | Twee keer {goTo:}, dan de letter van de bladwijzer
+| {space} Markeert een bestand | {mark}
+| `Ctrl+L` Grootte van mappen | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Keuze van de schijf | {leftDisk:} {rightDisk:}
+| `F2` Leest de map opnieuw | {refresh:}
+| `Ctrl+S` Snel filter | Begin gewoon te typen, of {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Sorteren | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Mappenboom | {goTo:} en een paar letters van de naam
+| `Ctrl+←` `Ctrl+→` De map in het andere paneel | {sameFolder:}
+| `Shift+F2` Vergelijkt de mappen | {comparePanels:}
+| Synchroniseren, vergelijken op inhoud | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Een klik op de server in de navigatiekolom, of [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Het pad als tekst | {copyPath:}
+> In de instellingen staan de toetsen [As in Total Commander]. Dan opent `⌃D` de bladwijzers, berekent `⌃L` de grootte van mappen en markeert {space} een bestand.
+**Wat hier niet is:** plug-ins, eigen knoppenbalken en opmerkingen bij bestanden.
 
 # updates arrow.down.app Nieuwe versies
 !update

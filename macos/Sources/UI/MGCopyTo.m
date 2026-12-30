@@ -387,7 +387,7 @@ static NSString *Written(NSString *path) {
     NSUInteger last = order.paths.count - 1;
     _first.stringValue = order.names || _items.count == 1 ? [NSString stringWithFormat:@"%@ → %@", order.paths[0].lastPathComponent, [order nameAt:0]] : order.paths[0].lastPathComponent;
     __block NSString *text, *bad, *badName;
-    __block int64_t free = -1;
+    __block int64_t free = -1, shown = -1;   // macOS can make more room than the panel says is free
     __block BOOL oneDisk = NO;
     __weak MGCopySheet *me = self;
     MGBackground(^{
@@ -396,16 +396,16 @@ static NSString *Written(NSString *path) {
             MGItem *it = [folder isEqualToString:server.key] || folder.length <= server.key.length + 1 ? nil : [server.server itemAt:[server inside:folder] error:nil];
             there = it ? it->isFolder : folder.length <= server.key.length + 1;
             file = it && !it->isFolder;
-            free = [server freeAt:there ? folder : server.key];
+            free = shown = [server freeAt:there ? folder : server.key];
         } else {
             NSString *standing = [MGCopyOrder standing:folder];
             there = [standing isEqualToString:folder] && [MGFileOps isFolder:folder];
             file = ![MGFileOps isFolder:standing];
-            NSNumber *room;
+            NSNumber *room, *now;
             NSURL *url = [NSURL fileURLWithPath:standing];
             [url getResourceValue:&room forKey:NSURLVolumeAvailableCapacityForImportantUsageKey error:nil];
-            if (!room.longLongValue) [url getResourceValue:&room forKey:NSURLVolumeAvailableCapacityKey error:nil];
-            if (room) free = room.longLongValue;
+            [url getResourceValue:&now forKey:NSURLVolumeAvailableCapacityKey error:nil];
+            if (now) { free = MAX(room.longLongValue, now.longLongValue); shown = now.longLongValue; }
             struct stat st, to;
             oneDisk = !lstat(order.paths[0].fileSystemRepresentation, &st) && !stat(standing.fileSystemRepresentation, &to) && st.st_dev == to.st_dev;   // nothing is needed
             for (NSString *p in order.paths) if (!lstat(p.fileSystemRepresentation, &st) && S_ISDIR(st.st_mode) && [MGFileOps isFolder:standing inside:p]) bad = [NSString stringWithFormat:L(@"%@: cannot copy a folder into itself"), p.lastPathComponent];
@@ -428,7 +428,7 @@ static NSString *Written(NSString *path) {
             NSMutableArray *facts = [NSMutableArray array];
             if (last) [facts addObject:[NSString stringWithFormat:L(@"and %@ more"), MGFormatCount(last)]];
             [facts addObject:[NSString stringWithFormat:L(@"files: %@, %@"), MGFormatCount(files), MGFormatBytes(bytes)]];
-            if (free >= 0) [facts addObject:[NSString stringWithFormat:L(@"%@ free"), MGFormatBytes(free)]];
+            if (shown >= 0) [facts addObject:[NSString stringWithFormat:L(@"Free %@"), MGFormatBytes(shown)]];
             n->_rest.stringValue = [facts componentsJoinedByString:@"  ·  "];
             if (order.only && !files) { [n say:bad ?: text naming:L(@"No file fits the pattern") bad:YES]; return; }
             if (!oneDisk && free >= 0 && bytes > free) [n say:[NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(bytes), MGFormatBytes(free)] naming:nil bad:YES];

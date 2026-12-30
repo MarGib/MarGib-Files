@@ -1,5 +1,6 @@
 #import <sys/stat.h>
 #import "MGGitFind.h"
+#import "MGCommanderWork.h"
 #import "MGCopyTo.h"
 #import "MGGitSpace.h"
 #import "MGGoToWork.h"
@@ -581,7 +582,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 - (void)rename:(id)sender {
     if (![self allows:MGNeedWrite]) return;
-    NSArray<MGItem *> *targets = self.toolTargets;
+    // From ⇧F6 it is an array with one file.
+    NSArray<MGItem *> *targets = [sender isKindOfClass:NSArray.class] ? sender : self.toolTargets;
     if (!targets) return;
     if (targets.count > 1) { [NSApp sendAction:@selector(multiRename:) to:self from:nil]; return; }
     MGItem *it = targets[0];
@@ -1139,7 +1141,11 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     group(L(@"In the list of files"));
     add(L(@"Other Panel"), @"⇥");
     add(L(@"Open"), @"↩");
-    add(L(@"Quick Look"), L(@"Space|key"));
+    if (MGCommanderKeys()) {
+        add(L(@"Mark and stay"), L(@"Space|key"));
+        add(L(@"Bookmarks"), @"⌃D");
+        add(L(@"Calculate Folder Sizes"), @"⌃L");
+    } else add(L(@"Quick Look"), L(@"Space|key"));
     add(L(@"Mark and go down"), [@"⇧" stringByAppendingString:L(@"Space|key")]);
     add(L(@"Parent Folder"), @"⌫");
     add([NSUserDefaults.standardUserDefaults boolForKey:@"typeToFilter"] ? L(@"Filter the list") : L(@"Jump to a name"), L(@"letters"));

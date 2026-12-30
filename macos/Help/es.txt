@@ -57,11 +57,15 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 | `Home` `End` | Primera y última fila.
 | `Esc` | Deja de esperar a un disco o servidor que no responde. También sale de la lista de todas las subcarpetas.
 ^openSelected: | Abre la carpeta o el archivo bajo el cursor.
+| [Open With] | En el menú del botón derecho. Ofrece los programas que conocen el archivo; el predeterminado no cambia.
 ^goBack: | Vuelve a la carpeta anterior.
 ^goForward: | Avanza de nuevo.
 ^goUp: | Abre la carpeta superior.
 ^goHome: | Abre tu carpeta de inicio.
 ^editPath: | Escribe o pega una ruta y pulsa `↩`.
+^goTo: | Escribe unas letras de un nombre. Encuentra marcadores, carpetas recientes, pestañas, discos, servidores, proyectos y órdenes. `↩` abre aquí, `⌘↩` en el otro panel. También vale una ruta, y `⇥` la completa.
+| {goTo:} {goTo:} | Dos veces: solo los marcadores. Con el botón derecho das una letra a un marcador, y esa sola tecla lo abre.
+^recentFolders: | Las carpetas en las que has estado. La lista se queda en este ordenador; en los ajustes puedes borrarla o desactivarla.
 ^switchPanel: | Activa el otro panel.
 ^leftDisk: | Muestra los discos para el panel izquierdo, también con la barra lateral oculta.
 ^rightDisk: | Lo mismo para el panel derecho.
@@ -90,6 +94,10 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^selectPattern: | Selecciona con un patrón como `*.jpg`, `photo?.png` o `>10MB`.
 ^deselectPattern: | Quita archivos de la selección con un patrón.
 ^invertSelection: | Selecciona todo lo que no lo estaba.
+^selectType: | Selecciona todos los archivos del mismo tipo que el que está bajo el cursor. En una carpeta: todas las carpetas.
+^deselectType: | Quita esos mismos archivos de la selección.
+^restoreSelection: | Recupera la selección de antes de la última copia, cambio de nombre u otra operación. Otra vez: la anterior.
+- El punto y coma une patrones. `*.jpg; *.png` es uno u otro, `!copia*` excluye, `<7d` es más reciente que siete días; también hay `h`, `w` e `y` para horas, semanas y años. `*.jpg; >10MB` encuentra las fotos grandes.
 > Si no hay nada marcado, los comandos actúan sobre la fila del cursor.
 
 # copy doc.on.doc Copiar y mover
@@ -97,6 +105,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada una muestra el progreso, la velocidad, el tiempo restante y el número de archivos, con botones para pausarla o cancelarla. También aparece una pequeña barra en el Dock.
 ^copyToOther: | Copia los archivos marcados a la carpeta del otro panel.
 ^moveToOther: | Los mueve allí.
+^copyTo: | Copia a cualquier carpeta que escribas, con nombres nuevos o solo los archivos que cumplan un patrón. `[C]` en un nombre es un contador. La misma ventana puede mover en lugar de copiar.
 ^copy: | Recuerda los archivos. Puedes pegarlos aquí o en el Finder.
 ^cut: | Recuerda los archivos para moverlos.
 ^paste: | Copia en esta carpeta los archivos recordados.
@@ -115,6 +124,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | [Replace] | El archivo que llega ocupa el lugar del antiguo.
 | [Replace only files that are older] | Los archivos más recientes se quedan como están.
 | [Skip these] | Estos archivos no se copian, los demás sí.
+| [Decide one by one] | Cada archivo tiene su propia opción. {space} la cambia, `F3` muestra los dos archivos, `↩` continúa.
 | [Cancel] | No se copia nada.
 > Los archivos reemplazados van a la Papelera y {undo:} los recupera.
 
@@ -123,6 +133,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^newFile: | Crea un archivo de texto vacío.
 ^rename: | Cambia el nombre. La extensión queda fuera de la selección. Con varios archivos marcados cambia todos los nombres a la vez.
 ^duplicate: | Crea una copia en la misma carpeta.
+^finderInfo: | Abre la ventana del sistema con los permisos, las fechas y el tamaño de los archivos.
 ^moveToTrash: | Traslada archivos a la Papelera. En los ajustes puedes elegir que pregunte antes. En un disco sin Papelera pregunta antes de eliminar para siempre.
 ^deleteForever: | Elimina sin pasar por la Papelera. Siempre pregunta y no se puede deshacer.
 ^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera.
@@ -130,7 +141,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 
 == Ver el contenido
 # preview eye Vista rápida y previsualización
-^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {space} abre y cierra. `N` y `B` pasan al archivo siguiente y al anterior.
+^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {look} abre y cierra. `N` y `B` pasan al archivo siguiente y al anterior.
 ^copyImage: | Copia la imagen misma, para pegarla en un mensaje o un documento.
 ^view: | Muestra el texto de un archivo, también si es grande. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
@@ -139,7 +150,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 
 # player play.rectangle Reproductor
 !player
-{space} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
+{look} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
 | {space} | Reproducir o pausar
 | `←` `→` | 10 segundos atrás o adelante, con `⇧` 60 segundos
 | `Home` `End` | Principio, casi al final
@@ -182,7 +193,7 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 
 # editor doc.text Leer y editar texto
 !editor
-{space} o `F3` en un archivo de texto o de código lo abre al momento con números de línea y colores de sintaxis para 29 lenguajes. `Esc` o {space} lo cierra.
+{look} o `F3` en un archivo de texto o de código lo abre al momento con números de línea y colores de sintaxis para 29 lenguajes. `Esc` o {space} lo cierra.
 ^edit: | Activa la edición, en la misma ventana y en el mismo lugar. El botón [Edit] hace lo mismo.
 ^saveDocument: | Guarda los cambios. La codificación y los finales de línea del archivo siguen como estaban.
 | `⌘F` | Busca, muestra cuántas veces aparece el texto y marca cada lugar, también junto a la barra de desplazamiento
@@ -206,7 +217,7 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 3. Elige qué copiar, la carpeta de destino y [Folder layout].
 4. Haz clic en [Copy and verify]. Del teléfono no desaparece nada.
 ^photosFromPhone: | Copia los originales de un teléfono o una cámara.
-- Haz clic en el teléfono de la barra lateral para abrirlo en el panel como un disco. `Espacio` muestra un archivo y `F5` lo copia al otro panel. Una marca verde en «Todas las fotos y vídeos» significa que la copia sigue en el ordenador.
+- Haz clic en el teléfono de la barra lateral para abrirlo en el panel como un disco. {look} muestra un archivo y `F5` lo copia al otro panel. Una marca verde en «Todas las fotos y vídeos» significa que la copia sigue en el ordenador.
 - [All files] muestra todas las fotos y vídeos en una sola tabla. Busca en los nombres, filtra por tamaño, fecha, carpeta o [Without a copy] y marca archivos sueltos. `Espacio` muestra un archivo.
 - [Choose…] junto al teléfono toma fotos de una carpeta, por ejemplo de una tarjeta de memoria.
 - Un Mac solo muestra las fotos y los vídeos de un teléfono. Un teléfono Android los muestra al elegir “Transferir fotos (PTP)”.
@@ -218,8 +229,10 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
 # cloud icloud Archivos en la nube
-iCloud Drive, Google Drive, Dropbox y OneDrive están en la barra lateral si los usas en tu Mac.
+La barra lateral muestra las nubes cuyos programas están en este Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA y pCloud.
 Para ahorrar espacio, algunos archivos están solo en el servidor. Tienen una pequeña nube junto al nombre. No se descarga nada hasta que abres o copias el archivo, y entonces ves el progreso.
+- El espacio libre se ve solo cuando la nube lo indica. Cuánto queda en este ordenador está en la descripción de la fila.
+- Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
 
 == Orden en los archivos
 # search magnifyingglass Buscar
@@ -354,6 +367,25 @@ En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el n�
 @keys
 También funcionan los atajos de la versión de Windows, con `⌃` como Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | La misma lista en una ventana pequeña con un campo de búsqueda.
+
+# commander arrow.right.square Cambio desde Total Commander
+^fromCommander: | Trae tus servidores FTP de los ajustes de Total Commander. El programa solo lee los archivos y nunca tus contraseñas. Las carpetas favoritas con letras de disco solo se muestran, porque solo existen en Windows.
+La mayoría de las teclas son iguales. Aquí está solo lo que se hace de otro modo: a la izquierda la tecla de Total Commander, a la derecha lo que lo hace aquí.
+| `Ctrl+D` Carpetas favoritas | {goTo:} dos veces, luego la letra del marcador
+| {space} Marca un archivo | {mark}
+| `Ctrl+L` Tamaño de las carpetas | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Elegir el disco | {leftDisk:} {rightDisk:}
+| `F2` Vuelve a leer la carpeta | {refresh:}
+| `Ctrl+S` Filtro rápido | Empieza a escribir, o {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Ordenar | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Árbol de carpetas | {goTo:} y unas letras del nombre
+| `Ctrl+←` `Ctrl+→` La carpeta en el otro panel | {sameFolder:}
+| `Shift+F2` Compara las carpetas | {comparePanels:}
+| Sincronizar, comparar el contenido | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Un clic en el servidor de la barra lateral, o [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` La ruta como texto | {copyPath:}
+> En los ajustes están las teclas [As in Total Commander]. Entonces `⌃D` abre los marcadores, `⌃L` calcula el tamaño de las carpetas y {space} marca un archivo.
+**Lo que no hay aquí:** complementos, barras de botones propias y comentarios de archivos.
 
 # updates arrow.down.app Versiones nuevas
 !update

@@ -1,12 +1,14 @@
 // What came with 3.3.3: clouds, choosing by patterns, going to a folder, copying to one, and moving from Total Commander.
 #import "MGCloud.h"
 #import "MGCommander.h"
+#import "MGCommanderWork.h"
 #import "MGCopyTo.h"
 #import "MGGoTo.h"
 #import "MGGoToWork.h"
 #import "MGPick.h"
 
 static BOOL Holds(NSView *view, NSString *words);
+static void CloseSheet(void);
 
 @interface MGMain (HandyTests)
 - (void)addCloud:(NSString *)path service:(NSString *)service;
@@ -648,7 +650,138 @@ static void TestCopyTo(void) {
     [fm removeItemAtPath:work error:nil];
 }
 
+static void TestCommander(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *work = P(home, @"Commander"), *left = app.left.path;
+    [fm createDirectoryAtPath:P(work, @"Big") withIntermediateDirectories:YES attributes:nil error:nil];
+    [[NSMutableData dataWithLength:5000] writeToFile:P(work, @"Big/file.bin") atomically:NO];
+    PutAged(P(work, @"one.txt"), @"1", 9);
+    NSArray<MGSite *> *sites = MGSite.saved;
+    MGSite *known = [MGSite new];
+    known.name = @"Shop"; known.protocol = @"SFTP"; known.host = @"shop.example.com"; known.port = 22; known.user = @"alex"; known.path = @"/www";
+    MGSite.saved = @[known];
+    // As Windows writes them: another alphabet, the servers in a file of their own, and passwords.
+    NSData *(^old)(NSString *) = ^(NSString *text) { return [[text stringByReplacingOccurrencesOfString:@"\n" withString:@"\r\n"] dataUsingEncoding:NSWindowsCP1250StringEncoding]; };
+    [old(@"[Configuration]\nx=1\n[DirMenu]\nmenu1=&Umowy łódzkie\ncmd1=cd D:\\Umowy\nmenu2=Notatnik\ncmd2=notepad.exe\n") writeToFile:P(work, @"wincmd.ini") atomically:NO];
+    [old(@"[connections]\n1=Shop\n2=Blog\n3=Galeria źródeł\n[Shop]\nhost=ftp.example.com\nusername=shop\npassword=A1B2C3SECRET\ndirectory=/public\n"
+          "[Blog]\nhost=sftp://shop.example.com\nusername=alex\npassword=99SECRET\ndirectory=/www\n[Galeria źródeł]\nhost=ftpes://img.example.com:2121\nusername=alex\n") writeToFile:P(work, @"WCX_FTP.INI") atomically:NO];
+    NSData *before = [NSData dataWithContentsOfFile:P(work, @"WCX_FTP.INI")];
+    NSDate *date = [fm attributesOfItemAtPath:P(work, @"WCX_FTP.INI") error:nil].fileModificationDate;
+
+    CHECK([app validateMenuItem:[[NSMenuItem alloc] initWithTitle:@"" action:@selector(fromCommander:) keyEquivalent:@""]]);
+    Send(@"fromCommander:");
+    UNTIL(Sheet() != nil);
+    CHECK(!ButtonNamed(Sheet().contentView, @"Bring Over").enabled && ButtonNamed(Sheet().contentView, @"Choose File…"));
+    ShotOf(Sheet(), @"commander-empty");
+    CheckFits(Sheet().contentView, @"Total Commander");
+    Press(@"Close");
+    UNTIL(!Sheet());
+    [app bringFrom:P(work, @"wincmd.ini")];
+    UNTIL(Sheet() && ButtonNamed(Sheet().contentView, @"Bring Over").enabled);
+    CHECK(Holds(Sheet().contentView, @"Settings: wincmd.ini") && Holds(Sheet().contentView, @"Favourite folders (1)") && Holds(Sheet().contentView, @"left out here: 1"));
+    CHECK(ButtonNamed(Sheet().contentView, @"FTP servers (2)").state);
+    ShotOf(Sheet(), @"commander");
+    CheckFits(Sheet().contentView, @"Total Commander, read");
+    NSMutableArray<NSButton *> *lists = [NSMutableArray array];
+    Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Show List"]) [lists addObject:(id)v]; return NO; });
+    CHECK(lists.count == 2);
+    NSWindow *window = Sheet();
+    [lists[1] performClick:nil];
+    UNTIL(Sheet() != window);
+    MGGrid *grid = SheetGrid();
+    CHECK(grid.rows.count == 3 && grid.checked.count == 2 && [grid.rows[1][2] isEqualToString:@"already here"] && [grid.rows[0][2] isEqualToString:@"without encryption"]);
+    EQUALS(grid.rows[2][1], @"ftps://alex@img.example.com:2121");
+    CHECK(![grid.rows[2][0] isEqualToString:@"Galeria źródeł"]);
+    NSPopUpButton *letters = SheetPart(NSPopUpButton.class, @"Letters look wrong? The file is in:");
+    [letters selectItemWithTag:1250];
+    [letters sendAction:letters.action to:letters.target];
+    UNTIL([grid.rows[2][0] isEqualToString:@"Galeria źródeł"]);
+    ShotOf(Sheet(), @"commander-servers");
+    CheckFits(Sheet().contentView, @"servers of Total Commander");
+    for (NSString *text in AllTextsIn(app.window.attachedSheet.contentView)) CHECK(![text containsString:@"SECRET"]);
+    Press(@"Close");
+    [lists[0] performClick:nil];
+    UNTIL(Sheet() != window);
+    CHECK(SheetGrid().rows.count == 2);
+    EQUALS(SheetGrid().rows[0][0], @"Umowy łódzkie");
+    ShotOf(Sheet(), @"commander-folders");
+    Press(@"Close");
+    UNTIL(Sheet() == window);
+    [ButtonNamed(window.contentView, @"Bring Over") performClick:nil];
+    CHECK(MGSite.saved.count == 3 && Holds(window.contentView, @"servers: 2"));
+    EQUALS(MGSite.saved[1].name, @"Shop (2)");
+    CHECK([MGSite.saved[1].protocol isEqualToString:@"FTP"] && !MGSite.saved[1].password.length && MGSite.saved[2].port == 2121);
+    CHECK(![[[NSUserDefaults.standardUserDefaults dictionaryRepresentation] description] containsString:@"SECRET"]);
+    ShotOf(window, @"commander-done");
+    CheckFits(window.contentView, @"Total Commander, done");
+    [ButtonNamed(window.contentView, @"Undo") performClick:nil];
+    CHECK(MGSite.saved.count == 1 && ButtonNamed(window.contentView, @"Bring Over").enabled);
+    CHECK([before isEqualToData:[NSData dataWithContentsOfFile:P(work, @"WCX_FTP.INI")]] && [date isEqualToDate:[fm attributesOfItemAtPath:P(work, @"WCX_FTP.INI") error:nil].fileModificationDate]);
+
+    // The three keys.
+    NSSegmentedControl *keys = SheetPart(NSSegmentedControl.class, @"Keys");
+    keys.selectedSegment = 1;
+    [keys sendAction:keys.action to:keys.target];
+    CHECK(MGCommanderKeys() && Sheet() == window);
+    Press(@"Close");
+    UNTIL(!Sheet());
+    [app.left go:work];
+    UNTIL([app.left.path isEqualToString:work] && Shows(app.left, @"Big"));
+    [app.left point:P(work, @"Big")];
+    [app.left focusList];
+    Key(' ', 0);
+    CHECK([app.left.cursor->name isEqualToString:@"Big"] && app.left.cursor->marked);
+    UNTIL(app.left.cursor->sizeKnown && app.left.cursor->size >= 5000);
+    Key(' ', 0);
+    CHECK(!app.left.cursor->marked);
+    Key('d', NSEventModifierFlagControl);
+    CHECK(MGGoToWindow.current.mode == MGGoingBookmarks);
+    GoKey(0x1b, 0);
+    CHECK(!MGGoToWindow.current && !Exists(P(work, @"Big 2")));
+    NSArray *first = app.shortcutGroups[0][1];
+    CHECK([[first valueForKeyPath:@"@unionOfArrays.self"] containsObject:@"Mark and stay"] && !ButtonNamed(app.window.contentView, @"Quick Look"));
+    ShotOf(app.window, @"commander-keys");
+    MGUseCommanderKeys(NO);
+    CHECK(!MGCommanderKeys());
+    // Those that work in both.
+    CGEventFlags fn = kCGEventFlagMaskSecondaryFn;
+    [app.left point:P(work, @"one.txt")];
+    [app.left focusList];
+    CHECK(Shortcut(97, kCGEventFlagMaskShift | fn));   // ⇧F6
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"one.txt"));
+    Press(@"Cancel");
+    CHECK(Shortcut(96, kCGEventFlagMaskAlternate | fn));   // ⌥F5
+    UNTIL(Sheet() != nil);
+    Press(@"Cancel");
+    CHECK(Shortcut(98, kCGEventFlagMaskAlternate | fn));   // ⌥F7
+    UNTIL(Sheet() != nil);
+    CloseSheet();
+
+    // Empty, damaged and huge files, and settings that are somewhere else.
+    PutAged(P(work, @"Other/empty.ini"), @"", 1);
+    [[NSMutableData dataWithLength:5 << 20] writeToFile:P(work, @"Other/huge.ini") atomically:NO];
+    PutAged(P(work, @"Other/away.ini"), @"[DirMenu]\nRedirectSection=%COMMANDER_PATH%\\menu.ini\n", 1);
+    MGCommanderFile *f = [MGCommanderFile read:P(work, @"Other/empty.ini") page:1252 error:nil];
+    CHECK(f && !f.folders.count && !f.servers.count && !f.missing);
+    f = [MGCommanderFile read:P(work, @"Other/huge.ini") page:1252 error:nil];
+    CHECK(f && !f.folders.count && !f.servers.count);
+    f = [MGCommanderFile read:P(work, @"Other/away.ini") page:1252 error:nil];
+    EQUALS(f.missing, @"menu.ini");
+    PutAged(P(work, @"Other/Menu.ini"), @"[DirMenu]\nmenu1=A\ncmd1=cd C:\\A\n", 1);
+    f = [MGCommanderFile read:P(work, @"Other/away.ini") page:1252 error:nil];
+    CHECK(f.folders.count == 1 && !f.missing);
+    NSError *error;
+    CHECK(![MGCommanderFile read:P(work, @"Other/none.ini") page:1252 error:&error] && error);
+
+    MGSite.saved = sites;
+    [app placesChanged];
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    [fm removeItemAtPath:work error:nil];
+}
+
 static void TestHandy(void) {
+    TestCommander();
     TestCopyTo();
     TestGoTo();
     TestPicking();

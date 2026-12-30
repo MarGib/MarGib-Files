@@ -57,11 +57,15 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 | `Home` `End` | Pierwszy i ostatni wiersz.
 | `Esc` | Przerywa czekanie na dysk lub serwer, który nie odpowiada. Zamyka też listę ze wszystkich podfolderów.
 ^openSelected: | Otwiera folder lub plik pod kursorem.
+| [Open With] | W menu pod prawym przyciskiem myszy. Podaje programy, które znają ten plik, a domyślny się nie zmienia.
 ^goBack: | Wraca do poprzedniego folderu.
 ^goForward: | Idzie znów dalej.
 ^goUp: | Otwiera folder wyżej.
 ^goHome: | Otwiera Twój folder domowy.
 ^editPath: | Wpisz lub wklej ścieżkę i naciśnij `↩`.
+^goTo: | Wpisz kilka liter nazwy. Znajduje zakładki, ostatnie foldery, karty, dyski, serwery, projekty i polecenia. `↩` otwiera tutaj, `⌘↩` w drugim panelu. Można też wpisać ścieżkę, a `⇥` ją dokończy.
+| {goTo:} {goTo:} | Naciśnięte dwa razy: same zakładki. Prawym przyciskiem nadasz zakładce literę i otworzy ją ten jeden klawisz.
+^recentFolders: | Foldery otwierane ostatnio. Lista zostaje na tym komputerze, a w ustawieniach można ją wyczyścić lub wyłączyć.
 ^switchPanel: | Uaktywnia drugi panel.
 ^leftDisk: | Lista dysków dla lewego panelu, także przy schowanym pasku bocznym.
 ^rightDisk: | To samo dla prawego panelu.
@@ -90,6 +94,10 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^selectPattern: | Zaznacza według wzorca, na przykład `*.jpg`, `photo?.png` lub `>10MB`.
 ^deselectPattern: | Odznacza pliki pasujące do wzorca.
 ^invertSelection: | Zaznacza wszystko, co nie było zaznaczone.
+^selectType: | Zaznacza wszystkie pliki tego samego typu co plik pod kursorem. Na folderze: wszystkie foldery.
+^deselectType: | Usuwa te same pliki z zaznaczenia.
+^restoreSelection: | Przywraca zaznaczenie sprzed ostatniego kopiowania, zmiany nazwy lub innej pracy. Drugi raz: poprzednie.
+- Wzorce łączy średnik. `*.jpg; *.png` to jedno albo drugie, `!kopia*` pomija, `<7d` to młodsze niż siedem dni, a są jeszcze `h`, `w` i `y`: godziny, tygodnie i lata. `*.jpg; >10MB` znajduje duże zdjęcia.
 > Gdy nic nie jest zaznaczone, polecenia działają na wiersz z kursorem.
 
 # copy doc.on.doc Kopiowanie i przenoszenie
@@ -97,6 +105,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje postęp, prędkość, pozostały czas i liczbę plików, ma też przyciski pauzy i anulowania. Mały pasek postępu pojawia się również w Docku.
 ^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
 ^moveToOther: | Przenosi je tam.
+^copyTo: | Kopiuje do dowolnego wpisanego folderu, pod nowymi nazwami albo tylko pliki pasujące do wzorca. `[C]` w nazwie to licznik. To samo okno może też przenosić zamiast kopiować.
 ^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Finderze.
 ^cut: | Zapamiętuje pliki do przeniesienia.
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
@@ -115,6 +124,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | [Replace] | Przybywający plik zajmuje miejsce starego.
 | [Replace only files that are older] | Nowsze pliki zostają bez zmian.
 | [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
+| [Decide one by one] | Każdy plik dostaje własny wybór. {space} go zmienia, `F3` pokazuje oba pliki, `↩` kontynuuje.
 | [Cancel] | Nic nie jest kopiowane.
 > Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
 
@@ -123,6 +133,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^newFile: | Tworzy pusty plik tekstowy.
 ^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
+^finderInfo: | Otwiera okno systemu z prawami, datami i rozmiarem plików.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało. Na dysku bez Kosza pyta, zanim usunie na stałe.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
 ^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
@@ -130,7 +141,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 == Zaglądanie do środka
 # preview eye Szybki podgląd i panel podglądu
-^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka. `N` i `B` przechodzą do następnego i poprzedniego pliku.
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {look} otwiera i zamyka. `N` i `B` przechodzą do następnego i poprzedniego pliku.
 ^copyImage: | Kopiuje sam obraz, aby wkleić go do wiadomości lub dokumentu.
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
@@ -139,7 +150,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 # player play.rectangle Odtwarzacz
 !player
-{space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
+{look} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
 | {space} | Odtwarzanie lub pauza
 | `←` `→` | 10 sekund wstecz lub dalej, z `⇧` 60 sekund
 | `Home` `End` | Początek, blisko końca
@@ -182,7 +193,7 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 
 # editor doc.text Czytanie i edycja tekstu
 !editor
-{space} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
+{look} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
 ^edit: | Włącza edycję w tym samym oknie i w tym samym miejscu. To samo robi przycisk [Edit].
 ^saveDocument: | Zapisuje zmiany. Kodowanie i końce wierszy pliku zostają takie, jakie były.
 | `⌘F` | Szuka, podaje liczbę wystąpień i zaznacza każde miejsce, także przy pasku przewijania
@@ -206,7 +217,7 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 3. Wybierz, co skopiować, folder docelowy i [Folder layout].
 4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
-- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
+- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. {look} pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
 - [All files] pokazuje każde zdjęcie i film w jednej tabeli. Szukaj w nazwach, filtruj według rozmiaru, daty, folderu lub [Without a copy] i zaznaczaj pojedyncze pliki. `Spacja` pokazuje plik.
 - [Choose…] obok telefonu bierze zdjęcia z folderu, na przykład z karty pamięci.
 - Mac pokazuje z telefonu tylko zdjęcia i filmy. Telefon z Androidem pokazuje je po wybraniu „Przesyłanie zdjęć (PTP)”.
@@ -218,8 +229,10 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud icloud Pliki w chmurze
-iCloud Drive, Google Drive, Dropbox i OneDrive są w pasku bocznym, jeśli działają na Twoim Macu.
+Pasek boczny pokazuje chmury, których programy są na tym Macu: iCloud Drive, Dysk Google, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA i pCloud.
 Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą chmurkę przy nazwie. Nic się nie pobiera, dopóki nie otworzysz lub nie skopiujesz pliku, a wtedy widzisz postęp.
+- Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
+- Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
 
 == Porządek w plikach
 # search magnifyingglass Wyszukiwanie
@@ -354,6 +367,25 @@ W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych
 @keys
 Działają też skróty z wersji dla Windows, z `⌃` jako Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Ta sama lista w małym oknie z wyszukiwarką.
+
+# commander arrow.right.square Przesiadka z Total Commandera
+^fromCommander: | Przenosi serwery FTP z ustawień Total Commandera. Program tylko czyta te pliki, a haseł nie czyta wcale. Ulubione foldery z literami dysków tylko pokazuje, bo istnieją tylko w Windows.
+Większość klawiszy jest taka sama. Tu jest tylko to, co jest gdzie indziej: po lewej klawisz z Total Commandera, po prawej to, co robi to tutaj.
+| `Ctrl+D` Ulubione foldery | {goTo:} dwa razy, potem litera zakładki
+| {space} Zaznacza plik | {mark}
+| `Ctrl+L` Rozmiary folderów | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wybór dysku | {leftDisk:} {rightDisk:}
+| `F2` Czyta folder od nowa | {refresh:}
+| `Ctrl+S` Szybki filtr | Po prostu zacznij pisać albo {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Sortowanie | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Drzewo folderów | {goTo:} i kilka liter nazwy
+| `Ctrl+←` `Ctrl+→` Folder w drugim panelu | {sameFolder:}
+| `Shift+F2` Porównuje foldery | {comparePanels:}
+| Synchronizacja, porównanie zawartości | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Kliknięcie serwera na pasku bocznym albo [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Ścieżka jako tekst | {copyPath:}
+> W ustawieniach są klawisze [As in Total Commander]. Wtedy `⌃D` otwiera zakładki, `⌃L` liczy rozmiary folderów, a {space} zaznacza plik.
+**Czego tu nie ma:** wtyczek, własnych pasków przycisków i komentarzy do plików.
 
 # updates arrow.down.app Nowe wersje
 !update

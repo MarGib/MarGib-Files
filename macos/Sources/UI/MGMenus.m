@@ -41,7 +41,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"about:": @"info.circle", @"checkForUpdates:": @"arrow.down.app", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
         @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
-        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"copyTo:": @"doc.badge.arrow.up", @"moveTo:": @"arrow.right.square", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
+        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"copyTo:": @"doc.badge.arrow.up", @"moveTo:": @"arrow.right.circle", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"tablecells",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
@@ -58,7 +58,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
-        @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
         @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
         @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitIgnore:": @"eye.slash", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
@@ -158,12 +158,13 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Copy To…"), @"copyTo:", F(5), Shift);
     Add(m, L(@"Move To…"), @"moveTo:", @"", 0);
     Add(m, L(@"Rename…"), @"rename:", F(2), 0);
+    Alias(m, @"renameOne:", F(6), Shift);
     Add(m, L(@"Duplicate"), @"duplicate:", @"d", Cmd);
     MGAddTags(m);
     Line(m);
     NSMenu *archive = Group(m, L(@"Archive and Encryption"), @"archivebox");
-    Add(archive, L(@"Pack…"), @"pack:", @"", 0);
-    Add(archive, L(@"Unpack"), @"unpack:", @"", 0);
+    Add(archive, L(@"Pack…"), @"pack:", F(5), Opt);
+    Add(archive, L(@"Unpack"), @"unpack:", F(9), Opt);
     Add(archive, L(@"Open Archive"), @"browseArchive:", @"", 0);
     Line(archive);
     Add(archive, L(@"Split File…"), @"splitFile:", @"", 0);
@@ -276,6 +277,7 @@ void MGAddTags(NSMenu *menu) {
 
     m = top(L(@"Commands"));
     Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
+    Alias(m, @"search:", F(7), Opt);
     Add(m, L(@"Photos from a Phone…"), @"photosFromPhone:", @"i", Cmd | Shift);
     Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
     Line(m);
@@ -327,6 +329,7 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"MarGib Files Help"), @"help:", F(1), 0);
     Alias(m, @"help:", @"?", Cmd);
     Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), Shift);
+    Add(m, L(@"Moving from Total Commander…"), @"fromCommander:", @"", 0);
     Line(m);
     Add(m, L(@"Check for Updates…"), @"checkForUpdates:", @"", 0);
     Line(m);
@@ -461,14 +464,14 @@ void MGAddTags(NSMenu *menu) {
         always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
-        needsTarget = set(@"rename: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
+        needsTarget = set(@"rename: renameOne: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
-        writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
+        writing = set(@"newFile: newFolder: rename: renameOne: multiRename: paste: pasteMove: setTag: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
         looking = set(@"view: quickLook: toggleFlat:");
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
-        localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
+        localOnly = set(@"newFile: newFolder: rename: renameOne: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: copyTo: moveTo: quickLook: toggleFlat:");
     });

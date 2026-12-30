@@ -2,6 +2,19 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.3.3
+
+### macOS
+
+- **Go To (`⌘P`).** Type a few letters and open a bookmark, a recent folder, a tab, a disk, a cloud, a server, a project or a command. `⌘↩` opens it in the other panel. Bookmarks can have names and letters of their own: `⌘P` twice and the letter opens one.
+- **Copy To (`⇧F5`) and Move To:** any folder, with new names, counters and dates in them, or only the files that fit a pattern. The window shows the result before anything happens.
+- **One window for files that exist already**, for disks and servers alike. Decide for all of them, or one by one with both files side by side.
+- **Better patterns for selecting:** several at once, with exceptions, sizes and ages, such as `*.jpg; !copy*; <7d`. You can also select all files of one type and bring back the last selection.
+- **Open With** in the right-click menu, and `⌥↩` opens the information window of Finder.
+- **All clouds in the sidebar:** iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA and pCloud are found by themselves, also in unusual places. A folder that was not found can be added by hand.
+- Before the app deletes from a cloud, it says that the files also disappear from the account and from other devices.
+- **Moving from Total Commander** (Help menu): FTP servers come over, without passwords, and three keys can work as they do there. The help has a short guide to what is elsewhere.
+
 ## 3.3.2
 
 ### macOS

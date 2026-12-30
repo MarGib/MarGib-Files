@@ -88,6 +88,7 @@ static MGWayTo *Way(MGWay way, NSString *name, NSString *path) {
     [MGGoToWindow over:self.window ways:self.waysToGo here:panel.path mode:mode chosen:^(MGWayTo *w, NSString *typed, BOOL other) { [me take:w typed:typed in:other ? me.other : panel]; }];
 }
 - (void)goTo:(id)sender { [self go:MGGoingAnywhere]; }
+- (void)bookmarks:(id)sender { [self go:MGGoingBookmarks]; }
 - (void)recentFolders:(id)sender { [self go:MGGoingRecent]; }
 
 - (void)take:(MGWayTo *)w typed:(NSString *)typed in:(MGPanel *)panel {
@@ -161,7 +162,7 @@ static MGWayTo *Way(MGWay way, NSString *name, NSString *path) {
 - (void)renameBookmark:(NSString *)path {
     NSTextField *name = MGField([MGBookmarks nameOf:path] ?: @"", MGFolderName(path), 300), *letter = MGField([MGBookmarks letterOf:path] ?: @"", nil, 44);
     name.accessibilityLabel = L(@"Name");
-    letter.accessibilityLabel = L(@"Letter (Ctrl+P twice, then the letter)");
+    letter.accessibilityLabel = L(@"Letter (⌘P twice, then the letter)");
     letter.alignment = NSTextAlignmentCenter;
     NSTextField *taken = MGNote(@" ");
     __block __weak NSWindow *sheet;
@@ -185,7 +186,7 @@ static MGWayTo *Way(MGWay way, NSString *name, NSString *path) {
         [self placesChanged];
     }];
     save = button;
-    NSString *keys = [L(@"Letter (Ctrl+P twice, then the letter)") stringByReplacingOccurrencesOfString:@"Ctrl+P" withString:@"⌘P"];
+    NSString *keys = L(@"Letter (⌘P twice, then the letter)");
     sheet = MGSheet(self.window, @"star", L(@"Rename Bookmark"), MGColumn(@[MGForm(@[@[MGLabel(L(@"Name:"), nil), name], @[MGLabel([keys stringByAppendingString:@":"], nil), MGRow(@[letter, MGSpacer()])]]), taken]), NSMakeSize(520, 0),
                     @[button, [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); }]]);
 }

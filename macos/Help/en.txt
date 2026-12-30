@@ -57,11 +57,15 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 | `Home` `End` | First and last row.
 | `Esc` | Stops waiting for a disk or server that does not answer. Also leaves the list of all subfolders.
 ^openSelected: | Opens the folder or file under the cursor.
+| [Open With] | In the menu of the right mouse button. Offers the programs that know the file, and the usual one stays the usual one.
 ^goBack: | Returns to the previous folder.
 ^goForward: | Goes forward again.
 ^goUp: | Opens the folder above.
 ^goHome: | Opens your home folder.
 ^editPath: | Type or paste a path and press `↩`.
+^goTo: | Type a few letters of a name. It finds bookmarks, recent folders, tabs, disks, servers, projects and commands. `↩` opens it here, `⌘↩` in the other panel. A path works as well, and `⇥` completes it.
+| {goTo:} {goTo:} | Pressed twice: only the bookmarks. Right-click one to give it a letter, and that key alone opens it.
+^recentFolders: | The folders where you have been. The list stays on this computer, and you can clear it or turn it off in the settings.
 ^switchPanel: | Makes the other panel active.
 ^leftDisk: | Lists all disks for the left panel, also when the sidebar is hidden.
 ^rightDisk: | The same for the right panel.
@@ -90,6 +94,10 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^selectPattern: | Selects by a pattern such as `*.jpg`, `photo?.png` or `>10MB`.
 ^deselectPattern: | Takes files out of the selection by a pattern.
 ^invertSelection: | Selects everything that was not selected.
+^selectType: | Selects all files of the same type as the one under the cursor. On a folder: all folders.
+^deselectType: | Takes the same files out of the selection.
+^restoreSelection: | Brings back the selection from before the last copying, renaming or other work. Again: the one before it.
+- Patterns can be joined with a semicolon. `*.jpg; *.png` is one or the other, `!copy*` leaves out, `<7d` is newer than seven days, and there are also `h`, `w` and `y`. `*.jpg; >10MB` finds the large photos.
 > When nothing is marked, commands work on the row with the cursor.
 
 # copy doc.on.doc Copying and moving
@@ -97,6 +105,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 Transfers run in the background, so you can go on working. Each one shows its progress, speed, time left and the number of files, with buttons for pause and cancel. A small bar appears in the Dock as well.
 ^copyToOther: | Copies the marked files to the folder in the other panel.
 ^moveToOther: | Moves them there.
+^copyTo: | Copies to any folder that you type, under new names, or only the files that fit a pattern. `[C]` in a name is a counter. The same window can move instead of copying.
 ^copy: | Remembers the files. You can paste them here or in Finder.
 ^cut: | Remembers the files to move them.
 ^paste: | Copies the remembered files into this folder.
@@ -115,6 +124,7 @@ One window shows all files that exist on both sides, with date and size, and say
 | [Replace] | The arriving file takes the place of the old one.
 | [Replace only files that are older] | Newer files stay as they are.
 | [Skip these] | These files are not copied, all others are.
+| [Decide one by one] | Every file gets a choice of its own. {space} changes it, `F3` shows both files, `↩` continues.
 | [Cancel] | Nothing is copied.
 > Replaced files go to the Trash, and {undo:} brings them back.
 
@@ -123,6 +133,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^newFile: | Creates an empty text file.
 ^rename: | Changes the name. The extension stays outside the selection. With many files marked it changes all names at once.
 ^duplicate: | Makes a copy in the same folder.
+^finderInfo: | Opens the window of the system with the rights, dates and size of the files.
 ^moveToTrash: | Moves files to the Trash. In the settings you can choose that it asks first. On a disk without a Trash it asks before it deletes for good.
 ^deleteForever: | Deletes without the Trash. It always asks, and it cannot be undone.
 ^undo: | Takes back copying, moving, renaming, new files and folders, and the Trash.
@@ -130,7 +141,7 @@ One window shows all files that exist on both sides, with date and size, and say
 
 == Looking inside
 # preview eye Quick Look and preview
-^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it. `N` and `B` go to the next and the previous file.
+^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {look} opens it and closes it. `N` and `B` go to the next and the previous file.
 ^copyImage: | Copies the picture itself, to paste it into a message or a document.
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
@@ -139,7 +150,7 @@ One window shows all files that exist on both sides, with date and size, and say
 
 # player play.rectangle Player
 !player
-{space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
+{look} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
 | {space} | Play or pause
 | `←` `→` | 10 seconds back or forward, with `⇧` 60 seconds
 | `Home` `End` | Beginning, near the end
@@ -182,7 +193,7 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 
 # editor doc.text Reading and editing text
 !editor
-{space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
+{look} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
 ^edit: | Turns on editing, in the same window and at the same place. The button [Edit] does the same.
 ^saveDocument: | Saves the changes. The encoding and the line ends of the file stay as they were.
 | `⌘F` | Finds, shows how many times the text occurs and marks every place, also beside the scroll bar
@@ -206,7 +217,7 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 3. Choose what to copy, the target folder and [Folder layout].
 4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
-- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- Click the phone in the sidebar to open it in the panel like a disk. {look} shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
 - [All files] shows every photo and video in one table. Search in the names, filter by size, date, folder or [Without a copy], and tick single files. `Space` shows a file.
 - [Choose…] next to the phone takes photos from a folder, for example from a memory card.
 - A Mac shows only photos and videos of a phone. An Android phone shows them after you choose “Transfer photos (PTP)”.
@@ -218,8 +229,10 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud icloud Files in the cloud
-iCloud Drive, Google Drive, Dropbox and OneDrive are in the sidebar when they are set up on your Mac.
+The sidebar lists the clouds whose programs are on this Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA and pCloud.
 To save space, some files are only on the server. They have a small cloud next to their name. Nothing is downloaded until you open or copy the file, and then you see the progress.
+- Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
+- A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
 
 == Order in your files
 # search magnifyingglass Searching
@@ -354,6 +367,25 @@ In a folder of a Git repository the branch stands next to the path, with the num
 @keys
 The shortcuts of the Windows version work too, with `⌃` for Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | The same list in a small window with a search field.
+
+# commander arrow.right.square Moving from Total Commander
+^fromCommander: | Brings over your FTP servers from the settings of Total Commander. The program only reads the files and never your passwords. Favourite folders with letters of disks are only shown, because they exist only in Windows.
+Most keys are the same. Here is only what is elsewhere: on the left the key of Total Commander, on the right what does it here.
+| `Ctrl+D` Favourite folders | {goTo:} twice, then the letter of the bookmark
+| {space} Marks a file | {mark}
+| `Ctrl+L` Sizes of folders | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Choice of a disk | {leftDisk:} {rightDisk:}
+| `F2` Reads the folder again | {refresh:}
+| `Ctrl+S` Quick filter | Just start typing, or {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Sorting | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Tree of folders | {goTo:} and a few letters of the name
+| `Ctrl+←` `Ctrl+→` The folder in the other panel | {sameFolder:}
+| `Shift+F2` Compares the folders | {comparePanels:}
+| Synchronizing, comparing by content | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | A click on the server in the sidebar, or [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` The path as text | {copyPath:}
+> The settings have the keys [As in Total Commander]. Then `⌃D` opens the bookmarks, `⌃L` counts the sizes of folders and {space} marks a file.
+**What is not here:** plugins, button bars of your own and comments to files.
 
 # updates arrow.down.app New versions
 !update
