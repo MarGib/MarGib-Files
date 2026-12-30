@@ -37,7 +37,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^comparePanels: | Colora le differenze tra le due cartelle. Una seconda pressione termina.
 ^syncFolders: | Elenca ciò che manca o è più recente su ogni lato e copia ciò che confermi.
 ^multiRename: | Cambia insieme i nomi di tutti i file segnati.
-^pack: | Crea un archivio ZIP dai file segnati.
+^pack: | Crea un archivio dai file selezionati.
 ^unpack: | Estrae l’archivio in una nuova cartella.
 ^checksums: | Mostra SHA-256 e MD5 di un file.
 ^folderSizes: | Calcola quanto occupa ogni cartella.
@@ -261,10 +261,16 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 ^exportList: | Salva l’elenco dei file come CSV, Markdown o testo semplice.
 
 == Strumenti e rete
-# zip archivebox Archivi ZIP
-^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
-^unpack: | Estrae nell’altro pannello, in una nuova cartella con il nome dell’archivio.
-^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve. I nomi con lettere accentate negli archivi vecchi vengono letti correttamente.
+# zip archivebox Archivi
+Premi `Enter` su un archivio e si apre come una cartella: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB e altri. Per questo non si estrae nulla.
+| `F5` | Estrae i file selezionati nell’altro pannello.
+| `F3` | Mostra un file dell’archivio senza estrarlo.
+^unpack: | Estrae tutto l’archivio nell’altro pannello, in una cartella propria.
+^browseArchive: | Mostra anche che cosa c’è nei file DOCX, JAR e simili, che `Enter` apre nei loro programmi.
+^pack: | Crea uno ZIP, 7Z, TAR.GZ, TAR.XZ o TAR.ZST dai file selezionati, anche da più cartelle. Uno ZIP può avere una password.
+- Un clic sul nome del formato accanto al percorso mostra altro: estrarre in un altro posto, controllare che l’archivio sia intero, confrontarlo con l’altro pannello e altre lettere nei nomi.
+- Un archivio in più parti si apre da una qualsiasi.
+> Gli archivi si possono solo leggere. Per cambiare qualcosa, estrai, modifica e comprimi di nuovo.
 
 # encrypt lock Crittografia
 ^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.

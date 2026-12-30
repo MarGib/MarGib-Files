@@ -37,7 +37,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^comparePanels: | Colore o que difere entre as duas pastas. Pressionar de novo encerra.
 ^syncFolders: | Lista o que falta ou é mais novo em cada lado e copia o que você confirmar.
 ^multiRename: | Muda o nome de todos os arquivos marcados de uma vez.
-^pack: | Cria um arquivo ZIP com os arquivos marcados.
+^pack: | Cria um arquivo compactado com os arquivos marcados.
 ^unpack: | Descompacta em uma nova pasta.
 ^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
 ^folderSizes: | Calcula quanto cada pasta ocupa.
@@ -261,10 +261,16 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 ^exportList: | Salva a lista de arquivos como CSV, Markdown ou texto simples.
 
 == Ferramentas e rede
-# zip archivebox Arquivos ZIP
-^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
-^unpack: | Descompacta no outro painel, em uma nova pasta com o nome do ZIP.
-^browseArchive: | Mostra o que há dentro. Tire só o que precisar. Nomes com acentos em arquivos ZIP antigos são lidos corretamente.
+# zip archivebox Arquivos compactados
+Pressione `Enter` em um arquivo compactado e ele abre como uma pasta: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB e outros. Nada é descompactado para isso.
+| `F5` | Extrai os arquivos marcados para o outro painel.
+| `F3` | Mostra um arquivo de dentro sem descompactar.
+^unpack: | Descompacta tudo no outro painel, em uma pasta própria.
+^browseArchive: | Mostra também o que há dentro de DOCX, JAR e arquivos parecidos, que `Enter` abre nos programas deles.
+^pack: | Cria um ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST com os arquivos marcados, também de várias pastas. Um ZIP pode ter senha.
+- Um clique no nome do formato ao lado do caminho mostra mais: descompactar em outro lugar, verificar se o arquivo está inteiro, comparar com o outro painel e outras letras nos nomes.
+- Um arquivo em várias partes abre a partir de qualquer uma delas.
+> Arquivos compactados só podem ser lidos. Para mudar algo, descompacte, altere e compacte de novo.
 
 # encrypt lock Criptografia
 ^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.

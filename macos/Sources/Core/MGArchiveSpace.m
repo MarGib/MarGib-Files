@@ -111,7 +111,7 @@ static NSString *Outer(NSString *path) {
     MGArchive *a = self.archive;
     NSString *part = a.missing;
     if (part) return [NSString stringWithFormat:L(@"Part %@ is missing."), part];
-    return a.size > 0 ? [NSString stringWithFormat:@"%@ · %@", L(@"Read only"), [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)]] : L(@"Read only");
+    return a.size > 0 ? [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)] : L(@"Read only");
 }
 - (NSData *)pictureOf:(MGItem *)item cancelled:(BOOL (^)(void))cancelled { return nil; }
 /// What is locked, or lies behind much else, waits for a clear wish.

@@ -52,7 +52,7 @@ static void TestPacked(void) {
     CHECK([titles.lastObject isEqualToString:@"many.zip"] && [titles[titles.count - 2] isEqualToString:@"packed"]);
     CHECK([Crumbs(app.left).files containsIndex:titles.count - 1] && Crumbs(app.left).files.count == 1);
     CHECK(!Pill(app.left).hidden && [Pill(app.left).accessibilityLabel hasPrefix:@"ZIP, files: 6"]);
-    CHECK([AllTexts(app.window) containsString:@"after unpacking"] && [AllTexts(app.window) containsString:@"Read only"]);
+    CHECK([AllTexts(app.window) containsString:@"after unpacking"]);
     CheckFits(app.window.contentView, @"archive");
     Shot(@"archive");
     [app.left go:In(P(room, @"many.zip"), @"Trip/2026")];
@@ -290,4 +290,59 @@ static void TestPacked(void) {
     UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
     [fm removeItemAtPath:room error:nil];
     [fm removeItemAtPath:out error:nil];
+}
+
+/// The windows for archives in one language: everything fits, also where words are long.
+static void TestPackedWords(NSString *code) {
+    NSString *room = P(home, @"packed words");
+    NSString *(^named)(NSString *) = ^(NSString *what) { return [NSString stringWithFormat:@"%@, %@", code, what]; };
+    [NSFileManager.defaultManager createDirectoryAtPath:P(room, @"Trip") withIntermediateDirectories:YES attributes:nil error:nil];
+    [@"beside" writeToFile:P(room, @"beside.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [@"plan" writeToFile:P(room, @"Trip/plan.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    Zip(room, @[@"-qr", @"-P", @"right", @"Trip.zip", @"Trip", @"beside.txt"]);
+    NSString *before = app.left.path;
+    NSRect frame = app.window.frame;
+    [app.window setContentSize:NSMakeSize(900, 560)];
+    NSString *key = In(P(room, @"Trip.zip"), nil);
+    [app.left go:key];
+    UNTIL([app.left.path isEqualToString:key] && Shows(app.left, @"beside.txt"));
+    [app.left focusList];
+    [app.window layoutIfNeeded];
+    CheckFits(app.window.contentView, named(@"an archive"));
+    ShotOf(app.window, [code stringByAppendingString:@"-archive"]);
+    NSView *card = OpenCard();
+    CheckFits(card, named(@"card of an archive"));
+    ShotOf(card.window, [code stringByAppendingString:@"-archive-card"]);
+    [app closeCard];
+    [app.window setFrame:frame display:YES];
+
+    Select(app.left, @[@"beside.txt"]);
+    Send(@"checksums:");   // needs the file itself
+    UNTIL(Sheet() && Says(Sheet(), L(@"The program remembers it only while the archive is open.")));
+    CheckFits(Sheet().contentView, named(@"password of an archive"));
+    Press(L(@"Cancel"));
+    UNTIL(!Sheet());
+
+    [app.left go:room];
+    UNTIL([app.left.path isEqualToString:room] && Shows(app.left, @"Trip"));
+    Select(app.left, @[@"Trip", @"beside.txt"]);
+    Send(@"pack:");
+    UNTIL(Sheet() != nil);
+    [ButtonNamed(Sheet().contentView, L(@"Password and speed")) performClick:nil];
+    NSSecureTextField *secret = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSecureTextField.class] && !v.hiddenOrHasHiddenAncestor; });
+    secret.stringValue = @"safe";
+    [NSNotificationCenter.defaultCenter postNotificationName:NSControlTextDidChangeNotification object:secret];
+    CheckFits(Sheet().contentView, named(@"packing"));
+    ShotOf(Sheet(), [code stringByAppendingString:@"-pack"]);
+    NSSegmentedControl *format = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSegmentedControl.class] && ((NSSegmentedControl *)v).segmentCount == 5; });
+    for (NSInteger i = 1; i < 5; i++) {
+        format.selectedSegment = i;
+        [format sendAction:format.action to:format.target];
+        CheckFits(Sheet().contentView, named(@"packing in another format"));
+    }
+    Press(L(@"Cancel"));
+    UNTIL(!Sheet());
+    [app.left go:before];
+    UNTIL([app.left.path isEqualToString:before]);
+    [NSFileManager.defaultManager removeItemAtPath:room error:nil];
 }

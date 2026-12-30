@@ -2,6 +2,17 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.3.2
+
+### macOS
+
+- **Archives open like folders.** Press `Enter` on a ZIP, 7Z, RAR, TAR, ISO, CAB, DEB and many others and go through it in the panel. Look at files, copy only what you need with `F5`, drag files out and search names in the whole archive. An archive inside another one opens as well.
+- **The format stands next to the path** with the number of files, and a lock when there is a password. A click unpacks everything, checks whether the archive is whole, compares it with the other panel, or reads old names in another alphabet.
+- **Pack to ZIP, 7Z, TAR.GZ, TAR.XZ and TAR.ZST**, with a password for ZIP. The new archive is read back before it is kept, and nothing is ever overwritten.
+- Archives are read by a small separate program, so a damaged one cannot take the app down with it. Files that would land outside of the folder are left out, and the app warns before an archive that would fill the disk.
+- Passwords stay in memory only while the archive is open.
+- In a folder that can only be read, keys that do nothing there are grey and say why.
+
 ## 3.3.1
 
 ### macOS

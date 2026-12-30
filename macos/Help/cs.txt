@@ -37,7 +37,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^comparePanels: | Obarví, čím se obě složky liší. Druhé stisknutí to ukončí.
 ^syncFolders: | Vypíše, co na které straně chybí nebo je novější, a zkopíruje, co potvrdíte.
 ^multiRename: | Změní názvy všech označených souborů najednou.
-^pack: | Vytvoří z označených souborů archiv ZIP.
+^pack: | Vytvoří archiv z označených souborů.
 ^unpack: | Rozbalí archiv do nové složky.
 ^checksums: | Zobrazí SHA-256 a MD5 souboru.
 ^folderSizes: | Spočítá, kolik místa zabírá každá složka.
@@ -261,10 +261,16 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Jsou to štítky Finder
 ^exportList: | Uloží seznam souborů jako CSV, Markdown nebo prostý text.
 
 == Nástroje a síť
-# zip archivebox Archivy ZIP
-^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
-^unpack: | Rozbalí v druhém panelu do nové složky s názvem archivu.
-^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete. Názvy s háčky a čárkami ve starých archivech se čtou správně.
+# zip archivebox Archivy
+Stiskněte `Enter` na archivu a otevře se jako složka: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB a další. Nic se přitom nerozbaluje.
+| `F5` | Vytáhne označené soubory do druhého panelu.
+| `F3` | Zobrazí soubor z archivu bez rozbalení.
+^unpack: | Rozbalí celý archiv do druhého panelu, do vlastní složky.
+^browseArchive: | Ukáže také, co je uvnitř souborů DOCX, JAR a podobných, které `Enter` otevírá v jejich programech.
+^pack: | Vytvoří ZIP, 7Z, TAR.GZ, TAR.XZ nebo TAR.ZST z označených souborů, i z více složek. ZIP může mít heslo.
+- Kliknutí na název formátu vedle cesty ukáže více: rozbalení jinam, kontrolu, zda je archiv celý, porovnání s druhým panelem a jiná písmena v názvech.
+- Archiv z více částí se otevře z kterékoli z nich.
+> Archivy lze jen číst. Chcete-li něco změnit, rozbalte, upravte a znovu zabalte.
 
 # encrypt lock Šifrování
 ^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.

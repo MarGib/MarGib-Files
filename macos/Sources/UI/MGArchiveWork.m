@@ -431,10 +431,11 @@ static BOOL IsProgram(MGItem *it) {
     NSStackView *head = MGRow(@[sign, name, MGLabel(MGFormatBytes(a.packedSize), theme.dim), MGSpacer()]);
     head.spacing = 6;
     NSMutableArray<NSView *> *views = [NSMutableArray arrayWithObject:head], *stops = [NSMutableArray array];
-    void (^say)(NSString *, NSColor *) = ^(NSString *text, NSColor *color) { [views addObject:MGLabel(text, color)]; };
+    void (^say)(NSString *, NSColor *) = ^(NSString *text, NSColor *color) { NSTextField *line = MGNote(text); line.textColor = color; line.font = [NSFont systemFontOfSize:NSFont.systemFontSize]; [views addObject:line]; };
     NSString *counts = [NSString stringWithFormat:@"%@, %@", [NSString stringWithFormat:L(@"files: %@"), MGFormatCount(a.fileCount)], [NSString stringWithFormat:L(@"folders: %@"), MGFormatCount(a.folderCount)]];
-    say(a.size > 0 ? [NSString stringWithFormat:@"%@  ·  %@", counts, [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)]] : counts, theme.dim);
-    say(a.encrypted ? [NSString stringWithFormat:@"%@  ·  %@", L(@"Protected with a password"), L(@"Read only")] : L(@"Read only"), theme.dim);
+    say(counts, theme.dim);
+    say(a.size > 0 ? [NSString stringWithFormat:@"%@  ·  %@", [NSString stringWithFormat:L(@"%@ after unpacking"), MGFormatBytes(a.size)], L(@"Read only")] : L(@"Read only"), theme.dim);
+    if (a.encrypted) say(L(@"Protected with a password"), theme.dim);
     if (a.missing) {
         NSTextField *note = MGNote([NSString stringWithFormat:@"%@ %@", [NSString stringWithFormat:L(@"Part %@ is missing."), a.missing], L(@"Files that lie in the other parts can be copied.")]);
         note.textColor = [theme ink:theme.warn];

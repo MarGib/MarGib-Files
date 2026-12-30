@@ -37,7 +37,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^comparePanels: | Colore les différences entre les deux dossiers. Une deuxième pression y met fin.
 ^syncFolders: | Liste ce qui manque ou est plus récent de chaque côté et copie ce que vous confirmez.
 ^multiRename: | Change d’un coup les noms de tous les fichiers marqués.
-^pack: | Crée une archive ZIP avec les fichiers marqués.
+^pack: | Crée une archive à partir des fichiers marqués.
 ^unpack: | Décompresse l’archive dans un nouveau dossier.
 ^checksums: | Affiche les sommes SHA-256 et MD5 d’un fichier.
 ^folderSizes: | Calcule la place occupée par chaque dossier.
@@ -261,10 +261,16 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 ^exportList: | Enregistre la liste des fichiers en CSV, Markdown ou texte brut.
 
 == Outils et réseau
-# zip archivebox Archives ZIP
-^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
-^unpack: | Décompresse dans l’autre panneau, dans un nouveau dossier portant le nom de l’archive.
-^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut. Les noms accentués des anciennes archives sont lus correctement.
+# zip archivebox Archives
+Appuyez sur `Enter` sur une archive : elle s’ouvre comme un dossier. ZIP, 7Z, RAR, TAR, ISO, CAB, DEB et d’autres. Rien n’est extrait pour cela.
+| `F5` | Extrait les fichiers marqués dans l’autre panneau.
+| `F3` | Montre un fichier de l’archive sans l’extraire.
+^unpack: | Extrait toute l’archive dans l’autre panneau, dans son propre dossier.
+^browseArchive: | Montre aussi ce que contiennent les fichiers DOCX, JAR et similaires, que `Enter` ouvre dans leurs programmes.
+^pack: | Crée un ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST à partir des fichiers marqués, même de plusieurs dossiers. Un ZIP peut avoir un mot de passe.
+- Un clic sur le nom du format à côté du chemin en montre plus : extraire ailleurs, vérifier que l’archive est entière, la comparer avec l’autre panneau et d’autres lettres dans les noms.
+- Une archive en plusieurs parties s’ouvre depuis n’importe laquelle.
+> Les archives ne peuvent être que lues. Pour changer quelque chose, extrayez, modifiez et compressez à nouveau.
 
 # encrypt lock Chiffrement
 ^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.

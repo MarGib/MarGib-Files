@@ -4398,7 +4398,7 @@ static void TestHelp(NSString *code) {
     }
     help.search.stringValue = @"zip";
     [(id<NSControlTextEditingDelegate>)help controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:help.search]];
-    CHECK(help.found.count > 1 && help.found.count < 15 && [help.shown.ident isEqualToString:@"zip"]);
+    CHECK(help.found.count && help.found.count < 15 && [help.shown.ident isEqualToString:@"zip"]);
     help.search.stringValue = @"qqqq";
     [(id<NSControlTextEditingDelegate>)help controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:help.search]];
     CHECK(help.found.count == 0);
@@ -4556,6 +4556,7 @@ static void TestLanguage(NSString *code) {
         UNTIL(Sheet() == nil);
     }
     TestLookWords(code);
+    TestPackedWords(code);
     TestGitWords(code);
     TestHelp(code);
     Send(@"settings:");
@@ -4639,6 +4640,8 @@ static void RunTests(NSString *domain) {
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }
+    const char *reader = getenv("MG_READER");   // instead of the one in the application
+    if (reader) MGReader.program = @(reader);
     NSString *language = NSProcessInfo.processInfo.environment[@"MG_LANGUAGE"];
     if (language) {
         TestLanguage(language);
@@ -4647,8 +4650,6 @@ static void RunTests(NSString *domain) {
         exit(failures != 0);
     }
     Shot(@"start");
-    const char *reader = getenv("MG_READER");   // instead of the one in the application
-    if (reader) MGReader.program = @(reader);
     // Whoever works on this Mac meanwhile keeps the clipboard.
     NSPasteboard *own = [NSPasteboard pasteboardWithUniqueName];
     method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));

@@ -37,7 +37,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
-^pack: | Makes a ZIP archive from the marked files.
+^pack: | Makes an archive from the marked files.
 ^unpack: | Unpacks the archive into a new folder.
 ^checksums: | Shows SHA-256 and MD5 of a file.
 ^folderSizes: | Counts how much every folder takes.
@@ -261,10 +261,16 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 ^exportList: | Saves the list of files as CSV, Markdown or plain text.
 
 == Tools and network
-# zip archivebox ZIP archives
-^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
-^unpack: | Unpacks in the other panel, into a new folder with the name of the archive.
-^browseArchive: | Shows what is inside. Take out only what you need. Names with national letters in old archives are read correctly.
+# zip archivebox Archives
+Press `Enter` on an archive and it opens like a folder: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB and others. Nothing is unpacked for that.
+| `F5` | Takes the marked files out into the other panel.
+| `F3` | Shows a file from the archive without unpacking it.
+^unpack: | Unpacks the whole archive into the other panel, into a folder of its own.
+^browseArchive: | Shows also what is inside of DOCX, JAR and similar files, which `Enter` opens in their programs.
+^pack: | Makes a ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST from the marked files, also from several folders. A ZIP can have a password.
+- A click on the name of the format next to the path shows more: unpacking somewhere else, checking that the archive is whole, comparing it with the other panel, and other letters in names.
+- An archive in several parts opens from any of them.
+> Archives can only be read. To change something, unpack it, change it and pack it again.
 
 # encrypt lock Encryption
 ^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
