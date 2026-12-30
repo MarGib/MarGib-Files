@@ -50,6 +50,13 @@ struct Waiting {
     is_over: bool,
 }
 
+impl Waiting {
+    fn end(&mut self) {
+        self.is_over = true;
+        self.open.clear();
+    }
+}
+
 pub struct Sftp {
     ssh: Ssh,
     out: Sender<Vec<u8>>,
@@ -332,18 +339,21 @@ impl Sftp {
         let (ssh, mut to, mut from) = Ssh::start(site, helper, more, &["-s", "--", host(site), "sftp"].map(OsStr::new), password, ask)?;
         // A server that has stopped reading must not hold up anybody but this thread
         let (out, letters) = channel::<Vec<u8>>();
-        std::thread::spawn(move || letters.iter().all(|letter| to.write_all(&letter).is_ok()));
-
         let waiting = Arc::new(Mutex::new(Waiting::default()));
+        let own = waiting.clone();
+        std::thread::spawn(move || {
+            letters.iter().all(|letter| to.write_all(&letter).is_ok());
+            // Known before the next letter is refused, or a broken connection would still pass for an open one
+            own.lock().unwrap().end();
+        });
+
         let (hello, greeting) = channel();
         // The number of the first answer is the version
         waiting.lock().unwrap().open.insert(3, hello);
         let own = waiting.clone();
         std::thread::spawn(move || {
             read_answers(&mut from, &own);
-            let mut own = own.lock().unwrap();
-            own.is_over = true;
-            own.open.clear();
+            own.lock().unwrap().end();
         });
         let _ = out.send(vec![0, 0, 0, 5, 1, 0, 0, 0, 3]);
         let mut server = Sftp { ssh, out, waiting, can_swap: false, piece: 32 << 10 };
