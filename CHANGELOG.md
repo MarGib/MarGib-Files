@@ -2,6 +2,26 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.6.1
+
+Corrections of 3.6.0, no new functions. Please update if you use backups to clouds.
+
+### Backups to clouds
+
+- **Important fix: "sent" could be wrong on macOS and Ubuntu.** A backup could go on showing **sent** when a file was missing in the folder of the cloud, after copying was interrupted or after somebody deleted the file there. Now it says **sent** only when every file of the present backup is in that folder and the program of the same cloud has confirmed each one. If you deleted originals because of that word, make sure on the website of the cloud that the files are there.
+- **"Everything is copied" is said only when nothing is missing.** Files that wait for your decision count as missing too.
+- **macOS:** MEGA with its folder inside the folder of OneDrive no longer shows **sent** when only OneDrive has confirmed the files.
+- **macOS:** a file that disappears from the folder of the cloud is copied again. Before, the backup could show **sending** for good.
+- **macOS:** the window names the cloud that lacks files and says why, and before the first check after a start it says that the clouds were not checked.
+- **macOS:** after a restart the app asks about all copied files again. Freeing the space in iCloud is tried again when it did not work the first time.
+- **Ubuntu:** after a restart the app no longer says that Dropbox does not tell whether it has sent the files.
+
+### macOS
+
+- **Preview:** a photo with a letter such as "ó" in its name is found again after it was renamed, deleted or brought back.
+- **Preview:** no empty moment between one photo and the next, and no message that a file is gone right after renaming it.
+- **Servers:** when a website sends changes at once, an open panel of the server shows the new size and date by itself.
+
 ## 3.6.0
 
 The large version: servers and archives open in a panel like folders, Git has a window of its own, and there are backups to clouds, websites, sharing and faster ways to move around. On macOS, Windows and Ubuntu alike.
