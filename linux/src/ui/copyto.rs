@@ -150,6 +150,7 @@ impl CopyTo {
                 }
                 let fits = free.is_none_or(|free| needed <= free);
                 let free = free.map(|free| tf("Free {0}", &[&size_text(free)])).unwrap_or_default();
+                let count = if has_pattern { files } else { count };
                 let more = if count > 1 { tf("+ {0} more", &[&(count - 1)]) } else { String::new() };
                 let parts = [more, size_text(bytes), free];
                 say(&own.sum, &parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("  ·  "), !fits);
@@ -188,7 +189,7 @@ impl App {
         let start = if other.is_absolute() { &other } else { &here };
         let servers: Vec<_> = [&own, &other].into_iter().filter_map(|p| server_of(p)).map(|root| (readable(&root), root)).collect();
 
-        let (window, content) = dialogs::frame(&self.window, t("Copy To…"), 620.min(self.screen().width() - 60));
+        let (window, content) = dialogs::frame(&self.window, t("Copy To…").trim_end_matches('…'), 620.min(self.screen().width() - 60));
         window.set_modal(true);
         let entry = |text: &str| gtk::Entry::builder().text(text).activates_default(true).hexpand(true).build();
         let target = entry(&readable(start));
@@ -254,7 +255,7 @@ impl App {
         own.moves.connect_toggled(move |moves| {
             if let (Some(own), Some(window)) = (weak.upgrade(), frame.upgrade()) {
                 let is_on = moves.is_active();
-                window.set_title(Some(t(if is_on { "Move To…" } else { "Copy To…" })));
+                window.set_title(Some(t(if is_on { "Move To…" } else { "Copy To…" }).trim_end_matches('…')));
                 own.accept.set_label(t(if is_on { "Move" } else { "Copy" }));
                 own.check();
             }

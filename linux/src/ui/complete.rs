@@ -128,6 +128,7 @@ impl Completer {
             gdk::Key::Tab => 1 - 2 * i32::from(mods.contains(Mods::SHIFT_MASK)),
             gdk::Key::Escape if self.popover.is_visible() => {
                 self.stop();
+                self.done.replace(self.field.upgrade().map(|f| f.text().into()).unwrap_or_default());
                 return true;
             }
             _ => return false,
@@ -148,11 +149,11 @@ impl Completer {
         if step < 0 || key == gdk::Key::Down || text.is_empty() || !any && !places::is_path(&text) || *self.done.borrow() == text {
             return false;
         }
-        self.complete(text.into());
+        self.complete(text.into(), any);
         true
     }
 
-    fn complete(self: &Rc<Self>, text: String) {
+    fn complete(self: &Rc<Self>, text: String, leaves: bool) {
         self.reading.borrow().cancel();
         let cancel = Cancel::default();
         self.reading.replace(cancel.clone());
@@ -175,7 +176,11 @@ impl Completer {
             own.popover.popdown();
             let Ok(Ok((fresh, names))) = found else { return };
             if fresh == text && names.len() < 2 {
+                let is_whole = leaves && text.ends_with('/');
                 own.done.replace(text);
+                if let Some(root) = own.field.upgrade().and_then(|f| f.root()).filter(|_| is_whole) {
+                    root.child_focus(gtk::DirectionType::TabForward);
+                }
                 return;
             }
             own.write(&fresh);
