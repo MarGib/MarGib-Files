@@ -220,7 +220,7 @@ impl App {
         let (ways, buttons) = segments(t("When a file already exists"), &POLICIES.map(|p| t(p.0)), 0);
         content.append(&ways);
 
-        let result = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).css_classes(["outcome"]).accessible_role(gtk::AccessibleRole::Status).build();
+        let result = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).css_classes(["sumup"]).accessible_role(gtk::AccessibleRole::Status).build();
         let (name_line, sum) = (label("", "name"), label("", "small"));
         name_line.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         result.append(&name_line);

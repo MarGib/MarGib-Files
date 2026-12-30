@@ -111,7 +111,7 @@ pub fn show(app: &Rc<App>) {
     content.append(&label(t("Keyboard Shortcuts"), "small"));
     let (line, keys) = segments(t("Keyboard Shortcuts"), &["MarGib Files", t("As in Total Commander")], app.options().commander_keys.into());
     content.append(&line);
-    let changes = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).css_classes(["outcome"]).build();
+    let changes = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).css_classes(["sumup"]).build();
     let own = ["Ctrl+D", "Ctrl+L", "Space"].map(show_keys);
     changes.append(&dialogs::text(&tf("Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file.", &[&own[0], &own[1], &own[2]])));
     let both = ["Alt+F9", "Shift+F6", "Ctrl+M", "Alt+↓"].map(show_keys).join(", ");

@@ -167,7 +167,7 @@ progressbar.work progress { background: @good; }
 .dialogbar { background: @chrome; border-bottom: 1px solid @border; min-height: 34px; padding: 0 5px; }
 .dialogtitle { font-weight: 600; }
 .dialogbody { padding: 16px 18px 16px; }
-.outcome { background: @surface; border-radius: 8px; padding: 8px 12px; }
+.sumup { background: @surface; border-radius: 8px; padding: 12px 14px; }
 .problem { color: @bad; }
 .good { color: @good; }
 .big { font-size: 20px; font-weight: 700; }
