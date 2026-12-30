@@ -2000,6 +2000,7 @@
 "{0} has confirmed it." = "{0} confirmou.";
 "{0} has everything from {1} already." = "{0} já tem tudo de {1}.";
 "{0} has no commits of its own." = "{0} não tem commits próprios.";
+"{0} has not confirmed all files of this copy." = "{0} não confirmou todos os arquivos desta cópia.";
 "{0} here" = "{0} aqui";
 "{0} instead of {1}" = "{0} em vez de {1}";
 "{0} is being moved onto {1}." = "{0} está sendo movida para cima de {1}.";

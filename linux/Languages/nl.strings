@@ -2000,6 +2000,7 @@
 "{0} has confirmed it." = "{0} heeft het bevestigd.";
 "{0} has everything from {1} already." = "{0} heeft alles van {1} al.";
 "{0} has no commits of its own." = "{0} heeft geen eigen commits.";
+"{0} has not confirmed all files of this copy." = "{0} heeft niet alle bestanden van deze kopie bevestigd.";
 "{0} here" = "{0} hier";
 "{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";

@@ -3,6 +3,7 @@
 use margib_core::backup::copy::{Act, Copier, Fault, Run, chosen, has_room, open_records, repair, tasks};
 use margib_core::backup::look::{Alarm, Group, Look, Wait, look};
 use margib_core::backup::plan::{Backup, Target, folder_name, try_password};
+use margib_core::backup::sending::{Sending, ask_with};
 use margib_core::backup::versions::{as_of, free, moment, old, restore, stamp};
 use margib_core::crypt::{self, Key};
 use margib_core::projects::{Entry, Fields};
@@ -707,4 +708,114 @@ fn a_readable_copy_goes_on_in_its_folder() {
     p.backup.salt = None;
     p.backup.take_folder(&list, &[coded.clone()], false).unwrap();
     assert!(p.backup.folder != name && p.backup.folder != coded);
+}
+
+/// A program that answers like the one of Dropbox: "syncing" for the names in the file `slow`.
+fn stand_in(p: &Place) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let program = p.top.join("dropbox");
+    let slow = p.top.join("slow");
+    write(&slow, "nothing\n", 0);
+    let text = format!(
+        "#!/bin/sh\nshift\nfor f; do\necho \"$f\" >> '{0}/asked'\nif [ ! -e \"$f\" ]; then echo \"$f: File doesn't exist\"\nelif grep -qxF \"${{f##*/}}\" '{1}'; then echo \"$f: syncing\"\nelse echo \"$f: up to date\"; fi\ndone\n",
+        p.top.display(),
+        slow.display()
+    );
+    fs::write(&program, text).unwrap();
+    fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+    program
+}
+
+impl Place {
+    fn sending(&self, program: &Path, n: usize) -> Sending {
+        ask_with(program, &self.backup, &self.backup.targets[n], &mut self.look().arrived[n])
+    }
+}
+
+#[test]
+fn sent_means_every_file_of_the_copy() {
+    let mut p = Place::new("sent", 2);
+    p.backup.targets[1].service = "Nextcloud".into();
+    let program = stand_in(&p);
+    assert_eq!(p.sending(&program, 0), Sending::Unknown, "nothing was copied yet");
+    assert!(p.copy().is_empty());
+    assert_eq!([0, 1].map(|n| p.sending(&program, n)), [Sending::Sent, Sending::Unknown]);
+
+    // Cancelled after an earlier success: one of two files has come there
+    write(&p.home("Projekty/Film.mp4"), "film", 100);
+    write(&p.home("Projekty/Budżet.txt"), "longer", 50);
+    let film = tasks(&p.look()).into_iter().filter(|t| t.path.ends_with("Film.mp4")).collect();
+    assert!(p.copy_with(film, None).is_empty());
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+    fs::write(p.top.join("slow"), "Film.mp4\n").unwrap();
+    assert_eq!(p.sending(&program, 0), Sending::Left(1), "the new file is asked about, too");
+
+    // Everything is copied, but not yet sent. What is confirmed is not asked about again
+    assert!(p.copy().is_empty());
+    let mut arrived = p.look().arrived.remove(0);
+    assert!(arrived.is_whole && arrived.files.len() == 4);
+    let ask = |arrived: &mut _| ask_with(&program, &p.backup, &p.backup.targets[0], arrived);
+    assert_eq!(ask(&mut arrived), Sending::Left(1));
+    assert_eq!(arrived.files, [Path::new("Projekty/Film.mp4")]);
+    fs::write(p.top.join("slow"), "").unwrap();
+    assert_eq!(ask(&mut arrived), Sending::Sent);
+
+    // Somebody deletes one file there, and then all of them
+    assert!(p.look().is_complete());
+    fs::remove_file(p.cloud(0, "Projekty/Film.mp4")).unwrap();
+    assert!(!p.look().is_complete());
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+    fs::remove_dir_all(p.cloud(0, "Projekty")).unwrap();
+    fs::remove_dir_all(p.cloud(0, "Obrazy")).unwrap();
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+
+    // Deleted between the look and the question
+    let p = Place::new("sent-later", 1);
+    let program = stand_in(&p);
+    assert!(p.copy().is_empty());
+    let mut arrived = p.look().arrived.remove(0);
+    fs::remove_file(p.cloud(0, "Projekty/Budżet.txt")).unwrap();
+    assert_eq!(ask_with(&program, &p.backup, &p.backup.targets[0], &mut arrived), Sending::Unknown);
+}
+
+#[test]
+fn what_cannot_be_copied_is_not_sent() {
+    let mut p = Place::new("sent-holes", 1);
+    let program = stand_in(&p);
+    assert!(p.copy().is_empty());
+    // Links are no part of the copy
+    std::os::unix::fs::symlink("/etc", p.home("Projekty/link")).unwrap();
+    assert_eq!(p.sending(&program, 0), Sending::Sent);
+    // A file with passwords waits for an answer
+    write(&p.home("Projekty/.env"), "KEY=1", 10);
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+    assert!(!p.look().is_complete());
+    p.backup.copies_secrets = Some(false);
+    assert_eq!(p.sending(&program, 0), Sending::Sent);
+    // The user has left the cloud without this file
+    write(&p.home("Projekty/Notatki.md"), "notes", 10);
+    assert!(p.copy().is_empty());
+    fs::remove_file(p.cloud(0, "Projekty/Notatki.md")).unwrap();
+    let mut records = open_records(&p.backup, &p.memory()).unwrap();
+    let found = p.look();
+    found.lines.iter().for_each(|l| margib_core::backup::look::leave(&p.backup, l, &mut records, &Cancel::default()).unwrap());
+    records.iter().for_each(margib_core::www::record::Record::keep);
+    assert!(p.look().lines.is_empty());
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+    fs::remove_file(p.home("Projekty/Notatki.md")).unwrap();
+    assert_eq!(p.sending(&program, 0), Sending::Sent);
+    // A folder of the user is not there now
+    fs::rename(p.home("Obrazy"), p.home("Elsewhere")).unwrap();
+    assert_eq!(p.sending(&program, 0), Sending::Unknown);
+}
+
+#[test]
+fn encrypted_files_are_asked_about_by_their_names_there() {
+    let mut p = Place::new("sent-coded", 1);
+    let key = Key::new("password", [3; 16]).unwrap();
+    p.backup.salt = Some(key.salt);
+    let program = stand_in(&p);
+    assert!(p.copy_with(tasks(&p.look()), Some(&key)).is_empty());
+    assert_eq!(p.sending(&program, 0), Sending::Sent);
+    assert!(read(p.top.join("asked")).lines().all(|l| l.ends_with(".mgenc")));
 }

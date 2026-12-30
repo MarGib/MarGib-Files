@@ -2000,6 +2000,7 @@
 "{0} has confirmed it." = "{0} 已确认。";
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";
 "{0} has no commits of its own." = "{0} 没有自己的提交。";
+"{0} has not confirmed all files of this copy." = "{0} 尚未确认此副本中的所有文件。";
 "{0} here" = "{0}（此处）";
 "{0} instead of {1}" = "{1} 个变为 {0} 个";
 "{0} is being moved onto {1}." = "正在将 {0} 移到 {1} 之上。";

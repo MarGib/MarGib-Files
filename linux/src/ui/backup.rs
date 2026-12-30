@@ -10,7 +10,7 @@ use super::{App, dialogs, label};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use margib_core::backup::copy::{Report, Run, Task, open_records, tasks};
+use margib_core::backup::copy::{Run, Task, open_records, tasks};
 use margib_core::backup::eyes::Eyes;
 use margib_core::backup::look::{Look, Wait, look};
 use margib_core::backup::plan::{Backup, When, fits_password};
@@ -49,6 +49,8 @@ pub struct Safe {
     /// Nobody is asked for the password twice by itself
     has_asked: Cell<bool>,
     pub sending: RefCell<Vec<Sending>>,
+    /// Grows whenever earlier answers of the clouds are over
+    asks: Cell<u32>,
     eyes: RefCell<Option<Eyes>>,
     /// What the row in the sidebar shows
     sign: RefCell<Option<(gtk::Label, gtk::Button)>>,
@@ -87,6 +89,7 @@ impl Safe {
             key: Default::default(),
             has_asked: Default::default(),
             sending: Default::default(),
+            asks: Default::default(),
             eyes: Default::default(),
             sign: Default::default(),
             problem: Default::default(),
@@ -138,6 +141,12 @@ impl Safe {
 
     pub fn password(&self) -> Option<String> {
         self.key.borrow().as_ref().map(|k| k.1.clone())
+    }
+
+    /// What the clouds have confirmed is no longer true.
+    fn forget_sending(&self) {
+        self.asks.set(self.asks.get().wrapping_add(1));
+        self.sending.take();
     }
 
     /// Files that are on their way or wait for it.
@@ -252,7 +261,9 @@ impl App {
         safe.looks.take();
         match found {
             Ok(found) => {
-                safe.look.replace(Some(Rc::new(found)));
+                let found = Rc::new(found);
+                safe.look.replace(Some(found.clone()));
+                self.follow_sending(safe, &found);
                 self.show_backup(safe);
                 safe.look.borrow().clone()
             }
@@ -260,6 +271,7 @@ impl App {
                 if !matches!(e, Error::Cancelled) {
                     log::problem(Area::Cloud, None, None, &e);
                     safe.problem.replace(Some(e.to_string()));
+                    safe.forget_sending();
                 }
                 self.show_backup(safe);
                 None
@@ -319,6 +331,9 @@ impl App {
         }
         let run = Arc::new(Run::new(&safe.plan.borrow(), tasks));
         safe.run.replace(Some(run.clone()));
+        if run.left() > 0 {
+            safe.forget_sending();
+        }
         if is_asked && run.left() > 0 {
             self.queue.add(run.clone());
         }
@@ -340,7 +355,6 @@ impl App {
                     });
                     fault.or_else(|| waits.get(n)?.as_ref().map(|w| w.text(&plan.targets[n]))).unwrap_or_default()
                 });
-                self.follow_sending(safe, report);
             }
             Ok(_) => {}
             Err(e) => self.write_down(safe, |_| e.to_string()),
@@ -358,29 +372,40 @@ impl App {
         });
     }
 
-    /// Asks the programs of the clouds from time to time, until they have sent everything.
-    fn follow_sending(self: &Rc<Self>, safe: &Rc<Safe>, report: Report) {
-        if report.copied.iter().all(Vec::is_empty) {
-            return;
+    /// Asks the programs of the clouds about every file of the copy from time to time, until they have sent everything.
+    fn follow_sending(self: &Rc<Self>, safe: &Rc<Safe>, found: &Look) {
+        let ask = safe.asks.get().wrapping_add(1);
+        safe.asks.set(ask);
+        // An earlier answer stays until the new one comes, but not where the copy has holes now
+        for (state, arrived) in safe.sending.borrow_mut().iter_mut().zip(&found.arrived) {
+            if !arrived.is_whole {
+                *state = Sending::Unknown;
+            }
         }
         let (app, safe) = (self.clone(), safe.clone());
-        let plan = safe.plan.borrow().clone();
+        let (plan, mut arrived) = (safe.plan.borrow().clone(), found.arrived.clone());
         spawn(async move {
-            let mut files = report.copied;
             for pause in ASK.into_iter().chain(std::iter::repeat(ASK[ASK.len() - 1])) {
-                let (own, asked) = (plan.clone(), files.clone());
-                let states: Vec<Sending> = background(move || own.targets.iter().zip(&asked).map(|(target, files)| sending::ask(&own, target, files)).collect()).await;
-                if safe.is_running() || *safe.plan.borrow() != plan {
+                let own = plan.clone();
+                let work = move || {
+                    let states: Vec<Sending> = own.targets.iter().zip(&mut arrived).map(|(target, arrived)| sending::ask(&own, target, arrived)).collect();
+                    (states, arrived)
+                };
+                let Some((states, rest)) = aside(work).await else { return };
+                arrived = rest;
+                if safe.asks.get() != ask {
                     return;
                 }
                 let waits = states.iter().any(|s| matches!(s, Sending::Left(_)));
-                states.iter().zip(&mut files).filter(|(s, _)| **s == Sending::Unknown).for_each(|(_, f)| f.clear());
                 safe.sending.replace(states);
                 app.show_backup(&safe);
                 if !waits {
                     return;
                 }
                 glib::timeout_future(Duration::from_secs(pause)).await;
+                if safe.asks.get() != ask {
+                    return;
+                }
             }
         });
     }
@@ -395,7 +420,7 @@ impl App {
                 }
                 if (&old.sources, &old.targets, &old.skip, &old.folder, old.copies_secrets) != (&plan.sources, &plan.targets, &plan.skip, &plan.folder, plan.copies_secrets) {
                     safe.look.take();
-                    safe.sending.take();
+                    safe.forget_sending();
                 }
                 safe.watch();
                 safe
@@ -435,6 +460,7 @@ impl App {
     pub async fn leave_backup(self: &Rc<Self>, safe: &Rc<Safe>) {
         let id = safe.id();
         safe.stop_looking();
+        safe.forget_sending();
         safe.run.borrow().iter().for_each(|r| r.cancel());
         self.safes.open.borrow_mut().retain(|s| !Rc::ptr_eq(s, safe));
         self.mine.projects().borrow_mut().take_out::<Backup>(&id);
@@ -563,8 +589,11 @@ impl App {
             let list = tasks(&found);
             let is_nothing = list.is_empty();
             app.run_backup(&safe, list, true).await;
-            if is_nothing && !found.waits.iter().any(Option::is_some) {
+            if found.is_complete() {
                 app.toast(t("Everything is copied."));
+            } else if is_nothing && !found.waits.iter().any(Option::is_some) {
+                // What is left needs a decision
+                app.open_backup_window(&safe);
             }
         });
     }
@@ -594,6 +623,7 @@ impl App {
             Some(Sending::Left(left)) => {
                 make(tf("sending: {0} left", &[&grouped(*left as i64)]), "warn", "arrow", tf("Copied to its folder. The program of {0} sends it.", &[&target.service]))
             }
+            _ if sending::can_tell(target) => make(t("copied|files").into(), "dim", "copy", tf("{0} has not confirmed all files of this copy.", &[&target.service])),
             _ => make(t("copied|files").into(), "dim", "copy", t("This program does not tell others whether it has sent the files. Look at its icon.").into()),
         }
     }

@@ -2000,6 +2000,7 @@
 "{0} has confirmed it." = "{0}が確認しました。";
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";
 "{0} has no commits of its own." = "{0} には独自のコミットがありません。";
+"{0} has not confirmed all files of this copy." = "{0}はこのコピーのすべてのファイルを確認していません。";
 "{0} here" = "{0}（ここ）";
 "{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";

@@ -2000,6 +2000,7 @@
 "{0} has confirmed it." = "{0}에서 확인했습니다.";
 "{0} has everything from {1} already." = "{0}에 {1}의 내용이 이미 모두 있습니다.";
 "{0} has no commits of its own." = "{0}에 고유한 커밋이 없습니다.";
+"{0} has not confirmed all files of this copy." = "{0}에서 이 사본의 모든 파일을 확인하지 않았습니다.";
 "{0} here" = "{0}(여기)";
 "{0} instead of {1}" = "{1}개에서 {0}개로";
 "{0} is being moved onto {1}." = "{0}을(를) {1} 위로 옮기는 중입니다.";

@@ -124,6 +124,15 @@ impl Alarm {
     }
 }
 
+/// What lies in the folder of one cloud and can be on its way to the account.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Arrived {
+    /// Without the ending of encrypted files, only for a cloud whose program can be asked
+    pub files: Vec<PathBuf>,
+    /// Every file of the copy is there as it is here
+    pub is_whole: bool,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Look {
     pub lines: Vec<Line>,
@@ -141,6 +150,8 @@ pub struct Look {
     /// Files that may hold passwords, for the question at the first look
     pub secrets: Vec<PathBuf>,
     pub alarm: Option<Alarm>,
+    /// In the order of the clouds
+    pub arrived: Vec<Arrived>,
     /// Everything that is copied
     pub files: usize,
     pub size: u64,
@@ -156,6 +167,12 @@ impl Look {
     pub fn to_copy(&self, target: usize) -> (usize, u64) {
         let is_to_send = |l: &&Line| l.each.get(target).and_then(|c| c.as_ref()).is_some_and(|c| c.state.is_to_send());
         self.lines.iter().filter(is_to_send).fold((0, 0), |(count, size), l| (count + 1, size + l.size()))
+    }
+
+    /// Whether every file is in every cloud, and nothing there waits for a decision.
+    pub fn is_complete(&self) -> bool {
+        let is_open = |l: &Line| matches!(l.group(), Group::ToCopy | Group::ChangedThere);
+        self.alarm.is_none() && self.waits.iter().all(Option::is_none) && !self.lines.iter().any(is_open)
     }
 
     /// Something that only the user can decide.
@@ -287,6 +304,8 @@ fn is_untouched(backup: &Backup, sent: &Sent, file: &Path, cancel: &Cancel) -> b
 pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Cancel) -> Result<Look> {
     let mut look = Look { at: names::now(), ..Default::default() };
     let mut own: HashMap<PathBuf, (PathBuf, Here)> = HashMap::new();
+    // Whether nothing of the user is out of reach. Links stand among the closed folders as well, and nobody follows them
+    let mut is_all_read = true;
     for source in &backup.sources {
         let name = Path::new(&source.name);
         let is_known = || records.iter().any(|r| r.sent.keys().any(|p| p.starts_with(name)));
@@ -296,9 +315,11 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
             Ok(files) if !files.files.is_empty() || !is_known() => files,
             _ => {
                 look.closed.push(key(name));
+                is_all_read = false;
                 continue;
             }
         };
+        is_all_read &= files.closed.len() == files.links && files.odd.is_empty();
         own.extend(files.files.into_iter().map(|(path, (shown, here))| (key(name).join(path), (name.join(shown), here))));
         look.skipped.extend(files.skipped.into_iter().filter(|p| !is_own(p)).map(|p| name.join(p)));
         look.closed.extend(files.closed.into_iter().map(|p| key(name).join(p)));
@@ -336,6 +357,8 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
         });
     }
 
+    look.arrived = look.waits.iter().map(|wait| Arrived { files: Vec::new(), is_whole: is_all_read && look.secrets.is_empty() && wait.is_none() }).collect();
+
     let mut all: HashSet<PathBuf> = own.keys().cloned().collect();
     for (theirs, record) in clouds.iter().zip(records.iter()).filter_map(|(t, r)| Some((t.as_ref()?, r))) {
         all.extend(theirs.files.keys().cloned());
@@ -358,6 +381,15 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
                 && let Some((shown, _)) = clouds[n].as_ref().and_then(|t| t.files.get(&line.path))
             {
                 line.shown = shown.clone();
+            }
+            if here.is_some() {
+                let arrived = &mut look.arrived[n];
+                // What the user has left alone may be the same without being there
+                match clouds[n].as_ref().and_then(|t| t.files.get(&line.path)).filter(|_| one.as_ref().is_some_and(|o| o.state == State::Same)) {
+                    None => arrived.is_whole = false,
+                    Some((shown, _)) if super::sending::can_tell(target) => arrived.files.push(shown.clone()),
+                    Some(_) => {}
+                }
             }
             if here.is_some() && one.as_ref().is_some_and(|o| o.state != State::Same) && is_refused(target, &backup.name_there(&line.shown)) {
                 look.refused.push((n, line.shown.clone()));
