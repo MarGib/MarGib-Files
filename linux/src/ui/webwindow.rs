@@ -26,10 +26,9 @@ use margib_core::www::watch::Why;
 use margib_core::www::work::Task;
 use margib_core::{Cancel, trash};
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -447,10 +446,7 @@ impl SiteWindow {
         let survey = self.web.survey.borrow();
         let same = tf("The same files: {0}", &[&grouped(survey.same as i64)]);
         let server = match survey.at {
-            _ if self.web.is_looking() => match self.web.found.load(Relaxed) {
-                0 => t("Checking the server…").into(),
-                found => tf("Checking the server… files: {0}", &[&grouped(found as i64)]),
-            },
+            _ if self.web.is_looking() => self.web.look().unwrap_or_default(),
             0 => t("The server was not checked").into(),
             at => tf("Server checked: {0}", &[&how_long_ago(at)]),
         };
@@ -546,7 +542,7 @@ impl SiteWindow {
     fn nothing(&self, page: Page) -> String {
         let problem = self.web.problem.borrow().clone();
         t(match page {
-            _ if self.web.is_looking() => "Checking the server…",
+            _ if self.web.is_looking() => return self.web.look().unwrap_or_default(),
             Page::History => "Nothing was sent yet.",
             Page::LeftOut => "No file is left out.",
             _ if problem.is_some() => return problem.unwrap_or_default(),
@@ -802,7 +798,7 @@ impl SiteWindow {
             (Page::Both, 0) => self.send_chosen(self.meant()),
             (Page::Both, 1) => self.fetch_these(self.meant()),
             (Page::Both, _) => {
-                let paths = self.meant().into_iter().filter(|r| r.state == State::Unchecked).map(|r| r.path).collect::<Vec<_>>();
+                let paths = self.meant().into_iter().filter(|r| r.state == State::Unchecked).map(|r| r.path).collect::<HashSet<_>>();
                 let all = self.rows.borrow().iter().filter(|r| r.state == State::Unchecked).map(|r| r.path.clone()).collect();
                 let paths = if paths.is_empty() { all } else { paths };
                 spawn(async move { app.check_web_contents(&web, paths).await });

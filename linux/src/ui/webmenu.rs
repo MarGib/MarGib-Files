@@ -92,7 +92,7 @@ impl App {
         head.append(&title);
         let (last, at) = (web.status.borrow().last.clone(), web.survey.borrow().at);
         let last = last.map(|l| l.1).or_else(|| web.books.record().sent.values().map(|s| s.at).max());
-        let checked = if web.is_looking() { t("Checking the server…").into() } else { tf("Server checked: {0}", &[&how_long_ago(at)]) };
+        let checked = web.look().unwrap_or_else(|| tf("Server checked: {0}", &[&how_long_ago(at)]));
         let lines = [last.map(|at| tf("Last sent: {0}", &[&clock(at)])), (at > 0 || web.is_looking()).then_some(checked)];
         lines.iter().flatten().for_each(|line| head.append(&label(line, "small")));
         if let Some((title, text)) = web.notice() {

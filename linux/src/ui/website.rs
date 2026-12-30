@@ -9,7 +9,7 @@ use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::folder::{Item, Way};
-use margib_core::names::{date_text, now};
+use margib_core::names::{date_text, grouped, now};
 use margib_core::sites::{self, Site};
 use margib_core::text::{t, tf};
 use margib_core::www::ask::{Ask, Question};
@@ -21,7 +21,7 @@ use margib_core::www::watch::{Phase, Reason, Status, Watcher, can_watch};
 use margib_core::www::work::{Job, Line, Open, Problems, Task};
 use margib_core::{Cancel, disks, files};
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -48,6 +48,8 @@ pub struct Web {
     pub status: RefCell<Status>,
     watcher: RefCell<Option<Watcher>>,
     looks: RefCell<Option<Cancel>>,
+    /// The look is one into the files
+    compares: Cell<bool>,
     /// Files found on the server so far, while it is being looked at
     pub found: Arc<AtomicUsize>,
     waits: Cell<bool>,
@@ -162,6 +164,23 @@ impl Web {
 
     pub fn is_looking(&self) -> bool {
         self.looks.borrow().is_some()
+    }
+
+    /// What is being looked at now, and how far it is.
+    pub fn look(&self) -> Option<String> {
+        let looks = self.looks.borrow();
+        let cancel = looks.as_ref()?;
+        Some(match (self.compares.get(), self.found.load(Relaxed)) {
+            (true, _) => cancel.percent().map_or(t("Comparing contents…").into(), |p| format!("{} {p} %", t("Comparing contents…"))),
+            (_, 0) => t("Checking the server…").into(),
+            (_, found) => tf("Checking the server… files: {0}", &[&grouped(found as i64)]),
+        })
+    }
+
+    async fn wait(&self) {
+        while self.is_looking() {
+            glib::timeout_future(Duration::from_millis(100)).await;
+        }
     }
 
     pub fn stop_looking(&self) {
@@ -307,6 +326,7 @@ impl App {
             status: Default::default(),
             watcher: Default::default(),
             looks: Default::default(),
+            compares: Default::default(),
             found: Default::default(),
             waits: Default::default(),
             runs: Default::default(),
@@ -485,9 +505,7 @@ impl App {
     /// Whether the server was looked at.
     pub async fn look_at_web(self: &Rc<Self>, web: &Rc<Web>, asks: bool) -> bool {
         if web.is_looking() {
-            while web.is_looking() {
-                glib::timeout_future(Duration::from_millis(100)).await;
-            }
+            web.wait().await;
             return web.problem.borrow().is_none();
         }
         let cancel = Cancel::default();
@@ -523,22 +541,29 @@ impl App {
     }
 
     /// Compares contents that only a download can tell about.
-    pub async fn check_web_contents(self: &Rc<Self>, web: &Rc<Web>, paths: Vec<PathBuf>) {
+    pub async fn check_web_contents(self: &Rc<Self>, web: &Rc<Web>, paths: HashSet<PathBuf>) {
+        web.wait().await;
+        let cancel = Cancel::default();
+        web.looks.replace(Some(cancel.clone()));
+        web.compares.set(true);
+        self.show_web_everywhere(web);
         let (site, books, line) = (web.site.borrow().clone(), web.books.clone(), web.line.clone());
         let mut survey = Survey::clone(&web.survey.borrow());
-        let work = move |cancel: &Cancel| {
+        let work = move || {
             let done = line
-                .to_look(true, cancel)
-                .and_then(|server| check_contents(&site.here, &site.there, &mut survey, &books.record, &*server, &|row| paths.contains(&row.path), cancel));
+                .to_look(true, &cancel)
+                .and_then(|server| check_contents(&site.here, &site.there, &mut survey, &books.record, &*server, &|row| paths.contains(&row.path), &cancel));
             books.record().keep();
-            match done {
-                Err(Problem::Cancelled) => Err(margib_core::Error::Cancelled),
-                Err(e) => Err(margib_core::Error::Text(e.to_string())),
-                Ok(()) => Ok(survey),
-            }
+            (survey, done)
         };
-        if let Some(survey) = self.work(t("Check Contents"), t("Comparing contents…"), work).await {
+        let result = blocking(work).await;
+        web.compares.set(false);
+        web.looks.take();
+        if let Ok((survey, done)) = result {
             self.set_survey(web, survey);
+            if let Err(e) = done.or_else(|e| if matches!(e, Problem::Cancelled) { Ok(()) } else { Err(e) }) {
+                dialogs::info(&self.window_of_server(&web.site.borrow().server), t("Check Contents"), &e.to_string());
+            }
         }
         self.show_web_everywhere(web);
     }
@@ -612,7 +637,7 @@ impl App {
         let status = web.status.borrow();
         if is_there {
             return Some(match (&status.phase, &status.last) {
-                _ if web.is_looking() => t("Checking the server…").into(),
+                _ if web.is_looking() => web.look().unwrap_or_default(),
                 (Phase::Sending(path), _) => tf("Sending {0}…", &[path]),
                 (Phase::Stopped(_), _) => t("Paused: it waits for your decision").into(),
                 (Phase::NoConnection, _) => t("No connection").into(),

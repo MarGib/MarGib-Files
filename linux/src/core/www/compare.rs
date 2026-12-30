@@ -316,7 +316,8 @@ impl Write for Count {
     }
 }
 
-/// Compares the contents of files that have the same size but no record. Those that are the same come into the record.
+/// Compares the contents of files that have the same size but no record, several at a time. Those that are the same come
+/// into the record. What was found out stays in the survey also when it was stopped.
 pub fn check_contents(
     top: &Path,
     there: &Path,
@@ -326,33 +327,42 @@ pub fn check_contents(
     only: &dyn Fn(&Row) -> bool,
     cancel: &Cancel,
 ) -> server::Result<()> {
-    let mut rows = std::mem::take(&mut survey.rows);
-    let mut result = Ok(());
-    rows.retain_mut(|row| {
-        let (State::Unchecked, Some(here), Some(on_server)) = (row.state, row.here, row.there) else { return true };
-        if result.is_err() || !only(row) {
-            return true;
-        }
-        let sum = checksums::sha256(&top.join(&row.here_path), cancel);
-        let mut count = Count(Sha256::new());
-        match server.fetch(&there.join(&row.there_path), &mut count, cancel) {
-            Ok(()) => {}
-            Err(e @ (Problem::Lost(_) | Problem::Cancelled)) => {
-                result = Err(e);
-                return true;
+    let rows: Vec<(&mut Row, Here, There)> =
+        survey.rows.iter_mut().filter(|r| r.state == State::Unchecked && only(r)).filter_map(|r| r.here.zip(r.there).map(|(here, there)| (r, here, there))).collect();
+    if rows.is_empty() {
+        return Ok(());
+    }
+    cancel.expect(rows.iter().map(|r| r.1.size + r.2.size + 1000).sum());
+    let lanes = server.lanes().min(rows.len());
+    let rows = Mutex::new(rows.into_iter());
+    let next = || rows.lock().unwrap_or_else(|e| e.into_inner()).next();
+    let lane = || -> server::Result<()> {
+        while let Some((row, here, on_server)) = next() {
+            cancel.check()?;
+            let sum = checksums::sha256(&top.join(&row.here_path), cancel);
+            let mut count = Count(Sha256::new());
+            match server.fetch(&there.join(&row.there_path), &mut count, cancel) {
+                Err(e @ (Problem::Lost(_) | Problem::Cancelled)) => return Err(e),
+                Ok(()) if sum.as_ref().is_ok_and(|s| *s == super::kept::hex(&count.0.finish())) => {
+                    row.state = State::Same;
+                    let sent = Sent { here, sum: sum.unwrap_or_default(), there: on_server, at: now() };
+                    record.lock().unwrap_or_else(|e| e.into_inner()).set(&row.path, sent);
+                }
+                Ok(()) if sum.is_ok() => row.state = State::Differs,
+                _ => {}
             }
-            Err(_) => return true,
+            cancel.advance(1000);
         }
-        let Ok(sum) = sum else { return true };
-        if super::kept::hex(&count.0.finish()) == sum {
-            record.lock().unwrap_or_else(|e| e.into_inner()).set(&row.path, Sent { here, sum, there: on_server, at: now() });
-            survey.same += 1;
-            return false;
-        }
-        row.state = State::Differs;
-        true
+        Ok(())
+    };
+    let result = std::thread::scope(|scope| {
+        let others: Vec<_> = (1..lanes).map(|_| scope.spawn(lane)).collect();
+        let own = lane();
+        others.into_iter().map(|o| o.join().unwrap_or(Err(Problem::Cancelled))).fold(own, |all, one| all.and(one))
     });
-    survey.rows = rows;
+    let before = survey.rows.len();
+    survey.rows.retain(|r| r.state != State::Same);
+    survey.same += before - survey.rows.len();
     result
 }
 
