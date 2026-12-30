@@ -7,6 +7,7 @@
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
 #import "MGGitProjects.h"
+#import "MGGoToWork.h"
 #import "MGGitSpace.h"
 #import "MGGitWindow.h"
 #import "MGFetched.h"
@@ -286,7 +287,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
@@ -542,6 +543,7 @@ static void Fill(NSView *box, NSView *view) {
         [panel go:path];
         if (!panel.folded) [panel focusList];   // its strip shows where it went
     };
+    _sidebar.renamed = ^(NSString *path) { [me renameBookmark:path]; };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
     _sidebar.servers = MGServer.connected;
     _sidebar.disconnected = ^(NSString *key) { [me leaveServer:key]; };
@@ -631,6 +633,7 @@ static void Fill(NSView *box, NSView *view) {
     [self serversChanged];
     if (panel == _active) [self showFolder]; else if (panel.folded) [self nameFoldedTarget];
     if (panel != _left && panel != _right) return;
+    [self arrived:panel];
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
     [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];

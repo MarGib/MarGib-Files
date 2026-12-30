@@ -2,7 +2,9 @@
 #import "MGPattern.h"
 #import "MGCloud.h"
 #import "MGArchiveSpace.h"
+#import "MGCompleter.h"
 #import "MGFold.h"
+#import "MGGoTo.h"
 #import "MGGitPill.h"
 #import "MGFetched.h"
 #import "MGIcons.h"
@@ -93,6 +95,15 @@ NSString *MGDisplayName(NSString *path) {
     id<MGSpace> space = [MGSpaces of:path];
     if (space) return [space titleOf:path];
     return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : HomeName(path) ?: [NSFileManager.defaultManager displayNameAtPath:path];
+}
+
+NSString *MGFolderName(NSString *path) {
+    id<MGSpace> space = [MGSpaces of:path];
+    return space ? [space titleOf:path] : HomeName(path) ?: path.lastPathComponent;
+}
+NSString *MGWritten(NSString *path) {
+    MGServerSpace *server = [MGServerSpace at:path];
+    return server ? [server addressOf:path] : [MGArchiveSpace at:path] ? [MGArchiveSpace plain:path].stringByAbbreviatingWithTildeInPath : path.stringByAbbreviatingWithTildeInPath;
 }
 
 NSPasteboardType const MGServerPaths = @"com.margib.server-path";
@@ -475,7 +486,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     static const struct { unichar key; BOOL shift; const char *action; } control[] = {
         { 'h', NO, "toggleHidden:" }, { 'q', NO, "togglePreview:" }, { 'f', NO, "focusFilter:" }, { 'r', NO, "refresh:" }, { 'd', NO, "duplicate:" },
         { 't', NO, "newTab:" }, { 'w', NO, "closeTab:" }, { 'a', NO, "selectAll:" }, { 'c', NO, "copy:" }, { 'x', NO, "cut:" }, { 'v', NO, "paste:" },
-        { 'l', NO, "editPath:" }, { 'b', NO, "toggleFlat:" }, { 'i', NO, "metadata:" }, { 'k', NO, "comparePanels:" }, { 'o', NO, "openSelected:" }, { 'u', NO, "swapPanels:" },
+        { 'l', NO, "editPath:" }, { 'p', NO, "goTo:" }, { 'b', NO, "toggleFlat:" }, { 'i', NO, "metadata:" }, { 'k', NO, "comparePanels:" }, { 'o', NO, "openSelected:" }, { 'u', NO, "swapPanels:" },
         { 'z', NO, "undo:" }, { 'y', NO, "redo:" }, { ',', NO, "settings:" }, { '=', NO, "sameFolder:" }, { NSF5FunctionKey, NO, "refresh:" }, { NSF9FunctionKey, NO, "toggleCommandLine:" },
         { 'n', YES, "newFolder:" }, { 't', YES, "reopenTab:" }, { 'z', YES, "redo:" }, { 'v', YES, "pasteMove:" }, { 'c', YES, "copyPath:" }, { 'f', YES, "search:" },
         { 'm', YES, "multiRename:" }, { 'k', YES, "syncFolders:" }, { 'i', YES, "photosFromPhone:" }, { 'l', YES, "toggleSidebar:" }, { NSF9FunctionKey, YES, "switchToolbar:" },
@@ -497,6 +508,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (!shift && self.selectedRowIndexes.count > 1 && (key == NSUpArrowFunctionKey || key == NSDownArrowFunctionKey)) [self.panel noteSelection];
     if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
     if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
+    if (flags == NSEventModifierFlagOption && key == NSDownArrowFunctionKey) { [NSApp sendAction:@selector(recentFolders:) to:nil from:self]; return; }
     if ([self typeIntoFilter:event]) return;
     if (!(flags & ~NSEventModifierFlagShift)) {
         NSInteger page = MAX(1, (NSInteger)(self.enclosingScrollView.contentView.bounds.size.height / (self.rowHeight + self.intercellSpacing.height)) - 1);
@@ -543,6 +555,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     MGGitLook *_listedLook;           // the same, of the list that is being replaced
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
+    MGCompleter *_completer;          // of the path field
     MGHint *_hint;
     MGButton *_again;                 // connects again
     NSError *_lost;                   // why the server that is shown does not answer any more
@@ -828,7 +841,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 /// The bookmark of this folder came or went.
 - (void)showBookmark {
-    BOOL on = (self.place.isLocalFolder || self.place.space) && [[NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"] containsObject:self.path];
+    BOOL on = (self.place.isLocalFolder || self.place.space) && [MGBookmarks.paths containsObject:self.path];
     _star.image = MGSymbol(on ? @"star.fill" : @"star", _star.toolTip);
 }
 
@@ -1230,10 +1243,17 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     _pathField.stringValue = AddressOf(self.place) ?: self.path;
     _crumbs.hidden = YES;
     _pathField.hidden = NO;
+    if (!_completer) {
+        __weak MGPanel *me = self;
+        _completer = [[MGCompleter alloc] initWithField:_pathField];
+        _completer.base = ^{ return me.path; };
+    }
+    _completer.waits = YES;
     [self.window makeFirstResponder:_pathField];
 }
 
 - (void)endPathEditing {
+    [_completer close];
     _pathField.hidden = YES;
     _crumbs.hidden = NO;
 }
@@ -1244,10 +1264,9 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     [self endPathEditing];
     [self focusList];
     if (!text.length) return;
-    MGServerSpace *server = self.place.server;
     // An address of a server works in every panel. On a server a path is one of the server.
-    NSString *path = [MGServerSpace pathOfAddress:text] ?: server && [text hasPrefix:@"/"] ? [MGServerSpace pathOfAddress:text] ?: [server outside:text.stringByStandardizingPath] : text.stringByExpandingTildeInPath.stringByStandardizingPath;
-    [self find:path];
+    NSString *path = [MGCompleter pathOf:text from:self.path];
+    if (path) [self find:path];
 }
 
 - (void)find:(NSString *)path {
@@ -1289,6 +1308,7 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     return nil;
 }
 
+- (NSArray<MGPlace *> *)tabPlaces { return [_tabs valueForKey:@"place"]; }
 - (NSArray<NSString *> *)tabPaths {
     NSMutableArray *paths = [NSMutableArray array];
     for (MGTab *t in _tabs) [paths addObject:[MGServerSpace at:[MGArchiveSpace onDisk:t.place.path]] ? NSHomeDirectory() : t.place.path];
@@ -1962,12 +1982,14 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 - (void)tableViewColumnDidMove:(NSNotification *)n { [self redraw]; }
 
 - (void)controlTextDidChange:(NSNotification *)n {
+    if (n.object == _pathField) [_completer typed];
     if (n.object != _filter) return;
     [self filterChanged];
 }
 
 - (BOOL)control:(NSControl *)control textView:(NSTextView *)view doCommandBySelector:(SEL)command {
     if (control == _pathField) {
+        if ([_completer command:command]) return YES;
         if (command != @selector(cancelOperation:)) return NO;
         [self endPathEditing];
     } else if (command == @selector(cancelOperation:)) {

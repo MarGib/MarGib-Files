@@ -1,6 +1,7 @@
 #import <sys/stat.h>
 #import "MGGitFind.h"
 #import "MGGitSpace.h"
+#import "MGGoToWork.h"
 #import "MGCarry.h"
 #import "MGServerWork.h"
 #import "MGEditor.h"
@@ -33,7 +34,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
     NSEventModifierFlags f = item.keyEquivalentModifierMask;
     unichar c = [item.keyEquivalent characterAtIndex:0];
     NSString *key = c >= NSF1FunctionKey && c <= NSF12FunctionKey ? [NSString stringWithFormat:@"F%d", c - NSF1FunctionKey + 1]
-        : c == NSUpArrowFunctionKey ? @"↑" : c == NSLeftArrowFunctionKey ? @"←" : c == NSRightArrowFunctionKey ? @"→" : c == '\b' ? @"⌫" : item.keyEquivalent.uppercaseString;
+        : c == NSUpArrowFunctionKey ? @"↑" : c == NSDownArrowFunctionKey ? @"↓" : c == '\r' ? @"↩" : c == NSLeftArrowFunctionKey ? @"←" : c == NSRightArrowFunctionKey ? @"→" : c == '\b' ? @"⌫" : item.keyEquivalent.uppercaseString;
     return [NSString stringWithFormat:@"%@%@%@%@%@", f & NSEventModifierFlagControl ? @"⌃" : @"", f & NSEventModifierFlagOption ? @"⌥" : @"",
             f & NSEventModifierFlagShift ? @"⇧" : @"", f & NSEventModifierFlagCommand ? @"⌘" : @"", key];
 }
@@ -44,7 +45,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (BOOL)allows:(MGNeed)need { return [self allows:need in:self.active]; }
 - (BOOL)allows:(MGNeed)need in:(MGPanel *)panel {
     NSString *why = [panel.place.space refuses:need];
-    if (why) [self toast:why];
+    if (why) [self toast:why]; else [self stayed:panel];
     return !why;
 }
 
@@ -1133,7 +1134,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 - (void)goForward:(id)sender { [self.active forward]; }
 - (void)goUp:(id)sender { [self.active up]; }
 - (void)goHome:(id)sender { [self.active go:NSHomeDirectory()]; }
-- (void)goBookmark:(NSMenuItem *)sender { [self.active go:sender.representedObject]; [self.active focusList]; }
+- (void)goBookmark:(NSMenuItem *)sender { [self visit:sender.representedObject in:self.active]; [self.active focusList]; }
 - (void)editPath:(id)sender { [self.active editPath]; }
 - (void)focusFilter:(id)sender { [self.active focusFilter]; }
 - (void)switchPanel:(id)sender { [self focusOther]; }
@@ -1148,11 +1149,10 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 
 - (void)toggleBookmark:(id)sender {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSMutableArray *saved = [[d stringArrayForKey:@"bookmarks"] mutableCopy] ?: [NSMutableArray array];
+    NSMutableArray *saved = [MGBookmarks.paths mutableCopy];
     NSString *path = self.active.path;
     if ([saved containsObject:path]) [saved removeObject:path]; else [saved addObject:path];
-    [d setObject:saved forKey:@"bookmarks"];
+    MGBookmarks.paths = saved;
     [self placesChanged];
 }
 

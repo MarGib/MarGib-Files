@@ -20,7 +20,9 @@
 
 @implementation MGMain (Servers)
 
-- (void)siteManager:(id)sender {
+- (void)siteManager:(id)sender { [self sites:nil goal:nil in:self.active]; }
+
+- (void)sites:(MGSite *)chosen goal:(NSString *)goal in:(MGPanel *)panel {
     NSMutableArray<MGSite *> *sites = [MGSite.saved mutableCopy];
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name")] widths:@[@190] checkable:NO];
     grid.twoLines = YES;
@@ -83,9 +85,7 @@
         show();
     };
     __block NSUInteger asked = 0;
-    grid.selected = ^(NSInteger row) {
-        if (row < 0 || row >= (NSInteger)sites.count) return;
-        MGSite *s = sites[row];
+    void (^fill)(MGSite *) = ^(MGSite *s) {
         NSUInteger mine = ++asked;
         password.stringValue = @"";
         remember.state = s.remembers;
@@ -100,6 +100,7 @@
         suit();
         say(nil, NO);
     };
+    grid.selected = ^(NSInteger row) { if (row >= 0 && row < (NSInteger)sites.count) fill(sites[row]); };
     NSStackView *address = MGRow(@[MGNamed(L(@"Protocol:"), protocol), MGNamed(L(@"Server:"), host), MGNamed(L(@"Port:"), port)]);
     [port.widthAnchor constraintEqualToConstant:70].active = YES;
     NSStackView *entry = MGColumn(@[MGNamed(L(@"Name:"), name), address, MGNamed(L(@"User:"), user), MGNamed(L(@"Password:"), password), hint, remember, MGNamed(L(@"Folder:"), path), status, MGSpacer()]), *sides = MGRow(@[grid, entry]);
@@ -112,7 +113,6 @@
     __block __weak NSWindow *sheet;
     __block NSUInteger turn = 0;
     MGButton *go = [MGButton title:L(@"Connect") run:nil];
-    MGPanel *panel = self.active;
     // The window stays with everything that was typed until the server has let the user in.
     void (^connect)(MGSite *) = ^(MGSite *s) {
         NSUInteger mine = ++turn;
@@ -130,18 +130,18 @@
             if (s.remembers) save(s);
             MGEndSheet(sheet);
             [self serversChanged];
-            [panel goTo:[MGPlace path:[[MGServerSpace of:server] outside:start]] select:nil];
-            [panel focusList];
+            [panel goTo:[MGPlace path:chosen && server == [MGServer of:chosen] && goal ? goal : [[MGServerSpace of:server] outside:start]] select:nil];
+            if (!panel.folded) [panel focusList];
         });
     };
-    grid.opened = ^(NSInteger row) {
-        MGSite *s = sites[row];
+    void (^open)(MGSite *) = ^(MGSite *s) {
         // Without its password there is nothing to connect with, unless the user has just typed it. ssh has its keys and asks by itself.
         if (!s.isSFTP && s.user.length && !s.remembers && !password.stringValue.length) { [sheet makeFirstResponder:password]; return; }
         if (!s.remembers) { s.password = password.stringValue; connect(s); return; }
         __block NSString *kept;
         MGBackground(^{ kept = s.keptPassword; }, ^{ s.password = kept ?: @""; if (sheet) connect(s); });
     };
+    grid.opened = ^(NSInteger row) { open(sites[row]); };
     go.block = ^{
         (void)watcher;
         MGSite *s = entered();
@@ -159,6 +159,11 @@
             MGSite.saved = sites;
             show();
         }]]);
+    if (!chosen) return;
+    NSString *key = [MGServer keyOf:chosen];
+    NSUInteger row = [sites indexOfObjectPassingTest:^BOOL(MGSite *s, NSUInteger i, BOOL *stop) { return [[MGServer keyOf:s] isEqualToString:key]; }];
+    if (row == NSNotFound) fill(chosen); else { grid.table.allowsEmptySelection = YES; [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO]; }
+    open(row == NSNotFound ? chosen : sites[row]);
 }
 
 - (void)server:(MGServer *)server asks:(MGQuestion *)q {

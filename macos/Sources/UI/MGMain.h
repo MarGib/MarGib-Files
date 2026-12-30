@@ -17,6 +17,7 @@
 @property (readonly) MGQueue *queue;
 @property (readonly) MGHistory *history;
 @property (readonly) MGPreview *preview;
+@property (readonly) MGSidebar *sidebar;
 @property (readonly) NSSplitView *split;       // the panels and the preview
 @property (readonly) MGButtonBar *keyRow;
 /// Runs while "check for differences every 60 s" is on.

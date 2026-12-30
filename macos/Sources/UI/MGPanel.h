@@ -8,6 +8,10 @@
 
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
+/// The same without asking a disk, for lists of folders that may be gone.
+NSString *MGFolderName(NSString *path);
+/// A path as it is written for people: an address of a server, or "~/Documents".
+NSString *MGWritten(NSString *path);
 
 /// Paths of files on servers, for our own drags and for Paste. Other programs get the files themselves, when they are dropped.
 extern NSPasteboardType const MGServerPaths;
@@ -123,6 +127,10 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 @property (readonly) NSInteger tabCount, selectedTab;
 /// Folders of all tabs, for restoring the session.
 @property (readonly) NSArray<NSString *> *tabPaths;
+@property (readonly) NSArray<MGPlace *> *tabPlaces;
+- (void)selectTab:(NSInteger)index;
+/// The folder that is among the recent ones already since the panel is there.
+@property (copy) NSString *visited;
 /// Writes down the order of every tab and the file under the cursor; a new panel with the same `key` takes them over.
 - (void)saveState;
 /// The file that saveState noted for a folder, nil for none.

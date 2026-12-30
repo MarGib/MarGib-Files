@@ -1,6 +1,7 @@
 #import "MGSidebar.h"
 #import "MGCloud.h"
 #import "MGDirectory.h"
+#import "MGGoTo.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
@@ -184,8 +185,8 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     section(L(@"Places"), spots);
 
     spots = [NSMutableArray array];
-    for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
-        MGSpot *s = Spot([MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"star.fill", path);
+    for (NSString *path in MGBookmarks.paths) {
+        MGSpot *s = Spot([MGBookmarks nameOf:path] ?: MGFolderName(path), @"star.fill", path);
         s->bookmark = YES;
         [spots addObject:s];
     }
@@ -253,6 +254,12 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     [self showPath:_shown];
 
     [self measure];
+}
+
+- (NSArray<NSArray<NSString *> *> *)disks {
+    NSMutableArray *all = [NSMutableArray array];
+    for (MGSpot *s in _spots) if (s->disk) [all addObject:@[s->title, s->path]];
+    return all;
 }
 
 - (void)measure {
@@ -533,7 +540,10 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
     if (_spots[row]->project.commands) _spots[row]->project.commands(menu);
-    if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    if (_spots[row]->bookmark) {
+        add(L(@"Rename Bookmark…"), @"pencil", @selector(renameBookmark:));
+        add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    }
     if (_spots[row]->cloud) add(_spots[row]->cloud.isAdded ? L(@"Remove from the Sidebar") : L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveCloud:));
     if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
@@ -550,11 +560,11 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
 - (void)openThere:(NSMenuItem *)item { self.opened(((MGSpot *)item.representedObject)->path, YES); }
 - (void)disconnectItem:(NSMenuItem *)item { self.disconnected(((MGSpot *)item.representedObject)->path); }
 - (void)ejectItem:(NSMenuItem *)item { [self eject:item.representedObject]; }
+- (void)renameBookmark:(NSMenuItem *)item { self.renamed(((MGSpot *)item.representedObject)->path); }
 - (void)removeBookmark:(NSMenuItem *)item {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSMutableArray *saved = [[d stringArrayForKey:@"bookmarks"] mutableCopy];
+    NSMutableArray *saved = [MGBookmarks.paths mutableCopy];
     [saved removeObject:((MGSpot *)item.representedObject)->path];
-    [d setObject:saved forKey:@"bookmarks"];
+    MGBookmarks.paths = saved;
     [self reload];
 }
 @end

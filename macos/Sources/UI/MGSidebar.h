@@ -47,6 +47,10 @@
 - (void)measure;
 /// All disks for a menu: name, free space, and a mark at the one that holds `path`. The numbers are asked for again while it is open.
 - (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *disk))chosen;
+/// Name and path of every disk.
+@property (readonly) NSArray<NSArray<NSString *> *> *disks;
+/// Asks for the name and the letter of a bookmark.
+@property (copy) void (^renamed)(NSString *path);
 /// Highlights the place that contains `path`, or none for nil.
 - (void)showPath:(NSString *)path;
 @end

@@ -2,7 +2,10 @@
 #import "MGCloud.h"
 #import "MGCommander.h"
 #import "MGGoTo.h"
+#import "MGGoToWork.h"
 #import "MGPick.h"
+
+static BOOL Holds(NSView *view, NSString *words);
 
 @interface MGMain (HandyTests)
 - (void)addCloud:(NSString *)path service:(NSString *)service;
@@ -263,7 +266,206 @@ static void TestPicking(void) {
     [fm removeItemAtPath:work error:nil];
 }
 
+/// A key for the window "Go To…", as macOS gives it to the field or to the list.
+static void GoKey(unichar key, NSEventModifierFlags flags) {
+    MGGoToWindow *w = MGGoToWindow.current;
+    NSString *s = [NSString stringWithCharacters:&key length:1];
+    NSEvent *e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:w.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0];
+    if (!(flags & NSEventModifierFlagCommand) || ![w performKeyEquivalent:e]) [w.firstResponder keyDown:e];
+    Wait(0.02);
+}
+static void GoType(NSString *text) {
+    NSTextView *v = (NSTextView *)MGGoToWindow.current.field.currentEditor;
+    CHECK(v != nil);
+    [v insertText:text replacementRange:NSMakeRange(0, v.string.length)];
+}
+
+static void TestGoTo(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *work = P(home, @"GoTo"), *before = app.left.path;
+    for (NSString *f in @[@"Projekty/Kredyt łatwy", @"Projekty/Kredki", @"Projekty/.hidden", @"Klienci", @"Umowy 2026"]) [fm createDirectoryAtPath:P(work, f) withIntermediateDirectories:YES attributes:nil error:nil];
+    [@"x" writeToFile:P(work, @"Projekty/list.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    NSArray *savedBookmarks = MGBookmarks.paths;
+    MGBookmarks.paths = @[P(work, @"Klienci"), P(work, @"Projekty")];
+    [MGBookmarks set:P(work, @"Klienci") name:@"Moi klienci" letter:@"k"];
+    [MGRecent.shared clear];
+    NSTimeInterval now = time(NULL);
+    [MGRecent.shared visit:P(work, @"Projekty") at:now - 86400 * 40];
+    for (int i = 0; i < 14; i++) [MGRecent.shared visit:P(work, @"Umowy 2026") at:now - 86400 * 9];
+    [MGRecent.shared visit:P(work, @"Gone") at:now - 60];
+    [MGRecent.shared visit:@"/Volumes/No such disk/Folder" at:now - 120];
+    for (int i = 0; i < 190; i++) [MGRecent.shared visit:[NSString stringWithFormat:@"/tmp/old %d/folder", i] at:now - 86400 * 100 - i];
+    [app placesChanged];
+    CHECK([Spots(@"title") containsObject:@"Moi klienci"]);
+    [app.left go:work];
+    UNTIL([app.left.path isEqualToString:work] && Shows(app.left, @"Klienci"));
+    [app.left focusList];
+
+    CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+    Send(@"goTo:");
+    MGGoToWindow *w = MGGoToWindow.current;
+    [w display];
+    double opened = (CFAbsoluteTimeGetCurrent() - start) * 1000;
+    CHECK(w.visible && w.parentWindow == app.window);
+    CHECK([w.shown[0].name isEqualToString:@"Moi klienci"] && w.shown[1].way == MGWayBookmark);
+    CHECK(![[w.shown valueForKey:@"path"] containsObject:work]);
+    EQUALS([MGGoToWindow kindOf:w.shown[0]], @"bookmark · K");
+    for (MGWayTo *t in w.shown) CHECK(t.way != MGWayCommand);
+    ShotOf(w, @"go-to");
+    CheckFits(w.contentView, @"Go To");
+    double slowest = 0;
+    for (NSString *text in @[@"k", @"kr", @"kre", @"u", @"um", @"umo", @"umow", @"o", @"ol"]) {
+        start = CFAbsoluteTimeGetCurrent();
+        GoType(text);
+        [w display];
+        slowest = MAX(slowest, (CFAbsoluteTimeGetCurrent() - start) * 1000);
+        if ([text isEqualToString:@"k"]) CHECK([w.shown[0].name isEqualToString:@"Moi klienci"]);
+    }
+    printf("Go To: opened in %.0f ms, slowest letter %.1f ms, %lu ways\n", opened, slowest, app.waysToGo.count);
+    CHECK(opened < 200 && slowest < 60);
+    GoType(@"umowy");
+    EQUALS([MGGoToWindow kindOf:w.shown[0]], @"often, 14 times");
+    GoType(@"compare");
+    CHECK([[w.shown valueForKey:@"name"] containsObject:@"Compare Panels"]);
+    MGWayTo *command = w.shown[[[w.shown valueForKey:@"name"] indexOfObject:@"Compare Panels"]];
+    EQUALS([MGGoToWindow kindOf:command], @"⌘K");
+    ShotOf(w, @"go-to-command");
+    GoType(@"no such thing at all");
+    CHECK(!w.shown.count && [AllTextsIn(w.contentView) containsObject:@"Nothing found"]);
+    ShotOf(w, @"go-to-nothing");
+    // Enter goes there, and the window is gone.
+    GoType(@"umowy");
+    GoKey('\r', 0);
+    CHECK(!MGGoToWindow.current);
+    UNTIL([app.left.path isEqualToString:P(work, @"Umowy 2026")]);
+    // In the other panel; the bookmarks open with one letter.
+    Send(@"goTo:");
+    w = MGGoToWindow.current;
+    GoKey('p', NSEventModifierFlagCommand);
+    CHECK(w.mode == MGGoingBookmarks && w.shown.count == 2);
+    ShotOf(w, @"go-to-bookmarks");
+    GoKey('z', 0);
+    CHECK(MGGoToWindow.current == w);
+    GoKey('k', 0);
+    CHECK(!MGGoToWindow.current);
+    UNTIL([app.left.path isEqualToString:P(work, @"Klienci")]);
+    Send(@"goTo:");
+    GoType(@"umowy");
+    NSString *other = app.right.path;
+    GoKey('\r', NSEventModifierFlagCommand);
+    UNTIL([app.right.path isEqualToString:P(work, @"Umowy 2026")]);
+    CHECK([app.left.path isEqualToString:P(work, @"Klienci")] && app.active == app.right);   // like Option with a place of the sidebar
+    [app.right go:other];
+
+    // The recent ones: the latest first, and what is gone can leave the list.
+    [app.left focusList];
+    Key(NSDownArrowFunctionKey, NSEventModifierFlagOption);
+    w = MGGoToWindow.current;
+    CHECK(w.mode == MGGoingRecent && w.shown[0].last >= w.shown[1].last);
+    ShotOf(w, @"go-to-recent");
+    GoType(@"gone");
+    CHECK(w.shown.count == 1);
+    GoKey('\r', 0);
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"no longer there"));
+    Press(@"Remove from the list");
+    UNTIL(!Sheet());
+    CHECK(![[MGRecent.shared.all valueForKey:@"path"] containsObject:P(work, @"Gone")]);
+    Send(@"recentFolders:");
+    GoType(@"such disk");
+    GoKey('\r', 0);
+    UNTIL(Sheet() && Holds(Sheet().contentView, @"not connected"));
+    Press(@"OK");
+    UNTIL(!Sheet());
+    Send(@"recentFolders:");
+    w = MGGoToWindow.current;
+    NSUInteger count = w.shown.count, all = MGRecent.shared.all.count;
+    while (w.shown[w.table.selectedRow].way != MGWayRecent) GoKey(NSDownArrowFunctionKey, 0);
+    GoKey(NSDeleteFunctionKey, 0);
+    CHECK(w.shown.count == count - 1 && MGRecent.shared.all.count == all - 1);
+    GoKey(0x1b, 0);
+    CHECK(!MGGoToWindow.current);
+
+    // A path with Tab.
+    Send(@"goTo:");
+    w = MGGoToWindow.current;
+    GoType([work stringByAppendingString:@"/proj"]);
+    GoKey('\t', 0);
+    EQUALS(w.field.stringValue, [work stringByAppendingString:@"/Projekty/"]);
+    UNTIL(w.shown.count == 2);
+    GoKey('k', 0);
+    GoKey('\t', 0);
+    EQUALS(w.field.stringValue, [work stringByAppendingString:@"/Projekty/Kred"]);
+    ShotOf(w, @"go-to-path");
+    GoKey('\t', 0);
+    EQUALS(w.field.stringValue, [work stringByAppendingString:@"/Projekty/Kredki"]);
+    GoKey(NSDownArrowFunctionKey, 0);
+    EQUALS(w.field.stringValue, [work stringByAppendingString:@"/Projekty/Kredyt łatwy"]);
+    GoKey(NSBackTabCharacter, NSEventModifierFlagShift);
+    EQUALS(w.field.stringValue, [work stringByAppendingString:@"/Projekty/Kredki"]);
+    GoType([work stringByAppendingString:@"/Projekty/list.txt"]);
+    GoKey('\r', 0);
+    UNTIL([app.left.path isEqualToString:P(work, @"Projekty")] && [app.left.cursor->name isEqualToString:@"list.txt"]);
+
+    // The same in the path of a panel, with a list of its own.
+    [app.left editPath];
+    NSTextField *field = [app.left valueForKey:@"pathField"];
+    MGCompleter *completer = [app.left valueForKey:@"completer"];
+    void (^path)(NSString *) = ^(NSString *text) { [(NSTextView *)field.currentEditor insertText:text replacementRange:NSMakeRange(0, field.stringValue.length)]; };
+    CHECK(![completer command:@selector(insertTab:)]);   // nothing was typed yet
+    path([work stringByAppendingString:@"/Projekty/kr"]);
+    CHECK([completer command:@selector(insertTab:)]);
+    UNTIL(completer.list && completer.names.count == 2);
+    EQUALS(field.stringValue, [work stringByAppendingString:@"/Projekty/Kred"]);
+    ShotOf(completer.list, @"path-list");
+    CHECK([completer command:@selector(insertTab:)]);
+    EQUALS(field.stringValue, [work stringByAppendingString:@"/Projekty/Kredki"]);
+    CHECK([completer command:@selector(cancelOperation:)] && !completer.list);
+    CHECK(![completer command:@selector(insertTab:)]);
+    path(@"../umo");
+    [completer command:@selector(insertTab:)];
+    UNTIL([field.stringValue isEqualToString:@"../Umowy 2026/"]);
+    [app.left performSelector:@selector(pathEntered:) withObject:nil];
+    UNTIL([app.left.path isEqualToString:P(work, @"Umowy 2026")]);
+    CHECK(field.hidden);
+
+    // A folder counts after two seconds, and once.
+    [MGRecent.shared clear];
+    [app.left go:P(work, @"Klienci")];
+    UNTIL([app.left.path isEqualToString:P(work, @"Klienci")]);
+    CHECK(!MGRecent.shared.all.count);
+    UNTIL(MGRecent.shared.all.count == 1);
+    [app.left reload];
+    Wait(0.2);
+    CHECK(MGRecent.shared.all[0].visits == 1);
+    [MGRecent.shared save];
+    NSString *file = [MGRecent.shared valueForKey:@"file"];
+    CHECK([file hasPrefix:NSHomeDirectory()] && [[fm attributesOfItemAtPath:file error:nil][NSFilePosixPermissions] intValue] == 0600);
+    MGRecent.shared.isOn = NO;
+    [MGRecent.shared save];
+    CHECK(![fm fileExistsAtPath:file]);
+    MGRecent.shared.isOn = YES;
+
+    // The name and the letter of a bookmark.
+    NSMenu *menu = SpotMenu(@"Projekty");
+    Choose(menu, @"Rename Bookmark…");
+    UNTIL(Sheet() != nil);
+    Type(0, @"Prace"); Type(1, @"xk");
+    UNTIL(Holds(Sheet().contentView, @"This letter belongs to: Moi klienci"));
+    ShotOf(Sheet(), @"bookmark-name");
+    CheckFits(Sheet().contentView, @"name of a bookmark");
+    Press(@"Move It Here");
+    UNTIL(!Sheet());
+    CHECK([Spots(@"title") containsObject:@"Prace"] && [[MGBookmarks letterOf:P(work, @"Projekty")] isEqualToString:@"K"] && ![MGBookmarks letterOf:P(work, @"Klienci")]);
+
+    MGBookmarks.paths = savedBookmarks;
+    [app placesChanged];
+    [app.left go:before];
+    UNTIL([app.left.path isEqualToString:before]);
+    [fm removeItemAtPath:work error:nil];
+}
+
 static void TestHandy(void) {
+    TestGoTo();
     TestPicking();
     TestCloudPlaces();
 }

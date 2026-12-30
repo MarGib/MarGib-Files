@@ -1,6 +1,7 @@
 #import "MGFold.h"
 #import "MGEditor.h"
 #import "MGGitSpace.h"
+#import "MGGoToWork.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
@@ -51,7 +52,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleFold:": @"arrow.right.to.line", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
-        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
+        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"goTo:": @"magnifyingglass", @"recentFolders:": @"clock", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"cloneRepository:": @"square.and.arrow.down.on.square", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
@@ -121,7 +122,7 @@ void MGAddTags(NSMenu *menu) {
 - (void)buildMenus {
     NSMenu *bar = [NSMenu new];
     NSMenu *(^top)(NSString *) = ^(NSString *title) { return Submenu(bar, title); };
-    NSString *up = @"\uF700", *back = @"\b", *left = @"\uF702", *right = @"\uF703";
+    NSString *up = @"\uF700", *down = @"\uF701", *back = @"\b", *left = @"\uF702", *right = @"\uF703";
 
     NSMenu *m = top(@"MarGib Files");
     Add(m, L(@"About MarGib Files"), @"about:", @"", 0);
@@ -258,6 +259,8 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Forward"), @"goForward:", @"]", Cmd);
     Add(m, L(@"Parent Folder"), @"goUp:", up, Cmd);
     Add(m, L(@"Home"), @"goHome:", @"h", Cmd | Shift);
+    Add(m, L(@"Go To…"), @"goTo:", @"p", Cmd);
+    Add(m, L(@"Recent Folders"), @"recentFolders:", down, Opt);
     Add(m, L(@"Go to Folder…"), @"editPath:", @"l", Cmd);
     Alias(m, @"editPath:", @"g", Cmd | Shift);
     Add(m, L(@"Disk of the Left Panel…"), @"leftDisk:", F(1), Opt);
@@ -411,11 +414,11 @@ void MGAddTags(NSMenu *menu) {
 - (NSMenu *)bookmarksFor:(MGPanel *)panel {
     [self panelBecameActive:panel];
     NSMenu *m = [NSMenu new];
-    NSArray<NSString *> *saved = [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"];
+    NSArray<NSString *> *saved = MGBookmarks.paths;
     for (NSString *path in saved) {
-        NSMenuItem *item = Add(m, [MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"goBookmark:", @"", 0);
+        NSMenuItem *item = Add(m, [MGBookmarks nameOf:path] ?: MGFolderName(path), @"goBookmark:", @"", 0);
         item.representedObject = path;
-        item.toolTip = path;
+        item.toolTip = MGWritten(path);
         MGMenuImage(item, MGFolderIcon(@"star.fill", MGTheme.current.accent, 16));
         item.target = self;
     }
@@ -454,7 +457,7 @@ void MGAddTags(NSMenu *menu) {
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
         always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
-        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo:");
+        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
