@@ -300,6 +300,20 @@ Files encrypted here open in the version for macOS, and the other way round.
 - The editor saves straight to the server. If somebody has changed the file there in the meantime, the app asks what to do. If the changes cannot be sent, they stay on this computer, and the app offers to send them again, also after a restart.
 - A server has no Trash. What you delete or replace there does not come back.
 
+# website Websites
+A website is a folder on this computer joined with its folder on a server. Open one in the left panel and the other in the right, then choose [Save as Website…]. From then on it waits under [My Projects], and a badge above the panel shows how many files wait to be sent.
+| [Compare and Send…] | Shows what is to be sent, what is newer on the server and what was changed in both places, with the differences in each text. You tick the files, and nothing is sent before you press the button.
+^siteAtOnce: | Sends every file as soon as you save it. The app stops and asks when somebody has changed the same file on the server, when more than 20 files change at one time and when something would have to be deleted there.
+^openWebsite: | Opens the website in your browser, at the address that visitors use.
+^rights: | Shows and changes who may read, write and run the files on the server.
+^terminalThere: | Opens a terminal in the same folder on the server. This needs a server with SSH.
+- Nothing on the server is deleted without you. A file that you have deleted here stays unticked in the list, and it disappears from the server only when you tick it.
+- A new file takes the place of the old one only after all of it has arrived, so visitors never get half a page. When a server cannot do that, the app says so and asks first.
+- [History of Sending] lists what was sent and when. The earlier versions from the server stay on this computer for 30 days, up to 500 MB, and [Put Back] returns one to the server.
+- Files that are not for visitors, such as `.git`, `node_modules` and `.env` with passwords, are left out. The list is in [Settings of the Website…].
+- With [Panels Walk Together] a folder opened in one panel opens in the other one too.
+- Some old servers offer only SCP. A panel cannot show them, but a website can be sent to them. The app recognizes such a server by itself, and there is nothing to set.
+
 # git Git
 When the folder belongs to a Git repository, the path shows its branch, for example `main ●5 ↑2`: 5 changed files and 2 commits to send. `↓` stands for commits to pull. Click it to check the server, pull, push or switch the branch.
 | `M` `N` `R` | A changed, new or renamed file. `•` marks a folder with changes inside.

@@ -300,6 +300,20 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 - El editor guarda directamente en el servidor. Si alguien ha cambiado allí el archivo mientras tanto, la app pregunta qué hacer. Si los cambios no se pueden enviar, se quedan en este ordenador y la app ofrece enviarlos de nuevo, también después de reiniciarla.
 - En un servidor no hay papelera. Lo que elimines o reemplaces allí no se recupera.
 
+# website Sitios web
+Un sitio es una carpeta de este ordenador unida a su carpeta en un servidor. Abre una en el panel izquierdo y la otra en el derecho, y elige [Save as Website…]. Desde entonces está en [My Projects], y una etiqueta sobre el panel muestra cuántos archivos esperan el envío.
+| [Compare and Send…] | Muestra lo que hay que enviar, lo que es más nuevo en el servidor y lo que cambió en ambos lados, con las diferencias en los textos. Tú marcas los archivos y no se envía nada hasta que pulsas el botón.
+^siteAtOnce: | Envía cada archivo en cuanto lo guardas. La app se detiene y pregunta si alguien ha cambiado el mismo archivo en el servidor, si cambian más de 20 archivos a la vez o si allí habría que eliminar algo.
+^openWebsite: | Abre el sitio en el navegador, en la dirección para los visitantes.
+^rights: | Muestra y cambia quién puede leer, escribir y ejecutar los archivos en el servidor.
+^terminalThere: | Abre un terminal en la misma carpeta del servidor. El servidor debe tener SSH.
+- Sin ti no se elimina nada del servidor. Un archivo que has eliminado aquí queda sin marcar en la lista y solo desaparece del servidor si lo marcas.
+- Un archivo nuevo ocupa el lugar del anterior solo cuando ha llegado entero, así los visitantes nunca reciben media página. Si un servidor no sabe hacerlo, la app lo dice y pregunta antes.
+- [History of Sending] muestra qué se envió y cuándo. Las versiones anteriores del servidor se quedan 30 días en este ordenador, hasta 500 MB, y [Put Back] devuelve una al servidor.
+- Los archivos que no son para los visitantes, como `.git`, `node_modules` y `.env` con contraseñas, se omiten. La lista está en [Settings of the Website…].
+- Con [Panels Walk Together], una carpeta abierta en un panel se abre también en el otro.
+- Algunos servidores antiguos solo ofrecen SCP. Un panel no puede mostrarlos, pero se les puede enviar un sitio. La app reconoce sola un servidor así y no hay nada que ajustar.
+
 # git Git
 Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por ejemplo `main ●5 ↑2`: 5 archivos cambiados y 2 commits por enviar. `↓` indica commits por descargar. Haz clic para comprobar el servidor, descargar, enviar o cambiar de rama.
 | `M` `N` `R` | Un archivo cambiado, nuevo o renombrado. `•` marca una carpeta con cambios dentro.

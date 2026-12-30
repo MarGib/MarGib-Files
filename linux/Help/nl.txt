@@ -300,6 +300,20 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - De editor bewaart direct op de server. Als iemand het bestand daar intussen heeft gewijzigd, vraagt de app wat er moet gebeuren. Lukt het verzenden van de wijzigingen niet, dan blijven ze op deze computer en biedt de app aan ze opnieuw te verzenden, ook na een herstart.
 - Een server heeft geen Prullenbak. Wat je daar verwijdert of vervangt, komt niet terug.
 
+# website Websites
+Een website is een map op deze computer, gekoppeld aan de map op een server. Open de ene in het linkerpaneel en de andere in het rechter, en kies [Save as Website…]. Daarna staat hij onder [My Projects], en een label boven het paneel toont hoeveel bestanden op verzending wachten.
+| [Compare and Send…] | Toont wat verzonden moet worden, wat nieuwer is op de server en wat aan beide kanten is gewijzigd, met de verschillen in de tekst. Jij vinkt de bestanden aan, en er wordt niets verzonden voordat je op de knop drukt.
+^siteAtOnce: | Verzendt elk bestand zodra je het bewaart. De app stopt en vraagt het als iemand hetzelfde bestand op de server heeft gewijzigd, als er meer dan 20 bestanden tegelijk veranderen en als daar iets verwijderd zou moeten worden.
+^openWebsite: | Opent de website in je browser, op het adres voor bezoekers.
+^rights: | Toont en wijzigt wie de bestanden op de server mag lezen, schrijven en uitvoeren.
+^terminalThere: | Opent een terminal in dezelfde map op de server. Daarvoor heeft de server SSH nodig.
+- Zonder jou wordt er niets van de server verwijderd. Een bestand dat je hier hebt verwijderd, staat niet aangevinkt in de lijst en verdwijnt pas van de server als je het aanvinkt.
+- Een nieuw bestand komt pas op de plaats van het oude als het helemaal is aangekomen, dus bezoekers krijgen nooit een halve pagina. Kan een server dat niet, dan zegt de app dat en vraagt het eerst.
+- [History of Sending] toont wat er wanneer is verzonden. De eerdere versies van de server blijven 30 dagen op deze computer, tot 500 MB, en [Put Back] zet er een terug op de server.
+- Bestanden die niet voor bezoekers zijn, zoals `.git`, `node_modules` en `.env` met wachtwoorden, worden overgeslagen. De lijst staat in [Settings of the Website…].
+- Met [Panels Walk Together] opent een map die je in het ene paneel opent ook in het andere.
+- Sommige oude servers bieden alleen SCP. Een paneel kan ze niet tonen, maar je kunt er wel een website naartoe verzenden. De app herkent zo’n server vanzelf, je hoeft niets in te stellen.
+
 # git Git
 Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `main ●5 ↑2`: 5 gewijzigde bestanden en 2 commits om te versturen. `↓` staat voor commits om op te halen. Klik erop om de server te controleren, op te halen, te versturen of van branch te wisselen.
 | `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
