@@ -282,7 +282,8 @@ internal sealed class CommanderWindow
 
     private void Bring()
     {
-        if (_keys != _owner.HasCommanderKeys) _owner.UseCommanderKeys(_keys);
+        bool keysBefore = _owner.HasCommanderKeys;
+        if (_keys != keysBefore) _owner.UseCommanderKeys(_keys);
         var folders = Wanted(0);
         var servers = Wanted(1);
         if (folders.Count + servers.Count == 0) { _window.Close(); return; }
@@ -311,6 +312,7 @@ internal sealed class CommanderWindow
         {
             backFolders();
             if (added > 0) SavedServers.Save(before);
+            if (_keys != keysBefore) _owner.UseCommanderKeys(keysBefore);
             _owner.ShowPlacesAgain();
             _window.Close();
         });

@@ -271,6 +271,7 @@ internal static class GitChecks
         r.CreateBranch("x");
         Same("x", r.Status().Branch!);
         string? path = Environment.GetEnvironmentVariable("PATH");
+        string here = Environment.CurrentDirectory;
         Environment.CurrentDirectory = f["r"];
         try
         {
@@ -280,7 +281,7 @@ internal static class GitChecks
         finally
         {
             Environment.SetEnvironmentVariable("PATH", path);
-            Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            Environment.CurrentDirectory = here;
         }
     });
 
