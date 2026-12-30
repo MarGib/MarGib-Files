@@ -795,12 +795,14 @@ impl App {
                 break;
             }
             let has = |is: fn(&Problem) -> bool| problems.iter().any(|p| is(&p.1));
-            let again = if has(|p| matches!(p, Problem::NoSwap)) && !web.site.borrow().direct {
+            // Nothing of the site may stay borrowed while a question is open: its settings can change then
+            let (window, direct) = (self.window_of_server(&web.site.borrow().server), web.site.borrow().direct);
+            let again = if has(|p| matches!(p, Problem::NoSwap)) && !direct {
                 let text = t(
                     "This server cannot replace a file in one step. The program can write into the file itself: if the connection breaks, half of it stays there until the next attempt. The earlier version stays on this computer.",
                 );
                 let is_sure = dialogs::confirm_unlikely(
-                    &self.window_of_server(&web.site.borrow().server),
+                    &window,
                     t("The server does not let a file be replaced safely."),
                     text,
                     t("Write into Files"),
@@ -814,7 +816,7 @@ impl App {
                 let names: Vec<_> = problems.iter().filter(|p| matches!(p.1, Problem::TooLarge)).map(|p| p.0.display().to_string()).collect();
                 let text =
                     format!("{}\n\n{}", t("The earlier version is too large to keep it on this computer. Replace it without a copy?"), super::tools::list_of_problems(&names));
-                no_copy = dialogs::confirm_unlikely(&self.window_of_server(&web.site.borrow().server), &title, &text, t("Replace")).await;
+                no_copy = dialogs::confirm_unlikely(&window, &title, &text, t("Replace")).await;
                 no_copy.then_some((|p: &Problem| matches!(p, Problem::TooLarge)) as fn(&Problem) -> bool)
             } else {
                 None
@@ -825,7 +827,7 @@ impl App {
                 .map(|(path, why)| format!("{}: {why}", path.display()))
                 .collect();
             if !rest.is_empty() {
-                dialogs::info(&self.window_of_server(&web.site.borrow().server), &title, &super::tools::list_of_problems(&rest));
+                dialogs::info(&window, &title, &super::tools::list_of_problems(&rest));
                 if has(|p| matches!(p, Problem::Changed)) {
                     self.check_web(web, false);
                 }

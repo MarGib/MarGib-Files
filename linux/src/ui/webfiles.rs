@@ -166,7 +166,8 @@ impl App {
         });
         let rows: Vec<_> = rows.collect();
         if !rows.is_empty() {
-            self.carry_web(web, tf("Deleting on {0}", &[&web.site.borrow().name]), How::ByHand, rows).await;
+            let title = tf("Deleting on {0}", &[&web.site.borrow().name]);
+            self.carry_web(web, title, How::ByHand, rows).await;
         }
         // Only links and folders are left. One with something in it refuses, and stays
         let (site, line) = (web.site.borrow().clone(), web.line.clone());
