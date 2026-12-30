@@ -740,12 +740,16 @@ fn sent_means_every_file_of_the_copy() {
     assert_eq!(p.sending(&program, 0), Sending::Unknown, "nothing was copied yet");
     assert!(p.copy().is_empty());
     assert_eq!([0, 1].map(|n| p.sending(&program, n)), [Sending::Sent, Sending::Unknown]);
+    let missing = |p: &Place| p.look().arrived.iter().map(|a| a.missing).collect::<Vec<_>>();
+    assert_eq!(missing(&p), [0, 0]);
 
     // Cancelled after an earlier success: one of two files has come there
     write(&p.home("Projekty/Film.mp4"), "film", 100);
     write(&p.home("Projekty/Budżet.txt"), "longer", 50);
     let film = tasks(&p.look()).into_iter().filter(|t| t.path.ends_with("Film.mp4")).collect();
+    assert_eq!(missing(&p), [2, 2]);
     assert!(p.copy_with(film, None).is_empty());
+    assert_eq!(missing(&p), [1, 1]);
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
     fs::write(p.top.join("slow"), "Film.mp4\n").unwrap();
     assert_eq!(p.sending(&program, 0), Sending::Left(1), "the new file is asked about, too");
@@ -767,6 +771,7 @@ fn sent_means_every_file_of_the_copy() {
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
     fs::remove_dir_all(p.cloud(0, "Projekty")).unwrap();
     fs::remove_dir_all(p.cloud(0, "Obrazy")).unwrap();
+    assert_eq!(missing(&p), [4, 0]);
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
 
     // Deleted between the look and the question
@@ -800,7 +805,7 @@ fn what_cannot_be_copied_is_not_sent() {
     let found = p.look();
     found.lines.iter().for_each(|l| margib_core::backup::look::leave(&p.backup, l, &mut records, &Cancel::default()).unwrap());
     records.iter().for_each(margib_core::www::record::Record::keep);
-    assert!(p.look().lines.is_empty());
+    assert!(p.look().lines.is_empty() && p.look().arrived[0].missing == 0);
     assert_eq!(p.sending(&program, 0), Sending::Unknown);
     fs::remove_file(p.home("Projekty/Notatki.md")).unwrap();
     assert_eq!(p.sending(&program, 0), Sending::Sent);

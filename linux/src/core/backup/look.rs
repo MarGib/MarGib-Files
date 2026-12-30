@@ -129,6 +129,8 @@ impl Alarm {
 pub struct Arrived {
     /// Without the ending of encrypted files, only for a cloud whose program can be asked
     pub files: Vec<PathBuf>,
+    /// Files of the copy that are not there as they are here, without those that the user has left alone
+    pub missing: usize,
     /// Every file of the copy is there as it is here
     pub is_whole: bool,
 }
@@ -357,7 +359,8 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
         });
     }
 
-    look.arrived = look.waits.iter().map(|wait| Arrived { files: Vec::new(), is_whole: is_all_read && look.secrets.is_empty() && wait.is_none() }).collect();
+    look.arrived =
+        look.waits.iter().map(|wait| Arrived { files: Vec::new(), missing: look.odd.len(), is_whole: is_all_read && look.secrets.is_empty() && wait.is_none() }).collect();
 
     let mut all: HashSet<PathBuf> = own.keys().cloned().collect();
     for (theirs, record) in clouds.iter().zip(records.iter()).filter_map(|(t, r)| Some((t.as_ref()?, r))) {
@@ -385,7 +388,9 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
             if here.is_some() {
                 let arrived = &mut look.arrived[n];
                 // What the user has left alone may be the same without being there
-                match clouds[n].as_ref().and_then(|t| t.files.get(&line.path)).filter(|_| one.as_ref().is_some_and(|o| o.state == State::Same)) {
+                let is_same = one.as_ref().is_some_and(|o| o.state == State::Same);
+                arrived.missing += usize::from(!is_same);
+                match clouds[n].as_ref().and_then(|t| t.files.get(&line.path)).filter(|_| is_same) {
                     None => arrived.is_whole = false,
                     Some((shown, _)) if super::sending::can_tell(target) => arrived.files.push(shown.clone()),
                     Some(_) => {}

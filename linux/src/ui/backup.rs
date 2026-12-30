@@ -618,6 +618,12 @@ impl App {
         if past.done == 0 {
             return make(t("not copied yet").into(), "dim", "gitHistory", t("The first copy begins in the preview.").into());
         }
+        let Some(found) = found else {
+            return make(t("not checked yet").into(), "dim", "gitHistory", t("The clouds were not checked.").into());
+        };
+        if let Some(missing) = found.arrived.get(n).map(|a| a.missing).filter(|m| *m > 0) {
+            return make(tf("waits, files: {0}", &[&grouped(missing as i64)]), "warn", "gitHistory", t("These files are missing or different there.").into());
+        }
         match safe.sending.borrow().get(n) {
             Some(Sending::Sent) => make(t("sent").into(), "good", "check", tf("{0} has confirmed it.", &[&target.service])),
             Some(Sending::Left(left)) => {

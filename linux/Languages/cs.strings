@@ -978,6 +978,7 @@
 "None|tag" = "Žádná";
 "Normal|packing" = "Běžně";
 "not a folder" = "není složka";
+"not checked yet" = "zatím nezkontrolováno";
 "Not committed yet" = "Zatím bez commitu";
 "Not copied" = "Nezkopírováno";
 "not copied" = "nezkopírováno";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "Z větve zmizí tyto commity: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "Tyto dřívější verze už nepůjde obnovit. Současné zálohy zůstanou.";
 "These files are deleted: {0}" = "Tyto soubory se smažou: {0}";
+"These files are missing or different there." = "Tyto soubory tam chybí nebo jsou jiné.";
 "These files are not copied." = "Tyto soubory se nekopírují.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Tyto soubory nejsou v Gitu a přepíšou se. Nejdřív se přesunou do koše: {0}";
 "These files are on the server already." = "Tyto soubory už na serveru jsou.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "Čekání na telefon…";
 "Waiting for the server…" = "Čekání na server…";
 "waits" = "čeká";
+"waits, files: {0}" = "čeká, soubory: {0}";
 "Wave" = "Vlna";
 "Website" = "Web";
 "What Changed in This File" = "Co se změnilo v tomto souboru";

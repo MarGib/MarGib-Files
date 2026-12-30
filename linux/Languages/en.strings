@@ -978,6 +978,7 @@
 "None|tag" = "None";
 "Normal|packing" = "Normal";
 "not a folder" = "not a folder";
+"not checked yet" = "not checked yet";
 "Not committed yet" = "Not committed yet";
 "Not copied" = "Not copied";
 "not copied" = "not copied";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "These commits leave the branch: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "These earlier versions cannot be brought back any more. The current copies stay.";
 "These files are deleted: {0}" = "These files are deleted: {0}";
+"These files are missing or different there." = "These files are missing or different there.";
 "These files are not copied." = "These files are not copied.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "These files are not in Git and are written over. They go to the Trash first: {0}";
 "These files are on the server already." = "These files are on the server already.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "Waiting for the phone…";
 "Waiting for the server…" = "Waiting for the server…";
 "waits" = "waits";
+"waits, files: {0}" = "waits, files: {0}";
 "Wave" = "Wave";
 "Website" = "Website";
 "What Changed in This File" = "What Changed in This File";

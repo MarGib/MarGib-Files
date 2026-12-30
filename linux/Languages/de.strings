@@ -978,6 +978,7 @@
 "None|tag" = "Keine";
 "Normal|packing" = "Normal";
 "not a folder" = "kein Ordner";
+"not checked yet" = "noch nicht geprüft";
 "Not committed yet" = "Noch nicht committet";
 "Not copied" = "Nicht kopiert";
 "not copied" = "nicht kopiert";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "Diese Commits verschwinden aus dem Zweig: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "Diese früheren Versionen lassen sich nicht mehr zurückholen. Die aktuellen Kopien bleiben.";
 "These files are deleted: {0}" = "Diese Dateien werden gelöscht: {0}";
+"These files are missing or different there." = "Diese Dateien fehlen dort oder sind dort anders.";
 "These files are not copied." = "Diese Dateien werden nicht kopiert.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Diese Dateien sind nicht in Git und werden überschrieben. Sie kommen vorher in den Papierkorb: {0}";
 "These files are on the server already." = "Diese Dateien sind schon auf dem Server.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "Warten auf das Telefon …";
 "Waiting for the server…" = "Warten auf den Server …";
 "waits" = "wartet";
+"waits, files: {0}" = "wartet, Dateien: {0}";
 "Wave" = "Welle";
 "Website" = "Website";
 "What Changed in This File" = "Was sich in dieser Datei geändert hat";
