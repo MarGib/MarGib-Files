@@ -361,7 +361,7 @@ Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, p
 ^shortcuts: | Lo stesso elenco in una finestra a parte, con la ricerca.
 @keys
 
-# commander Passare da Total Commander
+# commander Passaggio da Total Commander
 ^fromCommander: | Porta qui le cartelle preferite e i server FTP dal file wincmd.ini. Il programma legge soltanto il file e mai le password.
 La maggior parte dei tasti è uguale. Qui c’è solo ciò che sta altrove: a sinistra il tasto di Total Commander, a destra che cosa lo fa qui.
 | `Ctrl+D` Cartelle preferite | {goTo} due volte, poi la lettera del segnalibro

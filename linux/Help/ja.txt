@@ -361,7 +361,7 @@ MarGib Filesは2つのフォルダーを左右に並べて表示します。片�
 ^shortcuts: | 同じ一覧を、検索できる専用のウィンドウに表示します。
 @keys
 
-# commander Total Commanderからの移行
+# commander Total Commander からの乗り換え
 ^fromCommander: | wincmd.ini ファイルから、お気に入りのフォルダーとFTPサーバーを取り込みます。ファイルは読み取るだけで、パスワードは一切読みません。
 ほとんどのキーは同じです。ここには違うものだけを示します。左がTotal Commanderのキー、右がここでの操作です。
 | `Ctrl+D` お気に入りのフォルダー | {goTo} を2回、続けてブックマークの文字

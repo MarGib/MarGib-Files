@@ -361,7 +361,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 ^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
 
-# commander Umstieg von Total Commander
+# commander Umstieg vom Total Commander
 ^fromCommander: | Übernimmt deine Favoriten-Ordner und FTP-Server aus der Datei wincmd.ini. Das Programm liest die Datei nur, und deine Passwörter nie.
 Die meisten Tasten sind gleich. Hier steht nur, was woanders ist: links die Taste aus Total Commander, rechts, was hier dasselbe tut.
 | `Ctrl+D` Favoriten-Ordner | {goTo} zweimal, dann der Buchstabe des Lesezeichens

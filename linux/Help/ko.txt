@@ -361,7 +361,7 @@ MarGib Files는 두 폴더를 나란히 보여줍니다. 한 패널에서 파일
 ^shortcuts: | 같은 목록을 검색할 수 있는 별도의 창으로 보여줍니다.
 @keys
 
-# commander Total Commander에서 옮겨오기
+# commander Total Commander에서 옮겨 오기
 ^fromCommander: | wincmd.ini 파일에서 즐겨찾는 폴더와 FTP 서버를 가져옵니다. 프로그램은 파일을 읽기만 하며 암호는 절대 읽지 않습니다.
 대부분의 키는 같습니다. 여기에는 다른 것만 있습니다. 왼쪽은 Total Commander의 키, 오른쪽은 여기에서 같은 일을 하는 키입니다.
 | `Ctrl+D` 즐겨찾는 폴더 | {goTo} 두 번, 이어서 책갈피의 글자

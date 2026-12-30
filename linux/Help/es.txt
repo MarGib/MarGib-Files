@@ -361,7 +361,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 ^shortcuts: | La misma lista en su propia ventana, con búsqueda.
 @keys
 
-# commander Venir de Total Commander
+# commander Cambio desde Total Commander
 ^fromCommander: | Trae tus carpetas favoritas y servidores FTP del archivo wincmd.ini. El programa solo lee el archivo y nunca tus contraseñas.
 La mayoría de las teclas son iguales. Aquí está solo lo que se hace de otro modo: a la izquierda la tecla de Total Commander, a la derecha lo que lo hace aquí.
 | `Ctrl+D` Carpetas favoritas | {goTo} dos veces, luego la letra del marcador

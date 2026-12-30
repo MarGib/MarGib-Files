@@ -361,7 +361,7 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 ^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
 
-# commander Vindo do Total Commander
+# commander Mudança do Total Commander
 ^fromCommander: | Traz suas pastas favoritas e servidores FTP do arquivo wincmd.ini. O programa apenas lê o arquivo e nunca as suas senhas.
 A maioria das teclas é igual. Aqui está só o que fica em outro lugar: à esquerda a tecla do Total Commander, à direita o que faz isso aqui.
 | `Ctrl+D` Pastas favoritas | {goTo} duas vezes, depois a letra do favorito
