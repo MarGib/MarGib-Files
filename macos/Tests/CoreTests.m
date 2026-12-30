@@ -794,6 +794,7 @@ static void TestCompare(void) {
 
 #include "Archives.inc"
 #include "Changes.inc"
+#include "Log.inc"
 #include "Comfort.inc"
 
 /// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
@@ -1804,6 +1805,8 @@ int main(int argc, const char *argv[]) {
         root = @(mkdtemp(template));
         FindReader();
         if (argc > 2 && !strcmp(argv[1], "backup-child")) return BackupChild(argv[2]);
+        if (argc > 3 && !strcmp(argv[1], "log-child")) return LogChild(argv[2], argv[3]);
+        if (argc > 1 && !strcmp(argv[1], "log")) { TestLog(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "backup")) { TestBackups(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }
@@ -1837,7 +1840,7 @@ int main(int argc, const char *argv[]) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit(); TestBackups();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit(); TestBackups(); TestLog();
     end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);

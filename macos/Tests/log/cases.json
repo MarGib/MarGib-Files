@@ -1,0 +1,210 @@
+{
+ "line": [
+  {
+   "name": "zwykły błąd kopiowania",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "copy",
+   "fields": [
+    [
+     "code",
+     "EIO"
+    ],
+    [
+     "path",
+     "/home/ola/Filmy/lato.mov"
+    ],
+    [
+     "msg",
+     "Dysk nie odpowiada."
+    ],
+    [
+     "disk",
+     "exfat"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error copy code=EIO path=\"/home/ola/Filmy/lato.mov\" msg=\"Dysk nie odpowiada.\" disk=exfat"
+  },
+  {
+   "name": "ścieżka Windows i cudzysłów",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "copy",
+   "fields": [
+    [
+     "code",
+     "IOException:0x80070070"
+    ],
+    [
+     "path",
+     "C:\\Users\\Ola\\a.txt"
+    ],
+    [
+     "msg",
+     "Plik \"a\"\nnie mieści się"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error copy code=IOException:0x80070070 path=\"C:\\\\Users\\\\Ola\\\\a.txt\" msg=\"Plik \\\"a\\\"\\nnie mieści się\""
+  },
+  {
+   "name": "hasło w adresie",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "git",
+   "fields": [
+    [
+     "code",
+     "exit:128"
+    ],
+    [
+     "msg",
+     "fatal: unable to access 'https://ola:tajne@example.com/a/b.git/?token=x': 403"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error git code=exit:128 msg=\"fatal: unable to access 'https://example.com/a/b.git/': 403\""
+  },
+  {
+   "name": "małpa w haśle",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "server",
+   "fields": [
+    [
+     "code",
+     "530"
+    ],
+    [
+     "server",
+     "ftp://ola:taj@ne@example.com:21/www"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error server code=530 server=\"ftp://example.com:21/www\""
+  },
+  {
+   "name": "małpa w ścieżce adresu zostaje",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "server",
+   "fields": [
+    [
+     "code",
+     "404"
+    ],
+    [
+     "server",
+     "https://example.com/@ola/x"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error server code=404 server=\"https://example.com/@ola/x\""
+  },
+  {
+   "name": "znaki sterujące",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "other",
+   "fields": [
+    [
+     "code",
+     "app"
+    ],
+    [
+     "path",
+     "a\tb\u0007c"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error other code=app path=\"a\\tb c\""
+  },
+  {
+   "name": "krótkie słowo z obcymi znakami",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "media",
+   "fields": [
+    [
+     "codec",
+     "H.265 (Main 10)"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error media codec=H.265__Main_10_"
+  },
+  {
+   "name": "długa wartość",
+   "time": "2026-12-30 11:20:05",
+   "kind": "error",
+   "area": "other",
+   "fields": [
+    [
+     "code",
+     "app"
+    ],
+    [
+     "msg",
+     "żżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżż"
+    ]
+   ],
+   "expected": "2026-12-30 11:20:05 error other code=app msg=\"żżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżż…\""
+  }
+ ],
+ "hide": [
+  {
+   "name": "numery według wystąpienia, msg znika",
+   "text": [
+    "2026-12-30 11:20:05 error copy code=EIO path=\"/a/lato.mov\" to=\"/b/lato.mov\" msg=\"Nie ma /a/lato.mov\" disk=exfat",
+    "2026-12-30 11:20:05 error copy code=EIO path=\"/a/lato.mov\""
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 error copy code=EIO path=\"<1>.mov\" to=\"<2>.mov\" disk=exfat",
+    "2026-12-30 11:20:05 error copy code=EIO path=\"<1>.mov\""
+   ]
+  },
+  {
+   "name": "rozszerzenie zdradzające nazwę, plik z kropką, folder",
+   "text": [
+    "2026-12-30 11:20:05 error copy path=\"/a/umowa.Kowalski\" to=\"/a/.haslo\"",
+    "2026-12-30 11:20:05 error copy path=\"/a.b/folder\""
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 error copy path=\"<1>\" to=\"<2>\"",
+    "2026-12-30 11:20:05 error copy path=\"<3>\""
+   ]
+  },
+  {
+   "name": "cudzysłów w nazwie",
+   "text": [
+    "2026-12-30 11:20:05 error copy path=\"/a/x \\\" to=\\\"b.txt\" disk=ext4"
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 error copy path=\"<1>.txt\" disk=ext4"
+   ]
+  },
+  {
+   "name": "serwer bez rozszerzenia",
+   "text": [
+    "2026-12-30 11:20:05 error server code=530 server=\"example.com\""
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 error server code=530 server=\"<1>\""
+   ]
+  },
+  {
+   "name": "ukośnik na końcu wartości",
+   "text": [
+    "2026-12-30 11:20:05 error copy path=\"C:\\\\\" to=\"D:\\\\x.7z\""
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 error copy path=\"<1>\" to=\"<2>.7z\""
+   ]
+  },
+  {
+   "name": "ślad awarii zostaje",
+   "text": [
+    "2026-12-30 11:20:05 crash app code=panic msg=\"index out of bounds\"",
+    "    src/ui/panel.rs:120"
+   ],
+   "expected": [
+    "2026-12-30 11:20:05 crash app code=panic",
+    "    src/ui/panel.rs:120"
+   ]
+  }
+ ]
+}

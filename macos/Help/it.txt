@@ -432,6 +432,8 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
+**Qualcosa non ha funzionato, o l’app si è chiusa da sola.** L’app annota i problemi su questo Mac e non li invia da nessuna parte.
+^problemLog: | Mostra le note, le copia o le salva in un file, anche senza nomi. Se l’app non si avvia, si trovano nella cartella ~/Library/Logs/MarGib Files.
 **L’app invia dati?** No. Non ha account né tracciamento. Si collega solo ai server che indichi tu e ai luoghi in cui cerca nuove versioni. Li scegli nelle impostazioni, e la ricerca si può disattivare.
 
 # about person.crop.circle Autore e licenza

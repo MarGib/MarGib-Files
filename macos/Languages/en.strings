@@ -2282,3 +2282,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is.";
 "“%@” was changed, and the changes have not reached the archive %@." = "“%@” was changed, and the changes have not reached the archive %@.";
 "⌘Z brings replaced files back as long as the archive is open." = "⌘Z brings replaced files back as long as the archive is open.";
+"Delete Log" = "Delete Log";
+"Hide names" = "Hide names";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "It stays on this computer. It holds names of files and error messages, never passwords or the contents of files.";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”.";
+"No problems have been recorded." = "No problems have been recorded.";
+"Problem Log" = "Problem Log";
+"Record problems" = "Record problems";

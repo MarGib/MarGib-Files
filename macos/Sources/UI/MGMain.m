@@ -16,6 +16,8 @@
 #import "MGServerWork.h"
 #import "MGSharing.h"
 #import "MGInstall.h"
+#import "MGLog.h"
+#import "MGLogWindow.h"
 #import "MGLocalization.h"
 #import "MGFold.h"
 #import "MGLook.h"
@@ -43,6 +45,7 @@
 @end
 @implementation MGMainWindow
 - (void)sendEvent:(NSEvent *)e {
+    if (e.type == NSEventTypeKeyDown && self.attachedSheet) return;   // the keyboard belongs to the open question
     if ((e.type == NSEventTypeLeftMouseDown || e.type == NSEventTypeRightMouseDown) && !self.attachedSheet)
         self.pressed([self.contentView.superview hitTest:e.locationInWindow]);
     [super sendEvent:e];
@@ -75,7 +78,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"updateFromServer": @YES, @"updateFromGitHub": @NO, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"problemLog": @YES, @"updateFromServer": @YES, @"updateFromGitHub": @NO, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
     [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
@@ -201,6 +204,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
     }
 
+    if (!NSClassFromString(@"MGUITests")) [self watchProblems];
     [self watchGit];
     [self watchWebs];
     [self watchBackups];
@@ -298,7 +302,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGBackupKeeper end]; [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGBackupKeeper end]; [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; [MGLog end]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
@@ -680,6 +684,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
     if (MGIsCancelled(error)) return;   // no password
+    [MGLog error:error area:panel.place.server ? @"server" : [error.domain isEqualToString:@"MarGibFiles"] ? @"archive" : @"other" path:nil to:nil];
     BOOL denied = [error.domain isEqualToString:NSPOSIXErrorDomain] && (error.code == EPERM || error.code == EACCES);
     if (!denied) { MGShowError(_window, error); return; }
     MGAsk(_window, L(@"macOS does not allow reading this folder."),

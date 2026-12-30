@@ -1,5 +1,6 @@
 #import "MGUpdate.h"
 #import "MGFileOps.h"
+#import "MGLog.h"
 #import "MGLocalization.h"
 #import "MGProcess.h"
 #import <Security/Security.h>
@@ -457,6 +458,7 @@ static NSArray<MGRelease *> *Newer(NSArray<MGUpdateOffer *> *offers) {
 
 - (void)fail:(NSError *)error {
     [self cancel];
+    [MGLog error:error area:@"update" path:nil to:nil];
     self.failed(error);
 }
 

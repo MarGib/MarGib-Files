@@ -43,6 +43,7 @@ NSString *MGWhyItStays(MGFact against) {
     NSMutableArray<MGCopy *> *_deleted;
     NSUInteger _gone;                // so many the phone says it has deleted
 }
+- (NSString *)area { return @"phone"; }
 
 + (instancetype)of:(MGJournal *)journal from:(id<MGPhotoSource>)source disk:(MGCopyDisk *)disk {
     MGErase *me = [self new];

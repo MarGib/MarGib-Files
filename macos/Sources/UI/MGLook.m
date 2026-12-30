@@ -5,6 +5,7 @@
 #import "MGDirectory.h"
 #import "MGGitSpace.h"
 #import "MGHistory.h"
+#import "MGLog.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGMediaKeys.h"
@@ -502,6 +503,7 @@ static __weak MGMain *app;
         if (self->_ticket != ticket) return;
         [self clearMessage];
         [self->_picture fill:image size:size];
+        if (!image) [MGLog error:MGError(L(@"This picture cannot be shown here. The file may be damaged, or another program is needed for it.")) area:@"preview" path:path to:nil more:@[@"format", path.pathExtension.lowercaseString ?: @""]];
         if (!image) [self cannot:L(@"This picture cannot be shown here. The file may be damaged, or another program is needed for it.")];
         if (moves) [self->_picture animate:[NSURL fileURLWithPath:path]];
         [self readMedia:nil];

@@ -22,6 +22,11 @@ static inline BOOL MGIsOlder(time_t there, time_t arriving) { return arriving - 
 @property (atomic) int64_t doneBytes, totalBytes;   // 0 when not known
 @property (atomic) NSUInteger doneFiles, totalFiles;
 @property BOOL moves;
+/// For the problem log: what kind of work it is, when it does not copy or move, and where to.
+@property (nonatomic, copy) NSString *area;
+@property (copy) NSString *target;
+/// It has begun, and the log knows until its end that it runs.
+- (void)noted;
 /// The picture of a job that is neither a copy nor a move.
 @property (copy) NSString *symbol;
 /// Another program does the work, which can only be stopped.

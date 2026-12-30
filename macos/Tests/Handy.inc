@@ -605,6 +605,31 @@ static void TestCopyTo(void) {
     // Space goes through the answers; several rows change together; what cannot replace, does not.
     NSMutableIndexSet *two = [NSMutableIndexSet indexSetWithIndex:row(@"IMG_2.jpg")];
     [two addIndex:row(@"IMG_3.jpg")];
+    // F3 shows both files. Afterwards the keyboard belongs to the question again, and the panels below it hear nothing.
+    NSWindow *question = Sheet();
+    [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:row(@"IMG_1.jpg")] byExtendingSelection:NO];
+    WindowKey(question, NSF3FunctionKey, 0);
+    UNTIL(NSApp.keyWindow && NSApp.keyWindow != question && NSApp.keyWindow != app.window);
+    NSWindow *both = NSApp.keyWindow;
+    ShotOf(both, @"conflicts-both");
+    WindowKey(both, 27, 0);
+    UNTIL(!both.visible);
+    UNTIL(NSApp.keyWindow == question || Locked(@"the question gets the keyboard back"));
+    CHECK(question.visible && app.window.attachedSheet == question && question.firstResponder == grid.table);
+    for (NSNumber *flags in @[@0, @(NSEventModifierFlagCommand), @(NSEventModifierFlagFunction)]) for (NSNumber *key in @[@(NSF8FunctionKey), @(NSDeleteFunctionKey), @127, @(NSF6FunctionKey)]) {
+        unichar c = key.unsignedShortValue;
+        NSEvent *e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags.unsignedIntegerValue timestamp:0 windowNumber:app.window.windowNumber
+            context:nil characters:[NSString stringWithCharacters:&c length:1] charactersIgnoringModifiers:[NSString stringWithCharacters:&c length:1] isARepeat:NO keyCode:0];
+        CHECK(![NSApp.mainMenu performKeyEquivalent:e]);
+        [app.window sendEvent:e];   // even if the window below should get it
+    }
+    for (NSString *action in @[@"moveToTrash:", @"deleteForever:", @"moveToOther:", @"rename:"]) {
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"" action:NSSelectorFromString(action) keyEquivalent:@""];
+        CHECK(![app validateMenuItem:item]);
+    }
+    Wait(0.3);
+    CHECK(app.window.attachedSheet == question && !question.attachedSheet && !app.queue.busy);
+    for (NSString *n in all) CHECK(Exists(P(from, n)));
     [grid.table selectRowIndexes:two byExtendingSelection:NO];
     WindowKey(Sheet(), ' ', 0);
     EQUALS(said(@"IMG_2.jpg"), @"Skip");

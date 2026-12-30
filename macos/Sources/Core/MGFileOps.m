@@ -24,7 +24,12 @@ BOOL MGStaysInside(NSString *target, int deep) {
 
 NSError *MGPosixError(int code, NSString *path) {
     NSString *text = path.length ? [NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)] : @(strerror(code));
-    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }];
+    // The whole path is only for the problem log.
+    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:path.absolutePath ? @{ NSLocalizedDescriptionKey: text, @"MGPath": path } : @{ NSLocalizedDescriptionKey: text }];
+}
+
+NSError *MGErrorFrom(NSString *message, NSError *why) {
+    return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:why ? @{ NSLocalizedDescriptionKey: message, NSUnderlyingErrorKey: why } : @{ NSLocalizedDescriptionKey: message }];
 }
 
 #define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)

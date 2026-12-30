@@ -396,6 +396,7 @@ static BOOL CanLetGo(NSString *root) { return [root containsString:@"/Library/Mo
         NSDictionary *all = files;
         MGEndSheet(sheet);
         MGJob *job = [MGJob new];
+        job.area = @"cloud";
         job.title = [NSString stringWithFormat:L(@"Restore from “%@”"), p.title];
         job.symbol = @"arrow.uturn.backward";
         [me.queue add:job];
@@ -434,6 +435,7 @@ static BOOL CanLetGo(NSString *root) { return [root containsString:@"/Library/Mo
         MGAsk(window, [NSString stringWithFormat:L(@"Delete earlier versions (files: %@, %@)?"), MGFormatCount(files), MGFormatBytes(bytes)], text, @[L(@"Delete"), L(@"Cancel")], YES, ^(NSInteger i) {
             if (i) return;
             MGJob *job = [MGJob new];
+            job.area = @"cloud";
             job.title = [NSString stringWithFormat:L(@"Free up %@: older than 30 days…"), MGFormatBytes(bytes)];
             job.symbol = @"trash";
             [self.queue add:job];

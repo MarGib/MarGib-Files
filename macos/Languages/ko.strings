@@ -2280,3 +2280,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "“%@”에 대한 변경 사항이 이 Mac에서 삭제됩니다. 압축 파일 안의 파일은 그대로 유지됩니다.";
 "This version of the archive is not kept any more." = "이 버전의 압축 파일은 더 이상 보관되지 않습니다.";
 "⌘Z brings replaced files back as long as the archive is open." = "압축 파일이 열려 있는 동안에는 ⌘Z로 바뀐 파일을 되돌릴 수 있습니다.";
+"Problem Log" = "문제 기록";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "이 기록은 이 컴퓨터에만 남습니다. 파일 이름과 오류 메시지가 들어 있으며, 암호나 파일 내용은 절대 들어가지 않습니다.";
+"Record problems" = "문제 기록하기";
+"Hide names" = "이름 숨기기";
+"Delete Log" = "기록 삭제";
+"No problems have been recorded." = "기록된 문제가 없습니다.";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "지난번에 MarGib Files가 예기치 않게 종료되었습니다. 알려진 내용은 도움말 메뉴의 “문제 기록”에 있습니다.";

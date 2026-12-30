@@ -2280,3 +2280,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "“%@”への変更はこの Mac から削除されます。アーカイブ内のファイルはそのままです。";
 "This version of the archive is not kept any more." = "このバージョンのアーカイブはもう保管されていません。";
 "⌘Z brings replaced files back as long as the archive is open." = "アーカイブを開いている間は、⌘Z で置き換えたファイルを元に戻せます。";
+"Problem Log" = "問題の記録";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "この記録はこのコンピュータの中だけに保存されます。ファイル名とエラーメッセージが含まれますが、パスワードやファイルの内容が含まれることはありません。";
+"Record problems" = "問題を記録する";
+"Hide names" = "名前を隠す";
+"Delete Log" = "記録を削除";
+"No problems have been recorded." = "記録された問題はありません。";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "前回、MarGib Filesが予期せず終了しました。わかっていることは「ヘルプ」メニューの「問題の記録」にあります。";

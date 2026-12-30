@@ -259,6 +259,7 @@ static BOOL Plain(MGBackupFile *f, NSUInteger i) { return f->path && !f->onlyThe
         return NO;
     }]];
     MGJob *job = [MGJob new];
+    job.area = @"cloud";
     job.title = [NSString stringWithFormat:L(@"Backup “%@”"), b.name];
     job.symbol = @"checkmark.shield";
     _isQueued = queueing && (chosen.count || away.count);

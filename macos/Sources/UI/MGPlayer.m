@@ -1,6 +1,8 @@
 #import "MGPlayer.h"
 #import "MGItem.h"
 #import "MGLevels.h"
+#import "MGLog.h"
+#import "MGFileOps.h"
 #import "MGLocalization.h"
 #import "MGMedia.h"
 #import "MGMovie.h"
@@ -448,7 +450,9 @@ static NSString *Clock(double t) { return [MGMedia clock:t]; }
 - (void)cannotPlay:(NSString *)why {
     _ready = NO;
     [_player pause];
-    [_host player:self cannot:why ?: [NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString]];
+    NSString *text = why ?: [NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString];
+    [MGLog error:_item.error ?: MGError(text) area:@"media" path:_path to:nil more:@[@"format", _path.pathExtension.lowercaseString ?: @""]];
+    [_host player:self cannot:text];
 }
 
 #pragma mark Controls

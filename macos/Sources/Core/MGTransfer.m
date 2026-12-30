@@ -6,6 +6,7 @@
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGLocalization.h"
+#import "MGLog.h"
 #import "MGServerSpace.h"
 #import <copyfile.h>
 #import <os/lock.h>
@@ -19,7 +20,7 @@
 @public
     NSCondition *_gate;
     NSString *_firstError;
-    BOOL _isWaiting;
+    BOOL _isWaiting, _isNoted;
 }
 
 - (instancetype)init {
@@ -72,7 +73,18 @@ static os_unfair_lock gate = OS_UNFAIR_LOCK_INIT;
     return self.state != MGJobCancelled;
 }
 
+- (NSString *)area { return _area ?: _moves ? @"move" : @"copy"; }
+
+- (void)noted {
+    [_gate lock];
+    BOOL now = !self.finished && !_isNoted;
+    if (now) { _isNoted = YES; [MGLog begin:self.area]; }
+    [_gate unlock];
+}
+- (void)dealloc { if (_isNoted) [MGLog finish:self.area]; }
+
 - (void)report:(NSError *)error {
+    [MGLog error:error area:self.area path:nil to:_target];
     _errorCount++;
     _firstError = _firstError ?: error.localizedDescription;
 }
@@ -85,6 +97,7 @@ static os_unfair_lock gate = OS_UNFAIR_LOCK_INIT;
         self.detail = _errorCount ? [NSString stringWithFormat:L(@"Errors: %lu. %@"), _errorCount, _firstError] : detail;
         self.state = _errorCount ? MGJobFailed : MGJobDone;
     }
+    if (_isNoted) { _isNoted = NO; [MGLog finish:self.area]; }
     [_gate unlock];
 }
 @end
@@ -552,6 +565,7 @@ static void EndTurn(MGJob *job) {
     job.action.title = job.title;
     job.paths = paths;
     job.moves = move;
+    job.target = folder;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         MGTransferWorker *w = [MGTransferWorker new];
         w->job = job;
@@ -680,6 +694,7 @@ static void EndTurn(MGJob *job) {
 
 + (MGJob *)perform:(MGAction *)action undo:(BOOL)undo completion:(void (^)(MGJob *, MGAction *, MGAction *))completion {
     MGJob *job = [MGJob new];
+    job.area = @"undo";
     job.title = [NSString stringWithFormat:undo ? L(@"Undo: %@") : L(@"Redo: %@"), action.title];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         MGTransferWorker *w = [MGTransferWorker new];

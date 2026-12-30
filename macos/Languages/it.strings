@@ -2282,3 +2282,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "Le tue modifiche a “%@” verranno eliminate da questo Mac. Il file nell’archivio resta com’è.";
 "This version of the archive is not kept any more." = "Questa versione dell’archivio non è più conservata.";
 "⌘Z brings replaced files back as long as the archive is open." = "⌘Z riporta i file sostituiti finché l’archivio è aperto.";
+"Problem Log" = "Registro dei problemi";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Resta su questo computer. Contiene nomi di file e messaggi di errore, mai password o il contenuto dei file.";
+"Record problems" = "Registra i problemi";
+"Hide names" = "Nascondi i nomi";
+"Delete Log" = "Elimina il registro";
+"No problems have been recorded." = "Nessun problema registrato.";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "L’ultima volta MarGib Files si è chiuso in modo imprevisto. Quello che si sa è nel menu Aiuto, «Registro dei problemi».";

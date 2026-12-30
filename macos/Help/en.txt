@@ -432,6 +432,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
 **A video does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
+**Something did not work, or the app closed by itself.** It notes problems on this Mac and sends them nowhere.
+^problemLog: | Shows the notes, copies them or saves them as a file, also without names. If the app does not start, they are in the folder ~/Library/Logs/MarGib Files.
 **Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose those in the settings, and you can turn that off.
 
 # about person.crop.circle Author and license

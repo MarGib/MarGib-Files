@@ -432,6 +432,8 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
+**Algo não funcionou, ou o app fechou sozinho.** Ele anota os problemas neste Mac e não os envia a lugar nenhum.
+^problemLog: | Mostra as anotações, copia ou salva em um arquivo, também sem nomes. Se o app não abrir, elas estão na pasta ~/Library/Logs/MarGib Files.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só se conecta aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes, e a busca pode ser desativada.
 
 # about person.crop.circle Autor e licença

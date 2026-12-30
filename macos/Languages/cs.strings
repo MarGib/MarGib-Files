@@ -2282,3 +2282,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "Vaše změny v souboru „%@“ budou z tohoto Macu smazány. Soubor v archivu zůstane, jak je.";
 "This version of the archive is not kept any more." = "Tato verze archivu už není uchována.";
 "⌘Z brings replaced files back as long as the archive is open." = "⌘Z vrátí nahrazené soubory, dokud je archiv otevřený.";
+"Problem Log" = "Protokol problémů";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Zůstává v tomto počítači. Obsahuje názvy souborů a chybové zprávy, nikdy hesla ani obsah souborů.";
+"Record problems" = "Zaznamenávat problémy";
+"Hide names" = "Skrýt názvy";
+"Delete Log" = "Smazat protokol";
+"No problems have been recorded." = "Nebyly zaznamenány žádné problémy.";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files se naposledy neočekávaně ukončil. Co je známo, najdete v nabídce Nápověda, „Protokol problémů“.";

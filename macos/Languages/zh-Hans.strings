@@ -2280,3 +2280,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "对“%@”的更改将从此 Mac 删除。压缩包中的文件保持不变。";
 "This version of the archive is not kept any more." = "此版本的压缩包已不再保留。";
 "⌘Z brings replaced files back as long as the archive is open." = "只要压缩包仍处于打开状态，按 ⌘Z 可恢复被替换的文件。";
+"Problem Log" = "问题日志";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "日志只保存在这台电脑上。其中包含文件名和错误信息，绝不包含密码或文件内容。";
+"Record problems" = "记录问题";
+"Hide names" = "隐藏名称";
+"Delete Log" = "删除日志";
+"No problems have been recorded." = "没有记录任何问题。";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "上次 MarGib Files 意外退出。已知信息在“帮助”菜单的“问题日志”中。";

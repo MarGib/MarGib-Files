@@ -10,6 +10,7 @@
 #import "MGWebPill.h"
 #import "MGFetched.h"
 #import "MGIcons.h"
+#import "MGLog.h"
 #import "MGLocalization.h"
 #import "MGTabs.h"
 #import "MGUI.h"
@@ -1148,7 +1149,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     if (reload && place.missing && !MGIsLost(error)) return;   // it is still not there
     if (place.absent && !MGIsLost(error) && !MGIsCancelled(error) && !(place.server && [MGServer needsUser:error])) { [self goMissing:place.path text:place.absent make:place.make]; return; }
     // What was read last from a server stays, and is grey. It asks nothing by itself: each question may count as a wrong login.
-    if (place.server && _all && place.server == self.place.server && (reload || MGIsLost(error))) { self.lost = error; return; }
+    if (place.server && _all && place.server == self.place.server && (reload || MGIsLost(error))) { [MGLog error:error area:@"server" path:place.path to:nil]; self.lost = error; return; }
     if (MGIsCancelled(error) && _all) { [self showStatus]; return; }
     // The folder shown here was deleted or its disk was ejected: go to the nearest one that still exists.
     if (place.isLocalFolder && ![NSFileManager.defaultManager fileExistsAtPath:place.path] && (reload || !_all)) {

@@ -1097,7 +1097,7 @@ static void TestSidebar(void) {
         __block int rounds = 0;
         // The menu keeps this thread until it is closed, so it is closed for sure, also when it opens late.
         NSTimer *look = [NSTimer timerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) {
-            NSMenu *open = [Sidebar() valueForKey:@"disks"];
+            NSMenu *open = [Sidebar() valueForKey:@"disksMenu"];
             if (!open) return;
             if (seen || rounds++ > 20) { [open cancelTracking]; return; }
             seen = open && [open.itemArray[0].attributedTitle.string hasSuffix:@"\tFree 1.5 GB"];
@@ -4102,6 +4102,7 @@ static void LookActive(void) {
 #include "GitWindows.inc"
 #include "WebWindows.inc"
 #include "Backups.inc"
+#include "LogWindow.inc"
 
 #pragma mark Languages
 
@@ -4687,6 +4688,7 @@ static void TestLanguage(NSString *code) {
     TestGitWords(code);
     TestHandyWords(code);
     TestBackupWords(code);
+    TestLogWords(code);
     TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];
@@ -4842,9 +4844,10 @@ static void RunTests(NSString *domain) {
     if (!part || part == 4) {
         TestStartValues();
         TestOtherCommands();
+        TestLogWindow();
     }
     if (!part || part == 6) TestGit();
-    if (!part || part == 7) TestPacked(); TestPackedChanges();
+    if (!part || part == 7) { TestPacked(); TestPackedChanges(); }
     if (!part || part == 8) TestHandy();
     if (!part || part == 9) TestWebWindows();
     if (!part || part == 10) TestBackupWindows();

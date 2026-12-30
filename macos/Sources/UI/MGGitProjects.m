@@ -186,6 +186,7 @@ static NSString *WhyNot(NSError *e) {
     MGMain *app = _app;
     NSArray<MGProject *> *all = MGProjects.shared.repositories;
     MGJob *job = _checking = [MGJob new];
+    job.area = @"git";
     job.title = L(@"Check All Servers");
     job.symbol = @"arrow.triangle.2.circlepath";
     job.cannotPause = YES;

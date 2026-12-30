@@ -72,8 +72,13 @@ build_app() {   # architectures, output folder
     local libraries=(-lz) archs=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     for a in $1; do archs+=(-arch "$a"); done
-    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
+    # The symbols stay beside the application, for reports of crashes. In the program itself they are removed.
+    local objects; objects=$(mktemp -d)
+    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" -gline-tables-only -Wl,-object_path_lto,"$objects" \
         Sources/Core/*.m Sources/UI/*.m "${libraries[@]}" -o "$app/Contents/MacOS/MarGibFiles"
+    rm -rf "$2/MarGibFiles.dSYM"
+    mv "$app/Contents/MacOS/MarGibFiles.dSYM" "$2/"   # clang has made it
+    rm -rf "$objects"
     strip -rSTx "$app/Contents/MacOS/MarGibFiles"
     sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/;s/@ID@/$ID/" Info.plist > "$app/Contents/Info.plist"
     cp Assets/AppIcon.icns "$app/Contents/Resources/"

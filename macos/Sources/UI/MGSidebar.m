@@ -90,7 +90,7 @@ static BOOL MGSame(id a, id b) { return a == b || [a isEqual:b]; }
     NSArray<MGSpot *> *_spots;
     NSString *_shown;
     NSTimer *_clock;
-    __weak NSMenu *_disks;
+    __weak NSMenu *_disksMenu;
     void (^_diskChosen)(NSString *);
 }
 
@@ -358,7 +358,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         if (path && IsInside(path, s->path)) present = item;
     }
     present.state = NSControlStateValueOn;
-    _disks = menu;
+    _disksMenu = menu;
     _diskChosen = chosen;
     [self nameDisksWithBright:nil];
     [self measure];
@@ -367,10 +367,10 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 - (void)diskChosen:(NSMenuItem *)item { _diskChosen(((MGSpot *)item.representedObject)->path); }
 
 /// The name on the left and the free space on the right. A disk that does not answer has only its name.
-- (void)nameDisks { [self nameDisksWithBright:_disks.highlightedItem]; }
-- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disks) [self nameDisksWithBright:item]; }
+- (void)nameDisks { [self nameDisksWithBright:_disksMenu.highlightedItem]; }
+- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disksMenu) [self nameDisksWithBright:item]; }
 - (void)nameDisksWithBright:(NSMenuItem *)bright {
-    NSMenu *menu = _disks;
+    NSMenu *menu = _disksMenu;
     if (!menu) return;
     NSDictionary *font = @{ NSFontAttributeName: menu.font };
     CGFloat names = 0, numbers = 0;

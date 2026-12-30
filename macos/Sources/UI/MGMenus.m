@@ -60,7 +60,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openPage:": @"globe", @"openBlog:": @"globe",
-        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"backup:": @"checkmark.shield", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"backup:": @"checkmark.shield", @"problemLog:": @"list.bullet.clipboard", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
         @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
         @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitIgnore:": @"eye.slash", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
@@ -343,6 +343,7 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Moving from Total Commander…"), @"fromCommander:", @"", 0);
     Line(m);
     Add(m, L(@"Check for Updates…"), @"checkForUpdates:", @"", 0);
+    Add(m, L(@"Problem Log"), @"problemLog:", @"", 0);
     Line(m);
     Add(m, L(@"Author and License"), @"aboutAuthor:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
@@ -483,7 +484,7 @@ void MGAddTags(NSMenu *menu) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openPage: openBlog: openLinkedIn: openLicense: toggleDark:");
+        always = set(@"about: checkForUpdates: problemLog: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openPage: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
         needsTarget = set(@"rename: renameOne: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "

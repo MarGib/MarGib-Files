@@ -2282,3 +2282,10 @@
 "Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is." = "Je wijzigingen in “%@” worden van deze Mac verwijderd. Het bestand in het archief blijft zoals het is.";
 "This version of the archive is not kept any more." = "Deze versie van het archief is niet meer beschikbaar.";
 "⌘Z brings replaced files back as long as the archive is open." = "⌘Z haalt vervangen bestanden terug zolang het archief open is.";
+"Problem Log" = "Probleemlogboek";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Het blijft op deze computer. Er staan bestandsnamen en foutmeldingen in, nooit wachtwoorden of de inhoud van bestanden.";
+"Record problems" = "Problemen vastleggen";
+"Hide names" = "Namen verbergen";
+"Delete Log" = "Logboek verwijderen";
+"No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files is de vorige keer onverwacht gestopt. Wat bekend is, staat in het menu Help, “Probleemlogboek”.";

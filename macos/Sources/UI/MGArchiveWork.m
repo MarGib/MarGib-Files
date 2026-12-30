@@ -209,6 +209,7 @@ static NSSegmentedControl *Choice(NSArray<NSString *> *titles, NSInteger chosen,
     MGArchiveSpace *space = [MGArchiveSpace at:folder];
     if (space.closed) { [self toast:space.closed]; return NO; }
     MGJob *job = [MGJob new];
+    job.area = @"archive";
     job.title = job.action.title = title;
     job.symbol = @"doc.zipper";
     [space enter];
@@ -402,6 +403,7 @@ static BOOL IsProgram(MGItem *it) {
         NSString *file = [MGFileOps freePathFor:[[self deskFor:folder] stringByAppendingPathComponent:value]];
         [self borrow:targets then:^(NSArray<MGItem *> *here, MGBlock done) {
             MGJob *job = [MGJob new];
+            job.area = @"archive";
             job.title = [NSString stringWithFormat:L(@"Pack: %@"), file.lastPathComponent];
             job.symbol = @"archivebox";
             job.paths = [here valueForKey:@"path"];
@@ -435,6 +437,7 @@ static BOOL IsProgram(MGItem *it) {
 
 - (void)check:(MGArchiveSpace *)space {
     MGJob *job = [MGJob new];
+    job.area = @"archive";
     NSString *name = space.path.lastPathComponent;
     job.title = [NSString stringWithFormat:L(@"Check: %@"), name];
     job.symbol = @"checkmark.shield";

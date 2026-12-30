@@ -425,6 +425,7 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
     NSMutableArray<MGWebTask *> *tasks = [NSMutableArray array];
     for (MGWebFile *f in files) [tasks addObject:[MGWebTask with:f]];
     MGJob *job = [MGJob new];
+    job.area = @"server";
     job.insists = YES;
     BOOL agreed = _agreed != nil;
     dispatch_async(dispatch_get_main_queue(), ^{ self->_job = job; self->_isSending = YES; [self tell]; [self follow:job]; });

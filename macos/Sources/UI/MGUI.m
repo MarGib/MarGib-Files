@@ -1,3 +1,6 @@
+#import "MGGit.h"
+#import "MGLog.h"
+#import "MGSftp.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGLocalization.h"
@@ -499,6 +502,9 @@ void MGAlert(NSWindow *parent, NSString *title, NSString *text) { MGAsk(parent, 
 void MGShowError(NSWindow *parent, NSError *error) {
     if (!error) return;
     NSString *path = error.userInfo[NSFilePathErrorKey];
+    // A name that is there already is an answer, not a problem.
+    if (![error.domain isEqualToString:NSPOSIXErrorDomain] || error.code != EEXIST)
+        [MGLog error:error area:[error.domain isEqualToString:MGSftpDomain] ? @"server" : [error.domain isEqualToString:MGGitDomain] ? @"git" : @"other" path:nil to:nil];
     MGAlert(parent, error.localizedDescription, path);
 }
 

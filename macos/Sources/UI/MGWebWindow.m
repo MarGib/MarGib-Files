@@ -360,6 +360,7 @@ static NSMutableArray<MGWebWindow *> *windows;
 - (void)lookInto:(NSArray<MGWebFile *> *)files asked:(BOOL)asked {
     if (_job || !files.count || (!asked && ![MGWebLook isLittle:files])) return;
     MGJob *job = _job = [MGJob new];
+    job.area = @"server";
     job.title = L(@"Check Contents");
     MGWeb *web = _keeper.web;
     __weak MGWebWindow *me = self;

@@ -35,6 +35,7 @@ static NSUInteger Done(NSArray<MGWebTask *> *tasks) { NSUInteger n = 0; for (MGW
     if (!all.count) { if (then) then(); return; }
     MGWeb *web = keeper.web;
     MGJob *job = [MGJob new];
+    job.area = @"server";
     NSString *(^count)(NSString *, NSArray *) = ^(NSString *text, NSArray *some) { return [NSString stringWithFormat:text, MGFormatCount(some.count)]; };
     job.title = all.count == 1 && up.count ? [NSString stringWithFormat:L(@"Sending %@…"), up[0]->file->path.lastPathComponent]
         : up.count && away.count ? [NSString stringWithFormat:L(@"Send: %@, delete on the server: %@"), MGFormatCount(up.count), MGFormatCount(away.count)]

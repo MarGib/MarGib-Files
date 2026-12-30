@@ -432,6 +432,8 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
+**Něco se nepovedlo, nebo se aplikace sama zavřela.** Problémy zapisuje na tomto Macu a nikam je neposílá.
+^problemLog: | Zobrazí záznamy, zkopíruje je nebo uloží do souboru, i bez názvů. Pokud se aplikace nespustí, najdete je ve složce ~/Library/Logs/MarGib Files.
 **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Ta si vyberete v nastavení a hledání lze vypnout.
 
 # about person.crop.circle Autor a licence

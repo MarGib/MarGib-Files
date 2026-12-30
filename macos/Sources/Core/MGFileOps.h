@@ -5,6 +5,8 @@
 
 NSError *MGError(NSString *message);
 NSError *MGPosixError(int code, NSString *path);
+/// Own words for an error of somebody else, which the problem log still gets to see.
+NSError *MGErrorFrom(NSString *message, NSError *why);
 /// Whether a link stays in the folder that it is copied with; `deep` folders lie between them. ".." after a name could lead through another link.
 BOOL MGStaysInside(NSString *target, int deep);
 

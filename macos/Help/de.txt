@@ -432,6 +432,8 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
+**Etwas hat nicht geklappt, oder die App hat sich selbst beendet.** Sie notiert Probleme auf diesem Mac und sendet sie nirgendwohin.
+^problemLog: | Zeigt die Notizen, kopiert sie oder sichert sie als Datei, auch ohne Namen. Startet die App nicht, liegen sie im Ordner ~/Library/Logs/MarGib Files.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Diese wählst du in den Einstellungen, und die Suche lässt sich abschalten.
 
 # about person.crop.circle Autor und Lizenz

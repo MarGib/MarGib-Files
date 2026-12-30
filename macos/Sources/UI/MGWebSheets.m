@@ -193,6 +193,7 @@ static NSView *MGPadded(NSView *view) {
 
 - (void)change:(NSArray<MGItem *> *)items of:(MGServerSpace *)space mode:(int)mode deep:(BOOL)deep {
     MGJob *job = [MGJob new];
+    job.area = @"server";
     job.title = [NSString stringWithFormat:L(@"Permissions: %@"), MGDescribe([items valueForKey:@"path"])];
     job.symbol = @"lock.doc";
     [self.queue add:job];

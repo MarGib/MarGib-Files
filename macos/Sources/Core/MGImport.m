@@ -76,6 +76,7 @@ typedef NS_ENUM(NSInteger, MGTried) {
     int64_t _done, _total;
     CFAbsoluteTime _shown;
 }
+- (NSString *)area { return @"phone"; }
 
 + (double)patience { return patience; }
 + (void)setPatience:(double)p { patience = p; }

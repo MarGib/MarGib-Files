@@ -709,6 +709,8 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
 
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict order:(MGCopyOrder *)order completion:(void (^)(MGJob *))completion {
     MGJob *job = [MGJob new];
+    job.target = folder;
+    job.moves = move;
     MGServerSpace *there = [MGServerSpace at:folder];
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"), paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count],
                  there ? [there titleOf:folder] : [MGSpaces of:folder] ? [[MGSpaces of:folder] titleOf:folder] : folder.lastPathComponent];
@@ -766,6 +768,7 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
 
 + (MGJob *)remove:(NSArray<MGItem *> *)items completion:(void (^)(MGJob *))completion {
     MGJob *job = [MGJob new];
+    job.area = @"delete";
     job.title = [NSString stringWithFormat:L(@"Delete: %@"), items.count == 1 ? items[0]->name : [NSString stringWithFormat:L(@"%lu items"), items.count]];
     job.symbol = @"trash";
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
