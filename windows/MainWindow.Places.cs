@@ -237,19 +237,38 @@ public partial class MainWindow
         _fetching = null;
         ToastBorder.Visibility = Visibility.Collapsed;
         if (why != null) ShowToast(why);
+        if (file != null) Places.Remember(file, item);
         return file;
     }
 
     /// <summary>Opens a file of a server in the program that Windows has for it, and every save goes back.</summary>
-    private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
+    private async Task OpenFromServerAsync(Window window, ServerPlace place, FileEntryItem item, string? copy = null)
     {
-        if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
+        if ((copy ?? await FetchFromPlaceAsync(window, place, item)) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
         // What Windows would start, and not open
         if ((Environment.GetEnvironmentVariable("PATHEXT") + ";.lnk;.url;.ps1;.scr;.msi;.reg;.hta;.jar;.appref-ms;.pif;.msc;.chm").Split(';').Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
-            && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+            && !DialogsService.ShowConfirm(window, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
         draft.Watch();
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(window, item.Name, ex.Message, "✕", "#EF4444"); }
+    }
+
+    /// <summary>F4 in the preview of a file that is not on this computer.</summary>
+    internal async void EditReal(Window owner, FileEntryItem item)
+    {
+        if (Places.Of(item.FullPath) is { } place) await ChangePlaceAsync(place, () => place.EditAsync(owner, item, ShowToast), item.Name);
+    }
+
+    /// <summary>Opens such a file in its program. Where a change cannot go back, Windows lets nobody save it in the copy.</summary>
+    internal async void OpenReal(Window window, FileEntryItem item, string copy)
+    {
+        try
+        {
+            if (Places.Of(item.FullPath) is ServerPlace server and not PastPlace) { await OpenFromServerAsync(window, server, item, copy); return; }
+            File.SetAttributes(copy, File.GetAttributes(copy) | FileAttributes.ReadOnly);
+            Process.Start(new ProcessStartInfo(copy) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { DialogsService.ShowInfo(window, item.Name, ex.Message, "✕", "#EF4444"); }
     }
 
     /// <summary>A file was saved on its server, from the editor or from another program.</summary>

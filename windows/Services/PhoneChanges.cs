@@ -274,6 +274,7 @@ internal sealed partial class PhoneInPanel
         string copy = Path.Combine(Edits, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss"), Path.GetFileName(fetched));
         Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
         File.Copy(fetched, copy);
+        File.SetAttributes(copy, FileAttributes.Normal);
         bool wasSaved = EditorService.OpenEditor(owner, copy), isSent = false;
         try
         {

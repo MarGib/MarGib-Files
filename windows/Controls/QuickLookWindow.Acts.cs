@@ -75,10 +75,31 @@ internal sealed partial class QuickLookWindow
 
     private void Reveal() => Process.Start("explorer.exe", $"/select,\"{_shown.Path}\"");
 
-    private void OpenElsewhere()
+    private static MainWindow Main => (MainWindow)System.Windows.Application.Current.MainWindow;
+
+    /// <summary>The file that is shown, when this computer has only a copy of it to look at.</summary>
+    private FileEntryItem? Real => _send == null ? Places.RealOf(_shown.Path) : null;
+
+    public string? WhyNoEdit => Real is { } real ? Places.Of(real.FullPath)?.WhyNot(PlaceAction.Edit, real) : null;
+
+    /// <summary>A copy is never edited: the window closes, and the file itself opens. False for a file of this computer.</summary>
+    public bool EditsReal()
     {
+        if (Real is not { } real) return false;
+        if (WhyNoEdit is { } why) DialogsService.ShowInfo(this, real.Name, why);
+        else
+        {
+            _toEdit = real;
+            Close();
+        }
+        return true;
+    }
+
+    public void OpenElsewhere()
+    {
+        if (Real is { } real) { Main.OpenReal(this, real, _shown.Path); return; }
         try { Process.Start(new ProcessStartInfo(_shown.Path) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, Album.NameOf(_shown.Path), ex.Message, "✕", "#EF4444"); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, Path.GetFileName(_shown.Path), ex.Message, "✕", "#EF4444"); }
     }
 
     // ── A new name ──
