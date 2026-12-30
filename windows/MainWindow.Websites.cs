@@ -196,11 +196,17 @@ public partial class MainWindow
         if (_toldTrouble.TryGetValue(state.Site.Id, out string before) ? before == title : title.Length == 0) return;
         _toldTrouble[state.Site.Id] = title;
         if (title.Length == 0 || System.Windows.Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) return;
+        TellInCorner(state.Site.Name, title, () => { });
+    }
+
+    /// <summary>A message of the system. A click on it shows the program.</summary>
+    private void TellInCorner(string title, string text, Action then)
+    {
         var icon = new System.Windows.Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetEntryAssembly()!.Location), Text = "MarGib Files", Visible = true };
         void Away() { icon.Visible = false; icon.Dispose(); }
         icon.BalloonTipClosed += (_, _) => Away();
-        icon.BalloonTipClicked += (_, _) => { Away(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); };
-        icon.ShowBalloonTip(10_000, state.Site.Name, title, System.Windows.Forms.ToolTipIcon.Warning);
+        icon.BalloonTipClicked += (_, _) => { Away(); if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal; Activate(); then(); };
+        icon.ShowBalloonTip(10_000, title, text, System.Windows.Forms.ToolTipIcon.Warning);
     }
 
     // ── My Projects ──
@@ -660,7 +666,7 @@ public partial class MainWindow
 
     // ── F5 between the two folders of a website ──
 
-    private static string Listed(IEnumerable<string> names)
+    internal static string Listed(IEnumerable<string> names)
     {
         const int shown = 10;
         var all = names.ToList();

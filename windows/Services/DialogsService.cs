@@ -73,7 +73,8 @@ public static class DialogsService
 
     /// <param name="yes">The text of the main button says what will happen.</param>
     /// <param name="enterCancels">For questions that come up by surprise: Enter pressed without reading must not lose anything.</param>
-    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false)
+    /// <param name="box">A choice under the question.</param>
+    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false, System.Windows.Controls.CheckBox? box = null)
     {
         bool result = false;
         var win = Ui.Dialog(owner, title.TrimEnd('…'), 480);
@@ -81,7 +82,7 @@ public static class DialogsService
         if (isDanger) Ui.Danger(main);
         var cancel = Ui.Cancel(win);
         if (enterCancels) (main.IsDefault, cancel.IsDefault) = (false, true);
-        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, cancel, main));
+        win.Content = Ui.Rows(null, new UIElement?[] { MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), box, Ui.Bottom(null, cancel, main) }.OfType<UIElement>().ToArray());
         win.ShowDialog();
         return result;
     }

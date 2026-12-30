@@ -212,9 +212,9 @@ internal sealed class SettingsWindow : Window
             else
             {
                 var box = new CheckBox { IsChecked = !Services.Clouds.IsHidden(cloud), Tag = cloud.Path, Style = (Style)FindResource("SwitchStyle") };
-                box.Click += (_, _) => window.HideCloud(cloud, box.IsChecked != true);
+                Ui.OnTurned(box, on => window.HideCloud(cloud, !on));
                 row = Row(cloud.Name, box);
-                row.MouseLeftButtonUp += (_, _) => { box.IsChecked = box.IsChecked != true; window.HideCloud(cloud, box.IsChecked != true); };
+                row.MouseLeftButtonUp += (_, _) => box.IsChecked = box.IsChecked != true;
             }
             row.ToolTip = cloud.Path;
             yield return row;

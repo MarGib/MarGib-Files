@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using MarGibFiles.Backups;
 using MarGibFiles.Phone;
 using MarGibFiles.Websites;
 
@@ -13,7 +14,7 @@ public sealed class Projects
 {
     private const string Git = "git";
     private readonly string _file;
-    private readonly List<(string Line, string? Path, string Name, Website? Site)> _entries = new();
+    private readonly List<(string Line, string? Path, string Name, object? Own)> _entries = new();
 
     /// <param name="file">A list in JSON with one entry in each line.</param>
     public Projects(string file)
@@ -27,9 +28,10 @@ public sealed class Projects
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private static (string, string?, string, Website?) Read(string line)
+    private static (string, string?, string, object?) Read(string line)
     {
         if (Website.FromLine(line) is { } site) return (line, null, "", site);
+        if (Backup.FromLine(line) is { } backup) return (line, null, "", backup);
         var fields = JsonLine.Read(line);
         string? Word(string key) => fields != null && fields.TryGetValue(key, out var value) && value is string { Length: > 0 } word ? word : null;
         return Word("kind") == Git && Word("path") is { Length: > 2 } path && (path[1] == ':' || path.StartsWith(@"\\", StringComparison.Ordinal)) ? (line, path, Word("name") ?? NameOf(path), null) : (line, null, "", null);
@@ -60,17 +62,30 @@ public sealed class Projects
 
     // ── Websites ──
 
-    public List<Website> Websites => _entries.Where(e => e.Site != null).Select(e => e.Site!).ToList();
+    public List<Website> Websites => _entries.Select(e => e.Own).OfType<Website>().ToList();
 
     /// <summary>A new one goes to the end, and a known one is replaced.</summary>
     public void Put(Website site)
     {
-        int at = _entries.FindIndex(e => e.Site?.Id == site.Id);
+        int at = _entries.FindIndex(e => (e.Own as Website)?.Id == site.Id);
         if (at < 0) _entries.Add((site.Write(), null, "", site)); else _entries[at] = (site.Write(), null, "", site);
         Save();
     }
 
-    public void Remove(Website site) { if (_entries.RemoveAll(e => e.Site?.Id == site.Id) > 0) Save(); }
+    public void Remove(Website site) { if (_entries.RemoveAll(e => (e.Own as Website)?.Id == site.Id) > 0) Save(); }
+
+    // ── Backups ──
+
+    public List<Backup> Backups => _entries.Select(e => e.Own).OfType<Backup>().ToList();
+
+    public void Put(Backup backup)
+    {
+        int at = _entries.FindIndex(e => (e.Own as Backup)?.Id == backup.Id);
+        if (at < 0) _entries.Add((backup.Write(), null, "", backup)); else _entries[at] = (backup.Write(), null, "", backup);
+        Save();
+    }
+
+    public void Remove(Backup backup) { if (_entries.RemoveAll(e => (e.Own as Backup)?.Id == backup.Id) > 0) Save(); }
 
     private void Save()
     {

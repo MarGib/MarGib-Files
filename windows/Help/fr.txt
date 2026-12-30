@@ -223,6 +223,16 @@ Pour gagner de la place, certains fichiers ne sont que sur le serveur. Un petit 
 - L’espace libre n’apparaît que si le cloud l’indique. L’espace libre sur cet ordinateur est dans l’infobulle de la ligne.
 - Un clic droit sur un cloud le masque. Un clic droit sur le titre [Clouds] ajoute un dossier qui n’a pas été trouvé. Les deux sont aussi dans les Réglages.
 
+# backup Sauvegardes dans les clouds
+Une sauvegarde copie des dossiers de cet ordinateur dans les dossiers d’un ou de plusieurs clouds, à la main, chaque jour ou après les modifications. Les programmes des clouds envoient ensuite les fichiers. L’app ne se connecte jamais à vos comptes.
+^backup: | Crée une sauvegarde des dossiers sélectionnés. Avant la première copie, l’aperçu montre tout, et rien n’est copié sans votre accord.
+| [Backups] | Le groupe de la barre latérale. `↑` avec un nombre : des fichiers sont encore en route ; `!` : quelque chose vous attend. Un clic montre l’état dans chaque cloud.
+- La sauvegarde ne supprime rien d’elle-même. Un fichier supprimé ici reste dans les clouds, et un fichier modifié là-bas n’est jamais écrasé sans demander.
+- Les fichiers remplacés vont dans le dossier [Earlier Versions] à côté de la copie. Ils n’en partent que si vous libérez la place dans l’aperçu.
+- [Restore…] ramène la dernière copie ou une version antérieure dans un nouveau dossier. Les copies sont des fichiers ordinaires : vous pouvez aussi les reprendre dans le cloud sans cette app.
+- Avec un mot de passe, les fichiers sont chiffrés avant d’arriver dans le cloud. Chacun s’ouvre aussi avec [Decrypt (.mgenc)…]. Personne ne peut retrouver un mot de passe oublié.
+- La copie attend quand un cloud n’est pas là, que la batterie est faible, que la connexion est facturée au volume ou qu’il resterait moins de 5 Go (5 % d’un grand disque) sur cet ordinateur. Elle s’arrête aussi et demande quand beaucoup de fichiers changent d’un coup, car c’est ainsi qu’agissent les rançongiciels.
+
 == Mettre de l’ordre
 # search Rechercher
 ^search: | Cherche dans le dossier actif et tout ce qu’il contient.

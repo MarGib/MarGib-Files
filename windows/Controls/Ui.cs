@@ -186,6 +186,16 @@ internal static class Ui
         return (line, field);
     }
 
+    /// <summary>What a box does when the user turns it, also with a screen reader, which makes no click.</summary>
+    /// <returns>Shows a state without doing anything.</returns>
+    public static Action<bool?> OnTurned(CheckBox box, Action<bool> action)
+    {
+        bool isShowing = false;
+        box.Checked += (_, _) => { if (!isShowing) action(true); };
+        box.Unchecked += (_, _) => { if (!isShowing) action(false); };
+        return state => (isShowing, box.IsChecked, isShowing) = (true, state, false);
+    }
+
     /// <summary>A button that looks like a word in a text.</summary>
     public static Button Quiet(Window window, string text, Action action)
     {

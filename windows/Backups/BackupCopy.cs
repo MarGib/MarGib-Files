@@ -67,6 +67,12 @@ public sealed class BackupCopy
     public Action<long>? Moved;
     public Action<BackupTask>? Begun, Finished;
 
+    /// <summary>After the file that is being copied nothing more begins.</summary>
+    public volatile bool Ends;
+
+    /// <summary>A file is just being written.</summary>
+    public volatile bool IsWorking;
+
     /// <summary>How much of a disk has to stay free; checks change it.</summary>
     public static Func<long, long> Reserve = BackupDisk.ReserveOf;
 
@@ -106,8 +112,10 @@ public sealed class BackupCopy
             foreach (var task in isLast ? again.ToList() : tasks)
             {
                 _cancel.ThrowIfCancellationRequested();
+                if (Ends) throw new OperationCanceledException();
                 if (stopped[task.Cloud] is var why and not BackupStop.None) { task.Stop = why; Finished?.Invoke(task); continue; }
                 Begun?.Invoke(task);
+                IsWorking = true;
                 try { Copy(task); (task.IsDone, task.Stop, task.Said) = (true, BackupStop.None, ""); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
                 {
@@ -116,6 +124,7 @@ public sealed class BackupCopy
                     if (!isLast && task.Stop is (BackupStop.ChangedHere or BackupStop.Busy)) { again.Add(task); continue; }
                     if (task.Stop is BackupStop.NoCloud) stopped[task.Cloud] = task.Stop;
                 }
+                finally { IsWorking = false; }
                 Finished?.Invoke(task);
             }
         }

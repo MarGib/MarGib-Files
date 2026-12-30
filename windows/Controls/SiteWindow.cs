@@ -74,6 +74,7 @@ internal sealed class SiteWindow : Window
     private readonly Border _pill, _noticeBar, _leftCard, _middleCard, _rightCard;
     private readonly Button _keep, _check, _send, _fetch, _toPages;
     private readonly Button[] _rows, _acts;
+    private readonly Action<bool?> _showAll;
     private readonly DockPanel _counts = new() { Margin = new Thickness(8, 4, 8, 8) };
     private readonly ListBox _files;
     private readonly GitFileView _view;
@@ -168,7 +169,7 @@ internal sealed class SiteWindow : Window
         _files.ContextMenu = new System.Windows.Controls.ContextMenu();
         _files.ContextMenuOpening += (_, e) => { if (!FillMenu(_files.ContextMenu, false)) e.Handled = true; };
         AutomationProperties.SetName(_all, T("Select All"));
-        _all.Click += (_, _) => Decide(Items.Where(i => i.Row!.State != WebState.DeletedHere || _all.IsChecked != true), _all.IsChecked == true);
+        _showAll = Ui.OnTurned(_all, on => Decide(Items.Where(i => i.Row!.State != WebState.DeletedHere || !on), on));
         (_count.VerticalAlignment, _size.VerticalAlignment, _count.Margin) = (VerticalAlignment.Center, VerticalAlignment.Center, new Thickness(8, 0, 0, 0));
         DockPanel.SetDock(_size, Dock.Right);
         foreach (UIElement part in new UIElement[] { _all, _size, _count }) _counts.Children.Add(part);
@@ -424,7 +425,7 @@ internal sealed class SiteWindow : Window
         _counts.Visibility = all > 0 ? Visibility.Visible : Visibility.Collapsed;
         _count.Text = T("Chosen: {0} of {1}", chosen.Count, all);
         _size.Text = FileEntryItem.FormatBytes(chosen.Sum(r => (_page == SitePage.Send ? r.Here?.Size : r.There?.Size) ?? 0));
-        _all.IsChecked = chosen.Count == 0 ? false : chosen.Count >= most ? true : null;
+        _showAll(chosen.Count == 0 ? false : chosen.Count >= most ? true : null);
         ShowActs();
     }
 

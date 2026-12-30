@@ -428,7 +428,15 @@ public partial class MainWindow
         if (forever && !hasBin) question += "\n\n" + T("This disk has no Recycle Bin.");
         bool isBlind = forever && items.Exists(i => i.IsDirectory) && SafeCopy.IsFar(folder);
         if (isBlind) question += "\n\n" + T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.");
-        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind)) { FocusGridRow(ActiveGrid); return; }
+        // Somebody who thinks of the folder as a copy would lose the file everywhere
+        var cloud = Clouds.Of(folder) is { } its && !Clouds.IsKnown(its) ? its : null;
+        var known = cloud == null ? null : Ui.Check(T("Do not say this about {0} again", cloud.Name), false);
+        if (cloud != null) question += "\n\n" + T("It will also disappear from the account {0} and from your other devices.", cloud.Name);
+        if (forever || _confirmDelete || cloud != null)
+        {
+            if (!DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind, box: known, yes: T("Delete"))) { FocusGridRow(ActiveGrid); return; }
+            if (known?.IsChecked == true) Clouds.Know(cloud!);
+        }
 
         using var work = BeginFileWork();
         if (work == null) return;

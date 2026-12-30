@@ -99,13 +99,16 @@ internal sealed class GitRow : FrameworkElement
             GitGroupRow g => $"{g.Title}, {g.Count}",
             GitMoreRow m => m.Title,
             GitVersion v => v.Title,
-            SiteItem or SiteHeading => value.ToString()!,
+            SiteItem or SiteHeading or BackupItem => value.ToString()!,
             _ => ""
         };
         public object ConvertBack(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
     }
 
-    private const double Tall = 20;
+    private const double Tall = 20, Narrow = 30;
+
+    /// <summary>With many clouds only their signs have room.</summary>
+    private static double CellWidth(double width, int count) => width - count * 122 >= 200 ? 122 : Narrow;
 
     protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, DataContext is GitShelved or GitChoice { Doubt: not null } or SiteItem { Doubt.Length: > 0 } ? Tall * 2 - 2 : Tall);
 
@@ -134,6 +137,29 @@ internal sealed class GitRow : FrameworkElement
                 if (item.Doubt.Length > 0) Regular.Draw(dc, item.Doubt, left + 20, Tall * 1.5 - 2, width - left - 20, Small, Color("AccentAmber"), dip);
                 break;
             case SiteHeading heading: Semibold.Draw(dc, heading.Title, 0, middle, width, Small, (Brush)FindResource("TextSecondary"), dip); break;
+            case BackupItem file:
+                bool isMarked = (bool)GetValue(IsSelectedProperty);
+                double begin = file.HasBox ? Box + 10 : 0, column = CellWidth(width, file.Cells.Length), end = width - column * file.Cells.Length;
+                if (file.HasBox) DrawBox(dc, file.IsChosen, 0, Tall / 2, (Brush)FindResource(isMarked ? "ButtonText" : file.IsChosen ? "ButtonBg" : "BorderControl"), isMarked ? null : (Brush)FindResource("ButtonText"));
+                for (int n = 0; n < file.Cells.Length; n++)
+                {
+                    var (sign, word, color) = file.Cells[n];
+                    double at = end + n * column + 12;
+                    Semibold.Draw(dc, sign, at, middle, 14, Small, Color(color), dip);
+                    if (column > Narrow) Regular.Draw(dc, word, at + 15, middle, column - 28, Small, Color(color), dip);
+                }
+                if (file.Note.Length > 0)
+                {
+                    double wide = Math.Min(Regular.Measure(file.Note, Small, dip), Math.Max(0, end - begin) * 0.55);
+                    Regular.Draw(dc, file.Note, end - wide, middle, wide + 1, Small, Color("TextSecondary"), dip);
+                    end -= wide + 10;
+                }
+                DrawName(dc, file.Path, "", begin, end, middle, dip);
+                break;
+            case BackupHead head:
+                double each = CellWidth(width, head.Names.Count);
+                for (int n = 0; n < head.Names.Count; n++) Regular.Draw(dc, each > Narrow ? head.Names[n] : head.Names[n].Substring(0, 1), width - (head.Names.Count - n) * each + 12, middle, each - 14, Small, (Brush)FindResource("TextSecondary"), dip);
+                break;
             case GitShelved entry:
                 Semibold.Draw(dc, GitShelfView.TitleOf(entry), 0, Tall / 2, width, FontSize, Color("TextPrimary"), dip);
                 Regular.Draw(dc, GitShelfView.AboutOf(entry), 0, Tall * 1.5 - 2, width, Small, Color("TextSecondary"), dip);
@@ -231,6 +257,12 @@ internal sealed class GitRow : FrameworkElement
         if (DataContext is SiteItem { Row: not null } item && at.X <= Box + 6)
         {
             item.IsChosen = !item.IsChosen;
+            RaiseEvent(new RoutedEventArgs(ToggledEvent, this));
+            e.Handled = true;
+        }
+        if (DataContext is BackupItem { HasBox: true } file && at.X <= Box + 6)
+        {
+            file.IsChosen = !file.IsChosen;
             RaiseEvent(new RoutedEventArgs(ToggledEvent, this));
             e.Handled = true;
         }

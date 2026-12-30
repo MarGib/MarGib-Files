@@ -20,6 +20,7 @@
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
 "A name, also with * and ?, fits in every folder: *.log. With a slash in front it fits only at the top: /stats." = "名前は * と ? も使え、どのフォルダーでも当てはまります: *.log。先頭に / を付けると、いちばん上だけに当てはまります: /stats。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新しいコミットで「{0}」の変更をすべて打ち消します。履歴には両方が残ります。";
+"A new copy begins next to the old one. The old files stay in the clouds as they are, until you delete them yourself." = "古いコピーの隣に新しいコピーを作ります。古いファイルは、ご自分で削除するまでクラウドにそのまま残ります。";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "ケーブル接続ではスマートフォンにごみ箱がありません。削除したものは元に戻せません。";
 "A program in an archive is not started. Unpack it first." = "アーカイブ内のプログラムは起動しません。先に展開してください。";
 "A program on this computer" = "このコンピューターのプログラム";
@@ -42,6 +43,7 @@
 "Add" = "追加";
 "Add [C] so that the names differ" = "名前が重ならないように [C] を入れてください";
 "Add a Cloud Folder…" = "クラウドのフォルダーを追加…";
+"Add a Folder…" = "フォルダーを追加…";
 "Add to my places" = "よく使う共有先に追加";
 "Add to My Projects" = "マイプロジェクトに追加";
 "Add Your Own" = "独自に追加";
@@ -54,6 +56,8 @@
 "Address, account and folder. You will enter passwords once, at the first connection." = "アドレス、アカウント、フォルダー。パスワードは最初の接続時に一度だけ入力します。";
 "Add…" = "追加…";
 "After" = "変更後";
+"After changes" = "変更のあと";
+"After sending keep the copy only in the cloud" = "送信後はコピーをクラウドにのみ残す";
 "After the author of the last commit in the branch" = "ブランチの最後のコミットの作成者による";
 "After|versions" = "変更後";
 "Agree only when you know where this folder comes from." = "このフォルダーの入手元がわかっている場合だけ許可してください。";
@@ -68,6 +72,7 @@
 "All files are intact." = "すべてのファイルに問題はありません。";
 "All Files in Subfolders" = "サブフォルダー内のすべてのファイル";
 "All folders" = "すべてのフォルダー";
+"All of Them" = "すべて";
 "All photos and videos" = "すべての写真とビデオ";
 "all sent" = "すべて送信済み";
 "All servers were checked." = "すべてのサーバーを確認しました。";
@@ -81,15 +86,18 @@
 "Also for everything inside" = "中のすべてにも適用";
 "also from before a file was renamed|git" = "名前変更前の分も";
 "Also rename: {0}" = "これも名前を変更: {0}";
+"Always Keep on This Computer" = "常にこのコンピューターに残す";
 "always with a commit of its own|git" = "必ず専用のコミットを作る";
 "An update is being installed. Try again after the restart." = "アップデートをインストールしています。再起動後にもう一度お試しください。";
 "and {0} more" = "ほか {0} 件";
 "Another command is still running." = "別のコマンドがまだ実行中です。";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "別のコンピューターがこのサーバーになりすましている可能性があります。フィンガープリントがサーバーの所有者から知らされたものと同じ場合だけ続けてください。";
+"Another computer or another person has put them there. They stay as they are." = "別のコンピューターまたは別の人が置いたものです。そのまま残ります。";
 "Another page" = "ほかのページ";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "別のプログラムが始めた操作です。すべてその前の状態に戻り、これまでの解決内容は失われます。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "別のプログラムがほかのファイルの変更も準備しており、Gitはそれらも一緒に退避します。すべての変更を退避しますか？";
 "Another program is reading from the phone now." = "別のプログラムがスマートフォンから読み取り中です。";
+"Another program is using it." = "別のプログラムが使用中です。";
 "Another program is using the phone" = "別のプログラムがスマートフォンを使用中です";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "別のプログラムがスマートフォンを使用しています。フォト、Smart Switch、またはスマートフォンを開いているエクスプローラーのウィンドウを閉じてください。";
 "Another program is using this repository now. Try again in a moment." = "現在、別のプログラムがこのリポジトリを使用しています。しばらくしてからもう一度お試しください。";
@@ -113,10 +121,14 @@
 "Author’s server" = "作者のサーバー";
 "Automatic checking is off." = "自動確認はオフです。";
 "Back" = "戻る";
+"Backup to Clouds…" = "クラウドにバックアップ…";
+"Backup “{0}”" = "バックアップ「{0}」";
+"Backups" = "バックアップ";
 "Bamboo" = "竹";
 "Bars" = "バー";
 "before" = "以前";
 "Before every file the program looks once more at its copy and at the file on the phone." = "ファイルごとに、コピーとスマートフォン上のファイルをもう一度確認します。";
+"Before the copy of {0}" = "コピー前: {0}";
 "Before|versions" = "変更前";
 "Black or white" = "白黒";
 "Blue" = "ブルー";
@@ -138,6 +150,7 @@
 "bring back files as they were|git" = "ファイルを元の状態に戻す";
 "Bring Over" = "取り込む";
 "Bring Them" = "取得する";
+"By hand" = "手動";
 "Cable" = "ケーブル";
 "Calculate Folder Sizes" = "フォルダーのサイズを計算";
 "Calculate folder sizes automatically" = "フォルダーのサイズを自動的に計算する";
@@ -155,6 +168,7 @@
 "Change Anyway" = "それでも変更";
 "Change Commits That Were Sent?" = "送信済みのコミットを変更しますか?";
 "Change the List…" = "リストを変更…";
+"Change the Password…" = "パスワードを変更…";
 "change to a branch or bring files back|git" = "ブランチの切り替え、ファイルの復元";
 "change to another branch|git" = "別のブランチに切り替える";
 "Change to This Branch" = "このブランチに切り替え";
@@ -165,6 +179,9 @@
 "Changed Here and There" = "両方で変更";
 "Changed in Git: {0}" = "Gitで変更あり: {0}";
 "Changed Text" = "変更されたテキスト";
+"changed there" = "クラウド側で変更";
+"Changed There" = "クラウド側で変更";
+"changed|file" = "変更あり";
 "changed|git" = "変更あり";
 "changed|Git" = "変更あり";
 "Changes and Commit…" = "変更とコミット…";
@@ -186,6 +203,7 @@
 "Check for Updates…" = "アップデートを確認…";
 "Check it if it should disappear from the server too" = "サーバーからも削除するときはチェックを付けます";
 "Check Server" = "サーバーを確認";
+"Check the Clouds" = "クラウドを確認";
 "Checking the server…" = "サーバーを確認中…";
 "Checking…" = "確認中…";
 "Checksums" = "チェックサム";
@@ -195,7 +213,10 @@
 "Choose a file with subtitles" = "字幕ファイルを選択";
 "Choose a file." = "ファイルを選んでください。";
 "Choose a folder for the copies on a disk that is connected." = "接続されているディスクで、コピー先のフォルダーを選んでください。";
+"Choose a new or an empty folder." = "新しいフォルダーか空のフォルダーを選んでください。";
 "Choose a Version" = "バージョンを選択";
+"Choose at least one cloud." = "クラウドを1つ以上選択してください。";
+"Choose at least one folder." = "フォルダーを1つ以上選んでください。";
 "choose files for the next commit|git" = "次のコミットに入れるファイルを選ぶ";
 "Choose files one by one" = "ファイルを 1 つずつ選ぶ";
 "Choose files…" = "ファイルを選択…";
@@ -226,6 +247,7 @@
 "Close Tab" = "タブを閉じる";
 "Close Window" = "ウィンドウを閉じる";
 "cloud" = "クラウド";
+"Cloud" = "クラウド";
 "Clouds" = "クラウド";
 "Clouds in the sidebar" = "サイドバーのクラウド";
 "Color of the theme" = "テーマの色";
@@ -257,6 +279,7 @@
 "Compare with the phone" = "スマートフォンと比較";
 "Compare with {0}" = "{0} と比較";
 "Comparing contents…" = "内容を比較中…";
+"Comparing with the clouds…" = "クラウドと比較中…";
 "Comparison off." = "比較を終了しました。";
 "conflict {0} of {1}" = "競合 {0} / {1}";
 "conflict|Git" = "競合";
@@ -277,6 +300,7 @@
 "Copied" = "コピーしました";
 "copied and verified" = "コピーして検証済み";
 "Copied the original, with the place where it was taken. Without it: Share" = "撮影場所を含む元のファイルをコピーしました。場所を含めない場合は「共有」";
+"Copied to its folder. The program of {0} sends it." = "クラウドのフォルダーにコピーしました。{0}のプログラムが送信します。";
 "Copied to {0}: {1}" = "{0} にコピーしました: {1}";
 "copied, stays on the phone: {0}" = "コピー済み、スマートフォンに残ります: {0}";
 "Copied." = "コピーしました。";
@@ -284,15 +308,21 @@
 "Copied: {0}" = "コピーしました: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "コピーしました: {0}。Ctrl+Vで貼り付けます。";
 "Copied|files" = "コピー済み";
+"copied|files" = "コピー済み";
 "Copy" = "コピー";
+"Copy a Folder Here Regularly…" = "ここにフォルダーを定期的にコピー…";
 "Copy All ({0})" = "すべてコピー ({0})";
 "Copy and verify" = "コピーして検証";
+"Copy Everything Again" = "すべてもう一度コピー";
+"Copy files: {0}" = "ファイルをコピー: {0}";
 "Copy first" = "先にコピー";
 "Copy Identifier" = "IDをコピー";
 "Copy Image" = "画像をコピー";
+"Copy in spite of the warning?" = "警告があってもコピーしますか？";
 "Copy Link to File" = "ファイルへのリンクをコピー";
 "Copy more" = "さらにコピー";
 "Copy Name" = "名前をコピー";
+"Copy Now" = "今すぐコピー";
 "Copy Output" = "結果をコピー";
 "Copy Path" = "パスをコピー";
 "Copy photos and videos…" = "写真とビデオをコピー…";
@@ -300,6 +330,7 @@
 "Copy some" = "一部をコピー";
 "Copy some now, the rest later" = "一部を今、残りを後でコピー";
 "Copy the files to this computer first." = "先にファイルをこのコンピューターにコピーしてください。";
+"Copy Them" = "コピーする";
 "Copy them here too, for a second copy" = "2 つ目のコピーとして、ここにもコピーする";
 "Copy through a local folder." = "ローカルフォルダーを経由してコピーしてください。";
 "Copy to Other Panel" = "反対側のパネルにコピー";
@@ -313,6 +344,7 @@
 "copying commits|undo" = "コミットのコピー";
 "Copying goes on by itself after the next start of the program." = "次にプログラムを起動すると、コピーは自動的に再開します。";
 "Copying speed limit:" = "コピー速度の上限:";
+"copying: {0} left" = "コピー中: 残り{0}";
 "Copy|noun" = "コピー";
 "Correct Commit" = "コミットを修正";
 "Correct Commit ({0})" = "コミットを修正（{0}）";
@@ -324,6 +356,7 @@
 "Could not be sent" = "送信できませんでした";
 "Could not remove the data from {0}" = "{0} から情報を削除できませんでした";
 "counting…" = "計算中…";
+"Counting…" = "集計中…";
 "Create" = "作成";
 "Create .sha256 Manifest" = ".sha256チェックサム一覧を作成";
 "create a branch and change to it|git" = "ブランチを作って切り替える";
@@ -358,6 +391,7 @@
 "Delete Changes Put Aside" = "退避した変更を削除";
 "Delete Changes Put Aside?" = "取り置いた変更を削除しますか?";
 "Delete Checked" = "チェックしたものを削除";
+"Delete earlier versions (files: {0}, {1})?" = "以前のバージョンを削除しますか（ファイル: {0}、{1}）？";
 "delete files that Git does not know|git" = "Git が管理していないファイルを削除";
 "Delete files with a verified copy from the phone" = "検証済みのコピーがあるファイルをスマートフォンから削除";
 "delete files, also from Git|git" = "Git からも含めてファイルを削除";
@@ -383,12 +417,15 @@
 "deleted from the phone" = "スマートフォンから削除済み";
 "Deleted from the phone: {0}, freed {1}" = "スマートフォンから削除: {0}、空いた容量: {1}";
 "Deleted here" = "こちらでは削除済み";
+"deleted here" = "ここで削除";
+"Deleted Here" = "ここで削除";
 "Deleted here, changed on the server" = "ここでは削除、サーバーでは変更";
 "Deleted here, still on the server" = "ここでは削除済み、サーバーにはまだあります";
 "Deleted on the server" = "サーバーで削除済み";
 "deleted on the server" = "サーバーで削除";
 "Deleted on the server, changed here" = "サーバーでは削除、ここでは変更";
 "deleted on the server|Git" = "サーバーで削除済み";
+"deleted there" = "向こうで削除";
 "Deleted: {0}" = "削除しました: {0}";
 "deleted|Git" = "削除";
 "Delete…" = "削除…";
@@ -422,6 +459,7 @@
 "Disk of the Right Panel…" = "右のパネルのディスク…";
 "Disks" = "ディスク";
 "Disks fail too. A second copy on another disk protects your photos." = "ディスクも故障します。別のディスクにもう 1 つコピーを作っておけば、写真を守れます。";
+"Do not say this about {0} again" = "{0}については今後表示しない";
 "Do Not Trust" = "信頼しない";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "スマートフォンやコピーのあるディスクを取り外さないでください。取り外すと削除は停止し、自動的には再開しません。";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "スマートフォンやディスクを取り外さないでください。ケーブルが外れた場合、作業は待機し、その後再開します。";
@@ -452,6 +490,7 @@
 "Each was read from the disk again and is identical to what the phone sent." = "すべてディスクからもう一度読み取り、スマートフォンが送ったものと同一であることを確認しました。";
 "Each Word Capitalized" = "単語の先頭を大文字に";
 "earlier version put back" = "以前のバージョンに戻した";
+"Earlier Versions" = "以前のバージョン";
 "Earlier versions stay on this computer for 30 days." = "以前のバージョンは、このコンピューターに30日間残ります。";
 "Edit" = "編集";
 "Edit Text" = "テキストを編集";
@@ -459,12 +498,14 @@
 "Eject" = "取り出す";
 "Empty: the folder in which the server begins." = "空欄: サーバーの最初のフォルダー。";
 "Encrypt AES-256 (.mgenc)…" = "AES-256で暗号化 (.mgenc)…";
+"Encrypt with a password (.mgenc)" = "パスワードで暗号化 (.mgenc)";
 "Encrypt with AES-256" = "AES-256で暗号化";
 "Encrypted: {0}. The original stays." = "暗号化しました: {0}。元のファイルは残ります。";
 "Encrypting…" = "暗号化中…";
 "ended with code {0}" = "コード {0} で終了";
 "Enter a name." = "名前を入力してください。";
 "Enter a number of megabytes." = "サイズをMB単位で入力してください。";
+"Enter a password." = "パスワードを入力してください。";
 "Enter an address that begins with http:// or https://." = "http:// または https:// で始まるアドレスを入力してください。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// か ssh:// で始まるアドレス、または git@server:path の形で入力してください。";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "https:// で始まるアドレスかフォルダーを入力してください。ローカルネットワークでは http:// も使えます。";
@@ -477,12 +518,14 @@
 "Errors" = "エラー";
 "Errors: {0}. {1}" = "エラー: {0}。{1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60秒ごとにパネルを比較します。コピーは必ず確認してから行います。";
+"Every day" = "毎日";
 "Everybody else" = "その他の全員";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "このサーバーの誰でも変更できてしまいます。レンタルサーバー会社は、このようなファイルの表示を拒むことがよくあります。";
 "Everyone" = "すべての人";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "ここにコピーしたものはインターネットにも送信され、このコンピューターの容量も使います。";
 "Everything goes back to the state before, and what was solved until now is gone." = "すべて前の状態に戻り、これまでの解決内容は失われます。";
 "Everything is as it was before." = "すべて元の状態に戻りました。";
+"Everything is copied." = "すべてコピー済みです。";
 "Everything is on the server." = "すべてサーバーにあります。";
 "Everything is solved. Finish it with the button at the top." = "すべて解決しました。上のボタンで完了してください。";
 "Exit Full Screen" = "全画面表示を解除";
@@ -523,12 +566,14 @@
 "Files with a verified copy: {0}" = "検証済みのコピーがあるファイル: {0}";
 "Files with identical content" = "内容が同じファイル";
 "Files without a verified copy: {0}" = "検証済みのコピーがないファイル: {0}";
+"Files without changes: {0}" = "変更のないファイル: {0}";
 "Files: {0}" = "ファイル: {0}";
 "files: {0}" = "ファイル: {0}";
 "files: {0} of {1}" = "ファイル: {0}/{1}";
 "Files: {0}, folders: {1}" = "ファイル: {0}、フォルダー: {1}";
 "Files: {0}, folders: {1}, together {2}" = "ファイル: {0}、フォルダー: {1}、合計{2}";
 "Files|Git" = "ファイル";
+"Filter by name" = "名前で絞り込む";
 "Filter the list" = "リストを絞り込む";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "フィルタ: 名前の一部、*.jpg、>10MB、<50KB";
 "Filter|command" = "フィルタ";
@@ -561,6 +606,7 @@
 "Folder:" = "フォルダー:";
 "Folders" = "フォルダー";
 "Folders before files" = "フォルダーをファイルより先に表示する";
+"Folders that cannot be read" = "読み取れないフォルダー";
 "Folders that cannot be read or are links: {0}" = "読めない、またはリンクになっているフォルダー: {0}";
 "Folders: {0}, files: {1} · {2}" = "フォルダー: {0}、ファイル: {1} · {2}";
 "for example: Summer [C]" = "例: 夏 [C]";
@@ -572,7 +618,10 @@
 "Forward" = "進む";
 "Found: {0}" = "見つかった数: {0}";
 "Frames" = "フレーム";
+"Free in the account: {0}" = "アカウントの空き容量: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由ソフトウェアです。目的を問わず使用でき、コードを調べ、変更し、同じライセンスで再配布できます。保証はありません。";
+"Free Up Space on This Computer" = "このコンピューターの容量を空ける";
+"Free up {0}: older than 30 days…" = "{0}を空ける: 30日より前…";
 "Free {0}" = "空き {0}";
 "freed {0}" = "{0} を空けました";
 "Frees {0}. The program asks once more before it deletes." = "{0} が空きます。削除する前にもう一度確認します。";
@@ -651,12 +700,15 @@
 "Ideas:" = "候補:";
 "Identifier, Branch or Tag" = "ID、ブランチ、またはタグ";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "スマートフォンがOneDriveなどで写真を同期している場合、そこからも写真が消えることがあります。ディスク上のコピーは残ります。";
+"If you have deleted the copy in the cloud yourself, the program makes a new one. Otherwise look first whether the program of the cloud is signed in to the right account." = "クラウドのコピーを自分で削除した場合は、新しいコピーを作ります。そうでなければ、クラウドのプログラムが正しいアカウントにサインインしているかを先に確認してください。";
 "Ignore" = "無視";
 "Ignore All {0}" = "すべての{0}を無視";
 "Ignore Spaces" = "空白を無視";
 "ignored|Git" = "無視";
 "Images, styles and scripts go first, and HTML and PHP pages last. Earlier versions from the server stay on this computer." = "画像、スタイル、スクリプトを先に、HTML と PHP のページを最後に送信します。サーバーにあった以前のバージョンは、このコンピューターに残ります。";
 "In a table with the largest ones at the top" = "大きい順に並んだ表で";
+"In the cloud everybody who gets into the account could read them." = "クラウドでは、アカウントに入れる人なら誰でも読めます。";
+"In the cloud they will be encrypted." = "クラウドでは暗号化されます。";
 "In the file: {0}" = "ファイル内: {0}";
 "In the Recycle Bin" = "ごみ箱内";
 "In the selection" = "選択範囲内";
@@ -664,6 +716,7 @@
 "In what was checked there are no differences." = "確認した範囲に違いはありません。";
 "Included libraries" = "同梱ライブラリ";
 "Install Git" = "Git をインストール";
+"Into a new folder" = "新しいフォルダーへ";
 "Into Folder" = "保存先フォルダー";
 "Invert Selection" = "選択を反転";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: 「設定」›「アプリ」›「写真」›「MacまたはPCに転送」で「元のフォーマットのまま」を選び、もう一度コピーしてください。";
@@ -672,7 +725,9 @@
 "Issued to" = "発行先";
 "It begins after the first comparison. The program stops and asks when somebody has changed the same file on the server, when more than 20 files change at a time, and when something would have to be deleted on the server." = "最初の比較のあとに始まります。サーバーで誰かが同じファイルを変更したとき、一度に20個を超えるファイルが変わったとき、サーバーで何かを削除する必要があるときは、止まって確認します。";
 "It changed on the phone after copying." = "コピーした後にスマートフォンで変更されました。";
+"It did not work for {0}." = "{0} 件で失敗しました。";
 "It does not exist any more." = "もう存在しません。";
+"It has changed in the cloud in the meantime." = "その間にクラウドで変更されました。";
 "It has changed on the phone. Refresh the panel." = "スマートフォンで変更されています。パネルを更新してください。";
 "It is already on the server, so it cannot be undone." = "すでにサーバーにあるため、元に戻せません。";
 "It is no longer in the Recycle Bin." = "ごみ箱にはもうありません。";
@@ -683,7 +738,9 @@
 "It is remembered only while the archive is open." = "アーカイブを開いている間だけ記憶されます。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "名前と、https:// で始まるアドレスまたはこのコンピューターのプログラムが必要です。";
 "It stays on this computer until you push it." = "プッシュするまでこのコンピューターに残ります。";
+"It will also disappear from the account {0} and from your other devices." = "アカウント「{0}」とほかのデバイスからも消えます。";
 "it will go as one ZIP" = "1 つの ZIP として送られます";
+"Its content is not on this computer." = "内容はこのコンピューターにありません。";
 "Join lines" = "行を連結";
 "Join Parts (.001)" = "分割ファイルを結合 (.001)";
 "Join with Previous" = "前のものと結合";
@@ -713,10 +770,12 @@
 "Larger text" = "文字を大きく";
 "Last 30 days" = "過去30日間";
 "Last commit" = "前回のコミット";
+"Last copy: {0}" = "前回のコピー: {0}";
 "Last sent: {0}" = "最後の送信: {0}";
 "Last: {0}" = "前回: {0}";
 "Later" = "後で";
 "Lavender" = "ラベンダー";
+"Leave as It Is" = "そのままにする";
 "Leave it empty when you log in with a key." = "鍵でログインする場合は空欄のままにします。";
 "Leave one copy in every group." = "各グループに1つはコピーを残してください。";
 "Leave Out" = "外す";
@@ -724,7 +783,9 @@
 "Leave Out This File: {0}" = "このファイルを除外: {0}";
 "Leave Out This Folder: {0}" = "このフォルダーを除外: {0}";
 "Leave Out…" = "除外…";
+"Leave Them Out" = "除外する";
 "Left Out" = "除外中";
+"Left out by the rules" = "ルールで除外";
 "Left out, because their names lead out of the archive: {0}" = "名前がアーカイブの外を指すため除外: {0}";
 "left out|Git" = "除外";
 "Left panel" = "左のパネル";
@@ -747,6 +808,7 @@
 "Lines cannot be compared here, so choose one of the two files." = "行ごとに比較できないため、どちらかのファイルを選んでください。";
 "Lines: {0}" = "行数: {0}";
 "Link to a folder, skipped." = "フォルダーへのリンクのためスキップしました。";
+"Links that are not copied" = "コピーされないリンク";
 "Links that were skipped: {0}" = "省略したリンク: {0}";
 "Links to files work only for GitHub." = "ファイルへのリンクはGitHubでのみ使えます。";
 "List of files (L)" = "ファイル一覧 (L)";
@@ -774,6 +836,7 @@
 "Mark and stay" = "選択してその場にとどまる";
 "Mark as the First to Compare" = "比較の1つ目として記録";
 "Match case" = "大文字と小文字を区別";
+"may have changed" = "変更の可能性";
 "May hold passwords or keys" = "パスワードやキーが含まれている可能性があります";
 "Memory card" = "メモリカード";
 "Merge" = "マージ";
@@ -809,6 +872,7 @@
 "Move Line Up" = "行を上へ移動";
 "Move onto a Branch" = "ブランチの上に移す";
 "move the branch to another commit|git" = "ブランチを別のコミットに移す";
+"Move to earlier versions: {0}" = "以前のバージョンへ移動: {0}";
 "Move to Other Panel" = "反対側のパネルに移動";
 "Move to Recycle Bin" = "ごみ箱に移動";
 "Move to Right Panel →" = "右のパネルに移動 →";
@@ -828,16 +892,20 @@
 "Mute (M)" = "消音 (M)";
 "My commands" = "マイコマンド";
 "My Commands…" = "マイコマンド…";
+"My files" = "マイファイル";
 "My places" = "よく使う共有先";
 "My places, in this order" = "よく使う共有先（この順番）";
 "My Projects" = "マイプロジェクト";
 "Name" = "名前";
+"name not accepted" = "使えない名前";
 "Name of a branch or a tag, or an identifier" = "ブランチ名、タグ名、または識別子";
 "Name of the branch:" = "ブランチ名:";
 "Name:" = "名前:";
 "Names changed for Windows: {0}" = "Windows向けに変更した名前: {0}";
+"Names that {0} does not take" = "{0}で使えない名前";
 "Need your decision: {0}" = "要判断: {0}";
 "Network|menu" = "ネットワーク";
+"Never copy these files" = "コピーしないファイル";
 "Never send these files" = "これらのファイルは送信しない";
 "New Branch from Here…" = "ここから新しいブランチ…";
 "New Branch…" = "新規ブランチ…";
@@ -859,6 +927,7 @@
 "newer, replaces the older" = "新しいため、古い方を置き換え";
 "Newer: {0}" = "新しい: {0}";
 "Newest version there: {0}" = "そこにある最新バージョン：{0}";
+"new|file" = "新規";
 "new|Git" = "新規";
 "Next" = "次へ";
 "Next Conflict" = "次の競合";
@@ -873,6 +942,7 @@
 "no answer" = "応答なし";
 "No changes" = "変更なし";
 "no changes|Git" = "変更なし";
+"No cloud was found on this computer. Install the program of a cloud, or add its folder in Settings." = "このコンピューターにクラウドが見つかりません。クラウドのプログラムをインストールするか、設定でフォルダーを追加してください。";
 "No connection" = "接続なし";
 "No date" = "日付なし";
 "No duplicates." = "重複はありません。";
@@ -893,6 +963,7 @@
 "Not committed yet" = "まだコミットされていません";
 "Not connected. Refresh the panel to connect." = "接続されていません。接続するにはパネルを更新してください。";
 "Not copied" = "未コピー";
+"not copied" = "未コピー";
 "not copied yet" = "まだコピーされていません";
 "Not copied yet: {0}" = "まだコピーされていません: {0}";
 "Not copied: {0}" = "コピーできなかったファイル: {0}";
@@ -908,6 +979,7 @@
 "Notes and photos" = "メモと写真";
 "Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "現在、ディスクに保存できません。ケーブルと書き込み保護を確認してください。コピー済みのものは残ります。";
 "Nothing changes. You can come back to this choice at any time." = "何も変わりません。この選択にはいつでも戻れます。";
+"Nothing could be copied for three days." = "3日間何もコピーできていません。";
 "Nothing disappears from the phone without your separate consent." = "別途あなたの同意がない限り、スマートフォンからは何も消えません。";
 "Nothing found" = "見つかりませんでした";
 "Nothing has changed since the last commit." = "前回のコミット以降、変更はありません。";
@@ -945,6 +1017,8 @@
 "only from a date on|git" = "指定日以降だけ";
 "only from Git, the file stays|git" = "Git からだけ外し、ファイルは残す";
 "only if there is nothing to join|git" = "統合が不要な場合だけ";
+"Only in the Cloud" = "クラウドのみ";
+"Only in the cloud, so not copied: {0}" = "クラウドにのみあるためコピーされません: {0}";
 "only in the cloud|file" = "クラウドにのみあり";
 "Only in the selection" = "選択範囲のみ";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "左のみ: {0} · 右のみ: {1}（緑）· 相違: {2}（青が新しい方）";
@@ -958,8 +1032,10 @@
 "Only sizes and times were compared, not the contents." = "比較したのはサイズと日時だけで、内容は比較していません。";
 "Only the ends of lines differ." = "行末だけが違います。";
 "Only the last 5 MB are shown." = "最後の 5 MB のみ表示しています。";
+"only there" = "クラウドのみ";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "変わるのは次の3つだけです: {0} お気に入りのフォルダー、{1} フォルダーのサイズ、{2} ファイルの選択。";
 "only those that are taken over|git" = "取り込み済みのものだけ";
+"Only while the program is running. A copy that was missed is made two minutes after the next start." = "プログラムの実行中のみ。逃したコピーは次回起動の2分後に行います。";
 "Only your commits that are not sent yet. You can always undo it." = "まだ送信していない自分のコミットだけです。いつでも元に戻せます。";
 "onto another commit|git" = "別のコミットの上に";
 "Open" = "開く";
@@ -1011,6 +1087,7 @@
 "Passphrase of the key {0}:" = "鍵 {0} のパスフレーズ:";
 "Password" = "パスワード";
 "Password and speed" = "パスワードと速さ";
+"Password of the encrypted copy:" = "暗号化されたコピーのパスワード:";
 "Password. There is no way to recover it." = "パスワード。忘れると復元できません。";
 "Password:" = "パスワード:";
 "Paste" = "貼り付け";
@@ -1060,6 +1137,7 @@
 "Press Enter." = "Enter を押してください。";
 "Press {0} for Quick Look." = "{0} キーを押すとクイックルックを表示します。";
 "Press {0} to see what is inside." = "{0} キーを押すと中身を表示します。";
+"Preview…" = "プレビュー…";
 "Previous" = "前へ";
 "Previous difference" = "前の違い";
 "Previous file (B)" = "前のファイル (B)";
@@ -1135,6 +1213,7 @@
 "Remove place and camera data" = "場所とカメラの情報を削除";
 "Remove repeated lines" = "重複する行を削除";
 "Remove spaces at the ends of lines" = "行末の空白を削除";
+"Remove the backup “{0}” from the list?" = "バックアップ「{0}」をリストから外しますか？";
 "Remove the website “{0}” from the list?" = "ウェブサイト「{0}」をリストから外しますか？";
 "Remove This Folder from Bookmarks" = "このフォルダーをブックマークから削除";
 "Remove “{0}”" = "「{0}」を外す";
@@ -1157,7 +1236,9 @@
 "Replace All" = "すべて置き換える";
 "Replace older" = "古いものを置き換える";
 "Replace only files that are older" = "古いファイルだけを置き換える";
+"Replace with Mine" = "自分のもので置き換え";
 "Replace with:" = "置換後の文字列:";
+"Replaced files go to the earlier versions. Nothing is deleted." = "置き換えたファイルは以前のバージョンに移ります。何も削除しません。";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "置き換えられたファイルはごみ箱に移動し、Ctrl+Zで元に戻せます。";
 "Replaced files stay on this computer for 30 days: {0}" = "置き換えたファイルは 30 日間このコンピューターに残ります: {0}";
 "Replaced: {0}" = "置き換えました: {0}";
@@ -1165,11 +1246,15 @@
 "Resolve Conflict" = "競合を解決";
 "Restore" = "元に戻す";
 "Restore Defaults" = "デフォルトに戻す";
+"Restore from “{0}”" = "「{0}」から復元";
 "Restore Last Version…" = "前回のバージョンに戻す…";
 "Restore Selection" = "選択を元に戻す";
+"Restored {0}" = "復元 {0}";
 "Restore…" = "復元…";
 "Restoring on {0}" = "{0} で復元中";
+"Restoring…" = "復元中…";
 "Result" = "結果";
+"Resume" = "再開";
 "Retry failed" = "失敗したものを再試行";
 "Return to the State Before" = "前の状態に戻す";
 "Revert" = "打ち消す";
@@ -1198,6 +1283,7 @@
 "Save" = "保存";
 "Save and Compare" = "保存して比較";
 "Save and Next" = "保存して次へ";
+"Save and Show Preview" = "保存してプレビュー";
 "Save anyway" = "このまま保存";
 "Save as UTF-8" = "UTF-8で保存";
 "Save as Website…" = "ウェブサイトとして保存…";
@@ -1252,6 +1338,7 @@
 "Send: {0}, delete on the server: {1}" = "送信: {0}、サーバーで削除: {1}";
 "Sending to {0}" = "{0} に送信中";
 "Sending {0}…" = "{0} を送信中…";
+"sending: {0} left" = "送信中: 残り{0}";
 "Sending…" = "プッシュ中…";
 "sent" = "送信後";
 "sent at once" = "すぐに送信";
@@ -1265,6 +1352,7 @@
 "Servers" = "サーバー";
 "Servers of this kind do not tell exact dates." = "この種類のサーバーは正確な日時を示しません。";
 "Service:" = "サービス：";
+"Settings of the Backup…" = "バックアップの設定…";
 "Settings of the Website" = "ウェブサイトの設定";
 "Settings of the Website…" = "ウェブサイトの設定…";
 "Settings: {0}. The program only reads them." = "設定: {0}。読み取るだけで、変更しません。";
@@ -1280,6 +1368,7 @@
 "Show Both Folders" = "両方のフォルダーを表示";
 "Show Command Line" = "コマンドラインを表示";
 "Show Details" = "詳細を表示";
+"Show Differences" = "違いを表示";
 "Show Function Keys" = "ファンクションキーを表示";
 "Show Git in folders" = "フォルダーにGitの情報を表示する";
 "Show Hidden Files" = "隠しファイルを表示";
@@ -1328,6 +1417,7 @@
 "solved|Git" = "解決済み";
 "Some files differ." = "異なるファイルがあります。";
 "Somebody else may have put them there, for example visitors of the website. The program never offers to delete them." = "ウェブサイトの訪問者など、ほかの人が置いたものかもしれません。このアプリが削除をすすめることはありません。";
+"Somebody has changed these files in the cloud. The ones from there go to the earlier versions." = "誰かがクラウドでこれらのファイルを変更しました。置き換えると、クラウド側のものは以前のバージョンに移ります。";
 "Somebody has changed this file on the server" = "誰かがサーバー上のこのファイルを変更しました";
 "Somebody has changed this file on the server." = "サーバー上のこのファイルは、ほかの人によって変更されています。";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "その間に変更があったため、何も実行していません。もう一度コマンドを実行してください。";
@@ -1354,6 +1444,7 @@
 "Stay on the phone" = "スマートフォンに残るもの";
 "Stayed on the phone: {0}" = "スマートフォンに残ったもの: {0}";
 "stays as it is" = "そのまま";
+"Stop" = "中止";
 "Stop Keeping" = "管理をやめる";
 "Stopping…" = "停止中…";
 "Stop|end copying" = "中止";
@@ -1405,6 +1496,7 @@
 "The archive is damaged." = "アーカイブが破損しています。";
 "The archive is protected with a password. Refresh the panel to enter it." = "アーカイブはパスワードで保護されています。入力するにはパネルを更新してください。";
 "The archive is whole. All files can be read." = "アーカイブに問題はありません。すべてのファイルを読み取れます。";
+"The backup deletes nothing in the clouds." = "バックアップがクラウドのものを削除することはありません。";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "ブランチ {0} がサーバー {1} から、使っている全員に対して削除されます。";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "ブランチ {0} をこのコンピューターから削除します。コミットはすべて他のブランチにもあります。";
 "The branch {0} has commits that are nowhere else: {1}" = "ブランチ {0} には他にないコミットがあります: {1}";
@@ -1420,6 +1512,8 @@
 "The checksums differ." = "チェックサムが一致しません。";
 "The checksums match." = "チェックサムが一致しました。";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "選択したファイルのサイズは {0} です。ディスク {1} の空きは {2} で、{3} は空けておく必要があります。";
+"The cloud sees only the names and sizes of the files. Without the password nobody can bring the copy back, not even you." = "クラウドに見えるのはファイルの名前とサイズだけです。パスワードがなければ、あなた自身も含め誰もコピーを復元できません。";
+"The clouds were not checked." = "クラウドは確認されていません。";
 "The command is in the clipboard. Paste it in the Terminal." = "コマンドはクリップボードにあります。端末に貼り付けてください。";
 "The commit is corrected." = "コミットを修正しました。";
 "The commit is recorded on this computer, but it was not pushed." = "コミットはこのコンピューターに記録されましたが、プッシュされていません。";
@@ -1439,11 +1533,15 @@
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "共通のフォルダー ({0}) の中身は比較していません。同期で確認できます。";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "コピーはネットワークまたはクラウドにあり、実際に何が保存されたかを確認できません。スマートフォンの容量を空けるには、このコンピューターのディスクにもファイルをコピーしてください。";
 "The copies cannot go into the folder that they come from." = "コピー元のフォルダーにコピーすることはできません。";
+"The copies stay in the clouds. You find them here:" = "コピーはクラウドに残ります。場所はここです:";
 "The copy contains the place where it was taken" = "コピーには撮影場所が含まれています";
 "The copy differs from the original. The original was kept." = "コピーが元のファイルと異なります。元のファイルは残してあります。";
 "The copy has a different size than the original." = "コピーのサイズが元のファイルと異なります。";
+"The copy in “{0}” would be inside of “{1}”, and would copy itself. Choose another folder." = "「{0}」のコピーは「{1}」の中に入り、自分自身をコピーしてしまいます。別のフォルダーを選択してください。";
+"The copy is no longer in {0}. Check whether its program is signed in." = "コピーが{0}にありません。プログラムがサインインしているか確認してください。";
 "The copy of {0} is not finished" = "{0} からのコピーが完了していません";
 "The copy on the disk has changed." = "ディスク上のコピーが変更されています。";
+"The copy waits for your decision." = "コピーはあなたの判断を待っています。";
 "The copy was not verified." = "コピーは検証されていません。";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "ディスクがファイルを正しく保存していません。スマートフォンからは何も削除せず、別のディスクを選んでください。";
 "The disk is full. What was copied stays." = "ディスクがいっぱいです。コピー済みのものは残ります。";
@@ -1453,6 +1551,7 @@
 "The downloaded file is not the one that the author published. Nothing was replaced." = "ダウンロードしたファイルは作者が公開したものではありません。何も置き換えていません。";
 "The earlier version is too large to keep it on this computer. Replace it without a copy?" = "以前のバージョンは大きすぎて、このコンピューターに残せません。コピーを残さずに置き換えますか？";
 "The earlier versions were cleared." = "以前のバージョンを消去しました。";
+"The encrypted file could not be opened again." = "暗号化したファイルを開き直せませんでした。";
 "The expression is not correct." = "正規表現が正しくありません。";
 "The expression takes too long." = "正規表現の処理に時間がかかりすぎています。";
 "The file changed on the phone during copying." = "コピー中に、スマートフォンでファイルが変更されました。";
@@ -1463,6 +1562,7 @@
 "The file may be damaged, or it needs another program." = "ファイルが壊れているか、別のプログラムが必要な可能性があります。";
 "The file on this computer stays as it is. What is on the server now can be put back from the history." = "このコンピューターのファイルはそのままです。今サーバーにあるものは、履歴から元に戻せます。";
 "The file was changed by another program." = "ファイルが別のプログラムによって変更されました。";
+"The file was changing while it was being copied." = "コピー中にファイルが変更されました。";
 "The file was changing while it was being sent." = "送信中にファイルが変更されました。";
 "The file was different in every reading." = "読み取るたびにファイルの内容が異なりました。";
 "The file was replaced, but its permissions on the server may be different now." = "ファイルを置き換えましたが、サーバー上のアクセス権が変わった可能性があります。";
@@ -1470,12 +1570,15 @@
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "ファイルは最後のコミットの状態に戻り、変更は元に戻すまで左のリストで待機します。";
 "The files stay on both sides. The program forgets the settings, the history of sending and the earlier versions of files from the server." = "ファイルは両側に残ります。設定、送信履歴、サーバーにあったファイルの以前のバージョンは消去されます。";
 "The files that are here now go to the Recycle Bin." = "今ここにあるファイルは、ごみ箱に入ります。";
+"The first copy begins in the preview." = "最初のコピーはプレビューから始めます。";
 "The first {0} are shown." = "最初の{0}件を表示しています。";
 "The folder is no longer there: {0}" = "フォルダーはもうありません: {0}";
 "The folder is not empty." = "フォルダーは空ではありません。";
 "The folder of the website is empty. Is its disk connected?" = "ウェブサイトのフォルダーが空です。ディスクは接続されていますか？";
 "The folder of the website is not there" = "ウェブサイトのフォルダーがありません";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "ウェブサイトのフォルダーがサーバーまたはクラウドにあり、変更がシステムから通知されません。「比較して送信」は使えます。";
+"The folder of {0} is not there, the copy waits." = "{0}のフォルダーがないため、コピーは待機しています。";
+"The folder “{0}” is not there or it is empty. Its copy stays as it was." = "フォルダー「{0}」がないか、空です。コピーは元のまま残ります。";
 "The folder “{0}” will be created" = "フォルダー「{0}」が作成されます";
 "The Git branch has changed: {0} → {1}." = "Git のブランチが変わりました: {0} → {1}。";
 "The installation runs in a window of its own…" = "インストールは別のウィンドウで進んでいます…";
@@ -1484,6 +1587,7 @@
 "The largest files:" = "最も大きいファイル:";
 "The last change was made outside of this window. Undo it in the panel." = "最後の変更はこのウィンドウの外で行われました。パネルで元に戻してください。";
 "The last operation was interrupted." = "前回の操作は中断されました。";
+"The latest copy" = "最新のコピー";
 "The link is copied, but this version was not pushed yet." = "リンクをコピーしましたが、このバージョンはまだプッシュされていません。";
 "The link is copied." = "リンクをコピーしました。";
 "The list of the phone could not be read" = "スマートフォンの一覧を読み取れませんでした";
@@ -1504,6 +1608,7 @@
 "The panel “{0}” is folded to this strip." = "パネル「{0}」はこの帯に折りたたまれています。";
 "The part of the program that reads archives did not start: {0}" = "アーカイブを読み取るプログラムの一部が起動しませんでした: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "アーカイブを読み込むプログラムの一部がありません。プログラムを再インストールしてください。";
+"The password is needed for it." = "パスワードが必要です。";
 "The password is not right." = "パスワードが正しくありません。";
 "The passwords differ." = "パスワードが一致しません。";
 "The permissions were changed." = "アクセス権を変更しました。";
@@ -1531,6 +1636,9 @@
 "The program does not remove the place from videos." = "動画の場所情報は削除されません。";
 "The program finds photos and videos" = "プログラムが写真とビデオを見つけます";
 "The program notices Git by itself when you come back." = "ここに戻ると、Git は自動的に検出されます。";
+"The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "クラウドのプログラムは、ファイルを送信するとこのコンピューターの容量を空けます。Google Drive, MEGA, pCloud では使えません。";
+"The program of {0} does not seem to work with this folder. Start it and sign in first." = "{0}のプログラムはこのフォルダーを使っていないようです。先に起動してサインインしてください。";
+"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "{0}のプログラムはインストールされていますが、フォルダーの場所がわかりません。クリックしてフォルダーを選んでください。";
 "The program reads the files from the disk again and compares them with what the phone sent." = "プログラムはディスクからファイルをもう一度読み取り、スマートフォンが送ったものと比較しています。";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "プログラムはこれらのファイル（{0}）をスマートフォンからもう一度読み取り、コピーと比較します。コピーと同じくらい時間がかかります。";
 "The program tries again by itself." = "自動的にもう一度試します。";
@@ -1541,6 +1649,7 @@
 "the same as {0}" = "{0} と同じ";
 "The same files: {0}" = "同じファイル: {0}";
 "The same size, the contents were not checked" = "サイズは同じ、内容は未確認";
+"the same|file" = "同じ";
 "The server" = "サーバー";
 "The server asks for a password or a code." = "サーバーがパスワードまたはコードを求めています。";
 "The server cannot be reached." = "サーバーに接続できません。";
@@ -1572,6 +1681,7 @@
 "There are different changes on the server and on this computer. They have to be merged." = "サーバーとこのコンピューターにそれぞれ異なる変更があります。マージが必要です。";
 "There are no branches to clean up." = "整理するブランチはありません。";
 "There are no changed lines." = "変更された行はありません。";
+"There are no earlier versions yet." = "以前のバージョンはまだありません。";
 "There are no files on the clipboard." = "クリップボードにファイルがありません。";
 "There are no subtitles in this file." = "このファイルに字幕はありません。";
 "There are no unsent commits that can be put in order." = "整理できる未送信のコミットはありません。";
@@ -1590,8 +1700,10 @@
 "There is no verified copy." = "検証済みのコピーがありません。";
 "There is no version for this system at this address." = "このアドレスには、このシステム用のバージョンがありません。";
 "There is no web browser on this computer." = "このコンピューターにはWebブラウザーがありません。";
+"There is not enough space for it." = "空き容量が足りません。";
 "There is not enough space on the phone." = "スマートフォンの空き容量が足りません。";
 "There is nothing here." = "ここには何もありません。";
+"There is nothing more to copy now." = "今はこれ以上コピーするものはありません。";
 "There is nothing to undo." = "取り消す操作はありません。";
 "There is something in this folder. Open it and select the files." = "このフォルダーには中身があります。開いてファイルを選択してください。";
 "There was nothing to put aside." = "退避するものはありませんでした。";
@@ -1605,8 +1717,10 @@
 "These commits disappear from the server: {0}" = "サーバーから消えるコミット: {0}";
 "These commits leave the branch: {0}" = "ブランチから外れるコミット: {0}";
 "These copies were not compared." = "これらのコピーは比較されていません。";
+"These earlier versions cannot be brought back any more. The current copies stay." = "これらの以前のバージョンは二度と復元できません。現在のコピーは残ります。";
 "These files are already in the folder" = "これらのファイルはすでにフォルダーにあります";
 "These files are deleted: {0}" = "削除されるファイル: {0}";
+"These files are not copied." = "これらのファイルはコピーされません。";
 "These files are not in Git and are written over. They go to the Recycle Bin first: {0}" = "Git にないファイルが上書きされます。先にごみ箱へ移動します: {0}";
 "These files are on the server already." = "これらのファイルはすでにサーバーにあります。";
 "These files are the same here." = "これらのファイルはここでも同じです。";
@@ -1614,12 +1728,17 @@
 "These files go to the Recycle Bin and out of Git: {0}" = "ごみ箱に移動し Git からも外すファイル: {0}";
 "These files have changes that would be lost. Commit them first:" = "これらのファイルの変更が失われる可能性があります。先にコミットしてください:";
 "These files lose their changes: {0}" = "変更が失われるファイル: {0}";
+"These files may hold passwords: {0}." = "これらのファイルにはパスワードが含まれている可能性があります: {0}。";
 "These files stay where they are, on both sides." = "これらのファイルは、両側ともそのまま残ります。";
 "These files usually hold passwords. On the server everybody who knows the address could download them." = "これらのファイルには、たいていパスワードが含まれています。サーバーでは、アドレスを知っている人なら誰でもダウンロードできてしまいます。";
 "They can be brought back from the Recycle Bin." = "ごみ箱から元に戻せます。";
+"they differ" = "異なる";
 "They differ. Here: {0}, on the server: {1}" = "異なっています。ここ: {0}、サーバー: {1}";
 "They go away with it. Undo brings the branch back." = "一緒に消えます。「元に戻す」でブランチを復元できます。";
 "They have the same name and size. Nobody compared their content." = "名前とサイズは同じですが、内容は比較されていません。";
+"They move from the copy to the earlier versions, in every cloud." = "どのクラウドでも、コピーから以前のバージョンへ移動します。";
+"They stay in the clouds as long as you want. The program never deletes them by itself." = "必要なだけクラウドに残ります。プログラムが勝手に削除することはありません。";
+"They take space in your accounts. They are deleted only when you want it." = "アカウントの容量を使います。削除されるのは、あなたが望んだときだけです。";
 "They were changed here. The files from this computer go to the Recycle Bin." = "ここで変更されています。このコンピューターのファイルはごみ箱に入ります。";
 "This archive can only be read." = "このアーカイブは読み取り専用です。";
 "This archive needs more memory than an archive may take." = "このアーカイブは、許容量を超えるメモリーを必要とします。";
@@ -1654,6 +1773,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "このフォルダーは Git リポジトリです。ブランチと変更を表示するには、無料のプログラム Git が必要です。";
 "This folder is a repository of its own, so its files are not in this version." = "このフォルダーは別のリポジトリなので、ファイルはこのバージョンに含まれていません。";
 "This folder is empty." = "このフォルダーは空です。";
+"This folder is in the backup already." = "このフォルダーはすでにバックアップに含まれています。";
 "This folder is no longer in the archive." = "このフォルダーはアーカイブ内にもうありません。";
 "This folder is no longer on the phone." = "このフォルダーはスマートフォンにもうありません。";
 "This folder is no longer on the server." = "このフォルダーはサーバーにもうありません。";
@@ -1670,6 +1790,7 @@
 "This is a Wi-Fi connection, not the cable" = "これはケーブルではなくWi-Fi接続です";
 "This is not a SHA-256 list." = "SHA-256の一覧ではありません。";
 "This is not a text file." = "テキストファイルではありません。";
+"This is not a text, so the contents cannot be shown side by side." = "テキストではないため、内容を並べて表示できません。";
 "This is not an archive that can be opened here." = "これはここで開けるアーカイブではありません。";
 "This is not correct {0}." = "{0}の形式が正しくありません。";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "プログラムが把握しているコピーはこれだけです。別のディスクにもう 1 つあれば、故障に備えられます。";
@@ -1680,6 +1801,7 @@
 "This password does not fit. Try again." = "このパスワードは一致しません。もう一度お試しください。";
 "This photo is in the {0} format." = "この写真は {0} 形式です。";
 "This photo records where it was taken" = "この写真には撮影場所が記録されています";
+"This program does not tell others whether it has sent the files. Look at its icon." = "このクラウドのプログラムは送信が済んだかを知らせません。そのアイコンを確認してください。";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Git が失われたコミットを探すためのデータを削除します。このプログラムの復元ポイントは残ります。";
 "This repository has its own programs. Click to decide." = "このリポジトリには独自のプログラムがあります。クリックして決めてください。";
 "This repository has no page on the Internet." = "このリポジトリにはインターネット上のページがありません。";
@@ -1703,6 +1825,7 @@
 "Tidy Up" = "整理";
 "tidying up commits|undo" = "コミットの整理";
 "Title" = "タイトル";
+"To Copy" = "コピー対象";
 "To copy: {0}" = "コピーするファイル: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "ここでスマートフォンの容量を空けるには、USBの通知で「ファイル転送」を選んでください。";
 "To pull: {0}" = "プル待ち: {0}";
@@ -1745,7 +1868,9 @@
 "Unpacked: {0}" = "展開後: {0}";
 "Unpacking…" = "展開中…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "ケーブルを抜き、できればコンピューターに直接、もう一度接続してください。充電専用のケーブルもあるため、別のものも試してください。";
+"Until the programs of the clouds have sent them, the copies take up to {0} on this computer. Free: {1}." = "クラウドのプログラムが送信を終えるまで、コピーはこのコンピューターで最大{0}を使います。空き: {1}。";
 "until {0}" = "{0} まで";
+"Up to {0} will be downloaded from the account." = "アカウントから最大{0}をダウンロードします。";
 "Update and Restart" = "アップデートして再起動";
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "アップデートをダウンロードしました。コピーが終わり、開いているウィンドウを閉じるとインストールされます。";
 "Upload: {0}" = "アップロード: {0}";
@@ -1759,6 +1884,7 @@
 "Verify .sha256 Manifest" = ".sha256チェックサム一覧を検証";
 "Verify the copies" = "コピーを検証";
 "Verifying the copy" = "コピーを検証中";
+"Version" = "バージョン";
 "Very fast, but needs newer programs." = "とても速いですが、新しめのプログラムが必要です。";
 "Video codec" = "ビデオコーデック";
 "Videos" = "ビデオ";
@@ -1772,6 +1898,7 @@
 "Waiting for" = "待機中:";
 "Waiting for the phone…" = "スマートフォンを待っています…";
 "Waiting for the server…" = "サーバーを待っています…";
+"waits" = "待機中";
 "was there before" = "以前からありました";
 "Wave" = "波形";
 "Website" = "ウェブサイト";
@@ -1786,6 +1913,7 @@
 "What to do" = "処理";
 "What to do with the files on the phone" = "スマートフォン内のファイルをどうするか";
 "What was copied stays, and you can finish later. End copying now?" = "コピー済みのものは残り、続きは後で行えます。コピーを中止しますか?";
+"When" = "いつ";
 "When a file already exists" = "同じファイルがあるとき";
 "Where do visitors find this website?" = "訪問者はどのアドレスでこのウェブサイトを開きますか？";
 "Where to" = "コピー先";
@@ -1836,6 +1964,7 @@
 "yesterday {0}" = "昨日 {0}";
 "You can bring everything back with Undo." = "「元に戻す」ですべて戻せます。";
 "you can write here" = "編集できます";
+"You have no permission for that." = "この操作を行う権限がありません。";
 "You have not said yet that you trust it." = "まだ信頼すると確認されていません。";
 "You have one copy now, on the disk {0}" = "現在、コピーは 1 つだけで、ディスク {0} にあります";
 "You have the newest version, {0}." = "最新のバージョン{0}を使用しています。";
@@ -1856,8 +1985,10 @@
 "{0} cannot be reached. Check the network and try again." = "{0}に接続できません。ネットワークを確認してもう一度お試しください。";
 "{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "{1} のアーカイブから {0} が展開されます。コンピューターに害を与えるアーカイブの特徴です。展開しますか？";
 "{0} did not let Git in. Sign in once in a terminal:" = "{0}がGitの接続を許可しませんでした。ターミナルで一度ログインしてください:";
+"{0} files have got the new ending “{1}” at once. If it was not you, copy nothing and check this computer." = "{0}個のファイルの拡張子が一度に「{1}」になりました。心当たりがなければ、何もコピーせず、このコンピューターを確認してください。";
 "{0} free, everything fits" = "空き{0}、すべて収まります";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0}はその間に変更されました。変更を確認して、もう一度部分を選択してください。";
+"{0} has confirmed it." = "{0}が確認しました。";
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";
 "{0} has no commits of its own." = "{0} には独自のコミットがありません。";
 "{0} here" = "{0}（ここ）";
@@ -1868,6 +1999,7 @@
 "{0} min ago" = "{0}分前";
 "{0} new, {1} missing" = "新しいもの {0}、足りないもの {1}";
 "{0} of {1}" = "{0} / {1}";
+"{0} of {1} files have changed at once. If it was not you, copy nothing and check this computer." = "{1}個中{0}個のファイルが一度に変更されました。心当たりがなければ、何もコピーせず、このコンピューターを確認してください。";
 "{0} of {1} fit" = "{1} 件中 {0} 件が一致";
 "{0} of {1} names change" = "{1}件中{0}件の名前が変わります";
 "{0} on the server" = "{0}（サーバー）";
@@ -1876,6 +2008,8 @@
 "{0} short" = "{0}不足";
 "{0} stays free on the disk." = "ディスクの空き容量は{0}になります。";
 "{0} will become JPEG" = "{0} は JPEG になります";
+"{0} will bring the files here." = "{0}がファイルをここに取り込みます。";
+"{0} will leave the files only in the account." = "{0}はファイルをアカウントにのみ残します。";
 "{0} work in both." = "{0} はどちらでも使えます。";
 "{0}, files: {1}" = "{0}、ファイル: {1}";
 "“Continue” goes on where it stopped." = "「続ける」で、中断したところから再開します。";
@@ -1887,6 +2021,7 @@
 "“{0}” has {1}. Download it to look at it?" = "「{0}」のサイズは {1} です。ダウンロードして表示しますか?";
 "“{0}” has {1}. Unpack it to look at it?" = "「{0}」は {1} です。表示のために展開しますか？";
 "“{0}” in line {1} does not exist in {2}." = "{1}行目の「{0}」は{2}では表せません。";
+"“{0}” is not on this computer. Copy it here first, then it can be backed up." = "「{0}」はこのコンピューターにありません。先にここへコピーすると、バックアップできます。";
 "“{0}” is protected with a password." = "「{0}」はパスワードで保護されています。";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "「{0}」はこのコンピューターで変更されましたが、変更はサーバー {1} に届いていません。";
 "← Copy to Left Panel" = "← 左のパネルにコピー";

@@ -20,6 +20,7 @@
 "A name cannot contain “/”." = "Назва не може містити «/».";
 "A name, also with * and ?, fits in every folder: *.log. With a slash in front it fits only at the top: /stats." = "Назва, також із * та ?, підходить у кожній папці: *.log. Зі скісною рискою на початку підходить лише на верхньому рівні: /stats.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Новий коміт скасує все, що змінив «{0}». В історії залишаться обидва.";
+"A new copy begins next to the old one. The old files stay in the clouds as they are, until you delete them yourself." = "Поруч зі старою копією почнеться нова. Старі файли залишаться у хмарах без змін, доки ви самі їх не видалите.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Через кабель телефон не має кошика. Видалене не повернеться.";
 "A program in an archive is not started. Unpack it first." = "Програма в архіві не запускається. Спочатку розпакуйте її.";
 "A program on this computer" = "Програма на цьому комп’ютері";
@@ -42,6 +43,7 @@
 "Add" = "Додати";
 "Add [C] so that the names differ" = "Додайте [C], щоб назви відрізнялися";
 "Add a Cloud Folder…" = "Додати папку хмари…";
+"Add a Folder…" = "Додати папку…";
 "Add to my places" = "Додати до моїх місць";
 "Add to My Projects" = "Додати до Моїх проєктів";
 "Add Your Own" = "Додати своє";
@@ -54,6 +56,8 @@
 "Address, account and folder. You will enter passwords once, at the first connection." = "Адреса, обліковий запис і папка. Паролі ви введете один раз, під час першого з’єднання.";
 "Add…" = "Додати…";
 "After" = "Після";
+"After changes" = "Після змін";
+"After sending keep the copy only in the cloud" = "Після надсилання тримати копію лише в хмарі";
 "After the author of the last commit in the branch" = "За автором останнього коміту в гілці";
 "After|versions" = "Після";
 "Agree only when you know where this folder comes from." = "Погоджуйтеся, лише якщо знаєте, звідки ця папка.";
@@ -68,6 +72,7 @@
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
 "All folders" = "Усі папки";
+"All of Them" = "Усі";
 "All photos and videos" = "Усі фото й відео";
 "all sent" = "усе надіслано";
 "All servers were checked." = "Усі сервери перевірено.";
@@ -81,15 +86,18 @@
 "Also for everything inside" = "Також для всього всередині";
 "also from before a file was renamed|git" = "також до перейменування файлу";
 "Also rename: {0}" = "Перейменувати також: {0}";
+"Always Keep on This Computer" = "Завжди тримати на цьому комп’ютері";
 "always with a commit of its own|git" = "завжди з окремим комітом";
 "An update is being installed. Try again after the restart." = "Встановлюється оновлення. Спробуйте після перезапуску.";
 "and {0} more" = "і ще {0}";
 "Another command is still running." = "Інша команда ще виконується.";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Інший комп’ютер може видавати себе за цей сервер. Продовжуйте, лише якщо відбиток такий самий, як у власника сервера.";
+"Another computer or another person has put them there. They stay as they are." = "Їх додав інший комп’ютер або інша людина. Вони залишаються як є.";
 "Another page" = "Інша сторінка";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Це розпочала інша програма. Усе повернеться до попереднього стану, а вже вирішене зникне.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Інша програма підготувала зміни також в інших файлах, і Git відклав би їх разом із цими. Відкласти всі зміни?";
 "Another program is reading from the phone now." = "Із телефону зараз читає інша програма.";
+"Another program is using it." = "Це використовує інша програма.";
 "Another program is using the phone" = "Телефон використовує інша програма";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "Телефон використовує інша програма. Закрийте Фотографії, Smart Switch або вікно Провідника з телефоном.";
 "Another program is using this repository now. Try again in a moment." = "Цей репозиторій зараз використовує інша програма. Спробуйте за мить.";
@@ -113,10 +121,14 @@
 "Author’s server" = "Сервер автора";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
+"Backup to Clouds…" = "Резервна копія у хмари…";
+"Backup “{0}”" = "Резервна копія «{0}»";
+"Backups" = "Резервні копії";
 "Bamboo" = "Бамбук";
 "Bars" = "Смуги";
 "before" = "раніше";
 "Before every file the program looks once more at its copy and at the file on the phone." = "Перед кожним файлом програма ще раз дивиться на його копію та на файл у телефоні.";
+"Before the copy of {0}" = "До копіювання: {0}";
 "Before|versions" = "До";
 "Black or white" = "Чорні або білі";
 "Blue" = "Синій";
@@ -138,6 +150,7 @@
 "bring back files as they were|git" = "повернути файли до попереднього стану";
 "Bring Over" = "Перенести";
 "Bring Them" = "Отримати";
+"By hand" = "Вручну";
 "Cable" = "Кабель";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
 "Calculate folder sizes automatically" = "Обчислювати розміри папок автоматично";
@@ -155,6 +168,7 @@
 "Change Anyway" = "Усе одно змінити";
 "Change Commits That Were Sent?" = "Змінити надіслані коміти?";
 "Change the List…" = "Змінити список…";
+"Change the Password…" = "Змінити пароль…";
 "change to a branch or bring files back|git" = "перейти на гілку або повернути файли";
 "change to another branch|git" = "перейти на іншу гілку";
 "Change to This Branch" = "Перейти на цю гілку";
@@ -165,6 +179,9 @@
 "Changed Here and There" = "Змінені тут і там";
 "Changed in Git: {0}" = "Змінено в Git: {0}";
 "Changed Text" = "Змінений текст";
+"changed there" = "змінено там";
+"Changed There" = "Змінені там";
+"changed|file" = "змінений";
 "changed|git" = "змінений";
 "changed|Git" = "змінено";
 "Changes and Commit…" = "Зміни й коміт…";
@@ -186,6 +203,7 @@
 "Check for Updates…" = "Перевірити оновлення…";
 "Check it if it should disappear from the server too" = "Позначте, якщо він має зникнути і з сервера";
 "Check Server" = "Перевірити сервер";
+"Check the Clouds" = "Перевірити хмари";
 "Checking the server…" = "Перевірка сервера…";
 "Checking…" = "Перевірка…";
 "Checksums" = "Контрольні суми";
@@ -195,7 +213,10 @@
 "Choose a file with subtitles" = "Виберіть файл із субтитрами";
 "Choose a file." = "Виберіть файл.";
 "Choose a folder for the copies on a disk that is connected." = "Виберіть папку для копій на під’єднаному диску.";
+"Choose a new or an empty folder." = "Виберіть нову або порожню папку.";
 "Choose a Version" = "Виберіть версію";
+"Choose at least one cloud." = "Виберіть принаймні одну хмару.";
+"Choose at least one folder." = "Виберіть принаймні одну папку.";
 "choose files for the next commit|git" = "вибрати файли для наступного коміту";
 "Choose files one by one" = "Вибрати файли по одному";
 "Choose files…" = "Вибрати файли…";
@@ -226,6 +247,7 @@
 "Close Tab" = "Закрити вкладку";
 "Close Window" = "Закрити вікно";
 "cloud" = "хмара";
+"Cloud" = "Хмара";
 "Clouds" = "Хмари";
 "Clouds in the sidebar" = "Хмари на боковій панелі";
 "Color of the theme" = "Колір теми";
@@ -257,6 +279,7 @@
 "Compare with the phone" = "Порівняти з телефоном";
 "Compare with {0}" = "Порівняти з {0}";
 "Comparing contents…" = "Порівняння вмісту…";
+"Comparing with the clouds…" = "Порівняння з хмарами…";
 "Comparison off." = "Порівняння вимкнено.";
 "conflict {0} of {1}" = "конфлікт {0} з {1}";
 "conflict|Git" = "конфлікт";
@@ -277,6 +300,7 @@
 "Copied" = "Скопійовано";
 "copied and verified" = "скопійовано й перевірено";
 "Copied the original, with the place where it was taken. Without it: Share" = "Скопійовано оригінал разом із місцем зйомки. Без місця: Поділитися";
+"Copied to its folder. The program of {0} sends it." = "Скопійовано до папки хмари. Надсилає програма {0}.";
 "Copied to {0}: {1}" = "Скопійовано до {0}: {1}";
 "copied, stays on the phone: {0}" = "скопійовано, залишається в телефоні: {0}";
 "Copied." = "Скопійовано.";
@@ -284,15 +308,21 @@
 "Copied: {0}" = "Скопійовано: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
 "Copied|files" = "Скопійовані";
+"copied|files" = "скопійовано";
 "Copy" = "Копіювати";
+"Copy a Folder Here Regularly…" = "Регулярно копіювати сюди папку…";
 "Copy All ({0})" = "Копіювати всі ({0})";
 "Copy and verify" = "Копіювати й перевірити";
+"Copy Everything Again" = "Скопіювати все знову";
+"Copy files: {0}" = "Копіювати файли: {0}";
 "Copy first" = "Спочатку скопіювати";
 "Copy Identifier" = "Копіювати ідентифікатор";
 "Copy Image" = "Копіювати зображення";
+"Copy in spite of the warning?" = "Копіювати попри попередження?";
 "Copy Link to File" = "Копіювати посилання на файл";
 "Copy more" = "Скопіювати ще";
 "Copy Name" = "Копіювати назву";
+"Copy Now" = "Копіювати зараз";
 "Copy Output" = "Копіювати результат";
 "Copy Path" = "Копіювати шлях";
 "Copy photos and videos…" = "Копіювати фото й відео…";
@@ -300,6 +330,7 @@
 "Copy some" = "Скопіювати частину";
 "Copy some now, the rest later" = "Скопіювати частину зараз, решту пізніше";
 "Copy the files to this computer first." = "Спершу скопіюйте файли на цей комп’ютер.";
+"Copy Them" = "Копіювати";
 "Copy them here too, for a second copy" = "Скопіювати їх і сюди, як другу копію";
 "Copy through a local folder." = "Копіюйте через локальну папку.";
 "Copy to Other Panel" = "Копіювати на іншу панель";
@@ -313,6 +344,7 @@
 "copying commits|undo" = "перенесення комітів";
 "Copying goes on by itself after the next start of the program." = "Копіювання саме продовжиться після наступного запуску програми.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
+"copying: {0} left" = "копіювання: лишилося {0}";
 "Copy|noun" = "Копія";
 "Correct Commit" = "Виправити коміт";
 "Correct Commit ({0})" = "Виправити коміт ({0})";
@@ -324,6 +356,7 @@
 "Could not be sent" = "Не вдалося надіслати";
 "Could not remove the data from {0}" = "Не вдалося вилучити дані з {0}";
 "counting…" = "рахую…";
+"Counting…" = "Підрахунок…";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "create a branch and change to it|git" = "створити гілку й перейти на неї";
@@ -358,6 +391,7 @@
 "Delete Changes Put Aside" = "Видалити відкладені зміни";
 "Delete Changes Put Aside?" = "Видалити відкладені зміни?";
 "Delete Checked" = "Видалити позначені";
+"Delete earlier versions (files: {0}, {1})?" = "Видалити попередні версії (файли: {0}, {1})?";
 "delete files that Git does not know|git" = "видалити файли, яких Git не знає";
 "Delete files with a verified copy from the phone" = "Видалити з телефона файли з перевіреною копією";
 "delete files, also from Git|git" = "видалити файли, також із Git";
@@ -383,12 +417,15 @@
 "deleted from the phone" = "видалено з телефона";
 "Deleted from the phone: {0}, freed {1}" = "Видалено з телефона: {0}, звільнено {1}";
 "Deleted here" = "Тут видалено";
+"deleted here" = "видалено тут";
+"Deleted Here" = "Видалені тут";
 "Deleted here, changed on the server" = "Видалено тут, змінено на сервері";
 "Deleted here, still on the server" = "Видалені тут, ще є на сервері";
 "Deleted on the server" = "Видалені на сервері";
 "deleted on the server" = "видалено на сервері";
 "Deleted on the server, changed here" = "Видалено на сервері, змінено тут";
 "deleted on the server|Git" = "видалена на сервері";
+"deleted there" = "видалений там";
 "Deleted: {0}" = "Видалено: {0}";
 "deleted|Git" = "видалено";
 "Delete…" = "Видалити…";
@@ -422,6 +459,7 @@
 "Disk of the Right Panel…" = "Диск правої панелі…";
 "Disks" = "Диски";
 "Disks fail too. A second copy on another disk protects your photos." = "Диски теж псуються. Друга копія на іншому диску захистить ваші фото.";
+"Do not say this about {0} again" = "Більше не нагадувати про це для {0}";
 "Do Not Trust" = "Не довіряю";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Не від’єднуйте телефон і диск із копіями. Якщо це станеться, видалення зупиниться й само не продовжиться.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Не від’єднуйте телефон і диск. Якщо кабель відійде, робота зачекає й продовжиться.";
@@ -452,6 +490,7 @@
 "Each was read from the disk again and is identical to what the phone sent." = "Кожен ще раз прочитано з диска, і він такий самий, як надіслав телефон.";
 "Each Word Capitalized" = "Кожне Слово З Великої";
 "earlier version put back" = "повернуто попередню версію";
+"Earlier Versions" = "Попередні версії";
 "Earlier versions stay on this computer for 30 days." = "Попередні версії залишаються на цьому комп’ютері 30 днів.";
 "Edit" = "Редагувати";
 "Edit Text" = "Редагувати текст";
@@ -459,12 +498,14 @@
 "Eject" = "Вийняти";
 "Empty: the folder in which the server begins." = "Порожньо: папка, з якої починає сервер.";
 "Encrypt AES-256 (.mgenc)…" = "Зашифрувати AES-256 (.mgenc)…";
+"Encrypt with a password (.mgenc)" = "Шифрувати паролем (.mgenc)";
 "Encrypt with AES-256" = "Зашифрувати за допомогою AES-256";
 "Encrypted: {0}. The original stays." = "Зашифровано: {0}. Оригінал залишається.";
 "Encrypting…" = "Шифрування…";
 "ended with code {0}" = "завершено з кодом {0}";
 "Enter a name." = "Введіть назву.";
 "Enter a number of megabytes." = "Введіть кількість мегабайтів.";
+"Enter a password." = "Введіть пароль.";
 "Enter an address that begins with http:// or https://." = "Введіть адресу, що починається з http:// або https://.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Введіть адресу, що починається з https://, або папку. У локальній мережі працює також http://.";
@@ -477,12 +518,14 @@
 "Errors" = "Помилки";
 "Errors: {0}. {1}" = "Помилок: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
+"Every day" = "Щодня";
 "Everybody else" = "Усі інші";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Будь-хто на цьому сервері міг би це змінити. Хостингові компанії часто відмовляються показувати такі файли.";
 "Everyone" = "Усі люди";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "Усе, що ви сюди скопіюєте, також надішлеться через інтернет і займе місце на цьому комп’ютері.";
 "Everything goes back to the state before, and what was solved until now is gone." = "Усе повернеться до попереднього стану, а вже вирішене зникне.";
 "Everything is as it was before." = "Усе як було раніше.";
+"Everything is copied." = "Усе скопійовано.";
 "Everything is on the server." = "Усе є на сервері.";
 "Everything is solved. Finish it with the button at the top." = "Усе вирішено. Завершіть кнопкою вгорі.";
 "Exit Full Screen" = "Вийти з повноекранного режиму";
@@ -523,12 +566,14 @@
 "Files with a verified copy: {0}" = "Файли з перевіреною копією: {0}";
 "Files with identical content" = "Файли з однаковим вмістом";
 "Files without a verified copy: {0}" = "Файли без перевіреної копії: {0}";
+"Files without changes: {0}" = "Файли без змін: {0}";
 "Files: {0}" = "Файли: {0}";
 "files: {0}" = "файли: {0}";
 "files: {0} of {1}" = "файлів: {0} з {1}";
 "Files: {0}, folders: {1}" = "Файлів: {0}, папок: {1}";
 "Files: {0}, folders: {1}, together {2}" = "Файли: {0}, папки: {1}, разом {2}";
 "Files|Git" = "Файли";
+"Filter by name" = "Фільтрувати за назвою";
 "Filter the list" = "Фільтрувати список";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Фільтр: частина назви, *.jpg, >10MB, <50KB";
 "Filter|command" = "Фільтрувати";
@@ -561,6 +606,7 @@
 "Folder:" = "Папка:";
 "Folders" = "Папки";
 "Folders before files" = "Папки перед файлами";
+"Folders that cannot be read" = "Папки, які не вдається прочитати";
 "Folders that cannot be read or are links: {0}" = "Папки, які неможливо прочитати або які є посиланнями: {0}";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
 "for example: Summer [C]" = "наприклад: Літо [C]";
@@ -572,7 +618,10 @@
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
 "Frames" = "Кадри";
+"Free in the account: {0}" = "Вільно в обліковому записі: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
+"Free Up Space on This Computer" = "Звільнити місце на цьому комп’ютері";
+"Free up {0}: older than 30 days…" = "Звільнити {0}: старші за 30 днів…";
 "Free {0}" = "Вільно {0}";
 "freed {0}" = "звільнено {0}";
 "Frees {0}. The program asks once more before it deletes." = "Звільнить {0}. Перед видаленням програма запитає ще раз.";
@@ -651,12 +700,15 @@
 "Ideas:" = "Ідеї:";
 "Identifier, Branch or Tag" = "Ідентифікатор, гілка або мітка";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
+"If you have deleted the copy in the cloud yourself, the program makes a new one. Otherwise look first whether the program of the cloud is signed in to the right account." = "Якщо ви самі видалили копію в хмарі, програма зробить нову. Інакше спершу перевірте, чи програма хмари ввійшла в правильний обліковий запис.";
 "Ignore" = "Ігнорувати";
 "Ignore All {0}" = "Ігнорувати всі {0}";
 "Ignore Spaces" = "Не зважати на пробіли";
 "ignored|Git" = "ігнорується";
 "Images, styles and scripts go first, and HTML and PHP pages last. Earlier versions from the server stay on this computer." = "Спершу надсилаються зображення, стилі та скрипти, а сторінки HTML і PHP — наприкінці. Попередні версії із сервера залишаються на цьому комп’ютері.";
 "In a table with the largest ones at the top" = "У таблиці, найбільші вгорі";
+"In the cloud everybody who gets into the account could read them." = "У хмарі їх зможе прочитати кожен, хто потрапить до облікового запису.";
+"In the cloud they will be encrypted." = "У хмарі вони будуть зашифровані.";
 "In the file: {0}" = "У файлі: {0}";
 "In the Recycle Bin" = "У Кошику";
 "In the selection" = "У виділенні";
@@ -664,6 +716,7 @@
 "In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
 "Included libraries" = "Вбудовані бібліотеки";
 "Install Git" = "Установити Git";
+"Into a new folder" = "До нової папки";
 "Into Folder" = "У папку";
 "Invert Selection" = "Інвертувати вибір";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
@@ -672,7 +725,9 @@
 "Issued to" = "Виданий для";
 "It begins after the first comparison. The program stops and asks when somebody has changed the same file on the server, when more than 20 files change at a time, and when something would have to be deleted on the server." = "Починається після першого порівняння. Програма зупиниться й запитає, коли хтось змінив той самий файл на сервері, коли змінюється понад 20 файлів одночасно і коли на сервері довелося б щось видалити.";
 "It changed on the phone after copying." = "Він змінився в телефоні після копіювання.";
+"It did not work for {0}." = "Не вдалося для {0}.";
 "It does not exist any more." = "Більше не існує.";
+"It has changed in the cloud in the meantime." = "Тим часом він змінився у хмарі.";
 "It has changed on the phone. Refresh the panel." = "На телефоні це змінилося. Оновіть панель.";
 "It is already on the server, so it cannot be undone." = "Це вже на сервері, тому скасувати не можна.";
 "It is no longer in the Recycle Bin." = "Цього вже немає в Кошику.";
@@ -683,7 +738,9 @@
 "It is remembered only while the archive is open." = "Він запам’ятовується, лише поки архів відкритий.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Потрібні назва й адреса, що починається з https://, або програма на цьому комп’ютері.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
+"It will also disappear from the account {0} and from your other devices." = "Це зникне також з облікового запису {0} та інших ваших пристроїв.";
 "it will go as one ZIP" = "піде одним ZIP";
+"Its content is not on this computer." = "Його вмісту немає на цьому комп’ютері.";
 "Join lines" = "Об’єднати рядки";
 "Join Parts (.001)" = "З’єднати частини (.001)";
 "Join with Previous" = "Об’єднати з попереднім";
@@ -713,10 +770,12 @@
 "Larger text" = "Більший текст";
 "Last 30 days" = "Останні 30 днів";
 "Last commit" = "Останній коміт";
+"Last copy: {0}" = "Остання копія: {0}";
 "Last sent: {0}" = "Останнє надсилання: {0}";
 "Last: {0}" = "Останнє: {0}";
 "Later" = "Пізніше";
 "Lavender" = "Лаванда";
+"Leave as It Is" = "Залишити як є";
 "Leave it empty when you log in with a key." = "Залиште порожнім, якщо входите за допомогою ключа.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Leave Out" = "Пропустити";
@@ -724,7 +783,9 @@
 "Leave Out This File: {0}" = "Пропускати цей файл: {0}";
 "Leave Out This Folder: {0}" = "Пропускати цю папку: {0}";
 "Leave Out…" = "Пропускати…";
+"Leave Them Out" = "Пропускати";
 "Left Out" = "Пропущені";
+"Left out by the rules" = "Пропущені за правилами";
 "Left out, because their names lead out of the archive: {0}" = "Пропущено, бо їхні назви ведуть за межі архіву: {0}";
 "left out|Git" = "пропущено";
 "Left panel" = "Ліва панель";
@@ -747,6 +808,7 @@
 "Lines cannot be compared here, so choose one of the two files." = "Рядки тут не можна порівняти, тож оберіть один із двох файлів.";
 "Lines: {0}" = "Рядки: {0}";
 "Link to a folder, skipped." = "Посилання на папку, пропущено.";
+"Links that are not copied" = "Посилання, які не копіюються";
 "Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "Links to files work only for GitHub." = "Посилання на файли працюють лише для GitHub.";
 "List of files (L)" = "Список файлів (L)";
@@ -774,6 +836,7 @@
 "Mark and stay" = "Позначити й залишитися";
 "Mark as the First to Compare" = "Позначити першим для порівняння";
 "Match case" = "Враховувати регістр";
+"may have changed" = "можливо, змінений";
 "May hold passwords or keys" = "Може містити паролі або ключі";
 "Memory card" = "Карта пам’яті";
 "Merge" = "Злити";
@@ -809,6 +872,7 @@
 "Move Line Up" = "Пересунути рядок угору";
 "Move onto a Branch" = "Перенести на гілку";
 "move the branch to another commit|git" = "перемістити гілку на інший коміт";
+"Move to earlier versions: {0}" = "Перемістити до попередніх версій: {0}";
 "Move to Other Panel" = "Перемістити на іншу панель";
 "Move to Recycle Bin" = "Перемістити до Кошика";
 "Move to Right Panel →" = "Перемістити на праву панель →";
@@ -828,16 +892,20 @@
 "Mute (M)" = "Вимкнути звук (M)";
 "My commands" = "Мої команди";
 "My Commands…" = "Мої команди…";
+"My files" = "Мої файли";
 "My places" = "Мої місця";
 "My places, in this order" = "Мої місця, у цьому порядку";
 "My Projects" = "Мої проєкти";
 "Name" = "Назва";
+"name not accepted" = "назву відхилено";
 "Name of a branch or a tag, or an identifier" = "Назва гілки чи мітки або ідентифікатор";
 "Name of the branch:" = "Назва гілки:";
 "Name:" = "Назва:";
 "Names changed for Windows: {0}" = "Назви, змінені для Windows: {0}";
+"Names that {0} does not take" = "Назви, яких не приймає {0}";
 "Need your decision: {0}" = "Потрібне рішення: {0}";
 "Network|menu" = "Мережа";
+"Never copy these files" = "Ніколи не копіювати ці файли";
 "Never send these files" = "Ніколи не надсилати ці файли";
 "New Branch from Here…" = "Нова гілка звідси…";
 "New Branch…" = "Нова гілка…";
@@ -859,6 +927,7 @@
 "newer, replaces the older" = "новіший, замінить старіший";
 "Newer: {0}" = "Новіших: {0}";
 "Newest version there: {0}" = "Найновіша версія там: {0}";
+"new|file" = "новий";
 "new|Git" = "новий";
 "Next" = "Наступне";
 "Next Conflict" = "Наступний конфлікт";
@@ -873,6 +942,7 @@
 "no answer" = "немає відповіді";
 "No changes" = "Без змін";
 "no changes|Git" = "без змін";
+"No cloud was found on this computer. Install the program of a cloud, or add its folder in Settings." = "На цьому комп’ютері не знайдено хмари. Установіть програму хмари або додайте її папку в Параметрах.";
 "No connection" = "Немає з’єднання";
 "No date" = "Без дати";
 "No duplicates." = "Дублікатів немає.";
@@ -893,6 +963,7 @@
 "Not committed yet" = "Ще не закомічено";
 "Not connected. Refresh the panel to connect." = "Немає з’єднання. Оновіть панель, щоб з’єднатися.";
 "Not copied" = "Не скопійовані";
+"not copied" = "не скопійовано";
 "not copied yet" = "ще не скопійовано";
 "Not copied yet: {0}" = "Ще не скопійовано: {0}";
 "Not copied: {0}" = "Не скопійовано: {0}";
@@ -908,6 +979,7 @@
 "Notes and photos" = "Нотатки й фото";
 "Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Зараз на диск не можна нічого зберегти. Перевірте його кабель і чи не захищений він від запису. Скопійоване залишиться.";
 "Nothing changes. You can come back to this choice at any time." = "Нічого не зміниться. До цього вибору можна повернутися будь-коли.";
+"Nothing could be copied for three days." = "Уже три дні не вдається нічого скопіювати.";
 "Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефона нічого не зникне.";
 "Nothing found" = "Нічого не знайдено";
 "Nothing has changed since the last commit." = "Від останнього коміту нічого не змінилося.";
@@ -945,6 +1017,8 @@
 "only from a date on|git" = "лише від певної дати";
 "only from Git, the file stays|git" = "лише з Git, файл залишиться";
 "only if there is nothing to join|git" = "лише якщо немає чого об’єднувати";
+"Only in the Cloud" = "Лише у хмарі";
+"Only in the cloud, so not copied: {0}" = "Лише в хмарі, тому не копіюються: {0}";
 "only in the cloud|file" = "лише в хмарі";
 "Only in the selection" = "Лише у виділенні";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
@@ -958,8 +1032,10 @@
 "Only sizes and times were compared, not the contents." = "Порівняно лише розмір і час, без перевірки вмісту.";
 "Only the ends of lines differ." = "Відрізняються лише кінці рядків.";
 "Only the last 5 MB are shown." = "Показано лише останні 5 МБ.";
+"only there" = "лише там";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Зміниться лише таке: {0} — улюблені папки, {1} — розміри папок, {2} — позначення файлу.";
 "only those that are taken over|git" = "лише вже прийняті";
+"Only while the program is running. A copy that was missed is made two minutes after the next start." = "Лише коли програму відкрито. Пропущену копію буде зроблено за дві хвилини після наступного запуску.";
 "Only your commits that are not sent yet. You can always undo it." = "Лише ваші ще не надіслані коміти. Це завжди можна скасувати.";
 "onto another commit|git" = "на інший коміт";
 "Open" = "Відкрити";
@@ -1011,6 +1087,7 @@
 "Passphrase of the key {0}:" = "Пароль ключа {0}:";
 "Password" = "Пароль";
 "Password and speed" = "Пароль і швидкість";
+"Password of the encrypted copy:" = "Пароль зашифрованої копії:";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
 "Paste" = "Вставити";
@@ -1060,6 +1137,7 @@
 "Press Enter." = "Натисніть Enter.";
 "Press {0} for Quick Look." = "Натисніть {0} для перегляду.";
 "Press {0} to see what is inside." = "Натисніть {0}, щоб побачити вміст.";
+"Preview…" = "Перегляд…";
 "Previous" = "Попереднє";
 "Previous difference" = "Попередня відмінність";
 "Previous file (B)" = "Попередній файл (B)";
@@ -1135,6 +1213,7 @@
 "Remove place and camera data" = "Вилучити місце та дані камери";
 "Remove repeated lines" = "Вилучити повторені рядки";
 "Remove spaces at the ends of lines" = "Вилучити пробіли в кінцях рядків";
+"Remove the backup “{0}” from the list?" = "Прибрати резервну копію «{0}» зі списку?";
 "Remove the website “{0}” from the list?" = "Прибрати сайт «{0}» зі списку?";
 "Remove This Folder from Bookmarks" = "Вилучити цю папку із закладок";
 "Remove “{0}”" = "Прибрати «{0}»";
@@ -1157,7 +1236,9 @@
 "Replace All" = "Замінити все";
 "Replace older" = "Замінити старіші";
 "Replace only files that are older" = "Замінювати лише старіші файли";
+"Replace with Mine" = "Замінити моїм";
 "Replace with:" = "Замінити на:";
+"Replaced files go to the earlier versions. Nothing is deleted." = "Замінені файли потраплять до попередніх версій. Нічого не видаляється.";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Замінені файли потрапляють до Кошика, а Ctrl+Z їх повертає.";
 "Replaced files stay on this computer for 30 days: {0}" = "Замінені файли зберігаються на цьому комп’ютері 30 днів: {0}";
 "Replaced: {0}" = "Замінено: {0}";
@@ -1165,11 +1246,15 @@
 "Resolve Conflict" = "Розв’язати конфлікт";
 "Restore" = "Відновити";
 "Restore Defaults" = "Відновити типові";
+"Restore from “{0}”" = "Відновлення з «{0}»";
 "Restore Last Version…" = "Відновити останню версію…";
 "Restore Selection" = "Відновити позначення";
+"Restored {0}" = "Відновлено {0}";
 "Restore…" = "Відновити…";
 "Restoring on {0}" = "Відновлення на {0}";
+"Restoring…" = "Відновлення…";
 "Result" = "Результат";
+"Resume" = "Продовжити";
 "Retry failed" = "Повторити невдалі";
 "Return to the State Before" = "Повернути попередній стан";
 "Revert" = "Скасувати зміни";
@@ -1198,6 +1283,7 @@
 "Save" = "Зберегти";
 "Save and Compare" = "Зберегти й порівняти";
 "Save and Next" = "Зберегти й далі";
+"Save and Show Preview" = "Зберегти й показати перегляд";
 "Save anyway" = "Усе одно зберегти";
 "Save as UTF-8" = "Зберегти як UTF-8";
 "Save as Website…" = "Зберегти як сайт…";
@@ -1252,6 +1338,7 @@
 "Send: {0}, delete on the server: {1}" = "Надіслати: {0}, видалити на сервері: {1}";
 "Sending to {0}" = "Надсилання на {0}";
 "Sending {0}…" = "Надсилання {0}…";
+"sending: {0} left" = "надсилання: лишилося {0}";
 "Sending…" = "Надсилання…";
 "sent" = "надіслано";
 "sent at once" = "надіслано одразу";
@@ -1265,6 +1352,7 @@
 "Servers" = "Сервери";
 "Servers of this kind do not tell exact dates." = "Сервери цього типу не повідомляють точних дат.";
 "Service:" = "Служба:";
+"Settings of the Backup…" = "Параметри резервної копії…";
 "Settings of the Website" = "Параметри сайту";
 "Settings of the Website…" = "Параметри сайту…";
 "Settings: {0}. The program only reads them." = "Параметри: {0}. Програма лише читає їх.";
@@ -1280,6 +1368,7 @@
 "Show Both Folders" = "Показати обидві папки";
 "Show Command Line" = "Показати командний рядок";
 "Show Details" = "Показати подробиці";
+"Show Differences" = "Показати відмінності";
 "Show Function Keys" = "Показати функціональні клавіші";
 "Show Git in folders" = "Показувати Git у папках";
 "Show Hidden Files" = "Показати приховані файли";
@@ -1328,6 +1417,7 @@
 "solved|Git" = "розв’язано";
 "Some files differ." = "Деякі файли відрізняються.";
 "Somebody else may have put them there, for example visitors of the website. The program never offers to delete them." = "Їх міг розмістити там хтось інший, наприклад відвідувачі сайту. Програма ніколи не пропонує їх видаляти.";
+"Somebody has changed these files in the cloud. The ones from there go to the earlier versions." = "Хтось змінив ці файли у хмарі. Після заміни ті файли потраплять до попередніх версій.";
 "Somebody has changed this file on the server" = "Хтось змінив цей файл на сервері";
 "Somebody has changed this file on the server." = "Хтось змінив цей файл на сервері.";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "Тим часом щось змінилося, тому нічого не запущено. Запустіть команду ще раз.";
@@ -1354,6 +1444,7 @@
 "Stay on the phone" = "Залишаться в телефоні";
 "Stayed on the phone: {0}" = "Залишилося в телефоні: {0}";
 "stays as it is" = "залишається без змін";
+"Stop" = "Зупинити";
 "Stop Keeping" = "Припинити зберігати";
 "Stopping…" = "Зупинка…";
 "Stop|end copying" = "Зупинити";
@@ -1405,6 +1496,7 @@
 "The archive is damaged." = "Архів пошкоджено.";
 "The archive is protected with a password. Refresh the panel to enter it." = "Архів захищено паролем. Оновіть панель, щоб ввести його.";
 "The archive is whole. All files can be read." = "Архів цілий. Усі файли можна прочитати.";
+"The backup deletes nothing in the clouds." = "Резервна копія нічого не видаляє у хмарах.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "Гілка {0} зникне із сервера {1} для всіх, хто з нею працює.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "Гілка {0} зникне з цього комп’ютера. Усі її коміти є також на інших гілках.";
 "The branch {0} has commits that are nowhere else: {1}" = "Гілка {0} має коміти, яких більше ніде немає: {1}";
@@ -1420,6 +1512,8 @@
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "Вибрані файли займають {0}. На диску {1} є {2}, а {3} мають залишитися вільними.";
+"The cloud sees only the names and sizes of the files. Without the password nobody can bring the copy back, not even you." = "Хмара бачить лише назви й розміри файлів. Без пароля копію не відновить ніхто, навіть ви.";
+"The clouds were not checked." = "Хмари не перевірено.";
 "The command is in the clipboard. Paste it in the Terminal." = "Команда в буфері обміну. Вставте її в термінал.";
 "The commit is corrected." = "Коміт виправлено.";
 "The commit is recorded on this computer, but it was not pushed." = "Коміт записано на цьому комп’ютері, але не надіслано.";
@@ -1439,11 +1533,15 @@
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Копії в мережі або в хмарі, і там не можна перевірити, що справді збережено. Щоб звільнити телефон, скопіюйте файли ще й на диск цього комп’ютера.";
 "The copies cannot go into the folder that they come from." = "Копії не можуть потрапити до папки, з якої походять.";
+"The copies stay in the clouds. You find them here:" = "Копії залишаються у хмарах. Ви знайдете їх тут:";
 "The copy contains the place where it was taken" = "Копія містить місце зйомки";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
+"The copy in “{0}” would be inside of “{1}”, and would copy itself. Choose another folder." = "Копія в «{0}» лежала б усередині «{1}» і копіювала б сама себе. Виберіть іншу папку.";
+"The copy is no longer in {0}. Check whether its program is signed in." = "Копії більше немає в {0}. Перевірте, чи програма ввійшла в обліковий запис.";
 "The copy of {0} is not finished" = "Копію від {0} не завершено";
 "The copy on the disk has changed." = "Копія на диску змінилася.";
+"The copy waits for your decision." = "Копія чекає на ваше рішення.";
 "The copy was not verified." = "Копію не перевірено.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Диск зберігає неправильно. Не видаляйте нічого з телефона й виберіть інший диск.";
 "The disk is full. What was copied stays." = "Диск заповнений. Скопійоване залишиться.";
@@ -1453,6 +1551,7 @@
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Завантажений файл не той, який опублікував автор. Нічого не замінено.";
 "The earlier version is too large to keep it on this computer. Replace it without a copy?" = "Попередня версія завелика, щоб залишити її на цьому комп’ютері. Замінити без копії?";
 "The earlier versions were cleared." = "Попередні версії очищено.";
+"The encrypted file could not be opened again." = "Не вдалося знову відкрити зашифрований файл.";
 "The expression is not correct." = "Вираз неправильний.";
 "The expression takes too long." = "Вираз виконується надто довго.";
 "The file changed on the phone during copying." = "Файл змінився в телефоні під час копіювання.";
@@ -1463,6 +1562,7 @@
 "The file may be damaged, or it needs another program." = "Файл може бути пошкоджений або потребує іншої програми.";
 "The file on this computer stays as it is. What is on the server now can be put back from the history." = "Файл на цьому комп’ютері не зміниться. Те, що зараз на сервері, можна буде повернути з історії.";
 "The file was changed by another program." = "Файл змінила інша програма.";
+"The file was changing while it was being copied." = "Файл змінювався під час копіювання.";
 "The file was changing while it was being sent." = "Файл змінювався під час надсилання.";
 "The file was different in every reading." = "Файл був іншим під час кожного читання.";
 "The file was replaced, but its permissions on the server may be different now." = "Файл замінено, але його права на сервері тепер можуть бути іншими.";
@@ -1470,12 +1570,15 @@
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Файли повертаються до останнього коміту, а зміни чекають у списку ліворуч, доки ви їх не повернете.";
 "The files stay on both sides. The program forgets the settings, the history of sending and the earlier versions of files from the server." = "Файли залишаються з обох боків. Програма забуде параметри, історію надсилання та попередні версії файлів із сервера.";
 "The files that are here now go to the Recycle Bin." = "Файли, що зараз тут, потраплять до Кошика.";
+"The first copy begins in the preview." = "Перша копія починається в перегляді.";
 "The first {0} are shown." = "Показано перші {0}.";
 "The folder is no longer there: {0}" = "Папки вже немає: {0}";
 "The folder is not empty." = "Папка не порожня.";
 "The folder of the website is empty. Is its disk connected?" = "Папка сайту порожня. Чи під’єднано її диск?";
 "The folder of the website is not there" = "Папки сайту немає";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "Папка сайту розташована на сервері або в хмарі, де система не повідомляє про зміни. «Порівняти й надіслати» працює.";
+"The folder of {0} is not there, the copy waits." = "Папки {0} немає, копія чекає.";
+"The folder “{0}” is not there or it is empty. Its copy stays as it was." = "Папки „{0}” немає або вона порожня. Її копія лишається без змін.";
 "The folder “{0}” will be created" = "Папку «{0}» буде створено";
 "The Git branch has changed: {0} → {1}." = "Гілка Git змінилася: {0} → {1}.";
 "The installation runs in a window of its own…" = "Установлення триває в окремому вікні…";
@@ -1484,6 +1587,7 @@
 "The largest files:" = "Найбільші файли:";
 "The last change was made outside of this window. Undo it in the panel." = "Останню зміну зроблено поза цим вікном. Скасуйте її на панелі.";
 "The last operation was interrupted." = "Останню операцію було перервано.";
+"The latest copy" = "Остання копія";
 "The link is copied, but this version was not pushed yet." = "Посилання скопійовано, але цю версію ще не надіслано.";
 "The link is copied." = "Посилання скопійовано.";
 "The list of the phone could not be read" = "Не вдалося прочитати список із телефона";
@@ -1504,6 +1608,7 @@
 "The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
 "The part of the program that reads archives did not start: {0}" = "Частина програми, яка читає архіви, не запустилася: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "Бракує частини програми, яка читає архіви. Встановіть програму ще раз.";
+"The password is needed for it." = "Для цього потрібен пароль.";
 "The password is not right." = "Пароль неправильний.";
 "The passwords differ." = "Паролі відрізняються.";
 "The permissions were changed." = "Права доступу змінено.";
@@ -1531,6 +1636,9 @@
 "The program does not remove the place from videos." = "Програма не вилучає місце з відео.";
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The program notices Git by itself when you come back." = "Програма сама помітить Git, коли ви повернетеся.";
+"The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Програма хмари звільняє місце на цьому комп’ютері, коли надішле файл. З Google Drive, MEGA, pCloud це не працює.";
+"The program of {0} does not seem to work with this folder. Start it and sign in first." = "Схоже, програма {0} не використовує цю папку. Спершу запустіть її та ввійдіть.";
+"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Програму {0} встановлено, але вона не повідомляє, де її папка. Натисніть і виберіть папку.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Програма ще раз читає файли з диска й порівнює їх із тим, що надіслав телефон.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Програма ще раз прочитає ці файли з телефона, {0}, і порівняє їх із копіями. Це триває стільки ж, скільки копіювання.";
 "The program tries again by itself." = "Програма сама спробує ще раз.";
@@ -1541,6 +1649,7 @@
 "the same as {0}" = "такий самий, як {0}";
 "The same files: {0}" = "Однакових файлів: {0}";
 "The same size, the contents were not checked" = "Той самий розмір, вміст не перевірено";
+"the same|file" = "такий самий";
 "The server" = "Сервер";
 "The server asks for a password or a code." = "Сервер запитує пароль або код.";
 "The server cannot be reached." = "Не вдається з’єднатися із сервером.";
@@ -1572,6 +1681,7 @@
 "There are different changes on the server and on this computer. They have to be merged." = "На сервері та на цьому комп’ютері різні зміни. Їх треба об’єднати.";
 "There are no branches to clean up." = "Немає гілок, які треба прибрати.";
 "There are no changed lines." = "Змінених рядків немає.";
+"There are no earlier versions yet." = "Попередніх версій ще немає.";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
 "There are no unsent commits that can be put in order." = "Немає ненадісланих комітів, які можна впорядкувати.";
@@ -1590,8 +1700,10 @@
 "There is no verified copy." = "Перевіреної копії немає.";
 "There is no version for this system at this address." = "За цією адресою немає версії для цієї системи.";
 "There is no web browser on this computer." = "На цьому комп’ютері немає веббраузера.";
+"There is not enough space for it." = "Для цього бракує місця.";
 "There is not enough space on the phone." = "На телефоні недостатньо місця.";
 "There is nothing here." = "Тут нічого немає.";
+"There is nothing more to copy now." = "Зараз більше нічого копіювати.";
 "There is nothing to undo." = "Немає чого скасовувати.";
 "There is something in this folder. Open it and select the files." = "У цій папці щось є. Відкрийте її та виберіть файли.";
 "There was nothing to put aside." = "Не було чого відкладати.";
@@ -1605,8 +1717,10 @@
 "These commits disappear from the server: {0}" = "Із сервера зникнуть ці коміти: {0}";
 "These commits leave the branch: {0}" = "Із гілки зникнуть ці коміти: {0}";
 "These copies were not compared." = "Ці копії не порівнювали.";
+"These earlier versions cannot be brought back any more. The current copies stay." = "Ці попередні версії вже не можна буде повернути. Поточні копії залишаються.";
 "These files are already in the folder" = "Ці файли вже є в папці";
 "These files are deleted: {0}" = "Ці файли буде видалено: {0}";
+"These files are not copied." = "Ці файли не копіюються.";
 "These files are not in Git and are written over. They go to the Recycle Bin first: {0}" = "Цих файлів немає в Git, і їх буде перезаписано. Спершу вони потраплять до Кошика: {0}";
 "These files are on the server already." = "Ці файли вже є на сервері.";
 "These files are the same here." = "Ці файли тут такі самі.";
@@ -1614,12 +1728,17 @@
 "These files go to the Recycle Bin and out of Git: {0}" = "Ці файли потраплять до Кошика й зникнуть із Git: {0}";
 "These files have changes that would be lost. Commit them first:" = "Зміни в цих файлах зникли б. Спершу зробіть коміт:";
 "These files lose their changes: {0}" = "Ці файли втратять зміни: {0}";
+"These files may hold passwords: {0}." = "Ці файли можуть містити паролі: {0}.";
 "These files stay where they are, on both sides." = "Ці файли залишаються там, де вони є, з обох боків.";
 "These files usually hold passwords. On the server everybody who knows the address could download them." = "Ці файли зазвичай містять паролі. На сервері їх міг би завантажити кожен, хто знає адресу.";
 "They can be brought back from the Recycle Bin." = "Їх можна повернути з Кошика.";
+"they differ" = "відрізняються";
 "They differ. Here: {0}, on the server: {1}" = "Вони відрізняються. Тут: {0}, на сервері: {1}";
 "They go away with it. Undo brings the branch back." = "Вони зникнуть разом із нею. Скасування поверне гілку.";
 "They have the same name and size. Nobody compared their content." = "Вони мають однакову назву й розмір. Їхній вміст ніхто не порівнював.";
+"They move from the copy to the earlier versions, in every cloud." = "У кожній хмарі вони перейдуть з копії до попередніх версій.";
+"They stay in the clouds as long as you want. The program never deletes them by itself." = "Вони залишаються у хмарах, скільки забажаєте. Програма ніколи не видаляє їх сама.";
+"They take space in your accounts. They are deleted only when you want it." = "Вони займають місце у ваших облікових записах. Видаляються лише за вашим бажанням.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "Їх змінено тут. Файли із цього комп’ютера потраплять до Кошика.";
 "This archive can only be read." = "Цей архів можна лише читати.";
 "This archive needs more memory than an archive may take." = "Цей архів потребує більше пам’яті, ніж дозволено.";
@@ -1654,6 +1773,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Ця папка є репозиторієм Git. Щоб показати гілки й зміни, потрібна програма Git. Вона безкоштовна.";
 "This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is empty." = "Ця папка порожня.";
+"This folder is in the backup already." = "Ця папка вже є в резервній копії.";
 "This folder is no longer in the archive." = "Цієї папки вже немає в архіві.";
 "This folder is no longer on the phone." = "Цієї папки вже немає в телефоні.";
 "This folder is no longer on the server." = "Цієї папки вже немає на сервері.";
@@ -1670,6 +1790,7 @@
 "This is a Wi-Fi connection, not the cable" = "Це з’єднання через Wi-Fi, а не кабель";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
+"This is not a text, so the contents cannot be shown side by side." = "Це не текст, тому вміст не можна показати поруч.";
 "This is not an archive that can be opened here." = "Це не архів, який можна тут відкрити.";
 "This is not correct {0}." = "Це неправильний {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "Це єдина копія, про яку знає програма. Друга, на іншому диску, захищає від його поломки.";
@@ -1680,6 +1801,7 @@
 "This password does not fit. Try again." = "Цей пароль не підходить. Спробуйте ще раз.";
 "This photo is in the {0} format." = "Це фото у форматі {0}.";
 "This photo records where it was taken" = "У цьому фото записано, де його зроблено";
+"This program does not tell others whether it has sent the files. Look at its icon." = "Програма цієї хмари не повідомляє, чи надіслала файли. Подивіться на її значок.";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "Це видалить дані, за якими Git знаходить втрачені коміти. Точки повернення цієї програми залишаться.";
 "This repository has its own programs. Click to decide." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити.";
 "This repository has no page on the Internet." = "Цей репозиторій не має сторінки в інтернеті.";
@@ -1703,6 +1825,7 @@
 "Tidy Up" = "Упорядкувати";
 "tidying up commits|undo" = "впорядкування комітів";
 "Title" = "Назва";
+"To Copy" = "До копіювання";
 "To copy: {0}" = "Скопіювати: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Щоб звільнити телефон тут, виберіть «Передавання файлів» у його повідомленні про USB.";
 "To pull: {0}" = "Отримати: {0}";
@@ -1745,7 +1868,9 @@
 "Unpacked: {0}" = "Після розпакування: {0}";
 "Unpacking…" = "Розпакування…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "Від’єднайте кабель і під’єднайте знову, найкраще просто до комп’ютера. Деякі кабелі лише заряджають: спробуйте інший.";
+"Until the programs of the clouds have sent them, the copies take up to {0} on this computer. Free: {1}." = "Доки програми хмар їх не надішлють, копії займуть на цьому комп’ютері до {0}. Вільно: {1}.";
 "until {0}" = "до {0}";
+"Up to {0} will be downloaded from the account." = "З облікового запису буде завантажено до {0}.";
 "Update and Restart" = "Оновити й перезапустити";
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "Оновлення завантажено. Воно встановиться після завершення копіювання та закриття вікон.";
 "Upload: {0}" = "Надсилання: {0}";
@@ -1759,6 +1884,7 @@
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
 "Verify the copies" = "Перевірити копії";
 "Verifying the copy" = "Перевірка копії";
+"Version" = "Версія";
 "Very fast, but needs newer programs." = "Дуже швидкий, але потребує новіших програм.";
 "Video codec" = "Кодек відео";
 "Videos" = "Відео";
@@ -1772,6 +1898,7 @@
 "Waiting for" = "Чекає на";
 "Waiting for the phone…" = "Очікування телефона…";
 "Waiting for the server…" = "Очікування сервера…";
+"waits" = "чекає";
 "was there before" = "уже був там";
 "Wave" = "Хвиля";
 "Website" = "Сайт";
@@ -1786,6 +1913,7 @@
 "What to do" = "Що зробити";
 "What to do with the files on the phone" = "Що зробити з файлами в телефоні";
 "What was copied stays, and you can finish later. End copying now?" = "Скопійоване залишиться, а решту можна завершити пізніше. Зупинити копіювання зараз?";
+"When" = "Коли";
 "When a file already exists" = "Коли файл уже існує";
 "Where do visitors find this website?" = "Де відвідувачі знаходять цей сайт?";
 "Where to" = "Куди";
@@ -1836,6 +1964,7 @@
 "yesterday {0}" = "вчора {0}";
 "You can bring everything back with Undo." = "«Скасувати» поверне все.";
 "you can write here" = "тут можна писати";
+"You have no permission for that." = "У вас немає на це дозволу.";
 "You have not said yet that you trust it." = "Ви ще не підтвердили, що довіряєте йому.";
 "You have one copy now, on the disk {0}" = "Тепер у вас одна копія, на диску {0}";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
@@ -1856,8 +1985,10 @@
 "{0} cannot be reached. Check the network and try again." = "{0} недоступний. Перевірте мережу та спробуйте ще раз.";
 "{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "З архіву розміром {1} вийде {0}. Так виглядають архіви, що шкодять комп’ютерам. Розпакувати?";
 "{0} did not let Git in. Sign in once in a terminal:" = "{0} не впустив Git. Увійдіть один раз у терміналі:";
+"{0} files have got the new ending “{1}” at once. If it was not you, copy nothing and check this computer." = "Файли, що разом отримали нове розширення «{1}»: {0}. Якщо це не ви, нічого не копіюйте й перевірте цей комп’ютер.";
 "{0} free, everything fits" = "вільно {0}, уміститься все";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Файл {0} тим часом змінився. Перегляньте зміни й виберіть частини знову.";
+"{0} has confirmed it." = "{0} це підтверджує.";
 "{0} has everything from {1} already." = "{0} вже має все з {1}.";
 "{0} has no commits of its own." = "{0} не має власних комітів.";
 "{0} here" = "{0} тут";
@@ -1868,6 +1999,7 @@
 "{0} min ago" = "{0} хв тому";
 "{0} new, {1} missing" = "{0} нових, {1} бракує";
 "{0} of {1}" = "{0} з {1}";
+"{0} of {1} files have changed at once. If it was not you, copy nothing and check this computer." = "Файли, що змінилися разом: {0} з {1}. Якщо це не ви, нічого не копіюйте й перевірте цей комп’ютер.";
 "{0} of {1} fit" = "Відповідають {0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
 "{0} on the server" = "{0} на сервері";
@@ -1876,6 +2008,8 @@
 "{0} short" = "Бракує {0}";
 "{0} stays free on the disk." = "На диску залишиться вільно {0}.";
 "{0} will become JPEG" = "{0} стане JPEG";
+"{0} will bring the files here." = "{0} завантажить файли сюди.";
+"{0} will leave the files only in the account." = "{0} залишить файли лише в обліковому записі.";
 "{0} work in both." = "{0} працюють в обох наборах.";
 "{0}, files: {1}" = "{0}, файлів: {1}";
 "“Continue” goes on where it stopped." = "«Продовжити» почне з місця, де все зупинилося.";
@@ -1887,6 +2021,7 @@
 "“{0}” has {1}. Download it to look at it?" = "«{0}» має {1}. Завантажити, щоб переглянути?";
 "“{0}” has {1}. Unpack it to look at it?" = "«{0}» має {1}. Розпакувати, щоб переглянути?";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
+"“{0}” is not on this computer. Copy it here first, then it can be backed up." = "«{0}» не на цьому комп’ютері. Спершу скопіюйте сюди, тоді можна буде робити резервну копію.";
 "“{0}” is protected with a password." = "«{0}» захищено паролем.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";

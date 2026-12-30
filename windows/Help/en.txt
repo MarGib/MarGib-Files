@@ -223,6 +223,16 @@ To save space, some files are only on the server. They have a small cloud next t
 - Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
 - A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
 
+# backup Backups to clouds
+A backup copies folders of this computer into the folders of one or several clouds, by hand, every day or after changes. The programs of the clouds then send the files. The app never signs in to your accounts.
+^backup: | Makes a backup of the selected folders. Before the first copy you see everything in the preview, and until you agree nothing is copied.
+| [Backups] | The group in the sidebar. `↑` with a number means that files are still on their way, `!` that something waits for you. A click shows the state in every cloud.
+- The backup deletes nothing by itself. A file that you have deleted here stays in the clouds, and one that somebody has changed there is never overwritten without asking.
+- Replaced files go to the folder [Earlier Versions] beside the copy. They leave it only when you free up the space in the preview.
+- [Restore…] brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without this app.
+- With a password the files are encrypted before they reach the cloud. Each one also opens with [Decrypt (.mgenc)…]. Nobody can recover a forgotten password.
+- The copy waits when a cloud is not there, when the battery is low, when the connection is metered, and when less than 5 GB (5% of a large disk) would stay free on this computer. It also stops and asks when many files change at once, because that is how programs that lock files for a ransom behave.
+
 == Order in your files
 # search Searching
 ^search: | Searches the active folder and everything inside it.

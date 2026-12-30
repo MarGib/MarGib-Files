@@ -51,7 +51,7 @@ internal static class Symbols
     {
         foreach (var (id, shape) in new[]
         {
-            ("gitBranch", Branch), ("disk", MainWindow.IconDisk), ("cloud", MainWindow.IconCloud), ("network", MainWindow.IconNetwork), ("folder", "M3,6.5 A1.5,1.5 0 0,1 4.5,5 H9.5 L11.5,7.5 H19.5 A1.5,1.5 0 0,1 21,9 V17.5 A1.5,1.5 0 0,1 19.5,19 H4.5 A1.5,1.5 0 0,1 3,17.5 Z"), ("foldPanel", "M3,4 H21 V20 H3 Z M16,4 V20 M6.5,12 H12.5 M10,9.5 L12.5,12 L10,14.5"),
+            ("gitBranch", Branch), ("disk", MainWindow.IconDisk), ("cloud", MainWindow.IconCloud), ("backup", MainWindow.IconBackup), ("network", MainWindow.IconNetwork), ("folder", "M3,6.5 A1.5,1.5 0 0,1 4.5,5 H9.5 L11.5,7.5 H19.5 A1.5,1.5 0 0,1 21,9 V17.5 A1.5,1.5 0 0,1 19.5,19 H4.5 A1.5,1.5 0 0,1 3,17.5 Z"), ("foldPanel", "M3,4 H21 V20 H3 Z M16,4 V20 M6.5,12 H12.5 M10,9.5 L12.5,12 L10,14.5"),
             ("pencil", "M4,20 L5,15.5 L16.5,4 L20,7.5 L8.5,19 Z M14,6.5 L17.5,10"), ("back", "M14.5,5 L7.5,12 L14.5,19"), ("forward", "M9.5,5 L16.5,12 L9.5,19"), ("toPanel", "M4,12 H15.5 M10.5,7 L15.5,12 L10.5,17 M19.5,5.5 V18.5"),
             ("list", "M4,5 H9 V10 H4 Z M4,14 H9 V19 H4 Z M12.5,7.5 H20 M12.5,16.5 H20"), ("more", "M5.5,11.6 A0.5,0.5 0 1,0 5.51,11.6 M12,11.6 A0.5,0.5 0 1,0 12.01,11.6 M18.5,11.6 A0.5,0.5 0 1,0 18.51,11.6"),
             ("share", "M6,9.5 A2.5,2.5 0 1,0 6,14.5 A2.5,2.5 0 1,0 6,9.5 M17.5,3.5 A2.5,2.5 0 1,0 17.5,8.5 A2.5,2.5 0 1,0 17.5,3.5 M17.5,15.5 A2.5,2.5 0 1,0 17.5,20.5 A2.5,2.5 0 1,0 17.5,15.5 M8.2,10.8 L15.3,7.1 M8.2,13.2 L15.3,16.9"),

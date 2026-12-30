@@ -123,7 +123,7 @@ public partial class MainWindow : Window
             else if (_updateStage != UpdateStage.Done && !MayLeaveWebsites()) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); RecentFolders.Save(); OwnFiles.Flush(); }
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
-            if (!e.Cancel) { SiteService.Close(); PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
+            if (!e.Cancel) { SiteService.Close(); BackupService.Close(); PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
         };
         StateChanged += (_, _) =>
         {
@@ -152,6 +152,7 @@ public partial class MainWindow : Window
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
             StartWebsites();
+            StartBackups();
             _ = ServerDraft.OfferLeftAsync(this);
             _ = Task.Delay(10_000).ContinueWith(_ => ShareCopy.Tidy());
 

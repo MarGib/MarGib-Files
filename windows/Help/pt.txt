@@ -223,6 +223,16 @@ Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma peque
 - O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
 - Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
 
+# backup Backups nas nuvens
+Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: manualmente, todos os dias ou após alterações. Depois os programas das nuvens enviam os arquivos. O app nunca entra nas suas contas.
+^backup: | Cria um backup das pastas selecionadas. Antes da primeira cópia você vê tudo na prévia, e nada é copiado sem o seu acordo.
+| [Backups] | O grupo na barra lateral. `↑` com um número indica arquivos a caminho, e `!` algo que espera por você. Um clique mostra o estado em cada nuvem.
+- O backup não exclui nada sozinho. Um arquivo excluído aqui fica nas nuvens, e um que alguém alterou lá nunca é sobrescrito sem perguntar.
+- Arquivos substituídos vão para a pasta [Earlier Versions] ao lado da cópia. Só saem de lá quando você libera o espaço na prévia.
+- [Restore…] traz a última cópia ou uma versão anterior para uma nova pasta. As cópias são arquivos comuns, então dá para pegá-las na nuvem mesmo sem este app.
+- Com uma senha, os arquivos são criptografados antes de chegar à nuvem. Cada um também abre com [Decrypt (.mgenc)…]. Ninguém recupera uma senha esquecida.
+- A cópia espera quando uma nuvem não está lá, a bateria está fraca, a conexão é limitada ou restariam menos de 5 GB (5% em um disco grande) livres neste computador. Ela também para e pergunta quando muitos arquivos mudam de uma vez, porque é assim que agem os programas de resgate.
+
 == Ordem nos arquivos
 # search Buscar
 ^search: | Busca na pasta ativa e em tudo dentro dela.

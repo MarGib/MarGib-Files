@@ -28,6 +28,7 @@ internal static class CloudChecks
             new Cloud("OneDrive", @"C:\OneDrive"), new Cloud("MEGA", @"C:\MEGA"), new Cloud("Google Drive", @"G:\"), new Cloud("iCloud Drive", @"C:\iCloudDrive"), new Cloud("Box", @"C:\Box")
         };
         Check.Same("iCloud Drive, Google Drive (G:), OneDrive, OneDrive, Firma, Dropbox, Box, MEGA, MEGA, mega-firma", string.Join(", ", CloudSettings.Named(clouds).Select(c => c.Name)));
-        foreach (var (name, service) in new[] { ("iCloudDrive", "iCloud Drive"), ("onedrive - Firma", "OneDrive"), ("Dropbox (Osobiste)", "Dropbox"), ("Zdjęcia", null) }) Check.Same(service ?? "", CloudSettings.ServiceOf(name) ?? "", name);
+        foreach (var (name, service) in new[] { ("iCloudDrive", "iCloud Drive"), ("onedrive - Firma", "OneDrive"), ("Dropbox (Osobiste)", "Dropbox"), ("MEGASync", "MEGA"), ("pCloud Drive", "pCloud"), ("Zdjęcia", null) }) Check.Same(service ?? "", CloudSettings.ServiceOf(name) ?? "", name);
+        foreach (var (title, service) in new[] { ("MEGAsync", "MEGA"), ("pCloud Drive", "pCloud"), ("Mega Codec Pack", null), ("pCloud Pass", null), ("MEGAcmd", null) }) Check.Same(service ?? "", CloudSettings.ProgramOf(title) ?? "", title);
     }
 }

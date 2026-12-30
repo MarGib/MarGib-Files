@@ -241,6 +241,7 @@ public partial class MainWindow
         // Help
         Add("help", "MarGib Files Help", "F1", () => HelpService.ShowUserGuide(this));
         Add("shortcuts", "Keyboard Shortcuts", "Shift+F1", () => ShortcutsWindow.Show(this, _typingFilters));
+        Add("backup", "Backup to Clouds…", "", () => NewBackup(null));
         Add("commander", "Moving from Total Commander…", "", () => CommanderWindow.Show(this));
         Add("checkForUpdates", "Check for Updates…", "", () => BtnCheckUpdates_Click(this, none));
         Add("version", () => UpdateService.ProgramAndVersion, "", () => { BtnCheckUpdates_Click(this, none); return Task.CompletedTask; });
@@ -288,7 +289,7 @@ public partial class MainWindow
             "goBack", "goForward", "goUp", "goHome", "-", "goTo", "recentFolders", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
         Top("Commands",
-            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "siteAtOnce", "diffFiles", "findDuplicates", "-",
+            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "siteAtOnce", "diffFiles", "findDuplicates", "backup", "-",
             "folderSizes", "terminalHere", "macros");
         Top("Git", GitItems(withServer: true));
         Top("Network|menu", "siteManager", "connectSMB", "-", "siteSave", "siteTogether", "siteHistory", "openWebsite", "terminalThere", "rights", "-", "gitClone", "-", "disconnect");
@@ -538,6 +539,7 @@ public partial class MainWindow
                 Fill(menu, "-", "rights");
                 if (grid.SelectedItem is { IsDirectory: true } && ActiveSite == null) Fill(menu, "siteSave");
             }
+            AddCloudItems(menu, isLeft);
             Fill(menu, "-", "properties");
             if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
             AddSymbols(menu);

@@ -67,6 +67,9 @@ public sealed class BackupSurvey
     public BackupAlarm? Alarm;
     public DateTime At = DateTime.Now;
 
+    /// <summary>All folders and all clouds were there.</summary>
+    public bool IsWhole => Away.Count == 0 && Clouds.All(c => c == BackupStop.None);
+
     public int ToCopy => Rows.Sum(r => r.Cells.Count(c => c?.IsToCopy == true));
     public int ToDecide => Rows.Count(r => r.Group == BackupGroup.ChangedThere);
     public long SizeToCopy(int cloud) => Rows.Where(r => r.Cells[cloud]?.IsToCopy == true).Sum(r => r.Here!.Value.Size);

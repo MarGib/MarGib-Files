@@ -223,6 +223,16 @@ Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą 
 - Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
 - Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
 
+# backup Kopie do chmur
+Kopia do chmur powiela foldery tego komputera w folderach jednej lub kilku chmur: ręcznie, codziennie albo po zmianach. Pliki wysyłają potem programy tych chmur. Program nigdy nie loguje się na Twoje konta.
+^backup: | Zakłada kopię zaznaczonych folderów. Przed pierwszą kopią widzisz wszystko w podglądzie i bez Twojej zgody nic się nie skopiuje.
+| [Backups] | Grupa na pasku bocznym. `↑` z liczbą oznacza pliki w drodze, a `!` coś, co czeka na Ciebie. Kliknięcie pokazuje stan w każdej chmurze.
+- Kopia sama niczego nie usuwa. Plik usunięty tutaj zostaje w chmurach, a plik zmieniony tam przez kogoś nigdy nie zostanie zastąpiony bez pytania.
+- Zastąpione pliki trafiają do folderu [Earlier Versions] obok kopii. Znikają stamtąd tylko wtedy, gdy zwolnisz miejsce w podglądzie.
+- [Restore…] odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez tego programu.
+- Z hasłem pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Decrypt (.mgenc)…]. Zapomnianego hasła nikt nie odzyska.
+- Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB (na dużym dysku 5%). Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
+
 == Porządek w plikach
 # search Wyszukiwanie
 ^search: | Przeszukuje aktywny folder i wszystko, co jest w środku.

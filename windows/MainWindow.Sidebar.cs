@@ -137,6 +137,7 @@ public partial class MainWindow
         AddProjects();
 
         AddClouds();
+        AddBackups();
 
         AddServers();
         AddPhones();

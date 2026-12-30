@@ -20,6 +20,7 @@
 "A name cannot contain “/”." = "名称不能包含“/”。";
 "A name, also with * and ?, fits in every folder: *.log. With a slash in front it fits only at the top: /stats." = "名称可以包含 * 和 ?，在任何文件夹中都适用：*.log。前面加斜杠则只适用于最上层：/stats。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新的提交会撤回“{0}”所做的全部更改。两者都保留在历史中。";
+"A new copy begins next to the old one. The old files stay in the clouds as they are, until you delete them yourself." = "新副本会建在旧副本旁边。旧文件会原样留在云端，直到您自己删除。";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "通过数据线操作时手机没有回收站。删除的内容无法恢复。";
 "A program in an archive is not started. Unpack it first." = "归档中的程序不会启动。请先解压缩。";
 "A program on this computer" = "此电脑上的程序";
@@ -42,6 +43,7 @@
 "Add" = "添加";
 "Add [C] so that the names differ" = "请加入 [C]，使名称各不相同";
 "Add a Cloud Folder…" = "添加云盘文件夹…";
+"Add a Folder…" = "添加文件夹…";
 "Add to my places" = "添加到我的位置";
 "Add to My Projects" = "添加到我的项目";
 "Add Your Own" = "添加自定义";
@@ -54,6 +56,8 @@
 "Address, account and folder. You will enter passwords once, at the first connection." = "地址、账户和文件夹。密码只需在首次连接时输入一次。";
 "Add…" = "添加…";
 "After" = "更改后";
+"After changes" = "更改后";
+"After sending keep the copy only in the cloud" = "发送后仅在云端保留副本";
 "After the author of the last commit in the branch" = "按分支最后一次提交的作者";
 "After|versions" = "之后";
 "Agree only when you know where this folder comes from." = "仅当您知道此文件夹的来源时才同意。";
@@ -68,6 +72,7 @@
 "All files are intact." = "所有文件均完好。";
 "All Files in Subfolders" = "子文件夹中的所有文件";
 "All folders" = "所有文件夹";
+"All of Them" = "全部";
 "All photos and videos" = "所有照片和视频";
 "all sent" = "已全部发送";
 "All servers were checked." = "已检查所有服务器。";
@@ -81,15 +86,18 @@
 "Also for everything inside" = "也应用于其中的所有内容";
 "also from before a file was renamed|git" = "包括文件重命名之前的";
 "Also rename: {0}" = "同时重命名：{0}";
+"Always Keep on This Computer" = "始终保留在这台电脑上";
 "always with a commit of its own|git" = "总是单独生成一个提交";
 "An update is being installed. Try again after the restart." = "正在安装更新。请在重新启动后重试。";
 "and {0} more" = "还有 {0} 个";
 "Another command is still running." = "另一个命令仍在运行。";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "可能有另一台计算机在冒充此服务器。仅当指纹与服务器所有者提供的一致时才继续。";
+"Another computer or another person has put them there. They stay as they are." = "这些是另一台电脑或另一个人放入的。它们会保持原样。";
 "Another page" = "其他网页";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "这是由另一个程序开始的。一切将恢复到之前的状态，已解决的内容会丢失。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "另一个程序还准备了其他文件中的更改，Git 会将它们一并搁置。要搁置所有更改吗？";
 "Another program is reading from the phone now." = "其他程序正在读取手机。";
+"Another program is using it." = "其他程序正在使用它。";
 "Another program is using the phone" = "其他程序正在使用手机";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "其他程序正在使用手机。请关闭“照片”、Smart Switch 或打开了手机的文件资源管理器窗口。";
 "Another program is using this repository now. Try again in a moment." = "其他程序正在使用此仓库。请稍后重试。";
@@ -113,10 +121,14 @@
 "Author’s server" = "作者的服务器";
 "Automatic checking is off." = "自动检查已关闭。";
 "Back" = "后退";
+"Backup to Clouds…" = "备份到云端…";
+"Backup “{0}”" = "备份“{0}”";
+"Backups" = "备份";
 "Bamboo" = "竹林";
 "Bars" = "条形";
 "before" = "之前";
 "Before every file the program looks once more at its copy and at the file on the phone." = "处理每个文件之前，程序都会再次检查其副本和手机上的文件。";
+"Before the copy of {0}" = "此次复制之前：{0}";
 "Before|versions" = "之前";
 "Black or white" = "黑白";
 "Blue" = "蓝色";
@@ -138,6 +150,7 @@
 "bring back files as they were|git" = "把文件恢复原样";
 "Bring Over" = "导入";
 "Bring Them" = "获取";
+"By hand" = "手动";
 "Cable" = "数据线";
 "Calculate Folder Sizes" = "计算文件夹大小";
 "Calculate folder sizes automatically" = "自动计算文件夹大小";
@@ -155,6 +168,7 @@
 "Change Anyway" = "仍然更改";
 "Change Commits That Were Sent?" = "更改已发送的提交？";
 "Change the List…" = "更改列表…";
+"Change the Password…" = "更改密码…";
 "change to a branch or bring files back|git" = "切换分支或恢复文件";
 "change to another branch|git" = "切换到其他分支";
 "Change to This Branch" = "切换到此分支";
@@ -165,6 +179,9 @@
 "Changed Here and There" = "两边都已更改";
 "Changed in Git: {0}" = "Git 中有更改：{0}";
 "Changed Text" = "更改的文本";
+"changed there" = "云端已改";
+"Changed There" = "云端已改";
+"changed|file" = "已更改";
 "changed|git" = "已更改";
 "changed|Git" = "已更改";
 "Changes and Commit…" = "更改与提交…";
@@ -186,6 +203,7 @@
 "Check for Updates…" = "检查更新…";
 "Check it if it should disappear from the server too" = "如果也要从服务器上删除，请勾选";
 "Check Server" = "检查服务器";
+"Check the Clouds" = "检查云端";
 "Checking the server…" = "正在检查服务器…";
 "Checking…" = "正在检查…";
 "Checksums" = "校验和";
@@ -195,7 +213,10 @@
 "Choose a file with subtitles" = "选择字幕文件";
 "Choose a file." = "请选择一个文件。";
 "Choose a folder for the copies on a disk that is connected." = "请在已连接的磁盘上选择存放副本的文件夹。";
+"Choose a new or an empty folder." = "请选择新文件夹或空文件夹。";
 "Choose a Version" = "选择版本";
+"Choose at least one cloud." = "请至少选择一个云端。";
+"Choose at least one folder." = "请至少选择一个文件夹。";
 "choose files for the next commit|git" = "选择下次提交的文件";
 "Choose files one by one" = "逐个选择文件";
 "Choose files…" = "选择文件…";
@@ -226,6 +247,7 @@
 "Close Tab" = "关闭标签页";
 "Close Window" = "关闭窗口";
 "cloud" = "云";
+"Cloud" = "云端";
 "Clouds" = "云盘";
 "Clouds in the sidebar" = "侧边栏中的云盘";
 "Color of the theme" = "主题颜色";
@@ -257,6 +279,7 @@
 "Compare with the phone" = "与手机比较";
 "Compare with {0}" = "与 {0} 比较";
 "Comparing contents…" = "正在比较内容…";
+"Comparing with the clouds…" = "正在与云端比较…";
 "Comparison off." = "比较已关闭。";
 "conflict {0} of {1}" = "冲突 {0}/{1}";
 "conflict|Git" = "冲突";
@@ -277,6 +300,7 @@
 "Copied" = "已复制";
 "copied and verified" = "已复制并验证";
 "Copied the original, with the place where it was taken. Without it: Share" = "已复制原件，其中包含拍摄地点。不含地点：共享";
+"Copied to its folder. The program of {0} sends it." = "已复制到云端文件夹，由 {0} 的程序发送。";
 "Copied to {0}: {1}" = "已复制到 {0}：{1}";
 "copied, stays on the phone: {0}" = "已复制，留在手机上：{0}";
 "Copied." = "已复制。";
@@ -284,15 +308,21 @@
 "Copied: {0}" = "已复制：{0}";
 "Copied: {0}. Paste with Ctrl+V." = "已复制：{0}。按 Ctrl+V 粘贴。";
 "Copied|files" = "已复制";
+"copied|files" = "已复制";
 "Copy" = "复制";
+"Copy a Folder Here Regularly…" = "定期把文件夹复制到这里…";
 "Copy All ({0})" = "全部复制 ({0})";
 "Copy and verify" = "复制并验证";
+"Copy Everything Again" = "重新复制全部";
+"Copy files: {0}" = "复制文件：{0}";
 "Copy first" = "先复制";
 "Copy Identifier" = "复制标识符";
 "Copy Image" = "复制图像";
+"Copy in spite of the warning?" = "不顾警告继续复制吗？";
 "Copy Link to File" = "复制文件链接";
 "Copy more" = "继续复制其他文件";
 "Copy Name" = "复制名称";
+"Copy Now" = "立即复制";
 "Copy Output" = "复制输出";
 "Copy Path" = "复制路径";
 "Copy photos and videos…" = "复制照片和视频…";
@@ -300,6 +330,7 @@
 "Copy some" = "复制一部分";
 "Copy some now, the rest later" = "先复制一部分，其余以后再复制";
 "Copy the files to this computer first." = "请先将文件复制到此电脑。";
+"Copy Them" = "复制";
 "Copy them here too, for a second copy" = "也复制到这里，作为第二份副本";
 "Copy through a local folder." = "请通过本地文件夹中转复制。";
 "Copy to Other Panel" = "复制到另一面板";
@@ -313,6 +344,7 @@
 "copying commits|undo" = "复制提交";
 "Copying goes on by itself after the next start of the program." = "下次启动程序后，复制会自动继续。";
 "Copying speed limit:" = "复制速度限制：";
+"copying: {0} left" = "正在复制：剩余 {0}";
 "Copy|noun" = "副本";
 "Correct Commit" = "修正提交";
 "Correct Commit ({0})" = "修正提交（{0}）";
@@ -324,6 +356,7 @@
 "Could not be sent" = "无法发送";
 "Could not remove the data from {0}" = "无法从 {0} 中移除数据";
 "counting…" = "计算中…";
+"Counting…" = "正在统计…";
 "Create" = "创建";
 "Create .sha256 Manifest" = "创建 .sha256 校验清单";
 "create a branch and change to it|git" = "新建分支并切换过去";
@@ -358,6 +391,7 @@
 "Delete Changes Put Aside" = "删除搁置的更改";
 "Delete Changes Put Aside?" = "删除搁置的更改？";
 "Delete Checked" = "删除勾选项";
+"Delete earlier versions (files: {0}, {1})?" = "删除以前的版本吗（文件：{0}，{1}）？";
 "delete files that Git does not know|git" = "删除 Git 不认识的文件";
 "Delete files with a verified copy from the phone" = "从手机中删除已有经验证副本的文件";
 "delete files, also from Git|git" = "删除文件，也从 Git 中删除";
@@ -383,12 +417,15 @@
 "deleted from the phone" = "已从手机中删除";
 "Deleted from the phone: {0}, freed {1}" = "已从手机中删除：{0}，释放 {1}";
 "Deleted here" = "此处已删除";
+"deleted here" = "本机已删除";
+"Deleted Here" = "本机已删除";
 "Deleted here, changed on the server" = "此处已删除，服务器上已更改";
 "Deleted here, still on the server" = "此处已删除，服务器上仍存在";
 "Deleted on the server" = "已从服务器上删除";
 "deleted on the server" = "已从服务器上删除";
 "Deleted on the server, changed here" = "服务器上已删除，此处已更改";
 "deleted on the server|Git" = "已在服务器上删除";
+"deleted there" = "在那边已删除";
 "Deleted: {0}" = "已删除：{0}";
 "deleted|Git" = "已删除";
 "Delete…" = "删除…";
@@ -422,6 +459,7 @@
 "Disk of the Right Panel…" = "右侧面板的磁盘…";
 "Disks" = "磁盘";
 "Disks fail too. A second copy on another disk protects your photos." = "磁盘也会损坏。在另一个磁盘上再存一份副本，可以保护您的照片。";
+"Do not say this about {0} again" = "不再针对 {0} 提示";
 "Do Not Trust" = "不信任";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "请勿断开手机或存放副本的磁盘。如果断开，删除会停止，并且不会自动继续。";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "请勿断开手机或磁盘。如果数据线松脱，工作会等待，然后继续。";
@@ -452,6 +490,7 @@
 "Each was read from the disk again and is identical to what the phone sent." = "每个文件都从磁盘重新读取过，与手机发送的内容完全一致。";
 "Each Word Capitalized" = "每个单词首字母大写";
 "earlier version put back" = "已恢复以前的版本";
+"Earlier Versions" = "以前的版本";
 "Earlier versions stay on this computer for 30 days." = "以前的版本会在此电脑上保留 30 天。";
 "Edit" = "编辑";
 "Edit Text" = "编辑文本";
@@ -459,12 +498,14 @@
 "Eject" = "弹出";
 "Empty: the folder in which the server begins." = "留空：服务器的起始文件夹。";
 "Encrypt AES-256 (.mgenc)…" = "AES-256 加密 (.mgenc)…";
+"Encrypt with a password (.mgenc)" = "用密码加密 (.mgenc)";
 "Encrypt with AES-256" = "使用 AES-256 加密";
 "Encrypted: {0}. The original stays." = "已加密：{0}。原文件会保留。";
 "Encrypting…" = "正在加密…";
 "ended with code {0}" = "以代码 {0} 结束";
 "Enter a name." = "请输入名称。";
 "Enter a number of megabytes." = "请输入以 MB 为单位的数字。";
+"Enter a password." = "请输入密码。";
 "Enter an address that begins with http:// or https://." = "请输入以 http:// 或 https:// 开头的地址。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "请输入以 https:// 开头的地址或文件夹。在本地网络中也可使用 http://。";
@@ -477,12 +518,14 @@
 "Errors" = "错误";
 "Errors: {0}. {1}" = "错误：{0}。{1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
+"Every day" = "每天";
 "Everybody else" = "其他所有人";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "此服务器上的任何人都可以更改它。托管公司通常拒绝显示这类文件。";
 "Everyone" = "所有人";
 "Everything copied here is also sent over the internet, and it takes space on this computer too." = "复制到这里的所有内容也会通过互联网发送，并且会占用这台计算机的空间。";
 "Everything goes back to the state before, and what was solved until now is gone." = "一切将恢复到之前的状态，已解决的内容会丢失。";
 "Everything is as it was before." = "一切已恢复原样。";
+"Everything is copied." = "全部已复制。";
 "Everything is on the server." = "所有内容都在服务器上。";
 "Everything is solved. Finish it with the button at the top." = "已全部解决。请用上方的按钮完成。";
 "Exit Full Screen" = "退出全屏";
@@ -523,12 +566,14 @@
 "Files with a verified copy: {0}" = "有经过验证副本的文件：{0}";
 "Files with identical content" = "内容相同的文件";
 "Files without a verified copy: {0}" = "没有经过验证副本的文件：{0}";
+"Files without changes: {0}" = "未更改的文件：{0}";
 "Files: {0}" = "文件：{0}";
 "files: {0}" = "文件：{0}";
 "files: {0} of {1}" = "文件：{0}/{1}";
 "Files: {0}, folders: {1}" = "文件：{0}，文件夹：{1}";
 "Files: {0}, folders: {1}, together {2}" = "文件：{0}，文件夹：{1}，共 {2}";
 "Files|Git" = "文件";
+"Filter by name" = "按名称筛选";
 "Filter the list" = "过滤列表";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "过滤：部分名称、*.jpg、>10MB、<50KB";
 "Filter|command" = "过滤";
@@ -561,6 +606,7 @@
 "Folder:" = "文件夹：";
 "Folders" = "文件夹";
 "Folders before files" = "文件夹排在文件之前";
+"Folders that cannot be read" = "无法读取的文件夹";
 "Folders that cannot be read or are links: {0}" = "无法读取或为链接的文件夹：{0}";
 "Folders: {0}, files: {1} · {2}" = "文件夹：{0}，文件：{1} · {2}";
 "for example: Summer [C]" = "例如：夏天 [C]";
@@ -572,7 +618,10 @@
 "Forward" = "前进";
 "Found: {0}" = "已找到：{0}";
 "Frames" = "帧";
+"Free in the account: {0}" = "账户可用空间：{0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由软件：您可以将其用于任何目的，查看和修改其代码，并以相同的许可证再分发。不提供任何担保。";
+"Free Up Space on This Computer" = "释放这台电脑上的空间";
+"Free up {0}: older than 30 days…" = "释放 {0}：30 天以前…";
 "Free {0}" = "可用 {0}";
 "freed {0}" = "已释放 {0}";
 "Frees {0}. The program asks once more before it deletes." = "将释放 {0}。删除前程序会再次询问。";
@@ -651,12 +700,15 @@
 "Ideas:" = "建议：";
 "Identifier, Branch or Tag" = "标识符、分支或标签";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "如果手机会同步照片（例如使用 OneDrive），云端的照片也可能随之消失。磁盘上的副本会保留。";
+"If you have deleted the copy in the cloud yourself, the program makes a new one. Otherwise look first whether the program of the cloud is signed in to the right account." = "如果是您自己删除了云端的副本，程序会创建新的副本。否则请先查看云端程序是否登录了正确的账户。";
 "Ignore" = "忽略";
 "Ignore All {0}" = "忽略所有 {0}";
 "Ignore Spaces" = "忽略空格";
 "ignored|Git" = "已忽略";
 "Images, styles and scripts go first, and HTML and PHP pages last. Earlier versions from the server stay on this computer." = "先发送图像、样式和脚本，最后发送 HTML 和 PHP 页面。服务器上以前的版本会保留在此电脑上。";
 "In a table with the largest ones at the top" = "在表格中，最大的排在最前";
+"In the cloud everybody who gets into the account could read them." = "在云端，任何能进入该账户的人都能读取它们。";
+"In the cloud they will be encrypted." = "在云端它们会被加密。";
 "In the file: {0}" = "文件中：{0}";
 "In the Recycle Bin" = "在回收站中";
 "In the selection" = "所选内容中";
@@ -664,6 +716,7 @@
 "In what was checked there are no differences." = "已检查的部分没有差异。";
 "Included libraries" = "内含的程序库";
 "Install Git" = "安装 Git";
+"Into a new folder" = "放入新文件夹";
 "Into Folder" = "目标文件夹";
 "Invert Selection" = "反向选择";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone：在“设置”›“App”›“照片”›“传输到 Mac 或 PC”中选择“保留原片”，然后重新复制。";
@@ -672,7 +725,9 @@
 "Issued to" = "颁发给";
 "It begins after the first comparison. The program stops and asks when somebody has changed the same file on the server, when more than 20 files change at a time, and when something would have to be deleted on the server." = "在第一次比较之后开始。如果有人更改了服务器上的同一文件、一次更改超过 20 个文件，或需要在服务器上删除内容，程序会停下来询问。";
 "It changed on the phone after copying." = "复制后它在手机上发生了更改。";
+"It did not work for {0}." = "有 {0} 项未成功。";
 "It does not exist any more." = "它已不存在。";
+"It has changed in the cloud in the meantime." = "其间它在云端已更改。";
 "It has changed on the phone. Refresh the panel." = "它在手机上已更改。请刷新面板。";
 "It is already on the server, so it cannot be undone." = "它已在服务器上，因此无法撤销。";
 "It is no longer in the Recycle Bin." = "它已不在回收站中。";
@@ -683,7 +738,9 @@
 "It is remembered only while the archive is open." = "仅在归档打开期间记住。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "需要名称，以及以 https:// 开头的地址或此电脑上的程序。";
 "It stays on this computer until you push it." = "推送前仅保留在此计算机上。";
+"It will also disappear from the account {0} and from your other devices." = "它也会从 {0} 账户和您的其他设备中消失。";
 "it will go as one ZIP" = "将打包为一个 ZIP";
+"Its content is not on this computer." = "其内容不在这台电脑上。";
 "Join lines" = "合并行";
 "Join Parts (.001)" = "合并分卷 (.001)";
 "Join with Previous" = "与上一个合并";
@@ -713,10 +770,12 @@
 "Larger text" = "放大文本";
 "Last 30 days" = "最近 30 天";
 "Last commit" = "上次提交";
+"Last copy: {0}" = "上次复制：{0}";
 "Last sent: {0}" = "上次发送：{0}";
 "Last: {0}" = "上次：{0}";
 "Later" = "稍后";
 "Lavender" = "薰衣草";
+"Leave as It Is" = "保持原样";
 "Leave it empty when you log in with a key." = "使用密钥登录时请留空。";
 "Leave one copy in every group." = "每组请保留一份。";
 "Leave Out" = "去掉";
@@ -724,7 +783,9 @@
 "Leave Out This File: {0}" = "排除此文件：{0}";
 "Leave Out This Folder: {0}" = "排除此文件夹：{0}";
 "Leave Out…" = "排除…";
+"Leave Them Out" = "跳过";
 "Left Out" = "已排除";
+"Left out by the rules" = "按规则跳过";
 "Left out, because their names lead out of the archive: {0}" = "因名称指向归档之外而略过：{0}";
 "left out|Git" = "已略去";
 "Left panel" = "左侧面板";
@@ -747,6 +808,7 @@
 "Lines cannot be compared here, so choose one of the two files." = "此处无法逐行比较，请选择两个文件之一。";
 "Lines: {0}" = "行数：{0}";
 "Link to a folder, skipped." = "这是文件夹链接，已跳过。";
+"Links that are not copied" = "不复制的链接";
 "Links that were skipped: {0}" = "已跳过的链接：{0}";
 "Links to files work only for GitHub." = "文件链接仅适用于 GitHub。";
 "List of files (L)" = "文件列表 (L)";
@@ -774,6 +836,7 @@
 "Mark and stay" = "标记并停留";
 "Mark as the First to Compare" = "标记为第一个比较对象";
 "Match case" = "区分大小写";
+"may have changed" = "可能已更改";
 "May hold passwords or keys" = "可能包含密码或密钥";
 "Memory card" = "存储卡";
 "Merge" = "合并";
@@ -809,6 +872,7 @@
 "Move Line Up" = "上移行";
 "Move onto a Branch" = "移到分支之上";
 "move the branch to another commit|git" = "把分支移到其他提交";
+"Move to earlier versions: {0}" = "移到以前的版本：{0}";
 "Move to Other Panel" = "移到另一面板";
 "Move to Recycle Bin" = "移到回收站";
 "Move to Right Panel →" = "移到右侧面板 →";
@@ -828,16 +892,20 @@
 "Mute (M)" = "静音 (M)";
 "My commands" = "我的命令";
 "My Commands…" = "我的命令…";
+"My files" = "我的文件";
 "My places" = "我的位置";
 "My places, in this order" = "我的位置（按此顺序）";
 "My Projects" = "我的项目";
 "Name" = "名称";
+"name not accepted" = "名称不接受";
 "Name of a branch or a tag, or an identifier" = "分支或标签名称，或标识符";
 "Name of the branch:" = "分支名称：";
 "Name:" = "名称：";
 "Names changed for Windows: {0}" = "为 Windows 更改的名称：{0}";
+"Names that {0} does not take" = "{0} 不接受的名称";
 "Need your decision: {0}" = "需要您决定：{0}";
 "Network|menu" = "网络";
+"Never copy these files" = "永不复制这些文件";
 "Never send these files" = "从不发送这些文件";
 "New Branch from Here…" = "从这里新建分支…";
 "New Branch…" = "新建分支…";
@@ -859,6 +927,7 @@
 "newer, replaces the older" = "较新，替换较旧的";
 "Newer: {0}" = "较新：{0}";
 "Newest version there: {0}" = "该处的最新版本：{0}";
+"new|file" = "新";
 "new|Git" = "新";
 "Next" = "下一个";
 "Next Conflict" = "下一个冲突";
@@ -873,6 +942,7 @@
 "no answer" = "无响应";
 "No changes" = "没有更改";
 "no changes|Git" = "没有更改";
+"No cloud was found on this computer. Install the program of a cloud, or add its folder in Settings." = "在这台电脑上没有找到云端。请安装云端的程序，或在设置中添加它的文件夹。";
 "No connection" = "没有连接";
 "No date" = "无日期";
 "No duplicates." = "没有重复文件。";
@@ -893,6 +963,7 @@
 "Not committed yet" = "尚未提交";
 "Not connected. Refresh the panel to connect." = "未连接。刷新面板即可连接。";
 "Not copied" = "未复制";
+"not copied" = "未复制";
 "not copied yet" = "尚未复制";
 "Not copied yet: {0}" = "尚未复制：{0}";
 "Not copied: {0}" = "未复制：{0}";
@@ -908,6 +979,7 @@
 "Notes and photos" = "笔记和照片";
 "Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "现在无法在磁盘上保存任何内容。请检查数据线以及磁盘是否有写保护。已复制的内容会保留。";
 "Nothing changes. You can come back to this choice at any time." = "不会有任何改变。您可以随时回到此选择。";
+"Nothing could be copied for three days." = "已有三天无法复制任何内容。";
 "Nothing disappears from the phone without your separate consent." = "未经您另行同意，手机上的任何内容都不会消失。";
 "Nothing found" = "未找到任何内容";
 "Nothing has changed since the last commit." = "自上次提交以来没有任何更改。";
@@ -945,6 +1017,8 @@
 "only from a date on|git" = "仅某日期之后";
 "only from Git, the file stays|git" = "仅从 Git 中移除，文件保留";
 "only if there is nothing to join|git" = "仅在无需合并时";
+"Only in the Cloud" = "仅在云端";
+"Only in the cloud, so not copied: {0}" = "仅在云端，因此不复制：{0}";
 "only in the cloud|file" = "仅在云端";
 "Only in the selection" = "仅在所选内容中";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "仅左侧：{0} · 仅右侧：{1}（绿色）· 不同：{2}（蓝色为较新）";
@@ -958,8 +1032,10 @@
 "Only sizes and times were compared, not the contents." = "只比较了大小和时间，未比较内容。";
 "Only the ends of lines differ." = "只有行尾不同。";
 "Only the last 5 MB are shown." = "仅显示最后 5 MB。";
+"only there" = "仅在云端";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "只有这些会改变：{0} 收藏的文件夹，{1} 文件夹大小，{2} 选择文件。";
 "only those that are taken over|git" = "仅已合并的";
+"Only while the program is running. A copy that was missed is made two minutes after the next start." = "仅在程序运行时进行。错过的复制会在下次启动两分钟后补上。";
 "Only your commits that are not sent yet. You can always undo it." = "仅限你尚未推送的提交。随时可以撤销。";
 "onto another commit|git" = "移到另一个提交上";
 "Open" = "打开";
@@ -1011,6 +1087,7 @@
 "Passphrase of the key {0}:" = "密钥 {0} 的密码：";
 "Password" = "密码";
 "Password and speed" = "密码和速度";
+"Password of the encrypted copy:" = "加密副本的密码：";
 "Password. There is no way to recover it." = "密码。忘记后无法找回。";
 "Password:" = "密码：";
 "Paste" = "粘贴";
@@ -1060,6 +1137,7 @@
 "Press Enter." = "请按 Enter。";
 "Press {0} for Quick Look." = "按 {0} 键进行快速查看。";
 "Press {0} to see what is inside." = "按 {0} 键查看其中内容。";
+"Preview…" = "预览…";
 "Previous" = "上一个";
 "Previous difference" = "上一处差异";
 "Previous file (B)" = "上一个文件 (B)";
@@ -1135,6 +1213,7 @@
 "Remove place and camera data" = "移除地点和相机数据";
 "Remove repeated lines" = "删除重复行";
 "Remove spaces at the ends of lines" = "删除行尾空格";
+"Remove the backup “{0}” from the list?" = "从列表中移除备份“{0}”吗？";
 "Remove the website “{0}” from the list?" = "要从列表中移除网站“{0}”吗？";
 "Remove This Folder from Bookmarks" = "从书签中移除此文件夹";
 "Remove “{0}”" = "移除“{0}”";
@@ -1157,7 +1236,9 @@
 "Replace All" = "全部替换";
 "Replace older" = "替换较旧的";
 "Replace only files that are older" = "仅替换较旧的文件";
+"Replace with Mine" = "用我的替换";
 "Replace with:" = "替换为：";
+"Replaced files go to the earlier versions. Nothing is deleted." = "被替换的文件会进入以前的版本。不会删除任何内容。";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "被替换的文件会移到回收站，按 Ctrl+Z 可恢复。";
 "Replaced files stay on this computer for 30 days: {0}" = "被替换的文件会在这台计算机上保留 30 天：{0}";
 "Replaced: {0}" = "已替换：{0}";
@@ -1165,11 +1246,15 @@
 "Resolve Conflict" = "解决冲突";
 "Restore" = "恢复";
 "Restore Defaults" = "恢复默认设置";
+"Restore from “{0}”" = "从“{0}”恢复";
 "Restore Last Version…" = "恢复上个版本…";
 "Restore Selection" = "恢复选择";
+"Restored {0}" = "已恢复 {0}";
 "Restore…" = "恢复…";
 "Restoring on {0}" = "正在 {0} 上恢复";
+"Restoring…" = "正在恢复…";
 "Result" = "结果";
+"Resume" = "继续";
 "Retry failed" = "重试失败的文件";
 "Return to the State Before" = "恢复到之前的状态";
 "Revert" = "还原";
@@ -1198,6 +1283,7 @@
 "Save" = "保存";
 "Save and Compare" = "保存并比较";
 "Save and Next" = "保存并继续";
+"Save and Show Preview" = "保存并显示预览";
 "Save anyway" = "仍然保存";
 "Save as UTF-8" = "保存为 UTF-8";
 "Save as Website…" = "保存为网站…";
@@ -1252,6 +1338,7 @@
 "Send: {0}, delete on the server: {1}" = "发送：{0}，从服务器上删除：{1}";
 "Sending to {0}" = "正在发送到 {0}";
 "Sending {0}…" = "正在发送 {0}…";
+"sending: {0} left" = "正在发送：剩余 {0}";
 "Sending…" = "正在推送…";
 "sent" = "已发送";
 "sent at once" = "立即发送";
@@ -1265,6 +1352,7 @@
 "Servers" = "服务器";
 "Servers of this kind do not tell exact dates." = "此类服务器不提供准确的日期。";
 "Service:" = "服务：";
+"Settings of the Backup…" = "备份设置…";
 "Settings of the Website" = "网站设置";
 "Settings of the Website…" = "网站设置…";
 "Settings: {0}. The program only reads them." = "设置：{0}。程序只读取它们。";
@@ -1280,6 +1368,7 @@
 "Show Both Folders" = "显示两个文件夹";
 "Show Command Line" = "显示命令行";
 "Show Details" = "显示详细信息";
+"Show Differences" = "显示差异";
 "Show Function Keys" = "显示功能键";
 "Show Git in folders" = "在文件夹中显示 Git 信息";
 "Show Hidden Files" = "显示隐藏文件";
@@ -1328,6 +1417,7 @@
 "solved|Git" = "已解决";
 "Some files differ." = "部分文件不同。";
 "Somebody else may have put them there, for example visitors of the website. The program never offers to delete them." = "它们可能是其他人放置的，例如网站访客。程序从不建议删除它们。";
+"Somebody has changed these files in the cloud. The ones from there go to the earlier versions." = "有人在云端更改了这些文件。替换后，云端的那些会进入以前的版本。";
 "Somebody has changed this file on the server" = "有人更改了服务器上的此文件";
 "Somebody has changed this file on the server." = "有人更改了服务器上的此文件。";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "期间发生了变化，因此没有运行任何内容。请重新运行命令。";
@@ -1354,6 +1444,7 @@
 "Stay on the phone" = "留在手机上";
 "Stayed on the phone: {0}" = "留在手机上的：{0}";
 "stays as it is" = "保持不变";
+"Stop" = "停止";
 "Stop Keeping" = "停止管理";
 "Stopping…" = "正在停止…";
 "Stop|end copying" = "停止";
@@ -1405,6 +1496,7 @@
 "The archive is damaged." = "归档已损坏。";
 "The archive is protected with a password. Refresh the panel to enter it." = "归档受密码保护。请刷新面板以输入密码。";
 "The archive is whole. All files can be read." = "归档完好。所有文件均可读取。";
+"The backup deletes nothing in the clouds." = "备份不会删除云端的任何内容。";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "分支 {0} 将从服务器 {1} 上移除，影响所有使用它的人。";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "分支 {0} 将从本机移除。它的所有提交也在其他分支上。";
 "The branch {0} has commits that are nowhere else: {1}" = "分支 {0} 有别处没有的提交：{1}";
@@ -1420,6 +1512,8 @@
 "The checksums differ." = "校验和不一致。";
 "The checksums match." = "校验和一致。";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "所选文件占用 {0}。磁盘 {1} 有 {2} 可用，并且必须留出 {3}。";
+"The cloud sees only the names and sizes of the files. Without the password nobody can bring the copy back, not even you." = "云端只能看到文件的名称和大小。没有密码，任何人都无法恢复副本，包括您自己。";
+"The clouds were not checked." = "尚未检查云端。";
 "The command is in the clipboard. Paste it in the Terminal." = "命令已在剪贴板中。请粘贴到终端。";
 "The commit is corrected." = "提交已修正。";
 "The commit is recorded on this computer, but it was not pushed." = "提交已记录在这台电脑上，但尚未推送。";
@@ -1439,11 +1533,15 @@
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "未比较共同文件夹（{0}）的内容。同步时会比较。";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "副本位于网络或云端，无法检查那里实际保存了什么。要释放手机空间，请把文件也复制到这台计算机的磁盘上。";
 "The copies cannot go into the folder that they come from." = "副本不能放入其来源文件夹。";
+"The copies stay in the clouds. You find them here:" = "副本会留在云端。您可以在这里找到它们：";
 "The copy contains the place where it was taken" = "副本包含拍摄地点";
 "The copy differs from the original. The original was kept." = "副本与原文件不同。原文件已保留。";
 "The copy has a different size than the original." = "副本的大小与原文件不同。";
+"The copy in “{0}” would be inside of “{1}”, and would copy itself. Choose another folder." = "“{0}”中的副本会位于“{1}”内部，从而复制自身。请选择其他文件夹。";
+"The copy is no longer in {0}. Check whether its program is signed in." = "{0} 中已没有副本。请检查其程序是否已登录。";
 "The copy of {0} is not finished" = "来自 {0} 的复制尚未完成";
 "The copy on the disk has changed." = "磁盘上的副本已更改。";
+"The copy waits for your decision." = "复制正在等待您的决定。";
 "The copy was not verified." = "副本未经验证。";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "磁盘未能正确保存文件。请不要从手机中删除任何内容，并选择另一个磁盘。";
 "The disk is full. What was copied stays." = "磁盘已满。已复制的内容会保留。";
@@ -1453,6 +1551,7 @@
 "The downloaded file is not the one that the author published. Nothing was replaced." = "下载的文件不是作者发布的文件。未替换任何内容。";
 "The earlier version is too large to keep it on this computer. Replace it without a copy?" = "以前的版本太大，无法保留在此电脑上。要在不留副本的情况下替换吗？";
 "The earlier versions were cleared." = "以前的版本已清除。";
+"The encrypted file could not be opened again." = "无法重新打开加密文件。";
 "The expression is not correct." = "表达式不正确。";
 "The expression takes too long." = "表达式耗时过长。";
 "The file changed on the phone during copying." = "复制过程中手机上的文件发生了更改。";
@@ -1463,6 +1562,7 @@
 "The file may be damaged, or it needs another program." = "文件可能已损坏，或者需要其他程序。";
 "The file on this computer stays as it is. What is on the server now can be put back from the history." = "此电脑上的文件保持不变。服务器上现有的版本可以从历史记录中恢复。";
 "The file was changed by another program." = "文件已被其他程序更改。";
+"The file was changing while it was being copied." = "复制时文件发生了更改。";
 "The file was changing while it was being sent." = "文件在发送过程中发生了更改。";
 "The file was different in every reading." = "每次读取的文件内容都不同。";
 "The file was replaced, but its permissions on the server may be different now." = "文件已替换，但其在服务器上的权限现在可能不同。";
@@ -1470,12 +1570,15 @@
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "文件会恢复到最后一次提交，更改会在左侧列表中等待，直到你取回它们。";
 "The files stay on both sides. The program forgets the settings, the history of sending and the earlier versions of files from the server." = "两边的文件都会保留。程序会清除设置、发送历史以及服务器文件以前的版本。";
 "The files that are here now go to the Recycle Bin." = "此处现有的文件会移到回收站。";
+"The first copy begins in the preview." = "首次复制从预览中开始。";
 "The first {0} are shown." = "显示前 {0} 项。";
 "The folder is no longer there: {0}" = "文件夹已不存在：{0}";
 "The folder is not empty." = "文件夹不为空。";
 "The folder of the website is empty. Is its disk connected?" = "网站的文件夹是空的。其磁盘是否已连接？";
 "The folder of the website is not there" = "找不到网站的文件夹";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "网站的文件夹位于服务器或云端，系统不会通知其中的更改。“比较并发送”仍可使用。";
+"The folder of {0} is not there, the copy waits." = "{0} 的文件夹不在，复制正在等待。";
+"The folder “{0}” is not there or it is empty. Its copy stays as it was." = "文件夹“{0}”不存在或为空。其副本保持原样。";
 "The folder “{0}” will be created" = "将创建文件夹“{0}”";
 "The Git branch has changed: {0} → {1}." = "Git 分支已更改：{0} → {1}。";
 "The installation runs in a window of its own…" = "安装正在单独的窗口中进行…";
@@ -1484,6 +1587,7 @@
 "The largest files:" = "最大的文件：";
 "The last change was made outside of this window. Undo it in the panel." = "上一次更改不是在此窗口中进行的。请在面板中撤销。";
 "The last operation was interrupted." = "上一次操作被中断。";
+"The latest copy" = "最新副本";
 "The link is copied, but this version was not pushed yet." = "已复制链接，但此版本尚未推送。";
 "The link is copied." = "已复制链接。";
 "The list of the phone could not be read" = "无法读取手机的列表";
@@ -1504,6 +1608,7 @@
 "The panel “{0}” is folded to this strip." = "面板“{0}”已收起为此窄条。";
 "The part of the program that reads archives did not start: {0}" = "程序中读取归档的部分未能启动：{0}";
 "The part of the program that reads archives is missing. Install the program again." = "缺少读取归档文件的程序组件。请重新安装本程序。";
+"The password is needed for it." = "这需要密码。";
 "The password is not right." = "密码不正确。";
 "The passwords differ." = "两次输入的密码不一致。";
 "The permissions were changed." = "权限已更改。";
@@ -1531,6 +1636,9 @@
 "The program does not remove the place from videos." = "程序不会移除视频中的地点。";
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program notices Git by itself when you come back." = "您返回后，程序会自动检测到 Git。";
+"The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "云端程序发送文件后会释放这台电脑上的空间。此功能不适用于 Google Drive, MEGA, pCloud。";
+"The program of {0} does not seem to work with this folder. Start it and sign in first." = "{0} 的程序似乎没有使用这个文件夹。请先启动它并登录。";
+"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "{0} 的程序已安装，但没有说明其文件夹的位置。请单击并选择文件夹。";
 "The program reads the files from the disk again and compares them with what the phone sent." = "程序正在从磁盘重新读取文件，并与手机发送的内容比较。";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "程序会从手机重新读取这些文件（{0}），并与副本比较。所需时间与复制相同。";
 "The program tries again by itself." = "程序会自动重试。";
@@ -1541,6 +1649,7 @@
 "the same as {0}" = "与 {0} 相同";
 "The same files: {0}" = "相同的文件：{0}";
 "The same size, the contents were not checked" = "大小相同，未检查内容";
+"the same|file" = "相同";
 "The server" = "服务器";
 "The server asks for a password or a code." = "服务器要求输入密码或验证码。";
 "The server cannot be reached." = "无法连接服务器。";
@@ -1572,6 +1681,7 @@
 "There are different changes on the server and on this computer. They have to be merged." = "服务器与此计算机上有不同的更改，需要合并。";
 "There are no branches to clean up." = "没有需要清理的分支。";
 "There are no changed lines." = "没有更改的行。";
+"There are no earlier versions yet." = "还没有以前的版本。";
 "There are no files on the clipboard." = "剪贴板中没有文件。";
 "There are no subtitles in this file." = "此文件中没有字幕。";
 "There are no unsent commits that can be put in order." = "没有可以整理的未推送提交。";
@@ -1590,8 +1700,10 @@
 "There is no verified copy." = "没有经过验证的副本。";
 "There is no version for this system at this address." = "此地址没有适用于本系统的版本。";
 "There is no web browser on this computer." = "此电脑上没有网页浏览器。";
+"There is not enough space for it." = "空间不足。";
 "There is not enough space on the phone." = "手机空间不足。";
 "There is nothing here." = "这里没有内容。";
+"There is nothing more to copy now." = "现在没有更多内容需要复制。";
 "There is nothing to undo." = "没有可撤销的操作。";
 "There is something in this folder. Open it and select the files." = "此文件夹中有内容。请打开它并选择文件。";
 "There was nothing to put aside." = "没有可搁置的更改。";
@@ -1605,8 +1717,10 @@
 "These commits disappear from the server: {0}" = "将从服务器消失的提交：{0}";
 "These commits leave the branch: {0}" = "将离开分支的提交：{0}";
 "These copies were not compared." = "这些副本未经比较。";
+"These earlier versions cannot be brought back any more. The current copies stay." = "这些以前的版本将无法再恢复。当前的副本会保留。";
 "These files are already in the folder" = "这些文件已在文件夹中";
 "These files are deleted: {0}" = "将被删除的文件：{0}";
+"These files are not copied." = "这些文件不会被复制。";
 "These files are not in Git and are written over. They go to the Recycle Bin first: {0}" = "这些文件不在 Git 中且将被覆盖，会先移到回收站：{0}";
 "These files are on the server already." = "这些文件已在服务器上。";
 "These files are the same here." = "这些文件与此处的相同。";
@@ -1614,12 +1728,17 @@
 "These files go to the Recycle Bin and out of Git: {0}" = "移到回收站并从 Git 中移除的文件：{0}";
 "These files have changes that would be lost. Commit them first:" = "这些文件中的更改会丢失。请先提交：";
 "These files lose their changes: {0}" = "将丢失更改的文件：{0}";
+"These files may hold passwords: {0}." = "这些文件可能含有密码：{0}。";
 "These files stay where they are, on both sides." = "这些文件在两边都保持原位。";
 "These files usually hold passwords. On the server everybody who knows the address could download them." = "这些文件通常含有密码。放在服务器上，任何知道地址的人都可以下载。";
 "They can be brought back from the Recycle Bin." = "可以从回收站恢复。";
+"they differ" = "不同";
 "They differ. Here: {0}, on the server: {1}" = "两者不同。此处：{0}，服务器上：{1}";
 "They go away with it. Undo brings the branch back." = "它们会随之消失。撤销可恢复该分支。";
 "They have the same name and size. Nobody compared their content." = "它们的名称和大小相同，但内容未经比较。";
+"They move from the copy to the earlier versions, in every cloud." = "在每个云端，它们都会从副本移到以前的版本。";
+"They stay in the clouds as long as you want. The program never deletes them by itself." = "它们会一直留在云端，直到您不需要为止。程序绝不会自行删除。";
+"They take space in your accounts. They are deleted only when you want it." = "它们占用您账户的空间。只有在您要求时才会删除。";
 "They were changed here. The files from this computer go to the Recycle Bin." = "它们在此处已更改。此电脑上的文件会移到回收站。";
 "This archive can only be read." = "此归档只能读取。";
 "This archive needs more memory than an archive may take." = "此归档文件所需的内存超出允许范围。";
@@ -1654,6 +1773,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "此文件夹是 Git 仓库。要显示它的分支和更改，需要免费程序 Git。";
 "This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
 "This folder is empty." = "此文件夹为空。";
+"This folder is in the backup already." = "此文件夹已在备份中。";
 "This folder is no longer in the archive." = "此文件夹已不在归档中。";
 "This folder is no longer on the phone." = "此文件夹已不在手机上。";
 "This folder is no longer on the server." = "此文件夹已不在服务器上。";
@@ -1670,6 +1790,7 @@
 "This is a Wi-Fi connection, not the cable" = "这是 Wi-Fi 连接，不是数据线";
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";
 "This is not a text file." = "这不是文本文件。";
+"This is not a text, so the contents cannot be shown side by side." = "这不是文本，无法并排显示内容。";
 "This is not an archive that can be opened here." = "这不是可以在此打开的归档文件。";
 "This is not correct {0}." = "{0} 格式不正确。";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "这是程序所知的唯一副本。在另一个磁盘上再存一份可以防止磁盘故障造成的损失。";
@@ -1680,6 +1801,7 @@
 "This password does not fit. Try again." = "此密码不匹配。请重试。";
 "This photo is in the {0} format." = "此照片为 {0} 格式。";
 "This photo records where it was taken" = "此照片记录了拍摄地点";
+"This program does not tell others whether it has sent the files. Look at its icon." = "该云端的程序不会告知是否已发送文件。请查看它的图标。";
 "This removes the data from which Git finds lost commits. The points to go back to of this program stay." = "这会删除 Git 用来找回丢失提交的数据。本程序的恢复点会保留。";
 "This repository has its own programs. Click to decide." = "此仓库自带程序。点击以作出决定。";
 "This repository has no page on the Internet." = "此仓库在互联网上没有页面。";
@@ -1703,6 +1825,7 @@
 "Tidy Up" = "整理";
 "tidying up commits|undo" = "整理提交";
 "Title" = "标题";
+"To Copy" = "待复制";
 "To copy: {0}" = "待复制：{0}";
 "To free the phone here, choose “File transfer” in its USB message." = "要在这里释放手机空间，请在手机的 USB 通知中选择“文件传输”。";
 "To pull: {0}" = "待拉取：{0}";
@@ -1745,7 +1868,9 @@
 "Unpacked: {0}" = "解压缩后：{0}";
 "Unpacking…" = "正在解压缩…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "请拔下数据线后重新插入，最好直接插到计算机上。有些数据线只能充电：请换一根试试。";
+"Until the programs of the clouds have sent them, the copies take up to {0} on this computer. Free: {1}." = "在云端程序发送完之前，副本最多占用这台电脑 {0}。可用：{1}。";
 "until {0}" = "直到 {0}";
+"Up to {0} will be downloaded from the account." = "最多将从账户下载 {0}。";
 "Update and Restart" = "更新并重新启动";
 "Update downloaded. It will be installed when copying ends and open windows are closed." = "更新已下载。复制完成并关闭打开的窗口后将进行安装。";
 "Upload: {0}" = "上传：{0}";
@@ -1759,6 +1884,7 @@
 "Verify .sha256 Manifest" = "验证 .sha256 校验清单";
 "Verify the copies" = "验证副本";
 "Verifying the copy" = "正在验证副本";
+"Version" = "版本";
 "Very fast, but needs newer programs." = "非常快，但需要较新的程序。";
 "Video codec" = "视频编解码器";
 "Videos" = "视频";
@@ -1772,6 +1898,7 @@
 "Waiting for" = "正在等待";
 "Waiting for the phone…" = "正在等待手机…";
 "Waiting for the server…" = "正在等待服务器…";
+"waits" = "等待中";
 "was there before" = "之前已存在";
 "Wave" = "波形";
 "Website" = "网站";
@@ -1786,6 +1913,7 @@
 "What to do" = "如何处理";
 "What to do with the files on the phone" = "如何处理手机上的文件";
 "What was copied stays, and you can finish later. End copying now?" = "已复制的内容会保留，您可以稍后完成。现在结束复制吗？";
+"When" = "时间";
 "When a file already exists" = "当文件已存在时";
 "Where do visitors find this website?" = "访客通过哪个地址访问此网站？";
 "Where to" = "目标位置";
@@ -1836,6 +1964,7 @@
 "yesterday {0}" = "昨天 {0}";
 "You can bring everything back with Undo." = "可用“撤销”全部恢复。";
 "you can write here" = "可在此编辑";
+"You have no permission for that." = "您没有执行此操作的权限。";
 "You have not said yet that you trust it." = "您尚未确认信任它。";
 "You have one copy now, on the disk {0}" = "您现在有一份副本，位于磁盘 {0}";
 "You have the newest version, {0}." = "您使用的是最新版本 {0}。";
@@ -1856,8 +1985,10 @@
 "{0} cannot be reached. Check the network and try again." = "无法连接 {0}。请检查网络后重试。";
 "{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "{1} 的归档将解压出 {0}。危害计算机的归档通常如此。要解压缩吗？";
 "{0} did not let Git in. Sign in once in a terminal:" = "{0} 拒绝了 Git 的访问。请在终端中登录一次：";
+"{0} files have got the new ending “{1}” at once. If it was not you, copy nothing and check this computer." = "{0} 个文件同时变成了新扩展名“{1}”。如果不是您所为，请不要复制，并检查这台电脑。";
 "{0} free, everything fits" = "可用 {0}，可容纳全部内容";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} 在此期间已更改。请查看更改并重新选择部分。";
+"{0} has confirmed it." = "{0} 已确认。";
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";
 "{0} has no commits of its own." = "{0} 没有自己的提交。";
 "{0} here" = "{0}（此处）";
@@ -1868,6 +1999,7 @@
 "{0} min ago" = "{0} 分钟前";
 "{0} new, {1} missing" = "新增 {0}，缺少 {1}";
 "{0} of {1}" = "{0} / {1}";
+"{0} of {1} files have changed at once. If it was not you, copy nothing and check this computer." = "{1} 个文件中有 {0} 个同时更改。如果不是您所为，请不要复制，并检查这台电脑。";
 "{0} of {1} fit" = "{1} 个中有 {0} 个符合";
 "{0} of {1} names change" = "{1} 个名称中有 {0} 个会更改";
 "{0} on the server" = "{0}（服务器）";
@@ -1876,6 +2008,8 @@
 "{0} short" = "还差 {0}";
 "{0} stays free on the disk." = "磁盘上将剩余 {0} 可用空间。";
 "{0} will become JPEG" = "{0} 将转为 JPEG";
+"{0} will bring the files here." = "{0} 会把文件下载到这里。";
+"{0} will leave the files only in the account." = "{0} 会仅在账户中保留文件。";
 "{0} work in both." = "{0} 在两种设置中均有效。";
 "{0}, files: {1}" = "{0}，文件：{1}";
 "“Continue” goes on where it stopped." = "“继续”会从中断处接着进行。";
@@ -1887,6 +2021,7 @@
 "“{0}” has {1}. Download it to look at it?" = "“{0}”的大小为 {1}。要下载查看吗？";
 "“{0}” has {1}. Unpack it to look at it?" = "“{0}”大小为 {1}。要解压缩后查看吗？";
 "“{0}” in line {1} does not exist in {2}." = "第 {1} 行中的“{0}”在 {2} 中不存在。";
+"“{0}” is not on this computer. Copy it here first, then it can be backed up." = "“{0}”不在这台电脑上。请先复制到这里，然后才能备份。";
 "“{0}” is protected with a password." = "“{0}”受密码保护。";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”已在这台电脑上更改，但更改尚未送达服务器 {1}。";
 "← Copy to Left Panel" = "← 复制到左侧面板";

@@ -45,6 +45,9 @@ internal static class CloudSettings
 
     public static string? ServiceOf(string name) => Services.FirstOrDefault(s => name.Replace(" ", "").StartsWith(s.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>The cloud whose program Windows has in its list of programs, only for those that may not tell where their folder is.</summary>
+    public static string? ProgramOf(string title) => Regex.IsMatch(title, @"^MEGA ?sync\b", RegexOptions.IgnoreCase) ? "MEGA" : Regex.IsMatch(title, @"^pCloud Drive\b", RegexOptions.IgnoreCase) ? "pCloud" : null;
+
     public static string CompanyOf(string path) => Path.GetFileName(path.TrimEnd('\\')) is var name && name.IndexOf(" - ", StringComparison.Ordinal) is > 0 and var at ? name.Substring(at + 3) : "";
 
     /// <summary>"info.json", which Dropbox has described for other programs.</summary>

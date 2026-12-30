@@ -83,6 +83,19 @@ public static class BackupDisk
         if (now == -1 || !SetFileAttributesW(SafeCopy.Long(path), isHere ? now & ~unpinned | pinned : now & ~pinned | unpinned)) throw Error();
     }
 
+    /// <summary>The same for a folder with all that is in it.</summary>
+    /// <returns>Files and folders that could not be changed.</returns>
+    public static int KeepAll(string path, bool isFolder, bool isHere)
+    {
+        int failed = 0;
+        try { Keep(path, isHere); }
+        catch (IOException) { failed++; }
+        if (!isFolder) return failed;
+        foreach (var e in DirectoryReader.TryRead(path))
+            if (!e.IsLink) failed += KeepAll(Path.Combine(path, e.Name), e.IsDirectory, isHere);
+        return failed;
+    }
+
     // ── Windows ──
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

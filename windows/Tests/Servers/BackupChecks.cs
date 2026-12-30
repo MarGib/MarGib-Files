@@ -55,6 +55,73 @@ internal static partial class Program
         public void Dispose() { if (Directory.Exists(Backup.OwnMemory)) Directory.Delete(Backup.OwnMemory, true); }
     }
 
+    public static void ABackupIsDueWhenItShouldBe()
+    {
+        using var c = new Clouds(2);
+        var start = new DateTime(2026, 5, 10, 8, 0, 0, DateTimeKind.Utc);
+        DateTime At(double minutes) => start.AddMinutes(minutes);
+        var never = default(DateTime);
+        var diary = new BackupDiary(c.Backup.OwnMemory);
+        bool Due(BackupWhen when, DateTime tried, DateTime changed, double now, bool isApproved = true, bool isPaused = false) =>
+            BackupTime.IsDue(c.Backup.With(when: when, isApproved: isApproved, isPaused: isPaused), diary, start, tried, changed, At(now));
+
+        Same(false, Due(BackupWhen.Daily, never, never, 1), "just started");
+        Same(true, Due(BackupWhen.Daily, never, never, 3));
+        Same(false, Due(BackupWhen.Daily, never, never, 3, isApproved: false), "never without the first preview");
+        Same(false, Due(BackupWhen.Daily, never, never, 3, isPaused: true));
+        Same(false, Due(BackupWhen.ByHand, never, never, 3));
+        Same(false, Due(BackupWhen.Daily, At(3), never, 30), "it was tried not long ago");
+        Same(true, Due(BackupWhen.Daily, At(3), never, 64));
+        diary.Write(c.Backup.Targets[0], "", At(4));
+        Same(true, Due(BackupWhen.Daily, never, never, 5), "one cloud has no copy of today");
+        diary.Write(c.Backup.Targets[1], "", At(4));
+        Same(false, Due(BackupWhen.Daily, never, never, 5));
+        Same(true, Due(BackupWhen.Daily, At(4), never, 24 * 60 + 5), "the next day");
+
+        Same(true, Due(BackupWhen.AfterChanges, never, never, 3), "what changed while the program was closed");
+        Same(false, Due(BackupWhen.AfterChanges, At(3), never, 500), "nothing has changed");
+        Same(false, Due(BackupWhen.AfterChanges, At(3), At(20), 25), "somebody still works");
+        Same(true, Due(BackupWhen.AfterChanges, At(3), At(20), 31));
+        diary.Write(c.Backup.Targets[1], "no cloud", At(32));
+        Same(false, Due(BackupWhen.AfterChanges, At(32), never, 60));
+        Same(true, Due(BackupWhen.AfterChanges, At(32), never, 93), "a cloud that failed gets another try");
+    }
+
+    public static void AFolderIsKeptWithAllThatIsInIt()
+    {
+        using var c = new Clouds();
+        c.Write(c.Here(@"in\deep\b.txt"), "b");
+        foreach (bool isHere in new[] { true, false })
+        {
+            Same(0, BackupDisk.KeepAll(c.Here(""), true, isHere));
+            foreach (string path in new[] { "", "in", @"in\deep", @"in\deep\b.txt" }) Same(isHere ? 0x80000 : 0x100000, (int)File.GetAttributes(c.Here(path)) & 0x180000, path);
+        }
+        Same(1, BackupDisk.KeepAll(c.Here("nothing"), false, true));
+    }
+
+    public static void TheDiaryOfABackupStays()
+    {
+        using var c = new Clouds(2);
+        var day = new DateTime(2026, 5, 10, 8, 0, 0, DateTimeKind.Utc);
+        BackupDiary Read() => new(c.Backup.OwnMemory);
+        Same(DateTime.MinValue, Read().Last(c.Backup));
+        Read().Write(c.Backup.Targets[0], "", day);
+        Read().Write(c.Backup.Targets[1], "a\tb\r\nc", day);
+        Read().Write(c.Backup.Targets[1], "d", day.AddDays(2));
+        Same(day.ToLocalTime(), Read().Last(c.Backup));
+        var page = Read().Of(c.Backup.Targets[1]);
+        Same(day, page.Failing, "since the first time");
+        Same("d", page.Why);
+        Same(false, Read().IsWorthTelling(c.Backup, false, day.AddDays(2)));
+        Same(true, Read().IsWorthTelling(c.Backup, false, day.AddDays(3)));
+        Same(false, Read().IsWorthTelling(c.Backup, true, day.AddDays(3.5)), "once a day");
+        Same(true, Read().IsWorthTelling(c.Backup, true, day.AddDays(4)));
+        Read().Write(c.Backup.Targets[1], "", day.AddDays(5));
+        Same(false, Read().IsWorthTelling(c.Backup, false, day.AddDays(9)));
+        File.WriteAllText(Path.Combine(c.Backup.OwnMemory, "diary.txt"), "broken\n\t\nx\ty\nz\t1\t2");
+        Same(DateTime.MinValue, Read().Last(c.Backup), "a broken diary is an empty one");
+    }
+
     public static void ABackupCopiesAndKeepsWhatItReplaces()
     {
         using var c = new Clouds();
