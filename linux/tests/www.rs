@@ -705,10 +705,13 @@ fn saved_files_go_at_once() {
     assert_eq!([why("theirs.html"), why("old/page.html"), why("empty.css"), why("conflict.php")], [Why::Both, Why::Gone, Why::Empty, Why::Conflict]);
     assert!(is("theirs.html", "not mine") && is("old/page.html", "one") && there(".env").is_none() && there("early.html").is_none());
 
-    // Written all the time, and the last one counts
+    // Written all the time, and the last one counts. In the middle the server stops answering for a moment
     for n in 0..1000 {
         fs::write(trial.site.here.join(format!("busy{}.txt", n % 10)), n.to_string()).unwrap();
         std::thread::sleep(Duration::from_millis(2));
+        if n == 300 || n == 600 {
+            trial.sshd.signal(if n == 300 { "-STOP" } else { "-CONT" });
+        }
     }
     wait("busy", || (0..10).all(|n| is(&format!("busy{n}.txt"), &(990 + n).to_string())));
 
@@ -741,6 +744,55 @@ fn saved_files_go_at_once() {
     fs::rename(&trial.site.here, trial.sshd.folder.join("away")).unwrap();
     wait("no folder", || watcher.status().phase == Phase::Stopped(Reason::NoFolder));
     assert!(is("index.html", "four"));
+}
+
+/// Real Git changes few files at a time here, and none of them is work to be sent.
+#[test]
+fn nothing_that_git_does_is_sent() {
+    let Some(trial) = Trial::start("git") else { return };
+    let git = |line: &str| {
+        let list = ["-c", "user.name=a", "-c", "user.email=a@example.org"].into_iter().chain(line.split(' '));
+        Command::new("git").current_dir(&trial.site.here).args(list).stdout(Stdio::null()).stderr(Stdio::null()).status().unwrap();
+    };
+    git("init -q -b main");
+    trial.here("page.html", "one");
+    git("add .");
+    git("commit -qm one");
+    git("checkout -qb new");
+    trial.here("page.html", "new");
+    git("commit -qam new");
+    git("checkout -q main");
+    trial.here("page.html", "main");
+    git("commit -qam main");
+    trial.send_all();
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    let is = |text: &str| trial.is_there("page.html").is_some_and(|t| t == text.as_bytes());
+    let stopped = || matches!(watcher.status().phase, Phase::Stopped(_));
+    let go_on = || {
+        watcher.go_on();
+        wait("goes on", || !stopped());
+    };
+    std::thread::sleep(Duration::from_millis(300));
+    trial.here("page.html", "work");
+    wait("saved", || is("work"));
+    for (line, reason) in [("stash", Reason::Many(1, None)), ("checkout -q new", Reason::Many(1, Some(("main".into(), "new".into())))), ("merge main", Reason::Unfinished)] {
+        git(line);
+        wait(line, stopped);
+        assert_eq!(watcher.status().phase, Phase::Stopped(reason));
+        assert!(is("work"));
+        go_on();
+    }
+    git("merge --abort");
+    git("checkout -q main");
+    wait("back", stopped);
+    go_on();
+    assert!(is("work"));
+    // Commits do not stop anything
+    trial.here("page.html", "more");
+    git("commit -qam more");
+    wait("more", || is("more"));
+    trial.here("page.html", "after");
+    wait("after", || is("after"));
 }
 
 /// F5 and the rights in a panel: only what was chosen, and nothing that is always left out below it.

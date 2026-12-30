@@ -128,7 +128,7 @@ impl Watcher {
             snapshot: HashMap::new(),
             dirty: HashMap::new(),
             recent: VecDeque::new(),
-            head: None,
+            head: (None, 0),
             last_event: Instant::now(),
             next_try: None,
             tries: 0,
@@ -178,7 +178,8 @@ struct Work {
     dirty: HashMap<PathBuf, (Instant, Instant, Option<Here>)>,
     /// Files of the last seconds
     recent: VecDeque<(Instant, PathBuf)>,
-    head: Option<Head>,
+    /// The branch, and the size of the list of what `git stash` has put aside
+    head: (Option<Head>, u64),
     last_event: Instant,
     next_try: Option<Instant>,
     tries: usize,
@@ -259,8 +260,9 @@ impl Work {
         git::find(&self.site.here)
     }
 
-    fn git_head(&self) -> Option<Head> {
-        Some(self.git_place()?.glance().head)
+    fn git_head(&self) -> (Option<Head>, u64) {
+        let Some(place) = self.git_place() else { return (None, 0) };
+        (Some(place.glance().head), place.common.join("logs/refs/stash").metadata().map_or(0, |m| m.len()))
     }
 
     fn look_through(&self) -> HashMap<PathBuf, (PathBuf, Here)> {
@@ -466,7 +468,7 @@ impl Work {
             return;
         }
         let unfinished = place.as_ref().is_some_and(|p| ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"].iter().any(|f| p.own.join(f).exists()));
-        let head = place.map(|p| p.glance().head);
+        let head = self.git_head();
         let now = Instant::now();
         self.recent.retain(|(when, _)| when.elapsed() < TOGETHER);
         for path in rows.iter().map(|r| &r.path).chain(held.iter().map(|h| &h.0)) {
@@ -480,7 +482,7 @@ impl Work {
         let reason = if unfinished {
             Some(Reason::Unfinished)
         } else if head != self.head {
-            Some(Reason::Many(changed, Some((branch(&self.head), branch(&head)))))
+            Some(Reason::Many(changed, (head.0 != self.head.0).then(|| (branch(&self.head.0), branch(&head.0)))))
         } else {
             (many > MANY).then_some(Reason::Many(many, None))
         };
