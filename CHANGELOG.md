@@ -2,77 +2,95 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
-## 3.3.0
+## 3.6.0
 
-Git in the panels and in a window of its own, on macOS, Windows and Ubuntu. Outside of repositories nothing of it shows.
+The large version: servers and archives open in a panel like folders, Git has a window of its own, and there are backups to clouds, websites, sharing and faster ways to move around. On macOS, Windows and Ubuntu alike.
 
-### On all systems
+### Everyday work
 
-- **The branch stands next to the path** in a folder of a Git repository, with the number of changed files and of commits to push and pull. Changed files carry a sign, and ignored ones are dimmed. A click on the branch opens the commands.
-- **A window for commits.** Tick files or only parts of them, see every changed word, commit and push. The last commit can be corrected as long as it is not on the server.
-- **History as a graph of the branches.** Search by message, author, changed text or number, compare any two versions side by side, and see who changed a line.
-- **A folder as it was.** Any older version opens in a panel, to look at, search and copy from.
-- **Merging that tells what will happen.** With Git 2.38 or newer the window names the files that will have a conflict. Both versions stand side by side with the result below, and one button brings back the state before.
-- **Undo works in the Git window too,** also after a restart, as long as the commits are not on the server. Commits that are not there yet can be put in order, joined and reworded. For the others a new commit takes the changes back.
-- **Put aside for later,** cleaning up of merged branches, cloning, new repositories, and your projects in the sidebar.
-- **A line for Git commands** (`⌘L`, `Ctrl+L`) with suggestions. Before a command that would lose something, the app shows what exactly.
-- **Careful with secrets and with strangers.** Files that may hold a password or a key are not ticked by themselves. Programs that a repository brings run only after you say that you trust it. The app never asks for your password.
-- **Three more languages: Japanese, Chinese (Simplified) and Korean,** in the windows and in the manual. They have not been read by a native speaker yet, so corrections are very welcome.
-- **Names with national letters in old ZIP archives** are read and unpacked correctly when they were written in the language of the app.
+- **Go To…** (`⌘P`, `Ctrl+P`): type a few letters of a name. It finds bookmarks, recent folders, tabs, disks, servers, projects and commands. Pressed twice it shows only the bookmarks, and each of them can have a letter of its own.
+- **Recent Folders** (`⌥↓`, `Alt+↓`). The list stays on the computer and can be cleared or turned off.
+- **Copy To…** (`⇧F5`, `Shift+F5`) copies or moves to any folder that you type, under new names or only the files that fit a pattern.
+- **Conflicts can be decided one by one,** in the same window as before.
+- **Selecting by type, and the selection from before** comes back with `/`. Patterns can be joined, leave files out and look at the age: `*.jpg; !copy*; <7d; >10MB`.
+- **Open With** and **Properties** are in the menu of the right mouse button.
+- **Coming from Total Commander:** the Help menu brings over favourite folders and FTP servers, never the passwords, and lists the keys that differ. Its keys can be chosen in the settings.
+
+### Photos, videos and music
+
+- **Sort a whole folder in one window.** While you look at a file you can rename it and go on to the next one, move it to the Trash, or copy or move it to the other panel, with an undo. A list of files and the details can stand beside it.
+- **Fold Other Panel** (`⇧F9`, `Shift+F9`) gives the active one the whole width.
+- **Share…** (`⇧⌘S`, `Ctrl+Shift+S`) prepares a copy without the place and the data of the camera, smaller and as JPEG, and opens the messenger, page or mail that you choose. The app sends nothing by itself.
 - **Copy Image** puts the picture itself on the clipboard, to paste it into a message or a document.
+- **The window for photos from a phone has a clearer layout** and on all systems the table **All files**: search in the names, filter by size, date, folder or **Without a copy**, and tick single files.
+
+### Archives
+
+- **An archive opens like a folder:** ZIP, 7Z, RAR, TAR, ISO, CAB, DEB and others. Look at files, search and copy out only what you need, without unpacking everything.
+- **A ZIP can be changed like a folder,** with an undo as long as it is open.
+- **Pack as ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST.** A ZIP and a 7Z can have a password.
+- Archives in several parts, checking whether an archive is whole, and comparing it with a folder.
+- **Names with national letters in old ZIP archives** are read correctly.
+
+### Servers and websites
+
+- **A server opens in a panel like a folder:** SFTP, FTP and FTPS. Copy, move, rename, edit, delete, search, compare and synchronize with the same keys, also from one server to another.
+- **A file on a server can be edited in place.** If somebody has changed it in the meantime, the app asks before it overwrites.
+- **SFTP logs in with a password, a key or an SSH agent** and knows the names from `~/.ssh/config`. The first connection shows the fingerprint of the server's key. If the key changes later, the app does not connect and says why.
+- **Type or paste an address** such as `sftp://user@server/folder` into the path field to open it.
+- **A broken connection loses nothing.** Copying connects again by itself, and a large file continues in the middle when the server allows it. Changes that could not be sent stay on the computer and are offered again.
+- **Websites:** join a folder with its place on a server. **Compare and Send** shows what differs, and nothing is sent before you agree. The app can also send each file when you save it. The versions from before wait on the computer for 30 days and can be put back.
+
+### Clouds and backups
+
+- **The clouds of this computer are in the sidebar:** Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, and other folders that you add.
+- **Backup to Clouds…** copies chosen folders into one or several clouds, by hand, every day or after changes. You see everything before the first copy, earlier versions are kept, and the files can be encrypted with a password. The app does not sign in to your accounts.
+
+### Git
+
+- **The branch stands next to the path** in a folder of a repository, and changed files carry a sign. Outside of repositories nothing of it shows.
+- **A window for commits, history and branches:** tick files or parts of them, see every changed word, search the history, compare any two versions, and open a folder as it was in an older one.
+- **Merging that tells what will happen.** The window names the files that will have a conflict and shows both versions side by side.
+- **Undo works there too,** also after a restart, as long as the commits are not on the server.
+- **Careful with secrets and with strangers.** Files that may hold a password are not ticked by themselves, and programs that a repository brings run only after you say that you trust it.
+
+### The app
+
+- **You choose where new versions come from:** the author's server, GitHub, or a server or folder of your own. Every file has to carry the author's signature, now on Windows too.
+- **The number of the version** is at the bottom of the left panel and in the Help menu. A click looks for a new one.
+- **Problem Log** in the Help menu shows what went wrong. It holds no passwords and no contents of files, and it leaves the computer only when you save it and send it yourself.
+- **Three more languages: Japanese, Chinese (Simplified) and Korean,** 13 in all. They have not been read by a native speaker yet, so corrections are very welcome.
 - Buttons, fields and lists have names for screen readers.
 
 ### macOS
 
-- **One window for the access to your folders,** with two ways: Full Disk Access with one switch, where a small window shows what to click, or folder by folder.
-
-## 3.2.5
-
-A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macOS, Windows and Ubuntu.
-
-### On all systems
-
-- **You work on a server as on a disk.** Copy, move, rename, edit, delete, search, compare and synchronize, with the same keys. Files can also be copied from one server to another.
-- **A file on a server can be edited in place.** `F4` opens it and saving sends it back. If somebody has changed it in the meantime, the app asks what to do: cancel, save under another name or overwrite.
-- **SFTP logs in with a password, a key or an SSH agent** and knows the names from your `~/.ssh/config`. The first connection shows the fingerprint of the server's key. If that key changes later, the app does not connect and says why.
-- **Type or paste an address** such as `sftp://user@server/folder` into the path field to open it.
-- **Connected servers have their own place in the sidebar,** with a button that disconnects.
-- **A broken connection loses nothing.** Copying connects again by itself and waits for you when the server stays away. A large file continues in the middle when the server allows it. The panel keeps its list, with a button to connect again.
-- **A change that could not be sent to a server is not lost.** It stays on the computer, and the app offers to send it again, also after a restart. **Discard Changes** deletes it when you do not need it.
-- **The window for photos from a phone has a clearer layout,** and all three systems now have its table **All files**: search in the names, filter by size, date, folder or **Without a copy**, and tick single files.
-
-### macOS
-
-- **SFTP, FTP and FTPS files can now be moved, renamed, edited and deleted.** Before, SFTP opened in Terminal, and on FTP you could only copy.
-- **An unknown certificate of an FTPS server** is shown with its fingerprint, and the password is sent only after you accept it. The app remembers the answer and warns when the certificate changes.
-- **Photos can also come from a folder or a memory card,** with the same verification: **Choose…** next to **From where**.
+- **One window for the access to your folders,** with two ways: Full Disk Access with one switch, or folder by folder.
+- **SFTP, FTP and FTPS files can be moved, renamed, edited and deleted.** Before, SFTP opened in Terminal, and on FTP you could only copy.
+- **An unknown certificate of an FTPS server** is shown with its fingerprint, and the password is sent only after you accept it.
+- **Photos can also come from a folder or a memory card,** with the same verification.
 - **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is moved to another disk or deleted for good.
-- New window for servers: the saved ones on the left, the details on the right.
 - New files that get a number keep their extension: "New file (1).txt".
 - Renaming many files no longer closes the app when a name would end up empty.
 
 ### Windows
 
-- **SFTP opens in a panel** instead of a console window, and FTP files can now be moved, renamed, edited and deleted too.
-- **Files of a server open in their programs,** and every save goes back.
-- Checksums, ZIP and encryption work on files of a server too.
-- The window for photos from a phone is as high as its contents, and the folders stand in columns.
+- **Important fix: undo after copying with Replace** brings the replaced files back. Before, it only removed the new ones, and the old ones stayed in the Recycle Bin.
+- **Important fix: a text opened from a phone** can no longer be edited there by mistake. Before, the changes were lost.
+- **SFTP opens in a panel** instead of a console window. Files of a server open in their programs, and every save goes back.
 - The speed limit of copying is kept also with many small files and after a pause.
 
 ### Ubuntu
 
-- **An update of the app waits for the updates of the system.** When Ubuntu is just installing something, the app waits as long as it takes, and you can go on working. Then it installs the new version by itself, also after the app was closed and opened again, and without a second download. Before, it could end with an error.
-- Servers opened in a panel before, too. New are the rest of the points above. Over FTP an interrupted file starts from the beginning; over SFTP and from Windows shares it continues.
-- **Saving a text on an FTP or FTPS server works also when the server cannot set permissions.** In 3.2.4 the editor showed an error there, and the server kept the old contents.
-- When a server does not offer the encryption of FTPS, the app says so. No password is sent then.
-- **SFTP asks in plain words.** The password of a key and a one-time code are asked for by their names, and a changed key of the server is refused with an explanation.
-- A bookmark to a server connects by itself, and a copied path of a file on a server is its address, without the password.
+- **An update of the app waits for the updates of the system,** as long as it takes, and then goes on by itself. Before, it could end with an error.
+- **Important fix: a text opened from a phone** can no longer be edited there by mistake. Before, the changes were lost.
+- **The window no longer stops while files are being copied** to a busy disk.
+- **Saving a text on an FTP or FTPS server** works also when the server cannot set permissions. In 3.2.4 the server kept the old contents.
 - Saving a link on a server changes the file it leads to, and the link stays a link.
-- The speed limit of copying counts from the moment you set it.
+- A bookmark to a server connects by itself.
 
 ### Known issues
 
-- **Ubuntu:** the update from an older version to 3.2.5 is still done by the older app. If it shows an error with the words "dpkg frontend lock", wait until Ubuntu has finished its own installation, and click **Update and Restart** again.
+- **Ubuntu:** the update from an older version is still done by the older app. If it shows an error with the words "dpkg frontend lock", wait until Ubuntu has finished its own installation, and click **Update and Restart** again.
 - **Windows 10:** SFTP was checked on Windows 11 only. With the older OpenSSH of Windows 10 a password may not work; log in with a key then.
 - **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
 
