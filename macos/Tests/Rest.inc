@@ -135,6 +135,7 @@ static void TestEditorRest(void) {
 }
 
 static void TestBackupRest(void) {
+    Room(0);
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *cloud = P(NSHomeDirectory(), @"Library/CloudStorage"), *docs = P(left, @"Papers"), *more = P(right, @"Pictures of 2026");
     NSArray *folders = @[P(cloud, @"Dropbox"), P(cloud, @"OneDrive-Personal")];
@@ -189,8 +190,11 @@ static void TestBackupRest(void) {
     PressIn(w.window.attachedSheet, @"Leave Out");
     UNTIL(!k.isLooking && w.list.count == 5);
     EQUALS(b.skipped.lastObject, @"/Papers/5.txt");
+    Room(1LL << 60);   // the disk is full, and copies that share their blocks go all the same
     WindowKey(w.window, '\r', NSEventModifierFlagCommand);
     UNTIL(!k.isCopying && !k.isLooking && b.last && !w.list.count);
+    CHECK(!w.window.attachedSheet);
+    Room(0);
     CHECK(Exists(in(1, @"Papers/4.txt")) && !Exists(in(0, @"Papers/5.txt")));
     for (unichar key = '1'; key <= '9'; key++) { WindowKey(w.window, key, NSEventModifierFlagCommand); Wait(0.02); }
     WindowKey(w.window, NSF6FunctionKey, 0); WindowKey(w.window, NSF6FunctionKey, 0);
@@ -305,7 +309,13 @@ static void TestArchiveRest(void) {
     NSString *script = @"import zipfile\nz=zipfile.ZipFile('old.zip','w')\nclass I(zipfile.ZipInfo):\n def _encodeFilenameFlags(s): return s.raw,0\ni=I('a'); i.create_system=0; i.raw='Рахунки.txt'.encode('cp866'); z.writestr(i,'text'); z.close()";
     CHECK(([MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", script] folder:room input:nil].status == 0));
     // The eye beside the password of a new archive shows what was typed, and takes it back.
+    Save(P(room, @"plan.txt.mgenc"), @"locked");
     [app.left go:room]; [app.right go:out];
+    UNTIL(Shows(app.left, @"plan.txt.mgenc"));
+    [app.left point:P(room, @"plan.txt.mgenc")];
+    CHECK([[app menuForPanel:app.left] indexOfItemWithTitle:@"Decrypt (.mgenc)…"] >= 0);
+    [app.left point:P(room, @"old.zip")];
+    CHECK([[app menuForPanel:app.left] indexOfItemWithTitle:@"Decrypt (.mgenc)…"] < 0);
     UNTIL(Shows(app.left, @"old.zip") && [app.right.path isEqualToString:out]);
     [MGPackSheet ask:@"x.zip" title:@"Pack" about:@"about" in:app.window then:^(NSString *n, NSInteger f, NSInteger s, NSString *key) { }];
     NSWindow *sheet = Sheet();

@@ -1,6 +1,7 @@
 // Backups to clouds: comparing, copying, earlier versions, encryption, and what may never happen. Clouds are folders of the test.
 // Part of CoreTests.m.
 #import "MGBackupKeeper.h"
+#import <objc/runtime.h>
 #import "MGTools.h"
 
 static NSString *At(NSString *path) { return [root stringByAppendingPathComponent:path]; }
@@ -651,6 +652,8 @@ static void TestBackupKeeper(void) {
 }
 
 static void TestBackups(void) {
+    // Whether these tests pass is not to depend on how full the Mac is.
+    method_setImplementation(class_getClassMethod(MGBackupRun.class, @selector(reserveAt:)), imp_implementationWithBlock(^int64_t(id me, NSString *path) { return 0; }));
     MGLanguage.current = @"en";   // the folders in the clouds are named in it
     TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupForeign(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper();
     TestBackupKilled(); TestBackupMany(); TestBackupFull();

@@ -399,6 +399,7 @@ void MGAddTags(NSMenu *menu) {
         if (panel.place.isLocalFolder && panel.targets.count && panel.targets[0]->isFolder) Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
         if (one && [MGArchive isArchiveName:one->name]) Add(m, L(@"Unpack"), @"unpack:", @"", 0);
         else if (one && [MGArchive isArchiveInside:one->name]) Add(m, L(@"Open as Archive"), @"browseArchive:", @"", 0);
+        else if (one && [@[@"MGENC", @"NCENC"] containsObject:one->extension]) Add(m, L(@"Decrypt (.mgenc)…"), @"decrypt:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);

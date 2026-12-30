@@ -14,6 +14,12 @@ static void StayBehind(void) {
     method_setImplementation(class_getInstanceMethod(NSWindow.class, @selector(occlusionState)), imp_implementationWithBlock(^NSWindowOcclusionState(id w) { return NSWindowOcclusionStateVisible; }));
 }
 static void LookLikeDemo(void) {
+    // The space of the account that this Mac is signed in to is nobody's business.
+    method_setImplementation(class_getInstanceMethod(MGClouds.class, NSSelectorFromString(@"askQuota")), imp_implementationWithBlock(^(id me) { }));
+    Wait(2);   // an answer that is under way
+    [MGClouds.shared setValue:@(-1) forKey:@"iCloud"];
+    [MGClouds.shared lookAfter:0];
+    Wait(0.5);
     StayBehind();
     method_setImplementation(class_getClassMethod(MGDirectory.class, @selector(spaceAt:free:)), (IMP)DemoSpace);
     method_setImplementation(class_getInstanceMethod(NSFileManager.class, @selector(mountedVolumeURLsIncludingResourceValuesForKeys:options:)), (IMP)DemoDisks);
@@ -37,12 +43,12 @@ static void CloseSheet(void) {
 }
 static NSWindow *DemoFilm(double at) {
     NSString *film = P(left, @"Mountains at Dawn.mp4");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"played"];   // from the beginning, without a word about it
     [MGLook open:film];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(film.lastPathComponent)) != nil);
     MGPlayer *p = PlayerOf(w);
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
-    [[p valueForKey:@"note"] removeFromSuperview];
     ((AVPlayer *)[p valueForKey:@"player"]).volume = 0;   // nobody has to hear it
     [p seekTo:at exact:YES];
     return w;

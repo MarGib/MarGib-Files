@@ -409,6 +409,7 @@ static void TestGoTo(void) {
     NSUInteger count = w.shown.count, all = MGRecent.shared.all.count;
     while (w.shown[w.table.selectedRow].way != MGWayRecent) GoKey(NSDownArrowFunctionKey, 0);
     GoKey(NSDeleteFunctionKey, 0);
+    if (w.shown.count != count - 1 || MGRecent.shared.all.count != all - 1) printf("recent: %lu of %lu, %lu of %lu\n", w.shown.count, count, MGRecent.shared.all.count, all);
     CHECK(w.shown.count == count - 1 && MGRecent.shared.all.count == all - 1);
     GoKey(0x1b, 0);
     CHECK(!MGGoToWindow.current);
@@ -711,6 +712,8 @@ static void TestCommander(void) {
     NSString *work = P(home, @"Commander"), *left = app.left.path;
     [fm createDirectoryAtPath:P(work, @"Big") withIntermediateDirectories:YES attributes:nil error:nil];
     [[NSMutableData dataWithLength:5000] writeToFile:P(work, @"Big/file.bin") atomically:NO];
+    [fm createDirectoryAtPath:P(work, @"Weighed") withIntermediateDirectories:YES attributes:nil error:nil];
+    [[NSMutableData dataWithLength:300] writeToFile:P(work, @"Weighed/one.bin") atomically:NO];
     PutAged(P(work, @"one.txt"), @"1", 9);
     NSArray<MGSite *> *sites = MGSite.saved;
     MGSite *known = [MGSite new];
@@ -790,6 +793,10 @@ static void TestCommander(void) {
     UNTIL(app.left.cursor->sizeKnown && app.left.cursor->size >= 5000);
     Key(' ', 0);
     CHECK(!app.left.cursor->marked);
+    BOOL (^summed)(void) = ^BOOL { for (MGItem *it in app.left.items) if ([it->name isEqualToString:@"Weighed"]) return it->sizeKnown; return NO; };
+    for (MGItem *it in app.left.items) if ([it->name isEqualToString:@"Weighed"]) it->sizeKnown = NO;
+    Key('l', NSEventModifierFlagControl);
+    UNTIL(summed());
     Key('d', NSEventModifierFlagControl);
     CHECK(MGGoToWindow.current.mode == MGGoingBookmarks);
     GoKey(0x1b, 0);

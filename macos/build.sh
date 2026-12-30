@@ -9,6 +9,7 @@
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
+#   ./build.sh page-pictures  take the pictures of the page: [languages] [themes] [windows], for example "pl,en light main"
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -306,6 +307,11 @@ take_screenshots() {
     mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures,Music,Movies},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
     clang -fobjc-arc -framework Cocoa -framework AVFoundation -framework CoreMedia -framework CoreVideo Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
+    if [ -n "${MG_PAGE:-}" ]; then
+        python3 Tests/page_demo.py "$demo/Alex"
+        # The film and the photo that all systems share, when they are at hand
+        [ -z "${PAGE_SAMPLES:-}" ] || { cp "$PAGE_SAMPLES"/Mountains* "$demo/Projects/"; touch -t 202606240620 "$demo/Projects/Mountains.jpg"; touch -t 202606230220 "$demo/Projects/Mountains at Dawn.mp4"; }
+    fi
     build_test_app
     cp build/ui-tests build/ui-pictures   # a name of its own has preferences of its own
     CFFIXED_USER_HOME="$demo/Alex" MG_DEMO=1 MG_SHOTS="${MG_SHOTS:-$PWD/screenshots}" MG_LEFT="$demo/Projects" MG_RIGHT="$demo/Backup" \
@@ -313,6 +319,12 @@ take_screenshots() {
     rm -rf "$demo" build/ui-pictures
     defaults delete ui-pictures 2>/dev/null || true
     return $failed
+}
+
+# The pictures of the page "See how it looks" in build/page: [languages] [themes] [main,git,editor,media], each with commas; all without them.
+take_page_pictures() {
+    mkdir -p build/page
+    MG_PAGE=1 MG_PAGE_LANGUAGES="${1:-}" MG_PAGE_THEMES="${2:-}" MG_PAGE_WINDOWS="${3:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/page}" take_screenshots
 }
 
 # One small film per picture, a second for every language; nothing takes less space.
@@ -411,6 +423,7 @@ case "${1:-}" in
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
     test-themes) run_themes ;;
+    page-pictures) shift; take_page_pictures "$@" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
     help-pictures) take_help_pictures ;;

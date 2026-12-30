@@ -102,6 +102,19 @@ static void TestWebWindows(void) {
     WindowKey(w.window, 'e', NSEventModifierFlagCommand);
     UNTIL(SheetOf(w.window));
     PressIn(SheetOf(w.window), @"Close");
+    // Tab leaves the list, and leads to the buttons when macOS lets it stop there.
+    [w.window makeFirstResponder:w.list.table];
+    [w.window selectNextKeyView:nil];   // what Tab does; macOS lets the key itself through only in the window in front
+    CHECK(w.window.firstResponder != w.list.table);
+    NSMutableSet<NSString *> *stops = [NSMutableSet set];
+    NSUserDefaults *wide = NSUserDefaults.standardUserDefaults;
+    id keyboard = [wide objectForKey:@"AppleKeyboardUIMode"];
+    [wide setInteger:2 forKey:@"AppleKeyboardUIMode"];
+    NSView *stop = w.list.table;
+    for (int i = 0; i < 60 && (stop = stop.nextValidKeyView) && stop != w.list.table; i++) if ([stop isKindOfClass:NSButton.class]) [stops addObject:((NSButton *)stop).title];
+    [wide setObject:keyboard forKey:@"AppleKeyboardUIMode"];
+    if (NSApp.isFullKeyboardAccessEnabled || stops.count) CHECK([stops containsObject:@"Send files: 2"]);
+    else puts("skipped: buttons in the chain of keys, macOS does not let the keyboard stop there");
     PressIn(w.window, @"Send files: 2");
     UNTIL([OnServer(server, @"/website/css/style.css") isEqualToString:@"body { color: black }\n"] && !app.queue.busy && w.list.count == 2);
     CHECK([OnServer(server, @"/website/index.html") hasPrefix:@"<h1>Old"] && ![server itemAt:@"/website/.env" error:nil]);

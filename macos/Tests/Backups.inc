@@ -3,6 +3,8 @@
 #import "MGBackupWindow.h"
 #import "MGBackupWork.h"
 
+/// How much has to stay free on the disk: whether these tests pass is not to depend on how full the Mac is.
+static void Room(int64_t stays) { method_setImplementation(class_getClassMethod(MGBackupRun.class, @selector(reserveAt:)), imp_implementationWithBlock(^int64_t(id me, NSString *path) { return stays; })); }
 static NSString *Lines(MGBackupWindow *w) { NSMutableArray *all = [NSMutableArray array]; for (NSUInteger i = 0; i < w.list.count; i++) [all addObject:w.list.spoken(i) ?: @"?"]; return [all componentsJoinedByString:@"\n"]; }
 static void ChooseLine(MGBackupWindow *w, NSString *text) {
     for (NSUInteger i = 0; i < w.list.count; i++) if ([w.list.spoken(i) hasPrefix:text]) { w.list.selected = i; w.list.chosen(); return; }
@@ -14,6 +16,7 @@ static void Tick(MGBackupWindow *w, NSUInteger row) { w.list.ticked([NSIndexSet 
 static NSButton *Box(NSWindow *sheet, NSString *title) { return Find(sheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
 
 static void TestBackupWindows(void) {
+    Room(0);
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *home = NSHomeDirectory(), *cloud = P(home, @"Library/CloudStorage"), *box = P(cloud, @"Dropbox"), *one = P(cloud, @"OneDrive-Personal"), *drive = P(cloud, @"GoogleDrive-alex@example.com");
     for (NSString *f in @[box, one, P(drive, @"My Drive")]) CHECK([fm createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil]);

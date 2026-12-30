@@ -60,6 +60,9 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _table = MGForm(rows);
     _table.rowSpacing = 5;
     [_table columnAtIndex:0].xPlacement = NSGridCellPlacementLeading;
+    CGFloat widest = 0;
+    for (NSArray<NSView *> *row in rows) widest = MAX(widest, ceil(row[0].fittingSize.width));
+    [_table columnAtIndex:0].width = widest;   // the values stay beside their names, however wide the panel is
     _cloud = MGNote(L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it."));
     _cloudText = _cloud.stringValue;
     _cloud.hidden = YES;

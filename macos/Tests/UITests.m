@@ -4764,6 +4764,7 @@ static void MenuShots(void) {
 }
 
 #include "Pictures.inc"
+#include "PagePictures.inc"
 
 @interface MGUITests : NSObject
 @end
@@ -4783,7 +4784,7 @@ static void RunTests(NSString *domain) {
         exit(0);
     }
     if (NSProcessInfo.processInfo.environment[@"MG_DEMO"]) {
-        if (NSProcessInfo.processInfo.environment[@"MG_HELP"]) TakeAllHelpPictures(); else { TakeScreenshots(); RecordPreview(); }
+        if (NSProcessInfo.processInfo.environment[@"MG_PAGE"]) TakePagePictures(); else if (NSProcessInfo.processInfo.environment[@"MG_HELP"]) TakeAllHelpPictures(); else { TakeScreenshots(); RecordPreview(); }
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }

@@ -647,7 +647,7 @@ static BOOL Any(MGBackupFile *f, NSUInteger places, BOOL (^is)(MGBackupState)) {
             return page == MGBackupPageThere ? s == MGBackupOdd || s == MGBackupOther : MGBackupGoes(s);
         } away:nil then:nil];
     };
-    if (free < 0 || need + stays <= free) { go(); return; }
+    if (free < 0 || need <= 0 || need + stays <= free) { go(); return; }   // copies that share their blocks need nothing, not even on a full disk
     MGAsk(self.window, L(@"There is not enough space for it."), [NSString stringWithFormat:L(@"The chosen files need %@. There is %@ free, and %@ has to stay free."), MGFormatBytes(need), MGFormatBytes(free), MGFormatBytes(stays)], @[L(@"Continue"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) go(); });
 }
 
