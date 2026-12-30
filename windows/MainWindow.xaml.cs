@@ -162,6 +162,7 @@ public partial class MainWindow : Window
             var again = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
             again.Tick += (_, _) => LookForUpdate();
             again.Start();
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(Program.EndOfStart));
         };
     }
 

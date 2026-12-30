@@ -14,7 +14,7 @@ namespace MarGibFiles.Services;
 /// </summary>
 internal static class OwnFiles
 {
-    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarGibFiles");
+    internal static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarGibFiles");
 
     /// <summary>What still waits for the disk; null is a file that is to go.</summary>
     private static readonly Dictionary<string, string[]?> Waiting = new();
