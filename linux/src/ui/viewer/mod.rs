@@ -271,7 +271,7 @@ impl Viewer {
             deck: gtk::Box::builder().orientation(gtk::Orientation::Vertical).build(),
             side: gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(COLUMN).hexpand(false).hexpand_set(true).css_classes(["column"]).visible(false).build(),
             tabs: [tab(t("Files")), tab(t("Details"))],
-            part: gtk::Box::builder().spacing(8).css_classes(["part"]).visible(false).build(),
+            part: gtk::Box::builder().spacing(8).css_classes(["columnpart"]).visible(false).build(),
             part_text: label("", "status"),
             pages: gtk::Stack::builder().vexpand(true).build(),
             details: gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build(),
@@ -655,7 +655,7 @@ impl Viewer {
     /// The line with sizes. A message in its place goes first.
     fn set_line(&self, shown: &Shown, line: &str) {
         shown.line.replace(line.to_string());
-        if !self.bar.facts.has_css_class("said") {
+        if !self.bar.facts.has_css_class("told") {
             self.bar.facts.set_text(line);
         }
     }
@@ -700,13 +700,13 @@ impl Viewer {
         let number = self.said.get() + 1;
         self.said.set(number);
         self.bar.facts.set_text(text);
-        self.bar.facts.add_css_class("said");
+        self.bar.facts.add_css_class("told");
         self.bar.undo.set_visible(can_undo);
         self.show_controls();
         let own = Rc::downgrade(self);
         glib::timeout_add_local_once(Duration::from_secs(6), move || {
             if let Some(viewer) = own.upgrade().filter(|v| v.said.get() == number) {
-                viewer.bar.facts.remove_css_class("said");
+                viewer.bar.facts.remove_css_class("told");
                 viewer.bar.undo.set_visible(false);
                 viewer.bar.facts.set_text(&viewer.shown().line.borrow());
             }
