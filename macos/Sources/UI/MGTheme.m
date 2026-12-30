@@ -189,7 +189,8 @@ static MGTheme *current;
     return [self colorForRole:roles[index % 6]];
 }
 - (NSColor *)ink:(NSColor *)color {
-    if (_selection) return color;
+    // A little of the text in it: rows of lists are darker than the grounds these colours were chosen for.
+    if (_selection) return _dark ? color : [color blendedColorWithFraction:0.15 ofColor:_text];
     int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;
     static const uint32_t deeps[] = { 0x1B7433, 0x0A58CA, 0xA34700, 0xC0201A }, lights[] = { 0x4CD97B, 0x7DB8FF, 0xFFB340, 0xFF9088 };
     NSColor *deep = RGB(deeps[i]), *light = RGB(lights[i]);

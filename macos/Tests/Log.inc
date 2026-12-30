@@ -153,6 +153,30 @@ static void TestLog(void) {
     [MGLog lookBack:nil];
     CHECK(!MGLog.text);
     [MGLog end];
+    // A disk that fills up: the log ends for this run, and nothing else is held up.
+    NSString *image = P(@"full-log.dmg"), *disk = P(@"full-log");
+    if ([MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"create", @"-size", @"4m", @"-fs", @"HFS+", @"-volname", @"MGFULL", image] folder:nil input:nil].status
+        || [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", image, @"-nobrowse", @"-mountpoint", disk] folder:nil input:nil].status) fprintf(stderr, "skipped: no disk image\n");
+    else {
+        MGLog.folder = [disk stringByAppendingPathComponent:@"Logs"];
+        [MGLog start];
+        [MGLog error:MGPosixError(EIO, @"/a/first.txt") area:@"copy" path:nil to:nil];
+        [MGLog lookBack:nil];   // from here on it writes at once
+        CHECK([LogText() containsString:@"first.txt"]);
+        int fd = open([disk stringByAppendingPathComponent:@"filler"].fileSystemRepresentation, O_WRONLY | O_CREAT, 0600);
+        char block[512] = { 1 };
+        while (write(fd, block, sizeof block) == sizeof block) {}
+        CHECK(errno == ENOSPC);
+        close(fd);
+        NSDate *start = NSDate.date;
+        for (int i = 0; i < 3000; i++) [MGLog error:[NSError errorWithDomain:@"Full" code:i userInfo:@{ NSLocalizedDescriptionKey: @"no room for this" }] area:@"copy" path:nil to:nil];
+        [MGLog text];
+        [MGLog end];
+        CHECK(-start.timeIntervalSinceNow < 5);
+        CHECK([[NSString stringWithContentsOfFile:LogFile(@"log.txt") encoding:NSUTF8StringEncoding error:nil] containsString:@"first.txt"]);
+        MGLog.folder = nil;
+        [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", disk, @"-force"] folder:nil input:nil];
+    }
     MGLog.folder = nil;
     MGLog.reports = nil;
 }
