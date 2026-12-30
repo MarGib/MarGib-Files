@@ -51,6 +51,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 | `Home` `End` | Erste und letzte Zeile.
 | `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet.
 ^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
+| [Open With] | Im Menü der rechten Maustaste. Bietet die Programme an, die die Datei kennen; das Standardprogramm bleibt.
 ^goBack: | Kehrt zum vorigen Ordner zurück.
 ^goForward: | Geht wieder vor.
 ^goUp: | Öffnet den übergeordneten Ordner.
@@ -58,6 +59,9 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^editPath: | Pfad tippen oder einsetzen und `Enter` drücken.
 ^switchPanel: | Macht den anderen Bereich aktiv.
 ^sameFolder: | Öffnet diesen Ordner auch im anderen Bereich.
+^goTo: | Tippe ein paar Buchstaben eines Namens. Gefunden werden Lesezeichen, letzte Ordner, Tabs, Laufwerke, Server, Projekte und Befehle. `Enter` öffnet hier, `Ctrl+Enter` im anderen Bereich. Ein Pfad geht auch, und `Tab` ergänzt ihn.
+^bookmarks: | Nur die Lesezeichen, auch mit zweimal {goTo}. Gib einem per Rechtsklick einen Buchstaben, dann öffnet es diese eine Taste.
+^recentFolders: | Die Ordner, in denen du warst. Die Liste bleibt auf diesem Computer; in den Einstellungen kannst du sie leeren oder abschalten.
 ^leftDisk: | Zeigt alle Laufwerke und Orte für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
 ^rightDisk: | Dasselbe für den rechten Bereich.
 ^swapPanels: | Der linke Bereich wird zum rechten.
@@ -83,12 +87,17 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^selectPattern: | Wählt nach einem Muster aus, etwa `*.jpg`, `photo?.png` oder `>10MB`.
 ^deselectPattern: | Nimmt Dateien nach einem Muster aus der Auswahl.
 ^invertSelection: | Wählt alles aus, was nicht ausgewählt war.
+^selectType: | Wählt alle Dateien vom selben Typ wie die unter dem Cursor. Auf einem Ordner: alle Ordner.
+^deselectType: | Nimmt dieselben Dateien aus der Auswahl.
+^restoreSelection: | Holt die Auswahl von vor dem letzten Kopieren, Umbenennen oder Ähnlichem zurück. Noch einmal: die davor.
+- Ein Semikolon verbindet Muster. `*.jpg; *.png` heißt eines von beiden, `!kopie*` lässt weg, `<7d` ist neuer als sieben Tage; es gibt auch `h`, `w` und `y` für Stunden, Wochen und Jahre. `*.jpg; >10MB` findet große Fotos.
 > Ist nichts markiert, wirken Befehle auf die Zeile mit dem Cursor.
 
 # copy Kopieren und bewegen
 Übertragungen laufen im Hintergrund, du kannst also weiterarbeiten. Jede zeigt Fortschritt, Tempo, Restzeit und Anzahl der Dateien und hat Tasten für Pause und Abbruch. Ein kleiner Balken erscheint auch in der Taskleiste.
 ^copyToOther: | Kopiert die markierten Dateien in den Ordner des anderen Bereichs.
 ^moveToOther: | Bewegt sie dorthin.
+^copyTo: | Kopiert in jeden Ordner, den du eintippst, unter neuen Namen oder nur Dateien, die zu einem Muster passen. `[C]` im Namen ist ein Zähler. Dasselbe Fenster kann auch bewegen statt kopieren.
 ^copy: | Merkt sich die Dateien. Du kannst sie hier oder in Dateien einfügen.
 ^copyImage: | Merkt sich nur, was auf dem Bild zu sehen ist, ohne Namen und Kameradaten, für Programme, die keine Dateien annehmen.
 ^cut: | Merkt sich die Dateien zum Bewegen.
@@ -107,6 +116,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
 | [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
 | [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Decide one by one] | Jede Datei bekommt eine eigene Wahl. `Space` ändert sie, `F3` zeigt beide Dateien, `Enter` macht weiter.
 | [Cancel] | Es wird nichts kopiert.
 > Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
 
@@ -115,6 +125,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^newFile: | Erstellt eine leere Textdatei.
 ^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren ausgewählten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
+^properties: | Öffnet das Fenster des Systems mit Rechten, Daten und Größe der Dateien.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
 ^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück. Auch Packen und Entpacken: Was dabei entstand, kommt in den Papierkorb.
@@ -349,6 +360,27 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 # keys Alle Tastaturkurzbefehle
 ^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
+
+# commander Umstieg von Total Commander
+^fromCommander: | Übernimmt deine Favoriten-Ordner und FTP-Server aus der Datei wincmd.ini. Das Programm liest die Datei nur, und deine Passwörter nie.
+Die meisten Tasten sind gleich. Hier steht nur, was woanders ist: links die Taste aus Total Commander, rechts, was hier dasselbe tut.
+| `Ctrl+D` Favoriten-Ordner | {goTo} zweimal, dann der Buchstabe des Lesezeichens
+| `Space` Markiert eine Datei | {mark}
+| `Ctrl+L` Größen der Ordner | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wahl des Laufwerks | {leftDisk} {rightDisk}
+| `Alt+F5` Packt Dateien | [Pack…] im Menü Datei, denn diese Taste benutzt Ubuntu selbst
+| `Alt+F7` Sucht Dateien | {search}
+| `F2` Liest den Ordner neu | {refresh}
+| `Ctrl+S` Schnellfilter | Einfach lostippen oder {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sortieren | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Baum der Ordner | {goTo} und ein paar Buchstaben des Namens
+| `Ctrl+←` `Ctrl+→` Der Ordner im anderen Bereich | {sameFolder}
+| `Shift+F2` Vergleicht die Ordner | {comparePanels}
+| Synchronisieren, Vergleich nach Inhalt | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Ein Klick auf den Server in der Seitenleiste oder [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Der Pfad als Text | {copyPath}
+> In den Einstellungen gibt es die Tasten [As in Total Commander]. Dann öffnet `Ctrl+D` die Lesezeichen, `Ctrl+L` berechnet die Ordnergrößen und `Space` markiert eine Datei.
+**Was es hier nicht gibt:** Plugins, eigene Schaltflächenleisten und Kommentare zu Dateien.
 
 # updates Neue Versionen
 Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.

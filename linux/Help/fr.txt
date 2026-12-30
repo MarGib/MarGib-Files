@@ -51,6 +51,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 | `Home` `End` | Première et dernière ligne.
 | `Esc` | Arrête l’attente d’un disque ou d’un serveur qui ne répond pas.
 ^openSelected: | Ouvre le dossier ou le fichier sous le curseur.
+| [Open With] | Dans le menu du bouton droit. Propose les programmes qui connaissent le fichier ; celui par défaut ne change pas.
 ^goBack: | Revient au dossier précédent.
 ^goForward: | Avance de nouveau.
 ^goUp: | Ouvre le dossier parent.
@@ -58,6 +59,9 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^editPath: | Tapez ou collez un chemin et appuyez sur `Enter`.
 ^switchPanel: | Active l’autre panneau.
 ^sameFolder: | Ouvre aussi ce dossier dans l’autre panneau.
+^goTo: | Tapez quelques lettres d’un nom. Vous trouverez signets, dossiers récents, onglets, disques, serveurs, projets et commandes. `Enter` ouvre ici, `Ctrl+Enter` dans l’autre panneau. Un chemin convient aussi, et `Tab` le complète.
+^bookmarks: | Seulement les signets, aussi avec {goTo} deux fois. Un clic droit donne une lettre à un signet, et cette seule touche l’ouvre.
+^recentFolders: | Les dossiers où vous êtes passé. La liste reste sur cet ordinateur ; les réglages permettent de l’effacer ou de la désactiver.
 ^leftDisk: | Liste les disques et lieux pour le panneau gauche, même si la barre latérale est masquée.
 ^rightDisk: | La même chose pour le panneau droit.
 ^swapPanels: | Le panneau de gauche passe à droite.
@@ -83,12 +87,17 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^selectPattern: | Sélectionne par motif, comme `*.jpg`, `photo?.png` ou `>10MB`.
 ^deselectPattern: | Retire des fichiers de la sélection par motif.
 ^invertSelection: | Sélectionne tout ce qui ne l’était pas.
+^selectType: | Sélectionne tous les fichiers du même type que celui sous le curseur. Sur un dossier : tous les dossiers.
+^deselectType: | Retire ces mêmes fichiers de la sélection.
+^restoreSelection: | Rétablit la sélection d’avant la dernière copie, le dernier renommage ou une autre opération. Encore une fois : la précédente.
+- Un point-virgule réunit les motifs. `*.jpg; *.png` : l’un ou l’autre, `!copie*` exclut, `<7d` : moins de sept jours ; il y a aussi `h`, `w` et `y` pour les heures, les semaines et les années. `*.jpg; >10MB` trouve les grandes photos.
 > Si rien n’est marqué, les commandes agissent sur la ligne du curseur.
 
 # copy Copier et déplacer
 Les transferts se font en arrière-plan et vous pouvez continuer à travailler. Chacun montre la progression, la vitesse, le temps restant et le nombre de fichiers, avec des boutons pour le mettre en pause ou l’annuler. Une petite barre apparaît aussi dans la barre des tâches.
 ^copyToOther: | Copie les fichiers marqués dans le dossier de l’autre panneau.
 ^moveToOther: | Les y déplace.
+^copyTo: | Copie vers n’importe quel dossier saisi, sous de nouveaux noms, ou seulement les fichiers qui correspondent à un motif. `[C]` dans un nom est un compteur. La même fenêtre peut déplacer au lieu de copier.
 ^copy: | Retient les fichiers. Vous pouvez les coller ici ou dans Fichiers.
 ^copyImage: | Retient seulement ce que montre l’image, sans son nom ni les données de l’appareil, pour les programmes qui n’acceptent pas de fichiers.
 ^cut: | Retient les fichiers pour les déplacer.
@@ -107,6 +116,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
 | [Replace only files that are older] | Les fichiers plus récents restent tels quels.
 | [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.
+| [Decide one by one] | Chaque fichier a son propre choix. `Space` le change, `F3` montre les deux fichiers, `Enter` continue.
 | [Cancel] | Rien n’est copié.
 > Les fichiers remplacés vont dans la corbeille et {undo:} les rétablit.
 
@@ -115,6 +125,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^newFile: | Crée un fichier texte vide.
 ^rename: | Change le nom. L’extension reste hors de la sélection. Avec plusieurs fichiers sélectionnés, tous les noms changent à la fois.
 ^duplicate: | Crée une copie dans le même dossier.
+^properties: | Ouvre la fenêtre du système avec les droits, les dates et la taille des fichiers.
 ^moveToTrash: | Place les fichiers dans la Corbeille. Dans les réglages, vous pouvez demander une confirmation.
 ^deleteForever: | Supprime sans passer par la Corbeille. Une question est toujours posée et c’est irréversible.
 ^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille. La compression et l’extraction aussi : ce qu’elles ont créé va à la Corbeille.
@@ -349,6 +360,27 @@ Quand le dossier appartient à un dépôt Git, le chemin montre sa branche, par 
 # keys Tous les raccourcis clavier
 ^shortcuts: | La même liste dans sa propre fenêtre, avec une recherche.
 @keys
+
+# commander Venir de Total Commander
+^fromCommander: | Reprend vos dossiers favoris et serveurs FTP du fichier wincmd.ini. Le programme ne fait que lire ce fichier, et jamais vos mots de passe.
+La plupart des touches sont les mêmes. Voici seulement ce qui est ailleurs : à gauche la touche de Total Commander, à droite ce qui le fait ici.
+| `Ctrl+D` Dossiers favoris | {goTo} deux fois, puis la lettre du signet
+| `Space` Marque un fichier | {mark}
+| `Ctrl+L` Tailles des dossiers | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Choix du disque | {leftDisk} {rightDisk}
+| `Alt+F5` Compresse des fichiers | [Pack…] dans le menu Fichier, car Ubuntu utilise lui-même cette touche
+| `Alt+F7` Cherche des fichiers | {search}
+| `F2` Relit le dossier | {refresh}
+| `Ctrl+S` Filtre rapide | Commencez simplement à taper, ou {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Tri | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Arborescence | {goTo} et quelques lettres du nom
+| `Ctrl+←` `Ctrl+→` Le dossier dans l’autre panneau | {sameFolder}
+| `Shift+F2` Compare les dossiers | {comparePanels}
+| Synchronisation, comparaison du contenu | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Un clic sur le serveur dans la barre latérale, ou [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Le chemin en texte | {copyPath}
+> Les réglages proposent les touches [As in Total Commander]. Alors `Ctrl+D` ouvre les signets, `Ctrl+L` calcule la taille des dossiers et `Space` marque un fichier.
+**Ce qui n’existe pas ici :** les plugins, les barres de boutons personnelles et les commentaires de fichiers.
 
 # updates Nouvelles versions
 L’app cherche seule une nouvelle version, à l’ouverture puis toutes les quelques heures. S’il y en a une, un bouton en haut l’annonce et attend que vous cliquiez.

@@ -51,6 +51,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 | `Home` `End` | Pierwszy i ostatni wiersz.
 | `Esc` | Przerywa czekanie na dysk lub serwer, który nie odpowiada.
 ^openSelected: | Otwiera folder lub plik pod kursorem.
+| [Open With] | W menu pod prawym przyciskiem myszy. Podaje programy, które znają ten plik, a domyślny się nie zmienia.
 ^goBack: | Wraca do poprzedniego folderu.
 ^goForward: | Idzie znów dalej.
 ^goUp: | Otwiera folder wyżej.
@@ -58,6 +59,9 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^editPath: | Wpisz lub wklej ścieżkę i naciśnij `Enter`.
 ^switchPanel: | Uaktywnia drugi panel.
 ^sameFolder: | Otwiera ten folder także w drugim panelu.
+^goTo: | Wpisz kilka liter nazwy. Znajduje zakładki, ostatnie foldery, karty, dyski, serwery, projekty i polecenia. `Enter` otwiera tutaj, `Ctrl+Enter` w drugim panelu. Można też wpisać ścieżkę, a `Tab` ją dokończy.
+^bookmarks: | Same zakładki, także po dwukrotnym {goTo}. Prawym przyciskiem nadasz zakładce literę i otworzy ją ten jeden klawisz.
+^recentFolders: | Foldery, w których byłeś lub byłaś. Lista zostaje na tym komputerze, a w ustawieniach można ją wyczyścić lub wyłączyć.
 ^leftDisk: | Lista dysków i miejsc dla lewego panelu, także przy schowanym pasku bocznym.
 ^rightDisk: | To samo dla prawego panelu.
 ^swapPanels: | Lewy panel staje się prawym.
@@ -83,12 +87,17 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^selectPattern: | Zaznacza według wzorca, na przykład `*.jpg`, `photo?.png` lub `>10MB`.
 ^deselectPattern: | Odznacza pliki pasujące do wzorca.
 ^invertSelection: | Zaznacza wszystko, co nie było zaznaczone.
+^selectType: | Zaznacza wszystkie pliki tego samego typu co plik pod kursorem. Na folderze: wszystkie foldery.
+^deselectType: | Usuwa te same pliki z zaznaczenia.
+^restoreSelection: | Przywraca zaznaczenie sprzed ostatniego kopiowania, zmiany nazwy lub innej pracy. Drugi raz: poprzednie.
+- Wzorce łączy średnik. `*.jpg; *.png` to jedno albo drugie, `!kopia*` pomija, `<7d` to młodsze niż siedem dni, a są jeszcze `h`, `w` i `y`: godziny, tygodnie i lata. `*.jpg; >10MB` znajduje duże zdjęcia.
 > Gdy nic nie jest zaznaczone, polecenia działają na wiersz z kursorem.
 
 # copy Kopiowanie i przenoszenie
 Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje postęp, prędkość, pozostały czas i liczbę plików, ma też przyciski pauzy i anulowania. Mały pasek postępu pojawia się również na pasku zadań.
 ^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
 ^moveToOther: | Przenosi je tam.
+^copyTo: | Kopiuje do dowolnego wpisanego folderu, pod nowymi nazwami albo tylko pliki pasujące do wzorca. `[C]` w nazwie to licznik. To samo okno może też przenosić zamiast kopiować.
 ^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Plikach.
 ^copyImage: | Zapamiętuje tylko to, co widać na zdjęciu, bez nazwy i danych aparatu, dla programów, które nie przyjmują plików.
 ^cut: | Zapamiętuje pliki do przeniesienia.
@@ -107,6 +116,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | [Replace] | Przybywający plik zajmuje miejsce starego.
 | [Replace only files that are older] | Nowsze pliki zostają bez zmian.
 | [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
+| [Decide one by one] | Każdy plik dostaje własny wybór. `Spacja` go zmienia, `F3` pokazuje oba pliki, `Enter` kontynuuje.
 | [Cancel] | Nic nie jest kopiowane.
 > Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
 
@@ -115,6 +125,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^newFile: | Tworzy pusty plik tekstowy.
 ^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
+^properties: | Otwiera okno systemu z prawami, datami i rozmiarem plików.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
 ^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz. Także pakowanie i rozpakowanie: to, co powstało, trafia do Kosza.
@@ -349,6 +360,27 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 # keys Wszystkie skróty klawiszowe
 ^shortcuts: | Ta sama lista w osobnym oknie z wyszukiwaniem.
 @keys
+
+# commander Przesiadka z Total Commandera
+^fromCommander: | Przenosi ulubione foldery i serwery FTP z pliku wincmd.ini. Program tylko czyta ten plik, a haseł nie czyta wcale.
+Większość klawiszy jest taka sama. Tu jest tylko to, co jest gdzie indziej: po lewej klawisz z Total Commandera, po prawej to, co robi to tutaj.
+| `Ctrl+D` Ulubione foldery | {goTo} dwa razy, potem litera zakładki
+| `Spacja` Zaznacza plik | {mark}
+| `Ctrl+L` Rozmiary folderów | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wybór dysku | {leftDisk} {rightDisk}
+| `Alt+F5` Pakuje pliki | [Pack…] w menu Plik, bo tego klawisza używa sam Ubuntu
+| `Alt+F7` Szuka plików | {search}
+| `F2` Czyta folder od nowa | {refresh}
+| `Ctrl+S` Szybki filtr | Po prostu zacznij pisać albo {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sortowanie | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Drzewo folderów | {goTo} i kilka liter nazwy
+| `Ctrl+←` `Ctrl+→` Folder w drugim panelu | {sameFolder}
+| `Shift+F2` Porównuje foldery | {comparePanels}
+| Synchronizacja, porównanie zawartości | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Kliknięcie serwera w pasku bocznym albo [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Ścieżka jako tekst | {copyPath}
+> W ustawieniach są klawisze [As in Total Commander]. Wtedy `Ctrl+D` otwiera zakładki, `Ctrl+L` liczy rozmiary folderów, a `Spacja` zaznacza plik.
+**Czego tu nie ma:** wtyczek, własnych pasków przycisków i komentarzy do plików.
 
 # updates Nowe wersje
 Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
