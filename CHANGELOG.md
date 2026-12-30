@@ -9,7 +9,7 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 ### Backups to clouds
 
 - **Important fix: "sent" could be wrong on macOS and Ubuntu.** A backup could go on showing **sent** when a file was missing in the folder of the cloud, after copying was interrupted or after somebody deleted the file there. Now it says **sent** only when every file of the present backup is in that folder and the program of the same cloud has confirmed each one. If you deleted originals because of that word, make sure on the website of the cloud that the files are there.
-- **"Everything is copied" is said only when nothing is missing.** Files that wait for your decision count as missing too.
+- **One missing file is enough for "waits".** The app says **copied**, and that everything is copied, only when every file is in the folder of the cloud. Files that wait for your decision count as missing too.
 - **macOS:** MEGA with its folder inside the folder of OneDrive no longer shows **sent** when only OneDrive has confirmed the files.
 - **macOS:** a file that disappears from the folder of the cloud is copied again. Before, the backup could show **sending** for good.
 - **macOS:** the window names the cloud that lacks files and says why, and before the first check after a start it says that the clouds were not checked.

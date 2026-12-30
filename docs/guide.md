@@ -727,7 +727,7 @@ The backup waits when the folder of the cloud is missing or empty, when the batt
 > [!CAUTION]
 > Nobody can recover a forgotten password, and without it the backup is useless. Restore one folder once, before you need it.
 
-A backup is safe only when the program of the cloud has sent it. **Copied** means that the app has copied the files to the folder of the cloud on your computer. **Sent** means that the program of that cloud has confirmed every file. Not every cloud tells the app about this; then **copied** is the most it can say. If a file is deleted in the cloud later, the app notices it at the next check.
+A backup is safe only when the program of the cloud has sent it. **Waits** means that at least one file is missing there or the backup cannot run. **Copied** means that every file is in the folder of the cloud on your computer. **Sent** means that the program of that cloud has also confirmed every one of them. Not every cloud tells the app about this; then **copied** is the most it can say. If a file is deleted in the cloud later, the app notices it at the next check.
 
 Do not switch the computer off before MEGA, pCloud or another one says that it has finished.
 
