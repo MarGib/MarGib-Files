@@ -6,6 +6,7 @@ typedef NS_ENUM(uint8_t, MGStepKind) {
     MGStepCreated,         // to is new; while undone it lies in the Trash, at `from`
     MGStepTrashed,         // from went to the Trash, where it is `to`
     MGStepFolderRemoved,   // from was an empty folder
+    MGStepFolderMade,      // to is a new folder on the way to something; it goes away again only while it is empty
 };
 
 @interface MGStep : NSObject {
@@ -24,6 +25,7 @@ typedef NS_ENUM(uint8_t, MGStepKind) {
 - (void)created:(NSString *)path;
 - (void)trashed:(NSString *)path to:(NSString *)trash;
 - (void)removedFolder:(NSString *)path;
+- (void)madeFolder:(NSString *)path;
 @end
 
 /// Posted on the main thread when files were moved, renamed or put into the Trash. userInfo: "action", "undone" when it was taken back, and

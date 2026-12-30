@@ -2,6 +2,7 @@
 //   ./build.sh test-servers
 #import <sys/time.h>
 #import "MGCarry.h"
+#import "MGCopyOrder.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGServerSpace.h"
@@ -384,6 +385,57 @@ static NSDictionary *Tree(NSString *folder) {
     return all;
 }
 static void Folder(NSString *path) { [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:YES attributes:nil error:nil]; }
+
+static MGJob *Order(MGCopyOrder *o) { return Finished(^(void (^done)(MGJob *)) { return [o start:done]; }, nil); }
+
+/// New names, a pattern and an answer for each file, to a server, from it, and on it.
+static void TestOrder(MGServerSpace *space, NSString *here, NSString *there) {
+    NSString *us = In(here, @"order"), *them = In(there, @"order");
+    NSError *e;
+    Folder(them);
+    for (int way = 0; way < 6; way++) {   // up, down, on the server; copied and moved
+        BOOL move = way > 2, up = way % 3 == 0, down = way % 3 == 1;
+        NSString *name = [NSString stringWithFormat:@"%d", way], *from = In(In(up ? us : them, name), @"from"), *to = In(In(down ? us : them, name), @"to");
+        NSString *(^path)(NSString *) = ^(NSString *f) { return [f hasPrefix:them] ? [space outside:f] : f; };
+        Folder(In(from, @"T/in")); Folder(In(from, @"T/words"));
+        for (NSString *f in @[@"T/a.jpg", @"T/in/b.jpg", @"T/in/c.txt", @"T/words/d.txt", @"e.jpg"]) Put(In(from, f), @"new");
+
+        // Into folders that are not there yet, with new names.
+        MGCopyOrder *o = [MGCopyOrder paths:@[path(In(from, @"e.jpg")), path(In(from, @"T/a.jpg"))] to:[path(In(down ? us : them, name)) stringByAppendingPathComponent:@"to/2026/Crete"] move:NO];
+        o.names = @[@"Crete 01.jpg", @"Crete 02.jpg"];
+        CHECK([o clashes:9 cancelled:nil error:&e] && !o.count, "%d %@", way, e);
+        MGJob *job = Order(o);
+        CHECK(!job.errorCount && [Text(In(to, @"2026/Crete/Crete 02.jpg")) isEqualToString:@"new"] && Tree(to).count == 4, "%d %@ %@", way, job.detail, Tree(to));
+
+        // Only some of them; the others stay, and folders without any are not made.
+        o = [MGCopyOrder paths:@[path(In(from, @"T"))] to:path(In(to, @"some")) move:move];
+        o.only = [MGPattern of:@"*.jpg" part:NO];
+        NSUInteger files; int64_t bytes;
+        CHECK([o count:&files bytes:&bytes cancelled:nil] && files == 2 && bytes == 6, "%lu", files);
+        CHECK([o clashes:9 cancelled:nil error:&e] && !o.count, "%d %@", way, e);
+        job = Order(o);
+        CHECK(!job.errorCount && [Text(In(to, @"some/T/in/b.jpg")) isEqualToString:@"new"] && Tree(In(to, @"some")).count == 4, "%d %@ %@", way, job.detail, Tree(In(to, @"some")));
+        CHECK(Tree(In(from, @"T")).count == (move ? 4u : 6u), "%d %@", way, Tree(In(from, @"T")));
+
+        // An answer for each.
+        for (NSString *f in @[@"r", @"k", @"s", @"late", @"in/r", @"mix"]) Put(In(from, [@"T" stringByAppendingPathComponent:f]), @"new");
+        Folder(In(to, @"T/in")); Folder(In(to, @"T/mix"));
+        for (NSString *f in @[@"r", @"k", @"s", @"in/r"]) Put(In(to, [@"T" stringByAppendingPathComponent:f]), @"old");
+        o = [MGCopyOrder paths:@[path(In(from, @"T"))] to:path(to) move:move];
+        CHECK([o clashes:9 cancelled:nil error:&e].count == 5 && o.count == 5, "%d %lu %@", way, o.count, e);
+        o.conflict = MGConflictReplace;
+        o.answers = @{ [MGCopyOrder keyOf:path(In(to, @"T/k"))]: @(MGConflictKeepBoth), [MGCopyOrder keyOf:path(In(to, @"T/s"))]: @(MGConflictSkip) };
+        Put(In(to, @"T/late"), @"mine");
+        job = Order(o);
+        NSString *(^now)(NSString *) = ^(NSString *f) { return Text(In(to, [@"T" stringByAppendingPathComponent:f])) ?: @"none"; };
+        NSString *all = [@[now(@"r"), now(@"k"), now(@"k (1)"), now(@"s"), now(@"late"), now(@"late (1)"), now(@"in/r"), now(@"mix (1)")] componentsJoinedByString:@" "];
+        CHECK(!job.errorCount && [all isEqualToString:@"new old new old mine new new new"] && [o.late isEqual:@[@"late"]], "%d %@ %@ %@", way, all, job.detail, o.late);
+        CHECK([Text(In(from, @"T/s")) isEqualToString:@"new"] && (Text(In(from, @"T/r")) != nil) == !move);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:us error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:them error:nil];
+}
+
 static void Gone(NSString *path) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; }
 
 static void TestCarrying(int port, int other) {
@@ -444,6 +496,7 @@ static void TestCarrying(int port, int other) {
     Put(In(here, @"x/d/one"), @"mine");
     job = Go(@[[t stringByAppendingPathComponent:@"d/one"]], In(here, @"x/d"), MGConflictReplace, NO);
     CHECK(!job.errorCount && [Text(In(here, @"x/d/one")) isEqualToString:@"new one"] && Undo(job, YES) && [Text(In(here, @"x/d/one")) isEqualToString:@"mine"], "%@", job.detail);
+    TestOrder(space, here, there);
     Put(In(here, @"d"), @"a file");
     CHECK(Go(@[In(here, @"d")], t, MGConflictReplace, NO).errorCount == 1 && Tree(In(there, @"d")).count == 3);
 

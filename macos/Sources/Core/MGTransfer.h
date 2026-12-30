@@ -1,7 +1,7 @@
 // Background copy and move with progress, pause and cancel.
 #import "MGItem.h"
 
-@class MGAction;
+@class MGAction, MGCopyOrder;
 
 /// A replaced file goes to the Trash where the disk has one. "ReplaceOlder" leaves files alone that are as new as the arriving ones, or newer.
 typedef NS_ENUM(NSInteger, MGConflict) { MGConflictReplace, MGConflictKeepBoth, MGConflictSkip, MGConflictReplaceOlder };
@@ -57,6 +57,8 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 /// Starts immediately, or after other jobs on the same external or network disk. `completion` runs on the main thread, also after an error or cancel.
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(MGConflict)conflict completion:(void (^)(MGJob *job))completion;
+/// The same with new names, a pattern, or an answer for each file.
++ (MGJob *)carryOut:(MGCopyOrder *)order completion:(void (^)(MGJob *job))completion;
 /// Undoes an action, or does it again. `done` holds the steps that worked, `failed` the others.
 + (MGJob *)perform:(MGAction *)action undo:(BOOL)undo completion:(void (^)(MGJob *job, MGAction *done, MGAction *failed))completion;
 @end

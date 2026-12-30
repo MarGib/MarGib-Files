@@ -28,6 +28,7 @@
 - (void)created:(NSString *)path { [self add:MGStepCreated from:nil to:path]; }
 - (void)trashed:(NSString *)path to:(NSString *)trash { [self add:MGStepTrashed from:path to:trash]; }
 - (void)removedFolder:(NSString *)path { [self add:MGStepFolderRemoved from:path to:nil]; }
+- (void)madeFolder:(NSString *)path { [self add:MGStepFolderMade from:nil to:path]; }
 @end
 
 NSNotificationName const MGFilesMoved = @"MGFilesMoved";

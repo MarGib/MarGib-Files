@@ -2,6 +2,7 @@
 #import "MGCloud.h"
 #import "MGCommander.h"
 #import "MGGoTo.h"
+#import "MGCopyOrder.h"
 #import "MGPattern.h"
 
 static NSArray<NSString *> *Fitting(MGPattern *p, NSArray<NSDictionary *> *files, time_t now) {
@@ -160,4 +161,127 @@ static void TestClouds(void) {
     }
     CHECK([MGClouds freeIn:@"53492861764 bytes of quota remaining in personal account\n"] == 53492861764 && [MGClouds freeIn:@"error"] == -1 && [MGClouds freeIn:nil] == -1);
     CHECK([[MGClouds serviceOf:@"mega-firma"] isEqualToString:@"MEGA"] && [[MGClouds serviceOf:@"pCloudDrive"] isEqualToString:@"pCloud"] && [[MGClouds serviceOf:@"OneDrive - Example"] isEqualToString:@"OneDrive"] && ![MGClouds serviceOf:@"boxes"] && ![MGClouds serviceOf:@"Megabytes"]);
+}
+
+#pragma mark Copying with new names, a pattern and an answer for each file
+
+static MGJob *Start(MGCopyOrder *o) {
+    __block BOOL over = NO;
+    MGJob *job = [o start:^(MGJob *j) { over = YES; }];
+    while (!over) [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    return job;
+}
+static BOOL Back(MGJob *job) {
+    __block BOOL over = NO, good = NO;
+    [MGTransfer perform:job.action undo:YES completion:^(MGJob *j, MGAction *done, MGAction *failed) { over = YES; good = !failed.steps.count; }];
+    while (!over) [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    return good;
+}
+/// Everything below a folder: "a/b.txt=words".
+static NSArray<NSString *> *Below(NSString *folder) {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(folder)]) {
+        NSString *path = [folder stringByAppendingPathComponent:f];
+        [all addObject:[MGFileOps isFolder:P(path)] ? [f stringByAppendingString:@"/"] : [NSString stringWithFormat:@"%@=%@", f, Read(path)]];
+    }
+    return [all sortedArrayUsingSelector:@selector(compare:)];
+}
+
+static void TestOrders(void) {
+
+    MGCopyOrder *(^order)(NSArray *, NSString *, BOOL) = ^(NSArray *names, NSString *to, BOOL move) {
+        NSMutableArray *paths = [NSMutableArray array];
+        for (NSString *n in names) [paths addObject:P(n)];
+        return [MGCopyOrder paths:paths to:P(to) move:move];
+    };
+    for (NSString *f in @[@"o/a.jpg", @"o/b.jpg", @"o/c.txt", @"o/Trip/1.jpg", @"o/Trip/notes.txt", @"o/Trip/deep/2.jpg", @"o/Trip/words/w.txt"]) Write(f, f.lastPathComponent);
+    MakeFolder(@"o/Trip/empty");
+    NSArray *before = Below(@"o");
+
+    // A new folder, new names, and all of it back with one Undo.
+    MGCopyOrder *o = order(@[@"o/a.jpg", @"o/b.jpg"], @"oo/2026/Crete", NO);
+    o.names = [MGNewNames from:@"Crete [C]" names:@[@"a.jpg", @"b.jpg"] folders:nil];
+    EQUAL([o clashes:9 cancelled:nil error:nil], @[]);
+    MGJob *job = Start(o);
+    EQUAL(Below(@"oo"), (@[@"2026/", @"2026/Crete/", @"2026/Crete/Crete 01.jpg=a.jpg", @"2026/Crete/Crete 02.jpg=b.jpg"]));
+    Write(@"oo/2026/mine.txt", @"mine");
+    CHECK(Back(job));
+    EQUAL(Below(@"oo"), (@[@"2026/", @"2026/mine.txt=mine"]));   // what is not ours keeps its folder
+
+    // Only some files: their folders come with them, others do not.
+    o = order(@[@"o/Trip", @"o/a.jpg", @"o/c.txt"], @"only", NO);
+    o.only = [MGPattern of:@"*.jpg" part:NO];
+    NSUInteger files; int64_t bytes;
+    CHECK([o count:&files bytes:&bytes cancelled:nil] && files == 3 && bytes == 5 + 5 + 5);
+    CHECK(![o count:&files bytes:&bytes cancelled:^BOOL { return YES; }]);
+    [o clashes:9 cancelled:nil error:nil];
+    job = Start(o);
+    EQUAL(Below(@"only"), (@[@"Trip/", @"Trip/1.jpg=1.jpg", @"Trip/deep/", @"Trip/deep/2.jpg=2.jpg", @"a.jpg=a.jpg"]));
+    CHECK(job.state == MGJobDone && job.doneBytes == 15 && job.totalFiles == 3, "%lld", job.doneBytes);
+    CHECK(Back(job) && ![MGFileOps exists:P(@"only")]);
+    // Moved: what does not fit stays, with its folders.
+    o = order(@[@"o/Trip"], @"moved", YES);
+    o.only = [MGPattern of:@"*.jpg" part:NO];
+    [o clashes:9 cancelled:nil error:nil];
+    job = Start(o);
+    EQUAL(Below(@"moved"), (@[@"Trip/", @"Trip/1.jpg=1.jpg", @"Trip/deep/", @"Trip/deep/2.jpg=2.jpg"]));
+    EQUAL(Below(@"o/Trip"), (@[@"deep/", @"empty/", @"notes.txt=notes.txt", @"words/", @"words/w.txt=w.txt"]));
+    CHECK(Back(job) && ![MGFileOps exists:P(@"moved")]);
+    EQUAL(Below(@"o"), before);
+
+    // One answer for each file. Folders become one without a question.
+    for (NSNumber *move in @[@NO, @YES]) {
+        NSString *s = [@"ans" stringByAppendingString:move.stringValue], *(^in)(NSString *) = ^(NSString *name) { return [s stringByAppendingPathComponent:name]; };
+        for (NSString *n in @[@"r", @"k", @"s", @"late", @"free", @"in/r", @"in/k", @"mix", @"older", @"newer"]) Write(in([@"from/T" stringByAppendingPathComponent:n]), @"new");
+        for (NSString *n in @[@"r", @"k", @"s", @"in/r", @"in/k", @"mix/inside", @"older", @"newer"]) Write(in([@"to/T" stringByAppendingPathComponent:n]), @"old");
+        SetDate(in(@"to/T/older"), 1000000000); SetDate(in(@"from/T/newer"), 1000000000);
+        NSArray *source = Below(in(@"from")), *target = Below(in(@"to"));
+        o = order(@[in(@"from/T")], in(@"to"), move.boolValue);
+        NSArray<NSArray<MGItem *> *> *all = [o clashes:3 cancelled:nil error:nil];
+        CHECK(all.count == 3 && o.count == 8, "%lu of %lu", all.count, o.count);
+        CHECK(![o clashes:99 cancelled:^BOOL { return YES; } error:nil]);
+        [o clashes:99 cancelled:nil error:nil];
+        NSString *(^key)(NSString *) = ^(NSString *n) { return [MGCopyOrder keyOf:P(in([@"to/T" stringByAppendingPathComponent:n]))]; };
+        o.conflict = MGConflictReplaceOlder;
+        o.answers = @{ key(@"r"): @(MGConflictReplace), key(@"in/r"): @(MGConflictReplace), key(@"k"): @(MGConflictKeepBoth), key(@"in/k"): @(MGConflictKeepBoth), key(@"s"): @(MGConflictSkip) };
+        Write(in(@"to/T/late"), @"appeared");   // after the answer
+        job = Start(o);
+        CHECK(job.state == MGJobDone, "%s", job.detail.UTF8String);
+        EQUAL(o.late, @[@"late"]);
+        EQUAL(Below(in(@"to/T")), (@[@"free=new", @"in/", @"in/k (1)=new", @"in/k=old", @"in/r=new", @"k (1)=new", @"k=old", @"late (1)=new", @"late=appeared",
+                                     @"mix (1)=new", @"mix/", @"mix/inside=old", @"newer=old", @"older=new", @"r=new", @"s=old"]));
+        EQUAL(Below(in(@"from")), move.boolValue ? (@[@"T/", @"T/newer=new", @"T/s=new"]) : source);
+        CHECK(Back(job));
+        unlink(P(in(@"to/T/late")).fileSystemRepresentation);
+        EQUAL(Below(in(@"to")), target);
+        EQUAL(Below(in(@"from")), source);
+    }
+    // A pattern asks only about files that travel, and the answer for all leaves files that appeared alone.
+    Write(@"pp/from/D/x.jpg", @"new"); Write(@"pp/from/D/x.txt", @"new"); Write(@"pp/to/D/x.jpg", @"old"); Write(@"pp/to/D/x.txt", @"old");
+    o = order(@[@"pp/from/D"], @"pp/to", NO);
+    o.only = [MGPattern of:@"*.jpg" part:NO];
+    CHECK([o clashes:9 cancelled:nil error:nil].count == 1);
+    o.conflict = MGConflictReplace;
+    Start(o);
+    EQUAL(Below(@"pp/to"), (@[@"D/", @"D/x.jpg=new", @"D/x.txt=old"]));
+    // Other letters for the same place, and a name that is new only by its case.
+    Write(@"cs/Photo.JPG", @"p");
+    o = order(@[@"cs/Photo.JPG"], @"cs", YES);
+    o.names = @[@"photo.jpg"];
+    [o clashes:9 cancelled:nil error:nil];
+    Start(o);
+    EQUAL([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"cs") error:nil], @[@"photo.jpg"]);
+    // Another disk's rules, and the part of a path that is there.
+    CHECK([MGCopyOrder problemWith:@"a/b" in:root] && ![MGCopyOrder problemWith:@"a?b" in:root] && [MGCopyOrder problemWith:@"" in:root]);
+    EQUAL([MGCopyOrder standing:P(@"cs/none/deeper")], P(@"cs"));
+    // Cancelled, unreadable or impossible: nothing is made up.
+    o = order(@[@"cs/photo.jpg"], @"cs/photo.jpg/in", NO);
+    [o clashes:9 cancelled:nil error:nil];
+    CHECK(Start(o).state == MGJobFailed && [Read(@"cs/photo.jpg") isEqualToString:@"p"]);
+    // Looking through many files takes no longer than it has to.
+    for (int i = 0; i < 3000; i++) { Write([NSString stringWithFormat:@"many/from/M/%d", i], @"1"); Write([NSString stringWithFormat:@"many/to/M/%d", i], @"2"); }
+    o = order(@[@"many/from/M"], @"many/to", NO);
+    CFAbsoluteTime t = CFAbsoluteTimeGetCurrent();
+    CHECK([o clashes:10000 cancelled:nil error:nil].count == 3000);
+    printf("3 000 names that are taken: %.0f ms\n", (CFAbsoluteTimeGetCurrent() - t) * 1000);
 }
