@@ -109,6 +109,7 @@
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor a licence";
+"Author’s server" = "Server autora";
 "Automatic checking is off." = "Automatická kontrola je vypnutá.";
 "Back" = "Zpět";
 "Backup" = "Záloha";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: soubory s konfliktem: {0}";
 "Git: only on this computer" = "Git: jen v tomto počítači";
 "Git: something is not finished yet" = "Git: něco ještě není dokončeno";
-"GitHub cannot be reached. Try again later." = "GitHub není dostupný. Zkuste to později.";
 "GitHub did not let Git in" = "GitHub Git nepustil";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub nezná klíč SSH tohoto počítače. Přidejte ho na stránce s klíči a ověřte v terminálu:";
 "GitHub will ask for this code in the browser:" = "GitHub se v prohlížeči zeptá na tento kód:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "Přihlášení se nezdařilo.";
 "look at a version without a branch|git" = "prohlédnout verzi bez větve";
 "Look for new versions by itself" = "Sám hledat nové verze";
+"Look for new versions on:" = "Hledat nové verze na:";
 "look what is new on the server|git" = "zjistit, co je nového na serveru";
 "Looking for a new version…" = "Hledání nové verze…";
 "Looking for files with the same names…" = "Hledám soubory se stejnými názvy…";
@@ -922,6 +923,7 @@
 "New Tab" = "Nová karta";
 "New Tag" = "Nová značka";
 "New Tag…" = "Nová značka…";
+"New versions cannot be checked now. Try again later." = "Nové verze teď nelze zkontrolovat. Zkuste to později.";
 "New Website" = "Nový web";
 "Newer" = "Novější";
 "Newer on the Server" = "Novější na serveru";
@@ -953,6 +955,7 @@
 "No limit" = "Bez omezení";
 "no password" = "bez hesla";
 "No phone is connected" = "Žádný telefon není připojen";
+"No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
 "No program is set for this kind of file." = "Pro tento druh souboru není nastaven žádný program.";
 "No saved sites yet" = "Zatím žádné uložené servery";
 "No server is connected." = "Žádný server není připojen.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Názvy souborů zůstanou viditelné. Příjemce může potřebovat další program. Ztracené heslo nelze obnovit.";
 "The new archive could not be read back, so it was not kept." = "Nový archiv se nepodařilo zpětně přečíst, proto nebyl zachován.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nová větev začíná u {0}. Necommitnuté změny jdou s vámi.";
+"The new version cannot be downloaded now. Try again later." = "Novou verzi teď nelze stáhnout. Zkuste to později.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Nejnovější nahoře. Commit přesunete tažením nebo klávesami Alt+↑ a Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teď nejstarší soubory, do {0} ({1}). Zbytek dokončíte na jiném disku.";
 "The Other Everywhere" = "Všude druhé";

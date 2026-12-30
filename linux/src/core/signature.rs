@@ -18,5 +18,7 @@ pub fn is_signed_with(key: &[u8], file: &[u8], signature: &[u8]) -> Result<bool,
     let point = EcPoint::from_bytes(&group, key, &mut *openssl::bn::BigNumContext::new()?)?;
     let key = EcKey::from_public_key(&group, &point)?;
     key.check_key()?;
-    EcdsaSig::from_der(signature)?.verify(&openssl::sha::sha256(file), &key)
+    let signed = EcdsaSig::from_der(signature)?;
+    // Reading alone would pass over anything that follows the signature
+    Ok(signed.to_der()? == signature && signed.verify(&openssl::sha::sha256(file), &key)?)
 }

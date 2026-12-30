@@ -570,6 +570,9 @@ impl App {
             style::apply(&now.theme);
         }
         self.apply_options();
+        if (now.update_from_server, now.update_from_github) != (before.update_from_server, before.update_from_github) {
+            self.change_update_places();
+        }
         if now.preview != before.preview || now.language != before.language || now.commander_keys != before.commander_keys {
             self.show_preview();
         }

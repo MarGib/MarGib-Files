@@ -109,6 +109,7 @@
 "Attr" = "Attr";
 "Author" = "Author";
 "Author and License" = "Author and License";
+"Author’s server" = "Author’s server";
 "Automatic checking is off." = "Automatic checking is off.";
 "Back" = "Back";
 "Backup" = "Backup";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: files with a conflict: {0}";
 "Git: only on this computer" = "Git: only on this computer";
 "Git: something is not finished yet" = "Git: something is not finished yet";
-"GitHub cannot be reached. Try again later." = "GitHub cannot be reached. Try again later.";
 "GitHub did not let Git in" = "GitHub did not let Git in";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:";
 "GitHub will ask for this code in the browser:" = "GitHub will ask for this code in the browser:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "Logging in did not work.";
 "look at a version without a branch|git" = "look at a version without a branch";
 "Look for new versions by itself" = "Look for new versions by itself";
+"Look for new versions on:" = "Look for new versions on:";
 "look what is new on the server|git" = "look what is new on the server";
 "Looking for a new version…" = "Looking for a new version…";
 "Looking for files with the same names…" = "Looking for files with the same names…";
@@ -922,6 +923,7 @@
 "New Tab" = "New Tab";
 "New Tag" = "New Tag";
 "New Tag…" = "New Tag…";
+"New versions cannot be checked now. Try again later." = "New versions cannot be checked now. Try again later.";
 "New Website" = "New Website";
 "Newer" = "Newer";
 "Newer on the Server" = "Newer on the Server";
@@ -953,6 +955,7 @@
 "No limit" = "No limit";
 "no password" = "no password";
 "No phone is connected" = "No phone is connected";
+"No place is selected, so MarGib Files does not look for new versions." = "No place is selected, so MarGib Files does not look for new versions.";
 "No program is set for this kind of file." = "No program is set for this kind of file.";
 "No saved sites yet" = "No saved sites yet";
 "No server is connected." = "No server is connected.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.";
 "The new archive could not be read back, so it was not kept." = "The new archive could not be read back, so it was not kept.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "The new branch begins at {0}. Changes that are not committed go with you.";
+"The new version cannot be downloaded now. Try again later." = "The new version cannot be downloaded now. Try again later.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "The oldest files now, until {0} ({1}). You finish the rest on another disk.";
 "The Other Everywhere" = "The Other Everywhere";

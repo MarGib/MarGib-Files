@@ -416,7 +416,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Wenn das System gerade eigene Updates installiert, wartet die App auf das Ende und macht von selbst weiter, auch nachdem sie geschlossen und wieder geöffnet wurde.
 - Geht etwas schief, bleibt die jetzige Version. Fällt während der Installation der Strom aus, nennt die App beim nächsten Start den Befehl, der sie abschließt.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
-| [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
+| [Look for new versions by itself] | Der Schalter ist in den Einstellungen. Darunter wählst du, wo gesucht wird: auf dem Server des Autors, auf GitHub oder auf beiden.
 
 # problems Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und des Systems sind nur für den Administrator offen.
@@ -425,7 +425,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen„Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
-**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst, und mit denen deiner Git-Repositorys.
+**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur an den Orten, die du in den Einstellungen gewählt hast, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst, und mit denen deiner Git-Repositorys.
 
 # about Autor und Lizenz
 @about

@@ -416,7 +416,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 - Als het systeem net zijn eigen updates installeert, wacht de app tot die klaar zijn en gaat dan vanzelf verder, ook na sluiten en opnieuw openen.
 - Als er iets misgaat, blijft de huidige versie staan. Valt de stroom uit tijdens de installatie, dan noemt de app bij de volgende start de opdracht die haar afmaakt.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
-| [Look for new versions by itself] | De schakelaar staat in de instellingen.
+| [Look for new versions by itself] | De schakelaar staat in de instellingen. Daaronder kies je waar er wordt gezocht: op de server van de auteur, op GitHub of op allebei.
 
 # problems Vragen en problemen
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van het systeem zijn alleen open voor de beheerder.
@@ -425,7 +425,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op.
 **Een film speelt niet af.** Voeg de codecs toe met de opdracht die de speler toont, of gebruik zijn knop die de film in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
-**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert en met die van je Git-repository’s.
+**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen op de plekken die je in de instellingen kiest of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert en met die van je Git-repository’s.
 
 # about Auteur en licentie
 @about

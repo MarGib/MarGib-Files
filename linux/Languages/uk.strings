@@ -109,6 +109,7 @@
 "Attr" = "Атр.";
 "Author" = "Автор";
 "Author and License" = "Автор і ліцензія";
+"Author’s server" = "Сервер автора";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
 "Backup" = "Резервна копія";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: файлів з конфліктом: {0}";
 "Git: only on this computer" = "Git: лише на цьому комп’ютері";
 "Git: something is not finished yet" = "Git: щось іще не завершено";
-"GitHub cannot be reached. Try again later." = "Не вдалося з’єднатися з GitHub. Спробуйте пізніше.";
 "GitHub did not let Git in" = "GitHub не впустив Git";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub не знає ключа SSH цього комп’ютера. Додайте його на сторінці з ключами й перевірте в терміналі:";
 "GitHub will ask for this code in the browser:" = "GitHub запитає цей код у браузері:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "Увійти не вдалося.";
 "look at a version without a branch|git" = "переглянути версію без гілки";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
+"Look for new versions on:" = "Шукати нові версії на:";
 "look what is new on the server|git" = "перевірити, що нового на сервері";
 "Looking for a new version…" = "Пошук нової версії…";
 "Looking for files with the same names…" = "Пошук файлів з такими самими назвами…";
@@ -922,6 +923,7 @@
 "New Tab" = "Нова вкладка";
 "New Tag" = "Новий тег";
 "New Tag…" = "Новий тег…";
+"New versions cannot be checked now. Try again later." = "Зараз не вдається перевірити нові версії. Спробуйте пізніше.";
 "New Website" = "Новий сайт";
 "Newer" = "Новіший";
 "Newer on the Server" = "Новіші на сервері";
@@ -953,6 +955,7 @@
 "No limit" = "Без обмеження";
 "no password" = "без пароля";
 "No phone is connected" = "Телефон не підключено";
+"No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
 "No program is set for this kind of file." = "Для цього типу файлів не вибрано програму.";
 "No saved sites yet" = "Збережених серверів ще немає";
 "No server is connected." = "Немає з’єднання з жодним сервером.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Назви файлів залишаться видимими. Отримувачеві може знадобитися інша програма. Втрачений пароль неможливо відновити.";
 "The new archive could not be read back, so it was not kept." = "Новий архів не вдалося прочитати, тому його не збережено.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Нова гілка починається від {0}. Зміни без коміту перейдуть з вами.";
+"The new version cannot be downloaded now. Try again later." = "Зараз не вдається завантажити нову версію. Спробуйте пізніше.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Найновіші вгорі. Перетягніть коміт, щоб перемістити його, або натисніть Alt+↑ чи Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Зараз найстаріші файли, до {0} ({1}). Решту завершите на іншому диску.";
 "The Other Everywhere" = "Усюди інше";

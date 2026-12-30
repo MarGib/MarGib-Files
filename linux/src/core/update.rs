@@ -1,7 +1,10 @@
-//! Finds a newer version among those that are published on GitHub.
+//! Finds a newer version among those that are published on the server of the author or on GitHub.
 
 use std::cmp::Ordering;
+use std::collections::HashMap;
 use std::os::unix::fs::MetadataExt;
+use std::path::Path;
+use std::process::{Command, Stdio};
 use tinyjson::JsonValue;
 
 /// The version of the package. Trial packages have an ending: "3.2.1~beta4".
@@ -10,16 +13,56 @@ pub const VERSION: &str = match option_env!("MARGIB_VERSION") {
     None => env!("CARGO_PKG_VERSION"),
 };
 pub const FILE: &str = "MarGibFiles-Ubuntu-amd64.deb";
-pub const FEED: &str = "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30";
-const FILES: &str = "https://github.com/MarGib/MarGib-Files/releases/";
+/// The author's own server. This is the only place in the program with its address.
+const SERVER: &str = "https://files.margib.smallhost.pl";
+const GITHUB: &str = "https://github.com/MarGib/MarGib-Files/releases";
+
+/// A place with published versions. A list of them never says where the files are, so it cannot send the program elsewhere.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Source {
+    Server,
+    GitHub,
+    /// Stands in for the server in a trial
+    Folder(String),
+}
+
+impl Source {
+    fn root(&self) -> &str {
+        match self {
+            Source::Folder(folder) => folder,
+            _ => SERVER,
+        }
+    }
+
+    pub fn list(&self) -> String {
+        match self {
+            Source::GitHub => "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30".into(),
+            _ => format!("{}/releases.json", self.root()),
+        }
+    }
+
+    pub fn file(&self, version: &str, name: &str) -> String {
+        match self {
+            Source::GitHub => format!("{GITHUB}/download/v{version}/{name}"),
+            _ => format!("{}/{version}/{name}", self.root()),
+        }
+    }
+
+    /// The page about a version
+    pub fn page(&self, version: &str) -> Option<String> {
+        match self {
+            Source::Server => Some(format!("{SERVER}/{version}/")),
+            Source::GitHub => Some(format!("{GITHUB}/tag/v{version}")),
+            Source::Folder(_) => None,
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Release {
     pub version: String,
-    /// Addresses of the package, of its signature, and of the page about the version
-    pub file: String,
-    pub signature: String,
-    pub page: String,
+    /// Where it is, the first place first
+    pub from: Vec<Source>,
 }
 
 /// Numbers of a version, and the number of a trial one, which comes before the version itself.
@@ -41,33 +84,45 @@ pub fn compare(a: &str, b: &str) -> Option<Ordering> {
     Some(parts(a)?.cmp(&parts(b)?))
 }
 
+/// The number in the name of a published version. It becomes a part of addresses, so it is three numbers and nothing else.
+fn published(tag: &str) -> Option<&str> {
+    let version = tag.strip_prefix('v').unwrap_or(tag);
+    let is_number = |n: &str| (1..=4).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit());
+    (version.split('.').count() == 3 && version.split('.').all(is_number)).then_some(version)
+}
+
 /// The newest version after the given one that has a package and a signature. Not every version has something new for Ubuntu.
-/// Files come only from the page of the program, or from a folder that stands in for it in a trial.
-pub fn newest(answer: &str, after: &str, folder: Option<&str>) -> Option<Release> {
+/// None when the answer is no list of versions.
+pub fn newest(answer: &str, after: &str) -> Option<Option<String>> {
     let answer: JsonValue = answer.parse().ok()?;
-    let text = |of: &JsonValue, key: &str| -> Option<String> { of.get::<std::collections::HashMap<_, _>>()?.get(key)?.get::<String>().cloned() };
-    let is = |of: &JsonValue, key: &str| of.get::<std::collections::HashMap<_, _>>().and_then(|m| m.get(key)?.get::<bool>().copied()).unwrap_or(false);
-    let mut best: Option<Release> = None;
+    let text = |of: &JsonValue, key: &str| -> Option<String> { of.get::<HashMap<_, _>>()?.get(key)?.get::<String>().cloned() };
+    let is = |of: &JsonValue, key: &str| of.get::<HashMap<_, _>>().and_then(|m| m.get(key)?.get::<bool>().copied()).unwrap_or(false);
+    let mut best: Option<String> = None;
     for one in answer.get::<Vec<_>>()? {
         let Some(tag) = text(one, "tag_name").filter(|_| !is(one, "draft") && !is(one, "prerelease")) else { continue };
-        let version = tag.strip_prefix('v').unwrap_or(&tag);
-        if compare(version, best.as_ref().map_or(after, |b| &b.version)) != Some(Ordering::Greater) {
-            continue;
-        }
-        let assets = one.get::<std::collections::HashMap<_, _>>().and_then(|m| m.get("assets")?.get::<Vec<_>>());
-        let address = |name: &str| {
-            let asset = assets?.iter().find(|a| text(a, "name").as_deref() == Some(name))?;
-            match folder {
-                Some(folder) => Some(format!("{folder}/{version}/{name}")),
-                None => text(asset, "browser_download_url").filter(|a| a.starts_with(FILES)),
-            }
+        let Some(version) = published(&tag) else { continue };
+        let has = |name: &str| {
+            let assets = one.get::<HashMap<_, _>>().and_then(|m| m.get("assets")?.get::<Vec<_>>());
+            assets.is_some_and(|all| all.iter().any(|a| text(a, "name").as_deref() == Some(name)))
         };
-        if let (Some(file), Some(signature)) = (address(FILE), address(&format!("{FILE}.sig"))) {
-            let page = text(one, "html_url").filter(|a| a.starts_with(FILES)).unwrap_or_default();
-            best = Some(Release { version: version.to_string(), file, signature, page });
+        if compare(version, best.as_deref().unwrap_or(after)) == Some(Ordering::Greater) && has(FILE) && has(&format!("{FILE}.sig")) {
+            best = Some(version.to_string());
         }
     }
-    best
+    Some(best)
+}
+
+/// The highest version that the places have, and which of them have it.
+pub fn choose(found: Vec<(Source, String)>) -> Option<Release> {
+    let version = found.iter().map(|f| &f.1).max_by(|a, b| compare(a, b).unwrap_or(Ordering::Equal))?.clone();
+    let from = found.into_iter().filter(|f| f.1 == version).map(|f| f.0).collect();
+    Some(Release { version, from })
+}
+
+/// The version inside of a package. An old one with a right signature could be offered under a new number.
+pub fn version_of(package: &Path) -> Option<String> {
+    let output = Command::new("dpkg-deb").arg("--field").arg(package).arg("Version").stderr(Stdio::null()).output().ok()?;
+    Some(String::from_utf8(output.stdout).ok()?.trim().to_string())
 }
 
 /// What the programs that install software hold for all of their work.

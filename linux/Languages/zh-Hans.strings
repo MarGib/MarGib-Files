@@ -109,6 +109,7 @@
 "Attr" = "属性";
 "Author" = "作者";
 "Author and License" = "作者与许可证";
+"Author’s server" = "作者的服务器";
 "Automatic checking is off." = "自动检查已关闭。";
 "Back" = "后退";
 "Backup" = "备份";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git：有冲突的文件：{0}";
 "Git: only on this computer" = "Git：仅在此计算机上";
 "Git: something is not finished yet" = "Git：有操作尚未完成";
-"GitHub cannot be reached. Try again later." = "无法连接 GitHub。请稍后重试。";
 "GitHub did not let Git in" = "GitHub 拒绝了 Git 的访问";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub 不认识此计算机的 SSH 密钥。请在密钥页面添加，然后在终端中检查：";
 "GitHub will ask for this code in the browser:" = "GitHub 会在浏览器中要求输入此代码：";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "登录失败。";
 "look at a version without a branch|git" = "不用分支查看某个版本";
 "Look for new versions by itself" = "自动检查新版本";
+"Look for new versions on:" = "检查新版本的位置：";
 "look what is new on the server|git" = "查看服务器上的新内容";
 "Looking for a new version…" = "正在查找新版本…";
 "Looking for files with the same names…" = "正在查找同名文件…";
@@ -922,6 +923,7 @@
 "New Tab" = "新建标签页";
 "New Tag" = "新建标签";
 "New Tag…" = "新建标签…";
+"New versions cannot be checked now. Try again later." = "目前无法检查新版本。请稍后重试。";
 "New Website" = "新网站";
 "Newer" = "较新";
 "Newer on the Server" = "服务器上较新";
@@ -953,6 +955,7 @@
 "No limit" = "无限制";
 "no password" = "无密码";
 "No phone is connected" = "未连接手机";
+"No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
 "No program is set for this kind of file." = "没有为此类文件设置打开程序。";
 "No saved sites yet" = "尚无已保存的站点";
 "No server is connected." = "未连接任何服务器。";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "文件名仍然可见。接收者可能需要其他程序才能打开。丢失的密码无法找回。";
 "The new archive could not be read back, so it was not kept." = "新压缩包无法读回，因此未保留。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新分支从 {0} 开始。未提交的更改会一并带过去。";
+"The new version cannot be downloaded now. Try again later." = "目前无法下载新版本。请稍后重试。";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "最新的在最上面。拖动提交即可移动，也可以按 Alt+↑ 和 Alt+↓。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "现在复制最早的文件，直到 {0}（{1}）。其余的可在另一个磁盘上完成。";
 "The Other Everywhere" = "全部采用对方的";

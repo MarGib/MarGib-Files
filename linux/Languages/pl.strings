@@ -109,6 +109,7 @@
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor i licencja";
+"Author’s server" = "Serwer autora";
 "Automatic checking is off." = "Wyłączono automatyczne sprawdzanie.";
 "Back" = "Wstecz";
 "Backup" = "Kopia";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: pliki z konfliktem: {0}";
 "Git: only on this computer" = "Git: tylko na tym komputerze";
 "Git: something is not finished yet" = "Git: coś nie jest jeszcze dokończone";
-"GitHub cannot be reached. Try again later." = "Nie można połączyć się z GitHubem. Spróbuj później.";
 "GitHub did not let Git in" = "GitHub nie wpuścił Gita";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub nie zna klucza SSH tego komputera. Dodaj go na stronie z kluczami i sprawdź w terminalu:";
 "GitHub will ask for this code in the browser:" = "GitHub poprosi w przeglądarce o ten kod:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "Logowanie się nie udało.";
 "look at a version without a branch|git" = "obejrzyj wersję bez gałęzi";
 "Look for new versions by itself" = "Sam szuka nowych wersji";
+"Look for new versions on:" = "Szukaj nowych wersji na:";
 "look what is new on the server|git" = "sprawdź, co nowego na serwerze";
 "Looking for a new version…" = "Szukam nowej wersji…";
 "Looking for files with the same names…" = "Szukam plików o tych samych nazwach…";
@@ -922,6 +923,7 @@
 "New Tab" = "Nowa karta";
 "New Tag" = "Nowa etykieta";
 "New Tag…" = "Nowa etykieta…";
+"New versions cannot be checked now. Try again later." = "Nie można teraz sprawdzić, czy jest nowa wersja. Spróbuj później.";
 "New Website" = "Nowa strona";
 "Newer" = "Nowszy";
 "Newer on the Server" = "Nowsze na serwerze";
@@ -953,6 +955,7 @@
 "No limit" = "Bez limitu";
 "no password" = "bez hasła";
 "No phone is connected" = "Nie widać telefonu";
+"No place is selected, so MarGib Files does not look for new versions." = "Nie wybrano żadnego miejsca, więc MarGib Files nie szuka nowych wersji.";
 "No program is set for this kind of file." = "Dla tego rodzaju plików nie ustawiono programu.";
 "No saved sites yet" = "Nie ma jeszcze zapisanych serwerów";
 "No server is connected." = "Nie ma połączenia z żadnym serwerem.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Nazwy plików będą widoczne. Odbiorca może potrzebować dodatkowego programu. Zgubionego hasła nie da się odzyskać.";
 "The new archive could not be read back, so it was not kept." = "Nowego archiwum nie dało się odczytać, więc nie zostało zachowane.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nowa gałąź zaczyna się od {0}. Niezatwierdzone zmiany przejdą razem z Tobą.";
+"The new version cannot be downloaded now. Try again later." = "Nie można teraz pobrać nowej wersji. Spróbuj później.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Najnowsze na górze. Przeciągnij, żeby zmienić kolejność, albo naciśnij Alt+↑ i Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teraz najstarsze pliki, do {0} ({1}). Resztę dokończysz na innym dysku.";
 "The Other Everywhere" = "Wszędzie drugie";

@@ -109,6 +109,7 @@
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur en licentie";
+"Author’s server" = "Server van de auteur";
 "Automatic checking is off." = "Automatische controle is uit.";
 "Back" = "Terug";
 "Backup" = "Back-up";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: bestanden met conflict: {0}";
 "Git: only on this computer" = "Git: alleen op deze computer";
 "Git: something is not finished yet" = "Git: iets is nog niet afgerond";
-"GitHub cannot be reached. Try again later." = "GitHub is niet bereikbaar. Probeer het later opnieuw.";
 "GitHub did not let Git in" = "GitHub liet Git niet binnen";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub kent de SSH-sleutel van deze computer niet. Voeg hem toe op de pagina met sleutels en controleer hem in de terminal:";
 "GitHub will ask for this code in the browser:" = "GitHub vraagt in de browser om deze code:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "Inloggen is mislukt.";
 "look at a version without a branch|git" = "een versie zonder branch bekijken";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
+"Look for new versions on:" = "Zoek naar nieuwe versies op:";
 "look what is new on the server|git" = "kijken wat er nieuw is op de server";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "Looking for files with the same names…" = "Bestanden met dezelfde namen zoeken…";
@@ -922,6 +923,7 @@
 "New Tab" = "Nieuw tabblad";
 "New Tag" = "Nieuwe tag";
 "New Tag…" = "Nieuwe tag…";
+"New versions cannot be checked now. Try again later." = "Er kan nu niet op nieuwe versies worden gecontroleerd. Probeer het later opnieuw.";
 "New Website" = "Nieuwe website";
 "Newer" = "Nieuwer";
 "Newer on the Server" = "Nieuwer op de server";
@@ -953,6 +955,7 @@
 "No limit" = "Geen limiet";
 "no password" = "geen wachtwoord";
 "No phone is connected" = "Geen telefoon aangesloten";
+"No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
 "No program is set for this kind of file." = "Voor dit soort bestand is geen programma ingesteld.";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "No server is connected." = "Er is geen server verbonden.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "De namen van de bestanden blijven zichtbaar. De ontvanger heeft misschien een ander programma nodig. Een verloren wachtwoord kan niet worden hersteld.";
 "The new archive could not be read back, so it was not kept." = "Het nieuwe archief kon niet worden teruggelezen en is daarom niet bewaard.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "De nieuwe branch begint bij {0}. Wijzigingen zonder commit gaan mee.";
+"The new version cannot be downloaded now. Try again later." = "De nieuwe versie kan nu niet worden gedownload. Probeer het later opnieuw.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "De nieuwste bovenaan. Sleep een commit om die te verplaatsen, of druk op Alt+↑ en Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Nu de oudste bestanden, tot {0} ({1}). De rest maakt u af op een andere schijf.";
 "The Other Everywhere" = "Overal andere";

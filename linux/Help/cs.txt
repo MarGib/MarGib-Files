@@ -416,7 +416,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Když systém právě instaluje vlastní aktualizace, aplikace počká na jejich konec a pokračuje sama, i po zavření a novém otevření.
 - Když se cokoli nepovede, zůstane současná verze. Pokud během instalace vypadne proud, aplikace při dalším spuštění ukáže příkaz, který ji dokončí.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
-| [Look for new versions by itself] | Přepínač je v nastavení.
+| [Look for new versions by itself] | Přepínač je v nastavení. Pod ním vyberete, kde se má hledat: na serveru autora, na GitHubu nebo na obou místech.
 
 # problems Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a systému jsou přístupné jen správci.
@@ -425,7 +425,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Přidejte kodeky příkazem, který ukazuje přehrávač, nebo použijte jeho tlačítko, které film otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte, a k serverům vašich repozitářů Git.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se na místech vybraných v nastavení ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte, a k serverům vašich repozitářů Git.
 
 # about Autor a licence
 @about

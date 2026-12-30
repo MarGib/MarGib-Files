@@ -416,7 +416,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 - Si el sistema está instalando sus propias actualizaciones, la app espera a que terminen y sigue sola, también después de cerrarla y volver a abrirla.
 - Si algo sale mal, se queda la versión actual. Si se va la luz durante la instalación, la app indica en el siguiente inicio la orden que la termina.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
-| [Look for new versions by itself] | El interruptor está en los ajustes.
+| [Look for new versions by itself] | El interruptor está en los ajustes. Debajo eliges dónde buscar: en el servidor del autor, en GitHub o en ambos.
 
 # problems Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** El mensaje del panel dice por qué. Las carpetas de otros usuarios y del sistema solo están abiertas al administrador.
@@ -425,7 +425,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferencia de archivos”. Prueba otro cable, porque algunos solo cargan.
 **Una película no se reproduce.** Añade los códecs con la orden que muestra el reproductor, o usa su botón que abre la película en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
-**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques y a los de tus repositorios Git.
+**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo consulta, en los lugares que elijas en los ajustes, si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques y a los de tus repositorios Git.
 
 # about Autor y licencia
 @about

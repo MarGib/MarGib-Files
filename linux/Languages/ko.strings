@@ -109,6 +109,7 @@
 "Attr" = "속성";
 "Author" = "만든 사람";
 "Author and License" = "만든 사람 및 라이선스";
+"Author’s server" = "제작자 서버";
 "Automatic checking is off." = "자동 확인이 꺼져 있습니다.";
 "Back" = "뒤로";
 "Backup" = "백업";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: 충돌 파일: {0}";
 "Git: only on this computer" = "Git: 이 컴퓨터에만 있음";
 "Git: something is not finished yet" = "Git: 아직 끝나지 않은 작업이 있습니다";
-"GitHub cannot be reached. Try again later." = "GitHub에 연결할 수 없습니다. 나중에 다시 시도하세요.";
 "GitHub did not let Git in" = "GitHub가 Git의 접근을 허용하지 않음";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub에 이 컴퓨터의 SSH 키가 등록되어 있지 않습니다. 키 페이지에서 추가하고 터미널에서 확인하세요:";
 "GitHub will ask for this code in the browser:" = "브라우저에서 GitHub가 이 코드를 요청합니다:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "로그인하지 못했습니다.";
 "look at a version without a branch|git" = "브랜치 없이 버전 보기";
 "Look for new versions by itself" = "새 버전 자동 확인";
+"Look for new versions on:" = "새 버전을 확인할 곳:";
 "look what is new on the server|git" = "서버의 새 내용 확인";
 "Looking for a new version…" = "새 버전을 찾는 중…";
 "Looking for files with the same names…" = "같은 이름의 파일을 찾는 중…";
@@ -922,6 +923,7 @@
 "New Tab" = "새로운 탭";
 "New Tag" = "새 태그";
 "New Tag…" = "새 태그…";
+"New versions cannot be checked now. Try again later." = "지금은 새 버전을 확인할 수 없습니다. 나중에 다시 시도하세요.";
 "New Website" = "새 웹사이트";
 "Newer" = "더 최신";
 "Newer on the Server" = "서버에 더 새로운 버전";
@@ -953,6 +955,7 @@
 "No limit" = "제한 없음";
 "no password" = "암호 없음";
 "No phone is connected" = "연결된 휴대전화 없음";
+"No place is selected, so MarGib Files does not look for new versions." = "선택한 곳이 없으므로 MarGib Files가 새 버전을 확인하지 않습니다.";
 "No program is set for this kind of file." = "이 종류의 파일을 열 프로그램이 지정되어 있지 않습니다.";
 "No saved sites yet" = "아직 저장된 사이트가 없음";
 "No server is connected." = "연결된 서버가 없습니다.";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "파일 이름은 그대로 보입니다. 받는 사람에게 다른 프로그램이 필요할 수 있습니다. 잃어버린 암호는 복구할 수 없습니다.";
 "The new archive could not be read back, so it was not kept." = "새 압축 파일을 다시 읽을 수 없어 보관하지 않았습니다.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "새 브랜치는 {0}에서 시작합니다. 커밋하지 않은 변경 사항도 함께 옮겨집니다.";
+"The new version cannot be downloaded now. Try again later." = "지금은 새 버전을 다운로드할 수 없습니다. 나중에 다시 시도하세요.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "최신 항목이 맨 위에 있습니다. 커밋을 끌거나 Alt+↑, Alt+↓를 눌러 옮기세요.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "지금은 가장 오래된 파일부터 {0}까지 복사합니다 ({1}). 나머지는 다른 디스크에 마저 복사합니다.";
 "The Other Everywhere" = "모두 상대 것";

@@ -22,6 +22,9 @@ pub struct Options {
     pub commander_keys: bool,
     pub auto_sizes: bool,
     pub check_updates: bool,
+    /// Where to look for new versions
+    pub update_from_server: bool,
+    pub update_from_github: bool,
     pub attributes: bool,
     pub sidebar: bool,
     pub preview: bool,
@@ -89,6 +92,8 @@ impl Options {
             commander_keys: s.flag("commanderKeys", false),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
+            update_from_server: s.flag("updateFromServer", true),
+            update_from_github: s.flag("updateFromGitHub", false),
             attributes: s.flag("attributes", false),
             sidebar: s.flag("sidebar", true),
             preview: s.flag("preview", false),
@@ -129,7 +134,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 31] {
+    fn values(&self) -> [(&'static str, String); 33] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -144,6 +149,8 @@ impl Options {
             ("commanderKeys", flag(self.commander_keys)),
             ("autoSizes", flag(self.auto_sizes)),
             ("checkUpdates", flag(self.check_updates)),
+            ("updateFromServer", flag(self.update_from_server)),
+            ("updateFromGitHub", flag(self.update_from_github)),
             ("attributes", flag(self.attributes)),
             ("sidebar", flag(self.sidebar)),
             ("preview", flag(self.preview)),

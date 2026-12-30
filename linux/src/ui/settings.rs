@@ -119,6 +119,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             switch(app, "Ask before moving to Trash", now.confirm_delete, |o, on| o.confirm_delete = on),
             row("Copying speed limit:", &choices(limits.to_vec(), &now.speed_limit.to_string(), |o, v| o.speed_limit = v.parse().unwrap_or(0.0))),
             switch(app, "Look for new versions by itself", now.check_updates, |o, on| o.check_updates = on),
+            update_places(app),
             row("Tooltip delay:", &choices(delays, &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(400))),
         ],
     ));
@@ -193,6 +194,32 @@ fn switch(app: &Rc<App>, title: &'static str, on: bool, set: fn(&mut Options, bo
     });
     row.add_controller(click);
     row
+}
+
+/// Where the program looks for new versions, with a line that says so when that is nowhere.
+fn update_places(app: &Rc<App>) -> gtk::Widget {
+    let boxes = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+    let nowhere = label(t(super::update::NOWHERE), "dim");
+    nowhere.set_wrap(true);
+    nowhere.add_css_class("settingsrow");
+    let now = app.options().clone();
+    let places: [(&str, bool, fn(&mut Options, bool)); 2] =
+        [(t("Author’s server"), now.update_from_server, |o, on| o.update_from_server = on), ("GitHub", now.update_from_github, |o, on| o.update_from_github = on)];
+    nowhere.set_visible(!places.iter().any(|p| p.1));
+    for (name, on, set) in places {
+        let check = gtk::CheckButton::builder().label(name).active(on).build();
+        let (app, nowhere) = (app.clone(), nowhere.clone());
+        check.connect_toggled(move |check| {
+            app.change(|o| set(o, check.is_active()));
+            let now = app.options();
+            nowhere.set_visible(!now.update_from_server && !now.update_from_github);
+        });
+        boxes.append(&check);
+    }
+    let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    all.append(&row("Look for new versions on:", &boxes));
+    all.append(&nowhere);
+    all.upcast()
 }
 
 fn drop_down(items: &[(String, String)], selected: &str, dots: Option<fn(&str) -> Vec<gdk::RGBA>>) -> gtk::DropDown {

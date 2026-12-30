@@ -109,6 +109,7 @@
 "Attr" = "属性";
 "Author" = "作成者";
 "Author and License" = "作者とライセンス";
+"Author’s server" = "作者のサーバー";
 "Automatic checking is off." = "自動確認はオフです。";
 "Back" = "戻る";
 "Backup" = "バックアップ";
@@ -640,7 +641,6 @@
 "Git: files with a conflict: {0}" = "Git: 競合のあるファイル: {0}";
 "Git: only on this computer" = "Git: このコンピューターのみ";
 "Git: something is not finished yet" = "Git: まだ完了していない操作があります";
-"GitHub cannot be reached. Try again later." = "GitHubに接続できません。後でもう一度お試しください。";
 "GitHub did not let Git in" = "GitHubがGitの接続を許可しませんでした";
 "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHubにこのコンピューターのSSH鍵が登録されていません。鍵のページで追加し、端末で確認してください:";
 "GitHub will ask for this code in the browser:" = "ブラウザでGitHubからこのコードの入力を求められます:";
@@ -815,6 +815,7 @@
 "Logging in did not work." = "ログインできませんでした。";
 "look at a version without a branch|git" = "ブランチなしでバージョンを見る";
 "Look for new versions by itself" = "新しいバージョンを自動的に確認する";
+"Look for new versions on:" = "新しいバージョンの確認先：";
 "look what is new on the server|git" = "サーバーの新着を確認";
 "Looking for a new version…" = "新しいバージョンを確認中…";
 "Looking for files with the same names…" = "同じ名前のファイルを探しています…";
@@ -922,6 +923,7 @@
 "New Tab" = "新規タブ";
 "New Tag" = "新規タグ";
 "New Tag…" = "新規タグ…";
+"New versions cannot be checked now. Try again later." = "現在、新しいバージョンを確認できません。後でもう一度お試しください。";
 "New Website" = "新しいウェブサイト";
 "Newer" = "新しい";
 "Newer on the Server" = "サーバーのほうが新しい";
@@ -953,6 +955,7 @@
 "No limit" = "制限なし";
 "no password" = "パスワードなし";
 "No phone is connected" = "スマートフォンが接続されていません";
+"No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
 "No program is set for this kind of file." = "この種類のファイルを開くプログラムが設定されていません。";
 "No saved sites yet" = "保存済みのサイトはまだありません";
 "No server is connected." = "接続中のサーバーはありません。";
@@ -1596,6 +1599,7 @@
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "ファイル名は見えたままです。受け取る人は別のプログラムが必要な場合があります。忘れたパスワードは元に戻せません。";
 "The new archive could not be read back, so it was not kept." = "新しいアーカイブを読み返せなかったため、残しませんでした。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新しいブランチは{0}から始まります。コミットしていない変更も引き継がれます。";
+"The new version cannot be downloaded now. Try again later." = "現在、新しいバージョンをダウンロードできません。後でもう一度お試しください。";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "新しいものが上です。ドラッグするか、Alt+↑ と Alt+↓ で移動します。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "今は最も古いファイルから{0}までをコピーします（{1}）。残りは別のディスクにコピーできます。";
 "The Other Everywhere" = "すべて相手側";

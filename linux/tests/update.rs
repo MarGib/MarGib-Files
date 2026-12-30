@@ -1,36 +1,26 @@
 use margib_core::signature::{is_signed, is_signed_with};
-use margib_core::update::{FILE, compare, is_held, newest};
+use margib_core::update::{FILE, Release, Source, choose, compare, is_held, newest, version_of};
 use std::cmp::Ordering::{Equal, Greater, Less};
+use tinyjson::JsonValue;
 
-fn release(tag: &str, files: &[&str], more: &str) -> String {
-    let page = "https://github.com/MarGib/MarGib-Files/releases";
-    let files: Vec<_> = files.iter().map(|f| format!(r#"{{"name":"{f}","browser_download_url":"{page}/download/{tag}/{f}"}}"#)).collect();
-    format!(r#"{{"tag_name":"{tag}","html_url":"{page}/tag/{tag}"{more},"assets":[{}]}}"#, files.join(","))
+fn release(tag: &str, files: &[&str]) -> String {
+    let files: Vec<_> = files.iter().map(|f| format!(r#"{{"name":"{f}"}}"#)).collect();
+    format!(r#"{{"tag_name":"{tag}","assets":[{}]}}"#, files.join(","))
 }
 
+/// The same lists as on macOS and Windows.
 #[test]
-fn newest_version_with_a_package_is_found() {
-    let sig = format!("{FILE}.sig");
-    let both = [FILE, &sig];
-    let answer = format!(
-        "[{}]",
-        [
-            release("v3.4.0", &["MarGibFiles-macOS.dmg", "MarGibFiles-macOS.dmg.sig"], ""),
-            release("v3.3.2", &both, r#","prerelease":true"#),
-            release("v3.3.1", &[FILE], ""),
-            release("v3.2.5", &both, ""),
-            release("v3.3.0", &both, r#","draft":false"#),
-            release("nonsense", &both, ""),
-        ]
-        .join(",")
-    );
-    let found = newest(&answer, "3.2.1", None).unwrap();
-    assert_eq!(found.version, "3.3.0");
-    assert_eq!(found.file, format!("https://github.com/MarGib/MarGib-Files/releases/download/v3.3.0/{FILE}"));
-    assert_eq!(newest(&answer, "3.3.0", None), None);
-    assert_eq!(newest(&answer.replace("github.com/MarGib/", "github.com/Other/"), "3.2.1", None), None, "files of somebody else");
-    assert_eq!(newest(r#"{"message":"rate limit"}"#, "1.0", None), None);
-    assert_eq!(newest("<html>", "1.0", None), None);
+fn the_newest_version_with_a_package_is_found() {
+    let cases: JsonValue = include_str!("data/update-lists.json").parse().unwrap();
+    let cases = cases.get::<Vec<JsonValue>>().unwrap();
+    assert_eq!(cases.len(), 8);
+    for case in cases {
+        let found = newest(&case["releases"].stringify().unwrap(), case["installed"].get::<String>().unwrap());
+        assert_eq!(found, Some(case["newest"]["ubuntu"].get::<String>().cloned()), "{}", case["name"].stringify().unwrap());
+    }
+    for no_list in [r#"{"message":"rate limit"}"#, "<html>", ""] {
+        assert_eq!(newest(no_list, "1.0"), None);
+    }
 }
 
 /// The first package for Ubuntu joins a release that had only the other systems.
@@ -38,10 +28,55 @@ fn newest_version_with_a_package_is_found() {
 fn a_trial_version_finds_the_final_one() {
     let sig = format!("{FILE}.sig");
     let others = ["MarGibFiles-macOS.dmg", "MarGibFiles-macOS.dmg.sig", "MarGibFiles.exe"];
-    assert_eq!(newest(&format!("[{}]", release("v3.2.1", &others, "")), "3.2.1~beta9", None), None);
-    let answer = format!("[{}]", release("v3.2.1", &[&others[..], &[FILE, &sig]].concat(), ""));
-    assert_eq!(newest(&answer, "3.2.1~beta9", None).unwrap().version, "3.2.1");
-    assert_eq!(newest(&answer, "3.2.1", None), None);
+    assert_eq!(newest(&format!("[{}]", release("v3.2.1", &others)), "3.2.1~beta9"), Some(None));
+    let answer = format!("[{}]", release("v3.2.1", &[&others[..], &[FILE, &sig]].concat()));
+    assert_eq!(newest(&answer, "3.2.1~beta9"), Some(Some("3.2.1".into())));
+    assert_eq!(newest(&answer, "3.2.1"), Some(None));
+}
+
+#[test]
+fn the_highest_version_wins_and_then_the_server_of_the_author() {
+    let of = |server: &str, github: &str| choose(vec![(Source::Server, server.into()), (Source::GitHub, github.into())]).unwrap();
+    assert_eq!(of("3.9.0", "3.10.0"), Release { version: "3.10.0".into(), from: vec![Source::GitHub] });
+    assert_eq!(of("3.6.0", "3.6.0"), Release { version: "3.6.0".into(), from: vec![Source::Server, Source::GitHub] });
+    assert_eq!(choose(Vec::new()), None);
+}
+
+#[test]
+fn the_program_makes_the_addresses() {
+    let server = Source::Server.list().strip_suffix("/releases.json").unwrap().to_string();
+    assert!(server.starts_with("https://"));
+    assert_eq!(Source::Server.file("3.6.0", FILE), format!("{server}/3.6.0/{FILE}"));
+    assert_eq!(Source::Server.page("3.6.0"), Some(format!("{server}/3.6.0/")));
+    assert_eq!(Source::GitHub.file("3.6.0", FILE), format!("https://github.com/MarGib/MarGib-Files/releases/download/v3.6.0/{FILE}"));
+    assert_eq!(Source::Folder("/a".into()).file("3.6.0", FILE), format!("/a/3.6.0/{FILE}"));
+}
+
+#[test]
+fn the_version_inside_of_a_package_is_read() {
+    let folder = std::env::temp_dir().join(format!("margib-version-{}", std::process::id()));
+    std::fs::create_dir_all(folder.join("root/DEBIAN")).unwrap();
+    std::fs::write(folder.join("root/DEBIAN/control"), "Package: trial\nVersion: 3.5.2\nArchitecture: all\nMaintainer: Alex <alex@example.com>\nDescription: trial\n").unwrap();
+    let package = folder.join("trial.deb");
+    let made = std::process::Command::new("dpkg-deb").args(["--root-owner-group", "--build"]).arg(folder.join("root")).arg(&package).output().unwrap();
+    assert!(made.status.success());
+    assert_eq!(version_of(&package).as_deref(), Some("3.5.2"));
+    std::fs::write(&package, "no package").unwrap();
+    assert_eq!(version_of(&package).unwrap_or_default(), "");
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
+/// The same signatures as on macOS and Windows, made with a trial key.
+#[test]
+fn shared_signatures_are_judged_alike() {
+    let file: JsonValue = include_str!("data/update-signatures.json").parse().unwrap();
+    let bytes = |v: &JsonValue| openssl::base64::decode_block(v.get::<String>().unwrap()).unwrap();
+    let cases = file["cases"].get::<Vec<JsonValue>>().unwrap();
+    assert_eq!(cases.len(), 10);
+    for case in cases {
+        let good = is_signed_with(&bytes(&file["key"]), &bytes(&case["file"]), &bytes(&case["signature"])).unwrap_or(false);
+        assert_eq!(good, *case["good"].get::<bool>().unwrap(), "{}", case["name"].stringify().unwrap());
+    }
 }
 
 #[test]

@@ -416,7 +416,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 - Se o sistema estiver instalando as próprias atualizações, o aplicativo espera o fim e continua sozinho, também depois de ser fechado e aberto de novo.
 - Se algo der errado, a versão atual permanece. Se faltar energia durante a instalação, o aplicativo indica na próxima abertura o comando que a conclui.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
-| [Look for new versions by itself] | A chave fica nos ajustes.
+| [Look for new versions by itself] | A chave fica nos ajustes. Abaixo dela, você escolhe onde buscar: no servidor do autor, no GitHub ou em ambos.
 
 # problems Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do sistema só são abertas ao administrador.
@@ -425,7 +425,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam.
 **Um vídeo não é reproduzido.** Adicione os codecs com o comando que o reprodutor mostra ou use o botão dele que abre o vídeo em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
-**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar e aos dos seus repositórios Git.
+**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só verifica, nos locais escolhidos nos ajustes, se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar e aos dos seus repositórios Git.
 
 # about Autor e licença
 @about

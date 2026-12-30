@@ -416,7 +416,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - Si le système installe ses propres mises à jour, l’application attend la fin et continue toute seule, même après avoir été fermée puis rouverte.
 - En cas de problème, la version actuelle reste en place. Si le courant est coupé pendant l’installation, l’app indique au prochain démarrage la commande qui la termine.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
-| [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
+| [Look for new versions by itself] | L’interrupteur se trouve dans les réglages. En dessous, vous choisissez où chercher : sur le serveur de l’auteur, sur GitHub ou sur les deux.
 
 # problems Questions et problèmes
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et du système ne sont ouverts qu’à l’administrateur.
@@ -425,7 +425,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Ajoutez les codecs avec la commande que montre le lecteur, ou utilisez son bouton qui ouvre le film dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
-**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez et à ceux de vos dépôts Git.
+**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle vérifie seulement, aux emplacements choisis dans les réglages, s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez et à ceux de vos dépôts Git.
 
 # about Auteur et licence
 @about
