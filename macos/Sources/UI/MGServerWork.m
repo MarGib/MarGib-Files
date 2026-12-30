@@ -333,7 +333,11 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 - (void)openAway:(MGItem *)item editing:(BOOL)editing {
     if (!editing && [item->extension isEqualToString:@"ZIP"]) { [NSApp sendAction:@selector(browseArchive:) to:self from:nil]; return; }
     void (^show)(MGAway *) = ^(MGAway *away) {
-        if (editing) { [MGEditor open:away.here editing:YES failed:^(NSError *error) { MGShowError(self.window, error); }]; return; }
+        if (editing) {
+            [MGEditor closeReading:[MGFetched.shared known:item]];
+            [MGEditor open:away.here editing:YES failed:^(NSError *error) { MGShowError(self.window, error); }];
+            return;
+        }
         [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:away.here] configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:^(NSRunningApplication *app, NSError *error) {
             if (error) dispatch_async(dispatch_get_main_queue(), ^{ MGShowError(self.window, error); });
         }];
