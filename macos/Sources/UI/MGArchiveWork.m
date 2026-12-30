@@ -234,7 +234,6 @@ static BOOL IsProgram(MGItem *it) {
             [self hideToast];
             if (error && !MGIsCancelled(error)) MGShowError(self.window, error);
             if (!path) return;
-            chmod(path.fileSystemRepresentation, 0400);   // what would be changed in the copy would be lost
             if (program) [self openFiles:@[[NSURL fileURLWithPath:path]] with:program]; else [self openHere:path];
         }];
     };
