@@ -789,7 +789,7 @@ pub fn kept_password(site: &Site) -> Option<String> {
     let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
     let items = kept_items(&bus, site);
     let first = items.first()?;
-    let session = call(&bus, "/org/freedesktop/secrets", "Service", "OpenSession", Some(&("plain", "".to_variant().to_variant()).to_variant()))?.child_value(1);
+    let session = call(&bus, "/org/freedesktop/secrets", "Service", "OpenSession", Some(&("plain", "".to_variant()).to_variant()))?.child_value(1);
     let secret = call(&bus, first, "Item", "GetSecret", Some(&glib::Variant::tuple_from_iter([&session])))?;
     call(&bus, session.str()?, "Session", "Close", None);
     String::from_utf8(secret.child_value(0).child_value(2).fixed_array::<u8>().ok()?.to_vec()).ok()
