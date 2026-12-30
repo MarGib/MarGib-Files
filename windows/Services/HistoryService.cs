@@ -29,6 +29,9 @@ public sealed class UndoStep
     public string From { get; set; } = "";
     public string To { get; set; } = "";
     public bool IsDirectory { get; set; }
+
+    /// <summary>To took the place of a file that is now in the Recycle Bin.</summary>
+    public bool HasReplaced { get; set; }
 }
 
 public sealed class UndoAction
@@ -118,11 +121,14 @@ public static class HistoryService
                 break;
             case UndoStepKind.Trashed: RecycleBin.Restore(s.From); break;
         }
+        // What was there before lies under the file that has just gone to the Recycle Bin
+        if (s.HasReplaced) RecycleBin.Restore(s.To, s.Kind == UndoStepKind.Moved ? 0 : 1);
     }
 
     private static void Redo(UndoStep s)
     {
         if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: false); return; }
+        if (s.HasReplaced) ToRecycleBin(s.To, false);
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.From, s.To, s.IsDirectory); break;
@@ -134,7 +140,7 @@ public static class HistoryService
                 break;
             case UndoStepKind.Created: using (new FileStream(s.To, FileMode.CreateNew)) { } break;
             case UndoStepKind.Trashed: ToRecycleBin(s.From, s.IsDirectory); break;
-            case UndoStepKind.Made: RecycleBin.Restore(s.To); break;
+            case UndoStepKind.Made: RecycleBin.Restore(s.To, s.HasReplaced ? 1 : 0); break;
         }
     }
 

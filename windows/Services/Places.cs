@@ -65,13 +65,16 @@ public interface IPlace
     /// <summary>The place copies with a method of its own, which only it can do well.</summary>
     bool CopiesItself { get; }
 
+    /// <summary>Whether it understands new names and patterns.</summary>
+    bool TakesWishes { get; }
+
     /// <summary>Copies with that method, and gives back when all is done. Null when the place shows by itself how it went.</summary>
-    Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove);
+    Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null);
 
     // Each of these throws an IOException with a sentence for the user when it cannot be done
 
     /// <summary>Brings files and folders of a disk into the place. The errors of single files are in the job. Null when the user gave up.</summary>
-    Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove);
+    Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null);
     Task RenameAsync(FileEntryItem item, string name);
     Task NewFolderAsync(string path, string name);
     Task NewFileAsync(string path, string name);

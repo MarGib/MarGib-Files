@@ -106,10 +106,14 @@ public partial class MainWindow
         Add("share", "Share…", "Ctrl+Shift+S", () => _ = ShareAsync());
         Add("copyToOther", "Copy to Other Panel", "F5", () => StartTransferAsync(false));
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
+        Add("copyTo", "Copy To…", "Shift+F5", CopyToAsync);
+        _commands["copyTo"].CanRun = () => ActiveGrid.SelectedItems.Any(i => !i.IsParentEntry);
         Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
-        Add("pack", "Pack…", "", () => BtnPackZip_Click(this, none));
-        Add("unpack", "Unpack", "", UnpackChosenAsync);
+        Add("renameOne", "Rename…", "Shift+F6", () => BtnF2Rename_Click(this, none));
+        Add("mark", "Mark and stay", "", MarkAndStayAsync, notWhileTyping: true);
+        Add("pack", "Pack…", "Alt+F5", () => BtnPackZip_Click(this, none));
+        Add("unpack", "Unpack", "Alt+F9", UnpackChosenAsync);
         Add("browseArchive", "Open Archive", "", async () => { if (OneFileOnly(out var file)) await EnterArchiveAsync(_leftActive, file); });
         Add("splitFile", "Split File…", "", () => BtnSplit_Click(this, none));
         Add("joinFiles", "Join Parts (.001)", "", () => BtnJoin_Click(this, none));
@@ -173,6 +177,7 @@ public partial class MainWindow
         Add("goUp", "Parent Folder", "Backspace Alt+↑", () => GoUpAsync(_leftActive), notWhileTyping: true);
         Add("goHome", "Home", "Alt+Home", () => NavigateAsync(_leftActive, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
         Add("goTo", "Go To…", "Ctrl+P", () => ShowGoTo(GoToView.All));
+        Add("bookmarks", "Bookmarks", "", () => ShowGoTo(GoToView.Bookmarks), notWhileTyping: true);
         Add("recentFolders", "Recent Folders", "Alt+↓", () => ShowGoTo(GoToView.Recent));
         Add("editPath", "Go to Folder…", "Ctrl+L", () => EditPath(_leftActive));
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
@@ -184,9 +189,9 @@ public partial class MainWindow
         Add("previousTab", "Previous Tab", "Ctrl+Shift+Tab", () => StepTabAsync(-1));
 
         // Commands
-        Add("search", "Search Files…", "Ctrl+Shift+F", () => BtnSearch_Click(this, none));
+        Add("search", "Search Files…", "Ctrl+Shift+F Alt+F7", () => BtnSearch_Click(this, none));
         Add("photosFromPhone", "Photos from a Phone…", "Ctrl+Shift+I", () => BtnPhotoImport_Click(this, none));
-        Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M", () => BtnMultiRename_Click(this, none));
+        Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", () => BtnMultiRename_Click(this, none));
         Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanelsAsync);
         Add("syncFolders", "Synchronize Folders…", "Ctrl+Shift+K", () => BtnSync_Click(this, none));
         Add("toggleAutoSync", "Check for Differences Every 60 s", "", () => BtnAutoSync_Click(this, none), () => _autoSyncEnabled);
@@ -223,8 +228,12 @@ public partial class MainWindow
         // Help
         Add("help", "MarGib Files Help", "F1", () => HelpService.ShowUserGuide(this));
         Add("shortcuts", "Keyboard Shortcuts", "Shift+F1", () => ShortcutsWindow.Show(this, _typingFilters));
+        Add("commander", "Moving from Total Commander…", "", () => CommanderWindow.Show(this));
         Add("checkForUpdates", "Check for Updates…", "", () => BtnCheckUpdates_Click(this, none));
+        Add("version", () => UpdateService.ProgramAndVersion, "", () => { BtnCheckUpdates_Click(this, none); return Task.CompletedTask; });
         Add("aboutAuthor", "Author and License", "", () => HelpService.ShowAbout(this));
+
+        SetCommanderKeys(_commanderKeys);
 
         static Func<Task> Do(Action action) => () => { action(); return Task.CompletedTask; };
     }
@@ -251,7 +260,7 @@ public partial class MainWindow
         TopMenu.Items.Clear();
         Top("File",
             "newTab", "newFolder", "newFile", "-", "openSelected", OpenWithMenu(), "quickLook", "view", "edit", "share", "-",
-            "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
+            "copyToOther", "moveToOther", "copyTo", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
             "metadata", "properties", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
@@ -270,9 +279,11 @@ public partial class MainWindow
             "folderSizes", "terminalHere", "macros");
         Top("Git", GitItems(withServer: true));
         Top("Network|menu", "siteManager", "connectSMB", "-", "gitClone", "-", "disconnect");
-        Top("Help", "help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor",
+        Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "-", "aboutAuthor",
             Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
-            Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License));
+            Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License), "-", "version");
+        BtnVersion.Content = UpdateService.ProgramAndVersion;
+        BtnVersion.ToolTip = T("Check for Updates…");
 
         void Top(string title, params object[] items)
         {
@@ -490,7 +501,7 @@ public partial class MainWindow
                 {
                     Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "-");
                     menu.Items.Add(Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
-                    Fill(menu, "copy", "-", "checksums", "copyPath");
+                    Fill(menu, "copyTo", "copy", "-", "checksums", "copyPath");
                 }
                 else Fill(menu, "unpack", "comparePanels", "-", "refresh");
                 AddSymbols(menu);
@@ -500,7 +511,7 @@ public partial class MainWindow
             Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "edit", "share", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
-            Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            Fill(menu, "copyTo", "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
             if (Tab(isLeft).Place == null && grid.SelectedItem is { IsDirectory: false } file && ArchiveFormat.LooksLikeOne(file.Name))
             {
                 int at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"]));
@@ -535,7 +546,7 @@ public partial class MainWindow
             var command = _commands[id];
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };
             key.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-            var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center };
+            var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center, Visibility = command.KeyText.Length > 0 ? Visibility.Visible : Visibility.Collapsed };
             cap.SetResourceReference(Border.BackgroundProperty, "ChromeHover");
             var text = new TextBlock { Text = T(title), FontSize = 12.5, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };

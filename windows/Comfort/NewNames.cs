@@ -11,15 +11,18 @@ internal static class NewNames
 {
     /// <summary>For one file the text is the whole name, for more only the part before the ending, which stays.</summary>
     /// <returns>Null when several files would get one name, as neither [C] nor [N] is there.</returns>
-    public static List<string>? Of(string template, IReadOnlyList<string> names)
+    public static List<string>? Of(string template, IReadOnlyList<string> names) => Of(template, names, null, names.Count == 1);
+
+    /// <param name="areFolders">Folders have no ending.</param>
+    /// <param name="isOne">Only one was chosen, so the text is its whole name.</param>
+    public static List<string>? Of(string template, IReadOnlyList<string> names, IReadOnlyList<bool>? areFolders, bool isOne)
     {
         if (template.Trim().Length == 0) return names.ToList();
-        bool isOne = names.Count == 1;
         if (!isOne && !template.Contains("[C]") && !template.Contains("[N]")) return null;
         int digits = Math.Max(2, names.Count.ToString(CultureInfo.InvariantCulture).Length);
         return names.Select((name, i) =>
         {
-            var (stem, ending) = Parts(name);
+            var (stem, ending) = areFolders?[i] == true ? (name, "") : Parts(name);
             string text = !isOne && ending.Length > 0 && template.EndsWith(ending, StringComparison.OrdinalIgnoreCase) ? template.Substring(0, template.Length - ending.Length) : template;
             // In one pass, so marks inside an old name stay as they are
             return Regex.Replace(text, @"\[[CN]\]", m => m.Value == "[C]" ? (i + 1).ToString(CultureInfo.InvariantCulture).PadLeft(digits, '0') : stem) + (isOne ? "" : ending);

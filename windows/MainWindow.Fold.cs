@@ -316,9 +316,7 @@ public partial class MainWindow
     private (string Icon, string Name) DiskOf(PanelTabState tab)
     {
         if (tab.Place is { } place) return (place is PhoneInPanel ? IconPhone : place is PastPlace ? IconPast : place is ArchivePlace ? IconArchive : IconNetwork, place.Title);
-        string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        foreach (var (name, folder) in CloudFolders)
-            if ((tab.Path + "\\").StartsWith(Path.Combine(user, folder) + "\\", StringComparison.OrdinalIgnoreCase)) return (IconCloud, name);
+        if (Clouds.Of(tab.Path) is { } cloud) return (IconCloud, cloud.Name);
         string root = Path.GetPathRoot(tab.Path) ?? "";
         if (_drives.Find(d => d.Root.Equals(root, StringComparison.OrdinalIgnoreCase)) is not { } drive) return (root.StartsWith(@"\\", StringComparison.Ordinal) ? IconNetwork : IconDisk, root.TrimEnd('\\'));
         return (DriveIcon(drive.Type), $"{drive.Letter} {drive.Label}".Trim());

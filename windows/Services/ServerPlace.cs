@@ -424,14 +424,15 @@ public class ServerPlace : IPlace
     // ── Copying ──
 
     public bool CopiesItself => true;
+    public bool TakesWishes => true;
 
-    public virtual Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public virtual Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null)
     {
         var other = Places.Of(to) as ServerPlace;
         if (other == null && Places.Of(to) != null) throw new IOException(T("Copy through a local folder."));
         // The copy works with the paths of the server, without its name
         var inside = items.Where(i => !i.IsParentEntry).Select(i => new FileEntryItem { Name = i.Name, FullPath = Inside(i.FullPath), IsDirectory = i.IsDirectory, SizeBytes = i.SizeBytes, Modified = i.Modified, Handle = i.Handle }).ToList();
-        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove, title: other == null && !isMove ? TitleOfCopy(inside.Count == 1 ? inside[0].Name : inside.Count.ToString()) : null);
+        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove, title: other == null && !isMove ? TitleOfCopy(inside.Count == 1 ? inside[0].Name : inside.Count.ToString()) : null, wish: wish);
     }
 
     protected virtual string TitleOfCopy(string what) => T("Download: {0}", what);
@@ -444,16 +445,16 @@ public class ServerPlace : IPlace
         return CopyAsync(owner, from?.Server, there?.Server, items, there == null ? to : Trim(there.Inside(to)), isMove: false, replaces: true);
     }
 
-    public virtual Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove);
+    public virtual Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove, wish: wish);
 
-    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false, string? title = null)
+    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false, string? title = null, CopyWish? wish = null)
     {
         string what = items.Count == 1 ? items[0].Name : items.Count.ToString();
         var job = new TransferJob { Title = title ?? (isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what)), DetailText = T("Connecting…") };
         TransferService.Jobs.Insert(0, job);
         await ServerCopy.RunAsync(job, from, to, items, target, isMove,
-            (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
-            folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)));
+            (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : wish?.Answer ?? owner.Dispatcher.Invoke(() => ConflictWindow.Ask(owner, target, list, isOnServer: to != null, isRough)),
+            folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)), wish);
         return job;
     }
 

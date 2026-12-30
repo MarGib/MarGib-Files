@@ -79,7 +79,7 @@ internal sealed partial class PhoneInPanel
 
     // ── F5 and F6 to the phone ──
 
-    public async Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    public async Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null)
     {
         if (WhyNoChange() is { } why) throw new IOException(why);
         string folder = FolderOf(to);

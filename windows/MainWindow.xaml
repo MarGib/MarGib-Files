@@ -273,9 +273,12 @@
 
                 <!-- CROSS-PLATFORM SIDEBAR (Places, Cloud, Drives, Tools) -->
                 <Border x:Name="SidebarBorder" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="6,8">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="SidebarStack" />
-                    </ScrollViewer>
+                    <DockPanel>
+                        <Button x:Name="BtnVersion" DockPanel.Dock="Bottom" Style="{StaticResource QuietButton}" Height="22" Margin="0,6,0,-4" Padding="6,0" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="BtnCheckUpdates_Click" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="SidebarStack" />
+                        </ScrollViewer>
+                    </DockPanel>
                 </Border>
 
                 <Thumb x:Name="SidebarSplitter" Grid.Column="1" Style="{StaticResource Splitter}" DragDelta="SidebarSplitter_DragDelta" DragCompleted="SidebarSplitter_DragCompleted" MouseDoubleClick="SidebarSplitter_DoubleClick" />

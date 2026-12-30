@@ -42,11 +42,6 @@ public partial class MainWindow
     private const string IconPast = "M12,3.5 A8.5,8.5 0 1,0 12.01,3.5 M12,7.5 V12 L15.2,14";
     private const string IconPhone = "M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14";
 
-    private static readonly (string Name, string Folder)[] CloudFolders = { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") };
-
-    private static List<(string Name, string Path)> Clouds() =>
-        CloudFolders.Select(c => (c.Name, Path: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), c.Folder))).Where(c => Directory.Exists(c.Path)).ToList();
-
     private static string DriveIcon(DriveType type) => type switch { DriveType.Removable => IconUsb, DriveType.Network => IconNetwork, _ => IconDisk };
 
     private List<DriveEntry> _drives = new() { new DriveEntry { Root = @"C:\", Type = DriveType.Fixed } };
@@ -60,10 +55,11 @@ public partial class MainWindow
     private async Task RefreshDrivesAsync(bool notify = false)
     {
         var before = _drives;
+        var clouds = LookForCloudsAsync(isAlways: true);
         var found = await Task.Run(() => DriveInfo.GetDrives()
             .Where(d => d.DriveType is DriveType.Fixed or DriveType.Removable or DriveType.Network or DriveType.CDRom or DriveType.Ram)
             .Select(d => (Drive: d, Task: Reading(d))).ToList());
-        await Task.WhenAny(Task.WhenAll(found.Select(x => x.Task)), Task.Delay(1500));
+        await Task.WhenAny(Task.WhenAll(found.Select(x => (Task)x.Task).Append(clouds)), Task.Delay(1500));
         ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : before.FirstOrDefault(d => d.Root == x.Drive.Name) ?? new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
 
         if (notify)
@@ -140,18 +136,13 @@ public partial class MainWindow
 
         AddProjects();
 
-        var clouds = Clouds();
-        if (clouds.Count > 0)
-        {
-            AddHeading(T("Cloud"));
-            foreach (var c in clouds) AddRow(IconCloud, c.Name, c.Path);
-        }
+        AddClouds();
 
         AddServers();
         AddPhones();
 
         AddHeading(T("Disks"));
-        foreach (var d in _drives) AddDrive(d);
+        foreach (var d in _drives.Where(d => !Clouds.All.Any(c => c.Path.Equals(d.Root, StringComparison.OrdinalIgnoreCase)))) AddDrive(d);
 
         MarkSidebar();
     }

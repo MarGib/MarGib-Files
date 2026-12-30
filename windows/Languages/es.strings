@@ -7,13 +7,16 @@
 "A copy from this phone is going on. Wait until it ends." = "Se está copiando desde este teléfono. Espera a que termine.";
 "A disk that you connect now appears here by itself." = "Un disco que conectes ahora aparecerá aquí solo.";
 "A document can contain the name of its author." = "Un documento puede contener el nombre de su autor.";
+"a file and a folder with the same name" = "un archivo y una carpeta con el mismo nombre";
 "a file on one side, a folder on the other" = "archivo en un lado, carpeta en el otro";
 "A file that belongs to it has no verified copy." = "Un archivo que lo acompaña no tiene copia comprobada.";
 "A file with this name has appeared in the meantime." = "Mientras tanto ha aparecido un archivo con este nombre.";
 "A file with this name is already here." = "Ya hay un archivo con este nombre.";
 "A folder cannot be put inside itself." = "Una carpeta no puede ponerse dentro de sí misma.";
+"A folder that was not found" = "Una carpeta que no se encontró";
 "A gallery with a cloud" = "Una galería con nube";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Un nombre no puede contener \\ / : * ? \" < > | ni terminar en punto.";
+"A name cannot contain “/”." = "Un nombre no puede contener «/».";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Un commit nuevo deshace todo lo que cambió «{0}». El historial conserva ambos.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Por cable, un teléfono no tiene papelera. Lo eliminado no se recupera.";
 "A program in an archive is not started. Unpack it first." = "Un programa dentro de un archivo comprimido no se ejecuta. Extráelo primero.";
@@ -33,13 +36,17 @@
 "Abort and Return" = "Interrumpir y volver";
 "about {0} left" = "quedan unos {0}";
 "Add" = "Añadir";
+"Add [C] so that the names differ" = "Añade [C] para que los nombres sean distintos";
+"Add a Cloud Folder…" = "Añadir una carpeta de la nube…";
 "Add to my places" = "Añadir a mis destinos";
 "Add to My Projects" = "Añadir a Mis proyectos";
 "Add Your Own" = "Añadir el tuyo";
 "Add Your Own…" = "Añadir el tuyo…";
+"Added bookmarks: {0}, servers: {1}" = "Marcadores añadidos: {0}, servidores: {1}";
 "Added to .gitignore: {0}" = "Añadido a .gitignore: {0}";
 "Address" = "Dirección";
 "Address of the page, or a program" = "Dirección de la página o un programa";
+"Address, account and folder. You will enter passwords once, at the first connection." = "Dirección, cuenta y carpeta. Las contraseñas se escriben una vez, en la primera conexión.";
 "After" = "Después";
 "After the author of the last commit in the branch" = "Según el autor del último commit de la rama";
 "After|versions" = "Después";
@@ -59,6 +66,7 @@
 "All servers were checked." = "Se comprobaron todos los servidores.";
 "All Versions…" = "Todas las versiones…";
 "Allow file transfer" = "Permite la transferencia de archivos";
+"already here" = "ya está";
 "Already in this folder: {0}" = "Ya en esta carpeta: {0}";
 "Already on another disk: {0}" = "Ya en otro disco: {0}";
 "already on the server" = "ya en el servidor";
@@ -84,10 +92,12 @@
 "Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "Los archivos comprimidos se abren en Windows 10 versión 1803 y posteriores. Este Windows es anterior.";
 "Arriving" = "Llega";
 "Artist" = "Artista";
+"As in Total Commander" = "Como en Total Commander";
 "As on the phone" = "Como en el teléfono";
 "as one change that is not recorded yet|git" = "como un solo cambio aún sin registrar";
 "As {0}. It stays on this computer until you push it." = "Como {0}. Se queda en este ordenador hasta que lo envíes.";
 "Ask before moving to Recycle Bin" = "Preguntar antes de mover a la Papelera";
+"Ask|existing file" = "Preguntar";
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor y licencia";
@@ -116,6 +126,7 @@
 "Branches|Git" = "Ramas";
 "Bring Back" = "Recuperar";
 "bring back files as they were|git" = "devolver archivos a como estaban";
+"Bring Over" = "Traer";
 "Bring Them" = "Traerlos";
 "Cable" = "Cable";
 "Calculate Folder Sizes" = "Calcular tamaño de carpetas";
@@ -168,6 +179,8 @@
 "choose files for the next commit|git" = "elegir archivos para el próximo commit";
 "Choose files one by one" = "Elegir archivos uno a uno";
 "Choose files…" = "Elegir archivos…";
+"Choose File…" = "Elegir archivo…";
+"Choose the file wincmd.ini. The program only reads it." = "Elige el archivo wincmd.ini. El programa solo lo lee.";
 "Choose the version to install:" = "Elige la versión que quieres instalar:";
 "Choose this disk" = "Elegir este disco";
 "Choose to browse in the wizard, and paste the path there: {0}" = "En el asistente, elige examinar y pega allí la ruta: {0}";
@@ -189,8 +202,9 @@
 "Close Other Tabs" = "Cerrar las otras pestañas";
 "Close Tab" = "Cerrar pestaña";
 "Close Window" = "Cerrar ventana";
-"Cloud" = "Nube";
 "cloud" = "nube";
+"Clouds" = "Nubes";
+"Clouds in the sidebar" = "Nubes en la barra lateral";
 "Color of the theme" = "Color del tema";
 "Color tag" = "Etiqueta de color";
 "Column with attributes" = "Columna de atributos";
@@ -266,6 +280,7 @@
 "Copy to Right Panel →" = "Copiar al panel derecho →";
 "Copy to the disk {0}" = "Copiar al disco {0}";
 "Copy to: {0}" = "Copiar a: {0}";
+"Copy To…" = "Copiar a…";
 "Copy without place and camera data" = "Copia sin lugar ni datos de la cámara";
 "Copy:" = "Copia:";
 "Copying" = "Copiando";
@@ -299,6 +314,7 @@
 "Date, newest first" = "Fecha, más recientes primero";
 "Date, oldest first" = "Fecha, más antiguos primero";
 "Dates" = "Fechas";
+"Decide one by one" = "Decidir uno por uno";
 "Decrypt" = "Descifrar";
 "Decrypt (.mgenc)…" = "Descifrar (.mgenc)…";
 "Decrypted: {0}" = "Descifrado: {0}";
@@ -430,6 +446,7 @@
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Las extensiones no cambian.";
 "Fast|packing" = "Rápido";
+"Favourite folders" = "Carpetas favoritas";
 "Feed to panel" = "Mostrar en el panel";
 "Fetch for the preview" = "Traer para la vista previa";
 "Fetching {0}…" = "Trayendo {0}…";
@@ -490,6 +507,7 @@
 "Folders" = "Carpetas";
 "Folders before files" = "Carpetas antes que archivos";
 "Folders: {0}, files: {1} · {2}" = "Carpetas: {0}, archivos: {1} · {2}";
+"for example: Summer [C]" = "por ejemplo: Verano [C]";
 "for example: Trip_[C]_" = "por ejemplo: Viaje_[C]_";
 "For Linux and servers." = "Para Linux y servidores.";
 "forget branches that were deleted there|git" = "olvidar las ramas eliminadas allí";
@@ -509,6 +527,7 @@
 "From the Beginning" = "Desde el principio";
 "From where" = "Desde";
 "From {0} into {1} come commits: {2}" = "De {0} a {1} llegan commits: {2}";
+"FTP servers" = "Servidores FTP";
 "FTP, FTPS and SFTP sites" = "Servidores FTP, FTPS y SFTP";
 "FTP, FTPS and SFTP Sites…" = "Servidores FTP, FTPS y SFTP…";
 "Full screen (F)" = "Pantalla completa (F)";
@@ -548,12 +567,14 @@
 "Green|icons" = "Verde";
 "Group" = "Grupo";
 "Help" = "Ayuda";
+"Hidden clouds come back in Settings." = "Las nubes ocultas se recuperan en Ajustes.";
 "Hidden files are not shown." = "Los archivos ocultos no se muestran.";
 "Hidden files are shown." = "Los archivos ocultos se muestran.";
 "Hidden files that differ and were skipped: {0}" = "Archivos ocultos distintos y omitidos: {0}";
 "Hide Command Line" = "Ocultar línea de comandos";
 "Hide Function Keys" = "Ocultar teclas de función";
 "Hide Hidden Files" = "Ocultar archivos ocultos";
+"Hide in the Sidebar" = "Ocultar en la barra lateral";
 "Hide Preview" = "Ocultar previsualización";
 "Hide Sidebar" = "Ocultar barra lateral";
 "Hide the queue" = "Ocultar la cola";
@@ -565,6 +586,7 @@
 "History|Git" = "Historial";
 "Holds something that looks like a key" = "Contiene algo que parece una clave";
 "Home" = "Inicio";
+"How much is free in the account is not known." = "No se sabe cuánto espacio queda en la cuenta.";
 "I do not understand: {0}" = "No entiendo: {0}";
 "Ideas:" = "Ideas:";
 "Identifier, Branch or Tag" = "Identificador, rama o etiqueta";
@@ -664,6 +686,7 @@
 "Look for new versions on:" = "Buscar nuevas versiones en:";
 "look what is new on the server|git" = "ver qué hay nuevo en el servidor";
 "Looking for a new version…" = "Buscando una versión nueva…";
+"Looking for files with the same names…" = "Buscando archivos con los mismos nombres…";
 "Looking for photos that are already there…" = "Buscando fotos que ya están…";
 "Looking for programs…" = "Buscando programas…";
 "lowercase" = "minúsculas";
@@ -676,6 +699,7 @@
 "MarGib Files {0} is available." = "MarGib Files {0} está disponible.";
 "mark a version|git" = "marcar una versión";
 "Mark and go down" = "Marcar y bajar";
+"Mark and stay" = "Marcar y quedarse";
 "Mark as the First to Compare" = "Marcar como primero para comparar";
 "Match case" = "Distinguir mayúsculas";
 "May hold passwords or keys" = "Puede contener contraseñas o claves";
@@ -707,6 +731,7 @@
 "Move checked to Recycle Bin" = "Marcados a la Papelera";
 "move commits onto another branch|git" = "mover commits a otra rama";
 "Move Here" = "Trasladar aquí";
+"Move instead of copying" = "Mover en vez de copiar";
 "Move It Here" = "Ponerla aquí";
 "Move Line Down" = "Bajar línea";
 "Move Line Up" = "Subir línea";
@@ -717,6 +742,7 @@
 "Move to Right Panel →" = "Trasladar al panel derecho →";
 "Move to the Recycle Bin: {0}?" = "¿Mover a la Papelera: {0}?";
 "Move to {0}" = "Mover a {0}";
+"Move To…" = "Mover a…";
 "Move {0} onto It…" = "Mover {0} encima…";
 "Move:" = "Traslado:";
 "Moved onto {0}." = "Movido sobre {0}.";
@@ -724,6 +750,7 @@
 "Moved to the Recycle Bin: {0}" = "Movidos a la papelera: {0}";
 "Moved to {0}: {1}" = "Movido a {0}: {1}";
 "moving a branch|undo" = "traslado de una rama";
+"Moving from Total Commander…" = "Cambio desde Total Commander…";
 "Music" = "Música";
 "Mute (M)" = "Silenciar (M)";
 "My commands" = "Mis comandos";
@@ -745,6 +772,7 @@
 "New folder" = "Nueva carpeta";
 "New Folder…" = "Nueva carpeta…";
 "New name" = "Nombre nuevo";
+"New name (optional)" = "Nombre nuevo (opcional)";
 "New Repository" = "Repositorio nuevo";
 "New Tab" = "Nueva pestaña";
 "New Tag…" = "Nueva etiqueta…";
@@ -768,6 +796,7 @@
 "no changes|Git" = "sin cambios";
 "No date" = "Sin fecha";
 "No duplicates." = "No hay duplicados.";
+"No file fits the pattern" = "Ningún archivo coincide con el patrón";
 "No limit" = "Sin límite";
 "No list of versions can be read at this address." = "No se puede leer ninguna lista de versiones en esta dirección.";
 "no password" = "sin contraseña";
@@ -778,6 +807,7 @@
 "None|tag" = "Ninguna";
 "Normal text size" = "Tamaño de texto normal";
 "Normal|packing" = "Normal";
+"not a folder" = "no es una carpeta";
 "not chosen|Git" = "no elegido";
 "Not committed yet" = "Aún sin commit";
 "Not connected. Refresh the panel to connect." = "Sin conexión. Actualiza el panel para conectar.";
@@ -789,6 +819,7 @@
 "Not enough space: {0} needed, {1} free." = "Espacio insuficiente: se necesitan {0}, libres {1}.";
 "not installed" = "no instalado";
 "not newer than yours" = "no es más reciente que la tuya";
+"Not Now" = "Ahora no";
 "not on the server yet|Git" = "aún no está en el servidor";
 "Not saved on the server" = "No guardado en el servidor";
 "Notes and photos" = "Notas y fotos";
@@ -813,9 +844,11 @@
 "On the Server" = "En el servidor";
 "on the server|branch" = "en el servidor";
 "On This Computer" = "En este ordenador";
+"On this computer {0} are free." = "En este ordenador hay {0} libres.";
 "One Column" = "Una columna";
 "one line for each commit|git" = "una línea por commit";
 "One side has deleted the file, and the other one has changed it." = "Un lado ha borrado el archivo y el otro lo ha cambiado.";
+"Only files" = "Solo los archivos";
 "Only files kept in Git" = "Solo archivos de Git";
 "only files that Git knows|git" = "solo archivos que Git conoce";
 "only from a date on|git" = "solo desde una fecha";
@@ -833,6 +866,7 @@
 "Only sizes and times were compared, not the contents." = "Solo se compararon el tamaño y la fecha, no el contenido.";
 "Only the ends of lines differ." = "Solo difieren los finales de línea.";
 "Only the last 5 MB are shown." = "Solo se muestran los últimos 5 MB.";
+"Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Solo cambia esto: {0} carpetas favoritas, {1} tamaño de las carpetas, {2} selecciona un archivo.";
 "only those that are taken over|git" = "solo las ya integradas";
 "Only your commits that are not sent yet. You can always undo it." = "Solo tus commits aún no enviados. Siempre puedes deshacerlo.";
 "onto another commit|git" = "sobre otro commit";
@@ -925,8 +959,8 @@
 "Preparing…" = "Preparando…";
 "Press a letter to open a bookmark" = "Pulsa una letra para abrir un marcador";
 "Press Enter." = "Pulsa Intro.";
-"Press Space for Quick Look." = "Pulsa Espacio para la vista previa.";
-"Press Space to see what is inside." = "Pulsa Espacio para ver el contenido.";
+"Press {0} for Quick Look." = "Pulsa {0} para la vista previa.";
+"Press {0} to see what is inside." = "Pulsa {0} para ver el contenido.";
 "Previous" = "Anterior";
 "Previous difference" = "Diferencia anterior";
 "Previous file (B)" = "Archivo anterior (B)";
@@ -994,6 +1028,7 @@
 "Remove from List" = "Quitar de la lista";
 "Remove from My Projects" = "Quitar de Mis proyectos";
 "Remove from the list" = "Quitar de la lista";
+"Remove from the Sidebar" = "Quitar de la barra lateral";
 "Remove place and camera data" = "Quitar el lugar y los datos de la cámara";
 "Remove repeated lines" = "Quitar líneas repetidas";
 "Remove spaces at the ends of lines" = "Quitar espacios al final de las líneas";
@@ -1015,6 +1050,7 @@
 "Repeat the password" = "Repite la contraseña";
 "Replace" = "Reemplazar";
 "Replace All" = "Reemplazar todo";
+"Replace older" = "Reemplazar los antiguos";
 "Replace only files that are older" = "Reemplazar solo los archivos más antiguos";
 "Replace with:" = "Reemplazar por:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Los archivos reemplazados van a la Papelera y Ctrl+Z los recupera.";
@@ -1106,6 +1142,8 @@
 "Server:" = "Servidor:";
 "Servers" = "Servidores";
 "Servers of this kind do not tell exact dates." = "Los servidores de este tipo no dan fechas exactas.";
+"Service:" = "Servicio:";
+"Settings: {0}. The program only reads them." = "Ajustes: {0}. El programa solo los lee.";
 "Settings…" = "Ajustes…";
 "Share" = "Compartir";
 "Share (S)" = "Compartir (S)";
@@ -1125,6 +1163,7 @@
 "Show in Explorer" = "Mostrar en el Explorador";
 "Show in History" = "Mostrar en el historial";
 "Show in History Too" = "Mostrar también en el historial";
+"Show List" = "Mostrar lista";
 "Show Only Changed Files" = "Mostrar solo archivos cambiados";
 "Show Preview" = "Mostrar previsualización";
 "Show Sidebar" = "Mostrar barra lateral";
@@ -1295,6 +1334,7 @@
 "The first {0} are shown." = "Se muestran los primeros {0}.";
 "The folder is no longer there: {0}" = "La carpeta ya no existe: {0}";
 "The folder is not empty." = "La carpeta no está vacía.";
+"The folder “{0}” will be created" = "Se creará la carpeta «{0}»";
 "The installation runs in a window of its own…" = "La instalación continúa en otra ventana…";
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "El Git instalado ({0}) es demasiado antiguo. Hace falta la versión 2.26 o posterior.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "La clave del servidor {0} no es la misma que antes. Otro equipo puede estar haciéndose pasar por este servidor, o su propietario ha cambiado la clave. Pregúntale antes de conectar.";
@@ -1435,6 +1475,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Este disco no tiene Papelera. Los archivos reemplazados no se pueden recuperar.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Este disco tiene formato FAT32, que no puede guardarlos, así que se quedan en el teléfono. Elige un disco con exFAT o NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Este archivo ha cambiado mientras tanto en el teléfono. ¿Guardar tu versión junto a él?";
+"This file has no folders and no servers of Total Commander." = "Este archivo no tiene carpetas ni servidores de Total Commander.";
 "This file is being copied now." = "Este archivo se está copiando ahora.";
 "This file is no longer here." = "Este archivo ya no está aquí.";
 "This file is only in the cloud. Open it to download it." = "Este archivo solo está en la nube. Ábrelo para descargarlo.";
@@ -1457,6 +1498,7 @@
 "This folder is not there now." = "Esta carpeta no está ahora.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Esta carpeta está en el propio teléfono. Elige una carpeta en un disco.";
 "This folder was not in this version." = "Esta carpeta no estaba en esta versión.";
+"This is a file, not a folder." = "Esto es un archivo, no una carpeta.";
 "This is a program from a server. Start it on this computer?" = "Es un programa de un servidor. ¿Iniciarlo en este equipo?";
 "This is a repository of its own. Choose its version in the terminal." = "Es un repositorio propio. Elige su versión en el terminal.";
 "This is a Wi-Fi connection, not the cable" = "Es una conexión Wi-Fi, no el cable";
@@ -1566,10 +1608,13 @@
 "What Changed in This File" = "Qué ha cambiado en este archivo";
 "What do you use for e-mail?" = "¿Qué usas para el correo?";
 "What have you changed?" = "¿Qué has cambiado?";
+"What is elsewhere? A short guide" = "¿Qué está en otro sitio? Guía breve";
 "What It Will Look Like" = "Así quedará";
 "What to copy" = "Qué copiar";
+"What to do" = "Qué hacer";
 "What to do with the files on the phone" = "Qué hacer con los archivos del teléfono";
 "What was copied stays, and you can finish later. End copying now?" = "Lo copiado se queda y puedes terminar después. ¿Detener la copia ahora?";
+"When a file already exists" = "Cuando un archivo ya existe";
 "Where to" = "Destino";
 "Who Changed the Lines" = "Quién cambió las líneas";
 "Who records the changes?" = "¿Quién hace el commit?";
@@ -1591,12 +1636,14 @@
 "with ignored files|git" = "con los archivos ignorados";
 "with lines for the branches|git" = "con las líneas de las ramas";
 "with new files|git" = "con los archivos nuevos";
+"With submenus and letters." = "Con submenús y letras.";
 "with the branch and its distance|git" = "con la rama y su distancia";
 "with this description|git" = "con esta descripción";
 "Without a copy" = "Sin copia";
 "Without a description" = "Sin descripción";
 "Without a password" = "Sin contraseña";
 "without differences in spaces|git" = "sin diferencias de espacios";
+"without encryption" = "sin cifrado";
 "Without verifying, space on the phone cannot be freed." = "Sin comprobar no se puede liberar espacio en el teléfono.";
 "word by word|git" = "palabra por palabra";
 "Words about it (optional):" = "Descripción (opcional):";
@@ -1651,6 +1698,7 @@
 "{0} short" = "Faltan {0}";
 "{0} stays free on the disk." = "Quedarán {0} libres en el disco.";
 "{0} will become JPEG" = "{0} pasará a JPEG";
+"{0} work in both." = "{0} funcionan en ambos casos.";
 "{0}, files: {1}" = "{0}, archivos: {1}";
 "“Continue” goes on where it stopped." = "“Continuar” sigue desde donde se detuvo.";
 "“{0}”" = "«{0}»";

@@ -7,13 +7,16 @@
 "A copy from this phone is going on. Wait until it ends." = "正在从这部手机复制。请等待完成。";
 "A disk that you connect now appears here by itself." = "现在连接的磁盘会自动显示在这里。";
 "A document can contain the name of its author." = "文档可能包含作者姓名。";
+"a file and a folder with the same name" = "同名的文件和文件夹";
 "a file on one side, a folder on the other" = "一侧是文件，另一侧是文件夹";
 "A file that belongs to it has no verified copy." = "与它配套的文件没有经过验证的副本。";
 "A file with this name has appeared in the meantime." = "在此期间出现了同名文件。";
 "A file with this name is already here." = "这里已有同名文件。";
 "A folder cannot be put inside itself." = "无法将文件夹放入其自身中。";
+"A folder that was not found" = "未找到的文件夹";
 "A gallery with a cloud" = "带云端的相册";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "名称不能包含 \\ / : * ? \" < > |，也不能以句点结尾。";
+"A name cannot contain “/”." = "名称不能包含“/”。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新的提交会撤回“{0}”所做的全部更改。两者都保留在历史中。";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "通过数据线操作时手机没有回收站。删除的内容无法恢复。";
 "A program in an archive is not started. Unpack it first." = "归档中的程序不会启动。请先解压缩。";
@@ -33,13 +36,17 @@
 "Abort and Return" = "中断并返回";
 "about {0} left" = "大约还剩 {0}";
 "Add" = "添加";
+"Add [C] so that the names differ" = "请加入 [C]，使名称各不相同";
+"Add a Cloud Folder…" = "添加云盘文件夹…";
 "Add to my places" = "添加到我的位置";
 "Add to My Projects" = "添加到我的项目";
 "Add Your Own" = "添加自定义";
 "Add Your Own…" = "添加自定义…";
+"Added bookmarks: {0}, servers: {1}" = "已添加书签：{0}，服务器：{1}";
 "Added to .gitignore: {0}" = "已添加到 .gitignore：{0}";
 "Address" = "地址";
 "Address of the page, or a program" = "网页地址或程序";
+"Address, account and folder. You will enter passwords once, at the first connection." = "地址、账户和文件夹。密码只需在首次连接时输入一次。";
 "After" = "更改后";
 "After the author of the last commit in the branch" = "按分支最后一次提交的作者";
 "After|versions" = "之后";
@@ -59,6 +66,7 @@
 "All servers were checked." = "已检查所有服务器。";
 "All Versions…" = "所有版本…";
 "Allow file transfer" = "允许传输文件";
+"already here" = "已存在";
 "Already in this folder: {0}" = "已在此文件夹中：{0}";
 "Already on another disk: {0}" = "已在另一个磁盘上：{0}";
 "already on the server" = "已在服务器上";
@@ -84,10 +92,12 @@
 "Archives can be opened in Windows 10 version 1803 and newer. This Windows is older." = "归档需要在 Windows 10 版本 1803 或更高版本中打开。此 Windows 版本较旧。";
 "Arriving" = "传入";
 "Artist" = "艺术家";
+"As in Total Commander" = "与 Total Commander 相同";
 "As on the phone" = "与手机相同";
 "as one change that is not recorded yet|git" = "作为一个尚未提交的更改";
 "As {0}. It stays on this computer until you push it." = "身份：{0}。推送前仅保留在此计算机上。";
 "Ask before moving to Recycle Bin" = "移到回收站前先询问";
+"Ask|existing file" = "询问";
 "Attr" = "属性";
 "Author" = "作者";
 "Author and License" = "作者与许可证";
@@ -116,6 +126,7 @@
 "Branches|Git" = "分支";
 "Bring Back" = "取回";
 "bring back files as they were|git" = "把文件恢复原样";
+"Bring Over" = "导入";
 "Bring Them" = "获取";
 "Cable" = "数据线";
 "Calculate Folder Sizes" = "计算文件夹大小";
@@ -168,6 +179,8 @@
 "choose files for the next commit|git" = "选择下次提交的文件";
 "Choose files one by one" = "逐个选择文件";
 "Choose files…" = "选择文件…";
+"Choose File…" = "选择文件…";
+"Choose the file wincmd.ini. The program only reads it." = "请选择文件 wincmd.ini。程序只读取它。";
 "Choose the version to install:" = "选择要安装的版本：";
 "Choose this disk" = "选择此磁盘";
 "Choose to browse in the wizard, and paste the path there: {0}" = "请在向导中选择浏览，并在那里粘贴路径：{0}";
@@ -189,8 +202,9 @@
 "Close Other Tabs" = "关闭其他标签页";
 "Close Tab" = "关闭标签页";
 "Close Window" = "关闭窗口";
-"Cloud" = "云端";
 "cloud" = "云";
+"Clouds" = "云盘";
+"Clouds in the sidebar" = "侧边栏中的云盘";
 "Color of the theme" = "主题颜色";
 "Color tag" = "颜色标签";
 "Column with attributes" = "属性列";
@@ -266,6 +280,7 @@
 "Copy to Right Panel →" = "复制到右侧面板 →";
 "Copy to the disk {0}" = "复制到磁盘 {0}";
 "Copy to: {0}" = "复制到：{0}";
+"Copy To…" = "复制到…";
 "Copy without place and camera data" = "不含地点和相机数据的副本";
 "Copy:" = "复制：";
 "Copying" = "正在复制";
@@ -299,6 +314,7 @@
 "Date, newest first" = "日期，最新的在前";
 "Date, oldest first" = "日期，最早的在前";
 "Dates" = "日期";
+"Decide one by one" = "逐个决定";
 "Decrypt" = "解密";
 "Decrypt (.mgenc)…" = "解密 (.mgenc)…";
 "Decrypted: {0}" = "已解密：{0}";
@@ -430,6 +446,7 @@
 "Ext" = "扩展名";
 "Extensions stay as they are." = "扩展名保持不变。";
 "Fast|packing" = "快速";
+"Favourite folders" = "收藏的文件夹";
 "Feed to panel" = "在面板中显示";
 "Fetch for the preview" = "获取以供预览";
 "Fetching {0}…" = "正在获取 {0}…";
@@ -490,6 +507,7 @@
 "Folders" = "文件夹";
 "Folders before files" = "文件夹排在文件之前";
 "Folders: {0}, files: {1} · {2}" = "文件夹：{0}，文件：{1} · {2}";
+"for example: Summer [C]" = "例如：夏天 [C]";
 "for example: Trip_[C]_" = "例如：Trip_[C]_";
 "For Linux and servers." = "适合 Linux 和服务器。";
 "forget branches that were deleted there|git" = "清除服务器上已删除的分支记录";
@@ -509,6 +527,7 @@
 "From the Beginning" = "从头开始";
 "From where" = "来源";
 "From {0} into {1} come commits: {2}" = "从 {0} 进入 {1} 的提交：{2}";
+"FTP servers" = "FTP 服务器";
 "FTP, FTPS and SFTP sites" = "FTP、FTPS 和 SFTP 站点";
 "FTP, FTPS and SFTP Sites…" = "FTP、FTPS 和 SFTP 站点…";
 "Full screen (F)" = "全屏 (F)";
@@ -548,12 +567,14 @@
 "Green|icons" = "绿色";
 "Group" = "组";
 "Help" = "帮助";
+"Hidden clouds come back in Settings." = "隐藏的云盘可在“设置”中恢复。";
 "Hidden files are not shown." = "隐藏文件未显示。";
 "Hidden files are shown." = "隐藏文件已显示。";
 "Hidden files that differ and were skipped: {0}" = "存在差异但已跳过的隐藏文件：{0}";
 "Hide Command Line" = "隐藏命令行";
 "Hide Function Keys" = "隐藏功能键";
 "Hide Hidden Files" = "隐藏隐藏文件";
+"Hide in the Sidebar" = "在侧边栏中隐藏";
 "Hide Preview" = "隐藏预览";
 "Hide Sidebar" = "隐藏侧边栏";
 "Hide the queue" = "隐藏队列";
@@ -565,6 +586,7 @@
 "History|Git" = "历史记录";
 "Holds something that looks like a key" = "包含看起来像密钥的内容";
 "Home" = "用户文件夹";
+"How much is free in the account is not known." = "无法得知帐户的剩余空间。";
 "I do not understand: {0}" = "无法理解：{0}";
 "Ideas:" = "建议：";
 "Identifier, Branch or Tag" = "标识符、分支或标签";
@@ -664,6 +686,7 @@
 "Look for new versions on:" = "检查新版本的位置：";
 "look what is new on the server|git" = "查看服务器上的新内容";
 "Looking for a new version…" = "正在查找新版本…";
+"Looking for files with the same names…" = "正在查找同名文件…";
 "Looking for photos that are already there…" = "正在查找已有的照片…";
 "Looking for programs…" = "正在查找程序…";
 "lowercase" = "全部小写";
@@ -676,6 +699,7 @@
 "MarGib Files {0} is available." = "MarGib Files {0} 现已推出。";
 "mark a version|git" = "标记版本";
 "Mark and go down" = "标记并下移";
+"Mark and stay" = "标记并停留";
 "Mark as the First to Compare" = "标记为第一个比较对象";
 "Match case" = "区分大小写";
 "May hold passwords or keys" = "可能包含密码或密钥";
@@ -707,6 +731,7 @@
 "Move checked to Recycle Bin" = "将勾选的项目移到回收站";
 "move commits onto another branch|git" = "把提交移到其他分支上";
 "Move Here" = "移到此处";
+"Move instead of copying" = "移动而不是复制";
 "Move It Here" = "移到这里";
 "Move Line Down" = "下移行";
 "Move Line Up" = "上移行";
@@ -717,6 +742,7 @@
 "Move to Right Panel →" = "移到右侧面板 →";
 "Move to the Recycle Bin: {0}?" = "要将 {0} 移到回收站吗？";
 "Move to {0}" = "移动到 {0}";
+"Move To…" = "移动到…";
 "Move {0} onto It…" = "将 {0} 移到其上…";
 "Move:" = "移动：";
 "Moved onto {0}." = "已移到 {0} 之上。";
@@ -724,6 +750,7 @@
 "Moved to the Recycle Bin: {0}" = "已移到回收站：{0}";
 "Moved to {0}: {1}" = "已移动到 {0}：{1}";
 "moving a branch|undo" = "移动分支";
+"Moving from Total Commander…" = "从 Total Commander 迁移…";
 "Music" = "音乐";
 "Mute (M)" = "静音 (M)";
 "My commands" = "我的命令";
@@ -745,6 +772,7 @@
 "New folder" = "新建文件夹";
 "New Folder…" = "新建文件夹…";
 "New name" = "新名称";
+"New name (optional)" = "新名称（可选）";
 "New Repository" = "新建仓库";
 "New Tab" = "新建标签页";
 "New Tag…" = "新建标签…";
@@ -768,6 +796,7 @@
 "no changes|Git" = "没有更改";
 "No date" = "无日期";
 "No duplicates." = "没有重复文件。";
+"No file fits the pattern" = "没有符合模式的文件";
 "No limit" = "无限制";
 "No list of versions can be read at this address." = "无法从此地址读取版本列表。";
 "no password" = "无密码";
@@ -778,6 +807,7 @@
 "None|tag" = "无";
 "Normal text size" = "正常文本大小";
 "Normal|packing" = "标准";
+"not a folder" = "不是文件夹";
 "not chosen|Git" = "未选择";
 "Not committed yet" = "尚未提交";
 "Not connected. Refresh the panel to connect." = "未连接。刷新面板即可连接。";
@@ -789,6 +819,7 @@
 "Not enough space: {0} needed, {1} free." = "空间不足：需要 {0}，可用 {1}。";
 "not installed" = "未安装";
 "not newer than yours" = "不比您的版本新";
+"Not Now" = "以后";
 "not on the server yet|Git" = "尚未推送到服务器";
 "Not saved on the server" = "未保存到服务器";
 "Notes and photos" = "笔记和照片";
@@ -813,9 +844,11 @@
 "On the Server" = "服务器上";
 "on the server|branch" = "在服务器上";
 "On This Computer" = "此计算机上";
+"On this computer {0} are free." = "这台电脑剩余 {0}。";
 "One Column" = "单栏";
 "one line for each commit|git" = "每个提交一行";
 "One side has deleted the file, and the other one has changed it." = "一方删除了该文件，另一方修改了它。";
+"Only files" = "仅限文件";
 "Only files kept in Git" = "仅 Git 中的文件";
 "only files that Git knows|git" = "仅 Git 已知的文件";
 "only from a date on|git" = "仅某日期之后";
@@ -833,6 +866,7 @@
 "Only sizes and times were compared, not the contents." = "只比较了大小和时间，未比较内容。";
 "Only the ends of lines differ." = "只有行尾不同。";
 "Only the last 5 MB are shown." = "仅显示最后 5 MB。";
+"Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "只有这些会改变：{0} 收藏的文件夹，{1} 文件夹大小，{2} 选择文件。";
 "only those that are taken over|git" = "仅已合并的";
 "Only your commits that are not sent yet. You can always undo it." = "仅限你尚未推送的提交。随时可以撤销。";
 "onto another commit|git" = "移到另一个提交上";
@@ -925,8 +959,8 @@
 "Preparing…" = "正在准备…";
 "Press a letter to open a bookmark" = "按字母键打开书签";
 "Press Enter." = "请按 Enter。";
-"Press Space for Quick Look." = "按空格键进行快速查看。";
-"Press Space to see what is inside." = "按空格键查看其中内容。";
+"Press {0} for Quick Look." = "按 {0} 键进行快速查看。";
+"Press {0} to see what is inside." = "按 {0} 键查看其中内容。";
 "Previous" = "上一个";
 "Previous difference" = "上一处差异";
 "Previous file (B)" = "上一个文件 (B)";
@@ -994,6 +1028,7 @@
 "Remove from List" = "从列表中移除";
 "Remove from My Projects" = "从我的项目中移除";
 "Remove from the list" = "从列表中移除";
+"Remove from the Sidebar" = "从侧边栏中移除";
 "Remove place and camera data" = "移除地点和相机数据";
 "Remove repeated lines" = "删除重复行";
 "Remove spaces at the ends of lines" = "删除行尾空格";
@@ -1015,6 +1050,7 @@
 "Repeat the password" = "再次输入密码";
 "Replace" = "替换";
 "Replace All" = "全部替换";
+"Replace older" = "替换较旧的";
 "Replace only files that are older" = "仅替换较旧的文件";
 "Replace with:" = "替换为：";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "被替换的文件会移到回收站，按 Ctrl+Z 可恢复。";
@@ -1106,6 +1142,8 @@
 "Server:" = "服务器：";
 "Servers" = "服务器";
 "Servers of this kind do not tell exact dates." = "此类服务器不提供准确的日期。";
+"Service:" = "服务：";
+"Settings: {0}. The program only reads them." = "设置：{0}。程序只读取它们。";
 "Settings…" = "设置…";
 "Share" = "共享";
 "Share (S)" = "共享 (S)";
@@ -1125,6 +1163,7 @@
 "Show in Explorer" = "在文件资源管理器中显示";
 "Show in History" = "在历史记录中显示";
 "Show in History Too" = "同时在历史记录中显示";
+"Show List" = "显示列表";
 "Show Only Changed Files" = "仅显示已更改的文件";
 "Show Preview" = "显示预览";
 "Show Sidebar" = "显示侧边栏";
@@ -1295,6 +1334,7 @@
 "The first {0} are shown." = "显示前 {0} 项。";
 "The folder is no longer there: {0}" = "文件夹已不存在：{0}";
 "The folder is not empty." = "文件夹不为空。";
+"The folder “{0}” will be created" = "将创建文件夹“{0}”";
 "The installation runs in a window of its own…" = "安装正在单独的窗口中进行…";
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "已安装的 Git（{0}）版本过旧，需要 2.26 或更高版本。";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "服务器 {0} 的密钥与以前不同。可能有另一台计算机在冒充此服务器，也可能是所有者更换了密钥。连接前请询问所有者。";
@@ -1435,6 +1475,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "此磁盘没有回收站。被替换的文件无法恢复。";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "此磁盘为 FAT32 格式，无法存放这些文件，因此它们会留在手机上。请选择 exFAT 或 NTFS 格式的磁盘。";
 "This file changed on the phone in the meantime. Save yours next to it?" = "此文件在此期间在手机上发生了更改。要把您的版本保存在它旁边吗？";
+"This file has no folders and no servers of Total Commander." = "此文件中没有 Total Commander 的文件夹或服务器。";
 "This file is being copied now." = "正在复制此文件。";
 "This file is no longer here." = "此文件已不在这里。";
 "This file is only in the cloud. Open it to download it." = "此文件仅在云端。打开即可下载。";
@@ -1457,6 +1498,7 @@
 "This folder is not there now." = "此文件夹目前不存在。";
 "This folder is on the phone itself. Choose a folder on a disk." = "此文件夹就在手机上。请选择磁盘上的文件夹。";
 "This folder was not in this version." = "此版本中没有这个文件夹。";
+"This is a file, not a folder." = "这是文件，不是文件夹。";
 "This is a program from a server. Start it on this computer?" = "这是来自服务器的程序。要在这台计算机上启动它吗？";
 "This is a repository of its own. Choose its version in the terminal." = "这是一个独立的仓库。请在终端中选择其版本。";
 "This is a Wi-Fi connection, not the cable" = "这是 Wi-Fi 连接，不是数据线";
@@ -1566,10 +1608,13 @@
 "What Changed in This File" = "此文件中的更改";
 "What do you use for e-mail?" = "您用什么收发邮件？";
 "What have you changed?" = "您更改了什么？";
+"What is elsewhere? A short guide" = "哪些位置不同？简短指南";
 "What It Will Look Like" = "整理后的样子";
 "What to copy" = "要复制的内容";
+"What to do" = "如何处理";
 "What to do with the files on the phone" = "如何处理手机上的文件";
 "What was copied stays, and you can finish later. End copying now?" = "已复制的内容会保留，您可以稍后完成。现在结束复制吗？";
+"When a file already exists" = "当文件已存在时";
 "Where to" = "目标位置";
 "Who Changed the Lines" = "谁更改了各行";
 "Who records the changes?" = "由谁记录更改？";
@@ -1591,12 +1636,14 @@
 "with ignored files|git" = "包含已忽略的文件";
 "with lines for the branches|git" = "显示分支连线";
 "with new files|git" = "包含新文件";
+"With submenus and letters." = "包括子菜单和字母。";
 "with the branch and its distance|git" = "包含分支及其差距";
 "with this description|git" = "使用此说明";
 "Without a copy" = "没有副本";
 "Without a description" = "无描述";
 "Without a password" = "无密码";
 "without differences in spaces|git" = "忽略空格差异";
+"without encryption" = "未加密";
 "Without verifying, space on the phone cannot be freed." = "未经验证就无法释放手机空间。";
 "word by word|git" = "逐词显示";
 "Words about it (optional):" = "说明（可选）：";
@@ -1651,6 +1698,7 @@
 "{0} short" = "还差 {0}";
 "{0} stays free on the disk." = "磁盘上将剩余 {0} 可用空间。";
 "{0} will become JPEG" = "{0} 将转为 JPEG";
+"{0} work in both." = "{0} 在两种设置中均有效。";
 "{0}, files: {1}" = "{0}，文件：{1}";
 "“Continue” goes on where it stopped." = "“继续”会从中断处接着进行。";
 "“{0}”" = "“{0}”";

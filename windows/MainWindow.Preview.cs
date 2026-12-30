@@ -38,7 +38,7 @@ public partial class MainWindow
         if (ActiveTab.Place is { } place)
         {
             // Only pictures that come quickly, and only when the cursor stays on them
-            ShowPreview(null, item.IsDirectory ? "" : T("Press Space for Quick Look."));
+            ShowPreview(null, item.IsDirectory ? "" : T("Press {0} for Quick Look.", LookKey));
             if (place is ArchivePlace archive && (item.SizeBytes > 64L << 20 || !archive.IsQuick(item))) return;
             bool isText = kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg";
             if (item.IsDirectory || !isText && (kind != "img" || item.SizeBytes > (place is ServerPlace ? 5L << 20 : PhoneInPanel.SmallFile))) return;
@@ -56,7 +56,7 @@ public partial class MainWindow
             var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, wide, out facts[2])) : null;
             if (load != _previewLoad) return;
             ShowFacts(facts);
-            ShowPreview(picture, picture == null ? why ?? T("Press Space for Quick Look.") : null);
+            ShowPreview(picture, picture == null ? why ?? T("Press {0} for Quick Look.", LookKey) : null);
             return;
         }
         // Holding an arrow key does not read every file on the way, and a film is more work
@@ -79,7 +79,7 @@ public partial class MainWindow
         if (load != _previewLoad) return;
 
         ShowFacts(facts);
-        ShowPreview(image, image != null ? null : text ?? T(item.IsDirectory ? "Press Space to see what is inside." : "Press Space for Quick Look."));
+        ShowPreview(image, image != null ? null : text ?? T(item.IsDirectory ? "Press {0} to see what is inside." : "Press {0} for Quick Look.", LookKey));
     }
 
     /// <summary>A small table. What is not known takes no line.</summary>

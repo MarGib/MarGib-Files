@@ -46,10 +46,37 @@ public partial class MainWindow
         await Task.WhenAll(RefreshPanelAsync(isLeft, selectIndex: isMove ? index : null), RefreshPanelAsync(!isLeft));
     }
 
+    /// <summary>Copies with a choice of the folder, the names, the files, and what happens to those that are there.</summary>
+    private async Task CopyToAsync()
+    {
+        var items = GetSelectedItems(ActiveGrid).Where(i => !i.IsParentEntry).ToList();
+        if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        var place = ActiveTab.Place;
+        if (place is { TakesWishes: false }) { ShowToast(T("Copy the files to this computer first.")); return; }
+        // Where nothing can be written no path can begin
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string Usable(PanelTabState tab, string otherwise) => tab.Place is null or ServerPlace { Refusal: null } ? tab.Path : otherwise;
+        string here = Usable(ActiveTab, Usable(OppositeTab, home)), start = Usable(OppositeTab, here);
+        if (CopyToWindow.Ask(this, items, start, text => WholePath(here, text)) is not { } order) return;
+
+        KeepSelection(_leftActive);
+        bool isLeft = _leftActive;
+        int index = Math.Max(0, ActiveGrid.SelectedIndex);
+        using (var work = BeginFileWork())
+        {
+            if (work == null) return;
+            if (place != null) { work.Dispose(); await CopyFromPlaceAsync(place, order.Items, order.IsMove, order.Target, order.Wish); return; }
+            if (Places.Of(order.Target) is { } to) { await SendToPlaceAsync(to, order.Items, order.Target, order.IsMove, order.Wish); return; }
+            var sources = order.Items.Select((item, i) => new TransferService.Source(item.FullPath, Path.Combine(order.Target, order.Wish.Names![i]), item.IsDirectory)).ToList();
+            await RunTransferAsync(sources, order.Target, order.IsMove, wish: order.Wish);
+        }
+        await Task.WhenAll(RefreshPanelAsync(isLeft, selectIndex: order.IsMove ? index : null), RefreshPanelAsync(!isLeft));
+    }
+
     private static string NothingSelected => T("Select files or folders first.");
 
     /// <summary>Puts a job into the queue and completes when it ends. Problems with single files are shown together at the end.</summary>
-    private async Task<TransferJob?> RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
+    private async Task<TransferJob?> RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true, CopyWish? wish = null)
     {
         TransferJob? job = null;
         if (isMove && !await MayMoveAsync(sources)) return null;
@@ -57,7 +84,7 @@ public partial class MainWindow
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
-            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(Front, dest, list)) : null);
+            askAboutConflicts ? list => wish?.Answer ?? Dispatcher.Invoke(() => ConflictWindow.Ask(Front, dest, list)) : null, wish);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();

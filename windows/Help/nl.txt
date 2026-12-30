@@ -58,6 +58,9 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^editPath: | Typ of plak een pad en druk op `Enter`.
 ^switchPanel: | Maakt het andere paneel actief.
 ^sameFolder: | Opent deze map ook in het andere paneel. De knop aan het einde van het pad doet hetzelfde.
+^goTo: | Typ een paar letters van een naam. Zo vind je bladwijzers, recente mappen, tabbladen, schijven, servers, projecten en opdrachten. `Enter` opent hier, `Ctrl+Enter` in het andere paneel. Een pad kan ook, en `Tab` vult het aan.
+^bookmarks: | Alleen de bladwijzers, ook met twee keer {goTo}. Geef er met de rechtermuisknop een letter aan, dan opent die ene toets hem.
+^recentFolders: | De mappen waar je geweest bent. De lijst blijft op deze computer; in de instellingen kun je hem wissen of uitzetten.
 ^leftDisk: | Toont alle schijven en locaties voor het linkerpaneel, ook als de navigatiekolom verborgen is.
 ^rightDisk: | Hetzelfde voor het rechterpaneel.
 ^swapPanels: | Het linkerpaneel wordt het rechter.
@@ -69,6 +72,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
 ^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
 ^revealInFinder: | Toont het bestand in Verkenner.
+| [Open With] | In het menu van de rechtermuisknop. Biedt de programma’s aan die het bestand kennen; het standaardprogramma blijft.
 > De ster boven een paneel zet de map bij de bladwijzers. Die staan in de navigatiekolom en onder de ster.
 
 # select Selecteren en filteren
@@ -82,13 +86,19 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^selectPattern: | Selecteert met een patroon zoals `*.jpg`, `foto?.png` of `>10MB`.
 ^deselectPattern: | Haalt bestanden met een patroon uit de selectie.
 ^invertSelection: | Selecteert alles wat niet geselecteerd was.
+^selectType: | Selecteert alle bestanden van hetzelfde type als dat onder de cursor. Op een map: alle mappen.
+^deselectType: | Haalt dezelfde bestanden uit de selectie.
+^restoreSelection: | Brengt de selectie terug van vóór het laatste kopiëren, hernoemen of ander werk. Nog een keer: die daarvoor.
+- Een puntkomma verbindt patronen. `*.jpg; *.png` is het een of het ander, `!kopie*` laat weg, `<7d` is nieuwer dan zeven dagen; er zijn ook `h`, `w` en `y` voor uren, weken en jaren. `*.jpg; >10MB` vindt de grote foto’s.
 > Als er niets is gemarkeerd, werken opdrachten op de rij met de cursor.
 
 # copy Kopiëren en verplaatsen
 Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht toont voortgang, snelheid, resterende tijd en het aantal bestanden, met knoppen voor pauze en annuleren. In de taakbalk verschijnt ook een kleine balk.
 ^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
 ^moveToOther: | Verplaatst ze daarheen.
+^copyTo: | Kopieert naar elke map die je typt, onder nieuwe namen, of alleen de bestanden die bij een patroon passen. `[C]` in een naam is een teller. Hetzelfde venster kan ook verplaatsen in plaats van kopiëren.
 ^copy: | Onthoudt de bestanden. Je kunt ze hier of in Verkenner plakken.
+^copyImage: | Onthoudt alleen wat er op de afbeelding te zien is, zonder naam en cameragegevens, voor programma’s die geen bestanden aannemen.
 ^cut: | Onthoudt de bestanden om ze te verplaatsen.
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
@@ -105,6 +115,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
 | [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
 | [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
+| [Decide one by one] | Elk bestand krijgt een eigen keuze. `Space` wijzigt die, `F3` toont beide bestanden, `Enter` gaat door.
 | [Cancel] | Er wordt niets gekopieerd.
 > Vervangen bestanden gaan naar de Prullenbak en {undo:} haalt ze terug.
 
@@ -113,6 +124,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^newFile: | Maakt een leeg tekstbestand.
 ^rename: | Wijzigt de naam. De extensie blijft buiten de selectie. Bij meerdere geselecteerde bestanden wijzigen alle namen tegelijk.
 ^duplicate: | Maakt een kopie in dezelfde map.
+^properties: | Opent het venster van het systeem met rechten, datums en grootte van de bestanden.
 ^moveToTrash: | Verplaatst bestanden naar de Prullenbak. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
 ^deleteForever: | Verwijdert zonder Prullenbak. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
 ^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan. Ook inpakken en uitpakken: wat daarbij ontstond, gaat naar de Prullenbak.
@@ -206,8 +218,10 @@ De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijz
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud Bestanden in de cloud
-iCloud Drive, Google Drive, Dropbox en OneDrive staan in de navigatiekolom als ze op deze computer zijn ingesteld.
+De navigatiekolom toont de clouds waarvan het programma op deze computer werkt: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA en pCloud. Hun mappen kunnen overal staan.
 Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
+- Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
+- Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
 
 == Orde in je bestanden
 # search Zoeken
@@ -342,6 +356,24 @@ Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aan
 # keys Alle toetscombinaties
 ^shortcuts: | Dezelfde lijst in een eigen venster, met zoekveld.
 @keys
+
+# commander Overstappen van Total Commander
+^commander: | Neemt je favoriete mappen en FTP-servers over uit het bestand wincmd.ini. Het programma leest alleen dat bestand en nooit je wachtwoorden.
+De meeste toetsen zijn hetzelfde. Hier staat alleen wat ergens anders zit: links de toets van Total Commander, rechts wat het hier doet.
+| `Ctrl+D` Favoriete mappen | Twee keer {goTo}, dan de letter van de bladwijzer
+| `Space` Markeert een bestand | {mark}
+| `Ctrl+L` Grootte van mappen | [Calculate Folder Sizes]
+| `F2` Leest de map opnieuw | {refresh}
+| `Ctrl+S` Snel filter | Begin gewoon te typen, of {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sorteren | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Mappenboom | {goTo} en een paar letters van de naam
+| `Ctrl+←` `Ctrl+→` De map in het andere paneel | {sameFolder}
+| `Shift+F2` Vergelijkt de mappen | {comparePanels}
+| Synchroniseren, vergelijken op inhoud | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Een klik op de server in de navigatiekolom, of [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Het pad als tekst | {copyPath}
+> In de instellingen staan de toetsen [As in Total Commander]. Dan opent `Ctrl+D` de bladwijzers, berekent `Ctrl+L` de grootte van mappen en markeert `Space` een bestand.
+**Wat hier niet is:** plug-ins, eigen knoppenbalken en opmerkingen bij bestanden.
 
 # updates Nieuwe versies
 De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uur. Is die er, dan verschijnt bovenaan een knop die wacht tot je erop klikt.

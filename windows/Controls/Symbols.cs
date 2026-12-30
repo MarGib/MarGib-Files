@@ -24,7 +24,7 @@ internal static class Symbols
     private static readonly Dictionary<string, string> Glyphs = new()
     {
         ["newTab"] = "", ["newFile"] = "", ["openSelected"] = "", ["quickLook"] = "", ["view"] = "", ["edit"] = "",
-        ["copyToOther"] = "", ["moveToOther"] = "", ["rename"] = "", ["duplicate"] = "", ["tags"] = "",
+        ["copyTo"] = "\uE7C3", ["copyToOther"] = "", ["moveToOther"] = "", ["rename"] = "", ["duplicate"] = "", ["tags"] = "",
         ["browseArchive"] = "", ["splitFile"] = "", ["joinFiles"] = "", ["encrypt"] = "", ["decrypt"] = "",
         ["createManifest"] = "", ["verifyManifest"] = "", ["metadata"] = "", ["exportList"] = "", ["revealInFinder"] = "",
         ["moveToTrash"] = "", ["deleteForever"] = "", ["settings"] = "", ["closeTab"] = "", ["performClose"] = "",
@@ -35,7 +35,7 @@ internal static class Symbols
         ["goBack"] = "", ["goForward"] = "", ["goUp"] = "", ["goTo"] = "\uE721", ["recentFolders"] = "\uE81C", ["goHome"] = "", ["editPath"] = "", ["leftDisk"] = "", ["rightDisk"] = "",
         ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
         ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",
-        ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["shortcuts"] = "", ["checkForUpdates"] = "",
+        ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["commander"] = "\uE8AB", ["shortcuts"] = "", ["checkForUpdates"] = "",
         ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitPast"] = "\uE81C", ["gitProject"] = "\uE734", ["gitClone"] = "\uE896", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
         ["gitOpenPage"] = "\uE774", ["gitCopyLink"] = "\uE71B", ["gitRestore"] = "\uE7A7",
         ["aboutAuthor"] = "", ["blog"] = "", ["github"] = "", ["linkedin"] = "", ["license"] = ""

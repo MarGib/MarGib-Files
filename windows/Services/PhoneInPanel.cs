@@ -277,8 +277,9 @@ internal sealed partial class PhoneInPanel : IPlace
     };
 
     public bool CopiesItself => true;
+    public bool TakesWishes => false;
 
-    public async Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public async Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null)
     {
         if (IsBusy) throw new IOException(T("Files on the phone are being changed. The list comes back afterwards."));
         bool isMedia = IsMedia(from);

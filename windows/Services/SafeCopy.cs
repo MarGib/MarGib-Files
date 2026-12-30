@@ -34,10 +34,11 @@ public static class SafeCopy
 
     /// <param name="onProgress">Gets the number of bytes copied so far; may block to pause or slow down the copying.</param>
     /// <param name="replace">An existing target goes to the Recycle Bin where the disk has one.</param>
-    public static void Copy(string source, string target, bool replace, bool verify, Action<long>? onProgress, CancellationToken cancel)
+    public static bool Copy(string source, string target, bool replace, bool verify, Action<long>? onProgress, CancellationToken cancel)
     {
         string part = target + PartSuffix;
         int stop = 0;
+        bool isSaved = false;
         try
         {
             uint Report(long total, long done, long a, long b, uint c, uint d, IntPtr e, IntPtr f, IntPtr g)
@@ -60,10 +61,11 @@ public static class SafeCopy
             if (File.Exists(Long(target)))
             {
                 if (!replace) throw new IOException(T("A file with this name has appeared in the meantime."));
-                MoveToRecycleBin(target);
+                isSaved = MoveToRecycleBin(target);
             }
             if (!MoveFileExW(Long(part), Long(target), (replace ? MoveReplaceExisting : 0) | MoveWriteThrough))
                 throw new IOException(new Win32Exception(Marshal.GetLastWin32Error()).Message);
+            return isSaved;
         }
         catch
         {
@@ -73,12 +75,13 @@ public static class SafeCopy
     }
 
     /// <summary>Copies to another disk, checks the copy and only then deletes the original.</summary>
-    public static void Move(string source, string target, bool replace, Action<long>? onProgress, CancellationToken cancel)
+    public static bool Move(string source, string target, bool replace, Action<long>? onProgress, CancellationToken cancel)
     {
-        Copy(source, target, replace, verify: true, onProgress, cancel);
+        bool isSaved = Copy(source, target, replace, verify: true, onProgress, cancel);
         var attributes = File.GetAttributes(Long(source));
         if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(Long(source), attributes & ~FileAttributes.ReadOnly);
         File.Delete(Long(source));
+        return isSaved;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -175,15 +178,17 @@ public static class SafeCopy
     private static extern int memcmp(byte[] a, byte[] b, UIntPtr count);
 
     /// <summary>Moves a file to the Recycle Bin when its disk has one. Otherwise it stays, to be replaced in one step.</summary>
-    public static void MoveToRecycleBin(string path)
+    /// <returns>Whether it is there now.</returns>
+    public static bool MoveToRecycleBin(string path)
     {
         try
         {
             string root = Path.GetPathRoot(path) ?? "";
-            if (path.Length >= 248 || root.StartsWith(@"\\", StringComparison.Ordinal) || new DriveInfo(root).DriveType != DriveType.Fixed) return;
+            if (path.Length >= 248 || root.StartsWith(@"\\", StringComparison.Ordinal) || new DriveInfo(root).DriveType != DriveType.Fixed) return false;
             FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            return !File.Exists(path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException) { return false; }
     }
 
     private static void TryDelete(string path)

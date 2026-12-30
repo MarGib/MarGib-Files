@@ -32,7 +32,7 @@ internal static class ShortcutsWindow
         var rows = new[] { ("Open", "Enter"), ("Mark and go down", "Insert Shift+Space") }
             .Select(k => new Row(T(k.Item1).TrimEnd('…'), k.Item2.Split(' '))).ToList();
         rows.Add(new Row(T(typingFilters ? "Filter the list" : "Jump to a name"), new[] { T("letters") }));
-        rows.AddRange(owner.CommandsByMenu().SelectMany(m => m.Ids).Select(id => owner.FindCommand(id)!).Where(c => c.KeyText.Length > 0).Select(c => new Row(c.WholeTitle, c.AllKeys.DefaultIfEmpty(c.KeyText))));
+        rows.AddRange(new[] { "renameOne", "mark", "bookmarks" }.Concat(owner.CommandsByMenu().SelectMany(m => m.Ids)).Select(id => owner.FindCommand(id)!).Where(c => c.KeyText.Length > 0).Select(c => new Row(c.WholeTitle, c.AllKeys.DefaultIfEmpty(c.KeyText))));
 
         var win = Ui.Dialog(owner, T("Keyboard Shortcuts"), 600, 560);
         var search = new System.Windows.Controls.TextBox { MinHeight = 30 };

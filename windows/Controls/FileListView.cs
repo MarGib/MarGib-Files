@@ -250,7 +250,9 @@ public sealed class FileListView : FrameworkElement
     }
 
     /// <summary>Insert key: marks or unmarks the row under the cursor, keeps the other marks and goes one row down.</summary>
-    public void ToggleAndMoveDown()
+    public void ToggleAndMoveDown() => Toggle(1);
+
+    public void Toggle(int step)
     {
         if (_focus < 0 || _focus >= _items.Count) return;
         var it = _items[_focus];
@@ -261,7 +263,7 @@ public sealed class FileListView : FrameworkElement
             _marking = true;
         }
         if (!it.IsParentEntry && !_selected.Remove(it)) _selected.Add(it);
-        _focus = _anchor = Clamp(_focus + 1);
+        _focus = _anchor = Clamp(_focus + step);
         ScrollToRow(_focus);
         OnSelectionChanged();
     }

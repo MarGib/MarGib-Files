@@ -124,7 +124,7 @@ public sealed class PastPlace : ServerPlace
 
     public override string? WhyNot(PlaceAction action, FileEntryItem? item = null) => action == PlaceAction.SearchText ? null : ReadOnly;
     protected override string TitleOfCopy(string what) => $"{T("Copy:").TrimEnd(':')}: {what}";
-    public override Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => throw new IOException(ReadOnly);
+    public override Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null) => throw new IOException(ReadOnly);
     public override Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items) => throw new IOException(ReadOnly);
     public override Task NewFileAsync(string path, string name, byte[] content) => throw new IOException(ReadOnly);
 

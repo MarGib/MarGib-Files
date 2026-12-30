@@ -58,6 +58,9 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^editPath: | Digite ou cole um caminho e pressione `Enter`.
 ^switchPanel: | Ativa o outro painel.
 ^sameFolder: | Abre esta pasta também no outro painel. O botão no fim do caminho faz o mesmo.
+^goTo: | Digite algumas letras de um nome. Encontra favoritos, pastas recentes, abas, discos, servidores, projetos e comandos. `Enter` abre aqui, `Ctrl+Enter` no outro painel. Um caminho também serve, e `Tab` o completa.
+^bookmarks: | Só os favoritos, também com {goTo} duas vezes. Com o botão direito você dá uma letra a um favorito, e essa única tecla o abre.
+^recentFolders: | As pastas em que você esteve. A lista fica neste computador; nos ajustes você pode limpá-la ou desativá-la.
 ^leftDisk: | Lista os discos e locais para o painel esquerdo, mesmo com a barra lateral oculta.
 ^rightDisk: | O mesmo para o painel direito.
 ^swapPanels: | O painel esquerdo passa a ser o direito.
@@ -69,6 +72,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^revealInFinder: | Mostra o arquivo no Explorador.
+| [Open With] | No menu do botão direito. Oferece os programas que conhecem o arquivo; o padrão não muda.
 > A estrela acima do painel adiciona a pasta aos favoritos. Eles ficam na barra lateral e sob a estrela.
 
 # select Selecionar e filtrar
@@ -82,13 +86,19 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^selectPattern: | Seleciona por um padrão como `*.jpg`, `foto?.png` ou `>10MB`.
 ^deselectPattern: | Retira arquivos da seleção por um padrão.
 ^invertSelection: | Seleciona tudo o que não estava selecionado.
+^selectType: | Seleciona todos os arquivos do mesmo tipo que o que está sob o cursor. Em uma pasta: todas as pastas.
+^deselectType: | Tira esses mesmos arquivos da seleção.
+^restoreSelection: | Traz de volta a seleção de antes da última cópia, renomeação ou outra operação. De novo: a anterior.
+- O ponto e vírgula une padrões. `*.jpg; *.png` é um ou outro, `!cópia*` exclui, `<7d` é mais novo que sete dias; há também `h`, `w` e `y` para horas, semanas e anos. `*.jpg; >10MB` encontra as fotos grandes.
 > Quando nada está marcado, os comandos agem na linha do cursor.
 
 # copy Copiar e mover
 As transferências correm em segundo plano, então você pode continuar trabalhando. Cada uma mostra o progresso, a velocidade, o tempo restante e o número de arquivos, com botões de pausa e cancelamento. Uma pequena barra aparece também na barra de tarefas.
 ^copyToOther: | Copia os arquivos marcados para a pasta do outro painel.
 ^moveToOther: | Move para lá.
+^copyTo: | Copia para qualquer pasta que você digitar, com nomes novos ou só os arquivos que combinam com um padrão. `[C]` em um nome é um contador. A mesma janela pode mover em vez de copiar.
 ^copy: | Memoriza os arquivos. Você pode colá-los aqui ou no Explorador.
+^copyImage: | Guarda só o que se vê na imagem, sem o nome e os dados da câmera, para programas que não aceitam arquivos.
 ^cut: | Memoriza os arquivos para movê-los.
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
@@ -105,6 +115,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | [Replace] | O arquivo que chega toma o lugar do antigo.
 | [Replace only files that are older] | Os arquivos mais novos ficam como estão.
 | [Skip these] | Estes arquivos não são copiados, todos os outros são.
+| [Decide one by one] | Cada arquivo tem a própria escolha. `Space` a muda, `F3` mostra os dois arquivos, `Enter` continua.
 | [Cancel] | Nada é copiado.
 > Os arquivos substituídos vão para a Lixeira, e {undo:} os traz de volta.
 
@@ -113,6 +124,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^newFile: | Cria um arquivo de texto vazio.
 ^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos selecionados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
+^properties: | Abre a janela do sistema com as permissões, as datas e o tamanho dos arquivos.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
 ^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira. Também compactar e extrair: o que foi criado vai para a Lixeira.
@@ -206,8 +218,10 @@ A fileira de baixo mostra a linguagem, a codificação e os fins de linha; cliqu
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
-iCloud Drive, Google Drive, Dropbox e OneDrive aparecem na barra lateral quando estão configurados neste computador.
+A barra lateral mostra as nuvens cujos programas funcionam neste computador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA e pCloud. As pastas delas podem ficar em qualquer lugar.
 Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma pequena nuvem ao lado do nome. Nada é baixado até você abrir ou copiar o arquivo, e então você vê o progresso.
+- O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
+- Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
 
 == Ordem nos arquivos
 # search Buscar
@@ -342,6 +356,24 @@ Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do cam
 # keys Todos os atalhos de teclado
 ^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
+
+# commander Mudança do Total Commander
+^commander: | Traz suas pastas favoritas e servidores FTP do arquivo wincmd.ini. O programa apenas lê o arquivo e nunca as suas senhas.
+A maioria das teclas é igual. Aqui está só o que fica em outro lugar: à esquerda a tecla do Total Commander, à direita o que faz isso aqui.
+| `Ctrl+D` Pastas favoritas | {goTo} duas vezes, depois a letra do favorito
+| `Space` Marca um arquivo | {mark}
+| `Ctrl+L` Tamanho das pastas | [Calculate Folder Sizes]
+| `F2` Lê a pasta de novo | {refresh}
+| `Ctrl+S` Filtro rápido | Basta começar a digitar, ou {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Ordenação | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Árvore de pastas | {goTo} e algumas letras do nome
+| `Ctrl+←` `Ctrl+→` A pasta no outro painel | {sameFolder}
+| `Shift+F2` Compara as pastas | {comparePanels}
+| Sincronizar, comparar o conteúdo | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Um clique no servidor na barra lateral, ou [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` O caminho como texto | {copyPath}
+> Nos ajustes há as teclas [As in Total Commander]. Então `Ctrl+D` abre os favoritos, `Ctrl+L` calcula o tamanho das pastas e `Space` marca um arquivo.
+**O que não há aqui:** plugins, barras de botões próprias e comentários de arquivos.
 
 # updates Novas versões
 O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.

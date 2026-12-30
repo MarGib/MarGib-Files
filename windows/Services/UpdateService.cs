@@ -16,6 +16,9 @@ namespace MarGibFiles.Services;
 /// </summary>
 public static class UpdateService
 {
+    /// <summary>The program with its number, as the user sees it.</summary>
+    public static string ProgramAndVersion => "MarGib Files " + CurrentVersion;
+
     /// <summary>The version in the project file, the only place where it is written.</summary>
     public static readonly string CurrentVersion = typeof(UpdateService).Assembly.GetName().Version.ToString(3);
 

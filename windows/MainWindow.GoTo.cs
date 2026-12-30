@@ -96,7 +96,7 @@ public partial class MainWindow
         foreach (string path in Bookmarks.All) Add(GoToKind.Bookmark, Bookmarks.NameOf(path), path);
         foreach (var tab in _leftTabs.Concat(_rightTabs)) Add(GoToKind.Tab, Bookmarks.FolderName(tab.Path), tab.Path);
         foreach (var d in _drives) Add(GoToKind.Disk, d.Label.Length > 0 ? $"{d.Letter} {d.Label}" : d.Letter, d.Root);
-        foreach (var (name, path) in Clouds()) Add(GoToKind.Cloud, name, path);
+        foreach (var c in Clouds.Shown) Add(GoToKind.Cloud, c.Name, c.Path);
         foreach (var visit in visits) Add(GoToKind.Folder, Bookmarks.FolderName(visit.Path), visit.Path);
         foreach (var server in Places.Servers) Add(GoToKind.Server, server.Title, server.Home);
         foreach (var site in SavedServers.Load())
@@ -107,7 +107,7 @@ public partial class MainWindow
         if (_showGit) foreach (var (path, name) in MyProjects.List) Add(GoToKind.Project, name, path);
 
         var titles = new HashSet<string>();
-        foreach (var c in _commands.Values.Where(c => c.Id is not ("goTo" or "recentFolders") && c.CanRun?.Invoke() != false && !(c.OnDiskOnly && ActiveTab.IsRemote)))
+        foreach (var c in _commands.Values.Where(c => c.Id is not ("goTo" or "recentFolders" or "version") && c.CanRun?.Invoke() != false && !(c.OnDiskOnly && ActiveTab.IsRemote)))
             if (titles.Add(c.WholeTitle)) items.Add(new GoToItem(GoToKind.Command, c.WholeTitle) { Target = c });
         return items;
 
@@ -127,6 +127,23 @@ public partial class MainWindow
         try
         {
             string path = Path.GetFullPath(Path.Combine(Tab(isLeft).Path, text));
+            return path.Length > 3 ? path.TrimEnd('\\') : path;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return text; }
+    }
+
+    /// <summary>The path that a typed text means, where a name without a disk begins in a folder of a disk or of a server.</summary>
+    private static string WholePath(string here, string text)
+    {
+        text = Environment.ExpandEnvironmentVariables(text.Trim().Trim('"'));
+        if (Places.Of(text) != null) return text.TrimEnd('/') is var address && Places.Of(address) != null ? address : text;
+        if (text.StartsWith("~", StringComparison.Ordinal)) text = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + text.Substring(1);
+        if (text.Length == 2 && text[1] == ':') text += "\\";
+        bool isWhole = text.Length > 1 && text[1] == ':' || text.StartsWith(@"\\", StringComparison.Ordinal);
+        if (!isWhole && Places.Of(here) is ServerPlace server) return text.StartsWith("/", StringComparison.Ordinal) ? server.PathOf(text) : here.TrimEnd('/') + "/" + text.TrimEnd('/');
+        try
+        {
+            string path = Path.GetFullPath(Path.Combine(here, text));
             return path.Length > 3 ? path.TrimEnd('\\') : path;
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return text; }

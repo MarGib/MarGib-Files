@@ -58,6 +58,9 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^editPath: | Type or paste a path and press `Enter`.
 ^switchPanel: | Makes the other panel active.
 ^sameFolder: | Opens this folder in the other panel as well. The button at the end of the path does the same.
+^goTo: | Type a few letters of a name. It finds bookmarks, recent folders, tabs, disks, servers, projects and commands. `Enter` opens it here, `Ctrl+Enter` in the other panel. A path works as well, and `Tab` completes it.
+^bookmarks: | Only the bookmarks, also with {goTo} pressed twice. Right-click one to give it a letter, and that key alone opens it.
+^recentFolders: | The folders where you have been. The list stays on this computer, and you can clear it or turn it off in the settings.
 ^leftDisk: | Lists all disks and places for the left panel, also when the sidebar is hidden.
 ^rightDisk: | The same for the right panel.
 ^swapPanels: | The left panel becomes the right one.
@@ -69,6 +72,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
 ^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest video on a disk.
 ^revealInFinder: | Shows the file in Explorer.
+| [Open With] | In the menu of the right mouse button. Offers the programs that know the file, and the usual one stays the usual one.
 > The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
 
 # select Selecting and filtering
@@ -82,13 +86,19 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^selectPattern: | Selects by a pattern such as `*.jpg`, `photo?.png` or `>10MB`.
 ^deselectPattern: | Takes files out of the selection by a pattern.
 ^invertSelection: | Selects everything that was not selected.
+^selectType: | Selects all files of the same type as the one under the cursor. On a folder: all folders.
+^deselectType: | Takes the same files out of the selection.
+^restoreSelection: | Brings back the selection from before the last copying, renaming or other work. Again: the one before it.
+- Patterns can be joined with a semicolon. `*.jpg; *.png` is one or the other, `!copy*` leaves out, `<7d` is newer than seven days, and there are also `h`, `w` and `y`. `*.jpg; >10MB` finds the large photos.
 > When nothing is marked, commands work on the row with the cursor.
 
 # copy Copying and moving
 Transfers run in the background, so you can go on working. Each one shows its progress, speed, time left and the number of files, with buttons for pause and cancel. A small bar appears on the taskbar as well.
 ^copyToOther: | Copies the marked files to the folder in the other panel.
 ^moveToOther: | Moves them there.
+^copyTo: | Copies to any folder that you type, under new names, or only the files that fit a pattern. `[C]` in a name is a counter. The same window can move instead of copying.
 ^copy: | Remembers the files. You can paste them here or in Explorer.
+^copyImage: | Remembers only what is seen in the picture, without its name and the data of the camera, for programs that take no files.
 ^cut: | Remembers the files to move them.
 ^paste: | Copies the remembered files into this folder.
 ^pasteMove: | Moves the remembered files into this folder.
@@ -105,6 +115,7 @@ One window shows all files that exist on both sides, with date and size, and say
 | [Replace] | The arriving file takes the place of the old one.
 | [Replace only files that are older] | Newer files stay as they are.
 | [Skip these] | These files are not copied, all others are.
+| [Decide one by one] | Every file gets a choice of its own. `Space` changes it, `F3` shows both files, `Enter` continues.
 | [Cancel] | Nothing is copied.
 > Replaced files go to the Recycle Bin, and {undo:} brings them back.
 
@@ -113,6 +124,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^newFile: | Creates an empty text file.
 ^rename: | Changes the name. The extension stays outside the selection. With several files selected it changes all of their names.
 ^duplicate: | Makes a copy in the same folder.
+^properties: | Opens the window of the system with the rights, dates and size of the files.
 ^moveToTrash: | Moves files to the Recycle Bin. In the settings you can choose that it asks first.
 ^deleteForever: | Deletes without the Recycle Bin. It always asks, and it cannot be undone.
 ^undo: | Takes back copying, moving, renaming, new files and folders, and the Recycle Bin. Packing and unpacking too: what they made goes to the Recycle Bin.
@@ -206,8 +218,10 @@ The bottom row shows the language, the encoding and the ends of lines; click one
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
-iCloud Drive, Google Drive, Dropbox and OneDrive are in the sidebar when they are set up on this computer.
+The sidebar lists the clouds whose programs work on this computer: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA and pCloud. Their folders can lie anywhere.
 To save space, some files are only on the server. They have a small cloud next to their name. Nothing is downloaded until you open or copy the file, and then you see the progress.
+- Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
+- A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
 
 == Order in your files
 # search Searching
@@ -342,6 +356,24 @@ When a folder belongs to a Git repository, its branch appears beside the path: t
 # keys All keyboard shortcuts
 ^shortcuts: | The same list in its own window, with a search.
 @keys
+
+# commander Moving from Total Commander
+^commander: | Brings over your favourite folders and FTP servers from the file wincmd.ini. The program only reads the file and never your passwords.
+Most keys are the same. Here is only what is elsewhere: on the left the key of Total Commander, on the right what does it here.
+| `Ctrl+D` Favourite folders | {goTo} twice, then the letter of the bookmark
+| `Space` Marks a file | {mark}
+| `Ctrl+L` Sizes of folders | [Calculate Folder Sizes]
+| `F2` Reads the folder again | {refresh}
+| `Ctrl+S` Quick filter | Just start typing, or {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sorting | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Tree of folders | {goTo} and a few letters of the name
+| `Ctrl+←` `Ctrl+→` The folder in the other panel | {sameFolder}
+| `Shift+F2` Compares the folders | {comparePanels}
+| Synchronizing, comparing by content | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | A click on the server in the sidebar, or [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` The path as text | {copyPath}
+> The settings have the keys [As in Total Commander]. Then `Ctrl+D` opens the bookmarks, `Ctrl+L` counts the sizes of folders and `Space` marks a file.
+**What is not here:** plugins, button bars of your own and comments to files.
 
 # updates New versions
 The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.

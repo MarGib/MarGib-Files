@@ -218,7 +218,7 @@ public static class FileSystemService
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             // Skip cloud-synced / system roots for automatic recursive scans (manual Rozmiary still works)
-            if (path.IndexOf("\\OneDrive", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            if (path.IndexOf("\\OneDrive", StringComparison.OrdinalIgnoreCase) >= 0 || Clouds.Of(path) != null) return false;
             if (path.Length <= 3 || path.StartsWith("C:\\Windows", StringComparison.OrdinalIgnoreCase) || path.StartsWith("C:\\Program Files", StringComparison.OrdinalIgnoreCase)) return false;
 
             string root = Path.GetPathRoot(path) ?? "";

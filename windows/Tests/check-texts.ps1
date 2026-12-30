@@ -47,7 +47,7 @@ foreach ($file in Get-ChildItem "$root\Help\*.txt") {
         foreach ($m in [regex]::Matches($plain, '\{([^}]*)\}')) {
             $name = $m.Groups[1].Value
             if ($name -cin 'mark', 'space') { continue }
-            if (-not $name.EndsWith(':') -or -not $commands.ContainsKey($name.TrimEnd(':'))) { $problems.Add("$place unknown command `"$name`"") }
+            if (-not $commands.ContainsKey($name.TrimEnd(':'))) { $problems.Add("$place unknown command `"$name`"") }
         }
         foreach ($m in [regex]::Matches($plain, '\[([^\]]+)\]')) {
             if (-not $english.ContainsKey($m.Groups[1].Value)) { $problems.Add("$place unknown text `"$($m.Groups[1].Value)`"") }

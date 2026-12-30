@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using MarGibFiles.Archives;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Servers;
 using static MarGibFiles.Services.LocalizationService;
@@ -232,12 +233,12 @@ public sealed class ArchivePlace : ServerPlace
     // ── Unpacking ──
 
     public override string? WhyNot(PlaceAction action, FileEntryItem? item = null) => action == PlaceAction.SearchText ? T("The content of files in an archive cannot be searched.") : ReadOnly;
-    public override Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => throw new IOException(ReadOnly);
+    public override Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null) => throw new IOException(ReadOnly);
     public override Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items) => throw new IOException(ReadOnly);
     public override Task NewFileAsync(string path, string name, byte[] content) => throw new IOException(ReadOnly);
 
-    public override Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove) =>
-        isMove ? throw new IOException(ReadOnly) : UnpackAsync(owner, items.Where(i => !i.IsParentEntry).Select(i => Inside(i.FullPath).Trim('/')).ToList(), to);
+    public override Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null) =>
+        isMove ? throw new IOException(ReadOnly) : UnpackAsync(owner, items.Where(i => !i.IsParentEntry).Select(i => Inside(i.FullPath).Trim('/')).ToList(), to, wish: wish);
 
     /// <summary>Unpacks everything. It comes in a folder of its own, but not in two when the archive has one already.</summary>
     /// <returns>The job, and what the user should be led to.</returns>
@@ -252,7 +253,7 @@ public sealed class ArchivePlace : ServerPlace
     }
 
     /// <param name="paths">Files and folders in the archive; none means all of them.</param>
-    private async Task<TransferJob?> UnpackAsync(Window owner, List<string> paths, string to, bool isInSingle = false)
+    private async Task<TransferJob?> UnpackAsync(Window owner, List<string> paths, string to, bool isInSingle = false, CopyWish? wish = null)
     {
         if (Places.Of(to) is { } place)
         {
@@ -260,15 +261,23 @@ public sealed class ArchivePlace : ServerPlace
             string bench = Path.Combine(ServerFolders.Tools, Guid.NewGuid().ToString("N"));
             try
             {
-                if (await UnpackAsync(owner, paths, bench) is not { IsFailed: false } first) return null;
+                if (await UnpackAsync(owner, paths, bench, wish: wish) is not { IsFailed: false } first) return null;
                 TransferService.Jobs.Remove(first);
                 var made = await Task.Run(() => DirectoryReader.Read(bench).ConvertAll(e => new FileEntryItem { Name = e.Name, FullPath = Path.Combine(bench, e.Name), IsDirectory = e.IsDirectory }));
-                return made.Count == 0 ? first : await place.SendAsync(owner, made, to, isMove: false);
+                return made.Count == 0 ? first : await place.SendAsync(owner, made, to, isMove: false, wish == null ? null : new CopyWish { Answer = wish.Answer });
             }
             finally { await Task.Run(() => ServerFolders.Remove(bench)); }
         }
         var archive = await OpenAsync(default);
         var chosen = archive.Below(paths);
+        if (wish?.Names is { } names)
+            chosen = chosen.ConvertAll(c =>
+            {
+                // The first part of the new path is the chosen file or folder
+                int end = c.Path.IndexOf('/'), at = paths.IndexOf(end < 0 ? c.Entry.Path : c.Entry.Path.Substring(0, c.Entry.Path.Length - c.Path.Length + end));
+                return at < 0 ? c : (c.Entry, names[at] + (end < 0 ? "" : c.Path.Substring(end)));
+            });
+        if (wish?.Only != null) chosen = chosen.FindAll(c => !c.Entry.IsFolder && wish.Takes(NameIn(c.Entry.Path), c.Entry.Size, c.Entry.Time ?? DateTime.MinValue));
         if (isInSingle) chosen = chosen.Where(c => c.Path.IndexOf('/') > 0).Select(c => (c.Entry, c.Path.Substring(c.Path.IndexOf('/') + 1))).ToList();
         if (archive.IsSuspicious(chosen.Select(c => c.Entry)) && !DialogsService.ShowConfirm(owner, Title,
             T("{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?", FileEntryItem.FormatBytes(chosen.Sum(c => Math.Max(0, c.Entry.Size))), FileEntryItem.FormatBytes(archive.PackedSize)), isDanger: true, yes: T("Unpack"), enterCancels: true)) return null;
@@ -279,10 +288,11 @@ public sealed class ArchivePlace : ServerPlace
         long told = -100;
         int files = chosen.Count(c => c.Entry.HasContent);
         var done = new Unpacked();
+        var replaced = new List<string>();
         var help = new UnpackHelp
         {
-            Password = _files.Ask, FreeName = path => TransferService.FreeName(path), Save = SafeCopy.MoveToRecycleBin,
-            Clashes = list => owner.Dispatcher.Invoke(() => Decide(owner, to, list)),
+            Password = _files.Ask, FreeName = path => TransferService.FreeName(path), Save = path => { if (SafeCopy.MoveToRecycleBin(path)) replaced.Add(path); },
+            Clashes = list => owner.Dispatcher.Invoke(() => Decide(owner, to, list, wish?.Answer)),
             Progress = (now, all, file) =>
             {
                 job.PauseEvent.Wait(job.Cts.Token);
@@ -297,7 +307,7 @@ public sealed class ArchivePlace : ServerPlace
         catch (OperationCanceledException) { TransferService.Jobs.Remove(job); return null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { TransferService.Jobs.Remove(job); throw new IOException(Say(ex), ex); }
 
-        Record(job, done);
+        Record(job, done, replaced);
         if (paths.Count == 0 && archive.UnsafeNames.Count > 0) job.Errors.Add(T("Left out, because their names lead out of the archive: {0}", string.Join(", ", archive.UnsafeNames.Take(12)) + (archive.UnsafeNames.Count > 12 ? $", … +{archive.UnsafeNames.Count - 12}" : "")));
         foreach (var (name, why) in done.Skipped) job.Errors.Add(why == null ? T("Skipped, because it is not a usual file: {0}", name) : $"{name}\n{Say(why)}");
         if (done.EndedBy is { } end and not OperationCanceledException) job.Errors.Insert(0, Say(end));
@@ -309,26 +319,22 @@ public sealed class ArchivePlace : ServerPlace
     }
 
     /// <summary>One question about all files that are there already.</summary>
-    private static bool Decide(Window owner, string to, IReadOnlyList<ArchiveClash> clashes)
+    private static bool Decide(Window owner, string to, IReadOnlyList<ArchiveClash> clashes, DialogsService.ConflictResolution? given)
     {
         string root = DirectoryReader.Slashed(to);
         var there = clashes.Select(c => (Clash: c, Old: new FileInfo(SafeCopy.Long(c.Target)))).ToList();
-        var answer = DialogsService.ShowConflicts(owner, to, there.ConvertAll(t => new DialogsService.Conflict(t.Clash.Target.Substring(root.Length), t.Clash.Target, t.Clash.Entry.Size, t.Old.Length, t.Clash.Entry.Time ?? DateTime.MinValue, t.Old.LastWriteTime)));
-        foreach (var (clash, old) in there)
-            clash.Answer = answer switch
-            {
-                DialogsService.ConflictResolution.Replace => ClashAnswer.Replace,
-                DialogsService.ConflictResolution.ReplaceOlder => clash.Entry.Time > old.LastWriteTime ? ClashAnswer.Replace : ClashAnswer.Skip,
-                DialogsService.ConflictResolution.Skip => ClashAnswer.Skip,
-                _ => ClashAnswer.KeepBoth
-            };
+        var conflicts = there.ConvertAll(t => new Conflict(t.Clash.Target.Substring(root.Length), t.Clash.Target, t.Clash.Entry.Size, t.Old.Length, t.Clash.Entry.Time ?? DateTime.MinValue, t.Old.LastWriteTime));
+        var answer = given ?? ConflictWindow.Ask(owner, to, conflicts);
+        for (int i = 0; i < clashes.Count; i++)
+            clashes[i].Answer = conflicts[i].Means(answer) switch { DialogsService.ConflictResolution.Replace => ClashAnswer.Replace, DialogsService.ConflictResolution.Skip => ClashAnswer.Skip, _ => ClashAnswer.KeepBoth };
         return answer != DialogsService.ConflictResolution.Cancel;
     }
 
     /// <summary>A new folder goes away as a whole. In one that was there before, only what came from the archive.</summary>
-    private static void Record(TransferJob job, Unpacked done)
+    private static void Record(TransferJob job, Unpacked done, List<string> replaced)
     {
         var action = new UndoAction { Title = job.Title };
+        foreach (string path in replaced) action.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = path, HasReplaced = true });
         string whole = "";
         foreach (string path in done.Made)
         {

@@ -38,6 +38,29 @@ internal static class Bookmarks
         OwnFiles.Write(PathsFile, _paths = list);
     }
 
+    /// <summary>All at once, with a letter only where nobody has it.</summary>
+    /// <returns>What puts everything back.</returns>
+    public static Action AddAll(IEnumerable<(string Path, string Name, string Letter)> more)
+    {
+        var (paths, names) = (All.ToList(), new Dictionary<string, (string Name, string Letter)>(Names, StringComparer.OrdinalIgnoreCase));
+        void Set(List<string> list, Dictionary<string, (string Name, string Letter)> own)
+        {
+            OwnFiles.Write(PathsFile, _paths = list);
+            OwnFiles.Write(NamesFile, (_names = own).Select(n => $"{n.Key}\t{n.Value.Name}\t{n.Value.Letter}"));
+        }
+        var (allPaths, allNames) = (paths.ToList(), new Dictionary<string, (string Name, string Letter)>(names, StringComparer.OrdinalIgnoreCase));
+        var known = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
+        var letters = new HashSet<string>(names.Where(n => known.Contains(n.Key)).Select(n => n.Value.Letter), StringComparer.CurrentCultureIgnoreCase) { "" };
+        foreach (var (path, name, letter) in more)
+        {
+            if (path.IndexOf('\t') >= 0 || !known.Add(path)) continue;
+            allPaths.Add(path);
+            allNames[path] = (name.Replace('\t', ' ').Trim(), letters.Add(letter) ? letter : "");
+        }
+        Set(allPaths, allNames);
+        return () => Set(paths, names);
+    }
+
     /// <summary>The name that the user gave it, or nothing.</summary>
     public static string OwnName(string path) => Names.TryGetValue(path, out var own) ? own.Name : "";
     public static string LetterOf(string path) => Names.TryGetValue(path, out var own) ? own.Letter : "";

@@ -26,7 +26,7 @@ namespace MarGibFiles.Controls;
 public sealed record AppSetup
 {
     public string Theme = "", Language = "", Icons = "", DefaultSort = "", OwnServer = "";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, RememberFolders, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored;
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, RememberFolders, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored, CommanderKeys;
     public double SpeedLimit, FontSize;
     public int TooltipDelayMs;
 }
@@ -107,7 +107,9 @@ internal sealed class SettingsWindow : Window
             Switch("Calculate folder sizes automatically", now.AutoSizes, (s, on) => s.AutoSizes = on),
             Switch("Typing filters the list", now.TypingFilters, (s, on) => s.TypingFilters = on),
             Switch("Remember recent folders", now.RememberFolders, (s, on) => s.RememberFolders = on),
-            Row(T("Recent folders"), clear)));
+            Row(T("Recent folders"), clear),
+            Row(T("Keyboard Shortcuts"), Choice("keys", new[] { (false, "MarGib Files"), (true, T("As in Total Commander")) }, now.CommanderKeys, (s, v) => s.CommanderKeys = v))));
+        cards.Children.Add(Card(T("Clouds in the sidebar"), CloudRows().ToArray()));
         cards.Children.Add(Card(T("Operations"),
             Switch("Ask before moving to Recycle Bin", now.ConfirmDelete, (s, on) => s.ConfirmDelete = on),
             Row(T("Copying speed limit:"), Choice("limit", StartValues.SpeedLimits.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
@@ -191,6 +193,33 @@ internal sealed class SettingsWindow : Window
         var row = Row(T(text), box);
         row.MouseLeftButtonUp += (_, _) => box.IsChecked = box.IsChecked != true; // the switch itself handles its own clicks
         return row;
+    }
+
+    /// <summary>Every cloud with a switch, and a way to add a folder that nobody tells about.</summary>
+    private IEnumerable<FrameworkElement> CloudRows()
+    {
+        System.Windows.Controls.Button Small(string text, string tag, Action action)
+        {
+            var button = new System.Windows.Controls.Button { Content = text, Padding = new Thickness(10, 3, 10, 4), FontSize = 12, Tag = tag };
+            button.Click += (_, _) => { action(); Build(); };
+            return button;
+        }
+        var window = (MainWindow)Owner;
+        foreach (var cloud in Services.Clouds.All)
+        {
+            DockPanel row;
+            if (cloud.IsOwn) row = Row(cloud.Name, Small(T("Remove"), cloud.Path, () => window.RemoveCloud(cloud)));
+            else
+            {
+                var box = new CheckBox { IsChecked = !Services.Clouds.IsHidden(cloud), Tag = cloud.Path, Style = (Style)FindResource("SwitchStyle") };
+                box.Click += (_, _) => window.HideCloud(cloud, box.IsChecked != true);
+                row = Row(cloud.Name, box);
+                row.MouseLeftButtonUp += (_, _) => { box.IsChecked = box.IsChecked != true; window.HideCloud(cloud, box.IsChecked != true); };
+            }
+            row.ToolTip = cloud.Path;
+            yield return row;
+        }
+        yield return Row(T("A folder that was not found"), Small(T("Add"), "addCloud", () => window.AddCloud(this)));
     }
 
     /// <summary>Where new versions are looked for. It stays open when they are looked for only by hand.</summary>

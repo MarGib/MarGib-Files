@@ -153,7 +153,8 @@ public partial class MainWindow : Window
             _ = ServerDraft.OfferLeftAsync(this);
             _ = Task.Delay(10_000).ContinueWith(_ => ShareCopy.Tidy());
 
-            Activated += (_, _) => { _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); _ = ReadProjectsAsync(); };
+            Activated += (_, _) => { _ = LookForCloudsAsync(); _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); _ = ReadProjectsAsync(); };
+            _ = OfferCommanderAsync();
             LookForUpdate();
             var again = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
             again.Tick += (_, _) => LookForUpdate();
@@ -238,9 +239,11 @@ public partial class MainWindow : Window
     {
         var result = new List<PathPart>();
         if (tab.Place != null) return tab.Place.Parts(tab.Path).Select((p, i) => new PathPart(p.Name, p.Path) { IsArchive = tab.Place is ArchivePlace archive && i == archive.PartOfArchive }).ToList();
-        string root = Path.GetPathRoot(tab.Path) ?? "";
+        // What lies above the folder of a cloud says nothing to its user
+        var cloud = Clouds.Of(tab.Path);
+        string root = cloud?.Path ?? Path.GetPathRoot(tab.Path) ?? "";
         if (root.Length == 0) return result;
-        result.Add(new PathPart(root.TrimEnd('\\'), root));
+        result.Add(new PathPart(cloud?.Name ?? root.TrimEnd('\\'), root));
         string running = root;
         foreach (string part in tab.Path.Substring(root.Length).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries))
             result.Add(new PathPart(part, running = Path.Combine(running, part)));
@@ -501,6 +504,8 @@ public partial class MainWindow : Window
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
         if (tab.Place != null) { free.Text = tab.Place.Footer(tab.Path); return; }
+        // Windows would tell the space of this computer, which is not the one in the account
+        if (Clouds.Of(tab.Path) != null) { free.Text = ""; return; }
         string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
         if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
@@ -717,7 +722,7 @@ public partial class MainWindow : Window
             await NavigateAsync(isLeft, path);
             FocusGridRow(grid);
         }
-        static string FreeText(DriveEntry d) => d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
+        static string FreeText(DriveEntry d) => d.Total > 0 && Clouds.Of(d.Root) == null ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
     }
 
     private async void GridLeft_ItemActivated(object? sender, EventArgs e) => await OpenSelectedAsync(true);

@@ -10,7 +10,7 @@ namespace MarGibFiles.Comfort;
 /// Which files are meant by "*.jpg; *.png; !copy*; &gt;10MB; &lt;7d". One of the names has to fit, and every limit, and no exclusion.
 /// The rules are the same on all systems, and shared/comfort-cases.json holds them to it.
 /// </summary>
-internal sealed class Pattern
+public sealed class Pattern
 {
     private sealed class Rule
     {

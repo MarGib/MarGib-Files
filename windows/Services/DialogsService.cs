@@ -179,68 +179,8 @@ public static class DialogsService
 
     // ── A file that already exists ──
 
-    public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel }
-
-    /// <summary>A file that arrives and the one that is already there.</summary>
-    public sealed class Conflict
-    {
-        public Conflict(string name, string to, long size, long oldSize, DateTime time, DateTime oldTime)
-        {
-            To = to;
-            Name = name;
-            double newer = (time - oldTime).TotalSeconds;
-            (IsNewer, IsOlder) = (newer > 2, newer < -2);
-            string Words(long bytes, DateTime when, bool stands) => $"{when:yyyy-MM-dd HH:mm}  {FileEntryItem.FormatBytes(bytes)}"
-                + (stands ? " · " + T("Newer").ToLower() : IsNewer || IsOlder ? "" : " · " + T("same date"));
-            (Arriving, There) = (Words(size, time, IsNewer), Words(oldSize, oldTime, IsOlder));
-        }
-
-        public string To { get; }
-        public string FileKind => FileEntryItem.KindOf(System.IO.Path.GetExtension(Name));
-        /// <summary>With the folders below the one that gets the files.</summary>
-        public string Name { get; }
-        public string Arriving { get; }
-        public string There { get; }
-        public bool IsNewer { get; }
-        public bool IsOlder { get; }
-    }
-
-    /// <summary>Shows all files that would be replaced and asks once for all of them.</summary>
-    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list, bool isOnServer = false, bool isRough = false)
-    {
-        var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
-        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 245), (T("Already there"), nameof(Conflict.There), 245));
-        Ui.AddIcons(table);
-        table.MaxHeight = 300;
-        table.ItemsSource = list;
-        foreach (var (column, newer) in new[] { (1, nameof(Conflict.IsNewer)), (2, nameof(Conflict.IsOlder)) })
-        {
-            var stands = new DataTrigger { Binding = new System.Windows.Data.Binding(newer), Value = true };
-            stands.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("AccentGreen")));
-            var look = new Style(typeof(TextBlock), ((DataGridTextColumn)table.Columns[column]).ElementStyle);
-            look.Triggers.Add(stands);
-            ((DataGridTextColumn)table.Columns[column]).ElementStyle = look;
-        }
-        var older = Ui.Check(T("Replace only files that are older"), false);
-        older.Margin = new Thickness(0, 14, 0, 0);
-        if (isRough)
-        {
-            older.IsEnabled = false;
-            older.ToolTip = T("Servers of this kind do not tell exact dates.");
-            ToolTipService.SetShowOnDisabled(older, true);
-        }
-        var note = Ui.Note(T(isOnServer ? "A server has no Recycle Bin. Replaced files cannot be brought back." : FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
-        note.Margin = new Thickness(0, 10, 0, 0);
-
-        var chosen = ConflictResolution.Cancel;
-        Button Choose(string text, ConflictResolution r, bool main = false) => Ui.Button(win, text, () => { chosen = r; win.DialogResult = true; }, main);
-        var both = Choose(T("Keep both"), ConflictResolution.KeepBoth, main: true);
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder)), table, older, note,
-            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip these"), ConflictResolution.Skip), Choose(T("Replace"), ConflictResolution.Replace), both));
-        win.Loaded += (_, _) => both.Focus();
-        win.ShowDialog();
-        return chosen == ConflictResolution.Replace && older.IsChecked == true ? ConflictResolution.ReplaceOlder : chosen;
-    }
+    /// <summary>The last one means that every file has an answer of its own.</summary>
+    public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel, Each }
 
     // ── Names of many files ──
 

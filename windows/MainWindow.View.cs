@@ -249,7 +249,7 @@ public partial class MainWindow
     private AppSetup ReadSetup() => new()
     {
         Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
-        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, RememberFolders = RecentFolders.IsOn, UpdateFromServer = UpdateOptions.Uses(ReleasePlace.Server), UpdateFromGitHub = UpdateOptions.Uses(ReleasePlace.GitHub), UpdateFromOwn = UpdateOptions.Uses(ReleasePlace.Own), OwnServer = UpdateOptions.OwnServer, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored,
+        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, RememberFolders = RecentFolders.IsOn, UpdateFromServer = UpdateOptions.Uses(ReleasePlace.Server), UpdateFromGitHub = UpdateOptions.Uses(ReleasePlace.GitHub), UpdateFromOwn = UpdateOptions.Uses(ReleasePlace.Own), OwnServer = UpdateOptions.OwnServer, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored, CommanderKeys = _commanderKeys,
         SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
     };
 
@@ -266,6 +266,7 @@ public partial class MainWindow
         _autoSizes = s.AutoSizes;
         _checkUpdates = s.CheckUpdates;
         RecentFolders.Switch(s.RememberFolders);
+        if (s.CommanderKeys != _commanderKeys) { SetCommanderKeys(s.CommanderKeys); ApplyLanguage(); UpdateInlinePreview(ActiveGrid.SelectedItem); }
         if (s.UpdateFromServer != before.UpdateFromServer || s.UpdateFromGitHub != before.UpdateFromGitHub || s.UpdateFromOwn != before.UpdateFromOwn || s.OwnServer != before.OwnServer)
         {
             (UpdateOptions.Server, UpdateOptions.GitHub, UpdateOptions.Own, UpdateOptions.OwnServer) = (s.UpdateFromServer, s.UpdateFromGitHub, s.UpdateFromOwn, s.OwnServer);
@@ -331,6 +332,7 @@ public partial class MainWindow
         _autoSizes = Flag("autoSizes", StartValues.FolderSizes);
         _checkUpdates = Flag("checkUpdates", StartValues.CheckUpdates);
         RecentFolders.Switch(Flag("rememberFolders", true));
+        (_commanderKeys, _isCommanderAsked) = (Flag("commanderKeys", false), Flag("commanderAsked", false));
         bool? Choice(string key) => map.TryGetValue(key, out var v) && v.Length > 0 ? v == "1" : null;
         (UpdateOptions.Server, UpdateOptions.GitHub, UpdateOptions.Own, UpdateOptions.OwnServer) = (Choice("updateFromServer"), Choice("updateFromGitHub"), Choice("updateFromOwnServer"), Text("updateOwnServer", ""));
         GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", StartValues.Attributes);
@@ -411,7 +413,7 @@ public partial class MainWindow
         {
             "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"rememberFolders={Flag(RecentFolders.IsOn)}", $"updateFromServer={Choice(UpdateOptions.Server)}", $"updateFromGitHub={Choice(UpdateOptions.GitHub)}", $"updateFromOwnServer={Choice(UpdateOptions.Own)}", $"updateOwnServer={UpdateOptions.OwnServer}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"rememberFolders={Flag(RecentFolders.IsOn)}", $"commanderKeys={Flag(_commanderKeys)}", $"commanderAsked={Flag(_isCommanderAsked)}", $"updateFromServer={Choice(UpdateOptions.Server)}", $"updateFromGitHub={Choice(UpdateOptions.GitHub)}", $"updateFromOwnServer={Choice(UpdateOptions.Own)}", $"updateOwnServer={UpdateOptions.OwnServer}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",

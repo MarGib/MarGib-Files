@@ -29,6 +29,7 @@ public sealed class ServerCopy
     private readonly Func<List<Conflict>, bool, ConflictResolution> _ask;
     private readonly Func<string, bool> _mayWriteStraight;
     private readonly UndoAction _undo;
+    private CopyWish? _wish;
     private readonly CancellationTokenSource _stop;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Pace _pace = new(() => TransferService.SpeedLimitMbps);
@@ -45,7 +46,7 @@ public sealed class ServerCopy
         public string From = "", To = "", Item = "";
         public ServerEntry Source = new();
         public ServerEntry? Old;
-        public bool IsFolder, Replaces;
+        public bool IsFolder, Replaces, IsDone;
 
         /// <summary>A folder that only gets another path.</summary>
         public bool IsWhole;
@@ -70,17 +71,16 @@ public sealed class ServerCopy
     private CancellationToken Cancel => _stop.Token;
 
     /// <param name="items">With paths of the disk, or with paths on the server that begin with a slash.</param>
-    /// <param name="newName">What one file is to be called there, when not as here.</param>
-    public static Task RunAsync(TransferJob job, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, Func<List<Conflict>, bool, ConflictResolution> ask, Func<string, bool> mayWriteStraight, string? newName = null) => Task.Factory.StartNew(() =>
+    public static Task RunAsync(TransferJob job, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, Func<List<Conflict>, bool, ConflictResolution> ask, Func<string, bool> mayWriteStraight, CopyWish? wish = null) => Task.Factory.StartNew(() =>
     {
         using var awake = TransferService.StayAwake();
-        var copy = new ServerCopy(job, from, to, isMove, ask, mayWriteStraight);
+        var copy = new ServerCopy(job, from, to, isMove, ask, mayWriteStraight) { _wish = wish };
         try
         {
             void Waits() => job.DetailText = T("Waiting for the server…");
             using var first = from?.WaitForCopy(Waits, copy.Cancel);
             using var second = to != null && to != from ? to.WaitForCopy(Waits, copy.Cancel) : null;
-            copy.Run(items, target, newName);
+            copy.Run(items, target);
         }
         catch (OperationCanceledException)
         {
@@ -209,16 +209,24 @@ public sealed class ServerCopy
 
     // ── The plan ──
 
-    private void Run(IReadOnlyList<FileEntryItem> items, string target, string? newName)
+    private void Run(IReadOnlyList<FileEntryItem> items, string target)
     {
         _job.DetailText = T("Connecting…");
-        if (There(target) == null) throw new IOException(T("The folder is no longer there: {0}", target));
-        var steps = new List<Step>();
-        foreach (var item in items.Where(i => !i.IsParentEntry)) Plan(item, target, newName, steps);
+        List<Step> steps = new(), missing = new();
+        string existing = target;
+        if (There(target) == null)
+        {
+            if (_wish == null) throw new IOException(T("The folder is no longer there: {0}", target));
+            for (; There(existing) == null && NameOf(existing).Length > 0 && FolderOf(_to, existing) is { } above; existing = above) missing.Insert(0, new Step { From = existing, To = existing, IsFolder = true });
+        }
+        int number = 0;
+        foreach (var item in items.Where(i => !i.IsParentEntry)) Plan(item, target, _wish?.Names?[number++], steps);
+        if (_wish?.Only != null) LeaveEmptyFolders(steps);
+        if (steps.Count > 0) steps.InsertRange(0, missing);
         steps = Settle(steps);
         _files = steps.Count(s => !s.IsFolder);
         _total = Math.Max(1, steps.Sum(s => s.Source.Size));
-        CheckSpace(target);
+        CheckSpace(existing);
 
         // Folders first, each level at once
         foreach (var level in steps.Where(s => s.IsFolder).GroupBy(s => s.To.Count(c => c is '/' or '\\')).OrderBy(g => g.Key)) Each(new[] { new ConcurrentQueue<Step>(level) }, MakeFolder);
@@ -245,7 +253,7 @@ public sealed class ServerCopy
         if (_from == null && item.IsDirectory && (new DirectoryInfo(SafeCopy.Long(source)).Attributes & FileAttributes.ReparsePoint) != 0) about.IsLink = true;
         // Files and folders with one name from different places stay apart. A folder never takes the place of a file
         if (isSame || _made.Contains(to) || OldAt(to) is { } old && old.IsFolder != about.IsFolder) to = Free(to);
-        if (IsInside && _isMove && about.IsFolder && OldAt(to) == null && _made.Add(to)) { steps.Add(new Step { From = source, To = to, Item = item.FullPath, Source = about, IsFolder = true, IsWhole = true }); return; }
+        if (IsInside && _isMove && _wish?.Only == null && about.IsFolder && OldAt(to) == null && _made.Add(to)) { steps.Add(new Step { From = source, To = to, Item = item.FullPath, Source = about, IsFolder = true, IsWhole = true }); return; }
 
         var stack = new Stack<(string From, string To, ServerEntry About)>();
         stack.Push((source, to, about));
@@ -277,8 +285,17 @@ public sealed class ServerCopy
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException and not ServerException { EndsAll: true }) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
             // Otherwise the names in a folder that is still to be made would be asked for
             if (OldAt(there) == null) _there[there] = null;
-            foreach (var child in children) stack.Push((Join(_from, from, child.Name), Join(_to, there, _to == null ? PhonePlace.SafeName(child.Name) : child.Name), child));
+            foreach (var child in children.Where(c => c.IsFolder || _wish?.Takes(c.Name, c.Size, c.Modified) != false)) stack.Push((Join(_from, from, child.Name), Join(_to, there, _to == null ? PhonePlace.SafeName(child.Name) : child.Name), child));
         }
+    }
+
+    /// <summary>With a pattern only folders on the way to a file are made.</summary>
+    private void LeaveEmptyFolders(List<Step> steps)
+    {
+        var needed = new HashSet<string>(_made.Comparer);
+        foreach (var s in steps.Where(s => !s.IsFolder))
+            for (string at = FolderOf(_to, s.To); needed.Add(at) && NameOf(at).Length > 0 && FolderOf(_to, at) is { } above; at = above) { }
+        steps.RemoveAll(s => s.IsFolder && !needed.Contains(s.To));
     }
 
     /// <summary>One question about everything that is already there, before anything is touched.</summary>
@@ -287,13 +304,15 @@ public sealed class ServerCopy
         var taken = steps.Where(s => s is { IsFolder: false, Old: not null }).ToList();
         if (taken.Count == 0) return steps;
         bool isRough = new[] { _from, _to }.Any(l => l is { Server.IsSftp: false });
-        var answer = _ask(taken.ConvertAll(s => new Conflict(NameOf(s.To), s.To, s.Source.Size, s.Old!.Size, s.Source.Modified, s.Old.Modified)), isRough);
+        var conflicts = taken.ConvertAll(s => new Conflict(NameOf(s.To), s.To, s.Source.Size, s.Old!.Size, s.Source.Modified, s.Old.Modified));
+        var answer = _ask(conflicts, isRough);
         if (answer == ConflictResolution.Cancel) throw new OperationCanceledException();
-        foreach (var s in taken)
-            if (answer == ConflictResolution.KeepBoth) { s.To = Free(s.To); s.Old = null; _made.Add(s.To); }
-            else if (answer == ConflictResolution.Skip || answer == ConflictResolution.ReplaceOlder && s.Source.Modified <= s.Old!.Modified) { _failed.Add(s.Item); s.From = ""; }
+        var left = new HashSet<Step>();
+        foreach (var (s, way) in taken.Zip(conflicts, (s, c) => (s, c.Means(answer))))
+            if (way == ConflictResolution.KeepBoth) { s.To = Free(s.To); s.Old = null; _made.Add(s.To); }
+            else if (way == ConflictResolution.Skip) { _failed.Add(s.Item); left.Add(s); }
             else s.Replaces = true;
-        return steps.FindAll(s => s.From.Length > 0);
+        return steps.FindAll(s => !left.Contains(s));
     }
 
     private void CheckSpace(string target)
@@ -321,6 +340,7 @@ public sealed class ServerCopy
                     {
                         _job.PauseEvent.Wait(Cancel);
                         work(step);
+                        step.IsDone = true;
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && ex is not ServerException { EndsAll: true, Trouble: not (ServerTrouble.Lost or ServerTrouble.NoAnswer) })
                     {
@@ -340,7 +360,7 @@ public sealed class ServerCopy
     private string Say(Exception ex) => (_to ?? _from)!.Server.Say(ex);
 
     private void Fail(string item, string text) { lock (_count) { _job.Errors.Add(text); _failed.Add(item); } }
-    private void Undoes(UndoStepKind kind, string from, string to, bool isFolder = false) { lock (_count) _undo.Steps.Add(new UndoStep { Kind = kind, From = from, To = to, IsDirectory = isFolder }); }
+    private void Undoes(UndoStepKind kind, string from, string to, bool isFolder = false, bool hasReplaced = false) { lock (_count) _undo.Steps.Add(new UndoStep { Kind = kind, From = from, To = to, IsDirectory = isFolder, HasReplaced = hasReplaced }); }
 
     private void MakeFolder(Step s)
     {
@@ -428,13 +448,14 @@ public sealed class ServerCopy
                 to.Flush(_isMove); // the original is deleted afterwards
             }
             if (s.Source.Modified > DateTime.MinValue) File.SetLastWriteTime(SafeCopy.Long(part), s.Source.Modified);
+            bool isSaved = false;
             if (s.Replaces)
             {
-                SafeCopy.MoveToRecycleBin(s.To);
+                isSaved = SafeCopy.MoveToRecycleBin(s.To);
                 if (File.Exists(SafeCopy.Long(s.To))) File.Delete(SafeCopy.Long(s.To));
             }
             SafeCopy.Rename(part, s.To);
-            Undoes(UndoStepKind.Created, "", s.To);
+            Undoes(UndoStepKind.Created, "", s.To, hasReplaced: isSaved);
         }
         catch
         {
@@ -584,10 +605,11 @@ public sealed class ServerCopy
         if (_from == null)
         {
             // Only what is on the server whole, and of folders only those of which nothing is missing
-            var whole = items.Where(i => !_failed.Contains(i.FullPath)).ToList();
+            var whole = _wish?.Only != null ? steps.Where(s => s is { IsFolder: false, IsDone: true }).Select(s => new FileEntryItem { Name = NameOf(s.From), FullPath = s.From }).ToList() : items.Where(i => !_failed.Contains(i.FullPath)).ToList();
             if (whole.Count > 0) _job.Errors.AddRange(FileSystemService.DeleteItems(whole, forever: !FileSystemService.HasRecycleBin(whole[0].FullPath)).Errors);
             return;
         }
+        if (_wish?.Only != null) return; // files that nobody wanted stay in the folders
         foreach (var s in steps.Where(s => s is { IsFolder: true, IsWhole: false }).OrderByDescending(s => s.From.Length))
             try { _from.Do(f => f.DeleteFolder(s.From), f => { if (f.Look(s.From) != null) f.DeleteFolder(s.From); }); }
             catch (ServerException ex) when (!ex.EndsAll) { if (!_failed.Contains(s.Item)) Fail(s.Item, $"{s.From}\n{Say(ex)}"); }

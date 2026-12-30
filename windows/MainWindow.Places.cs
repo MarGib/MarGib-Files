@@ -166,37 +166,37 @@ public partial class MainWindow
 
     // ── Copying and looking ──
 
-    private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
+    private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove, string? to = null, CopyWish? wish = null)
     {
-        if (IsFixed(OppositeTab)) { await RefuseAsync(OppositeTab); return; }
+        if (to == null && IsFixed(OppositeTab)) { await RefuseAsync(OppositeTab); return; }
+        to ??= OppositeTab.Path;
         if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
         if (place is ServerPlace) QueueBorder.Visibility = Visibility.Visible;
         try
         {
-            string to = OppositeTab.Path;
-            if (await place.CopyAsync(this, items, ActiveTab.Path, to, isMove) is { } job)
+            if (await place.CopyAsync(this, items, ActiveTab.Path, to, isMove, wish) is { } job)
             {
                 if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
-        FileSystemService.ForgetSizesIn(Tab(!isLeft).Path);
+        FileSystemService.ForgetSizesIn(to);
         await Task.WhenAll(RefreshPanelAsync(!isLeft), isMove && place is ServerPlace ? RefreshPanelAsync(isLeft) : Task.CompletedTask);
     }
 
     // ── Changing ──
 
     /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
-    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null)
     {
         if (isMove && !await MayMoveAsync(items.Select(i => new TransferService.Source(i.FullPath, to, i.IsDirectory)).ToList())) return;
         QueueBorder.Visibility = Visibility.Visible;
         try
         {
-            if (await place.SendAsync(this, items, to, isMove) is { } job)
+            if (await place.SendAsync(this, items, to, isMove, wish) is { } job)
             {
                 if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
