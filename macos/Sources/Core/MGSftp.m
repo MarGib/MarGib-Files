@@ -104,6 +104,8 @@ NSError *MGSftpProblem(NSInteger code, NSString *path, NSString *said) {
     NSError *e;
     MGSftp *s = [self connect:host user:user port:port password:&password known:known shell:shell ask:ask cancelled:cancelled error:&e];
     if (!s && !shell && e.code == MGSftpNoFiles && (s = [self connect:host user:user port:port password:&password known:known shell:YES ask:ask cancelled:cancelled error:&e])) @synchronized (old) { [old addObject:key]; }
+    // It let us in before without SFTP, so now it is only the connection that broke.
+    if (!s && shell && e.code == MGSftpNoFiles) e = MGSftpProblem(MGSftpLost, nil, nil);
     if (!s && error) *error = e;
     return s;
 }

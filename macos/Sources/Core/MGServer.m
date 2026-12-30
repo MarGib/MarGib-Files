@@ -304,7 +304,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 #pragma mark - SFTP
 
 /// One connection and the lock behind which it is made.
-@interface MGSftpLine : NSObject { @public MGSftp *sftp; NSObject *retry; }
+@interface MGSftpLine : NSObject { @public MGSftp *sftp; NSObject *retry; NSError *why; }   // why there was no new connection the last time
 @end
 @implementation MGSftpLine
 - (instancetype)init { if ((self = [super init])) retry = [NSObject new]; return self; }
@@ -493,7 +493,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
             if (_era != era) { @synchronized (job) { if (!job.errorCount) [job report:MGError(L(@"The connection was closed."))]; } return nil; }
             if ((now = [self line:which notThis:dead cancelled:stop error:&e])) { if (job.insists) job.problem = nil; return now; }
             if (stop()) return nil;
-            if (!MGIsLost(e)) { @synchronized (job) { if (!job.errorCount) [job report:e]; } return nil; }
+            if (!MGIsLost(e)) { line->why = e; @synchronized (job) { if (!job.errorCount) [job report:e]; } return nil; }
             if (n < sizeof pauses / sizeof *pauses) continue;
             job.problem = e.localizedDescription;
             if (job.insists) {
@@ -518,7 +518,12 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
         MGLoad *load = loads[i];
         MGSftp *s = nil;
         while (!over && [job proceed]) {
-            if (!(s = [self line:which notThis:s job:job era:era])) { over = YES; return; }
+            if (!(s = [self line:which notThis:s job:job era:era])) {
+                MGSftpLine *line = self->_lines[which];
+                if (!over && load->tells && job.state != MGJobCancelled) @synchronized (line->retry) { load->error = line->why; }
+                over = YES;
+                return;
+            }
             [tally now:(load->here ?: load->there).lastPathComponent];
             int64_t before = load->reached;
             __block int64_t counted = before;

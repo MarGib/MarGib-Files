@@ -2,6 +2,7 @@
 #import "MGFileOps.h"
 #import "MGLocalization.h"
 #import "MGServer.h"
+#import "MGSftp.h"
 #import "MGText.h"
 #import "MGTransfer.h"
 #import <copyfile.h>
@@ -242,7 +243,7 @@ static BOOL MakeFolders(NSArray<MGWebTask *> *tasks, MGWeb *web, NSError **error
                 if (ours && e.code == MGSftpUnsafe && web.direct && ([before objectForKey:t] || t->withoutCopy) && [job proceed]) {
                     if ([web.server overwrite:l error:&e]) { [arrived addObject:t]; continue; }
                 }
-                Fail(t, ours && e.code == MGSftpUnsafe ? MGWebUnsafe : ours && e.code == MGSftpChanged ? MGWebChanged : MGWebFailed, e ?: MGError(L(@"Cancelled")));
+                Fail(t, ours && e.code == MGSftpUnsafe ? MGWebUnsafe : ours && e.code == MGSftpChanged ? MGWebChanged : MGWebFailed, e ?: job.state == MGJobCancelled ? MGError(L(@"Cancelled")) : MGSftpProblem(MGSftpLost, nil, nil));
                 if (e && !MGIsLost(e)) [record ended:NameOf(t->file)];
             }
             // How they are there now, in the words of the server.
