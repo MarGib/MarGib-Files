@@ -1,7 +1,8 @@
 //! The archives of `shared/archives/cases`, the same on every system, and what is only on this one.
 
+use margib_core::archives::place::Changes;
 use margib_core::archives::{Archive, Entry, Format, Kind, Options, Passwords, Strength, is_archive, opens_as_folder, pack, place};
-use margib_core::place::Place;
+use margib_core::place::{Place, Wish};
 use margib_core::text::set_language;
 use margib_core::transfer::{Choice, Conflict, Job, Source};
 use margib_core::{Cancel, Error, Result};
@@ -676,4 +677,202 @@ fn endings_and_formats_belong_together() {
     {
         assert_eq!(Format::of(name), format, "{name}");
     }
+}
+
+/// Changes an archive the way the panel does. The paths are those in the archive.
+#[derive(Default)]
+struct Plan<'a> {
+    remove: &'a [&'a str],
+    rename: &'a [(&'a str, &'a str)],
+    folders: &'a [&'a str],
+    add: &'a [(&'a Path, &'a str)],
+}
+
+fn change(archive: &Path, plan: Plan) -> Result<(margib_core::history::Step, Vec<String>)> {
+    let top = place::path_into(archive);
+    let changes = Changes {
+        remove: plan.remove.iter().map(|p| top.join(p)).collect(),
+        rename: plan.rename.iter().map(|(from, to)| (top.join(from), top.join(to))).collect(),
+        folders: plan.folders.iter().map(|p| top.join(p)).collect(),
+        add: plan.add.iter().map(|(from, to)| Source { from: from.into(), to: top.join(to) }).collect(),
+    };
+    place::of(&top).unwrap();
+    place::of(&top).and_then(|_| margib_core::archives::place::of(&top)).unwrap().change(&changes, &Cancel::default())
+}
+
+/// Every entry with what is in it. Another program looks at the archive too, when it is there.
+fn state(archive: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
+    let open = Archive::open(archive, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
+    if !open.is_encrypted()
+        && !open.entries.is_empty()
+        && let Ok(look) = Command::new("unzip").arg("-tqq").arg(archive).output()
+    {
+        assert!(look.status.success(), "{}", String::from_utf8_lossy(&look.stdout));
+    }
+    let entries = open.entries.iter().filter(|e| e.number.is_some());
+    let state: BTreeMap<_, _> = entries.clone().map(|e| (e.path.clone(), (!e.is_folder()).then(|| content(archive, &e.path).unwrap()))).collect();
+    assert_eq!(state.len(), entries.count(), "names are there once");
+    state
+}
+
+fn names(archive: &Path) -> Vec<String> {
+    state(archive).into_keys().collect()
+}
+
+/// `things_to_pack` as a ZIP, alone in a folder.
+fn zip(folder: &Folder, password: Option<&str>) -> PathBuf {
+    start();
+    things_to_pack(&folder.inside());
+    std::fs::create_dir(folder.0.join("zip")).unwrap();
+    let target = folder.0.join("zip/our.zip");
+    let options = Options { password: password.map(str::to_string), ..Options::default() };
+    assert!(pack(&[folder.inside().join("in")], &target, &options, &Cancel::default()).unwrap().is_empty());
+    target
+}
+
+fn is_alone(file: &Path) {
+    assert_eq!(file.parent().unwrap().read_dir().unwrap().count(), 1, "nothing is left beside it");
+}
+
+#[test]
+fn a_zip_changes_without_losing_anything() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    std::fs::set_permissions(&archive, std::fs::Permissions::from_mode(0o640)).unwrap();
+    let mut expected = state(&archive);
+    let now = |expected: &BTreeMap<_, _>| {
+        assert_eq!(&state(&archive), expected);
+        is_alone(&archive);
+    };
+
+    change(&archive, Plan { rename: &[("in/z.txt", "in/ostatni 🏁.txt"), ("in/Zdjęcia", "in/Photos")], ..Plan::default() }).unwrap();
+    expected = expected.into_iter().map(|(name, content)| (name.replace("in/z.txt", "in/ostatni 🏁.txt").replace("in/Zdjęcia", "in/Photos"), content)).collect();
+    now(&expected);
+
+    change(&archive, Plan { remove: &["in/Photos", "in/a.bin"], ..Plan::default() }).unwrap();
+    expected.retain(|name, _| !name.starts_with("in/Photos") && name != "in/a.bin");
+    now(&expected);
+
+    change(&archive, Plan { folders: &["in/Nowy", "głęboko/w środku"], ..Plan::default() }).unwrap();
+    expected.extend([("in/Nowy".into(), None), ("głęboko/w środku".into(), None)]);
+    now(&expected);
+
+    let (new, more) = (folder.0.join("nowy.txt"), folder.0.join("more"));
+    std::fs::write(&new, "new contents").unwrap();
+    std::fs::create_dir_all(more.join("sub")).unwrap();
+    std::fs::write(more.join("sub/x"), "x").unwrap();
+    change(&archive, Plan { add: &[(&new, "in/run.sh"), (&new, "głęboko/ż.txt"), (&more, "in/Nowy"), (&more, "more")], ..Plan::default() }).unwrap();
+    for (name, content) in [("in/run.sh", "new contents"), ("głęboko/ż.txt", "new contents"), ("in/Nowy/sub/x", "x"), ("more/sub/x", "x")] {
+        expected.insert(name.into(), Some(content.into()));
+    }
+    expected.extend(["in/Nowy/sub", "more", "more/sub"].map(|name| (name.into(), None)));
+    now(&expected);
+    assert_eq!(archive.metadata().unwrap().mode() & 0o777, 0o640);
+}
+
+#[test]
+fn emptied_folders_of_a_zip_stay() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    // Without entries of folders, as many programs write it
+    let bare = folder.0.join("zip/bare.zip");
+    let made = Command::new("zip").current_dir(folder.inside()).args(["-qrD"]).arg(&bare).args(["in/a.bin", "in/日本"]).status();
+    if made.is_err() {
+        return;
+    }
+    std::fs::remove_file(&archive).unwrap();
+    assert_eq!(names(&bare), ["in/a.bin", "in/日本/絵 🏖.jpg"]);
+    change(&bare, Plan { remove: &["in/日本/絵 🏖.jpg"], ..Plan::default() }).unwrap();
+    assert_eq!(names(&bare), ["in/a.bin", "in/日本"]);
+    change(&bare, Plan { remove: &["in"], ..Plan::default() }).unwrap();
+    assert!(names(&bare).is_empty());
+    change(&bare, Plan { add: &[(&folder.inside().join("in/z.txt"), "z.txt")], ..Plan::default() }).unwrap();
+    assert_eq!(state(&bare)["z.txt"].as_deref(), Some(&b"last"[..]));
+}
+
+#[test]
+fn a_refused_change_leaves_the_zip_alone() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    let before = std::fs::read(&archive).unwrap();
+    let file = folder.inside().join("in/z.txt");
+    let plans = [
+        Plan { rename: &[("in/z.txt", "in/a.bin")], ..Plan::default() },
+        Plan { rename: &[("in/z.txt", "in/empty")], ..Plan::default() },
+        Plan { rename: &[("in", "in/deeper")], ..Plan::default() },
+        Plan { rename: &[("in/no", "in/yes")], ..Plan::default() },
+        Plan { remove: &["in/no"], ..Plan::default() },
+        Plan { folders: &["in/empty"], ..Plan::default() },
+        Plan { folders: &["in/z.txt"], ..Plan::default() },
+        Plan { add: &[(&file, "in/empty")], ..Plan::default() },
+        Plan { add: &[(&file, "in/z.txt/deeper")], ..Plan::default() },
+        Plan { add: &[(&folder.inside(), "in/z.txt")], ..Plan::default() },
+    ];
+    for (n, plan) in plans.into_iter().enumerate() {
+        assert!(change(&archive, plan).is_err(), "plan {n}");
+        assert!(std::fs::read(&archive).unwrap() == before, "plan {n}");
+        is_alone(&archive);
+    }
+}
+
+#[test]
+fn new_files_in_a_locked_zip_are_locked_too() {
+    let folder = Folder::new();
+    let archive = zip(&folder, Some("Tylko tutaj ł 8"));
+    let new = folder.0.join("new.txt");
+    std::fs::write(&new, "very secret ".repeat(100)).unwrap();
+    // Without the password nothing happens
+    answer(&["wrong"]);
+    let refused = change(&archive, Plan { add: &[(&new, "new.txt")], ..Plan::default() });
+    assert!(matches!(refused, Err(Error::Cancelled)), "{:?} {:?}", refused.err(), ASKED.take());
+    answer(&["Tylko tutaj ł 8"]);
+    change(&archive, Plan { add: &[(&new, "new.txt")], rename: &[("in", "inside")], ..Plan::default() }).unwrap();
+    let open = Archive::open(&archive, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
+    assert!(open.entries.iter().all(|e| e.is_encrypted || e.is_folder() || e.kind == Kind::Link || e.size == Some(0)), "{:?}", open.entries);
+    let ask = |_: &str, was_wrong: bool| (!was_wrong).then(|| "Tylko tutaj ł 8".to_string());
+    assert!(open.test(&ask, &Cancel::default()).unwrap().is_empty());
+}
+
+#[test]
+fn every_zip_of_the_cases_changes_or_says_no() {
+    start();
+    let folder = Folder::new();
+    for case in CASES.read_dir().unwrap().flatten() {
+        let name = case.file_name().into_string().unwrap();
+        if !opens_as_folder(&case.path()) || name.contains("part") {
+            continue;
+        }
+        let archive = folder.inside().join(&name);
+        std::fs::copy(case.path(), &archive).unwrap();
+        answer(&[]);
+        let Ok(before) = Archive::open(&archive, &Passwords::default(), &|_, _| None, &Cancel::default()) else { continue };
+        let top = place::path_into(&archive);
+        let list = place::of(&top).unwrap().read(&top, true, &Cancel::default(), &|_| ());
+        assert!(list.error.is_none(), "{name}");
+        let refusal = margib_core::place::of(&top).unwrap().refuses(Wish::Rename);
+        assert_eq!(refusal.is_none(), before.format == "zip", "{name}: {refusal:?}");
+        let made = change(&archive, Plan { folders: &["new folder ż"], ..Plan::default() });
+        assert_eq!(made.is_ok(), refusal.is_none(), "{name}: {:?}", made.err());
+        if refusal.is_some() {
+            assert!(std::fs::read(&archive).unwrap() == std::fs::read(case.path()).unwrap());
+            continue;
+        }
+        let after = Archive::open(&archive, &Passwords::default(), &|_, _| None, &Cancel::default()).unwrap();
+        let told = |a: &Archive| a.entries.iter().filter(|e| e.number.is_some()).map(|e| (e.path.clone(), e.size, e.crc, e.time, e.is_encrypted)).collect::<Vec<_>>();
+        let (old, mut new) = (told(&before), told(&after));
+        assert_eq!(new.pop().unwrap().0, "new folder ż", "{name}");
+        assert_eq!(old, new, "{name}");
+        println!("{name} changed");
+    }
+}
+
+#[test]
+fn signed_archives_are_only_read() {
+    let folder = Folder::new();
+    let archive = zip(&folder, None);
+    std::fs::create_dir_all(folder.0.join("META-INF")).unwrap();
+    std::fs::write(folder.0.join("META-INF/CERT.RSA"), "signature").unwrap();
+    change(&archive, Plan { add: &[(&folder.0.join("META-INF"), "META-INF")], ..Plan::default() }).unwrap();
+    let Err(why) = change(&archive, Plan { remove: &["in"], ..Plan::default() }) else { panic!("a signature was broken") };
+    assert!(why.to_string().contains("signed"), "{why}");
 }

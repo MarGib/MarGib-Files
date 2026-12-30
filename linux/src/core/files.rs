@@ -458,6 +458,40 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
     result
 }
 
+pub(crate) type Mark = (u64, u64, u64, i64, i64);
+
+/// Two files with the same mark are one file that nobody has written to.
+pub(crate) fn mark(info: &std::fs::Metadata) -> Mark {
+    (info.dev(), info.ino(), info.len(), info.mtime(), info.mtime_nsec())
+}
+
+/// Puts a new file in the place of `old`, which is open and stays readable. Owner and rights remain. An error, or a change
+/// by somebody else in the meantime, leaves everything as it was.
+pub(crate) fn replace_open<T>(path: &Path, old: &File, write: impl FnOnce(&mut File, &Path) -> Result<T>) -> Result<T> {
+    let info = old.metadata()?;
+    let part = part_path(path);
+    let _ = std::fs::remove_file(&part);
+    let mut file = new_file(&part, 0o600)?;
+    let work = || {
+        let done = write(&mut file, &part)?;
+        if (info.uid(), info.gid()) != file.metadata().map(|m| (m.uid(), m.gid()))? {
+            let _ = std::os::unix::fs::fchown(&file, Some(info.uid()), Some(info.gid()));
+        }
+        set_rights(&file, info.mode())?;
+        file.sync_all()?;
+        if path.metadata().ok().is_none_or(|now| mark(&now) != mark(&info)) {
+            return fail("Another program has changed this file in the meantime, so nothing was written.");
+        }
+        std::fs::rename(&part, path)?;
+        Ok(done)
+    };
+    let result = work();
+    if result.is_err() {
+        remove_part(part);
+    }
+    result
+}
+
 /// Replaces the contents of a file. The new ones are written next to it and take its place, owner and
 /// permissions only when they are complete.
 pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {

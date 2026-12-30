@@ -1,14 +1,18 @@
 //! An archive as a folder of a panel. The list is read once; the files stay packed until somebody looks at them or
 //! copies them out. An archive in another place, for example in an archive, is copied to the computer first.
 
+use super::change::{self, ONLY_READ, Plan};
 use super::reader::{Content, Failure, Frame, Reader};
-use super::{Archive, Entry, Keys, Kind, Passwords, damaged};
+use super::{Archive, Entry, Keys, Kind, Passwords, damaged, pack};
 use crate::disks::Space;
+use crate::files::{self, Mark};
 use crate::folder::{Folder, Info};
+use crate::history::Step;
 use crate::names::display_name;
 use crate::place::{self, Likeness, Place, Wish};
 use crate::text::{t, tf};
 use crate::theme::Kind as FileKind;
+use crate::transfer::Source;
 use crate::{Cancel, Error, Result, fail};
 use gtk::glib;
 use std::collections::{HashMap, VecDeque};
@@ -16,7 +20,6 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{Cursor, Read};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError};
@@ -63,7 +66,16 @@ fn depth(path: &Path) -> usize {
 /// Makes a place from its key alone, also for tabs of an earlier time. The disk is not asked yet.
 pub fn from_key(key: &str) -> Option<Arc<dyn Place>> {
     let path = outer(key).filter(|p| depth(p) < DEEPEST)?;
-    let place = Arc::new(ArchivePlace { key: key.into(), path, copy: Mutex::default(), open: Mutex::default(), is_old: AtomicBool::default(), language: Mutex::default() });
+    let place = Arc::new(ArchivePlace {
+        key: key.into(),
+        path,
+        copy: Mutex::default(),
+        open: Mutex::default(),
+        is_old: AtomicBool::default(),
+        language: Mutex::default(),
+        refusal: Mutex::new(Some(ONLY_READ)),
+        change: Mutex::default(),
+    });
     PLACES.lock().unwrap().push(place.clone());
     Some(place)
 }
@@ -143,13 +155,24 @@ pub struct About {
     pub language: Option<&'static str>,
 }
 
+/// Changes of one action. The paths are those of a panel.
+#[derive(Default)]
+pub struct Changes {
+    /// With everything below
+    pub remove: Vec<PathBuf>,
+    pub rename: Vec<(PathBuf, PathBuf)>,
+    pub folders: Vec<PathBuf>,
+    /// Files and folders of a disk. Files of the same names are replaced.
+    pub add: Vec<Source>,
+}
+
 struct Opened {
     archive: Archive,
     /// Numbers of the entries by their folder and name, so that a folder is one piece of it
     order: Vec<u32>,
     about: About,
-    /// The time and the size of the archive when it was read
-    stamp: (i64, i64),
+    /// Of the archive when it was read
+    stamp: Mark,
     /// A password that has opened a file of it
     proven: Mutex<Option<String>>,
 }
@@ -164,6 +187,10 @@ pub struct ArchivePlace {
     /// The next reading asks the disk again
     is_old: AtomicBool,
     language: Mutex<Option<&'static str>>,
+    /// Why nothing can be changed in it, as far as is known
+    refusal: Mutex<Option<&'static str>>,
+    /// One change after another
+    change: Mutex<()>,
 }
 
 /// Something that cannot be read, and why.
@@ -179,9 +206,8 @@ fn split(path: &str) -> (&str, &str) {
     path.rsplit_once('/').unwrap_or(("", path))
 }
 
-fn stamp(path: &Path) -> Result<(i64, i64)> {
-    let info = path.metadata()?;
-    Ok((info.mtime(), info.size() as i64))
+fn stamp(path: &Path) -> Result<Mark> {
+    Ok(files::mark(&path.metadata()?))
 }
 
 fn info(entry: &Entry) -> Info {
@@ -196,7 +222,7 @@ fn info(entry: &Entry) -> Info {
 }
 
 impl Opened {
-    fn new(archive: Archive, stamp: (i64, i64), language: Option<&'static str>) -> Opened {
+    fn new(archive: Archive, stamp: Mark, language: Option<&'static str>) -> Opened {
         let mut order: Vec<u32> = (0..archive.entries.len() as u32).collect();
         // Of the same names the first in the archive stays the first
         order.sort_by(|a, b| split(&archive.entries[*a as usize].path).cmp(&split(&archive.entries[*b as usize].path)));
@@ -391,7 +417,45 @@ impl ArchivePlace {
         if let Some(language) = language {
             archive.read_names_as(language);
         }
+        // One in another place is only a copy
+        *self.refusal.lock().unwrap() = if file == self.path { change::refusal(&archive) } else { Some(ONLY_READ) };
         Ok(open.insert(Arc::new(Opened::new(archive, now, language))).clone())
+    }
+
+    /// Changes files in the archive. All of it is done or nothing. Gives back what is needed to undo it, and what could
+    /// not be read.
+    pub fn change(&self, changes: &Changes, cancel: &Cancel) -> Result<(Step, Vec<String>)> {
+        let _one = self.change.lock().unwrap_or_else(PoisonError::into_inner);
+        let real = self.path.canonicalize()?;
+        let old = File::open(&real)?;
+        let open = self.opened(cancel)?;
+        if let Some(why) = *self.refusal.lock().unwrap() {
+            return fail(why);
+        }
+        if open.stamp != files::mark(&old.metadata()?) {
+            return fail("Another program has changed this file in the meantime, so nothing was written.");
+        }
+        let inside = |path: &Path| self.inside(path).into_owned();
+        let sources: Vec<_> = changes.add.iter().map(|s| (s.from.clone(), inside(&s.to))).collect();
+        let (add, mut skipped) = pack::list_as(&sources, cancel)?;
+        let plan = Plan {
+            remove: changes.remove.iter().map(|p| inside(p)).collect(),
+            rename: changes.rename.iter().map(|(from, to)| (inside(from), inside(to))).collect(),
+            folders: changes.folders.iter().map(|p| inside(p)).collect(),
+            add,
+        };
+        // New files are locked with the same password as the others
+        let locked = open.archive.entries.iter().find(|e| e.is_encrypted).filter(|_| plan.add.iter().any(|i| !i.is_folder()));
+        let mut password = None;
+        if let Some((entry, number)) = locked.and_then(|e| Some((e, e.number?))) {
+            let mut keys = Keys::new(&PASSWORDS, &ask);
+            open.prove(&mut keys, number, entry, cancel)?;
+            password = Some(open.proven.lock().unwrap().clone().ok_or_else(damaged)?);
+        }
+        let (old, unread) = change::change(&open.archive, &real, old, plan, password, cancel)?;
+        self.is_old.store(true, Relaxed);
+        skipped.extend(unread);
+        Ok((Step::swapped(&real, old)?, skipped))
     }
 
     /// The list that is there already. Asks no disk.
@@ -415,6 +479,10 @@ impl ArchivePlace {
         if let Some(copy) = self.copy.try_lock().ok().and_then(|mut c| c.take()) {
             // A large file takes the disk a while
             std::thread::spawn(move || copy.parent().map(std::fs::remove_dir_all));
+        }
+        if self.path.is_absolute() {
+            let path = self.path.clone();
+            std::thread::spawn(move || path.canonicalize().map(|path| crate::history::forget_versions(&path)));
         }
         self.open.try_lock().is_ok_and(|mut open| open.take().is_some())
     }
@@ -539,11 +607,10 @@ impl Place for ArchivePlace {
     }
 
     fn refuses(&self, wish: Wish) -> Option<&'static str> {
-        Some(t(if wish == Wish::RealPath {
-            "This works only with files on a disk. Copy them first (F5)."
-        } else {
-            "This archive can only be read. Unpack it to a folder to change its files."
-        }))
+        if wish == Wish::RealPath {
+            return Some(t("This works only with files on a disk. Copy them first (F5)."));
+        }
+        self.refusal.lock().unwrap().map(t)
     }
 
     fn size(&self, path: &Path, cancel: &Cancel) -> Result<i64> {

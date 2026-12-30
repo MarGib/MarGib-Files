@@ -99,11 +99,18 @@ enum What {
     Link(PathBuf),
 }
 
-struct Item {
-    path: PathBuf,
-    name: OsString,
+pub(super) struct Item {
+    pub path: PathBuf,
+    /// In the archive
+    pub name: OsString,
     what: What,
-    info: Metadata,
+    pub info: Metadata,
+}
+
+impl Item {
+    pub fn is_folder(&self) -> bool {
+        matches!(self.what, What::Folder)
+    }
 }
 
 struct List<'a> {
@@ -162,6 +169,13 @@ impl List<'_> {
     }
 }
 
+/// Files and folders with everything below them, under the given names. Gives back also what cannot be read.
+pub(super) fn list_as(sources: &[(PathBuf, String)], cancel: &Cancel) -> Result<(Vec<Item>, Vec<String>)> {
+    let mut list = List { items: Vec::new(), skipped: Vec::new(), cancel };
+    sources.iter().try_for_each(|(path, name)| list.add(path.clone(), name.into(), true))?;
+    Ok((list.items, list.skipped))
+}
+
 /// Files and folders, also from different places. They lie side by side in the archive; those that share a name keep
 /// their folders.
 fn list<'a>(paths: &[PathBuf], cancel: &'a Cancel) -> Result<List<'a>> {
@@ -198,15 +212,10 @@ impl<E: Into<Error>> From<E> for Stop {
     }
 }
 
-/// Packs files and folders, and reads the new archive back. Gives back what had to be left out, with the reason.
-pub fn pack(paths: &[PathBuf], target: &Path, options: &Options, cancel: &Cancel) -> Result<Vec<String>> {
-    let List { mut items, mut skipped, .. } = list(paths, cancel)?;
-    if options.format == Format::Seven {
-        // Files that are only stored would break the others into parts
-        items.sort_by_key(|i| matches!(i.what, What::File) && is_compressed(&i.name));
-    }
-    let mut make = |file: &mut File, path: &Path| loop {
-        match write(&items, file, options, cancel) {
+/// What cannot be read is taken out of the list and named.
+pub(super) fn make(items: &mut Vec<Item>, skipped: &mut Vec<String>, file: &mut File, path: &Path, options: &Options, cancel: &Cancel) -> Result<()> {
+    loop {
+        match write(items, file, options, cancel) {
             Ok(()) => return check(path, items.len(), options, cancel),
             Err(Stop::Other(e)) => return Err(e),
             // This happens to a disk that breaks, or to a file that is just being written. Without it, from the beginning
@@ -216,7 +225,17 @@ pub fn pack(paths: &[PathBuf], target: &Path, options: &Options, cancel: &Cancel
                 file.rewind()?;
             }
         }
-    };
+    }
+}
+
+/// Packs files and folders, and reads the new archive back. Gives back what had to be left out, with the reason.
+pub fn pack(paths: &[PathBuf], target: &Path, options: &Options, cancel: &Cancel) -> Result<Vec<String>> {
+    let List { mut items, mut skipped, .. } = list(paths, cancel)?;
+    if options.format == Format::Seven {
+        // Files that are only stored would break the others into parts
+        items.sort_by_key(|i| matches!(i.what, What::File) && is_compressed(&i.name));
+    }
+    let mut make = |file: &mut File, path: &Path| make(&mut items, &mut skipped, file, path, options, cancel);
     if target.parent().is_some_and(is_near) {
         write_whole(target, |file| make(file, &part_path(target)))?;
     } else {

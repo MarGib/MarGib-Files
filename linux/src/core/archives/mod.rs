@@ -1,10 +1,12 @@
 //! Archives that can be looked through like folders: ZIP, 7z, RAR, TAR and more. A small program reads them
 //! (see [`reader`]), here is what they mean: names, passwords, parts and safe files.
 
+mod change;
 mod format;
 mod pack;
 pub mod place;
 mod reader;
+mod zip;
 
 pub use format::{is_archive, is_archive_name, is_document, opens_as_folder, stem};
 pub use pack::{Format, Options, Strength, common_folder, pack};
