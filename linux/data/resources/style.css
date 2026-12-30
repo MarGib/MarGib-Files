@@ -116,7 +116,7 @@ progressbar.full progress { background: @bad; }
 
 .toast {
   background: @popup; color: @text; border: 1px solid @accent; border-radius: 9px; padding: 8px 13px; margin: 0 18px 68px 0;
-  font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px alpha(black, 0.3);
+  font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px alpha(black, 0.3);
 }
 
 /* Buttons with a text */

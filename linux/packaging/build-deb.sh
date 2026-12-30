@@ -7,7 +7,7 @@ id=io.github.margib.MarGibFiles
 version=${1:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}
 result=$(realpath "${2:-.}")
 arch=$(dpkg --print-architecture)
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2> /dev/null || stat -c %Y Cargo.toml)}"
 
 MARGIB_VERSION=$version cargo build --release --locked --bins
 built=${CARGO_TARGET_DIR:-target}/release
