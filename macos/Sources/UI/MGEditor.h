@@ -13,6 +13,10 @@
 + (NSWindow *)windowOf:(NSString *)path;
 + (void)tell:(NSString *)text bad:(BOOL)bad about:(NSString *)path;
 @property (class, copy) NSString *(^titled)(NSString *path);
+/// The file of a server or a phone of which this one is only a copy; nil when it is none.
+/// Nobody writes into such a copy, because that would be lost: `original` opens the file itself, or says why it cannot be changed.
+@property (class, copy) MGItem *(^origin)(NSString *path);
+@property (class, copy) NSString *(^original)(MGItem *item, BOOL open);
 /// NO when an editor with unsaved text wants to stay open.
 + (BOOL)allSaved;
 @end

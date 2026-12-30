@@ -1,6 +1,7 @@
 #import "MGFetched.h"
 #import <signal.h>
 #import <stdatomic.h>
+#import <sys/stat.h>
 
 /// More than this is not kept. A larger file is worth a real copy.
 static const int64_t Room = 500 << 20;
@@ -17,6 +18,7 @@ static const int64_t Room = 500 << 20;
 
 @implementation MGFetched {
     NSMutableDictionary<NSString *, NSString *> *_paths;    // by phone path, size and date
+    NSMutableDictionary<NSString *, MGItem *> *_items;      // by the path here
     NSMutableArray<NSString *> *_order;                     // the oldest first
     NSMutableDictionary<NSString *, NSNumber *> *_sizes;
     NSMutableDictionary<NSString *, MGWaiting *> *_waiting;
@@ -36,6 +38,7 @@ static const int64_t Room = 500 << 20;
     if (!(self = [super init])) return nil;
     _paths = [NSMutableDictionary dictionary];
     _sizes = [NSMutableDictionary dictionary];
+    _items = [NSMutableDictionary dictionary];
     _waiting = [NSMutableDictionary dictionary];
     _order = [NSMutableArray array];
     // One folder for each running program. What a crash has left goes now.
@@ -54,6 +57,8 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
     NSString *path = _paths[Key(item)];
     return path && !access(path.fileSystemRepresentation, R_OK) ? path : nil;
 }
+
+- (MGItem *)originOf:(NSString *)path { return _items[path]; }
 
 - (void)bring:(MGItem *)item asked:(BOOL)asked then:(void (^)(NSString *, NSError *))then {
     NSString *known = [self known:item], *key = Key(item);
@@ -80,7 +85,9 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
         if (came) {
             [self->_order removeObject:key];
             [self->_order addObject:key];
+            lchmod(path.fileSystemRepresentation, 0400);   // no other program writes into it either: that would be lost
             self->_paths[key] = path;
+            self->_items[path] = item;
             self->_sizes[key] = @(item->size);
         }
         for (void (^each)(NSString *, NSError *) in waiting->then) each(came ? path : nil, error);
@@ -95,6 +102,7 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
         [_order removeObjectAtIndex:0];
         [_sizes removeObjectForKey:oldest];
         [_paths removeObjectForKey:oldest];
+        [_items removeObjectForKey:path];
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ [NSFileManager.defaultManager removeItemAtPath:path.stringByDeletingLastPathComponent error:nil]; });
     }
 }
@@ -122,6 +130,7 @@ static NSString *Key(MGItem *item) { return [NSString stringWithFormat:@"%@\n%ll
     for (MGWaiting *w in _waiting.allValues) w->givenUp = YES;
     [_paths removeAllObjects];
     [_sizes removeAllObjects];
+    [_items removeAllObjects];
     [_order removeAllObjects];
     self.shown = nil;
     [NSFileManager.defaultManager removeItemAtPath:_folder error:nil];
