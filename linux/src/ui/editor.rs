@@ -8,6 +8,7 @@ use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::menu::{Choice, Entry, popup};
 use super::options::CodeOptions;
+use super::phone::look::is_fetched;
 use super::style::{background, spawn};
 use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
@@ -273,6 +274,7 @@ impl Editor {
         self.show_text();
         self.set_look();
         self.view.set_editable(false);
+        self.edit.set_visible(!is_fetched(&self.path));
 
         let own = Rc::downgrade(self);
         buffer.connect_changed(move |_| {
@@ -449,6 +451,10 @@ impl Editor {
 
     /// Never by itself: only F4 and the button get here.
     pub fn set_editing(self: &Rc<Self>, on: bool) {
+        // Changes in a copy that was fetched for a look would be lost
+        if is_fetched(&self.path) {
+            return dialogs::info(&self.window, &self.name(), t("This works only with files on a disk. Copy them first (F5)."));
+        }
         if self.file.borrow().is_cut || self.file.borrow().text.len() as u64 > LARGEST_EDITED {
             return dialogs::info(&self.window, &self.name(), &tf("Files over {0} open only for reading.", &[&size_text(LARGEST_EDITED as i64)]));
         }
