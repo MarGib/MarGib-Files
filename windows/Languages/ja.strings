@@ -206,6 +206,7 @@
 "Check Server" = "サーバーを確認";
 "Check the Clouds" = "クラウドを確認";
 "Checking the server…" = "サーバーを確認中…";
+"Checking the server… files: {0}" = "サーバーを確認中… ファイル: {0}";
 "Checking…" = "確認中…";
 "Checksums" = "チェックサム";
 "Checksums (SHA-256, MD5)…" = "チェックサム (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "選択: {0}/{1}";
 "Selected: {0}. No longer there: {1}" = "選択: {0}。もうないもの: {1}";
 "Send" = "送信";
+"Send and Close" = "送信して閉じる";
 "Send Anyway" = "このまま送信";
 "Send by E-mail…" = "メールで送信…";
 "Send Changes at Once" = "変更をすぐに送信";

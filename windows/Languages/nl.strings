@@ -206,6 +206,7 @@
 "Check Server" = "Server controleren";
 "Check the Clouds" = "Clouds controleren";
 "Checking the server…" = "Server controleren…";
+"Checking the server… files: {0}" = "Server controleren… bestanden: {0}";
 "Checking…" = "Controleren…";
 "Checksums" = "Controlesommen";
 "Checksums (SHA-256, MD5)…" = "Controlesommen (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "Gekozen: {0} van {1}";
 "Selected: {0}. No longer there: {1}" = "Geselecteerd: {0}. Niet meer aanwezig: {1}";
 "Send" = "Versturen";
+"Send and Close" = "Verzenden en sluiten";
 "Send Anyway" = "Toch versturen";
 "Send by E-mail…" = "Versturen per e-mail…";
 "Send Changes at Once" = "Wijzigingen meteen verzenden";

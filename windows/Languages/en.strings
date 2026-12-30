@@ -206,6 +206,7 @@
 "Check Server" = "Check Server";
 "Check the Clouds" = "Check the Clouds";
 "Checking the server…" = "Checking the server…";
+"Checking the server… files: {0}" = "Checking the server… files: {0}";
 "Checking…" = "Checking…";
 "Checksums" = "Checksums";
 "Checksums (SHA-256, MD5)…" = "Checksums (SHA-256, MD5)…";
@@ -857,7 +858,7 @@
 "Mine Everywhere" = "Mine Everywhere";
 "Mine on Top" = "Mine on Top";
 "Mine|branches" = "Mine";
-"Mine|side" = "Mine|side";
+"Mine|side" = "Mine";
 "Minify {0}" = "Minify {0}";
 "Minimize" = "Minimize";
 "missing on the other side" = "missing on the other side";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "Selected: {0} of {1}";
 "Selected: {0}. No longer there: {1}" = "Selected: {0}. No longer there: {1}";
 "Send" = "Send";
+"Send and Close" = "Send and Close";
 "Send Anyway" = "Send Anyway";
 "Send by E-mail…" = "Send by E-mail…";
 "Send Changes at Once" = "Send Changes at Once";
@@ -1618,7 +1620,7 @@
 "The other ones are sent." = "The other ones are sent.";
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Recycle Bin." = "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Recycle Bin.";
-"The Other|side" = "The Other|side";
+"The Other|side" = "The Other";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
 "The part of the program that reads archives did not start: {0}" = "The part of the program that reads archives did not start: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
