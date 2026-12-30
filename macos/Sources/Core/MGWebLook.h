@@ -1,6 +1,6 @@
 // What is the same on this Mac and on the server of a website, and what is not. Reads both sides and changes nothing but the record.
 #import "MGWeb.h"
-@class MGJob;
+@class MGItem, MGJob;
 
 typedef NS_ENUM(uint8_t, MGWebState) {
     MGWebSent,
@@ -49,6 +49,12 @@ NSString *MGWebSign(MGWebState state);
 /// nil when the folder of the site is not there or has nothing in it although it had: that never means that everything was deleted.
 + (instancetype)here:(MGWeb *)web cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 + (instancetype)there:(MGWeb *)web seen:(void (^)(NSUInteger files))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
+/// The server as it was after the last sending.
++ (instancetype)noted:(MGWeb *)web;
+/// Looks again at some files or folders of this Mac; nil for all of it, as `here:`.
+- (void)lookAt:(NSArray<NSString *> *)paths of:(MGWeb *)web;
+/// What a list of the server has just told about one folder.
+- (void)saw:(NSArray<MGItem *> *)items in:(NSString *)folder of:(MGWeb *)web;
 /// Files of the server by their paths; NSNull for those that are not there, and nil when it does not answer.
 + (NSDictionary<NSString *, id> *)now:(NSArray<NSString *> *)paths of:(MGWeb *)web error:(NSError **)error;
 /// One file of this Mac; nil when there is none.

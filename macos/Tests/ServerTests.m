@@ -6,7 +6,7 @@
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGServerSpace.h"
-#import "MGWebSend.h"
+#import "MGWebKeeper.h"
 #import <arpa/inet.h>
 #import <signal.h>
 #import <spawn.h>

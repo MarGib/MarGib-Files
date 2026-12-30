@@ -48,49 +48,6 @@ static MGWebSide *SideOf(const struct stat *st, NSString *name) {
     s->mode = st->st_mode & 07777;
     return s;
 }
-+ (MGWebSide *)fileAt:(NSString *)path {
-    struct stat st;
-    return stat(path.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) ? nil : SideOf(&st, nil);
-}
-
-+ (instancetype)here:(MGWeb *)web cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
-    MGWebTree *tree = [self new];
-    const char *root = web.here.fileSystemRepresentation;
-    size_t length = strlen(root);
-    struct stat st;
-    BOOL any = NO, stopped = NO;
-    if (!stat(root, &st) && S_ISDIR(st.st_mode)) {
-        FTS *walk = fts_open((char *[]){ (char *)root, NULL }, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
-        for (FTSENT *e; walk && (e = fts_read(walk));) @autoreleasepool {
-            if (e->fts_level == 0) { if (e->fts_info == FTS_DNR || e->fts_info == FTS_ERR) { any = NO; break; } continue; }
-            any = YES;
-            if (cancelled && cancelled()) { stopped = YES; break; }
-            if (e->fts_info == FTS_DP) continue;
-            const char *rest = e->fts_path + length;
-            while (*rest == '/') rest++;
-            NSString *name = [NSFileManager.defaultManager stringWithFileSystemRepresentation:rest length:strlen(rest)];
-            NSString *key = [MGWebRecord keyOf:name];
-            if (!key) continue;
-            if ([web skips:key]) { if (e->fts_info == FTS_D) fts_set(walk, e, FTS_SKIP); continue; }
-            if (e->fts_info == FTS_D) continue;
-            if (e->fts_info == FTS_DNR || e->fts_info == FTS_ERR || e->fts_info == FTS_NS) { tree->_closed[key] = MGPosixError(e->fts_errno, web.here); continue; }
-            struct stat to = *e->fts_statp;
-            if (e->fts_info == FTS_SL || e->fts_info == FTS_SLNONE) {
-                if (stat(e->fts_accpath, &to)) continue;
-                if (S_ISDIR(to.st_mode)) tree->_links++;
-            }
-            if (S_ISREG(to.st_mode)) tree->_files[key] = SideOf(&to, name);
-        }
-        if (walk) fts_close(walk);
-    }
-    if (stopped) return nil;
-    if (!any && (web.record.count || stat(root, &st))) {
-        if (error) *error = MGError([NSString stringWithFormat:L(@"The folder “%@” is empty or not there, so nothing was compared. Nothing changes on the server."), web.here.lastPathComponent]);
-        return nil;
-    }
-    return tree;
-}
-
 static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
     MGWebSide *s = [MGWebSide new];
     s->name = name;
@@ -99,6 +56,91 @@ static MGWebSide *SideOfItem(MGItem *it, NSString *name) {
     s->mode = it->mode;
     s->link = (it->attributes & MGAttrLink) != 0;
     return s;
+}
+
++ (MGWebSide *)fileAt:(NSString *)path {
+    struct stat st;
+    return stat(path.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) ? nil : SideOf(&st, nil);
+}
+
++ (instancetype)noted:(MGWeb *)web {
+    MGWebTree *tree = [self new];
+    [web.record.all enumerateKeysAndObjectsUsingBlock:^(NSString *key, MGWebEntry *e, BOOL *stop) {
+        MGWebSide *s = tree->_files[key] = [MGWebSide new];
+        s->name = e->name ?: key; s->size = e->thereSize; s->time = e->thereTime; s->mode = e->mode;
+    }];
+    return tree;
+}
+
+- (void)forget:(NSString *)folder deep:(BOOL)deep {
+    NSString *start = folder.length ? [folder stringByAppendingString:@"/"] : @"";
+    for (NSString *key in _files.allKeys)
+        if ((!start.length || [key hasPrefix:start]) && (deep || ![[key substringFromIndex:start.length] containsString:@"/"])) _files[key] = nil;
+}
+
+- (void)lookAt:(NSArray<NSString *> *)paths of:(MGWeb *)web {
+    for (NSString *path in paths) @autoreleasepool {
+        NSString *key = [MGWebRecord keyOf:path];
+        if (!key.length || [web skipsAnywhere:key]) continue;
+        struct stat st, link;
+        const char *file = [web hereOf:path].fileSystemRepresentation;
+        BOOL there = !lstat(file, &link) && !stat(file, &st);
+        if (there && S_ISREG(st.st_mode)) { _files[key] = SideOf(&st, path); continue; }
+        if (_files[key]) _files[key] = nil;
+        [self forget:key deep:YES];
+        if (there && S_ISDIR(st.st_mode) && !S_ISLNK(link.st_mode)) [self walk:file of:web cancelled:nil any:NULL];
+    }
+}
+
+- (void)saw:(NSArray<MGItem *> *)items in:(NSString *)folder of:(MGWeb *)web {
+    [self forget:[MGWebRecord keyOf:folder] deep:NO];
+    for (MGItem *it in items) {
+        if (it->isParent || (it->isFolder && !(it->attributes & MGAttrLink))) continue;
+        NSString *name = folder.length ? [NSString stringWithFormat:@"%@/%@", folder, it->name] : it->name, *key = [MGWebRecord keyOf:name];
+        if (![web skips:key]) _files[key] = SideOfItem(it, name);
+    }
+}
+
+/// NO when it was cancelled.
+- (BOOL)walk:(const char *)top of:(MGWeb *)web cancelled:(BOOL (^)(void))cancelled any:(BOOL *)any {
+    size_t length = strlen(web.here.fileSystemRepresentation);
+    FTS *walk = fts_open((char *[]){ (char *)top, NULL }, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
+    BOOL whole = YES;
+    for (FTSENT *e; walk && (e = fts_read(walk));) @autoreleasepool {
+        if (e->fts_level == 0) { if (e->fts_info == FTS_DNR || e->fts_info == FTS_ERR) { if (any) *any = NO; break; } continue; }
+        if (any) *any = YES;
+        if (cancelled && cancelled()) { whole = NO; break; }
+        if (e->fts_info == FTS_DP) continue;
+        const char *rest = e->fts_path + length;
+        while (*rest == '/') rest++;
+        NSString *name = [NSFileManager.defaultManager stringWithFileSystemRepresentation:rest length:strlen(rest)];
+        NSString *key = [MGWebRecord keyOf:name];
+        if (!key) continue;
+        if ([web skips:key]) { if (e->fts_info == FTS_D) fts_set(walk, e, FTS_SKIP); continue; }
+        if (e->fts_info == FTS_D) continue;
+        if (e->fts_info == FTS_DNR || e->fts_info == FTS_ERR || e->fts_info == FTS_NS) { _closed[key] = MGPosixError(e->fts_errno, web.here); continue; }
+        struct stat to = *e->fts_statp;
+        if (e->fts_info == FTS_SL || e->fts_info == FTS_SLNONE) {
+            if (stat(e->fts_accpath, &to)) continue;
+            if (S_ISDIR(to.st_mode)) _links++;
+        }
+        if (S_ISREG(to.st_mode)) _files[key] = SideOf(&to, name);
+    }
+    if (walk) fts_close(walk);
+    return whole;
+}
+
++ (instancetype)here:(MGWeb *)web cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    MGWebTree *tree = [self new];
+    const char *root = web.here.fileSystemRepresentation;
+    struct stat st;
+    BOOL any = NO, stopped = !stat(root, &st) && S_ISDIR(st.st_mode) && ![tree walk:root of:web cancelled:cancelled any:&any];
+    if (stopped) return nil;
+    if (!any && (web.record.count || stat(root, &st))) {
+        if (error) *error = MGError([NSString stringWithFormat:L(@"The folder “%@” is empty or not there, so nothing was compared. Nothing changes on the server."), web.here.lastPathComponent]);
+        return nil;
+    }
+    return tree;
 }
 
 + (instancetype)there:(MGWeb *)web seen:(void (^)(NSUInteger))seen cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
