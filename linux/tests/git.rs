@@ -2121,3 +2121,22 @@ fn suggestions_come_at_once() {
     assert_eq!(lines("sub", "add a."), ["add ../a.txt "]);
     assert!(lines("", "").len() == 8 && lines("", "git").is_empty() && lines("", "clone x").is_empty());
 }
+
+#[test]
+fn differences_without_git() {
+    use margib_core::git::changes::Diff;
+    let whole = |changed: &str| (1..=30).map(|n| if n == 15 { format!("{changed}\n") } else { format!("{n}\n") }).collect::<String>();
+    let diff = Diff::between(Some(whole("before").as_bytes()), Some(whole("after").as_bytes()));
+    let kinds: Vec<Kind> = diff.lines.iter().map(|l| l.kind).collect();
+    use Kind::*;
+    assert_eq!(kinds, [Same, Same, Same, Removed, Added, Same, Same, Same]);
+    assert_eq!((diff.lines[3].old, diff.lines[4].new, diff.lines[4].text.as_str(), diff.is_cut), (Some(15), Some(15), "after", false));
+
+    let far = whole("before").replace("\n2\n", "\ntwo\n");
+    assert_eq!(Diff::between(Some(whole("x").as_bytes()), Some(far.as_bytes())).lines.iter().filter(|l| l.kind == Gap).count(), 1);
+    let new = Diff::between(None, Some(b"a\nb"));
+    assert!(new.lines.len() == 2 && new.lines.iter().all(|l| l.kind == Added));
+    assert!(Diff::between(Some(b"a\n"), Some(b"a\n")).lines.is_empty());
+    let picture = Diff::between(Some(b"\0"), Some(b"\0\0"));
+    assert!(picture.is_binary && picture.sizes == Some((1, 2)));
+}

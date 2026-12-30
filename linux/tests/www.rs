@@ -742,3 +742,34 @@ fn saved_files_go_at_once() {
     wait("no folder", || watcher.status().phase == Phase::Stopped(Reason::NoFolder));
     assert!(is("index.html", "four"));
 }
+
+/// F5 and the rights in a panel: only what was chosen, and nothing that is always left out below it.
+#[test]
+fn chosen_by_hand() {
+    use margib_core::www::pick;
+    use std::os::unix::fs::PermissionsExt;
+    let Some(trial) = Trial::start("pick") else { return };
+    let none = Cancel::default();
+    let (here, there) = (&trial.site.here, &trial.site.there);
+    fs::create_dir_all(here.join("a/node_modules")).unwrap();
+    fs::create_dir_all(there.join("a/deep")).unwrap();
+    for (file, text) in [("a/one", "1"), ("a/.env", "x"), ("a/node_modules/m", "m"), ("other", "o")] {
+        fs::write(here.join(file), text).unwrap();
+    }
+    std::os::unix::fs::symlink("/usr", here.join("a/far")).unwrap();
+    fs::write(there.join("a/one"), "one").unwrap();
+    fs::write(there.join("a/deep/two"), "2").unwrap();
+
+    let names = |rows: &[Row]| rows.iter().map(|r| r.path.display().to_string()).collect::<Vec<_>>();
+    let chosen = [PathBuf::from("a")];
+    let up = pick::rows(&trial.site, &trial.books, &trial.server, &chosen, false, &none).unwrap();
+    assert_eq!((names(&up), up[0].there.is_some()), (vec!["a/one".to_string()], true));
+    let mut down = names(&pick::rows(&trial.site, &trial.books, &trial.server, &chosen, true, &none).unwrap());
+    down.sort();
+    assert_eq!(down, ["a/deep/two", "a/one"]);
+    assert_eq!(pick::secrets(here, &chosen, &none).unwrap(), [PathBuf::from("a/.env")]);
+
+    assert!(pick::set_rights(&trial.site, &trial.server, &chosen, 0o750, true, &none).unwrap().is_empty());
+    let mode = |path: &str| fs::metadata(there.join(path)).unwrap().permissions().mode() & 0o777;
+    assert_eq!((mode("a"), mode("a/deep"), mode("a/deep/two")), (0o750, 0o750, 0o640));
+}

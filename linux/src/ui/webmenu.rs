@@ -218,3 +218,30 @@ pub fn web_address(text: &str) -> Option<String> {
     let is_web = with.starts_with("http://") || with.starts_with("https://");
     (is_web && glib::Uri::parse(&with, glib::UriFlags::NONE).is_ok_and(|u| u.host().is_some_and(|h| !h.is_empty()))).then_some(with)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use margib_core::sites::Site;
+
+    #[test]
+    fn a_folder_stays_one_word_for_both_shells() {
+        let server = Site { protocol: "SFTP".into(), host: "example.org".into(), port: 2222, user: "jan".into(), ..Default::default() };
+        let site = Website::new("shop", Path::new("/home/jan/shop"), server);
+        let command = terminal_command(&site, Path::new("/www/it's; rm -rf"));
+        // What a shell here makes of it, and then the one on the server
+        let words = gtk::glib::shell_parse_argv(&command).unwrap();
+        assert!(words.contains(&"-p".into()) && words.contains(&"2222".into()) && words[words.len() - 2] == "example.org");
+        let there = gtk::glib::shell_parse_argv(words.last().unwrap()).unwrap();
+        assert_eq!((there[0].to_str(), there[1].to_str()), (Some("cd"), Some("/www/it's; rm -rf")));
+    }
+
+    #[test]
+    fn addresses_for_visitors() {
+        assert_eq!(web_address(" example.org/shop ").as_deref(), Some("https://example.org/shop"));
+        assert_eq!(web_address("http://localhost:8000").as_deref(), Some("http://localhost:8000"));
+        for wrong in ["", "javascript://x", "file:///etc", "https://"] {
+            assert_eq!(web_address(wrong), None, "{wrong}");
+        }
+    }
+}
