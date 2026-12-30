@@ -24,6 +24,9 @@ macOS protects it. Open **MarGib Files → Access to All Folders…** If you onc
 **After an update macOS asks for folder access again.**
 This happens once, after an update from a version older than 3.2.3. Later updates keep the access. Click **Allow**; if the question does not appear, open **MarGib Files → Access to All Folders…**
 
+**My MEGA or pCloud is not in the sidebar.**
+Check first that its program is running and signed in. MEGA synchronizes a folder that you choose, so right-click the heading **Clouds** and add that folder. pCloud appears as the disk **pCloud Drive** and only while its program is running. [More about clouds](guide.md#11-clouds)
+
 **What does the small cloud next to a file mean?**
 The file is only in the cloud, for example iCloud or OneDrive, to save space on the computer. It is downloaded when you open or copy it.
 

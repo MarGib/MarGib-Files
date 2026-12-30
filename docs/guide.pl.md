@@ -22,7 +22,7 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 **Zdjęcia, chmura, porządek**
 
 10. [Zdjęcia z telefonu lub karty](#10-zdjęcia-z-telefonu-lub-karty)
-11. [Pliki, które są tylko w chmurze](#11-pliki-które-są-tylko-w-chmurze)
+11. [Chmury: Google Drive, OneDrive, Dropbox, MEGA, pCloud i inne](#11-chmury)
 12. [Szukanie](#12-szukanie)
 13. [Porównywanie i synchronizacja](#13-porównywanie-i-synchronizacja)
 14. [Duplikaty i rozmiary folderów](#14-duplikaty-i-rozmiary-folderów)
@@ -328,15 +328,38 @@ Kliknij telefon na pasku bocznym, a otworzy się w panelu jak dysk, ze swoimi fo
 
 Okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu, z takim samym sprawdzeniem: kliknij **Wybierz…** obok **Skąd**.
 
-## 11. Pliki, które są tylko w chmurze
+## 11. Chmury
 
-Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i wtedy widać postęp. Panel podglądu mówi, że plik jest tylko w chmurze.
+Pasek boczny pokazuje chmury, których programy działają na tym komputerze. Kliknięcie otwiera chmurę w panelu, a tam kopiujesz, przenosisz, zmieniasz nazwy, podglądasz i szukasz jak na dysku. Gdy w każdym panelu jest inna chmura, `F5` kopiuje z jednej do drugiej. Aplikacja nie loguje się na Twoje konta i nie zna haseł: pliki wysyła i pobiera program danej chmury.
 
-Pasek boczny pokazuje chmury, których programy działają na tym komputerze: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA i pCloud, a na **macOS** także iCloud Drive. Ich foldery mogą leżeć w dowolnym miejscu. Prawym przyciskiem ukryjesz chmurę, a na nagłówku **Chmury** dodasz folder, którego aplikacja nie znalazła. To, co tam usuniesz, zniknie też z serwera i z innych Twoich urządzeń.
+| Chmura | Co widać na pasku | Warto wiedzieć |
+|---|---|---|
+| iCloud Drive | Jej folder (**macOS**, a na **Windows** z programem iCloud dla Windows) | |
+| Google Drive | Jej folder albo osobny dysk | Na **Ubuntu** przez ustawienia systemu albo rclone |
+| OneDrive | Folder każdego konta, prywatnego i firmowego | |
+| Dropbox | Folder każdego konta | |
+| MEGA | Folder, który synchronizujesz w programie MEGA | Jego miejsce wybierasz w MEGA. Jeśli nie ma go na pasku, dodaj go ręcznie |
+| pCloud | Dysk **pCloud Drive** | Pliki są w chmurze i prawie nie zajmują miejsca na komputerze |
+| Nextcloud, ownCloud | Folder każdego połączenia | |
 
-**Ubuntu** nie oznacza pojedynczych plików, bo tamtejsze programy chmur trzymają je na dysku. Pokazuje za to konta z ustawień Ubuntu, a kliknięcie je łączy. [Jak zrobić kopię do chmury](#28-kopie-do-chmur)
+**Brakuje chmury?** Kliknij prawym przyciskiem nagłówek **Chmury**, wskaż folder i wybierz usługę. Od tej pory działa jak znaleziona sama, także jako miejsce na kopie zapasowe. Prawy przycisk na chmurze ją ukrywa. Jedno i drugie jest też w ustawieniach.
+
+**MEGA krok po kroku:** zainstaluj program MEGA, zaloguj się w nim i wybierz folder do synchronizacji. Potem otwórz MarGib Files; jeśli MEGA nie ma w grupie **Chmury**, dodaj ten folder.
+
+**pCloud krok po kroku:** zainstaluj pCloud Drive i zaloguj się w nim. Jego dysk pojawi się w grupie **Chmury**. Gdy pCloud jest zamknięty, dysk znika, a kopie zapasowe czekają na jego powrót.
+
+> [!WARNING]
+> To, co usuniesz w folderze chmury, znika też z serwera i z innych Twoich urządzeń.
+
+### Pliki, które są tylko w chmurze
+
+Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. Na **macOS** i **Windows** MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i widać wtedy postęp. Panel podglądu informuje, że plik jest tylko w chmurze.
 
 ![Pliki oznaczone chmurką](../macos/screenshots/18-cloud-files.png)
+
+**Ubuntu** nie oznacza pojedynczych plików. Pokazuje za to konta z ustawień Ubuntu, a kliknięcie je łączy.
+
+[Jak zrobić kopię do chmury](#28-kopie-do-chmur)
 
 ## 12. Szukanie
 
@@ -703,7 +726,9 @@ Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba 
 > [!CAUTION]
 > Zapomnianego hasła nikt nie odzyska, a bez niego kopia jest bezużyteczna. Przywróć raz jeden folder, zanim będzie to potrzebne.
 
-Kopie sprawdzono na folderach udających chmury, a nie na prawdziwych kontach. Na początku zajrzyj do chmury i upewnij się, że pliki dotarły.
+Kopia jest bezpieczna dopiero wtedy, gdy wyśle ją program chmury. Nie wyłączaj komputera, zanim MEGA, pCloud albo inny program nie zgłosi, że skończył.
+
+Kopie sprawdzono na folderach udających chmury, a nie na prawdziwych kontach każdej usługi. Na początku zajrzyj do chmury i upewnij się, że pliki dotarły.
 
 ## 29. Strony internetowe
 

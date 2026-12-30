@@ -22,7 +22,7 @@ This guide describes every function. The versions for all three systems have the
 **Photos, cloud, order**
 
 10. [Photos from a phone or card](#10-photos-from-a-phone-or-card)
-11. [Files that are only in the cloud](#11-files-that-are-only-in-the-cloud)
+11. [Clouds: Google Drive, OneDrive, Dropbox, MEGA, pCloud and others](#11-clouds)
 12. [Searching](#12-searching)
 13. [Comparing and synchronizing](#13-comparing-and-synchronizing)
 14. [Duplicates and folder sizes](#14-duplicates-and-folder-sizes)
@@ -328,15 +328,38 @@ Click the phone in the sidebar, and it opens in the panel like a disk, with its 
 
 The photo window also copies from a card, a disk or any folder, with the same verification: click **Choose…** next to **From where**.
 
-## 11. Files that are only in the cloud
+## 11. Clouds
 
-To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
+The sidebar shows the clouds whose programs run on this computer. A click opens a cloud in the panel, and there you copy, move, rename, preview and search as on a disk. With one cloud in each panel, `F5` copies from one to the other. The app does not sign in to your accounts and does not know their passwords: the program of the cloud sends and fetches the files.
 
-The sidebar shows the clouds whose programs run on this computer: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA and pCloud, and on **macOS** iCloud Drive. Their folders can be anywhere. With a right-click you hide one, and on the heading **Clouds** you add a folder that the app has not found. What you delete there disappears from the server and your other devices too.
+| Cloud | What you see in the sidebar | Good to know |
+|---|---|---|
+| iCloud Drive | Its folder (**macOS**, and **Windows** with iCloud for Windows) | |
+| Google Drive | Its folder or its own disk | On **Ubuntu** through the settings of the system or rclone |
+| OneDrive | A folder for every account, private or from work | |
+| Dropbox | A folder for every account | |
+| MEGA | The folder that you synchronize in the MEGA app | You choose its place in MEGA. If it is not in the sidebar, add it by hand |
+| pCloud | The disk **pCloud Drive** | The files are in the cloud and take almost no room on the computer |
+| Nextcloud, ownCloud | A folder for every connection | |
 
-**Ubuntu** marks no single files, because its cloud programs keep the files on the disk. It also shows the accounts from the settings of Ubuntu, and a click connects them. [How to back up to a cloud](#28-backups-to-clouds)
+**A cloud is missing?** Right-click the heading **Clouds**, choose the folder and the service. From then on it works like one that was found, also as a place for backups. A right-click on a cloud hides it. Both are in the settings too.
+
+**MEGA, step by step:** install the MEGA app, sign in there and choose a folder to synchronize. Then open MarGib Files; if MEGA is not under **Clouds**, add that folder.
+
+**pCloud, step by step:** install pCloud Drive and sign in there. Its disk then appears under **Clouds**. When pCloud is closed, the disk disappears, and backups wait until it is back.
+
+> [!WARNING]
+> What you delete in the folder of a cloud disappears from the server and your other devices too.
+
+### Files that are only in the cloud
+
+To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud on **macOS** and **Windows**. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
 
 ![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
+
+**Ubuntu** marks no single files. It also shows the accounts from the settings of Ubuntu, and a click connects them.
+
+[How to back up to a cloud](#28-backups-to-clouds)
 
 ## 12. Searching
 
@@ -703,7 +726,9 @@ The backup waits when the folder of the cloud is missing or empty, when the batt
 > [!CAUTION]
 > Nobody can recover a forgotten password, and without it the backup is useless. Restore one folder once, before you need it.
 
-Backups were tested with folders that stand in for clouds, not with real accounts. At the beginning look into the cloud and make sure that the files have arrived.
+A backup is safe only when the program of the cloud has sent it. Do not switch the computer off before MEGA, pCloud or another one says that it has finished.
+
+Backups were tested with folders that stand in for clouds, not with real accounts of every service. At the beginning look into the cloud and make sure that the files have arrived.
 
 ## 29. Websites
 

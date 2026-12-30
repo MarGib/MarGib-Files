@@ -104,7 +104,7 @@ The tool makes mistakes, and so do I. That is why every version goes through aut
 | **Safety** | AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | SFTP, FTP and FTPS servers open in a panel like a folder: copy, move, rename, edit, search and synchronize. Windows shares (SMB) |
 | **Websites** | Compare a folder with its server, see every difference, send what you tick, and put an earlier version back |
-| **Clouds and backups** | The clouds of your computer in the sidebar. Backups of chosen folders into them, with a preview, earlier versions and a password if you want one |
+| **Clouds and backups** | Google Drive, OneDrive, Dropbox, MEGA, pCloud, Nextcloud and other clouds of your computer in the sidebar. Backups of chosen folders into them, with a preview, earlier versions and a password if you want one |
 | **Sharing** | A copy of a photo without its place and camera data, small enough to send. You send it yourself |
 | **Git** | Branch and changes in the panel, a window for commits, history with a graph, comparing, merging and conflicts, undo, cloning. Nothing of it shows outside of repositories |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
@@ -125,6 +125,10 @@ Speed, current file, files done and left, remaining time. Pause and continue whe
 Open an SFTP, FTP or FTPS server in a panel and use the same keys as on a disk. `F4` edits a file on the server in place, and the app asks before it overwrites a change made by somebody else. **On all systems; the picture shows macOS.**
 
 ![A server open in a panel on macOS](macos/screenshots/28-server-panel.png)
+
+### All your clouds in one place
+
+Google Drive, OneDrive, Dropbox, **MEGA**, **pCloud**, Nextcloud, ownCloud and, on the Mac, iCloud Drive stand in the sidebar next to your disks. Copy between two clouds as between two folders, or let the app keep a backup of chosen folders in one or several of them: with a preview, earlier versions and a password if you want one. The app needs no sign-in, because it works on the folders of the programs that you already have. **On all systems.** [More in the guide](docs/guide.md#11-clouds)
 
 ### Git where your files are
 

@@ -104,7 +104,7 @@ Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyc
 | **Ochrona** | Szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | Serwery SFTP, FTP i FTPS otwierają się w panelu jak folder: kopiowanie, przenoszenie, zmiana nazw, edycja, szukanie i synchronizacja. Udziały Windows (SMB) |
 | **Strony internetowe** | Porównanie folderu z serwerem, każda różnica na ekranie, wysyłanie tego, co zaznaczysz, i powrót do poprzedniej wersji |
-| **Chmury i kopie** | Chmury z Twojego komputera na pasku bocznym. Kopie wybranych folderów w tych chmurach, z podglądem, wcześniejszymi wersjami i hasłem, jeśli chcesz |
+| **Chmury i kopie** | Google Drive, OneDrive, Dropbox, MEGA, pCloud, Nextcloud i inne chmury z Twojego komputera na pasku bocznym. Kopie wybranych folderów w tych chmurach, z podglądem, wcześniejszymi wersjami i hasłem, jeśli chcesz |
 | **Udostępnianie** | Kopia zdjęcia bez miejsca i danych aparatu, wystarczająco mała do wysłania. Wysyłasz samodzielnie |
 | **Git** | Gałąź i zmiany w panelu, okno do zatwierdzania, historia z wykresem, porównywanie, łączenie i konflikty, cofanie, klonowanie. Poza repozytoriami nic z tego nie widać |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
@@ -125,6 +125,10 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 Otwórz serwer SFTP, FTP lub FTPS w panelu i używaj tych samych klawiszy co na dysku. `F4` edytuje plik na serwerze na miejscu, a aplikacja pyta, zanim nadpisze zmianę zrobioną przez kogoś innego. **Na wszystkich systemach; obraz pokazuje macOS.**
 
 ![Serwer otwarty w panelu na macOS](macos/screenshots/28-server-panel.png)
+
+### Wszystkie chmury w jednym miejscu
+
+Google Drive, OneDrive, Dropbox, **MEGA**, **pCloud**, Nextcloud, ownCloud, a na Macu także iCloud Drive widać na pasku bocznym obok dysków. Między dwiema chmurami kopiujesz tak jak między dwoma folderami. Aplikacja może też sama robić kopie wybranych folderów w jednej lub kilku chmurach: z podglądem, wcześniejszymi wersjami i hasłem, jeśli chcesz. Nie wymaga logowania, bo pracuje na folderach programów, które już masz. **Na wszystkich systemach.** [Więcej w instrukcji](docs/guide.pl.md#11-chmury)
 
 ### Git tam, gdzie Twoje pliki
 
