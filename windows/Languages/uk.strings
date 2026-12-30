@@ -401,6 +401,7 @@
 "Enter a name." = "Введіть назву.";
 "Enter a number of megabytes." = "Введіть кількість мегабайтів.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Введіть адресу, що починається з https://. У локальній мережі працює також http://.";
 "Enter Full Screen" = "На весь екран";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Errors" = "Помилки";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Зараз не вдається перевірити нові версії. Спробуйте пізніше.";
 "Newer" = "Новіший";
 "newer, replaces the older" = "новіший, замінить старіший";
+"Newest version there: {0}" = "Найновіша версія там: {0}";
 "new|Git" = "новий";
 "Next" = "Наступне";
 "Next Conflict" = "Наступний конфлікт";
@@ -752,6 +754,7 @@
 "No date" = "Без дати";
 "No duplicates." = "Дублікатів немає.";
 "No limit" = "Без обмеження";
+"No list of versions can be read at this address." = "За цією адресою не вдається прочитати список версій.";
 "no password" = "без пароля";
 "No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
 "No saved sites yet" = "Збережених серверів ще немає";
@@ -842,6 +845,7 @@
 "Output" = "Результат";
 "Overwrite" = "Перезаписати";
 "own commits on top|git" = "власні коміти зверху";
+"Own server" = "Власний сервер";
 "Pack" = "Запакувати";
 "Packed" = "Стиснуто";
 "Packed: {0} ({1})" = "Запаковано: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "There is no such version." = "Такої версії немає.";
 "There is no verified copy." = "Перевіреної копії немає.";
+"There is no version for this system at this address." = "За цією адресою немає версії для цієї системи.";
 "There is no web browser on this computer." = "На цьому комп’ютері немає веббраузера.";
 "There is not enough space on the phone." = "На телефоні недостатньо місця.";
 "There is nothing to undo." = "Немає чого скасовувати.";

@@ -30,16 +30,33 @@ internal static class ReleaseChecks
     public static void TheNewestIsTheSameOnEverySystem()
     {
         foreach (Dictionary<string, object> c in (object[])Shared("lists.json"))
-            Check.Same((string?)((Dictionary<string, object>)c["newest"])["windows"], Releases.Newest(new JavaScriptSerializer().Serialize(c["releases"]), (string)c["installed"], ReleasePlace.Server)?.Version, (string)c["name"]);
+            Check.Same((string?)((Dictionary<string, object>)c["newest"])["windows"], Releases.After((string)c["installed"], new[] { Releases.Newest(new JavaScriptSerializer().Serialize(c["releases"]), ReleasePlace.Server, "") }).FirstOrDefault()?.Version, (string)c["name"]);
     }
 
     public static void AddressesAreOursOnly()
     {
-        string List(string address) => $"[{{\"tag_name\":\"v9.0.0\",\"draft\":false,\"body\":\"a \\\"quote\\\" ] }}\",\"assets\":[{{\"name\":\"MarGibFiles.exe\",\"browser_download_url\":\"{address}MarGibFiles.exe\"}},{{\"name\":\"MarGibFiles.exe.sig\",\"browser_download_url\":\"{address}MarGibFiles.exe.sig\"}}]}}]";
-        Check.Same(Releases.Server + "/9.0.0/MarGibFiles.exe", Releases.Newest(List("https://example.com/"), "3.0.0", ReleasePlace.Server)!.File);
-        Check.True(Releases.Newest(List("https://example.com/"), "3.0.0", ReleasePlace.GitHub) == null, "a foreign address");
-        Check.Same("https://github.com/MarGib/MarGib-Files/releases/download/v9.0.0/MarGibFiles.exe.sig", Releases.Newest(List("https://github.com/MarGib/MarGib-Files/releases/download/v9.0.0/"), "3.0.0", ReleasePlace.GitHub)!.Signature);
-        Check.Throws<FormatException>(() => Releases.Newest("<!doctype html><title>Host</title>", "3.0.0", ReleasePlace.Server));
+        const string List = "[{\"tag_name\":\"v9.0.0\",\"draft\":false,\"body\":\"a \\\"quote\\\" ] }\",\"assets\":[{\"name\":\"MarGibFiles.exe\",\"browser_download_url\":\"https://example.com/a.exe\"},{\"name\":\"MarGibFiles.exe.sig\"}]}]";
+        Check.Same("https://a.example/9.0.0/MarGibFiles.exe", Releases.Newest(List, ReleasePlace.Server, "https://a.example/")!.File);
+        Check.Same("https://a.example/9.0.0/MarGibFiles.exe.sig", Releases.Newest(List, ReleasePlace.Server, "https://a.example/")!.Signature);
+        Check.Throws<FormatException>(() => Releases.Newest("<!doctype html><title>Host</title>", ReleasePlace.Server, ""));
+    }
+
+    public static void AnOwnServerIsSafeOrLocal()
+    {
+        foreach (var (typed, address) in new[]
+        {
+            (" https://server.example.com/margib/ ", "https://server.example.com/margib"), ("https://server.example.com:8443/a/releases.json", "https://server.example.com:8443/a"), ("https://server.example.com", "https://server.example.com"),
+            ("http://nas/files", "http://nas/files"), ("http://nas.local", "http://nas.local"), ("http://nas.lan/", "http://nas.lan"), ("http://a.internal", "http://a.internal"), ("http://a.home.arpa", "http://a.home.arpa"),
+            ("http://10.1.2.3", "http://10.1.2.3"), ("http://172.16.0.1", "http://172.16.0.1"), ("http://172.31.0.1:81", "http://172.31.0.1:81"), ("http://192.168.1.5", "http://192.168.1.5"), ("http://169.254.1.1", "http://169.254.1.1"), ("http://127.0.0.1", "http://127.0.0.1"),
+            ("http://[::1]", "http://[::1]"), ("http://[fd00::1]:80", "http://[fd00::1]"), ("http://[fe80::1]", "http://[fe80::1]"),
+            ("http://server.example.com", null), ("http://172.32.0.1", null), ("http://172.15.0.1", null), ("http://192.169.0.1", null), ("http://8.8.8.8", null), ("http://134744072", null), ("http://[2001:db8::1]", null), ("http://local.example.com", null),
+            ("https://name:word@server.example.com", null), ("https://server.example.com/?a=1", null), ("https://server.example.com/#a", null), ("server.example.com", null), ("ftp://nas", null), ("file:///C:/files", null), (@"\\nas\files", null), ("https://", null), ("", null)
+        }) Check.Same(address, Releases.AddressOf(typed), typed);
+
+        Uri safe = new("https://a.example/"), local = new("http://nas/"), far = new("http://a.example/");
+        Check.True(Releases.MayAsk(safe, safe) && Releases.MayAsk(safe, local) && Releases.MayAsk(local, local), "allowed ways");
+        Check.True(!Releases.MayAsk(local, safe) && !Releases.MayAsk(far, safe) && !Releases.MayAsk(far, local), "forbidden ways");
+        Check.Same("https://a.example/x%2Fy?z=%3D", new Uri(safe, "/x%2Fy?z=%3D").AbsoluteUri, "an address stays as it was sent");
     }
 
     /// <summary>Two places on this computer. What each address answers is set by the check.</summary>
@@ -49,7 +66,7 @@ internal static class ReleaseChecks
         public readonly ConcurrentQueue<string> Agents = new();
         public readonly string Address;
         private readonly HttpListener _listener = new();
-        private readonly (string, string, string, string, Func<byte[], byte[], bool>) _before = (Releases.Server, Releases.GitHubList, Releases.GitHubFiles, Releases.Scheme, Releases.IsSigned);
+        private readonly (string, string, string, Func<byte[], byte[], bool>) _before = (Releases.Server, Releases.GitHubList, Releases.GitHubFiles, Releases.IsSigned);
 
         public Host()
         {
@@ -60,7 +77,7 @@ internal static class ReleaseChecks
             _listener.Prefixes.Add(Address);
             _listener.Start();
             new Thread(Answer) { IsBackground = true }.Start();
-            (Releases.Server, Releases.GitHubList, Releases.GitHubFiles, Releases.Scheme) = (Address + "own", Address + "hub", Address + "files/", "http");
+            (Releases.Server, Releases.GitHubList, Releases.GitHubFiles) = (Address + "author", Address + "hub", Address + "files");
             Releases.IsSigned = (_, signature) => Encoding.ASCII.GetString(signature) == "good";
         }
 
@@ -87,47 +104,52 @@ internal static class ReleaseChecks
         public void Give(string path, byte[] bytes) => Pages[path] = c => c.Response.OutputStream.Write(bytes, 0, bytes.Length);
         public void Send(string path, string to) => Pages[path] = c => { c.Response.StatusCode = 302; c.Response.Headers["Location"] = to; };
 
-        public string List(string version) => $"[{{\"tag_name\":\"v{version}\",\"assets\":[{{\"name\":\"MarGibFiles.exe\",\"browser_download_url\":\"{Address}files/{version}/MarGibFiles.exe\"}},{{\"name\":\"MarGibFiles.exe.sig\",\"browser_download_url\":\"{Address}files/{version}/MarGibFiles.exe.sig\"}}]}}]";
+        public static string List(string version) => $"[{{\"tag_name\":\"v{version}\",\"assets\":[{{\"name\":\"MarGibFiles.exe\"}},{{\"name\":\"MarGibFiles.exe.sig\"}}]}}]";
 
         public void Dispose()
         {
-            (Releases.Server, Releases.GitHubList, Releases.GitHubFiles, Releases.Scheme, Releases.IsSigned) = _before;
+            (Releases.Server, Releases.GitHubList, Releases.GitHubFiles, Releases.IsSigned) = _before;
             _listener.Close();
         }
-    }
-
-    private static string Find(params ReleasePlace[] places)
-    {
-        var (found, hasAnswer) = Releases.FindAsync(places, "3.5.1").Result;
-        return $"{string.Join(" ", found.Select(r => r.Place + ":" + r.Version))} {(hasAnswer ? "answer" : "silence")}".Trim();
     }
 
     public static void PlacesAreAskedTogether()
     {
         using var host = new Host();
-        const ReleasePlace Own = ReleasePlace.Server, Hub = ReleasePlace.GitHub;
-        Check.Same("silence", Find(Own, Hub), "404 everywhere");
+        const ReleasePlace Author = ReleasePlace.Server, Hub = ReleasePlace.GitHub, Own = ReleasePlace.Own;
+        string Find(params ReleasePlace[] places)
+        {
+            var answers = Task.WhenAll(places.Select(p => Releases.AskAsync(p, host.Address + "copy/"))).Result;
+            return $"{string.Join(" ", Releases.After("3.5.1", answers.Select(a => a.Newest)).Select(r => r.Place + ":" + r.Version))} {(answers.Any(a => a.HasAnswer) ? "answer" : "silence")}".Trim();
+        }
+        Check.Same("silence", Find(Author, Hub, Own), "404 everywhere");
         Check.Same("silence", Find(), "no place");
-        host.Give("/own/releases.json", "[]");
-        Check.Same("answer", Find(Own, Hub), "nothing new, the other is silent");
-        host.Give("/own/releases.json", "<html>the page of the host</html>");
-        Check.Same("silence", Find(Own), "a page instead of the list");
-        host.Give("/hub", host.List("3.5.3"));
-        Check.Same("GitHub:3.5.3 answer", Find(Own, Hub), "one of two");
-        host.Give("/own/releases.json", host.List("3.5.2"));
-        Check.Same("GitHub:3.5.3 answer", Find(Own, Hub), "the higher one");
-        Check.Same("Server:3.5.2 answer", Find(Own), "only the chosen place");
-        host.Give("/own/releases.json", host.List("3.5.3"));
-        Check.Same("Server:3.5.3 GitHub:3.5.3 answer", Find(Hub, Own), "the same in both");
-        host.Send("/own/releases.json", "/moved.json");
-        host.Give("/moved.json", host.List("3.6.0"));
-        Check.Same("Server:3.6.0 answer", Find(Own), "a new address");
+        host.Give("/author/releases.json", "[]");
+        Check.Same("answer", Find(Author, Hub), "nothing new, the other is silent");
+        host.Give("/author/releases.json", "<html>the page of the host</html>");
+        Check.Same("silence", Find(Author), "a page instead of the list");
+        host.Give("/hub", Host.List("3.5.3"));
+        Check.Same("GitHub:3.5.3 answer", Find(Author, Hub), "one of two");
+        host.Give("/author/releases.json", Host.List("3.5.2"));
+        Check.Same("GitHub:3.5.3 answer", Find(Author, Hub), "the higher one");
+        Check.Same("Server:3.5.2 answer", Find(Author), "only the chosen place");
+        host.Give("/author/releases.json", Host.List("3.5.3"));
+        host.Give("/copy/releases.json", Host.List("3.5.3"));
+        Check.Same("Own:3.5.3 Server:3.5.3 GitHub:3.5.3 answer", Find(Hub, Author, Own), "the same everywhere");
+        host.Give("/copy/releases.json", Host.List("3.5.0"));
+        Check.Same("3.5.0", Releases.AskAsync(Own, host.Address + "copy").Result.Newest?.Version, "an old copy is named too");
+        Check.Same("Server:3.5.3 answer", Find(Author, Own), "an old copy does not win");
+        Check.Same("answer", Find(Own), "only the old copy");
+        Check.True(!Releases.AskAsync(Own, "http://server.example.com").Result.HasAnswer, "no address for this");
+        host.Send("/author/releases.json", "/moved.json");
+        host.Give("/moved.json", Host.List("3.6.0"));
+        Check.Same("Server:3.6.0 answer", Find(Author), "a new address");
         host.Send("/moved.json", "/moved.json");
-        Check.Same("silence", Find(Own), "round and round");
-        host.Send("/own/releases.json", "ftp://localhost/list");
-        Check.Same("silence", Find(Own), "a way that is not safe");
-        host.Give("/own/releases.json", new byte[(8 << 20) + 1]);
-        Check.Same("silence", Find(Own), "too large");
+        Check.Same("silence", Find(Author), "round and round");
+        host.Send("/author/releases.json", "http://server.example.com/releases.json");
+        Check.Same("silence", Find(Author), "a way that is not safe");
+        host.Give("/author/releases.json", new byte[(8 << 20) + 1]);
+        Check.Same("silence", Find(Author), "too large");
         Check.Same("MarGibFiles", string.Join(" ", host.Agents.Distinct()), "nothing about the user");
     }
 

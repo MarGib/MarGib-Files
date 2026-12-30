@@ -351,6 +351,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - En cas de problème, la version actuelle reste en place. Même si la nouvelle ne démarre pas, l’ancienne revient.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
+| [Own server] | Une copie des versions, par exemple dans le réseau d’une entreprise : `releases.json` et le dossier de la version, comme sur le serveur de l’auteur. Copiez la liste en dernier. La signature de l’auteur compte ici aussi. Pour décider vous-même quand mettre à jour, ne sélectionnez que cet emplacement.
 
 # problems Questions et problèmes
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et de Windows lui-même ne sont ouverts qu’aux administrateurs.

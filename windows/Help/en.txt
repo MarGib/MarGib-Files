@@ -351,6 +351,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 - If anything goes wrong, the present version stays. Even when the new one does not start, the old one comes back.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.
+| [Own server] | A copy of the releases, for example in the network of a company: `releases.json` and the folder of the version, as on the author’s server. Copy the list last. The signature of the author counts here too. To decide yourself when to update, select only this place.
 
 # problems Questions and problems
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of Windows itself are open only to administrators.

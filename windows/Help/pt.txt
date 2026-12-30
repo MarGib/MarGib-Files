@@ -351,6 +351,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 - Se algo der errado, a versão atual permanece. Mesmo que a nova não abra, a antiga volta.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.
+| [Own server] | Uma cópia das versões, por exemplo na rede de uma empresa: `releases.json` e a pasta da versão, como no servidor do autor. Copie a lista por último. A assinatura do autor vale aqui também. Para decidir você mesmo quando atualizar, selecione só este local.
 
 # problems Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.

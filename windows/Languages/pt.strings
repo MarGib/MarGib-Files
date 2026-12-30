@@ -401,6 +401,7 @@
 "Enter a name." = "Digite um nome.";
 "Enter a number of megabytes." = "Digite um número de megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Digite um endereço que comece com https:// ou ssh://, ou como git@servidor:caminho.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Digite um endereço que comece com https://. Em uma rede local, http:// também funciona.";
 "Enter Full Screen" = "Entrar em Tela Cheia";
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
 "Errors" = "Erros";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Não é possível verificar novas versões agora. Tente mais tarde.";
 "Newer" = "Mais novo";
 "newer, replaces the older" = "mais novo, substitui o antigo";
+"Newest version there: {0}" = "Versão mais recente ali: {0}";
 "new|Git" = "novo";
 "Next" = "Próximo";
 "Next Conflict" = "Próximo conflito";
@@ -752,6 +754,7 @@
 "No date" = "Sem data";
 "No duplicates." = "Nenhum duplicado.";
 "No limit" = "Sem limite";
+"No list of versions can be read at this address." = "Não é possível ler uma lista de versões neste endereço.";
 "no password" = "sem senha";
 "No place is selected, so MarGib Files does not look for new versions." = "Nenhum local está selecionado, então o MarGib Files não busca novas versões.";
 "No saved sites yet" = "Nenhum servidor salvo ainda";
@@ -842,6 +845,7 @@
 "Output" = "Resultado";
 "Overwrite" = "Sobrescrever";
 "own commits on top|git" = "os próprios commits por cima";
+"Own server" = "Servidor próprio";
 "Pack" = "Compactar";
 "Packed" = "Compactado";
 "Packed: {0} ({1})" = "Compactado: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "Não há pré-visualização para este tipo de arquivo.";
 "There is no such version." = "Essa versão não existe.";
 "There is no verified copy." = "Não há cópia verificada.";
+"There is no version for this system at this address." = "Neste endereço não há versão para este sistema.";
 "There is no web browser on this computer." = "Não há navegador neste computador.";
 "There is not enough space on the phone." = "Não há espaço suficiente no telefone.";
 "There is nothing to undo." = "Não há nada para desfazer.";

@@ -401,6 +401,7 @@
 "Enter a name." = "请输入名称。";
 "Enter a number of megabytes." = "请输入以 MB 为单位的数字。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
+"Enter an address that begins with https://. In a local network http:// works too." = "请输入以 https:// 开头的地址。在本地网络中也可使用 http://。";
 "Enter Full Screen" = "进入全屏";
 "Enter the server and the share." = "请输入服务器和共享名称。";
 "Errors" = "错误";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "目前无法检查新版本。请稍后重试。";
 "Newer" = "较新";
 "newer, replaces the older" = "较新，替换较旧的";
+"Newest version there: {0}" = "该处的最新版本：{0}";
 "new|Git" = "新";
 "Next" = "下一个";
 "Next Conflict" = "下一个冲突";
@@ -752,6 +754,7 @@
 "No date" = "无日期";
 "No duplicates." = "没有重复文件。";
 "No limit" = "无限制";
+"No list of versions can be read at this address." = "无法从此地址读取版本列表。";
 "no password" = "无密码";
 "No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
 "No saved sites yet" = "尚无已保存的站点";
@@ -842,6 +845,7 @@
 "Output" = "输出";
 "Overwrite" = "覆盖";
 "own commits on top|git" = "自己的提交放在最上面";
+"Own server" = "自己的服务器";
 "Pack" = "压缩";
 "Packed" = "压缩后";
 "Packed: {0} ({1})" = "已压缩：{0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "无法预览此类文件。";
 "There is no such version." = "没有这个版本。";
 "There is no verified copy." = "没有经过验证的副本。";
+"There is no version for this system at this address." = "此地址没有适用于本系统的版本。";
 "There is no web browser on this computer." = "此电脑上没有网页浏览器。";
 "There is not enough space on the phone." = "手机空间不足。";
 "There is nothing to undo." = "没有可撤销的操作。";

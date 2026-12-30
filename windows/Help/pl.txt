@@ -351,6 +351,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Gdy coś pójdzie nie tak, zostaje obecna wersja. Nawet jeśli nowa się nie uruchomi, wraca poprzednia.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
 | [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+| [Own server] | Kopia wydań, na przykład w sieci firmy: `releases.json` i folder wersji, tak jak na serwerze autora. Listę skopiuj na końcu. Podpis autora obowiązuje także tutaj. Aby samemu decydować, kiedy aktualizować, zaznacz tylko to miejsce.
 
 # problems Pytania i problemy
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i samego Windows są dostępne tylko dla administratorów.

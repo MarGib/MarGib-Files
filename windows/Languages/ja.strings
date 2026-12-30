@@ -401,6 +401,7 @@
 "Enter a name." = "名前を入力してください。";
 "Enter a number of megabytes." = "サイズをMB単位で入力してください。";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// か ssh:// で始まるアドレス、または git@server:path の形で入力してください。";
+"Enter an address that begins with https://. In a local network http:// works too." = "https:// で始まるアドレスを入力してください。ローカルネットワークでは http:// も使えます。";
 "Enter Full Screen" = "全画面表示にする";
 "Enter the server and the share." = "サーバーと共有名を入力してください。";
 "Errors" = "エラー";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "現在、新しいバージョンを確認できません。後でもう一度お試しください。";
 "Newer" = "新しい";
 "newer, replaces the older" = "新しいため、古い方を置き換え";
+"Newest version there: {0}" = "そこにある最新バージョン：{0}";
 "new|Git" = "新規";
 "Next" = "次へ";
 "Next Conflict" = "次の競合";
@@ -752,6 +754,7 @@
 "No date" = "日付なし";
 "No duplicates." = "重複はありません。";
 "No limit" = "制限なし";
+"No list of versions can be read at this address." = "このアドレスからバージョンの一覧を読み取れません。";
 "no password" = "パスワードなし";
 "No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
 "No saved sites yet" = "保存済みのサイトはまだありません";
@@ -842,6 +845,7 @@
 "Output" = "結果";
 "Overwrite" = "上書き";
 "own commits on top|git" = "自分のコミットを上に";
+"Own server" = "自分のサーバー";
 "Pack" = "圧縮";
 "Packed" = "圧縮後";
 "Packed: {0} ({1})" = "圧縮しました: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
 "There is no such version." = "そのようなバージョンはありません。";
 "There is no verified copy." = "検証済みのコピーがありません。";
+"There is no version for this system at this address." = "このアドレスには、このシステム用のバージョンがありません。";
 "There is no web browser on this computer." = "このコンピューターにはWebブラウザーがありません。";
 "There is not enough space on the phone." = "スマートフォンの空き容量が足りません。";
 "There is nothing to undo." = "取り消す操作はありません。";

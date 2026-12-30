@@ -401,6 +401,7 @@
 "Enter a name." = "Voer een naam in.";
 "Enter a number of megabytes." = "Voer een aantal megabytes in.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Voer een adres in dat begint met https:// of ssh://, of zoals git@server:pad.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Voer een adres in dat begint met https://. In een lokaal netwerk werkt http:// ook.";
 "Enter Full Screen" = "Schakel schermvullende weergave in";
 "Enter the server and the share." = "Voer de server en de gedeelde map in.";
 "Errors" = "Fouten";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Er kan nu niet op nieuwe versies worden gecontroleerd. Probeer het later opnieuw.";
 "Newer" = "Nieuwer";
 "newer, replaces the older" = "nieuwer, vervangt het oudere";
+"Newest version there: {0}" = "Nieuwste versie daar: {0}";
 "new|Git" = "nieuw";
 "Next" = "Volgende";
 "Next Conflict" = "Volgend conflict";
@@ -752,6 +754,7 @@
 "No date" = "Geen datum";
 "No duplicates." = "Geen duplicaten.";
 "No limit" = "Geen limiet";
+"No list of versions can be read at this address." = "Op dit adres kan geen lijst met versies worden gelezen.";
 "no password" = "geen wachtwoord";
 "No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
 "No saved sites yet" = "Nog geen bewaarde servers";
@@ -842,6 +845,7 @@
 "Output" = "Uitvoer";
 "Overwrite" = "Overschrijven";
 "own commits on top|git" = "eigen commits bovenop";
+"Own server" = "Eigen server";
 "Pack" = "Pak in";
 "Packed" = "Ingepakt";
 "Packed: {0} ({1})" = "Ingepakt: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
 "There is no such version." = "Deze versie bestaat niet.";
 "There is no verified copy." = "Er is geen gecontroleerde kopie.";
+"There is no version for this system at this address." = "Op dit adres is er geen versie voor dit systeem.";
 "There is no web browser on this computer." = "Er is geen webbrowser op deze computer.";
 "There is not enough space on the phone." = "Er is niet genoeg ruimte op de telefoon.";
 "There is nothing to undo." = "Er is niets om ongedaan te maken.";

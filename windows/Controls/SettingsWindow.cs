@@ -25,8 +25,8 @@ namespace MarGibFiles.Controls;
 /// <summary>Everything that the settings window changes.</summary>
 public sealed record AppSetup
 {
-    public string Theme = "", Language = "", Icons = "", DefaultSort = "";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, UpdateFromServer, UpdateFromGitHub, Attributes, ShowGit, DimIgnored;
+    public string Theme = "", Language = "", Icons = "", DefaultSort = "", OwnServer = "";
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored;
     public double SpeedLimit, FontSize;
     public int TooltipDelayMs;
 }
@@ -194,25 +194,59 @@ internal sealed class SettingsWindow : Window
     {
         var none = Ui.Note(T("No place is selected, so MarGib Files does not look for new versions."));
         none.Margin = new Thickness(0, 0, 0, 9);
-        var places = new WrapPanel();
-        void Place(string id, string title, bool on, Action<AppSetup, bool> set)
+        var boxes = new List<CheckBox>();
+        void Tell() => none.Visibility = boxes.Exists(b => b.IsChecked == true) ? Visibility.Collapsed : Visibility.Visible;
+        CheckBox Place(string id, ReleasePlace place, bool on, Action<AppSetup, bool> set)
         {
-            var box = Ui.Check(title, on);
-            (box.Margin, box.Tag) = (new Thickness(places.Children.Count == 0 ? 0 : 18, 0, 0, 0), id);
-            void Set(bool isOn)
-            {
-                Change(s => set(s, isOn));
-                Tell();
-            }
-            box.Checked += (_, _) => Set(true);
-            box.Unchecked += (_, _) => Set(false);
-            places.Children.Add(box);
+            var box = Ui.Check(UpdateService.NameOf(place), on);
+            (box.Margin, box.Tag, box.VerticalAlignment) = (new Thickness(0, 0, 18, 0), id, VerticalAlignment.Center);
+            box.Checked += (_, _) => { Change(s => set(s, true)); Tell(); };
+            box.Unchecked += (_, _) => { Change(s => set(s, false)); Tell(); };
+            boxes.Add(box);
+            return box;
         }
-        void Tell() => none.Visibility = places.Children.Cast<CheckBox>().Any(b => b.IsChecked == true) ? Visibility.Collapsed : Visibility.Visible;
-        Place("updateServer", T("Author’s server"), now.UpdateFromServer, (s, on) => s.UpdateFromServer = on);
-        Place("updateGitHub", "GitHub", now.UpdateFromGitHub, (s, on) => s.UpdateFromGitHub = on);
+        var places = new WrapPanel
+        {
+            Children = { Place("updateServer", ReleasePlace.Server, now.UpdateFromServer, (s, on) => s.UpdateFromServer = on), Place("updateGitHub", ReleasePlace.GitHub, now.UpdateFromGitHub, (s, on) => s.UpdateFromGitHub = on) }
+        };
+
+        var own = Place("updateOwn", ReleasePlace.Own, now.UpdateFromOwn, (s, on) => s.UpdateFromOwn = on);
+        var address = Ui.Input(now.OwnServer);
+        address.Tag = "ownServer";
+        var answer = Ui.Note("");
+        (answer.Margin, answer.Visibility) = (new Thickness(0, 2, 0, 9), Visibility.Collapsed);
+        AutomationProperties.SetLiveSetting(answer, AutomationLiveSetting.Polite);
+        void Say(string text) => (answer.Text, answer.Visibility) = (text, text.Length > 0 ? Visibility.Visible : Visibility.Collapsed);
+        void Keep()
+        {
+            address.Text = Releases.AddressOf(address.Text) ?? address.Text.Trim();
+            Change(s => s.OwnServer = address.Text);
+        }
+        var check = new System.Windows.Controls.Button { Content = T("Check|Git"), Padding = new Thickness(12, 4, 12, 5), Margin = new Thickness(8, 0, 0, 0), Tag = "checkOwn" };
+        check.Click += async (_, _) =>
+        {
+            Keep();
+            string asked = address.Text;
+            if (Releases.AddressOf(asked) == null) { Say(T("Enter an address that begins with https://. In a local network http:// works too.")); return; }
+            Say(T("Checking…"));
+            var (_, hasAnswer, newest) = await Releases.AskAsync(ReleasePlace.Own, asked);
+            if (address.Text == asked) Say(newest != null ? T("Newest version there: {0}", newest.Version) : T(hasAnswer ? "There is no version for this system at this address." : "No list of versions can be read at this address."));
+        };
+        address.TextChanged += (_, _) => Say("");
+        address.LostKeyboardFocus += (_, _) => Keep();
+        address.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; check.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); } };
+        var line = new DockPanel { MinHeight = 38 };
+        DockPanel.SetDock(check, Dock.Right);
+        var field = Ui.Hinted(address, "https://…");
+        AutomationProperties.SetName(address, T("Own server"));
+        field.VerticalAlignment = check.VerticalAlignment = VerticalAlignment.Center;
+        line.Children.Add(own);
+        line.Children.Add(check);
+        line.Children.Add(field);
+        foreach (var part in new FrameworkElement[] { field, check }) part.SetBinding(IsEnabledProperty, new Binding(nameof(CheckBox.IsChecked)) { Source = own });
+
         Tell();
-        return new StackPanel { Children = { Row(T("Look for new versions on:"), places), none } };
+        return new StackPanel { Children = { Row(T("Look for new versions on:"), places), line, answer, none } };
     }
 
     private ComboBox Choice<V>(string tag, IEnumerable<(V Value, string Title)> items, V selected, Action<AppSetup, V> set)

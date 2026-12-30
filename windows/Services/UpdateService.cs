@@ -19,6 +19,8 @@ public static class UpdateService
     /// <summary>The version in the project file, the only place where it is written.</summary>
     public static readonly string CurrentVersion = typeof(UpdateService).Assembly.GetName().Version.ToString(3);
 
+    public static string NameOf(ReleasePlace place) => place switch { ReleasePlace.Own => T("Own server"), ReleasePlace.Server => T("Author’s server"), _ => "GitHub" };
+
     // Contract between versions: every future version must accept this argument and report back.
     private const string UpdatedFromArg = "--updated-from";
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);

@@ -401,6 +401,7 @@
 "Enter a name." = "Enter a name.";
 "Enter a number of megabytes." = "Enter a number of megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Enter an address that begins with https:// or ssh://, or like git@server:path.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Enter an address that begins with https://. In a local network http:// works too.";
 "Enter Full Screen" = "Enter Full Screen";
 "Enter the server and the share." = "Enter the server and the share.";
 "Errors" = "Errors";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "New versions cannot be checked now. Try again later.";
 "Newer" = "Newer";
 "newer, replaces the older" = "newer, replaces the older";
+"Newest version there: {0}" = "Newest version there: {0}";
 "new|Git" = "new";
 "Next" = "Next";
 "Next Conflict" = "Next Conflict";
@@ -752,6 +754,7 @@
 "No date" = "No date";
 "No duplicates." = "No duplicates.";
 "No limit" = "No limit";
+"No list of versions can be read at this address." = "No list of versions can be read at this address.";
 "no password" = "no password";
 "No place is selected, so MarGib Files does not look for new versions." = "No place is selected, so MarGib Files does not look for new versions.";
 "No saved sites yet" = "No saved sites yet";
@@ -842,6 +845,7 @@
 "Output" = "Output";
 "Overwrite" = "Overwrite";
 "own commits on top|git" = "own commits on top";
+"Own server" = "Own server";
 "Pack" = "Pack";
 "Packed" = "Packed";
 "Packed: {0} ({1})" = "Packed: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "There is no such version." = "There is no such version.";
 "There is no verified copy." = "There is no verified copy.";
+"There is no version for this system at this address." = "There is no version for this system at this address.";
 "There is no web browser on this computer." = "There is no web browser on this computer.";
 "There is not enough space on the phone." = "There is not enough space on the phone.";
 "There is nothing to undo." = "There is nothing to undo.";

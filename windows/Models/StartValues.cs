@@ -7,7 +7,7 @@ public static class StartValues
 {
     public const string Theme = "system", ToolbarIcons = "color", Sort = "date_desc", Pattern = "*.*", Protocol = "SFTP", NewFile = "New file", NewFileExtension = ".txt", NewFolder = "New folder";
     public const bool Toolbar = true, Sidebar = true, KeyBar = true, CommandLine = true, Preview = false, Attributes = false, HiddenFiles = false, FoldersFirst = true, FolderSizes = true,
-        TypingFilters = true, AskBeforeTrash = false, CheckUpdates = true, UpdateFromServer = true, UpdateFromGitHub = false, EditorNumbers = true, EditorColors = true, EditorWraps = false, EditorMarks = false, GitShown = true, GitIgnoredPale = true;
+        TypingFilters = true, AskBeforeTrash = false, CheckUpdates = true, UpdateFromServer = true, UpdateFromGitHub = false, UpdateFromOwnServer = false, EditorNumbers = true, EditorColors = true, EditorWraps = false, EditorMarks = false, GitShown = true, GitIgnoredPale = true;
     public const int TooltipDelay = 400, SplitMegabytes = 10;
     public const double SpeedLimit = 0, ListTextSize = 12, EditorTextSize = 13, Volume = 0.85, Speed = 1;
 

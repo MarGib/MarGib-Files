@@ -401,6 +401,7 @@
 "Enter a name." = "이름을 입력하세요.";
 "Enter a number of megabytes." = "MB 단위의 숫자를 입력하세요.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// 또는 ssh://로 시작하거나 git@server:path 형식인 주소를 입력하세요.";
+"Enter an address that begins with https://. In a local network http:// works too." = "https://로 시작하는 주소를 입력하세요. 로컬 네트워크에서는 http://도 사용할 수 있습니다.";
 "Enter Full Screen" = "전체 화면 시작";
 "Enter the server and the share." = "서버와 공유 이름을 입력하세요.";
 "Errors" = "오류";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "지금은 새 버전을 확인할 수 없습니다. 나중에 다시 시도하세요.";
 "Newer" = "더 최신";
 "newer, replaces the older" = "더 최신이므로 이전 파일을 바꾸기";
+"Newest version there: {0}" = "그곳의 최신 버전: {0}";
 "new|Git" = "새 파일";
 "Next" = "다음";
 "Next Conflict" = "다음 충돌";
@@ -752,6 +754,7 @@
 "No date" = "날짜 없음";
 "No duplicates." = "중복 파일이 없습니다.";
 "No limit" = "제한 없음";
+"No list of versions can be read at this address." = "이 주소에서 버전 목록을 읽을 수 없습니다.";
 "no password" = "암호 없음";
 "No place is selected, so MarGib Files does not look for new versions." = "선택한 곳이 없으므로 MarGib Files가 새 버전을 확인하지 않습니다.";
 "No saved sites yet" = "아직 저장된 사이트가 없음";
@@ -842,6 +845,7 @@
 "Output" = "결과";
 "Overwrite" = "덮어쓰기";
 "own commits on top|git" = "내 커밋을 맨 위로";
+"Own server" = "자체 서버";
 "Pack" = "압축";
 "Packed" = "압축 후";
 "Packed: {0} ({1})" = "압축함: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "이 종류의 파일은 미리 볼 수 없습니다.";
 "There is no such version." = "해당 버전이 없습니다.";
 "There is no verified copy." = "확인된 사본이 없습니다.";
+"There is no version for this system at this address." = "이 주소에는 이 시스템용 버전이 없습니다.";
 "There is no web browser on this computer." = "이 컴퓨터에 웹 브라우저가 없습니다.";
 "There is not enough space on the phone." = "휴대전화의 공간이 부족합니다.";
 "There is nothing to undo." = "실행 취소할 작업이 없습니다.";

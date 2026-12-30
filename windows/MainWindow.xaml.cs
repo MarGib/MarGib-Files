@@ -830,33 +830,31 @@ public partial class MainWindow : Window
     /// <summary>When a place has answered last; null when that has to be tried again soon.</summary>
     private Stopwatch? _sinceCheck;
 
-    /// <summary>What the user has chosen; null as long as the start value holds, which a later version may change.</summary>
-    private bool? _updateFromServer, _updateFromGitHub;
-    private bool UpdateFromServer => _updateFromServer ?? StartValues.UpdateFromServer;
-    private bool UpdateFromGitHub => _updateFromGitHub ?? StartValues.UpdateFromGitHub;
-
-    private async Task<(List<Release> Found, bool HasAnswer)> FindUpdateAsync()
+    /// <summary>Asks all chosen places at once.</summary>
+    /// <returns>Whether any has answered, and what each has when there are several, as a copy can be older than the rest.</returns>
+    private async Task<(List<Release> Found, bool HasAnswer, string Each)> FindUpdateAsync()
     {
-        var places = new List<ReleasePlace>();
-        if (UpdateFromServer) places.Add(ReleasePlace.Server);
-        if (UpdateFromGitHub) places.Add(ReleasePlace.GitHub);
-        var result = await Releases.FindAsync(places, UpdateService.CurrentVersion);
-        if (result.HasAnswer) _sinceCheck = Stopwatch.StartNew();
-        if (result.Found.Count > 0) ShowUpdateButton(result.Found);
-        return result;
+        var answers = await Task.WhenAll(UpdateOptions.Places.Select(p => Releases.AskAsync(p, UpdateOptions.OwnServer)));
+        // The choice can have changed meanwhile
+        var found = Releases.After(UpdateService.CurrentVersion, answers.Select(a => a.Newest)).Where(r => UpdateOptions.Uses(r.Place)).ToList();
+        bool hasAnswer = answers.Any(a => a.HasAnswer);
+        if (hasAnswer) _sinceCheck = Stopwatch.StartNew();
+        if (found.Count > 0) ShowUpdateButton(found);
+        return (found, hasAnswer, answers.Length > 1 ? "\n" + string.Join("\n", answers.Select(a => $"{UpdateService.NameOf(a.Place)}: {a.Newest?.Version ?? "–"}")) : "");
     }
 
     /// <summary>Every six hours. When no place answers, it says nothing and tries again after ten minutes.</summary>
     private void LookForUpdate()
     {
-        if (_checkUpdates && _pendingUpdate == null && (UpdateFromServer || UpdateFromGitHub) && !(_sinceCheck?.Elapsed < TimeSpan.FromHours(6))) _ = FindUpdateAsync();
+        if (_checkUpdates && _pendingUpdate == null && UpdateOptions.Places.Count > 0 && !(_sinceCheck?.Elapsed < TimeSpan.FromHours(6))) _ = FindUpdateAsync();
     }
 
     /// <summary>After another choice of places.</summary>
     private void OnUpdatePlacesChanged()
     {
         _sinceCheck = null;
-        if (UpdateFromServer || UpdateFromGitHub) return;
+        _pendingUpdate?.RemoveAll(r => !UpdateOptions.Uses(r.Place) || r.Place == ReleasePlace.Own);
+        if (_pendingUpdate is not { Count: 0 }) return;
         _pendingUpdate = null;
         BtnUpdateAvailable.Visibility = Visibility.Collapsed;
     }
@@ -871,13 +869,13 @@ public partial class MainWindow : Window
 
     private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
     {
-        if (!UpdateFromServer && !UpdateFromGitHub) { ShowProblem(T("Check for Updates…"), T("No place is selected, so MarGib Files does not look for new versions.")); return; }
+        if (UpdateOptions.Places.Count == 0) { ShowProblem(T("Check for Updates…"), T("No place is selected, so MarGib Files does not look for new versions.")); return; }
         ShowToast(T("Looking for a new version…"));
-        var (found, hasAnswer) = await FindUpdateAsync();
+        var (found, hasAnswer, each) = await FindUpdateAsync();
         ToastBorder.Visibility = Visibility.Collapsed;
-        if (found.Count > 0) await PromptAndApplyUpdateAsync(found);
+        if (found.Count > 0) await PromptAndApplyUpdateAsync(found, each);
         else if (!hasAnswer) ShowProblem(T("Check for Updates…"), T("New versions cannot be checked now. Try again later."));
-        else DialogsService.ShowInfo(this, T("Check for Updates…"), T("You have the newest version, {0}.", UpdateService.CurrentVersion), "✓", "#22C55E");
+        else DialogsService.ShowInfo(this, T("Check for Updates…"), T("You have the newest version, {0}.", UpdateService.CurrentVersion) + each, "✓", "#22C55E");
     }
 
     private async void BtnUpdateAvailable_Click(object sender, RoutedEventArgs e)
@@ -885,10 +883,10 @@ public partial class MainWindow : Window
         if (_pendingUpdate != null) await PromptAndApplyUpdateAsync(_pendingUpdate);
     }
 
-    private async Task PromptAndApplyUpdateAsync(List<Release> found)
+    private async Task PromptAndApplyUpdateAsync(List<Release> found, string each = "")
     {
         if (_updateStage != UpdateStage.None) { ShowToast(FileWorkGate.BlockedMessage); return; }
-        if (!DialogsService.ShowConfirm(this, T("MarGib Files {0} is available.", found[0].Version), T("You have version {0}. Folders, tabs, theme and settings stay.", UpdateService.CurrentVersion), yes: T("Update and Restart"))) return;
+        if (!DialogsService.ShowConfirm(this, T("MarGib Files {0} is available.", found[0].Version), T("You have version {0}. Folders, tabs, theme and settings stay.", UpdateService.CurrentVersion) + each, yes: T("Update and Restart"))) return;
 
         _updateStage = UpdateStage.Preparing;
         var (ok, err) = await UpdateService.InstallAsync(

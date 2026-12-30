@@ -401,6 +401,7 @@
 "Enter a name." = "Zadejte název.";
 "Enter a number of megabytes." = "Zadejte počet megabajtů.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Zadejte adresu, která začíná https:// nebo ssh://, nebo ve tvaru git@server:cesta.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Zadejte adresu, která začíná na https://. V místní síti funguje i http://.";
 "Enter Full Screen" = "Na celou obrazovku";
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
 "Errors" = "Chyby";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Nové verze teď nelze zkontrolovat. Zkuste to později.";
 "Newer" = "Novější";
 "newer, replaces the older" = "novější, nahradí starší";
+"Newest version there: {0}" = "Nejnovější verze tam: {0}";
 "new|Git" = "nový";
 "Next" = "Další";
 "Next Conflict" = "Další konflikt";
@@ -752,6 +754,7 @@
 "No date" = "Bez data";
 "No duplicates." = "Žádné duplikáty.";
 "No limit" = "Bez omezení";
+"No list of versions can be read at this address." = "Na této adrese nelze načíst seznam verzí.";
 "no password" = "bez hesla";
 "No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
 "No saved sites yet" = "Zatím žádné uložené servery";
@@ -842,6 +845,7 @@
 "Output" = "Výstup";
 "Overwrite" = "Přepsat";
 "own commits on top|git" = "vlastní commity navrch";
+"Own server" = "Vlastní server";
 "Pack" = "Zabalit";
 "Packed" = "Zabaleno";
 "Packed: {0} ({1})" = "Zabaleno: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no such version." = "Taková verze neexistuje.";
 "There is no verified copy." = "Neexistuje ověřená kopie.";
+"There is no version for this system at this address." = "Na této adrese není verze pro tento systém.";
 "There is no web browser on this computer." = "V tomto počítači není webový prohlížeč.";
 "There is not enough space on the phone." = "V telefonu není dost místa.";
 "There is nothing to undo." = "Není co vrátit zpět.";

@@ -5,14 +5,16 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Cache;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using MarGibFiles.Models;
 
 namespace MarGibFiles.Services;
 
-/// <summary>Where new versions are published.</summary>
-public enum ReleasePlace { Server, GitHub }
+/// <summary>Where new versions are published. When several have the same one, the first of them gives it.</summary>
+public enum ReleasePlace { Own, Server, GitHub }
 
 public sealed class Release
 {
@@ -21,6 +23,24 @@ public sealed class Release
     /// <summary>Three numbers.</summary>
     public string Version = "";
     public string File = "", Signature = "";
+}
+
+/// <summary>What the user has chosen in the settings; null as long as the start value holds, which a later version may change.</summary>
+public static class UpdateOptions
+{
+    public static bool? Server, GitHub, Own;
+
+    /// <summary>As it was typed.</summary>
+    public static string OwnServer = "";
+
+    public static bool Uses(ReleasePlace place) => place switch
+    {
+        ReleasePlace.Own => Own ?? StartValues.UpdateFromOwnServer,
+        ReleasePlace.Server => Server ?? StartValues.UpdateFromServer,
+        _ => GitHub ?? StartValues.UpdateFromGitHub
+    };
+
+    public static List<ReleasePlace> Places => new[] { ReleasePlace.Own, ReleasePlace.Server, ReleasePlace.GitHub }.Where(Uses).ToList();
 }
 
 /// <summary>
@@ -33,10 +53,9 @@ public static class Releases
 
     /// <summary>All addresses are made from this one. The list of the server names only versions and files.</summary>
     internal static string Server = "https://files.margib.smallhost.pl";
-    internal static string GitHubList = "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30", GitHubFiles = "https://github.com/MarGib/MarGib-Files/releases/";
+    internal static string GitHubList = "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30", GitHubFiles = "https://github.com/MarGib/MarGib-Files/releases/download";
 
-    /// <summary>For the tests, which have no certificate and a key of their own.</summary>
-    internal static string Scheme = Uri.UriSchemeHttps;
+    /// <summary>For the tests, which have a key of their own.</summary>
     internal static Func<byte[], byte[], bool> IsSigned = AuthorSignature.IsSigned;
 
     private const int LargestList = 8 << 20, LargestFile = 100 << 20, LargestSignature = 1 << 10, MostRedirects = 5;
@@ -44,28 +63,56 @@ public static class Releases
 
     // ── Looking ──
 
-    /// <summary>Asks all places at once.</summary>
-    /// <returns>The places that have the newest version, the author's own first; and whether any place has answered.</returns>
-    public static async Task<(List<Release> Found, bool HasAnswer)> FindAsync(IEnumerable<ReleasePlace> places, string after)
+    /// <summary>Asks one place, for the newest version that it has, which can also be older than this one.</summary>
+    public static Task<(ReleasePlace Place, bool HasAnswer, Release? Newest)> AskAsync(ReleasePlace place, string ownServer) => Task.Run(() =>
     {
-        var answers = await Task.WhenAll(places.Select(place => Task.Run(() =>
+        try
         {
-            try
-            {
-                string list = Encoding.UTF8.GetString(Get(place == ReleasePlace.Server ? Server + "/releases.json" : GitHubList, LargestList, ListTime));
-                return (HasAnswer: true, Newest: Newest(list, after, place));
-            }
-            catch (Exception ex) when (IsNoAnswer(ex)) { return (HasAnswer: false, Newest: null); }
-        }))).ConfigureAwait(false);
-        var found = answers.Select(a => a.Newest).OfType<Release>().ToList();
-        return (found.Where(r => found.TrueForAll(other => Compare(other.Version, r.Version) <= 0)).OrderBy(r => r.Place).ToList(), answers.Any(a => a.HasAnswer));
+            string own = place == ReleasePlace.Own ? AddressOf(ownServer) ?? throw new FormatException() : "";
+            string from = place switch { ReleasePlace.Own => own + "/releases.json", ReleasePlace.Server => Server + "/releases.json", _ => GitHubList };
+            string files = place switch { ReleasePlace.Own => own + "/", ReleasePlace.Server => Server + "/", _ => GitHubFiles + "/v" };
+            return (place, true, Newest(Encoding.UTF8.GetString(Get(from, LargestList, ListTime)), place, files));
+        }
+        catch (Exception ex) when (IsNoAnswer(ex)) { return (place, false, null); }
+    });
+
+    /// <summary>The places that have the newest version after the given one, in the order in which they are to be tried.</summary>
+    public static List<Release> After(string installed, IEnumerable<Release?> answers)
+    {
+        var newer = answers.OfType<Release>().Where(r => Compare(r.Version, installed) > 0).ToList();
+        return newer.Where(r => newer.TrueForAll(other => Compare(other.Version, r.Version) <= 0)).OrderBy(r => r.Place).ToList();
+    }
+
+    /// <summary>The address of a server of the user without what is not needed; null when it is none that may be asked.</summary>
+    public static string? AddressOf(string typed)
+    {
+        typed = typed.Trim();
+        if (typed.IndexOfAny(new[] { '?', '#', '@' }) >= 0 || !Uri.TryCreate(typed, UriKind.Absolute, out var address) || !MayAsk(address)) return null;
+        string whole = address.AbsoluteUri.TrimEnd('/');
+        const string List = "/releases.json";
+        return (whole.EndsWith(List, StringComparison.OrdinalIgnoreCase) ? whole.Substring(0, whole.Length - List.Length) : whole).TrimEnd('/');
+    }
+
+    /// <summary>Without a safe connection only in a local network. Even there a file has to have the signature.</summary>
+    /// <param name="from">The address that has sent the program here.</param>
+    internal static bool MayAsk(Uri address, Uri? from = null) => address.Host.Length > 0 && (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp && from?.Scheme != Uri.UriSchemeHttps && IsLocal(address));
+
+    private static bool IsLocal(Uri address)
+    {
+        string name = address.DnsSafeHost;
+        if (!IPAddress.TryParse(name, out var ip)) return name.IndexOf('.') < 0 || new[] { ".local", ".lan", ".internal", ".home.arpa" }.Any(end => name.EndsWith(end, StringComparison.OrdinalIgnoreCase));
+        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        byte[] b = ip.GetAddressBytes();
+        return IPAddress.IsLoopback(ip) || (ip.AddressFamily == AddressFamily.InterNetworkV6 ? ip.IsIPv6LinkLocal || (b[0] & 0xfe) == 0xfc
+            : b[0] == 10 || b[0] == 172 && b[1] is >= 16 and < 32 || b[0] == 192 && b[1] == 168 || b[0] == 169 && b[1] == 254);
     }
 
     private static bool IsNoAnswer(Exception ex) => ex is WebException or IOException or FormatException or ProtocolViolationException or NotSupportedException;
 
-    /// <summary>The highest version after the given one that has a file for Windows and its signature; null when there is none.</summary>
+    /// <summary>The highest version that has a file for Windows and its signature; null when there is none.</summary>
+    /// <param name="address">What comes before the number of the version. The list does not say where its files are.</param>
     /// <exception cref="FormatException">This is no list, but for example a page of the host.</exception>
-    internal static Release? Newest(string list, string after, ReleasePlace place)
+    internal static Release? Newest(string list, ReleasePlace place, string address)
     {
         list = list.Trim();
         if (!list.StartsWith("[", StringComparison.Ordinal) || !list.EndsWith("]", StringComparison.Ordinal)) throw new FormatException();
@@ -74,17 +121,10 @@ public static class Releases
         {
             if (Is(one, "draft") || Is(one, "prerelease") || !Regex.IsMatch(Text(one, "tag_name"), @"^v?[0-9]{1,4}(\.[0-9]{1,4}){2}\z")) continue;
             string version = Text(one, "tag_name").TrimStart('v');
-            if (Compare(version, best?.Version ?? after) <= 0) continue;
+            if (best != null && Compare(version, best.Version) <= 0) continue;
             var files = Regex.Match(one, "\"assets\"\\s*:\\s*\\[(.*)\\]", RegexOptions.Singleline) is { Success: true } m ? Objects(m.Groups[1].Value) : new List<string>();
-            string AddressOf(string name)
-            {
-                if (files.Find(f => Text(f, "name") == name) is not { } file) return "";
-                if (place == ReleasePlace.Server) return $"{Server}/{version}/{name}";
-                string address = Text(file, "browser_download_url");
-                return address.StartsWith(GitHubFiles, StringComparison.Ordinal) ? address : "";
-            }
-            var found = new Release { Place = place, Version = version, File = AddressOf(FileName), Signature = AddressOf(FileName + ".sig") };
-            if (found.File.Length > 0 && found.Signature.Length > 0) best = found;
+            string file = $"{address}{version}/{FileName}";
+            if (files.Exists(f => Text(f, "name") == FileName) && files.Exists(f => Text(f, "name") == FileName + ".sig")) best = new Release { Place = place, Version = version, File = file, Signature = file + ".sig" };
         }
         return best;
     }
@@ -131,10 +171,11 @@ public static class Releases
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         var clock = Stopwatch.StartNew();
-        var at = new Uri(address);
+        Uri at = new(address), from = at;
         for (int turn = 0; turn <= MostRedirects; turn++)
         {
-            if (at.Scheme != Scheme) throw new WebException(at.Scheme);
+            if (!MayAsk(at, from)) throw new WebException(at.Scheme);
+            from = at;
             var ask = (HttpWebRequest)WebRequest.Create(at);
             (ask.UserAgent, ask.AllowAutoRedirect, ask.CachePolicy) = ("MarGibFiles", false, new RequestCachePolicy(RequestCacheLevel.NoCacheNoStore));
             ask.Timeout = ask.ReadWriteTimeout = (int)Math.Max(1, Math.Min(30_000, (time - clock.Elapsed).TotalMilliseconds));
@@ -145,10 +186,10 @@ public static class Releases
                 continue;
             }
             if (answer.StatusCode != HttpStatusCode.OK || answer.ContentLength > most) throw new WebException(answer.StatusDescription);
-            using var from = answer.GetResponseStream()!;
+            using var stream = answer.GetResponseStream()!;
             var all = new MemoryStream();
             var part = new byte[1 << 16];
-            for (int size; (size = from.Read(part, 0, part.Length)) > 0;)
+            for (int size; (size = stream.Read(part, 0, part.Length)) > 0;)
             {
                 all.Write(part, 0, size);
                 if (all.Length > most || clock.Elapsed > time) throw new WebException(address);
@@ -180,6 +221,6 @@ public static class Releases
         return result;
     }
 
-    private static string Text(string of, string key) => Regex.Match(of, $"\"{key}\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"") is { Success: true } m ? m.Groups[1].Value.Replace("\\/", "/") : "";
+    private static string Text(string of, string key) => Regex.Match(of, $"\"{key}\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"") is { Success: true } m ? m.Groups[1].Value : "";
     private static bool Is(string of, string key) => Regex.IsMatch(of, $"\"{key}\"\\s*:\\s*true");
 }

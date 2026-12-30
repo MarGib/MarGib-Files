@@ -401,6 +401,7 @@
 "Enter a name." = "Escribe un nombre.";
 "Enter a number of megabytes." = "Introduce un número de megabytes.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Escribe una dirección que empiece por https:// o ssh://, o como git@servidor:ruta.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Escribe una dirección que empiece por https://. En una red local también funciona http://.";
 "Enter Full Screen" = "Usar pantalla completa";
 "Enter the server and the share." = "Introduce el servidor y el recurso compartido.";
 "Errors" = "Errores";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Ahora no se puede comprobar si hay nuevas versiones. Inténtalo más tarde.";
 "Newer" = "Más reciente";
 "newer, replaces the older" = "más reciente, reemplaza al antiguo";
+"Newest version there: {0}" = "Última versión allí: {0}";
 "new|Git" = "nuevo";
 "Next" = "Siguiente";
 "Next Conflict" = "Conflicto siguiente";
@@ -752,6 +754,7 @@
 "No date" = "Sin fecha";
 "No duplicates." = "No hay duplicados.";
 "No limit" = "Sin límite";
+"No list of versions can be read at this address." = "No se puede leer ninguna lista de versiones en esta dirección.";
 "no password" = "sin contraseña";
 "No place is selected, so MarGib Files does not look for new versions." = "No hay ningún lugar seleccionado, así que MarGib Files no busca nuevas versiones.";
 "No saved sites yet" = "Aún no hay servidores guardados";
@@ -842,6 +845,7 @@
 "Output" = "Resultado";
 "Overwrite" = "Sobrescribir";
 "own commits on top|git" = "los commits propios encima";
+"Own server" = "Servidor propio";
 "Pack" = "Comprimir";
 "Packed" = "Comprimido";
 "Packed: {0} ({1})" = "Comprimido: {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
 "There is no such version." = "No existe esa versión.";
 "There is no verified copy." = "No hay copia comprobada.";
+"There is no version for this system at this address." = "En esta dirección no hay ninguna versión para este sistema.";
 "There is no web browser on this computer." = "No hay ningún navegador web en este ordenador.";
 "There is not enough space on the phone." = "No hay suficiente espacio en el teléfono.";
 "There is nothing to undo." = "No hay nada que deshacer.";

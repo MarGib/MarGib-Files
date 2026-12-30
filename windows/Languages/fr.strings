@@ -401,6 +401,7 @@
 "Enter a name." = "Saisissez un nom.";
 "Enter a number of megabytes." = "Saisissez un nombre de mégaoctets.";
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Saisissez une adresse commençant par https:// ou ssh://, ou du type git@serveur:chemin.";
+"Enter an address that begins with https://. In a local network http:// works too." = "Saisissez une adresse commençant par https://. Sur un réseau local, http:// fonctionne aussi.";
 "Enter Full Screen" = "Activer le plein écran";
 "Enter the server and the share." = "Saisissez le serveur et le partage.";
 "Errors" = "Erreurs";
@@ -736,6 +737,7 @@
 "New versions cannot be checked now. Try again later." = "Impossible de vérifier les nouvelles versions pour le moment. Réessayez plus tard.";
 "Newer" = "Plus récent";
 "newer, replaces the older" = "plus récent, remplace l’ancien";
+"Newest version there: {0}" = "Dernière version à cet endroit : {0}";
 "new|Git" = "nouveau";
 "Next" = "Suivant";
 "Next Conflict" = "Conflit suivant";
@@ -752,6 +754,7 @@
 "No date" = "Sans date";
 "No duplicates." = "Aucun doublon.";
 "No limit" = "Aucune limite";
+"No list of versions can be read at this address." = "Impossible de lire une liste de versions à cette adresse.";
 "no password" = "sans mot de passe";
 "No place is selected, so MarGib Files does not look for new versions." = "Aucun emplacement n’est sélectionné, MarGib Files ne cherche donc pas de nouvelles versions.";
 "No saved sites yet" = "Aucun serveur enregistré";
@@ -842,6 +845,7 @@
 "Output" = "Résultat";
 "Overwrite" = "Écraser";
 "own commits on top|git" = "ses propres commits par-dessus";
+"Own server" = "Serveur personnel";
 "Pack" = "Compresser";
 "Packed" = "Compressé";
 "Packed: {0} ({1})" = "Compressé : {0} ({1})";
@@ -1354,6 +1358,7 @@
 "There is no preview for this kind of file." = "Il n’y a pas d’aperçu pour ce type de fichier.";
 "There is no such version." = "Cette version n’existe pas.";
 "There is no verified copy." = "Il n’y a pas de copie vérifiée.";
+"There is no version for this system at this address." = "Il n’y a pas de version pour ce système à cette adresse.";
 "There is no web browser on this computer." = "Il n’y a pas de navigateur web sur cet ordinateur.";
 "There is not enough space on the phone." = "Il n’y a pas assez de place sur le téléphone.";
 "There is nothing to undo." = "Il n’y a rien à annuler.";
