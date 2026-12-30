@@ -117,6 +117,7 @@ public static class FileSystemService
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
+                if (path.StartsWith(@"\\", StringComparison.Ordinal)) ProblemLog.Error("server", ex, path);
                 error = ex.Message;
             }
             return (list, error);
@@ -371,6 +372,7 @@ public static class FileSystemService
     {
         var deleted = new List<FileEntryItem>();
         var errors = new List<string>();
+        using var doing = ProblemLog.Doing("delete");
         foreach (var it in items.Where(i => !i.IsParentEntry && !i.IsRemote))
         {
             try
@@ -382,6 +384,7 @@ public static class FileSystemService
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
             {
+                ProblemLog.Error("delete", ex, it.FullPath);
                 errors.Add($"{it.FullPath}\n{ex.Message}");
             }
         }

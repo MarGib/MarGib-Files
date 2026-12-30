@@ -40,6 +40,7 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.Cryptography.CryptographicException or NotSupportedException or ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
+            ProblemLog.Error("other", ex);
             DialogsService.ShowInfo(this, title, ex.Message, "✕", "#EF4444");
         }
         if (TxtToast.Text == note) ToastBorder.Visibility = Visibility.Collapsed;
@@ -203,11 +204,12 @@ public partial class MainWindow
             };
             try
             {
+                using var doing = ProblemLog.Doing("archive");
                 var skipped = await Task.Run(() => ArchivePack.Pack(files, target, wish, job.Cts.Token));
                 if (to == folder) HistoryService.Record(new UndoAction { Title = job.Title, Steps = { new UndoStep { Kind = UndoStepKind.Made, To = target } } });
                 if (skipped.Count > 0) ShowProblem(T("Pack"), string.Join("\n", skipped.Take(12).Select(s => s.Why == null ? T("{0} is a link to a folder and was skipped.", s.Path) : $"{s.Path}: {s.Why.Message}")) + (skipped.Count > 12 ? $"\n… +{skipped.Count - 12}" : ""));
             }
-            catch (ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
+            catch (ArchiveException ex) { ProblemLog.Error("archive", ex, files[0], target); throw new IOException(ArchivePlace.Say(ex), ex); }
             finally
             {
                 TransferService.Jobs.Remove(job);
@@ -399,7 +401,7 @@ public partial class MainWindow
         bool withHidden = _showHidden;
         FolderDifferences? found;
         try { found = await Ui.WaitAsync(this, title, T("Comparing contents…"), cancel => FolderDifferences.Find(left, right, withHidden, cancel)); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
+        catch (System.ComponentModel.Win32Exception ex) { ProblemLog.Error("sync", ex, left, right); DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
         if (found == null) return;
         _toldDifferences = KeysOf(left, right, found);
         if (found.List.Count > 0) { await ShowDifferencesAsync(left, right, found); return; }

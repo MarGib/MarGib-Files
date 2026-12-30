@@ -419,6 +419,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur. Ein Telefon, das der Explorer unter „Verbunden“ zeigt, ist vielleicht nur über WLAN da.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
+**Etwas ist schiefgegangen und du möchtest mehr wissen.** [Problem Log] im Menü Hilfe sammelt Fehler beim Kopieren, von Servern und anderen Werkzeugen, nur auf diesem Computer. [Save as…] macht daraus eine Datei, die du weitergeben kannst, auch mit [Hide names]. Wenn die App nicht startet, liegt das Protokoll im Ordner `%LocalAppData%\MarGibFiles\Log`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Du wählst sie in den Einstellungen.
 
 # about Autor und Lizenz

@@ -54,6 +54,9 @@ public sealed class Server
 
     public string PathOf(string inside) => IdOf(Site) + inside;
 
+    /// <summary>For the problem log, which takes the name of the user out.</summary>
+    public string Address => IdOf(Site);
+
     public static int PortOf(string protocol) => protocol == "SFTP" ? 22 : 21;
 
     // ── Connections ──
@@ -70,6 +73,7 @@ public sealed class Server
         {
             cancel.ThrowIfCancellationRequested();
             Closing.ThrowIfCancellationRequested();
+            ProblemLog.Error("server", ex, server: Address);
             Forget(files);
             return (again ?? work)(Shown(cancel));
         }
@@ -128,8 +132,12 @@ public sealed class Server
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, Closing);
         IServerFiles Once() => _connect != null ? _connect(stop.Token) : IsSftp ? ConnectSsh(stop.Token, isQuiet) : ConnectFtp(stop.Token, isQuiet);
         IServerFiles files;
-        try { files = Once(); }
-        catch (ServerException ex) when (ex.Trouble == ServerTrouble.Lost) { files = Once(); } // broken just now, and not a server that is away
+        try
+        {
+            try { files = Once(); }
+            catch (ServerException ex) when (ex.Trouble == ServerTrouble.Lost) { files = Once(); } // broken just now, and not a server that is away
+        }
+        catch (System.IO.IOException ex) { ProblemLog.Error("server", ex, server: Address); throw; }
         lock (_all) _all.Add(files);
         return files;
     }

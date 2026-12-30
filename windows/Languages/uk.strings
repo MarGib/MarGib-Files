@@ -401,6 +401,7 @@
 "Delete from the phone" = "Видалити з телефона";
 "Delete from the phone: {0}" = "Видалити з телефона: {0}";
 "Delete Line" = "Видалити рядок";
+"Delete Log" = "Видалити журнал";
 "Delete on the Server" = "Видалити на сервері";
 "Delete on the server: {0}" = "Видалити на сервері: {0}";
 "Delete on the Server?" = "Видалити на сервері?";
@@ -685,6 +686,7 @@
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
 "Hide in the Sidebar" = "Приховати на боковій панелі";
+"Hide names" = "Приховати назви";
 "Hide Preview" = "Сховати перегляд";
 "Hide Sidebar" = "Сховати бокову панель";
 "Hide the queue" = "Сховати чергу";
@@ -741,6 +743,7 @@
 "It is remembered only while the archive is open." = "Він запам’ятовується, лише поки архів відкритий.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Потрібні назва й адреса, що починається з https://, або програма на цьому комп’ютері.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Він залишається на цьому комп’ютері. У ньому є назви файлів і повідомлення про помилки, але ніколи немає паролів чи вмісту файлів.";
 "It will also disappear from the account {0} and from your other devices." = "Це зникне також з облікового запису {0} та інших ваших пристроїв.";
 "it will go as one ZIP" = "піде одним ZIP";
 "Its content is not on this computer." = "Його вмісту немає на цьому комп’ютері.";
@@ -830,6 +833,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Скриньки зазвичай приймають до 25 МБ, а вкладення дорогою зростає на третину.";
 "Make a second copy…" = "Зробити другу копію…";
 "Make Smaller" = "Зменшити";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "Минулого разу MarGib Files несподівано закрився. Усе, що відомо, є в меню «Довідка», «Журнал проблем».";
 "MarGib Files Help" = "Довідка MarGib Files";
 "MarGib Files Settings" = "Параметри MarGib Files";
 "MarGib Files was not updated." = "MarGib Files не оновлено.";
@@ -955,6 +959,7 @@
 "No list of versions can be read at this address." = "За цією адресою не вдається прочитати список версій.";
 "no password" = "без пароля";
 "No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
+"No problems have been recorded." = "Жодних проблем не записано.";
 "No saved sites yet" = "Збережених серверів ще немає";
 "No subfolders" = "Без підпапок";
 "No Subtitles" = "Без субтитрів";
@@ -1151,6 +1156,7 @@
 "Previous video (B)" = "Попереднє відео (B)";
 "Previous:" = "Попередні:";
 "Probably files with a conflict: {0}" = "Імовірно файлів з конфліктом: {0}";
+"Problem Log" = "Журнал проблем";
 "program" = "програма";
 "Programs of this repository" = "Програми цього репозиторію";
 "Program…" = "Програма…";
@@ -1195,6 +1201,7 @@
 "Recent folders" = "Останні папки";
 "Recent Folders" = "Останні папки";
 "Recent patterns" = "Останні шаблони";
+"Record problems" = "Записувати проблеми";
 "record the chosen changes|git" = "зафіксувати вибрані зміни";
 "Recorded" = "Записано";
 "recorded {0}" = "записано {0}";

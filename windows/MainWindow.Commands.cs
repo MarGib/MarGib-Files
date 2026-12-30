@@ -244,6 +244,7 @@ public partial class MainWindow
         Add("backup", "Backup to Clouds…", "", () => NewBackup(null));
         Add("commander", "Moving from Total Commander…", "", () => CommanderWindow.Show(this));
         Add("checkForUpdates", "Check for Updates…", "", () => BtnCheckUpdates_Click(this, none));
+        Add("problemLog", "Problem Log", "", () => ProblemLogWindow.Show(this, TurnLog, LooksForLog()));
         Add("version", () => UpdateService.ProgramAndVersion, "", () => { BtnCheckUpdates_Click(this, none); return Task.CompletedTask; });
         Add("aboutAuthor", "Author and License", "", () => HelpService.ShowAbout(this));
 
@@ -293,7 +294,7 @@ public partial class MainWindow
             "folderSizes", "terminalHere", "macros");
         Top("Git", GitItems(withServer: true));
         Top("Network|menu", "siteManager", "connectSMB", "-", "siteSave", "siteTogether", "siteHistory", "openWebsite", "terminalThere", "rights", "-", "gitClone", "-", "disconnect");
-        Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "-", "aboutAuthor",
+        Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor",
             Link("page", "MarGib Files: files.margib.smallhost.pl", HelpService.Page), Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
             Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License), "-", "version");
         BtnVersion.Content = UpdateService.ProgramAndVersion;

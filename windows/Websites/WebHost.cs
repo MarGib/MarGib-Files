@@ -257,6 +257,7 @@ public sealed class WebHost : IDisposable
             catch (OperationCanceledException) { if (!_stop.IsCancellationRequested) wait = 1000; } // the user has disconnected
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ObjectDisposedException)
             {
+                ProblemLog.Error("server", ex);
                 ServerProblem = ex;
                 wait = 5000;
                 Changed?.Invoke();

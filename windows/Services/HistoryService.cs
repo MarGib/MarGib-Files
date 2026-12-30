@@ -90,6 +90,7 @@ public static class HistoryService
             var done = new UndoAction { Id = action.Id, Title = action.Title };
             string error = "";
             int failed = 0;
+            using var doing = ProblemLog.Doing("undo");
             foreach (var step in isUndo ? Enumerable.Reverse(action.Steps) : action.Steps)
             {
                 try
@@ -99,6 +100,7 @@ public static class HistoryService
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
                 {
+                    ProblemLog.Error("undo", ex, step.From, step.To);
                     failed++;
                     if (error.Length == 0) error = ex.Message;
                 }

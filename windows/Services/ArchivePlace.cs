@@ -181,6 +181,13 @@ public sealed partial class ArchivePlace : ServerPlace
         _ => T("The archive is damaged.")
     };
 
+    /// <summary>Goes to the problem log and comes back in the words of the user.</summary>
+    private IOException Failed(Exception ex)
+    {
+        ProblemLog.Error("archive", ex, File);
+        return new IOException(Say(ex), ex);
+    }
+
     private static string Say(Exception ex) => ex is ArchiveException archive ? Say(archive) : ex.Message;
 
     internal string TakeInner(string path, CancellationToken cancel) => _files.TakeInner(path, cancel);
@@ -209,7 +216,7 @@ public sealed partial class ArchivePlace : ServerPlace
             return (up, "");
         }
         catch (OperationCanceledException) { return (up, cancel.IsCancellationRequested ? "" : T("The archive is protected with a password. Refresh the panel to enter it.")); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (up, Say(ex)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (up, Failed(ex).Message); }
     }
 
     /// <summary>The folder of the disk where the archive was, when it is not there any more.</summary>
@@ -238,7 +245,7 @@ public sealed partial class ArchivePlace : ServerPlace
             var found = _files.Bring(items.Select(i => Inside(i.FullPath)).ToList(), progress, cancel);
             return items.Select((item, i) => (item, found[i].File, found[i].Why is { } why ? Say(why) : null)).ToList();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return items.Select(i => (i, (string?)null, (string?)Say(ex))).ToList(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { string why = Failed(ex).Message; return items.Select(i => (i, (string?)null, (string?)why)).ToList(); }
     }, cancel);
 
     // ── Unpacking ──
@@ -317,14 +324,19 @@ public sealed partial class ArchivePlace : ServerPlace
                 job.DetailText = $"{FileEntryItem.FormatBytes(now)} / {FileEntryItem.FormatBytes(all)} • {Path.GetFileName(file)}";
             }
         };
+        using var doing = ProblemLog.Doing("archive");
         try { done = await Task.Run(() => archive.Unpack(chosen, to, help, job.Cts.Token)); }
         catch (OperationCanceledException) { TransferService.Jobs.Remove(job); return null; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { TransferService.Jobs.Remove(job); throw new IOException(Say(ex), ex); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { TransferService.Jobs.Remove(job); throw Failed(ex); }
 
         Record(job, done, replaced);
         if (paths.Count == 0 && archive.UnsafeNames.Count > 0) job.Errors.Add(T("Left out, because their names lead out of the archive: {0}", string.Join(", ", archive.UnsafeNames.Take(12)) + (archive.UnsafeNames.Count > 12 ? $", … +{archive.UnsafeNames.Count - 12}" : "")));
-        foreach (var (name, why) in done.Skipped) job.Errors.Add(why == null ? T("Skipped, because it is not a usual file: {0}", name) : $"{name}\n{Say(why)}");
-        if (done.EndedBy is { } end and not OperationCanceledException) job.Errors.Insert(0, Say(end));
+        foreach (var (name, why) in done.Skipped)
+        {
+            if (why != null) ProblemLog.Error("archive", why, PathOf(name), to);
+            job.Errors.Add(why == null ? T("Skipped, because it is not a usual file: {0}", name) : $"{name}\n{Say(why)}");
+        }
+        if (done.EndedBy is { } end and not OperationCanceledException) job.Errors.Insert(0, Failed(end).Message);
         (job.Finished, job.IsFailed, job.IsDone) = (done.Files, done.EndedBy != null, done.EndedBy == null);
         if (job.IsDone) job.Percent = 100;
         if (taken != null)
@@ -381,7 +393,7 @@ public sealed partial class ArchivePlace : ServerPlace
             return bad.ConvertAll(b => $"{b.Name}\n{Say(b.Why)}");
         }
         catch (OperationCanceledException) { return null; }
-        catch (ArchiveException ex) { throw new IOException(Say(ex), ex); }
+        catch (ArchiveException ex) { throw Failed(ex); }
         finally { TransferService.Jobs.Remove(job); }
     }
 

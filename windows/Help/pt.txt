@@ -419,6 +419,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam. Um telefone que o Explorador mostra como conectado pode estar lá só pelo Wi-Fi.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
+**Algo deu errado e você quer saber mais.** [Problem Log], no menu Ajuda, guarda os erros de cópia, dos servidores e de outras ferramentas, só neste computador. [Save as…] cria um único arquivo que você pode repassar, também com [Hide names]. Se o aplicativo não iniciar, o registro fica na pasta `%LocalAppData%\MarGibFiles\Log`.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes.
 
 # about Autor e licença

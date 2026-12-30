@@ -401,6 +401,7 @@
 "Delete from the phone" = "スマートフォンから削除";
 "Delete from the phone: {0}" = "スマートフォンから削除: {0}";
 "Delete Line" = "行を削除";
+"Delete Log" = "記録を削除";
 "Delete on the Server" = "サーバーから削除";
 "Delete on the server: {0}" = "サーバーで削除: {0}";
 "Delete on the Server?" = "サーバーで削除しますか?";
@@ -685,6 +686,7 @@
 "Hide Function Keys" = "ファンクションキーを非表示";
 "Hide Hidden Files" = "隠しファイルを表示しない";
 "Hide in the Sidebar" = "サイドバーに表示しない";
+"Hide names" = "名前を隠す";
 "Hide Preview" = "プレビューを非表示";
 "Hide Sidebar" = "サイドバーを非表示";
 "Hide the queue" = "キューを非表示";
@@ -741,6 +743,7 @@
 "It is remembered only while the archive is open." = "アーカイブを開いている間だけ記憶されます。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "名前と、https:// で始まるアドレスまたはこのコンピューターのプログラムが必要です。";
 "It stays on this computer until you push it." = "プッシュするまでこのコンピューターに残ります。";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "この記録はこのコンピュータの中だけに保存されます。ファイル名とエラーメッセージが含まれますが、パスワードやファイルの内容が含まれることはありません。";
 "It will also disappear from the account {0} and from your other devices." = "アカウント「{0}」とほかのデバイスからも消えます。";
 "it will go as one ZIP" = "1 つの ZIP として送られます";
 "Its content is not on this computer." = "内容はこのコンピューターにありません。";
@@ -830,6 +833,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "メールボックスで受け取れるのは通常 25 MB までで、添付ファイルは送信時に約 3 分の 1 大きくなります。";
 "Make a second copy…" = "2つ目のコピーを作成…";
 "Make Smaller" = "小さくする";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "前回、MarGib Filesが予期せず終了しました。わかっていることは「ヘルプ」メニューの「問題の記録」にあります。";
 "MarGib Files Help" = "MarGib Filesヘルプ";
 "MarGib Files Settings" = "MarGib Files設定";
 "MarGib Files was not updated." = "MarGib Filesはアップデートされませんでした。";
@@ -955,6 +959,7 @@
 "No list of versions can be read at this address." = "このアドレスからバージョンの一覧を読み取れません。";
 "no password" = "パスワードなし";
 "No place is selected, so MarGib Files does not look for new versions." = "確認先が選択されていないため、MarGib Filesは新しいバージョンを確認しません。";
+"No problems have been recorded." = "記録された問題はありません。";
 "No saved sites yet" = "保存済みのサイトはまだありません";
 "No subfolders" = "サブフォルダーなし";
 "No Subtitles" = "字幕なし";
@@ -1151,6 +1156,7 @@
 "Previous video (B)" = "前の動画 (B)";
 "Previous:" = "前:";
 "Probably files with a conflict: {0}" = "競合しそうなファイル: {0}";
+"Problem Log" = "問題の記録";
 "program" = "プログラム";
 "Programs of this repository" = "このリポジトリのプログラム";
 "Program…" = "プログラム…";
@@ -1195,6 +1201,7 @@
 "Recent folders" = "最近のフォルダー";
 "Recent Folders" = "最近のフォルダー";
 "Recent patterns" = "最近のパターン";
+"Record problems" = "問題を記録する";
 "record the chosen changes|git" = "選んだ変更をコミット";
 "Recorded" = "録画日時";
 "recorded {0}" = "録画 {0}";

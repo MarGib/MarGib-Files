@@ -97,6 +97,7 @@ public static class TransferService
         return Task.Factory.StartNew(() =>
         {
             using var awake = StayAwake();
+            using var doing = ProblemLog.Doing(isMove ? "move" : "copy");
             try { new Runner(job, sources, destFolder, isMove, onConflict, wish).Run(); }
             catch (OperationCanceledException)
             {
@@ -105,6 +106,7 @@ public static class TransferService
             }
             catch (Exception ex)
             {
+                ProblemLog.Error(isMove ? "move" : "copy", ex, sources[0].Path, destFolder);
                 job.Errors.Add(ex.Message);
                 job.DetailText = ex.Message;
                 job.IsFailed = true;
@@ -164,6 +166,7 @@ public static class TransferService
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or NotSupportedException or ArgumentException)
                 {
+                    ProblemLog.Error(_isMove ? "move" : "copy", ex, step.From, step.To);
                     _job.Errors.Add($"{step.From}\n{ex.Message}");
                 }
             }
@@ -242,7 +245,7 @@ public static class TransferService
                 steps.Add(new Step { From = from, To = to, IsFolder = true });
                 List<DirectoryEntry> entries;
                 try { entries = DirectoryReader.Read(from); }
-                catch (Win32Exception ex) { _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
+                catch (Win32Exception ex) { ProblemLog.Error(_isMove ? "move" : "copy", ex, from); _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
                 foreach (var e in entries)
                 {
                     string child = Path.Combine(from, e.Name), childTarget = Path.Combine(to, e.Name);

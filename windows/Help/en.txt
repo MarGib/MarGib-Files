@@ -419,6 +419,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge. A phone in Explorer under “Connected” may be there over Wi-Fi only.
 **A video does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
+**Something went wrong and you want to know more.** [Problem Log] in the Help menu keeps errors of copying, servers and other tools, only on this computer. [Save as…] makes one file of it that you can pass on, also with [Hide names] turned on. If the app does not start, the log is in the folder `%LocalAppData%\MarGibFiles\Log`.
 **Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose them in the settings.
 
 # about Author and license

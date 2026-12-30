@@ -419,6 +419,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger. Un téléphone que l’Explorateur montre comme connecté n’est peut-être là que par Wi-Fi.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
+**Quelque chose a échoué et vous voulez en savoir plus.** [Problem Log], dans le menu Aide, garde les erreurs de copie, des serveurs et des autres outils, uniquement sur cet ordinateur. [Save as…] en fait un seul fichier que vous pouvez transmettre, aussi avec [Hide names]. Si l’application ne démarre pas, le journal se trouve dans le dossier `%LocalAppData%\MarGibFiles\Log`.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez et aux emplacements où elle cherche les nouvelles versions. Vous les choisissez dans les réglages.
 
 # about Auteur et licence

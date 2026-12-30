@@ -54,7 +54,7 @@ public partial class MainWindow : Window
     private List<FileEntryItem> _leftItems = new();
     private List<FileEntryItem> _rightItems = new();
 
-    private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(3.0) };
+    private readonly DispatcherTimer _toastTimer = new();
     private readonly DispatcherTimer _autoSyncTimer = new() { Interval = TimeSpan.FromSeconds(60) };
     private bool _autoSyncEnabled;
 
@@ -184,8 +184,11 @@ public partial class MainWindow : Window
     private static List<FileEntryItem> GetSelectedItems(FileListView grid) =>
         grid.SelectedItems.Where(x => !x.IsParentEntry).ToList();
 
-    internal void ShowToast(string msg)
+    internal void ShowToast(string msg) => ShowToast(msg, 3);
+
+    private void ShowToast(string msg, int seconds)
     {
+        _toastTimer.Interval = TimeSpan.FromSeconds(seconds);
         TxtToast.Text = msg;
         ToastBorder.Visibility = Visibility.Visible;
         _toastTimer.Stop();

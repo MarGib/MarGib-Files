@@ -419,6 +419,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op. Een telefoon die Verkenner als verbonden toont, is er misschien alleen via wifi.
 **Een film speelt niet af.** Gebruik de knop in de speler die hem in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
+**Er ging iets mis en je wilt meer weten.** [Problem Log] in het menu Help bewaart fouten bij het kopiëren, van servers en van andere hulpmiddelen, alleen op deze computer. [Save as…] maakt er één bestand van dat je kunt doorgeven, ook met [Hide names]. Als de app niet start, staat het logboek in de map `%LocalAppData%\MarGibFiles\Log`.
 **Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app maakt alleen verbinding met servers die jij invoert en met de plekken waar ze naar nieuwe versies zoekt. Je kiest ze in de instellingen.
 
 # about Auteur en licentie

@@ -266,9 +266,16 @@ public static partial class GitService
             }
             // What it stands in the middle of can be ended in the window of Git, whoever has begun it
             catch (GitException ex) when (ex.Reason == GitReason.Conflict || ex.Reason == GitReason.Unfinished && repository.CanEnd(ex.Unfinished)) { ShowConflicts(owner, state); return false; }
-            catch (GitException ex) { state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before, other?.Invoke(ex)); return false; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
+            catch (GitException ex) { Log(state, ex); state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before, other?.Invoke(ex)); return false; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ProblemLog.Error("git", ex, state.Place.Root); DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
         }
+    }
+
+    /// <summary>Not what Git only asks about, such as a login or commits of somebody else.</summary>
+    private static void Log(GitState state, GitException ex)
+    {
+        if (ex.Reason is GitReason.Unknown or GitReason.Busy or GitReason.ServerKey or GitReason.Unreachable or GitReason.Refused or GitReason.TooLong)
+            ProblemLog.Error("git", ex.Run.Code != 0 ? "exit:" + ex.Run.Code : ex.Reason.ToString(), ex.Message, state.Place.Root, "", ex.Run.Command.Length > 0 ? new[] { ("command", ex.Run.Command) } : new (string, string)[0]);
     }
 
     internal static async Task WithProgressAsync(Window owner, string title, Action<CancellationToken, Action<GitProgress>> work, string? words = null)

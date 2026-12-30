@@ -23,7 +23,7 @@ namespace MarGibFiles;
 public partial class MainWindow
 {
     private bool _showCommandLine = true, _showKeyBar = true, _showToolbar = true, _fullScreen;
-    private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true;
+    private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true, _keepsLog = true;
     private SettingsWindow? _settings;
     private WindowState _stateBeforeFullScreen;
 
@@ -300,6 +300,27 @@ public partial class MainWindow
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MarGibFiles", "settings.ini");
 
+    private void StartLog()
+    {
+        ProblemLog.CrashFound -= TellCrash;
+        ProblemLog.CrashFound += TellCrash;
+        ProblemLog.Start(UpdateService.CurrentVersion);
+    }
+
+    private void TellCrash() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => ShowToast(T("MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”."), 10)));
+
+    private void TurnLog(bool on)
+    {
+        if (_keepsLog = on) StartLog(); else ProblemLog.End();
+        SavePreferences();
+    }
+
+    private string LooksForLog()
+    {
+        var screens = System.Windows.Forms.Screen.AllScreens;
+        return $"Language: {CurrentCode}; theme: {ThemeService.Current}; screens: {screens.Length} ({string.Join(", ", screens.Select(s => $"{s.Bounds.Width}x{s.Bounds.Height}"))}, {System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX * 100:0}%)";
+    }
+
     private void LoadPreferences()
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -331,6 +352,7 @@ public partial class MainWindow
         _typingFilters = Flag("typingFilters", StartValues.TypingFilters);
         _autoSizes = Flag("autoSizes", StartValues.FolderSizes);
         _checkUpdates = Flag("checkUpdates", StartValues.CheckUpdates);
+        if (_keepsLog = Flag("problemLog", true)) StartLog();
         RecentFolders.Switch(Flag("rememberFolders", true));
         (_commanderKeys, _isCommanderAsked) = (Flag("commanderKeys", false), Flag("commanderAsked", false));
         bool? Choice(string key) => map.TryGetValue(key, out var v) && v.Length > 0 ? v == "1" : null;
@@ -413,7 +435,7 @@ public partial class MainWindow
         {
             "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"rememberFolders={Flag(RecentFolders.IsOn)}", $"commanderKeys={Flag(_commanderKeys)}", $"commanderAsked={Flag(_isCommanderAsked)}", $"updateFromServer={Choice(UpdateOptions.Server)}", $"updateFromGitHub={Choice(UpdateOptions.GitHub)}", $"updateFromOwnServer={Choice(UpdateOptions.Own)}", $"updateOwnServer={UpdateOptions.OwnServer}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"problemLog={Flag(_keepsLog)}", $"rememberFolders={Flag(RecentFolders.IsOn)}", $"commanderKeys={Flag(_commanderKeys)}", $"commanderAsked={Flag(_isCommanderAsked)}", $"updateFromServer={Choice(UpdateOptions.Server)}", $"updateFromGitHub={Choice(UpdateOptions.GitHub)}", $"updateFromOwnServer={Choice(UpdateOptions.Own)}", $"updateOwnServer={UpdateOptions.OwnServer}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",

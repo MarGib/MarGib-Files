@@ -96,7 +96,7 @@ public static class BackupPast
                     File.SetLastWriteTimeUtc(SafeCopy.Long(to), File.GetLastWriteTimeUtc(SafeCopy.Long(piece.File)));
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException) { problems.Add((piece.Path, ex.Message)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException) { Services.ProblemLog.Error("cloud", ex, piece.File, to); problems.Add((piece.Path, ex.Message)); }
             moved?.Invoke(piece.Size);
         }
         return problems;

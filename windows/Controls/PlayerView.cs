@@ -273,6 +273,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private void ExplainCodecs(List<string> missing)
     {
+        ProblemLog.Error("media", "codec", string.Join(", ", missing), _path);
         _isFailed = true;
         _isPlaying = false;
         ShowPlaying();
@@ -317,6 +318,8 @@ internal sealed class PlayerView : Grid, IDisposable
         }
         _isFailed = true;
         _isPlaying = false;
+        var number = System.Text.RegularExpressions.Regex.Match(reason, "0x[0-9A-Fa-f]{8}");
+        ProblemLog.Error("media", number.Success ? number.Value : "app", reason, _path);
         ShowPlaying();
         var title = Ui.Text(T("Windows cannot play this file by itself."), size: 15, bold: true);
         var text = Ui.Note(T("The file may be damaged, or it needs another program.") + (reason.Length > 0 ? "\n\n" + reason : ""));

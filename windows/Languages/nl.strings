@@ -401,6 +401,7 @@
 "Delete from the phone" = "Verwijder van de telefoon";
 "Delete from the phone: {0}" = "Verwijder van de telefoon: {0}";
 "Delete Line" = "Verwijder regel";
+"Delete Log" = "Logboek verwijderen";
 "Delete on the Server" = "Op de server verwijderen";
 "Delete on the server: {0}" = "Op de server verwijderen: {0}";
 "Delete on the Server?" = "Op de server verwijderen?";
@@ -685,6 +686,7 @@
 "Hide Function Keys" = "Verberg functietoetsen";
 "Hide Hidden Files" = "Verberg verborgen bestanden";
 "Hide in the Sidebar" = "Verbergen in de navigatiekolom";
+"Hide names" = "Namen verbergen";
 "Hide Preview" = "Verberg voorvertoning";
 "Hide Sidebar" = "Verberg navigatiekolom";
 "Hide the queue" = "Verberg de wachtrij";
@@ -741,6 +743,7 @@
 "It is remembered only while the archive is open." = "Het wordt alleen onthouden zolang het archief open is.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Er is een naam nodig, en een adres dat met https:// begint of een programma op deze computer.";
 "It stays on this computer until you push it." = "Blijft op deze computer tot je het verstuurt.";
+"It stays on this computer. It holds names of files and error messages, never passwords or the contents of files." = "Het blijft op deze computer. Er staan bestandsnamen en foutmeldingen in, nooit wachtwoorden of de inhoud van bestanden.";
 "It will also disappear from the account {0} and from your other devices." = "Het verdwijnt ook uit het account {0} en van je andere apparaten.";
 "it will go as one ZIP" = "gaat als één ZIP";
 "Its content is not on this computer." = "De inhoud staat niet op deze computer.";
@@ -830,6 +833,7 @@
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Postvakken nemen meestal tot 25 MB aan, en een bijlage wordt onderweg een derde groter.";
 "Make a second copy…" = "Maak een tweede kopie…";
 "Make Smaller" = "Verkleinen";
+"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files is de vorige keer onverwacht gestopt. Wat bekend is, staat in het menu Help, “Probleemlogboek”.";
 "MarGib Files Help" = "MarGib Files Help";
 "MarGib Files Settings" = "Instellingen van MarGib Files";
 "MarGib Files was not updated." = "MarGib Files is niet bijgewerkt.";
@@ -955,6 +959,7 @@
 "No list of versions can be read at this address." = "Op dit adres kan geen lijst met versies worden gelezen.";
 "no password" = "geen wachtwoord";
 "No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
+"No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "No subfolders" = "Geen submappen";
 "No Subtitles" = "Geen ondertitels";
@@ -1151,6 +1156,7 @@
 "Previous video (B)" = "Vorige video (B)";
 "Previous:" = "Vorige:";
 "Probably files with a conflict: {0}" = "Waarschijnlijk bestanden met conflict: {0}";
+"Problem Log" = "Probleemlogboek";
 "program" = "programma";
 "Programs of this repository" = "Programma’s van deze repository";
 "Program…" = "Programma…";
@@ -1195,6 +1201,7 @@
 "Recent folders" = "Recente mappen";
 "Recent Folders" = "Recente mappen";
 "Recent patterns" = "Recente patronen";
+"Record problems" = "Problemen vastleggen";
 "record the chosen changes|git" = "gekozen wijzigingen vastleggen";
 "Recorded" = "Opgenomen";
 "recorded {0}" = "opgenomen {0}";

@@ -357,7 +357,7 @@ public partial class MainWindow
             foreach (var (path, why) in problems) job.Errors.Add(path + "\n" + why);
         }
         catch (OperationCanceledException) { job.DetailText = T("Cancelled"); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { job.Errors.Add(ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ProblemLog.Error("cloud", ex, folder); job.Errors.Add(ex.Message); }
         timer.Stop();
         (job.SpeedText, job.Finished) = ("", count - job.Errors.Count);
         if (job.Cts.IsCancellationRequested || job.Errors.Count > 0) job.IsFailed = true; else (job.Percent, job.DetailText, job.IsDone) = (100, $"{count}/{pieces.Count}", true);

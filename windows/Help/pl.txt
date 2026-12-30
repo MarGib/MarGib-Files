@@ -419,6 +419,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują. Telefon widoczny w Eksploratorze w części „Połączono” może być tam tylko przez Wi-Fi.
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
+**Coś się nie udało i chcesz wiedzieć więcej.** [Problem Log] w menu Pomoc zbiera błędy kopiowania, serwerów i innych narzędzi, tylko na tym komputerze. [Save as…] robi z niego jeden plik, który możesz przekazać dalej, także z włączonym [Hide names]. Gdy aplikacja się nie uruchamia, dziennik leży w folderze `%LocalAppData%\MarGibFiles\Log`.
 **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które sam wpiszesz, i z miejscami, w których szuka nowych wersji. Wybierasz je w ustawieniach.
 
 # about Autor i licencja

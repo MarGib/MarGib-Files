@@ -48,7 +48,7 @@ internal static class Pictures
             picture.Freeze();
             return picture;
         }
-        catch (Exception) { return null; } // every codec has errors of its own
+        catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; } // every codec has errors of its own
     }
 
     /// <summary>How the camera was held, in degrees.</summary>
@@ -74,7 +74,7 @@ internal sealed class PdfFile
     public static PdfFile? Open(string path)
     {
         try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(Path.GetFullPath(path)))))); }
-        catch (Exception) { return null; }
+        catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; }
     }
 
     public BitmapSource? Draw(int index, int width)

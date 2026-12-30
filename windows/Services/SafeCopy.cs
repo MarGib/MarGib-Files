@@ -52,7 +52,7 @@ public static class SafeCopy
             int error = Marshal.GetLastWin32Error();
             GC.KeepAlive(routine);
             cancel.ThrowIfCancellationRequested();
-            if (!ok) throw error == ErrorRequestAborted ? new OperationCanceledException() : new IOException(new Win32Exception(error).Message);
+            if (!ok) throw error == ErrorRequestAborted ? new OperationCanceledException() : ErrorOf(error);
 
             long size = new FileInfo(Long(source)).Length;
             if (new FileInfo(Long(part)).Length != size) throw new IOException(T("The copy has a different size than the original."));
@@ -64,7 +64,7 @@ public static class SafeCopy
                 isSaved = MoveToRecycleBin(target);
             }
             if (!MoveFileExW(Long(part), Long(target), (replace ? MoveReplaceExisting : 0) | MoveWriteThrough))
-                throw new IOException(new Win32Exception(Marshal.GetLastWin32Error()).Message);
+                throw ErrorOf(Marshal.GetLastWin32Error());
             return isSaved;
         }
         catch
@@ -116,7 +116,7 @@ public static class SafeCopy
             using var file = CreateFileW(Long(path), 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, evenAFolder, IntPtr.Zero);
             if (!file.IsInvalid && GetFileInformationByHandle(file, out var found)) return found;
             int error = Marshal.GetLastWin32Error();
-            return error is notFound or noPath ? null : throw new IOException(new Win32Exception(error).Message);
+            return error is notFound or noPath ? null : throw ErrorOf(error);
         }
     }
 
@@ -149,8 +149,10 @@ public static class SafeCopy
     /// <summary>A new name on the same disk. Nothing is copied, so nothing can be interrupted.</summary>
     public static void Rename(string source, string target)
     {
-        if (!MoveFileExW(Long(source), Long(target), 0)) throw new IOException(new Win32Exception(Marshal.GetLastWin32Error()).Message);
+        if (!MoveFileExW(Long(source), Long(target), 0)) throw ErrorOf(Marshal.GetLastWin32Error());
     }
+
+    private static IOException ErrorOf(int code) => new(new Win32Exception(code).Message, unchecked((int)0x80070000) | code);
 
     private static void Verify(string source, string copy, CancellationToken cancel)
     {

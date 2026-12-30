@@ -29,7 +29,7 @@ public sealed partial class ArchivePlace
             var archive = await OpenAsync(default);
             return Refusal is { } why ? throw new IOException(why) : archive;
         }
-        catch (ArchiveException ex) { throw new IOException(Say(ex), ex); }
+        catch (ArchiveException ex) { throw Failed(ex); }
         catch (OperationCanceledException ex) { throw new IOException(T("The archive is protected with a password. Refresh the panel to enter it."), ex); }
     }
 
@@ -56,7 +56,7 @@ public sealed partial class ArchivePlace
             return (skipped, new UndoAction { Title = title, Steps = { new UndoStep { Kind = UndoStepKind.Swapped, To = File, From = id } } });
         }
         catch (OperationCanceledException) { return null; }
-        catch (ArchiveException ex) { throw new IOException(Say(ex), ex); }
+        catch (ArchiveException ex) { throw Failed(ex); }
         finally { if (row == null) TransferService.Jobs.Remove(job); }
     }
 
@@ -138,7 +138,7 @@ public sealed partial class ArchivePlace
         string? from;
         try { from = await Ui.WaitAsync(owner, T("Edit Text"), T("Fetching {0}…", item.Name), stop => _files.Bring(new[] { inside }, (_, _) => { }, stop)[0] is var (copy, why) && copy != null ? copy : throw why!); }
         catch (OperationCanceledException) { return; }
-        catch (ArchiveException ex) { throw new IOException(Say(ex), ex); }
+        catch (ArchiveException ex) { throw Failed(ex); }
         if (from == null) return;
         (long, uint?, DateTime?)? State() => _files.Find(inside) is { } e ? (e.Size, e.Crc, e.Time) : null;
         var known = State();

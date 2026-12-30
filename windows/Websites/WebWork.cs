@@ -167,6 +167,7 @@ public sealed class WebWork : IDisposable
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException && ex is not ServerException { EndsAll: true } && ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
                     {
+                        if (ex is not WebStopException) ProblemLog.Error("copy", ex, task.Row.PathHere);
                         task.Problem = ex;
                         Finished?.Invoke(task);
                     }

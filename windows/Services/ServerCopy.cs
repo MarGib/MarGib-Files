@@ -74,6 +74,7 @@ public sealed class ServerCopy
     public static Task RunAsync(TransferJob job, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, Func<List<Conflict>, bool, ConflictResolution> ask, Func<string, bool> mayWriteStraight, CopyWish? wish = null) => Task.Factory.StartNew(() =>
     {
         using var awake = TransferService.StayAwake();
+        using var doing = ProblemLog.Doing(isMove ? "move" : "copy");
         var copy = new ServerCopy(job, from, to, isMove, ask, mayWriteStraight) { _wish = wish };
         try
         {
@@ -89,6 +90,7 @@ public sealed class ServerCopy
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+            ProblemLog.Error(isMove ? "move" : "copy", ex, items[0].FullPath, target, (from ?? to)!.Address);
             string text = (from ?? to)!.Say(ex);
             job.Errors.Add(text);
             job.DetailText = text.Replace('\n', ' ');
@@ -266,7 +268,7 @@ public sealed class ServerCopy
                 catch (ServerException ex) when (!ex.EndsAll)
                 {
                     // Without the answer a move could empty another folder. A copy changes nothing there
-                    if (_isMove) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
+                    if (_isMove) { Log(ex, from); Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
                 }
             if (e.IsFolder && e.IsLink)
             {
@@ -282,7 +284,7 @@ public sealed class ServerCopy
             if (!e.IsFolder) continue;
             List<ServerEntry> children;
             try { children = _from == null ? OnDisk(from) : _from.Do(f => f.List(from, Cancel)); }
-            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException and not ServerException { EndsAll: true }) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException and not ServerException { EndsAll: true }) { Log(ex, from); Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
             // Otherwise the names in a folder that is still to be made would be asked for
             if (OldAt(there) == null) _there[there] = null;
             foreach (var child in children.Where(c => c.IsFolder || _wish?.Takes(c.Name, c.Size, c.Modified) != false)) stack.Push((Join(_from, from, child.Name), Join(_to, there, _to == null ? PhonePlace.SafeName(child.Name) : child.Name), child));
@@ -344,6 +346,7 @@ public sealed class ServerCopy
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && ex is not ServerException { EndsAll: true, Trouble: not (ServerTrouble.Lost or ServerTrouble.NoAnswer) })
                     {
+                        Log(ex, step.From, step.To);
                         Fail(step.Item, $"{step.From}\n{Say(ex)}");
                     }
                     catch (Exception ex)
@@ -358,6 +361,7 @@ public sealed class ServerCopy
     }
 
     private string Say(Exception ex) => (_to ?? _from)!.Server.Say(ex);
+    private void Log(Exception ex, string from, string to = "") => ProblemLog.Error(_isMove ? "move" : "copy", ex, from, to, (_to ?? _from)!.Server.Address);
 
     private void Fail(string item, string text) { lock (_count) { _job.Errors.Add(text); _failed.Add(item); } }
     private void Undoes(UndoStepKind kind, string from, string to, bool isFolder = false, bool hasReplaced = false) { lock (_count) _undo.Steps.Add(new UndoStep { Kind = kind, From = from, To = to, IsDirectory = isFolder, HasReplaced = hasReplaced }); }
@@ -612,6 +616,6 @@ public sealed class ServerCopy
         if (_wish?.Only != null) return; // files that nobody wanted stay in the folders
         foreach (var s in steps.Where(s => s is { IsFolder: true, IsWhole: false }).OrderByDescending(s => s.From.Length))
             try { _from.Do(f => f.DeleteFolder(s.From), f => { if (f.Look(s.From) != null) f.DeleteFolder(s.From); }); }
-            catch (ServerException ex) when (!ex.EndsAll) { if (!_failed.Contains(s.Item)) Fail(s.Item, $"{s.From}\n{Say(ex)}"); }
+            catch (ServerException ex) when (!ex.EndsAll) { Log(ex, s.From); if (!_failed.Contains(s.Item)) Fail(s.Item, $"{s.From}\n{Say(ex)}"); }
     }
 }

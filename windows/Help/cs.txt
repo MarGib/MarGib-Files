@@ -419,6 +419,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí. Telefon, který Průzkumník ukazuje jako připojený, tam může být jen přes Wi-Fi.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
+**Něco se nepovedlo a chcete vědět víc.** [Problem Log] v nabídce Nápověda sbírá chyby kopírování, serverů a dalších nástrojů, jen na tomto počítači. [Save as…] z něj udělá jeden soubor, který můžete předat dál, i se zapnutým [Hide names]. Když se aplikace nespustí, záznam je ve složce `%LocalAppData%\MarGibFiles\Log`.
 **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Vybíráte je v nastavení.
 
 # about Autor a licence

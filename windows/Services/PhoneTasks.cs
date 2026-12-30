@@ -74,8 +74,10 @@ public sealed class PhoneTask
         {
             IDisposable? awake = null;
             // The computer may sleep while nobody is there to connect the phone or the disk
+            using var doing = ProblemLog.Doing("phone");
             copy.Report = p =>
             {
+                if (p.Step is PhoneStep.WaitingForPhone or PhoneStep.WaitingForDisk && _last.Step != p.Step) ProblemLog.Error("phone", "phone:" + p.Step, to: Job.Target);
                 _last = p;
                 if (p.Step is PhoneStep.WaitingForPhone or PhoneStep.WaitingForDisk) { awake?.Dispose(); awake = null; }
                 else awake ??= TransferService.StayAwake();
@@ -112,6 +114,7 @@ public sealed class PhoneTask
         else
         {
             End = end;
+            if (end is not (PhoneEnd.Done or PhoneEnd.Cancelled)) ProblemLog.Error("phone", "phone:" + end, to: Job.Target);
             Row.Percent = end == PhoneEnd.Done ? 100 : Row.Percent;
             Row.SpeedText = "";
             Row.DetailText = PhoneTexts.EndOf(this);

@@ -107,6 +107,7 @@ public sealed class BackupCopy
         if ((_key?.SaltText ?? "") != _backup.Salt) throw new InvalidOperationException("The key belongs to another copy.");
         var again = new List<BackupTask>();
         var stopped = new BackupStop[_books.Count];
+        using var doing = Services.ProblemLog.Doing("cloud");
         foreach (bool isLast in new[] { false, true })
         {
             foreach (var task in isLast ? again.ToList() : tasks)
@@ -122,6 +123,7 @@ public sealed class BackupCopy
                     (task.Stop, task.Said) = (StopOf(ex, task), ex.Message);
                     // Somebody may have saved it at this very moment
                     if (!isLast && task.Stop is (BackupStop.ChangedHere or BackupStop.Busy)) { again.Add(task); continue; }
+                    Services.ProblemLog.Error("cloud", ex, task.Row.Path, _backup.Targets[task.Cloud].Path);
                     if (task.Stop is BackupStop.NoCloud) stopped[task.Cloud] = task.Stop;
                 }
                 finally { IsWorking = false; }

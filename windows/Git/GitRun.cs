@@ -50,6 +50,9 @@ public sealed class GitException : Exception
     public readonly List<string> Files = new();
     public readonly Unfinished? Unfinished;
 
+    /// <summary>What Git was told to do, and the number that it ended with.</summary>
+    public (string Command, int Code) Run;
+
     public GitException(GitReason reason, string details = "") : base(details) => Reason = reason;
     public GitException(List<GitFound> found) : this(GitReason.NotTrusted) => Found = found;
     public GitException(List<string> files, string details) : this(GitReason.WouldOverwrite, details) => Files = files;
@@ -219,13 +222,18 @@ internal sealed class GitOutput
 {
     public int Code;
     public byte[] Bytes = new byte[0];
-    public string Errors = "";
+    public string Errors = "", Command = "";
 
     /// <summary>There was more than was asked for.</summary>
     public bool IsCut;
 
     public string Text => System.Text.Encoding.UTF8.GetString(Bytes);
-    public GitException Problem() => GitProgram.Problem(Errors);
+    public GitException Problem()
+    {
+        var problem = GitProgram.Problem(Errors);
+        problem.Run = (Command, Code);
+        return problem;
+    }
 }
 
 /// <summary>One run of Git.</summary>
@@ -377,7 +385,7 @@ internal sealed class GitCall
             {
                 ChildProcess.End.Cancelled => throw new OperationCanceledException(Cancel),
                 ChildProcess.End.TooLong => throw new GitException(GitReason.TooLong),
-                _ => new GitOutput { Code = code, Bytes = bytes, Errors = errors, IsCut = end == ChildProcess.End.Enough }
+                _ => new GitOutput { Code = code, Bytes = bytes, Errors = errors, Command = arguments.FirstOrDefault(a => !a.StartsWith("-", StringComparison.Ordinal)) ?? "", IsCut = end == ChildProcess.End.Enough }
             };
         }
         catch (Win32Exception ex) { throw new IOException(ex.Message, ex); }

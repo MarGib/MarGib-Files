@@ -330,7 +330,7 @@ public class ServerPlace : IPlace
         async Task<bool> Rename(string from, string to, bool isFolder)
         {
             try { await MoveAsync(from, to, isFolder); }
-            catch (IOException ex) { errors.Add($"{from}\n{ex.Message}"); return false; }
+            catch (IOException ex) { ProblemLog.Error("move", ex, from, to, Server.Address); errors.Add($"{from}\n{ex.Message}"); return false; }
             action.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = PathOf(from), To = PathOf(to), IsDirectory = isFolder });
             return true;
         }
@@ -393,7 +393,7 @@ public class ServerPlace : IPlace
             await Task.Run(() => Delete(Server, items.Select(i => (Inside(i.FullPath), i.Handle is ServerEntry e ? e is { IsFolder: true, IsLink: false } : i.IsDirectory)), job, errors));
         }
         catch (OperationCanceledException) { }
-        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+        catch (ServerException ex) { ProblemLog.Error("delete", ex, server: Server.Address); throw new IOException(Server.Say(ex), ex); }
         finally { if (isLong) TransferService.Jobs.Remove(job); }
         if (errors.Count > 0) throw new IOException(string.Join("\n\n", errors.Take(12)));
         return false;
@@ -403,6 +403,7 @@ public class ServerPlace : IPlace
     public static void Delete(Server server, IEnumerable<(string Path, bool IsFolder)> items, TransferJob job, List<string> errors)
     {
         int done = 0;
+        using var doing = ProblemLog.Doing("delete");
         foreach (var (path, isFolder) in items) Delete(path, isFolder);
 
         bool Delete(string path, bool isFolder)
@@ -420,7 +421,7 @@ public class ServerPlace : IPlace
                 if (++done % 10 == 0) job.DetailText = $"{done} • {path}";
                 return true;
             }
-            catch (ServerException ex) when (!ex.EndsAll) { errors.Add($"{path}\n{server.Say(ex)}"); return false; }
+            catch (ServerException ex) when (!ex.EndsAll) { ProblemLog.Error("delete", ex, path, server: server.Address); errors.Add($"{path}\n{server.Say(ex)}"); return false; }
         }
     }
 

@@ -46,6 +46,7 @@ public static class UpdateService
             onProgress(T("Downloading v{0}…", version));
             File.Delete(tempNew);
             bool? taken = await Task.Run(() => Releases.Take(found, tempNew, CurrentVersion));
+            if (taken != true) ProblemLog.Error("update", taken == null ? "signature" : "download", "", "", "", ("version", version));
             if (taken != true) return (false, T(taken == null ? "The downloaded file is not the one that the author published. Nothing was replaced." : "The new version cannot be downloaded now. Try again later."));
 
             // No new file operations from here on; let the running ones finish
@@ -58,10 +59,12 @@ public static class UpdateService
             // Swap the files and keep the old version until the new one reports that it works
             onProgress(T("Starting v{0}…", version));
             installed = await Task.Run(() => SwapAndStart(exePath, tempNew));
+            if (!installed) ProblemLog.Error("update", "start", "", "", "", ("version", version));
             return installed ? (true, "") : (false, T("The new version did not start. The previous version has been restored."));
         }
         catch (Exception ex)
         {
+            ProblemLog.Error("update", ex);
             return (false, ex.Message);
         }
         finally

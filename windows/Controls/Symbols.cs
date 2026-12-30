@@ -35,7 +35,7 @@ internal static class Symbols
         ["goBack"] = "", ["goForward"] = "", ["goUp"] = "", ["goTo"] = "\uE721", ["recentFolders"] = "\uE81C", ["goHome"] = "", ["editPath"] = "", ["leftDisk"] = "", ["rightDisk"] = "",
         ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
         ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",
-        ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["commander"] = "\uE8AB", ["shortcuts"] = "", ["checkForUpdates"] = "",
+        ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["commander"] = "\uE8AB", ["problemLog"] = "\uE9F9", ["shortcuts"] = "", ["checkForUpdates"] = "",
         ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitPast"] = "\uE81C", ["gitProject"] = "\uE734", ["gitClone"] = "\uE896", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
         ["gitOpenPage"] = "\uE774", ["gitCopyLink"] = "\uE71B", ["gitRestore"] = "\uE7A7",
         ["siteSave"] = "\uE713", ["siteTogether"] = "\uE8AB", ["siteHistory"] = "\uE81C", ["openWebsite"] = "\uE8A7", ["terminalThere"] = "\uE756", ["rights"] = "\uE72E",
