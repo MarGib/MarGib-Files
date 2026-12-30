@@ -139,11 +139,14 @@ public partial class MainWindow
         if (remote.Count > 0) data.SetData(ServerPathsFormat, string.Join("\n", files.Concat(remote.Select(i => i.FullPath)).Where(p => p.IndexOf('\n') < 0)));
         // Another program could copy them, but not remove them afterwards
         if (!cut && files.Length == 0 && Places.Of(remote[0].FullPath) is ServerPlace place && remote.TrueForAll(i => Places.Of(i.FullPath) == place))
+        {
+            data.SetData(CopyService.EffectFormat, new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
             return new FilesOnDemand(data, remote, async folder =>
             {
                 try { return await BringAsync(T("Copy"), place, remote, folder); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); return null; }
             });
+        }
         if (files.Length > 0) data.SetData(DataFormats.FileDrop, files);
         return data;
     }
