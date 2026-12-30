@@ -101,6 +101,7 @@
 "Black or white" = "Černé nebo bílé";
 "Blue" = "Modrá";
 "Blue|icons" = "Modré";
+"bookmark" = "záložka";
 "Bookmark This Folder" = "Přidat tuto složku do záložek";
 "Bookmarks" = "Záložky";
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
@@ -174,6 +175,7 @@
 "chosen in part|Git" = "vybráno zčásti";
 "chosen|Git" = "vybrán";
 "Clean Up Merged Branches…" = "Uklidit sloučené větve…";
+"Clear" = "Vymazat";
 "Clear finished" = "Vymazat dokončené";
 "Click the strip or press Shift+F9 to bring it back." = "Kliknutím na proužek nebo klávesami Shift+F9 ho vrátíte.";
 "Click to see how to connect the phone" = "Kliknutím zobrazíte, jak telefon připojit";
@@ -188,6 +190,7 @@
 "Close Tab" = "Zavřít kartu";
 "Close Window" = "Zavřít okno";
 "Cloud" = "Cloud";
+"cloud" = "cloud";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
@@ -362,6 +365,7 @@
 "Discard Changes?" = "Zahodit změny?";
 "Disconnect" = "Odpojit";
 "Disconnected" = "Odpojeno";
+"disk" = "disk";
 "Disk of the Left Panel…" = "Disk levého panelu…";
 "Disk of the Right Panel…" = "Disk pravého panelu…";
 "Disks" = "Disky";
@@ -407,6 +411,7 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Zadejte adresu, která začíná https:// nebo ssh://, nebo ve tvaru git@server:cesta.";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Zadejte adresu, která začíná na https://, nebo složku. V místní síti funguje i http://.";
 "Enter Full Screen" = "Na celou obrazovku";
+"Enter opens here · {0} in the other panel · Esc closes" = "Enter otevře tady · {0} v druhém panelu · Esc zavře";
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
 "Errors" = "Chyby";
 "Errors: {0}. {1}" = "Chyby: {0}. {1}";
@@ -480,6 +485,7 @@
 "Folder" = "Složka";
 "Folder layout" = "Uspořádání složek";
 "folder on a disk|Git" = "složka na disku";
+"Folder, server or command" = "Složka, server nebo příkaz";
 "Folder:" = "Složka:";
 "Folders" = "Složky";
 "Folders before files" = "Složky před soubory";
@@ -533,6 +539,7 @@
 "Go to file" = "Přejít na soubor";
 "Go to Folder…" = "Přejít do složky…";
 "Go to Line…" = "Přejít na řádek…";
+"Go To…" = "Přejít na…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Zmizela ze serveru, ale Git její práci v hlavní větvi nenachází. Mohla tam být spojena do jednoho commitu.";
 "Google Photos" = "Fotky Google";
 "Go|menu" = "Otevřít";
@@ -630,6 +637,7 @@
 "Length" = "Délka";
 "Lens" = "Objektiv";
 "less than a minute" = "méně než minuta";
+"Letter (Ctrl+P twice, then the letter)" = "Písmeno (dvakrát Ctrl+P, pak písmeno)";
 "letters" = "písmena";
 "Letters and spaces" = "Písmena a mezery";
 "Letters in Names" = "Písmena v názvech";
@@ -699,6 +707,7 @@
 "Move checked to Recycle Bin" = "Zaškrtnuté do koše";
 "move commits onto another branch|git" = "přenést commity na jinou větev";
 "Move Here" = "Přesunout sem";
+"Move It Here" = "Přesunout sem";
 "Move Line Down" = "Posunout řádek dolů";
 "Move Line Up" = "Posunout řádek nahoru";
 "Move onto a Branch" = "Přesunout na větev";
@@ -798,6 +807,7 @@
 "Now" = "Nyní";
 "of all branches|git" = "všech větví";
 "of what is prepared for the commit|git" = "toho, co je připravené k commitu";
+"often, {0} times" = "často, {0}×";
 "Older than a year" = "Starší než rok";
 "on another disk" = "na jiném disku";
 "On the Server" = "Na serveru";
@@ -913,6 +923,7 @@
 "prepared in part, goes in whole|Git" = "připraven zčásti, půjde celý";
 "Preparing the copy…" = "Připravuje se kopie…";
 "Preparing…" = "Příprava…";
+"Press a letter to open a bookmark" = "Stisknutím písmena otevřete záložku";
 "Press Enter." = "Stiskněte Enter.";
 "Press Space for Quick Look." = "Mezerníkem otevřete náhled.";
 "Press Space to see what is inside." = "Mezerníkem zobrazíte obsah.";
@@ -928,6 +939,7 @@
 "program" = "program";
 "Programs of this repository" = "Programy tohoto repozitáře";
 "Program…" = "Program…";
+"project" = "projekt";
 "Properties" = "Vlastnosti";
 "Protected with a password" = "Chráněno heslem";
 "Protocol:" = "Protokol:";
@@ -961,6 +973,8 @@
 "Reason" = "Důvod";
 "Receiving…" = "Přijímání…";
 "Recent Descriptions" = "Nedávné popisy";
+"Recent folders" = "Poslední složky";
+"Recent Folders" = "Poslední složky";
 "Recent patterns" = "Poslední vzory";
 "record the chosen changes|git" = "zapsat vybrané změny";
 "Recorded" = "Nahráno";
@@ -971,6 +985,7 @@
 "Refresh" = "Obnovit";
 "Regular expression" = "Regulární výraz";
 "Remember in the Credential Manager of Windows" = "Zapamatovat ve Správci přihlašovacích údajů Windows";
+"Remember recent folders" = "Pamatovat si poslední složky";
 "remember the branch of the server|git" = "zapamatovat si větev serveru";
 "Remove" = "Odebrat";
 "Remove diacritics (ą → a)" = "Odstranit diakritiku (č → c)";
@@ -978,6 +993,7 @@
 "Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove from List" = "Odebrat ze seznamu";
 "Remove from My Projects" = "Odebrat z Mých projektů";
+"Remove from the list" = "Odebrat ze seznamu";
 "Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
 "Remove repeated lines" = "Odstranit opakované řádky";
 "Remove spaces at the ends of lines" = "Odstranit mezery na koncích řádků";
@@ -985,6 +1001,7 @@
 "Rename" = "Přejmenovat";
 "Rename (F2)" = "Přejmenovat (F2)";
 "rename a branch|git" = "přejmenovat větev";
+"Rename Bookmark…" = "Přejmenovat záložku…";
 "Rename many files" = "Přejmenovat více souborů";
 "Rename Many Files…" = "Přejmenovat více souborů…";
 "rename or move a file|git" = "přejmenovat nebo přesunout soubor";
@@ -1083,6 +1100,7 @@
 "send commits to the server|git" = "odeslat commity na server";
 "Sending…" = "Odesílání…";
 "Sepia" = "Sépie";
+"server" = "server";
 "Server asked: {0}" = "Server zkontrolován: {0}";
 "Server checked: {0}" = "Server zkontrolován: {0}";
 "Server:" = "Server:";
@@ -1186,6 +1204,7 @@
 "Synchronize folders" = "Synchronizovat složky";
 "Synchronize Folders…" = "Synchronizovat složky…";
 "Syntax Colors" = "Barvy kódu";
+"tab" = "karta";
 "Tabs to spaces" = "Tabulátory na mezery";
 "Tabs: {0}" = "Karty: {0}";
 "Tags:" = "Značky:";
@@ -1258,6 +1277,7 @@
 "The copy was not verified." = "Kopie nebyla ověřena.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Disk neukládá správně. Nemažte nic z telefonu a vyberte jiný disk.";
 "The disk is full. What was copied stays." = "Disk je plný. Co je zkopírované, zůstane.";
+"The disk is not connected" = "Disk není připojený";
 "The disk with the copies is not there, so deleting stopped." = "Disk s kopiemi není připojený, takže se mazání zastavilo.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Disk s kopiemi není připojený. Připojte ho a kopírování bude samo pokračovat.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Stažený soubor není ten, který autor zveřejnil. Nic nebylo nahrazeno.";
@@ -1432,6 +1452,7 @@
 "This folder is no longer in the archive." = "Tato složka už v archivu není.";
 "This folder is no longer on the phone." = "Tato složka už v telefonu není.";
 "This folder is no longer on the server." = "Tato složka už na serveru není.";
+"This folder is no longer there" = "Tato složka už neexistuje";
 "This folder is not in a Git repository." = "Tato složka není v repozitáři Git.";
 "This folder is not there now." = "Tato složka tu teď není.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Tato složka je přímo v telefonu. Vyberte složku na disku.";
@@ -1445,6 +1466,7 @@
 "This is not correct {0}." = "Toto není správný {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "Toto je jediná kopie, o které program ví. Druhá na jiném disku chrání před jeho poruchou.";
 "This is what was there at the last look at the server: {0}." = "Podle poslední kontroly serveru: {0}.";
+"This letter belongs to: {0}" = "Toto písmeno patří k: {0}";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Tento řádek je jen pro příkazy git. Roury a proměnné fungují v terminálu.";
 "This message may not arrive" = "Tato zpráva možná nedorazí";
 "This password does not fit. Try again." = "Toto heslo nesedí. Zkuste to znovu.";

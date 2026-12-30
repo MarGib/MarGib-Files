@@ -34,15 +34,18 @@ public partial class MainWindow
     private const string IconMusic = "M9,18 V6 L20,4 V16 M9,18 A2.5,2.5 0 1,1 4,18 A2.5,2.5 0 1,1 9,18 M20,16 A2.5,2.5 0 1,1 15,16 A2.5,2.5 0 1,1 20,16";
     private const string IconVideos = "M3,6 H15 V18 H3 Z M15,10 L21,7 V17 L15,14 Z";
     private const string IconHome = "M3,11 L12,3 L21,11 M5,10 V20 H19 V10";
-    private const string IconCloud = "M7,18 H18 A4,4 0 0,0 18,10 A5.5,5.5 0 0,0 7.2,8.5 A4,4 0 0,0 7,18 Z";
-    private const string IconDisk = "M7,5 H17 L21,13 V18 A1.5,1.5 0 0 1 19.5,19.5 H4.5 A1.5,1.5 0 0 1 3,18 V13 Z M3,13 H21 M17,16.3 H17.1";
+    internal const string IconCloud = "M7,18 H18 A4,4 0 0,0 18,10 A5.5,5.5 0 0,0 7.2,8.5 A4,4 0 0,0 7,18 Z";
+    internal const string IconDisk = "M7,5 H17 L21,13 V18 A1.5,1.5 0 0 1 19.5,19.5 H4.5 A1.5,1.5 0 0 1 3,18 V13 Z M3,13 H21 M17,16.3 H17.1";
     private const string IconUsb = "M8,3 H16 V9 H8 Z M6,9 H18 V18 A3,3 0 0 1 15,21 H9 A3,3 0 0 1 6,18 Z M10.5,5.8 V6.2 M13.5,5.8 V6.2";
-    private const string IconNetwork = "M12,3 A9,9 0 1,0 12,21 A9,9 0 1,0 12,3 M3,12 H21 M12,3 A13,13 0 0,1 12,21 M12,3 A13,13 0 0,0 12,21";
+    internal const string IconNetwork = "M12,3 A9,9 0 1,0 12,21 A9,9 0 1,0 12,3 M3,12 H21 M12,3 A13,13 0 0,1 12,21 M12,3 A13,13 0 0,0 12,21";
     private const string IconBookmark = "M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z";
     private const string IconPast = "M12,3.5 A8.5,8.5 0 1,0 12.01,3.5 M12,7.5 V12 L15.2,14";
     private const string IconPhone = "M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14";
 
     private static readonly (string Name, string Folder)[] CloudFolders = { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") };
+
+    private static List<(string Name, string Path)> Clouds() =>
+        CloudFolders.Select(c => (c.Name, Path: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), c.Folder))).Where(c => Directory.Exists(c.Path)).ToList();
 
     private static string DriveIcon(DriveType type) => type switch { DriveType.Removable => IconUsb, DriveType.Network => IconNetwork, _ => IconDisk };
 
@@ -124,21 +127,24 @@ public partial class MainWindow
         AddPlace(IconMusic, T("Music"), Special(Environment.SpecialFolder.MyMusic));
         AddPlace(IconVideos, T("Videos"), Special(Environment.SpecialFolder.MyVideos));
 
-        var bookmarks = PowerFeaturesService.LoadBookmarks();
-        if (bookmarks.Count > 0)
+        if (Bookmarks.All.Count > 0)
         {
             AddHeading(T("Bookmarks"));
-            foreach (string path in bookmarks)
-                AddRow(IconBookmark, Path.GetFileName(ArchivePlace.Shown(path).TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
+            foreach (string path in Bookmarks.All)
+                AddRow(IconBookmark, Bookmarks.NameOf(path), path, menu =>
+                {
+                    AddMenuItem(menu, T("Rename Bookmark…"), () => { RenameBookmark(path); return Task.CompletedTask; });
+                    AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; });
+                });
         }
 
         AddProjects();
 
-        var clouds = CloudFolders.Select(c => (Label: c.Name, Path: Path.Combine(user, c.Folder))).Where(c => Directory.Exists(c.Path)).ToList();
+        var clouds = Clouds();
         if (clouds.Count > 0)
         {
             AddHeading(T("Cloud"));
-            foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
+            foreach (var c in clouds) AddRow(IconCloud, c.Name, c.Path);
         }
 
         AddServers();

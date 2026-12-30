@@ -81,7 +81,7 @@ public partial class MainWindow
             }
         var k = key switch
         {
-            "Backspace" => Key.Back, "Del" => Key.Delete, "," => Key.OemComma, "=" => Key.OemPlus, "←" => Key.Left, "→" => Key.Right, "↑" => Key.Up,
+            "Backspace" => Key.Back, "Del" => Key.Delete, "," => Key.OemComma, "=" => Key.OemPlus, "←" => Key.Left, "→" => Key.Right, "↑" => Key.Up, "↓" => Key.Down,
             { Length: 1 } when char.IsDigit(key[0]) => Key.D0 + (key[0] - '0'),
             _ => (Key)Enum.Parse(typeof(Key), key)
         };
@@ -172,6 +172,8 @@ public partial class MainWindow
         Add("goForward", "Forward", "Alt+→", () => GoForwardAsync(_leftActive));
         Add("goUp", "Parent Folder", "Backspace Alt+↑", () => GoUpAsync(_leftActive), notWhileTyping: true);
         Add("goHome", "Home", "Alt+Home", () => NavigateAsync(_leftActive, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+        Add("goTo", "Go To…", "Ctrl+P", () => ShowGoTo(GoToView.All));
+        Add("recentFolders", "Recent Folders", "Alt+↓", () => ShowGoTo(GoToView.Recent));
         Add("editPath", "Go to Folder…", "Ctrl+L", () => EditPath(_leftActive));
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
         Add("rightDisk", "Disk of the Right Panel…", "Alt+F2", () => ShowDriveMenu(false));
@@ -261,7 +263,7 @@ public partial class MainWindow
             "toggleFlat", Group("sort", "Sort by", "sortName", "sortExtension", "sortSizeBytes", "sortModified", "sortFileKind", "sortAttributesText"), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
             "switchToolbar", "customizeToolbar", "-", "switchFullScreen");
         Top("Go|menu",
-            "goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-",
+            "goBack", "goForward", "goUp", "goHome", "-", "goTo", "recentFolders", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
         Top("Commands",
             "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",

@@ -101,6 +101,7 @@
 "Black or white" = "Noir ou blanc";
 "Blue" = "Bleu";
 "Blue|icons" = "Bleu";
+"bookmark" = "signet";
 "Bookmark This Folder" = "Ajouter ce dossier aux signets";
 "Bookmarks" = "Signets";
 "Both folders hold the same files." = "Les deux dossiers contiennent les mêmes fichiers.";
@@ -174,6 +175,7 @@
 "chosen in part|Git" = "choisi en partie";
 "chosen|Git" = "choisi";
 "Clean Up Merged Branches…" = "Nettoyer les branches fusionnées…";
+"Clear" = "Effacer";
 "Clear finished" = "Effacer les terminés";
 "Click the strip or press Shift+F9 to bring it back." = "Clique sur la bande ou appuie sur Shift+F9 pour le retrouver.";
 "Click to see how to connect the phone" = "Cliquez pour voir comment connecter le téléphone";
@@ -188,6 +190,7 @@
 "Close Tab" = "Fermer l’onglet";
 "Close Window" = "Fermer la fenêtre";
 "Cloud" = "Cloud";
+"cloud" = "cloud";
 "Color of the theme" = "Couleur du thème";
 "Color tag" = "Tag de couleur";
 "Column with attributes" = "Colonne des attributs";
@@ -362,6 +365,7 @@
 "Discard Changes?" = "Abandonner les modifications ?";
 "Disconnect" = "Se déconnecter";
 "Disconnected" = "Déconnecté";
+"disk" = "disque";
 "Disk of the Left Panel…" = "Disque du panneau gauche…";
 "Disk of the Right Panel…" = "Disque du panneau droit…";
 "Disks" = "Disques";
@@ -407,6 +411,7 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Saisissez une adresse commençant par https:// ou ssh://, ou du type git@serveur:chemin.";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Saisissez une adresse commençant par https:// ou un dossier. Sur un réseau local, http:// fonctionne aussi.";
 "Enter Full Screen" = "Activer le plein écran";
+"Enter opens here · {0} in the other panel · Esc closes" = "Entrée ouvre ici · {0} dans l’autre panneau · Échap ferme";
 "Enter the server and the share." = "Saisissez le serveur et le partage.";
 "Errors" = "Erreurs";
 "Errors: {0}. {1}" = "Erreurs : {0}. {1}";
@@ -480,6 +485,7 @@
 "Folder" = "Dossier";
 "Folder layout" = "Organisation des dossiers";
 "folder on a disk|Git" = "dossier sur un disque";
+"Folder, server or command" = "Dossier, serveur ou commande";
 "Folder:" = "Dossier :";
 "Folders" = "Dossiers";
 "Folders before files" = "Dossiers avant les fichiers";
@@ -533,6 +539,7 @@
 "Go to file" = "Aller au fichier";
 "Go to Folder…" = "Aller au dossier…";
 "Go to Line…" = "Aller à la ligne…";
+"Go To…" = "Aller à…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Disparue du serveur, mais Git ne trouve pas son travail dans la branche principale. Il y a peut-être été réuni en un seul commit.";
 "Google Photos" = "Google Photos";
 "Go|menu" = "Aller";
@@ -630,6 +637,7 @@
 "Length" = "Durée";
 "Lens" = "Objectif";
 "less than a minute" = "moins d’une minute";
+"Letter (Ctrl+P twice, then the letter)" = "Lettre (deux fois Ctrl+P, puis la lettre)";
 "letters" = "lettres";
 "Letters and spaces" = "Lettres et espaces";
 "Letters in Names" = "Lettres des noms";
@@ -699,6 +707,7 @@
 "Move checked to Recycle Bin" = "Cochés vers la Corbeille";
 "move commits onto another branch|git" = "déplacer des commits sur une autre branche";
 "Move Here" = "Déplacer ici";
+"Move It Here" = "La mettre ici";
 "Move Line Down" = "Descendre la ligne";
 "Move Line Up" = "Monter la ligne";
 "Move onto a Branch" = "Déplacer sur une branche";
@@ -798,6 +807,7 @@
 "Now" = "Avant";
 "of all branches|git" = "de toutes les branches";
 "of what is prepared for the commit|git" = "de ce qui est prêt pour le commit";
+"often, {0} times" = "souvent, {0} fois";
 "Older than a year" = "Plus d’un an";
 "on another disk" = "sur un autre disque";
 "On the Server" = "Sur le serveur";
@@ -913,6 +923,7 @@
 "prepared in part, goes in whole|Git" = "préparé en partie, ira en entier";
 "Preparing the copy…" = "Préparation de la copie…";
 "Preparing…" = "Préparation…";
+"Press a letter to open a bookmark" = "Appuyez sur une lettre pour ouvrir un signet";
 "Press Enter." = "Appuyez sur Entrée.";
 "Press Space for Quick Look." = "Appuyez sur Espace pour l’aperçu.";
 "Press Space to see what is inside." = "Appuyez sur Espace pour voir le contenu.";
@@ -928,6 +939,7 @@
 "program" = "programme";
 "Programs of this repository" = "Programmes de ce dépôt";
 "Program…" = "Programme…";
+"project" = "projet";
 "Properties" = "Propriétés";
 "Protected with a password" = "Protégé par un mot de passe";
 "Protocol:" = "Protocole :";
@@ -961,6 +973,8 @@
 "Reason" = "Raison";
 "Receiving…" = "Réception…";
 "Recent Descriptions" = "Descriptions récentes";
+"Recent folders" = "Dossiers récents";
+"Recent Folders" = "Dossiers récents";
 "Recent patterns" = "Motifs récents";
 "record the chosen changes|git" = "enregistrer les modifications choisies";
 "Recorded" = "Enregistré";
@@ -971,6 +985,7 @@
 "Refresh" = "Actualiser";
 "Regular expression" = "Expression régulière";
 "Remember in the Credential Manager of Windows" = "Mémoriser dans le Gestionnaire d’identification de Windows";
+"Remember recent folders" = "Mémoriser les dossiers récents";
 "remember the branch of the server|git" = "retenir la branche du serveur";
 "Remove" = "Supprimer";
 "Remove diacritics (ą → a)" = "Supprimer les accents (é → e)";
@@ -978,6 +993,7 @@
 "Remove from Bookmarks" = "Retirer des signets";
 "Remove from List" = "Retirer de la liste";
 "Remove from My Projects" = "Retirer de Mes projets";
+"Remove from the list" = "Retirer de la liste";
 "Remove place and camera data" = "Retirer le lieu et les données de l’appareil";
 "Remove repeated lines" = "Supprimer les lignes répétées";
 "Remove spaces at the ends of lines" = "Supprimer les espaces en fin de ligne";
@@ -985,6 +1001,7 @@
 "Rename" = "Renommer";
 "Rename (F2)" = "Renommer (F2)";
 "rename a branch|git" = "renommer une branche";
+"Rename Bookmark…" = "Renommer le signet…";
 "Rename many files" = "Renommer plusieurs fichiers";
 "Rename Many Files…" = "Renommer plusieurs fichiers…";
 "rename or move a file|git" = "renommer ou déplacer un fichier";
@@ -1083,6 +1100,7 @@
 "send commits to the server|git" = "envoyer des commits au serveur";
 "Sending…" = "Envoi…";
 "Sepia" = "Sépia";
+"server" = "serveur";
 "Server asked: {0}" = "Serveur vérifié : {0}";
 "Server checked: {0}" = "Serveur vérifié : {0}";
 "Server:" = "Serveur :";
@@ -1186,6 +1204,7 @@
 "Synchronize folders" = "Synchroniser les dossiers";
 "Synchronize Folders…" = "Synchroniser les dossiers…";
 "Syntax Colors" = "Couleurs du code";
+"tab" = "onglet";
 "Tabs to spaces" = "Tabulations en espaces";
 "Tabs: {0}" = "Onglets : {0}";
 "Tags:" = "Étiquettes :";
@@ -1258,6 +1277,7 @@
 "The copy was not verified." = "La copie n’a pas été vérifiée.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Le disque n’enregistre pas correctement. Ne supprimez rien du téléphone et choisissez un autre disque.";
 "The disk is full. What was copied stays." = "Le disque est plein. Ce qui est copié reste.";
+"The disk is not connected" = "Le disque n’est pas branché";
 "The disk with the copies is not there, so deleting stopped." = "Le disque contenant les copies n’est pas là, la suppression s’est donc arrêtée.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Le disque contenant les copies n’est pas là. Connectez-le et la copie reprendra d’elle-même.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Le fichier téléchargé n’est pas celui que l’auteur a publié. Rien n’a été remplacé.";
@@ -1432,6 +1452,7 @@
 "This folder is no longer in the archive." = "Ce dossier n’est plus dans l’archive.";
 "This folder is no longer on the phone." = "Ce dossier n’est plus sur le téléphone.";
 "This folder is no longer on the server." = "Ce dossier n’est plus sur le serveur.";
+"This folder is no longer there" = "Ce dossier n’existe plus";
 "This folder is not in a Git repository." = "Ce dossier n’appartient à aucun dépôt Git.";
 "This folder is not there now." = "Ce dossier n’est pas là actuellement.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Ce dossier est sur le téléphone lui-même. Choisissez un dossier sur un disque.";
@@ -1445,6 +1466,7 @@
 "This is not correct {0}." = "Ce n’est pas du {0} correct.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "C’est la seule copie connue du programme. Une deuxième, sur un autre disque, protège d’une panne de celui-ci.";
 "This is what was there at the last look at the server: {0}." = "D’après la dernière vérification du serveur : {0}.";
+"This letter belongs to: {0}" = "Cette lettre appartient à : {0}";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Cette ligne est réservée aux commandes git. Les tubes et les variables fonctionnent dans le terminal.";
 "This message may not arrive" = "Ce message pourrait ne pas arriver";
 "This password does not fit. Try again." = "Ce mot de passe ne convient pas. Réessayez.";

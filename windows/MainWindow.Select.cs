@@ -62,6 +62,7 @@ public partial class MainWindow
     /// <summary>Before the whole selection changes, or something is done with it. One file under the cursor is no selection.</summary>
     private void KeepSelection(bool isLeft)
     {
+        CountVisit(isLeft);
         var grid = List(isLeft);
         if (grid.IsMarking) Tab(isLeft).LastSelection = (Tab(isLeft).Path, grid.SelectedItems.Where(x => !x.IsParentEntry).Select(x => x.FullPath).ToList());
     }

@@ -16,42 +16,9 @@ using Button = System.Windows.Controls.Button;
 
 namespace MarGibFiles.Services;
 
-/// <summary>Bookmarks and synchronizing.</summary>
+/// <summary>Synchronizing of folders.</summary>
 public static class PowerFeaturesService
 {
-    // ── Bookmarks ──
-
-    private static string BookmarksPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MarGibFiles", "bookmarks.ini");
-
-    private static List<string>? _bookmarks;
-
-    /// <summary>Bookmarks are kept in memory, and a folder on a disk that is away now stays among them.</summary>
-    public static IReadOnlyList<string> LoadBookmarks()
-    {
-        if (_bookmarks != null) return _bookmarks;
-        var list = new List<string>();
-        try { if (File.Exists(BookmarksPath)) list = File.ReadAllLines(BookmarksPath, Encoding.UTF8).Where(x => x.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); }
-        catch (IOException) { }
-        return _bookmarks = list;
-    }
-
-    public static void ToggleBookmark(string path)
-    {
-        var list = LoadBookmarks().ToList();
-        if (list.RemoveAll(x => x.Equals(path, StringComparison.OrdinalIgnoreCase)) == 0) list.Add(path);
-        _bookmarks = list;
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(BookmarksPath)!);
-            File.WriteAllLines(BookmarksPath, list, Encoding.UTF8);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
-
-    // ── Synchronizing ──
-
     public sealed class SyncRow
     {
         internal FolderDifference Found = null!;

@@ -26,7 +26,7 @@ namespace MarGibFiles.Controls;
 public sealed record AppSetup
 {
     public string Theme = "", Language = "", Icons = "", DefaultSort = "", OwnServer = "";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored;
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, RememberFolders, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored;
     public double SpeedLimit, FontSize;
     public int TooltipDelayMs;
 }
@@ -97,13 +97,17 @@ internal sealed class SettingsWindow : Window
             Row(T("Toolbar icons:"), IconColors(now.Icons)),
             Row(T("Language:"), Choice("language", SupportedLanguages.Select(l => (l.Code, l.DisplayName)), now.Language, (s, v) => s.Language = v)),
             Row(T("Text size:"), TextSize(now.FontSize))));
+        var clear = new System.Windows.Controls.Button { Content = T("Clear"), Padding = new Thickness(10, 3, 10, 4), FontSize = 12, Tag = "clearFolders", IsEnabled = Services.RecentFolders.List.Count > 0 };
+        clear.Click += (_, _) => { Services.RecentFolders.Clear(); clear.IsEnabled = false; };
         cards.Children.Add(Card(T("File list"),
             Row(T("Sort new folders by:"), Choice("sort", StartValues.Sorts.Zip(new[] { "Date, newest first", "Date, oldest first", "Name", "Ext", "Size" }, (id, title) => (id, T(title))), now.DefaultSort, (s, v) => s.DefaultSort = v)),
             Switch("Folders before files", now.FoldersFirst, (s, on) => s.FoldersFirst = on),
             Switch("Show hidden files", now.ShowHidden, (s, on) => s.ShowHidden = on),
             Switch("Column with attributes", now.Attributes, (s, on) => s.Attributes = on),
             Switch("Calculate folder sizes automatically", now.AutoSizes, (s, on) => s.AutoSizes = on),
-            Switch("Typing filters the list", now.TypingFilters, (s, on) => s.TypingFilters = on)));
+            Switch("Typing filters the list", now.TypingFilters, (s, on) => s.TypingFilters = on),
+            Switch("Remember recent folders", now.RememberFolders, (s, on) => s.RememberFolders = on),
+            Row(T("Recent folders"), clear)));
         cards.Children.Add(Card(T("Operations"),
             Switch("Ask before moving to Recycle Bin", now.ConfirmDelete, (s, on) => s.ConfirmDelete = on),
             Row(T("Copying speed limit:"), Choice("limit", StartValues.SpeedLimits.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),

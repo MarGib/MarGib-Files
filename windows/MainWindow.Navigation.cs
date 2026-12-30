@@ -204,6 +204,7 @@ public partial class MainWindow
             message = T("This folder is empty.");
         if (isNew) ClearFilter(isLeft);
         ShowItems(isLeft, isNew, message);
+        Linger(isLeft);
         FolderShown?.Invoke();
     }
 
@@ -391,7 +392,7 @@ public partial class MainWindow
         (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
         (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.Place != null ? tab.Place.Above(tab.Path) != null : Path.GetPathRoot(tab.Path) != tab.Path;
         var star = isLeft ? LeftStarIcon : RightStarIcon;
-        bool marked = PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
+        bool marked = Bookmarks.Has(tab.Path);
         if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
         else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
     }

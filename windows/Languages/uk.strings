@@ -101,6 +101,7 @@
 "Black or white" = "Чорні або білі";
 "Blue" = "Синій";
 "Blue|icons" = "Сині";
+"bookmark" = "закладка";
 "Bookmark This Folder" = "Додати цю папку до закладок";
 "Bookmarks" = "Закладки";
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
@@ -174,6 +175,7 @@
 "chosen in part|Git" = "вибрано частково";
 "chosen|Git" = "вибрано";
 "Clean Up Merged Branches…" = "Прибрати злиті гілки…";
+"Clear" = "Очистити";
 "Clear finished" = "Прибрати завершені";
 "Click the strip or press Shift+F9 to bring it back." = "Натисніть смужку або Shift+F9, щоб повернути її.";
 "Click to see how to connect the phone" = "Клацніть, щоб побачити, як під’єднати телефон";
@@ -188,6 +190,7 @@
 "Close Tab" = "Закрити вкладку";
 "Close Window" = "Закрити вікно";
 "Cloud" = "Хмара";
+"cloud" = "хмара";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
@@ -362,6 +365,7 @@
 "Discard Changes?" = "Відкинути зміни?";
 "Disconnect" = "Від’єднатися";
 "Disconnected" = "Від’єднано";
+"disk" = "диск";
 "Disk of the Left Panel…" = "Диск лівої панелі…";
 "Disk of the Right Panel…" = "Диск правої панелі…";
 "Disks" = "Диски";
@@ -407,6 +411,7 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Введіть адресу, що починається з https://, або папку. У локальній мережі працює також http://.";
 "Enter Full Screen" = "На весь екран";
+"Enter opens here · {0} in the other panel · Esc closes" = "Enter відкриває тут · {0} на іншій панелі · Esc закриває";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Errors" = "Помилки";
 "Errors: {0}. {1}" = "Помилок: {0}. {1}";
@@ -480,6 +485,7 @@
 "Folder" = "Папка";
 "Folder layout" = "Структура папок";
 "folder on a disk|Git" = "папка на диску";
+"Folder, server or command" = "Папка, сервер або команда";
 "Folder:" = "Папка:";
 "Folders" = "Папки";
 "Folders before files" = "Папки перед файлами";
@@ -533,6 +539,7 @@
 "Go to file" = "Перейти до файлу";
 "Go to Folder…" = "Перейти до папки…";
 "Go to Line…" = "Перейти до рядка…";
+"Go To…" = "Перейти до…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Зникла із сервера, але Git не знаходить її роботи в головній гілці. Можливо, там її об’єднали в один коміт.";
 "Google Photos" = "Google Фото";
 "Go|menu" = "Перехід";
@@ -630,6 +637,7 @@
 "Length" = "Тривалість";
 "Lens" = "Об’єктив";
 "less than a minute" = "менше хвилини";
+"Letter (Ctrl+P twice, then the letter)" = "Літера (двічі Ctrl+P, потім літера)";
 "letters" = "літери";
 "Letters and spaces" = "Літери й пробіли";
 "Letters in Names" = "Літери в назвах";
@@ -699,6 +707,7 @@
 "Move checked to Recycle Bin" = "Позначені до Кошика";
 "move commits onto another branch|git" = "перенести коміти на іншу гілку";
 "Move Here" = "Перемістити сюди";
+"Move It Here" = "Перенести сюди";
 "Move Line Down" = "Пересунути рядок униз";
 "Move Line Up" = "Пересунути рядок угору";
 "Move onto a Branch" = "Перенести на гілку";
@@ -798,6 +807,7 @@
 "Now" = "Зараз";
 "of all branches|git" = "усіх гілок";
 "of what is prepared for the commit|git" = "того, що підготовлено до коміту";
+"often, {0} times" = "часто, {0} разів";
 "Older than a year" = "Старші за рік";
 "on another disk" = "на іншому диску";
 "On the Server" = "На сервері";
@@ -913,6 +923,7 @@
 "prepared in part, goes in whole|Git" = "підготовлено частково, увійде весь";
 "Preparing the copy…" = "Готується копія…";
 "Preparing…" = "Підготовка…";
+"Press a letter to open a bookmark" = "Натисніть літеру, щоб відкрити закладку";
 "Press Enter." = "Натисніть Enter.";
 "Press Space for Quick Look." = "Натисніть Пробіл для перегляду.";
 "Press Space to see what is inside." = "Натисніть Пробіл, щоб побачити вміст.";
@@ -928,6 +939,7 @@
 "program" = "програма";
 "Programs of this repository" = "Програми цього репозиторію";
 "Program…" = "Програма…";
+"project" = "проєкт";
 "Properties" = "Властивості";
 "Protected with a password" = "Захищено паролем";
 "Protocol:" = "Протокол:";
@@ -961,6 +973,8 @@
 "Reason" = "Причина";
 "Receiving…" = "Отримання…";
 "Recent Descriptions" = "Останні описи";
+"Recent folders" = "Останні папки";
+"Recent Folders" = "Останні папки";
 "Recent patterns" = "Останні шаблони";
 "record the chosen changes|git" = "зафіксувати вибрані зміни";
 "Recorded" = "Записано";
@@ -971,6 +985,7 @@
 "Refresh" = "Оновити";
 "Regular expression" = "Регулярний вираз";
 "Remember in the Credential Manager of Windows" = "Запам’ятати в Диспетчері облікових даних Windows";
+"Remember recent folders" = "Пам’ятати останні папки";
 "remember the branch of the server|git" = "запам’ятати гілку сервера";
 "Remove" = "Вилучити";
 "Remove diacritics (ą → a)" = "Прибрати діакритику (é → e)";
@@ -978,6 +993,7 @@
 "Remove from Bookmarks" = "Вилучити із закладок";
 "Remove from List" = "Прибрати зі списку";
 "Remove from My Projects" = "Прибрати з Моїх проєктів";
+"Remove from the list" = "Вилучити зі списку";
 "Remove place and camera data" = "Вилучити місце та дані камери";
 "Remove repeated lines" = "Вилучити повторені рядки";
 "Remove spaces at the ends of lines" = "Вилучити пробіли в кінцях рядків";
@@ -985,6 +1001,7 @@
 "Rename" = "Назвати";
 "Rename (F2)" = "Перейменувати (F2)";
 "rename a branch|git" = "перейменувати гілку";
+"Rename Bookmark…" = "Перейменувати закладку…";
 "Rename many files" = "Перейменувати багато файлів";
 "Rename Many Files…" = "Перейменувати багато файлів…";
 "rename or move a file|git" = "перейменувати або перемістити файл";
@@ -1083,6 +1100,7 @@
 "send commits to the server|git" = "надіслати коміти на сервер";
 "Sending…" = "Надсилання…";
 "Sepia" = "Сепія";
+"server" = "сервер";
 "Server asked: {0}" = "Сервер перевірено: {0}";
 "Server checked: {0}" = "Сервер перевірено: {0}";
 "Server:" = "Сервер:";
@@ -1186,6 +1204,7 @@
 "Synchronize folders" = "Синхронізувати папки";
 "Synchronize Folders…" = "Синхронізувати папки…";
 "Syntax Colors" = "Кольори коду";
+"tab" = "вкладка";
 "Tabs to spaces" = "Табуляції на пробіли";
 "Tabs: {0}" = "Вкладки: {0}";
 "Tags:" = "Теги:";
@@ -1258,6 +1277,7 @@
 "The copy was not verified." = "Копію не перевірено.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Диск зберігає неправильно. Не видаляйте нічого з телефона й виберіть інший диск.";
 "The disk is full. What was copied stays." = "Диск заповнений. Скопійоване залишиться.";
+"The disk is not connected" = "Диск не під’єднано";
 "The disk with the copies is not there, so deleting stopped." = "Диска з копіями немає, тож видалення зупинилося.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Диска з копіями немає. Під’єднайте його, і копіювання саме продовжиться.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Завантажений файл не той, який опублікував автор. Нічого не замінено.";
@@ -1432,6 +1452,7 @@
 "This folder is no longer in the archive." = "Цієї папки вже немає в архіві.";
 "This folder is no longer on the phone." = "Цієї папки вже немає в телефоні.";
 "This folder is no longer on the server." = "Цієї папки вже немає на сервері.";
+"This folder is no longer there" = "Цієї папки вже немає";
 "This folder is not in a Git repository." = "Ця папка не належить до репозиторію Git.";
 "This folder is not there now." = "Цієї папки зараз тут немає.";
 "This folder is on the phone itself. Choose a folder on a disk." = "Ця папка в самому телефоні. Виберіть папку на диску.";
@@ -1445,6 +1466,7 @@
 "This is not correct {0}." = "Це неправильний {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "Це єдина копія, про яку знає програма. Друга, на іншому диску, захищає від його поломки.";
 "This is what was there at the last look at the server: {0}." = "За останньою перевіркою сервера: {0}.";
+"This letter belongs to: {0}" = "Ця літера належить: {0}";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Цей рядок лише для команд git. Конвеєри та змінні працюють у терміналі.";
 "This message may not arrive" = "Це повідомлення може не дійти";
 "This password does not fit. Try again." = "Цей пароль не підходить. Спробуйте ще раз.";

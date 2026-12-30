@@ -101,6 +101,7 @@
 "Black or white" = "Black or white";
 "Blue" = "Blue";
 "Blue|icons" = "Blue";
+"bookmark" = "bookmark";
 "Bookmark This Folder" = "Bookmark This Folder";
 "Bookmarks" = "Bookmarks";
 "Both folders hold the same files." = "Both folders hold the same files.";
@@ -174,6 +175,7 @@
 "chosen in part|Git" = "chosen in part";
 "chosen|Git" = "chosen";
 "Clean Up Merged Branches…" = "Clean Up Merged Branches…";
+"Clear" = "Clear";
 "Clear finished" = "Clear finished";
 "Click the strip or press Shift+F9 to bring it back." = "Click the strip or press Shift+F9 to bring it back.";
 "Click to see how to connect the phone" = "Click to see how to connect the phone";
@@ -188,6 +190,7 @@
 "Close Tab" = "Close Tab";
 "Close Window" = "Close Window";
 "Cloud" = "Cloud";
+"cloud" = "cloud";
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
 "Column with attributes" = "Column with attributes";
@@ -362,6 +365,7 @@
 "Discard Changes?" = "Discard Changes?";
 "Disconnect" = "Disconnect";
 "Disconnected" = "Disconnected";
+"disk" = "disk";
 "Disk of the Left Panel…" = "Disk of the Left Panel…";
 "Disk of the Right Panel…" = "Disk of the Right Panel…";
 "Disks" = "Disks";
@@ -407,6 +411,7 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Enter an address that begins with https:// or ssh://, or like git@server:path.";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "Enter an address that begins with https://, or a folder. In a local network http:// works too.";
 "Enter Full Screen" = "Enter Full Screen";
+"Enter opens here · {0} in the other panel · Esc closes" = "Enter opens here · {0} in the other panel · Esc closes";
 "Enter the server and the share." = "Enter the server and the share.";
 "Errors" = "Errors";
 "Errors: {0}. {1}" = "Errors: {0}. {1}";
@@ -480,6 +485,7 @@
 "Folder" = "Folder";
 "Folder layout" = "Folder layout";
 "folder on a disk|Git" = "folder on a disk";
+"Folder, server or command" = "Folder, server or command";
 "Folder:" = "Folder:";
 "Folders" = "Folders";
 "Folders before files" = "Folders before files";
@@ -533,6 +539,7 @@
 "Go to file" = "Go to file";
 "Go to Folder…" = "Go to Folder…";
 "Go to Line…" = "Go to Line…";
+"Go To…" = "Go To…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there.";
 "Google Photos" = "Google Photos";
 "Go|menu" = "Go";
@@ -630,6 +637,7 @@
 "Length" = "Length";
 "Lens" = "Lens";
 "less than a minute" = "less than a minute";
+"Letter (Ctrl+P twice, then the letter)" = "Letter (Ctrl+P twice, then the letter)";
 "letters" = "letters";
 "Letters and spaces" = "Letters and spaces";
 "Letters in Names" = "Letters in Names";
@@ -699,6 +707,7 @@
 "Move checked to Recycle Bin" = "Move checked to Recycle Bin";
 "move commits onto another branch|git" = "move commits onto another branch";
 "Move Here" = "Move Here";
+"Move It Here" = "Move It Here";
 "Move Line Down" = "Move Line Down";
 "Move Line Up" = "Move Line Up";
 "Move onto a Branch" = "Move onto a Branch";
@@ -798,6 +807,7 @@
 "Now" = "Now";
 "of all branches|git" = "of all branches";
 "of what is prepared for the commit|git" = "of what is prepared for the commit";
+"often, {0} times" = "often, {0} times";
 "Older than a year" = "Older than a year";
 "on another disk" = "on another disk";
 "On the Server" = "On the Server";
@@ -913,6 +923,7 @@
 "prepared in part, goes in whole|Git" = "prepared in part, goes in whole";
 "Preparing the copy…" = "Preparing the copy…";
 "Preparing…" = "Preparing…";
+"Press a letter to open a bookmark" = "Press a letter to open a bookmark";
 "Press Enter." = "Press Enter.";
 "Press Space for Quick Look." = "Press Space for Quick Look.";
 "Press Space to see what is inside." = "Press Space to see what is inside.";
@@ -928,6 +939,7 @@
 "program" = "program";
 "Programs of this repository" = "Programs of this repository";
 "Program…" = "Program…";
+"project" = "project";
 "Properties" = "Properties";
 "Protected with a password" = "Protected with a password";
 "Protocol:" = "Protocol:";
@@ -961,6 +973,8 @@
 "Reason" = "Reason";
 "Receiving…" = "Receiving…";
 "Recent Descriptions" = "Recent Descriptions";
+"Recent folders" = "Recent folders";
+"Recent Folders" = "Recent Folders";
 "Recent patterns" = "Recent patterns";
 "record the chosen changes|git" = "record the chosen changes";
 "Recorded" = "Recorded";
@@ -971,6 +985,7 @@
 "Refresh" = "Refresh";
 "Regular expression" = "Regular expression";
 "Remember in the Credential Manager of Windows" = "Remember in the Credential Manager of Windows";
+"Remember recent folders" = "Remember recent folders";
 "remember the branch of the server|git" = "remember the branch of the server";
 "Remove" = "Remove";
 "Remove diacritics (ą → a)" = "Remove diacritics (ą → a)";
@@ -978,6 +993,7 @@
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove from List" = "Remove from List";
 "Remove from My Projects" = "Remove from My Projects";
+"Remove from the list" = "Remove from the list";
 "Remove place and camera data" = "Remove place and camera data";
 "Remove repeated lines" = "Remove repeated lines";
 "Remove spaces at the ends of lines" = "Remove spaces at the ends of lines";
@@ -985,6 +1001,7 @@
 "Rename" = "Rename";
 "Rename (F2)" = "Rename (F2)";
 "rename a branch|git" = "rename a branch";
+"Rename Bookmark…" = "Rename Bookmark…";
 "Rename many files" = "Rename many files";
 "Rename Many Files…" = "Rename Many Files…";
 "rename or move a file|git" = "rename or move a file";
@@ -1083,6 +1100,7 @@
 "send commits to the server|git" = "send commits to the server";
 "Sending…" = "Sending…";
 "Sepia" = "Sepia";
+"server" = "server";
 "Server asked: {0}" = "Server asked: {0}";
 "Server checked: {0}" = "Server checked: {0}";
 "Server:" = "Server:";
@@ -1186,6 +1204,7 @@
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
 "Syntax Colors" = "Syntax Colors";
+"tab" = "tab";
 "Tabs to spaces" = "Tabs to spaces";
 "Tabs: {0}" = "Tabs: {0}";
 "Tags:" = "Tags:";
@@ -1258,6 +1277,7 @@
 "The copy was not verified." = "The copy was not verified.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "The disk does not store files correctly. Do not delete anything from the phone and choose another disk.";
 "The disk is full. What was copied stays." = "The disk is full. What was copied stays.";
+"The disk is not connected" = "The disk is not connected";
 "The disk with the copies is not there, so deleting stopped." = "The disk with the copies is not there, so deleting stopped.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "The disk with the copies is not there. Connect it and copying continues by itself.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "The downloaded file is not the one that the author published. Nothing was replaced.";
@@ -1432,6 +1452,7 @@
 "This folder is no longer in the archive." = "This folder is no longer in the archive.";
 "This folder is no longer on the phone." = "This folder is no longer on the phone.";
 "This folder is no longer on the server." = "This folder is no longer on the server.";
+"This folder is no longer there" = "This folder is no longer there";
 "This folder is not in a Git repository." = "This folder is not in a Git repository.";
 "This folder is not there now." = "This folder is not there now.";
 "This folder is on the phone itself. Choose a folder on a disk." = "This folder is on the phone itself. Choose a folder on a disk.";
@@ -1445,6 +1466,7 @@
 "This is not correct {0}." = "This is not correct {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "This is the only copy that the program knows about. A second one, on another disk, protects against its failure.";
 "This is what was there at the last look at the server: {0}." = "This is what was there at the last look at the server: {0}.";
+"This letter belongs to: {0}" = "This letter belongs to: {0}";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "This line is only for commands of Git. Pipes and variables work in the Terminal.";
 "This message may not arrive" = "This message may not arrive";
 "This password does not fit. Try again." = "This password does not fit. Try again.";

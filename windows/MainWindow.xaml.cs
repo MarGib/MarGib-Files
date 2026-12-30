@@ -120,7 +120,7 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); OwnFiles.Flush(); }
+            else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); RecentFolders.Save(); OwnFiles.Flush(); }
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
             if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
         };
@@ -543,10 +543,9 @@ public partial class MainWindow : Window
     {
         var tab = Tab(isLeft);
         var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftStar : BtnRightStar, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        var bookmarks = PowerFeaturesService.LoadBookmarks();
-        foreach (string path in bookmarks) AddMenuItem(menu, ArchivePlace.Shown(path), () => NavigateAsync(isLeft, path));
-        if (bookmarks.Count > 0) menu.Items.Add(new Separator());
-        AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
+        foreach (string path in Bookmarks.All) AddMenuItem(menu, Bookmarks.OwnName(path) is { Length: > 0 } name ? name : ArchivePlace.Shown(path), () => NavigateAsync(isLeft, path), Bookmarks.LetterOf(path));
+        if (Bookmarks.All.Count > 0) menu.Items.Add(new Separator());
+        AddMenuItem(menu, T(Bookmarks.Has(tab.Path) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
         {
             ToggleBookmark(tab.Path);
             return Task.CompletedTask;
@@ -556,7 +555,7 @@ public partial class MainWindow : Window
 
     private void ToggleBookmark(string path)
     {
-        PowerFeaturesService.ToggleBookmark(path);
+        Bookmarks.Toggle(path);
         BuildSidebar();
         UpdateNavButtons(true, Tab(true));
         UpdateNavButtons(false, Tab(false));
@@ -634,7 +633,9 @@ public partial class MainWindow : Window
         (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Hidden;
         box.Focus();
         box.SelectAll();
+        (isLeft ? _leftTyping ??= new(box, text => FullPath(true, text), takesAll: true) : _rightTyping ??= new(box, text => FullPath(false, text), takesAll: true)).Begin();
     }
+    private PathTyping? _leftTyping, _rightTyping;
 
     private void ClosePathBox(bool isLeft)
     {
@@ -648,18 +649,9 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape) { e.Handled = true; grid.Focus(); return; }
         if (e.Key != Key.Enter) return;
         e.Handled = true;
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
+        string text = (isLeft ? TxtLeftPath : TxtRightPath).Text;
         grid.Focus();
-        if (path.Length == 0) return;
-        if (tab.Place is ServerPlace { Refusal: null } server && path[0] == '/') path = server.PathOf(path);
-        if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
-        if (path.Length == 2 && path[1] == ':') path += "\\";
-        if (await InArchiveAsync(path) is { } inside) { await NavigateAsync(isLeft, inside); FocusGridRow(grid); return; }
-        string? select = null;
-        if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
-        await NavigateAsync(isLeft, path);
-        if (select != null) await RefreshPanelAsync(isLeft, focusGrid: true, selectName: select);
+        await GoToTypedAsync(isLeft, text);
     }
 
     private void BtnLeftFilter_Click(object sender, RoutedEventArgs e) => ToggleFilter(true);
@@ -748,6 +740,7 @@ public partial class MainWindow : Window
         if (tab.Place is ArchivePlace archive) { await OpenFromArchiveAsync(archive, item); return; }
         if (tab.Place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(this, server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
+        CountVisit(isLeft);
         OpenWithWindows(item.FullPath);
     }
 

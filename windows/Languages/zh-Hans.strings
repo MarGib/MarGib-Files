@@ -101,6 +101,7 @@
 "Black or white" = "黑白";
 "Blue" = "蓝色";
 "Blue|icons" = "蓝色";
+"bookmark" = "书签";
 "Bookmark This Folder" = "将此文件夹加入书签";
 "Bookmarks" = "书签";
 "Both folders hold the same files." = "两个文件夹中的文件相同。";
@@ -174,6 +175,7 @@
 "chosen in part|Git" = "部分选中";
 "chosen|Git" = "已选择";
 "Clean Up Merged Branches…" = "清理已合并的分支…";
+"Clear" = "清除";
 "Clear finished" = "清除已完成项";
 "Click the strip or press Shift+F9 to bring it back." = "点击窄条或按 Shift+F9 可将其恢复。";
 "Click to see how to connect the phone" = "点击查看如何连接手机";
@@ -188,6 +190,7 @@
 "Close Tab" = "关闭标签页";
 "Close Window" = "关闭窗口";
 "Cloud" = "云端";
+"cloud" = "云";
 "Color of the theme" = "主题颜色";
 "Color tag" = "颜色标签";
 "Column with attributes" = "属性列";
@@ -362,6 +365,7 @@
 "Discard Changes?" = "放弃更改？";
 "Disconnect" = "断开连接";
 "Disconnected" = "已断开连接";
+"disk" = "磁盘";
 "Disk of the Left Panel…" = "左侧面板的磁盘…";
 "Disk of the Right Panel…" = "右侧面板的磁盘…";
 "Disks" = "磁盘";
@@ -407,6 +411,7 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
 "Enter an address that begins with https://, or a folder. In a local network http:// works too." = "请输入以 https:// 开头的地址或文件夹。在本地网络中也可使用 http://。";
 "Enter Full Screen" = "进入全屏";
+"Enter opens here · {0} in the other panel · Esc closes" = "Enter 在此打开 · {0} 在另一面板打开 · Esc 关闭";
 "Enter the server and the share." = "请输入服务器和共享名称。";
 "Errors" = "错误";
 "Errors: {0}. {1}" = "错误：{0}。{1}";
@@ -480,6 +485,7 @@
 "folder" = "文件夹";
 "Folder layout" = "文件夹结构";
 "folder on a disk|Git" = "磁盘上的文件夹";
+"Folder, server or command" = "文件夹、服务器或命令";
 "Folder:" = "文件夹：";
 "Folders" = "文件夹";
 "Folders before files" = "文件夹排在文件之前";
@@ -533,6 +539,7 @@
 "Go to file" = "前往文件";
 "Go to Folder…" = "前往文件夹…";
 "Go to Line…" = "跳到行…";
+"Go To…" = "前往…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "已从服务器消失，但 Git 在主分支中找不到其内容。可能已在那里合并为一个提交。";
 "Google Photos" = "Google 相册";
 "Go|menu" = "前往";
@@ -630,6 +637,7 @@
 "Length" = "时长";
 "Lens" = "镜头";
 "less than a minute" = "不到一分钟";
+"Letter (Ctrl+P twice, then the letter)" = "字母（按两次 Ctrl+P，再按字母）";
 "letters" = "字母键";
 "Letters and spaces" = "大小写与空格";
 "Letters in Names" = "名称中的文字";
@@ -699,6 +707,7 @@
 "Move checked to Recycle Bin" = "将勾选的项目移到回收站";
 "move commits onto another branch|git" = "把提交移到其他分支上";
 "Move Here" = "移到此处";
+"Move It Here" = "移到这里";
 "Move Line Down" = "下移行";
 "Move Line Up" = "上移行";
 "Move onto a Branch" = "移到分支之上";
@@ -798,6 +807,7 @@
 "Now" = "当前";
 "of all branches|git" = "所有分支的";
 "of what is prepared for the commit|git" = "已为提交准备好的内容";
+"often, {0} times" = "常用，{0} 次";
 "Older than a year" = "一年以前";
 "on another disk" = "在另一磁盘上";
 "On the Server" = "服务器上";
@@ -913,6 +923,7 @@
 "prepared in part, goes in whole|Git" = "仅准备了部分，将提交整个文件";
 "Preparing the copy…" = "正在准备副本…";
 "Preparing…" = "正在准备…";
+"Press a letter to open a bookmark" = "按字母键打开书签";
 "Press Enter." = "请按 Enter。";
 "Press Space for Quick Look." = "按空格键进行快速查看。";
 "Press Space to see what is inside." = "按空格键查看其中内容。";
@@ -928,6 +939,7 @@
 "program" = "程序";
 "Programs of this repository" = "此仓库的程序";
 "Program…" = "程序…";
+"project" = "项目";
 "Properties" = "属性";
 "Protected with a password" = "受密码保护";
 "Protocol:" = "协议：";
@@ -961,6 +973,8 @@
 "Reason" = "原因";
 "Receiving…" = "正在接收…";
 "Recent Descriptions" = "最近的描述";
+"Recent folders" = "最近的文件夹";
+"Recent Folders" = "最近的文件夹";
 "Recent patterns" = "最近的模式";
 "record the chosen changes|git" = "提交所选更改";
 "Recorded" = "录制时间";
@@ -971,6 +985,7 @@
 "Refresh" = "刷新";
 "Regular expression" = "正则表达式";
 "Remember in the Credential Manager of Windows" = "保存到 Windows 凭据管理器";
+"Remember recent folders" = "记住最近的文件夹";
 "remember the branch of the server|git" = "记住服务器分支";
 "Remove" = "移除";
 "Remove diacritics (ą → a)" = "去除变音符号 (ą → a)";
@@ -978,6 +993,7 @@
 "Remove from Bookmarks" = "从书签中移除";
 "Remove from List" = "从列表中移除";
 "Remove from My Projects" = "从我的项目中移除";
+"Remove from the list" = "从列表中移除";
 "Remove place and camera data" = "移除地点和相机数据";
 "Remove repeated lines" = "删除重复行";
 "Remove spaces at the ends of lines" = "删除行尾空格";
@@ -985,6 +1001,7 @@
 "Rename" = "重命名";
 "Rename (F2)" = "重命名 (F2)";
 "rename a branch|git" = "重命名分支";
+"Rename Bookmark…" = "重命名书签…";
 "Rename many files" = "批量重命名";
 "Rename Many Files…" = "批量重命名…";
 "rename or move a file|git" = "重命名或移动文件";
@@ -1083,6 +1100,7 @@
 "send commits to the server|git" = "把提交发送到服务器";
 "Sending…" = "正在推送…";
 "Sepia" = "怀旧";
+"server" = "服务器";
 "Server asked: {0}" = "检查服务器：{0}";
 "Server checked: {0}" = "检查服务器：{0}";
 "Server:" = "服务器：";
@@ -1186,6 +1204,7 @@
 "Synchronize folders" = "同步文件夹";
 "Synchronize Folders…" = "同步文件夹…";
 "Syntax Colors" = "代码颜色";
+"tab" = "标签页";
 "Tabs to spaces" = "制表符转换为空格";
 "Tabs: {0}" = "标签页：{0}";
 "Tags:" = "标签：";
@@ -1258,6 +1277,7 @@
 "The copy was not verified." = "副本未经验证。";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "磁盘未能正确保存文件。请不要从手机中删除任何内容，并选择另一个磁盘。";
 "The disk is full. What was copied stays." = "磁盘已满。已复制的内容会保留。";
+"The disk is not connected" = "磁盘未连接";
 "The disk with the copies is not there, so deleting stopped." = "存放副本的磁盘不在，因此删除已停止。";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "未找到存放副本的磁盘。连接后，复制会自动继续。";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "下载的文件不是作者发布的文件。未替换任何内容。";
@@ -1432,6 +1452,7 @@
 "This folder is no longer in the archive." = "此文件夹已不在归档中。";
 "This folder is no longer on the phone." = "此文件夹已不在手机上。";
 "This folder is no longer on the server." = "此文件夹已不在服务器上。";
+"This folder is no longer there" = "此文件夹已不存在";
 "This folder is not in a Git repository." = "此文件夹不在 Git 仓库中。";
 "This folder is not there now." = "此文件夹目前不存在。";
 "This folder is on the phone itself. Choose a folder on a disk." = "此文件夹就在手机上。请选择磁盘上的文件夹。";
@@ -1445,6 +1466,7 @@
 "This is not correct {0}." = "{0} 格式不正确。";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "这是程序所知的唯一副本。在另一个磁盘上再存一份可以防止磁盘故障造成的损失。";
 "This is what was there at the last look at the server: {0}." = "依据上次检查服务器的结果：{0}。";
+"This letter belongs to: {0}" = "此字母属于：{0}";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "此行仅用于 git 命令。管道和变量请在终端中使用。";
 "This message may not arrive" = "此邮件可能无法送达";
 "This password does not fit. Try again." = "此密码不匹配。请重试。";
