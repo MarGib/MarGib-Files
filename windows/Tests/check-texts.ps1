@@ -27,6 +27,7 @@ foreach ($code in $languages.get_Keys()) {
     foreach ($key in $english.get_Keys()) {
         if (-not $texts.ContainsKey($key)) { $problems.Add("Languages\$code.strings: no text for `"$key`"") }
         elseif ((Get-Places $key) -ne (Get-Places $texts[$key])) { $problems.Add("Languages\$code.strings: other places for values in `"$key`"") }
+        elseif ($key -match '\|\w[\w ]*$' -and $texts[$key].EndsWith($Matches[0])) { $problems.Add("Languages\$code.strings: the note after | would be seen in `"$key`"") }
     }
     foreach ($key in $texts.get_Keys()) { if (-not $english.ContainsKey($key)) { $problems.Add("Languages\$code.strings: unknown key `"$key`"") } }
 }

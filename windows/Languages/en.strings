@@ -857,7 +857,7 @@
 "Mine Everywhere" = "Mine Everywhere";
 "Mine on Top" = "Mine on Top";
 "Mine|branches" = "Mine";
-"Mine|side" = "Mine|side";
+"Mine|side" = "Mine";
 "Minify {0}" = "Minify {0}";
 "Minimize" = "Minimize";
 "missing on the other side" = "missing on the other side";
@@ -1618,7 +1618,7 @@
 "The other ones are sent." = "The other ones are sent.";
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Recycle Bin." = "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Recycle Bin.";
-"The Other|side" = "The Other|side";
+"The Other|side" = "The Other";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
 "The part of the program that reads archives did not start: {0}" = "The part of the program that reads archives did not start: {0}";
 "The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
