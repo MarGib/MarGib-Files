@@ -231,6 +231,7 @@ Ouvrez le premier fichier avec {quickLook:} et parcourez tout le dossier dans un
 # cloud icloud Fichiers dans le cloud
 La barre latérale montre les clouds dont les programmes sont sur ce Mac : iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA et pCloud.
 Pour gagner de la place, certains fichiers ne sont que sur le serveur. Un petit nuage figure à côté de leur nom. Rien n’est téléchargé tant que vous n’ouvrez ou ne copiez pas le fichier, et vous voyez alors la progression.
+- MEGA et pCloud : pCloud est un disque de la taille du compte, présent seulement quand son programme est lancé. Quand un programme est installé mais que son dossier n’est pas visible, sa ligne mène à [Add a Cloud Folder…].
 - L’espace libre n’apparaît que si le cloud l’indique. L’espace libre sur cet ordinateur est dans l’infobulle de la ligne.
 - Un clic droit sur un cloud le masque. Un clic droit sur le titre [Clouds] ajoute un dossier qui n’a pas été trouvé. Les deux sont aussi dans les Réglages.
 
@@ -243,6 +244,7 @@ Une sauvegarde copie des dossiers de cet ordinateur dans les dossiers d’un ou 
 - Les fichiers remplacés vont dans le dossier [Earlier versions] à côté de la copie. Ils n’en partent que si vous libérez la place dans l’aperçu.
 - [Restore…] ramène la dernière copie ou une version antérieure dans un nouveau dossier. Les copies sont des fichiers ordinaires : vous pouvez aussi les reprendre dans le cloud sans cette app.
 - Avec un mot de passe, les fichiers sont chiffrés avant d’arriver dans le cloud. Chacun s’ouvre aussi avec [Decrypt (.mgenc)…]. Personne ne peut retrouver un mot de passe oublié.
+- Un nouveau mot de passe commence un nouveau dossier avec une copie complète. L’ancienne copie reste à sa place et s’ouvre avec l’ancien mot de passe.
 - La copie attend quand un cloud n’est pas là, que la batterie est faible, que la connexion est facturée au volume ou qu’il resterait moins de 5 Go sur cet ordinateur. Elle s’arrête aussi et demande quand beaucoup de fichiers changent d’un coup, car c’est ainsi qu’agissent les rançongiciels.
 
 # search magnifyingglass Rechercher

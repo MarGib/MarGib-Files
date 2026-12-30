@@ -231,6 +231,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # cloud icloud Dateien in der Cloud
 Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Mac sind: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA und pCloud.
 Um Platz zu sparen, liegen manche Dateien nur auf dem Server. Neben ihrem Namen steht eine kleine Wolke. Es wird nichts geladen, bis du die Datei öffnest oder kopierst, und dann siehst du den Fortschritt.
+- MEGA und pCloud: pCloud ist ein Laufwerk mit der Größe des Kontos und nur da, solange sein Programm läuft. Ist ein Programm installiert, aber sein Ordner nicht zu sehen, führt seine Zeile zu [Add a Cloud Folder…].
 - Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
 - Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
 
@@ -243,6 +244,7 @@ Ein Backup kopiert Ordner dieses Computers in die Ordner einer oder mehrerer Clo
 - Ersetzte Dateien kommen in den Ordner [Earlier versions] neben der Kopie. Sie verschwinden dort nur, wenn du in der Vorschau Platz freigibst.
 - [Restore…] holt die letzte Kopie oder eine frühere Version in einen neuen Ordner. Die Kopien sind gewöhnliche Dateien, du kommst also auch ohne dieses Programm an sie heran.
 - Mit einem Passwort werden die Dateien verschlüsselt, bevor sie in die Cloud kommen. Jede lässt sich auch mit [Decrypt (.mgenc)…] öffnen. Ein vergessenes Passwort kann niemand wiederherstellen.
+- Ein neues Passwort beginnt einen neuen Ordner mit einer vollständigen Kopie. Die ältere Kopie bleibt, wo sie ist, und öffnet sich mit dem älteren Passwort.
 - Die Kopie wartet, wenn eine Cloud nicht da ist, der Akku schwach ist, die Verbindung nach Daten abgerechnet wird oder auf diesem Computer weniger als 5 GB frei blieben. Sie hält auch an und fragt, wenn sich viele Dateien auf einmal ändern, denn so verhalten sich Erpressungsprogramme.
 
 # search magnifyingglass Suchen

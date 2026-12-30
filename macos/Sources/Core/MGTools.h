@@ -30,6 +30,8 @@
 + (BOOL)decrypt:(NSString *)source to:(NSString *)target secret:(MGSecret *)secret error:(NSError **)error;
 /// How large a file is when it is encrypted.
 + (int64_t)encryptedSize:(int64_t)size;
+/// The salt at the beginning of an encrypted file, which is another one for every password of a backup. nil for other files.
++ (NSData *)saltOf:(NSString *)path;
 
 /// Writes name.001, name.002... Returns the number of parts, or 0.
 + (NSUInteger)split:(NSString *)path into:(NSString *)folder partSize:(int64_t)partSize error:(NSError **)error;

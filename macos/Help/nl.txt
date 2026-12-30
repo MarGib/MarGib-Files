@@ -231,6 +231,7 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 # cloud icloud Bestanden in de cloud
 De navigatiekolom toont de clouds waarvan het programma op deze Mac staat: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA en pCloud.
 Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
+- MEGA en pCloud: pCloud is een schijf met de grootte van het account en is er alleen zolang het programma draait. Als een programma is geïnstalleerd maar de map niet zichtbaar is, leidt de regel naar [Add a Cloud Folder…].
 - Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
 - Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
 
@@ -243,6 +244,7 @@ Een back-up kopieert mappen van deze computer naar de mappen van een of meer clo
 - Vervangen bestanden gaan naar de map [Earlier versions] naast de kopie. Ze verdwijnen daar alleen als je in het voorbeeld ruimte vrijmaakt.
 - [Restore…] zet de laatste kopie of een eerdere versie in een nieuwe map. De kopieën zijn gewone bestanden, dus je kunt ze ook zonder deze app uit de cloud halen.
 - Met een wachtwoord worden de bestanden versleuteld voordat ze in de cloud komen. Elk bestand gaat ook open met [Decrypt (.mgenc)…]. Niemand kan een vergeten wachtwoord terughalen.
+- Een nieuw wachtwoord begint een nieuwe map met een volledige kopie. De oudere kopie blijft waar ze is en gaat open met het oudere wachtwoord.
 - De kopie wacht als een cloud er niet is, de accu bijna leeg is, de verbinding een datalimiet heeft of er minder dan 5 GB vrij zou blijven op deze computer. Ze stopt ook en vraagt het als veel bestanden tegelijk veranderen, want zo gedraagt gijzelsoftware zich.
 
 # search magnifyingglass Zoeken

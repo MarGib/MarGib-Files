@@ -231,6 +231,7 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 # cloud icloud Files in the cloud
 The sidebar lists the clouds whose programs are on this Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA and pCloud.
 To save space, some files are only on the server. They have a small cloud next to their name. Nothing is downloaded until you open or copy the file, and then you see the progress.
+- MEGA and pCloud: pCloud is a disk with the size of the account, and it is there only while its program works. When a program is installed but its folder is not visible, its row leads to [Add a Cloud Folder…].
 - Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
 - A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
 
@@ -243,6 +244,7 @@ A backup copies folders of this computer into the folders of one or several clou
 - Replaced files go to the folder [Earlier versions] beside the copy. They leave it only when you free up the space in the preview.
 - [Restore…] brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without this app.
 - With a password the files are encrypted before they reach the cloud. Each one also opens with [Decrypt (.mgenc)…]. Nobody can recover a forgotten password.
+- A new password begins a new folder with a whole copy. The older copy stays where it is and opens with the older password.
 - The copy waits when a cloud is not there, when the battery is low, when the connection is metered, and when less than 5 GB would stay free on this computer. It also stops and asks when many files change at once, because that is how programs that lock files for a ransom behave.
 
 # search magnifyingglass Searching

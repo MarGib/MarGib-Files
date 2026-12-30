@@ -72,9 +72,14 @@ enum { MGBackupMostPlaces = 16 };
 
 #pragma mark Encryption
 /// With this password from now on, or without one for nil. When files were copied already, a new set begins beside the old one.
+/// For a new backup without a password this looks for a folder without encrypted files.
 - (BOOL)encryptWith:(NSString *)password keep:(BOOL)keep error:(NSError **)error;
 /// The password that is known since the program has started, or from the keychain. nil: somebody has to be asked.
 @property (readonly) MGSecret *secret;
+/// What the encrypted files of this set begin with.
+@property (readonly) NSData *salt;
+/// Its folders get files now, so no other password may use them, also when this backup is gone.
+- (void)uses;
 /// NO when it is the wrong one.
 - (BOOL)unlock:(NSString *)password keep:(BOOL)keep;
 @end

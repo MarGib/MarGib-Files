@@ -231,6 +231,7 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 # cloud icloud Arquivos na nuvem
 A barra lateral mostra as nuvens cujos programas estão neste Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA e pCloud.
 Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma pequena nuvem ao lado do nome. Nada é baixado até você abrir ou copiar o arquivo, e então você vê o progresso.
+- MEGA e pCloud: pCloud é um disco com o tamanho da conta e só aparece enquanto seu programa funciona. Quando um programa está instalado, mas sua pasta não está visível, a linha dele leva a [Add a Cloud Folder…].
 - O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
 - Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
 
@@ -243,6 +244,7 @@ Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: ma
 - Arquivos substituídos vão para a pasta [Earlier versions] ao lado da cópia. Só saem de lá quando você libera o espaço na prévia.
 - [Restore…] traz a última cópia ou uma versão anterior para uma nova pasta. As cópias são arquivos comuns, então dá para pegá-las na nuvem mesmo sem este app.
 - Com uma senha, os arquivos são criptografados antes de chegar à nuvem. Cada um também abre com [Decrypt (.mgenc)…]. Ninguém recupera uma senha esquecida.
+- Uma nova senha inicia uma nova pasta com uma cópia completa. A cópia anterior fica onde está e abre com a senha anterior.
 - A cópia espera quando uma nuvem não está lá, a bateria está fraca, a conexão é limitada ou restariam menos de 5 GB livres neste computador. Ela também para e pergunta quando muitos arquivos mudam de uma vez, porque é assim que agem os programas de resgate.
 
 # search magnifyingglass Buscar

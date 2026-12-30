@@ -2290,4 +2290,5 @@
 "No problems have been recorded." = "Жодних проблем не записано.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "Минулого разу MarGib Files несподівано закрився. Усе, що відомо, є в меню «Довідка», «Журнал проблем».";
 "%@: Choose a Folder…" = "%@: Вибрати папку…";
-"%@ is installed, but its folder was not found." = "Програму %@ встановлено, але її папку не знайдено.";
+"%@ is installed, but its folder is not visible. Start its program, or click to add the folder." = "%@ встановлено, але його папки не видно. Запустіть його програму або клацніть, щоб додати папку.";
+"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Папка цієї копії в %@ містить файли з іншим паролем, тому туди нічого не копіюється. Змініть пароль у налаштуваннях копії, і почнеться нова папка.";

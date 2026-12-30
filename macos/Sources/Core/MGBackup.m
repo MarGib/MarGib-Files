@@ -263,6 +263,31 @@ static BOOL Inside(NSString *path, NSString *folder) {
     return nil;
 }
 
+/// Folders in clouds that had files from here, also for backups that are not on the list any more: a cloud may be away when somebody asks for a free one.
+static NSString *UsedFile(void) { return [MGBackup.home stringByAppendingPathComponent:@"folders.json"]; }
+static NSMutableDictionary<NSString *, NSNumber *> *Used(void) {
+    NSData *data = [NSData dataWithContentsOfFile:UsedFile()];
+    id known = data ? [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil] : nil;
+    return [known isKindOfClass:NSMutableDictionary.class] ? known : [NSMutableDictionary dictionary];
+}
+static NSString *UsedKey(MGBackupPlace *p) { return p.folder.precomposedStringWithCanonicalMapping.lowercaseString; }
+- (void)uses {
+    @synchronized (MGBackup.class) {
+        NSMutableDictionary *used = Used();
+        BOOL news = NO;
+        for (MGBackupPlace *p in _places) if (![used[UsedKey(p)] isEqual:@(_isEncrypted)]) { used[UsedKey(p)] = @(_isEncrypted); news = YES; }
+        if (!news) return;
+        [NSFileManager.defaultManager createDirectoryAtPath:MGBackup.home withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+        [[NSJSONSerialization dataWithJSONObject:used options:NSJSONWritingSortedKeys error:nil] writeToFile:UsedFile() options:NSDataWritingAtomic error:nil];
+        chmod(UsedFile().fileSystemRepresentation, 0600);
+    }
+}
+/// A copy that everybody can read goes on in the folder of an earlier one, but not among encrypted files.
+static BOOL HoldsEncrypted(NSString *folder) {
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:folder]) if ([f hasSuffix:@".mgenc"]) return YES;
+    return NO;
+}
+
 - (void)save {
     @synchronized (MGBackup.class) {
         [MGBackup all];
@@ -272,6 +297,9 @@ static BOOL Inside(NSString *path, NSString *folder) {
 }
 - (void)forget {
     [self forgetPassword];
+    BOOL any = NO;
+    for (MGBackupPlace *p in _places) any |= p.record.count > 0;
+    if (any) [self uses];
     @synchronized (MGBackup.class) {
         [MGBackup all];
         [all removeObject:self];
@@ -280,6 +308,7 @@ static BOOL Inside(NSString *path, NSString *folder) {
         if (self.place.length > MGBackup.home.length + 30) [NSFileManager.defaultManager removeItemAtPath:self.place error:nil];
     }
 }
+- (NSData *)salt { return _salt; }
 - (NSString *)mark {
     NSMutableArray<NSString *> *all = [NSMutableArray arrayWithObject:[_salt base64EncodedStringWithOptions:0] ?: @""];
     for (MGBackupPlace *p in _places) [all addObject:p.folder];
@@ -336,7 +365,11 @@ static BOOL Inside(NSString *path, NSString *folder) {
     } else unlink(self.trial.fileSystemRepresentation);
     BOOL used = NO;
     for (MGBackupPlace *p in _places) used |= p.record.count > 0 || [files fileExistsAtPath:p.folder];
-    if (used && (new || _isEncrypted)) [self beginAnew];
+    NSDictionary<NSString *, NSNumber *> *before;
+    @synchronized (MGBackup.class) { before = Used(); }
+    if (new || _isEncrypted) for (MGBackupPlace *p in _places) used |= before[UsedKey(p)] != nil;
+    else { used = NO; if (!_isSaved) for (MGBackupPlace *p in _places) used |= before[UsedKey(p)].boolValue || HoldsEncrypted(p.folder); }
+    if (used) [self beginAnew:before];
     [self forgetPassword];
     _salt = new.salt;
     _isEncrypted = new != nil;
@@ -356,13 +389,16 @@ static NSString *Unnumbered(NSString *folder, int *number) {
 
 /// A free name beside the old set, the same number in all clouds. The number only grows, so a set never comes back to a folder that it had,
 /// also when the clouds are away and nobody can look what is there.
-- (void)beginAnew {
+- (void)beginAnew:(NSDictionary<NSString *, NSNumber *> *)before {
     NSMutableArray *places = [NSMutableArray array];
     int first = 1, n;
     for (MGBackupPlace *p in _places) { Unnumbered(p.folder, &n); first = MAX(first, n); }
     for (int i = first + 1;; i++) {
         BOOL taken = NO;
-        for (MGBackupPlace *p in _places) taken |= [MGFileOps exists:[Unnumbered(p.folder, &n) stringByAppendingFormat:@" (%d)", i]];
+        for (MGBackupPlace *p in _places) {
+            NSString *folder = [Unnumbered(p.folder, &n) stringByAppendingFormat:@" (%d)", i];
+            taken |= before[folder.precomposedStringWithCanonicalMapping.lowercaseString] || [MGFileOps exists:folder];
+        }
         if (taken) continue;
         for (MGBackupPlace *p in _places) {
             NSMutableDictionary *d = [p.dictionary mutableCopy];

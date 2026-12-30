@@ -1206,6 +1206,12 @@ static BOOL PressBranch(MGGitWindow *git, NSString *name, NSString *title) {
     return NO;
 }
 static NSMenuItem *CommitItem(MGGitWindow *git, NSUInteger row, NSString *title) { return [git.history.list.menuFor(row) itemWithTitle:title]; }
+/// The menu offers it only when nothing is going on, and the window may just be reading what another program has done.
+static void PressCommit(MGGitWindow *git, NSUInteger row, NSString *title) {
+    UNTIL(CommitItem(git, row, title).enabled);
+    NSMenuItem *item = CommitItem(git, row, title);
+    [item.menu performActionForItemAtIndex:[item.menu indexOfItem:item]];
+}
 static void PressItem(NSMenuItem *item) { [item.menu performActionForItemAtIndex:[item.menu indexOfItem:item]]; }
 
 @interface MGGitWindow (Tests)
@@ -1447,7 +1453,7 @@ static void TestGitJoining(void) {
 
     // Taken back by a new commit, and taken over from another branch
     UNTIL([git.history.list.spoken(0) containsString:@"Cake without"]);
-    PressItem(CommitItem(git, 0, @"Revert Safely…"));
+    PressCommit(git, 0, @"Revert Safely…");
     UNTIL(sheet() != nil);
     [ButtonIn(sheet(), @"Revert") performClick:nil];
     UNTIL(!git.isBusy && !file(@"cake.txt") && repo.status.ahead == 4 && ButtonIn(w, @"Undo"));
@@ -1458,7 +1464,7 @@ static void TestGitJoining(void) {
     UNTIL([repo.branch isEqualToString:@"autumn"] && !git.isBusy);
     Wait(0.4);
     [git.history.list.table selectRowIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)] byExtendingSelection:NO];
-    PressItem(CommitItem(git, 1, @"Take Over to the Current Branch…"));
+    PressCommit(git, 1, @"Take Over to the Current Branch…");
     UNTIL(sheet() != nil);
     CHECK(Holds(sheet().contentView, @"once more on the branch autumn"));
     [ButtonIn(sheet(), @"Take Over") performClick:nil];

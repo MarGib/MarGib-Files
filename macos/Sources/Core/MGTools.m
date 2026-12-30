@@ -163,6 +163,14 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
     return YES;
 }
 
++ (NSData *)saltOf:(NSString *)path {
+    uint8_t header[MarkSize + SaltSize];
+    int file = open(path.fileSystemRepresentation, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+    if (file < 0) return nil;
+    BOOL right = pread(file, header, sizeof header, 0) == sizeof header && !memcmp(header, Mark, MarkSize);
+    close(file);
+    return right ? [NSData dataWithBytes:header + MarkSize length:SaltSize] : nil;
+}
 + (int64_t)encryptedSize:(int64_t)size { return HeaderSize + (size / kCCBlockSizeAES128 + 1) * kCCBlockSizeAES128 + CheckSize; }
 
 + (BOOL)encrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {

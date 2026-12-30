@@ -231,6 +231,7 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 # cloud icloud Pliki w chmurze
 Pasek boczny pokazuje chmury, których programy są na tym Macu: iCloud Drive, Dysk Google, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA i pCloud.
 Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą chmurkę przy nazwie. Nic się nie pobiera, dopóki nie otworzysz lub nie skopiujesz pliku, a wtedy widzisz postęp.
+- MEGA i pCloud: pCloud to dysk z pojemnością konta i jest widoczny tylko wtedy, gdy działa jego program. Gdy program jest zainstalowany, a folderu nie widać, jego wiersz prowadzi do [Add a Cloud Folder…].
 - Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
 - Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
 
@@ -243,6 +244,7 @@ Kopia przenosi pliki z folderów tego komputera do folderów jednej lub kilku ch
 - Zastąpione pliki trafiają do folderu [Earlier versions] obok kopii. Znikają stamtąd tylko wtedy, gdy zwolnisz miejsce w podglądzie.
 - [Restore…] odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez tego programu.
 - Z hasłem pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Decrypt (.mgenc)…]. Zapomnianego hasła nikt nie odzyska.
+- Nowe hasło zaczyna nowy folder z pełną kopią. Starsza kopia zostaje na swoim miejscu i otwiera się starszym hasłem.
 - Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB. Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
 
 # search magnifyingglass Wyszukiwanie

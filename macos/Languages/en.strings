@@ -2289,5 +2289,6 @@
 "No problems have been recorded." = "No problems have been recorded.";
 "Problem Log" = "Problem Log";
 "Record problems" = "Record problems";
-"%@ is installed, but its folder was not found." = "%@ is installed, but its folder was not found.";
 "%@: Choose a Folder…" = "%@: Choose a Folder…";
+"%@ is installed, but its folder is not visible. Start its program, or click to add the folder." = "%@ is installed, but its folder is not visible. Start its program, or click to add the folder.";
+"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins.";

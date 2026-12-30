@@ -216,6 +216,7 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
 /// Why somebody has to look before the copy goes on.
 static NSString *HaltFor(MGBackupLook *look) {
     if (look.alarm) return look.alarm;
+    if (look.foreign.count) return MGBackupForeignText(look.backup.places[look.foreign.firstIndex]);
     if (look.emptied.count) return [NSString stringWithFormat:L(@"The copy is no longer in %@. Check whether its program is signed in."), look.backup.places[look.emptied.firstIndex].title];
     return nil;
 }

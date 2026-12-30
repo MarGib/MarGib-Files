@@ -454,7 +454,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    if (!s->cloud) cell.toolTip = s->project ? s->project.tip : s->lost ? [NSString stringWithFormat:L(@"%@ is installed, but its folder was not found."), s->lost] : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    if (!s->cloud) cell.toolTip = s->project ? s->project.tip : s->lost ? [NSString stringWithFormat:L(@"%@ is installed, but its folder is not visible. Start its program, or click to add the folder."), s->lost] : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
     NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || s->project || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
@@ -504,7 +504,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         return f;
     };
     if (s.hasLine) {
-        NSTextField *free = line(s->lost ? L(@"Choose a folder…") : s.freeText);
+        NSTextField *free = line(s->lost ? L(@"Add a Cloud Folder…") : s.freeText);
         if (!s->lost) free.accessibilityLabel = [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(s->free, 0)];
         [NSLayoutConstraint activateConstraints:@[[free.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [free.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:1],
             [free.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-SideInset]]];
@@ -571,7 +571,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         return item;
     };
     if (_spots[row]->unfinished) return;
-    if (_spots[row]->lost) { add(L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveLost:)); return; }
+    if (_spots[row]->lost) { add(L(@"Add a Cloud Folder…"), @"plus", @selector(addCloudFolder:)); add(L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveLost:)); return; }
     if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and videos…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
     if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
@@ -585,7 +585,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
 }
-- (void)addCloudFolder:(NSMenuItem *)item { if (self.addCloud) self.addCloud(nil); }
+- (void)addCloudFolder:(NSMenuItem *)item { if (self.addCloud) self.addCloud(((MGSpot *)item.representedObject)->lost); }
 - (void)leaveLost:(NSMenuItem *)item { [MGClouds.shared forgetLost:((MGSpot *)item.representedObject)->lost]; }
 - (void)leaveCloud:(NSMenuItem *)item {
     MGCloud *cloud = ((MGSpot *)item.representedObject)->cloud;

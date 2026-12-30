@@ -449,6 +449,7 @@ static BOOL Any(MGBackupFile *f, NSUInteger places, BOOL (^is)(MGBackupState)) {
     NSString *note = nil, *sums = nil, *warn = nil;
     if (_look.alarm && _page == MGBackupPageCopy) warn = _look.alarm;
     else if (_look.missing.count && _page == MGBackupPageCopy) warn = [NSString stringWithFormat:L(@"The folder “%@” cannot be read."), [_look.missing componentsJoinedByString:@"”, “"]];
+    else if (_look.foreign.count && _page == MGBackupPageCopy) warn = MGBackupForeignText(_backup.places[_look.foreign.firstIndex]);
     else if (_look.emptied.count && _page == MGBackupPageCopy) warn = [NSString stringWithFormat:L(@"The copy is no longer in %@. Check whether its program is signed in."), _backup.places[_look.emptied.firstIndex].title];
     _first.stressed = _page <= MGBackupPageOnlyThere;
     set(_first, nil, NO); set(_second, nil, NO); set(_third, nil, NO);

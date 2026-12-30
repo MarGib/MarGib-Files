@@ -231,6 +231,7 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 # cloud icloud Archivos en la nube
 La barra lateral muestra las nubes cuyos programas están en este Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA y pCloud.
 Para ahorrar espacio, algunos archivos están solo en el servidor. Tienen una pequeña nube junto al nombre. No se descarga nada hasta que abres o copias el archivo, y entonces ves el progreso.
+- MEGA y pCloud: pCloud es un disco con el tamaño de la cuenta y solo está mientras su programa funciona. Si un programa está instalado pero su carpeta no se ve, su fila lleva a [Add a Cloud Folder…].
 - El espacio libre se ve solo cuando la nube lo indica. Cuánto queda en este ordenador está en la descripción de la fila.
 - Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
 
@@ -243,6 +244,7 @@ Una copia de seguridad copia carpetas de este ordenador en las carpetas de una o
 - Los archivos sustituidos van a la carpeta [Earlier versions] junto a la copia. Solo salen de ella cuando liberas el espacio en la vista previa.
 - [Restore…] trae la última copia o una versión anterior a una carpeta nueva. Las copias son archivos normales, así que también puedes tomarlas de la nube sin esta app.
 - Con una contraseña, los archivos se cifran antes de llegar a la nube. Cada uno se abre también con [Decrypt (.mgenc)…]. Nadie puede recuperar una contraseña olvidada.
+- Una contraseña nueva empieza una carpeta nueva con una copia completa. La copia anterior se queda en su sitio y se abre con la contraseña anterior.
 - La copia espera cuando falta una nube, la batería está baja, la conexión es de uso medido o quedarían menos de 5 GB libres en este ordenador. También se detiene y pregunta cuando muchos archivos cambian a la vez, porque así actúan los programas de rescate.
 
 # search magnifyingglass Buscar

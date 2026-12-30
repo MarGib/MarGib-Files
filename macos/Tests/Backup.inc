@@ -210,6 +210,56 @@ static void TestBackupCopies(void) {
 }
 
 /// A folder that is not there never means that its files were deleted.
+/// Every password has a folder of its own, also when the program has forgotten the backup or never knew it.
+static void TestBackupForeign(void) {
+    NSString *docs = At(@"bx/Docs"), *root = At(@"bx/A"), *aside = At(@"bx/A aside");
+    Save([docs stringByAppendingString:@"/a.txt"], @"a"); Save([docs stringByAppendingString:@"/b.txt"], @"b");
+    NSArray *clouds = @[Cloud(@"bx/A", @"Dropbox")];
+    MGBackup *(^new)(NSString *) = ^MGBackup *(NSString *word) {   // as the window makes it
+        MGBackup *b = [MGBackup named:@"Important" sources:@[docs] roots:clouds computer:@"Test Mac"];
+        BOOL good = [b encryptWith:word keep:NO error:nil];
+        CHECK(good);
+        [b save];
+        return b;
+    };
+    MGBackup.home = At(@"bx/home");
+    MGBackup *b = new(@"one");
+    NSString *first = b.places[0].folder;
+    CHECK(CopyNow(b)[0].copied == 2 && [first hasSuffix:@"/Important"]);
+    [b forget];
+    // Forgotten here, and the cloud is away: nobody can look what is there.
+    rename(root.fileSystemRepresentation, aside.fileSystemRepresentation);
+    b = new(@"two");
+    rename(aside.fileSystemRepresentation, root.fileSystemRepresentation);
+    CHECK([b.places[0].folder hasSuffix:@"/Important (2)"], "%@", b.places[0].folder);
+    CHECK(CopyNow(b)[0].copied == 2);
+    [b forget];
+    b = new(nil);
+    CHECK([b.places[0].folder hasSuffix:@"/Important (3)"], "%@", b.places[0].folder);
+    CopyNow(b);
+    [b forget];
+    // Another Mac of the same name, or a lost list.
+    MGBackup.home = At(@"bx/other");
+    b = new(nil);
+    CHECK([b.places[0].folder hasSuffix:@"/Important (4)"], "%@", b.places[0].folder);   // not among the encrypted ones
+    [b forget];
+    rename(root.fileSystemRepresentation, aside.fileSystemRepresentation);
+    b = new(@"three");
+    rename(aside.fileSystemRepresentation, root.fileSystemRepresentation);
+    EQUAL(b.places[0].folder, first);   // nobody could know
+    MGBackupLook *look = Seen(b);
+    CHECK([look.foreign isEqualToIndexSet:[NSIndexSet indexSetWithIndex:0]] && look.files.count == 2);
+    MGBackupResult *r = Copy(b, look, NO)[0];
+    CHECK(!r.copied && [r.stopped containsString:@"another password"]);
+    NSString *out = At(@"bx/out");
+    BOOL opens = [MGTools decrypt:[first stringByAppendingString:@"/Docs/a.txt.mgenc"] to:out password:@"one" error:nil];
+    CHECK(opens && [[NSFileManager.defaultManager contentsOfDirectoryAtPath:[first stringByAppendingString:@"/Docs"] error:nil] count] == 2);
+    // As the text says: another password begins another folder.
+    opens = [b encryptWith:@"four" keep:NO error:nil];
+    CHECK(opens && ![b.places[0].folder isEqualToString:first] && CopyNow(b)[0].copied == 2 && !Seen(b).foreign.count && !Seen(b).files.count);
+    [b forget];
+}
+
 /// A rule that begins with "/" means the whole path as the window shows it, and the others the name.
 static void TestBackupRules(void) {
     NSString *docs = At(@"bl/Docs");
@@ -602,6 +652,6 @@ static void TestBackupKeeper(void) {
 
 static void TestBackups(void) {
     MGLanguage.current = @"en";   // the folders in the clouds are named in it
-    TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper();
+    TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupForeign(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper();
     TestBackupKilled(); TestBackupMany(); TestBackupFull();
 }

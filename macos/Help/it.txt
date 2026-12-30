@@ -231,6 +231,7 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 # cloud icloud File nel cloud
 La barra laterale mostra i cloud i cui programmi sono su questo Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA e pCloud.
 Per risparmiare spazio, alcuni file sono solo sul server. Accanto al nome hanno una piccola nuvola. Non viene scaricato nulla finché non apri o copi il file, e allora vedi l’avanzamento.
+- MEGA e pCloud: pCloud è un disco con la capacità dell’account e c’è solo quando il suo programma è attivo. Se un programma è installato ma la sua cartella non è visibile, la sua riga porta a [Add a Cloud Folder…].
 - Lo spazio libero si vede solo se il cloud lo comunica. Quanto è libero su questo computer è nella descrizione della riga.
 - Un clic destro su un cloud lo nasconde. Un clic destro sul titolo [Clouds] aggiunge una cartella che non è stata trovata. Entrambi sono anche nelle Impostazioni.
 
@@ -243,6 +244,7 @@ Un backup copia le cartelle di questo computer nelle cartelle di uno o più clou
 - I file sostituiti vanno nella cartella [Earlier versions] accanto alla copia. Ne escono solo quando liberi lo spazio nell’anteprima.
 - [Restore…] riporta l’ultima copia o una versione precedente in una nuova cartella. Le copie sono file normali, quindi puoi prenderle dal cloud anche senza questa app.
 - Con una password i file vengono cifrati prima di arrivare nel cloud. Ognuno si apre anche con [Decrypt (.mgenc)…]. Nessuno può recuperare una password dimenticata.
+- Una nuova password inizia una nuova cartella con una copia completa. La copia precedente resta al suo posto e si apre con la password precedente.
 - La copia attende quando un cloud non c’è, la batteria è scarica, la connessione è a consumo o su questo computer resterebbero meno di 5 GB liberi. Si ferma e chiede anche quando molti file cambiano insieme, perché così si comportano i ransomware.
 
 # search magnifyingglass Cercare

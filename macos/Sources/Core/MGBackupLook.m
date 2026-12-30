@@ -54,11 +54,25 @@ NSDictionary<NSString *, MGWebSide *> *MGBackupFilesIn(NSString *folder, BOOL en
     return whole ? files : nil;
 }
 
+BOOL MGBackupIsForeign(MGBackup *b, MGBackupPlace *place, NSDictionary<NSString *, MGWebSide *> *files) {
+    if (!b.isEncrypted) return NO;
+    NSDictionary *record = place.record.all, *begun = place.record.begun;
+    for (NSString *key in files) @autoreleasepool {
+        if (record[key] || begun[key] || files[key]->link) continue;
+        NSData *salt = [MGTools saltOf:[place.folder stringByAppendingPathComponent:files[key]->name]];
+        if (salt && ![salt isEqual:b.salt]) return YES;
+    }
+    return NO;
+}
+NSString *MGBackupForeignText(MGBackupPlace *place) {
+    return [NSString stringWithFormat:L(@"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins."), place.title];
+}
+
 /// What is known of one cloud.
 @interface MGBackupSeen : NSObject {
 @public
     MGBackupPlace *place;
-    BOOL there;
+    BOOL there, foreign;
     NSDictionary<NSString *, MGWebSide *> *files;
     NSMutableDictionary<NSString *, NSString *> *low;   // the keys by their small letters
     NSMutableArray<NSString *> *closed;
@@ -139,6 +153,7 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
         s->there = s->place.isThere;
         s->files = s->there ? MGBackupFilesIn(s->place.folder, b.isEncrypted, b.earlier.precomposedStringWithCanonicalMapping, deep, s->closed, cancelled) : @{};
         if (!s->files) { stopped = YES; return; }
+        s->foreign = MGBackupIsForeign(b, s->place, s->files);
         // A folder that was never made is no folder that cannot be read.
         struct stat st;
         if (s->there && stat(s->place.folder.fileSystemRepresentation, &st)) [s->closed removeAllObjects];
@@ -147,8 +162,9 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
     } });
     if (stopped) return nil;
 
-    NSMutableIndexSet *away = [NSMutableIndexSet indexSet], *emptied = [NSMutableIndexSet indexSet];
+    NSMutableIndexSet *away = [NSMutableIndexSet indexSet], *emptied = [NSMutableIndexSet indexSet], *foreign = [NSMutableIndexSet indexSet];
     for (NSUInteger i = 0; i < n; i++) {
+        if (seen[i]->foreign) [foreign addIndex:i];
         if (!seen[i]->there) [away addIndex:i];
         else if (!seen[i]->files.count && !seen[i]->closed.count && seen[i]->record.count) [emptied addIndex:i];
     }
@@ -199,6 +215,7 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
     look->_files = [all sortedArrayUsingComparator:^(MGBackupFile *x, MGBackupFile *y) { return [x->key compare:y->key options:NSCaseInsensitiveSearch | NSNumericSearch]; }];
     look->_away = away;
     look->_emptied = emptied;
+    look->_foreign = foreign;
     look->_skipped = [skipped sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
     look->_closed = closed;
     look->_missing = missing;
@@ -238,7 +255,7 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
     if (!e) {
         // Copied from here before this list existed, for example by an earlier system on this Mac.
         int64_t size = _backup.isEncrypted ? [MGTools encryptedSize:f->size] : f->size;
-        if (t->size != size || !Near(t->time, f->time / (int64_t)NSEC_PER_SEC)) return [self isLeft:f in:s at:i] ? MGBackupLeft : MGBackupOther;
+        if (s->foreign || t->size != size || !Near(t->time, f->time / (int64_t)NSEC_PER_SEC)) return [self isLeft:f in:s at:i] ? MGBackupLeft : MGBackupOther;
         [self note:f in:s at:i sum:nil];
         return MGBackupSame;
     }

@@ -2290,4 +2290,5 @@
 "No problems have been recorded." = "Nebyly zaznamenány žádné problémy.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files se naposledy neočekávaně ukončil. Co je známo, najdete v nabídce Nápověda, „Protokol problémů“.";
 "%@: Choose a Folder…" = "%@: Vybrat složku…";
-"%@ is installed, but its folder was not found." = "Program %@ je nainstalovaný, ale jeho složka nebyla nalezena.";
+"%@ is installed, but its folder is not visible. Start its program, or click to add the folder." = "%@ je nainstalován, ale jeho složka není vidět. Spusťte jeho program, nebo kliknutím složku přidejte.";
+"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Složka této kopie v %@ obsahuje soubory s jiným heslem, proto se tam nic nekopíruje. Změňte heslo v nastavení zálohy a začne nová složka.";

@@ -193,6 +193,13 @@ static NSString *Moved(MGBackupFile *f, NSUInteger i, NSString *target) {
     MGSecret *secret = b.secret;
     if (b.isEncrypted && !secret) { for (MGBackupResult *r in results) r.stopped = L(@"The password is needed for it."); return results; }
     [NSFileManager.defaultManager createDirectoryAtPath:desk withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+    if (secret && ![secret.salt isEqual:b.salt]) { for (MGBackupResult *r in results) r.stopped = L(@"The password is needed for it."); return results; }
+    // Once more, just before the first file: another computer may have begun there in the meantime.
+    if (secret) for (NSUInteger i = 0; i < n; i++) {
+        NSDictionary *there = places[i].isThere ? MGBackupFilesIn(places[i].folder, YES, b.earlier.precomposedStringWithCanonicalMapping, NO, [NSMutableArray array], nil) : nil;
+        if (there && MGBackupIsForeign(b, places[i], there)) results[i].stopped = MGBackupForeignText(places[i]);
+    }
+    [b uses];
     // A program that locks things away from its own files would start here with an earlier version of the same second.
     for (int again = 0; again < 100; again++) {
         BOOL taken = NO;

@@ -2290,4 +2290,5 @@
 "No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files is de vorige keer onverwacht gestopt. Wat bekend is, staat in het menu Help, “Probleemlogboek”.";
 "%@: Choose a Folder…" = "%@: Kies een map…";
-"%@ is installed, but its folder was not found." = "%@ is geïnstalleerd, maar de map is niet gevonden.";
+"%@ is installed, but its folder is not visible. Start its program, or click to add the folder." = "%@ is geïnstalleerd, maar de map is niet zichtbaar. Start het programma of klik om de map toe te voegen.";
+"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "De map van deze kopie in %@ bevat bestanden met een ander wachtwoord, dus er wordt niets naartoe gekopieerd. Wijzig het wachtwoord in de instellingen van de back-up, dan begint een nieuwe map.";

@@ -2290,4 +2290,5 @@
 "No problems have been recorded." = "Nie zapisano żadnych problemów.";
 "MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”." = "MarGib Files zamknął się ostatnio niespodziewanie. Co wiadomo, jest w menu Pomoc, „Dziennik problemów”.";
 "%@: Choose a Folder…" = "%@: Wybierz folder…";
-"%@ is installed, but its folder was not found." = "Program %@ jest zainstalowany, ale nie znaleziono jego folderu.";
+"%@ is installed, but its folder is not visible. Start its program, or click to add the folder." = "%@ jest zainstalowany, ale nie widać jego folderu. Uruchom jego program albo kliknij, aby dodać folder.";
+"The folder of this copy in %@ holds files with another password, so nothing is copied there. Change the password in the settings of the backup, then a new folder begins." = "Folder tej kopii w %@ zawiera pliki z innym hasłem, więc nic nie jest tam kopiowane. Zmień hasło w ustawieniach kopii, a zacznie się nowy folder.";

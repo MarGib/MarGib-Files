@@ -46,6 +46,7 @@ static inline BOOL MGBackupGoes(MGBackupState s) { return s == MGBackupNew || s 
 /// By number of the place.
 @property (readonly) NSIndexSet *away;               // the cloud is not there
 @property (readonly) NSIndexSet *emptied;            // files were copied there, and the folder has none any more
+@property (readonly) NSIndexSet *foreign;            // files with another password are there, so nothing is copied to it
 /// Files that would go to one place, and how much it is there.
 - (NSArray<MGBackupFile *> *)goingTo:(NSUInteger)place;
 /// Why somebody has to look before anything is copied: many files have changed at once. nil when it is as always.
@@ -54,5 +55,9 @@ static inline BOOL MGBackupGoes(MGBackupState s) { return s == MGBackupNew || s 
 
 /// Files of a set or of one of its earlier versions in a cloud, by path. Values are those of `there`; encrypted files are named without ".mgenc".
 NSDictionary<NSString *, MGWebSide *> *MGBackupFilesIn(NSString *folder, BOOL encrypted, NSString *without, BOOL deep, NSMutableArray<NSString *> *closed, BOOL (^cancelled)(void));
+/// Whether the folder in a cloud holds encrypted files with another password than that of the backup. Only files are opened that this Mac has not
+/// written itself and that are on it.
+BOOL MGBackupIsForeign(MGBackup *backup, MGBackupPlace *place, NSDictionary<NSString *, MGWebSide *> *files);
+NSString *MGBackupForeignText(MGBackupPlace *place);
 /// The content of this file has to be fetched before it can be read. A test may answer instead.
 extern BOOL (^MGBackupIsOnlyThere)(NSString *path);
