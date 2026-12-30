@@ -121,7 +121,11 @@ static MGLogWindow *shown;
     [MGLog start];
     // macOS needs a moment for its own report, and the first picture should not wait for this.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        [MGLog lookBack:^{ [self toast:L(@"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”.") symbol:@"exclamationmark.triangle" color:MGTheme.current.accent busy:NO]; }];
+        [MGLog lookBack:^{ [self toast:L(@"MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”.") symbol:@"exclamationmark.triangle" color:MGTheme.current.accent busy:NO];
+            // The eyes come to the window a while after the start.
+            [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideToast) object:nil];
+            [self performSelector:@selector(hideToast) withObject:nil afterDelay:10];
+        }];
     });
 }
 @end

@@ -93,6 +93,8 @@ static void TakePagePictures(void) {
     NSArray *themes = words(@"MG_PAGE_THEMES", @"light,samurai,bamboo,sakura,sepia,fjord,lavender,dark,ocean,dracula,solarized,contrast,matrix,orange,sahara");
     NSArray *windows = words(@"MG_PAGE_WINDOWS", @"main,git,editor,media");
     BOOL preview = NO;
+    [MGProjects.shared add:P(home, @"Documents/Website")];   // in the sidebar of the first picture too
+    Wait(1.5);
     for (NSString *code in words(@"MG_PAGE_LANGUAGES", @"pl,en,de,fr,es,it,pt,nl,cs,uk,ja,zh,ko")) {
         MGLanguage.current = [code isEqualToString:@"zh"] ? @"zh-Hans" : code;
         for (NSString *slug in themes) @autoreleasepool {

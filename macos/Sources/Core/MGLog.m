@@ -409,8 +409,8 @@ static BOOL Look(void) {
 
 + (void)end {
     if (!on) return;
-    dispatch_semaphore_t done = dispatch_semaphore_create(0);
-    dispatch_async(Queue(), ^{
+    // A block that is waited for gets the priority of who waits, and so does all that is before it.
+    dispatch_block_t last = dispatch_block_create(0, ^{
         if (on) {
             if (held) Look();
             Settle(YES);
@@ -419,9 +419,9 @@ static BOOL Look(void) {
         on = NO;
         if (running >= 0) { unlink(Running().fileSystemRepresentation); close(running); }
         running = -1;
-        dispatch_semaphore_signal(done);
     });
-    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC));
+    dispatch_async(Queue(), last);
+    dispatch_block_wait(last, dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC));
 }
 
 #pragma mark Reading

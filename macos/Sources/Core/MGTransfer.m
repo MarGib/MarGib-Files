@@ -593,7 +593,7 @@ static void EndTurn(MGJob *job) {
         if (!room.longLongValue) [[NSURL fileURLWithPath:folder] getResourceValue:&room forKey:NSURLVolumeAvailableCapacityKey error:nil];
         BOOL other = haveDst && paths.count && !lstat(paths[0].fileSystemRepresentation, &src) && src.st_dev != dst.st_dev;   // on one disk copies take no space
         BOOL tight = other && room && w->total > room.longLongValue && !(order ? order.count : [self conflictsOf:paths in:folder].count);
-        if (tight) [job report:MGError([NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(w->total), MGFormatBytes(room.longLongValue)])];
+        if (tight) [job report:MGErrorFrom([NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(w->total), MGFormatBytes(room.longLongValue)], MGPosixError(ENOSPC, folder))];
 
         // The answer about names that are taken is for what was there before. Of two files with one name that arrive together, from
         // different folders, both stay.

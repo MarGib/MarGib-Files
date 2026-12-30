@@ -308,11 +308,22 @@ static void TestAtOnce(NSString *what, NSString *us, NSString *them, MGServerSpa
     CHECK(Till(^BOOL { return !k.pause; }, 15) && !k.waiting, "%@ %d", what, k.pause);
     Put(near(@"p1.html"), @"back");
     CHECK(Till(^BOOL { return [see(@"p1.html") isEqualToString:@"back"]; }, 10), "%@ %d", what, k.pause);
+    // Taken away and made anew between two looks: the watch goes on with the new one.
+    for (int i = 0; i < 2; i++) {
+        NSString *word = [NSString stringWithFormat:@"anew %d", i];
+        Gone(aside);
+        rename(us.fileSystemRepresentation, aside.fileSystemRepresentation);
+        copyfile(aside.fileSystemRepresentation, us.fileSystemRepresentation, NULL, COPYFILE_ALL | COPYFILE_RECURSIVE | COPYFILE_CLONE);
+        if (i) Pass(2);
+        Put(near(@"p1.html"), word);
+        CHECK(Till(^BOOL { return [see(@"p1.html") isEqualToString:word]; }, 15), "%@ %d %d %@", what, i, k.pause, see(@"p1.html"));
+    }
+    Gone(aside);
     k.atOnce = NO;
     Put(near(@"p1.html"), @"off");
     CHECK(Till(^BOOL { return k.waiting == 1; }, 10), "%@", what);
     Pass(1.2);
-    CHECK([see(@"p1.html") isEqualToString:@"back"], "%@", what);
+    CHECK([see(@"p1.html") isEqualToString:@"anew 1"], "%@", what);
 }
 
 /// Branches, a stash and a conflict of Git change many things that nobody has written for the site.

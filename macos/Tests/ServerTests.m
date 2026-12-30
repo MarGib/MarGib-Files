@@ -1,5 +1,6 @@
 // Tests of servers. Never a real one: the sshd of macOS on this Mac, with keys, settings and folders of the test's own.
 //   ./build.sh test-servers
+#import <copyfile.h>
 #import <sys/time.h>
 #import "MGCarry.h"
 #import "MGCopyOrder.h"
@@ -700,7 +701,8 @@ int main(int count, const char **arguments) {
         for (NSString *f in @[@"many", @"content", @"tree ü"]) Gone(In(root, f));
         TestOldServer(shell);
         Cut();
-        for (NSString *f in @[@"many", @"content", @"tree ü"]) Gone(In(root, f));
+        for (NSString *f in @[@"many", @"content", @"tree ü", @"here", @"there", @"cache"]) Gone(In(root, f));
+        for (MGServer *s in MGServer.connected) [s disconnect];
         TestCarrying(shell, shell2);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
