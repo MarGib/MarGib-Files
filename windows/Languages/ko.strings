@@ -1,5 +1,6 @@
 /* 한국어 (Korean). Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(default)" = "(기본)";
 "(not shown now: {0})" = "(현재 표시 안 됨: {0})";
 "+ {0} more" = "외 {0}개";
 "A branch cannot have this name." = "브랜치에 이 이름을 쓸 수 없습니다.";
@@ -344,8 +345,10 @@
 "Deleting was interrupted, and the file is still there." = "삭제가 중단되어 파일이 아직 남아 있습니다.";
 "Deleting…" = "삭제하는 중…";
 "Description" = "설명";
+"Deselect" = "선택 해제";
 "Deselect by pattern" = "패턴으로 선택 해제";
 "Deselect by Pattern…" = "패턴으로 선택 해제…";
+"Deselect This Type" = "이 유형 선택 해제";
 "Desktop" = "바탕 화면";
 "Details" = "세부사항";
 "Difference {0} of {1}" = "차이 {0}/{1}";
@@ -413,7 +416,6 @@
 "Everything goes back to the state before, and what was solved until now is gone." = "모두 이전 상태로 돌아가고 지금까지 해결한 내용은 사라집니다.";
 "Everything is as it was before." = "모두 이전 상태로 돌아왔습니다.";
 "Everything is solved. Finish it with the button at the top." = "모두 해결되었습니다. 위의 버튼으로 마치세요.";
-"Examples: *.jpg   photo?.png   >10MB   <50KB" = "예: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "전체 화면 종료";
 "Expand Panel" = "패널 펼치기";
 "Expand Panel {0}" = "패널 {0} 펼치기";
@@ -556,6 +558,7 @@
 "History|Git" = "기록";
 "Holds something that looks like a key" = "키처럼 보이는 내용이 있음";
 "Home" = "홈";
+"I do not understand: {0}" = "이해할 수 없음: {0}";
 "Ideas:" = "제안:";
 "Identifier, Branch or Tag" = "식별자, 브랜치 또는 태그";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "휴대전화가 OneDrive 등으로 사진을 동기화한다면 그곳에서도 사진이 사라질 수 있습니다. 디스크의 사본은 그대로 남습니다.";
@@ -654,6 +657,7 @@
 "look what is new on the server|git" = "서버의 새 내용 확인";
 "Looking for a new version…" = "새 버전을 찾는 중…";
 "Looking for photos that are already there…" = "이미 있는 사진을 찾는 중…";
+"Looking for programs…" = "프로그램을 찾는 중…";
 "lowercase" = "소문자";
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "메일함은 보통 25MB까지 받으며, 첨부 파일은 전송 중에 3분의 1만큼 커집니다.";
 "Make a second copy…" = "두 번째 사본 만들기…";
@@ -836,6 +840,7 @@
 "Open the folder" = "폴더 열기";
 "Open the Microsoft Store" = "Microsoft Store 열기";
 "Open the optional features of Windows" = "Windows 선택적 기능 열기";
+"Open With" = "다음으로 열기";
 "Opening “{0}”…   Esc cancels" = "“{0}” 여는 중…   Esc로 취소";
 "Opening…" = "여는 중…";
 "Opens on every computer." = "어떤 컴퓨터에서도 열립니다.";
@@ -845,6 +850,7 @@
 "Orange|icons" = "주황색";
 "Original|size" = "원본";
 "Other Panel" = "다른 패널";
+"Other Program…" = "다른 프로그램…";
 "Output" = "결과";
 "Overwrite" = "덮어쓰기";
 "own commits on top|git" = "내 커밋을 맨 위로";
@@ -922,6 +928,7 @@
 "program" = "프로그램";
 "Programs of this repository" = "이 저장소의 프로그램";
 "Program…" = "프로그램…";
+"Properties" = "속성";
 "Protected with a password" = "암호로 보호됨";
 "Protocol:" = "프로토콜:";
 "Public, everyone can see" = "공개, 모두가 볼 수 있음";
@@ -954,6 +961,7 @@
 "Reason" = "이유";
 "Receiving…" = "받는 중…";
 "Recent Descriptions" = "최근 설명";
+"Recent patterns" = "최근 패턴";
 "record the chosen changes|git" = "고른 변경 사항 커밋";
 "Recorded" = "녹화 날짜";
 "recorded {0}" = "녹화 {0}";
@@ -1000,6 +1008,7 @@
 "Restore" = "복원";
 "Restore Defaults" = "기본값으로 복원";
 "Restore Last Version…" = "마지막 버전 복원…";
+"Restore Selection" = "선택 복원";
 "Restore…" = "복원…";
 "Result" = "결과";
 "Retry failed" = "실패한 항목 다시 시도";
@@ -1053,6 +1062,7 @@
 "Search results" = "검색 결과";
 "Search the history: words, person, text" = "기록 검색: 설명, 사람, 텍스트";
 "Searching…" = "검색하는 중…";
+"Select" = "선택";
 "Select a file in each panel." = "각 패널에서 파일을 하나씩 선택하세요.";
 "Select a part such as name.001." = "name.001 같은 조각 파일을 선택하세요.";
 "Select All" = "전체 선택";
@@ -1061,10 +1071,12 @@
 "Select by Pattern…" = "패턴으로 선택…";
 "Select files or folders first." = "먼저 파일이나 폴더를 선택하세요.";
 "Select one file." = "파일을 하나 선택하세요.";
+"Select This Type" = "이 유형 선택";
 "Selected files ({0})" = "선택한 파일 ({0})";
 "Selected {0} ({1}) · {2}" = "{0}개 선택됨 ({1}) · {2}";
 "Selected: {0}" = "선택됨: {0}";
 "Selected: {0} of {1}" = "선택됨: {0}/{1}";
+"Selected: {0}. No longer there: {1}" = "선택함: {0}. 이제 없음: {1}";
 "Send" = "보내기";
 "Send Anyway" = "그래도 보내기";
 "Send by E-mail…" = "이메일로 보내기…";
@@ -1610,6 +1622,7 @@
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0}은(는) 다른 저장소나 설정을 가리키므로 터미널에서만 쓸 수 있습니다.";
 "{0} new, {1} missing" = "새 항목 {0}, 없는 항목 {1}";
 "{0} of {1}" = "{0} / {1}";
+"{0} of {1} fit" = "{1}개 중 {0}개 일치";
 "{0} of {1} names change" = "이름 {1}개 중 {0}개가 바뀝니다";
 "{0} on {1}" = "{1}의 {0}";
 "{0} per second" = "초당 {0}";

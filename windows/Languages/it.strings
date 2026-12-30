@@ -1,5 +1,6 @@
 /* Italiano. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(default)" = "(predefinito)";
 "(not shown now: {0})" = "(ora non visibili: {0})";
 "+ {0} more" = "+ altri {0}";
 "A branch cannot have this name." = "Un branch non può avere questo nome.";
@@ -344,8 +345,10 @@
 "Deleting was interrupted, and the file is still there." = "L’eliminazione è stata interrotta e il file è ancora lì.";
 "Deleting…" = "Eliminazione…";
 "Description" = "Descrizione";
+"Deselect" = "Deseleziona";
 "Deselect by pattern" = "Deseleziona per modello";
 "Deselect by Pattern…" = "Deseleziona per modello…";
+"Deselect This Type" = "Deseleziona questo tipo";
 "Desktop" = "Scrivania";
 "Details" = "Dettagli";
 "Difference {0} of {1}" = "Differenza {0} di {1}";
@@ -413,7 +416,6 @@
 "Everything goes back to the state before, and what was solved until now is gone." = "Tutto torna allo stato precedente, e quanto già risolto va perso.";
 "Everything is as it was before." = "Tutto è come prima.";
 "Everything is solved. Finish it with the button at the top." = "Tutto è risolto. Concludi con il pulsante in alto.";
-"Examples: *.jpg   photo?.png   >10MB   <50KB" = "Esempi: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Esci da modalità a tutto schermo";
 "Expand Panel" = "Espandi il pannello";
 "Expand Panel {0}" = "Espandi il pannello {0}";
@@ -556,6 +558,7 @@
 "History|Git" = "Cronologia";
 "Holds something that looks like a key" = "Contiene qualcosa che sembra una chiave";
 "Home" = "Inizio";
+"I do not understand: {0}" = "Non capisco: {0}";
 "Ideas:" = "Idee:";
 "Identifier, Branch or Tag" = "Identificatore, branch o tag";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Se il telefono sincronizza le foto, per esempio con OneDrive, possono sparire anche lì. La copia sul disco resta.";
@@ -654,6 +657,7 @@
 "look what is new on the server|git" = "guarda che cosa c’è di nuovo sul server";
 "Looking for a new version…" = "Ricerca di una nuova versione…";
 "Looking for photos that are already there…" = "Ricerca delle foto già presenti…";
+"Looking for programs…" = "Cerco programmi…";
 "lowercase" = "minuscolo";
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Le caselle accettano di solito fino a 25 MB, e un allegato cresce di un terzo durante l’invio.";
 "Make a second copy…" = "Fai una seconda copia…";
@@ -836,6 +840,7 @@
 "Open the folder" = "Apri la cartella";
 "Open the Microsoft Store" = "Apri Microsoft Store";
 "Open the optional features of Windows" = "Apri le funzionalità facoltative di Windows";
+"Open With" = "Apri con";
 "Opening “{0}”…   Esc cancels" = "Apertura di “{0}”…   Esc annulla";
 "Opening…" = "Apertura…";
 "Opens on every computer." = "Si apre su ogni computer.";
@@ -845,6 +850,7 @@
 "Orange|icons" = "Arancione";
 "Original|size" = "Originale";
 "Other Panel" = "Altro pannello";
+"Other Program…" = "Altro programma…";
 "Output" = "Risultato";
 "Overwrite" = "Sovrascrivi";
 "own commits on top|git" = "i propri commit in cima";
@@ -922,6 +928,7 @@
 "program" = "programma";
 "Programs of this repository" = "Programmi di questo repository";
 "Program…" = "Programma…";
+"Properties" = "Proprietà";
 "Protected with a password" = "Protetto da password";
 "Protocol:" = "Protocollo:";
 "Public, everyone can see" = "Pubblico, visibile a tutti";
@@ -954,6 +961,7 @@
 "Reason" = "Motivo";
 "Receiving…" = "Ricezione…";
 "Recent Descriptions" = "Descrizioni recenti";
+"Recent patterns" = "Modelli recenti";
 "record the chosen changes|git" = "registra le modifiche scelte";
 "Recorded" = "Registrato";
 "recorded {0}" = "registrato {0}";
@@ -1000,6 +1008,7 @@
 "Restore" = "Ripristina";
 "Restore Defaults" = "Ripristina predefiniti";
 "Restore Last Version…" = "Ripristina l’ultima versione…";
+"Restore Selection" = "Ripristina la selezione";
 "Restore…" = "Ripristina…";
 "Result" = "Risultato";
 "Retry failed" = "Riprova i non riusciti";
@@ -1053,6 +1062,7 @@
 "Search results" = "Risultati della ricerca";
 "Search the history: words, person, text" = "Cerca: descrizione, persona, testo";
 "Searching…" = "Ricerca in corso…";
+"Select" = "Seleziona";
 "Select a file in each panel." = "Seleziona un file in ogni pannello.";
 "Select a part such as name.001." = "Seleziona una parte, ad esempio nome.001.";
 "Select All" = "Seleziona tutto";
@@ -1061,10 +1071,12 @@
 "Select by Pattern…" = "Seleziona per modello…";
 "Select files or folders first." = "Seleziona prima file o cartelle.";
 "Select one file." = "Seleziona un file.";
+"Select This Type" = "Seleziona questo tipo";
 "Selected files ({0})" = "File selezionati ({0})";
 "Selected {0} ({1}) · {2}" = "Selezionati: {0} ({1}) · {2}";
 "Selected: {0}" = "Selezionati: {0}";
 "Selected: {0} of {1}" = "Scelti: {0} di {1}";
+"Selected: {0}. No longer there: {1}" = "Selezionati: {0}. Non ci sono più: {1}";
 "Send" = "Invia";
 "Send Anyway" = "Invia comunque";
 "Send by E-mail…" = "Invia per e-mail…";
@@ -1610,6 +1622,7 @@
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} porta a un altro repository o ad altre impostazioni, quindi funziona solo nel terminale.";
 "{0} new, {1} missing" = "{0} nuovi, {1} mancanti";
 "{0} of {1}" = "{0} di {1}";
+"{0} of {1} fit" = "Corrispondono {0} su {1}";
 "{0} of {1} names change" = "Nomi modificati: {0} su {1}";
 "{0} on {1}" = "{0} su {1}";
 "{0} per second" = "{0} al secondo";

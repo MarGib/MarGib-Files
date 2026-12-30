@@ -29,7 +29,7 @@ internal static class Symbols
         ["createManifest"] = "", ["verifyManifest"] = "", ["metadata"] = "", ["exportList"] = "", ["revealInFinder"] = "",
         ["moveToTrash"] = "", ["deleteForever"] = "", ["settings"] = "", ["closeTab"] = "", ["performClose"] = "",
         ["undo"] = "", ["redo"] = "", ["cut"] = "", ["copy"] = "", ["paste"] = "", ["pasteMove"] = "", ["copyPath"] = "",
-        ["selectAll"] = "", ["selectPattern"] = "", ["deselectPattern"] = "", ["invertSelection"] = "", ["focusFilter"] = "",
+        ["openWith"] = "\uE7AC", ["properties"] = "\uE9D5", ["selectType"] = "\uE762", ["deselectType"] = "\uE8E6", ["restoreSelection"] = "\uE7A7", ["selectAll"] = "", ["selectPattern"] = "", ["deselectPattern"] = "", ["invertSelection"] = "", ["focusFilter"] = "",
         ["toggleSidebar"] = "", ["toggleCommandLine"] = "", ["toggleKeyBar"] = "", ["toggleFlat"] = "", ["sort"] = "",
         ["theme"] = "", ["icons"] = "", ["language"] = "", ["refresh"] = "", ["switchToolbar"] = "", ["customizeToolbar"] = "", ["switchFullScreen"] = "",
         ["goBack"] = "", ["goForward"] = "", ["goUp"] = "", ["goHome"] = "", ["editPath"] = "", ["leftDisk"] = "", ["rightDisk"] = "",

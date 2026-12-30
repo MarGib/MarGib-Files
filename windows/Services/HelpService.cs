@@ -154,7 +154,7 @@ public static class HelpService
     {
         foreach (var (menu, ids) in owner.CommandsByMenu())
         {
-            var withKeys = ids.Where(id => owner.FindCommand(id)!.AllKeys.Length > 0).ToList();
+            var withKeys = ids.Where(id => owner.FindCommand(id)!.KeyText.Length > 0).ToList();
             if (withKeys.Count == 0) continue;
             yield return "**" + menu + "**";
             foreach (string id in withKeys) yield return $"^{id}*";
@@ -167,7 +167,7 @@ public static class HelpService
         {
             int colon = line.IndexOfAny(new[] { ':', '*' });
             var c = colon > 0 ? owner.FindCommand(line.Substring(1, colon - 1)) : null;
-            return (c == null ? "" : $"{c.Title()} {MainWindow.ShowKeys(string.Join(" ", c.AllKeys))} ") + line.Substring(colon + 1);
+            return (c == null ? "" : $"{c.Title()} {MainWindow.ShowKeys(string.Join(" ", c.AllKeys.DefaultIfEmpty(c.Sign)))} ") + line.Substring(colon + 1);
         }
         return Marks.Replace(line, m => m.Value.Trim('`', '*', '[', ']'));
     }
@@ -223,7 +223,7 @@ public static class HelpService
                 var c = owner.FindCommand(line.Substring(1, colon - 1));
                 if (c == null) continue; // a command that this version does not have
                 var name = new List<Inline> { new Run(all ? c.WholeTitle : c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
-                if (all) Row(name, string.Join("   ", c.AllKeys.Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
+                if (all) Row(name, string.Join("   ", c.AllKeys.DefaultIfEmpty(c.KeyText).Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
                 else
                 {
                     if (c.KeyText.Length > 0) { name.Add(new Run("  ")); name.Add(KeyCap(MainWindow.ShowKeys(c.KeyText))); }

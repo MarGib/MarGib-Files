@@ -1,5 +1,6 @@
 /* Українська. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(default)" = "(типова)";
 "(not shown now: {0})" = "(зараз не видно: {0})";
 "+ {0} more" = "+ ще {0}";
 "A branch cannot have this name." = "Гілка не може мати такої назви.";
@@ -344,8 +345,10 @@
 "Deleting was interrupted, and the file is still there." = "Видалення перервалося, і файл досі там.";
 "Deleting…" = "Видалення…";
 "Description" = "Опис";
+"Deselect" = "Скасувати вибір";
 "Deselect by pattern" = "Скасувати вибір за шаблоном";
 "Deselect by Pattern…" = "Скасувати вибір за шаблоном…";
+"Deselect This Type" = "Зняти позначення з цього типу";
 "Desktop" = "Робочий стіл";
 "Details" = "Подробиці";
 "Difference {0} of {1}" = "Відмінність {0} з {1}";
@@ -413,7 +416,6 @@
 "Everything goes back to the state before, and what was solved until now is gone." = "Усе повернеться до попереднього стану, а вже вирішене зникне.";
 "Everything is as it was before." = "Усе як було раніше.";
 "Everything is solved. Finish it with the button at the top." = "Усе вирішено. Завершіть кнопкою вгорі.";
-"Examples: *.jpg   photo?.png   >10MB   <50KB" = "Приклади: *.jpg   фото?.png   >10MB   <50KB";
 "Exit Full Screen" = "Вийти з повноекранного режиму";
 "Expand Panel" = "Розгорнути панель";
 "Expand Panel {0}" = "Розгорнути панель {0}";
@@ -556,6 +558,7 @@
 "History|Git" = "Історія";
 "Holds something that looks like a key" = "Містить щось схоже на ключ";
 "Home" = "Домівка";
+"I do not understand: {0}" = "Не зрозуміло: {0}";
 "Ideas:" = "Ідеї:";
 "Identifier, Branch or Tag" = "Ідентифікатор, гілка або мітка";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
@@ -654,6 +657,7 @@
 "look what is new on the server|git" = "перевірити, що нового на сервері";
 "Looking for a new version…" = "Пошук нової версії…";
 "Looking for photos that are already there…" = "Пошук фото, які вже там є…";
+"Looking for programs…" = "Пошук програм…";
 "lowercase" = "малі літери";
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Скриньки зазвичай приймають до 25 МБ, а вкладення дорогою зростає на третину.";
 "Make a second copy…" = "Зробити другу копію…";
@@ -836,6 +840,7 @@
 "Open the folder" = "Відкрити папку";
 "Open the Microsoft Store" = "Відкрити Microsoft Store";
 "Open the optional features of Windows" = "Відкрити додаткові компоненти Windows";
+"Open With" = "Відкрити за допомогою";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
 "Opening…" = "Відкривання…";
 "Opens on every computer." = "Відкриється на будь-якому комп’ютері.";
@@ -845,6 +850,7 @@
 "Orange|icons" = "Оранжеві";
 "Original|size" = "Оригінал";
 "Other Panel" = "Інша панель";
+"Other Program…" = "Інша програма…";
 "Output" = "Результат";
 "Overwrite" = "Перезаписати";
 "own commits on top|git" = "власні коміти зверху";
@@ -922,6 +928,7 @@
 "program" = "програма";
 "Programs of this repository" = "Програми цього репозиторію";
 "Program…" = "Програма…";
+"Properties" = "Властивості";
 "Protected with a password" = "Захищено паролем";
 "Protocol:" = "Протокол:";
 "Public, everyone can see" = "Публічно, бачать усі";
@@ -954,6 +961,7 @@
 "Reason" = "Причина";
 "Receiving…" = "Отримання…";
 "Recent Descriptions" = "Останні описи";
+"Recent patterns" = "Останні шаблони";
 "record the chosen changes|git" = "зафіксувати вибрані зміни";
 "Recorded" = "Записано";
 "recorded {0}" = "записано {0}";
@@ -1000,6 +1008,7 @@
 "Restore" = "Відновити";
 "Restore Defaults" = "Відновити типові";
 "Restore Last Version…" = "Відновити останню версію…";
+"Restore Selection" = "Відновити позначення";
 "Restore…" = "Відновити…";
 "Result" = "Результат";
 "Retry failed" = "Повторити невдалі";
@@ -1053,6 +1062,7 @@
 "Search results" = "Результати пошуку";
 "Search the history: words, person, text" = "Шукати в історії: опис, людина, текст";
 "Searching…" = "Пошук…";
+"Select" = "Вибрати";
 "Select a file in each panel." = "Виберіть файл на кожній панелі.";
 "Select a part such as name.001." = "Виберіть частину, наприклад назва.001.";
 "Select All" = "Вибрати все";
@@ -1061,10 +1071,12 @@
 "Select by Pattern…" = "Вибрати за шаблоном…";
 "Select files or folders first." = "Спочатку виберіть файли або папки.";
 "Select one file." = "Виберіть один файл.";
+"Select This Type" = "Позначити цей тип";
 "Selected files ({0})" = "Вибрані файли ({0})";
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
 "Selected: {0}" = "Виділено: {0}";
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
+"Selected: {0}. No longer there: {1}" = "Позначено: {0}. Уже немає: {1}";
 "Send" = "Надіслати";
 "Send Anyway" = "Усе одно надіслати";
 "Send by E-mail…" = "Надіслати поштою…";
@@ -1610,6 +1622,7 @@
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} веде до іншого репозиторію або інших налаштувань, тому працює лише в терміналі.";
 "{0} new, {1} missing" = "{0} нових, {1} бракує";
 "{0} of {1}" = "{0} з {1}";
+"{0} of {1} fit" = "Відповідають {0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
 "{0} on {1}" = "{0} на {1}";
 "{0} per second" = "{0} за секунду";

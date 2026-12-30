@@ -227,15 +227,8 @@ internal static class SearchWindow
     private static Func<string, long, bool> Wanted(string name)
     {
         if (name.Length == 0) return (_, _) => true;
-        if (name.IndexOfAny(new[] { '*', '?', '<', '>' }) < 0) return (n, _) => n.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0;
-        bool isSize = name[0] is '<' or '>';
-        var probe = new FileEntryItem();
-        return (n, size) =>
-        {
-            if (isSize && size < 0) return true;
-            (probe.Name, probe.SizeBytes) = (n, size);
-            return ProToolsService.MatchesPattern(probe, name);
-        };
+        var pattern = new Comfort.Pattern(name, isFilter: true);
+        return (n, size) => size < 0 && pattern.HasSize || pattern.Fits(n, size, null);
     }
 
     private static void FindInGit(GitRepository repository, string root, string name, string text, List<Found> found, CancellationToken cancel)

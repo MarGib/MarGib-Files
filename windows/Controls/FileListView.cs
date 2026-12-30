@@ -133,6 +133,8 @@ public sealed class FileListView : FrameworkElement
     }
 
     public event EventHandler? SelectionChanged;
+    /// <summary>One click is about to take away a selection of many.</summary>
+    public event EventHandler? SelectionLeaving;
     public event EventHandler<string>? SortRequested;
     public event EventHandler? ItemActivated;
     public event EventHandler<FileEntryItem>? ItemMiddleClicked;
@@ -545,6 +547,13 @@ public sealed class FileListView : FrameworkElement
 
     // ── Selection and keyboard ──
 
+    /// <summary>The user goes to one row, so all the others lose their selection.</summary>
+    private void Choose(int index)
+    {
+        if (IsMarking && _selected.Count > 0) SelectionLeaving?.Invoke(this, EventArgs.Empty);
+        SelectOnly(index);
+    }
+
     private void SelectOnly(int index)
     {
         _selected.Clear();
@@ -598,7 +607,7 @@ public sealed class FileListView : FrameworkElement
             InvalidateVisual();
             Peer?.ReportFocus();
         }
-        else SelectOnly(target);
+        else Choose(target);
         ScrollToRow(target);
     }
 
@@ -666,7 +675,7 @@ public sealed class FileListView : FrameworkElement
             OnSelectionChanged();
         }
         else if (_selected.Count > 1 && _selected.Contains(it)) _selectOnRelease = true; // perhaps all of them will be dragged
-        else SelectOnly(i);
+        else Choose(i);
     }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
@@ -678,7 +687,7 @@ public sealed class FileListView : FrameworkElement
             ReleaseMouseCapture();
             ColumnsResized?.Invoke(this, EventArgs.Empty);
         }
-        if (_selectOnRelease && _pressed >= 0 && _pressed == RowAt(e.GetPosition(this))) SelectOnly(_pressed);
+        if (_selectOnRelease && _pressed >= 0 && _pressed == RowAt(e.GetPosition(this))) Choose(_pressed);
         _pressed = -1;
         _selectOnRelease = false;
     }
@@ -694,7 +703,7 @@ public sealed class FileListView : FrameworkElement
         {
             Focus();
             HideTip();
-            if (!_selected.Contains(_items[i])) SelectOnly(i);
+            if (!_selected.Contains(_items[i])) Choose(i);
             else { _focus = i; InvalidateVisual(); }
         }
     }

@@ -181,6 +181,8 @@ public sealed class PanelTabState
 
     /// <summary>Set when the tab shows something else than a folder of a disk.</summary>
     public Services.IPlace? Place { get; private set; }
+    /// <summary>What was selected before the last work, for the way back to it; only in the same folder.</summary>
+    public (string Folder, System.Collections.Generic.List<string> Files)? LastSelection { get; set; }
     public System.Collections.Generic.Stack<string> BackStack { get; } = new();
     public System.Collections.Generic.Stack<string> ForwardStack { get; } = new();
     public string Label => Place != null ? Place.Parts(Path)[Place.Parts(Path).Count - 1].Name : string.IsNullOrWhiteSpace(Path)

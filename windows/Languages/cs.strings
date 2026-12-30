@@ -1,5 +1,6 @@
 /* Čeština. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(default)" = "(výchozí)";
 "(not shown now: {0})" = "(teď není vidět: {0})";
 "+ {0} more" = "+ dalších {0}";
 "A branch cannot have this name." = "Větev se tak nemůže jmenovat.";
@@ -344,8 +345,10 @@
 "Deleting was interrupted, and the file is still there." = "Mazání se přerušilo a soubor tam stále je.";
 "Deleting…" = "Mazání…";
 "Description" = "Popis";
+"Deselect" = "Zrušit výběr";
 "Deselect by pattern" = "Zrušit výběr podle vzoru";
 "Deselect by Pattern…" = "Zrušit výběr podle vzoru…";
+"Deselect This Type" = "Zrušit označení tohoto typu";
 "Desktop" = "Plocha";
 "Details" = "Podrobnosti";
 "Difference {0} of {1}" = "Rozdíl {0} z {1}";
@@ -413,7 +416,6 @@
 "Everything goes back to the state before, and what was solved until now is gone." = "Vše se vrátí do předchozího stavu a co už bylo vyřešeno, zmizí.";
 "Everything is as it was before." = "Vše je jako předtím.";
 "Everything is solved. Finish it with the button at the top." = "Vše je vyřešeno. Dokončete to tlačítkem nahoře.";
-"Examples: *.jpg   photo?.png   >10MB   <50KB" = "Příklady: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Ukončit režim celé obrazovky";
 "Expand Panel" = "Rozbalit panel";
 "Expand Panel {0}" = "Rozbalit panel {0}";
@@ -556,6 +558,7 @@
 "History|Git" = "Historie";
 "Holds something that looks like a key" = "Obsahuje něco, co vypadá jako klíč";
 "Home" = "Domů";
+"I do not understand: {0}" = "Nerozumím: {0}";
 "Ideas:" = "Nápady:";
 "Identifier, Branch or Tag" = "Identifikátor, větev nebo značka";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Pokud telefon fotky synchronizuje, například s OneDrive, mohou zmizet i tam. Kopie na disku zůstane.";
@@ -654,6 +657,7 @@
 "look what is new on the server|git" = "zjistit, co je nového na serveru";
 "Looking for a new version…" = "Hledání nové verze…";
 "Looking for photos that are already there…" = "Hledají se fotky, které už tam jsou…";
+"Looking for programs…" = "Hledám programy…";
 "lowercase" = "malá písmena";
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "Schránky obvykle přijmou do 25 MB a příloha cestou naroste o třetinu.";
 "Make a second copy…" = "Vytvořit druhou kopii…";
@@ -836,6 +840,7 @@
 "Open the folder" = "Otevřít složku";
 "Open the Microsoft Store" = "Otevřít Microsoft Store";
 "Open the optional features of Windows" = "Otevřít volitelné funkce Windows";
+"Open With" = "Otevřít v";
 "Opening “{0}”…   Esc cancels" = "Otevírá se „{0}“…   Esc zruší";
 "Opening…" = "Otevírání…";
 "Opens on every computer." = "Otevře se na každém počítači.";
@@ -845,6 +850,7 @@
 "Orange|icons" = "Oranžové";
 "Original|size" = "Originál";
 "Other Panel" = "Druhý panel";
+"Other Program…" = "Jiný program…";
 "Output" = "Výstup";
 "Overwrite" = "Přepsat";
 "own commits on top|git" = "vlastní commity navrch";
@@ -922,6 +928,7 @@
 "program" = "program";
 "Programs of this repository" = "Programy tohoto repozitáře";
 "Program…" = "Program…";
+"Properties" = "Vlastnosti";
 "Protected with a password" = "Chráněno heslem";
 "Protocol:" = "Protokol:";
 "Public, everyone can see" = "Veřejně, uvidí to všichni";
@@ -954,6 +961,7 @@
 "Reason" = "Důvod";
 "Receiving…" = "Přijímání…";
 "Recent Descriptions" = "Nedávné popisy";
+"Recent patterns" = "Poslední vzory";
 "record the chosen changes|git" = "zapsat vybrané změny";
 "Recorded" = "Nahráno";
 "recorded {0}" = "nahráno {0}";
@@ -1000,6 +1008,7 @@
 "Restore" = "Obnovit";
 "Restore Defaults" = "Obnovit výchozí";
 "Restore Last Version…" = "Obnovit poslední verzi…";
+"Restore Selection" = "Obnovit výběr";
 "Restore…" = "Obnovit…";
 "Result" = "Výsledek";
 "Retry failed" = "Zopakovat neúspěšné";
@@ -1053,6 +1062,7 @@
 "Search results" = "Výsledky hledání";
 "Search the history: words, person, text" = "Hledat v historii: popis, osoba, text";
 "Searching…" = "Hledání…";
+"Select" = "Vybrat";
 "Select a file in each panel." = "Vyberte soubor v každém panelu.";
 "Select a part such as name.001." = "Vyberte část, například název.001.";
 "Select All" = "Vybrat vše";
@@ -1061,10 +1071,12 @@
 "Select by Pattern…" = "Vybrat podle vzoru…";
 "Select files or folders first." = "Nejprve vyberte soubory nebo složky.";
 "Select one file." = "Vyberte jeden soubor.";
+"Select This Type" = "Označit tento typ";
 "Selected files ({0})" = "Vybrané soubory ({0})";
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
+"Selected: {0}. No longer there: {1}" = "Označeno: {0}. Už neexistuje: {1}";
 "Send" = "Odeslat";
 "Send Anyway" = "Přesto odeslat";
 "Send by E-mail…" = "Odeslat e-mailem…";
@@ -1610,6 +1622,7 @@
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} vede do jiného repozitáře nebo k jinému nastavení, a proto funguje jen v terminálu.";
 "{0} new, {1} missing" = "{0} nových, {1} chybí";
 "{0} of {1}" = "{0} z {1}";
+"{0} of {1} fit" = "Odpovídá {0} z {1}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
 "{0} on {1}" = "{0} na {1}";
 "{0} per second" = "{0} za sekundu";

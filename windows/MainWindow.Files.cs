@@ -28,6 +28,7 @@ public partial class MainWindow
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
         using var work = BeginFileWork();
         if (work == null) return;
+        KeepSelection(_leftActive);
 
         if (ActiveTab.Place is { CopiesItself: true } from) { work.Dispose(); await CopyFromPlaceAsync(from, items, isMove); return; }
         if (OppositeTab.Place is { } to)
@@ -377,6 +378,7 @@ public partial class MainWindow
     {
         var items = GetSelectedItems(ActiveGrid);
         if (IsRefused(PlaceAction.Delete) || items.Count == 0) return;
+        KeepSelection(_leftActive);
         if (ActiveTab.Place is { } place)
         {
             bool isCopyWanted = false;

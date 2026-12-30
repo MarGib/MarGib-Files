@@ -173,25 +173,6 @@ public static class ProToolsService
         return count;
     });
 
-    // #21 Pattern Selection Matcher (supports *.ext, substring, >10MB, <100KB)
-    public static bool MatchesPattern(FileEntryItem item, string pattern)
-    {
-        if (item.IsParentEntry || string.IsNullOrWhiteSpace(pattern)) return false;
-        pattern = pattern.Trim();
-        if (pattern.StartsWith(">") || pattern.StartsWith("<"))
-        {
-            bool gt = pattern.StartsWith(">");
-            var m = Regex.Match(pattern.Substring(1).Trim(), @"^(\d+(?:[.,]\d+)?)\s*(B|K|KB|M|MB|G|GB)?$", RegexOptions.IgnoreCase);
-            if (!m.Success) return false;
-            double val = double.Parse(m.Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
-            long mult = m.Groups[2].Value.ToUpperInvariant() switch { "K" or "KB" => 1024, "M" or "MB" => 1024 * 1024, "G" or "GB" => 1024L * 1024 * 1024, _ => 1 };
-            long threshold = (long)(val * mult);
-            return gt ? item.SizeBytes > threshold : item.SizeBytes < threshold;
-        }
-        string regex = "^" + Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
-        return Regex.IsMatch(item.Name, regex, RegexOptions.IgnoreCase);
-    }
-
     // #22 Export File List (CSV / TXT / Markdown)
     public static void ExportFileList(string outPath, IEnumerable<FileEntryItem> items, string format)
     {

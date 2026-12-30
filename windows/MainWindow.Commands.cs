@@ -30,7 +30,9 @@ public partial class MainWindow
         public Func<string> Title = () => "";
         /// <summary>The first one is shown in menus, the others work as well.</summary>
         public string[] AllKeys = Array.Empty<string>();
-        public string KeyText => AllKeys.Length > 0 ? AllKeys[0] : "";
+        /// <summary>A sign that works in the list, wherever it is on the keyboard.</summary>
+        public string Sign = "";
+        public string KeyText => AllKeys.Length > 0 ? AllKeys[0] : Sign;
         internal (Key Key, ModifierKeys Modifiers)[] Gestures = Array.Empty<(Key, ModifierKeys)>();
         /// <summary>For a list where nothing tells what menu it is in.</summary>
         public string WholeTitle => (Id.StartsWith("sort", StringComparison.Ordinal) ? T("Sort by") + ": " : "") + Title().TrimEnd('…');
@@ -117,6 +119,8 @@ public partial class MainWindow
         Add("createManifest", "Create .sha256 Manifest", "", () => BtnShaCreate_Click(this, none));
         Add("verifyManifest", "Verify .sha256 Manifest", "", () => BtnShaVerify_Click(this, none));
         Add("metadata", "Metadata and EXIF…", "Ctrl+I", () => BtnMetadata_Click(this, none));
+        Add("properties", "Properties", "Alt+Enter", ShowPropertiesAsync);
+        _commands["properties"].CanRun = () => !ActiveTab.IsRemote;
         Add("exportList", "Export File List…", "", () => BtnExportList_Click(this, none));
         Add("revealInFinder", "Show in Explorer", "", () => MiReveal_Click(this, none));
         Add("moveToTrash", "Move to Recycle Bin", "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
@@ -136,10 +140,14 @@ public partial class MainWindow
         Add("paste", "Paste", "Ctrl+V", () => PasteFromClipboardAsync(false), notWhileTyping: true);
         Add("pasteMove", "Move Here", "Ctrl+Shift+V", () => PasteFromClipboardAsync(true), notWhileTyping: true);
         Add("copyPath", "Copy Path", "Ctrl+Shift+C", () => MiCopyPath_Click(this, none), notWhileTyping: true);
-        Add("selectAll", "Select All", "Ctrl+A", () => { ActiveGrid.Focus(); ActiveGrid.SelectAll(); }, notWhileTyping: true);
+        Add("selectAll", "Select All", "Ctrl+A", () => { ActiveGrid.Focus(); KeepSelection(_leftActive); ActiveGrid.SelectAll(); }, notWhileTyping: true);
         Add("selectPattern", "Select by Pattern…", "", () => SelectByPattern(true));
         Add("deselectPattern", "Deselect by Pattern…", "", () => SelectByPattern(false));
-        Add("invertSelection", "Invert Selection", "", () => BtnInvertSelection_Click(this, none));
+        Add("invertSelection", "Invert Selection", "", InvertSelection);
+        Add("selectType", "Select This Type", "", () => SelectType(true));
+        Add("deselectType", "Deselect This Type", "", () => SelectType(false));
+        Add("restoreSelection", "Restore Selection", "", RestoreSelection);
+        foreach (var (id, sign) in new[] { ("selectPattern", "+"), ("deselectPattern", "−"), ("invertSelection", "*"), ("selectType", "Alt++"), ("deselectType", "Alt+−"), ("restoreSelection", "/") }) _commands[id].Sign = sign;
         Add("focusFilter", "Filter|command", "Ctrl+F", () => OpenFilter(_leftActive).SelectAll());
 
         // View
@@ -240,14 +248,14 @@ public partial class MainWindow
     {
         TopMenu.Items.Clear();
         Top("File",
-            "newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "share", "-",
+            "newTab", "newFolder", "newFile", "-", "openSelected", OpenWithMenu(), "quickLook", "view", "edit", "share", "-",
             "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
-            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
+            "metadata", "properties", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
         Top("Edit|menu",
             "undo", "redo", "-", "cut", "copy", "copyImage", "paste", "pasteMove", "copyPath", "-",
-            "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
+            "selectAll", "selectPattern", "deselectPattern", "selectType", "deselectType", "invertSelection", "restoreSelection", "-", "focusFilter");
         Top("View|menu",
             "toggleSidebar", "togglePreview", "foldPanel", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
             "toggleFlat", Group("sort", "Sort by", "sortName", "sortExtension", "sortSizeBytes", "sortModified", "sortFileKind", "sortAttributesText"), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
@@ -333,6 +341,7 @@ public partial class MainWindow
             }
             else if (item.Tag is Func<bool> isOn) item.IsChecked = isOn();
             else if (item.Tag as string == "gitBranch") item.IsEnabled = ActiveGit != null;
+            else if (item.Tag as string == "openWith") item.IsEnabled = CanOpenWith;
             UpdateItems(item);
         }
     }
@@ -477,7 +486,7 @@ public partial class MainWindow
             {
                 if (any)
                 {
-                    Fill(menu, "openSelected", "quickLook", "-");
+                    Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "-");
                     menu.Items.Add(Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
                     Fill(menu, "copy", "-", "checksums", "copyPath");
                 }
@@ -485,8 +494,8 @@ public partial class MainWindow
                 AddSymbols(menu);
                 return;
             }
-            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); AddSymbols(menu); return; }
-            Fill(menu, "openSelected", "quickLook", "edit", "share", "-");
+            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh", "-", "properties"); AddSymbols(menu); return; }
+            Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "edit", "share", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
@@ -494,10 +503,10 @@ public partial class MainWindow
             {
                 int at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"]));
                 menu.Items.Insert(at + 1, ItemFor(_commands["unpack"]));
-                menu.Items.Insert(1, GitMenu.Item(T("Open in Another Program"), () => OpenWithWindows(file.FullPath)));
             }
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
+            Fill(menu, "-", "properties");
             if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
             AddSymbols(menu);
         };
@@ -551,15 +560,6 @@ public partial class MainWindow
 
     // ── Keyboard ──
 
-    /// <summary>The signs + − * change the selection, wherever they are on this keyboard. Text fields take them before.</summary>
-    protected override async void OnTextInput(TextCompositionEventArgs e)
-    {
-        base.OnTextInput(e);
-        if (e.Handled || (e.Text switch { "+" => "selectPattern", "-" => "deselectPattern", "*" => "invertSelection", _ => null }) is not { } command) return;
-        e.Handled = true;
-        await _commands[command].Run();
-    }
-
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         bool typing = Keyboard.FocusedElement is TextBox;
@@ -588,6 +588,12 @@ public partial class MainWindow
             }
         }
         if (typing) return;
+        if (TypeCommand(key, mods) is { } typeCommand)
+        {
+            e.Handled = true;
+            await _commands[typeCommand].Run();
+            return;
+        }
 
         switch (key)
         {

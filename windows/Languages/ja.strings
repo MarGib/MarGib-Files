@@ -1,5 +1,6 @@
 /* 日本語 (Japanese). Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(default)" = "(既定)";
 "(not shown now: {0})" = "（現在非表示: {0}）";
 "+ {0} more" = "ほか{0}件";
 "A branch cannot have this name." = "この名前はブランチに使えません。";
@@ -344,8 +345,10 @@
 "Deleting was interrupted, and the file is still there." = "削除が中断され、ファイルはまだ残っています。";
 "Deleting…" = "削除中…";
 "Description" = "説明";
+"Deselect" = "選択解除";
 "Deselect by pattern" = "パターンで選択解除";
 "Deselect by Pattern…" = "パターンで選択解除…";
+"Deselect This Type" = "この種類の選択を解除";
 "Desktop" = "デスクトップ";
 "Details" = "詳細";
 "Difference {0} of {1}" = "違い {0} / {1}";
@@ -413,7 +416,6 @@
 "Everything goes back to the state before, and what was solved until now is gone." = "すべて前の状態に戻り、これまでの解決内容は失われます。";
 "Everything is as it was before." = "すべて元の状態に戻りました。";
 "Everything is solved. Finish it with the button at the top." = "すべて解決しました。上のボタンで完了してください。";
-"Examples: *.jpg   photo?.png   >10MB   <50KB" = "例: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "全画面表示を解除";
 "Expand Panel" = "パネルを開く";
 "Expand Panel {0}" = "パネル {0} を開く";
@@ -556,6 +558,7 @@
 "History|Git" = "履歴";
 "Holds something that looks like a key" = "キーのようなものが含まれています";
 "Home" = "ホーム";
+"I do not understand: {0}" = "解釈できません: {0}";
 "Ideas:" = "候補:";
 "Identifier, Branch or Tag" = "ID、ブランチ、またはタグ";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "スマートフォンがOneDriveなどで写真を同期している場合、そこからも写真が消えることがあります。ディスク上のコピーは残ります。";
@@ -654,6 +657,7 @@
 "look what is new on the server|git" = "サーバーの新着を確認";
 "Looking for a new version…" = "新しいバージョンを確認中…";
 "Looking for photos that are already there…" = "すでにある写真を探しています…";
+"Looking for programs…" = "プログラムを探しています…";
 "lowercase" = "小文字";
 "Mailboxes usually take up to 25 MB, and an attachment grows by a third on its way." = "メールボックスで受け取れるのは通常 25 MB までで、添付ファイルは送信時に約 3 分の 1 大きくなります。";
 "Make a second copy…" = "2つ目のコピーを作成…";
@@ -836,6 +840,7 @@
 "Open the folder" = "フォルダーを開く";
 "Open the Microsoft Store" = "Microsoft Storeを開く";
 "Open the optional features of Windows" = "Windowsのオプション機能を開く";
+"Open With" = "プログラムから開く";
 "Opening “{0}”…   Esc cancels" = "「{0}」を開いています…   Escでキャンセル";
 "Opening…" = "開いています…";
 "Opens on every computer." = "どのコンピューターでも開けます。";
@@ -845,6 +850,7 @@
 "Orange|icons" = "オレンジ";
 "Original|size" = "オリジナル";
 "Other Panel" = "反対側のパネル";
+"Other Program…" = "別のプログラム…";
 "Output" = "結果";
 "Overwrite" = "上書き";
 "own commits on top|git" = "自分のコミットを上に";
@@ -922,6 +928,7 @@
 "program" = "プログラム";
 "Programs of this repository" = "このリポジトリのプログラム";
 "Program…" = "プログラム…";
+"Properties" = "プロパティ";
 "Protected with a password" = "パスワードで保護";
 "Protocol:" = "プロトコル:";
 "Public, everyone can see" = "公開（全員に表示）";
@@ -954,6 +961,7 @@
 "Reason" = "理由";
 "Receiving…" = "受信中…";
 "Recent Descriptions" = "最近の説明";
+"Recent patterns" = "最近のパターン";
 "record the chosen changes|git" = "選んだ変更をコミット";
 "Recorded" = "録画日時";
 "recorded {0}" = "録画 {0}";
@@ -1000,6 +1008,7 @@
 "Restore" = "元に戻す";
 "Restore Defaults" = "デフォルトに戻す";
 "Restore Last Version…" = "前回のバージョンに戻す…";
+"Restore Selection" = "選択を元に戻す";
 "Restore…" = "復元…";
 "Result" = "結果";
 "Retry failed" = "失敗したものを再試行";
@@ -1053,6 +1062,7 @@
 "Search results" = "検索結果";
 "Search the history: words, person, text" = "履歴を検索: 説明、人、テキスト";
 "Searching…" = "検索中…";
+"Select" = "選択";
 "Select a file in each panel." = "各パネルでファイルを1つずつ選択してください。";
 "Select a part such as name.001." = "name.001のような分割ファイルを選択してください。";
 "Select All" = "すべて選択";
@@ -1061,10 +1071,12 @@
 "Select by Pattern…" = "パターンで選択…";
 "Select files or folders first." = "先にファイルまたはフォルダーを選択してください。";
 "Select one file." = "ファイルを1つ選択してください。";
+"Select This Type" = "この種類を選択";
 "Selected files ({0})" = "選択したファイル ({0})";
 "Selected {0} ({1}) · {2}" = "{0}項目を選択 ({1}) · {2}";
 "Selected: {0}" = "選択: {0}";
 "Selected: {0} of {1}" = "選択: {0}/{1}";
+"Selected: {0}. No longer there: {1}" = "選択: {0}。もうないもの: {1}";
 "Send" = "送信";
 "Send Anyway" = "このまま送信";
 "Send by E-mail…" = "メールで送信…";
@@ -1610,6 +1622,7 @@
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} は別のリポジトリや設定を指すため、端末でのみ使えます。";
 "{0} new, {1} missing" = "新しいもの {0}、足りないもの {1}";
 "{0} of {1}" = "{0} / {1}";
+"{0} of {1} fit" = "{1} 件中 {0} 件が一致";
 "{0} of {1} names change" = "{1}件中{0}件の名前が変わります";
 "{0} on {1}" = "{1} の {0}";
 "{0} per second" = "毎秒 {0}";

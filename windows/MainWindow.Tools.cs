@@ -177,6 +177,7 @@ public partial class MainWindow
         var items = GetSelectedItems(ActiveGrid);
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        KeepSelection(_leftActive);
         bool isPast = IsFixed(ActiveTab);
         if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace { Refusal: null }) { ShowToast(((ServerPlace)ActiveTab.Place!).Refusal!); return; }
         string first = NameIn(items[0].FullPath);
@@ -301,23 +302,6 @@ public partial class MainWindow
         }
         GridLeft.Refresh();
         GridRight.Refresh();
-    }
-
-    private void SelectByPattern(bool select)
-    {
-        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), StartValues.Pattern);
-        ActiveGrid.Focus();
-        if (string.IsNullOrWhiteSpace(pattern)) return;
-        var grid = ActiveGrid;
-        // The row under the cursor counts as selected only when it was marked
-        bool Marked(FileEntryItem x) => grid.IsSelected(x) && grid.IsMarking;
-        grid.SetSelection(grid.Items.Where(x => !x.IsParentEntry && (ProToolsService.MatchesPattern(x, pattern!) ? select : Marked(x))));
-    }
-
-    private void BtnInvertSelection_Click(object sender, RoutedEventArgs e)
-    {
-        var grid = ActiveGrid;
-        grid.SetSelection(grid.Items.Where(x => !x.IsParentEntry && !(grid.IsSelected(x) && grid.IsMarking)));
     }
 
     // ── Searching and comparing ──
@@ -506,6 +490,7 @@ public partial class MainWindow
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         if (IsRefused(PlaceAction.Rename)) return;
+        KeepSelection(_leftActive);
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count <= 1 && !ActiveGrid.IsMarking) items = ActiveItems.Where(x => !x.IsParentEntry).ToList();
         if (ActiveTab.Place is ServerPlace place)

@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         {
             g.TipProvider = FileSystemService.BuildHoverTooltip;
             g.TextInput += Grid_TextInput;
+            g.SelectionLeaving += (_, _) => KeepSelection(ReferenceEquals(g, GridLeft));
         }
         BuildContextMenu(isLeft: true);
         BuildContextMenu(isLeft: false);
@@ -119,7 +120,7 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+            else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); OwnFiles.Flush(); }
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
             if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
         };
@@ -470,8 +471,8 @@ public partial class MainWindow : Window
         var shown = OnlyMedia(isLeft, src);
         if (q.Length > 0)
         {
-            bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
-            shown = shown.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
+            var pattern = new Comfort.Pattern(q, isFilter: true);
+            shown = shown.FindAll(x => x.IsParentEntry || Fits(pattern, x));
             if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
                 message = T("Nothing matches the filter.");
         }

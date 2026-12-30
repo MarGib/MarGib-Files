@@ -104,6 +104,7 @@ public partial class MainWindow
             () =>
             {
                 SavePreferences(wait: true);
+                OwnFiles.Flush();
                 _updateStage = UpdateStage.Starting;
                 IsEnabled = false;
             },
