@@ -597,6 +597,25 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
     return job;
 }
 
++ (BOOL)fetch:(MGItem *)item from:(id<MGLoads>)space to:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+    MGLoad *l = Load([space inside:item.path], [path stringByAppendingString:@".part"], item);
+    l->mode = 0600;
+    MGJob *job = [MGJob new];
+    __block BOOL whole = NO;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        [space fetch:@[l] tally:[[MGTally alloc] initWithJob:job bytes:l->size files:1] arrived:^(MGLoad *x) { whole = YES; }];
+        dispatch_semaphore_signal(done);
+    });
+    while (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 50))) if (cancelled && cancelled()) [job cancel];
+    if (whole && !rename(l->here.fileSystemRepresentation, path.fileSystemRepresentation)) return YES;
+    unlink(l->here.fileSystemRepresentation);
+    // Given up here, or by the user when a password was asked for.
+    if (error && job.state != MGJobCancelled) { [job endWithDetail:@""]; *error = job.errorCount ? MGError(job.detail) : MGPosixError(EIO, item->name); }
+    return NO;
+}
+
 + (MGJob *)remove:(NSArray<MGItem *> *)items completion:(void (^)(MGJob *))completion {
     MGJob *job = [MGJob new];
     job.title = [NSString stringWithFormat:L(@"Delete: %@"), items.count == 1 ? items[0]->name : [NSString stringWithFormat:L(@"%lu items"), items.count]];

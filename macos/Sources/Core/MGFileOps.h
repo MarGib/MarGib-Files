@@ -5,6 +5,8 @@
 
 NSError *MGError(NSString *message);
 NSError *MGPosixError(int code, NSString *path);
+/// Whether a link stays in the folder that it is copied with; `deep` folders lie between them. ".." after a name could lead through another link.
+BOOL MGStaysInside(NSString *target, int deep);
 
 @interface MGFileOps : NSObject
 + (BOOL)exists:(NSString *)path;

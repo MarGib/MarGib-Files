@@ -757,66 +757,7 @@ static void TestCompare(void) {
     CHECK(different == 1 && Find(l, @"Mod")->compare == MGCompareDifferent && Find(r, @"mod")->compare == MGCompareDifferent);
 }
 
-static void TestArchive(void) {
-    Write(@"z/in/zażółć [1].txt", @"text"); Write(@"z/in/-dash", @"dash"); Write(@"z/in/sub/deep.txt", @"deep"); Write(@"z/in/sub/.DS_Store", @"x");
-    NSError *error = nil;
-    NSArray *sources = @[P(@"z/in/zażółć [1].txt"), P(@"z/in/-dash"), P(@"z/in/sub")];
-    CHECK([MGArchive pack:sources to:P(@"z/a.zip") error:&error], @"%@", error);
-    NSMutableDictionary *sizes = [NSMutableDictionary dictionary];
-    for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil]) sizes[e.name.precomposedStringWithCanonicalMapping] = @(e.size);
-    EQUAL(sizes, (@{ @"zażółć [1].txt": @4, @"-dash": @4, @"sub/": @0, @"sub/deep.txt": @4 }));
-    CHECK([MGArchive unpack:P(@"z/a.zip") entries:nil to:P(@"z/out") error:&error], @"%@", error);
-    EQUAL(Read(@"z/out/zażółć [1].txt"), @"text");
-    EQUAL(Read(@"z/out/sub/deep.txt"), @"deep");
-    for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil])
-        if ([e.name containsString:@"["]) CHECK([MGArchive unpack:P(@"z/a.zip") entries:@[e.name] to:P(@"z/one") error:&error], @"%@", error);
-    EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"z/one") error:nil].count), @1);
-    CHECK(![MGArchive entriesOf:P(@"z/in/-dash") error:&error]);
-
-    // From many folders: side by side, and with their folders once two have the same name.
-    Write(@"zm/a/one.txt", @"1"); Write(@"zm/b/-two.txt", @"2"); Write(@"zm/b/c/one.TXT", @"3");
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt")]) to:P(@"zm/flat.zip") error:nil]);
-    EQUAL([[[MGArchive entriesOf:P(@"zm/flat.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"one.txt"]));
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt"), P(@"zm/b/c"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/inner.zip") error:nil]);
-    EQUAL([[[MGArchive entriesOf:P(@"zm/inner.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"c/", @"c/one.TXT", @"one.txt"]));
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/paths.zip") error:nil]);
-    CHECK([MGArchive unpack:P(@"zm/paths.zip") entries:nil to:P(@"zm/out") error:nil]);
-    EQUAL(Read(@"zm/out/a/one.txt"), @"1");
-    EQUAL(Read(@"zm/out/b/c/one.TXT"), @"3");
-    CHECK(![MGArchive pack:(@[P(@"zm/missing")]) to:P(@"zm/none.zip") error:nil] && ![MGFileOps exists:P(@"zm/none.zip")]);
-    // An archive that tries to climb out of the folder.
-    [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", @"import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w'); z.writestr('../escaped.txt','x'); z.close()", P(@"z/evil.zip")] folder:nil input:nil];
-    if ([MGFileOps exists:P(@"z/evil.zip")]) {
-        [MGArchive unpack:P(@"z/evil.zip") entries:nil to:P(@"z/evil") error:nil];
-        CHECK(![MGFileOps exists:P(@"z/escaped.txt")]);
-    }
-}
-
-/// Archives of old programs for Windows: the names are in the code page of the language, and nothing says so.
-static void TestOldNames(void) {
-    NSString *before = MGLanguage.current;
-    struct { __unsafe_unretained NSString *language, *page, *name; } cases[] = {
-        { @"pl", @"cp852", @"Zażółć/gęślą [jaźń].txt" }, { @"pl", @"cp1250", @"Zdjęcia/Święta – Kraków.jpg" }, { @"pl", @"utf-8", @"Zażółć/gęślą.txt" },
-        { @"cs", @"cp852", @"Příliš žluťoučký kůň.txt" }, { @"de", @"cp850", @"Größe über Straße.doc" }, { @"de", @"cp1252", @"Übersicht für Köln.doc" },
-        { @"pt", @"cp850", @"Relatório de ações.txt" }, { @"uk", @"cp866", @"Моя тека/Рахунки.txt" }, { @"uk", @"cp1251", @"Світлини з моря.txt" },
-        { @"ja", @"cp932", @"写真/表示テスト.txt" }, { @"zh-Hans", @"gb18030", @"照片/新建文件夹.txt" }, { @"ko", @"cp949", @"사진/새 폴더.txt" },
-    };
-    NSString *script = @"import sys,zipfile\nout,page=sys.argv[1:3]\nz=zipfile.ZipFile(out,'w')\nclass I(zipfile.ZipInfo):\n def _encodeFilenameFlags(s): return s.raw,0\n"
-        "for k,n in enumerate(sys.argv[3:]):\n import unicodedata\n i=I(str(k)); i.create_system=0; i.raw=unicodedata.normalize('NFC',n).encode(page); z.writestr(i,'text')\nz.writestr('marked-\\u017c.txt','text')\nz.close()";
-    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
-        MGLanguage.current = cases[i].language;
-        NSString *zip = P([NSString stringWithFormat:@"old/%zu.zip", i]), *out = P([NSString stringWithFormat:@"old/%zu", i]), *one = [out stringByAppendingString:@"-one"];
-        MakeFolder(@"old");
-        MGProcess *made = [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", script, zip, cases[i].page, cases[i].name, @"in\\plain.txt"] folder:nil input:nil];
-        CHECK(!made.status, @"%@", made.errorText);
-        NSArray<NSString *> *names = [[MGArchive entriesOf:zip error:nil] valueForKey:@"name"];
-        EQUAL(names, (@[cases[i].name, @"in/plain.txt", @"marked-ż.txt"]));
-        CHECK([MGArchive unpack:zip entries:nil to:out error:nil]);
-        for (NSString *name in names) CHECK([MGFileOps exists:[out stringByAppendingPathComponent:name]], @"%@", name);
-        CHECK([MGArchive unpack:zip entries:@[cases[i].name] to:one error:nil] && [MGFileOps exists:[one stringByAppendingPathComponent:cases[i].name]], @"%@", cases[i].name);
-    }
-    MGLanguage.current = before;
-}
+#include "Archives.inc"
 
 /// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
 static void TestPicture(void) {
@@ -1731,7 +1672,7 @@ static void TestShare(void) {
     [pack start:^(MGShareWork *one) { heard = YES; }];
     for (int i = 0; i < 1000 && !heard; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
     EQUAL([pack.files.firstObject lastPathComponent], @"share.zip");
-    CHECK([MGArchive entriesOf:pack.files.firstObject error:nil].count > 5, "%@", pack.error);
+    CHECK([MGArchive open:pack.files.firstObject cancelled:nil error:nil].fileCount > 5, "%@", pack.error);
 
     // After a day it is gone, and nothing else is.
     NSString *mine = [desk stringByAppendingPathComponent:@"notes"], *old = [pack.files.firstObject stringByDeletingLastPathComponent];
@@ -1837,8 +1778,9 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
+        FindReader();
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
-        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
@@ -1851,7 +1793,7 @@ int main(int argc, const char *argv[]) {
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
         TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
-        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestOldNames(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
+        TestSearchAndDuplicates(); TestCompare(); TestArchives(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);

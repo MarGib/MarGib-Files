@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.3.1
+VERSION=3.3.2
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -53,7 +53,7 @@ build_app() {   # architectures, output folder
     local app="$2/MarGib Files.app"
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    local libraries=() archs=()
+    local libraries=(-lz) archs=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     for a in $1; do archs+=(-arch "$a"); done
     clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
@@ -142,7 +142,7 @@ run_core() {
     check_languages
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -lz -o build/core-tests
     cp ../shared/*.json build/
     start_ftp
     ./build/core-tests ${MG_ONLY:-}
@@ -154,7 +154,7 @@ run_phone() {
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -o $out
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -lz -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
     for part in {0..19}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
@@ -166,7 +166,7 @@ run_phone() {
 run_servers() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/server-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -lz -o build/server-tests
     ./build/server-tests ../shared/ssh-prompts.json
 }
 
@@ -174,7 +174,7 @@ run_servers() {
 build_test_app() {
     [ -z "${MG_BUILT:-}" ] || return 0   # several parts of the tests can share one build
     mkdir -p build
-    local libraries=()
+    local libraries=(-lz)
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     local kind=(-g -O1 -fsanitize=address,undefined)
     [ -z "${MG_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions)   # as it is released; only the test itself needs exceptions

@@ -12,6 +12,16 @@ NSError *MGError(NSString *message) {
     return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:@{ NSLocalizedDescriptionKey: message }];
 }
 
+BOOL MGStaysInside(NSString *target, int deep) {
+    if (!target.length || [target hasPrefix:@"/"]) return NO;
+    BOOL named = NO;
+    for (NSString *part in [target componentsSeparatedByString:@"/"]) {
+        if ([part isEqualToString:@".."]) { if (named || --deep < 0) return NO; }
+        else if (part.length && ![part isEqualToString:@"."]) named = YES;
+    }
+    return YES;
+}
+
 NSError *MGPosixError(int code, NSString *path) {
     NSString *text = path.length ? [NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)] : @(strerror(code));
     return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }];

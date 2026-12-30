@@ -1,5 +1,5 @@
 // Copying and moving when a server is on one side, or on both. MGTransfer hands over such paths by itself.
-#import "MGItem.h"
+#import "MGSpace.h"
 #import "MGTransfer.h"
 
 @interface MGCarry : NSObject
@@ -9,6 +9,8 @@
 /// instead of the folders. nil when a server could not be asked.
 + (NSArray<NSArray<MGItem *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most error:(NSError **)error;
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict completion:(void (^)(MGJob *job))completion;
+/// One file for a look, in a folder that is made for it.
++ (BOOL)fetch:(MGItem *)item from:(id<MGLoads>)space to:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 /// Deletes for good: servers have no Trash.
 + (MGJob *)remove:(NSArray<MGItem *> *)items completion:(void (^)(MGJob *job))completion;
 @end
