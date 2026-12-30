@@ -37,8 +37,8 @@
 @property (copy) void (^projectCommands)(NSMenu *menu);
 /// The part "Backups"; it is not there without any.
 @property (nonatomic, copy) NSArray<MGProjectRow *> *backups;
-/// Where the row with this `ident` is seen now; nil when it is not.
-- (NSView *)viewOf:(NSString *)ident;
+/// The list and the place in it of the row with this `ident`; nil when it is not there. The view of the row itself is replaced with every new number, and a card that hangs on it would close.
+- (NSView *)viewOf:(NSString *)ident rect:(NSRect *)rect;
 /// Asks for a folder of a cloud that was not found.
 @property (copy) void (^addCloud)(NSString *service);   // nil when it is not known
 /// After a cloud was hidden: where it can be brought back.

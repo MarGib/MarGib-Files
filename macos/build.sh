@@ -334,11 +334,13 @@ take_page_pictures() {
 # Every language in a run of its own, because the pictures change the sample files.
 take_manual_pictures() {
     local code
+    local failed=0
     mkdir -p build/manual
     start_ftp
     for code in ${MG_MANUAL_LANGUAGES:-pl en}; do
-        MG_MANUAL=$code MG_MANUAL_ONLY="${1:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/manual}" take_screenshots
+        MG_MANUAL=$code MG_MANUAL_ONLY="${1:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/manual}" take_screenshots || failed=1   # the other languages are taken all the same
     done
+    return $failed
 }
 
 # One small film per picture, a second for every language; nothing takes less space.

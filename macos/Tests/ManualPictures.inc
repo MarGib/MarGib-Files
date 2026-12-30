@@ -3,6 +3,20 @@
 static NSString *manualCode;
 static NSString *Named(NSString *name) { return [NSString stringWithFormat:@"macos-%@%@", name, [manualCode isEqualToString:@"en"] ? @" (en)" : @""]; }
 static void Page(NSString *name) { Shot(Named(name)); }
+/// A small window in front of the program, as the user sees both.
+static void PageOver(NSWindow *w, NSString *name) {
+    Wait(1.2);
+    NSBitmapImageRep *below = PictureOf(app.window), *above = PictureOf(w);
+    const CGFloat scale = below.pixelsWide / app.window.frame.size.width;
+    [NSGraphicsContext saveGraphicsState];
+    NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:below];
+    CGContextRef c = NSGraphicsContext.currentContext.CGContext;
+    CGContextSetShadowWithColor(c, CGSizeMake(0, -8 * scale), 24 * scale, [NSColor colorWithWhite:0 alpha:0.35].CGColor);
+    const NSRect f = w.frame, main = app.window.frame;
+    CGContextDrawImage(c, CGRectMake((f.origin.x - main.origin.x) * scale, (f.origin.y - main.origin.y) * scale, f.size.width * scale, f.size.height * scale), above.CGImage);
+    [NSGraphicsContext restoreGraphicsState];
+    [[below representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(NSProcessInfo.processInfo.environment[@"MG_SHOTS"], [Named(name) stringByAppendingString:@".png"]) atomically:YES];
+}
 static void PageOf(NSWindow *w, NSString *name) { [w displayIfNeeded]; ShotOf(w, Named(name)); }
 static void BothHome(void) {
     [app.left go:left]; [app.right go:right];
@@ -54,7 +68,13 @@ static void ManualLook(void) {
     LookKey(NSF2FunctionKey, 0);
     UNTIL(InName());
     Write(lake);
-    for (NSString *next in @[@"DSC_1042.jpg", @"DSC_1043.jpg"]) { Do(@selector(insertTab:)); UNTIL(Looks(next) && InName()); Wait(0.3); }
+    int number = 2;
+    for (NSString *next in @[@"DSC_1042.jpg", @"DSC_1043.jpg"]) {
+        Do(@selector(insertTab:));
+        UNTIL(Looks(next) && InName());
+        Wait(0.3);
+        Write([lake stringByReplacingOccurrencesOfString:@"01" withString:[NSString stringWithFormat:@"%02d", number++]]);   // as after a click on the suggestion
+    }
     PageOf(look.window, @"171-sort-rename");
     Do(@selector(cancelOperation:));
     Wait(0.3);
@@ -69,8 +89,14 @@ static void ManualPanels(void) {
     NSString *scans = P(home, @"Documents/Scans");
     for (NSString *n in @[@"2026-01-14 Rental agreement for the cabin at the lake, signed copy.pdf", @"2026-02-03 Insurance of the car, all pages with the attachments.pdf", @"2026-02-20 Invoice for the new roof, second part of the payment.pdf",
                           @"2026-03-11 Certificate of the language course, level B2, English.pdf", @"2026-04-02 Letter from the school about the trip to the mountains.pdf", @"2026-05-19 Warranty of the washing machine and the receipt.pdf"]) Save(P(scans, n), n);
+    int day = 0;
+    for (NSString *n in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:scans error:nil] sortedArrayUsingSelector:@selector(compare:)]) {
+        truncate(P(scans, n).fileSystemRepresentation, 410000 + 377000 * (day * 5 % 7));
+        [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1768380000 + 25.3 * 86400 * day++] } ofItemAtPath:P(scans, n) error:nil];
+    }
     [app.left go:scans];
     UNTIL(app.left.items.count > 5);
+    Wait(4);   // the message about a backup leaves
     [app.left focusList];
     Send(@"toggleFold:");
     UNTIL(app.foldedPanel == app.right);
@@ -83,7 +109,7 @@ static void ManualPanels(void) {
     // Go to a folder, and where one has been lately.
     [MGRecent.shared clear];
     NSTimeInterval now = time(NULL);
-    NSArray *been = @[P(right, @"Trip"), P(home, @"Pictures/Triglav 2025"), scans, P(left, @"Music"), P(home, @"Pictures/Family"), P(home, @"Documents/Invoices"), P(left, @"Website"), P(home, @"Downloads")];
+    NSArray *been = @[P(right, @"Trip"), P(home, @"Pictures/Mountain trip 2025"), scans, P(left, @"Music"), P(home, @"Pictures/Family"), P(home, @"Documents/Invoices"), P(left, @"Website"), P(home, @"Downloads")];
     [been enumerateObjectsUsingBlock:^(NSString *f, NSUInteger i, BOOL *stop) {
         [NSFileManager.defaultManager createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
         for (NSUInteger n = 0; n < been.count - i; n++) [MGRecent.shared visit:f at:now - 3000 * (i + 1)];
@@ -91,12 +117,12 @@ static void ManualPanels(void) {
     [app placesChanged];
     Send(@"goTo:");
     UNTIL(MGGoToWindow.current != nil);
-    GoType(@"tri");
-    PageOf((NSWindow *)MGGoToWindow.current, @"175-goto");
+    GoType(@"trip");
+    PageOver((NSWindow *)MGGoToWindow.current, @"175-goto");
     GoKey(0x1b, 0);
     Send(@"recentFolders:");
     UNTIL(MGGoToWindow.current != nil);
-    PageOf((NSWindow *)MGGoToWindow.current, @"176-recent-folders");
+    PageOver((NSWindow *)MGGoToWindow.current, @"176-recent-folders");
     GoKey(0x1b, 0);
 }
 
@@ -150,7 +176,7 @@ static void ManualShare(void) {
     Send(@"shareFiles:");
     UNTIL(MGSharing.current.popover.shown);
     Wait(1.5);
-    PageOf(MGSharing.current.popover.contentViewController.view.window, @"180-share");
+    PageOver(MGSharing.current.popover.contentViewController.view.window, @"180-share");
     [Tile(@"Facebook") performClick:nil];
     UNTIL(MGShareCard.shown != nil);
     Wait(1);
@@ -171,7 +197,8 @@ static void ManualShare(void) {
     [ButtonNamed(sheet.attachedSheet.contentView, L(@"Add")) performClick:nil];
     UNTIL(!sheet.attachedSheet);
     PageOf(sheet, @"182-share-places");
-    CloseSheet();
+    Press(L(@"Done"));
+    UNTIL(!Sheet());
     [MGSharing.current leave];
     BothHome();
 }
@@ -196,7 +223,7 @@ static void ManualArchives(void) {
     [app.left focusList];
     Select(app.left, @[@"Guide.pdf"]);
     Page(@"183-archive-panel");
-    PageOf(OpenCard().window, @"184-archive-menu");
+    PageOver(OpenCard().window, @"184-archive-menu");
     [app closeCard];
     BothHome();
     Select(app.left, @[@"Trip", @"Notes.md"]);
@@ -254,13 +281,15 @@ static void ManualBackups(void) {
     UNTIL(app.sidebar.backups.count == 1);
     app.sidebar.backups[0].run();
     UNTIL(CardWindow() != nil);
-    PageOf(CardWindow(), @"143-backup-state");
+    Wait(4);   // the message about the end of copying leaves, the card stays
+    PageOver(CardWindow(), @"143-backup-state");
     app.sidebar.backups[0].run();
     Wait(0.4);
     method_setImplementation(stand, stands);
     method_setImplementation(sending, sends);
     // An earlier version, by changing a file.
     Save(P(left, @"Website/index.html"), @"<h1>Hello again</h1>\n");
+    for (NSString *n in @[@"DSC_1042.jpg", @"DSC_1045.jpg", @"DSC_1047.jpg"]) Placed(P(P(left, @"Trip"), n));
     [k copyNow:nil];
     UNTIL(!k.isCopying && !k.isLooking && [[MGBackupRun versionsIn:b.places[0] of:b] count]);
     [app.left focusList];
@@ -298,12 +327,14 @@ static void ManualWebsite(void) {
     UNTIL([app.left.path isEqualToString:here] && Shows(app.left, @"trips.html") && [app.right.path isEqualToString:there] && Shows(app.right, @"trips.html"));
     [app.left focusList];
     site.protocol = @"SFTP";   // the window warns about FTP, which nobody should use
+    site.host = @"example.com"; site.user = @"alex"; site.port = 22;
     Send(@"saveAsWebsite:");
     NSWindow *sheet = Sheet();
     ((NSTextField *)Labelled(sheet.contentView, NSTextField.class, L(@"Name"))).stringValue = @"Mountain trips";
     ((NSTextField *)Labelled(sheet.contentView, NSTextField.class, L(@"Address for visitors, for “Open Website”"))).stringValue = @"https://www.example.com";
     Page(@"150-website-save");
     site.protocol = @"FTP";
+    site.host = @"127.0.0.1"; site.user = @"user"; site.port = port.integerValue;
     PressIn(sheet, L(@"Save and Compare"));
     UNTIL(!Sheet() && app.website);
     MGWebKeeper *k = app.website;
@@ -327,6 +358,10 @@ static void ManualWebsite(void) {
     w.page = MGWebPageHistory;
     w.list.selected = 1; w.list.chosen();
     UNTIL(w.diff.added > 0);
+    [[w valueForKey:@"pill"] setValue:@"example.com" forKey:@"lead"];
+    [(NSView *)[w valueForKey:@"pill"] invalidateIntrinsicContentSize];
+    ((NSView *)[w valueForKey:@"pill"]).superview.needsLayout = YES;
+    [[w valueForKey:@"pill"] setNeedsDisplay:YES];
     PageOf(w.window, @"152-website-history");
     // Three to send, and one that was changed in both places.
     Save(P(here, @"index.html"), index(@"Mountain trips", @"    <p>New: the lake at dawn.</p>\n"));
@@ -339,6 +374,10 @@ static void ManualWebsite(void) {
     UNTIL(!k.isComparing && k.odd == 1 && w.list.count == 3);
     ChooseRow(w, @"index.html");
     UNTIL(w.diff.added > 0);
+    [[w valueForKey:@"pill"] setValue:@"example.com" forKey:@"lead"];
+    [(NSView *)[w valueForKey:@"pill"] invalidateIntrinsicContentSize];
+    ((NSView *)[w valueForKey:@"pill"]).superview.needsLayout = YES;
+    [[w valueForKey:@"pill"] setNeedsDisplay:YES];
     PageOf(w.window, @"151-website-compare");
     [w.window performClose:nil];
     [k.web forget];
@@ -421,11 +460,10 @@ static void ManualExtra(void) {
     [view sendAction:view.action to:view.target];
     MGPhotoTable *table = [w valueForKey:@"table"];
     NSTableView *list = table.table;
-    [list selectAll:nil];
-    [(NSButton *)[list viewAtColumn:0 row:0 makeIfNecessary:YES] performClick:nil];   // none is chosen now
+    for (int i = 0; i < 2 && table.chosen.count; i++) [list selectAll:nil];   // none is chosen now
     [ButtonNamed(table, L(@"Videos")) performClick:nil];
     NSPopUpButton *size = Labelled(table, NSPopUpButton.class, L(@"Size"));
-    [size selectItemAtIndex:size.numberOfItems - 1];
+    for (NSMenuItem *i in size.itemArray) if ([i.representedObject longLongValue] == 1LL << 30) [size selectItem:i];
     [size sendAction:size.action to:size.target];
     CHECK(list.numberOfRows == 9);
     [list deselectAll:nil];
@@ -454,6 +492,11 @@ static void ManualExtra(void) {
 static void TakeManualPictures(NSString *code) {
     manualCode = code;
     MGLanguage.current = code;
+    LookLikeDemo();
+    LookActive();
+    [app.window setFrame:NSMakeRect(80, 80, 1280, 760) display:YES];
+    [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
+    [NSUserDefaults.standardUserDefaults setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Light");
     Select(app.left, @[@"Report 2026.pdf"]);
     if (Wanted(@"program")) ManualProgram();

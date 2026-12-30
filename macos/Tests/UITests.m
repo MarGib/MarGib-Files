@@ -81,7 +81,10 @@ static BOOL Until(BOOL (^condition)(void)) {
 
 static NSString *P(NSString *folder, NSString *name) { return [folder stringByAppendingPathComponent:name]; }
 static BOOL Exists(NSString *path) { return [MGFileOps exists:path]; }
-static void Send(NSString *action) { [NSApp sendAction:NSSelectorFromString(action) to:app from:nil]; }
+static void Send(NSString *action) {
+    if ([action isEqualToString:@"undo:"]) Wait(0.1);   // a job is over on its own thread, and the main one hears of it a moment later
+    [NSApp sendAction:NSSelectorFromString(action) to:app from:nil];
+}
 
 static void Key(unichar key, NSEventModifierFlags flags) {
     NSString *s = [NSString stringWithCharacters:&key length:1];

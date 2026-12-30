@@ -179,10 +179,11 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
     if (rows.count) [_table reloadDataForRowIndexes:rows columnIndexes:[NSIndexSet indexSetWithIndex:0]];
 }
-- (NSView *)viewOf:(NSString *)ident {
+- (NSView *)viewOf:(NSString *)ident rect:(NSRect *)rect {
     for (NSUInteger row = 0; row < _spots.count; row++) if (ident && [_spots[row]->project.ident isEqualToString:ident]) {
         [_table scrollRowToVisible:row];
-        return [_table viewAtColumn:0 row:row makeIfNecessary:YES];
+        *rect = [_table rectOfRow:row];
+        return _table;
     }
     return nil;
 }

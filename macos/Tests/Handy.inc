@@ -406,11 +406,11 @@ static void TestGoTo(void) {
     UNTIL(!Sheet());
     Send(@"recentFolders:");
     w = MGGoToWindow.current;
-    NSUInteger count = w.shown.count, all = MGRecent.shared.all.count;
+    NSUInteger count = w.shown.count;
     while (w.shown[w.table.selectedRow].way != MGWayRecent) GoKey(NSDownArrowFunctionKey, 0);
+    NSString *gone = w.shown[w.table.selectedRow].path;
     GoKey(NSDeleteFunctionKey, 0);
-    if (w.shown.count != count - 1 || MGRecent.shared.all.count != all - 1) printf("recent: %lu of %lu, %lu of %lu\n", w.shown.count, count, MGRecent.shared.all.count, all);
-    CHECK(w.shown.count == count - 1 && MGRecent.shared.all.count == all - 1);
+    CHECK(w.shown.count == count - 1 && ![[MGRecent.shared.all valueForKey:@"path"] containsObject:gone]);   // a folder where a panel stays may be noted meanwhile
     GoKey(0x1b, 0);
     CHECK(!MGGoToWindow.current);
 

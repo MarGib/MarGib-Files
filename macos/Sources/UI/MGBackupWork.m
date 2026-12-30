@@ -158,7 +158,8 @@ NSPopUpButton *MGBackupPlaces(MGBackup *b, NSUInteger chosen) {
     static NSString *whose;
     if (open.shown && [whose isEqualToString:b.ident]) { [open close]; return; }
     [open close];
-    NSView *at = [self.sidebar viewOf:b.ident];
+    NSRect rect = NSZeroRect;
+    NSView *at = [self.sidebar viewOf:b.ident rect:&rect];
     if (!at.window || !at.window.visible) { [MGBackupWindow open:b app:self page:MGBackupPageCopy]; return; }
     MGBackupCard *card = [MGBackupCard new];
     card->_backup = b;
@@ -170,7 +171,7 @@ NSPopUpButton *MGBackupPlaces(MGBackup *b, NSUInteger chosen) {
     p.animates = MGMotion();
     p.appearance = MGTheme.current.appearance;
     p.contentViewController = card;
-    [p showRelativeToRect:at.bounds ofView:at preferredEdge:NSRectEdgeMaxX];
+    [p showRelativeToRect:rect ofView:at preferredEdge:NSRectEdgeMaxX];
     open = p;
     whose = b.ident;
 }

@@ -97,7 +97,8 @@ static void TestBackupWindows(void) {
     UNTIL(app.sidebar.backups.count == 1);
     EQUALS(app.sidebar.backups[0].name, @"Contracts");
     CHECK([app.sidebar.backups[0].tip containsString:@"Last copy:"] && [app.sidebar.backups[0].tip containsString:@"Dropbox:"]);
-    CHECK([app.sidebar viewOf:b.ident] != nil && ![app.sidebar viewOf:@"other"]);
+    NSRect row = NSZeroRect;
+    CHECK([app.sidebar viewOf:b.ident rect:&row] != nil && row.size.height > 10 && ![app.sidebar viewOf:@"other" rect:&row]);
     NSMenu *menu = [NSMenu new];
     app.sidebar.backups[0].commands(menu);
     CHECK(menu.numberOfItems >= 6);
@@ -109,6 +110,23 @@ static void TestBackupWindows(void) {
         CHECK(card && Seen(card, @"Copy Now") && Says(card, @"Dropbox"));
         CheckFits(card.contentView, @"card of a backup");
         ShotOf(card, @"backup-card");
+        // What it tells changes while it is open, and so does its row; the card stays.
+        Method sending = class_getInstanceMethod(MGBackupKeeper.class, NSSelectorFromString(@"sendingIn:")), stand = class_getInstanceMethod(MGBackupKeeper.class, @selector(standIn:));
+        __block NSUInteger left = 0;
+        IMP sends = method_setImplementation(sending, imp_implementationWithBlock(^NSUInteger(id me, NSUInteger i) { return left; }));
+        IMP stands = method_setImplementation(stand, imp_implementationWithBlock(^MGBackupStand(id me, NSUInteger i) { return left ? MGBackupStandSending : MGBackupStandSent; }));
+        for (NSNumber *n in @[@7, @4, @0]) {
+            left = n.unsignedIntegerValue;
+            [NSNotificationCenter.defaultCenter postNotificationName:MGBackupMoved object:nil];
+            Wait(0.6);
+            CHECK(card.visible && CardWindow() == card);
+            CHECK(!left || Says(card, n.stringValue));
+        }
+        method_setImplementation(sending, sends);
+        method_setImplementation(stand, stands);
+        [app.sidebar reload];
+        Wait(0.3);
+        CHECK(CardWindow() == card);
         app.sidebar.backups[0].run();
         UNTIL(!CardWindow());
     }
