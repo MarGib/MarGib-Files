@@ -281,10 +281,14 @@ static void TestWebWindows(void) {
     UNTIL(!k.pause);
     Wait(1);
     CFAbsoluteTime saved = CFAbsoluteTimeGetCurrent();
-    Save(P(here, @"about.html"), @"<h1>Saved and sent</h1>\n");
+    NSString *sent = @"<h1>Saved and sent</h1>\n";
+    Save(P(here, @"about.html"), sent);
     UNTIL([OnServer(server, @"/website/about.html") containsString:@"Saved and sent"]);
     printf("from saving to the server: %.2f s\n", CFAbsoluteTimeGetCurrent() - saved);
     UNTIL([k.lastSent isEqualToString:@"about.html"]);
+    // The panel of the server shows the file as it is there now, without F5.
+    CHECK(app.right.place.server != nil);
+    UNTIL(({ BOOL fits = NO; for (MGItem *it in app.right.items) fits |= [it->name isEqualToString:@"about.html"] && it->size == (int64_t)sent.length; fits; }));
     Shot(@"web-at-once");
     Elsewhere(port, @"website/about.html", @"<h1>Of somebody else, and longer</h1>\n");
     Save(P(here, @"about.html"), @"<h1>Mine again</h1>\n");

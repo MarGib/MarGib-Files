@@ -37,6 +37,9 @@ static void CloseLook(void) {
     UNTIL(!w.visible && !MGLook.current);
 }
 
+@interface MGLook (Lost)
+- (void)lost;
+@end
 static void TestLook(void) {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -148,6 +151,46 @@ static void TestLook(void) {
     UNTIL([LookName() isEqualToString:@"Kreta.jpg"] && Exists(P(folder, @"Kreta.xmp")));
     LookKey('z', NSEventModifierFlagCommand);
     UNTIL([LookName() isEqualToString:@"img2.jpg"]);
+
+    // Letters that the disk may write in two ways: the same file, once, also after Undo and out of the Trash.
+    BOOL (^whole)(void) = ^{ return (BOOL)(look.list.files.count == 5 && !look.message && !look.list.current.gone && look.picture.hasPicture); };
+    BOOL (^named)(NSString *) = ^(NSString *n) { return (BOOL)([LookName() compare:n] == NSOrderedSame); };
+    LookKey(NSF2FunctionKey, 0);
+    Write(@"Wzgórza o świcie");
+    // The panel is faster than the window: the old name is gone already, and the new one is not known yet.
+    [look lost];
+    CHECK(look.message && !look.picture.hasPicture);
+    Do(@selector(insertNewline:));
+    UNTIL(named(@"Wzgórza o świcie.jpg") && !look.bar.naming);
+    UNTIL([app.left.cursor->name compare:@"Wzgórza o świcie.jpg"] == NSOrderedSame);
+    UNTIL(whole());
+    Wait(0.6);
+    CHECK(whole() && look.list.index == 1);
+    LookKey(NSF8FunctionKey, 0);
+    UNTIL([LookName() isEqualToString:@"img3.jpg"] && look.list.files.count == 4);
+    LookKey('z', NSEventModifierFlagCommand);
+    UNTIL(named(@"Wzgórza o świcie.jpg") && look.picture.hasPicture);
+    Wait(0.6);
+    CHECK(whole() && look.list.index == 1);
+    LookKey('z', NSEventModifierFlagCommand);
+    UNTIL([LookName() isEqualToString:@"img2.jpg"]);
+    Wait(0.6);
+    CHECK(whole());
+
+    // The way on never shows an empty window: the picture before stays until the next one is there.
+    [look goTo:0];
+    UNTIL(Looks(@"img1.jpg") && look.picture.hasPicture);
+    CALayer *drawn = look.picture.layer.sublayers.firstObject;
+    int bare = 0;
+    for (int i = 0; i < 4; i++) {
+        LookKey('n', 0);
+        CHECK(!look.picture.hasPicture || look.list.current.item->size > 400000);
+        for (int t = 0; t < 40; t++) { bare += drawn.hidden || !drawn.contents; Wait(0.01); }
+        UNTIL(look.here && look.picture.hasPicture);
+    }
+    CHECK(!bare);
+    [look goTo:1];
+    UNTIL(Looks(@"img2.jpg"));
 
     // A name that is taken: the reason, a free one, and nothing is lost.
     LookKey('\r', 0);

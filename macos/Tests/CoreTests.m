@@ -1766,6 +1766,29 @@ static void TestLookList(void) {
     l = [MGLookList items:two at:at(@"a.jpg")]; l.chosen = YES;
     CHECK(![l take:three all:three] && l.files.count == 2);
 
+    // The disk may give back "ó" as two signs where one was asked for, and the other way round.
+    NSString *one = @"Wzgórza.jpg".precomposedStringWithCanonicalMapping, *apart = one.decomposedStringWithCanonicalMapping;
+    CHECK(![one isEqualToString:apart]);
+    NSArray *asTwo = items(@[apart, @"b.jpg"]), *asOne = items(@[one, @"b.jpg"]);
+    l = [MGLookList items:items(@[@"a.jpg", @"b.jpg"]) at:at(@"a.jpg")];
+    [l moved:at(@"a.jpg") to:at(one)];
+    [l take:asTwo all:asTwo];
+    CHECK(l.files.count == 2 && l.index == 0 && !l.current.gone && [l.current.path isEqualToString:at(apart)]);
+    CHECK([l indexOf:at(one)] == 0 && [l indexOf:at(apart)] == 0);
+    CHECK([l remove:at(one)] && l.files.count == 1 && [l indexOf:at(apart)] == NSNotFound);
+    [l insert:items(@[one])[0] at:0];
+    [l insert:items(@[apart])[0] at:0];
+    CHECK(l.files.count == 2);
+    CHECK([l take:asOne all:asOne] && l.files.count == 2 && ![l take:asOne all:asOne]);
+    [l moved:at(apart) to:at(@"c.jpg")];
+    CHECK([l indexOf:at(@"c.jpg")] == 0 && [l indexOf:at(one)] == NSNotFound);
+    // On a server these are two files.
+    NSArray *far = items(@[one, apart]);
+    for (MGItem *it in far) it->isRemote = YES;
+    l = [MGLookList items:far at:at(apart)];
+    CHECK(l.files.count == 2 && l.index == 1 && [l indexOf:at(one)] == 0);
+    CHECK([l take:@[far[1]] all:@[far[1]]] && l.files.count == 1 && !l.current.gone);
+
     // Companions.
     for (NSString *n in @[@"Film.mkv", @"Film.pl.srt", @"Film.srt", @"Film 2.srt", @"Filmy.srt", @"IMG_1.JPG", @"IMG_1.xmp", @"IMG_1.CR2", @"IMG_10.xmp"]) put(n);
     NSString *(^of)(NSString *) = ^(NSString *n) { return [[[MGCompanions of:at(n)] valueForKey:@"lastPathComponent"] componentsJoinedByString:@" "]; };
@@ -1807,6 +1830,7 @@ int main(int argc, const char *argv[]) {
         if (argc > 2 && !strcmp(argv[1], "backup-child")) return BackupChild(argv[2]);
         if (argc > 3 && !strcmp(argv[1], "log-child")) return LogChild(argv[2], argv[3]);
         if (argc > 1 && !strcmp(argv[1], "log")) { TestLog(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "sent")) { MGLanguage.current = @"en"; TestBackupSent(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "backup")) { TestBackups(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }

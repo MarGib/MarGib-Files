@@ -21,6 +21,9 @@
 + (NSArray<NSDictionary *> *)disks;
 /// Which service a folder with this name belongs to; nil when the name does not say it.
 + (NSString *)serviceOf:(NSString *)name;
+/// Whether what macOS tells about sending files there comes from this service. A folder of one cloud may lie in that of another, and the other one
+/// speaks only for itself.
++ (BOOL)does:(NSString *)service speakIn:(NSString *)root;
 /// All services that have a name here, for a choice.
 @property (class, readonly) NSArray<NSString *> *services;
 /// The number at the beginning of what `brctl quota` writes; -1 when there is none.

@@ -8,6 +8,7 @@
 #import <sys/stat.h>
 
 NSNotificationName const MGWebMoved = @"MGWebMoved";
+NSNotificationName const MGWebArrived = @"MGWebArrived";
 
 enum { Many = 20, Largest = 100 << 20 };
 static const double Quiet = 0.6;
@@ -482,6 +483,7 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
         self->_problem = problem;
         if (last) { self->_lastSent = last; self->_lastTime = [NSDate date]; }
         [self tell];
+        if (last) [NSNotificationCenter.defaultCenter postNotificationName:MGWebArrived object:self];
     });
     [self examine];
 }

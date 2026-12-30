@@ -9,6 +9,10 @@
 /// The picture itself after a small one of it. What was turned or made larger meanwhile stays.
 - (void)fill:(CGImageRef)image size:(NSSize)size;
 - (void)sharpen:(CGImageRef)image;
+/// Another picture is on its way. This one stays to be seen until then, so that nothing flashes, and nothing can be done with it.
+- (void)leave;
+/// Takes away one that was left.
+- (void)clear;
 /// Every frame of a moving picture; stops with the next one.
 - (void)animate:(NSURL *)url;
 @property (readonly) BOOL hasPicture;

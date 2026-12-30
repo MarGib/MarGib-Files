@@ -456,5 +456,15 @@ static MGBackupSending (^answer)(NSString *);
     if ([v[NSURLUbiquitousItemIsUploadedKey] boolValue]) return MGBackupSendingDone;
     return v[NSURLUbiquitousItemIsUploadedKey] || v[NSURLUbiquitousItemIsUploadingKey] ? MGBackupSendingOn : MGBackupSendingUnknown;
 }
-+ (BOOL)letGo:(NSString *)path error:(NSError **)error { return [NSFileManager.defaultManager evictUbiquitousItemAtURL:[NSURL fileURLWithPath:path] error:error]; }
+
+static BOOL (^going)(NSString *);
++ (BOOL (^)(NSString *))going { return going; }
++ (void)setGoing:(BOOL (^)(NSString *))block { going = [block copy]; }
++ (BOOL)canLetGo:(NSString *)root { return [root containsString:@"/Library/Mobile Documents/"]; }
++ (BOOL)letGo:(NSString *)path {
+    if (going) return going(path);
+    struct stat st;
+    if (!lstat(path.fileSystemRepresentation, &st) && (st.st_flags & SF_DATALESS)) return YES;
+    return [NSFileManager.defaultManager evictUbiquitousItemAtURL:[NSURL fileURLWithPath:path] error:nil];
+}
 @end

@@ -655,6 +655,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _webPill.pressed = ^{ MGPanel *s = me; [s->_owner panel:s showsCardAt:s->_webPill]; };
     _webPill.switched = ^(BOOL on) { MGPanel *s = me; [s->_owner panel:s sendsAtOnce:on]; };
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(webChanged:) name:MGWebMoved object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(webSent:) name:MGWebArrived object:nil];
     _crumbs.pill = _pill;
     _crumbs.tail = [MGNeonButton symbol:isLeft ? @"rectangle.righthalf.inset.filled.arrow.right" : @"rectangle.lefthalf.inset.filled.arrow.left"
                                     tip:[L(@"Show This Folder in the Other Panel") stringByAppendingString:@" (⌥⌘→)"] run:^{ [me syncOpposite]; }];
@@ -880,11 +881,17 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (NSString *)path { return self.place.path; }
 - (void)go:(NSString *)path { [self goTo:[MGPlace path:path.stringByStandardizingPath] select:nil]; }
 - (void)goTo:(MGPlace *)place select:(NSString *)name { [self load:place record:YES select:name keep:NO]; }
+/// A name as it was asked for, and with "ó" as one sign or as two: the disk decides how it keeps it.
+static NSSet<NSString *> *Forms(NSString *name) { return [NSSet setWithObjects:name, name.precomposedStringWithCanonicalMapping, name.decomposedStringWithCanonicalMapping, nil]; }
+
 - (void)reload { [self reloadSelecting:nil]; }
 - (void)reloadSelecting:(NSString *)name { [self load:self.place record:NO select:name keep:YES]; }
 
 - (void)reloadShowing:(NSArray<NSString *> *)paths {
-    _wanted = paths.count ? [NSSet setWithArray:paths] : nil;
+    NSMutableSet *wanted = [NSMutableSet set];
+    for (NSString *path in paths)
+        for (NSString *name in Forms(path.lastPathComponent)) [wanted addObject:[path.stringByDeletingLastPathComponent stringByAppendingPathComponent:name]];
+    _wanted = wanted.count ? wanted : nil;
     [self reload];
 }
 
@@ -980,7 +987,8 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         ++_generation;
         [self useLook:known->look];
         [self useWeb:place];
-        BOOL there = !name || [items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }] != NSNotFound;
+        NSSet *names = name ? Forms(name) : nil;
+        BOOL there = !name || [items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [names containsObject:it->name]; }] != NSNotFound;
         [self arrive:place with:items hidden:hidden record:record select:name keep:NO];
         [self placeChanged];
         keep = YES;
@@ -1509,9 +1517,10 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     if (wanted) [_items enumerateObjectsUsingBlock:^(MGItem *it, NSUInteger i, BOOL *stop) { if (!it->isParent && [wanted containsObject:it.path]) [rows addIndex:i]; }];
     NSUInteger arrival = rows.firstIndex;
     if (arrival != NSNotFound && !self.active) [rows removeAllIndexes];
+    NSSet *names = name ? Forms(name) : nil;
     if (!rows.count && (name || selected.count))
         [_items enumerateObjectsUsingBlock:^(MGItem *it, NSUInteger i, BOOL *stop) {
-            if (name ? [it->name isEqualToString:name] : [selected containsObject:key(it)]) [rows addIndex:i];
+            if (name ? [names containsObject:it->name] : [selected containsObject:key(it)]) [rows addIndex:i];
         }];
     // After deleting or moving, the next file that is left.
     if (!rows.count && _items.count && !(keep && oldRow < 0)) [rows addIndex:keep ? [self neighbourOf:oldRow among:before] : 0];
@@ -1848,6 +1857,8 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 }
 
 - (void)webChanged:(NSNotification *)n { if (n.object == _keeper) [self showWeb]; }
+/// Nothing tells about a change on a server, so the size and the time are asked for again.
+- (void)webSent:(NSNotification *)n { if (n.object == _keeper && self.place.server) [self reloadSoon]; }
 - (void)showWeb {
     [self showPill];
     _crumbs.needsLayout = YES;

@@ -10,6 +10,7 @@
     NSPoint _middle;              // of the view, in the picture from 0 to 1
     CGFloat _loaded;              // width of the copy
     NSUInteger _ticket;
+    BOOL _left;
     NSTrackingArea *_pointer;
 }
 
@@ -29,10 +30,11 @@
     return self;
 }
 
-- (BOOL)hasPicture { return _layer.contents != nil; }
+- (BOOL)hasPicture { return _layer.contents != nil && !_left; }
 
 - (void)show:(CGImageRef)image size:(NSSize)size {
     _ticket++;
+    _left = NO;
     _layer.contents = (__bridge id)image;
     _layer.hidden = !image;
     _size = size;
@@ -40,7 +42,10 @@
     _turns = 0;
     [self fit];
 }
+- (void)leave { _ticket++; _left = _layer.contents != nil; }
+- (void)clear { if (_left) [self show:NULL size:NSZeroSize]; }
 - (void)fill:(CGImageRef)image size:(NSSize)size {
+    if (_left) { [self show:image size:size]; return; }
     int turns = _turns;
     CGFloat zoom = _zoom;
     NSPoint middle = _middle;

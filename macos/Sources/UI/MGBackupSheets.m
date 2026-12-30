@@ -17,8 +17,6 @@ static NSTextField *Small(NSString *text) {
 }
 /// A command as the title of its window.
 static NSString *Titled(NSString *command) { return [command stringByReplacingOccurrencesOfString:@"…" withString:@""]; }
-/// Whether macOS lets go of the content of files there.
-static BOOL CanLetGo(NSString *root) { return [root containsString:@"/Library/Mobile Documents/"]; }
 
 @implementation MGMain (BackupSheets)
 
@@ -210,7 +208,7 @@ static BOOL CanLetGo(NSString *root) { return [root containsString:@"/Library/Mo
     NSMutableArray *settings = [NSMutableArray arrayWithObjects:@[group(L(@"When"), when, only)], @[group(L(@"Encrypt with a password (.mgenc)"), lock, locks)], nil];
     NSSwitch *away = MGToggle(L(@"After sending keep the copy only in the cloud"), known.onlyThere);
     BOOL can = NO;
-    for (NSDictionary *r in roots) can |= CanLetGo(r[@"root"]);
+    for (NSDictionary *r in roots) can |= [MGBackupRun canLetGo:r[@"root"]];
     if (can) [settings addObject:@[L(@"After sending keep the copy only in the cloud"), away]];
 
     NSMutableArray<NSView *> *parts = [NSMutableArray arrayWithObjects:first, to, MGCard(nil, settings), nil];

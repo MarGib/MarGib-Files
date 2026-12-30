@@ -96,7 +96,7 @@ static void TestBackupWindows(void) {
     // The sidebar.
     UNTIL(app.sidebar.backups.count == 1);
     EQUALS(app.sidebar.backups[0].name, @"Contracts");
-    CHECK([app.sidebar.backups[0].tip containsString:@"Last copy:"] && [app.sidebar.backups[0].tip containsString:@"Dropbox:"]);
+    UNTIL([app.sidebar.backups[0].tip containsString:@"Last copy:"] && [app.sidebar.backups[0].tip containsString:@"Dropbox:"]);
     NSRect row = NSZeroRect;
     CHECK([app.sidebar viewOf:b.ident rect:&row] != nil && row.size.height > 10 && ![app.sidebar viewOf:@"other" rect:&row]);
     NSMenu *menu = [NSMenu new];
@@ -194,6 +194,13 @@ static void TestBackupWindows(void) {
     UNTIL(!k.isCopying && !k.isLooking && [fm fileExistsAtPath:[b.places[0].folder stringByAppendingPathComponent:@"Contracts/New.txt"]]);
     NSUInteger away = [[b.places valueForKey:@"root"] indexOfObject:one];
     CHECK(went && away != NSNotFound && [k standIn:away] == MGBackupStandWaits && ![fm fileExistsAtPath:one]);
+    w.page = MGBackupPageCopy;
+    // Nothing to copy that is seen: still not everything, as this cloud lacks it.
+    Method files = class_getInstanceMethod(MGBackupWindow.class, NSSelectorFromString(@"filesOf:"));
+    IMP real = method_setImplementation(files, imp_implementationWithBlock(^NSArray *(id me, NSInteger page) { return @[]; }));
+    [w performSelectorOnMainThread:NSSelectorFromString(@"makeLines") withObject:nil waitUntilDone:YES];
+    CHECK(!w.list.count && !Says(w.window, @"Everything is copied.") && Says(w.window, @"the copy waits."));
+    method_setImplementation(files, real);
     w.page = MGBackupPageCloud + away;
     CHECK(Says(w.window, @"waits") || [w.pages.spoken(w.pages.selected) containsString:@"waits"]);
     ShotOf(w.window, @"backup-away");

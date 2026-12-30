@@ -308,7 +308,7 @@ static BOOL Any(MGBackupFile *f, NSUInteger places, BOOL (^is)(MGBackupState)) {
     _tag.text = _backup.paused ? L(@"Paused") : MGBackupWhenName(_backup.when);
     _header.buttons[0].enabled = !_keeper.isLooking && !_keeper.isCopying;
     _header.needsLayout = YES;
-    if (other || !_lines || _page > MGBackupPageNames) [self makeLines];
+    if (other || !_lines.count || _page > MGBackupPageNames) [self makeLines];
     [self showButtons];
     [self showFoot];
     if (_keeper.isCopying && !_timer) { __weak MGBackupWindow *me = self; _timer = [NSTimer scheduledTimerWithTimeInterval:0.25 repeats:YES block:^(NSTimer *t) { [me showFoot]; }]; }
@@ -334,7 +334,18 @@ static BOOL Any(MGBackupFile *f, NSUInteger places, BOOL (^is)(MGBackupState)) {
         for (MGBackupFile *f in [self filesOf:_page]) { MGBackupLine *l = [MGBackupLine new]; l->file = f; [lines addObject:l]; }
         if (_keeper.isLooking && !_look) { empty = L(@"Comparing with the clouds…"); symbol = @"hourglass"; }
         else if (!_look) { empty = L(@"The clouds were not checked."); symbol = @"cloud"; }
-        else if (_page == MGBackupPageCopy) empty = _look.away.count == places ? L(@"The folder of this cloud is not there now.") : L(@"Everything is copied.");
+        else if (_page == MGBackupPageCopy) {
+            empty = _look.away.count == places ? L(@"The folder of this cloud is not there now.") : L(@"Everything is copied.");
+            // Only when every cloud has every file.
+            for (NSUInteger i = 0; i < places && _look.away.count < places; i++) {
+                MGBackupStand s = [_keeper standIn:i];
+                if (s == MGBackupStandCopied || s == MGBackupStandSent || (s == MGBackupStandSending && !_keeper.isCopying)) continue;
+                NSString *more, *words = [_keeper wordsIn:i more:&more];
+                empty = [NSString stringWithFormat:@"%@: %@", _backup.places[i].title, more.length ? more : words];
+                symbol = s == MGBackupStandSending ? @"hourglass" : @"pause.circle";
+                break;
+            }
+        }
         else empty = L(@"There is nothing here.");
     } else if (_page == MGBackupPageVersions) {
         for (NSUInteger i = 0; i < places; i++) {

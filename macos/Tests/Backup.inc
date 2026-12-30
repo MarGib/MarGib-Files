@@ -651,10 +651,112 @@ static void TestBackupKeeper(void) {
     MGBackupRun.answer = nil;
 }
 
+@interface MGBackupKeeper (Start)
+- (void)forgetSending;
+- (void)recall;
+@end
+/// "sent" is only said when the program of that very cloud has confirmed everything that belongs there.
+static void TestBackupSent(void) {
+    NSString *docs = At(@"bs/Docs");
+    for (int i = 0; i < 3; i++) Save([docs stringByAppendingFormat:@"/%d.txt", i], @"one");
+    // The folder of MEGA lies in that of OneDrive.
+    MGBackup *b = Fresh(@"bs/home", @[docs], @[Cloud(@"bs/Library/CloudStorage/OneDrive-Personal", @"OneDrive"), Cloud(@"bs/Library/CloudStorage/OneDrive-Personal/MEGA", @"MEGA"), Cloud(@"bs/Library/Mobile Documents/com~apple~CloudDocs", @"iCloud Drive")]);
+    MGBackupKeeper.haste = 100;
+    MGBackupKeeper.hindered = ^NSString *{ return nil; };
+    __block BOOL confirms = YES;
+    MGBackupRun.answer = ^MGBackupSending(NSString *path) { return ![NSFileManager.defaultManager fileExistsAtPath:path] ? MGBackupSendingUnknown : confirms ? MGBackupSendingDone : MGBackupSendingOn; };
+    MGBackupKeeper *k = [MGBackupKeeper of:b];
+    __block BOOL done;
+    void (^copy)(BOOL) = ^(BOOL cancel) {
+        done = NO;
+        [k look:YES then:^(MGBackupLook *l) { [k copy:nil goes:nil away:nil then:^(NSArray *r) { done = YES; }]; if (cancel) [k.job cancel]; }];
+        CHECK(Until(^{ return done; }));
+    };
+    copy(NO);
+    CHECK(Until(^{ return (BOOL)([k standIn:0] == MGBackupStandSent && [k standIn:2] == MGBackupStandSent); }), "OneDrive and iCloud confirm for themselves");
+    CHECK([k standIn:1] == MGBackupStandCopied, "OneDrive does not speak for MEGA");
+    // Interrupted after a copy that was sent.
+    for (int i = 0; i < 9; i++) Save([docs stringByAppendingFormat:@"/more %d.txt", i], @"two");
+    copy(YES);
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]];
+    CHECK(!Words([b.places[0].folder stringByAppendingString:@"/Docs/more 8.txt"]) && [k standIn:0] != MGBackupStandSent && [k standIn:2] != MGBackupStandSent, "an interrupted copy is not sent");
+    copy(NO);
+    CHECK(Until(^{ return (BOOL)([k standIn:0] == MGBackupStandSent && [k standIn:2] == MGBackupStandSent); }), "after the rest it is");
+    // Taken away there before it was sent, and after it.
+    confirms = NO;
+    Save([docs stringByAppendingString:@"/late.txt"], @"three");
+    copy(NO);
+    CHECK(Until(^{ return (BOOL)([k standIn:0] == MGBackupStandSending); }));
+    unlink([b.places[0].folder stringByAppendingString:@"/Docs/late.txt"].fileSystemRepresentation);
+    confirms = YES;
+    CHECK(Until(^{ return (BOOL)([k standIn:2] == MGBackupStandSent); }));
+    for (int i = 0; i < 3; i++) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]]; CHECK([k standIn:0] != MGBackupStandSent, "a file that is not there was not sent"); }
+    CHECK(!k.sending, "nobody waits for a file that is not there: %lu", (unsigned long)k.sending);
+    copy(NO);
+    CHECK(Until(^{ return (BOOL)([k standIn:0] == MGBackupStandSent); }));
+    unlink([b.places[0].folder stringByAppendingString:@"/Docs/late.txt"].fileSystemRepresentation);
+    done = NO;
+    [k look:YES then:^(MGBackupLook *l) { done = YES; }];
+    CHECK(Until(^{ return done; }) && [k standIn:0] != MGBackupStandSent && [k standIn:2] == MGBackupStandSent, "and neither was one that went away later");
+    // A cloud that says nothing about sending has every file, or it is not called copied.
+    copy(NO);
+    CHECK([k standIn:1] == MGBackupStandCopied);
+    NSString *there = [b.places[1].folder stringByAppendingString:@"/Docs/0.txt"];
+    unlink(there.fileSystemRepresentation);
+    done = NO;
+    [k look:YES then:^(MGBackupLook *l) { done = YES; }];
+    CHECK(Until(^{ return done; }) && [k standIn:1] == MGBackupStandWaits, "one is not there");
+    Save(there, @"somebody else");
+    done = NO;
+    [k look:YES then:^(MGBackupLook *l) { done = YES; }];
+    CHECK(Until(^{ return done; }) && [k standIn:1] == MGBackupStandWaits, "another one is there");
+    unlink(there.fileSystemRepresentation);
+    copy(NO);
+    CHECK([k standIn:1] == MGBackupStandCopied);
+    NSString *more;
+    for (NSUInteger i = 0; i < 3; i++) CHECK([k wordsIn:i more:&more].length && more.length);
+    // Only iCloud lets go of the content, and when it does not at once, it is tried again.
+    NSMutableArray<NSString *> *asked = [NSMutableArray array];
+    MGBackupRun.going = ^BOOL(NSString *path) { @synchronized (asked) { [asked addObject:path]; return asked.count > 2; } };
+    b.onlyThere = YES;
+    Save([docs stringByAppendingString:@"/large.txt"], @"four");
+    copy(NO);
+    CHECK(Until(^{ @synchronized (asked) { return (BOOL)(asked.count == 3); } }), "asked: %s", [asked componentsJoinedByString:@"\n"].UTF8String);
+    for (NSString *p in asked) CHECK([p containsString:@"/Mobile Documents/"]);
+    MGBackupRun.going = nil;
+    CHECK([MGBackupRun canLetGo:b.places[2].root] && ![MGBackupRun canLetGo:b.places[0].root]);
+    b.onlyThere = NO;
+    // The program ended before everything was sent: the next start asks again.
+    confirms = NO;
+    Save([docs stringByAppendingString:@"/night.txt"], @"five");
+    copy(NO);
+    CHECK(Until(^{ return (BOOL)(k.sending == 2); }), "%lu", (unsigned long)k.sending);
+    [b save];
+    MGBackupKeeper *next = [MGBackupKeeper new];
+    [next setValue:b forKey:@"backup"];
+    [next forgetSending];
+    [next recall];
+    CHECK(Until(^{ return (BOOL)([next standIn:0] == MGBackupStandSending && [next standIn:2] == MGBackupStandSending); }));
+    CHECK([next standIn:1] == MGBackupStandUnknown && [[next wordsIn:1 more:&more] isEqualToString:@"The clouds were not checked."], "nobody has looked since the start");
+    done = NO;
+    [next look:YES then:^(MGBackupLook *l) { done = YES; }];
+    CHECK(Until(^{ return done; }) && [next standIn:1] == MGBackupStandCopied);
+    CHECK(next.sending == 2 * [NSFileManager.defaultManager contentsOfDirectoryAtPath:[b.places[0].folder stringByAppendingString:@"/Docs"] error:nil].count, "all files are asked about, not only the last ones: %lu", (unsigned long)next.sending);
+    confirms = YES;
+    CHECK(Until(^{ return (BOOL)([next standIn:0] == MGBackupStandSent && [next standIn:2] == MGBackupStandSent); }));
+    CHECK([MGClouds does:@"iCloud Drive" speakIn:@"/Users/x/Library/Mobile Documents/com~apple~CloudDocs"] && ![MGClouds does:@"MEGA" speakIn:@"/Users/x/Documents/MEGA"]);
+    CHECK([MGClouds does:@"Google Drive" speakIn:@"/Users/x/Library/CloudStorage/GoogleDrive-a@example.com"] && ![MGClouds does:@"pCloud" speakIn:@"/Users/x/Library/CloudStorage/Dropbox/pCloud"]);
+    [b forget];
+    [MGBackupKeeper refresh];
+    MGBackupKeeper.haste = 1;
+    MGBackupKeeper.hindered = nil;
+    MGBackupRun.answer = nil;
+}
+
 static void TestBackups(void) {
     // Whether these tests pass is not to depend on how full the Mac is.
     method_setImplementation(class_getClassMethod(MGBackupRun.class, @selector(reserveAt:)), imp_implementationWithBlock(^int64_t(id me, NSString *path) { return 0; }));
     MGLanguage.current = @"en";   // the folders in the clouds are named in it
-    TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupForeign(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper();
+    TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupForeign(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper(); TestBackupSent();
     TestBackupKilled(); TestBackupMany(); TestBackupFull();
 }

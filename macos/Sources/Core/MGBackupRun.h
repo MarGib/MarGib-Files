@@ -42,6 +42,10 @@ typedef NS_ENUM(uint8_t, MGBackupSending) { MGBackupSendingUnknown, MGBackupSend
 /// What the program of the cloud says about a file. A test may answer instead.
 + (MGBackupSending)sendingOf:(NSString *)path error:(NSError **)error;
 @property (class, copy) MGBackupSending (^answer)(NSString *path);
-/// Leaves the content of a file only in the cloud. NO when its program does not allow it.
-+ (BOOL)letGo:(NSString *)path error:(NSError **)error;
+/// Whether macOS lets go of the content of files there.
++ (BOOL)canLetGo:(NSString *)root;
+/// Leaves the content of a file only in the cloud. NO when its program does not allow it now.
++ (BOOL)letGo:(NSString *)path;
+/// A test may answer instead.
+@property (class, copy) BOOL (^going)(NSString *path);
 @end
