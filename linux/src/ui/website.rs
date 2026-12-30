@@ -15,7 +15,7 @@ use margib_core::text::{t, tf};
 use margib_core::www::ask::{Ask, Question};
 use margib_core::www::compare::{Row, State, Survey, Theirs, check_contents, look_there, survey};
 use margib_core::www::kept::How;
-use margib_core::www::server::{self, Problem, connect};
+use margib_core::www::server::{self, Problem, connect, has_no_sftp};
 use margib_core::www::site::{Books, Website};
 use margib_core::www::watch::{Phase, Reason, Status, Watcher, can_watch};
 use margib_core::www::work::{Job, Line, Open, Problems, Task};
@@ -631,6 +631,7 @@ impl App {
     pub fn web_protocol(&self, side: usize) -> Option<String> {
         let spot = self.spot(side).filter(|s| s.is_there)?;
         let protocol = spot.web.site.borrow().server.protocol.clone();
+        let protocol = if has_no_sftp(&spot.web.site.borrow().server) { "SCP".into() } else { protocol };
         Some(if protocol == "FTP" { tf("{0}, not encrypted", &[&protocol]) } else { tf("{0}, encrypted", &[&protocol]) })
     }
 
@@ -693,6 +694,7 @@ impl App {
             let there = web.there_folder().filter(|p| disks::is_attached(p));
             match there {
                 Some(path) => app.navigate(1, &path),
+                None if has_no_sftp(&site.server) => app.open_site_window(&web),
                 None => app.open_server(1, Site { folder: site.there.to_string_lossy().into_owned(), ..site.server.clone() }.uri()),
             }
         });

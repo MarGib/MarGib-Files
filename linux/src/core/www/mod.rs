@@ -10,6 +10,7 @@ pub mod record;
 pub mod send;
 pub mod server;
 pub mod sftp;
+pub mod shell;
 pub mod site;
 pub mod skip;
 pub mod watch;

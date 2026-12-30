@@ -1,7 +1,8 @@
 //! What a website needs from a server, the same for SFTP and FTP.
 
 use super::ask::Ask;
-use super::{ftp::Ftp, sftp::Sftp};
+use super::ask::Question;
+use super::{ftp::Ftp, sftp::Sftp, shell::Shell};
 use crate::sites::Site;
 use crate::text::{t, tf};
 use crate::{Cancel, Error};
@@ -9,7 +10,7 @@ use std::ffi::{OsStr, OsString};
 use std::io::{Read, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 #[derive(Debug)]
 pub enum Problem {
@@ -163,7 +164,48 @@ pub trait Remote: Send + Sync {
     fn is_open(&self) -> bool;
 }
 
+/// Servers that have refused SFTP since the program was started
+static NO_SFTP: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Whether the server has only a shell, so that panels cannot show it.
+pub fn has_no_sftp(site: &Site) -> bool {
+    NO_SFTP.lock().unwrap().contains(&site.address())
+}
+
+/// Asks a server that the system could not open. Nobody is asked anything.
+pub fn lacks_sftp(site: &Site, password: Option<String>) -> bool {
+    has_no_sftp(site) || {
+        let is_so = matches!(Sftp::connect(site, password, Arc::new(|_| None), &Cancel::default()), Err(Problem::NoSftp));
+        if is_so {
+            NO_SFTP.lock().unwrap().push(site.address());
+        }
+        is_so
+    }
+}
+
 /// Asks nothing twice: what is wrong once is wrong.
 pub fn connect(site: &Site, password: Option<String>, ask: Ask, cancel: &Cancel) -> Result<Arc<dyn Remote>> {
-    Ok(if site.protocol == "SFTP" { Arc::new(Sftp::connect(site, password, ask, cancel)?) } else { Arc::new(Ftp::connect(site, password, ask, cancel)?) })
+    if site.protocol != "SFTP" {
+        return Ok(Arc::new(Ftp::connect(site, password, ask, cancel)?));
+    }
+    let known = Arc::new(Mutex::new(password));
+    let password = || known.lock().unwrap().clone();
+    let ask: Ask = {
+        let known = known.clone();
+        Arc::new(move |question| {
+            let is_password = question == Question::Password;
+            let answer = ask(question)?;
+            if is_password {
+                *known.lock().unwrap() = Some(answer.clone());
+            }
+            Some(answer)
+        })
+    };
+    if !has_no_sftp(site) {
+        match Sftp::connect(site, password(), ask.clone(), cancel) {
+            Err(Problem::NoSftp) => NO_SFTP.lock().unwrap().push(site.address()),
+            answer => return Ok(Arc::new(answer?)),
+        }
+    }
+    Ok(Arc::new(Shell::connect(site, password(), ask, cancel)?))
 }

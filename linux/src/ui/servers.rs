@@ -295,6 +295,10 @@ impl App {
             dialogs::info(&self.window, name, &text);
             return Err(Failure::GaveUp);
         }
+        // The system does not say that SFTP is what is missing
+        if asks && self.offer_shell(address, used.take().or(login).map(|l| l.password)).await {
+            return Err(Failure::GaveUp);
+        }
         Err(if why.matches(gio::IOErrorEnum::PermissionDenied) { Failure::Refused(no_answer(&why)) } else { Failure::Silent(no_answer(&why)) })
     }
 

@@ -10,16 +10,17 @@ use std::ffi::OsStr;
 use std::io::{Read, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 use std::time::Duration;
 
-const SSH: &str = "/usr/bin/ssh";
+pub const SSH: &str = "/usr/bin/ssh";
 /// Requests under way at the same time
 const MANY: usize = 32;
 /// The wish to stop is looked at this often
-const STEP: Duration = Duration::from_millis(50);
+pub const STEP: Duration = Duration::from_millis(50);
 
 const OPEN: u8 = 3;
 const CLOSE: u8 = 4;
@@ -50,7 +51,7 @@ struct Waiting {
 }
 
 pub struct Sftp {
-    child: Mutex<Child>,
+    ssh: Ssh,
     out: Sender<Vec<u8>>,
     waiting: Arc<Mutex<Waiting>>,
     can_swap: bool,
@@ -140,7 +141,7 @@ fn nonsense<T>() -> Result<T> {
     Err(Problem::Server("SFTP?".into()))
 }
 
-fn lost() -> Problem {
+pub fn lost() -> Problem {
     Problem::Lost(String::new())
 }
 
@@ -166,7 +167,7 @@ pub fn ending(words: &str, was_refused: bool, needs_user: bool) -> Problem {
     let has = |sign: &str| words.contains(sign);
     if has("REMOTE HOST IDENTIFICATION HAS CHANGED") {
         Problem::KeyChanged
-    } else if has("subsystem request failed") {
+    } else if has("subsystem request failed") || (has("sftp") && ["not found", "No such file"].into_iter().any(has)) {
         Problem::NoSftp
     } else if needs_user {
         Problem::NeedsUser
@@ -216,15 +217,22 @@ struct Asked {
     needs_user: bool,
 }
 
-impl Sftp {
-    pub fn connect(site: &Site, password: Option<String>, ask: Ask, cancel: &Cancel) -> Result<Sftp> {
-        // This very program answers ssh, also after an update has replaced its file
-        let helper = format!("/proc/{}/exe", std::process::id());
-        Self::connect_with(site, helper.as_ref(), &[], password, ask, cancel)
-    }
+/// This very program answers ssh, also after an update has replaced its file.
+pub fn helper() -> PathBuf {
+    format!("/proc/{}/exe", std::process::id()).into()
+}
 
-    /// With more options for ssh, because trials must not touch the user's settings, and with another helper.
-    pub fn connect_with(site: &Site, helper: &Path, more: &[String], password: Option<String>, ask: Ask, cancel: &Cancel) -> Result<Sftp> {
+/// ssh on its way to a server, and then for as long as the connection lasts.
+pub struct Ssh {
+    child: Child,
+    words: Option<JoinHandle<String>>,
+    asked: Arc<Mutex<Asked>>,
+    door: Option<Door>,
+}
+
+impl Ssh {
+    /// `tail` is what comes after the options that every connection has.
+    pub fn start(site: &Site, helper: &Path, more: &[String], tail: &[&OsStr], password: Option<String>, ask: Ask) -> Result<(Ssh, ChildStdin, ChildStdout)> {
         let asked = Arc::new(Mutex::new(Asked { password: password.filter(|p| !p.is_empty()), ..Default::default() }));
         let (own, about, options) = (asked.clone(), site.clone(), more.to_vec());
         let door = Door::open(move |text| {
@@ -256,7 +264,7 @@ impl Sftp {
             .args(["-oNumberOfPasswordPrompts=1", "-oConnectTimeout=10", "-oServerAliveInterval=15", "-oServerAliveCountMax=2", "-oStrictHostKeyChecking=ask"])
             .args(more)
             .args(arguments(site))
-            .args(["-s", "--", host(site), "sftp"])
+            .args(tail)
             .env("SSH_ASKPASS", helper)
             .env("SSH_ASKPASS_REQUIRE", "force")
             .env(DOOR, door.path())
@@ -266,7 +274,7 @@ impl Sftp {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()?;
-        let (Some(mut to), Some(mut from), Some(mut err)) = (child.stdin.take(), child.stdout.take(), child.stderr.take()) else { return Err(lost()) };
+        let (Some(to), Some(from), Some(mut err)) = (child.stdin.take(), child.stdout.take(), child.stderr.take()) else { return Err(lost()) };
         let words = std::thread::spawn(move || {
             let mut words = Vec::new();
             let _ = err.by_ref().take(1 << 16).read_to_end(&mut words);
@@ -274,6 +282,54 @@ impl Sftp {
             drop(rest);
             String::from_utf8_lossy(&words).into_owned()
         });
+        Ok((Ssh { child, words: Some(words), asked, door: Some(door) }, to, from))
+    }
+
+    /// Nothing is asked any more.
+    pub fn is_in(&mut self) {
+        self.door = None;
+    }
+
+    pub fn has_ended(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(Some(_)))
+    }
+
+    /// Why there is no connection.
+    pub fn why(&mut self, cancel: &Cancel) -> Problem {
+        self.stop();
+        if let Err(e) = cancel.check() {
+            return e.into();
+        }
+        let words = self.words.take().and_then(|w| w.join().ok()).unwrap_or_default();
+        let asked = self.asked.lock().unwrap();
+        ending(&words, asked.was_refused, asked.needs_user)
+    }
+
+    fn stop(&mut self) {
+        let process = Pid::from_child(&self.child);
+        if !self.has_ended() {
+            // The helpers of ssh on the way to the server end with it
+            let _ = kill_process_group(process, Signal::TERM);
+            let _ = kill_process(process, Signal::KILL);
+            let _ = self.child.wait();
+        }
+    }
+}
+
+impl Drop for Ssh {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl Sftp {
+    pub fn connect(site: &Site, password: Option<String>, ask: Ask, cancel: &Cancel) -> Result<Sftp> {
+        Self::connect_with(site, &helper(), &[], password, ask, cancel)
+    }
+
+    /// With more options for ssh, because trials must not touch the user's settings, and with another helper.
+    pub fn connect_with(site: &Site, helper: &Path, more: &[String], password: Option<String>, ask: Ask, cancel: &Cancel) -> Result<Sftp> {
+        let (ssh, mut to, mut from) = Ssh::start(site, helper, more, &["-s", "--", host(site), "sftp"].map(OsStr::new), password, ask)?;
         // A server that has stopped reading must not hold up anybody but this thread
         let (out, letters) = channel::<Vec<u8>>();
         std::thread::spawn(move || letters.iter().all(|letter| to.write_all(&letter).is_ok()));
@@ -290,15 +346,11 @@ impl Sftp {
             own.open.clear();
         });
         let _ = out.send(vec![0, 0, 0, 5, 1, 0, 0, 0, 3]);
-        let mut server = Sftp { child: Mutex::new(child), out, waiting, can_swap: false, piece: 32 << 10 };
+        let mut server = Sftp { ssh, out, waiting, can_swap: false, piece: 32 << 10 };
         let Ok((_, 2, extensions)) = take(&greeting, cancel) else {
-            server.stop();
-            cancel.check()?;
-            let words = words.join().unwrap_or_default();
-            let asked = asked.lock().unwrap();
-            return Err(ending(&words, asked.was_refused, asked.needs_user));
+            return Err(server.ssh.why(cancel));
         };
-        drop(door);
+        server.ssh.is_in();
         let mut parts = Parts(&extensions);
         let mut has_limits = false;
         while let (Some(name), Some(value)) = (parts.text(), parts.text()) {
@@ -313,17 +365,6 @@ impl Sftp {
             }
         }
         Ok(server)
-    }
-
-    fn stop(&self) {
-        let mut child = self.child.lock().unwrap();
-        let process = Pid::from_child(&child);
-        if !matches!(child.try_wait(), Ok(Some(_))) {
-            // The helpers of ssh on the way to the server end with it
-            let _ = kill_process_group(process, Signal::TERM);
-            let _ = kill_process(process, Signal::KILL);
-            let _ = child.wait();
-        }
     }
 
     /// Sends a request. The answer comes into `to`.
@@ -369,12 +410,6 @@ impl Sftp {
             (_, STATUS, body) => status(&body).and_then(|()| nonsense()),
             _ => nonsense(),
         }
-    }
-}
-
-impl Drop for Sftp {
-    fn drop(&mut self) {
-        self.stop();
     }
 }
 

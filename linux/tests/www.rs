@@ -9,6 +9,7 @@ use margib_core::www::kept::How;
 use margib_core::www::send::Sender;
 use margib_core::www::server::{Entry, Kind, Problem, Remote};
 use margib_core::www::sftp::{Sftp, ending};
+use margib_core::www::shell::Shell;
 use margib_core::www::site::{Books, Website};
 use margib_core::www::watch::{Phase, Reason, Watcher, Why};
 use margib_core::www::work::{Job, Line};
@@ -36,6 +37,10 @@ fn connect(folder: &Path, port: u16, ask: Ask) -> server::Result<Sftp> {
 impl Sshd {
     /// None where the server is not installed.
     fn start(name: &str) -> Option<Sshd> {
+        Self::start_with(name, "Subsystem sftp internal-sftp")
+    }
+
+    fn start_with(name: &str, more: &str) -> Option<Sshd> {
         let program = Path::new("/usr/sbin/sshd");
         program.exists().then_some(())?;
         let folder = std::env::temp_dir().join(format!("margib-www-{name}-{}", std::process::id()));
@@ -50,7 +55,7 @@ impl Sshd {
         fs::write(
             folder.join("sshd"),
             format!(
-                "ListenAddress 127.0.0.1\nPort {port}\nHostKey {}\nAuthorizedKeysFile {}\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nPermitRootLogin yes\nSubsystem sftp internal-sftp\n",
+                "ListenAddress 127.0.0.1\nPort {port}\nHostKey {}\nAuthorizedKeysFile {}\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nPermitRootLogin yes\n{more}\n",
                 of("host"),
                 of("own.pub")
             ),
@@ -213,6 +218,41 @@ fn all_works(server: &dyn Remote, folder: &Path, disk: Option<&Path>) {
     }
     server.remove_folder(&top, &none).unwrap();
     assert!(server.is_open());
+}
+
+/// A server without SFTP, once with an `ls` that tells seconds and once with a poorer one.
+#[test]
+fn everything_over_a_shell() {
+    for is_poor in [false, true] {
+        let name = if is_poor { "poor" } else { "shell" };
+        let bin = std::env::temp_dir().join(format!("margib-www-{name}-{}/bin", std::process::id()));
+        let Some(sshd) = Sshd::start_with(name, &if is_poor { format!("SetEnv PATH={}:/usr/bin:/bin", bin.display()) } else { String::new() }) else { return };
+        if is_poor {
+            use std::os::unix::fs::PermissionsExt;
+            fs::create_dir(&bin).unwrap();
+            fs::write(bin.join("ls"), "#!/bin/sh\ncase \"$*\" in *--time*) exit 2;; esac\nexec /bin/ls \"$@\"\n").unwrap();
+            fs::set_permissions(bin.join("ls"), fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let ask: Ask = Arc::new(|q| matches!(q, Question::Key(_)).then(String::new));
+        assert!(matches!(sshd.connect(ask.clone()), Err(Problem::NoSftp)));
+        let host = Site { protocol: "SFTP".into(), host: "127.0.0.1".into(), port: sshd.port, ..Default::default() };
+        let more = ["-F".into(), sshd.folder.join("ssh").display().to_string()];
+        let server = Shell::connect_with(&host, env!("CARGO_BIN_EXE_margib-files").as_ref(), &more, None, ask, &Cancel::default()).unwrap();
+        let site = sshd.folder.join("site");
+        all_works(&server, &site, Some(&site));
+
+        fs::write(site.join("page"), "1").unwrap();
+        server.dress(&site.join("page"), None, Some(1_700_000_001), &Cancel::default()).unwrap();
+        std::os::unix::fs::symlink("page", site.join("link -> x")).unwrap();
+        let mut found = server.list(&site, &Cancel::default()).unwrap();
+        found.sort_by(|a, b| a.name.cmp(&b.name));
+        assert_eq!((found[0].kind, found[1].kind, found[1].is_rough), (Kind::Link, Kind::File, is_poor));
+        assert_eq!(found[1].time, if is_poor { 1_700_000_000 / 86_400 * 86_400 } else { 1_700_000_001 });
+        // Nothing is asked of a server that has gone
+        sshd.signal("-KILL");
+        let start = Instant::now();
+        assert!(matches!(server.list(&site, &Cancel::default()), Err(Problem::Lost(_))) && start.elapsed() < Duration::from_secs(3));
+    }
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! A website as the user describes it: its two folders, its address, and what is never sent.
 
 use super::icons::Icon;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::tools::{bottom, button, cancel_button, field};
 use super::webmenu::web_address;
 use super::{App, dialogs, label, set_name};
@@ -10,6 +10,7 @@ use gtk::prelude::*;
 use margib_core::names::display_name;
 use margib_core::sites::{self, Site};
 use margib_core::text::{t, tf};
+use margib_core::www::server::lacks_sftp;
 use margib_core::www::site::Website;
 use margib_core::www::skip::{Skip, is_secret};
 use std::cell::RefCell;
@@ -118,6 +119,29 @@ impl App {
         };
         let known = self.websites().into_iter().find(|s| s.here == site.here && s.there == site.there && s.server.address() == site.server.address());
         self.edit_website(known.as_ref().unwrap_or(&site), known.is_none());
+    }
+
+    /// Panels cannot show a server without SFTP, but a website can live there. False when that is not the reason.
+    pub async fn offer_shell(self: &Rc<Self>, address: &str, password: Option<String>) -> bool {
+        let Some(server) = Site::at(address).filter(|s| s.protocol == "SFTP") else { return false };
+        let own = server.clone();
+        if !blocking(move || lacks_sftp(&own, password)).await.unwrap_or(false) {
+            return false;
+        }
+        let known = self.websites().into_iter().find(|s| s.server.address() == server.address() && (server.folder.is_empty() || s.there == Path::new(&server.folder)));
+        if let Some(site) = known {
+            if let Some(web) = self.open_web(&site).await {
+                self.open_site_window(&web);
+            }
+            return true;
+        }
+        let text = t("This server offers only SCP, so a panel cannot show it. A website can be sent to it: choose its folder here and its folder on the server.");
+        if dialogs::confirm(&self.window, &server.host, text, t("New Website"), false).await {
+            let here = self.panel(0).path();
+            let folder = if server.folder.is_empty() { "/".into() } else { server.folder.clone() };
+            self.edit_website(&Website::new(&display_name(&here), &here, Site { folder, ..server }), true);
+        }
+        true
     }
 
     pub fn web_settings(self: &Rc<Self>, site: &Website) {

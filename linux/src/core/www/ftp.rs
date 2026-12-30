@@ -339,8 +339,14 @@ fn moment(text: &str) -> Option<i64> {
     seconds(part(0, 4)?, part(4, 6)?, part(6, 8)?, part(8, 10)?, part(10, 12)?, part(12, 14)?.into())
 }
 
+/// `-rwxr-xr-x`
+fn mode_of(letters: &str) -> u32 {
+    let bit = |n: usize| letters.as_bytes().get(n + 1).is_some_and(|b| !matches!(b, b'-' | b'S' | b'T'));
+    (0..9).filter(|n| bit(*n)).map(|n| 0o400 >> n).sum()
+}
+
 /// A line that was made for people: as `ls -l` writes it, or as Windows does.
-fn entry_of_line(line: &[u8], now: i64) -> Option<Entry> {
+pub fn entry_of_line(line: &[u8], now: i64) -> Option<Entry> {
     const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     // Each word with the place where it ends
     let mut words: Vec<(&str, usize)> = Vec::new();
@@ -384,7 +390,10 @@ fn entry_of_line(line: &[u8], now: i64) -> Option<Entry> {
     let month = MONTHS.iter().position(|m| *m == words[month_at].0)? as i32 + 1;
     let day = words[month_at + 1].0.parse().ok()?;
     let clock = words[month_at + 2].0;
+    // Only a shell that was asked for seconds writes them
+    let exact = clock.strip_prefix('@').and_then(|c| c.parse().ok());
     let time = match clock.split_once(':') {
+        _ if exact.is_some() => exact?,
         // Without a year it is the last such day. The clock of the server may be a day ahead
         Some((hour, minute)) => {
             let this = glib::DateTime::from_unix_utc(now).ok()?.year();
@@ -392,11 +401,10 @@ fn entry_of_line(line: &[u8], now: i64) -> Option<Entry> {
         }
         None => seconds(clock.parse().ok()?, month, day, 0, 0, 0.0)?,
     };
-    let bit = |n: usize| first.as_bytes().get(n + 1).is_some_and(|b| !matches!(b, b'-' | b'S' | b'T'));
-    let mode = (0..9).filter(|n| bit(*n)).map(|n| 0o400 >> n).sum();
     let name = name_after(month_at + 2)?;
     let name = if kind == Kind::Link { name.windows(4).position(|w| w == b" -> ").map_or(name, |n| &name[..n]) } else { name };
-    Some(entry(name, kind, words[month_at - 1].0.parse().ok()?, time, Some(mode)))
+    let mode = mode_of(first);
+    Some(Entry { is_rough: exact.is_none(), ..entry(name, kind, words[month_at - 1].0.parse().ok()?, time, Some(mode)) })
 }
 
 pub struct Ftp {
