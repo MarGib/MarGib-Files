@@ -140,7 +140,13 @@ public sealed class WebHost : IDisposable
             using var work = NewWork(false, both.Token);
             with(work);
             work.Run(tasks);
-            lock (_lock) foreach (var t in tasks.Where(t => t.IsDone)) { _old.Remove(t.Row.Key); _held.Remove(t.Row.Key); }
+            lock (_lock)
+                foreach (var t in tasks.Where(t => t.IsDone))
+                {
+                    // Deleted on the server but still here: it must not go back by itself
+                    if (t.Deed == WebDeed.DeleteThere && t.Row.Here != null) _old[t.Row.Key] = t.Row.Here; else _old.Remove(t.Row.Key);
+                    _held.Remove(t.Row.Key);
+                }
             if (ServerProblem != null || Pause == WebPause.Login) { ServerProblem = null; if (Pause == WebPause.Login) Pause = WebPause.None; }
         }
         finally

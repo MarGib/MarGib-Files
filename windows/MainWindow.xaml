@@ -313,6 +313,7 @@
                                 <c:PathRow x:Name="LeftPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
                                     <c:PathBar x:Name="LeftBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
                                     <c:GitBadge x:Name="LeftGit" x:FieldModifier="private" Click="LeftGit_Click" />
+                                    <c:SiteBadge x:Name="LeftSite" x:FieldModifier="private" Click="LeftSite_Click" SwitchWanted="LeftSite_Switched" />
                                 </c:PathRow>
                                 <TextBox x:Name="TxtLeftPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtLeftPath_KeyDown" LostKeyboardFocus="TxtLeftPath_LostFocus" />
                             </Grid>
@@ -366,6 +367,7 @@
                                 <c:PathRow x:Name="RightPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
                                     <c:PathBar x:Name="RightBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
                                     <c:GitBadge x:Name="RightGit" x:FieldModifier="private" Click="RightGit_Click" />
+                                    <c:SiteBadge x:Name="RightSite" x:FieldModifier="private" Click="RightSite_Click" SwitchWanted="RightSite_Switched" />
                                 </c:PathRow>
                                 <TextBox x:Name="TxtRightPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtRightPath_KeyDown" LostKeyboardFocus="TxtRightPath_LostFocus" />
                             </Grid>

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using MarGibFiles.Phone;
+using MarGibFiles.Websites;
 
 namespace MarGibFiles.Services;
 
@@ -12,7 +13,7 @@ public sealed class Projects
 {
     private const string Git = "git";
     private readonly string _file;
-    private readonly List<(string Line, string? Path, string Name)> _entries = new();
+    private readonly List<(string Line, string? Path, string Name, Website? Site)> _entries = new();
 
     /// <param name="file">A list in JSON with one entry in each line.</param>
     public Projects(string file)
@@ -26,11 +27,12 @@ public sealed class Projects
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private static (string, string?, string) Read(string line)
+    private static (string, string?, string, Website?) Read(string line)
     {
+        if (Website.FromLine(line) is { } site) return (line, null, "", site);
         var fields = JsonLine.Read(line);
         string? Word(string key) => fields != null && fields.TryGetValue(key, out var value) && value is string { Length: > 0 } word ? word : null;
-        return Word("kind") == Git && Word("path") is { Length: > 2 } path && (path[1] == ':' || path.StartsWith(@"\\", StringComparison.Ordinal)) ? (line, path, Word("name") ?? NameOf(path)) : (line, null, "");
+        return Word("kind") == Git && Word("path") is { Length: > 2 } path && (path[1] == ':' || path.StartsWith(@"\\", StringComparison.Ordinal)) ? (line, path, Word("name") ?? NameOf(path), null) : (line, null, "", null);
     }
 
     private static string NameOf(string path) => Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } name ? name : path;
@@ -45,7 +47,7 @@ public sealed class Projects
     public bool Add(string path)
     {
         if (Has(path)) return false;
-        _entries.Add((JsonLine.Write(("kind", Git), ("path", path), ("name", NameOf(path))), path, NameOf(path)));
+        _entries.Add((JsonLine.Write(("kind", Git), ("path", path), ("name", NameOf(path))), path, NameOf(path), null));
         Save();
         return true;
     }
@@ -55,6 +57,20 @@ public sealed class Projects
     {
         if (_entries.RemoveAll(e => Same(e.Path, path)) > 0) Save();
     }
+
+    // ── Websites ──
+
+    public List<Website> Websites => _entries.Where(e => e.Site != null).Select(e => e.Site!).ToList();
+
+    /// <summary>A new one goes to the end, and a known one is replaced.</summary>
+    public void Put(Website site)
+    {
+        int at = _entries.FindIndex(e => e.Site?.Id == site.Id);
+        if (at < 0) _entries.Add((site.Write(), null, "", site)); else _entries[at] = (site.Write(), null, "", site);
+        Save();
+    }
+
+    public void Remove(Website site) { if (_entries.RemoveAll(e => e.Site?.Id == site.Id) > 0) Save(); }
 
     private void Save()
     {

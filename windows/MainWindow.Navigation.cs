@@ -173,6 +173,7 @@ public partial class MainWindow
         _ = LookForGitAsync(isLeft);
         KeepArchives();
         if (message.Length > 0) { _known.Remove(key); return; }
+        CompareWithLook(isLeft);
         if (flat) { StopWatching(view); return; }
         Remember(key, isLeft);
         if (tab.IsRemote) { StopWatching(view); return; }
@@ -195,6 +196,7 @@ public partial class MainWindow
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
         MoveGit(isLeft, tab);
+        ShowSite(isLeft);
         RenderMediaBar(isLeft);
         UpdateNavButtons(isLeft, tab);
         MarkSidebar();

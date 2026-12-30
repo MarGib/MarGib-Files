@@ -120,6 +120,14 @@ public sealed class FileListView : FrameworkElement
         set { _gitMarks = value; InvalidateVisual(); Peer?.RowsChanged(); }
     }
 
+    private Func<FileEntryItem, (Websites.WebWay Way, bool IsSkipped)>? _siteMarks;
+    /// <summary>Which files of a website wait to go, and in which direction. There is room for these signs only where this is not null.</summary>
+    public Func<FileEntryItem, (Websites.WebWay Way, bool IsSkipped)>? SiteMarks
+    {
+        get => _siteMarks;
+        set { if (value == null && _siteMarks == null) return; _siteMarks = value; InvalidateVisual(); Peer?.RowsChanged(); }
+    }
+
     public TimeSpan TipDelay { get; set; } = TimeSpan.FromSeconds(1.8);
 
     /// <summary>Text shown under the parent row when a folder is empty or cannot be read.</summary>
@@ -462,7 +470,8 @@ public sealed class FileListView : FrameworkElement
         double iconX = name.X + TextGap - 2;
 
         var (sign, isIgnored) = it.IsParentEntry || _gitMarks == null ? (null, false) : _gitMarks(it);
-        bool isPale = isIgnored && !strong;
+        var (way, isSkipped) = it.IsParentEntry || _siteMarks == null ? default : _siteMarks(it);
+        bool isPale = (isIgnored || isSkipped) && !strong;
         if (isPale) dc.PushOpacity(0.5);
 
         if (it.IsParentEntry)
@@ -490,10 +499,18 @@ public sealed class FileListView : FrameworkElement
 
         double textX = iconX + icon + 8, textWidth = name.X + name.ActualWidth - textX - TextGap;
         const double signWidth = 18;
+        double signs = name.X + name.ActualWidth - TextGap;
+        if (_siteMarks != null && !it.IsParentEntry)
+        {
+            textWidth -= signWidth;
+            signs -= signWidth;
+            var (mark, color) = way switch { Websites.WebWay.Up => ("↑", "AccentAmber"), Websites.WebWay.Down => ("↓", "AccentBlue"), Websites.WebWay.Both => ("!", "AccentRed"), _ => ("", "") };
+            if (mark.Length > 0) Semibold.Draw(dc, mark, signs + 4, middle, 14, size, Theme(strong ? "SelectionText" : color), _dip);
+        }
         if (_gitMarks != null && !it.IsParentEntry)
         {
             textWidth -= signWidth;
-            if (sign is { } known) DrawSign(dc, known, name.X + name.ActualWidth - TextGap - signWidth + 4, middle, size, strong);
+            if (sign is { } known) DrawSign(dc, known, signs - signWidth + 4, middle, size, strong);
         }
         if (it.TagColor.Length > 0)
         {

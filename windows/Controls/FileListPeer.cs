@@ -127,6 +127,9 @@ internal sealed class FileRowPeer : AutomationPeer, ISelectionItemProvider, IInv
     {
         var (sign, isIgnored) = _item.IsParentEntry ? default : _parent.List.GitMarks?.Invoke(_item) ?? default;
         string git = sign is { } known ? ", " + Services.GitService.WordFor(known) : isIgnored ? ", " + Services.LocalizationService.T("ignored|Git") : "";
+        var (way, isSkipped) = _item.IsParentEntry ? default : _parent.List.SiteMarks?.Invoke(_item) ?? default;
+        string site = isSkipped ? "Left Out" : way switch { Websites.WebWay.Up => "To Send", Websites.WebWay.Down => "Newer on the Server", Websites.WebWay.Both => "Changed Here and There", _ => "" };
+        if (site.Length > 0) git += ", " + Services.LocalizationService.T(site);
         return $"{_item.SizeDisplay}, {_item.ModifiedDisplay}{git}";
     }
     protected override string GetItemTypeCore() => _item.FileKind;

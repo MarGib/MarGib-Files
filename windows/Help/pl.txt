@@ -296,6 +296,20 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - Gdy połączenie się zerwie, lista zostaje, a [Connect again] ją przywraca. Kopiowanie samo łączy się ponownie i trwa dalej.
 - SFTP sprawdzono na Windows 11. Jeśli na Windows 10 hasło nie działa, zaloguj się kluczem.
 
+# website Strony internetowe
+Strona to folder na tym komputerze połączony ze swoim folderem na serwerze. Otwórz jeden w lewym panelu, a drugi w prawym, i wybierz [Save as Website…]. Od tej pory czeka w grupie [My Projects], a znaczek nad panelem pokazuje, ile plików czeka na wysłanie.
+| [Compare and Send…] | Pokazuje, co jest do wysłania, co jest nowsze na serwerze i co zmieniono w obu miejscach, razem z różnicami w tekście. Ty zaznaczasz pliki i nic nie wychodzi, dopóki nie naciśniesz przycisku.
+^siteAtOnce: | Wysyła każdy plik zaraz po zapisaniu. Program zatrzymuje się i pyta, gdy ktoś zmienił ten sam plik na serwerze, gdy naraz zmieni się ponad 20 plików i gdy trzeba by tam coś usunąć.
+^openWebsite: | Otwiera stronę w przeglądarce, pod adresem dla odwiedzających.
+^rights: | Pokazuje i zmienia, kto może czytać, zapisywać i uruchamiać pliki na serwerze.
+^terminalThere: | Otwiera terminal w tym samym folderze na serwerze. Serwer musi mieć SSH.
+- Bez Ciebie nic nie znika z serwera. Plik usunięty tutaj jest na liście niezaznaczony i zniknie z serwera dopiero, gdy go zaznaczysz.
+- Nowy plik zajmuje miejsce starego dopiero, gdy dotrze w całości, więc odwiedzający nigdy nie dostają połowy strony. Jeśli serwer tego nie potrafi, program mówi o tym i najpierw pyta.
+- [History of Sending] pokazuje, co i kiedy zostało wysłane. Poprzednie wersje z serwera zostają na tym komputerze przez 30 dni, do 500 MB, a [Put Back] odsyła wybraną na serwer.
+- Pliki nie dla odwiedzających, na przykład `.git`, `node_modules` i `.env` z hasłami, są pomijane. Listę zmienisz w [Settings of the Website…].
+- Gdy włączone jest [Panels Walk Together], folder otwarty w jednym panelu otwiera się też w drugim.
+- Niektóre stare serwery obsługują tylko SCP. Panel ich nie pokaże, ale można na nie wysyłać stronę. Program sam rozpoznaje taki serwer i nie trzeba niczego ustawiać.
+
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Wierszu polecenia.
 ^terminalHere: | Otwiera Terminal w bieżącym folderze.

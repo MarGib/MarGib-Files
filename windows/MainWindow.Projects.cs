@@ -71,16 +71,21 @@ public partial class MainWindow
     private void AddProjects()
     {
         var list = MyProjects.List;
-        if (list.Count == 0 || !_showGit) return;
+        var sites = SiteService.Saved;
+        if (!_showGit) list = new();
+        if (list.Count + sites.Count == 0) return;
+        // A repository that is a website too has one row
+        list = list.Where(p => !sites.Exists(s => s.Here.Equals(p.Path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))).ToList();
         AddHeading(T("My Projects")).MouseRightButtonUp += (_, e) =>
         {
             e.Handled = true;
             var menu = new ContextMenu();
-            AddMenuItem(menu, T("Check All Servers"), CheckProjectsAsync);
-            menu.IsOpen = true;
+            if (_showGit) AddMenuItem(menu, T("Check All Servers"), CheckProjectsAsync);
+            menu.IsOpen = menu.HasItems;
         };
-        foreach (var (path, name) in _showsAllProjects ? list : list.Take(ShownProjects)) AddProjectRow(path, name);
-        if (list.Count > ShownProjects)
+        foreach (var site in _showsAllProjects ? sites : sites.Take(ShownProjects)) AddSiteRow(site, _showGit && _projectStates.TryGetValue(site.Here, out var git) ? git : null);
+        foreach (var (path, name) in _showsAllProjects ? list : list.Take(Math.Max(0, ShownProjects - sites.Count))) AddProjectRow(path, name);
+        if (list.Count + sites.Count > ShownProjects)
         {
             var more = MakeRow(Ui.Text(T(_showsAllProjects ? "Fewer" : "More…"), "TextSecondary", 11.5), "");
             more.ToolTip = null;

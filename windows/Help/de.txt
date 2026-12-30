@@ -296,6 +296,20 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 - Bricht die Verbindung ab, bleibt die Liste stehen, und [Connect again] holt sie zurück. Das Kopieren verbindet sich selbst erneut und läuft weiter.
 - SFTP wurde unter Windows 11 geprüft. Funktioniert unter Windows 10 ein Passwort nicht, melde dich mit einem Schlüssel an.
 
+# website Websites
+Eine Website ist ein Ordner auf diesem Computer, verbunden mit ihrem Ordner auf einem Server. Öffne den einen links und den anderen rechts und wähle [Save as Website…]. Danach findest du sie unter [My Projects], und ein Zeichen über dem Bereich zeigt, wie viele Dateien noch zu senden sind.
+| [Compare and Send…] | Zeigt, was zu senden ist, was auf dem Server neuer ist und was an beiden Orten geändert wurde, mit den Unterschieden im Text. Du kreuzt die Dateien an, und nichts wird gesendet, bevor du auf die Taste drückst.
+^siteAtOnce: | Sendet jede Datei, sobald du sie speicherst. Das Programm hält an und fragt, wenn jemand dieselbe Datei auf dem Server geändert hat, wenn sich mehr als 20 Dateien auf einmal ändern und wenn dort etwas gelöscht werden müsste.
+^openWebsite: | Öffnet die Website im Browser, unter der Adresse für Besucher.
+^rights: | Zeigt und ändert, wer die Dateien auf dem Server lesen, schreiben und ausführen darf.
+^terminalThere: | Öffnet ein Terminal im selben Ordner auf dem Server. Der Server braucht dafür SSH.
+- Ohne dich wird auf dem Server nichts gelöscht. Eine Datei, die du hier gelöscht hast, ist in der Liste nicht angekreuzt und verschwindet erst dann vom Server, wenn du sie ankreuzt.
+- Eine neue Datei tritt erst dann an die Stelle der alten, wenn sie ganz angekommen ist. So bekommen Besucher nie eine halbe Seite. Kann ein Server das nicht, sagt es dir das Programm und fragt zuerst.
+- [History of Sending] zeigt, was wann gesendet wurde. Die früheren Versionen vom Server bleiben 30 Tage auf diesem Computer, bis zu 500 MB, und [Put Back] bringt eine davon auf den Server zurück.
+- Dateien, die nicht für Besucher sind, etwa `.git`, `node_modules` und `.env` mit Passwörtern, werden weggelassen. Die Liste steht unter [Settings of the Website…].
+- Mit [Panels Walk Together] öffnet sich ein Ordner, den du in einem Bereich öffnest, auch im anderen.
+- Manche alten Server bieten nur SCP. Kein Bereich kann sie zeigen, aber eine Website lässt sich dorthin senden. Das Programm erkennt so einen Server von selbst, einzustellen ist nichts.
+
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft in der Eingabeaufforderung.
 ^terminalHere: | Öffnet das Terminal im aktuellen Ordner.

@@ -625,6 +625,7 @@ public partial class MainWindow
     private async Task DisconnectAsync(ServerPlace place)
     {
         place.Disconnect();
+        SiteService.Disconnected(Server.IdOf(place.Server.Site));
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         foreach (var tab in _leftTabs.Concat(_rightTabs).Where(t => t.Place == place)) tab.Path = home;
         BuildSidebar();

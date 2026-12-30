@@ -296,6 +296,20 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 - Se la connessione si interrompe, l’elenco resta, e [Connect again] lo ripristina. La copia si riconnette da sola e continua.
 - SFTP è stato verificato su Windows 11. Se su Windows 10 la password non funziona, accedi con una chiave.
 
+# website Siti web
+Un sito è una cartella di questo computer collegata alla sua cartella su un server. Aprine una nel pannello sinistro e l’altra nel destro, poi scegli [Save as Website…]. Da quel momento lo trovi in [My Projects], e un’etichetta sopra il pannello mostra quanti file aspettano l’invio.
+| [Compare and Send…] | Mostra che cosa è da inviare, che cosa è più recente sul server e che cosa è cambiato da entrambe le parti, con le differenze nei testi. Scegli tu i file, e nulla parte prima che tu prema il pulsante.
+^siteAtOnce: | Invia ogni file appena lo salvi. L’app si ferma e chiede se qualcuno ha modificato lo stesso file sul server, se cambiano più di 20 file insieme e se lì si dovrebbe eliminare qualcosa.
+^openWebsite: | Apre il sito nel browser, all’indirizzo per i visitatori.
+^rights: | Mostra e cambia chi può leggere, scrivere ed eseguire i file sul server.
+^terminalThere: | Apre un terminale nella stessa cartella sul server. Serve un server con SSH.
+- Nulla viene eliminato dal server senza di te. Un file che hai eliminato qui resta non selezionato nell’elenco e sparisce dal server solo se lo selezioni.
+- Un file nuovo prende il posto del vecchio solo quando è arrivato tutto, così i visitatori non ricevono mai mezza pagina. Se un server non ne è capace, l’app lo dice e prima chiede.
+- [History of Sending] mostra che cosa è stato inviato e quando. Le versioni precedenti del server restano su questo computer per 30 giorni, fino a 500 MB, e [Put Back] ne riporta una sul server.
+- I file che non sono per i visitatori, come `.git`, `node_modules` e `.env` con le password, vengono esclusi. L’elenco è in [Settings of the Website…].
+- Con [Panels Walk Together] una cartella aperta in un pannello si apre anche nell’altro.
+- Alcuni vecchi server offrono solo SCP. Un pannello non può mostrarli, ma si può inviare loro un sito. L’app riconosce da sola un server così, non c’è nulla da impostare.
+
 # commands Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Prompt dei comandi.
 ^terminalHere: | Apre il Terminale nella cartella attuale.

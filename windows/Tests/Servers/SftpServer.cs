@@ -58,6 +58,7 @@ internal sealed class SftpServer
         lock (Files) return Files[Raw(path)] = node;
     }
 
+    public string RightsOf(string path) { lock (Files) return Convert.ToString(Files[Raw(path)].Mode & 0x1FF, 8); }
     public void Folder(string path, uint mode = 0x1ED) { lock (Files) Files[Raw(path)] = new Node { Mode = 0x4000 | mode }; }
     public void Link(string path, string target) { lock (Files) Files[Raw(path)] = new Node { Mode = 0xA000 | 0x1FF, Target = Raw(target) }; }
     public string? Get(string path) { lock (Files) return Files.TryGetValue(Raw(path), out var node) ? node.Text : null; }

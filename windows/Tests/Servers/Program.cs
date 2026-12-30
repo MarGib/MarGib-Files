@@ -515,6 +515,7 @@ internal static partial class Program
             else if (line.StartsWith("size ")) Console.WriteLine(files.Get(line.Substring(5))?.Length);
             else if (line.StartsWith("cat1 ")) Console.WriteLine(files.Get(line.Substring(5))?.Split('\n')[0]);
             else if (line.StartsWith("change ")) files.Put(line.Substring(7), "changed by somebody else\n");
+            else if (line.StartsWith("rights ")) Console.WriteLine(files.RightsOf(line.Substring(7)));
     }
 
     // ── Speed, only when asked for ──

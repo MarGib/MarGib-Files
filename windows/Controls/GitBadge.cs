@@ -47,25 +47,19 @@ internal static class GitShapes
 }
 
 /// <summary>
-/// The branch of a repository behind the path of a panel: its name, how many files have changed, what waits to be sent
-/// and to be got, and where the repository lives. When there is less room, the less important parts go first.
+/// A small button behind the path of a panel, made of words, numbers and signs. When there is less room, the less important
+/// parts go first.
 /// </summary>
-internal sealed class GitBadge : FrameworkElement
+internal abstract class PathBadge : FrameworkElement
 {
-    private const double Tall = 24, Pad = 9, Gap = 6, Icon = 14, FontSize = 12;
-    private const int ShortestName = 8;
+    protected const double Pad = 9, Gap = 6;
+    private const double Tall = 24, Icon = 14, SwitchWidth = 28, FontSize = 12;
     private static TextPainter Regular => ProgramFonts.Regular;
     private static TextPainter Semibold => ProgramFonts.Semibold;
-    private GitState? _state;
-    private string _name = "";
-    private int _count, _ahead, _behind;
-    private bool _isKnown, _hasConflict, _isPartial, _isHovered;
-    private Geometry? _place;
-    /// <summary>Set only for an archive.</summary>
-    private string? _files;
+    private bool _isHovered;
     private int _level;
 
-    public GitBadge()
+    protected PathBadge()
     {
         Visibility = Visibility.Collapsed;
         Cursor = System.Windows.Input.Cursors.Hand;
@@ -79,6 +73,118 @@ internal sealed class GitBadge : FrameworkElement
     private bool _isActive;
     /// <summary>In the panel that commands work on it has the color of the theme.</summary>
     public bool IsActive { get => _isActive; set { if (_isActive != value) { _isActive = value; InvalidateVisual(); } } }
+
+    /// <summary>It has something to show.</summary>
+    /// <param name="about">For the tooltip and a screen reader.</param>
+    protected void Appear(string about, string name)
+    {
+        ToolTip = about;
+        System.Windows.Automation.AutomationProperties.SetName(this, name.Replace("\n", ", "));
+        Visibility = Visibility.Visible;
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
+    // ── Parts that fit ──
+
+    protected sealed class Part { public string? Text; public Geometry? Shape; public bool? Switch; public bool IsDot, IsBold, IsLine; public string Color = "TextPrimary"; public double Width; }
+
+    /// <param name="level">0 is everything, and the last level only what cannot be left out.</param>
+    protected abstract List<Part> PartsOf(int level);
+
+    private double Dip => VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
+    /// <summary>The width of each level, from the most to the least.</summary>
+    public double WidthAt(int level) => Measured(level, Dip).Sum(p => p.Width + Gap) - Gap + Pad * 2;
+
+    private List<Part> Measured(int level, double dip)
+    {
+        var parts = PartsOf(level);
+        foreach (var p in parts) p.Width = p.Switch != null ? SwitchWidth : p.IsLine ? 1 : p.IsDot ? 8 : p.Shape != null ? Icon : (p.IsBold ? Semibold : Regular).Measure(p.Text!, FontSize, dip);
+        return parts;
+    }
+
+    public const int Levels = 5;
+    public int Level { get => _level; set { if (_level != value) { _level = value; InvalidateMeasure(); InvalidateVisual(); } } }
+
+    protected override Size MeasureOverride(Size available) => new(WidthAt(_level), Tall);
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double dip = Dip, middle = ActualHeight / 2, x = Pad;
+        Brush Color(string key) => (Brush)FindResource(key);
+        var border = new Pen(Color(_isActive || _isHovered ? "AccentBlue" : "BorderControl"), 1);
+        dc.DrawRoundedRectangle(Color(_isHovered ? "BgSurfaceHover" : "BgSurface"), border, new Rect(0.5, 0.5, Math.Max(0, ActualWidth - 1), Math.Max(0, ActualHeight - 1)), Tall / 2, Tall / 2);
+        foreach (var p in Measured(_level, dip))
+        {
+            var brush = Color(p.Color);
+            if (p.Switch is { } isOn)
+            {
+                // The same switch as in the settings, only smaller
+                dc.DrawRoundedRectangle(isOn ? Color("ButtonBg") : null, new Pen(Color(isOn ? "ButtonBg" : "TextMuted"), 1.2), new Rect(x, middle - 7, SwitchWidth, 14), 7, 7);
+                dc.DrawEllipse(Color(isOn ? "ButtonText" : "TextMuted"), null, new Point(isOn ? x + SwitchWidth - 7 : x + 7, middle), 4.2, 4.2);
+            }
+            else if (p.IsLine) dc.DrawLine(new Pen(brush, 1), new Point(x + 0.5, middle - 7), new Point(x + 0.5, middle + 7));
+            else if (p.IsDot) dc.DrawEllipse(brush, null, new Point(x + 4, middle), 4, 4);
+            else if (p.Shape != null)
+            {
+                GitShapes.Draw(dc, p.Shape, x - 1, middle, 16, brush);
+            }
+            else (p.IsBold ? Semibold : Regular).Draw(dc, p.Text!, x, middle, p.Width + 1, FontSize, brush, dip);
+            x += p.Width + Gap;
+        }
+    }
+
+    protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { base.OnMouseEnter(e); _isHovered = true; InvalidateVisual(); }
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { base.OnMouseLeave(e); _isHovered = false; ToolTipService.SetIsEnabled(this, true); InvalidateVisual(); }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        e.Handled = true;
+        ToolTipService.SetIsEnabled(this, false); // it would cover the menu
+        double x = Pad, at = e.GetPosition(this).X;
+        foreach (var p in Measured(_level, Dip))
+        {
+            if (p.Switch != null && at > x - Pad && at < x + p.Width + Gap / 2) { Switched(); return; }
+            x += p.Width + Gap;
+        }
+        Click?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The switch in it was clicked.</summary>
+    protected virtual void Switched() { }
+    protected virtual bool? IsSwitchedOn => null;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    private sealed class Peer : FrameworkElementAutomationPeer, IInvokeProvider, IToggleProvider
+    {
+        public Peer(PathBadge owner) : base(owner) { }
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+        protected override string GetClassNameCore() => Owner.GetType().Name;
+        public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke || pattern == PatternInterface.Toggle && Badge.IsSwitchedOn != null ? this : base.GetPattern(pattern);
+        void IInvokeProvider.Invoke() => Owner.Dispatcher.BeginInvoke(new Action(() => Badge.Click?.Invoke(Badge, EventArgs.Empty)));
+        private PathBadge Badge => (PathBadge)Owner;
+        System.Windows.Automation.ToggleState IToggleProvider.ToggleState => Badge.IsSwitchedOn == true ? System.Windows.Automation.ToggleState.On : System.Windows.Automation.ToggleState.Off;
+        void IToggleProvider.Toggle() => Owner.Dispatcher.BeginInvoke(new Action(() => Badge.Switched()));
+    }
+}
+
+/// <summary>
+/// The branch of a repository behind the path of a panel: its name, how many files have changed, what waits to be sent
+/// and to be got, and where the repository lives. When there is less room, the less important parts go first.
+/// </summary>
+internal sealed class GitBadge : PathBadge
+{
+    private const int ShortestName = 8;
+    private GitState? _state;
+    private string _name = "";
+    private int _count, _ahead, _behind;
+    private bool _isKnown, _hasConflict, _isPartial;
+    private Geometry? _place;
+    /// <summary>Set only for an archive.</summary>
+    private string? _files;
 
     public void Show(GitState? state)
     {
@@ -97,11 +203,8 @@ internal sealed class GitBadge : FrameworkElement
             GitReason.NotTrusted => GitShapes.Shield, GitReason.NotOwner => GitShapes.Lock,
             _ => state.Address.Kind switch { ServerKind.OnlyHere => GitShapes.Laptop, ServerKind.Folder => GitShapes.Folder, _ => GitShapes.Cloud }
         };
-        ToolTip = Describe(state);
-        System.Windows.Automation.AutomationProperties.SetName(this, "Git: " + ((string)ToolTip).Replace("\n", ", "));
-        Visibility = Visibility.Visible;
-        InvalidateMeasure();
-        InvalidateVisual();
+        string about = Describe(state);
+        Appear(about, "Git: " + about);
     }
 
     /// <summary>Which commit a panel shows; a click chooses another one.</summary>
@@ -109,11 +212,7 @@ internal sealed class GitBadge : FrameworkElement
     {
         (_state, _name, _isKnown, _count, _ahead, _behind) = (null, past.Badge, false, 0, 0, 0);
         (_hasConflict, _isPartial, _place, _files) = (false, false, null, null);
-        ToolTip = $"{past.Title}\n{PastPlace.ReadOnly}";
-        System.Windows.Automation.AutomationProperties.SetName(this, "Git: " + past.Badge);
-        Visibility = Visibility.Visible;
-        InvalidateMeasure();
-        InvalidateVisual();
+        Appear($"{past.Title}\n{PastPlace.ReadOnly}", "Git: " + past.Badge);
     }
 
     /// <summary>What kind of archive a panel shows, how many files it has, and whether it has a password.</summary>
@@ -122,11 +221,8 @@ internal sealed class GitBadge : FrameworkElement
         int files = place.Archive?.Entries.Count(e => !e.IsFolder) ?? 0;
         (_state, _name, _isKnown, _count, _ahead, _behind) = (null, place.Badge, false, 0, 0, 0);
         (_hasConflict, _isPartial, _place, _files) = (false, false, place.Archive?.IsEncrypted == true ? GitShapes.Lock : null, place.Archive == null ? "" : T("Files: {0}", files));
-        ToolTip = place.Title + (_files.Length > 0 ? "\n" + _files : "") + (_place != null ? "\n" + T("Protected with a password") : "") + "\n" + ArchivePlace.ReadOnly;
-        System.Windows.Automation.AutomationProperties.SetName(this, ((string)ToolTip).Replace("\n", ", "));
-        Visibility = Visibility.Visible;
-        InvalidateMeasure();
-        InvalidateVisual();
+        string about = place.Title + (_files.Length > 0 ? "\n" + _files : "") + (_place != null ? "\n" + T("Protected with a password") : "") + "\n" + ArchivePlace.ReadOnly;
+        Appear(about, about);
     }
 
     /// <summary>"GitHub: owner/name", the name of another server, a folder, or only this computer.</summary>
@@ -153,14 +249,12 @@ internal sealed class GitBadge : FrameworkElement
 
     // ── Parts that fit ──
 
-    private sealed class Part { public string? Text; public Geometry? Shape; public bool IsDot, IsBold, IsLine; public string Color = "TextPrimary"; public double Width; }
-
     /// <param name="level">0 is everything; then go: the words "no changes", the middle of the name, the place, the name.</param>
-    private List<Part> PartsOf(int level, double dip)
+    protected override List<Part> PartsOf(int level)
     {
-        string main = _isActive ? "AccentBlue" : "TextSecondary";
+        string main = IsActive ? "AccentBlue" : "TextSecondary";
         var parts = new List<Part> { new() { Shape = _files != null ? GitShapes.Archive : GitShapes.Branch, Color = main } };
-        if (level < 4 && _name.Length > 0) parts.Add(new Part { Text = level >= 2 ? Shortened(_name) : _name, IsBold = true, Color = _isActive ? "AccentBlue" : "TextPrimary" });
+        if (level < 4 && _name.Length > 0) parts.Add(new Part { Text = level >= 2 ? Shortened(_name) : _name, IsBold = true, Color = IsActive ? "AccentBlue" : "TextPrimary" });
         if (_count > 0)
         {
             string color = _hasConflict ? "AccentRed" : "AccentAmber";
@@ -181,7 +275,6 @@ internal sealed class GitBadge : FrameworkElement
             parts.Add(new Part { Shape = _place, Color = main });
         }
         else if (_place == GitShapes.Shield || _place == GitShapes.Lock) parts.Add(new Part { Shape = _place, Color = main });
-        foreach (var p in parts) p.Width = p.IsLine ? 1 : p.IsDot ? 8 : p.Shape != null ? Icon : (p.IsBold ? Semibold : Regular).Measure(p.Text!, FontSize, dip);
         return parts;
     }
 
@@ -190,57 +283,6 @@ internal sealed class GitBadge : FrameworkElement
         if (name.Length <= ShortestName + 1) return name;
         const int half = ShortestName / 2;
         return name.Substring(0, half) + "…" + name.Substring(name.Length - half);
-    }
-
-    private double Dip => VisualTreeHelper.GetDpi(this).PixelsPerDip;
-
-    /// <summary>The width of each level, from the most to the least.</summary>
-    public double WidthAt(int level) => PartsOf(level, Dip).Sum(p => p.Width + Gap) - Gap + Pad * 2;
-    public const int Levels = 5;
-    public int Level { get => _level; set { if (_level != value) { _level = value; InvalidateMeasure(); InvalidateVisual(); } } }
-
-    protected override Size MeasureOverride(Size available) => new(WidthAt(_level), Tall);
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        double dip = Dip, middle = ActualHeight / 2, x = Pad;
-        Brush Color(string key) => (Brush)FindResource(key);
-        var border = new Pen(Color(_isActive || _isHovered ? "AccentBlue" : "BorderControl"), 1);
-        dc.DrawRoundedRectangle(Color(_isHovered ? "BgSurfaceHover" : "BgSurface"), border, new Rect(0.5, 0.5, Math.Max(0, ActualWidth - 1), Math.Max(0, ActualHeight - 1)), Tall / 2, Tall / 2);
-        foreach (var p in PartsOf(_level, dip))
-        {
-            var brush = Color(p.Color);
-            if (p.IsLine) dc.DrawLine(new Pen(brush, 1), new Point(x + 0.5, middle - 7), new Point(x + 0.5, middle + 7));
-            else if (p.IsDot) dc.DrawEllipse(brush, null, new Point(x + 4, middle), 4, 4);
-            else if (p.Shape != null)
-            {
-                GitShapes.Draw(dc, p.Shape, x - 1, middle, 16, brush);
-            }
-            else (p.IsBold ? Semibold : Regular).Draw(dc, p.Text!, x, middle, p.Width + 1, FontSize, brush, dip);
-            x += p.Width + Gap;
-        }
-    }
-
-    protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { base.OnMouseEnter(e); _isHovered = true; InvalidateVisual(); }
-    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { base.OnMouseLeave(e); _isHovered = false; ToolTipService.SetIsEnabled(this, true); InvalidateVisual(); }
-
-    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
-    {
-        base.OnMouseLeftButtonUp(e);
-        e.Handled = true;
-        ToolTipService.SetIsEnabled(this, false); // it would cover the menu
-        Click?.Invoke(this, EventArgs.Empty);
-    }
-
-    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
-
-    private sealed class Peer : FrameworkElementAutomationPeer, IInvokeProvider
-    {
-        public Peer(GitBadge owner) : base(owner) { }
-        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
-        protected override string GetClassNameCore() => nameof(GitBadge);
-        public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Invoke ? this : base.GetPattern(pattern);
-        void IInvokeProvider.Invoke() => Owner.Dispatcher.BeginInvoke(new Action(() => ((GitBadge)Owner).Click?.Invoke(Owner, EventArgs.Empty)));
     }
 }
 
@@ -257,13 +299,13 @@ public sealed class PathRow : Panel
         if (Companion is not { } button || Path is not { } path) return;
         const double place = 26;
         bool isShown = button.Visibility == Visibility.Visible;
-        double needed = path.LeastWidth + (Badge is { } badge ? Space + badge.WidthAt(GitBadge.Levels - 1) : 0);
+        double needed = path.LeastWidth + (Badge is { } badge ? Space + badge.WidthAt(PathBadge.Levels - 1) : 0);
         bool fits = needed <= (isShown ? width : width - place);
         if (fits != isShown) Dispatcher.BeginInvoke(new Action(() => button.Visibility = fits ? Visibility.Visible : Visibility.Collapsed));
     }
 
     private PathBar? Path => InternalChildren.OfType<PathBar>().FirstOrDefault();
-    private GitBadge? Badge => InternalChildren.OfType<GitBadge>().FirstOrDefault(b => b.Visibility == Visibility.Visible);
+    private PathBadge? Badge => InternalChildren.OfType<PathBadge>().FirstOrDefault(b => b.Visibility == Visibility.Visible);
 
     protected override Size MeasureOverride(Size available)
     {
@@ -274,7 +316,7 @@ public sealed class PathRow : Panel
         {
             double all = path.DesiredSize.Width + Space, least = path.LeastWidth + Space;
             int level = all + badge.WidthAt(0) <= width ? 0 : 1;
-            while (level < GitBadge.Levels - 1 && level > 0 && least + badge.WidthAt(level) > width) level++;
+            while (level < PathBadge.Levels - 1 && level > 0 && least + badge.WidthAt(level) > width) level++;
             badge.Level = level;
             badge.Measure(new Size(width, height));
             path.Measure(new Size(Math.Max(0, width - badge.DesiredSize.Width - Space), height)); // otherwise it would be cut instead of getting shorter

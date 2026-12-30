@@ -86,6 +86,21 @@ public static class DialogsService
         return result;
     }
 
+    /// <summary>Two ways to go on, and Enter means the second one.</summary>
+    /// <param name="isDanger">Something is lost with the first one.</param>
+    /// <returns>0, 1, or -1 for neither.</returns>
+    public static int Choose(Window owner, string title, string message, string first, string second, bool isDanger = true)
+    {
+        int result = -1;
+        var win = Ui.Dialog(owner, title, 520);
+        var a = Ui.Button(win, first, () => { result = 0; win.Close(); });
+        if (isDanger) Ui.Danger(a);
+        var b = Ui.Button(win, second, () => { result = 1; win.Close(); }, main: true);
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", message), Ui.Bottom(null, Ui.Cancel(win), a, b));
+        win.ShowDialog();
+        return result;
+    }
+
     /// <summary>Whether to save changes before closing: yes, no, or null to stay.</summary>
     public static bool? AskToSave(Window owner, string question)
     {

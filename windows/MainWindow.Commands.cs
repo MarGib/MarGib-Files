@@ -40,6 +40,8 @@ public partial class MainWindow
         public Func<bool>? IsOn;
         /// <summary>Null for a command that always works.</summary>
         public Func<bool>? CanRun;
+        /// <summary>Null for a command that menus always show.</summary>
+        public Func<bool>? IsShown;
         /// <summary>Needs a folder that other programs can open, and is grey elsewhere.</summary>
         public bool OnDiskOnly;
         /// <summary>The same keys mean something else while a text is being typed.</summary>
@@ -127,7 +129,7 @@ public partial class MainWindow
         _commands["properties"].CanRun = () => !ActiveTab.IsRemote;
         Add("exportList", "Export File List…", "", () => BtnExportList_Click(this, none));
         Add("revealInFinder", "Show in Explorer", "", () => MiReveal_Click(this, none));
-        Add("moveToTrash", "Move to Recycle Bin", "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
+        Add("moveToTrash", () => IsServer(ActiveTab) ? T("Delete on the Server") + "…" : T("Move to Recycle Bin"), "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
         Add("deleteForever", "Delete Permanently…", "Shift+F8 Shift+Del", () => DeleteAsync(true), notWhileTyping: true);
         Add("settings", "Settings…", "Ctrl+,", ShowSettings);
         Add("closeTab", "Close Tab", "Ctrl+W", () => CloseTabAsync(_leftActive, _leftActive ? _leftTabIdx : _rightTabIdx));
@@ -193,7 +195,7 @@ public partial class MainWindow
         Add("photosFromPhone", "Photos from a Phone…", "Ctrl+Shift+I", () => BtnPhotoImport_Click(this, none));
         Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", () => BtnMultiRename_Click(this, none));
         Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanelsAsync);
-        Add("syncFolders", "Synchronize Folders…", "Ctrl+Shift+K", () => BtnSync_Click(this, none));
+        Add("syncFolders", () => T(ComparesWithServer ? "Compare and Send…" : "Synchronize Folders…"), "Ctrl+Shift+K", Do(() => CompareWithServer()));
         Add("toggleAutoSync", "Check for Differences Every 60 s", "", () => BtnAutoSync_Click(this, none), () => _autoSyncEnabled);
         Add("diffFiles", "Compare Text Files (Left ↔ Right)", "", () => BtnDiffFiles_Click(this, none));
         Add("findDuplicates", "Find Duplicates (Left + Right)", "", () => BtnFindDupes_Click(this, none));
@@ -224,6 +226,17 @@ public partial class MainWindow
         Add("gitClone", "Clone Repository…", "", CloneRepositoryAsync);
         _commands["gitClone"].CanRun = () => _showGit;
         Add("disconnect", "Disconnect", "", DisconnectAsync);
+        Add("siteSave", () => T(ActiveSite != null ? "Settings of the Website…" : "Save as Website…"), "", Do(SaveSite));
+        Add("siteAtOnce", "Send Changes at Once", "", () => { if (ActiveSite is { } site) _ = SetAtOnceAsync(this, site, !site.Site.AtOnce); }, () => ActiveSite?.Site.AtOnce == true);
+        Add("siteTogether", "Panels Walk Together", "", () => { if (ActiveSite is { } site) SiteService.Change(site, site.Site.With(together: !site.Site.Together)); }, () => ActiveSite?.Site.Together == true);
+        Add("siteHistory", "History of Sending", "", () => CompareWithServer(SitePage.History));
+        Add("openWebsite", "Open Website", "", OpenWebsite);
+        Add("terminalThere", "Terminal on the Server", "", OpenServerTerminal);
+        Add("rights", "Permissions…", "", ChangeRightsAsync);
+        foreach (string id in new[] { "siteAtOnce", "siteTogether", "siteHistory", "openWebsite" }) _commands[id].IsShown = () => ActiveSite != null;
+        _commands["terminalThere"].IsShown = () => (ActiveTab.Place as ServerPlace ?? ActiveSite?.Place) is { Refusal: null, Server.IsSftp: true };
+        _commands["rights"].IsShown = () => IsServer(ActiveTab);
+        _commands["toggleAutoSync"].IsShown = () => ActiveSite == null;
 
         // Help
         Add("help", "MarGib Files Help", "F1", () => HelpService.ShowUserGuide(this));
@@ -275,10 +288,10 @@ public partial class MainWindow
             "goBack", "goForward", "goUp", "goHome", "-", "goTo", "recentFolders", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
         Top("Commands",
-            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",
+            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "siteAtOnce", "diffFiles", "findDuplicates", "-",
             "folderSizes", "terminalHere", "macros");
         Top("Git", GitItems(withServer: true));
-        Top("Network|menu", "siteManager", "connectSMB", "-", "gitClone", "-", "disconnect");
+        Top("Network|menu", "siteManager", "connectSMB", "-", "siteSave", "siteTogether", "siteHistory", "openWebsite", "terminalThere", "rights", "-", "gitClone", "-", "disconnect");
         Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "-", "aboutAuthor",
             Link("page", "MarGib Files: files.margib.smallhost.pl", HelpService.Page), Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
             Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License), "-", "version");
@@ -338,6 +351,7 @@ public partial class MainWindow
     {
         bool isElsewhere = c.OnDiskOnly && ActiveTab.IsRemote;
         item.IsEnabled = !isElsewhere && c.CanRun?.Invoke() != false;
+        item.Visibility = c.IsShown?.Invoke() != false ? Visibility.Visible : Visibility.Collapsed;
         item.ToolTip = isElsewhere ? T("This works on local folders only.") : null;
         System.Windows.Controls.ToolTipService.SetShowOnDisabled(item, true);
     }
@@ -519,6 +533,11 @@ public partial class MainWindow
             }
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
+            if (IsServer(Tab(isLeft)))
+            {
+                Fill(menu, "-", "rights");
+                if (grid.SelectedItem is { IsDirectory: true } && ActiveSite == null) Fill(menu, "siteSave");
+            }
             Fill(menu, "-", "properties");
             if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
             AddSymbols(menu);

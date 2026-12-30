@@ -26,6 +26,7 @@ public partial class MainWindow
     {
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        if (!isMove && await CopyInSiteAsync(items)) return;
         using var work = BeginFileWork();
         if (work == null) return;
         KeepSelection(_leftActive);
@@ -328,6 +329,7 @@ public partial class MainWindow
     private async void BtnF4Edit_Click(object sender, RoutedEventArgs e)
     {
         if (IsRefused(PlaceAction.Edit)) return;
+        if (ActiveGrid.SelectedItem is { IsDirectory: false } known && SameHere(_leftActive, known) is { } same) { EditorService.OpenEditor(this, same); return; }
         if (ActiveTab.Place is { } place && ActiveGrid.SelectedItem is { IsDirectory: false } there) { await ChangePlaceAsync(place, () => place.EditAsync(this, there, ShowToast), there.Name); return; }
         if (ActiveGrid.SelectedItem is not { IsDirectory: false } item) { ShowToast(NothingSelected); return; }
         if (EditorService.OpenEditor(this, item.FullPath)) await RefreshPanelAsync(_leftActive);
@@ -406,6 +408,7 @@ public partial class MainWindow
         var items = GetSelectedItems(ActiveGrid);
         if (IsRefused(PlaceAction.Delete) || items.Count == 0) return;
         KeepSelection(_leftActive);
+        if (await DeleteInSiteAsync(items)) return;
         if (ActiveTab.Place is { } place)
         {
             bool isCopyWanted = false;

@@ -99,6 +99,7 @@ internal sealed class GitRow : FrameworkElement
             GitGroupRow g => $"{g.Title}, {g.Count}",
             GitMoreRow m => m.Title,
             GitVersion v => v.Title,
+            SiteItem or SiteHeading => value.ToString()!,
             _ => ""
         };
         public object ConvertBack(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
@@ -106,7 +107,7 @@ internal sealed class GitRow : FrameworkElement
 
     private const double Tall = 20;
 
-    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, DataContext is GitShelved or GitChoice { Doubt: not null } ? Tall * 2 - 2 : Tall);
+    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, DataContext is GitShelved or GitChoice { Doubt: not null } or SiteItem { Doubt.Length: > 0 } ? Tall * 2 - 2 : Tall);
 
     private Brush Color(string key) => (Brush)FindResource((bool)GetValue(IsSelectedProperty) ? "ButtonText" : key);
 
@@ -125,6 +126,14 @@ internal sealed class GitRow : FrameworkElement
                 Regular.Draw(dc, choice.Warning, Box + 30, Tall * 1.5 - 2, room - ignore - 12, Small, Color("AccentAmber"), dip);
                 Semibold.Draw(dc, T("Ignore"), width - ignore, Tall * 1.5 - 2, ignore + 1, Small, Color("AccentBlue"), dip);
                 break;
+            case SiteItem item:
+                double left = item.Row == null ? 0 : Box + 10;
+                bool isOn = (bool)GetValue(IsSelectedProperty);
+                if (item.Row != null) DrawBox(dc, item.IsChosen, 0, Tall / 2, (Brush)FindResource(isOn ? "ButtonText" : item.IsChosen ? "ButtonBg" : "BorderControl"), isOn ? null : (Brush)FindResource("ButtonText"));
+                DrawFile(dc, item.Change, left, width, Tall / 2, dip, item.Note, "TextSecondary");
+                if (item.Doubt.Length > 0) Regular.Draw(dc, item.Doubt, left + 20, Tall * 1.5 - 2, width - left - 20, Small, Color("AccentAmber"), dip);
+                break;
+            case SiteHeading heading: Semibold.Draw(dc, heading.Title, 0, middle, width, Small, (Brush)FindResource("TextSecondary"), dip); break;
             case GitShelved entry:
                 Semibold.Draw(dc, GitShelfView.TitleOf(entry), 0, Tall / 2, width, FontSize, Color("TextPrimary"), dip);
                 Regular.Draw(dc, GitShelfView.AboutOf(entry), 0, Tall * 1.5 - 2, width, Small, Color("TextSecondary"), dip);
@@ -183,14 +192,14 @@ internal sealed class GitRow : FrameworkElement
         dc.Pop();
     }
 
-    private void DrawFile(DrawingContext dc, GitChange change, double x, double width, double middle, double dip, string note)
+    private void DrawFile(DrawingContext dc, GitChange change, double x, double width, double middle, double dip, string note, string noteColor = "AccentAmber")
     {
         Semibold.Draw(dc, change.Letter, x, middle, 16, FontSize, Color(GitService.ColorOf(change.Sign)), dip);
         x += 20;
         if (note.Length > 0)
         {
             double wide = Math.Min(Regular.Measure(note, Small, dip), Math.Max(0, width - x) * 0.55);
-            Regular.Draw(dc, note, width - wide, middle, wide + 1, Small, Color("AccentAmber"), dip);
+            Regular.Draw(dc, note, width - wide, middle, wide + 1, Small, Color(noteColor), dip);
             width -= wide + 10;
         }
         foreach (var (count, sign, key) in new[] { (change.Removed, "−", "AccentRed"), (change.Added, "+", "AccentGreen") })
@@ -218,8 +227,14 @@ internal sealed class GitRow : FrameworkElement
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (DataContext is not GitChoice choice) return;
         var at = e.GetPosition(this);
+        if (DataContext is SiteItem { Row: not null } item && at.X <= Box + 6)
+        {
+            item.IsChosen = !item.IsChosen;
+            RaiseEvent(new RoutedEventArgs(ToggledEvent, this));
+            e.Handled = true;
+        }
+        if (DataContext is not GitChoice choice) return;
         if (at.X <= Box + 6)
         {
             // A choice in part becomes a whole one

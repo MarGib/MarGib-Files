@@ -296,6 +296,20 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - Valt de verbinding weg, dan blijft de lijst staan, en [Connect again] haalt hem terug. Kopiëren verbindt vanzelf opnieuw en gaat verder.
 - SFTP is gecontroleerd op Windows 11. Werkt een wachtwoord op Windows 10 niet, log dan in met een sleutel.
 
+# website Websites
+Een website is een map op deze computer, gekoppeld aan de map op een server. Open de ene in het linkerpaneel en de andere in het rechter, en kies [Save as Website…]. Daarna staat hij onder [My Projects], en een label boven het paneel toont hoeveel bestanden op verzending wachten.
+| [Compare and Send…] | Toont wat verzonden moet worden, wat nieuwer is op de server en wat aan beide kanten is gewijzigd, met de verschillen in de tekst. Jij vinkt de bestanden aan, en er wordt niets verzonden voordat je op de knop drukt.
+^siteAtOnce: | Verzendt elk bestand zodra je het bewaart. De app stopt en vraagt het als iemand hetzelfde bestand op de server heeft gewijzigd, als er meer dan 20 bestanden tegelijk veranderen en als daar iets verwijderd zou moeten worden.
+^openWebsite: | Opent de website in je browser, op het adres voor bezoekers.
+^rights: | Toont en wijzigt wie de bestanden op de server mag lezen, schrijven en uitvoeren.
+^terminalThere: | Opent een terminal in dezelfde map op de server. Daarvoor heeft de server SSH nodig.
+- Zonder jou wordt er niets van de server verwijderd. Een bestand dat je hier hebt verwijderd, staat niet aangevinkt in de lijst en verdwijnt pas van de server als je het aanvinkt.
+- Een nieuw bestand komt pas op de plaats van het oude als het helemaal is aangekomen, dus bezoekers krijgen nooit een halve pagina. Kan een server dat niet, dan zegt de app dat en vraagt het eerst.
+- [History of Sending] toont wat er wanneer is verzonden. De eerdere versies van de server blijven 30 dagen op deze computer, tot 500 MB, en [Put Back] zet er een terug op de server.
+- Bestanden die niet voor bezoekers zijn, zoals `.git`, `node_modules` en `.env` met wachtwoorden, worden overgeslagen. De lijst staat in [Settings of the Website…].
+- Met [Panels Walk Together] opent een map die je in het ene paneel opent ook in het andere.
+- Sommige oude servers bieden alleen SCP. Een paneel kan ze niet tonen, maar je kunt er wel een website naartoe verzenden. De app herkent zo’n server vanzelf, je hoeft niets in te stellen.
+
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Opdrachtprompt uitgevoerd.
 ^terminalHere: | Opent de Terminal in de huidige map.

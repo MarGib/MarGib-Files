@@ -109,7 +109,7 @@ public partial class MainWindow : Window
         (LeftPathRow.Companion, RightPathRow.Companion) = (BtnLeftSame, BtnRightSame);
 
         WindowChromeHelper.AttachWorkAreaFix(this);
-        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); });
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); foreach (var site in SiteService.Open) site.Host?.Kick(); });
         Closing += (_, e) =>
         {
             var phone = PhoneTasks.All.Find(t => t.IsRunning);
@@ -120,9 +120,10 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done && !MayLeaveWebsites()) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); RecentFolders.Save(); OwnFiles.Flush(); }
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
+            if (!e.Cancel) { SiteService.Close(); PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
         };
         StateChanged += (_, _) =>
         {
@@ -150,6 +151,7 @@ public partial class MainWindow : Window
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
+            StartWebsites();
             _ = ServerDraft.OfferLeftAsync(this);
             _ = Task.Delay(10_000).ContinueWith(_ => ShareCopy.Tidy());
 
@@ -204,6 +206,7 @@ public partial class MainWindow : Window
         RightPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "BorderSubtle" : "AccentBlue");
         GridLeft.IsActivePanel = _leftActive;
         GridRight.IsActivePanel = !_leftActive;
+        (LeftSite.IsActive, RightSite.IsActive) = (_leftActive, !_leftActive);
         UpdateGitButton();
         MarkSidebar();
         UpdateTitle();
@@ -500,7 +503,7 @@ public partial class MainWindow : Window
         string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
         if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
         if (selected > 1) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
-        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text + GitFooter(isLeft);
+        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text + GitFooter(isLeft) + SiteFooter(isLeft);
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
         if (tab.Place != null) { free.Text = tab.Place.Footer(tab.Path); return; }
@@ -743,6 +746,7 @@ public partial class MainWindow : Window
         }
         if (await OpensAsFolderAsync(item)) { await EnterArchiveAsync(isLeft, item); return; }
         if (tab.Place is ArchivePlace archive) { await OpenFromArchiveAsync(archive, item); return; }
+        if (SameHere(isLeft, item) is { } same) { OpenWithWindows(same); return; }
         if (tab.Place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(this, server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
         CountVisit(isLeft);
@@ -824,7 +828,8 @@ public partial class MainWindow : Window
 
     private async Task EjectDriveAsync(string root)
     {
-        // An open list of the disk would keep it in use
+        // An open list of the disk would keep it in use, and so would the look-out for changes
+        foreach (var site in SiteService.Open) if (site.Site.Here.StartsWith(root, StringComparison.OrdinalIgnoreCase)) site.Stop();
         foreach (bool isLeft in new[] { true, false })
             if (!Tab(isLeft).IsRemote && Tab(isLeft).Path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                 await NavigateAsync(isLeft, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));

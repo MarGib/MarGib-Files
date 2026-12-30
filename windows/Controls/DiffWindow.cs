@@ -40,6 +40,9 @@ internal sealed class DiffWindow : Window
     private GitState? _state;
     private GitVersion _before = GitVersion.Disk, _after = GitVersion.Disk;
     private (string Left, string Right) _pair, _names;
+
+    /// <summary>Instead of files: two texts that were read already.</summary>
+    private (byte[] Left, byte[] Right)? _contents;
     private string _path = "";
     private HashSet<string>? _only;
     private string? _wanted;
@@ -75,8 +78,14 @@ internal sealed class DiffWindow : Window
     public static void Open(string left, string right, string leftName, string rightName)
     {
         var window = Ready();
-        (window._state, window._pair, window._names, window._only, window._about.Text) = (null, (left, right), (leftName, rightName), null, "");
+        (window._state, window._pair, window._names, window._only, window._about.Text, window._contents) = (null, (left, right), (leftName, rightName), null, "", null);
         window.Bring();
+    }
+
+    public static void Open(byte[] left, byte[] right, string leftName, string rightName)
+    {
+        Open("", "", leftName, rightName);
+        _shown!._contents = (left, right);
     }
 
     private static DiffWindow Ready()
@@ -220,7 +229,7 @@ internal sealed class DiffWindow : Window
         (_pickBefore.IsEnabled, _pickAfter.IsEnabled) = (isGit, isGit);
         (_pickBefore.Content, _pickAfter.Content) = isGit ? (Short(_before.Title), Short(_after.Title)) : (Short(_names.Left), Short(_names.Right));
         (_pickBefore.ToolTip, _pickAfter.ToolTip) = isGit ? (_before.Title, _after.Title) : (_names.Left, _names.Right);
-        Title = isGit ? $"{T("Differences")} — {_state!.Name}" : $"{Path.GetFileName(_pair.Left)} ↔ {Path.GetFileName(_pair.Right)}";
+        Title = isGit ? $"{T("Differences")} — {_state!.Name}" : _contents == null ? $"{Path.GetFileName(_pair.Left)} ↔ {Path.GetFileName(_pair.Right)}" : $"{_names.Left} ↔ {_names.Right}";
         List<GitChange> files;
         if (_state?.Repository is { } repository)
         {
@@ -235,7 +244,7 @@ internal sealed class DiffWindow : Window
                 return;
             }
         }
-        else files = isGit ? new() : new() { new GitChange { Path = Path.GetFileName(_pair.Right), Sign = GitSign.Changed } };
+        else files = isGit ? new() : new() { new GitChange { Path = _contents == null ? Path.GetFileName(_pair.Right) : _names.Right, Sign = GitSign.Changed } };
         if (load != _load) return;
         if (_only != null) files = files.Where(f => _only.Contains(f.Path) || _only.Any(o => f.Path.StartsWith(o + "/", StringComparison.OrdinalIgnoreCase))).ToList();
         string? wanted = _wanted ?? (_files.SelectedItem as GitChange)?.Path;
@@ -277,9 +286,10 @@ internal sealed class DiffWindow : Window
         }
         else if (_state == null)
         {
-            var (left, right) = _pair;
+            var ((left, right), contents) = (_pair, _contents);
             await _view.ShowAsync(file, () =>
             {
+                if (contents is var (x, y)) return new GitPair { Before = x, After = y, SizeBefore = x.Length, SizeAfter = y.Length };
                 foreach (string f in new[] { left, right }) if (new FileInfo(f).Length > GitPair.Largest) throw new IOException(T("This file is too large to be compared: {0}", f));
                 byte[] a = File.ReadAllBytes(left), b = File.ReadAllBytes(right);
                 return new GitPair { Before = a, After = b, SizeBefore = a.Length, SizeAfter = b.Length };
@@ -312,7 +322,7 @@ internal sealed class DiffWindow : Window
 
     private void Swap()
     {
-        if (_state == null) (_pair, _names) = ((_pair.Right, _pair.Left), (_names.Right, _names.Left)); else (_before, _after) = (_after, _before);
+        if (_state == null) (_pair, _names, _contents) = ((_pair.Right, _pair.Left), (_names.Right, _names.Left), _contents is var (x, y) ? (y, x) : null); else (_before, _after) = (_after, _before);
         _about.Text = "";
         _ = ReloadAsync();
     }
