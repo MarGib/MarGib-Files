@@ -32,6 +32,26 @@ foreach ($code in $languages.get_Keys()) {
     foreach ($key in $texts.get_Keys()) { if (-not $english.ContainsKey($key)) { $problems.Add("Languages\$code.strings: unknown key `"$key`"") } }
 }
 
+# Program: every text it asks for has to exist, otherwise people with another language see it in English
+$text = '"((?:[^"\\]|\\.)*)"'
+$asked = [regex]"\bT\((?:$text|[^`"();]*\? $text : $text)|`"([^`"\\|]+\|(?:git|undo|side|branch|branches|menu|file|icons|Git))`""
+$titles = [regex]"\bAdd\(`"\w+`", $text"
+$found = 0
+foreach ($file in [IO.Directory]::GetFiles($root, '*.cs', 'AllDirectories')) {
+    $name = $file.Substring($root.Length + 1)
+    if ($name -match '^(bin|obj|publish|Tests)\\') { continue }
+    $source = Read-Text $file
+    $places = @($asked.Matches($source))
+    if ($name -eq 'MainWindow.Commands.cs') { $places += @($titles.Matches($source)) }
+    foreach ($m in $places) {
+        $found++
+        for ($i = 1; $i -lt $m.Groups.Count; $i++) {
+            if ($m.Groups[$i].Success -and -not $english.ContainsKey($m.Groups[$i].Value)) { $problems.Add("${name}: `"$($m.Groups[$i].Value)`" is not in the languages") }
+        }
+    }
+}
+if ($found -lt 1000) { $problems.Add("Only $found texts were found in the program, so this check no longer understands it") }
+
 # Manuals: every command and every text of the program they name has to exist
 $shapes = @{}
 foreach ($file in Get-ChildItem "$root\Help\*.txt") {

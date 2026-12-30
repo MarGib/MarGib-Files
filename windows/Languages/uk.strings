@@ -206,6 +206,7 @@
 "Check Server" = "Перевірити сервер";
 "Check the Clouds" = "Перевірити хмари";
 "Checking the server…" = "Перевірка сервера…";
+"Checking the server… files: {0}" = "Перевірка сервера… файлів: {0}";
 "Checking…" = "Перевірка…";
 "Checksums" = "Контрольні суми";
 "Checksums (SHA-256, MD5)…" = "Контрольні суми (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
 "Selected: {0}. No longer there: {1}" = "Позначено: {0}. Уже немає: {1}";
 "Send" = "Надіслати";
+"Send and Close" = "Надіслати й закрити";
 "Send Anyway" = "Усе одно надіслати";
 "Send by E-mail…" = "Надіслати поштою…";
 "Send Changes at Once" = "Надсилати зміни одразу";

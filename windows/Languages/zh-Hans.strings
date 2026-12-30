@@ -206,6 +206,7 @@
 "Check Server" = "检查服务器";
 "Check the Clouds" = "检查云端";
 "Checking the server…" = "正在检查服务器…";
+"Checking the server… files: {0}" = "正在检查服务器… 文件：{0}";
 "Checking…" = "正在检查…";
 "Checksums" = "校验和";
 "Checksums (SHA-256, MD5)…" = "校验和 (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "已选择：{0}/{1}";
 "Selected: {0}. No longer there: {1}" = "已选择：{0}。已不存在：{1}";
 "Send" = "发送";
+"Send and Close" = "发送并关闭";
 "Send Anyway" = "仍要发送";
 "Send by E-mail…" = "通过电子邮件发送…";
 "Send Changes at Once" = "立即发送更改";

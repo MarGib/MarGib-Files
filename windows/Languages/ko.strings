@@ -206,6 +206,7 @@
 "Check Server" = "서버 확인";
 "Check the Clouds" = "클라우드 확인";
 "Checking the server…" = "서버를 확인하는 중…";
+"Checking the server… files: {0}" = "서버 확인 중… 파일: {0}";
 "Checking…" = "확인하는 중…";
 "Checksums" = "체크섬";
 "Checksums (SHA-256, MD5)…" = "체크섬 (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "선택됨: {0}/{1}";
 "Selected: {0}. No longer there: {1}" = "선택함: {0}. 이제 없음: {1}";
 "Send" = "보내기";
+"Send and Close" = "보내고 닫기";
 "Send Anyway" = "그래도 보내기";
 "Send by E-mail…" = "이메일로 보내기…";
 "Send Changes at Once" = "변경 사항 바로 보내기";

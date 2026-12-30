@@ -206,6 +206,7 @@
 "Check Server" = "Server prüfen";
 "Check the Clouds" = "Clouds prüfen";
 "Checking the server…" = "Server wird geprüft…";
+"Checking the server… files: {0}" = "Server wird geprüft … Dateien: {0}";
 "Checking…" = "Wird geprüft …";
 "Checksums" = "Prüfsummen";
 "Checksums (SHA-256, MD5)…" = "Prüfsummen (SHA-256, MD5) …";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "Ausgewählt: {0} von {1}";
 "Selected: {0}. No longer there: {1}" = "Ausgewählt: {0}. Nicht mehr da: {1}";
 "Send" = "Senden";
+"Send and Close" = "Senden und schließen";
 "Send Anyway" = "Trotzdem senden";
 "Send by E-mail…" = "Per E-Mail senden…";
 "Send Changes at Once" = "Änderungen sofort senden";

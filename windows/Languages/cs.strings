@@ -206,6 +206,7 @@
 "Check Server" = "Zkontrolovat server";
 "Check the Clouds" = "Zkontrolovat cloudy";
 "Checking the server…" = "Kontrola serveru…";
+"Checking the server… files: {0}" = "Kontroluje se server… soubory: {0}";
 "Checking…" = "Kontrola…";
 "Checksums" = "Kontrolní součty";
 "Checksums (SHA-256, MD5)…" = "Kontrolní součty (SHA-256, MD5)…";
@@ -1340,6 +1341,7 @@
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
 "Selected: {0}. No longer there: {1}" = "Označeno: {0}. Už neexistuje: {1}";
 "Send" = "Odeslat";
+"Send and Close" = "Odeslat a zavřít";
 "Send Anyway" = "Přesto odeslat";
 "Send by E-mail…" = "Odeslat e-mailem…";
 "Send Changes at Once" = "Odesílat změny hned";
