@@ -121,6 +121,17 @@ public static class HelpService
     /// <summary>In front of a line for a program that changes phones, or that only copies from them.</summary>
     private const string MarkOn = "@changes ", MarkOff = "@copies ";
 
+    /// <summary>In front of a line only for the program from the Microsoft Store, or only for the one from the page of the author.</summary>
+    private const string MarkStore = "@store ", MarkPage = "@page ";
+
+    /// <summary>The line without its mark; null when it is not for this program.</summary>
+    private static string? ForThis(string line)
+    {
+        foreach (var (mark, isWanted) in new[] { (MarkOn, Phone.PhoneRules.ChangesPhones), (MarkOff, !Phone.PhoneRules.ChangesPhones), (MarkStore, StorePackage.IsUsed), (MarkPage, !StorePackage.IsUsed) })
+            if (line.StartsWith(mark, StringComparison.Ordinal)) return isWanted ? line.Substring(mark.Length) : null;
+        return line;
+    }
+
     private static List<Topic> Load(MainWindow owner)
     {
         string text = ReadPacked($"help-{CurrentCode}.txt") ?? ReadPacked("help-en.txt") ?? "# start Help";
@@ -134,12 +145,7 @@ public static class HelpService
                 var parts = raw.Split(new[] { ' ' }, 3);
                 topics.Add(new Topic { Id = parts[1], Title = parts[2], Group = group });
             }
-            else if (raw.StartsWith(MarkOff, StringComparison.Ordinal) || raw.StartsWith(MarkOn, StringComparison.Ordinal))
-            {
-                string mark = Phone.PhoneRules.ChangesPhones ? MarkOn : MarkOff;
-                if (raw.StartsWith(mark, StringComparison.Ordinal)) topics[topics.Count - 1].Lines.Add(raw.Substring(mark.Length));
-            }
-            else if (raw.Length > 0 && topics.Count > 0) topics[topics.Count - 1].Lines.Add(raw);
+            else if (raw.Length > 0 && topics.Count > 0 && ForThis(raw) is { } line) topics[topics.Count - 1].Lines.Add(line);
         }
         foreach (var t in topics)
         {

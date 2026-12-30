@@ -404,14 +404,16 @@ De meeste toetsen zijn hetzelfde. Hier staat alleen wat ergens anders zit: links
 **Wat hier niet is:** plug-ins, eigen knoppenbalken en opmerkingen bij bestanden.
 
 # updates Nieuwe versies
-De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uur. Is die er, dan verschijnt bovenaan een knop die wacht tot je erop klikt.
-1. Klik op [Update and Restart].
-2. De app downloadt de nieuwe versie, controleert de handtekening van de auteur en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
-- Lopend kopieerwerk wordt eerst afgemaakt.
-- Als er iets misgaat, blijft de huidige versie staan. Ook als de nieuwe niet start, komt de oude terug.
-^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
-| [Look for new versions by itself] | De schakelaar staat in de instellingen.
-| [Own server] | Een kopie van de versies, op een server of in een gedeelde map van je netwerk: `releases.json` en de map van de versie, zoals op de server van de auteur. Kopieer de lijst als laatste. De handtekening van de auteur telt ook hier. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek. Bij meerdere plekken zie je de versie van elke plek en kies je er een.
+@store Deze app komt uit de Microsoft Store, die hem ook bijwerkt. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
+@store ^checkForUpdates: | Opent de pagina met updates in de Microsoft Store. Staat ook in het menu Help.
+@page De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uur. Is die er, dan verschijnt bovenaan een knop die wacht tot je erop klikt.
+@page 1. Klik op [Update and Restart].
+@page 2. De app downloadt de nieuwe versie, controleert de handtekening van de auteur en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
+@page - Lopend kopieerwerk wordt eerst afgemaakt.
+@page - Als er iets misgaat, blijft de huidige versie staan. Ook als de nieuwe niet start, komt de oude terug.
+@page ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
+@page | [Look for new versions by itself] | De schakelaar staat in de instellingen.
+@page | [Own server] | Een kopie van de versies, op een server of in een gedeelde map van je netwerk: `releases.json` en de map van de versie, zoals op de server van de auteur. Kopieer de lijst als laatste. De handtekening van de auteur telt ook hier. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek. Bij meerdere plekken zie je de versie van elke plek en kies je er een.
 
 # problems Vragen en problemen
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van Windows zelf zijn alleen open voor beheerders.
@@ -421,7 +423,8 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Een film speelt niet af.** Gebruik de knop in de speler die hem in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
 **Er ging iets mis en je wilt meer weten.** [Problem Log] in het menu Help bewaart fouten bij het kopiëren, van servers en van andere hulpmiddelen, alleen op deze computer. [Save as…] maakt er één bestand van dat je kunt doorgeven, ook met [Hide names]. Als de app niet start, staat het logboek in de map `%LocalAppData%\MarGibFiles\Log`.
-**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app maakt alleen verbinding met servers die jij invoert en met de plekken waar ze naar nieuwe versies zoekt. Je kiest ze in de instellingen.
+@store **Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app maakt alleen verbinding met servers die jij invoert.
+@page **Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app maakt alleen verbinding met servers die jij invoert en met de plekken waar ze naar nieuwe versies zoekt. Je kiest ze in de instellingen.
 
 # about Auteur en licentie
 @about

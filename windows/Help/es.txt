@@ -404,14 +404,16 @@ La mayoría de las teclas son iguales. Aquí está solo lo que se hace de otro m
 **Lo que no hay aquí:** complementos, barras de botones propias y comentarios de archivos.
 
 # updates Versiones nuevas
-La app busca por sí sola una versión nueva, al abrirse y después cada pocas horas. Cuando la hay, un botón en la parte superior lo indica y espera a que hagas clic.
-1. Haz clic en [Update and Restart].
-2. La app descarga la versión nueva, comprueba la firma del autor y se vuelve a abrir. Carpetas, pestañas, tema y ajustes se conservan.
-- Las copias en curso terminan antes.
-- Si algo sale mal, se queda la versión actual. Aunque la nueva no se inicie, vuelve la anterior.
-^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
-| [Look for new versions by itself] | El interruptor está en los ajustes.
-| [Own server] | Una copia de las versiones, en un servidor o en una carpeta compartida de tu red: `releases.json` y la carpeta de la versión, como en el servidor del autor. Copia la lista al final. La firma del autor también cuenta aquí. Para decidir tú cuándo actualizar, selecciona solo este lugar. Con varios lugares, ves la versión de cada uno y eliges.
+@store Esta app viene de Microsoft Store, que también la actualiza. Carpetas, pestañas, tema y ajustes se conservan.
+@store ^checkForUpdates: | Abre la página de actualizaciones en Microsoft Store. También está en el menú Ayuda.
+@page La app busca por sí sola una versión nueva, al abrirse y después cada pocas horas. Cuando la hay, un botón en la parte superior lo indica y espera a que hagas clic.
+@page 1. Haz clic en [Update and Restart].
+@page 2. La app descarga la versión nueva, comprueba la firma del autor y se vuelve a abrir. Carpetas, pestañas, tema y ajustes se conservan.
+@page - Las copias en curso terminan antes.
+@page - Si algo sale mal, se queda la versión actual. Aunque la nueva no se inicie, vuelve la anterior.
+@page ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
+@page | [Look for new versions by itself] | El interruptor está en los ajustes.
+@page | [Own server] | Una copia de las versiones, en un servidor o en una carpeta compartida de tu red: `releases.json` y la carpeta de la versión, como en el servidor del autor. Copia la lista al final. La firma del autor también cuenta aquí. Para decidir tú cuándo actualizar, selecciona solo este lugar. Con varios lugares, ves la versión de cada uno y eliges.
 
 # problems Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** El mensaje del panel dice por qué. Las carpetas de otros usuarios y del propio Windows solo están abiertas a los administradores.
@@ -421,7 +423,8 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **Una película no se reproduce.** Usa el botón del reproductor que la abre en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
 **Algo ha fallado y quieres saber más.** [Problem Log], en el menú Ayuda, guarda los errores de copia, de los servidores y de otras herramientas, solo en este ordenador. [Save as…] crea un único archivo que puedes pasar a otra persona, también con [Hide names]. Si la aplicación no se inicia, el registro está en la carpeta `%LocalAppData%\MarGibFiles\Log`.
-**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo se conecta a los servidores que tú indiques y a los lugares donde busca versiones nuevas. Los eliges en los ajustes.
+@store **¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo se conecta a los servidores que tú indiques.
+@page **¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo se conecta a los servidores que tú indiques y a los lugares donde busca versiones nuevas. Los eliges en los ajustes.
 
 # about Autor y licencia
 @about

@@ -60,8 +60,10 @@ foreach ($file in Get-ChildItem "$root\Help\*.txt") {
     foreach ($line in (Read-Text $file.FullName).Split("`n")) {
         $number++
         $place = "Help\$($file.Name), line ${number}:"
-        if ($line.StartsWith('^')) {
-            if ($line -cnotmatch '^\^(\w+): \| \S') { $problems.Add("$place not a command: $line") }
+        # A line only for some programs is checked like any other
+        $rule = $line -creplace '^@(changes|copies|store|page) ', ''
+        if ($rule.StartsWith('^')) {
+            if ($rule -cnotmatch '^\^(\w+): \| \S') { $problems.Add("$place not a command: $line") }
             elseif (-not $commands.ContainsKey($Matches[1])) { $problems.Add("$place unknown command `"$($Matches[1])`"") }
         }
         $plain = $line -replace '`[^`]*`', ''

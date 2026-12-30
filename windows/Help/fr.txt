@@ -404,14 +404,16 @@ La plupart des touches sont les mêmes. Voici seulement ce qui est ailleurs : à
 **Ce qui n’existe pas ici :** les plugins, les barres de boutons personnelles et les commentaires de fichiers.
 
 # updates Nouvelles versions
-L’app cherche seule une nouvelle version, à l’ouverture puis toutes les quelques heures. S’il y en a une, un bouton en haut l’annonce et attend que vous cliquiez.
-1. Cliquez sur [Update and Restart].
-2. L’app télécharge la nouvelle version, vérifie la signature de l’auteur et se relance. Dossiers, onglets, thème et réglages sont conservés.
-- Les copies en cours se terminent d’abord.
-- En cas de problème, la version actuelle reste en place. Même si la nouvelle ne démarre pas, l’ancienne revient.
-^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
-| [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
-| [Own server] | Une copie des versions, sur un serveur ou dans un dossier partagé de votre réseau : `releases.json` et le dossier de la version, comme sur le serveur de l’auteur. Copiez la liste en dernier. La signature de l’auteur compte ici aussi. Pour décider vous-même quand mettre à jour, ne sélectionnez que cet emplacement. Avec plusieurs emplacements, vous voyez la version de chacun et vous choisissez.
+@store Cette app vient du Microsoft Store, qui la met aussi à jour. Dossiers, onglets, thème et réglages sont conservés.
+@store ^checkForUpdates: | Ouvre la page des mises à jour dans le Microsoft Store. Se trouve aussi dans le menu Aide.
+@page L’app cherche seule une nouvelle version, à l’ouverture puis toutes les quelques heures. S’il y en a une, un bouton en haut l’annonce et attend que vous cliquiez.
+@page 1. Cliquez sur [Update and Restart].
+@page 2. L’app télécharge la nouvelle version, vérifie la signature de l’auteur et se relance. Dossiers, onglets, thème et réglages sont conservés.
+@page - Les copies en cours se terminent d’abord.
+@page - En cas de problème, la version actuelle reste en place. Même si la nouvelle ne démarre pas, l’ancienne revient.
+@page ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
+@page | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
+@page | [Own server] | Une copie des versions, sur un serveur ou dans un dossier partagé de votre réseau : `releases.json` et le dossier de la version, comme sur le serveur de l’auteur. Copiez la liste en dernier. La signature de l’auteur compte ici aussi. Pour décider vous-même quand mettre à jour, ne sélectionnez que cet emplacement. Avec plusieurs emplacements, vous voyez la version de chacun et vous choisissez.
 
 # problems Questions et problèmes
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et de Windows lui-même ne sont ouverts qu’aux administrateurs.
@@ -421,7 +423,8 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **Quelque chose a échoué et vous voulez en savoir plus.** [Problem Log], dans le menu Aide, garde les erreurs de copie, des serveurs et des autres outils, uniquement sur cet ordinateur. [Save as…] en fait un seul fichier que vous pouvez transmettre, aussi avec [Hide names]. Si l’application ne démarre pas, le journal se trouve dans le dossier `%LocalAppData%\MarGibFiles\Log`.
-**L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez et aux emplacements où elle cherche les nouvelles versions. Vous les choisissez dans les réglages.
+@store **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez.
+@page **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle ne se connecte qu’aux serveurs que vous indiquez et aux emplacements où elle cherche les nouvelles versions. Vous les choisissez dans les réglages.
 
 # about Auteur et licence
 @about

@@ -404,14 +404,16 @@ Die meisten Tasten sind gleich. Hier steht nur, was woanders ist: links die Tast
 **Was es hier nicht gibt:** Plugins, eigene Schaltflächenleisten und Kommentare zu Dateien.
 
 # updates Neue Versionen
-Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.
-1. Klicke auf [Update and Restart].
-2. Die App lädt die neue Version, prüft die Signatur des Autors und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
-- Laufendes Kopieren wird zuerst beendet.
-- Geht etwas schief, bleibt die jetzige Version. Auch wenn die neue nicht startet, kommt die alte zurück.
-^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
-| [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
-| [Own server] | Eine Kopie der Versionen, auf einem Server oder in einem freigegebenen Ordner deines Netzwerks: `releases.json` und der Ordner der Version, wie auf dem Server des Autors. Kopiere die Liste zuletzt. Die Signatur des Autors gilt auch hier. Willst du selbst entscheiden, wann aktualisiert wird, wähle nur diesen Ort. Bei mehreren Orten siehst du die Version von jedem und wählst eine aus.
+@store Diese App stammt aus dem Microsoft Store, der sie auch aktualisiert. Ordner, Tabs, Design und Einstellungen bleiben.
+@store ^checkForUpdates: | Öffnet im Microsoft Store die Seite mit den Updates. Steht auch im Menü Hilfe.
+@page Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.
+@page 1. Klicke auf [Update and Restart].
+@page 2. Die App lädt die neue Version, prüft die Signatur des Autors und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
+@page - Laufendes Kopieren wird zuerst beendet.
+@page - Geht etwas schief, bleibt die jetzige Version. Auch wenn die neue nicht startet, kommt die alte zurück.
+@page ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
+@page | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
+@page | [Own server] | Eine Kopie der Versionen, auf einem Server oder in einem freigegebenen Ordner deines Netzwerks: `releases.json` und der Ordner der Version, wie auf dem Server des Autors. Kopiere die Liste zuletzt. Die Signatur des Autors gilt auch hier. Willst du selbst entscheiden, wann aktualisiert wird, wähle nur diesen Ort. Bei mehreren Orten siehst du die Version von jedem und wählst eine aus.
 
 # problems Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und von Windows selbst sind nur für Administratoren offen.
@@ -421,7 +423,8 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
 **Etwas ist schiefgegangen und du möchtest mehr wissen.** [Problem Log] im Menü Hilfe sammelt Fehler beim Kopieren, von Servern und anderen Werkzeugen, nur auf diesem Computer. [Save as…] macht daraus eine Datei, die du weitergeben kannst, auch mit [Hide names]. Wenn die App nicht startet, liegt das Protokoll im Ordner `%LocalAppData%\MarGibFiles\Log`.
-**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Du wählst sie in den Einstellungen.
+@store **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst.
+@page **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie verbindet sich nur mit Servern, die du eingibst, und mit den Orten, an denen sie nach neuen Versionen sucht. Du wählst sie in den Einstellungen.
 
 # about Autor und Lizenz
 @about

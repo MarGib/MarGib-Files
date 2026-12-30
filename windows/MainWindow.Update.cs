@@ -37,10 +37,10 @@ public partial class MainWindow
         return newer;
     }
 
-    /// <summary>Every six hours. When no place answers, it says nothing and tries again after ten minutes.</summary>
+    /// <summary>Every six hours, and never in the version from the Microsoft Store. When no place answers, it says nothing and tries again after ten minutes.</summary>
     private void LookForUpdate()
     {
-        if (_checkUpdates && _pendingUpdate == null && UpdateOptions.Places.Count > 0 && !(_sinceCheck?.Elapsed < TimeSpan.FromHours(6))) _ = FindUpdateAsync();
+        if (!StorePackage.IsUsed && _checkUpdates && _pendingUpdate == null && UpdateOptions.Places.Count > 0 && !(_sinceCheck?.Elapsed < TimeSpan.FromHours(6))) _ = FindUpdateAsync();
     }
 
     /// <summary>After another choice of places.</summary>
@@ -63,6 +63,12 @@ public partial class MainWindow
 
     private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
     {
+        if (StorePackage.IsUsed)
+        {
+            try { StorePackage.ShowUpdates(); }
+            catch (System.ComponentModel.Win32Exception ex) { ShowProblem(T("Check for Updates…"), ex.Message); }
+            return;
+        }
         if (UpdateOptions.Places.Count == 0) { ShowProblem(T("Check for Updates…"), T("No place is selected, so MarGib Files does not look for new versions.")); return; }
         if (UpdateOptions.Places.Count > 1) { await ChooseUpdateAsync(); return; }
         ShowToast(T("Looking for a new version…"));
