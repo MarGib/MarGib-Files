@@ -61,7 +61,7 @@ public class PhoneDisk
         return $"{serial:x8}-{total:x}";
     }
 
-    private static readonly string[] Clouds = { "OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "MEGA" };
+    private static readonly string[] Clouds = { "OneDrive", "Dropbox", "Google Drive", "iCloud", "MEGA", "Nextcloud", "ownCloud", "pCloud", "Proton Drive" };
 
     /// <summary>What the rest of the program knows about clouds.</summary>
     public static Func<string, bool> IsKnownCloud = _ => false;

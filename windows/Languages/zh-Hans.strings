@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "网站的文件夹是空的。其磁盘是否已连接？";
 "The folder of the website is not there" = "找不到网站的文件夹";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "网站的文件夹位于服务器或云端，系统不会通知其中的更改。“比较并发送”仍可使用。";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "{0} 中此副本的文件夹含有使用其他密码的文件。不会向其中复制任何内容。更改密码后将启用新文件夹。";
 "The folder of {0} is not there, the copy waits." = "{0} 的文件夹不在，复制正在等待。";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "文件夹“{0}”不存在或为空。其副本保持原样。";
 "The folder “{0}” will be created" = "将创建文件夹“{0}”";

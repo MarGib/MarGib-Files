@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "La cartella del sito è vuota. Il suo disco è collegato?";
 "The folder of the website is not there" = "La cartella del sito non c’è";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "La cartella del sito è su un server o in un cloud, dove il sistema non segnala le modifiche. “Confronta e invia” funziona.";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "La cartella di questa copia in {0} contiene file con un’altra password. Lì non viene copiato nulla. Cambia la password e inizierà una nuova cartella.";
 "The folder of {0} is not there, the copy waits." = "La cartella di {0} non c’è, la copia attende.";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "La cartella “{0}” non c’è o è vuota. La sua copia resta com’era.";
 "The folder “{0}” will be created" = "La cartella “{0}” verrà creata";

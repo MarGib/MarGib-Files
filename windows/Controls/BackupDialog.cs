@@ -33,9 +33,10 @@ internal sealed class BackupWish
 internal static class BackupDialog
 {
     /// <param name="cloud">The cloud that is chosen from the start.</param>
-    /// <param name="used">The folders in the clouds that other backups have.</param>
+    /// <param name="used">The folders in the clouds that backups have now.</param>
+    /// <param name="ever">With those that they have had.</param>
     /// <returns>Null when cancelled.</returns>
-    public static BackupWish? Ask(Window owner, Backup old, bool isNew, string? cloud, IReadOnlyCollection<string> used)
+    public static BackupWish? Ask(Window owner, Backup old, bool isNew, string? cloud, IReadOnlyCollection<string> used, IReadOnlyCollection<string> ever)
     {
         BackupWish? result = null;
         var plan = old;
@@ -222,7 +223,7 @@ internal static class BackupDialog
                 var (why, key) = await Task.Run(() => (Wrong(now), password == null ? null : Tried(password)));
                 if (why.Length > 0) { Say(why); return; }
                 if (key != null) now = now.With(salt: key.SaltText);
-                if (isNew || isOther) now = await Task.Run(() => now.InOwnFolder(used, isOther));
+                if (isNew || isOther) now = await Task.Run(() => now.InOwnFolder(used, ever, isOther));
                 result = new BackupWish { Plan = now, Key = key, Password = password ?? "", Remembers = remembers.IsChecked == true, IsOther = isOther };
                 win.Close();
             }

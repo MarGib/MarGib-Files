@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "Папка сайту порожня. Чи під’єднано її диск?";
 "The folder of the website is not there" = "Папки сайту немає";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "Папка сайту розташована на сервері або в хмарі, де система не повідомляє про зміни. «Порівняти й надіслати» працює.";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "Папка цієї копії в {0} містить файли з іншим паролем. Туди нічого не копіюється. Змініть пароль, і почнеться нова папка.";
 "The folder of {0} is not there, the copy waits." = "Папки {0} немає, копія чекає.";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "Папки „{0}” немає або вона порожня. Її копія лишається без змін.";
 "The folder “{0}” will be created" = "Папку «{0}» буде створено";

@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "웹사이트 폴더가 비어 있습니다. 디스크가 연결되어 있나요?";
 "The folder of the website is not there" = "웹사이트 폴더가 없습니다";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "웹사이트 폴더가 서버나 클라우드에 있어 시스템이 변경을 알려 주지 않습니다. “비교하고 보내기”는 사용할 수 있습니다.";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "{0}에 있는 이 사본의 폴더에 다른 비밀번호를 쓰는 파일이 있습니다. 그곳에는 아무것도 복사하지 않습니다. 비밀번호를 바꾸면 새 폴더로 시작합니다.";
 "The folder of {0} is not there, the copy waits." = "{0} 폴더가 없어 복사가 대기 중입니다.";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "“{0}” 폴더가 없거나 비어 있습니다. 복사본은 그대로 유지됩니다.";
 "The folder “{0}” will be created" = "“{0}” 폴더가 만들어집니다";

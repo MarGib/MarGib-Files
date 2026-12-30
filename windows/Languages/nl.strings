@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "De map van de website is leeg. Is de schijf aangesloten?";
 "The folder of the website is not there" = "De map van de website is er niet";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "De map van de website staat op een server of in een cloud, waar het systeem wijzigingen niet meldt. “Vergelijken en verzenden” werkt wel.";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "De map van deze kopie in {0} bevat bestanden met een ander wachtwoord. Daar wordt niets naartoe gekopieerd. Wijzig het wachtwoord, dan begint een nieuwe map.";
 "The folder of {0} is not there, the copy waits." = "De map van {0} is er niet, de kopie wacht.";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "De map ‘{0}’ is er niet of is leeg. De kopie blijft zoals die was.";
 "The folder “{0}” will be created" = "De map ‘{0}’ wordt gemaakt";

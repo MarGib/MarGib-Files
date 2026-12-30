@@ -185,8 +185,7 @@ public partial class MainWindow
 
     private async void AskAboutBackup(Window owner, Backup plan, BackupState? state, string? cloud)
     {
-        var used = BackupService.All.Select(s => s.Plan.Folder).ToList();
-        if (BackupDialog.Ask(owner, plan, state == null, cloud, used) is not { } wish) return;
+        if (BackupDialog.Ask(owner, plan, state == null, cloud, BackupService.All.Select(s => s.Plan.Folder).ToList(), BackupService.UsedFolders) is not { } wish) return;
         if (wish.Key != null)
             try { await Task.Run(() => BackupPassword.Keep(wish.Plan, wish.Key)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, wish.Plan.Name, ex.Message, "⚠", "#F59E0B"); return; }

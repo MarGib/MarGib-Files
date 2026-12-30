@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "The folder of the website is empty. Is its disk connected?";
 "The folder of the website is not there" = "The folder of the website is not there";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works.";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins.";
 "The folder of {0} is not there, the copy waits." = "The folder of {0} is not there, the copy waits.";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "The folder “{0}” is not there or it is empty. Its copy stays as it was.";
 "The folder “{0}” will be created" = "The folder “{0}” will be created";

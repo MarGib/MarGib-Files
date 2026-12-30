@@ -1583,6 +1583,7 @@
 "The folder of the website is empty. Is its disk connected?" = "ウェブサイトのフォルダーが空です。ディスクは接続されていますか？";
 "The folder of the website is not there" = "ウェブサイトのフォルダーがありません";
 "The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works." = "ウェブサイトのフォルダーがサーバーまたはクラウドにあり、変更がシステムから通知されません。「比較して送信」は使えます。";
+"The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins." = "{0}にあるこのコピーのフォルダーには、別のパスワードのファイルがあります。そこには何もコピーしません。パスワードを変更すると、新しいフォルダーで始まります。";
 "The folder of {0} is not there, the copy waits." = "{0}のフォルダーがないため、コピーは待機しています。";
 "The folder “{0}” is not there or it is empty. Its copy stays as it was." = "フォルダー「{0}」がないか、空です。コピーは元のまま残ります。";
 "The folder “{0}” will be created" = "フォルダー「{0}」が作成されます";

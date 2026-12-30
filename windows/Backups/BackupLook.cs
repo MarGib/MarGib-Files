@@ -6,7 +6,7 @@ using MarGibFiles.Websites;
 namespace MarGibFiles.Backups;
 
 /// <summary>What stands in the way of a file or of a whole cloud.</summary>
-public enum BackupStop { None, ChangedThere, ChangedHere, Busy, Denied, Full, NoCloud, Emptied, BadName, Gone, OnlyInCloud, Other }
+public enum BackupStop { None, ChangedThere, ChangedHere, Busy, Denied, Full, NoCloud, Emptied, OtherPassword, BadName, Gone, OnlyInCloud, Other }
 
 /// <summary>One file in one cloud.</summary>
 public sealed class BackupCell
@@ -202,6 +202,8 @@ public static class BackupLook
     {
         var target = backup.Targets[which];
         string top = backup.BaseOf(target);
+        // Reading from an account over the net takes long, so a few files have to do there
+        int asked = 0, most = target.IsDisk ? 3 : int.MaxValue;
         var all = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
         var left = new Stack<string>();
         if (!Directory.Exists(SafeCopy.Long(target.Path))) { survey.Clouds[which] = BackupStop.NoCloud; return null; }
@@ -223,7 +225,11 @@ public static class BackupLook
                 if (backup.IsEncrypted)
                 {
                     if (!path.EndsWith(Encryption.Extension, StringComparison.OrdinalIgnoreCase)) continue;
+                    string sealedFile = Path.Combine(top, path.Replace('/', '\\'));
                     path = path.Substring(0, path.Length - Encryption.Extension.Length);
+                    if (!e.IsCloudOnly && !record.ContainsKey(WebNames.KeyOf(path)) && asked++ < most)
+                        try { if (Encryption.SaltOf(sealedFile) is { } salt && salt != backup.Salt) { survey.Clouds[which] = BackupStop.OtherPassword; return null; } }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // it will be told when it is to be replaced
                 }
                 all[WebNames.KeyOf(path)] = new Found(path, e);
             }

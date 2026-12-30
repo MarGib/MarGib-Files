@@ -278,7 +278,7 @@ internal sealed class BackupState
 
     // ── What is said about it ──
 
-    public bool NeedsUser => Survey is { } s && (s.Alarm != null || s.ToDecide > 0 || s.Secrets.Count > 0 && Plan.CopiesSecrets == null || s.Clouds.Contains(BackupStop.Emptied));
+    public bool NeedsUser => Survey is { } s && (s.Alarm != null || s.ToDecide > 0 || s.Secrets.Count > 0 && Plan.CopiesSecrets == null || s.Clouds.Contains(BackupStop.Emptied) || s.Clouds.Contains(BackupStop.OtherPassword));
 
     public string AlarmText => Survey?.Alarm is not { } a ? "" : a.Ending.Length > 0 ? T("{0} files have got the new ending “{1}” at once. If it was not you, copy nothing and check this computer.", a.Files.ToString("N0"), a.Ending)
         : T("{0} of {1} files have changed at once. If it was not you, copy nothing and check this computer.", a.Files.ToString("N0"), a.Of.ToString("N0"));
@@ -291,6 +291,7 @@ internal sealed class BackupState
     {
         BackupStop.NoCloud => T("The folder of {0} is not there, the copy waits.", Plan.Targets[cloud].Name),
         BackupStop.Emptied => T("The copy is no longer in {0}. Check whether its program is signed in.", Plan.Targets[cloud].Name),
+        BackupStop.OtherPassword => T("The folder of this copy in {0} holds files with another password. Nothing is copied there. Change the password, and a new folder begins.", Plan.Targets[cloud].Name),
         BackupStop.Full => T("There is not enough space for it."),
         BackupStop.ChangedThere => T("It has changed in the cloud in the meantime."),
         BackupStop.ChangedHere => T("The file was changing while it was being copied."),
@@ -381,8 +382,14 @@ internal static class BackupService
 
     private static bool IsDue(BackupState s) => BackupTime.IsDue(s.Plan, s.Diary, Start, s.Tried, s.LastChange, DateTime.UtcNow);
 
+    private const string Folders = "backup-folders.txt";
+
+    /// <summary>All folders that copies have ever had. A cloud that is away cannot tell what lies in it.</summary>
+    public static List<string> UsedFolders => OwnFiles.Read(Folders).Concat(All.Select(s => s.Plan.Folder)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
     public static BackupState Put(Backup plan)
     {
+        if (!OwnFiles.Read(Folders).Contains(plan.Folder, StringComparer.OrdinalIgnoreCase)) OwnFiles.Write(Folders, UsedFolders.Append(plan.Folder).Distinct(StringComparer.OrdinalIgnoreCase));
         _projects!.Put(plan);
         var state = States.Find(s => s.Plan.Id == plan.Id);
         if (state == null) state = Add(plan); else state.Use(plan);

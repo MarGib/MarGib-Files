@@ -82,6 +82,15 @@ public static class Encryption
     public static Task DecryptAsync(string source, string target, string password) => Task.Run(() => Decrypt(source, target, password));
 
     /// <exception cref="CryptographicException">The password is another one, or the file was changed.</exception>
+    /// <summary>Tells files of different passwords apart without any of them.</summary>
+    /// <returns>Null when the file is not one of this kind.</returns>
+    public static string? SaltOf(string file)
+    {
+        using var input = Open(file);
+        byte[] start = new byte[Magic.Length], salt = new byte[SaltSize];
+        return Fill(input, start) && start.SequenceEqual(Magic) && Fill(input, salt) ? BitConverter.ToString(salt).Replace("-", "").ToLowerInvariant() : null;
+    }
+
     public static void Decrypt(string source, string target, string password)
     {
         try

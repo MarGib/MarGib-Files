@@ -292,7 +292,7 @@ internal static partial class Program
                 {
                     // As in the window: the list of copies knows only the one that is replaced
                     c.Dispose();
-                    c.Backup = c.Backup.Anew().With(copiesSecrets: false, salt: password.Length > 0 ? Encryption.Key.Of(password).SaltText : "").InOwnFolder(new[] { c.Backup.Folder }, isOther: true);
+                    c.Backup = c.Backup.Anew().With(copiesSecrets: false, salt: password.Length > 0 ? Encryption.Key.Of(password).SaltText : "").InOwnFolder(new[] { c.Backup.Folder }, new[] { c.Backup.Folder }, isOther: true);
                 }
                 c.Password = password.Length > 0 ? password : null;
                 Same(false, folders.Contains(c.Backup.Folder), c.Backup.Folder);
@@ -311,10 +311,14 @@ internal static partial class Program
                 }
                 old = password;
             }
+            // Files of another password in the folder, as when the records were lost: nothing goes there
+            c.Dispose();
+            c.Backup = c.Backup.Anew().With(copiesSecrets: false, salt: Encryption.Key.Of("other").SaltText);
+            Same("OtherPassword OtherPassword", string.Join(" ", BackupLook.Survey(c.Backup, c.Books).Clouds));
             // A new copy of the same name does not come into a folder with encrypted files, but finds readable ones again
             var fresh = Backup.Of("Work", @"Copies\PC\Work", "Earlier versions", new[] { c.Here("") }).With(targets: c.Backup.Targets);
-            Same(@"Copies\PC\Work", fresh.InOwnFolder(new string[0], isOther: false).Folder);
-            Same(false, Directory.Exists(fresh.With(salt: Encryption.Key.Of("x").SaltText).InOwnFolder(new string[0], isOther: false) is var locked ? locked.BaseOf(locked.Targets[0]) : ""));
+            Same(@"Copies\PC\Work", fresh.InOwnFolder(new string[0], folders, isOther: false).Folder);
+            Same(false, Directory.Exists(fresh.With(salt: Encryption.Key.Of("x").SaltText).InOwnFolder(new string[0], new string[0], isOther: false) is var locked ? locked.BaseOf(locked.Targets[0]) : ""));
         }
     }
 
