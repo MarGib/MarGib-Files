@@ -722,7 +722,7 @@ Kopie mają swoją grupę na pasku bocznym. `↑` z liczbą oznacza pliki w drod
 - **Przywróć…** odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez aplikacji.
 - **Z hasłem** pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Odszyfruj](#18-szyfrowanie). Nowe hasło zaczyna nowy folder z pełną kopią, a starsza kopia zostaje i otwiera się starszym hasłem.
 
-Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba lub połączenie jest płatne za ilość danych i gdy zostałoby mniej niż 5 GB wolnego miejsca. Gdy naraz zmieni się bardzo wiele plików, zatrzymuje się i pyta, bo tak działają programy, które blokują pliki dla okupu.
+Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba lub połączenie jest płatne za ilość danych i gdy na dysku zostałoby za mało miejsca: mniej niż 5 GB, a na dużym dysku mniej niż 5% jego pojemności. Gdy naraz zmieni się bardzo wiele plików, zatrzymuje się i pyta, bo tak działają programy, które blokują pliki dla okupu.
 
 > [!CAUTION]
 > Zapomnianego hasła nikt nie odzyska, a bez niego kopia jest bezużyteczna. Przywróć raz jeden folder, zanim będzie to potrzebne.
@@ -752,7 +752,7 @@ Strona czeka odtąd na pasku bocznym w grupie **Moje projekty**. Znaczek nad pan
 
 Przydają się też: **Otwórz stronę**, która pokazuje ją w przeglądarce, **Terminal na serwerze**, który wymaga serwera z SSH, **Uprawnienia** pod prawym przyciskiem myszy oraz **Panele chodzą razem**: folder otwarty w jednym panelu otwiera się też w drugim.
 
-Niektóre stare serwery obsługują tylko SCP. Panel ich nie pokaże, ale aplikacja je rozpoznaje i potrafi wysłać na nie stronę. Wysyłanie sprawdzono na próbnych serwerach, jeszcze nie na płatnym hostingu.
+Niektóre stare serwery obsługują tylko SCP. Aplikacja je rozpoznaje i potrafi wysłać na nie stronę. W panelu widać je tylko na **macOS**. Wysyłanie sprawdzono na próbnych serwerach, jeszcze nie na płatnym hostingu.
 
 ## 30. Przesiadka z Total Commandera
 

@@ -722,7 +722,7 @@ Backups have their own group in the sidebar. `↑` with a number means that file
 - **Restore…** brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without the app.
 - **With a password** the files are encrypted before they reach the cloud. Each of them also opens with [Decrypt](#18-encryption). A new password begins a new folder with a full copy; the older one stays and opens with the older password.
 
-The backup waits when the folder of the cloud is missing or empty, when the battery is low or the connection is metered, and when less than 5 GB would stay free. When very many files change at once, it stops and asks, because programs that lock files for a ransom behave like that.
+The backup waits when the folder of the cloud is missing or empty, when the battery is low or the connection is metered, and when too little room would stay on the disk: less than 5 GB, or on a large disk less than 5% of its size. When very many files change at once, it stops and asks, because programs that lock files for a ransom behave like that.
 
 > [!CAUTION]
 > Nobody can recover a forgotten password, and without it the backup is useless. Restore one folder once, before you need it.
@@ -752,7 +752,7 @@ The website then waits in the sidebar under **My Projects**. A badge above the p
 
 Also useful: **Open Website** shows it in the browser, **Terminal on the Server** needs a server with SSH, **Permissions** are in the right-click menu, and with **Panels Walk Together** a folder opened in one panel opens in the other one too.
 
-Some old servers offer only SCP. A panel cannot show them, but the app recognizes them and can send a website there. Sending was tested with trial servers, not yet with a paid web host.
+Some old servers offer only SCP. The app recognizes them and can send a website there. A panel shows them on **macOS** only. Sending was tested with trial servers, not yet with a paid web host.
 
 ## 30. Moving from Total Commander
 
