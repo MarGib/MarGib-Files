@@ -153,7 +153,7 @@ public partial class MainWindow
     {
         text = text.Trim().Trim('"');
         if (text.Length == 0) return;
-        string path = Tab(isLeft).Place is ServerPlace { Refusal: null } server && text[0] == '/' ? server.PathOf(text) : Places.Of(text) != null ? text : FullPath(isLeft, text);
+        string path = Tab(isLeft).Place is ServerPlace { IsServer: true } server && text[0] == '/' ? server.PathOf(text) : Places.Of(text) != null ? text : FullPath(isLeft, text);
         if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
         if (await InArchiveAsync(path) is { } inside) { await NavigateAsync(isLeft, inside); FocusGridRow(List(isLeft)); return; }
         string? select = null;

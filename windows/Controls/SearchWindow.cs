@@ -37,7 +37,7 @@ internal static class SearchWindow
         public string SizeDisplay => Item.SizeDisplay;
         public string ModifiedDisplay => Item.ModifiedDisplay;
 
-        public Found(FileEntryItem item) => (Item, Folder) = (item, item.Folder);
+        public Found(FileEntryItem item) => (Item, Folder) = (item, ArchivePlace.Shown(item.Folder));
 
         /// <summary>Found by Git; the folder is told as it is in the repository.</summary>
         public Found(FileEntryItem item, GitHit hit) => (Item, Line, Column, Text, Folder) = (item, hit.Line, hit.Column, hit.Text, hit.Path.LastIndexOf('/') is > 0 and var at ? hit.Path.Substring(0, at) : "");
@@ -60,7 +60,7 @@ internal static class SearchWindow
 
         var name = Ui.Input();
         var text = Ui.Input(words);
-        var place = Ui.Input(past == null ? folder : $"{Path.GetFileName(past.Root.TrimEnd('\\'))} @ {past.Label}{(GitPast.Inside(folder) is { Length: > 0 } inside ? "/" + inside : "")}");
+        var place = Ui.Input(past == null ? ArchivePlace.Shown(folder) : $"{Path.GetFileName(past.Root.TrimEnd('\\'))} @ {past.Label}{(GitPast.Inside(folder) is { Length: > 0 } inside ? "/" + inside : "")}");
         place.IsEnabled = past == null;
         var fields = new Grid();
         fields.ColumnDefinitions.Add(new ColumnDefinition());
@@ -93,7 +93,7 @@ internal static class SearchWindow
             if (name.Text.Trim().Length == 0 && text.Text.Length == 0) { name.Focus(); return; }
             var mine = running = new CancellationTokenSource();
             var found = results = new List<Found>();
-            string root = past != null ? folder : place.Text.Trim(), wantedName = name.Text.Trim(), wantedText = asked = text.Text;
+            string root = past != null || place.Text.Trim() == ArchivePlace.Shown(folder) ? folder : place.Text.Trim(), wantedName = name.Text.Trim(), wantedText = asked = text.Text;
             bool isGit = past != null || isInGit && onlyGit.IsChecked == true, isLines = isGit && wantedText.Length > 0;
             files.ItemsSource = lines.ItemsSource = null;
             table = isLines ? lines : files;
@@ -262,6 +262,9 @@ internal static class SearchWindow
         var queue = new Queue<string>();
         bool isFirst = true;
         queue.Enqueue(DirectoryReader.Slashed(root));
+        // An archive packed as one piece would be read from its beginning for every file
+        var archive = text.Length > 0 ? Places.Of(root) as ArchivePlace : null;
+        var later = new Dictionary<string, FileEntryItem>(StringComparer.OrdinalIgnoreCase);
         while (queue.Count > 0)
         {
             string folder = queue.Dequeue();
@@ -275,11 +278,23 @@ internal static class SearchWindow
                 string path = folder + e.Name;
                 if (e.IsDirectory && !e.IsLink && !e.Name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)) queue.Enqueue(DirectoryReader.Slashed(path));
                 if (!fits(e.Name, e.Size)) continue;
-                if (text.Length > 0 && (e.IsDirectory || e.IsCloudOnly || e.Size > MaxTextSize || !Contains(path, text))) continue;
+                if (text.Length > 0 && (e.IsDirectory || e.IsCloudOnly || e.Size > MaxTextSize || archive == null && !Contains(path, text))) continue;
                 var item = FileSystemService.MakeItem(e, path, tags);
+                if (archive != null) { later[archive.Inside(path).Trim('/')] = item; continue; }
                 lock (found) found.Add(new Found(item));
             }
         }
+        if (later.Count == 0) return "";
+        try
+        {
+            archive!.Search(later.Keys.ToList(), text, MaxTextSize, path =>
+            {
+                lock (found) found.Add(new Found(later[path]));
+                return found.Count < MaxResults;
+            }, cancel);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ex is Archives.ArchiveException damage ? ArchivePlace.Say(damage) : ex.Message; }
         return "";
     }
 

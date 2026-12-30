@@ -275,9 +275,12 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 ^unpack: | Rozpakowuje do drugiego panelu. Pliki dostają własny folder, chyba że w archiwum jest już tylko jeden.
 ^browseArchive: | Pokazuje archiwum w panelu jak folder. To samo robi `Enter` na archiwum.
 - Otwiera ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB oraz archiwa w kilku częściach.
-- W środku oglądasz pliki klawiszami `F3` i `Space`, a `F5` rozpakowuje zaznaczone do drugiego panelu. Archiwum w archiwum też się otwiera. Zawartości nie można zmieniać.
+- W środku oglądasz pliki klawiszami `F3` i `Space`, a `F5` rozpakowuje zaznaczone do drugiego panelu. Archiwum w archiwum też się otwiera.
+- ZIP można zmieniać jak folder: kopiować do niego pliki, edytować je klawiszem `F4`, zmieniać nazwy, usuwać i tworzyć nowe foldery. `Ctrl+Z` cofa to, dopóki archiwum jest otwarte.
+- Szukanie działa także wewnątrz archiwum, po nazwie i po tekście w plikach.
 - Znacznik na końcu ścieżki ma więcej: rozpakowuje wszystko albo uruchamia [Test Archive]. Jeśli stare nazwy mają złe litery, wybierz język w [Letters in Names].
 - Hasło jest pamiętane tylko, dopóki archiwum jest otwarte, i nigdy nie jest zapisywane.
+> Inne archiwa, a także podpisane i podzielone na części, można tylko czytać. Żeby coś w nich zmienić, rozpakuj, zmień i spakuj ponownie.
 
 # encrypt Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.

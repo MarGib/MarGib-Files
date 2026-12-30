@@ -366,7 +366,7 @@ public partial class MainWindow
             {
                 bool isSame = left + right + different == 0;
                 ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
-                    + (folders > 0 ? "\n" + T(IsFixed(Tab(true)) || IsFixed(Tab(false)) ? "The contents of common folders ({0}) were not compared." : "The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + notes);
+                    + (folders > 0 ? "\n" + T(!CanSynchronize ? "The contents of common folders ({0}) were not compared." : "The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + notes);
             }
         }
         else ShowToast(T("Comparison off."));
@@ -374,10 +374,11 @@ public partial class MainWindow
         GridRight.Refresh();
     }
 
+    private bool CanSynchronize => Tab(true).Place is null or ServerPlace { IsServer: true } && Tab(false).Place is null or ServerPlace { IsServer: true };
+
     private async void BtnSync_Click(object sender, RoutedEventArgs e)
     {
-        if (IsFixed(ActiveTab) || IsFixed(OppositeTab)) { ShowToast(((ServerPlace)(IsFixed(ActiveTab) ? ActiveTab : OppositeTab).Place!).Refusal!); return; }
-        if (!IsOnDiskOrServer(Tab(true)) || !IsOnDiskOrServer(Tab(false))) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
+        if (!CanSynchronize) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
         if (work != null) await SynchronizeAsync();
     }

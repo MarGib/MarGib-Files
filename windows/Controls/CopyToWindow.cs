@@ -150,7 +150,7 @@ internal sealed class CopyToWindow
         if (to is { TakesWishes: false }) return WrongTarget(T("This works on local folders only."));
         if (to == null && (!Path.IsPathRooted(target) || target.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || target.LastIndexOf(':') > 1)) return WrongTarget(T("A name cannot contain \\ / : * ? \" < > | or end with a dot."));
 
-        bool isRough = new[] { _place, to }.Any(p => p is ServerPlace { Refusal: null, Server.IsSftp: false });
+        bool isRough = new[] { _place, to }.Any(p => p is ServerPlace { IsServer: true, Server.IsSftp: false });
         _older.IsEnabled = !isRough;
         _older.ToolTip = isRough ? T("Servers of this kind do not tell exact dates.") : null;
         if (isRough && _older.IsChecked == true) _ask.IsChecked = true;

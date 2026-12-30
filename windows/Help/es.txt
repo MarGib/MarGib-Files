@@ -275,9 +275,12 @@ Haz clic derecho en un archivo y elige un color. Solo MarGib Files muestra estas
 ^unpack: | Descomprime en el otro panel. Los archivos reciben su propia carpeta, salvo que dentro ya haya solo una.
 ^browseArchive: | Muestra el archivo comprimido en el panel como una carpeta. `Enter` sobre él hace lo mismo.
 - Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB y archivos comprimidos en varias partes.
-- Dentro ves los archivos con `F3` y `Space`, y `F5` descomprime los marcados en el otro panel. También se abre uno dentro de otro. El contenido no se puede cambiar.
+- Dentro ves los archivos con `F3` y `Space`, y `F5` descomprime los marcados en el otro panel. También se abre uno dentro de otro.
+- Un ZIP se puede cambiar como una carpeta: copia archivos en él, edítalos con `F4`, cambia nombres, elimina y crea carpetas. `Ctrl+Z` lo deshace mientras el ZIP esté abierto.
+- La búsqueda también funciona dentro de un archivo comprimido, por nombre o por texto.
 - El signo al final de la ruta hace más: descomprime todo o ejecuta [Test Archive]. Si los nombres antiguos tienen letras equivocadas, elige el idioma en [Letters in Names].
 - La contraseña se recuerda solo mientras el archivo comprimido está abierto y nunca se guarda.
+> Los demás formatos, los firmados y los divididos en partes solo se pueden leer. Para cambiar algo, descomprime, cámbialo y vuelve a comprimir.
 
 # encrypt Cifrado
 ^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.

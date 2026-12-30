@@ -53,7 +53,7 @@ internal static class ConflictWindow
             older.ToolTip = T("Servers of this kind do not tell exact dates.");
             ToolTipService.SetShowOnDisabled(older, true);
         }
-        var note = Ui.Note(T(isOnServer ? "A server has no Recycle Bin. Replaced files cannot be brought back." : FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
+        var note = Ui.Note(T(Places.Of(list[0].To) is ArchivePlace ? "Ctrl+Z brings replaced files back as long as the archive is open." : isOnServer ? "A server has no Recycle Bin. Replaced files cannot be brought back." : FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
         note.Margin = new Thickness(0, 10, 0, 0);
 
         var chosen = ConflictResolution.Cancel;
@@ -95,7 +95,7 @@ internal static class ConflictWindow
             else return;
             e.Handled = true;
         };
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder)), table, more, older, note,
+        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(ArchivePlace.Shown(folder).TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder)), table, more, older, note,
             Ui.Bottom(one, Ui.Cancel(win), skip, replace, both, goOn));
         win.Loaded += (_, _) => both.Focus();
         win.ShowDialog();

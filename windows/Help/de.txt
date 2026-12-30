@@ -275,9 +275,12 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 ^unpack: | Entpackt in den anderen Bereich. Die Dateien bekommen einen eigenen Ordner, außer das Archiv enthält schon genau einen.
 ^browseArchive: | Zeigt das Archiv im Bereich wie einen Ordner. `Enter` auf einem Archiv macht dasselbe.
 - Es öffnet ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB und Archive in mehreren Teilen.
-- Darin siehst du Dateien mit `F3` und `Space` an, und `F5` entpackt die markierten in den anderen Bereich. Auch ein Archiv im Archiv lässt sich öffnen. Der Inhalt lässt sich nicht ändern.
+- Darin siehst du Dateien mit `F3` und `Space` an, und `F5` entpackt die markierten in den anderen Bereich. Auch ein Archiv im Archiv lässt sich öffnen.
+- Ein ZIP lässt sich wie ein Ordner ändern: Dateien hineinkopieren, mit `F4` bearbeiten, umbenennen, löschen und neue Ordner anlegen. `Ctrl+Z` macht das rückgängig, solange das Archiv geöffnet ist.
+- Die Suche funktioniert auch in einem Archiv, nach Namen oder nach Text in den Dateien.
 - Das Zeichen am Ende des Pfads kann mehr: Es entpackt alles oder startet [Test Archive]. Haben alte Namen falsche Buchstaben, wähle die Sprache unter [Letters in Names].
 - Ein Passwort bleibt nur im Speicher, solange das Archiv geöffnet ist, und wird nie gespeichert.
+> Andere Archive sowie signierte und mehrteilige lassen sich nur lesen. Um dort etwas zu ändern, entpacke sie, ändere es und packe neu.
 
 # encrypt Verschlüsseln
 ^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.

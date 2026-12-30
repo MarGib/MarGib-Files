@@ -214,8 +214,15 @@ public partial class MainWindow
         using (var work = BeginFileWork())
         {
             if (work == null) return;
-            try { await change(); }
+            try
+            {
+                var changing = change();
+                // A large archive is written for a while
+                if (await Task.WhenAny(changing, Task.Delay(400)) != changing && TransferService.Jobs.Count > 0) QueueBorder.Visibility = Visibility.Visible;
+                await changing;
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+            finally { if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed; }
         }
         await RefreshPanelAsync(isLeft, focusGrid: _leftActive == isLeft, selectName: select);
     }
@@ -263,7 +270,7 @@ public partial class MainWindow
         try
         {
             var place = Places.Of(item.FullPath);
-            if (place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(window, server, item, copy); return; }
+            if (place is ServerPlace { IsServer: true } server) { await OpenFromServerAsync(window, server, item, copy); return; }
             if (place is ArchivePlace && IsProgram(item.Name)) { DialogsService.ShowInfo(window, item.Name, T("A program in an archive is not started. Unpack it first."), "⚠", "#F59E0B"); return; }
             File.SetAttributes(copy, File.GetAttributes(copy) | FileAttributes.ReadOnly);
             OpenWithWindows(copy, window);

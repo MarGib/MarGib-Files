@@ -23,7 +23,7 @@ public partial class MainWindow
 {
     private const string IconArchive = "M4,6.5 A2,2 0 0 1 6,4.5 H18 A2,2 0 0 1 20,6.5 V17.5 A2,2 0 0 1 18,19.5 H6 A2,2 0 0 1 4,17.5 Z M12,4.5 V6 M12,8 V9.5 M12,11.5 V13 M10.8,15 H13.2 V17 H10.8 Z";
 
-    /// <summary>A version of the past or an archive: files come out of it, and nothing goes in.</summary>
+    /// <summary>A version of the past or an archive that can only be read: files come out of it, and nothing goes in.</summary>
     private static bool IsFixed(PanelTabState tab) => tab.Place is ServerPlace { Refusal: not null };
 
     /// <summary>What Windows would start, and not open.</summary>
@@ -120,13 +120,13 @@ public partial class MainWindow
     }
 
     /// <summary>The other panel when files can go there, or the folder where the archive lies.</summary>
-    private string BesideArchive(ArchivePlace place) => IsOnDiskOrServer(OppositeTab) && !IsFixed(OppositeTab) ? OppositeTab.Path : Path.GetDirectoryName(place.File)!;
+    private string BesideArchive(ArchivePlace place) => OppositeTab.Place is null or ServerPlace { IsServer: true } ? OppositeTab.Path : Path.GetDirectoryName(place.File)!;
 
     /// <summary>Nothing can be put into an archive, but the archive can come out.</summary>
     private async Task RefuseAsync(PanelTabState tab)
     {
         if (tab.Place is not ArchivePlace place) { ShowToast(((ServerPlace)tab.Place!).Refusal!); return; }
-        if (DialogsService.ShowConfirm(this, place.Title, ArchivePlace.ReadOnly, yes: T("Unpack to a Folder"))) await UnpackAsync(place, Path.GetDirectoryName(place.File)!);
+        if (DialogsService.ShowConfirm(this, place.Title, place.Refusal!, yes: T("Unpack to a Folder"))) await UnpackAsync(place, Path.GetDirectoryName(place.File)!);
     }
 
     private async Task TestArchiveAsync(ArchivePlace place)
@@ -182,7 +182,7 @@ public partial class MainWindow
         lines.Children.Add(Ui.Text(place.Title, size: 14, bold: true));
         lines.Children.Add(Ui.Note($"{place.Badge}   •   {FileEntryItem.FormatBytes(archive.PackedSize)}"));
         lines.Children.Add(Ui.Note(T("Folders: {0}, files: {1} · {2}", archive.Entries.Count - files, files, T("Unpacked: {0}", FileEntryItem.FormatBytes(archive.Entries.Sum(e => Math.Max(0, e.Size)))))));
-        lines.Children.Add(Ui.Note(T(archive.IsEncrypted ? "Protected with a password" : "Without a password") + "   •   " + T("Read only")));
+        lines.Children.Add(Ui.Note(T(archive.IsEncrypted ? "Protected with a password" : "Without a password") + (place.Refusal != null ? "   •   " + T("Read only") : "")));
         if (archive.Missing is { Length: > 0 } missing) lines.Children.Add(Ui.Text(T("Part {0} is missing.", missing), "AccentRed", 12));
         if (archive.UnsafeNames.Count > 0) lines.Children.Add(Ui.Text(T("Left out, because their names lead out of the archive: {0}", archive.UnsafeNames.Count), "AccentAmber", 12));
         string folder = Path.GetFileName(ArchivePlace.Shown(beside).TrimEnd('\\', '/')) is { Length: > 0 } name ? name : beside;
@@ -227,24 +227,25 @@ public partial class MainWindow
 
     // ── The row of function keys ──
 
-    /// <summary>In an archive F5 unpacks, and keys that would change something are gray.</summary>
+    /// <summary>In an archive F5 unpacks, and keys that would change something are gray when it can only be read.</summary>
     private void ShowKeysOfPlace()
     {
         bool isArchive = ActiveTab.Place is ArchivePlace;
-        if (_isKeyBarOfArchive == isArchive) return;
-        _isKeyBarOfArchive = isArchive;
+        string? refusal = (ActiveTab.Place as ArchivePlace)?.Refusal;
+        if (_keyBar == (isArchive, refusal)) return;
+        _keyBar = (isArchive, refusal);
         foreach (var (id, title, button, text) in _barKeys)
         {
             if (id == "copyToOther") System.Windows.Automation.AutomationProperties.SetName(button, text.Text = T(isArchive ? "Unpack" : title));
             else if (id is "rename" or "edit" or "moveToOther" or "newFolder" or "moveToTrash")
             {
-                button.IsEnabled = !isArchive;
-                button.ToolTip = isArchive ? ArchivePlace.ReadOnly : null;
+                button.IsEnabled = refusal == null;
+                button.ToolTip = refusal;
                 ToolTipService.SetShowOnDisabled(button, true);
             }
         }
     }
 
-    private bool _isKeyBarOfArchive;
+    private (bool, string?) _keyBar;
     private readonly List<(string Id, string Title, Button Button, TextBlock Text)> _barKeys = new();
 }

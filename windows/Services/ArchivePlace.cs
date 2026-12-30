@@ -20,8 +20,11 @@ namespace MarGibFiles.Services;
 /// The inside of an archive in a panel. It is read in the same way as a server, so looking, searching, sums and comparing need
 /// nothing of their own. A path is "arc://", the path of the archive, those of archives inside it, and the folder.
 /// </summary>
-public sealed class ArchivePlace : ServerPlace
+public sealed partial class ArchivePlace : ServerPlace
 {
+    /// <summary>Asks the user for a password. Called on other threads than that of the windows.</summary>
+    public static AskPassword AskUser = (_, _) => null;
+
     private const string Scheme = "arc://";
 
     /// <summary>Archives in archives deeper than this are a trick to keep a program busy.</summary>
@@ -134,8 +137,13 @@ public sealed class ArchivePlace : ServerPlace
 
     // ── What it says about itself ──
 
-    public static string ReadOnly => T("This archive can only be read.");
-    public override string? Refusal => ReadOnly;
+    public override bool IsServer => false;
+    public override string? Refusal => _files.Lock switch
+    {
+        ArchiveLock.Open => null,
+        ArchiveLock.Signed => T("This archive is digitally signed. A change would break the signature."),
+        _ => T("This archive can only be read. A ZIP on a disk of this computer can also be changed.")
+    };
     public override string Title => NameIn(_chain[_chain.Length - 1]);
 
     /// <summary>"7Z", or "TAR.GZ" when a TAR was packed as a whole.</summary>
@@ -149,7 +157,7 @@ public sealed class ArchivePlace : ServerPlace
         }
     }
 
-    public override string Footer(string path) => T("Read only") + (Archive is { } archive ? " · " + T("Unpacked: {0}", FileEntryItem.FormatBytes(archive.Entries.Sum(e => Math.Max(0, e.Size)))) : "");
+    public override string Footer(string path) => (Refusal != null ? T("Read only") : "ZIP") + (Archive is { } archive ? " · " + T("Unpacked: {0}", FileEntryItem.FormatBytes(archive.Entries.Sum(e => Math.Max(0, e.Size)))) : "");
 
     public static string Say(ArchiveException ex) => ex.Trouble switch
     {
@@ -167,6 +175,9 @@ public sealed class ArchivePlace : ServerPlace
         ArchiveTrouble.NoSpace => ex.Detail.Split(' ') is { Length: 2 } sizes ? T("Not enough space: {0} needed, {1} free.", FileEntryItem.FormatBytes(long.Parse(sizes[0])), FileEntryItem.FormatBytes(long.Parse(sizes[1]))) : new Win32Exception(112).Message,
         ArchiveTrouble.NotMade => T("The archive could not be made.") + (ex.Detail.Length > 0 ? "\n" + ex.Detail : ""),
         ArchiveTrouble.NotWhole => T("The new archive could not be read back, so it was not kept."),
+        ArchiveTrouble.ChangedMeanwhile => T("Another program has changed this file in the meantime, so nothing was written."),
+        ArchiveTrouble.NoOldVersion => T("The program does not have the earlier version of this archive any more."),
+        ArchiveTrouble.Taken => T("“{0}” already exists.", NameIn(ex.Detail)),
         _ => T("The archive is damaged.")
     };
 
@@ -232,13 +243,7 @@ public sealed class ArchivePlace : ServerPlace
 
     // ── Unpacking ──
 
-    public override string? WhyNot(PlaceAction action, FileEntryItem? item = null) => action == PlaceAction.SearchText ? T("The content of files in an archive cannot be searched.") : ReadOnly;
-    public override Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null) => throw new IOException(ReadOnly);
-    public override Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items) => throw new IOException(ReadOnly);
-    public override Task NewFileAsync(string path, string name, byte[] content) => throw new IOException(ReadOnly);
-
-    public override Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null) =>
-        isMove ? throw new IOException(ReadOnly) : UnpackAsync(owner, items.Where(i => !i.IsParentEntry).Select(i => Inside(i.FullPath).Trim('/')).ToList(), to, wish: wish);
+    public override string? WhyNot(PlaceAction action, FileEntryItem? item = null) => action == PlaceAction.SearchText ? null : Refusal;
 
     /// <summary>Unpacks everything. It comes in a folder of its own, but not in two when the archive has one already.</summary>
     /// <returns>The job, and what the user should be led to.</returns>
@@ -252,23 +257,9 @@ public sealed class ArchivePlace : ServerPlace
         return (await UnpackAsync(owner, new(), folder, isInSingle: archive.SingleFolder != null), Path.GetFileName(folder));
     }
 
-    /// <param name="paths">Files and folders in the archive; none means all of them.</param>
-    private async Task<TransferJob?> UnpackAsync(Window owner, List<string> paths, string to, bool isInSingle = false, CopyWish? wish = null)
+    /// <summary>The files and folders with their new paths, and only those that are wanted.</summary>
+    private static List<(ArchiveEntry Entry, string Path)> Chosen(Archive archive, List<string> paths, CopyWish? wish)
     {
-        if (Places.Of(to) is { } place)
-        {
-            // A server gets the files from the disk: a packed one can only be read in one go
-            string bench = Path.Combine(ServerFolders.Tools, Guid.NewGuid().ToString("N"));
-            try
-            {
-                if (await UnpackAsync(owner, paths, bench, wish: wish) is not { IsFailed: false } first) return null;
-                TransferService.Jobs.Remove(first);
-                var made = await Task.Run(() => DirectoryReader.Read(bench).ConvertAll(e => new FileEntryItem { Name = e.Name, FullPath = Path.Combine(bench, e.Name), IsDirectory = e.IsDirectory }));
-                return made.Count == 0 ? first : await place.SendAsync(owner, made, to, isMove: false, wish == null ? null : new CopyWish { Answer = wish.Answer });
-            }
-            finally { await Task.Run(() => ServerFolders.Remove(bench)); }
-        }
-        var archive = await OpenAsync(default);
         var chosen = archive.Below(paths);
         if (wish?.Names is { } names)
             chosen = chosen.ConvertAll(c =>
@@ -277,7 +268,30 @@ public sealed class ArchivePlace : ServerPlace
                 int end = c.Path.IndexOf('/'), at = paths.IndexOf(end < 0 ? c.Entry.Path : c.Entry.Path.Substring(0, c.Entry.Path.Length - c.Path.Length + end));
                 return at < 0 ? c : (c.Entry, names[at] + (end < 0 ? "" : c.Path.Substring(end)));
             });
-        if (wish?.Only != null) chosen = chosen.FindAll(c => !c.Entry.IsFolder && wish.Takes(NameIn(c.Entry.Path), c.Entry.Size, c.Entry.Time ?? DateTime.MinValue));
+        return wish?.Only == null ? chosen : chosen.FindAll(c => !c.Entry.IsFolder && wish.Takes(NameIn(c.Entry.Path), c.Entry.Size, c.Entry.Time ?? DateTime.MinValue));
+    }
+
+    /// <param name="paths">Files and folders in the archive; none means all of them.</param>
+    private async Task<TransferJob?> UnpackAsync(Window owner, List<string> paths, string to, bool isInSingle = false, CopyWish? wish = null, Taken? taken = null)
+    {
+        if (Places.Of(to) is { } place)
+        {
+            // A server gets the files from the disk: a packed one can only be read in one go
+            string bench = Path.Combine(ServerFolders.Tools, Guid.NewGuid().ToString("N"));
+            try
+            {
+                if (await UnpackAsync(owner, paths, bench, wish: wish, taken: taken) is not { IsFailed: false } first) return null;
+                TransferService.Jobs.Remove(first);
+                var made = await Task.Run(() => DirectoryReader.Read(bench).ConvertAll(e => new FileEntryItem { Name = e.Name, FullPath = Path.Combine(bench, e.Name), IsDirectory = e.IsDirectory }));
+                if (made.Count == 0) return first;
+                var sent = await place.SendAsync(owner, made, to, isMove: false, wish == null ? null : new CopyWish { Answer = wish.Answer });
+                if (taken != null) taken.IsWhole &= sent is { IsFailed: false, Errors.Count: 0 } && sent.Finished == first.Finished;
+                return sent;
+            }
+            finally { await Task.Run(() => ServerFolders.Remove(bench)); }
+        }
+        var archive = await OpenAsync(default);
+        var chosen = Chosen(archive, paths, wish);
         if (isInSingle) chosen = chosen.Where(c => c.Path.IndexOf('/') > 0).Select(c => (c.Entry, c.Path.Substring(c.Path.IndexOf('/') + 1))).ToList();
         if (archive.IsSuspicious(chosen.Select(c => c.Entry)) && !DialogsService.ShowConfirm(owner, Title,
             T("{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?", FileEntryItem.FormatBytes(chosen.Sum(c => Math.Max(0, c.Entry.Size))), FileEntryItem.FormatBytes(archive.PackedSize)), isDanger: true, yes: T("Unpack"), enterCancels: true)) return null;
@@ -292,7 +306,7 @@ public sealed class ArchivePlace : ServerPlace
         var help = new UnpackHelp
         {
             Password = _files.Ask, FreeName = path => TransferService.FreeName(path), Save = path => { if (SafeCopy.MoveToRecycleBin(path)) replaced.Add(path); },
-            Clashes = list => owner.Dispatcher.Invoke(() => Decide(owner, to, list, wish?.Answer)),
+            Clashes = list => wish?.Answer != null ? Decide(owner, to, list, wish.Answer) : owner.Dispatcher.Invoke(() => Decide(owner, to, list, null)),
             Progress = (now, all, file) =>
             {
                 job.PauseEvent.Wait(job.Cts.Token);
@@ -313,6 +327,11 @@ public sealed class ArchivePlace : ServerPlace
         if (done.EndedBy is { } end and not OperationCanceledException) job.Errors.Insert(0, Say(end));
         (job.Finished, job.IsFailed, job.IsDone) = (done.Files, done.EndedBy != null, done.EndedBy == null);
         if (job.IsDone) job.Percent = 100;
+        if (taken != null)
+        {
+            taken.Files = chosen.Where(c => !c.Entry.IsFolder).Select(c => c.Entry.Path).ToList();
+            taken.IsWhole = job.IsDone && done.Skipped.Count == 0 && chosen.TrueForAll(c => c.Entry.IsFolder || done.Places.ContainsKey(c.Entry));
+        }
         int renamed = done.Places.Keys.Count(e => e.IsRenamed);
         job.DetailText = done.EndedBy is OperationCanceledException ? T("Cancelled") : $"{done.Files}/{files}" + (renamed > 0 ? " • " + T("Names changed for Windows: {0}", renamed) : "");
         return job;

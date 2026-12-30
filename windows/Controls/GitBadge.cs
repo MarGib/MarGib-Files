@@ -221,7 +221,7 @@ internal sealed class GitBadge : PathBadge
         int files = place.Archive?.Entries.Count(e => !e.IsFolder) ?? 0;
         (_state, _name, _isKnown, _count, _ahead, _behind) = (null, place.Badge, false, 0, 0, 0);
         (_hasConflict, _isPartial, _place, _files) = (false, false, place.Archive?.IsEncrypted == true ? GitShapes.Lock : null, place.Archive == null ? "" : T("Files: {0}", files));
-        string about = place.Title + (_files.Length > 0 ? "\n" + _files : "") + (_place != null ? "\n" + T("Protected with a password") : "") + "\n" + ArchivePlace.ReadOnly;
+        string about = place.Title + (_files.Length > 0 ? "\n" + _files : "") + (_place != null ? "\n" + T("Protected with a password") : "") + (place.Refusal is { } why ? "\n" + why : "");
         Appear(about, about);
     }
 

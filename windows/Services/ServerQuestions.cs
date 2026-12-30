@@ -14,7 +14,7 @@ internal static class ServerQuestions
     {
         Server.Ask = (server, kind, question) => OnScreen(owner => Ask(owner, server, kind, question));
         DirectoryReader.ReadServer = ServerPlace.Read;
-        ArchiveFiles.AskUser = (name, wasWrong) => OnScreen(owner => DialogsService.AskArchivePassword(owner, name, wasWrong));
+        ArchivePlace.AskUser = (name, wasWrong) => OnScreen(owner => DialogsService.AskArchivePassword(owner, name, wasWrong));
         Server.Trust = certificate => OnScreen(owner => DialogsService.AskToTrust(owner, certificate));
     }
 

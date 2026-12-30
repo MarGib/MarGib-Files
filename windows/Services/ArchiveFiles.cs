@@ -14,13 +14,14 @@ namespace MarGibFiles.Services;
 /// <summary>Reads an archive in the way of a server, and keeps what was taken out of it to be looked at.</summary>
 internal sealed class ArchiveFiles : IServerFiles
 {
-    /// <summary>Asks the user. Called on other threads than that of the windows.</summary>
-    public static AskPassword AskUser = (_, _) => null;
-
     private readonly string[] _chain;
     private readonly ArchivePasswords _passwords;
     private readonly object _opening = new(), _taking = new();
     private volatile Lists? _lists;
+    private volatile ArchiveLock _lock = ArchiveLock.ReadOnly;
+
+    /// <summary>In which the old names are read, when the user has chosen it.</summary>
+    private CultureInfo? _language;
 
     /// <summary>The files lie here as in the archive, so parts of an inner one and pictures of a page find one another.</summary>
     private readonly string _cache = Path.Combine(Mine, Guid.NewGuid().ToString("N").Substring(0, 8));
@@ -37,8 +38,11 @@ internal sealed class ArchiveFiles : IServerFiles
     }
 
     public Archive? Known => _lists?.Archive;
+
+    /// <summary>Whether it can be changed, as it was when it was opened.</summary>
+    public ArchiveLock Lock => _lock;
     public bool HasPassword => _passwords.HasAny;
-    public string? Ask(string name, bool wasWrong) => AskUser(Path.GetFileName(_chain[_chain.Length - 1].Replace('/', '\\')), wasWrong);
+    public string? Ask(string name, bool wasWrong) => ArchivePlace.AskUser(Path.GetFileName(_chain[_chain.Length - 1].Replace('/', '\\')), wasWrong);
 
     // ── The list ──
 
@@ -58,7 +62,10 @@ internal sealed class ArchiveFiles : IServerFiles
                 var outer = ArchivePlace.Of("arc://" + string.Join(":", _chain.Take(_chain.Length - 1).Select(Uri.EscapeDataString)))!;
                 file = outer.TakeInner(_chain[_chain.Length - 1], cancel);
             }
-            return _lists = Listed(Archive.Open(file, _passwords, Ask, (_, _) => beat?.Invoke(), cancel));
+            var archive = Archive.Open(file, _passwords, Ask, (_, _) => beat?.Invoke(), cancel);
+            if (_language != null && archive.HasOldNames) archive.ReadNamesAs(_language);
+            _lock = _chain.Length > 1 || SafeCopy.IsFar(file) ? ArchiveLock.ReadOnly : archive.LookAtLock();
+            return _lists = Listed(archive);
         }
     }
 
@@ -82,7 +89,7 @@ internal sealed class ArchiveFiles : IServerFiles
         lock (_opening)
         {
             if (_lists is not { } known) return;
-            known.Archive.ReadNamesAs(language);
+            known.Archive.ReadNamesAs(_language = language);
             Clear();
             _lists = Listed(known.Archive);
         }
@@ -134,6 +141,31 @@ internal sealed class ArchiveFiles : IServerFiles
         }
     }
 
+    /// <summary>Writes a change into the archive, and reads its new list at once.</summary>
+    /// <returns>What brings the old archive back.</returns>
+    public string Change(ArchivePlan plan, List<(string, Exception?)> skipped, Action<long, long, string?> progress, CancellationToken cancel)
+    {
+        lock (_opening)
+        {
+            var archive = Now(cancel).Archive;
+            string? password = plan.Add.Exists(i => !i.IsFolder) ? archive.PasswordOf(Ask, cancel) : null;
+            string id;
+            // Nobody may read it while it is replaced
+            lock (_taking) id = archive.Change(plan, password, skipped, progress, cancel);
+            try { Now(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException) { } // the panel tells it
+            return id;
+        }
+    }
+
+    /// <summary>The contents of files that are not too large, without a copy on the disk.</summary>
+    /// <param name="got">Gets the path and the beginning of a buffer; false when it has enough.</param>
+    public void Read(IReadOnlyList<string> paths, long most, Func<string, byte[], int, bool> got, CancellationToken cancel)
+    {
+        var lists = Now(cancel);
+        lists.Archive.Read(paths.Select(p => lists.Entries.TryGetValue(Bare(p), out var e) ? e : null).OfType<ArchiveEntry>(), most, Ask, (e, bytes, size) => got(e.Path, bytes, size), cancel);
+    }
+
     /// <summary>An archive in this one, with all its parts, as a file of the disk.</summary>
     public string TakeInner(string path, CancellationToken cancel)
     {
@@ -151,6 +183,7 @@ internal sealed class ArchiveFiles : IServerFiles
     public void Close()
     {
         lock (_opening) _lists = null;
+        if (_chain.Length == 1) ArchiveVersions.Forget(_chain[0]);
         Clear();
     }
 

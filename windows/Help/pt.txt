@@ -275,9 +275,12 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 ^unpack: | Descompacta no outro painel. Os arquivos ganham uma pasta própria, a não ser que dentro já haja só uma.
 ^browseArchive: | Mostra o arquivo comprimido no painel como uma pasta. `Enter` sobre ele faz o mesmo.
 - Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e arquivos comprimidos em várias partes.
-- Dentro dele você vê os arquivos com `F3` e `Space`, e `F5` descompacta os marcados no outro painel. Um dentro de outro também abre. O conteúdo não pode ser alterado.
+- Dentro dele você vê os arquivos com `F3` e `Space`, e `F5` descompacta os marcados no outro painel. Um dentro de outro também abre.
+- Um ZIP pode ser alterado como uma pasta: copie arquivos para ele, edite com `F4`, renomeie, exclua e crie pastas. `Ctrl+Z` desfaz isso enquanto o ZIP estiver aberto.
+- A pesquisa também funciona dentro de um arquivo comprimido, por nome ou por texto.
 - O sinal no fim do caminho faz mais: descompacta tudo ou executa [Test Archive]. Se nomes antigos tiverem letras erradas, escolha o idioma em [Letters in Names].
 - A senha é lembrada só enquanto o arquivo comprimido está aberto e nunca é salva.
+> Os outros formatos, os assinados e os divididos em partes só podem ser lidos. Para mudar algo, descompacte, altere e compacte de novo.
 
 # encrypt Criptografia
 ^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.

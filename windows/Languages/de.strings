@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "Ein anderer Computer oder eine andere Person hat sie dort abgelegt. Sie bleiben, wie sie sind.";
 "Another page" = "Eine andere Seite";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Das hat ein anderes Programm begonnen. Alles kehrt zum Stand davor zurück, und bereits Gelöstes geht verloren.";
+"Another program has changed this file in the meantime, so nothing was written." = "Ein anderes Programm hat diese Datei inzwischen geändert, deshalb wurde nichts geschrieben.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Ein anderes Programm hat auch Änderungen in anderen Dateien vorbereitet, und Git würde sie mit diesen beiseitelegen. Alle Änderungen beiseitelegen?";
 "Another program is reading from the phone now." = "Ein anderes Programm liest gerade vom Telefon.";
 "Another program is using it." = "Ein anderes Programm verwendet es gerade.";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "Zweig anlegen und dorthin wechseln";
 "Create Here" = "Hier anlegen";
 "Created" = "Erstellt";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z holt ersetzte Dateien zurück, solange das Archiv geöffnet ist.";
 "Current Branch" = "Aktueller Branch";
 "current|branch" = "aktuell";
 "Customize Toolbar…" = "Symbolleiste anpassen …";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "Sie wurde inzwischen in der Cloud geändert.";
 "It has changed on the phone. Refresh the panel." = "Das hat sich auf dem Telefon geändert. Aktualisiere den Bereich.";
 "It is already on the server, so it cannot be undone." = "Es ist schon auf dem Server und kann nicht rückgängig gemacht werden.";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "Es ist jetzt im Archiv und bleibt auch hier, weil dieses Laufwerk keinen Papierkorb hat.";
 "It is no longer in the Recycle Bin." = "Es ist nicht mehr im Papierkorb.";
 "It is no longer on the phone. Refresh the panel." = "Das ist nicht mehr auf dem Telefon. Aktualisiere den Bereich.";
 "It is no longer on the server. Refresh the panel." = "Das ist nicht mehr auf dem Server. Aktualisiere den Bereich.";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Zu wenig Platz auf {0}: {1} nötig, {2} frei. Es wurde nichts kopiert.";
 "Not enough space: {0} needed, {1} free." = "Zu wenig Platz: {0} nötig, {1} frei.";
 "Not everything is on the server" = "Nicht alles ist auf dem Server";
+"Not everything was copied, so nothing was removed from the archive." = "Es wurde nicht alles kopiert, deshalb wurde nichts aus dem Archiv entfernt.";
 "not installed" = "nicht installiert";
 "not newer than yours" = "nicht neuer als deine";
 "Not Now" = "Nicht jetzt";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Aus Lesezeichen entfernen";
 "Remove from List" = "Aus der Liste entfernen";
 "Remove from My Projects" = "Aus „Meine Projekte“ entfernen";
+"Remove from the archive" = "Aus dem Archiv entfernen";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Aus dem Archiv entfernen: {0}?\nDas lässt sich rückgängig machen, solange das Archiv geöffnet ist.";
 "Remove from the list" = "Aus der Liste entfernen";
 "Remove from the Sidebar" = "Aus der Seitenleiste entfernen";
 "Remove place and camera data" = "Ort und Kameradaten entfernen";
@@ -1489,6 +1495,7 @@
 "Text" = "Text";
 "text inside files (optional)" = "Text in Dateien (optional)";
 "Text size:" = "Textgröße:";
+"Texts larger than {0} cannot be edited in an archive." = "Texte über {0} lassen sich in einem Archiv nicht bearbeiten.";
 "Texts larger than {0} cannot be edited on a server." = "Texte über {0} lassen sich auf einem Server nicht bearbeiten.";
 "That would make more than 999 parts. Choose a larger size." = "Das ergäbe mehr als 999 Teile. Wähle eine größere Teilgröße.";
 "The archive could not be made." = "Das Archiv konnte nicht erstellt werden.";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
 "The connection with the server was lost." = "Die Verbindung zum Server ist abgebrochen.";
 "The content is on the LFS server and not in the repository." = "Der Inhalt liegt auf dem LFS-Server und nicht im Repository.";
-"The content of files in an archive cannot be searched." = "Der Inhalt von Dateien in einem Archiv kann nicht durchsucht werden.";
 "The content of files on a phone cannot be searched." = "Der Inhalt von Dateien auf einem Telefon lässt sich nicht durchsuchen.";
 "The contents of common folders ({0}) were not compared." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen. Das macht das Synchronisieren.";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "Auch die Rückkehrpunkte dieses Programms werden gesendet.";
 "The previous version could not be put back. It is here: {0}" = "Die vorherige Version konnte nicht zurückgeholt werden. Sie liegt hier: {0}";
 "The program could not be opened." = "Das Programm konnte nicht geöffnet werden.";
+"The program does not have the earlier version of this archive any more." = "Das Programm hat die frühere Version dieses Archivs nicht mehr.";
 "The program does not remove the place from videos." = "Aus Videos entfernt das Programm den Ort nicht.";
 "The program finds photos and videos" = "Das Programm findet Fotos und Videos";
 "The program notices Git by itself when you come back." = "Das Programm bemerkt Git von selbst, wenn du zurückkommst.";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "Sie bleiben in den Clouds, solange du willst. Das Programm löscht sie nie von selbst.";
 "They take space in your accounts. They are deleted only when you want it." = "Sie belegen Platz in deinen Konten. Gelöscht werden sie nur, wenn du es willst.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "Sie wurden hier geändert. Die Dateien von diesem Computer kommen in den Papierkorb.";
-"This archive can only be read." = "Dieses Archiv kann man nur lesen.";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Dieses Archiv kann man nur lesen. Ein ZIP auf einem Laufwerk dieses Computers lässt sich auch ändern.";
+"This archive is digitally signed. A change would break the signature." = "Dieses Archiv ist digital signiert. Eine Änderung würde die Signatur ungültig machen.";
 "This archive needs more memory than an archive may take." = "Dieses Archiv braucht mehr Speicher, als ein Archiv belegen darf.";
 "This branch has no server to work with." = "Dieser Branch hat keinen Server.";
 "This cannot be undone on a server." = "Auf einem Server lässt sich das nicht rückgängig machen.";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "Server überschreiben?";
 "write over whatever is there|git" = "alles überschreiben, was dort ist";
 "write over, unless there is something new|git" = "überschreiben, außer es gibt Neues";
+"Writing the archive…" = "Archiv wird geschrieben…";
 "Wrong password or damaged file." = "Falsches Passwort oder beschädigte Datei.";
 "Year" = "Jahr";
 "Year and month" = "Jahr und Monat";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} hat schon alles von {1}.";
 "{0} has no commits of its own." = "{0} hat keine eigenen Commits.";
 "{0} here" = "{0} hier";
+"{0} in {1}" = "{0} in {1}";
 "{0} instead of {1}" = "{0} statt {1}";
 "{0} is a link to a folder and was skipped." = "{0} ist eine Verknüpfung zu einem Ordner und wurde übersprungen.";
 "{0} is being moved onto {1}." = "{0} wird auf {1} verschoben.";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "„{0}“";
 "“{0}” already contains:" = "„{0}“ enthält bereits:";
 "“{0}” already exists." = "„{0}“ existiert bereits.";
+"“{0}” cannot be put into itself." = "„{0}“ kann nicht in sich selbst abgelegt werden.";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "„{0}“ hat eigene Programme oder Einstellungen, die Git ausführen würde. Vertrauen?";
 "“{0}” has not changed since the last commit." = "„{0}“ hat sich seit dem letzten Commit nicht geändert.";
 "“{0}” has {1}. Download it to look at it?" = "„{0}“ hat {1}. Zum Ansehen herunterladen?";

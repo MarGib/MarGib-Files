@@ -275,9 +275,12 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Tyto štítky ukazuje j
 ^unpack: | Rozbalí do druhého panelu. Soubory dostanou vlastní složku, pokud v archivu už není právě jedna.
 ^browseArchive: | Ukáže archiv v panelu jako složku. Totéž udělá `Enter` na archivu.
 - Otevírá ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB a archivy v několika částech.
-- Uvnitř si soubory prohlížíte klávesami `F3` a `Space` a `F5` rozbalí označené do druhého panelu. Otevře se i archiv v archivu. Obsah nelze měnit.
+- Uvnitř si soubory prohlížíte klávesami `F3` a `Space` a `F5` rozbalí označené do druhého panelu. Otevře se i archiv v archivu.
+- ZIP lze měnit jako složku: kopírovat do něj soubory, upravovat je klávesou `F4`, přejmenovávat, mazat a vytvářet nové složky. `Ctrl+Z` to vrátí zpět, dokud je archiv otevřený.
+- Hledání funguje i uvnitř archivu, podle názvu nebo podle textu v souborech.
 - Značka na konci cesty umí víc: rozbalí vše nebo spustí [Test Archive]. Mají-li staré názvy špatná písmena, vyberte jazyk v [Letters in Names].
 - Heslo se pamatuje jen, dokud je archiv otevřený, a nikdy se neukládá.
+> Ostatní archivy, podepsané a rozdělené na části lze jen číst. Chcete-li v nich něco změnit, rozbalte, upravte a znovu zabalte.
 
 # encrypt Šifrování
 ^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.

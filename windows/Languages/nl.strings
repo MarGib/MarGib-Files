@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "Een andere computer of iemand anders heeft ze daar gezet. Ze blijven zoals ze zijn.";
 "Another page" = "Een andere pagina";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Een ander programma is hiermee begonnen. Alles gaat terug naar de toestand ervoor en wat al is opgelost, is weg.";
+"Another program has changed this file in the meantime, so nothing was written." = "Een ander programma heeft dit bestand intussen gewijzigd, dus er is niets geschreven.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Een ander programma heeft ook wijzigingen in andere bestanden voorbereid, en Git zou ze samen met deze opzijzetten. Alle wijzigingen opzijzetten?";
 "Another program is reading from the phone now." = "Een ander programma leest nu van de telefoon.";
 "Another program is using it." = "Een ander programma gebruikt het.";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "een branch maken en erheen gaan";
 "Create Here" = "Hier maken";
 "Created" = "Aangemaakt";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z haalt vervangen bestanden terug zolang het archief open is.";
 "Current Branch" = "Huidige branch";
 "current|branch" = "huidig";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "Het is intussen in de cloud gewijzigd.";
 "It has changed on the phone. Refresh the panel." = "Dit is op de telefoon gewijzigd. Vernieuw het paneel.";
 "It is already on the server, so it cannot be undone." = "Het staat al op de server en kan niet ongedaan worden gemaakt.";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "Het staat nu in het archief en blijft ook hier, omdat dit station geen Prullenbak heeft.";
 "It is no longer in the Recycle Bin." = "Het staat niet meer in de Prullenbak.";
 "It is no longer on the phone. Refresh the panel." = "Dit staat niet meer op de telefoon. Vernieuw het paneel.";
 "It is no longer on the server. Refresh the panel." = "Dit staat niet meer op de server. Vernieuw het paneel.";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
 "Not enough space: {0} needed, {1} free." = "Te weinig ruimte: {0} nodig, {1} vrij.";
 "Not everything is on the server" = "Niet alles staat op de server";
+"Not everything was copied, so nothing was removed from the archive." = "Niet alles is gekopieerd, dus er is niets uit het archief verwijderd.";
 "not installed" = "niet geïnstalleerd";
 "not newer than yours" = "niet nieuwer dan de jouwe";
 "Not Now" = "Niet nu";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Verwijder uit bladwijzers";
 "Remove from List" = "Uit de lijst verwijderen";
 "Remove from My Projects" = "Uit Mijn projecten verwijderen";
+"Remove from the archive" = "Uit het archief verwijderen";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Uit het archief verwijderen: {0}?\nDit kan ongedaan worden gemaakt zolang het archief open is.";
 "Remove from the list" = "Uit de lijst verwijderen";
 "Remove from the Sidebar" = "Verwijderen uit de navigatiekolom";
 "Remove place and camera data" = "Plaats en cameragegevens verwijderen";
@@ -1489,6 +1495,7 @@
 "Text" = "Tekst";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
+"Texts larger than {0} cannot be edited in an archive." = "Teksten groter dan {0} zijn in een archief niet te bewerken.";
 "Texts larger than {0} cannot be edited on a server." = "Teksten groter dan {0} zijn op een server niet te bewerken.";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
 "The archive could not be made." = "Het archief kon niet worden gemaakt.";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The connection with the server was lost." = "De verbinding met de server is weggevallen.";
 "The content is on the LFS server and not in the repository." = "De inhoud staat op de LFS-server en niet in de repository.";
-"The content of files in an archive cannot be searched." = "De inhoud van bestanden in een archief kan niet worden doorzocht.";
 "The content of files on a phone cannot be searched." = "In de inhoud van bestanden op een telefoon kan niet worden gezocht.";
 "The contents of common folders ({0}) were not compared." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "De terugkeerpunten van dit programma worden ook verzonden.";
 "The previous version could not be put back. It is here: {0}" = "De vorige versie kon niet worden teruggezet. Ze staat hier: {0}";
 "The program could not be opened." = "Het programma kon niet worden geopend.";
+"The program does not have the earlier version of this archive any more." = "Het programma heeft de vorige versie van dit archief niet meer.";
 "The program does not remove the place from videos." = "Het programma haalt de plaats niet uit video’s.";
 "The program finds photos and videos" = "Het programma vindt foto’s en video’s";
 "The program notices Git by itself when you come back." = "Het programma merkt Git vanzelf op als je terugkomt.";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "Ze blijven in de clouds zolang je wilt. Het programma verwijdert ze nooit uit zichzelf.";
 "They take space in your accounts. They are deleted only when you want it." = "Ze nemen ruimte in je accounts in. Ze worden alleen verwijderd als jij dat wilt.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "Ze zijn hier gewijzigd. De bestanden van deze computer gaan naar de Prullenbak.";
-"This archive can only be read." = "Dit archief kun je alleen lezen.";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Dit archief kun je alleen lezen. Een ZIP op een station van deze computer kun je ook wijzigen.";
+"This archive is digitally signed. A change would break the signature." = "Dit archief is digitaal ondertekend. Een wijziging zou de handtekening ongeldig maken.";
 "This archive needs more memory than an archive may take." = "Dit archief heeft meer geheugen nodig dan is toegestaan.";
 "This branch has no server to work with." = "Deze branch heeft geen server.";
 "This cannot be undone on a server." = "Op een server is dit niet ongedaan te maken.";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "Server overschrijven?";
 "write over whatever is there|git" = "overschrijven wat er ook staat";
 "write over, unless there is something new|git" = "overschrijven, tenzij er iets nieuws is";
+"Writing the archive…" = "Archief schrijven…";
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
 "Year" = "Jaar";
 "Year and month" = "Jaar en maand";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} heeft alles van {1} al.";
 "{0} has no commits of its own." = "{0} heeft geen eigen commits.";
 "{0} here" = "{0} hier";
+"{0} in {1}" = "{0} in {1}";
 "{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
+"“{0}” cannot be put into itself." = "‘{0}’ kan niet in zichzelf worden gezet.";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "‘{0}’ heeft eigen programma’s of instellingen die Git zou uitvoeren. Vertrouw je die?";
 "“{0}” has not changed since the last commit." = "‘{0}’ is sinds de laatste commit niet gewijzigd.";
 "“{0}” has {1}. Download it to look at it?" = "“{0}” is {1}. Downloaden om te bekijken?";

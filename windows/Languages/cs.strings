@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "Dal je tam jiný počítač nebo jiný člověk. Zůstanou, jak jsou.";
 "Another page" = "Jiná stránka";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Začal to jiný program. Vše se vrátí do předchozího stavu a co už bylo vyřešeno, zmizí.";
+"Another program has changed this file in the meantime, so nothing was written." = "Jiný program mezitím tento soubor změnil, proto se nic nezapsalo.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Jiný program připravil změny i v dalších souborech a Git by je odložil spolu s těmito. Odložit všechny změny?";
 "Another program is reading from the phone now." = "Z telefonu teď čte jiný program.";
 "Another program is using it." = "Používá to jiný program.";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "založit větev a přejít na ni";
 "Create Here" = "Vytvořit zde";
 "Created" = "Vytvořeno";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z vrátí nahrazené soubory, dokud je archiv otevřený.";
 "Current Branch" = "Aktuální větev";
 "current|branch" = "aktuální";
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "Mezitím se v cloudu změnil.";
 "It has changed on the phone. Refresh the panel." = "V telefonu se to změnilo. Obnovte panel.";
 "It is already on the server, so it cannot be undone." = "Už je to na serveru, takže to nelze vrátit zpět.";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "Teď je v archivu a zůstává i zde, protože tento disk nemá koš.";
 "It is no longer in the Recycle Bin." = "Už to není v koši.";
 "It is no longer on the phone. Refresh the panel." = "V telefonu to už není. Obnovte panel.";
 "It is no longer on the server. Refresh the panel." = "Na serveru už to není. Obnovte panel.";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "Not enough space: {0} needed, {1} free." = "Málo místa: potřeba {0}, volno {1}.";
 "Not everything is on the server" = "Na serveru není všechno";
+"Not everything was copied, so nothing was removed from the archive." = "Nezkopírovalo se všechno, proto z archivu nic nezmizelo.";
 "not installed" = "nenainstalováno";
 "not newer than yours" = "není novější než vaše";
 "Not Now" = "Teď ne";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove from List" = "Odebrat ze seznamu";
 "Remove from My Projects" = "Odebrat z Mých projektů";
+"Remove from the archive" = "Odebrat z archivu";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Odebrat z archivu: {0}?\nLze to vrátit zpět, dokud je archiv otevřený.";
 "Remove from the list" = "Odebrat ze seznamu";
 "Remove from the Sidebar" = "Odebrat z bočního panelu";
 "Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
@@ -1489,6 +1495,7 @@
 "Text" = "Text";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
+"Texts larger than {0} cannot be edited in an archive." = "Texty větší než {0} nelze v archivu upravovat.";
 "Texts larger than {0} cannot be edited on a server." = "Texty větší než {0} nelze na serveru upravovat.";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
 "The archive could not be made." = "Archiv se nepodařilo vytvořit.";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The connection with the server was lost." = "Spojení se serverem bylo ztraceno.";
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
-"The content of files in an archive cannot be searched." = "Obsah souborů v archivu nelze prohledávat.";
 "The content of files on a phone cannot be searched." = "V obsahu souborů v telefonu nelze hledat.";
 "The contents of common folders ({0}) were not compared." = "Obsah společných složek ({0}) nebyl porovnán.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "Odešlou se i body návratu tohoto programu.";
 "The previous version could not be put back. It is here: {0}" = "Předchozí verzi se nepodařilo vrátit. Je zde: {0}";
 "The program could not be opened." = "Program se nepodařilo otevřít.";
+"The program does not have the earlier version of this archive any more." = "Program už nemá předchozí verzi tohoto archivu.";
 "The program does not remove the place from videos." = "Z videí program místo neodstraňuje.";
 "The program finds photos and videos" = "Program najde fotky a videa";
 "The program notices Git by itself when you come back." = "Program si Gitu všimne sám, až se vrátíte.";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "Zůstanou v cloudech, dokud chcete. Program je nikdy sám nesmaže.";
 "They take space in your accounts. They are deleted only when you want it." = "Zabírají místo na vašich účtech. Smažou se, jen když chcete.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "Byly změněny tady. Soubory z tohoto počítače půjdou do koše.";
-"This archive can only be read." = "Tento archiv lze jen číst.";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Tento archiv lze jen číst. Měnit lze ZIP na disku tohoto počítače.";
+"This archive is digitally signed. A change would break the signature." = "Tento archiv je digitálně podepsaný. Změna by podpis zneplatnila.";
 "This archive needs more memory than an archive may take." = "Tento archiv potřebuje více paměti, než smí archiv zabrat.";
 "This branch has no server to work with." = "Tato větev nemá server.";
 "This cannot be undone on a server." = "Na serveru to nelze vrátit zpět.";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "Přepsat server?";
 "write over whatever is there|git" = "přepsat vše, co tam je";
 "write over, unless there is something new|git" = "přepsat, pokud tam není nic nového";
+"Writing the archive…" = "Zapisování archivu…";
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
 "Year" = "Rok";
 "Year and month" = "Rok a měsíc";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} už má vše z {1}.";
 "{0} has no commits of its own." = "{0} nemá vlastní commity.";
 "{0} here" = "{0} tady";
+"{0} in {1}" = "{0} v {1}";
 "{0} instead of {1}" = "{0} místo {1}";
 "{0} is a link to a folder and was skipped." = "{0} je odkaz na složku a byl přeskočen.";
 "{0} is being moved onto {1}." = "{0} se přesouvá na {1}.";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "„{0}“";
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
+"“{0}” cannot be put into itself." = "„{0}“ nelze vložit do sebe sama.";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "„{0}“ má vlastní programy nebo nastavení, které by Git spustil. Důvěřujete mu?";
 "“{0}” has not changed since the last commit." = "„{0}“ se od posledního commitu nezměnil.";
 "“{0}” has {1}. Download it to look at it?" = "„{0}“ má {1}. Stáhnout, abyste si ho prohlédli?";

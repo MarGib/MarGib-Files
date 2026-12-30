@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "这些是另一台电脑或另一个人放入的。它们会保持原样。";
 "Another page" = "其他网页";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "这是由另一个程序开始的。一切将恢复到之前的状态，已解决的内容会丢失。";
+"Another program has changed this file in the meantime, so nothing was written." = "期间另一个程序更改了此文件，因此没有写入任何内容。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "另一个程序还准备了其他文件中的更改，Git 会将它们一并搁置。要搁置所有更改吗？";
 "Another program is reading from the phone now." = "其他程序正在读取手机。";
 "Another program is using it." = "其他程序正在使用它。";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "新建分支并切换过去";
 "Create Here" = "在此创建";
 "Created" = "创建日期";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "只要归档仍处于打开状态，按 Ctrl+Z 可恢复被替换的文件。";
 "Current Branch" = "当前分支";
 "current|branch" = "当前";
 "Customize Toolbar…" = "自定义工具栏…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "其间它在云端已更改。";
 "It has changed on the phone. Refresh the panel." = "它在手机上已更改。请刷新面板。";
 "It is already on the server, so it cannot be undone." = "它已在服务器上，因此无法撤销。";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "它已在归档中，但由于此磁盘没有回收站，这里也会保留。";
 "It is no longer in the Recycle Bin." = "它已不在回收站中。";
 "It is no longer on the phone. Refresh the panel." = "它已不在手机上。请刷新面板。";
 "It is no longer on the server. Refresh the panel." = "它已不在服务器上。请刷新面板。";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
 "Not enough space: {0} needed, {1} free." = "空间不足：需要 {0}，可用 {1}。";
 "Not everything is on the server" = "并非所有内容都在服务器上";
+"Not everything was copied, so nothing was removed from the archive." = "并非所有文件都已复制，因此没有从归档中移除任何内容。";
 "not installed" = "未安装";
 "not newer than yours" = "不比您的版本新";
 "Not Now" = "以后";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "从书签中移除";
 "Remove from List" = "从列表中移除";
 "Remove from My Projects" = "从我的项目中移除";
+"Remove from the archive" = "从归档中移除";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "从归档中移除：{0}？\n只要归档仍处于打开状态，就可以撤销。";
 "Remove from the list" = "从列表中移除";
 "Remove from the Sidebar" = "从侧边栏中移除";
 "Remove place and camera data" = "移除地点和相机数据";
@@ -1489,6 +1495,7 @@
 "Text" = "文本";
 "text inside files (optional)" = "文件中的文本（可选）";
 "Text size:" = "文字大小：";
+"Texts larger than {0} cannot be edited in an archive." = "无法在归档中编辑大于 {0} 的文本。";
 "Texts larger than {0} cannot be edited on a server." = "无法在服务器上编辑大于 {0} 的文本。";
 "That would make more than 999 parts. Choose a larger size." = "分卷数将超过 999 个。请选择更大的大小。";
 "The archive could not be made." = "无法创建压缩包。";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
 "The connection with the server was lost." = "与服务器的连接已断开。";
 "The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
-"The content of files in an archive cannot be searched." = "无法搜索归档中文件的内容。";
 "The content of files on a phone cannot be searched." = "无法搜索手机上文件的内容。";
 "The contents of common folders ({0}) were not compared." = "未比较共同文件夹（{0}）的内容。";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "未比较共同文件夹（{0}）的内容。同步时会比较。";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "本程序的恢复点也会被发送。";
 "The previous version could not be put back. It is here: {0}" = "无法放回先前的版本。它在此处：{0}";
 "The program could not be opened." = "无法打开程序。";
+"The program does not have the earlier version of this archive any more." = "程序已不再保留此归档的先前版本。";
 "The program does not remove the place from videos." = "程序不会移除视频中的地点。";
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program notices Git by itself when you come back." = "您返回后，程序会自动检测到 Git。";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "它们会一直留在云端，直到您不需要为止。程序绝不会自行删除。";
 "They take space in your accounts. They are deleted only when you want it." = "它们占用您账户的空间。只有在您要求时才会删除。";
 "They were changed here. The files from this computer go to the Recycle Bin." = "它们在此处已更改。此电脑上的文件会移到回收站。";
-"This archive can only be read." = "此归档只能读取。";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "此归档只能读取。位于此计算机磁盘上的 ZIP 也可以更改。";
+"This archive is digitally signed. A change would break the signature." = "此归档带有数字签名。更改会使签名失效。";
 "This archive needs more memory than an archive may take." = "此归档文件所需的内存超出允许范围。";
 "This branch has no server to work with." = "此分支没有对应的服务器。";
 "This cannot be undone on a server." = "在服务器上无法撤销此操作。";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "覆盖服务器？";
 "write over whatever is there|git" = "覆盖服务器上的任何内容";
 "write over, unless there is something new|git" = "覆盖，除非有新内容";
+"Writing the archive…" = "正在写入归档…";
 "Wrong password or damaged file." = "密码错误或文件已损坏。";
 "Year" = "年";
 "Year and month" = "年和月";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";
 "{0} has no commits of its own." = "{0} 没有自己的提交。";
 "{0} here" = "{0}（此处）";
+"{0} in {1}" = "{1} 中的 {0}";
 "{0} instead of {1}" = "{1} 个变为 {0} 个";
 "{0} is a link to a folder and was skipped." = "{0} 是文件夹链接，已跳过。";
 "{0} is being moved onto {1}." = "正在将 {0} 移到 {1} 之上。";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}”中已包含：";
 "“{0}” already exists." = "“{0}”已存在。";
+"“{0}” cannot be put into itself." = "无法将“{0}”放入其自身。";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "“{0}”自带 Git 会运行的程序或设置。您信任它吗？";
 "“{0}” has not changed since the last commit." = "自上次提交以来，“{0}”没有更改。";
 "“{0}” has {1}. Download it to look at it?" = "“{0}”的大小为 {1}。要下载查看吗？";

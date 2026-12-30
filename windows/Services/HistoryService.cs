@@ -20,7 +20,9 @@ public enum UndoStepKind
     /// <summary>From is in the Recycle Bin.</summary>
     Trashed,
     /// <summary>To was packed or unpacked. The Recycle Bin gives it back, which is quicker than doing it anew.</summary>
-    Made
+    Made,
+    /// <summary>The archive To was written anew, and From leads to its other version.</summary>
+    Swapped
 }
 
 public sealed class UndoStep
@@ -120,6 +122,7 @@ public static class HistoryService
                 if (Directory.Exists(s.To) && !Directory.EnumerateFileSystemEntries(s.To).Any()) Directory.Delete(s.To);
                 break;
             case UndoStepKind.Trashed: RecycleBin.Restore(s.From); break;
+            case UndoStepKind.Swapped: SwapBack(s); break;
         }
         // What was there before lies under the file that has just gone to the Recycle Bin
         if (s.HasReplaced) RecycleBin.Restore(s.To, s.Kind == UndoStepKind.Moved ? 0 : 1);
@@ -141,7 +144,14 @@ public static class HistoryService
             case UndoStepKind.Created: using (new FileStream(s.To, FileMode.CreateNew)) { } break;
             case UndoStepKind.Trashed: ToRecycleBin(s.From, s.IsDirectory); break;
             case UndoStepKind.Made: RecycleBin.Restore(s.To, s.HasReplaced ? 1 : 0); break;
+            case UndoStepKind.Swapped: SwapBack(s); break;
         }
+    }
+
+    private static void SwapBack(UndoStep s)
+    {
+        try { s.From = Archives.ArchiveVersions.GoBack(s.From); }
+        catch (Archives.ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
     }
 
     private static void Move(string from, string to, bool isFolder)

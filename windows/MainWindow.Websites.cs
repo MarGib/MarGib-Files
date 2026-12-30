@@ -43,7 +43,7 @@ public partial class MainWindow
     /// <summary>The website of the active panel, or else that of the other one.</summary>
     private SiteState? ActiveSite => SiteOf(_leftActive).State ?? SiteOf(!_leftActive).State;
 
-    private static bool IsServer(PanelTabState tab) => tab.Place is ServerPlace { Refusal: null };
+    private static bool IsServer(PanelTabState tab) => tab.Place is ServerPlace { IsServer: true };
 
     // ── The beginning and the end ──
 
@@ -338,7 +338,7 @@ public partial class MainWindow
     private async Task ChangeRightsAsync()
     {
         var items = GetSelectedItems(ActiveGrid).Where(i => !i.IsParentEntry && i.Handle is ServerEntry { IsLink: false }).ToList();
-        if (items.Count == 0 || ActiveTab.Place is not ServerPlace { Refusal: null } place) return;
+        if (items.Count == 0 || ActiveTab.Place is not ServerPlace { IsServer: true } place) return;
         bool isFolder = items.Exists(i => i.IsDirectory), isLeft = _leftActive;
         if (RightsWindow.Ask(this, items.Count == 1 ? items[0].Name : items.Count.ToString(), isFolder, ((ServerEntry)items[0].Handle!).Rights) is not var (rights, withInside)) return;
         int forFiles = isFolder ? rights & ~0b001_001_001 : rights;

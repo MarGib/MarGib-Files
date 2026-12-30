@@ -357,6 +357,19 @@ public sealed partial class Archive
     }
 }
 
+/// <summary>Tells one state of a file from another, and one file from another.</summary>
+internal struct FileMark
+{
+    public uint Disk;
+    public ulong Number;
+    public long Size, Written;
+
+    public static bool operator ==(FileMark a, FileMark b) => (a.Disk, a.Number, a.Size, a.Written) == (b.Disk, b.Number, b.Size, b.Written);
+    public static bool operator !=(FileMark a, FileMark b) => !(a == b);
+    public override bool Equals(object? other) => other is FileMark mark && mark == this;
+    public override int GetHashCode() => Number.GetHashCode();
+}
+
 /// <summary>What .NET cannot do with files, or does only with short paths.</summary>
 internal static class SafePath
 {
@@ -377,6 +390,24 @@ internal static class SafePath
         if (!replaces && (error is 80 or 183 || Directory.Exists(DirectoryReader.LongPath(to)))) return false;
         throw new IOException(new Win32Exception(error).Message, unchecked((int)0x80070000) | error);
     }
+
+    // ── Which file it is ──
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    private struct FileInformation { public uint Attributes; public long Created, Read, Written; public uint Disk, SizeHigh, SizeLow, Links, NumberHigh, NumberLow; }
+
+    public static FileMark MarkOf(SafeFileHandle file) => GetFileInformationByHandle(file, out var i) ? new FileMark { Disk = i.Disk, Number = (ulong)i.NumberHigh << 32 | i.NumberLow, Size = (long)i.SizeHigh << 32 | i.SizeLow, Written = i.Written }
+        : throw new IOException(new Win32Exception(Marshal.GetLastWin32Error()).Message);
+
+    public static FileMark? MarkOfFile(string path)
+    {
+        using var file = CreateFileW(DirectoryReader.LongPath(path), 0, 7, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        return file.IsInvalid ? null : MarkOf(file);
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandle(SafeFileHandle file, out FileInformation information);
 
     // ── "This file came from the internet" ──
 

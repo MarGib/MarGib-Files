@@ -275,9 +275,12 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 ^unpack: | Décompresse dans l’autre panneau. Les fichiers reçoivent leur propre dossier, sauf si l’archive n’en contient déjà qu’un.
 ^browseArchive: | Montre l’archive dans le panneau comme un dossier. `Enter` sur une archive fait de même.
 - Ouvre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB et les archives en plusieurs parties.
-- À l’intérieur, `F3` et `Space` affichent les fichiers, et `F5` décompresse ceux qui sont marqués dans l’autre panneau. Une archive dans une archive s’ouvre aussi. Le contenu ne peut pas être modifié.
+- À l’intérieur, `F3` et `Space` affichent les fichiers, et `F5` décompresse ceux qui sont marqués dans l’autre panneau. Une archive dans une archive s’ouvre aussi.
+- Un ZIP se modifie comme un dossier : copiez-y des fichiers, modifiez-les avec `F4`, renommez, supprimez et créez des dossiers. `Ctrl+Z` annule cela tant que l’archive est ouverte.
+- La recherche fonctionne aussi dans une archive, par nom ou par texte dans les fichiers.
 - Le signe au bout du chemin en fait plus : il décompresse tout ou lance [Test Archive]. Si d’anciens noms ont de mauvaises lettres, choisissez la langue dans [Letters in Names].
 - Un mot de passe n’est retenu que tant que l’archive est ouverte et n’est jamais enregistré.
+> Les autres archives, ainsi que celles qui sont signées ou en plusieurs parties, sont en lecture seule. Pour y changer quelque chose, décompressez, modifiez et recompressez.
 
 # encrypt Chiffrement
 ^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.

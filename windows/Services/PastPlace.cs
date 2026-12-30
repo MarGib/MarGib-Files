@@ -42,6 +42,7 @@ public sealed class PastPlace : ServerPlace
 
     public GitPast Past => _past;
     public static string ReadOnly => T("A version from the past can only be read.");
+    public override bool IsServer => false;
     public override string? Refusal => ReadOnly;
 
     /// <summary>The same folder on the disk, now.</summary>

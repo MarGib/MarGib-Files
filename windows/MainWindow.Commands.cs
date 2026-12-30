@@ -234,7 +234,7 @@ public partial class MainWindow
         Add("terminalThere", "Terminal on the Server", "", OpenServerTerminal);
         Add("rights", "Permissions…", "", ChangeRightsAsync);
         foreach (string id in new[] { "siteAtOnce", "siteTogether", "siteHistory", "openWebsite" }) _commands[id].IsShown = () => ActiveSite != null;
-        _commands["terminalThere"].IsShown = () => (ActiveTab.Place as ServerPlace ?? ActiveSite?.Place) is { Refusal: null, Server.IsSftp: true };
+        _commands["terminalThere"].IsShown = () => (ActiveTab.Place as ServerPlace ?? ActiveSite?.Place) is { IsServer: true, Server.IsSftp: true };
         _commands["rights"].IsShown = () => IsServer(ActiveTab);
         _commands["toggleAutoSync"].IsShown = () => ActiveSite == null;
 
@@ -512,13 +512,23 @@ public partial class MainWindow
             bool any = grid.SelectedItem is { IsParentEntry: false };
             if (Tab(isLeft).Place is ArchivePlace)
             {
+                bool isOpen = !IsFixed(Tab(isLeft));
                 if (any)
                 {
-                    Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "-");
-                    menu.Items.Add(Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
-                    Fill(menu, "copyTo", "copy", "-", "checksums", "copyPath");
+                    Fill(menu, "openSelected", OpenWithMenu(), "quickLook");
+                    if (isOpen) Fill(menu, "edit");
+                    Fill(menu, "-", Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
+                    if (isOpen) menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
+                    Fill(menu, "copyTo", "copy");
+                    if (isOpen) Fill(menu, "paste", "-", "rename", "duplicate");
+                    Fill(menu, "-", "checksums", "copyPath");
+                    if (isOpen) Fill(menu, "-", Renamed("moveToTrash", "Remove from the archive"));
                 }
-                else Fill(menu, "unpack", "comparePanels", "-", "refresh");
+                else
+                {
+                    if (isOpen) Fill(menu, "newFile", "newFolder", "paste", "-");
+                    Fill(menu, "unpack", "comparePanels", "-", "refresh");
+                }
                 AddSymbols(menu);
                 return;
             }
@@ -561,7 +571,7 @@ public partial class MainWindow
         KeyBar.ColumnDefinitions.Clear();
         _targets.Clear();
         _barKeys.Clear();
-        _isKeyBarOfArchive = false;
+        _keyBar = default;
         foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];

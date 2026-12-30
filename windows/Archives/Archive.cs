@@ -102,7 +102,13 @@ public sealed partial class Archive
     private List<ArchiveHeader> _raw;
     private readonly HashSet<string> _stamps;
 
-    private Archive(string path, List<string> parts, ArchivePasswords passwords, List<ArchiveHeader> raw) => (File, _parts, _passwords, _raw, _stamps) = (path, parts, passwords, raw, Stamps(parts));
+    /// <summary>How many entries the program that reads has counted, also those that are not shown.</summary>
+    private readonly int _count;
+
+    /// <summary>Folders that are in the archive once more.</summary>
+    private readonly Dictionary<int, string> _again = new();
+
+    private Archive(string path, List<string> parts, ArchivePasswords passwords, List<ArchiveHeader> raw) => (File, _parts, _passwords, _raw, _stamps, _count) = (path, parts, passwords, raw, Stamps(parts), raw.Count);
 
     public string File { get; }
 
@@ -155,8 +161,7 @@ public sealed partial class Archive
             keys.Worked();
             var archive = new Archive(path, parts, passwords, headers) { Format = reader.About.Format, Filter = reader.About.Filter, Missing = missing ?? (reader.About.IsPartMissing ? ArchiveFormat.NextName(parts) : null) };
             archive.ReadNames(CultureInfo.CurrentCulture);
-            var utf8 = new UTF8Encoding(false, true);
-            if (headers.All(h => ZipNames.IsWhole(utf8, h.Name))) archive._raw = new();
+            if (headers.All(h => Unicode(h.Name) != null)) archive._raw = new();
             return archive;
         }
     }
@@ -176,6 +181,7 @@ public sealed partial class Archive
 
         var entries = new List<ArchiveEntry>(_raw.Count);
         UnsafeNames.Clear();
+        _again.Clear();
         // First names of copies; a later file wins over an earlier one with the same name
         var firsts = _raw.Any(h => h.Kind == 3) ? new Dictionary<string, (int Number, long Size)>(StringComparer.Ordinal) : null;
         // Two names can be one for Windows, and archives can repeat names
@@ -192,7 +198,7 @@ public sealed partial class Archive
             if (PlainPath(name) is not { } path) { UnsafeNames.Add(name); continue; }
             if (path.Length == 0) continue; // the folder itself, as in "tar c ."
             bool isRenamed = path != string.Join("/", PartsOf(name));
-            if (kind == EntryKind.Folder) { if (!folders.Add(path)) continue; }
+            if (kind == EntryKind.Folder) { if (!folders.Add(path)) { _again[header.Number] = path; continue; } }
             else path = Free(path, taken);
             entries.Add(new ArchiveEntry { Number = header.Number, Path = path, IsRenamed = isRenamed, Kind = kind, Size = first?.Size ?? -1, Time = header.Time, IsEncrypted = header.IsEncrypted, Crc = kind == EntryKind.File ? header.Crc : null, Source = first?.Number });
         }
@@ -212,6 +218,13 @@ public sealed partial class Archive
         int dot = path.LastIndexOf('.'), end = dot > path.LastIndexOf('/') + 1 ? dot : path.Length;
         for (int n = 2; ; n++)
             if ($"{path.Substring(0, end)} ({n}){path.Substring(end)}" is var other && folders?.Contains(other) != true && taken.Add(other)) return other;
+    }
+
+    /// <summary>A name in UTF-8, or null when it is written in an old alphabet.</summary>
+    internal static string? Unicode(byte[] name)
+    {
+        try { return new UTF8Encoding(false, true).GetString(name); }
+        catch (DecoderFallbackException) { return null; }
     }
 
     /// <summary>A name as names of copies refer to it.</summary>
@@ -236,6 +249,43 @@ public sealed partial class Archive
 
     /// <summary>How much has to be unpacked before this file comes, in archives that are packed as one piece.</summary>
     public long Before(ArchiveEntry entry) => Format is "7z" or "rar" || Format is "tar" or "cpio" && Filter is not ("" or "none") ? Entries.Where(e => e.Number < entry.Source).Sum(e => Math.Max(0, e.Size)) : 0;
+
+    /// <summary>Reads files into memory, all in one go. Those that are larger or damaged are left out.</summary>
+    /// <param name="got">False when it has enough.</param>
+    public void Read(IEnumerable<ArchiveEntry> entries, long most, AskPassword ask, Func<ArchiveEntry, byte[], int, bool> got, CancellationToken cancel)
+    {
+        var wanted = entries.Where(e => e.HasContent && e.Size <= most).ToLookup(e => e.Source!.Value);
+        var numbers = wanted.Select(g => g.Key).OrderBy(n => n).ToList();
+        var keys = new ArchiveKeys(_passwords, ask);
+        if (wanted.SelectMany(g => g).FirstOrDefault(e => e.IsEncrypted) is { } locked) keys.Next(locked.Path);
+        for (int at = 0, lastCut = -1; at < numbers.Count;)
+        {
+            using var reader = new ArchiveReader("read", _parts, keys.Current, numbers.Skip(at), cancel);
+            var content = new MemoryStream();
+            try
+            {
+                while (reader.Next() is var kind && kind != 'Q')
+                {
+                    if (kind == 'E') content.SetLength(0);
+                    else if (kind == 'D' && content.Length <= most) content.Write(reader.Body, 0, reader.Size);
+                    if (kind != 'Z') continue;
+                    at = numbers.BinarySearch(reader.Number);
+                    if (reader.Failure is { IsAboutPassword: true } why) throw why;
+                    at++;
+                    if (reader.Failure != null || content.Length > most) continue;
+                    foreach (var e in wanted[reader.Number]) if (!got(e, content.GetBuffer(), (int)content.Length)) return;
+                    if (wanted[reader.Number].First().IsEncrypted) keys.Worked();
+                }
+                return;
+            }
+            catch (ArchiveException ex) when (ex.IsAboutPassword)
+            {
+                keys.Renew();
+                keys.Next(at < numbers.Count ? wanted[numbers[at]].First().Path : Path.GetFileName(File));
+            }
+            catch (ArchiveException) when (reader.WasCut && lastCut != at) { lastCut = at; }
+        }
+    }
 
     /// <summary>Reads everything and compares the sums.</summary>
     /// <returns>What is damaged, with the reason.</returns>

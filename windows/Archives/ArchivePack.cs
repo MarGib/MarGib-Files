@@ -25,6 +25,19 @@ public sealed class PackWish
     public Action<long, long, string?> Progress = (_, _, _) => { };
 }
 
+/// <summary>A file or a folder that goes into an archive.</summary>
+public sealed class PackItem
+{
+    /// <summary>Where it lies, and its path in the archive, with "/" between the parts.</summary>
+    public string Path = "", Name = "";
+    public bool IsFolder;
+    public long Size;
+    public DateTime Time;
+
+    /// <summary>Which of the chosen ones it belongs to.</summary>
+    public int Of;
+}
+
 /// <summary>Makes archives. The work is done by the program that reads them; this side gives it the files.</summary>
 public static class ArchivePack
 {
@@ -35,14 +48,7 @@ public static class ArchivePack
     private static readonly HashSet<string> Compressed = new(StringComparer.OrdinalIgnoreCase)
         { ".zip", ".7z", ".rar", ".gz", ".xz", ".zst", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".docx", ".xlsx", ".pptx", ".mgenc", ".ncenc" };
 
-    private sealed class Entry
-    {
-        public string Path = "", Name = "";
-        public bool IsFolder;
-        public long Size;
-        public DateTime Time;
-        public bool IsStored => Compressed.Contains(System.IO.Path.GetExtension(Name));
-    }
+    private static bool IsStored(PackItem item) => Compressed.Contains(Path.GetExtension(item.Name));
 
     public static bool CanHide(PackFormat format) => format is PackFormat.Zip or PackFormat.SevenZip;
 
@@ -86,27 +92,42 @@ public static class ArchivePack
 
         string part = target + ".mgpart";
         var skipped = new List<(string, Exception?)>();
-        var entries = new List<Entry>();
-        foreach (string path in chosen)
+        var items = Collect(chosen.ConvertAll(path =>
         {
             string name = Path.GetFileName(path);
             if (repeated.Contains(name)) name = common.Length > 0 ? path.Substring(common.Length) : path.Replace(":", "");
-            Add(path, name.Replace('\\', '/'));
-        }
+            return (path, name.Replace('\\', '/'));
+        }), part, skipped, cancel);
         // 7z packs neighbours together, and what is packed already would only cut them into small pieces
-        entries = entries.OrderBy(e => e.IsFolder ? 0 : wish.Format == PackFormat.SevenZip && e.IsStored ? 2 : 1).ToList();
+        items = items.OrderBy(e => e.IsFolder ? 0 : wish.Format == PackFormat.SevenZip && IsStored(e) ? 2 : 1).ToList();
         try
         {
-            while (Write(entries, part, wish, cancel) is var (bad, why))
-            {
-                entries.Remove(bad);
-                skipped.Add((bad.Path, why));
-            }
-            Check(entries, part, wish, cancel);
+            Make(items, part, wish, skipped, cancel);
             File.Move(DirectoryReader.LongPath(part), DirectoryReader.LongPath(target));
         }
         finally { File.Delete(DirectoryReader.LongPath(part)); }
         return skipped;
+    }
+
+    /// <summary>Writes the items to a new file and reads it back. Those that cannot be read are taken out of the list.</summary>
+    internal static void Make(List<PackItem> items, string part, PackWish wish, List<(string, Exception?)> skipped, CancellationToken cancel)
+    {
+        while (Write(items, part, wish, cancel) is var (bad, why))
+        {
+            items.Remove(bad);
+            skipped.Add((bad.Path, why));
+        }
+        Check(items, part, wish, cancel);
+    }
+
+    /// <summary>The chosen files, and folders with everything in them.</summary>
+    /// <param name="except">The file that is just being made.</param>
+    internal static List<PackItem> Collect(IReadOnlyList<(string Path, string Name)> chosen, string except, List<(string, Exception?)> skipped, CancellationToken cancel)
+    {
+        var entries = new List<PackItem>();
+        int of = 0;
+        foreach (var (path, name) in chosen) { Add(path, name); of++; }
+        return entries;
 
         void Add(string path, string name)
         {
@@ -115,19 +136,19 @@ public static class ArchivePack
             if (!Directory.Exists(full))
             {
                 var file = new FileInfo(full);
-                if (file.Exists) entries.Add(new Entry { Path = path, Name = name, Size = file.Length, Time = file.LastWriteTimeUtc });
+                if (file.Exists) entries.Add(new PackItem { Of = of, Path = path, Name = name, Size = file.Length, Time = file.LastWriteTimeUtc });
                 else skipped.Add((path, new FileNotFoundException(new Win32Exception(2).Message)));
                 return;
             }
             List<DirectoryEntry> inside;
             try { inside = DirectoryReader.Read(path); }
             catch (Win32Exception ex) { skipped.Add((path, ex)); return; }
-            entries.Add(new Entry { Path = path, Name = name, IsFolder = true, Time = Directory.GetLastWriteTimeUtc(full) });
+            entries.Add(new PackItem { Of = of, Path = path, Name = name, IsFolder = true, Time = Directory.GetLastWriteTimeUtc(full) });
             foreach (var e in inside)
             {
                 string at = Path.Combine(path, e.Name);
                 // What a Mac leaves in every folder says nothing to anybody else
-                if (at.Equals(part, StringComparison.OrdinalIgnoreCase) || e.Name == ".DS_Store" || e.Name.StartsWith("._", StringComparison.Ordinal)) continue;
+                if (at.Equals(except, StringComparison.OrdinalIgnoreCase) || e.Name == ".DS_Store" || e.Name.StartsWith("._", StringComparison.Ordinal)) continue;
                 if (e.IsDirectory && e.IsLink) skipped.Add((at, null));
                 else Add(at, name + "/" + e.Name);
             }
@@ -136,7 +157,7 @@ public static class ArchivePack
 
     /// <summary>Writes the archive once.</summary>
     /// <returns>A file that could not be read to its end. The archive has to be begun again without it.</returns>
-    private static (Entry Bad, Exception Why)? Write(List<Entry> entries, string part, PackWish wish, CancellationToken cancel)
+    private static (PackItem Bad, Exception Why)? Write(List<PackItem> entries, string part, PackWish wish, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
         // Every one that starts takes as much memory as it needs, but ends together with this program
@@ -204,7 +225,7 @@ public static class ArchivePack
         to.Write(body, 0, size);
     }
 
-    private static byte[] Header(int number, Entry e)
+    private static byte[] Header(int number, PackItem e)
     {
         byte[] name = Encoding.UTF8.GetBytes(e.Name), head = new byte[40 + name.Length];
         void Put(int at, byte[] value) => Buffer.BlockCopy(value, 0, head, at, value.Length);
@@ -212,7 +233,7 @@ public static class ArchivePack
         if (ticks < 0) seconds--;
         Put(0, BitConverter.GetBytes(number));
         head[4] = (byte)(e.IsFolder ? 1 : 0);
-        head[5] = (byte)(2 | 4 | (e.IsStored && !e.IsFolder ? 16 : 0));
+        head[5] = (byte)(2 | 4 | (IsStored(e) && !e.IsFolder ? 16 : 0));
         Put(6, BitConverter.GetBytes((ushort)(e.IsFolder ? 0x1ED : 0x1A4))); // rwxr-xr-x and rw-r--r--
         Put(8, BitConverter.GetBytes(e.IsFolder ? 0 : e.Size));
         Put(16, BitConverter.GetBytes(seconds));
@@ -223,7 +244,7 @@ public static class ArchivePack
     }
 
     /// <summary>Reads the finished archive: everything has to be there, whole and with the right size.</summary>
-    private static void Check(List<Entry> entries, string part, PackWish wish, CancellationToken cancel)
+    private static void Check(List<PackItem> entries, string part, PackWish wish, CancellationToken cancel)
     {
         var missing = entries.ToDictionary(e => e.Name, e => e.IsFolder ? 0 : e.Size, StringComparer.Ordinal);
         using var reader = new ArchiveReader("test", new[] { part }, wish.Password, null, cancel);

@@ -115,6 +115,9 @@ public class ServerPlace : IPlace
 
     public virtual string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
 
+    /// <summary>Not a folder of the past or an archive, which are read in the same way.</summary>
+    public virtual bool IsServer => true;
+
     /// <summary>Why nothing can be changed here; null on a real server, which decides by itself.</summary>
     public virtual string? Refusal => null;
 
@@ -310,14 +313,14 @@ public class ServerPlace : IPlace
         catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
     }
 
-    public Task RenameAsync(FileEntryItem item, string name)
+    public virtual Task RenameAsync(FileEntryItem item, string name)
     {
         string from = Inside(item.FullPath), to = from.Substring(0, from.LastIndexOf('/') + 1) + name;
         return MoveAsync(from, to, item.IsDirectory, $"{T("Rename")}: {item.Name} → {name}");
     }
 
     /// <summary>Names that swap among the files go through a temporary one.</summary>
-    public async Task<(int Renamed, List<string> Errors)> RenameManyAsync(IReadOnlyList<(FileEntryItem Item, string NewName)> plan)
+    public virtual async Task<(int Renamed, List<string> Errors)> RenameManyAsync(IReadOnlyList<(FileEntryItem Item, string NewName)> plan)
     {
         var action = new UndoAction { Title = $"{T("Rename")}: {plan.Count}" };
         var errors = new List<string>();
@@ -350,7 +353,7 @@ public class ServerPlace : IPlace
         if (title != null) Record(title, new UndoStep { Kind = UndoStepKind.Moved, From = PathOf(from), To = PathOf(to), IsDirectory = isFolder });
     }
 
-    public async Task NewFolderAsync(string path, string name)
+    public virtual async Task NewFolderAsync(string path, string name)
     {
         string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
         await Try(f => f.NewFolder(inside), f => { if (f.Look(inside) is not { IsFolder: true }) f.NewFolder(inside); });
@@ -477,7 +480,7 @@ public class ServerPlace : IPlace
         await Try(Make, f => { if (f.Look(inside) is not { } there || there.Size != content.Length) Make(f); });
     }
 
-    public async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)
+    public virtual async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)
     {
         if (item.SizeBytes > EditorService.LargestEdited) throw new IOException(T("Texts larger than {0} cannot be edited on a server.", FileEntryItem.FormatBytes(EditorService.LargestEdited)));
         ServerDraft? draft;

@@ -275,9 +275,12 @@ Fai clic con il tasto destro su un file e scegli un colore. Solo MarGib Files mo
 ^unpack: | Estrae nell’altro pannello. I file ricevono una cartella propria, a meno che l’archivio non ne contenga già una sola.
 ^browseArchive: | Mostra l’archivio nel pannello come una cartella. `Enter` su un archivio fa lo stesso.
 - Apre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e gli archivi in più parti.
-- All’interno guardi i file con `F3` e `Space`, e `F5` estrae quelli segnati nell’altro pannello. Si apre anche un archivio dentro un archivio. Il contenuto non si può modificare.
+- All’interno guardi i file con `F3` e `Space`, e `F5` estrae quelli segnati nell’altro pannello. Si apre anche un archivio dentro un archivio.
+- Uno ZIP si modifica come una cartella: copiarvi file, modificarli con `F4`, rinominare, eliminare e creare nuove cartelle. `Ctrl+Z` annulla tutto questo finché l’archivio è aperto.
+- La ricerca funziona anche dentro un archivio, per nome o per testo nei file.
 - Il segno alla fine del percorso fa di più: estrae tutto o avvia [Test Archive]. Se i vecchi nomi hanno lettere sbagliate, scegli la lingua in [Letters in Names].
 - Una password viene ricordata solo finché l’archivio è aperto e non viene mai salvata.
+> Gli altri archivi, quelli firmati e quelli in più parti si possono solo leggere. Per cambiare qualcosa, estrai, modifica e comprimi di nuovo.
 
 # encrypt Crittografia
 ^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.

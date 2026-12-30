@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "Another computer or another person has put them there. They stay as they are.";
 "Another page" = "Another page";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.";
+"Another program has changed this file in the meantime, so nothing was written." = "Another program has changed this file in the meantime, so nothing was written.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?";
 "Another program is reading from the phone now." = "Another program is reading from the phone now.";
 "Another program is using it." = "Another program is using it.";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "create a branch and change to it";
 "Create Here" = "Create Here";
 "Created" = "Created";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z brings replaced files back as long as the archive is open.";
 "Current Branch" = "Current Branch";
 "current|branch" = "current";
 "Customize Toolbar…" = "Customize Toolbar…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "It has changed in the cloud in the meantime.";
 "It has changed on the phone. Refresh the panel." = "It has changed on the phone. Refresh the panel.";
 "It is already on the server, so it cannot be undone." = "It is already on the server, so it cannot be undone.";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "It is in the archive now, and stays here too, because this disk has no Recycle Bin.";
 "It is no longer in the Recycle Bin." = "It is no longer in the Recycle Bin.";
 "It is no longer on the phone. Refresh the panel." = "It is no longer on the phone. Refresh the panel.";
 "It is no longer on the server. Refresh the panel." = "It is no longer on the server. Refresh the panel.";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
 "Not everything is on the server" = "Not everything is on the server";
+"Not everything was copied, so nothing was removed from the archive." = "Not everything was copied, so nothing was removed from the archive.";
 "not installed" = "not installed";
 "not newer than yours" = "not newer than yours";
 "Not Now" = "Not Now";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove from List" = "Remove from List";
 "Remove from My Projects" = "Remove from My Projects";
+"Remove from the archive" = "Remove from the archive";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Remove from the archive: {0}?\nThis can be undone as long as the archive is open.";
 "Remove from the list" = "Remove from the list";
 "Remove from the Sidebar" = "Remove from the Sidebar";
 "Remove place and camera data" = "Remove place and camera data";
@@ -1489,6 +1495,7 @@
 "Text" = "Text";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
+"Texts larger than {0} cannot be edited in an archive." = "Texts larger than {0} cannot be edited in an archive.";
 "Texts larger than {0} cannot be edited on a server." = "Texts larger than {0} cannot be edited on a server.";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
 "The archive could not be made." = "The archive could not be made.";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The connection with the server was lost." = "The connection with the server was lost.";
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
-"The content of files in an archive cannot be searched." = "The content of files in an archive cannot be searched.";
 "The content of files on a phone cannot be searched." = "The content of files on a phone cannot be searched.";
 "The contents of common folders ({0}) were not compared." = "The contents of common folders ({0}) were not compared.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "The points to go back to of this program are sent as well.";
 "The previous version could not be put back. It is here: {0}" = "The previous version could not be put back. It is here: {0}";
 "The program could not be opened." = "The program could not be opened.";
+"The program does not have the earlier version of this archive any more." = "The program does not have the earlier version of this archive any more.";
 "The program does not remove the place from videos." = "The program does not remove the place from videos.";
 "The program finds photos and videos" = "The program finds photos and videos";
 "The program notices Git by itself when you come back." = "The program notices Git by itself when you come back.";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "They stay in the clouds as long as you want. The program never deletes them by itself.";
 "They take space in your accounts. They are deleted only when you want it." = "They take space in your accounts. They are deleted only when you want it.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "They were changed here. The files from this computer go to the Recycle Bin.";
-"This archive can only be read." = "This archive can only be read.";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "This archive can only be read. A ZIP on a disk of this computer can also be changed.";
+"This archive is digitally signed. A change would break the signature." = "This archive is digitally signed. A change would break the signature.";
 "This archive needs more memory than an archive may take." = "This archive needs more memory than an archive may take.";
 "This branch has no server to work with." = "This branch has no server to work with.";
 "This cannot be undone on a server." = "This cannot be undone on a server.";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "Write Over the Server?";
 "write over whatever is there|git" = "write over whatever is there";
 "write over, unless there is something new|git" = "write over, unless there is something new";
+"Writing the archive…" = "Writing the archive…";
 "Wrong password or damaged file." = "Wrong password or damaged file.";
 "Year" = "Year";
 "Year and month" = "Year and month";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} has everything from {1} already.";
 "{0} has no commits of its own." = "{0} has no commits of its own.";
 "{0} here" = "{0} here";
+"{0} in {1}" = "{0} in {1}";
 "{0} instead of {1}" = "{0} instead of {1}";
 "{0} is a link to a folder and was skipped." = "{0} is a link to a folder and was skipped.";
 "{0} is being moved onto {1}." = "{0} is being moved onto {1}.";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
+"“{0}” cannot be put into itself." = "“{0}” cannot be put into itself.";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "“{0}” has its own programs or settings that Git would run. Do you trust it?";
 "“{0}” has not changed since the last commit." = "“{0}” has not changed since the last commit.";
 "“{0}” has {1}. Download it to look at it?" = "“{0}” has {1}. Download it to look at it?";

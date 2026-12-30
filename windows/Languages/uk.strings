@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "Їх додав інший комп’ютер або інша людина. Вони залишаються як є.";
 "Another page" = "Інша сторінка";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Це розпочала інша програма. Усе повернеться до попереднього стану, а вже вирішене зникне.";
+"Another program has changed this file in the meantime, so nothing was written." = "Інша програма тим часом змінила цей файл, тому нічого не записано.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Інша програма підготувала зміни також в інших файлах, і Git відклав би їх разом із цими. Відкласти всі зміни?";
 "Another program is reading from the phone now." = "Із телефону зараз читає інша програма.";
 "Another program is using it." = "Це використовує інша програма.";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "створити гілку й перейти на неї";
 "Create Here" = "Створити тут";
 "Created" = "Створено";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z повертає замінені файли, поки архів відкритий.";
 "Current Branch" = "Поточна гілка";
 "current|branch" = "поточна";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "Тим часом він змінився у хмарі.";
 "It has changed on the phone. Refresh the panel." = "На телефоні це змінилося. Оновіть панель.";
 "It is already on the server, so it cannot be undone." = "Це вже на сервері, тому скасувати не можна.";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "Тепер це в архіві й залишається також тут, бо цей диск не має Кошика.";
 "It is no longer in the Recycle Bin." = "Цього вже немає в Кошику.";
 "It is no longer on the phone. Refresh the panel." = "Цього вже немає на телефоні. Оновіть панель.";
 "It is no longer on the server. Refresh the panel." = "Цього вже немає на сервері. Оновіть панель.";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
 "Not everything is on the server" = "Не все є на сервері";
+"Not everything was copied, so nothing was removed from the archive." = "Скопійовано не все, тому з архіву нічого не вилучено.";
 "not installed" = "не встановлено";
 "not newer than yours" = "не новіша за вашу";
 "Not Now" = "Не зараз";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Вилучити із закладок";
 "Remove from List" = "Прибрати зі списку";
 "Remove from My Projects" = "Прибрати з Моїх проєктів";
+"Remove from the archive" = "Вилучити з архіву";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Вилучити з архіву: {0}?\nЦе можна скасувати, поки архів відкритий.";
 "Remove from the list" = "Вилучити зі списку";
 "Remove from the Sidebar" = "Прибрати з бокової панелі";
 "Remove place and camera data" = "Вилучити місце та дані камери";
@@ -1489,6 +1495,7 @@
 "Text" = "Текст";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
+"Texts larger than {0} cannot be edited in an archive." = "Тексти, більші за {0}, не можна редагувати в архіві.";
 "Texts larger than {0} cannot be edited on a server." = "Тексти, більші за {0}, не можна редагувати на сервері.";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
 "The archive could not be made." = "Не вдалося створити архів.";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The connection with the server was lost." = "З’єднання із сервером втрачено.";
 "The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
-"The content of files in an archive cannot be searched." = "Вміст файлів в архіві не можна шукати.";
 "The content of files on a phone cannot be searched." = "У вмісті файлів на телефоні не можна шукати.";
 "The contents of common folders ({0}) were not compared." = "Вміст спільних папок ({0}) не порівняно.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "Точки повернення цієї програми теж надсилаються.";
 "The previous version could not be put back. It is here: {0}" = "Не вдалося повернути попередню версію. Вона тут: {0}";
 "The program could not be opened." = "Не вдалося відкрити програму.";
+"The program does not have the earlier version of this archive any more." = "Програма вже не має попередньої версії цього архіву.";
 "The program does not remove the place from videos." = "Програма не вилучає місце з відео.";
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The program notices Git by itself when you come back." = "Програма сама помітить Git, коли ви повернетеся.";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "Вони залишаються у хмарах, скільки забажаєте. Програма ніколи не видаляє їх сама.";
 "They take space in your accounts. They are deleted only when you want it." = "Вони займають місце у ваших облікових записах. Видаляються лише за вашим бажанням.";
 "They were changed here. The files from this computer go to the Recycle Bin." = "Їх змінено тут. Файли із цього комп’ютера потраплять до Кошика.";
-"This archive can only be read." = "Цей архів можна лише читати.";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Цей архів можна лише читати. ZIP на диску цього комп’ютера можна також змінювати.";
+"This archive is digitally signed. A change would break the signature." = "Цей архів має цифровий підпис. Зміна зробила б підпис недійсним.";
 "This archive needs more memory than an archive may take." = "Цей архів потребує більше пам’яті, ніж дозволено.";
 "This branch has no server to work with." = "Ця гілка не має сервера.";
 "This cannot be undone on a server." = "На сервері це не можна скасувати.";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "Перезаписати сервер?";
 "write over whatever is there|git" = "перезаписати все, що там є";
 "write over, unless there is something new|git" = "перезаписати, якщо там немає нового";
+"Writing the archive…" = "Запис архіву…";
 "Wrong password or damaged file." = "Неправильний пароль або пошкоджений файл.";
 "Year" = "Рік";
 "Year and month" = "Рік і місяць";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} вже має все з {1}.";
 "{0} has no commits of its own." = "{0} не має власних комітів.";
 "{0} here" = "{0} тут";
+"{0} in {1}" = "{0} у {1}";
 "{0} instead of {1}" = "{0} замість {1}";
 "{0} is a link to a folder and was skipped." = "{0} — посилання на папку, його пропущено.";
 "{0} is being moved onto {1}." = "{0} переноситься на {1}.";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "«{0}»";
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
+"“{0}” cannot be put into itself." = "«{0}» не можна помістити в себе.";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "«{0}» має власні програми або налаштування, які запустив би Git. Довіряєте йому?";
 "“{0}” has not changed since the last commit." = "«{0}» не змінився від останнього коміту.";
 "“{0}” has {1}. Download it to look at it?" = "«{0}» має {1}. Завантажити, щоб переглянути?";

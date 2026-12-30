@@ -95,6 +95,7 @@
 "Another computer or another person has put them there. They stay as they are." = "別のコンピューターまたは別の人が置いたものです。そのまま残ります。";
 "Another page" = "ほかのページ";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "別のプログラムが始めた操作です。すべてその前の状態に戻り、これまでの解決内容は失われます。";
+"Another program has changed this file in the meantime, so nothing was written." = "その間に別のプログラムがこのファイルを変更したため、何も書き込んでいません。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "別のプログラムがほかのファイルの変更も準備しており、Gitはそれらも一緒に退避します。すべての変更を退避しますか？";
 "Another program is reading from the phone now." = "別のプログラムがスマートフォンから読み取り中です。";
 "Another program is using it." = "別のプログラムが使用中です。";
@@ -362,6 +363,7 @@
 "create a branch and change to it|git" = "ブランチを作って切り替える";
 "Create Here" = "ここに作成";
 "Created" = "作成日";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "アーカイブを開いている間は、Ctrl+Z で置き換えたファイルを元に戻せます。";
 "Current Branch" = "現在のブランチ";
 "current|branch" = "現在";
 "Customize Toolbar…" = "ツールバーをカスタマイズ…";
@@ -730,6 +732,7 @@
 "It has changed in the cloud in the meantime." = "その間にクラウドで変更されました。";
 "It has changed on the phone. Refresh the panel." = "スマートフォンで変更されています。パネルを更新してください。";
 "It is already on the server, so it cannot be undone." = "すでにサーバーにあるため、元に戻せません。";
+"It is in the archive now, and stays here too, because this disk has no Recycle Bin." = "アーカイブに入りましたが、このディスクにはごみ箱がないため、ここにも残ります。";
 "It is no longer in the Recycle Bin." = "ごみ箱にはもうありません。";
 "It is no longer on the phone. Refresh the panel." = "スマートフォンにはもうありません。パネルを更新してください。";
 "It is no longer on the server. Refresh the panel." = "サーバーにはもうありません。パネルを更新してください。";
@@ -971,6 +974,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}の空き容量が足りません。{1}必要ですが、空きは{2}です。何もコピーしていません。";
 "Not enough space: {0} needed, {1} free." = "空き容量が足りません。{0}必要ですが、空きは{1}です。";
 "Not everything is on the server" = "サーバーにないものがあります";
+"Not everything was copied, so nothing was removed from the archive." = "すべてをコピーできなかったため、アーカイブからは何も削除していません。";
 "not installed" = "未インストール";
 "not newer than yours" = "お使いのものより新しくありません";
 "Not Now" = "後で";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "ブックマークから削除";
 "Remove from List" = "リストから外す";
 "Remove from My Projects" = "マイプロジェクトから外す";
+"Remove from the archive" = "アーカイブから削除";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "アーカイブから削除しますか: {0}\nアーカイブを開いている間は元に戻せます。";
 "Remove from the list" = "リストから削除";
 "Remove from the Sidebar" = "サイドバーから取り除く";
 "Remove place and camera data" = "場所とカメラの情報を削除";
@@ -1489,6 +1495,7 @@
 "Text" = "テキスト";
 "text inside files (optional)" = "ファイル内のテキスト（任意）";
 "Text size:" = "文字サイズ:";
+"Texts larger than {0} cannot be edited in an archive." = "{0} より大きいテキストは、アーカイブ内では編集できません。";
 "Texts larger than {0} cannot be edited on a server." = "{0} より大きいテキストは、サーバー上では編集できません。";
 "That would make more than 999 parts. Choose a larger size." = "分割数が999を超えます。もっと大きいサイズを選んでください。";
 "The archive could not be made." = "アーカイブを作成できませんでした。";
@@ -1527,7 +1534,6 @@
 "The connection ended before the whole file arrived." = "ファイル全体を受信する前に接続が切れました。";
 "The connection with the server was lost." = "サーバーとの接続が切れました。";
 "The content is on the LFS server and not in the repository." = "内容はリポジトリではなく LFS サーバーにあります。";
-"The content of files in an archive cannot be searched." = "アーカイブ内のファイルの内容は検索できません。";
 "The content of files on a phone cannot be searched." = "スマートフォンのファイルの内容は検索できません。";
 "The contents of common folders ({0}) were not compared." = "共通のフォルダー ({0}) の中身は比較していません。";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "共通のフォルダー ({0}) の中身は比較していません。同期で確認できます。";
@@ -1633,6 +1639,7 @@
 "The points to go back to of this program are sent as well." = "このプログラムの復元ポイントも送信されます。";
 "The previous version could not be put back. It is here: {0}" = "以前のバージョンに戻せませんでした。ファイルはここにあります: {0}";
 "The program could not be opened." = "プログラムを開けませんでした。";
+"The program does not have the earlier version of this archive any more." = "このアーカイブの以前のバージョンは、もうプログラムに残っていません。";
 "The program does not remove the place from videos." = "動画の場所情報は削除されません。";
 "The program finds photos and videos" = "プログラムが写真とビデオを見つけます";
 "The program notices Git by itself when you come back." = "ここに戻ると、Git は自動的に検出されます。";
@@ -1740,7 +1747,8 @@
 "They stay in the clouds as long as you want. The program never deletes them by itself." = "必要なだけクラウドに残ります。プログラムが勝手に削除することはありません。";
 "They take space in your accounts. They are deleted only when you want it." = "アカウントの容量を使います。削除されるのは、あなたが望んだときだけです。";
 "They were changed here. The files from this computer go to the Recycle Bin." = "ここで変更されています。このコンピューターのファイルはごみ箱に入ります。";
-"This archive can only be read." = "このアーカイブは読み取り専用です。";
+"This archive can only be read. A ZIP on a disk of this computer can also be changed." = "このアーカイブは読み取り専用です。このコンピューターのディスクにある ZIP は変更もできます。";
+"This archive is digitally signed. A change would break the signature." = "このアーカイブは電子署名されています。変更すると署名が無効になります。";
 "This archive needs more memory than an archive may take." = "このアーカイブは、許容量を超えるメモリーを必要とします。";
 "This branch has no server to work with." = "このブランチには対応するサーバーがありません。";
 "This cannot be undone on a server." = "サーバーでは元に戻せません。";
@@ -1958,6 +1966,7 @@
 "Write Over the Server?" = "サーバーを上書きしますか?";
 "write over whatever is there|git" = "サーバーの内容を問わず上書き";
 "write over, unless there is something new|git" = "新しいものがなければ上書き";
+"Writing the archive…" = "アーカイブを書き込み中…";
 "Wrong password or damaged file." = "パスワードが違うか、ファイルが破損しています。";
 "Year" = "年";
 "Year and month" = "年と月";
@@ -1992,6 +2001,7 @@
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";
 "{0} has no commits of its own." = "{0} には独自のコミットがありません。";
 "{0} here" = "{0}（ここ）";
+"{0} in {1}" = "{1} 内の {0}";
 "{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is a link to a folder and was skipped." = "{0}はフォルダーへのリンクのためスキップしました。";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";
@@ -2016,6 +2026,7 @@
 "“{0}”" = "「{0}」";
 "“{0}” already contains:" = "「{0}」に既に存在する項目:";
 "“{0}” already exists." = "「{0}」は既に存在します。";
+"“{0}” cannot be put into itself." = "「{0}」をそれ自身の中に入れることはできません。";
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "「{0}」には、Gitが実行する独自のプログラムや設定があります。信頼しますか?";
 "“{0}” has not changed since the last commit." = "前回のコミット以降、「{0}」に変更はありません。";
 "“{0}” has {1}. Download it to look at it?" = "「{0}」のサイズは {1} です。ダウンロードして表示しますか?";
