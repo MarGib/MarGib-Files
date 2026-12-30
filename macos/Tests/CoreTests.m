@@ -758,6 +758,7 @@ static void TestCompare(void) {
 }
 
 #include "Archives.inc"
+#include "Comfort.inc"
 
 /// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
 static void TestPicture(void) {
@@ -1780,6 +1781,7 @@ int main(int argc, const char *argv[]) {
         root = @(mkdtemp(template));
         FindReader();
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "comfort")) { TestComfort(); TestClouds(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
@@ -1787,6 +1789,7 @@ int main(int argc, const char *argv[]) {
             printf("%d checks, %d failed\n", checks, failures);
             return failures != 0;
         }
+        TestComfort(); TestClouds();
         TestListing();
         TestLargeListing();
         TestUndo();
