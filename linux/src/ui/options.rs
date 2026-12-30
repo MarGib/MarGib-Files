@@ -17,8 +17,19 @@ pub struct Options {
     pub confirm_delete: bool,
     pub folders_first: bool,
     pub typing_filters: bool,
+    pub remember_folders: bool,
+    /// Three keys as in Total Commander
+    pub commander_keys: bool,
     pub auto_sizes: bool,
     pub check_updates: bool,
+    /// Whether problems are written down on this computer
+    pub problem_log: bool,
+    /// Where to look for new versions
+    pub update_from_server: bool,
+    pub update_from_github: bool,
+    pub update_from_own: bool,
+    /// As it was typed
+    pub update_own: String,
     pub attributes: bool,
     pub sidebar: bool,
     pub preview: bool,
@@ -82,8 +93,15 @@ impl Options {
             confirm_delete: s.flag("confirmDelete", false),
             folders_first: s.flag("foldersFirst", true),
             typing_filters: s.flag("typingFilters", true),
+            remember_folders: s.flag("rememberFolders", true),
+            commander_keys: s.flag("commanderKeys", false),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
+            problem_log: s.flag("problemLog", true),
+            update_from_server: s.flag("updateFromServer", true),
+            update_from_github: s.flag("updateFromGitHub", false),
+            update_from_own: s.flag("updateFromOwnServer", false),
+            update_own: text("updateOwnServer", ""),
             attributes: s.flag("attributes", false),
             sidebar: s.flag("sidebar", true),
             preview: s.flag("preview", false),
@@ -124,7 +142,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 29] {
+    fn values(&self) -> [(&'static str, String); 36] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -135,8 +153,15 @@ impl Options {
             ("confirmDelete", flag(self.confirm_delete)),
             ("foldersFirst", flag(self.folders_first)),
             ("typingFilters", flag(self.typing_filters)),
+            ("rememberFolders", flag(self.remember_folders)),
+            ("commanderKeys", flag(self.commander_keys)),
             ("autoSizes", flag(self.auto_sizes)),
             ("checkUpdates", flag(self.check_updates)),
+            ("problemLog", flag(self.problem_log)),
+            ("updateFromServer", flag(self.update_from_server)),
+            ("updateFromGitHub", flag(self.update_from_github)),
+            ("updateFromOwnServer", flag(self.update_from_own)),
+            ("updateOwnServer", self.update_own.clone()),
             ("attributes", flag(self.attributes)),
             ("sidebar", flag(self.sidebar)),
             ("preview", flag(self.preview)),

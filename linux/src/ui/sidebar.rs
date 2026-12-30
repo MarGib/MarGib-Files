@@ -1,25 +1,32 @@
 //! The panel on the left: places, bookmarks, cloud folders and disks.
 
+use super::goto::bookmark_name;
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::{background, blocking, spawn};
 use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::clouds::{self, Choices, Cloud};
 use margib_core::connection;
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, is_place, readable, set_places, space_text};
+use margib_core::goto::Kind;
+use margib_core::names::{is_place, readable, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
+use margib_core::places;
 use margib_core::text::{t, tf};
+use margib_core::update;
 use margib_core::{Cancel, place, sites, store};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-const WIDTH: i32 = 204;
-const NARROWEST: i32 = 160;
-const WIDEST: i32 = 420;
-/// Between the sidebar and the panels
+/// The sidebar and the preview: the setting, and the least, the first and the largest width
+const EDGES: [(&str, [i32; 3]); 2] = [("sidebarWidth", [160, 204, 420]), ("previewWidth", [225, 300, 1200])];
+/// The preview next to a folded panel. Without it the list stays as wide as it was.
+const WIDE_PREVIEW: &str = "previewWide";
+const NARROWEST_LIST: i32 = 320;
+/// Between them and the panels
 const GAP: i32 = 7;
 
 /// The picture of phones, which have a part of the sidebar for themselves
@@ -28,19 +35,34 @@ const PHONE: &str = "photosFromPhone";
 /// A disk, a stick or a server. One that is not attached yet has no path.
 #[derive(Clone)]
 pub(super) struct Disk {
-    name: String,
+    pub(super) name: String,
     path: Option<PathBuf>,
     symbol: &'static str,
     volume: Option<gio::Volume>,
     mount: Option<gio::Mount>,
-    space: Option<Space>,
+    pub(super) space: Option<Space>,
+    /// Of an account from the settings of the system
+    cloud: Option<Cloud>,
+}
+
+/// A cloud with its row. Only one that is attached like a disk has the size of the account.
+pub(super) struct CloudRow {
+    pub cloud: Cloud,
+    pub disk: Disk,
+    /// The room on this computer, where the files of the others lie
+    room_here: Option<i64>,
 }
 
 pub struct Sidebar {
-    pub root: gtk::ScrolledWindow,
+    pub root: gtk::Box,
+    /// The name and the version, always at the bottom
+    pub version: gtk::Button,
     list: gtk::Box,
     rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
     disks: RefCell<Vec<Disk>>,
+    pub(super) clouds: RefCell<Vec<CloudRow>>,
+    /// What the user has added and hidden
+    pub(super) cloud_choices: RefCell<Option<Choices>>,
     /// Asked for only when the window is on the screen, because the system may take a while to begin with it
     volumes: OnceCell<gio::VolumeMonitor>,
     /// A phone on the cable that shares nothing
@@ -50,34 +72,51 @@ pub struct Sidebar {
 impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let root =
-            gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(WIDTH).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
-        Sidebar { root, list, rows: Default::default(), disks: RefCell::new(vec![Disk::system()]), volumes: Default::default(), charging: Cell::default() }
+        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&list).build();
+        let version = gtk::Button::builder().label(update::name()).css_classes(["version"]).halign(gtk::Align::Start).focusable(false).build();
+        let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(false).css_classes(["card", "sidebar"]).build();
+        root.append(&scroll);
+        root.append(&version);
+        Sidebar {
+            root,
+            version,
+            list,
+            rows: Default::default(),
+            disks: RefCell::new(vec![Disk::system()]),
+            clouds: Default::default(),
+            cloud_choices: Default::default(),
+            volumes: Default::default(),
+            charging: Cell::default(),
+        }
     }
 }
 
+/// Also an account of a cloud, which the system reaches like a server.
 fn is_server(disk: &Disk) -> bool {
-    disk.symbol == "network"
+    disk.symbol == "network" || disk.cloud.is_some()
 }
 
 impl App {
-    /// The gap next to the sidebar moves with the mouse; a double click brings the first width back.
-    pub(super) fn let_sidebar_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
-        let root = &self.sidebar.root;
-        root.set_margin_end(GAP);
-        root.set_width_request(self.settings.borrow().number("sidebarWidth", WIDTH.into(), NARROWEST.into(), WIDEST.into()) as i32);
+    /// The gaps next to the sidebar and the preview move with the mouse; a double click brings the first width back.
+    pub(super) fn let_sides_be_resized(self: &Rc<Self>, body: &fit::Fit, panels: &split::Split) {
+        let sides = [self.sidebar.root.clone().upcast::<gtk::Widget>(), self.preview.root.clone().upcast()];
+        sides[0].set_margin_end(GAP);
+        sides[1].set_margin_start(GAP);
+        for (side, (key, limits)) in sides.iter().zip(EDGES) {
+            side.set_width_request(self.settings.borrow().number(key, limits[1].into(), limits[0].into(), limits[2].into()) as i32);
+        }
         // Only the gap itself has no child under it
-        let is_gap = glib::clone!(
-            #[weak]
-            root,
-            #[upgrade_or]
-            false,
-            move |x: f64| {
+        let gaps = sides.each_ref().map(|s| s.downgrade());
+        let own = gaps.clone();
+        let gap_at = move |x: f64| {
+            (0..2).find(|n| {
+                let Some(side) = gaps[*n].upgrade().filter(|s| s.is_mapped() && s.is_child_visible()) else { return false };
                 // With its padding, which its own width leaves out
-                let end = root.parent().and_then(|p| root.compute_bounds(&p)).map_or(0.0, |b| b.x() + b.width()) as f64;
-                root.is_mapped() && root.is_child_visible() && (end..=end + GAP as f64).contains(&x)
-            }
-        );
+                let Some(place) = side.parent().and_then(|p| side.compute_bounds(&p)) else { return false };
+                let begin = f64::from(if *n == 0 { place.x() + place.width() } else { place.x() - GAP as f32 });
+                (begin..=begin + f64::from(GAP)).contains(&x)
+            })
+        };
         let set = glib::clone!(
             #[weak(rename_to = app)]
             self,
@@ -85,57 +124,88 @@ impl App {
             body,
             #[weak]
             panels,
-            move |width: i32| {
-                // Too wide a sidebar would leave the window
-                let preview = if app.options().preview { app.preview.root.measure(gtk::Orientation::Horizontal, -1).0 } else { 0 };
-                let room = body.width() - panels.measure(gtk::Orientation::Horizontal, -1).0 - preview - GAP;
-                let width = width.min(room).clamp(NARROWEST, WIDEST);
-                app.sidebar.root.set_width_request(width);
-                app.settings.borrow_mut().set("sidebarWidth", width.to_string());
+            move |edge: usize, width: i32| {
+                let (key, limits) = EDGES[edge];
+                // Too wide a side would leave the window
+                let other = &sides[1 - edge];
+                let taken = if other.is_mapped() && other.is_child_visible() { other.measure(gtk::Orientation::Horizontal, -1).0 } else { 0 };
+                let room = body.width() - panels.measure(gtk::Orientation::Horizontal, -1).0 - taken - GAP;
+                let width = width.min(room);
+                let key = if edge == 1 && app.fold.side().is_some() {
+                    // Next to a folded panel it has a width of its own, and no other limit
+                    body.queue_allocate();
+                    WIDE_PREVIEW
+                } else {
+                    sides[edge].set_width_request(width.clamp(limits[0], limits[2]));
+                    key
+                };
+                app.settings.borrow_mut().set(key, width.max(limits[0]).to_string());
                 app.save_soon();
             }
         );
 
         let motion = gtk::EventControllerMotion::new();
-        let over = is_gap.clone();
+        let over = gap_at.clone();
         motion.connect_motion(move |motion, x, _| {
             if let Some(body) = motion.widget() {
-                body.set_cursor(over(x).then(|| gdk::Cursor::from_name("col-resize", None)).flatten().as_ref());
+                body.set_cursor(over(x).and_then(|_| gdk::Cursor::from_name("col-resize", None)).as_ref());
             }
         });
         body.add_controller(motion);
 
         let double = gtk::GestureClick::new();
-        let (over, set_first) = (is_gap.clone(), set.clone());
+        let (over, set_first, app) = (gap_at.clone(), set.clone(), Rc::downgrade(self));
         double.connect_pressed(move |_, times, x, _| {
-            if times == 2 && over(x) {
-                set_first(WIDTH);
+            let Some(edge) = over(x).filter(|_| times == 2) else { return };
+            if let Some(app) = app.upgrade().filter(|a| edge == 1 && a.fold.side().is_some()) {
+                app.settings.borrow_mut().set(WIDE_PREVIEW, "");
+                app.preview.root.queue_resize();
+                app.save_soon();
+            } else {
+                set_first(edge, EDGES[edge].1[1]);
             }
         });
         body.add_controller(double);
 
         let drag = gtk::GestureDrag::new();
-        let first = Rc::new(Cell::new(WIDTH));
+        let first = Rc::new(Cell::new((0, 0)));
         let begins = first.clone();
-        let sidebar = root.downgrade();
-        drag.connect_drag_begin(move |drag, x, _| {
-            if !is_gap(x) {
+        drag.connect_drag_begin(move |drag, x, _| match gap_at(x) {
+            Some(edge) => begins.set((edge, own[edge].upgrade().and_then(|s| s.compute_bounds(&s)).map_or(0, |b| b.width() as i32))),
+            None => {
                 drag.set_state(gtk::EventSequenceState::Denied);
             }
-            begins.set(sidebar.upgrade().map_or(WIDTH, |s| s.width_request()));
         });
         drag.connect_drag_update(move |_, by, _| {
             if by != 0.0 {
-                set(first.get() + by as i32);
+                let (edge, width) = first.get();
+                set(edge, if edge == 0 { width + by as i32 } else { width - by as i32 });
+            }
+        });
+        let app = Rc::downgrade(self);
+        // Sharp also in its new size
+        drag.connect_drag_end(move |_, by, _| {
+            if let Some(app) = app.upgrade().filter(|a| by != 0.0 && a.options().preview) {
+                app.show_preview();
             }
         });
         body.add_controller(drag);
+
+        // What a folded panel leaves goes to the preview, and the list stays as wide as it was
+        let (app, panels) = (Rc::downgrade(self), panels.clone());
+        body.connect_share(move |both| {
+            let app = app.upgrade()?;
+            let preview = app.preview.root.measure(gtk::Orientation::Horizontal, -1).0;
+            let wide = app.settings.borrow().number(WIDE_PREVIEW, 0.0, 0.0, f64::MAX) as i32;
+            let wanted = (wide > 0).then(|| (both - wide - GAP - split::GAP - split::STRIP).max(NARROWEST_LIST));
+            panels.keep((both > 0).then_some((both - preview, wanted)))
+        });
     }
 }
 
 impl Disk {
     fn system() -> Self {
-        Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None }
+        Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None, cloud: None }
     }
 
     /// Of a phone
@@ -168,6 +238,15 @@ impl Sidebar {
         own.filter_map(|d| Some((d.path.clone()?, d.name.clone(), d.space?.free.max(0) as u64))).collect()
     }
 
+    /// Disks, clouds and servers with their folders. One that is not attached yet has none.
+    pub fn places(&self) -> Vec<(Kind, String, Option<PathBuf>)> {
+        let clouds = self.clouds.borrow();
+        let of_clouds = clouds.iter().map(|c| (Kind::Cloud, c.disk.name.clone(), c.disk.path.clone()));
+        let disks = self.disks.borrow();
+        let rest = disks.iter().filter(|d| d.symbol != PHONE && d.cloud.is_none());
+        of_clouds.chain(rest.map(|d| (if is_server(d) { Kind::Server } else { Kind::Disk }, d.name.clone(), d.path.clone()))).collect()
+    }
+
     pub(super) fn heading(&self, text: &str) -> gtk::Label {
         let heading = label(text, "heading");
         self.list.append(&heading);
@@ -186,6 +265,22 @@ impl Sidebar {
         for (row, _) in rows.iter() {
             if Some(row) == marked.as_ref() { row.add_css_class("current") } else { row.remove_css_class("current") }
         }
+    }
+
+    /// The symbol and the name of the disk, server or phone that holds a folder.
+    pub fn place_of(&self, path: &Path) -> (&'static str, String) {
+        if let Some(cloud) = self.cloud_with(path) {
+            return ("cloud", cloud.1);
+        }
+        let best = self.disk_with(path);
+        let disk = self.disks.borrow().iter().find(|d| d.path.is_some() && d.path == best).map(|d| (d.symbol, d.name.clone()));
+        disk.unwrap_or_else(|| ("gitHistory", place::of(path).map(|p| p.name()).unwrap_or_default()))
+    }
+
+    /// The folder and the name of the cloud that holds a folder.
+    pub fn cloud_with(&self, path: &Path) -> Option<(PathBuf, String)> {
+        let clouds = self.clouds.borrow();
+        clouds.iter().find_map(|c| Some((c.disk.path.clone().filter(|p| path.starts_with(p))?, c.disk.name.clone())))
     }
 
     /// The disk that holds a folder.
@@ -218,6 +313,17 @@ impl Sidebar {
         let (phones, disks): (Vec<_>, Vec<_>) = disks.iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         disks.into_iter().chain(servers).map(&entry).chain([Entry::Line]).chain(phones.into_iter().map(&entry)).collect()
+    }
+}
+
+impl CloudRow {
+    /// For the explanation of its row.
+    fn about(&self) -> Vec<String> {
+        let account = Some(self.cloud.account.clone()).filter(|a| !a.is_empty());
+        let folder = self.disk.path.as_ref().map(|p| readable(p));
+        let room = (self.disk.path.is_some() && self.disk.space.is_none()).then(|| t("How much is free in the account is not known.").to_string());
+        let here = self.room_here.map(|free| tf("On this computer {0} are free.", &[&space_text(free, None)]));
+        [account, folder, room, here].into_iter().flatten().collect()
     }
 }
 
@@ -289,21 +395,29 @@ impl App {
         }
     }
 
-    /// Asks the disks in the background, because a sleeping one can take seconds to answer.
     fn read_disks(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move { app.look_at_disks().await });
+    }
+
+    /// Asks the disks in the background, because a sleeping one can take seconds to answer.
+    pub(super) async fn look_at_disks(self: &Rc<Self>) {
         let volumes = self.volumes();
         let mut found = vec![Disk::system()];
         let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
             let root = mount.as_ref().map(|m| m.root());
-            let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(phone::address_of)).unwrap_or_default();
+            let address = root.clone().or_else(|| volume.as_ref()?.activation_root()).map(|r| r.uri().to_string()).unwrap_or_default();
             let away = root.as_ref().is_some_and(|r| !r.is_native());
             let is_phone = phone::is_phone(&address);
             let path = if is_phone { Some(self.phone_folder(&name, &address)) } else { root.and_then(|r| r.path()) };
             if mount.is_some() && path.is_none() || found.iter().any(|d| path.is_some() && d.path == path) {
                 return;
             }
+            let cloud = volume.as_ref().and_then(|_| clouds::of_address(&address)).map(|c| Cloud { path: path.clone(), ..c });
             let symbol = if is_phone {
                 PHONE
+            } else if cloud.is_some() {
+                "cloud"
             } else if away {
                 "network"
             } else if removable {
@@ -311,7 +425,7 @@ impl App {
             } else {
                 "disk"
             };
-            found.push(Disk { name, path, symbol, volume, mount, space: None });
+            found.push(Disk { name, path, symbol, volume, mount, space: None, cloud });
         };
         for volume in volumes.volumes() {
             let removable = volume.can_eject() || volume.drive().is_some_and(|d| d.is_removable());
@@ -323,23 +437,61 @@ impl App {
         // A server is called as the user has called it
         let sites = sites::load();
         for server in found.iter_mut().filter(|d| is_server(d)) {
-            if let Some(mount) = &server.mount {
-                server.name = servers::mount_name(&sites, mount);
-            }
+            server.name = match (&server.cloud, &server.mount) {
+                (Some(cloud), _) => cloud.service.clone(),
+                (None, Some(mount)) => servers::mount_name(&sites, mount),
+                _ => continue,
+            };
         }
+        self.name_places(&found);
+        let asked: Vec<_> = found.iter().map(|d| (d.asked_path(), d.cloud.is_some())).collect();
+        let has_phone = found.iter().any(|d| d.symbol == PHONE);
+        let own = self.cloud_choices(|c| c.own.clone());
+        let look = move || {
+            let space = |(path, is_cloud): (Option<PathBuf>, bool)| if is_cloud { clouds::space(&path?) } else { space_of(&path?) };
+            let spaces: Vec<_> = asked.into_iter().map(space).collect();
+            let folders = clouds::find(&glib::home_dir(), &glib::user_config_dir(), &disks::mounts(), &own);
+            let rooms: Vec<_> = folders.iter().map(|c| c.path.as_ref().and_then(|p| if c.is_disk { clouds::space(p) } else { disks::space(p) })).collect();
+            (spaces, folders.into_iter().zip(rooms).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() })
+        };
+        let (spaces, folders, charging) = blocking(look).await.unwrap_or_default();
+        self.sidebar.charging.set(charging);
+        found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
+        self.join_clouds(&mut found, folders);
+        self.name_places(&found);
+        *self.sidebar.disks.borrow_mut() = found;
+        self.build_sidebar();
+        (0..2).filter(|side| clouds::around(&self.panel(*side).path()).is_some()).for_each(|side| {
+            self.show_head(side);
+            self.show_footer(side);
+        });
+    }
+
+    /// The names of servers for the way above the list.
+    fn name_places(self: &Rc<Self>, found: &[Disk]) {
         set_places(found.iter().filter(|d| is_server(d)).filter_map(|d| Some((d.path.clone()?, d.name.clone()))).collect());
         (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
-        let app = self.clone();
-        spawn(async move {
-            let paths: Vec<_> = found.iter().map(Disk::asked_path).collect();
-            let has_phone = found.iter().any(|d| d.symbol == PHONE);
-            let look = move || (paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() });
-            let (spaces, charging) = blocking(look).await.unwrap_or_default();
-            app.sidebar.charging.set(charging);
-            found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
-            *app.sidebar.disks.borrow_mut() = found;
-            app.build_sidebar();
+    }
+
+    /// Folders and accounts in one list, each with its name.
+    fn join_clouds(&self, found: &mut [Disk], folders: Vec<(Cloud, Option<Space>)>) {
+        let mut spaces: Vec<(Option<PathBuf>, Option<Space>)> = folders.iter().map(|(c, space)| (c.path.clone(), *space)).collect();
+        let mut clouds: Vec<Cloud> = folders.into_iter().map(|f| f.0).chain(found.iter().filter_map(|d| d.cloud.clone())).collect();
+        clouds::sort(&mut clouds);
+        clouds::set_found(&clouds);
+        let rows = clouds::names(&clouds).into_iter().zip(clouds).map(|(name, cloud)| {
+            let room = spaces.iter_mut().find(|s| s.0.is_some() && s.0 == cloud.path).and_then(|s| s.1.take());
+            // An account, or the disk that the program of the cloud has attached
+            let disk = match found.iter_mut().find(|d| d.cloud.as_ref() == Some(&cloud) || d.path.is_some() && d.path == cloud.path) {
+                Some(disk) => {
+                    disk.name = name;
+                    Disk { symbol: "cloud", space: disk.space.filter(|_| disk.cloud.is_some()).or(room), ..disk.clone() }
+                }
+                None => Disk { name, path: cloud.path.clone(), symbol: "cloud", volume: None, mount: None, space: room.filter(|_| cloud.is_disk), cloud: None },
+            };
+            CloudRow { room_here: room.filter(|_| !cloud.is_disk).map(|r| r.free), cloud, disk }
         });
+        *self.sidebar.clouds.borrow_mut() = rows.collect();
     }
 
     pub fn build_sidebar(self: &Rc<Self>) {
@@ -355,7 +507,7 @@ impl App {
 
         bar.heading(t("Places"));
         let home = glib::home_dir();
-        self.place_row("goHome", t("Home"), &home);
+        self.place_row("goHome", t("Home"), &home, None);
         use glib::UserDirectory as Dir;
         for (symbol, name, dir) in [
             ("desktop", "Desktop", Dir::Desktop),
@@ -366,21 +518,27 @@ impl App {
             ("videos", "Videos", Dir::Videos),
         ] {
             if let Some(path) = glib::user_special_dir(dir).filter(|p| *p != home && disks::is_folder(p)) {
-                self.place_row(symbol, t(name), &path);
+                self.place_row(symbol, t(name), &path, None);
             }
         }
         let bookmarks = store::bookmarks();
         if !bookmarks.is_empty() {
             bar.heading(t("Bookmarks"));
-            bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
+            let labels = places::labels();
+            for path in &bookmarks {
+                let letter = places::letter_of(&labels, path).map(|l| {
+                    let end = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+                    end.append(&label(&l.to_string(), "small"));
+                    end
+                });
+                self.place_row("bookmark", &bookmark_name(&labels, path), path, letter.as_ref());
+            }
         }
         self.show_projects();
-        let clouds: Vec<PathBuf> = disks::CLOUDS.iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
-        if !clouds.is_empty() {
-            bar.heading(t("Cloud"));
-            clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));
-        }
-        let disks = bar.disks.borrow().clone();
+        let attached = self.show_clouds();
+        self.show_backups();
+        let mut disks = bar.disks.borrow().clone();
+        disks.retain(|d| d.cloud.is_none() && (d.path.is_none() || !attached.contains(&d.path)));
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| is_server(d));
         bar.heading(t("Phones"));
@@ -388,7 +546,7 @@ impl App {
         line.append(&Icon::new(PHONE, 17));
         line.append(&label(t("Photo Import"), "name"));
         self.row(&line, t("Copy photos and videos…"), None, |app, _| app.import_photos(None));
-        phones.iter().for_each(|d| self.disk_row(d));
+        phones.iter().for_each(|d| self.disk_row(d, None));
         if phones.is_empty()
             && let Some(maker) = bar.charging.get()
         {
@@ -408,10 +566,10 @@ impl App {
             self.row(&line, t("Goes on with copying from where it stopped"), None, move |app, _| app.show_task(&unfinished));
         }
         bar.heading(t("Disks"));
-        disks.iter().for_each(|d| self.disk_row(d));
+        disks.iter().for_each(|d| self.disk_row(d, None));
         if !servers.is_empty() {
             bar.heading(t("Servers"));
-            servers.iter().for_each(|d| self.disk_row(d));
+            servers.iter().for_each(|d| self.disk_row(d, None));
         }
         bar.mark(&self.panel(self.active()).path());
     }
@@ -438,20 +596,26 @@ impl App {
         row
     }
 
-    fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
+    /// After bookmarks or servers have changed.
+    pub fn show_places_again(self: &Rc<Self>) {
+        self.build_sidebar();
+        (0..2).for_each(|side| self.show_head(side));
+    }
+
+    fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path, end: Option<&gtk::Box>) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
         let tip = readable(path);
-        self.path_row(symbol, name, path, &tip, None, move |app| {
+        self.path_row(symbol, name, path, &tip, end, None, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {
+                entries.push(app.rename_bookmark_entry(&own));
                 let (app, own) = (app.clone(), own.clone());
                 let remove = Choice::new(
                     t("Remove from Bookmarks"),
                     || false,
                     move || {
                         store::toggle_bookmark(&own);
-                        app.build_sidebar();
-                        (0..2).for_each(|side| app.show_head(side));
+                        app.show_places_again();
                     },
                 );
                 entries.push(Entry::Choice(Choice { symbol: "minus", ..remove }));
@@ -468,6 +632,7 @@ impl App {
         path: &Path,
         tip: &str,
         end: Option<&gtk::Box>,
+        go: Option<Rc<dyn Fn(&Rc<App>)>>,
         more: impl Fn(&Rc<App>) -> Vec<Entry> + 'static,
     ) -> gtk::Button {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
@@ -480,7 +645,10 @@ impl App {
         }
         let target = path.to_path_buf();
         let tip = format!("{tip}\n{}", t("Click: active panel • Alt+click: opposite panel"));
-        let row = self.row(&line, &tip, None, move |app, side| app.visit(side, &target));
+        let row = self.row(&line, &tip, None, move |app, side| match &go {
+            Some(go) => go(app),
+            None => app.visit(side, &target),
+        });
         row.update_property(&[gtk::accessible::Property::Label(name)]);
         let own = path.to_path_buf();
         self.add_menu(&row, move |app| {
@@ -495,7 +663,39 @@ impl App {
         row
     }
 
-    fn disk_row(self: &Rc<Self>, disk: &Disk) {
+    /// The heading and the rows of all clouds that are not hidden. Gives back their folders.
+    fn show_clouds(self: &Rc<Self>) -> Vec<Option<PathBuf>> {
+        let clouds = self.sidebar.clouds.borrow();
+        let shown: Vec<_> = clouds.iter().filter(|c| !self.cloud_choices(|choices| choices.hides(&c.cloud))).collect();
+        if !shown.is_empty() {
+            let heading = self.sidebar.heading(t("Clouds"));
+            self.add_menu(&heading, |app| vec![app.add_cloud_entry()]);
+        }
+        shown.iter().for_each(|c| if c.cloud.is_lost() { self.lost_row(&c.cloud) } else { self.disk_row(&c.disk, Some(c)) });
+        clouds.iter().map(|c| c.disk.path.clone()).collect()
+    }
+
+    /// The program of a cloud is here, but nothing says where its folder is.
+    fn lost_row(self: &Rc<Self>, cloud: &Cloud) {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&Icon::new("cloud", 17));
+        let info = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
+        info.append(&label(&cloud.service, "name"));
+        info.append(&label(t("Add a Cloud Folder…"), "small"));
+        line.append(&info);
+        let service = cloud.service.clone();
+        let add = move |app: &Rc<App>, _| {
+            let (app, service) = (app.clone(), service.clone());
+            spawn(async move { app.add_cloud(Some(&service)).await });
+        };
+        let tip = tf("{0} is installed, but its folder is not visible. Start its program, or click to add the folder.", &[&cloud.service]);
+        let row = self.row(&line, &tip, None, add);
+        row.add_css_class("gone");
+        let cloud = cloud.clone();
+        self.add_menu(&row, move |app| vec![app.add_cloud_entry(), app.hide_cloud_entry(&cloud)]);
+    }
+
+    fn disk_row(self: &Rc<Self>, disk: &Disk, cloud: Option<&CloudRow>) {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         let icon = Icon::new(disk.symbol, 17);
         icon.set_valign(gtk::Align::Start);
@@ -530,9 +730,19 @@ impl App {
             eject
         });
         let own = disk.clone();
-        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), eject.as_ref(), move |app, side| app.open_disk(side, &own));
-        let own = disk.clone();
-        self.add_menu(&row, move |app| app.disk_menu(&own));
+        let mut tip = cloud.map(CloudRow::about).unwrap_or_default();
+        tip.push(t("Click: active panel • Alt+click: opposite panel").into());
+        let row = self.row(&line, &tip.join("\n"), eject.as_ref(), move |app, side| app.open_disk(side, &own));
+        if cloud.is_some() && disk.path.is_none() {
+            row.add_css_class("gone");
+        }
+        let (own, cloud) = (disk.clone(), cloud.map(|c| c.cloud.clone()));
+        self.add_menu(&row, move |app| {
+            let mut entries = app.disk_menu(&own);
+            entries.extend(cloud.iter().filter_map(|c| app.copy_here_entry(c)));
+            entries.extend(cloud.iter().map(|c| app.hide_cloud_entry(c)));
+            entries
+        });
         if let Some(path) = &disk.path {
             let own = path.clone();
             self.accept_files(&row, move |_, _| Some(own.clone()));
@@ -585,6 +795,16 @@ impl App {
             entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t(if is_server(disk) { "Disconnect" } else { "Eject" }), || false, move || app.eject(&own)) }));
         }
         entries
+    }
+
+    /// Opens a disk that is not attached yet, by its name.
+    pub fn open_place(self: &Rc<Self>, side: usize, name: &str) {
+        let is_it = |d: &&Disk| d.path.is_none() && d.name == name;
+        let own = self.sidebar.disks.borrow().iter().find(is_it).cloned();
+        let cloud = || self.sidebar.clouds.borrow().iter().map(|c| &c.disk).find(is_it).cloned();
+        if let Some(disk) = own.or_else(cloud) {
+            self.open_disk(side, &disk);
+        }
     }
 
     /// Attaches the disk first when it is not attached yet.

@@ -1,0 +1,725 @@
+--- a/libarchive/archive_read.c
++++ b/libarchive/archive_read.c
+@@ -687,6 +687,8 @@
+ 	a->header_position = a->filter->position;
+ 
+ 	++_a->file_count;
++	a->entry_has_crc32 = 0;
++	a->entry_folder = -1;
+ 	r2 = (a->format->read_header)(a, entry);
+ 
+ 	/*
+@@ -1901,3 +1903,31 @@
+ 
+ 	return r;
+ }
++
++/* MarGib Files: the checksum of the content, when the headers have one. */
++int archive_read_entry_crc32(struct archive *, uint32_t *);
++int64_t archive_read_entry_folder(struct archive *);
++void archive_read_set_is_list(struct archive *, int);
++
++int
++archive_read_entry_crc32(struct archive *_a, uint32_t *crc32)
++{
++	struct archive_read *a = (struct archive_read *)_a;
++
++	*crc32 = a->entry_crc32;
++	return (a->entry_has_crc32);
++}
++
++/* MarGib Files: the number of the 7-Zip folder that holds the entry, or -1. */
++int64_t
++archive_read_entry_folder(struct archive *_a)
++{
++	return (((struct archive_read *)_a)->entry_folder);
++}
++
++/* MarGib Files: only the names will be read. */
++void
++archive_read_set_is_list(struct archive *_a, int is_list)
++{
++	((struct archive_read *)_a)->is_list = is_list;
++}
+--- a/libarchive/archive_read_private.h
++++ b/libarchive/archive_read_private.h
+@@ -187,6 +187,13 @@
+ 	 */
+ 	int64_t		  entry_bytes_declared;
+ 
++	/* MarGib Files: what the format says about the current entry. */
++	uint32_t	  entry_crc32;
++	int		  entry_has_crc32;
++	int64_t		  entry_folder;
++	/* Contents will not be read, so solid archives need no decompressing. */
++	int		  is_list;
++
+ 	/*
+ 	 * Format detection is mostly the same as compression
+ 	 * detection, with one significant difference: The bidders
+--- a/libarchive/archive_read_support_format_7zip.c
++++ b/libarchive/archive_read_support_format_7zip.c
+@@ -1017,6 +1017,11 @@
+ 	if (zip_entry->ssIndex != (size_t)-1) {
+ 		zip->entry_bytes_remaining =
+ 		    zip->si.ss.unpackSizes[zip_entry->ssIndex];
++		a->entry_folder = zip_entry->folderIndex;
++		if (zip->si.ss.digestsDefined[zip_entry->ssIndex]) {
++			a->entry_crc32 = zip->si.ss.digests[zip_entry->ssIndex];
++			a->entry_has_crc32 = 1;
++		}
+ 		archive_entry_set_size(entry, zip->entry_bytes_remaining);
+ 	} else {
+ 		zip->entry_bytes_remaining = 0;
+--- a/libarchive/archive_read_support_format_rar.c
++++ b/libarchive/archive_read_support_format_rar.c
+@@ -165,7 +165,6 @@
+ #define minimum(a, b)	((a)<(b)?(a):(b))
+ 
+ /* Stack overflow check */
+-#define MAX_COMPRESS_DEPTH 1024
+ 
+ /* Fields common to all headers */
+ struct rar_header
+@@ -217,6 +216,8 @@
+   unsigned char *window;
+   int mask;
+   int64_t position;
++  /* Where the entry starts in the window, which solid entries share. */
++  int64_t base;
+ };
+ 
+ struct data_block_offsets
+@@ -352,6 +353,10 @@
+   unsigned int lastlowoffset;
+   unsigned int numlowoffsetrepeats;
+   char start_new_table;
++  char solid;		/* This entry continues the previous one. */
++  char solid_broken;	/* The previous one could not be read. */
++  char end_marker;	/* The end of the compressed data was seen. */
++  char unp_ver;
+ 
+   /* Filters */
+   struct rar_filters filters;
+@@ -417,8 +422,10 @@
+ static int read_data_stored(struct archive_read *, const void **, size_t *,
+                             int64_t *);
+ static int read_data_compressed(struct archive_read *, const void **, size_t *,
+-                                int64_t *, size_t);
++                                int64_t *);
++static int read_ppmd_symbol(struct archive_read *);
+ static int rar_br_preparation(struct archive_read *, struct rar_br *);
++static int read_end_marker(struct archive_read *);
+ static int parse_codes(struct archive_read *);
+ static void free_codes(struct archive_read *);
+ static int read_next_symbol(struct archive_read *, struct huffman_code *);
+@@ -644,7 +651,7 @@
+ static inline int
+ lzss_offset_for_position(struct lzss *lzss, int64_t pos)
+ {
+-  return (int)(pos & lzss->mask);
++  return (int)((pos + lzss->base) & lzss->mask);
+ }
+ 
+ static inline unsigned char *
+@@ -1136,8 +1143,24 @@
+   case COMPRESS_METHOD_NORMAL:
+   case COMPRESS_METHOD_GOOD:
+   case COMPRESS_METHOD_BEST:
+-    ret = read_data_compressed(a, buff, size, offset, 0);
+-    if (ret != ARCHIVE_OK && ret != ARCHIVE_WARN) {
++    if (rar->unp_ver < 29) {
++      archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
++                        "Unsupported compression of RAR 2 and older");
++      ret = ARCHIVE_FAILED;
++      break;
++    }
++    if (rar->solid && rar->solid_broken) {
++      archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
++                        "An earlier entry of this solid archive is damaged");
++      ret = ARCHIVE_FAILED;
++      break;
++    }
++    ret = read_data_compressed(a, buff, size, offset);
++    if (ret == ARCHIVE_EOF && (rar->main_flags & MHD_SOLID) &&
++        !read_end_marker(a))
++      rar->solid_broken = 1;
++    else if (ret != ARCHIVE_OK && ret != ARCHIVE_WARN && ret != ARCHIVE_EOF) {
++      rar->solid_broken = 1;
+       __archive_ppmd7_functions.Ppmd7_Free(&rar->ppmd7_context);
+       rar->start_new_table = 1;
+       rar->ppmd_valid = 0;
+@@ -1166,6 +1189,29 @@
+       rar->bytes_unconsumed = 0;
+   }
+ 
++  /* The next entry of a solid archive continues this one. */
++  if ((rar->main_flags & MHD_SOLID) && !a->is_list && !rar->end_marker &&
++      !rar->solid_broken && rar->packed_size > 0 && rar->unp_ver >= 29 &&
++      rar->compression_method >= COMPRESS_METHOD_FASTEST &&
++      rar->compression_method <= COMPRESS_METHOD_BEST)
++  {
++    const void *buff;
++    size_t size;
++    int64_t offset;
++
++    if (rar->unp_size == 0)
++      rar->solid_broken = !read_end_marker(a);
++    else
++      while (archive_read_format_rar_read_data(a, &buff, &size, &offset) ==
++          ARCHIVE_OK)
++        ;
++    archive_clear_error(&a->archive);
++    if (rar->bytes_unconsumed > 0) {
++      __archive_read_consume(a, rar->bytes_unconsumed);
++      rar->bytes_unconsumed = 0;
++    }
++  }
++
+   if (rar->bytes_remaining > 0) {
+     bytes_skipped = __archive_read_consume(a, rar->bytes_remaining);
+     if (bytes_skipped < 0)
+@@ -1415,7 +1461,6 @@
+   crc32_computed = __archive_crc32(0, p + 2, 7 - 2);
+   __archive_read_consume(a, 7);
+ 
+-  if (!(rar->file_flags & FHD_SOLID))
+   {
+     rar->compression_method = 0;
+     rar->packed_size = 0;
+@@ -1435,12 +1480,6 @@
+     rar->arctime = 0;
+     rar->arcnsec = 0;
+   }
+-  else
+-  {
+-    archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                      "RAR solid archive support unavailable");
+-    return (ARCHIVE_FATAL);
+-  }
+ 
+   if ((h = __archive_read_ahead(a, (size_t)header_size - 7, NULL)) == NULL)
+   {
+@@ -1814,9 +1853,20 @@
+   }
+ 
+   rar->bytes_uncopied = rar->bytes_unconsumed = 0;
++  /* Stored entries leave the state of the decompressor as it was. */
++  rar->unp_ver = file_header.unp_ver;
++  rar->solid = (rar->file_flags & FHD_SOLID) != 0 ||
++    rar->compression_method == COMPRESS_METHOD_STORE;
++  if ((rar->file_flags & FHD_SOLID) && !(rar->main_flags & MHD_SOLID))
++    rar->solid_broken = 1;
++  if (rar->solid)
++    rar->lzss.base += rar->lzss.position;
++  else {
++    rar->lzss.base = 0;
++    rar->dictionary_size = 0;
++  }
+   rar->lzss.position = rar->offset = 0;
+   rar->offset_seek = 0;
+-  rar->dictionary_size = 0;
+   rar->offset_outgoing = 0;
+   rar->br.cache_avail = 0;
+   rar->br.avail_in = 0;
+@@ -1825,16 +1875,34 @@
+   rar->entry_eof = 0;
+   rar->valid = 1;
+   rar->is_ppmd_block = 0;
+-  rar->start_new_table = 1;
++  rar->end_marker = 0;
+   free(rar->unp_buffer);
+   rar->unp_buffer = NULL;
+   rar->unp_offset = 0;
+   rar->unp_buffer_size = UNP_BUFFER_SIZE;
+-  memset(rar->lengthtable, 0, sizeof(rar->lengthtable));
+-  __archive_ppmd7_functions.Ppmd7_Free(&rar->ppmd7_context);
+-  rar->ppmd_valid = rar->ppmd_eod = 0;
++  rar->ppmd_eod = 0;
++  /* Filters end with their entry, but a later one may use their programs. */
++  delete_filter(rar->filters.stack);
++  rar->filters.stack = NULL;
+   rar->filters.filterstart = INT64_MAX;
++  rar->filters.lastend = 0;
++  rar->filters.bytes_ready = 0;
++  if (!rar->solid) {
++    rar->solid_broken = 0;
++    rar->start_new_table = 1;
++    memset(rar->lengthtable, 0, sizeof(rar->lengthtable));
++    __archive_ppmd7_functions.Ppmd7_Free(&rar->ppmd7_context);
++    rar->ppmd_valid = 0;
++    rar->ppmd_escape = 2;
++    rar->lastlength = rar->lastoffset = 0;
++    memset(rar->oldoffset, 0, sizeof(rar->oldoffset));
++    delete_program_code(rar->filters.progs);
++    rar->filters.progs = NULL;
++    rar->filters.lastfilternum = 0;
++  }
+ 
++  a->entry_crc32 = rar->file_crc;
++  a->entry_has_crc32 = (rar->mode & AE_IFMT) == AE_IFREG;
+   archive_entry_set_mtime(entry, rar->mtime, rar->mnsec);
+   archive_entry_set_ctime(entry, rar->ctime, rar->cnsec);
+   archive_entry_set_atime(entry, rar->atime, rar->ansec);
+@@ -2053,17 +2121,77 @@
+   return (ARCHIVE_OK);
+ }
+ 
++/*
++ * Decodes one step of a PPMd block: bytes for the window, a filter, or the end
++ * of the block or of the entry.
++ */
+ static int
+-read_data_compressed(struct archive_read *a, const void **buff, size_t *size,
+-                     int64_t *offset, size_t looper)
++read_ppmd_symbol(struct archive_read *a)
+ {
+-  if (looper++ > MAX_COMPRESS_DEPTH)
++  struct rar *rar = a->format->data;
++  int64_t end = INT64_MAX;
++  int code[4], sym, i, count;
++
++  sym = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++    &rar->ppmd7_context, &rar->range_dec.p);
++  if (sym < 0)
++    goto bad_symbol;
++  if (sym != rar->ppmd_escape) {
++    lzss_emit_literal(rar, sym);
++    return (ARCHIVE_OK);
++  }
++  code[0] = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++    &rar->ppmd7_context, &rar->range_dec.p);
++  switch (code[0]) {
++  case 0:
++    rar->start_new_table = 1;
++    return (ARCHIVE_OK);
++  case 2:
++    rar->ppmd_eod = 1;	/* End of PPMd data. */
++    rar->start_new_table = 1;
++    rar->end_marker = 1;
++    return (ARCHIVE_OK);
++  case 3:
++    if (read_filter(a, &end))
++      return (ARCHIVE_OK);
++    archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
++                      "Bad RAR file data");
+     return (ARCHIVE_FAILED);
++  case 4:
++  case 5:
++    count = code[0] == 4 ? 4 : 1;
++    for (i = 0; i < count; i++) {
++      code[i] = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++        &rar->ppmd7_context, &rar->range_dec.p);
++      if (code[i] < 0)
++        goto bad_symbol;
++    }
++    if (count == 4)
++      lzss_emit_match(rar, (code[0] << 16 | code[1] << 8 | code[2]) + 2,
++        code[3] + 32);
++    else
++      lzss_emit_match(rar, 1, code[0] + 4);
++    return (ARCHIVE_OK);
++  default:
++    if (code[0] < 0)
++      goto bad_symbol;
++    lzss_emit_literal(rar, sym);
++    return (ARCHIVE_OK);
++  }
++
++bad_symbol:
++  archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT, "Invalid symbol");
++  return (ARCHIVE_FAILED);
++}
+ 
++static int
++read_data_compressed(struct archive_read *a, const void **buff, size_t *size,
++                     int64_t *offset)
++{
+   struct rar *rar = a->format->data;
+   int64_t start, end;
+   size_t bs;
+-  int ret = (ARCHIVE_OK), sym, code, lzss_offset, length, i;
++  int ret = (ARCHIVE_OK);
+ 
+   do {
+     if (!rar->valid)
+@@ -2165,83 +2293,19 @@
+ 
+     if (rar->is_ppmd_block)
+     {
+-      if ((sym = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
+-        &rar->ppmd7_context, &rar->range_dec.p)) < 0)
+-      {
+-        archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                          "Invalid symbol");
+-        return (ARCHIVE_FAILED);
++      if (lzss_position(&rar->lzss) <= rar->offset) {
++        ret = read_ppmd_symbol(a);
++        if (ret != ARCHIVE_OK)
++          return (ret);
+       }
+-      if(sym != rar->ppmd_escape)
+-      {
+-        lzss_emit_literal(rar, sym);
+-        rar->bytes_uncopied++;
+-      }
+-      else
+-      {
+-        if ((code = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
+-          &rar->ppmd7_context, &rar->range_dec.p)) < 0)
+-        {
+-          archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                            "Invalid symbol");
+-          return (ARCHIVE_FAILED);
+-        }
+-
+-        switch(code)
+-        {
+-          case 0:
+-            rar->start_new_table = 1;
+-            return read_data_compressed(a, buff, size, offset, looper);
+-
+-          case 2:
+-            rar->ppmd_eod = 1;/* End Of ppmd Data. */
+-            continue;
+-
+-          case 3:
+-            archive_set_error(&a->archive, ARCHIVE_ERRNO_MISC,
+-                              "Parsing filters is unsupported");
+-            return (ARCHIVE_FAILED);
+-
+-          case 4:
+-            lzss_offset = 0;
+-            for (i = 2; i >= 0; i--)
+-            {
+-              if ((code = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
+-                &rar->ppmd7_context, &rar->range_dec.p)) < 0)
+-              {
+-                archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                                  "Invalid symbol");
+-                return (ARCHIVE_FAILED);
+-              }
+-              lzss_offset |= code << (i * 8);
+-            }
+-            if ((length = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
+-              &rar->ppmd7_context, &rar->range_dec.p)) < 0)
+-            {
+-              archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                                "Invalid symbol");
+-              return (ARCHIVE_FAILED);
+-            }
+-            lzss_emit_match(rar, lzss_offset + 2, length + 32);
+-            rar->bytes_uncopied += length + 32;
+-            break;
+-
+-          case 5:
+-            if ((length = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
+-              &rar->ppmd7_context, &rar->range_dec.p)) < 0)
+-            {
+-              archive_set_error(&a->archive, ARCHIVE_ERRNO_FILE_FORMAT,
+-                                "Invalid symbol");
+-              return (ARCHIVE_FAILED);
+-            }
+-            lzss_emit_match(rar, 1, length + 4);
+-            rar->bytes_uncopied += length + 4;
+-            break;
+-
+-         default:
+-           lzss_emit_literal(rar, sym);
+-           rar->bytes_uncopied++;
+-        }
++      end = lzss_position(&rar->lzss);
++      if (rar->filters.filterstart < end)
++        end = rar->filters.filterstart;
++      rar->filters.lastend = end;
++      rar->bytes_uncopied = end - rar->offset;
++      if (rar->bytes_uncopied <= 0) {
++        rar->bytes_uncopied = 0;
++        continue;
+       }
+     }
+     else
+@@ -2271,6 +2335,8 @@
+ 
+       rar->bytes_uncopied = end - start;
+       rar->filters.lastend = end;
++      if (rar->bytes_uncopied == 0 && rar->is_ppmd_block)
++        continue;
+       if (rar->filters.lastend != rar->filters.filterstart && rar->bytes_uncopied == 0) {
+           /* Broken RAR files cause this case.
+           * NOTE: If this case were possible on a normal RAR file
+@@ -2306,6 +2372,44 @@
+   return ret;
+ }
+ 
++/*
++ * Reads what follows the last byte of an entry: a solid archive says there
++ * whether the next entry goes on with the same tables.
++ */
++static int
++read_end_marker(struct archive_read *a)
++{
++  struct rar *rar = a->format->data;
++  int64_t position, end;
++  int i, code;
++
++  /* A last match or an empty table may come before the marker. */
++  for (i = 0; i < 16 && !rar->end_marker; i++) {
++    if (!rar->br.next_in && rar_br_preparation(a, &rar->br) < ARCHIVE_WARN)
++      return (0);
++    if (rar->start_new_table && parse_codes(a) != ARCHIVE_OK)
++      return (0);
++    if (!rar->is_ppmd_block) {
++      position = rar->lzss.position;
++      end = INT64_MAX;
++      rar->filters.filterstart = INT64_MAX;
++      if (expand(a, &end) != ARCHIVE_OK || rar->lzss.position != position)
++        return (0);
++      continue;
++    }
++    if (__archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++      &rar->ppmd7_context, &rar->range_dec.p) != rar->ppmd_escape)
++      return (0);
++    code = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++      &rar->ppmd7_context, &rar->range_dec.p);
++    if (code != 0 && code != 2)
++      return (0);
++    rar->start_new_table = 1;
++    rar->end_marker = code == 2;
++  }
++  return (rar->end_marker);
++}
++
+ static int
+ parse_codes(struct archive_read *a)
+ {
+@@ -2348,8 +2452,6 @@
+       rar->ppmd_escape = rar->ppmd7_context.InitEsc = rar_br_bits(br, 8);
+       rar_br_consume(br, 8);
+     }
+-    else
+-      rar->ppmd_escape = 2;
+ 
+     if (ppmd_flags & 0x20)
+     {
+@@ -2553,7 +2655,11 @@
+       return (r);
+   }
+ 
+-  if (!rar->dictionary_size || !rar->lzss.window ||
++  if ((rar->main_flags & MHD_SOLID) && rar->lzss.window &&
++      rar->lzss.mask + 1 == DICTIONARY_MAX_SIZE)
++    rar->dictionary_size = DICTIONARY_MAX_SIZE;
++  else if (!rar->dictionary_size || !rar->lzss.window ||
++      (rar->main_flags & MHD_SOLID) ||
+       (unsigned int)(rar->lzss.mask + 1) < rar->dictionary_size)
+   {
+     /* Seems as though dictionary sizes are not used. Even so, minimize
+@@ -2562,7 +2668,7 @@
+     void *new_window;
+     unsigned int new_size;
+ 
+-    if (rar->unp_size >= DICTIONARY_MAX_SIZE)
++    if (rar->unp_size >= DICTIONARY_MAX_SIZE || (rar->main_flags & MHD_SOLID))
+       new_size = DICTIONARY_MAX_SIZE;
+     else
+       new_size = rar_fls((unsigned int)rar->unp_size) << 1;
+@@ -3008,6 +3114,7 @@
+           goto truncated_data;
+         rar->start_new_table = rar_br_bits(br, 1);
+         rar_br_consume(br, 1);
++        rar->end_marker = 1;
+         *end = lzss_position(&rar->lzss);
+         return (ARCHIVE_OK);
+       }
+@@ -3466,6 +3573,20 @@
+   filters->filterstart = INT64_MAX;
+   tend = (int64_t)end;
+   ret = expand(a, &tend);
++  /* The block may go on, or lie as a whole, in data compressed with PPMd. */
++  while (ret == ARCHIVE_OK && tend < (int64_t)end && !rar->end_marker) {
++    if (rar->start_new_table && parse_codes(a) != ARCHIVE_OK)
++      return 0;
++    if (rar->is_ppmd_block)
++      ret = read_ppmd_symbol(a);
++    tend = (int64_t)end;
++    if (ret == ARCHIVE_OK && lzss_position(&rar->lzss) < tend) {
++      if (rar->is_ppmd_block)
++        tend = lzss_position(&rar->lzss);
++      else
++        ret = expand(a, &tend);
++    }
++  }
+   if (ret != ARCHIVE_OK)
+     return 0;
+ 
+@@ -3929,6 +4050,14 @@
+ {
+   struct rar *rar = a->format->data;
+   struct rar_br *br = &(rar->br);
++  int sym;
++
++  if (rar->is_ppmd_block) {
++    sym = __archive_ppmd7_functions.Ppmd7_DecodeSymbol(
++      &rar->ppmd7_context, &rar->range_dec.p);
++    *byte = (uint8_t)sym;
++    return sym >= 0;
++  }
+   if (!rar_br_read_ahead(a, br, 8))
+     return 0;
+   *byte = (uint8_t)rar_br_bits(br, 8);
+--- a/libarchive/archive_read_support_format_rar5.c
++++ b/libarchive/archive_read_support_format_rar5.c
+@@ -386,6 +386,7 @@
+ 
+ static void rar5_signature(char *buf);
+ static int verify_global_checksums(struct archive_read* a);
++static int verify_checksums(struct archive_read* a);
+ static int rar5_read_data_skip(struct archive_read *a);
+ static int push_data_ready(struct archive_read* a, struct rar5 *rar5,
+ 	const uint8_t* buf, size_t size, int64_t offset);
+@@ -2218,6 +2219,8 @@
+ 
+ 	if(file_flags & CRC32) {
+ 		rar5->file.stored_crc32 = crc;
++		a->entry_crc32 = crc;
++		a->entry_has_crc32 = 1;
+ 	}
+ 
+ 	if(!rar5->cstate.switch_multivolume) {
+@@ -4338,7 +4341,9 @@
+ 
+ 	to_read = rar5_min(rar5->file.bytes_remaining, 64 * 1024);
+ 	if(to_read == 0) {
+-		return ARCHIVE_EOF;
++		/* Stored data has a checksum as well. */
++		const int ret = verify_checksums(a);
++		return ret == ARCHIVE_OK ? ARCHIVE_EOF : ret;
+ 	}
+ 
+ 	if(!read_ahead(a, to_read, &p)) {
+@@ -4583,6 +4588,13 @@
+ 		return ARCHIVE_EOF;
+ 	}
+ 
++	/* An empty entry of a solid archive has a compression method, but not
++	 * even one block of data. */
++	if(rar5->file.bytes_remaining == 0 && rar5->file.unpacked_size == 0) {
++		rar5->file.eof = 1;
++		return verify_global_checksums(a);
++	}
++
+ 	ret = do_unpack(a, rar5, buff, size, offset);
+ 	if(ret == ARCHIVE_FAILED) {
+ 		/* A failure leaves the decoder partway through a block,
+--- a/libarchive/archive_read_support_format_zip.c
++++ b/libarchive/archive_read_support_format_zip.c
+@@ -1638,6 +1638,11 @@
+ 	    && zip->entry_bytes_remaining < 1)
+ 		zip->end_of_entry = 1;
+ 
++	/* The second form of WinZip AES leaves the sum out. */
++	a->entry_crc32 = zip_entry->crc32;
++	a->entry_has_crc32 = (zip_entry->mode & AE_IFMT) == AE_IFREG &&
++	    !(zip_entry->crc32 == 0 && zip_entry->uncompressed_size > 0);
++
+ 	/* Set up a more descriptive format name. */
+         archive_string_empty(&zip->format_name);
+ 	archive_string_sprintf(&zip->format_name, "ZIP %d.%d (%s)",
+--- a/libarchive/archive_string.c
++++ b/libarchive/archive_string.c
+@@ -1830,7 +1830,7 @@
+  * So we should make a string conversion between CP_ACP and CP_OEMCP
+  * for compatibility.
+  */
+-#if defined(_WIN32) && !defined(__CYGWIN__)
++#if 0 /* MarGib Files: names stay as they are in the archive, the program finds out their code page */
+ struct archive_string_conv *
+ archive_string_default_conversion_for_read(struct archive *a)
+ {
+--- a/libarchive/archive_write_set_format_zip.c
++++ b/libarchive/archive_write_set_format_zip.c
+@@ -180,6 +180,8 @@
+ 	int init_default_conversion;
+ 	enum encryption encryption_type;
+ 	short threads;
++	/* MarGib Files: the data are compressed already. */
++	int is_ready;
+ 
+ #define ZIP_FLAG_AVOID_ZIP64 1
+ #define ZIP_FLAG_FORCE_ZIP64 2
+@@ -1357,7 +1359,7 @@
+ 		zip->written_bytes += slink_size;
+ 	}
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ #ifdef HAVE_ZLIB_H
+ 	case COMPRESSION_DEFLATE:
+ 		zip->stream.deflate.zalloc = Z_NULL;
+@@ -1508,9 +1510,11 @@
+ 	struct zip *zip = a->format_data;
+ 	int ret;
+ 
+-	if ((int64_t)s > zip->entry_uncompressed_limit)
+-		s = (size_t)zip->entry_uncompressed_limit;
+-	zip->entry_uncompressed_written += s;
++	if (!zip->is_ready) {
++		if ((int64_t)s > zip->entry_uncompressed_limit)
++			s = (size_t)zip->entry_uncompressed_limit;
++		zip->entry_uncompressed_written += s;
++	}
+ 
+ 	if (s == 0) return 0;
+ 
+@@ -1540,7 +1544,7 @@
+ 		}
+ 	}
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ 	case COMPRESSION_STORE:
+ 		if (zip->tctx_valid || zip->cctx_valid) {
+ 			const uint8_t *rb = (const uint8_t *)buff;
+@@ -1840,6 +1844,8 @@
+ 		return ARCHIVE_FATAL;
+ 	}
+ 
++	if (zip->is_ready)
++		return (s);
+ 	zip->entry_uncompressed_limit -= s;
+ 	if (!zip->cctx_valid || zip->aes_vendor != AES_VENDOR_AE_2)
+ 		zip->entry_crc32 =
+@@ -1856,7 +1862,7 @@
+ 	char finishing;
+ #endif
+ 
+-	switch (zip->entry_compression) {
++	switch (zip->is_ready ? COMPRESSION_STORE : zip->entry_compression) {
+ #ifdef HAVE_ZLIB_H
+ 	case COMPRESSION_DEFLATE:
+ 		for (;;) {
+@@ -2531,3 +2537,23 @@
+ 	archive_hmac_sha1_cleanup(&hctx);
+ 	return (1);
+ }
++
++/* MarGib Files: from now on the data come compressed, and before the end of
++ * each entry its checksum and its real size. */
++void archive_write_zip_set_ready(struct archive *);
++void archive_write_zip_set_sums(struct archive *, uint32_t, int64_t);
++
++void
++archive_write_zip_set_ready(struct archive *_a)
++{
++	((struct zip *)((struct archive_write *)_a)->format_data)->is_ready = 1;
++}
++
++void
++archive_write_zip_set_sums(struct archive *_a, uint32_t crc32, int64_t size)
++{
++	struct zip *zip = ((struct archive_write *)_a)->format_data;
++
++	zip->entry_crc32 = crc32;
++	zip->entry_uncompressed_written = size;
++}

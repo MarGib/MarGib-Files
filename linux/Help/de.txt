@@ -17,6 +17,7 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
 ^toggleSidebar: | Blendet die Orte links ein oder aus.
 ^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
+^foldPanel: | Klappt den anderen Bereich zu einem schmalen Streifen ein, damit der aktive mehr Platz hat. Ein Klick auf den Streifen öffnet ihn wieder.
 ^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
 ^switchToolbar: | Blendet die Tasten oben ein oder aus.
 ^customizeToolbar: | Wählt die Schaltflächen und ihre Reihenfolge. Auch ein Rechtsklick auf die Leiste öffnet das Fenster.
@@ -32,8 +33,8 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
 ^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
 ^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
-^pack: | Erstellt aus den markierten Dateien ein ZIP-Archiv.
-^unpack: | Entpackt das Archiv in einen neuen Ordner.
+^pack: | Erstellt ein Archiv aus den markierten Dateien.
+^unpack: | Entpackt das Archiv in das andere Panel.
 ^checksums: | Zeigt SHA-256 und MD5 einer Datei.
 ^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
 ^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
@@ -50,6 +51,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 | `Home` `End` | Erste und letzte Zeile.
 | `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet.
 ^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
+| [Open With] | Im Menü der rechten Maustaste. Bietet die Programme an, die die Datei kennen; das Standardprogramm bleibt.
 ^goBack: | Kehrt zum vorigen Ordner zurück.
 ^goForward: | Geht wieder vor.
 ^goUp: | Öffnet den übergeordneten Ordner.
@@ -57,6 +59,9 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^editPath: | Pfad tippen oder einsetzen und `Enter` drücken.
 ^switchPanel: | Macht den anderen Bereich aktiv.
 ^sameFolder: | Öffnet diesen Ordner auch im anderen Bereich.
+^goTo: | Tippe ein paar Buchstaben eines Namens. Gefunden werden Lesezeichen, letzte Ordner, Tabs, Laufwerke, Server, Projekte und Befehle. `Enter` öffnet hier, `Ctrl+Enter` im anderen Bereich. Ein Pfad geht auch, und `Tab` ergänzt ihn.
+^bookmarks: | Nur die Lesezeichen, auch mit zweimal {goTo}. Gib einem per Rechtsklick einen Buchstaben, dann öffnet es diese eine Taste.
+^recentFolders: | Die Ordner, in denen du warst. Die Liste bleibt auf diesem Computer; in den Einstellungen kannst du sie leeren oder abschalten.
 ^leftDisk: | Zeigt alle Laufwerke und Orte für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
 ^rightDisk: | Dasselbe für den rechten Bereich.
 ^swapPanels: | Der linke Bereich wird zum rechten.
@@ -82,12 +87,17 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^selectPattern: | Wählt nach einem Muster aus, etwa `*.jpg`, `photo?.png` oder `>10MB`.
 ^deselectPattern: | Nimmt Dateien nach einem Muster aus der Auswahl.
 ^invertSelection: | Wählt alles aus, was nicht ausgewählt war.
+^selectType: | Wählt alle Dateien vom selben Typ wie die unter dem Cursor. Auf einem Ordner: alle Ordner.
+^deselectType: | Nimmt dieselben Dateien aus der Auswahl.
+^restoreSelection: | Holt die Auswahl von vor dem letzten Kopieren, Umbenennen oder Ähnlichem zurück. Noch einmal: die davor.
+- Ein Semikolon verbindet Muster. `*.jpg; *.png` heißt eines von beiden, `!kopie*` lässt weg, `<7d` ist neuer als sieben Tage; es gibt auch `h`, `w` und `y` für Stunden, Wochen und Jahre. `*.jpg; >10MB` findet große Fotos.
 > Ist nichts markiert, wirken Befehle auf die Zeile mit dem Cursor.
 
 # copy Kopieren und bewegen
 Übertragungen laufen im Hintergrund, du kannst also weiterarbeiten. Jede zeigt Fortschritt, Tempo, Restzeit und Anzahl der Dateien und hat Tasten für Pause und Abbruch. Ein kleiner Balken erscheint auch in der Taskleiste.
 ^copyToOther: | Kopiert die markierten Dateien in den Ordner des anderen Bereichs.
 ^moveToOther: | Bewegt sie dorthin.
+^copyTo: | Kopiert in jeden Ordner, den du eintippst, unter neuen Namen oder nur Dateien, die zu einem Muster passen. `[C]` im Namen ist ein Zähler. Dasselbe Fenster kann auch bewegen statt kopieren.
 ^copy: | Merkt sich die Dateien. Du kannst sie hier oder in Dateien einfügen.
 ^copyImage: | Merkt sich nur, was auf dem Bild zu sehen ist, ohne Namen und Kameradaten, für Programme, die keine Dateien annehmen.
 ^cut: | Merkt sich die Dateien zum Bewegen.
@@ -106,6 +116,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
 | [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
 | [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Decide one by one] | Jede Datei bekommt eine eigene Wahl. `Space` ändert sie, `F3` zeigt beide Dateien, `Enter` macht weiter.
 | [Cancel] | Es wird nichts kopiert.
 > Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
 
@@ -114,6 +125,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^newFile: | Erstellt eine leere Textdatei.
 ^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren ausgewählten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
+^properties: | Öffnet das Fenster des Systems mit Rechten, Daten und Größe der Dateien.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
 ^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück. Auch Packen und Entpacken: Was dabei entstand, kommt in den Papierkorb.
@@ -146,6 +158,29 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - Halt den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS und mehr. Die Codecs werden mit der App installiert. Fehlt einer, sagt der Player das, zeigt den Befehl, der ihn hinzufügt, und öffnet den Film mit einem Klick in einem anderen Programm.
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Fotos, Videos und Musik ordnen
+Öffne die erste Datei mit {quickLook:} und geh den ganzen Ordner in einem Fenster durch: ansehen, benennen, wegwerfen. Sind mehrere Dateien markiert, siehst du nur diese.
+| `N` `B` | Nächste und vorherige Datei
+| `F2` `Enter` | Ändert den Namen. [Save and Next] oder `Tab` geht zur nächsten Datei. Ein vorher vergebener Name wird mit der nächsten Nummer vorgeschlagen.
+| `Del` | Legt die Datei in den Papierkorb und zeigt die nächste
+| `F5` `F6` | Kopiert oder verschiebt die Datei in den Ordner des anderen Bereichs
+| `Ctrl+Z` | Nimmt den letzten Schritt zurück
+| `L` | Zeigt und verbirgt die Dateiliste
+| `Ctrl+I` | Zeigt die Details: Datum, Kamera, Objektiv, Länge, Ort
+| `+` `-` `0` | Größer, kleiner, das ganze Bild
+- Braucht ein Foto oder Video eine Ergänzung von Ubuntu, zum Beispiel HEIC, erscheint die Schaltfläche [Install]. Nach deinem Passwort öffnet sich die Datei von selbst.
+
+# share Fotos und Dateien teilen
+^share: | Bereitet eine Kopie vor und öffnet das gewählte Ziel. Senden musst du selbst: Die App verschickt und veröffentlicht nie etwas.
+- Die Kopie eines Fotos enthält weder Ort noch Kameradaten und ist zum Senden verkleinert. Beides kannst du im kleinen Fenster ändern. Deine eigene Datei bleibt, wie sie ist.
+- HEIC, RAW und TIFF werden zu JPEG, damit alle sie öffnen können.
+- **Messenger und Seiten:** Die Kopie liegt schon in der Zwischenablage, drück also auf der Seite `Ctrl+V`. Klappt das nicht, zieh das Bild aus dem kleinen Fenster auf die Seite.
+- **E-Mail:** Thunderbird bekommt die Datei als Anhang. Bei Gmail und Outlook.com öffnet sich die Seite, und du fügst die Datei ein.
+- [More Places…] ändert die Reihenfolge, nimmt eigene Seiten und Programme auf und legt fest, womit du E-Mails schreibst.
+- In Videos bleibt der Ort erhalten, und Fotos in einem geteilten Ordner behalten alle Daten.
+- Ein iPhone nimmt vom Computer keine Dateien über Bluetooth an. Nimm das Kabel, E-Mail oder einen Messenger.
+- Die Kopien liegen unter Bilder im Ordner „Zum Senden (MarGib Files)“ und werden nach einem Tag gelöscht.
 
 # editor Text lesen und bearbeiten
 {space} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
@@ -184,8 +219,24 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud Dateien in der Cloud
-Google Drive, Dropbox, OneDrive, Nextcloud und MEGA stehen in der Seitenleiste, wenn ihr Ordner in deinem persönlichen Ordner liegt.
+Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Computer laufen: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA und pCloud, dazu alles, was rclone eingebunden hat. Ihre Ordner können überall liegen.
 Das Programm des Dienstes hält diesen Ordner aktuell. MarGib Files arbeitet damit wie mit jedem anderen Ordner.
+- Auch Konten aus den Einstellungen von Ubuntu stehen dort. Ein Klick verbindet sie.
+- Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
+- Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
+- MEGA und pCloud: MEGA nennt seine Ordner selbst, solange sein Programm läuft, egal wo sie liegen. pCloud ist ein Laufwerk mit der Größe des Kontos und nur da, solange sein Programm läuft. Ist ein Programm installiert, aber sein Ordner nicht zu sehen, führt seine Zeile zu [Add a Cloud Folder…].
+> Ubuntu 26.04 bindet Google Drive nicht mehr selbst ein. Das kostenlose Programm rclone kann es.
+
+# backup Backups in Clouds
+Ein Backup kopiert Ordner dieses Computers in die Ordner einer oder mehrerer Clouds, von Hand, täglich oder nach Änderungen. Danach senden die Programme der Clouds die Dateien. Das Programm meldet sich nie in deinen Konten an.
+^backup: | Legt ein Backup der ausgewählten Ordner an. Vor der ersten Kopie siehst du alles in der Vorschau, und ohne deine Zustimmung wird nichts kopiert.
+| [Backups] | Die Gruppe in der Seitenleiste. `↑` mit einer Zahl heißt, dass Dateien noch unterwegs sind, `!`, dass etwas auf dich wartet. Ein Klick zeigt den Stand in jeder Cloud.
+- Das Backup löscht nichts von selbst. Eine Datei, die du hier gelöscht hast, bleibt in den Clouds, und eine, die dort jemand geändert hat, wird nie ohne Frage überschrieben.
+- Ersetzte Dateien kommen in den Ordner [Earlier versions] neben der Kopie. Sie verschwinden dort nur, wenn du in der Vorschau Platz freigibst.
+- [Restore…] holt die letzte Kopie oder eine frühere Version in einen neuen Ordner. Die Kopien sind gewöhnliche Dateien, du kommst also auch ohne dieses Programm an sie heran.
+- Mit einem Passwort werden die Dateien verschlüsselt, bevor sie in die Cloud kommen. Jede lässt sich auch mit [Decrypt (.mgenc)…] öffnen. Ein vergessenes Passwort kann niemand wiederherstellen.
+- Ein neues Passwort beginnt einen neuen Ordner mit einer vollständigen Kopie. Die ältere Kopie bleibt, wo sie ist, und öffnet sich mit dem älteren Passwort.
+- Die Kopie wartet, wenn eine Cloud nicht da ist, der Akku schwach ist, die Verbindung nach Daten abgerechnet wird oder auf diesem Computer weniger als 5 GB, bei großen Laufwerken weniger als 5 %, frei blieben. Sie hält auch an und fragt, wenn sich viele Dateien auf einmal ändern, denn so verhalten sich Erpressungsprogramme.
 
 == Ordnung in den Dateien
 # search Suchen
@@ -224,10 +275,18 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 ^exportList: | Sichert die Dateiliste als CSV, Markdown oder reinen Text.
 
 == Werkzeuge und Netzwerk
-# zip ZIP-Archive
-^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
-^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
-^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
+# zip Archive
+Drück `Enter` auf einem Archiv, und es öffnet sich wie ein Ordner: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB und andere. Dabei wird nichts entpackt.
+| `F5` | Holt die markierten Dateien in das andere Panel heraus.
+| `F3` | Zeigt eine Datei aus dem Archiv, ohne sie zu entpacken.
+^unpack: | Entpackt das ganze Archiv in das andere Panel, in einen eigenen Ordner.
+^browseArchive: | Zeigt auch, was in DOCX, JAR und ähnlichen Dateien steckt, die `Enter` in ihren Programmen öffnet.
+^pack: | Erstellt ein ZIP, 7Z, TAR.GZ, TAR.XZ oder TAR.ZST aus den markierten Dateien, auch aus mehreren Ordnern. Ein ZIP und ein 7Z können ein Passwort haben.
+- Ein Klick auf den Namen des Formats neben dem Pfad zeigt mehr: an einen anderen Ort entpacken, prüfen, ob das Archiv vollständig ist, mit dem anderen Panel vergleichen und andere Buchstaben in Namen.
+- Ein Archiv in mehreren Teilen öffnet sich von jedem Teil aus.
+- Ein ZIP lässt sich wie ein Ordner ändern: Dateien hineinkopieren, mit `F4` bearbeiten, umbenennen, löschen und neue Ordner anlegen. `Ctrl+Z` macht das rückgängig, solange das Archiv geöffnet ist.
+- Die Suche funktioniert auch in einem Archiv, nach Namen oder nach Text in den Dateien.
+> Andere Archive sowie signierte und mehrteilige lassen sich nur lesen. Um dort etwas zu ändern, entpacke sie, ändere es und packe neu.
 
 # encrypt Verschlüsseln
 ^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.
@@ -255,6 +314,20 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 - Der Editor speichert direkt auf dem Server. Hat jemand die Datei dort inzwischen geändert, fragt die App, was geschehen soll. Lassen sich die Änderungen nicht senden, bleiben sie auf diesem Computer, und die App bietet sie erneut zum Senden an, auch nach einem Neustart.
 - Auf einem Server gibt es keinen Papierkorb. Was du dort löschst oder ersetzt, kommt nicht zurück.
 
+# website Websites
+Eine Website ist ein Ordner auf diesem Computer, verbunden mit ihrem Ordner auf einem Server. Öffne den einen links und den anderen rechts und wähle [Save as Website…]. Danach findest du sie unter [My Projects], und ein Zeichen über dem Bereich zeigt, wie viele Dateien noch zu senden sind.
+| [Compare and Send…] | Zeigt, was zu senden ist, was auf dem Server neuer ist und was an beiden Orten geändert wurde, mit den Unterschieden im Text. Du kreuzt die Dateien an, und nichts wird gesendet, bevor du auf die Taste drückst.
+^siteAtOnce: | Sendet jede Datei, sobald du sie speicherst. Das Programm hält an und fragt, wenn jemand dieselbe Datei auf dem Server geändert hat, wenn sich mehr als 20 Dateien auf einmal ändern und wenn dort etwas gelöscht werden müsste.
+^openWebsite: | Öffnet die Website im Browser, unter der Adresse für Besucher.
+^rights: | Zeigt und ändert, wer die Dateien auf dem Server lesen, schreiben und ausführen darf.
+^terminalThere: | Öffnet ein Terminal im selben Ordner auf dem Server. Der Server braucht dafür SSH.
+- Ohne dich wird auf dem Server nichts gelöscht. Eine Datei, die du hier gelöscht hast, ist in der Liste nicht angekreuzt und verschwindet erst dann vom Server, wenn du sie ankreuzt.
+- Eine neue Datei tritt erst dann an die Stelle der alten, wenn sie ganz angekommen ist. So bekommen Besucher nie eine halbe Seite. Kann ein Server das nicht, sagt es dir das Programm und fragt zuerst.
+- [History of Sending] zeigt, was wann gesendet wurde. Die früheren Versionen vom Server bleiben 30 Tage auf diesem Computer, bis zu 500 MB, und [Put Back] bringt eine davon auf den Server zurück.
+- Dateien, die nicht für Besucher sind, etwa `.git`, `node_modules` und `.env` mit Passwörtern, werden weggelassen. Die Liste steht unter [Settings of the Website…].
+- Mit [Panels Walk Together] öffnet sich ein Ordner, den du in einem Bereich öffnest, auch im anderen.
+- Manche alten Server bieten nur SCP. Kein Bereich kann sie zeigen, aber eine Website lässt sich dorthin senden. Das Programm erkennt so einen Server von selbst, einzustellen ist nichts.
+
 # git Git
 Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beispiel `main ●5 ↑2`: 5 geänderte Dateien und 2 Commits zum Senden. `↓` steht für Commits zum Holen. Klicke darauf, um den Server zu prüfen, zu holen, zu senden oder den Branch zu wechseln.
 | `M` `N` `R` | Eine geänderte, neue oder umbenannte Datei. `•` kennzeichnet einen Ordner mit Änderungen darin.
@@ -276,7 +349,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 - Dateien, die Passwörter oder Schlüssel enthalten können, und sehr große sind nicht markiert und sagen, warum. [Ignore] schreibt eine solche Datei in `.gitignore`. Ein Rechtsklick auf eine Datei ignoriert alle mit derselben Endung.
 - Hat eine Datei Änderungen an mehreren Stellen, hat jeder Teil im Vergleich ein Kästchen. Nur die markierten werden übernommen, und die Datei auf der Festplatte bleibt, wie sie ist. [Correct the last commit] ändert seine Beschreibung und fügt die markierten Dateien hinzu, solange er nicht auf dem Server ist.
 - Das Git-Fenster merkt sich den Zustand vor jedem Vorgang. `Ctrl+Z` oder [Undo] unten im Fenster macht den letzten rückgängig, auch nach einem Neustart, solange er nicht auf dem Server ist. Deine Dateien gehen nicht verloren. Programme, die alles im Repository zeigen, zeigen einen Eintrag mehr, `refs/margib/undo`; er wird nie gesendet.
-- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Break Off and Return] stellt den Stand davor wieder her.
+- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Abort and Return] stellt den Stand davor wieder her.
 - [Put in Order] über dem Verlauf ändert Reihenfolge, Beschreibungen und Zahl der Commits, die noch nicht gesendet sind. Für die auf dem Server gibt es [Revert Safely…]: Das legt einen neuen Commit an, der die Änderungen zurücknimmt.
 - **Die Befehlszeile von Git** ist unten im Git-Fenster (`Ctrl+L`). `Tab` übernimmt einen Vorschlag, `↑` holt frühere Befehle zurück. Vor einem Befehl, durch den etwas verloren ginge, zeigt das Programm genau, was. Hier läuft nur Git; Pipes und andere Programme gehören ins Terminal.
 | `Ctrl+1` `Ctrl+2` | Änderungen oder Verlauf
@@ -290,7 +363,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 - Ein Commit bleibt auf deinem Computer, bis du ihn sendest. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
 - Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen kannst du in den Einstellungen zurücknehmen.
 - Fehlt Git, steht beim Pfad [Install Git]. Ein Klick installiert es.
-- Die App verwendet das Git des Systems und sieht dein Passwort nie. Wenn GitHub Git nicht einlässt, wähle [Log In with the Browser].
+- Die App verwendet das Git des Systems und sieht dein Passwort nie. Wenn GitHub Git nicht einlässt, wähle [Sign In with the Browser].
 - Mit einem SSH-Schlüssel beginnt die Adresse des Repositorys mit `git@github.com:`. Zum Ändern gib im Terminal ein: `git remote set-url origin git@github.com:name/repository.git`
 > Schalter unter {settings:}: [Show Git in folders] und [Files that Git ignores are pale].
 
@@ -316,6 +389,27 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 ^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
 
+# commander Umstieg vom Total Commander
+^fromCommander: | Übernimmt deine Favoriten-Ordner und FTP-Server aus der Datei wincmd.ini. Das Programm liest die Datei nur, und deine Passwörter nie.
+Die meisten Tasten sind gleich. Hier steht nur, was woanders ist: links die Taste aus Total Commander, rechts, was hier dasselbe tut.
+| `Ctrl+D` Favoriten-Ordner | {goTo} zweimal, dann der Buchstabe des Lesezeichens
+| `Space` Markiert eine Datei | {mark}
+| `Ctrl+L` Größen der Ordner | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wahl des Laufwerks | {leftDisk} {rightDisk}
+| `Alt+F5` Packt Dateien | [Pack…] im Menü Datei, denn diese Taste benutzt Ubuntu selbst
+| `Alt+F7` Sucht Dateien | {search}
+| `F2` Liest den Ordner neu | {refresh}
+| `Ctrl+S` Schnellfilter | Einfach lostippen oder {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sortieren | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Baum der Ordner | {goTo} und ein paar Buchstaben des Namens
+| `Ctrl+←` `Ctrl+→` Der Ordner im anderen Bereich | {sameFolder}
+| `Shift+F2` Vergleicht die Ordner | {comparePanels}
+| Synchronisieren, Vergleich nach Inhalt | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Ein Klick auf den Server in der Seitenleiste oder [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Der Pfad als Text | {copyPath}
+> In den Einstellungen gibt es die Tasten [As in Total Commander]. Dann öffnet `Ctrl+D` die Lesezeichen, `Ctrl+L` berechnet die Ordnergrößen und `Space` markiert eine Datei.
+**Was es hier nicht gibt:** Plugins, eigene Schaltflächenleisten und Kommentare zu Dateien.
+
 # updates Neue Versionen
 Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.
 1. Klicke auf [Update and Restart].
@@ -323,8 +417,10 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Laufendes Kopieren wird zuerst beendet.
 - Wenn das System gerade eigene Updates installiert, wartet die App auf das Ende und macht von selbst weiter, auch nachdem sie geschlossen und wieder geöffnet wurde.
 - Geht etwas schief, bleibt die jetzige Version. Fällt während der Installation der Strom aus, nennt die App beim nächsten Start den Befehl, der sie abschließt.
+- Sind mehrere Orte gewählt, zeigt [Check for Updates…] die Version von jedem, und du wählst aus. Installiert werden kann nur eine neuere.
+- [Own server] ist eine Kopie in deinem Netzwerk: eine Adresse oder ein Ordner mit `releases.json` und einem Ordner für die Version. Auch Dateien von dort brauchen die Signatur des Autors. Wenn du selbst entscheiden willst, wann aktualisiert wird, wähle nur diesen Ort.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
-| [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
+| [Look for new versions by itself] | Der Schalter ist in den Einstellungen. Darunter wählst du, wo gesucht wird: auf dem Server des Autors, auf GitHub oder auf beiden.
 
 # problems Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und des Systems sind nur für den Administrator offen.
@@ -333,7 +429,8 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen„Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
-**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst, und mit denen deiner Git-Repositorys.
+**Etwas funktioniert nicht, oder das Programm hat sich von selbst beendet.** {problemLog} zeigt, was schiefgegangen ist. [Save As…] macht daraus eine Datei, und [Hide names] entfernt die Namen. Wenn das Programm nicht startet, ist es die Datei `~/.local/state/margib-files/log.txt`.
+**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur an den Orten, die du in den Einstellungen gewählt hast, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst, und mit denen deiner Git-Repositorys.
 
 # about Autor und Lizenz
 @about

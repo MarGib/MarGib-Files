@@ -185,3 +185,16 @@ pub fn lens() -> super::icons::Icon {
     lens.add_css_class("lens");
     lens
 }
+
+#[cfg(test)]
+mod tests {
+    /// Two parts of the program with one name for different looks spoil each other.
+    #[test]
+    fn every_look_has_a_name_of_its_own() {
+        let mut names: Vec<_> = include_str!("../../data/resources/style.css").lines().filter(|l| l.starts_with('.')).filter_map(|l| l.split_once(" {")).map(|l| l.0).collect();
+        let count = names.len();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), count);
+    }
+}

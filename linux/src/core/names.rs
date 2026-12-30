@@ -58,7 +58,7 @@ pub fn grouped(number: i64) -> String {
     out
 }
 
-fn date(seconds: i64, format: &str) -> String {
+pub(crate) fn date(seconds: i64, format: &str) -> String {
     let time = glib::DateTime::from_unix_local(seconds).and_then(|d| d.format(format));
     time.map(|d| d.to_string()).unwrap_or_default()
 }
@@ -263,77 +263,7 @@ pub fn folded(text: &str) -> String {
     if text.is_ascii() { text.to_ascii_lowercase() } else { glib::casefold(text).to_string() }
 }
 
-/// "*.jpg", "photo?.png", ">10MB", "<50KB", or a part of a name.
-pub enum Pattern {
-    Nothing,
-    Bigger(i64),
-    Smaller(i64),
-    Part(String),
-    Glob(Vec<char>),
-}
-
-impl Pattern {
-    /// Filters look for a part of the name, selecting needs the whole.
-    pub fn new(text: &str, part_of_name: bool) -> Self {
-        let text = text.trim();
-        match text.chars().next() {
-            None => Pattern::Nothing,
-            Some('>') => size_of(&text[1..]).map_or(Pattern::Nothing, Pattern::Bigger),
-            Some('<') => size_of(&text[1..]).map_or(Pattern::Nothing, Pattern::Smaller),
-            _ if part_of_name && !text.contains(['*', '?']) => Pattern::Part(folded(text)),
-            _ => Pattern::Glob(folded(text).chars().collect()),
-        }
-    }
-
-    pub fn matches(&self, name: &str, size: i64) -> bool {
-        match self {
-            Pattern::Nothing => false,
-            Pattern::Bigger(limit) => size > *limit,
-            Pattern::Smaller(limit) => size < *limit,
-            Pattern::Part(part) => folded(name).contains(part.as_str()),
-            Pattern::Glob(glob) => fits(glob, &folded(name).chars().collect::<Vec<_>>()),
-        }
-    }
-}
-
-/// "10MB", "1,5 GB", "300"
-fn size_of(text: &str) -> Option<i64> {
-    let text = text.trim().replace(',', ".").to_ascii_uppercase();
-    let end = text.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(text.len());
-    let number: f64 = text[..end].parse().ok()?;
-    let power = match text[end..].trim() {
-        "" | "B" => 0,
-        "K" | "KB" => 1,
-        "M" | "MB" => 2,
-        "G" | "GB" => 3,
-        "T" | "TB" => 4,
-        _ => return None,
-    };
-    Some((number * 1024f64.powi(power)) as i64)
-}
-
-/// Goes back only to the last star, so the time does not explode.
-fn fits(glob: &[char], name: &[char]) -> bool {
-    let (mut g, mut n, mut star) = (0, 0, None);
-    while n < name.len() {
-        match glob.get(g) {
-            Some('*') => {
-                star = Some((g, n));
-                g += 1;
-            }
-            Some(c) if *c == '?' || *c == name[n] => {
-                g += 1;
-                n += 1;
-            }
-            _ => match star {
-                Some((at, taken)) => {
-                    star = Some((at, taken + 1));
-                    g = at + 1;
-                    n = taken + 1;
-                }
-                None => return false,
-            },
-        }
-    }
-    glob[g..].iter().all(|c| *c == '*')
+/// In seconds since 1970, as files have it.
+pub fn now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }

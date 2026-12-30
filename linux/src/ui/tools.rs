@@ -1,20 +1,17 @@
-//! Tools that work on the contents of files: ZIP archives and checksums.
+//! What the windows of tools have in common, and checksums.
 
 use super::dialogs::{self, Answer};
 use super::panel::Cursor;
 use super::style::{background, blocking, spawn};
-use super::table::{Table, column, number};
+use super::table::{Table, column};
 use super::{App, label};
 use gtk::glib;
 use gtk::prelude::*;
-use margib_core::archive::{self, Archive, Unpacked};
-use margib_core::history::{self, Step};
-use margib_core::names::{display_name, exists, free_path, readable, size_text};
+use margib_core::names::{display_name, exists};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, Error, Result, checksums};
 use std::cell::RefCell;
-use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -76,10 +73,6 @@ pub fn wide_frame(app: &App, title: &str, width: i32, height: i32) -> (gtk::Wind
     (window, content)
 }
 
-fn remember(archive: &str, made: HashSet<PathBuf>) {
-    history::record(format!("{}: {archive}", t("Unpack")), made.into_iter().map(|to| Step::Made { to, bin: None }).collect());
-}
-
 pub fn list_of_problems(list: &[String]) -> String {
     let mut text = list.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n");
     if list.len() > SHOWN {
@@ -132,137 +125,6 @@ impl App {
             self.toast(t("Select one file."));
         }
         item.map(|i| folder.path_of(i))
-    }
-
-    // ── ZIP ──
-
-    pub fn pack(self: &Rc<Self>) {
-        let paths = self.selected_paths();
-        let Some(first) = paths.first() else { return };
-        let app = self.clone();
-        let side = self.active();
-        let folder = self.list().folder();
-        let is_file = self.list().selected().first().is_some_and(|i| !folder.items[*i as usize].is_folder);
-        let stem = match &paths[..] {
-            [_] if is_file => archive::stem(first).to_string_lossy().into_owned(),
-            [_] => display_name(first),
-            _ => display_name(&self.panel(side).path()).replace('/', "ZIP"),
-        };
-        let folder = archive::common_folder(&paths);
-        spawn(async move {
-            let title = t("Pack to ZIP");
-            let check = |name: &str| margib_core::names::name_problem(name).map(str::to_string);
-            let Some(mut name) = dialogs::ask(&app.window, title, t("Name:"), &format!("{stem}.zip"), t("Pack"), stem.chars().count() as i32, check).await else { return };
-            if !name.to_lowercase().ends_with(".zip") {
-                name += ".zip";
-            }
-            let place = folder.join(name);
-            let target = background(move || free_path(place)).await;
-            let place = target.clone();
-            let Some(skipped) = app.work(title, t("Packing…"), move |cancel| archive::pack(&paths, &place, cancel)).await else { return };
-            history::record(format!("{title}: {}", display_name(&target)), vec![Step::Made { to: target.clone(), bin: None }]);
-            let name = target.file_name().map(|n| n.to_os_string());
-            let is_here = target.parent() == Some(&app.panel(side).path());
-            app.refresh_both(side, Cursor { name: name.filter(|_| is_here), row: None }).await;
-            let own = target.clone();
-            let size = background(move || own.metadata().map_or(0, |m| m.len() as i64)).await;
-            app.toast(&tf("Packed: {0} ({1})", &[&display_name(&target), &size_text(size)]));
-            if !skipped.is_empty() {
-                dialogs::info(&app.window, title, &list_of_problems(&skipped));
-            }
-        });
-    }
-
-    pub fn unpack(self: &Rc<Self>) {
-        let Some(path) = self.one_file() else { return };
-        let place = self.panel(1 - self.active()).path().join(archive::stem(&path));
-        let app = self.clone();
-        spawn(async move {
-            let target = background(move || free_path(place)).await;
-            let title = t("Unpack");
-            let folder = target.clone();
-            let name = display_name(&path);
-            let done = app.work(title, t("Unpacking…"), move |cancel| Archive::open(&path)?.unpack(&folder, None, cancel)).await;
-            app.refresh_both(app.active(), Cursor::default()).await;
-            let Some(Unpacked { made, skipped }) = done else { return };
-            remember(&name, made);
-            app.toast(&tf("Unpacked to: {0}", &[&readable(&target)]));
-            if !skipped.is_empty() {
-                dialogs::info(&app.window, title, &list_of_problems(&skipped));
-            }
-        });
-    }
-
-    pub fn browse_archive(self: &Rc<Self>) {
-        let Some(path) = self.one_file() else { return };
-        let app = self.clone();
-        let target = self.panel(1 - self.active()).path();
-        spawn(async move {
-            let from = path.clone();
-            let Some(entries) = app.work(&display_name(&path), t("Reading…"), move |_| Ok(Archive::open(&from)?.entries())).await else { return };
-            app.show_archive(&path, &target, entries.into_iter().filter(|e| !e.is_folder).collect());
-        });
-    }
-
-    fn show_archive(self: &Rc<Self>, path: &Path, target: &Path, entries: Vec<archive::Entry>) {
-        let (window, content) = wide_frame(self, &display_name(path), 780, 540);
-        let table = Table::new(&display_name(path), &[column(t("Name"), 0), number(t("Size"), 100), number(t("Packed"), 110)], true);
-        table.set(entries.iter().map(|e| vec![e.name.clone(), size_text(e.size), size_text(e.packed)]));
-        content.append(&table.root);
-        let note = label(&tf("Entries: {0}. Target: {1}", &[&entries.len(), &readable(&target)]), "small");
-        let indexes: Vec<usize> = entries.iter().map(|e| e.index).collect();
-        let cancel = Cancel::default();
-        let unpack = {
-            let (app, note, table, path, target, cancel) = (self.clone(), note.clone(), table.clone(), path.to_path_buf(), target.to_path_buf(), cancel.clone());
-            let window = window.downgrade();
-            Rc::new(move |all: bool| {
-                let only: Option<HashSet<usize>> = (!all).then(|| table.selected().into_iter().map(|row| indexes[row]).collect());
-                if only.as_ref().is_some_and(HashSet::is_empty) {
-                    return note.set_text(t("Select a file or folder first."));
-                }
-                let target = target.clone();
-                let name = display_name(&path);
-                let (app, note, path, cancel, window) = (app.clone(), note.clone(), path.clone(), cancel.clone(), window.clone());
-                let Some(window) = window.upgrade() else { return };
-                note.set_text(t("Unpacking…"));
-                window.child().iter().for_each(|c| c.set_sensitive(false));
-                spawn(async move {
-                    let folder = if all {
-                        let place = target.join(archive::stem(&path));
-                        background(move || free_path(place)).await
-                    } else {
-                        target
-                    };
-                    let place = folder.clone();
-                    let done = blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
-                    window.child().iter().for_each(|c| c.set_sensitive(true));
-                    match done {
-                        Ok(Ok(Unpacked { made, skipped })) => {
-                            remember(&name, made);
-                            note.set_text(&tf("Unpacked to: {0}", &[&readable(&folder)]));
-                            if !skipped.is_empty() {
-                                dialogs::info(&window, t("Unpack"), &list_of_problems(&skipped));
-                            }
-                        }
-                        Ok(Err(Error::Cancelled)) | Err(_) => {}
-                        Ok(Err(e)) => {
-                            note.set_text(t("Unpacking failed."));
-                            dialogs::info(&window, t("Unpack"), &e.to_string());
-                        }
-                    }
-                    app.refresh_both(app.active(), Cursor::default()).await;
-                });
-            })
-        };
-        let (some, all) = (unpack.clone(), unpack);
-        let main = button(t("Unpack all"), "primary", move || all(true));
-        content.append(&bottom(&note, &[&close_button(&window), &button(t("Unpack selected"), "button", move || some(false)), &main]));
-        window.connect_close_request(move |_| {
-            cancel.cancel();
-            glib::Propagation::Proceed
-        });
-        window.present();
-        table.focus();
     }
 
     // ── Checksums ──

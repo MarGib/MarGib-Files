@@ -3,13 +3,16 @@
 use super::commands::icon_dot;
 use super::icons::dot;
 use super::options::Options;
-use super::style::{ICON_STYLES, rgba};
+use super::style::{ICON_STYLES, rgba, spawn};
+use super::update::{NOWHERE, newest_in};
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
 use margib_core::names::decimal;
+use margib_core::places;
 use margib_core::text::{LANGUAGES, language, plain, t, tf};
 use margib_core::theme::{self, Theme};
+use margib_core::update::{self, Source};
 use std::rc::Rc;
 
 pub fn show(app: &Rc<App>) {
@@ -76,6 +79,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
         ],
     ));
     let sorts = [("date_desc", "Date, newest first"), ("date_asc", "Date, oldest first"), ("name_asc", "Name"), ("ext_asc", "Ext"), ("size_desc", "Size")];
+    let clear = super::tools::button(t("Clear"), "button", places::forget_all);
     cards.append(&card(
         "File list",
         &[
@@ -88,6 +92,19 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             switch(app, "Column with attributes", now.attributes, |o, on| o.attributes = on),
             switch(app, "Calculate folder sizes automatically", now.auto_sizes, |o, on| o.auto_sizes = on),
             switch(app, "Typing filters the list", now.typing_filters, |o, on| o.typing_filters = on),
+            row(
+                "Keyboard Shortcuts",
+                &choices(vec![("0".into(), "MarGib Files".into()), ("1".into(), t("As in Total Commander").into())], if now.commander_keys { "1" } else { "0" }, |o, id| {
+                    o.commander_keys = id == "1"
+                }),
+            ),
+            switch(app, "Remember recent folders", now.remember_folders, |o, on| {
+                o.remember_folders = on;
+                if !on {
+                    places::forget_all();
+                }
+            }),
+            row("Recent folders", &clear),
         ],
     ));
     let limits = [0, 1, 5, 10, 25, 50, 100, 200].map(|n| (n.to_string(), if n == 0 { t("No limit").to_string() } else { format!("{n} MB/s") }));
@@ -104,9 +121,13 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             switch(app, "Ask before moving to Trash", now.confirm_delete, |o, on| o.confirm_delete = on),
             row("Copying speed limit:", &choices(limits.to_vec(), &now.speed_limit.to_string(), |o, v| o.speed_limit = v.parse().unwrap_or(0.0))),
             switch(app, "Look for new versions by itself", now.check_updates, |o, on| o.check_updates = on),
+            update_places(app),
             row("Tooltip delay:", &choices(delays, &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(400))),
         ],
     ));
+    let (own, place_of_rows) = (app.clone(), scroll.clone());
+    let again = move || fill(&own, &place_of_rows);
+    cards.append(&card("Clouds in the sidebar", &super::clouds::settings_rows(app, again)));
     let mut git =
         vec![switch(app, "Show Git in folders", now.git, |o, on| o.git = on), switch(app, "Files that Git ignores are pale", now.git_ignored, |o, on| o.git_ignored = on)];
     git.extend(app.git.trusted.folders().into_iter().map(|folder| trusted_row(app, folder, scroll)));
@@ -175,6 +196,98 @@ fn switch(app: &Rc<App>, title: &'static str, on: bool, set: fn(&mut Options, bo
     });
     row.add_controller(click);
     row
+}
+
+/// Where the program looks for new versions, with a line that says so when that is nowhere.
+fn update_places(app: &Rc<App>) -> gtk::Widget {
+    let now = app.options().clone();
+    let note = |text: &str| {
+        let note = label(text, "dim");
+        note.set_wrap(true);
+        note.add_css_class("settingsrow");
+        note
+    };
+    let nowhere = note(t(NOWHERE));
+    nowhere.set_visible(!now.update_from_server && !now.update_from_github && !now.update_from_own);
+    let check = |name: &str, on: bool, set: fn(&mut Options, bool)| {
+        let check = gtk::CheckButton::builder().label(name).active(on).build();
+        let (app, nowhere) = (app.clone(), nowhere.clone());
+        check.connect_toggled(move |check| {
+            app.change(|o| set(o, check.is_active()));
+            let now = app.options();
+            nowhere.set_visible(!now.update_from_server && !now.update_from_github && !now.update_from_own);
+        });
+        check
+    };
+    let boxes = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+    boxes.append(&check(t("Author’s server"), now.update_from_server, |o, on| o.update_from_server = on));
+    boxes.append(&check("GitHub", now.update_from_github, |o, on| o.update_from_github = on));
+
+    let own = check(t("Own server"), now.update_from_own, |o, on| o.update_from_own = on);
+    let field = gtk::Entry::builder().text(&now.update_own).placeholder_text("https://…").hexpand(true).valign(gtk::Align::Center).css_classes(["field"]).build();
+    field.update_property(&[gtk::accessible::Property::Label(t("Own server"))]);
+    let said = note("");
+    said.set_visible(false);
+    // It stands below the field, which can be the last thing that is seen of a small window
+    said.connect_label_notify(|said| {
+        let said = said.clone();
+        glib::idle_add_local_once(move || {
+            if let Some(view) = said.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>().filter(|_| said.is_visible()) {
+                view.scroll_to(&said, None);
+            }
+        });
+    });
+    let keep = {
+        let (app, field) = (app.clone(), field.clone());
+        move || app.change(|o| o.update_own = field.text().trim().into())
+    };
+    let look = {
+        let (field, said, keep) = (field.clone(), said.clone(), keep.clone());
+        Rc::new(move || {
+            keep();
+            said.set_visible(true);
+            let Some(place) = update::own_place(&field.text()) else {
+                return said.set_text(t("Enter an address that begins with https://, or a folder. In a local network http:// works too."));
+            };
+            said.set_text(t("Checking…"));
+            let (field, said, typed) = (field.clone(), said.clone(), field.text());
+            spawn(async move {
+                let found = newest_in(&Source::Own(place)).await;
+                if field.text() == typed {
+                    said.set_text(&match found {
+                        Some(Some(version)) => tf("Newest version there: {0}", &[&version]),
+                        Some(None) => t("There is no version for this system at this address.").into(),
+                        None => t("No list of versions can be read at this address.").into(),
+                    });
+                }
+            });
+        })
+    };
+    let (again, own_look) = (said.clone(), look.clone());
+    field.connect_changed(move |_| again.set_visible(false));
+    field.connect_activate(move |_| own_look());
+    // Not with every letter. A window that closes takes the field away before the focus leaves it.
+    let leave = gtk::EventControllerFocus::new();
+    let kept = keep.clone();
+    leave.connect_leave(move |_| kept());
+    field.add_controller(leave);
+    field.connect_unmap(move |_| keep());
+    let button = super::tools::button(t("Check|server"), "button", move || look());
+    button.set_valign(gtk::Align::Center);
+    let line = gtk::Box::builder().spacing(10).css_classes(["settingsrow"]).build();
+    line.append(&own);
+    line.append(&field);
+    line.append(&button);
+    for part in [field.upcast_ref::<gtk::Widget>(), button.upcast_ref()] {
+        own.bind_property("active", part, "sensitive").sync_create().build();
+    }
+
+    let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    all.append(&row("Look for new versions on:", &boxes));
+    all.append(&line);
+    all.append(&said);
+    all.append(&nowhere);
+    all.upcast()
 }
 
 fn drop_down(items: &[(String, String)], selected: &str, dots: Option<fn(&str) -> Vec<gdk::RGBA>>) -> gtk::DropDown {

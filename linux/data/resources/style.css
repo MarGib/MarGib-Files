@@ -85,7 +85,9 @@ entry.field.filter { margin: 0 2px 0 4px; }
 .key.off { opacity: .45; }
 
 /* Sidebar */
-.sidebar { padding: 8px 6px; }
+.sidebar { padding: 8px 6px 3px; }
+.version { background: none; border: none; box-shadow: none; padding: 1px 10px; min-height: 0; color: @dim; font-size: 11px; font-weight: normal; }
+.version:hover { color: @accent; }
 .heading { font-size: 11px; font-weight: 600; color: @dim; margin: 10px 4px 3px 10px; }
 .heading:first-child { margin-top: 2px; }
 .place { padding: 5px 10px; border-radius: 7px; }
@@ -114,7 +116,7 @@ progressbar.full progress { background: @bad; }
 
 .toast {
   background: @popup; color: @text; border: 1px solid @accent; border-radius: 9px; padding: 8px 13px; margin: 0 18px 68px 0;
-  font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px alpha(black, 0.3);
+  font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px alpha(black, 0.3);
 }
 
 /* Buttons with a text */
@@ -126,6 +128,8 @@ progressbar.full progress { background: @bad; }
 .place .warn { color: @warn; font-size: 9px; }
 .place .changes, .place .ahead, .place .behind { font-size: 11px; color: @accent; }
 .place .changes { color: @warn; }
+.place .decide, .place .fine { font-size: 11px; font-weight: 700; color: @bad; }
+.place .fine { color: @good; }
 .place.gone { opacity: 0.5; }
 .chips { padding: 2px 6px 4px; }
 .past { background: @past_bg; border-radius: 6px; padding: 5px 10px; margin: 2px 6px 5px; font-size: 12px; }
@@ -149,11 +153,6 @@ progressbar.full progress { background: @bad; }
 .notice.bad > icon { color: @bad; }
 .notice.info > icon { color: @accent; }
 .strong { font-weight: 600; }
-.segments { border: 1px solid @control; border-radius: 6px; }
-.segment { padding: 4px 12px; border-radius: 5px; }
-.segment:hover { background: @hover; }
-.segment:checked { background: @button; color: @button_text; }
-.segment:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
 .place-field { background: @input; border: 1px solid @control; border-radius: 6px; padding: 4px 10px; min-height: 22px; }
 .place-field icon { color: @accent; }
 .groups { background: @bg; color: @text; }
@@ -172,16 +171,11 @@ progressbar.work progress { background: @good; }
 .dialogbar { background: @chrome; border-bottom: 1px solid @border; min-height: 34px; padding: 0 5px; }
 .dialogtitle { font-weight: 600; }
 .dialogbody { padding: 16px 18px 16px; }
+.sumup { background: @surface; border-radius: 8px; padding: 12px 14px; }
 .problem { color: @bad; }
 .good { color: @good; }
 .big { font-size: 20px; font-weight: 700; }
 .box { border: 1px solid @border; border-radius: 8px; background: @bg; }
-.table { padding: 8px 12px; }
-.tablehead { font-size: 11.5px; font-weight: 600; color: @dim; }
-.table .name { font-size: 12.5px; }
-.table .icon, .table label { margin: 3px 0; }
-.table .odd { background: @stripe; margin: 0 -6px; border-radius: 4px; }
-.newer { font-size: 11px; color: @good; font-weight: 600; }
 .rows columnview { background: none; color: @text; font-size: 12.5px; }
 .rows columnview > header { background: @surface; border-bottom: 1px solid @border; }
 .rows columnview > header > button { padding: 5px 8px; font-size: 11.5px; font-weight: 600; color: @dim; border-radius: 0; }
@@ -196,6 +190,9 @@ progressbar.work progress { background: @good; }
 .rows columnview listview > row.left, .rows columnview listview > row.left:selected { background: @unique; color: @text; }
 .rows columnview listview > row.right, .rows columnview listview > row.right:selected { background: @newer; color: @text; }
 .rows columnview listview > row.changed:selected, .rows columnview listview > row.left:selected, .rows columnview listview > row.right:selected { font-weight: 700; }
+.rows columnview listview > row.arrives > cell:nth-child(3) label, .rows columnview listview > row.stays > cell:nth-child(4) label { color: @good; font-weight: 600; }
+.rows columnview listview > row.arrives:selected > cell:nth-child(3) label, .rows columnview listview > row.stays:selected > cell:nth-child(4) label { color: @selection_text; }
+.rows .choice, .rows row:selected .choice { padding: 0 10px; min-height: 0; font-size: 12px; background: @input; border: 1px solid @control; border-radius: 6px; color: @text; }
 .code columnview { font-family: monospace; font-size: 12px; }
 .code columnview listview > row > cell { padding: 1px 6px; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
@@ -205,6 +202,8 @@ checkbutton check:indeterminate, checkbutton check:checked:indeterminate { backg
 /* Git */
 .repohead { padding: 7px 12px 9px; }
 .repohead .small { font-size: 12px; }
+.webwarning { background: @surface; border-left: 3px solid @warn; border-radius: 6px; padding: 7px 10px; }
+.webwarning .strong { font-size: 13px; font-weight: 600; }
 .repotitle { font-size: 14px; font-weight: 600; }
 .segments { background: @surface; border: 1px solid @control; border-radius: 8px; padding: 2px; }
 .segment { padding: 4px 14px; border-radius: 6px; }
@@ -254,8 +253,10 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .files > row { padding: 5px 8px; border-radius: 6px; outline: none; }
 .files > row:hover { background: @hover; }
 .files > row:selected { background: @selection; color: @selection_text; }
-.files > row:selected > box > box label { color: @selection_text; }
+.files > row:selected > box > box label, .files > row:selected > box > box > box label { color: @selection_text; }
 .files .dim { font-size: 11.5px; }
+.filegroup { padding: 9px 2px 5px; color: @dim; font-size: 12px; }
+.files > row:selected .filegroup { margin: -5px -8px 5px; padding: 14px 10px 5px; background: @bg; }
 .sign { font-weight: 700; font-size: 12.5px; }
 .sign.warn { color: @warn; }
 .sign.good, .added { color: @good; }
@@ -378,7 +379,37 @@ entry.field.wrong { border-color: @bad; }
 .statusbutton:hover { background: @hover; color: @text; }
 .viewbar { background: @chrome; border-top: 1px solid @border; padding: 7px 12px; }
 .viewer .viewbar { border-radius: 0 0 11px 11px; }
+.viewbar .filename { font-size: 13px; font-weight: 600; }
+.filebutton { padding: 1px 5px; margin-left: -5px; border-radius: 6px; }
+.filebutton:hover { background: @hover; }
+.filebutton icon { color: @accent; }
+.filebutton:disabled { opacity: 1; }
+.viewbar .button { padding: 5px 9px; min-width: 18px; min-height: 20px; }
+.viewbar .button:checked { border-color: @accent; color: @accent; }
+.viewbar .link { padding: 0 6px; }
+.told { color: @text; }
+.count { font-feature-settings: "tnum"; }
+.namefield { background: @input; border: 1px solid @accent; border-radius: 6px; box-shadow: 0 0 0 1px @accent; }
+.namefield entry { background: none; border: none; box-shadow: none; outline: none; color: @text; caret-color: @accent; min-height: 28px; padding: 0 9px; }
+.namefield entry selection { background: @selection; color: @selection_text; }
+.ending { color: @dim; border-left: 1px solid @border; margin: 5px 0; padding: 0 11px; }
+.keyhint { font-size: 11px; opacity: 0.7; }
+.idea { color: @accent; border-color: @accent; padding: 2px 10px; }
+.column { background: @bg; border-left: 1px solid @border; }
+.column .segments { margin: 8px; border-color: transparent; background: none; }
+.column .segment:checked { background: @surface; color: @text; box-shadow: 0 0 0 1px @control; }
+.columnpart { padding: 0 8px 4px 12px; }
+.album { background: none; color: @text; }
+.album > row { margin: 0 8px; padding: 6px 8px; border-radius: 8px; min-height: 44px; }
+.album > row:hover { background: @hover; }
+.album > row:selected { background: @selection; }
+.album > row:selected label { color: @selection_text; }
+.album > row:focus-visible { outline: 2px solid @accent; outline-offset: -2px; }
+.album .filename { font-size: 12.5px; }
+.datapage { padding: 6px 14px 14px; }
 .picture { background: @bg; margin: 12px; }
+.viewer.fullscreen .picture { background: #000000; margin: 0; }
+.viewer.fullscreen .picture:focus-visible, .picture:focus-visible { outline: none; }
 textview.paper, textview.paper text { background: white; color: black; caret-color: black; }
 .pages { background: @bg; }
 .page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
@@ -456,6 +487,58 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .outcome { padding: 12px 14px; }
 .orderfoot { padding: 12px; }
 .bead { background: @accent; border-radius: 5px; }
-.ring { border: 2px solid @accent; border-radius: 5px; min-width: 6px; min-height: 6px; }
+.hollow { border: 2px solid @accent; border-radius: 5px; min-width: 6px; min-height: 6px; }
 .thread { background: @accent; }
 .order > row:drop(active) { box-shadow: 0 0 0 2px @accent; border-radius: 8px; }
+
+/* A panel folded to a strip */
+.strip { padding: 10px 0; color: @accent; min-width: 0; }
+.strip:hover { background: @hover; }
+.strip:drop(active) { border-color: @accent; box-shadow: 0 0 0 1px @accent; }
+.strip.flash { background: @selection_idle; }
+.strip upright { color: @text; }
+.key .target { font-size: 12.5px; color: @accent; }
+.foldhint { background: @popup; padding: 9px 14px; font-size: 12.5px; box-shadow: 0 4px 14px alpha(black, 0.3); }
+
+/* Sharing */
+popover.share > contents { padding: 13px 14px; }
+.share .heading { margin: 2px 2px -3px; }
+.tile { background: @surface; border: 1px solid @control; border-radius: 8px; padding: 6px; font-size: 12px; }
+.tile.low { padding: 6px 9px; min-height: 20px; }
+.tile:hover { background: @hover; }
+.tile:disabled { opacity: 0.45; }
+.tile icon { color: @accent; }
+.tile:focus-visible, .placerow .place:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+.mini { background: @surface; border-radius: 4px; box-shadow: 0 0 0 1px @border; }
+.pin { color: @warn; }
+.placelist { padding: 8px; }
+.placerow { padding: 1px 4px 1px 0; border-radius: 7px; }
+.placerow:drop(active) { box-shadow: 0 -2px 0 0 @accent; }
+.sharecard .good, .sharecard .warned { border-radius: 7px; padding: 6px 9px; background: alpha(@good, 0.13); }
+.sharecard .warned { background: alpha(@warn, 0.15); }
+.sharecard .good icon { color: @good; }
+.sharecard .warned icon { color: @warn; }
+.tiny { font-size: 12px; }
+
+.goto { background: @popup; color: @text; border: 1px solid @border; border-radius: 12px; padding: 10px; margin: 46px 12px 12px 12px; box-shadow: 0 8px 28px alpha(black, 0.35); }
+.goto entry.field { min-height: 32px; }
+.goto .files > row:selected label { color: @selection_text; }
+.goto .small { padding: 0 8px; }
+
+/* Websites */
+.rulebox { background: @input; border: 1px solid @control; border-radius: 8px; padding: 7px 9px; }
+.rules > flowboxchild { padding: 0; min-width: 0; }
+.chip.rule { font-family: monospace; }
+.webpart { background: @surface; border: 1px solid @border; border-radius: 8px; padding: 10px 13px; }
+.webpart .strong { font-size: 13px; font-weight: 600; }
+.pill { border: 1.3px solid @accent; border-radius: 15px; padding: 4px 12px; color: @accent; font-weight: 600; font-size: 12.5px; }
+.legend { padding: 6px 12px; border-bottom: 1px solid @border; }
+.gitside .waycount.good { color: @info; }
+.gitside .waycount.bad { color: @bad; }
+.gitside .waycount.quiet { color: @dim; }
+
+/* Copies to clouds */
+.cloudstates { padding: 2px 9px; font-size: 12.5px; }
+.cloudrow { background: @surface; border: 1px solid @border; border-radius: 7px; padding: 6px 10px; }
+.warn { color: @warn; }
+.bad { color: @bad; }

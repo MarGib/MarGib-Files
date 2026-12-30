@@ -1,18 +1,22 @@
-//! Looks for new versions on GitHub, tells about them in a bar above the panels, and installs one after a single click.
+//! Looks for new versions on the server of the author and on GitHub, tells about them in a bar above the panels, and installs one after a single click.
 
 use super::icons::Icon;
 use super::style::{background, blocking, spawn};
 use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::log::{self, Area};
 use margib_core::signature;
 use margib_core::store::{read_lines, write_lines};
 use margib_core::text::{t, tf};
-use margib_core::update::{self, FEED, FILE, Release, VERSION, is_system_installing};
+use margib_core::update::{self, FILE, Release, Source, VERSION, is_system_installing};
 use soup::prelude::*;
 use std::cell::{Cell, RefCell};
+use std::cmp::Ordering::Greater;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 
 const INSTALLER: &str = "/usr/libexec/margib-files/install-update";
@@ -25,9 +29,14 @@ const WANTED: &str = "update-wanted.ini";
 const BUSY: Duration = Duration::from_secs(3);
 const LATE: u32 = 20;
 const EVERY: Duration = Duration::from_secs(4 * 3600);
-/// Often enough to notice soon that the computer is online again; GitHub is only asked when it is time.
+/// Often enough to notice soon that the computer is online again; the places are only asked when it is time.
 const RETRY: u32 = 600;
 const LARGEST: usize = 100 << 20;
+/// For the whole answer of one place
+const ASKING: Duration = Duration::from_secs(15);
+const REDIRECTS: u32 = 5;
+pub const UNKNOWN: &str = "New versions cannot be checked now. Try again later.";
+pub const NOWHERE: &str = "No place is selected, so MarGib Files does not look for new versions.";
 
 #[derive(Clone, Copy, Default, PartialEq, PartialOrd)]
 enum State {
@@ -60,20 +69,42 @@ pub struct Updates {
     attempt: Cell<u32>,
     checked: Cell<Option<Instant>>,
     is_asking: Cell<bool>,
+    is_looking: Cell<bool>,
+    said: RefCell<Vec<(Source, Said)>>,
+    /// Shows in the open window what the places have said
+    choice: RefCell<Option<Rc<dyn Fn()>>>,
     restarts: Cell<bool>,
     /// The user asked for the update long ago, so the program does not restart by itself
     is_late: Cell<bool>,
 }
 
 fn unreachable() -> String {
-    t("GitHub cannot be reached. Try again later.").to_string()
+    t("The new version cannot be downloaded now. Try again later.").to_string()
 }
 
 fn untrusted() -> String {
     t("The downloaded file is damaged or does not come from the author. Nothing was changed.").to_string()
 }
 
-/// A folder that stands in for GitHub in a trial, with releases.json and a folder for each version. Packages from it need
+/// For the problem log, which does not need to know the address of the user's own server.
+fn word_of(place: &Source) -> &'static str {
+    match place {
+        Source::Own(_) => "own",
+        Source::Server => "author",
+        Source::GitHub => "github",
+    }
+}
+
+/// What a place has said.
+#[derive(Clone, PartialEq)]
+pub enum Said {
+    Waiting,
+    Nothing,
+    /// Its newest version for this system
+    Newest(Option<String>),
+}
+
+/// A folder that stands in for the server in a trial, with releases.json and a folder for each version. Packages from it need
 /// the signature of the author all the same.
 fn trial_folder() -> Option<String> {
     std::env::var("MARGIB_UPDATE_FOLDER").ok().filter(|f| Path::new(f).is_absolute())
@@ -83,21 +114,63 @@ fn session() -> soup::Session {
     soup::Session::builder().user_agent("MarGibFiles").timeout(30).build()
 }
 
+/// From a folder, which may be on a server that has become silent. Such a read cannot be stopped, so there is only one.
+async fn read(path: PathBuf, largest: usize) -> Option<Vec<u8>> {
+    static IS_READING: AtomicBool = AtomicBool::new(false);
+    if IS_READING.swap(true, Relaxed) {
+        return None;
+    }
+    let read = move || {
+        let read = || {
+            let file = std::fs::metadata(&path).is_ok_and(|m| m.is_file()).then(|| std::fs::File::open(&path).ok()).flatten()?;
+            let mut all = Vec::new();
+            file.take(largest as u64 + 1).read_to_end(&mut all).ok()?;
+            (all.len() <= largest).then_some(all)
+        };
+        let all = read();
+        IS_READING.store(false, Relaxed);
+        all
+    };
+    glib::future_with_timeout(ASKING, blocking(read)).await.ok()?.ok()?
+}
+
+/// The newest version for this system in one place, also when it is not newer than this one. None when there is no list.
+pub async fn newest_in(place: &Source) -> Option<Option<String>> {
+    let answer = glib::future_with_timeout(ASKING, fetch(&place.list(), 8 << 20, |_| true)).await.ok()?.ok()?;
+    background(move || update::newest(&String::from_utf8_lossy(&answer), "0.0")).await
+}
+
+/// Follows a few redirects, never from an encrypted address to one that is not.
+async fn open(address: &str) -> Option<(soup::Message, gio::InputStream)> {
+    let session = session();
+    let mut address = address.to_string();
+    for _ in 0..=REDIRECTS {
+        let message = soup::Message::new("GET", &address).ok()?;
+        message.add_flags(soup::MessageFlags::NO_REDIRECT);
+        message.request_headers()?.append("Accept", "application/vnd.github+json, */*");
+        let stream = session.send_future(&message, glib::Priority::DEFAULT).await.ok()?;
+        match message.status_code() {
+            200 => return Some((message, stream)),
+            301 | 302 | 303 | 307 | 308 => {
+                let to = message.response_headers()?.one("Location")?;
+                let was_encrypted = address.starts_with("https:");
+                address = glib::Uri::resolve_relative(Some(&address), &to, glib::UriFlags::ENCODED).ok()?.into();
+                if was_encrypted && !address.starts_with("https:") || !update::is_allowed(&address) {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    None
+}
+
 /// The whole answer. `progress` gets the part that is there, from 0 to 1, and says whether to go on.
 async fn fetch(address: &str, largest: usize, progress: impl Fn(f64) -> bool) -> Result<Vec<u8>, String> {
     if address.starts_with('/') {
-        let path = PathBuf::from(address);
-        let read = blocking(move || std::fs::read(path)).await;
-        return read.ok().and_then(Result::ok).ok_or_else(unreachable);
+        return read(address.into(), largest).await.ok_or_else(unreachable);
     }
-    let message = soup::Message::new("GET", address).map_err(|_| unreachable())?;
-    if let Some(headers) = message.request_headers() {
-        headers.append("Accept", "application/vnd.github+json, */*");
-    }
-    let stream = session().send_future(&message, glib::Priority::DEFAULT).await.map_err(|_| unreachable())?;
-    if message.status() != soup::Status::Ok {
-        return Err(unreachable());
-    }
+    let (message, stream) = open(address).await.ok_or_else(unreachable)?;
     let size = message.response_headers().map_or(0, |h| h.content_length()) as usize;
     let mut all = Vec::with_capacity(size.min(largest));
     loop {
@@ -113,6 +186,10 @@ async fn fetch(address: &str, largest: usize, progress: impl Fn(f64) -> bool) ->
             return Err(String::new());
         }
     }
+}
+
+pub fn what_stays() -> String {
+    tf("You have version {0}. Folders, tabs, theme and settings stay.", &[&VERSION])
 }
 
 fn is_half_installed() -> bool {
@@ -158,7 +235,8 @@ impl App {
         let app = Rc::downgrade(self);
         own.go.connect_clicked(move |_| {
             if let Some(app) = app.upgrade() {
-                app.start_update();
+                let newer = app.newer_versions();
+                if app.updates.state.get() == State::Available && newer.iter().any(|n| n.1 != newer[0].1) { app.choose_update() } else { app.start_update(None) }
             }
         });
         let app = Rc::downgrade(self);
@@ -170,8 +248,10 @@ impl App {
         let app = Rc::downgrade(self);
         own.news.connect_clicked(move |_| {
             let Some(app) = app.upgrade() else { return };
-            let page = app.updates.found.borrow().as_ref().map(|f| f.page.clone()).unwrap_or_default();
-            gtk::UriLauncher::new(&page).launch(Some(&app.window), gio::Cancellable::NONE, |_| {});
+            let page = app.updates.found.borrow().as_ref().map(|found| update::page(&found.version));
+            if let Some(page) = page {
+                app.open_link(&page);
+            }
         });
     }
 
@@ -186,7 +266,7 @@ impl App {
             self.look_if_due();
         } else {
             let app = self.clone();
-            spawn(async move { app.look().await.unwrap_or_default() });
+            spawn(async move { app.look().await });
         }
         let app = Rc::downgrade(self);
         glib::timeout_add_seconds_local(RETRY, move || match app.upgrade() {
@@ -221,7 +301,7 @@ impl App {
             if wanted == VERSION {
                 self.toast(&tf("MarGib Files is now version {0}.", &[&VERSION]));
             } else {
-                dialogs::info(&self.window, t("MarGib Files was not updated."), &tf("You have version {0}. Folders, tabs, theme and settings stay.", &[&VERSION]));
+                dialogs::info(&self.window, t("MarGib Files was not updated."), &what_stays());
             }
         }
     }
@@ -231,28 +311,107 @@ impl App {
     fn look_if_due(self: &Rc<Self>) {
         let own = &self.updates;
         let is_early = own.checked.get().is_some_and(|c| c.elapsed() < EVERY);
-        if self.options().check_updates && own.state.get() <= State::Available && !is_early {
+        if self.options().check_updates && own.state.get() <= State::Available && !is_early && !self.update_places().is_empty() {
             let app = self.clone();
-            spawn(async move { app.look().await.unwrap_or_default() });
+            spawn(async move { app.look().await });
         }
     }
 
-    async fn look(self: &Rc<Self>) -> Result<(), String> {
-        let folder = trial_folder();
-        let feed = folder.as_ref().map_or(FEED.to_string(), |f| format!("{f}/releases.json"));
-        let answer = fetch(&feed, 8 << 20, |_| true).await?;
+    /// The chosen places. Of two with the same version the first one gives it.
+    fn update_places(&self) -> Vec<Source> {
+        if let Some(folder) = trial_folder() {
+            return vec![Source::Own(folder)];
+        }
+        let now = self.options();
+        let own = update::own_place(&now.update_own).filter(|_| now.update_from_own).map(Source::Own);
+        own.into_iter().chain(now.update_from_server.then_some(Source::Server)).chain(now.update_from_github.then_some(Source::GitHub)).collect()
+    }
+
+    /// After a change in the settings: what was found in a place that is no longer chosen is not offered any more.
+    pub fn change_update_places(self: &Rc<Self>) {
+        self.updates.checked.set(None);
+        if self.updates.state.get() <= State::Available {
+            self.offer_update();
+        }
+    }
+
+    pub fn said_of_updates(&self) -> Vec<(Source, Said)> {
+        self.updates.said.borrow().clone()
+    }
+
+    /// What the chosen places have that is newer than this version.
+    pub fn newer_versions(&self) -> Vec<(Source, String)> {
+        let places = self.update_places();
+        let newer = |(place, said): &(Source, Said)| match said {
+            Said::Newest(Some(version)) if places.contains(place) && update::compare(version, VERSION) == Some(Greater) => Some((place.clone(), version.clone())),
+            _ => None,
+        };
+        self.updates.said.borrow().iter().filter_map(newer).collect()
+    }
+
+    fn offer_update(&self) {
+        let found = update::choose(self.newer_versions());
+        let state = if found.is_some() { State::Available } else { State::None };
+        self.updates.found.replace(found);
+        self.set_update_state(state);
+    }
+
+    pub fn watch_updates(&self, show: Option<Rc<dyn Fn()>>) {
+        self.updates.choice.replace(show);
+    }
+
+    fn show_what_places_say(&self) {
+        let show = self.updates.choice.borrow().clone();
+        if let Some(show) = show {
+            show();
+        }
+    }
+
+    /// Asks all places at once. One that does not answer, or not with a list, is passed over.
+    async fn look(self: &Rc<Self>) {
         let own = &self.updates;
-        own.checked.set(Some(Instant::now()));
+        if own.is_looking.replace(true) {
+            // The answers of the one that is under way are as good
+            while own.is_looking.get() {
+                glib::timeout_future(Duration::from_millis(100)).await;
+            }
+            return;
+        }
+        let places = self.update_places();
+        own.said.replace(places.iter().map(|p| (p.clone(), Said::Waiting)).collect());
+        self.show_what_places_say();
+        let ask = |(n, place): (usize, &Source)| {
+            let (app, place) = (self.clone(), place.clone());
+            glib::spawn_future_local(async move {
+                let said = newest_in(&place).await.map_or(Said::Nothing, Said::Newest);
+                if said == Said::Nothing {
+                    log::error(Area::Update, "no-list", &[("at", word_of(&place))]);
+                }
+                app.updates.said.borrow_mut()[n].1 = said;
+                app.show_what_places_say();
+            })
+        };
+        let asked: Vec<_> = places.iter().enumerate().map(ask).collect();
+        for one in asked {
+            let _ = one.await;
+        }
+        own.is_looking.set(false);
+        let answers = own.said.borrow().iter().filter(|s| s.1 != Said::Nothing).count();
+        if answers > 0 && places == self.update_places() {
+            own.checked.set(Some(Instant::now()));
+        }
         if own.state.get() <= State::Available {
-            let found = update::newest(&String::from_utf8_lossy(&answer), VERSION, folder.as_deref());
-            let state = if found.is_some() { State::Available } else { State::None };
-            own.found.replace(found);
-            self.set_update_state(state);
-            if !read_lines(WANTED).is_empty() {
-                if state == State::None { write_lines(WANTED, []) } else { self.start_update() }
+            self.offer_update();
+            if let Some(wanted) = read_lines(WANTED).first() {
+                if own.state.get() == State::Available {
+                    let mut same = self.newer_versions();
+                    same.retain(|n| n.1 == *wanted);
+                    self.start_update(update::choose(same));
+                } else if answers == places.len() {
+                    write_lines(WANTED, []);
+                }
             }
         }
-        Ok(())
     }
 
     /// Asked by hand, so there is always an answer. The bar goes on by itself.
@@ -261,41 +420,56 @@ impl App {
         if own.state.get() > State::Available {
             return self.toast(&own.text.text());
         }
+        let places = self.update_places().len();
+        if places == 0 {
+            return dialogs::info(&self.window, "MarGib Files", t(NOWHERE));
+        }
+        let app = self.clone();
+        if places > 1 {
+            self.choose_update();
+            return spawn(async move { app.look().await });
+        }
         if own.is_asking.replace(true) {
             return;
         }
-        let app = self.clone();
         spawn(async move {
             let note = app.show_note(t("Looking for a new version…"));
-            let answer = app.look().await;
+            app.look().await;
             app.hide_note(note);
             app.updates.is_asking.set(false);
             if app.updates.state.get() > State::Available {
                 return;
             }
             let found = app.updates.found.borrow().as_ref().map(|f| f.version.clone());
-            match (answer, found) {
-                (Err(why), _) => dialogs::info(&app.window, &why, t("Check the internet connection.")),
-                (_, None) => dialogs::info(&app.window, "MarGib Files", &tf("You have the newest version, {0}.", &[&VERSION])),
-                (_, Some(version)) => {
-                    let stay = tf("You have version {0}. Folders, tabs, theme and settings stay.", &[&VERSION]);
-                    if dialogs::confirm(&app.window, &tf("MarGib Files {0} is available.", &[&version]), &stay, t("Update and Restart"), false).await {
-                        app.start_update();
+            let is_silent = app.updates.said.borrow().iter().all(|s| s.1 == Said::Nothing);
+            match found {
+                Some(version) => {
+                    if dialogs::confirm(&app.window, &tf("MarGib Files {0} is available.", &[&version]), &what_stays(), t("Update and Restart"), false).await {
+                        app.start_update(None);
                     }
                 }
+                None if is_silent => dialogs::info(&app.window, t(UNKNOWN), t("Check the internet connection.")),
+                None => dialogs::info(&app.window, "MarGib Files", &tf("You have the newest version, {0}.", &[&VERSION])),
             }
         });
     }
 
     // Installing
 
-    fn start_update(self: &Rc<Self>) {
+    /// Installs the version that the user chose, or else the newest one.
+    pub fn start_update(self: &Rc<Self>, chosen: Option<Release>) {
         let own = &self.updates;
         if own.state.get() == State::Installed {
             self.set_update_state(State::Ready);
             return self.restart_when_idle();
         }
-        let Some(found) = own.found.borrow().clone().filter(|_| own.state.get() == State::Available) else { return };
+        if own.state.get() != State::Available {
+            return;
+        }
+        if chosen.is_some() {
+            own.found.replace(chosen);
+        }
+        let Some(found) = own.found.borrow().clone() else { return };
         // Left from before the program was closed
         own.is_late.set(!read_lines(WANTED).is_empty());
         write_lines(WANTED, [found.version.clone()]);
@@ -311,7 +485,8 @@ impl App {
                 Err(_) if app.updates.attempt.get() != attempt => {}
                 Err(why) => {
                     write_lines(WANTED, []);
-                    app.set_update_state(State::Available);
+                    app.offer_update();
+                    log::error(Area::Update, "app", &[("version", &found.version), ("msg", &why)]);
                     dialogs::info(&app.window, t("MarGib Files was not updated."), &why);
                 }
             }
@@ -323,8 +498,47 @@ impl App {
         if (State::Loading..State::Installing).contains(&own.state.get()) {
             own.attempt.set(own.attempt.get() + 1);
             write_lines(WANTED, []);
-            self.set_update_state(State::Available);
+            self.offer_update();
         }
+    }
+
+    /// Puts the package and its signature into the two files, when both come from the author and are of this version.
+    async fn download_update(&self, version: &str, place: &Source, attempt: u32, files: &[PathBuf; 2]) -> Result<(), String> {
+        let own = &self.updates;
+        let mark = fetch(&place.file(version, &format!("{FILE}.sig")), 1 << 10, |_| true).await?;
+        // It may be there from an attempt that the system had no time for
+        let ([file, sign], own_mark) = (files.clone(), mark.clone());
+        let kept = move || std::fs::read(file).is_ok_and(|package| signature::is_signed(&package, &own_mark));
+        let mut package = None;
+        if !blocking(kept).await.unwrap_or(false) {
+            let progress = |part| {
+                own.progress.set_fraction(part);
+                own.attempt.get() == attempt
+            };
+            package = Some(fetch(&place.file(version, FILE), LARGEST, progress).await?);
+        }
+        if own.attempt.get() != attempt {
+            return Err(String::new());
+        }
+        self.set_update_state(State::Checking);
+        let (file, version) = (files[0].clone(), version.to_string());
+        let keep = move || {
+            if package.as_ref().is_some_and(|p| !signature::is_signed(p, &mark)) {
+                return Err(untrusted());
+            }
+            let write = || {
+                std::fs::create_dir_all(file.parent().expect("It is in a folder"))?;
+                package.map_or(Ok(()), |p| std::fs::write(&file, p))?;
+                std::fs::write(sign, mark)
+            };
+            write().map_err(|e: std::io::Error| e.to_string())?;
+            if update::version_of(&file).is_none_or(|v| v != version) {
+                let _ = std::fs::remove_file(&file);
+                return Err(untrusted());
+            }
+            Ok(())
+        };
+        blocking(keep).await.map_err(|_| untrusted())?
     }
 
     async fn install_update(self: &Rc<Self>, found: &Release, attempt: u32) -> Result<(), String> {
@@ -335,33 +549,17 @@ impl App {
         }
         let folder = glib::user_cache_dir().join("margib-files").join("update");
         let files = [folder.join(FILE), folder.join(format!("{FILE}.sig"))];
-        let mark = fetch(&found.signature, 1 << 10, |_| true).await?;
-        // It may be there from an attempt that the system had no time for
-        let (place, [file, sign], own_mark) = (folder.clone(), files.clone(), mark.clone());
-        let kept = move || std::fs::read(file).is_ok_and(|package| signature::is_signed(&package, &own_mark));
-        let mut package = None;
-        if !blocking(kept).await.unwrap_or(false) {
-            let progress = |part| {
-                own.progress.set_fraction(part);
-                go_on().is_ok()
-            };
-            package = Some(fetch(&found.file, LARGEST, progress).await?);
-        }
-        go_on()?;
-        self.set_update_state(State::Checking);
-        let file = files[0].clone();
-        let keep = move || {
-            if package.as_ref().is_some_and(|p| !signature::is_signed(p, &mark)) {
-                return Err(untrusted());
+        let mut result = Err(unreachable());
+        for place in &found.from {
+            self.set_update_state(State::Loading);
+            result = self.download_update(&found.version, place, attempt, &files).await;
+            go_on()?;
+            match &result {
+                Ok(()) => break,
+                Err(why) => log::error(Area::Update, "download", &[("version", &found.version), ("at", word_of(place)), ("msg", why)]),
             }
-            let write = || {
-                std::fs::create_dir_all(place)?;
-                package.map_or(Ok(()), |p| std::fs::write(file, p))?;
-                std::fs::write(sign, mark)
-            };
-            write().map_err(|e: std::io::Error| e.to_string())
-        };
-        blocking(keep).await.map_err(|_| untrusted())??;
+        }
+        result?;
 
         let mut rounds = 0;
         loop {
@@ -408,7 +606,7 @@ impl App {
 
     /// Nothing is running that a restart would interrupt, and no question is open.
     fn is_idle(&self) -> bool {
-        let asks = gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok()).any(|w| w.is_visible() && w.is_modal());
+        let asks = dialogs::asking().is_some();
         !self.queue.is_working() && !self.has_works() && !asks && !self.viewers.borrow().iter().any(|v| v.is_changed())
     }
 
@@ -453,7 +651,7 @@ impl App {
         own.go.set_label(t(if state == State::Installed { "Restart Now" } else { "Update and Restart" }));
         own.cancel.set_label(t(if is_busy { "Later" } else { "Cancel" }));
         own.progress.set_visible(state == State::Loading);
-        own.news.set_visible(state == State::Available && !found.page.is_empty());
+        own.news.set_visible(state == State::Available);
         own.go.set_visible(matches!(state, State::Available | State::Installed));
         own.cancel.set_visible((State::Loading..State::Installing).contains(&state));
     }
@@ -463,6 +661,7 @@ impl App {
         use std::os::unix::process::CommandExt;
         if self.updates.restarts.get() {
             let error = std::process::Command::new(PROGRAM).exec();
+            // The window is gone already, and so is the log
             eprintln!("{PROGRAM}: {error}");
         }
     }

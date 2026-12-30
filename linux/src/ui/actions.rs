@@ -5,12 +5,15 @@ use super::dialogs;
 use super::panel::Cursor;
 use super::pictures;
 use super::style::{background, blocking, spawn};
+use super::taken::{self, Seen, Taken};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::archives::place::{self as archives, Changes};
 use margib_core::disks::{is_near, same_disk};
 use margib_core::history::{self, Direction, Step};
-use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
-use margib_core::place::{self, Wish};
+use margib_core::log::{self, Area, Noted};
+use margib_core::names::{display_name, exists, free_path, name_problem};
+use margib_core::place::{self, Place, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use margib_core::transfer::{Ask, Choice, Conflict, Job, Refusal, Source};
@@ -20,7 +23,7 @@ use std::rc::Rc;
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
-const GNOME_FILES: &str = "x-special/gnome-copied-files";
+pub const GNOME_FILES: &str = "x-special/gnome-copied-files";
 
 fn already_exists(name: &str) -> String {
     tf("“{0}” already exists.", &[&name])
@@ -51,18 +54,37 @@ impl App {
     }
 
     fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
+        if !paths.is_empty() && archives::of(&target).is_some() {
+            return self.put_into_archive(paths, target, moves);
+        }
+        if let Some(archive) = paths.first().filter(|_| moves).and_then(|p| archives::of(p)).filter(|a| a.refuses(Wish::Move).is_none()) {
+            return self.move_out_of_archive(archive, paths, target);
+        }
         if paths.first().is_some_and(|p| !p.is_absolute()) {
             return self.copy_from_place(paths, target, moves);
         }
-        let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
-        if !sources.is_empty() {
-            self.run_transfer(sources, target, moves, true);
+        if !moves && self.transfer_in_web(&paths, &target) {
+            return;
         }
+        let app = self.clone();
+        spawn(async move {
+            if app.may_leave_for_web(&paths, &target).await {
+                let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
+                if !sources.is_empty() {
+                    app.run_transfer(sources, target, moves, true);
+                }
+            }
+        });
     }
 
     /// Puts a job into the queue. Problems with single files are shown together at the end.
     /// Without questions existing files are replaced through the Trash.
     pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
+        self.run_sources(sources, moves, move |sources, ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+    }
+
+    /// The same for a job of another kind.
+    pub fn run_sources(self: &Rc<Self>, sources: Vec<Source>, moves: bool, make: impl FnOnce(Vec<Source>, Ask) -> Job + 'static) {
         let app = self.clone();
         spawn(async move {
             if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
@@ -73,28 +95,41 @@ impl App {
                     return;
                 }
             }
-            app.run_job(moves, move |ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+            app.run_job(moves, move |ask| make(sources, ask));
         });
     }
 
     pub fn run_job(self: &Rc<Self>, moves: bool, make: impl FnOnce(Ask) -> Job + 'static) {
         let app = self.clone();
-        let (side, row) = (self.active(), self.list().cursor());
-        let window = glib::SendWeakRef::from(self.window.downgrade());
-        let ask = move |list: Vec<Conflict>| {
+        spawn(async move {
+            app.carry(app.window.upcast_ref(), moves, make).await;
+        });
+    }
+
+    /// Asks about files that exist already, from any thread but the main one.
+    pub fn asking(&self, window: &gtk::Window) -> Ask {
+        let window = glib::SendWeakRef::from(window.downgrade());
+        Box::new(move |list: Vec<Conflict>| {
             let (sender, receiver) = mpsc::channel();
             let window = window.clone();
             glib::MainContext::default().invoke(move || {
                 spawn(async move {
-                    let choice = match window.upgrade() {
-                        Some(window) => dialogs::conflicts(&window, list).await,
-                        None => Choice::Cancel,
+                    let answer = match (App::running(), window.upgrade()) {
+                        (Some(app), Some(window)) => app.ask_conflicts(&window, list, true).await,
+                        _ => Choice::Cancel.into(),
                     };
-                    let _ = sender.send(choice);
+                    let _ = sender.send(answer);
                 });
             });
-            receiver.recv().unwrap_or(Choice::Cancel)
-        };
+            receiver.recv().unwrap_or(Choice::Cancel.into())
+        })
+    }
+
+    /// The same, with questions over the given window, until everything is done.
+    pub async fn carry(self: &Rc<Self>, window: &gtk::Window, moves: bool, make: impl FnOnce(Ask) -> Job) -> Arc<Job> {
+        let (side, row) = (self.active(), self.list().cursor());
+        let parent = window;
+        let ask = self.asking(window);
         let connect = move |server: &Path, asks: bool| {
             let (sender, receiver) = mpsc::channel();
             let server = server.to_path_buf();
@@ -107,22 +142,28 @@ impl App {
             });
             receiver.recv().unwrap_or(Err(Refusal { why: String::new(), is_final: true }))
         };
-        spawn(async move {
-            let job = Arc::new(make(Box::new(ask)).connecting(Box::new(connect)));
-            app.queue.add(job.clone());
-            let work = job.clone();
-            let errors = blocking(move || work.run()).await.unwrap_or_default();
-            if !errors.is_empty() {
-                const SHOWN: usize = 12;
-                let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
-                if errors.len() > SHOWN {
-                    text += &format!("\n\n{}", tf("+ {0} more", &[&(errors.len() - SHOWN)]));
-                }
-                dialogs::info(&app.window, &job.title, &text);
+        let job = Arc::new(make(ask).connecting(Box::new(connect)));
+        self.queue.add(job.clone());
+        let work = job.clone();
+        let errors = blocking(move || work.run()).await.unwrap_or_default();
+        if !errors.is_empty() {
+            const SHOWN: usize = 12;
+            let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
+            if errors.len() > SHOWN {
+                text += &format!("\n\n{}", tf("+ {0} more", &[&(errors.len() - SHOWN)]));
             }
-            app.queue.remove_later(job, !errors.is_empty());
-            app.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
-        });
+            dialogs::info(parent, &job.title, &text);
+        }
+        if errors.is_empty() && job.number.load(std::sync::atomic::Ordering::Relaxed) > 0 {
+            self.tell_arrived(&job.target, job.sources.len(), moves);
+        }
+        let renamed = job.renamed.lock().unwrap().join(", ");
+        if !renamed.is_empty() {
+            self.toast(&tf("Kept both, because they appeared in the meantime: {0}", &[&renamed]));
+        }
+        self.queue.remove_later(job.clone(), !errors.is_empty());
+        self.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
+        job
     }
 
     // ── Drag and drop, also with other programs ──
@@ -134,12 +175,13 @@ impl App {
         source.connect_prepare(move |_, _, _| {
             let list = &app.panel(side).list;
             // Other programs cannot read the paths of a phone
-            if !list.may_drag() || !list.folder().path.is_absolute() {
+            let folder = list.folder();
+            let is_archive = archives::of(&folder.path).is_some();
+            if !list.may_drag() || !folder.path.is_absolute() && !is_archive {
                 return None;
             }
-            let folder = list.folder();
             let paths: Vec<_> = list.selected().into_iter().map(|i| folder.path_of(&folder.items[i as usize])).collect();
-            (!paths.is_empty()).then(|| file_content(&paths, false))
+            (!paths.is_empty()).then(|| if is_archive { Taken::new(paths).upcast() } else { file_content(&paths, false) })
         });
         list.add_controller(source);
 
@@ -164,7 +206,7 @@ impl App {
                 return false;
             }
             // Letting go over the same folder is a slip of the hand, not a wish for a second copy
-            let paths: Vec<_> = files.files().iter().filter_map(|f| f.path()).filter(|p| p.parent() != Some(&target) && *p != target).collect();
+            let paths: Vec<_> = files.files().iter().filter_map(taken::path_of).filter(|p| p.parent() != Some(&target) && *p != target).collect();
             app.put_files(paths, target, is_shift(drop));
             true
         });
@@ -178,7 +220,8 @@ impl App {
         if paths.is_empty() {
             return;
         }
-        let done = self.window.clipboard().set_content(Some(&file_content(&paths, cut)));
+        let content = if archives::of(&paths[0]).is_some() { Taken::new(paths.clone()).upcast() } else { file_content(&paths, cut) };
+        let done = self.window.clipboard().set_content(Some(&content));
         self.toast(&match done {
             Ok(()) if cut => tf("Cut: {0}. Paste with Ctrl+V.", &[&paths.len()]),
             Ok(()) => tf("Copied: {0}. Paste with Ctrl+V.", &[&paths.len()]),
@@ -203,8 +246,18 @@ impl App {
     }
 
     /// Puts the file itself on the clipboard, for a folder, a messenger or a page. Returns what to tell the user.
-    pub fn put_file(&self, path: &Path) -> String {
-        match self.window.clipboard().set_content(Some(&file_content(&[path.to_path_buf()], false))) {
+    /// A program that takes only pictures gets what is seen in a photo.
+    pub fn put_file(&self, path: &Path, is_photo: bool) -> String {
+        let file = file_content(&[path.to_path_buf()], false);
+        self.put(&if is_photo { gdk::ContentProvider::new_union(&[file, Seen::new(path).upcast()]) } else { file })
+    }
+
+    pub fn put_files_on_clipboard(&self, paths: &[PathBuf]) -> String {
+        self.put(&file_content(paths, false))
+    }
+
+    fn put(&self, content: &gdk::ContentProvider) -> String {
+        match self.window.clipboard().set_content(Some(content)) {
             Ok(()) => tf("Copied. Paste with {0}", &[&"Ctrl+V"]),
             Err(e) => e.to_string(),
         }
@@ -227,8 +280,9 @@ impl App {
         spawn(async move {
             let clipboard = app.window.clipboard();
             let mut cut = false;
-            let mut paths = Vec::new();
-            if clipboard.formats().contain_mime_type(GNOME_FILES)
+            let mut paths = clipboard.content().and_downcast::<Taken>().map(|own| own.paths()).unwrap_or_default();
+            if paths.is_empty()
+                && clipboard.formats().contain_mime_type(GNOME_FILES)
                 && let Ok((stream, _)) = clipboard.read_future(&[GNOME_FILES], glib::Priority::DEFAULT).await
             {
                 let text = read_all(stream).await;
@@ -256,7 +310,8 @@ impl App {
     pub fn copy_path(self: &Rc<Self>) {
         let paths = self.selected_paths();
         if !paths.is_empty() {
-            let text = paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| p.to_string_lossy().into())).collect::<Vec<_>>().join("\n");
+            let text =
+                paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| archives::plain_path(p).as_ref().unwrap_or(p).to_string_lossy().into())).collect::<Vec<_>>().join("\n");
             self.window.clipboard().set_text(&text);
             self.toast(t("Path copied."));
         }
@@ -289,6 +344,19 @@ impl App {
             let (side, folder) = (app.active(), app.panel(app.active()).path());
             let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
             let path = folder.join(&name);
+            if archives::of(&folder).is_some() {
+                let title = format!("{title}: {name}");
+                let empty = if is_folder { Ok(None) } else { background(empty_file).await.map(Some) };
+                let changes = match empty {
+                    Ok(None) => Changes { folders: vec![path], ..Changes::default() },
+                    Ok(Some(from)) => Changes { add: vec![Source { from, to: path }], ..Changes::default() },
+                    Err(e) => return dialogs::info(&app.window, &title, &e.to_string()),
+                };
+                if app.change_in_archive(&folder, title, changes, Cursor { name: Some(name.into()), row: None }).await && !is_folder && app.active() == side {
+                    app.view_selected(true);
+                }
+                return;
+            }
             if let Err(refusal) = app.reach(&folder, false).await {
                 return dialogs::info(&app.window, title, &refusal.why);
             }
@@ -296,7 +364,7 @@ impl App {
             match app
                 .work_at(&folder, move || {
                     let result = if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) };
-                    result.map_err(|e| connection::reason(&new, e))
+                    result.map_err(|e| connection::reason(&new, e)).noted(Area::Other, &new)
                 })
                 .await
             {
@@ -345,11 +413,16 @@ impl App {
                 return;
             }
             let to = folder.join(&name);
+            if archives::of(&folder).is_some() {
+                let title = format!("{}: {old}", t("Rename"));
+                app.change_in_archive(&folder, title, Changes { rename: vec![(path, to)], ..Changes::default() }, Cursor { name: Some(name.into()), row: None }).await;
+                return;
+            }
             if let Err(refusal) = app.reach(&folder, false).await {
                 return dialogs::info(&app.window, t("Rename"), &refusal.why);
             }
             let (own, new) = (path.clone(), to.clone());
-            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e))).await {
+            match app.work_at(&folder, move || files::rename(&own, &new).map_err(|e| connection::reason(&own, e)).noted(Area::Move, &own)).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -378,7 +451,13 @@ impl App {
     pub fn delete(self: &Rc<Self>, forever: bool) {
         let paths = self.selected_paths();
         let Some(first) = paths.first() else { return };
+        if self.delete_in_web(&paths) {
+            return;
+        }
         let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
+        if archives::of(first).is_some() {
+            return self.delete_in_archive(paths, what);
+        }
         let app = self.clone();
         let row = self.list().cursor();
         let folder = self.list().folder();
@@ -418,6 +497,23 @@ impl App {
         });
     }
 
+    /// An archive has no Trash, but the change can be undone as long as the archive is open.
+    fn delete_in_archive(self: &Rc<Self>, paths: Vec<PathBuf>, what: String) {
+        let (app, row) = (self.clone(), Some(self.list().cursor()));
+        spawn(async move {
+            let title = t("Remove from the archive");
+            let question = tf("Remove from the archive: {0}?\nThis can be undone as long as the archive is open.", &[&what]);
+            if app.options().confirm_delete && !dialogs::confirm(&app.window, title, &question, t("Delete"), false).await {
+                return;
+            }
+            let first = paths[0].clone();
+            let title = format!("{title}: {what}");
+            if app.change_in_archive(&first, title.clone(), Changes { remove: paths, ..Changes::default() }, Cursor { name: None, row }).await {
+                app.toast(&title);
+            }
+        });
+    }
+
     /// Deletes without a question; a move to the Trash can be undone.
     pub async fn delete_now(self: &Rc<Self>, paths: Vec<PathBuf>, forever: bool, row: Option<usize>) {
         let side = self.active();
@@ -440,20 +536,7 @@ impl App {
             return dialogs::info(&self.window, t("Delete"), &refusal.why);
         }
         let place = paths.first().cloned().unwrap_or_default();
-        let work = self.work_at(&place, move || {
-            let (mut steps, mut errors) = (Vec::new(), Vec::new());
-            for path in paths {
-                let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
-                sizes::forget(&path);
-                sizes::forget_in(&path);
-                if let Err(e) = result {
-                    errors.push(margib_core::folder::with_path(&path, connection::reason(&path, e)));
-                }
-            }
-            history::record(title, steps);
-            errors
-        });
-        let errors = work.await;
+        let errors = self.work_at(&place, move || remove(title, paths, forever)).await.1;
         self.refresh_both(side, Cursor { name: None, row }).await;
         note.into_iter().for_each(|n| self.hide_note(n));
         if errors.is_empty() {
@@ -474,20 +557,7 @@ impl App {
         });
     }
 
-    // ── Selection and tags ──
-
-    pub fn select_by_pattern(self: &Rc<Self>, on: bool) {
-        let app = self.clone();
-        spawn(async move {
-            let title = t(if on { "Select by pattern" } else { "Deselect by pattern" });
-            let yes = t(if on { "Select" } else { "Deselect" });
-            let Some(text) = dialogs::ask(&app.window, title, t("Examples: *.jpg   photo?.png   >10MB   <50KB"), "*.*", yes, -1, |_| None).await else { return };
-            // People who come from other programs mean every file by this
-            let pattern = Pattern::new(if text == "*.*" { "*" } else { &text }, false);
-            app.list().select_where(|folder, item, was| if pattern.matches(&folder.name(item), item.size()) { on } else { was });
-            app.list().grab_focus();
-        });
-    }
+    // ── Tags ──
 
     pub fn set_tag(self: &Rc<Self>, tag: u8) {
         let paths = self.selected_paths();
@@ -512,42 +582,14 @@ impl App {
     }
 
     fn open_address(self: &Rc<Self>, address: &str) {
+        if address.starts_with("https:") && !has_browser() {
+            return self.toast(t("There is no web browser on this computer."));
+        }
         let (app, address) = (self.clone(), address.to_string());
         let context = gtk::prelude::WidgetExt::display(&self.window).app_launch_context();
         spawn(async move {
             if let Err(e) = gio::AppInfo::launch_default_for_uri_future(&address, Some(&context)).await {
                 app.toast(&if e.matches(gio::IOErrorEnum::NotSupported) { t("No program is set for this kind of file.").to_string() } else { e.message().to_string() });
-            }
-        });
-    }
-
-    /// The file manager of the system, with the file marked in it.
-    pub fn reveal(self: &Rc<Self>) {
-        let folder = self.list().folder();
-        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
-        self.reveal_path(&item.map_or_else(|| folder.path.clone(), |i| folder.path_of(i)));
-    }
-
-    pub fn reveal_path(self: &Rc<Self>, path: &Path) {
-        let (app, path) = (self.clone(), path.to_path_buf());
-        spawn(async move {
-            let shown = async {
-                let bus = gio::bus_get_future(gio::BusType::Session).await?;
-                let what = (vec![gio::File::for_path(&path).uri().to_string()], String::new()).to_variant();
-                bus.call_future(
-                    Some("org.freedesktop.FileManager1"),
-                    "/org/freedesktop/FileManager1",
-                    "org.freedesktop.FileManager1",
-                    "ShowItems",
-                    Some(&what),
-                    None,
-                    gio::DBusCallFlags::NONE,
-                    5000,
-                )
-                .await
-            };
-            if shown.await.is_err() {
-                app.open_file(path.parent().unwrap_or(&path));
             }
         });
     }
@@ -608,16 +650,26 @@ impl App {
     }
 }
 
+/// A new file in an archive begins as one here.
+fn empty_file() -> margib_core::Result<PathBuf> {
+    let path = place::cache_folder("empty")?.join("empty");
+    std::fs::write(&path, "")?;
+    Ok(path)
+}
+
 fn is_shift(drop: &gtk::DropTarget) -> bool {
     let keyboard = drop.widget().and_then(|w| gtk::prelude::WidgetExt::display(&w).default_seat()).and_then(|s| s.keyboard());
     keyboard.is_some_and(|k| k.modifier_state().contains(gdk::ModifierType::SHIFT_MASK))
 }
 
+pub fn addresses(paths: &[PathBuf]) -> Vec<String> {
+    paths.iter().map(|p| gio::File::for_path(p).uri().into()).collect()
+}
+
 /// Files in the forms that other programs understand.
-fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
+pub(super) fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
     let list: Vec<gio::File> = paths.iter().map(gio::File::for_path).collect();
-    let addresses: Vec<String> = list.iter().map(|f| f.uri().to_string()).collect();
-    let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses.join("\n"));
+    let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses(paths).join("\n"));
     gdk::ContentProvider::new_union(&[
         gdk::ContentProvider::for_bytes(GNOME_FILES, &glib::Bytes::from_owned(gnome.into_bytes())),
         gdk::ContentProvider::for_value(&gdk::FileList::from_array(&list).to_value()),
@@ -633,4 +685,24 @@ async fn read_all(stream: gio::InputStream) -> String {
         all.extend_from_slice(&bytes);
     }
     String::from_utf8_lossy(&all).into_owned()
+}
+
+/// Without one the system would fetch the page itself to learn what it is.
+pub fn has_browser() -> bool {
+    gio::AppInfo::default_for_uri_scheme("https").is_some()
+}
+
+/// Deletes files, or puts them into the Trash. Gives the number of it in the history, and what went wrong.
+pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<String>) {
+    let _doing = log::doing(Area::Delete);
+    let (mut steps, mut errors) = (Vec::new(), Vec::new());
+    for path in paths {
+        let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
+        sizes::forget(&path);
+        sizes::forget_in(&path);
+        if let Err(e) = result {
+            errors.push(margib_core::folder::with_path(&path, connection::reason(&path, e)));
+        }
+    }
+    (history::record(title, steps), errors)
 }

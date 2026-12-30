@@ -10,12 +10,15 @@ use super::tools::{bottom, button, close_button, field, wide_frame};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::Cancel;
+use margib_core::album::Album;
+use margib_core::archives::place as archives;
 use margib_core::disks::is_folder;
-use margib_core::folder::kind_of;
+use margib_core::folder::{SharedFolder, kind_of};
 use margib_core::git::past::{self, Seen};
 use margib_core::git::{self, Repository};
 use margib_core::names::{date_text, display_name, size_text};
-use margib_core::search::{self, Found, MOST};
+use margib_core::place;
+use margib_core::search::{self, Found, MOST, as_folder};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
@@ -34,6 +37,8 @@ struct Search {
     place: gtk::Entry,
     /// Only what Git takes care of
     is_git: gtk::CheckButton,
+    /// The folder of an archive, whose path in a panel is not for people
+    inside: Option<(PathBuf, String)>,
     /// Everything is looked for in this version and not on the disk
     version: Option<Seen>,
     tables: gtk::Stack,
@@ -63,8 +68,10 @@ pub fn open(app: &Rc<App>, version: Option<Seen>, text: &str) {
     let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)];
     let (go, feed) = (button(t("Go to file"), "button", || ()), button(t("Feed to panel"), "button", || ()));
     let lines = Table::new(t("Search results"), &[column(t("Name"), 220), number(t("Line"), 60), column(t("Text"), 0), column(t("Folder"), 210)], false);
+    let path = app.panel(side).path();
+    let inside = archives::plain_path(&path).map(|plain| (path, plain.to_string_lossy().into_owned()));
     let place = version.as_ref().map_or_else(
-        || app.panel(side).path().to_string_lossy().into_owned(),
+        || inside.as_ref().map_or_else(|| app.panel(side).path().to_string_lossy().into_owned(), |i| i.1.clone()),
         |v| format!("{} @ {}{}{}", display_name(&v.root), v.label, if v.inside.as_os_str().is_empty() { "" } else { "/" }, v.inside.display()),
     );
     let search = Rc::new(Search {
@@ -76,6 +83,7 @@ pub fn open(app: &Rc<App>, version: Option<Seen>, text: &str) {
         place: gtk::Entry::builder().text(place).sensitive(version.is_none()).build(),
         is_git: gtk::CheckButton::builder().label(t("Only files kept in Git")).valign(gtk::Align::End).visible(version.is_none() && app.can_git()).build(),
         version,
+        inside,
         tables: gtk::Stack::new(),
         table: Table::new(t("Search results"), &columns, false),
         lines,
@@ -191,9 +199,15 @@ impl Search {
         let Some(path) = self.path_of(row) else { return };
         let place = self.found.borrow().lock().unwrap().get(row).and_then(|f| f.hit.as_ref().map(|h| (h.line, h.column, self.asked.borrow().chars().count())));
         let app = self.app.clone();
+        if place::of(&path).is_none() {
+            let folder: SharedFolder = as_folder(&self.root.borrow(), &self.found.borrow().lock().unwrap()).into();
+            let n = folder.items.iter().position(|i| folder.path_of(i) == path);
+            let rows: Vec<u32> = (0..folder.items.len() as u32).collect();
+            return app.view_at(&path, place, n.map(|n| Album::new(folder, &rows, &[], n as u32)));
+        }
         spawn(async move {
             if let Some(path) = app.one_local_file(&path).await {
-                app.view_at(&path, place);
+                app.view_at(&path, place, None);
             }
         });
     }
@@ -226,7 +240,10 @@ impl Search {
         }
         let root = match &self.version {
             Some(v) => past::path(&v.root, &v.id, &v.label, &v.inside),
-            None => self.app.full_path(self.side, &self.place.text()),
+            None => match &self.inside {
+                Some((path, plain)) if *plain == self.place.text() => path.clone(),
+                _ => self.app.full_path(self.side, &self.place.text()),
+            },
         };
         let is_git = self.version.is_some() || self.is_git.is_visible() && self.is_git.is_active();
         self.tables.set_visible_child(if is_git && !text.is_empty() { &self.lines.root } else { &self.table.root });
@@ -261,6 +278,7 @@ impl Search {
             let mine = cancel.clone();
             let look = move || match open {
                 Some(open) => find_in_git(open, &root, &name, &text, &mine, &found).err(),
+                None if place::of(&root).is_some() => search::find_in_place(&root, &name, &text, &mine, &found).err().map(|e| e.to_string()),
                 None => {
                     search::find(&root, &name, &text, &mine, &found);
                     None
@@ -321,7 +339,7 @@ impl Search {
 
     /// The path of a version in a panel is not for people.
     fn shown_root(&self, root: &Path) -> PathBuf {
-        self.version.as_ref().map_or_else(|| root.into(), |v| v.inside.clone())
+        self.version.as_ref().map_or_else(|| archives::plain_path(root).unwrap_or_else(|| root.into()), |v| v.inside.clone())
     }
 
     fn close(&self) {

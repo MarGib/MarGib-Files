@@ -37,13 +37,37 @@ pub struct Table {
     columns: Rc<Vec<gtk::ColumnViewColumn>>,
 }
 
+/// A column in which every row has a button with a choice.
+#[derive(Clone)]
+pub struct Choices {
+    column: gtk::ColumnViewColumn,
+    /// Those on the screen, by their rows
+    buttons: Rc<RefCell<HashMap<usize, gtk::Button>>>,
+    text: Rc<dyn Fn(usize) -> &'static str>,
+}
+
+impl Choices {
+    pub fn show(&self, on: bool) {
+        self.column.set_visible(on);
+    }
+
+    pub fn is_shown(&self) -> bool {
+        self.column.is_visible()
+    }
+
+    /// Something else has been chosen.
+    pub fn update(&self) {
+        self.buttons.borrow().iter().for_each(|(row, button)| button.set_label((self.text)(*row)));
+    }
+}
+
 /// Gives a whole row its color; without one every second row is a little darker. Only for cells on the screen: a row that is still being made belongs to nobody,
 /// and asking for it here would free it.
 fn paint(cell: &gtk::Label, item: &gtk::ListItem, kinds: &RefCell<Vec<&'static str>>) {
     if let Some(row) = cell.parent().and_then(|c| c.parent()) {
         let place = item.position() as usize;
         let class = kinds.borrow().get(place).copied().filter(|k| !k.is_empty()).unwrap_or(if place % 2 == 1 { "odd" } else { "even" });
-        row.set_css_classes(&[class]);
+        row.set_css_classes(&class.split(' ').collect::<Vec<_>>());
     }
 }
 
@@ -178,6 +202,42 @@ impl Table {
             visible.iter().for_each(|check| check.set_active(on));
             changed(&own.checked.borrow());
         });
+    }
+
+    /// `text` is what is chosen in a row, and `pick` opens the choice at its button.
+    pub fn add_choices(&self, title: &str, width: i32, text: impl Fn(usize) -> &'static str + 'static, pick: impl Fn(usize, &gtk::Button, &Choices) + 'static) -> Choices {
+        let factory = gtk::SignalListItemFactory::new();
+        let column = gtk::ColumnViewColumn::builder().title(title).factory(&factory).fixed_width(width).build();
+        let choices = Choices { column, buttons: Rc::default(), text: Rc::new(text) };
+        let (own, pick) = (choices.clone(), Rc::new(pick));
+        factory.connect_setup(move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let button = gtk::Button::builder().css_classes(["choice"]).focusable(false).halign(gtk::Align::Start).build();
+            let (row, buttons, text, column, pick) = (item.downgrade(), Rc::downgrade(&own.buttons), own.text.clone(), own.column.downgrade(), pick.clone());
+            button.connect_clicked(move |button| {
+                if let (Some(row), Some(buttons), Some(column)) = (row.upgrade(), buttons.upgrade(), column.upgrade()) {
+                    pick(row.position() as usize, button, &Choices { column, buttons, text: text.clone() });
+                }
+            });
+            item.set_child(Some(&button));
+        });
+        let own = choices.clone();
+        factory.connect_bind(move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            if let Some(button) = item.child().and_downcast::<gtk::Button>() {
+                let row = item.position() as usize;
+                button.set_label((own.text)(row));
+                own.buttons.borrow_mut().insert(row, button);
+            }
+        });
+        let buttons = choices.buttons.clone();
+        factory.connect_unbind(move |_, item| {
+            if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+                buttons.borrow_mut().remove(&(item.position() as usize));
+            }
+        });
+        self.view.append_column(&choices.column);
+        choices
     }
 
     /// The boxes of the next rows.

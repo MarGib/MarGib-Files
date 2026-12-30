@@ -2,22 +2,37 @@
 
 use super::App;
 use super::icons::Icon;
+use super::style::{background, spawn};
 use super::{icon_button, label, set_tip};
 use futures_channel::oneshot;
 use gtk::prelude::*;
-use gtk::{gdk, glib};
-use margib_core::archive::common_folder;
-use margib_core::folder::kind_of;
-use margib_core::names::{date_text, display_name, path_key, size_text};
-use margib_core::text::{plain, t, tf};
-use margib_core::transfer::{Choice, Conflict};
-use margib_core::trash;
+use gtk::{gdk, gio, glib};
+use margib_core::text::{plain, t};
 use std::cell::RefCell;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-/// A window in the look of the program: a title, room for its contents, and Escape that closes it.
+/// The question that waits for an answer, the last one when one was asked from another.
+pub fn asking() -> Option<gtk::Window> {
+    let all = || gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok()).filter(|w| w.is_visible() && w.is_modal());
+    all().find(|w| !all().any(|other| other.transient_for().as_ref() == Some(w)))
+}
+
+/// Gives a window a place of its own beside the main one, but one that was opened from a question stays with it.
+pub fn stand_alone(window: &gtk::Window) {
+    if !window.is_modal() {
+        window.set_transient_for(None::<&gtk::Window>);
+    }
+}
+
+/// A window in the look of the program: a title, room for its contents, and Escape that closes it. When a question is open,
+/// the new window belongs to it and the keyboard comes back to the question, never to a panel under it.
 pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::Window, gtk::Box) {
     let window = gtk::Window::builder().transient_for(parent).title(title).default_width(width).resizable(false).css_classes(["dialog"]).build();
+    if let Some(question) = asking() {
+        window.set_transient_for(Some(&question));
+        window.set_modal(true);
+    }
     let bar = gtk::CenterBox::builder().css_classes(["dialogbar"]).build();
     let name = label(title, "dialogtitle");
     window.bind_property("title", &name, "label").build();
@@ -194,13 +209,19 @@ pub async fn ask(
     receiver.await.ok()
 }
 
-/// Asks for a password, for a new one twice.
-pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool) -> Option<String> {
+/// The window that has the keyboard now, or the one given when another program has it.
+pub fn front(main: &impl IsA<gtk::Window>) -> gtk::Window {
+    let windows = gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok());
+    windows.into_iter().find(|w| w.is_active()).unwrap_or_else(|| main.clone().upcast())
+}
+
+/// Asks for a password, for a new one twice. `wrong` tells what was not right with the one before.
+pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool, wrong: &str) -> Option<String> {
     let (window, content) = frame(parent, title, 460);
     window.set_modal(true);
     let (answer, receiver) = Answer::new(&window);
-    let problem = label("", "problem");
-    problem.set_visible(false);
+    let problem = label(wrong, "problem");
+    problem.set_visible(!wrong.is_empty());
     let prompts = [prompt, t("Repeat the password")];
     let fields: Vec<gtk::PasswordEntry> = prompts[..if is_new { 2 } else { 1 }]
         .iter()
@@ -245,85 +266,6 @@ pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str,
     receiver.await.ok()
 }
 
-/// Shows all files that would be replaced and asks once for all of them.
-pub async fn conflicts(parent: &impl IsA<gtk::Window>, mut list: Vec<Conflict>) -> Choice {
-    const SHOWN: usize = 200;
-    list.sort_by_cached_key(|c| path_key(&c.to));
-    let (window, content) = frame(parent, &tf("Files that already exist: {0}", &[&list.len()]), 760);
-    window.set_modal(true);
-    let folder = common_folder(&list.iter().map(|c| c.to.clone()).collect::<Vec<_>>());
-    content.append(&text(&tf("“{0}” already contains:", &[&display_name(&folder)])));
-
-    let table = gtk::Grid::builder().column_spacing(18).css_classes(["table"]).build();
-    for (n, title) in ["Name", "Arriving", "Already there"].iter().enumerate() {
-        let head = label(t(title), "tablehead");
-        head.set_hexpand(n == 0);
-        table.attach(&head, n as i32, 0, 1, 1);
-    }
-    for (row, c) in list.iter().take(SHOWN).enumerate() {
-        if row % 2 == 1 {
-            table.attach(&gtk::Box::builder().css_classes(["odd"]).build(), 0, row as i32 + 1, 3, 1);
-        }
-        // Files of folders inside keep the way to them
-        let name = label(&c.to.strip_prefix(&folder).unwrap_or(&c.to).to_string_lossy(), "name");
-        name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        name.set_tooltip_text(Some(&c.to.to_string_lossy()));
-        let cell = gtk::Box::builder().spacing(8).build();
-        let icon = Icon::new("", 18);
-        icon.set_file(kind_of(&c.to), false);
-        cell.append(&icon);
-        cell.append(&name);
-        table.attach(&cell, 0, row as i32 + 1, 1, 1);
-        // The newer one of the two stands out
-        let is_same = c.from_time.abs_diff(c.to_time) <= 2;
-        for (column, size, time, other) in [(1, c.from_size, c.from_time, c.to_time), (2, c.to_size, c.to_time, c.from_time)] {
-            let newer = !is_same && time > other;
-            let mut words = format!("{}  {}", date_text(time), size_text(size));
-            if newer || is_same {
-                words = format!("{words} · {}", t(if newer { "Newer" } else { "same date" }).to_lowercase());
-            }
-            table.attach(&label(&words, if newer { "newer" } else { "small" }), column, row as i32 + 1, 1, 1);
-        }
-    }
-    let scroll =
-        gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(272).child(&table).css_classes(["box"]).build();
-    content.append(&scroll);
-    if list.len() > SHOWN {
-        content.append(&text(&tf("The first {0} are shown.", &[&SHOWN])));
-    }
-    let older = gtk::CheckButton::builder().label(t("Replace only files that are older")).build();
-    content.append(&older);
-    let kept = trash::is_available(&list[0].to);
-    let is_far = !list[0].from.is_absolute();
-    let note = text(t(if kept && is_far {
-        "Replaced files go to the Trash."
-    } else if kept {
-        "Replaced files go to the Trash, and Ctrl+Z brings them back."
-    } else {
-        "This disk has no Trash. Replaced files cannot be brought back."
-    }));
-    note.add_css_class("small");
-    content.append(&note);
-    let (answer, receiver) = Answer::new(&window);
-    let made = buttons(
-        &content,
-        &answer,
-        &[
-            (t("Cancel"), "button", None),
-            (t("Skip these"), "button", Some(Choice::Skip)),
-            (t("Replace"), "button", Some(Choice::Replace)),
-            (t("Keep both"), "primary", Some(Choice::KeepBoth)),
-        ],
-    );
-    window.present();
-    made[3].grab_focus();
-    match receiver.await {
-        Ok(Choice::Replace) if older.is_active() => Choice::ReplaceOlder,
-        Ok(choice) => choice,
-        Err(_) => Choice::Cancel,
-    }
-}
-
 pub fn about(app: &Rc<App>) {
     let (window, content) = frame(&app.window, t("Author and License"), 480);
     content.append(&author(app));
@@ -346,18 +288,50 @@ pub fn author(app: &Rc<App>) -> gtk::Box {
         t("GPL-3.0 License"),
         t("Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty.")
     )));
-    for (symbol, title, address) in [
-        ("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
-        ("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
-        ("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"),
-    ] {
+    let link = |symbol, title: &str, run: Box<dyn Fn()>| {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         line.append(&Icon::new(symbol, 16));
         line.append(&label(title, "name"));
         let button = gtk::Button::builder().child(&line).css_classes(["link"]).halign(gtk::Align::Start).build();
-        let app = app.clone();
-        button.connect_clicked(move |_| app.open_link(address));
+        button.connect_clicked(move |_| run());
         content.append(&button);
+    };
+    for (symbol, title, address) in [
+        ("homePage", "MarGib Files: files.margib.smallhost.pl", margib_core::update::SERVER),
+        ("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
+        ("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"),
+    ] {
+        let app = app.clone();
+        link(symbol, title, Box::new(move || app.open_link(address)));
+    }
+    if Path::new(LIBRARIES).exists() {
+        let app = app.clone();
+        link("license", t("Libraries and Their Licenses"), Box::new(move || app.show_libraries()));
     }
     content
+}
+
+/// Comes with the package.
+const LIBRARIES: &str = "/usr/share/doc/margib-files/libraries.gz";
+
+impl App {
+    fn show_libraries(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move {
+            let shown = background(|| -> Result<PathBuf, glib::Error> {
+                let packed = gio::File::for_path(LIBRARIES).read(gio::Cancellable::NONE)?;
+                let plain = gio::ConverterInputStream::new(&packed, &gio::ZlibDecompressor::new(gio::ZlibCompressorFormat::Gzip));
+                let folder = glib::user_cache_dir().join("margib-files");
+                let _ = std::fs::create_dir_all(&folder);
+                let file = gio::File::for_path(folder.join("libraries.txt"));
+                let out = file.replace(None, false, gio::FileCreateFlags::REPLACE_DESTINATION, gio::Cancellable::NONE)?;
+                out.splice(&plain, gio::OutputStreamSpliceFlags::CLOSE_TARGET, gio::Cancellable::NONE)?;
+                Ok(folder.join("libraries.txt"))
+            });
+            match shown.await {
+                Ok(file) => app.view_file(&file, false),
+                Err(e) => app.toast(e.message()),
+            }
+        });
+    }
 }

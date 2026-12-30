@@ -1,16 +1,17 @@
 //! The pane on the right that shows the selected file. Files are read in the background, and only as much as is shown.
 
+use super::commands::look_key;
 use super::pictures::{self, Pdf};
 use super::player::clock;
 use super::style::{blocking, spawn};
-use super::{App, frames, label, memory};
+use super::{App, addons, frames, label, memory};
 use gtk::prelude::*;
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use margib_core::disks::is_near;
 use margib_core::documents::Rtf;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, readable, size_text};
-use margib_core::text::{language, t};
+use margib_core::text::{language, t, tf};
 use margib_core::textfile;
 use margib_core::theme::Kind;
 use std::cell::Cell;
@@ -18,7 +19,6 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
-const WIDTH: i32 = 300;
 const LARGEST_PICTURE: i32 = 560;
 /// Larger pictures of a server are fetched only with Space
 const LARGEST_FROM_SERVER: i64 = 5 << 20;
@@ -50,7 +50,7 @@ impl Default for Preview {
             facts.attach(&label("", "value"), 1, row, 1, 1);
         }
         let preview = Preview {
-            root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "preview"]).spacing(8).margin_start(7).build(),
+            root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "preview"]).spacing(8).build(),
             title,
             facts,
             picture: gtk::Picture::builder().content_fit(gtk::ContentFit::ScaleDown).valign(gtk::Align::Start).build(),
@@ -61,7 +61,6 @@ impl Default for Preview {
         for part in [preview.title.upcast_ref::<gtk::Widget>(), preview.facts.upcast_ref(), preview.picture.upcast_ref(), preview.scroll.upcast_ref()] {
             preview.root.append(part);
         }
-        preview.root.set_width_request(WIDTH);
         preview
     }
 }
@@ -128,7 +127,7 @@ impl App {
                 && !is_heavy
                 && let Some(path) = app.local_file(&folder, n, false).await
             {
-                found = read(&path).await;
+                found = read(&path, app.preview.sharp()).await;
             }
             if app.preview.load.get() == load {
                 let Found { picture, text, size, length } = found;
@@ -137,7 +136,13 @@ impl App {
                     facts[3] = (length > 0.0).then(|| clock(length));
                     app.preview.show_facts(&facts);
                 }
-                let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
+                let hint = if is_folder {
+                    &tf("Press {0} to see what is inside.", &[&look_key()])
+                } else if kind_of(&path) == Kind::Img && picture.is_none() && !addons::missing_for(&path, Kind::Img).is_empty() {
+                    &tf("This file needs an addition from Ubuntu. Press {0} to add it.", &[&look_key()])
+                } else {
+                    &tf("Press {0} for Quick Look.", &[&look_key()])
+                };
                 // Lines of a file stay as they are
                 app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });
@@ -176,16 +181,16 @@ struct Found {
     length: f64,
 }
 
-async fn read(path: &Path) -> Found {
+async fn read(path: &Path, largest: i32) -> Found {
     let own: PathBuf = path.into();
     if kind_of(path) == Kind::Video {
-        let look = blocking(move || is_near(&own).then(|| frames::look(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten();
+        let look = blocking(move || is_near(&own).then(|| frames::look(&own, largest)).flatten()).await.ok().flatten();
         return look.map_or(Found::default(), |l| Found { picture: Some(l.picture), size: l.size, length: l.length, ..Found::default() });
     }
     let (picture, text) = match kind_of(path) {
-        Kind::Img => (blocking(move || pictures::load(&own, LARGEST_PICTURE)).await.ok().flatten().map(|p| p.0), None),
+        Kind::Img => (blocking(move || pictures::load(&own, largest)).await.ok().flatten().map(|p| p.0), None),
         Kind::Pdf => match Pdf::open(own).await {
-            Some(pdf) => (pdf.draw(0, LARGEST_PICTURE).await, None),
+            Some(pdf) => (pdf.draw(0, largest).await, None),
             None => (None, None),
         },
         Kind::Audio | Kind::Zip | Kind::Video => (None, None),
@@ -203,6 +208,11 @@ async fn read(path: &Path) -> Found {
 }
 
 impl Preview {
+    /// Enough points for the width that a picture has now.
+    fn sharp(&self) -> i32 {
+        (self.root.width() * self.root.scale_factor()).max(LARGEST_PICTURE)
+    }
+
     fn show_facts(&self, facts: &Facts) {
         for (row, (name, fact)) in (0..).zip(FACTS.iter().zip(facts)) {
             for (column, text) in [Some(t(name)), fact.as_deref()].into_iter().enumerate() {

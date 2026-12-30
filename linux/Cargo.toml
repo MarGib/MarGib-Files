@@ -1,11 +1,11 @@
 [package]
 name = "margib-files"
-version = "3.3.0"
+version = "3.6.0"
 edition = "2024"
 rust-version = "1.92"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 description = "Fast file manager with two panels"
-repository = "https://github.com/MarGib/MarGib-Files"
+repository = "https://files.margib.smallhost.pl"
 publish = false
 
 [lib]
@@ -23,16 +23,18 @@ path = "src/installer.rs"
 
 [dependencies]
 futures-channel = "0.3"
+gdk-pixbuf = { version = "0.22", features = ["v2_40"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
 openssl = "0.10"
 tinyjson = "2.5"
 poppler = { package = "poppler-rs", version = "0.26" }
-rustix = { version = "1.1", features = ["fs", "mm", "process"] }
-zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+rustix = { version = "1.1", features = ["event", "fs", "mm", "process"] }
+crc32fast = "1"
 gst = { version = "0.25", package = "gstreamer" }
 gst-app = { version = "0.25", package = "gstreamer-app" }
 gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_14", "waylandegl", "x11egl", "x11glx", "dmabuf"] }
 soup = { version = "0.9", package = "soup3" }
+glib-unix = "0.22"
 
 [build-dependencies]
 glib-build-tools = "0.22"

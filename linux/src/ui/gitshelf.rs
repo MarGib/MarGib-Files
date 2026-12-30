@@ -190,7 +190,7 @@ impl Shelf {
             if own.show_number.get() != number {
                 return;
             }
-            let file = |(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: String::new(), counts };
+            let file = |(change, counts)| File { counts, ..File::new(change) };
             own.files.set(files.unwrap_or_default().into_iter().map(file).collect(), None);
         });
     }

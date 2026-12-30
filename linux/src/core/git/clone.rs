@@ -80,7 +80,13 @@ pub fn clone(git: Git, address: &str, folder: &Path, cancel: &Cancel, progress: 
     let nowhere = nowhere(git);
     let arguments = ["clone", "--progress", "--no-recurse-submodules", "--", address].map(OsStr::new);
     let answer = call(&nowhere, &[arguments.as_slice(), &[folder.as_os_str()]].concat()).cancel(cancel).on_progress(progress).run_unchecked();
-    let result = answer.and_then(|answer| if answer.code == 0 { Ok(()) } else { Err(answer.problem()) });
+    let result = answer.and_then(|answer| {
+        if answer.code == 0 {
+            return Ok(());
+        }
+        answer.log("clone");
+        Err(answer.problem())
+    });
     if result.is_err() {
         let _ = files::delete(folder, &Cancel::default());
     }
@@ -95,7 +101,11 @@ pub fn create(git: Git, folder: &Path) -> Result<()> {
     let nowhere = nowhere(git);
     let arguments = ["-c", "init.defaultBranch=main", "init", "--quiet", "--"].map(OsStr::new);
     let answer = call(&nowhere, &[arguments.as_slice(), &[folder.as_os_str()]].concat()).run_unchecked()?;
-    if answer.code == 0 { Ok(()) } else { Err(answer.problem()) }
+    if answer.code == 0 {
+        return Ok(());
+    }
+    answer.log("init");
+    Err(answer.problem())
 }
 
 impl Repository {

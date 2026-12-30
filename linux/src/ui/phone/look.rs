@@ -3,8 +3,9 @@
 use super::{App, PhonePlace, Source, is_phone, report};
 use crate::ui::dialogs;
 use crate::ui::style::{background, spawn};
-use gtk::glib;
 use gtk::prelude::*;
+use margib_core::archives::place as archives;
+use margib_core::conflicts::{Conflict, Decision};
 use margib_core::disks::space;
 use margib_core::folder::{SharedFolder, kind_of};
 use margib_core::names::{display_name, exists, size_text};
@@ -13,13 +14,14 @@ use margib_core::phone::order::{Order, safe_name};
 use margib_core::phone::place::MEDIA;
 use margib_core::phone::task::memo;
 use margib_core::phone::{Item, Trouble};
-use margib_core::place::{self, Place};
+use margib_core::place::{self, Place, cache};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict, Job};
+use margib_core::transfer::Job;
 use margib_core::{Cancel, Error, Result};
 use std::collections::VecDeque;
 use std::fs::{self, File};
 use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -38,10 +40,6 @@ pub struct Fetched {
     number: u32,
 }
 
-fn cache() -> PathBuf {
-    glib::user_cache_dir().join("margib-files/phone")
-}
-
 /// Whether a file is only a copy for looking at, so changing it would change nothing on the phone.
 pub fn is_fetched(path: &Path) -> bool {
     path.starts_with(cache())
@@ -52,8 +50,8 @@ pub fn forget_fetched() {
 }
 
 fn fetch(place: &dyn Place, folder: &SharedFolder, item: u32, to: &Path, cancel: &Cancel) -> Result<()> {
-    if let Some(folder) = to.parent() {
-        fs::create_dir_all(folder)?;
+    if let Some(folder) = to.parent().and_then(|p| p.file_name()) {
+        place::cache_folder(&folder.to_string_lossy())?;
     }
     let part = to.with_extension("part");
     let result = place.contents(folder, &[item], cancel, &mut |_, from| {
@@ -65,6 +63,8 @@ fn fetch(place: &dyn Place, folder: &SharedFolder, item: u32, to: &Path, cancel:
             if n == 0 {
                 let modified = folder.items[item as usize].modified.max(0) as u64;
                 out.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(modified))?;
+                // Changes in this copy would be lost
+                out.set_permissions(fs::Permissions::from_mode(0o400))?;
                 return Ok(fs::rename(&part, to)?);
             }
             out.write_all(&buffer[..n])?;
@@ -96,7 +96,10 @@ fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, can
         let old = to.symlink_metadata().ok().filter(|m| m.is_file())?;
         use std::os::unix::fs::MetadataExt;
         let from = Path::new(phone.key()).join(&item.path);
-        Some((n, Conflict { from, to, from_size: item.size as i64, to_size: old.len() as i64, from_time: item.modified, to_time: old.mtime() }))
+        Some((
+            n,
+            Conflict { from, to, from_size: item.size as i64, to_size: old.len() as i64, from_time: item.modified, to_time: old.mtime(), from_folder: false, to_folder: false },
+        ))
     };
     let conflicts = items.iter().enumerate().filter_map(conflict).collect();
     let folders = folders.iter().map(|f| target.join(order.folder(&Item { path: format!("{f}/"), size: 0, modified: 0 }, None, false))).collect();
@@ -107,6 +110,11 @@ impl App {
     /// Where a file that was fetched comes from.
     pub fn origin_of(&self, path: &Path) -> PathBuf {
         self.phones.fetched.borrow().files.iter().find(|f| f.1 == path).map_or_else(|| path.into(), |f| f.0.0.clone())
+    }
+
+    /// The copy has other contents now than the file had when it was fetched, so it is no answer to the next look.
+    pub fn forget_contents(&self, copy: &Path) {
+        self.phones.fetched.borrow_mut().files.iter_mut().filter(|f| f.1 == copy).for_each(|f| f.0.1 = -1);
     }
 
     /// The same for a file that is known only by its path.
@@ -140,7 +148,7 @@ impl App {
             return known;
         }
         let (name, is_near) = (display_name(&path), place.is_near());
-        if !place.is_quick(size, kind_of(&path)) {
+        if !(is_asked && is_near) && !place.is_quick(&path, size, kind_of(&path)) {
             if !is_asked {
                 return None;
             }
@@ -200,8 +208,16 @@ impl App {
         let Some(first) = paths.first() else { return };
         let Some(phone) = self.phones.place(first) else {
             if let Some(place) = place::of(first) {
-                let sources = paths.into_iter().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
-                self.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+                let sources = paths.iter().cloned().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
+                let app = self.clone();
+                spawn(async move {
+                    if let Some(archive) = archives::of(&paths[0])
+                        && !app.is_wanted(&archive, paths).await
+                    {
+                        return;
+                    }
+                    app.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+                });
             }
             return;
         };
@@ -225,16 +241,11 @@ impl App {
             let run = move |cancel: &Cancel| plan(&own, &paths, &planned, &to, cancel);
             let Some(Plan { mut items, folders, conflicts }) = app.work(&name, t("Reading…"), run).await else { return };
             if !conflicts.is_empty() {
-                let choice = dialogs::conflicts(&app.window, conflicts.iter().map(|c| c.1.clone()).collect()).await;
-                let skipped = |c: &Conflict| choice == Choice::Skip || choice == Choice::ReplaceOlder && c.from_time <= c.to_time;
-                match choice {
-                    Choice::Cancel => return,
-                    Choice::KeepBoth => {}
-                    _ => {
-                        order.replaces = choice != Choice::Skip;
-                        conflicts.iter().rev().filter(|c| skipped(&c.1)).for_each(|c| drop(items.remove(c.0)));
-                    }
-                }
+                let (numbers, list): (Vec<_>, Vec<_>) = conflicts.into_iter().unzip();
+                // The journal of the phone keeps one answer for all files
+                let Some(decisions) = app.ask_conflicts(&app.window, list.clone(), false).await.decisions(&list) else { return };
+                order.replaces = decisions.contains(&Decision::Replace);
+                numbers.into_iter().zip(decisions).rev().filter(|(_, d)| *d == Decision::Skip).for_each(|(n, _)| drop(items.remove(n)));
             }
             let made = background(move || folders.iter().try_for_each(fs::create_dir_all)).await;
             if let Err(e) = made {
@@ -269,5 +280,21 @@ impl App {
             End::Done => {}
             _ => dialogs::info(&self.window, &task.title, &outcome.text()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The editor asks this before it lets anybody write.
+    #[test]
+    fn only_copies_from_the_phone_count_as_fetched() {
+        let home = gtk::glib::user_cache_dir();
+        assert!(is_fetched(&cache().join("3/notes.txt")));
+        for own in ["notes.txt", "margib-files/notes.txt", "margib-files/phones/notes.txt"] {
+            assert!(!is_fetched(&home.join(own)), "{own}");
+        }
+        assert!(!is_fetched(Path::new("/run/user/1000/gvfs/sftp:host=example.org/notes.txt")));
     }
 }

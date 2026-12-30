@@ -11,8 +11,8 @@ pub const LOGIN: [&str; 7] = ["auth", "login", "--hostname", "github.com", "--gi
 pub const LET_GIT_USE_IT: [&str; 4] = ["auth", "setup-git", "--hostname", "github.com"];
 
 /// Asks for the password of the administrator in a window of the system. Another installation may be under way.
-pub fn install_command(package: &str) -> [&str; 7] {
-    ["/usr/bin/pkexec", "/usr/bin/apt-get", "--option", "DPkg::Lock::Timeout=60", "install", "--yes", package]
+pub fn install_command<'a>(packages: &[&'a str]) -> Vec<&'a str> {
+    ["/usr/bin/pkexec", "/usr/bin/apt-get", "--option", "DPkg::Lock::Timeout=60", "install", "--yes"].iter().chain(packages).copied().collect()
 }
 
 /// How many bytes would be downloaded for a package, or nothing when the system does not know it.

@@ -5,6 +5,7 @@ use super::address::cleaned;
 use super::trust::Found;
 use super::{Repository, Unfinished};
 use crate::Cancel;
+use crate::log::{self, Area};
 use rustix::process::{Pid, Signal, kill_process, kill_process_group};
 use std::ffi::{OsStr, OsString};
 use std::io::{BufRead, BufReader, Read, Write};
@@ -198,6 +199,13 @@ pub struct Output {
 }
 
 impl Output {
+    /// Into the problem log, unless it only needs a password or a decision of the user.
+    pub fn log(&self, command: &str) {
+        if reason(&self.err) != Reason::Login && endangered(&self.err).is_empty() {
+            log::error(Area::Git, &format!("exit:{}", self.code), &[("msg", &format!("{command}: {}", cleaned(self.err.trim())))]);
+        }
+    }
+
     pub fn problem(self) -> Problem {
         let files = endangered(&self.err);
         if files.is_empty() { Problem::Git(reason(&self.err), cleaned(self.err.trim())) } else { Problem::WouldOverwrite(files) }
@@ -311,8 +319,27 @@ impl<'a> Call<'a> {
 
     /// What Git has printed. Anything but success is a problem.
     pub fn run(self) -> Result<Vec<u8>> {
+        // Many questions are answered with an error, and that is no problem
+        let command = (self.access == Access::Change).then(|| self.name());
         let answer = self.answer()?;
-        if answer.code == 0 || answer.is_cut { Ok(answer.out) } else { Err(answer.problem()) }
+        if answer.code == 0 || answer.is_cut {
+            return Ok(answer.out);
+        }
+        command.iter().for_each(|c| answer.log(c));
+        Err(answer.problem())
+    }
+
+    /// The command without its options, which can hold names.
+    fn name(&self) -> String {
+        let mut words = self.arguments.iter();
+        while let Some(word) = words.next() {
+            if word == "-c" {
+                words.next();
+            } else {
+                return word.to_string_lossy().into_owned();
+            }
+        }
+        String::new()
     }
 
     /// For commands that say something with their code.

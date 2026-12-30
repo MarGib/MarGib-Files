@@ -849,11 +849,7 @@ impl History {
             let rest = message.split_once('\n').map_or("", |m| m.1).trim();
             history.text.set_text(rest);
             history.text_scroll.set_visible(!rest.is_empty());
-            let files = files
-                .unwrap_or_default()
-                .into_iter()
-                .map(|(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: String::new(), counts })
-                .collect();
+            let files = files.unwrap_or_default().into_iter().map(|(change, counts)| File { counts, ..File::new(change) }).collect();
             history.files.set(files, Some(&path).filter(|p| !p.as_os_str().is_empty()).map(PathBuf::as_path));
         });
     }
@@ -1169,7 +1165,7 @@ impl History {
         list.push(Entry::Line);
         let id = commit.id.clone();
         let short_name = name.clone();
-        list.push(entry("plus", t("New Branch Here…").into(), Box::new(move |h| h.app.new_branch(&h.desk(), &h.repo, Some((id.clone(), short_name.clone()))))));
+        list.push(entry("plus", t("New Branch from Here…").into(), Box::new(move |h| h.app.new_branch(&h.desk(), &h.repo, Some((id.clone(), short_name.clone()))))));
         let id = commit.id.clone();
         list.push(entry("tags", t("New Tag…").into(), Box::new(move |h| h.app.new_tag(&h.desk(), &h.repo, id.clone(), name.clone()))));
         let branches: Vec<Branch> = self.repo.refs.borrow().here.iter().filter(|b| b.last.id == commit.id && !b.is_current).take(8).cloned().collect();

@@ -155,12 +155,13 @@ impl GitWindow {
         window.set_default_height(760.min(screen.height() - 70));
         window.set_resizable(true);
         window.set_size_request(900, 560);
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.set_application(app.window.application().as_ref());
         window.add_css_class("git");
         body.set_spacing(8);
         let make = |title: &str, class: &str| button(title, class, || ());
-        let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore Last Version…"), "button"));
+        let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore…"), "button"));
+        set_tip(&restore, t("Restore Last Version…"));
         let compare = make(t("Side by Side"), "button");
         set_tip(&compare, &format!("{}   Ctrl+E", t("Compare Versions")));
         let side = Side::new(app);
@@ -687,7 +688,7 @@ impl GitWindow {
                     w.compare_with_main(branch);
                 }
             }));
-            list.push(entry("plus", t("New Branch Here…"), |w, p| {
+            list.push(entry("plus", t("New Branch from Here…"), |w, p| {
                 if let Place::Branch(branch) = p {
                     w.app.new_branch(&Desk::Window(w.clone()), &w.repo, Some((branch.last.id.clone(), branch.name.clone())));
                 }
@@ -924,7 +925,7 @@ impl GitWindow {
                         None => String::new(),
                     };
                     let is_part = Cell::new(parts.contains_key(&change.path));
-                    File { change, checked: Cell::new(checked), is_part, doubt, counts: None }
+                    File { checked: Cell::new(checked), is_part, doubt, ..File::new(change) }
                 };
                 changes.into_iter().zip(doubts).map(file).collect::<Vec<_>>()
             };

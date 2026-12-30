@@ -1,9 +1,11 @@
 //! Looks for files by a part of the name, a pattern, or a text inside.
 
-use crate::folder::{Folder, Info, look, open_dir};
-use crate::names::{Pattern, path_key};
+use crate::folder::{Folder, Info, Item, look, open_dir};
+use crate::names::{now, path_key};
+use crate::patterns::Patterns;
+use crate::place;
 use crate::textfile::{self, looks_like_text};
-use crate::{Cancel, links};
+use crate::{Cancel, Error, Result, links};
 use rustix::fs::FileType;
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
@@ -36,7 +38,7 @@ pub struct Hit {
 
 struct Work<'a> {
     root: &'a Path,
-    name: Option<Pattern>,
+    name: Patterns,
     text: String,
     cancel: &'a Cancel,
     found: &'a Mutex<Vec<Found>>,
@@ -49,7 +51,7 @@ struct Work<'a> {
 pub fn find(root: &Path, name: &str, text: &str, cancel: &Cancel, found: &Mutex<Vec<Found>>) {
     let work = Work {
         root,
-        name: (!name.trim().is_empty()).then(|| Pattern::new(name, true)),
+        name: Patterns::filter(name, now()),
         text: text.to_lowercase(),
         cancel,
         found,
@@ -106,19 +108,12 @@ impl Work<'_> {
             if self.cancel.is_set() {
                 return Vec::new();
             }
-            let early = self.name.as_ref().is_none_or(|p| matches!(p, Pattern::Bigger(_) | Pattern::Smaller(_)) || p.matches(&own.to_string_lossy(), 0));
+            let early = self.name.names_fit(&own.to_string_lossy());
             if !early || is_folder && !self.text.is_empty() {
                 continue;
             }
             let Ok(info) = look(fd.as_fd(), &name) else { continue };
-            // A size is asked about files only
-            let size = if info.is_folder() { i64::MIN } else { info.size };
-            let fits = match &self.name {
-                Some(p @ Pattern::Bigger(_)) => p.matches("", size),
-                Some(p @ Pattern::Smaller(_)) => !info.is_folder() && p.matches("", size),
-                _ => true,
-            };
-            if fits && (self.text.is_empty() || self.has_text(&full.join(own), &info)) {
+            if self.name.limits_fit((!info.is_folder()).then_some(info.size), Some(info.modified)) && (self.text.is_empty() || self.has_text(&full.join(own), &info)) {
                 let mut found = self.found.lock().unwrap();
                 if found.len() >= MOST {
                     return Vec::new();
@@ -133,18 +128,52 @@ impl Work<'_> {
         if FileType::from_raw_mode(info.mode) != FileType::RegularFile || info.size > LARGEST_TEXT || info.size < 1 {
             return false;
         }
-        let mut bytes = Vec::with_capacity(info.size as usize + 1);
-        if std::fs::File::open(path).and_then(|f| f.take(LARGEST_TEXT as u64).read_to_end(&mut bytes)).is_err() || !looks_like_text(&bytes) {
-            return false;
-        }
-        let mut text = textfile::decode_any(bytes);
-        if self.text.is_ascii() {
-            text.make_ascii_lowercase();
-            text.contains(&self.text)
-        } else {
-            text.to_lowercase().contains(&self.text)
-        }
+        std::fs::File::open(path).is_ok_and(|file| holds(file, info.size, &self.text))
     }
+}
+
+/// Whether a file is a text with these words, which are in small letters.
+fn holds(file: impl Read, size: i64, words: &str) -> bool {
+    let mut bytes = Vec::with_capacity(size as usize + 1);
+    if file.take(LARGEST_TEXT as u64).read_to_end(&mut bytes).is_err() || !looks_like_text(&bytes) {
+        return false;
+    }
+    let mut text = textfile::decode_any(bytes);
+    if words.is_ascii() {
+        text.make_ascii_lowercase();
+        text.contains(words)
+    } else {
+        text.to_lowercase().contains(words)
+    }
+}
+
+/// The same in a place that knows all its files, such as an archive.
+pub fn find_in_place(root: &Path, name: &str, text: &str, cancel: &Cancel, found: &Mutex<Vec<Found>>) -> Result<()> {
+    let pattern = Patterns::filter(name, now());
+    let Some(place) = place::of(root) else { return Ok(()) };
+    let list = place.everything(&[root.to_path_buf()], cancel)?;
+    let fits = |item: &&Item| pattern.fit(&list.path_of(item).file_name().unwrap_or_default().to_string_lossy(), item);
+    let below = |item: &Item| Some(list.path_of(item).strip_prefix(root).ok()?.to_path_buf()).filter(|p| !p.as_os_str().is_empty());
+    let info = |item: &Item| Info { mode: item.mode, size: item.size(), modified: item.modified, is_link: item.is_link };
+    let one = |item: &Item| Some(Found { path: below(item)?, info: info(item), hit: None });
+    if text.is_empty() {
+        found.lock().unwrap().extend(list.items.iter().filter(fits).filter_map(one).take(MOST));
+        return Ok(());
+    }
+    let is_text = |item: &Item| FileType::from_raw_mode(item.mode) == FileType::RegularFile && (1..=LARGEST_TEXT).contains(&item.size());
+    let (words, mut count) = (text.to_lowercase(), 0);
+    let wanted: Vec<u32> = (0..list.items.len() as u32).filter(|n| Some(&list.items[*n as usize]).filter(fits).is_some_and(is_text)).collect();
+    let result = place.contents(&list, &wanted, cancel, &mut |n, from| {
+        let item = &list.items[n as usize];
+        if holds(from, item.size(), &words)
+            && let Some(one) = one(item)
+        {
+            found.lock().unwrap().push(one);
+            count += 1;
+        }
+        if count < MOST { cancel.check() } else { Err(Error::Cancelled) }
+    });
+    if count < MOST { result } else { Ok(()) }
 }
 
 /// The folder that was searched comes first, then what is below it.

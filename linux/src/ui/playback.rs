@@ -1,5 +1,6 @@
 //! Plays a film or a sound with the codecs of the system (GStreamer).
 
+use super::media::{self, About};
 use gst::prelude::*;
 use gtk::gdk;
 use margib_core::spectrum::WINDOW;
@@ -17,6 +18,8 @@ pub enum Event {
     /// It cannot be played: a missing codec, if that is known, and what the system says about it.
     Failed {
         codec: String,
+        /// Of the error, the same in every language
+        code: String,
         reason: String,
     },
     /// A film without sound, because the named codec is missing.
@@ -59,6 +62,10 @@ pub struct Playback {
     turned: Cell<(i32, i32)>,
     is_mirrored: Cell<bool>,
     missing: RefCell<Vec<(bool, String)>>,
+    /// All that the file has told about itself
+    tags: RefCell<gst::TagList>,
+    /// The address after a change of the name
+    moved: RefCell<Option<gtk::glib::GString>>,
 }
 
 /// Slow the first time, when the system lists its codecs, so it is called in the background.
@@ -155,6 +162,8 @@ impl Playback {
             turned: Cell::default(),
             is_mirrored: Cell::default(),
             missing: RefCell::default(),
+            tags: RefCell::new(gst::TagList::new()),
+            moved: RefCell::default(),
         });
         let own = Rc::downgrade(&playback);
         let watch = playback.bin.bus().expect("A player has a bus").add_watch_local(move |_, message| {
@@ -202,7 +211,9 @@ impl Playback {
                 if self.can_do_without_card() {
                     return None;
                 }
-                Some(self.fail(error.error().message().to_string()))
+                let error = error.error();
+                let code = format!("{}-{}", error.domain().as_str().trim_end_matches("-error-quark"), error.code());
+                Some(self.fail(code, error.message().to_string()))
             }
             MessageView::Element(element) => {
                 let missing = element.structure().filter(|s| s.name() == "missing-plugin")?;
@@ -217,6 +228,8 @@ impl Playback {
                     self.is_mirrored.set(turn.starts_with("flip"));
                     self.turned.set((quarters, self.turned.get().1));
                 }
+                let all = self.tags.borrow().merge(&tags, gst::TagMergeMode::Append);
+                self.tags.replace(all);
                 None
             }
             MessageView::DurationChanged(_) if self.is_ready.get() => {
@@ -237,7 +250,7 @@ impl Playback {
                 let codec = |sound: bool| missing.iter().find(|m| m.0 == sound).map(|m| m.1.clone());
                 if !self.is_audio && self.bin.property::<i32>("n-video") == 0 && codec(false).is_some() {
                     drop(missing);
-                    return Some(self.fail(String::new()));
+                    return Some(self.fail(String::new(), String::new()));
                 }
                 let silent = codec(true).filter(|_| self.bin.property::<i32>("n-audio") == 0);
                 Some(silent.map_or(Event::Ready, Event::Silent))
@@ -260,8 +273,12 @@ impl Playback {
         }
         let place = self.position();
         let flags = self.flags();
+        let moved = self.moved.take();
         self.act(move |bin| {
             let _ = bin.set_state(gst::State::Null);
+            if let Some(address) = moved {
+                bin.set_property("uri", address);
+            }
             bin.set_property_from_str("flags", &flags);
         });
         self.seeking.set(None);
@@ -276,12 +293,22 @@ impl Playback {
         format!("{FILM}{more}")
     }
 
-    fn fail(&self, reason: String) -> Event {
+    fn fail(&self, code: String, reason: String) -> Event {
         self.is_over.set(true);
         self.set_state(gst::State::Null);
         let missing = self.missing.borrow();
         let codec = missing.iter().find(|m| m.0 == self.is_audio).or(missing.first()).map(|m| m.1.clone()).unwrap_or_default();
-        Event::Failed { codec, reason }
+        Event::Failed { codec, code, reason }
+    }
+
+    pub fn about(&self) -> About {
+        media::read(&self.bin, &self.tags.borrow(), self.length.get())
+    }
+
+    /// The open file goes on under its new name. It is needed only when the file has to be opened again: a player that
+    /// gets an address while it plays would play it as the next one.
+    pub fn set_path(&self, path: &Path) {
+        self.moved.replace(gtk::glib::filename_to_uri(path, None).ok());
     }
 
     pub fn paintable(&self) -> Option<&gdk::Paintable> {

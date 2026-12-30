@@ -1,7 +1,7 @@
 //! The disk that gets the copies. It is asked to write for sure, and to read again what it really holds.
 
 use super::journal::Head;
-use crate::disks;
+use crate::{clouds, disks};
 use rustix::fs::{Advice, OFlags, fadvise};
 use std::fs::{File, OpenOptions};
 use std::io::{Error, ErrorKind, Read, Result, Seek, SeekFrom, Write};
@@ -84,7 +84,7 @@ impl Disk for RealDisk {
 
     fn attached(&self, path: &Path) -> Option<String> {
         let path = path.canonicalize().ok()?;
-        if !disks::is_near(&path) || disks::is_cloud(&path) {
+        if !disks::is_near(&path) || clouds::is_cloud(&path) {
             return None;
         }
         let disk = rustix::fs::stat(&disks::mount_of(&path)?.source).ok()?.st_rdev;

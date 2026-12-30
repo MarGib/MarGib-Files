@@ -183,7 +183,7 @@ impl Versions {
         window.set_default_height(760.min(screen.height() - 70));
         window.set_resizable(true);
         window.set_size_request(820, 480);
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.set_application(app.window.application().as_ref());
         window.add_css_class("git");
         body.set_spacing(8);
@@ -224,7 +224,7 @@ impl Versions {
             name: small("diffname"),
             added: small("added"),
             removed: small("removed"),
-            skip: gtk::CheckButton::builder().label(t("Skip Spaces")).css_classes(["check"]).build(),
+            skip: gtk::CheckButton::builder().label(t("Ignore Spaces")).css_classes(["check"]).build(),
             moves: ["up", "down"].map(|symbol| icon_button(symbol, 14, "small")),
             place: small("dim"),
             edit: button(&format!("{} F4", t("Edit")), "button", || ()),
@@ -658,10 +658,7 @@ impl Versions {
             if is_same && wanted.is_none() && !files.is_empty() {
                 return own.read_file(true);
             }
-            own.files.set(
-                files.into_iter().map(|(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: String::new(), counts }).collect(),
-                wanted.as_deref(),
-            );
+            own.files.set(files.into_iter().map(|(change, counts)| File { counts, ..File::new(change) }).collect(), wanted.as_deref());
         });
     }
 

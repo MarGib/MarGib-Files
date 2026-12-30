@@ -337,25 +337,31 @@ fn photos_tell_about_the_camera() {
     part.extend(b"Exif\0\0");
     part.extend(&tiff);
     jpeg.splice(2..2, part);
-    let list = metadata::read(&p.write("photo.jpg", &jpeg)).unwrap();
+    let photo = metadata::photo(&p.write("photo.jpg", &jpeg)).unwrap();
+    let list = photo.rows;
     let has = |name: &str, value: &str| assert!(list.iter().any(|(n, v)| n == name && v == value), "{name}: {list:?}");
-    has("Dimensions", "3 × 2 px");
+    assert_eq!((photo.size, photo.format.as_str()), ((3, 2), "JPEG"));
+    assert_eq!(photo.taken, "2026-07-14 12:30:00");
     has("Camera make", "Kamera");
     has("Camera model", "X1");
     has("Exposure", "1/250 s");
     has("Aperture", "f/2.8");
     has("ISO", "200");
     has("Date taken", "2026-07-14 12:30:00");
-    has("Coordinates", "52.500000, -21.010000");
+    assert_eq!(photo.place.map(metadata::place_text).unwrap(), "52.500000, -21.010000");
     assert!(!list.iter().any(|(n, _)| n == "Focal length"));
     // Damaged anywhere, it still must not end the program
     for at in (0..jpeg.len()).step_by(3) {
         let mut hurt = jpeg.clone();
         hurt[at] = 0xff;
-        let _ = metadata::read(&p.write("hurt.jpg", &hurt));
-        let _ = metadata::read(&p.write("hurt.jpg", &jpeg[..at]));
+        let _ = metadata::photo(&p.write("hurt.jpg", &hurt));
+        let _ = metadata::photo(&p.write("hurt.jpg", &jpeg[..at]));
     }
-    assert_eq!(metadata::read(&p.write("a.txt", "abc")).unwrap()[0], ("Name".to_string(), "a.txt".to_string()));
+    assert!(metadata::photo(&p.write("a.txt", "abc")).is_none());
+    let mut told = jpeg.clone();
+    told.extend(b"<x><dc:subject><rdf:Bag><rdf:li>Sea</rdf:li>\n<rdf:li>Sun &amp; sand</rdf:li></rdf:Bag></dc:subject></x>");
+    let words = metadata::photo(&p.write("told.jpg", &told)).unwrap().rows;
+    assert!(words.contains(&("Keywords".to_string(), "Sea, Sun & sand".to_string())), "{words:?}");
 }
 
 #[test]

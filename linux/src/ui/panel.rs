@@ -1,23 +1,27 @@
 //! Opening and refreshing folders in the panels.
 
 use super::fit::Fit;
-use super::list::{Event, FileList, Place, sign_name};
+use super::goto::bookmark_name;
+use super::list::{Event, FileList, Place, sign_name, way_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
 use super::style::{background, blocking, spawn};
-use super::{App, commands, icon_button, label, menu, set_tip};
+use super::{App, commands, dialogs, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::archives::{is_archive_name, place as archives};
 use margib_core::connection::server_with;
 pub use margib_core::folder::Sort;
-use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
-use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
+use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents, kind_of};
+use margib_core::names::{display_name, folder_above, grouped, is_place, now, readable, size_text, space_text};
+use margib_core::patterns::Patterns;
 use margib_core::place::{self, Likeness, Wish};
+use margib_core::places;
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::{Cancel, disks, sites, sizes};
+use margib_core::{Cancel, clouds, disks, sites, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -36,7 +40,12 @@ pub struct Tab {
     forward: Vec<PathBuf>,
     /// How the folder was sorted and what was under the cursor when the program ended, until the tab is opened
     last: Option<(Sort, Option<OsString>)>,
+    /// What was selected before the last change of the whole selection
+    kept: Option<Selection>,
 }
+
+/// Numbers of the selected items, with the folder as it was then
+pub type Selection = (SharedFolder, Vec<u32>);
 
 impl Tab {
     fn new(path: PathBuf) -> Self {
@@ -84,6 +93,7 @@ pub struct Panel {
     find: gtk::Button,
     star: gtk::Button,
     new_tab: gtk::Button,
+    fold: gtk::Button,
     pub path_bar: PathBar,
     path_field: gtk::Entry,
     pub filter: gtk::Entry,
@@ -96,6 +106,11 @@ pub struct Panel {
     /// Above the last list of a server that went away
     away: gtk::Box,
     away_text: gtk::Label,
+    /// The other panel is in a folder that this side of the website does not have
+    missing_bar: gtk::Box,
+    missing_text: gtk::Label,
+    make: gtk::Button,
+    pub missing: RefCell<Option<PathBuf>>,
     connect: gtk::Button,
     pub list: FileList,
     status: gtk::Label,
@@ -128,6 +143,11 @@ impl Known {
         self.folders.clear();
     }
 
+    /// Everything at a path and below it.
+    pub fn forget(&mut self, top: &Path) {
+        self.folders.retain(|path, _| !path.starts_with(top));
+    }
+
     fn add(&mut self, path: &Path, mut known: KnownFolder) {
         self.clock += 1;
         known.used = self.clock;
@@ -145,6 +165,12 @@ pub fn place_name(path: &Path) -> String {
     if path == glib::home_dir() { t("Home").to_string() } else { display_name(path) }
 }
 
+/// The name of a folder in the one above; an archive has the name of its file.
+fn name_above(path: &Path) -> Option<OsString> {
+    let archive = archives::of(path).filter(|_| archives::is_top(path));
+    archive.as_ref().map_or(path, |a| &a.path).file_name().map(OsString::from)
+}
+
 /// Where the cursor goes after a folder was read.
 #[derive(Clone, Default)]
 pub struct Cursor {
@@ -153,6 +179,10 @@ pub struct Cursor {
 }
 
 impl Panel {
+    pub fn tab_paths(&self) -> Vec<PathBuf> {
+        self.state.borrow().tabs.iter().map(|t| t.path.clone()).collect()
+    }
+
     pub fn has_closed_tab(&self) -> bool {
         !self.state.borrow().closed_tabs.is_empty()
     }
@@ -214,6 +244,7 @@ impl Panel {
             find: button("filter"),
             star: button("bookmark"),
             new_tab: button("plus"),
+            fold: button(if name == "left" { "foldLeft" } else { "toPanel" }),
             path_bar: Default::default(),
             path_field: field("path"),
             filter: field("filter"),
@@ -223,6 +254,10 @@ impl Panel {
             note: ["strong", ""].map(|class| label("", class)),
             away: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
             away_text: label("", "problem"),
+            missing_bar: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
+            missing_text: label("", "problem"),
+            make: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
+            missing: Default::default(),
             connect: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
             list: Default::default(),
             status: label("", "status"),
@@ -245,7 +280,7 @@ impl Panel {
         {
             top.append(part);
         }
-        for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref()] {
+        for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref(), panel.fold.upcast_ref()] {
             top.append(part);
         }
         let foot = gtk::Box::builder().css_classes(["foot"]).spacing(10).build();
@@ -265,18 +300,31 @@ impl Panel {
         }
         panel.away.append(&panel.away_text);
         panel.away.append(&panel.connect);
+        panel.missing_bar.append(&panel.missing_text);
+        panel.missing_bar.append(&panel.make);
         for part in [
             tabs.upcast_ref::<gtk::Widget>(),
             top.upcast_ref(),
             panel.chips_bar.upcast_ref(),
             panel.note_bar.upcast_ref(),
             panel.away.upcast_ref(),
+            panel.missing_bar.upcast_ref(),
             panel.list.upcast_ref(),
             foot.upcast_ref(),
         ] {
             panel.root.append(part);
         }
         panel
+    }
+
+    pub fn tab_count(&self) -> usize {
+        self.state.borrow().tabs.len()
+    }
+    pub fn show_fold(&self, on: bool) {
+        self.fold.set_visible(on);
+    }
+    pub fn stop_counting(&self) {
+        self.state.borrow().counting.cancel();
     }
 
     fn tab(&self) -> Ref<'_, Tab> {
@@ -316,6 +364,14 @@ impl Panel {
         self.list.set_opacity(if why.is_some() { 0.45 } else { 1.0 });
     }
 
+    /// Says that a folder is not here, and offers to make it.
+    pub fn set_missing(&self, what: Option<(&str, PathBuf)>) {
+        self.missing_bar.set_visible(what.is_some());
+        let (text, path) = what.unzip();
+        self.missing_text.set_text(text.unwrap_or_default());
+        self.missing.replace(path);
+    }
+
     pub fn set_active(&self, active: bool) {
         self.list.set_active(active);
         if active { self.root.add_css_class("active") } else { self.root.remove_css_class("active") }
@@ -351,6 +407,8 @@ impl Panel {
     pub fn apply_language(&self, app: &App) {
         self.away_text.set_text(t("Connection interrupted"));
         self.connect.set_label(t("Connect again"));
+        self.make.set_label(t("Create"));
+        self.set_missing(None);
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
         for (button, id) in [
             (&self.back, "goBack"),
@@ -366,6 +424,7 @@ impl Panel {
             }
         }
         set_tip(&self.star, t("Bookmarks"));
+        set_tip(&self.fold, &format!("{} (Shift+F9)", t("Fold This Panel")));
         self.chips.iter().zip(CHIPS).for_each(|(chip, title)| chip.set_label(t(title)));
         self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
         let mut state = self.state.borrow_mut();
@@ -394,6 +453,8 @@ impl App {
                 }
             });
         });
+        let app = self.clone();
+        self.panel(side).make.connect_clicked(move |_| app.make_missing(side));
         let panel = self.panel(side);
         let on = |button: &gtk::Button, act: fn(&Rc<App>, usize)| {
             let app = self.clone();
@@ -412,6 +473,8 @@ impl App {
         panel.other.connect_clicked(move |_| app.navigate(1 - side, &app.panel(side).path()));
         on(&panel.star, |a, side| a.show_bookmarks(side));
         on(&panel.new_tab, |a, side| a.add_tab(side, None));
+        let app = self.clone();
+        panel.fold.connect_clicked(move |_| app.fold_panel(Some(side), false));
 
         let app = self.clone();
         panel.path_bar.connect(move |click| {
@@ -420,6 +483,9 @@ impl App {
                 // The name of the folder ends the list of all files inside
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
+                Click::Branch(place) if app.archive_of(side).is_some() => app.show_archive_menu(side, place),
+                Click::Branch(place) if app.has_web_badge(side) => app.show_web_menu(side, place),
+                Click::Switch => app.toggle_at_once(side),
                 Click::Branch(place) => app.show_repo_menu(side, place),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
@@ -438,9 +504,11 @@ impl App {
             app.end_path_edit(side);
             match text.trim() {
                 address if sites::is_address(address) => app.open_server(side, address.into()),
-                typed => app.navigate(side, &app.full_path(side, typed)),
+                typed => app.go_to_typed(side, app.full_path(side, typed)),
             }
         });
+        let app = self.clone();
+        super::complete::attach(&panel.path_field, true, move |text| margib_core::places::full_path(text, &app.panel(side).path()));
         let keys = gtk::EventControllerKey::new();
         let app = self.clone();
         keys.connect_key_pressed(move |_, key, _, _| {
@@ -481,6 +549,7 @@ impl App {
     fn list_event(self: &Rc<Self>, side: usize, event: Event) {
         match event {
             Event::Selection => self.show_selected(side),
+            Event::Clearing => self.keep_selection(side),
             Event::Focus => {
                 if self.active() != side {
                     self.activate(side, false);
@@ -522,8 +591,10 @@ impl App {
                 let before = std::mem::replace(&mut tab.path, path.to_path_buf());
                 tab.back.push(before);
                 tab.forward.clear();
+                tab.kept = None;
             }
         }
+        self.walk_together(side);
         self.open(side, cursor);
     }
 
@@ -534,6 +605,7 @@ impl App {
             let tab = &mut state.tabs[n];
             let Some(path) = (if back { tab.back.pop() } else { tab.forward.pop() }) else { return };
             let before = std::mem::replace(&mut tab.path, path);
+            tab.kept = None;
             if back {
                 tab.forward.push(before.clone())
             } else {
@@ -541,8 +613,9 @@ impl App {
             }
             before
         };
+        self.walk_together(side);
         // Coming back from a subfolder, the cursor is on it
-        let name = from.parent().filter(|p| *p == self.panel(side).path()).and(from.file_name()).map(OsString::from);
+        let name = folder_above(&from).filter(|p| *p == self.panel(side).path()).and_then(|_| name_above(&from));
         self.open(side, Cursor { name, row: None });
     }
 
@@ -562,7 +635,7 @@ impl App {
             return self.open(side, Cursor::default());
         }
         if let Some(up) = folder_above(&path) {
-            self.navigate_to(side, &up, Cursor { name: path.file_name().map(OsString::from), row: None });
+            self.navigate_to(side, &up, Cursor { name: name_above(&path), row: None });
         }
     }
 
@@ -579,7 +652,18 @@ impl App {
         } else {
             let app = self.clone();
             spawn(async move {
-                if let Some(path) = app.local_file(&folder, n, true).await {
+                if app.enter_archive(side, &folder, n, false).await {
+                    return;
+                }
+                if archives::of(&path).is_some() && kind_of(&path) == Kind::Exe {
+                    return dialogs::info(&app.window, &display_name(&path), t("Programs are not started from inside an archive. Copy it out first (F5)."));
+                }
+                let own = app.same_here(&path);
+                // No other program opens it. What is not on a disk has to be copied out first
+                if own.is_none() && place::of(&path).is_none() && app.decrypt_file(path.clone()) {
+                    return;
+                }
+                if let Some(path) = if own.is_some() { own } else { app.local_file(&folder, n, true).await } {
                     app.open_file(&path);
                 }
             });
@@ -664,7 +748,10 @@ impl App {
         }
         let read = move || {
             let folder = match &source {
-                Some(place) => place.read(&own, hidden, &cancel, &|n| done.store(n, Relaxed)),
+                Some(place) => {
+                    let all = if flat { place.read_flat(&own, hidden, &cancel) } else { None };
+                    all.unwrap_or_else(|| place.read(&own, hidden, &cancel, &|n| done.store(n, Relaxed)))
+                }
                 None if flat => Folder::read_flat(&own, hidden, &cancel),
                 None => Folder::read(&own, hidden, &cancel),
             };
@@ -674,7 +761,7 @@ impl App {
         };
         let mut is_second = false;
         let (folder, mut order, same) = loop {
-            let there = self.reach(&path, false).await;
+            let there = self.reach(&archives::on_disk(&path), false).await;
             if panel.state.borrow().load != load {
                 return; // something newer was opened, or Esc was pressed
             }
@@ -694,6 +781,11 @@ impl App {
         };
         self.hear(&path);
         panel.set_away(None);
+        // Without a password there is nothing to show, so the panel stays where it was
+        let is_left = folder.error.as_deref() == Some(t("Cancelled")) && panel.state.borrow().shown.as_ref().is_some_and(|s| s.0 != path);
+        if is_left && archives::of(&path).is_some() && self.cancel_opening(side) {
+            return;
+        }
         panel.state.borrow_mut().waiting = false;
         panel.list.set_busy("");
         if folder.error.is_some()
@@ -742,8 +834,8 @@ impl App {
         }
         if folder.error.is_some() {
             self.known.borrow_mut().folders.remove(&path);
-            panel.state.borrow_mut().monitor = None;
-            return;
+            // It may come back, and the system tells about it
+            return self.watch(side, &path);
         }
         let place = panel.list.place();
         self.known.borrow_mut().add(&path, KnownFolder { folder: folder.clone(), sort: panel.sort(), hidden, place, used: 0 });
@@ -758,7 +850,11 @@ impl App {
 
     /// The version is gone, for example after its branch was deleted long ago.
     fn leave_past(self: &Rc<Self>, side: usize, path: PathBuf) {
-        self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        if self.archive_of(side).is_some() {
+            self.toast(t("This archive is not there any more."));
+        } else {
+            self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        }
         {
             let mut state = self.panel(side).state.borrow_mut();
             let n = state.tab;
@@ -857,28 +953,49 @@ impl App {
         }
         self.guess_repo(side, path);
         self.show_rows(side);
+        self.find_web(side);
+        self.notice_there(side);
         self.show_head(side);
     }
 
     /// Path, tabs and buttons above the list.
+    /// After the clouds were found: the way above the list and the line below it may name one.
+    pub fn show_drive(self: &Rc<Self>, side: usize) {
+        let is_cloud = self.sidebar.cloud_with(&self.panel(side).path()).is_some();
+        if let Some(icon) = self.panel(side).drive.child().and_downcast::<Icon>() {
+            icon.set_symbol(if is_cloud { "cloud" } else { "disk" });
+        }
+    }
+
     pub fn show_head(self: &Rc<Self>, side: usize) {
+        self.linger(side);
         let panel = self.panel(side);
         let path = panel.path();
         let home = glib::home_dir();
-        let mut parts: Vec<(String, PathBuf)> =
-            path.ancestors().filter(|p| !p.as_os_str().is_empty()).map(|p| (p.file_name().map_or("/".into(), |n| n.to_string_lossy().into_owned()), p.to_path_buf())).collect();
+        let mut way: Vec<PathBuf> = path.ancestors().map(Path::to_path_buf).collect();
+        // An archive lies in a folder, or in another archive
+        while let Some(archive) = way.iter().rev().nth(1).and_then(|top| archives::of(top)) {
+            way.pop();
+            way.extend(archive.path.ancestors().skip(1).map(Path::to_path_buf));
+        }
+        let name = |p: &Path| if place::of(p).is_some() { display_name(p) } else { p.file_name().map_or("/".into(), |n| n.to_string_lossy().into_owned()) };
+        let mut parts: Vec<(String, PathBuf)> = way.into_iter().filter(|p| !p.as_os_str().is_empty()).map(|p| (name(&p), p)).collect();
         // The home folder has its own name instead of a long way to it
         if let Some(at) = parts.iter().position(|p| p.1 == home) {
             parts.truncate(at + 1);
             parts[at].0 = t("Home").into();
         }
-        // So does a server
+        // So does a cloud
+        if let Some((folder, name)) = self.sidebar.cloud_with(&path)
+            && let Some(at) = parts.iter().position(|p| p.1 == folder)
+        {
+            parts.truncate(at + 1);
+            parts[at].0 = name;
+        }
+        // And a server
         if let Some(at) = parts.iter().position(|p| is_place(&p.1)) {
             parts.truncate(at + 1);
             parts[at].0 = display_name(&parts[at].1);
-        }
-        if place::of(&path).is_some() {
-            parts.iter_mut().for_each(|p| p.0 = display_name(&p.1));
         }
         let results = panel.state.borrow().results;
         if let Some(name) = results {
@@ -888,6 +1005,7 @@ impl App {
         }
         parts.reverse();
         panel.path_bar.show(parts);
+        self.show_drive(side);
         panel.back.set_sensitive(!panel.tab().back.is_empty());
         panel.forward.set_sensitive(!panel.tab().forward.is_empty());
         panel.up.set_sensitive(folder_above(&path).is_some());
@@ -902,10 +1020,14 @@ impl App {
             panel.note_bar.set_tooltip_text(Some(&format!("{first}\n{rest}")));
         }
         if self.repo_of(side).is_none() {
-            panel.path_bar.set_badge(self.past_badge(side), "");
+            self.show_badge(side);
             self.show_git_tools();
         }
         self.show_tabs(side);
+        self.forget_archives();
+        if self.fold.side() == Some(side) {
+            self.show_strip();
+        }
         if side == self.active() {
             self.show_place();
         }
@@ -916,9 +1038,9 @@ impl App {
         let panel = self.panel(side);
         let s = panel.state.borrow();
         let text = panel.filter.text();
-        let pattern = Pattern::new(&text, true);
-        let is_filtered = !matches!(pattern, Pattern::Nothing) || panel.has_chip();
-        let fits = |item: &Item| item.is_parent || panel.passes_chips(item) && (matches!(pattern, Pattern::Nothing) || pattern.matches(&s.folder.name(item), item.size()));
+        let pattern = Patterns::filter(&text, now());
+        let is_filtered = !pattern.is_empty() || panel.has_chip();
+        let fits = |item: &Item| item.is_parent || panel.passes_chips(item) && pattern.fit(&s.folder.name(item), item);
         let rows: Vec<u32> = if is_filtered { s.order.iter().copied().filter(|i| fits(&s.folder.items[*i as usize])).collect() } else { s.order.clone() };
         let nothing = is_filtered && rows.iter().all(|i| s.folder.items[*i as usize].is_parent) && !s.folder.is_empty();
         let message = if nothing { t("Nothing matches the filter.") } else { &s.message };
@@ -930,6 +1052,7 @@ impl App {
             panel.list.go_to(None, row, None);
         }
         self.show_footer(side);
+        self.tell_viewers(side);
     }
 
     fn remember_place(&self, side: usize) {
@@ -1033,7 +1156,11 @@ impl App {
     fn count(self: &Rc<Self>, side: usize, folder: SharedFolder, asked: bool) {
         let cancel = Cancel::default();
         self.panel(side).state.borrow_mut().counting = cancel.clone();
-        if !folder.items.iter().any(|i| i.is_folder && !i.is_parent && (asked || i.size() < 0)) || !(asked || disks::is_worth_counting(&folder.path)) {
+        // Sizes that nobody sees wait until the panel comes back
+        if self.fold.side() == Some(side)
+            || !folder.items.iter().any(|i| i.is_folder && !i.is_parent && (asked || i.size() < 0))
+            || !(asked || disks::is_worth_counting(&folder.path))
+        {
             return;
         }
         let app = self.clone();
@@ -1076,10 +1203,34 @@ impl App {
         self.show_footer(side);
     }
 
+    pub fn count_again(self: &Rc<Self>, side: usize) {
+        let folder = self.panel(side).state.borrow().folder.clone();
+        self.count(side, folder, false);
+    }
+
     pub fn count_sizes(self: &Rc<Self>) {
         self.toast(t("Calculating folder sizes…"));
         let folder = self.panel(self.active()).state.borrow().folder.clone();
         self.count(self.active(), folder, true);
+    }
+
+    /// Space as in Total Commander: marks the row and stays there, and a folder tells its size.
+    pub fn mark_and_count(self: &Rc<Self>) {
+        let side = self.active();
+        let Some(n) = self.panel(side).list.mark_here() else { return };
+        let folder = self.panel(side).state.borrow().folder.clone();
+        if !folder.items[n].is_folder || folder.items[n].size() >= 0 {
+            return;
+        }
+        let app = self.clone();
+        spawn(async move {
+            let own = folder.clone();
+            // Another folder does not stop it: it is known when the user comes back
+            let _ = blocking(move || sizes::count_one(&own, n, &Cancel::default())).await;
+            if Arc::ptr_eq(&folder, &app.panel(side).state.borrow().folder.clone()) {
+                app.show_sizes(side);
+            }
+        });
     }
 
     // ── The line below the list ──
@@ -1094,10 +1245,24 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let folder = app.panel(side).state.borrow().folder.clone();
+            if let Some(about) = app.archive_of(side).and_then(|a| a.about()) {
+                return app.panel(side).free.set_text(&tf("{0} after unpacking", &[&size_text(about.unpacked)]));
+            }
+            if let Some(protocol) = app.web_protocol(side) {
+                return app.panel(side).free.set_text(&protocol);
+            }
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
-            let free = background(move || space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?)).await;
+            let cloud = clouds::around(&folder.path);
+            let look = move || match cloud {
+                Some(true) => clouds::space(&path?),
+                // The size of the disk in this computer says nothing about the account
+                Some(false) => None,
+                None => space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?),
+            };
+            let free = background(look).await;
             if app.panel(side).state.borrow().folder.path == folder.path {
-                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&space_text(f.free, None)])).unwrap_or_default());
+                let words = if cloud.is_some() { "{0} free in the account" } else { "Free {0}" };
+                app.panel(side).free.set_text(&free.map(|f| tf(words, &[&space_text(f.free, None)])).unwrap_or_default());
             }
         });
     }
@@ -1122,7 +1287,8 @@ impl App {
             }
         };
         let is_fixed = s.folder.place.as_ref().is_some_and(|p| p.refuses(Wish::Write).is_some() && p.refuses(Wish::Delete).is_some());
-        let more = if is_fixed { Some(t("Read only").to_string()) } else { self.git_footer(side) };
+        let more =
+            if is_fixed { Some(t("Read only").to_string()) } else { [self.git_footer(side), self.web_footer(side)].into_iter().flatten().reduce(|a, b| format!("{a} • {b}")) };
         panel.status.set_text(&(text + &more.map(|more| format!(" · {more}")).unwrap_or_default()));
         if side == self.active() {
             self.show_preview();
@@ -1151,6 +1317,10 @@ impl App {
         let sign = sign_name(item.mark());
         if !sign.is_empty() {
             lines.push(format!("Git: {}", t(sign)));
+        }
+        let way = way_name(item.way());
+        if !way.is_empty() {
+            lines.push(format!("{}: {}", t("Website"), t(way)));
         }
         if item.is_link
             && disks::is_near(&folder.path)
@@ -1208,7 +1378,7 @@ impl App {
             self.add_menu(&button, move |app| {
                 let entry = |id, act: fn(&Rc<App>, usize, usize)| {
                     let (command, app) = (commands::find(id)?, app.clone());
-                    Some(Entry::Choice(Choice { symbol: command.id, keys: command.keys, ..Choice::new(command.title(&app), || false, move || act(&app, side, n)) }))
+                    Some(Entry::Choice(Choice { symbol: command.id, keys: command.keys(), ..Choice::new(command.title(&app), || false, move || act(&app, side, n)) }))
                 };
                 let close = [entry("closeTab", |a, side, n| a.close_tab(side, Some(n))), entry("closeOtherTabs", |a, side, n| a.close_other_tabs(side, Some(n)))];
                 let reopen = app.panel(side).has_closed_tab().then(|| entry("reopenTab", |a, side, _| a.reopen_tab(side))).flatten();
@@ -1241,6 +1411,13 @@ impl App {
         });
         over.connect_leave(move |_| held.set(held.get() + 1));
         tab.add_controller(over);
+    }
+
+    /// Puts a selection away for the tab and gives back the one before.
+    pub fn exchange_selection(&self, side: usize, fresh: Option<Selection>) -> Option<Selection> {
+        let mut s = self.panel(side).state.borrow_mut();
+        let n = s.tab;
+        std::mem::replace(&mut s.tabs[n].kept, fresh)
     }
 
     fn go_to_tab(self: &Rc<Self>, side: usize, n: usize) {
@@ -1324,6 +1501,7 @@ impl App {
     }
 
     pub fn swap_panels(self: &Rc<Self>) {
+        self.hide_hint();
         {
             let (mut a, mut b) = (self.panel(0).state.borrow_mut(), self.panel(1).state.borrow_mut());
             let (a, b) = (&mut *a, &mut *b);
@@ -1332,7 +1510,8 @@ impl App {
         }
         self.reload(0);
         self.reload(1);
-        self.activate(1 - self.active(), true); // the cursor stays with the folder it was in
+        // The cursor stays with the folder it was in, unless that one has gone into the strip
+        self.activate(if self.fold.side().is_some() { self.active() } else { 1 - self.active() }, true);
     }
 
     // ── Path and filter ──
@@ -1341,7 +1520,8 @@ impl App {
         let panel = self.panel(side);
         panel.show_way(false);
         panel.path_field.set_visible(true);
-        panel.path_field.set_text(&panel.path().to_string_lossy());
+        let path = panel.path();
+        panel.path_field.set_text(&archives::plain_path(&path).unwrap_or(path).to_string_lossy());
         panel.path_field.grab_focus();
     }
 
@@ -1353,6 +1533,17 @@ impl App {
     fn end_path_edit(&self, side: usize) {
         self.panel(side).list.grab_focus();
         self.hide_path_field(side);
+    }
+
+    /// The path may lead into an archive, which only the disk knows.
+    pub fn go_to_typed(self: &Rc<Self>, side: usize, path: PathBuf) {
+        let app = self.clone();
+        spawn(async move {
+            let own = path.clone();
+            let look = move || (disks::is_near(&own) || own.iter().any(is_archive_name)).then(|| archives::from_plain_path(&own)).flatten();
+            let inside = if path.is_absolute() && app.reach(&path, false).await.is_ok() { background(look).await } else { None };
+            app.navigate(side, &inside.unwrap_or(path));
+        });
     }
 
     /// "~/Music", "../x" and "file:///…" as full paths.
@@ -1408,6 +1599,7 @@ impl App {
     }
 
     pub fn compare_panels(self: &Rc<Self>) {
+        self.fold_panel(None, false);
         self.comparing.set(!self.comparing.get());
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
         if !self.comparing.get() {
@@ -1472,6 +1664,9 @@ impl App {
         if d.folders > 0 {
             text += &format!("\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
         }
+        if d.by_time {
+            text += &format!("\n{}", t("Only sizes and times were compared, not the contents."));
+        }
         if line_ends > 0 {
             text += &format!("\n{}", tf("Same text with other line ends: {0}", &[&line_ends]));
         }
@@ -1494,11 +1689,15 @@ impl App {
                 (0..2).for_each(|side| app.show_head(side));
             },
         );
-        let mut entries = vec![Entry::Choice(Choice { symbol: if marked { "minus" } else { "plus" }, ..toggle }), Entry::Line];
+        let mut entries = vec![Entry::Choice(Choice { symbol: if marked { "minus" } else { "plus" }, ..toggle })];
+        entries.extend(marked.then(|| self.rename_bookmark_entry(&path)));
+        entries.push(Entry::Line);
+        let labels = places::labels();
         for bookmark in store::bookmarks() {
             let app = self.clone();
-            let title = display_name(&bookmark);
-            entries.push(Entry::Choice(Choice { symbol: "bookmark", ..Choice::new(title, || false, move || app.visit(side, &bookmark)) }));
+            let title = bookmark_name(&labels, &bookmark);
+            let note = places::letter_of(&labels, &bookmark).map(|l| gtk::Label::new(Some(&l.to_string())));
+            entries.push(Entry::Choice(Choice { symbol: "bookmark", note, ..Choice::new(title, || false, move || app.visit(side, &bookmark)) }));
         }
         menu::popup(self, &self.panel(side).star, None, entries);
     }

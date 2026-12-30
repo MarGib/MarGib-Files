@@ -31,11 +31,14 @@ It needs Ubuntu 24.04 or newer. The Rust compiler in Ubuntu 24.04 is too old, so
 
 ```sh
 sudo apt install build-essential pkg-config libgtk-4-dev libssl-dev libpoppler-glib-dev \
-  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libsoup-3.0-dev \
+  zlib1g-dev libbz2-dev liblzma-dev libzstd-dev curl patch
 cd linux
 cargo test
 cargo run --release
 ```
+
+`packaging/build-deb.sh` and the tests of archives also build a small helper from `shared/archives`. The first time it fetches the source of libarchive from GitHub and checks its sum. The tests of Git need `git`; those of websites run only where `openssh-server` is installed.
 
 ## What is where
 

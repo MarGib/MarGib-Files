@@ -1,5 +1,6 @@
 //! Folders: fast reading, the rows of a panel and their order.
 
+use crate::log::{self, Area};
 use crate::names::{folder_above, readable, sort_key};
 use crate::place::{self, Likeness, Place};
 use crate::sizes;
@@ -47,6 +48,20 @@ pub enum Mark {
     Ignored,
 }
 
+/// What has to go between this computer and the server of a website.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug, PartialOrd, Ord)]
+#[repr(u8)]
+pub enum Way {
+    #[default]
+    None,
+    Down,
+    Up,
+    /// The user has to decide
+    Both,
+    /// Never sent
+    Skipped,
+}
+
 /// One file or folder. Its texts are kept by the folder it was read with.
 pub struct Item {
     name: Range<u32>,
@@ -62,6 +77,7 @@ pub struct Item {
     tag: AtomicU8,
     compared: AtomicU8,
     mark: AtomicU8,
+    way: AtomicU8,
     /// A copy of it is on a disk, and it was compared
     pub has_copy: bool,
     pub is_folder: bool,
@@ -89,6 +105,12 @@ impl Item {
     }
     pub fn set_mark(&self, mark: Mark) {
         self.mark.store(mark as u8, Relaxed);
+    }
+    pub fn way(&self) -> Way {
+        [Way::None, Way::Down, Way::Up, Way::Both, Way::Skipped][self.way.load(Relaxed) as usize]
+    }
+    pub fn set_way(&self, way: Way) {
+        self.way.store(way as u8, Relaxed);
     }
     pub fn compared(&self) -> Compared {
         [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different, Compared::LineEnds][self.compared.load(Relaxed) as usize]
@@ -227,6 +249,7 @@ impl Folder {
             tag: AtomicU8::new(0),
             compared: AtomicU8::new(0),
             mark: Default::default(),
+            way: Default::default(),
             has_copy: false,
             is_folder: false,
             is_link: false,
@@ -379,12 +402,14 @@ fn kind_of_extension(extension: &str) -> Kind {
     match extension.to_ascii_lowercase().as_str() {
         "exe" | "msi" | "bat" | "cmd" | "ps1" | "com" | "sh" | "bash" | "run" | "appimage" | "deb" | "rpm" | "snap" | "flatpak" | "flatpakref" | "bin" | "apk" => Kind::Exe,
         "jpg" | "jpeg" | "png" | "bmp" | "gif" | "webp" | "ico" | "svg" | "tif" | "tiff" | "heic" | "heif" | "avif" | "jfif" | "xcf" | "raw" | "cr2" | "cr3" | "nef" | "arw"
-        | "dng" => Kind::Img,
+        | "dng" | "orf" | "rw2" | "raf" | "psd" | "icns" => Kind::Img,
         "pdf" => Kind::Pdf,
         "doc" | "docx" | "odt" | "rtf" | "epub" => Kind::Doc,
         "xls" | "xlsx" | "csv" | "ods" | "ppt" | "pptx" | "odp" => Kind::Sheet,
-        "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "tgz" | "txz" | "iso" | "dmg" => Kind::Zip,
-        "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" => Kind::Audio,
+        "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "lz" | "lzma" | "tgz" | "tbz" | "tbz2" | "txz" | "tzst" | "iso" | "cab" | "lha" | "lzh" | "cpio" | "dmg" => {
+            Kind::Zip
+        }
+        "mp3" | "flac" | "wav" | "ogg" | "oga" | "opus" | "m4a" | "aac" | "wma" | "aiff" | "aif" | "caf" => Kind::Audio,
         "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
         "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
         | "php" | "lua" | "pl" | "vue" | "kt" | "swift" | "m" => Kind::Code,
@@ -460,6 +485,7 @@ impl Folder {
             folder.add_parent();
         }
         if let Err(e) = folder.fill(hidden, cancel) {
+            unread(path, &e);
             folder.error = Some(e.to_string());
         }
         folder
@@ -521,6 +547,7 @@ impl Folder {
                 Ok(dir) => dir,
                 Err(e) => {
                     if at.as_os_str().is_empty() {
+                        unread(path, &e);
                         list.error = Some(e.to_string());
                     }
                     continue;
@@ -560,6 +587,8 @@ pub struct Differences {
     pub open: Vec<(u32, u32)>,
     /// Folders that are on both sides; what is in them was not compared
     pub folders: usize,
+    /// A part of an archive has no sums of its files, so only their sizes and times were compared
+    pub by_time: bool,
 }
 
 impl Differences {
@@ -592,7 +621,11 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
             continue;
         }
         let is_one_kind = a.is_folder == b.is_folder;
-        if is_one_kind && same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+        let has_place = !is_on_disk(left) || !is_on_disk(right);
+        count.by_time |= has_place && is_one_kind;
+        // Archives keep the time of a clock and not where it was, so an hour more or less is only summer
+        let is_shifted = has_place && a.size() == b.size() && same_time((a.modified - b.modified).abs(), 3600);
+        if is_one_kind && (is_shifted || same_time_and_size(a.modified, a.size(), b.modified, b.size())) {
             continue;
         }
         let is_newer = |this: &Item, other: &Item| is_one_kind && this.modified > other.modified && !same_time(this.modified, other.modified);
@@ -647,7 +680,20 @@ pub fn mode_text(mode: u32) -> String {
 /// Shared between the panel and the threads that count sizes.
 pub type SharedFolder = Arc<Folder>;
 
-/// For errors that belong to a file: its path and the reason.
+/// That a folder is not there any more, the panel says itself.
+fn unread(path: &Path, why: &Error) {
+    if !matches!(why, Error::Io(e) if e.kind() == std::io::ErrorKind::NotFound) {
+        log::problem(Area::Other, Some(path), None, why);
+    }
+}
+
+/// For errors that belong to a file: its path and the reason. They go into the problem log too.
 pub fn with_path(path: &Path, error: Error) -> String {
+    with_paths(path, None, error)
+}
+
+/// With the place where the file should have come to.
+pub fn with_paths(path: &Path, to: Option<&Path>, error: Error) -> String {
+    log::file(path, to, &error);
     format!("{}\n{error}", readable(path))
 }

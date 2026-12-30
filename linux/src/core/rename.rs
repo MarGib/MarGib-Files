@@ -2,6 +2,7 @@
 
 use crate::folder::with_path;
 use crate::history::{self, Step};
+use crate::log::{self, Area};
 use crate::names::{display_name, exists, name_problem, split_name, strip_diacritics};
 use crate::text::{t, tf};
 use crate::{Result, connection, files, sizes, store};
@@ -102,6 +103,7 @@ pub fn problem(plan: &[Renamed]) -> Option<String> {
 
 /// Gives the names and tells how many files got one, and what went wrong with the others.
 pub fn run(plan: &[Renamed]) -> (usize, Vec<String>) {
+    let _doing = log::doing(Area::Move);
     let changes: Vec<_> = plan.iter().filter(|r| r.is_change()).collect();
     let leaving: HashSet<_> = changes.iter().map(|r| r.from.clone()).collect();
     let (mut steps, mut errors, mut second, mut count) = (Vec::new(), Vec::new(), Vec::new(), 0);

@@ -1,9 +1,15 @@
 //! Everything that works on files and does not know about windows.
 
-pub mod archive;
+pub mod album;
+pub mod archives;
+pub mod backup;
 pub mod checksums;
+pub mod clouds;
 pub mod codepage;
+pub mod commander;
+pub mod conflicts;
 pub mod connection;
+pub mod copyto;
 pub mod crypt;
 pub mod diff;
 pub mod disks;
@@ -12,19 +18,25 @@ pub mod export;
 pub mod files;
 pub mod folder;
 pub mod git;
+pub mod goto;
 pub mod history;
 pub mod lines;
 pub mod links;
+pub mod log;
 pub mod manual;
 pub mod metadata;
 pub mod names;
+pub mod naming;
 pub mod parts;
+pub mod patterns;
 pub mod phone;
 pub mod place;
+pub mod places;
 pub mod positions;
 pub mod projects;
 pub mod rename;
 pub mod search;
+pub mod share;
 pub mod signature;
 pub mod sites;
 pub mod sizes;
@@ -40,6 +52,7 @@ pub mod trash;
 pub mod twins;
 pub mod unsent;
 pub mod update;
+pub mod www;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -47,7 +60,11 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 /// The link between work in the background and whoever waits for it: one side ends the work, the other one
 /// tells how much is done.
 #[derive(Clone, Default)]
-pub struct Cancel(Arc<Shared>);
+pub struct Cancel {
+    shared: Arc<Shared>,
+    /// Its work is not a part of what the user waits for
+    is_quiet: bool,
+}
 
 #[derive(Default)]
 struct Shared {
@@ -58,25 +75,40 @@ struct Shared {
 
 impl Cancel {
     pub fn cancel(&self) {
-        self.0.is_set.store(true, Ordering::Relaxed);
+        self.shared.is_set.store(true, Ordering::Relaxed);
     }
     pub fn is_set(&self) -> bool {
-        self.0.is_set.load(Ordering::Relaxed)
+        self.shared.is_set.load(Ordering::Relaxed)
     }
     pub fn check(&self) -> Result<()> {
         if self.is_set() { Err(Error::Cancelled) } else { Ok(()) }
     }
     /// How many bytes there are to do.
     pub fn expect(&self, bytes: u64) {
-        self.0.total.store(bytes, Ordering::Relaxed);
+        self.shared.total.store(bytes, Ordering::Relaxed);
+    }
+    /// The same work once more from the beginning.
+    pub fn restart(&self, bytes: u64) {
+        self.shared.done.store(0, Ordering::Relaxed);
+        self.expect(bytes);
     }
     pub fn advance(&self, bytes: usize) {
-        self.0.done.fetch_add(bytes as u64, Ordering::Relaxed);
+        if !self.is_quiet {
+            self.shared.done.fetch_add(bytes as u64, Ordering::Relaxed);
+        }
+    }
+    /// Stops together with this one, but does not count.
+    pub fn quiet(&self) -> Cancel {
+        Cancel { is_quiet: true, ..self.clone() }
+    }
+    /// How many bytes are done.
+    pub fn done(&self) -> u64 {
+        self.shared.done.load(Ordering::Relaxed)
     }
     /// From 0 to 100, or None while it is not known.
     pub fn percent(&self) -> Option<u64> {
-        let total = self.0.total.load(Ordering::Relaxed);
-        (total > 0).then(|| (u128::from(self.0.done.load(Ordering::Relaxed)) * 100 / u128::from(total)).min(100) as u64)
+        let total = self.shared.total.load(Ordering::Relaxed);
+        (total > 0).then(|| (u128::from(self.shared.done.load(Ordering::Relaxed)) * 100 / u128::from(total)).min(100) as u64)
     }
 }
 

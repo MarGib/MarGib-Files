@@ -9,6 +9,9 @@ use margib_core::text;
 pub const APP_ID: &str = "io.github.margib.MarGibFiles";
 
 fn main() -> glib::ExitCode {
+    if let Some(is_answered) = margib_core::www::ask::help() {
+        return if is_answered { glib::ExitCode::SUCCESS } else { glib::ExitCode::FAILURE };
+    }
     gio::resources_register_include!("margib.gresource").expect("The resources are part of the program");
     glib::set_application_name("MarGib Files");
     text::set_language("");

@@ -1,14 +1,13 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: MarGib Files
-Source: https://github.com/MarGib/MarGib-Files
+Source: https://files.margib.smallhost.pl
 
 Files: *
 Copyright: 2026 Mariusz Gibki
-License: GPL-3+
+License: GPL-3
  This program is free software: you can redistribute it and/or modify it under
- the terms of the GNU General Public License as published by the Free Software
- Foundation, either version 3 of the License, or (at your option) any later
- version.
+ the terms of version 3 of the GNU General Public License as published by the
+ Free Software Foundation.
  .
  This program is distributed in the hope that it will be useful, but WITHOUT ANY
  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
@@ -19,3 +18,6 @@ License: GPL-3+
  .
  The libraries built into the program and their licenses are listed in
  /usr/share/doc/margib-files/libraries.gz.
+ .
+ Archives are read and made with libarchive, built into /usr/libexec/margib-files/read-archive.
+ Its license is there too.

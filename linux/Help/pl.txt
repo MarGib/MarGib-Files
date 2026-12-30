@@ -17,6 +17,7 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
 ^toggleSidebar: | Pokazuje lub ukrywa miejsca po lewej.
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
+^foldPanel: | Zwija drugi panel do wąskiego paska, więc aktywny ma więcej miejsca. Kliknięcie paska otwiera go znowu.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
 ^customizeToolbar: | Wybiera przyciski i ich kolejność. Otwiera to też prawy przycisk myszy na pasku.
@@ -32,8 +33,8 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^comparePanels: | Oznacza kolorami różnice między dwoma folderami. Drugie naciśnięcie kończy.
 ^syncFolders: | Wypisuje, czego brakuje lub co jest nowsze po każdej stronie, i kopiuje to, co potwierdzisz.
 ^multiRename: | Zmienia nazwy wszystkich zaznaczonych plików naraz.
-^pack: | Tworzy archiwum ZIP z zaznaczonych plików.
-^unpack: | Rozpakowuje archiwum do nowego folderu.
+^pack: | Tworzy archiwum z zaznaczonych plików.
+^unpack: | Rozpakowuje archiwum do drugiego panelu.
 ^checksums: | Pokazuje SHA-256 i MD5 pliku.
 ^folderSizes: | Liczy, ile zajmuje każdy folder.
 ^terminalHere: | Otwiera Terminal w bieżącym folderze.
@@ -50,6 +51,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 | `Home` `End` | Pierwszy i ostatni wiersz.
 | `Esc` | Przerywa czekanie na dysk lub serwer, który nie odpowiada.
 ^openSelected: | Otwiera folder lub plik pod kursorem.
+| [Open With] | W menu pod prawym przyciskiem myszy. Podaje programy, które znają ten plik, a domyślny się nie zmienia.
 ^goBack: | Wraca do poprzedniego folderu.
 ^goForward: | Idzie znów dalej.
 ^goUp: | Otwiera folder wyżej.
@@ -57,6 +59,9 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^editPath: | Wpisz lub wklej ścieżkę i naciśnij `Enter`.
 ^switchPanel: | Uaktywnia drugi panel.
 ^sameFolder: | Otwiera ten folder także w drugim panelu.
+^goTo: | Wpisz kilka liter nazwy. Znajduje zakładki, ostatnie foldery, karty, dyski, serwery, projekty i polecenia. `Enter` otwiera tutaj, `Ctrl+Enter` w drugim panelu. Można też wpisać ścieżkę, a `Tab` ją dokończy.
+^bookmarks: | Same zakładki, także po dwukrotnym {goTo}. Prawym przyciskiem nadasz zakładce literę i otworzy ją ten jeden klawisz.
+^recentFolders: | Foldery, w których byłeś lub byłaś. Lista zostaje na tym komputerze, a w ustawieniach można ją wyczyścić lub wyłączyć.
 ^leftDisk: | Lista dysków i miejsc dla lewego panelu, także przy schowanym pasku bocznym.
 ^rightDisk: | To samo dla prawego panelu.
 ^swapPanels: | Lewy panel staje się prawym.
@@ -82,12 +87,17 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^selectPattern: | Zaznacza według wzorca, na przykład `*.jpg`, `photo?.png` lub `>10MB`.
 ^deselectPattern: | Odznacza pliki pasujące do wzorca.
 ^invertSelection: | Zaznacza wszystko, co nie było zaznaczone.
+^selectType: | Zaznacza wszystkie pliki tego samego typu co plik pod kursorem. Na folderze: wszystkie foldery.
+^deselectType: | Usuwa te same pliki z zaznaczenia.
+^restoreSelection: | Przywraca zaznaczenie sprzed ostatniego kopiowania, zmiany nazwy lub innej pracy. Drugi raz: poprzednie.
+- Wzorce łączy średnik. `*.jpg; *.png` to jedno albo drugie, `!kopia*` pomija, `<7d` to młodsze niż siedem dni, a są jeszcze `h`, `w` i `y`: godziny, tygodnie i lata. `*.jpg; >10MB` znajduje duże zdjęcia.
 > Gdy nic nie jest zaznaczone, polecenia działają na wiersz z kursorem.
 
 # copy Kopiowanie i przenoszenie
 Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje postęp, prędkość, pozostały czas i liczbę plików, ma też przyciski pauzy i anulowania. Mały pasek postępu pojawia się również na pasku zadań.
 ^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
 ^moveToOther: | Przenosi je tam.
+^copyTo: | Kopiuje do dowolnego wpisanego folderu, pod nowymi nazwami albo tylko pliki pasujące do wzorca. `[C]` w nazwie to licznik. To samo okno może też przenosić zamiast kopiować.
 ^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Plikach.
 ^copyImage: | Zapamiętuje tylko to, co widać na zdjęciu, bez nazwy i danych aparatu, dla programów, które nie przyjmują plików.
 ^cut: | Zapamiętuje pliki do przeniesienia.
@@ -106,6 +116,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | [Replace] | Przybywający plik zajmuje miejsce starego.
 | [Replace only files that are older] | Nowsze pliki zostają bez zmian.
 | [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
+| [Decide one by one] | Każdy plik dostaje własny wybór. `Spacja` go zmienia, `F3` pokazuje oba pliki, `Enter` kontynuuje.
 | [Cancel] | Nic nie jest kopiowane.
 > Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
 
@@ -114,6 +125,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^newFile: | Tworzy pusty plik tekstowy.
 ^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
+^properties: | Otwiera okno systemu z prawami, datami i rozmiarem plików.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
 ^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz. Także pakowanie i rozpakowanie: to, co powstało, trafia do Kosza.
@@ -146,6 +158,29 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS i inne. Kodeki instalują się razem z aplikacją. Gdy któregoś brakuje, odtwarzacz mówi o tym, pokazuje polecenie, które go doda, i jednym kliknięciem otwiera film w innym programie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Porządkowanie zdjęć, filmów i muzyki
+Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie: oglądaj, nazywaj, wyrzucaj. Gdy zaznaczysz kilka plików, widać tylko je.
+| `N` `B` | Następny i poprzedni plik
+| `F2` `Enter` | Zmienia nazwę. [Save and Next] albo `Tab` przechodzi do następnego pliku. Podana wcześniej nazwa jest proponowana z kolejnym numerem.
+| `Del` | Przenosi plik do Kosza i pokazuje następny
+| `F5` `F6` | Kopiuje lub przenosi plik do folderu drugiego panelu
+| `Ctrl+Z` | Cofa ostatni krok
+| `L` | Pokazuje i ukrywa listę plików
+| `Ctrl+I` | Pokazuje szczegóły: datę, aparat, obiektyw, długość, miejsce
+| `+` `-` `0` | Większe, mniejsze, całe zdjęcie
+- Zdjęcie lub film, które potrzebują dodatku z Ubuntu, na przykład HEIC, pokazują przycisk [Install]. Po podaniu hasła plik otwiera się sam.
+
+# share Udostępnianie zdjęć i plików
+^share: | Przygotowuje kopię i otwiera wybrane miejsce. Wysyłasz samodzielnie: aplikacja nigdy niczego nie wysyła ani nie publikuje.
+- Kopia zdjęcia nie ma miejsca ani danych aparatu i jest zmniejszona do wysłania. Jedno i drugie zmienisz w okienku. Twój plik pozostaje bez zmian.
+- HEIC, RAW i TIFF zmieniają się w JPEG, aby każdy mógł je otworzyć.
+- **Komunikatory i strony:** kopia jest już w schowku, więc naciśnij na stronie `Ctrl+V`. Gdy to nie działa, przeciągnij zdjęcie z małego okna na stronę.
+- **E-mail:** Thunderbird dostaje plik jako załącznik. Dla Gmaila i Outlook.com otwiera się strona, a plik wklejasz.
+- [More Places…] zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę.
+- W filmach miejsce zostaje, a zdjęcia w udostępnionym folderze zachowują wszystkie dane.
+- iPhone nie przyjmuje z komputera plików przez Bluetooth. Użyj kabla, poczty albo komunikatora.
+- Kopie leżą w Obrazach w folderze „Do wysłania (MarGib Files)” i są usuwane po dobie.
 
 # editor Czytanie i edycja tekstu
 {space} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
@@ -184,8 +219,24 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud Pliki w chmurze
-Dysk Google, Dropbox, OneDrive, Nextcloud i MEGA są na pasku bocznym, gdy ich folder leży w folderze domowym.
+Pasek boczny pokazuje chmury, których programy działają na tym komputerze: Dysk Google, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA i pCloud, a także to, co podłączył rclone. Ich foldery mogą leżeć gdziekolwiek.
 O aktualność tego folderu dba program danej usługi. MarGib Files pracuje na nim jak na każdym innym.
+- Są tam też konta z ustawień Ubuntu. Kliknięcie podłącza konto.
+- Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
+- Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
+- MEGA i pCloud: MEGA sam podaje swoje foldery, gdy jego program działa, gdziekolwiek leżą. pCloud to dysk z pojemnością konta i jest widoczny tylko wtedy, gdy działa jego program. Gdy program jest zainstalowany, a folderu nie widać, jego wiersz prowadzi do [Add a Cloud Folder…].
+> Ubuntu 26.04 samo nie podłącza już Dysku Google. Potrafi to bezpłatny program rclone.
+
+# backup Kopie do chmur
+Kopia przenosi pliki z folderów tego komputera do folderów jednej lub kilku chmur: ręcznie, codziennie albo po zmianach. Dalej wysyłają je programy tych chmur. Program nigdy nie loguje się na Twoje konta.
+^backup: | Zakłada kopię zaznaczonych folderów. Przed pierwszą kopią widzisz wszystko w podglądzie i bez Twojej zgody nic się nie skopiuje.
+| [Backups] | Grupa na pasku bocznym. `↑` z liczbą oznacza pliki w drodze, a `!` coś, co czeka na Ciebie. Kliknięcie pokazuje stan w każdej chmurze.
+- Kopia sama niczego nie usuwa. Plik usunięty tutaj zostaje w chmurach, a plik zmieniony tam przez kogoś nigdy nie zostanie zastąpiony bez pytania.
+- Zastąpione pliki trafiają do folderu [Earlier versions] obok kopii. Znikają stamtąd tylko wtedy, gdy zwolnisz miejsce w podglądzie.
+- [Restore…] odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez tego programu.
+- Z hasłem pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Decrypt (.mgenc)…]. Zapomnianego hasła nikt nie odzyska.
+- Nowe hasło zaczyna nowy folder z pełną kopią. Starsza kopia zostaje na swoim miejscu i otwiera się starszym hasłem.
+- Kopia czeka, gdy nie ma folderu chmury, bateria jest słaba, połączenie jest płatne za ilość danych albo na komputerze zostałoby mniej niż 5 GB, a na dużym dysku mniej niż 5% miejsca. Zatrzymuje się też i pyta, gdy naraz zmieni się wiele plików, bo tak działają programy blokujące pliki dla okupu.
 
 == Porządek w plikach
 # search Wyszukiwanie
@@ -224,10 +275,18 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 ^exportList: | Zapisuje listę plików jako CSV, Markdown lub zwykły tekst.
 
 == Narzędzia i sieć
-# zip Archiwa ZIP
-^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
-^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
-^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+# zip Archiwa
+Naciśnij `Enter` na archiwum, a otworzy się jak folder: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB i inne. Nic się przy tym nie rozpakowuje.
+| `F5` | Wypakowuje zaznaczone pliki do drugiego panelu.
+| `F3` | Pokazuje plik z archiwum bez rozpakowywania.
+^unpack: | Rozpakowuje całe archiwum do drugiego panelu, do osobnego folderu.
+^browseArchive: | Pokazuje też, co jest w środku plików DOCX, JAR i podobnych, które `Enter` otwiera w ich programach.
+^pack: | Tworzy ZIP, 7Z, TAR.GZ, TAR.XZ lub TAR.ZST z zaznaczonych plików, także z kilku folderów. ZIP i 7Z mogą mieć hasło.
+- Kliknięcie nazwy formatu obok ścieżki pokazuje więcej: rozpakowanie w inne miejsce, sprawdzenie, czy archiwum jest całe, porównanie z drugim panelem i inne litery w nazwach.
+- Archiwum w kilku częściach otwiera się z dowolnej z nich.
+- ZIP można zmieniać jak folder: kopiować do niego pliki, edytować je klawiszem `F4`, zmieniać nazwy, usuwać i tworzyć nowe foldery. `Ctrl+Z` cofa to, dopóki archiwum jest otwarte.
+- Szukanie działa także wewnątrz archiwum, po nazwie i po tekście w plikach.
+> Inne archiwa, a także podpisane i podzielone na części, można tylko czytać. Żeby coś w nich zmienić, rozpakuj, zmień i spakuj ponownie.
 
 # encrypt Szyfrowanie
 ^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
@@ -255,6 +314,20 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - Edytor zapisuje od razu na serwerze. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na tym komputerze, a aplikacja proponuje je wysłać ponownie, także po ponownym uruchomieniu.
 - Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
+# website Strony internetowe
+Strona to folder na tym komputerze połączony ze swoim folderem na serwerze. Otwórz jeden w lewym panelu, a drugi w prawym, i wybierz [Save as Website…]. Od tej pory czeka w grupie [My Projects], a znaczek nad panelem pokazuje, ile plików czeka na wysłanie.
+| [Compare and Send…] | Pokazuje, co jest do wysłania, co jest nowsze na serwerze i co zmieniono w obu miejscach, razem z różnicami w tekście. Ty zaznaczasz pliki i nic nie wychodzi, dopóki nie naciśniesz przycisku.
+^siteAtOnce: | Wysyła każdy plik zaraz po zapisaniu. Program zatrzymuje się i pyta, gdy ktoś zmienił ten sam plik na serwerze, gdy naraz zmieni się ponad 20 plików i gdy trzeba by tam coś usunąć.
+^openWebsite: | Otwiera stronę w przeglądarce, pod adresem dla odwiedzających.
+^rights: | Pokazuje i zmienia, kto może czytać, zapisywać i uruchamiać pliki na serwerze.
+^terminalThere: | Otwiera terminal w tym samym folderze na serwerze. Serwer musi mieć SSH.
+- Bez Ciebie nic nie znika z serwera. Plik usunięty tutaj jest na liście niezaznaczony i zniknie z serwera dopiero, gdy go zaznaczysz.
+- Nowy plik zajmuje miejsce starego dopiero, gdy dotrze w całości, więc odwiedzający nigdy nie dostają połowy strony. Jeśli serwer tego nie potrafi, program mówi o tym i najpierw pyta.
+- [History of Sending] pokazuje, co i kiedy zostało wysłane. Poprzednie wersje z serwera zostają na tym komputerze przez 30 dni, do 500 MB, a [Put Back] odsyła wybraną na serwer.
+- Pliki nie dla odwiedzających, na przykład `.git`, `node_modules` i `.env` z hasłami, są pomijane. Listę zmienisz w [Settings of the Website…].
+- Gdy włączone jest [Panels Walk Together], folder otwarty w jednym panelu otwiera się też w drugim.
+- Niektóre stare serwery obsługują tylko SCP. Panel ich nie pokaże, ale można na nie wysyłać stronę. Program sam rozpoznaje taki serwer i nie trzeba niczego ustawiać.
+
 # git Git
 Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na przykład `main ●5 ↑2`: 5 zmienionych plików i 2 zatwierdzenia do wysłania. `↓` oznacza zatwierdzenia do pobrania. Kliknij, aby sprawdzić serwer, pobrać, wysłać lub zmienić gałąź.
 | `M` `N` `R` | Plik zmieniony, nowy lub ze zmienioną nazwą. `•` oznacza folder ze zmianami w środku.
@@ -276,7 +349,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 - Pliki, które mogą zawierać hasła lub klucze, oraz bardzo duże nie są zaznaczone i mówią dlaczego. [Ignore] dopisuje taki plik do `.gitignore`. Prawy przycisk na pliku pozwala ignorować wszystkie z tą samą końcówką.
 - Gdy plik ma zmiany w kilku miejscach, każdy fragment ma w porównaniu pole wyboru. Zatwierdzone zostaną tylko zaznaczone, a plik na dysku się nie zmienia. [Correct the last commit] zmienia jego opis i dodaje zaznaczone pliki, dopóki nie ma go na serwerze.
 - Okno Git zapisuje stan sprzed każdej operacji. `Ctrl+Z` albo [Undo] na dole okna cofa ostatnią z nich, także po ponownym uruchomieniu, dopóki nie ma jej na serwerze. Twoje pliki nie przepadają. Programy, które pokazują wszystko w repozytorium, pokażą jeden wpis więcej, `refs/margib/undo`; nigdy nie jest wysyłany.
-- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Abort and Return] przywraca stan sprzed łączenia.
 - [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
 - **Wiersz poleceń Git** jest na dole okna Git (`Ctrl+L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, program pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.
 | `Ctrl+1` `Ctrl+2` | Zmiany albo historia
@@ -290,7 +363,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 - Zatwierdzenie zostaje na Twoim komputerze, dopóki go nie wyślesz. Pliki, w których może być hasło lub klucz, nie są zaznaczone.
 - Niektóre repozytoria uruchamiają własne programy. Aplikacja najpierw o nie pyta: [Do you trust this repository?] Zaufanie możesz cofnąć w ustawieniach.
 - Gdy brakuje Gita, przy ścieżce widać [Install Git]. Jedno kliknięcie go instaluje.
-- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Log In with the Browser].
+- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Sign In with the Browser].
 - Z kluczem SSH adres repozytorium zaczyna się od `git@github.com:`. Aby go zmienić, wpisz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
 > Przełączniki w {settings:}: [Show Git in folders] oraz [Files that Git ignores are pale].
 
@@ -316,6 +389,27 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 ^shortcuts: | Ta sama lista w osobnym oknie z wyszukiwaniem.
 @keys
 
+# commander Przesiadka z Total Commandera
+^fromCommander: | Przenosi ulubione foldery i serwery FTP z pliku wincmd.ini. Program tylko czyta ten plik, a haseł nie czyta wcale.
+Większość klawiszy jest taka sama. Tu jest tylko to, co jest gdzie indziej: po lewej klawisz z Total Commandera, po prawej to, co robi to tutaj.
+| `Ctrl+D` Ulubione foldery | {goTo} dwa razy, potem litera zakładki
+| `Spacja` Zaznacza plik | {mark}
+| `Ctrl+L` Rozmiary folderów | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Wybór dysku | {leftDisk} {rightDisk}
+| `Alt+F5` Pakuje pliki | [Pack…] w menu Plik, bo tego klawisza używa sam Ubuntu
+| `Alt+F7` Szuka plików | {search}
+| `F2` Czyta folder od nowa | {refresh}
+| `Ctrl+S` Szybki filtr | Po prostu zacznij pisać albo {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sortowanie | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Drzewo folderów | {goTo} i kilka liter nazwy
+| `Ctrl+←` `Ctrl+→` Folder w drugim panelu | {sameFolder}
+| `Shift+F2` Porównuje foldery | {comparePanels}
+| Synchronizacja, porównanie zawartości | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Kliknięcie serwera w pasku bocznym albo [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Ścieżka jako tekst | {copyPath}
+> W ustawieniach są klawisze [As in Total Commander]. Wtedy `Ctrl+D` otwiera zakładki, `Ctrl+L` liczy rozmiary folderów, a `Spacja` zaznacza plik.
+**Czego tu nie ma:** wtyczek, własnych pasków przycisków i komentarzy do plików.
+
 # updates Nowe wersje
 Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
 1. Kliknij [Update and Restart].
@@ -323,8 +417,10 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Trwające kopiowanie najpierw się kończy.
 - Gdy system właśnie instaluje własne aktualizacje, aplikacja czeka na ich koniec i robi resztę sama, także po zamknięciu i ponownym otwarciu.
 - Gdy coś pójdzie nie tak, zostaje obecna wersja. Jeśli w trakcie instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
+- Gdy wybrane jest więcej niż jedno miejsce, [Check for Updates…] pokazuje wersję z każdego, a Ty wybierasz. Zainstalować można tylko nowszą.
+- [Own server] to kopia w Twojej sieci: adres albo folder, w którym jest `releases.json` i folder wersji. Pliki stamtąd też muszą mieć podpis autora. Jeśli chcesz sam decydować, kiedy aktualizować, wybierz tylko to miejsce.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
-| [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+| [Look for new versions by itself] | Przełącznik jest w ustawieniach. Pod nim wybierasz, gdzie szukać: na serwerze autora, na GitHubie albo w obu miejscach.
 
 # problems Pytania i problemy
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i systemu są dostępne tylko dla administratora.
@@ -333,7 +429,8 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Dodaj kodeki poleceniem, które pokazuje odtwarzacz, albo użyj przycisku, który otwiera film w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz, i z serwerami Twoich repozytoriów Git.
+**Coś nie działa albo program sam się zamknął.** {problemLog} pokazuje, co poszło nie tak. [Save As…] robi z tego jeden plik, a [Hide names] usuwa nazwy. Gdy program się nie otwiera, plik to `~/.local/state/margib-files/log.txt`.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko w miejscach wybranych w ustawieniach, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz, i z serwerami Twoich repozytoriów Git.
 
 # about Autor i licencja
 @about

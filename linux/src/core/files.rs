@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-const PART: &str = ".mgpart";
+pub(crate) const PART: &str = ".mgpart";
 const CHUNK: usize = 1 << 20;
 /// How much a slow disk may still have to write while copying goes on
 const WINDOW: i64 = 32 << 20;
@@ -452,6 +452,40 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
     let _ = std::fs::remove_file(&part);
     let mut file = new_file(&part, 0o666)?;
     let result = write(&mut file).and_then(|()| Ok(file.sync_all()?)).and_then(|()| Ok(rename_new(&part, path)?));
+    if result.is_err() {
+        remove_part(part);
+    }
+    result
+}
+
+pub(crate) type Mark = (u64, u64, u64, i64, i64);
+
+/// Two files with the same mark are one file that nobody has written to.
+pub(crate) fn mark(info: &std::fs::Metadata) -> Mark {
+    (info.dev(), info.ino(), info.len(), info.mtime(), info.mtime_nsec())
+}
+
+/// Puts a new file in the place of `old`, which is open and stays readable. Owner and rights remain. An error, or a change
+/// by somebody else in the meantime, leaves everything as it was.
+pub(crate) fn replace_open<T>(path: &Path, old: &File, write: impl FnOnce(&mut File, &Path) -> Result<T>) -> Result<T> {
+    let info = old.metadata()?;
+    let part = part_path(path);
+    let _ = std::fs::remove_file(&part);
+    let mut file = new_file(&part, 0o600)?;
+    let work = || {
+        let done = write(&mut file, &part)?;
+        if (info.uid(), info.gid()) != file.metadata().map(|m| (m.uid(), m.gid()))? {
+            let _ = std::os::unix::fs::fchown(&file, Some(info.uid()), Some(info.gid()));
+        }
+        set_rights(&file, info.mode())?;
+        file.sync_all()?;
+        if path.metadata().ok().is_none_or(|now| mark(&now) != mark(&info)) {
+            return fail("Another program has changed this file in the meantime, so nothing was written.");
+        }
+        std::fs::rename(&part, path)?;
+        Ok(done)
+    };
+    let result = work();
     if result.is_err() {
         remove_part(part);
     }

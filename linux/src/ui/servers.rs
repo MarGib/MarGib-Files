@@ -9,6 +9,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::connection::{self, Contact, server_with};
 use margib_core::disks;
+use margib_core::log::{self, Area};
 use margib_core::names::add_place;
 use margib_core::sites::{self, PROTOCOLS, Site, clean_host, share_address, usual_port};
 use margib_core::text::{t, tf};
@@ -90,6 +91,7 @@ impl App {
             // The system keeps SMB and FTP servers attached, whether they answer or not
             failures += 1;
             if failures == 30 {
+                log::error(Area::Server, "silent", &[("server", &sites::address_of(&server).unwrap_or_default())]);
                 return Err(Refusal { why: silence().into(), is_final: false });
             }
             glib::timeout_future(Duration::from_millis(100)).await;
@@ -163,7 +165,8 @@ impl App {
     }
 
     /// The user does not want this server any more, so nothing connects it by itself.
-    pub fn forget_server(&self, path: &Path) {
+    pub fn forget_server(self: &Rc<Self>, path: &Path) {
+        self.leave_webs_of(path);
         if let Some(server) = server_with(path) {
             self.servers.logins.borrow_mut().insert(server, None);
         }
@@ -269,6 +272,7 @@ impl App {
         if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
             return Err(Failure::GaveUp);
         }
+        log::error(Area::Server, &format!("gio:{}", why.code()), &[("server", address), ("msg", why.message())]);
         // Ubuntu has these packages from the beginning, but they can be removed
         let is_unknown = !gio::Vfs::default().supported_uri_schemes().iter().any(|s| address.starts_with(&format!("{s}:")));
         if is_unknown || why.matches(gio::IOErrorEnum::NotMounted) {
@@ -294,6 +298,10 @@ impl App {
             dialogs::info(&self.window, name, &text);
             return Err(Failure::GaveUp);
         }
+        // The system does not say that SFTP is what is missing
+        if asks && self.offer_shell(address, used.take().or(login).map(|l| l.password)).await {
+            return Err(Failure::GaveUp);
+        }
         Err(if why.matches(gio::IOErrorEnum::PermissionDenied) { Failure::Refused(no_answer(&why)) } else { Failure::Silent(no_answer(&why)) })
     }
 
@@ -315,7 +323,7 @@ impl App {
                 let (app, operation, name) = (app.clone(), operation.clone(), name.clone());
                 return spawn(async move {
                     let prompt = t(if is_key { "Password of the key:" } else { "One-time code:" });
-                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false).await };
+                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false, "").await };
                     operation.set_password(typed.as_deref());
                     operation.set_password_save(gio::PasswordSave::Never);
                     operation.reply(if typed.is_some() { gio::MountOperationResult::Handled } else { gio::MountOperationResult::Aborted });
@@ -336,7 +344,7 @@ impl App {
                 let login = match login {
                     Some(mut login) => {
                         if login.password.is_empty() && !login.is_anonymous && flags.contains(gio::AskPasswordFlags::NEED_PASSWORD) {
-                            match dialogs::password(&app.window, if login.user.is_empty() { &name } else { &login.user }, t("Password:"), t("Connect"), false).await {
+                            match dialogs::password(&app.window, if login.user.is_empty() { &name } else { &login.user }, t("Password:"), t("Connect"), false, "").await {
                                 Some(typed) => login.password = typed,
                                 None => return operation.reply(gio::MountOperationResult::Aborted),
                             }
@@ -751,26 +759,50 @@ impl Form {
     }
 }
 
-/// Takes the password of a server out of the keyring, where the system keeps it with these attributes.
-fn forget_password(site: &Site) {
-    const KEYRING: &str = "org.freedesktop.secrets";
+impl Servers {
+    /// What the user typed for a server in this run of the program.
+    pub fn typed_password(&self, address: &str) -> Option<String> {
+        let logins = self.logins.borrow();
+        let own = logins.iter().find(|(path, _)| sites::address_of(path).is_some_and(|a| a == address))?;
+        own.1.as_ref().map(|l| l.password.clone()).filter(|p| !p.is_empty())
+    }
+}
+
+const KEYRING: &str = "org.freedesktop.secrets";
+pub type Bus<'a> = &'a gio::DBusConnection;
+
+pub fn call(bus: Bus, path: &str, interface: &str, method: &str, with: Option<&glib::Variant>) -> Option<glib::Variant> {
+    let interface = format!("org.freedesktop.Secret.{interface}");
+    bus.call_sync(Some(KEYRING), path, &interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE).ok()
+}
+
+/// Where the keyring has the passwords of a server. The system keeps them with these attributes.
+fn kept_items(bus: Bus, site: &Site) -> Vec<String> {
     let address = site.address();
     let scheme = address.split("://").next().unwrap_or_default();
-    let words = std::collections::HashMap::from([
-        ("xdg:schema".to_string(), "org.gnome.keyring.NetworkPassword".to_string()),
-        ("protocol".to_string(), scheme.to_string()),
-        ("server".to_string(), site.host.clone()),
-        ("user".to_string(), site.user.clone()),
-    ]);
+    let words = HashMap::from(
+        [("xdg:schema", "org.gnome.keyring.NetworkPassword"), ("protocol", scheme), ("server", &site.host), ("user", &site.user)].map(|(k, v)| (k.to_string(), v.to_string())),
+    );
+    let found = call(bus, "/org/freedesktop/secrets", "Service", "SearchItems", Some(&(words,).to_variant()));
+    found.iter().flat_map(|f| f.iter()).flat_map(|list| list.iter().collect::<Vec<_>>()).filter_map(|item| item.str().map(String::from)).collect()
+}
+
+/// The password that the user let the keyring remember. Without a question: a locked keyring stays locked.
+pub fn kept_password(site: &Site) -> Option<String> {
+    let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
+    let items = kept_items(&bus, site);
+    let first = items.first()?;
+    let session = call(&bus, "/org/freedesktop/secrets", "Service", "OpenSession", Some(&("plain", "".to_variant()).to_variant()))?.child_value(1);
+    let secret = call(&bus, first, "Item", "GetSecret", Some(&glib::Variant::tuple_from_iter([&session])))?;
+    call(&bus, session.str()?, "Session", "Close", None);
+    String::from_utf8(secret.child_value(0).child_value(2).fixed_array::<u8>().ok()?.to_vec()).ok()
+}
+
+/// Takes the password of a server out of the keyring.
+fn forget_password(site: &Site) {
     let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else { return };
-    let call = |path: &str, interface: &str, method: &str, with: Option<&glib::Variant>| {
-        bus.call_sync(Some(KEYRING), path, interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE)
-    };
-    let found = call("/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "SearchItems", Some(&(words,).to_variant()));
-    for item in found.iter().flat_map(|f| f.iter()).flat_map(|list| list.iter().collect::<Vec<_>>()) {
-        if let Some(path) = item.str() {
-            let _ = call(path, "org.freedesktop.Secret.Item", "Delete", None);
-        }
+    for item in kept_items(&bus, site) {
+        call(&bus, &item, "Item", "Delete", None);
     }
 }
 
@@ -778,5 +810,11 @@ fn forget_password(site: &Site) {
 pub fn mount_name(sites: &[Site], mount: &gio::Mount) -> String {
     let address = mount.root().uri();
     let address = address.trim_end_matches('/');
-    sites.iter().find(|s| s.address() == address).map_or_else(|| mount.name().into(), |s| s.name.clone())
+    let own = || sites.iter().find(|s| s.address() == address).map(|s| s.name.clone());
+    // The system says "user on host" in English
+    let of_server = || {
+        let (scheme, host) = address.split_once("://")?;
+        matches!(scheme, "sftp" | "ftp" | "ftps" | "ftpis").then(|| glib::Uri::unescape_string(host, None).map(Into::into)).flatten()
+    };
+    own().or_else(of_server).unwrap_or_else(|| mount.name().into())
 }

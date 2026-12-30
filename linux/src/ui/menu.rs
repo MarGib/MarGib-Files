@@ -19,12 +19,18 @@ pub enum Entry {
     Choice(Choice),
     /// Symbol, title and what is inside
     Group(&'static str, String, Vec<Entry>),
+    /// The same for what takes time to find: symbol, title, what stands there until then, and the search
+    Late(&'static str, String, &'static str, Finding),
 }
+
+pub type Finding = Box<dyn FnOnce() -> std::pin::Pin<Box<dyn Future<Output = Vec<Entry>>>>>;
 
 pub struct Choice {
     pub title: String,
     pub symbol: &'static str,
     pub dot: Vec<gdk::RGBA>,
+    /// Of another program
+    pub icon: Option<gtk::gio::Icon>,
     pub is_on: Rc<dyn Fn() -> bool>,
     pub run: Rc<dyn Fn()>,
     /// The menu stays open, for choosing several things
@@ -37,7 +43,7 @@ pub struct Choice {
 
 impl Choice {
     pub fn new(title: impl Into<String>, is_on: impl Fn() -> bool + 'static, run: impl Fn() + 'static) -> Self {
-        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "", note: None }
+        Choice { title: title.into(), symbol: "", dot: Vec::new(), icon: None, is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "", note: None }
     }
 }
 
@@ -80,6 +86,15 @@ fn row(symbol: gtk::Widget, title: &str, keys: &str, arrow: bool) -> Row {
     Row { button, mark }
 }
 
+fn picture(icon: Option<&gtk::gio::Icon>) -> gtk::Widget {
+    let picture = gtk::Image::new();
+    if let Some(icon) = icon {
+        picture.set_from_gicon(icon);
+    }
+    picture.set_pixel_size(16);
+    picture.upcast()
+}
+
 /// The submenu that is open now.
 type Open = Rc<RefCell<Option<gtk::Popover>>>;
 
@@ -115,7 +130,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
             list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         }
         let none = Icon::new("", 15).upcast::<gtk::Widget>();
-        let is_group = matches!(entry, Entry::Group(..));
+        let is_group = matches!(entry, Entry::Group(..) | Entry::Late(..));
         let row = match entry {
             Entry::Line | Entry::Head(_) => continue,
             Entry::Command(command) | Entry::Renamed(command, _) => {
@@ -136,6 +151,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
             }
             Entry::Choice(choice) => {
                 let symbol = match &choice.dot[..] {
+                    _ if choice.icon.is_some() => picture(choice.icon.as_ref()),
                     [] if choice.symbol.is_empty() => none,
                     [] => Icon::new(choice.symbol, 15).upcast(),
                     colors => dot(colors, 13).upcast(),
@@ -157,7 +173,13 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 });
                 row
             }
-            Entry::Group(symbol, title, inside) => {
+            entry @ (Entry::Group(..) | Entry::Late(..)) => {
+                let (symbol, title, inside, late) = match entry {
+                    Entry::Late(symbol, title, wait, find) => (symbol, title, vec![Entry::Choice(Choice { can: false, ..Choice::new(wait, || false, || {}) })], Some(find)),
+                    Entry::Group(symbol, title, inside) => (symbol, title, inside, None),
+                    _ => continue,
+                };
+                let late = Rc::new(RefCell::new(late));
                 let row = row(Icon::new(symbol, 15).upcast(), &title, "", true);
                 // Only the first menu holds the pointer and the keyboard. Were each submenu to do it too,
                 // closing one with Escape would leave the window without both.
@@ -167,7 +189,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 fill(app, &sub, inside, Rc::default(), close.clone(), None);
                 sub.set_parent(&row.button);
                 let show = {
-                    let (sub, open) = (sub.clone(), open.clone());
+                    let (app, sub, open, close) = (app.clone(), sub.clone(), open.clone(), close.clone());
                     move || {
                         if open.borrow().as_ref() != Some(&sub) {
                             close_sub(&open);
@@ -176,6 +198,18 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                                 row.add_css_class("open");
                             }
                             open.replace(Some(sub.clone()));
+                            if let Some(find) = late.take() {
+                                let (app, sub, close) = (app.clone(), sub.downgrade(), close.clone());
+                                glib::spawn_future_local(async move {
+                                    let found = find().await;
+                                    let Some(sub) = sub.upgrade() else { return };
+                                    fill(&app, &sub, found, Rc::default(), close, None);
+                                    // The keyboard was already here, but found nothing to stand on
+                                    if sub.has_css_class("entered") {
+                                        sub.child_focus(gtk::DirectionType::TabForward);
+                                    }
+                                });
+                            }
                         }
                     }
                 };
@@ -238,6 +272,7 @@ fn arrows(list: &gtk::Box, open: Open, beside: Option<Beside>) -> gtk::EventCont
                 let row = at.and_then(|a| rows[a].downcast_ref::<gtk::Button>());
                 if let Some((row, sub)) = row.and_then(|r| Some((r, r.last_child().and_downcast::<gtk::Popover>()?))) {
                     row.emit_clicked();
+                    sub.add_css_class("entered");
                     sub.child_focus(gtk::DirectionType::TabForward);
                 } else if let Some(beside) = &beside {
                     beside(true);
@@ -264,13 +299,23 @@ fn arrows(list: &gtk::Box, open: Open, beside: Option<Beside>) -> gtk::EventCont
 
 /// GTK 4.14 forgets the pointer when a popover is hidden, but a late motion event makes it remember the popover again.
 /// Without its surface that would be a crash at the next layout, so it has to forget once more before the surface goes.
-fn new_popover(position: gtk::PositionType) -> gtk::Popover {
+pub(super) fn new_popover(position: gtk::PositionType) -> gtk::Popover {
     let popover = gtk::Popover::builder().has_arrow(false).position(position).css_classes(["menu"]).build();
     popover.connect_unrealize(|popover| {
         popover.set_sensitive(false);
         popover.set_sensitive(true);
     });
     popover
+}
+
+/// On Wayland the system lets a popover open only as the answer to the latest key. When another one comes while the popover
+/// is still being made, GTK 4.14 shows neither this popover nor any other until the program ends. So everything slow
+/// comes first, and then the program asks which key was the latest.
+pub(super) fn open(popover: &gtk::Popover) {
+    WidgetExt::realize(popover);
+    popover.measure(gtk::Orientation::Vertical, -1);
+    popover.display().sync();
+    popover.popup();
 }
 
 /// Opens a menu at a widget. It is gone again when it closes.
@@ -299,7 +344,7 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
             popover.unparent();
         });
     });
-    popover.popup();
+    open(&popover);
     popover
 }
 
@@ -420,7 +465,7 @@ impl Bar {
             self.popover.set_pointing_to(Some(&gdk::Rectangle::new(place.x() as i32, place.y() as i32, place.width() as i32, place.height() as i32)));
         }
         self.mark(Some(n));
-        self.popover.popup();
+        open(&self.popover);
         // It takes the first row by itself when it appears, but not when it only gets other rows
         if self.popover.focus_child().is_none() {
             self.popover.child_focus(gtk::DirectionType::TabForward);

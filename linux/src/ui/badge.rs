@@ -1,11 +1,12 @@
 //! The branch of a Git repository, shown after the path: its name, how many files changed, what waits to be sent
-//! and fetched, and where the repository lives.
+//! and fetched, and where the repository lives. Websites have theirs too, with a switch in it.
 
 use super::icons::draw_symbol;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::{graphene, gsk, pango};
-use margib_core::text::t;
+use margib_core::names::grouped;
+use margib_core::text::{t, tf};
 use margib_core::theme::Color;
 
 /// The height and the space between the parts.
@@ -40,13 +41,43 @@ pub struct Badge {
     pub guard: Guard,
     /// A version of the past, which has only its identifier
     pub is_past: bool,
+    /// An archive in place of a repository: how many files it has, and whether it needs a password
+    pub archive: Option<(usize, bool)>,
+    /// A website in place of a repository
+    pub web: Option<WebBadge>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum Mood {
+    #[default]
+    Fine,
+    /// It waits for the user
+    Paused,
+    Lost,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub struct WebBadge {
+    /// Changes are sent at once
+    pub is_on: bool,
+    pub up: usize,
+    pub down: usize,
+    /// Files that the user has to decide about
+    pub both: usize,
+    /// Both sides were compared
+    pub is_known: bool,
+    pub mood: Mood,
 }
 
 enum Part {
     Symbol(&'static str, Color),
     Text(String, bool, Color),
     Dot(Color),
+    Switch(bool, Color),
 }
+
+/// The width and the height of a switch
+const SWITCH: (f64, f64) = (25.0, 14.0);
 
 /// Parts leave in this order when there is little room.
 #[derive(Clone, Copy, PartialEq, PartialOrd)]
@@ -75,6 +106,22 @@ impl Badge {
         let name_color = self.color().readable(self.background(false), 4.5);
         let quiet = c.dim.readable(self.background(false), 4.5);
         let warn = c.warn.readable(self.background(false), 4.5);
+        if let Some(web) = &self.web {
+            return web.parts(step, name_color, quiet);
+        }
+        if let Some((files, is_locked)) = self.archive {
+            let mut parts = vec![Part::Symbol("pack", name_color)];
+            if step < Step::OnlySign {
+                parts.push(Part::Text(self.branch.clone(), true, name_color));
+            }
+            if step == Step::Whole {
+                parts.push(Part::Text(tf("files: {0}", &[&grouped(files as i64)]), false, quiet));
+            }
+            if is_locked {
+                parts.push(Part::Symbol("encrypt", name_color));
+            }
+            return parts;
+        }
         let mut parts = vec![Part::Symbol("gitWindow", name_color)];
         let changes = self.changes.unwrap_or(0);
         if step == Step::OnlySign {
@@ -110,7 +157,18 @@ impl Badge {
         parts
     }
 
+    /// How much of the badge, counted from the left, turns the switch.
+    pub fn switch_end(&self) -> Option<f64> {
+        self.web.filter(|w| w.mood != Mood::Paused).map(|_| SIDE + SWITCH.0 + GAP / 2.0)
+    }
+
     fn color(&self) -> Color {
+        let c = &theme().color;
+        match self.web.map(|w| w.mood) {
+            Some(Mood::Paused) => return c.warn,
+            Some(Mood::Lost) => return c.bad,
+            _ => {}
+        }
         if self.is_past { theme().past() } else { theme().color.accent }
     }
 
@@ -128,6 +186,10 @@ impl Badge {
 
     pub fn smallest(&self, layout: &pango::Layout) -> f64 {
         self.width(layout, Step::ShortName)
+    }
+
+    pub fn largest(&self, layout: &pango::Layout) -> f64 {
+        self.width(layout, Step::Whole)
     }
 
     fn width(&self, layout: &pango::Layout, step: Step) -> f64 {
@@ -150,6 +212,7 @@ impl Badge {
             let wide = measure(layout, &part);
             match part {
                 Part::Symbol(name, color) => draw_symbol(snapshot, name, x as f32, (middle - ICON / 2.0) as f32, ICON as f32, &rgba(color)),
+                Part::Switch(is_on, color) => draw_switch(snapshot, x, middle, is_on, color),
                 Part::Dot(color) => {
                     let area = graphene::Rect::new(x as f32, (middle - wide / 2.0) as f32, wide as f32, wide as f32);
                     snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, wide as f32 / 2.0));
@@ -168,11 +231,54 @@ impl Badge {
     }
 }
 
+impl WebBadge {
+    fn parts(&self, step: Step, color: Color, quiet: Color) -> Vec<Part> {
+        let mut parts = match self.mood {
+            Mood::Paused => vec![Part::Symbol("pause", color)],
+            _ => vec![Part::Switch(self.is_on, color)],
+        };
+        let words = match self.mood {
+            Mood::Paused => "Paused",
+            Mood::Lost => "No connection",
+            Mood::Fine => "At once",
+        };
+        if step == Step::Whole {
+            parts.push(Part::Text(t(words).into(), true, color));
+        }
+        let counts = [(Step::NoPlace, '↑', self.up), (Step::ShortName, '↓', self.down), (Step::OnlySign, '!', self.both)];
+        for (leaves, sign, count) in counts {
+            if count > 0 && step < leaves {
+                parts.push(Part::Text(format!("{sign} {}", grouped(count as i64)), true, color));
+            }
+        }
+        if self.up + self.down + self.both == 0 && self.is_known && self.mood == Mood::Fine && step <= Step::NoWords {
+            parts.push(Part::Text(t("all sent").into(), false, quiet));
+        }
+        parts
+    }
+}
+
+fn draw_switch(snapshot: &gtk::Snapshot, x: f64, middle: f64, is_on: bool, color: Color) {
+    let (width, height) = SWITCH;
+    let shape = |x: f64, y: f64, width: f64, height: f64| gsk::RoundedRect::from_rect(graphene::Rect::new(x as f32, y as f32, width as f32, height as f32), height as f32 / 2.0);
+    let fill = |shape: gsk::RoundedRect, color: Color| {
+        snapshot.push_rounded_clip(&shape);
+        snapshot.append_color(&rgba(color), shape.bounds());
+        snapshot.pop();
+    };
+    let c = &theme().color;
+    let back = if is_on { color } else { c.muted };
+    fill(shape(x, middle - height / 2.0, width, height), back);
+    let knob = height - 4.0;
+    fill(shape(if is_on { x + width - knob - 2.0 } else { x + 2.0 }, middle - knob / 2.0, knob, knob), c.bg);
+}
+
 /// Leaves the text in the layout, ready to be drawn.
 fn measure(layout: &pango::Layout, part: &Part) -> f64 {
     match part {
         Part::Symbol(..) => ICON,
         Part::Dot(_) => 7.0,
+        Part::Switch(..) => SWITCH.0,
         Part::Text(text, bold, _) => {
             let mut font = layout.context().font_description().unwrap_or_default();
             font.set_weight(if *bold { pango::Weight::Semibold } else { pango::Weight::Normal });

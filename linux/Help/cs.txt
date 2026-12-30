@@ -17,6 +17,7 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 Příště se otevřou stejné karty, složky a soubory, i po výpadku proudu.
 ^toggleSidebar: | Zobrazí nebo skryje místa vlevo.
 ^togglePreview: | Zobrazí nebo skryje sloupec s obrázkem či textem aktuálního souboru.
+^foldPanel: | Sbalí druhý panel do úzkého pruhu, takže aktivní má víc místa. Kliknutím na pruh ho znovu otevřete.
 ^toggleKeyBar: | Zobrazí nebo skryje řádek kláves dole.
 ^switchToolbar: | Zobrazí nebo skryje tlačítka nahoře.
 ^customizeToolbar: | Vybere tlačítka a jejich pořadí. Otevře se i pravým tlačítkem myši na liště.
@@ -32,8 +33,8 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^comparePanels: | Obarví, čím se obě složky liší. Druhé stisknutí to ukončí.
 ^syncFolders: | Vypíše, co na které straně chybí nebo je novější, a zkopíruje, co potvrdíte.
 ^multiRename: | Změní názvy všech označených souborů najednou.
-^pack: | Vytvoří z označených souborů archiv ZIP.
-^unpack: | Rozbalí archiv do nové složky.
+^pack: | Vytvoří archiv z označených souborů.
+^unpack: | Rozbalí archiv do druhého panelu.
 ^checksums: | Zobrazí SHA-256 a MD5 souboru.
 ^folderSizes: | Spočítá, kolik místa zabírá každá složka.
 ^terminalHere: | Otevře Terminál v aktuální složce.
@@ -50,6 +51,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 | `Home` `End` | První a poslední řádek.
 | `Esc` | Přestane čekat na disk nebo server, který neodpovídá.
 ^openSelected: | Otevře složku nebo soubor pod kurzorem.
+| [Open With] | V nabídce pravého tlačítka. Nabídne programy, které soubor znají; výchozí program se nemění.
 ^goBack: | Vrátí se do předchozí složky.
 ^goForward: | Jde zase vpřed.
 ^goUp: | Otevře nadřazenou složku.
@@ -57,6 +59,9 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^editPath: | Napište nebo vložte cestu a stiskněte `Enter`.
 ^switchPanel: | Aktivuje druhý panel.
 ^sameFolder: | Otevře tuto složku i v druhém panelu.
+^goTo: | Napište několik písmen názvu. Najde záložky, poslední složky, karty, disky, servery, projekty a příkazy. `Enter` otevře zde, `Ctrl+Enter` v druhém panelu. Můžete zadat i cestu a `Tab` ji doplní.
+^bookmarks: | Jen záložky, i po dvojím {goTo}. Pravým tlačítkem dáte záložce písmeno a otevře ji tato jediná klávesa.
+^recentFolders: | Složky, ve kterých jste byli. Seznam zůstává v tomto počítači a v nastavení ho můžete vymazat nebo vypnout.
 ^leftDisk: | Vypíše disky a místa pro levý panel, i když je boční panel skrytý.
 ^rightDisk: | Totéž pro pravý panel.
 ^swapPanels: | Z levého panelu bude pravý.
@@ -82,12 +87,17 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^selectPattern: | Vybere podle vzoru, například `*.jpg`, `foto?.png` nebo `>10MB`.
 ^deselectPattern: | Odebere soubory z výběru podle vzoru.
 ^invertSelection: | Vybere vše, co vybráno nebylo.
+^selectType: | Vybere všechny soubory stejného typu jako soubor pod kurzorem. Na složce: všechny složky.
+^deselectType: | Odebere tytéž soubory z výběru.
+^restoreSelection: | Vrátí výběr z doby před posledním kopírováním, přejmenováním nebo jinou prací. Znovu: předchozí.
+- Vzory spojuje středník. `*.jpg; *.png` je jedno, nebo druhé, `!kopie*` vynechá, `<7d` je novější než sedm dní; jsou tu i `h`, `w` a `y` pro hodiny, týdny a roky. `*.jpg; >10MB` najde velké fotky.
 > Když není nic označeno, příkazy pracují s řádkem pod kurzorem.
 
 # copy Kopírování a přesouvání
 Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje průběh, rychlost, zbývající čas a počet souborů a má tlačítka pro pozastavení a zrušení. Malý ukazatel je i na hlavním panelu.
 ^copyToOther: | Zkopíruje označené soubory do složky v druhém panelu.
 ^moveToOther: | Přesune je tam.
+^copyTo: | Zkopíruje do libovolné zadané složky, pod novými názvy nebo jen soubory, které odpovídají vzoru. `[C]` v názvu je počítadlo. Totéž okno umí i přesouvat místo kopírování.
 ^copy: | Zapamatuje si soubory. Vložit je můžete zde nebo v Souborech.
 ^copyImage: | Zapamatuje si jen to, co je na obrázku vidět, bez názvu a údajů fotoaparátu, pro programy, které nepřijímají soubory.
 ^cut: | Zapamatuje si soubory k přesunu.
@@ -106,6 +116,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | [Replace] | Příchozí soubor nahradí ten starý.
 | [Replace only files that are older] | Novější soubory zůstanou, jak jsou.
 | [Skip these] | Tyto soubory se nezkopírují, všechny ostatní ano.
+| [Decide one by one] | Každý soubor má vlastní volbu. `Space` ji změní, `F3` ukáže oba soubory, `Enter` pokračuje.
 | [Cancel] | Nezkopíruje se nic.
 > Nahrazené soubory jdou do koše a {undo:} je vrátí.
 
@@ -114,6 +125,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 ^newFile: | Vytvoří prázdný textový soubor.
 ^rename: | Změní název. Přípona zůstane mimo výběr. U více vybraných souborů změní všechny názvy najednou.
 ^duplicate: | Vytvoří kopii ve stejné složce.
+^properties: | Otevře okno systému s právy, daty a velikostí souborů.
 ^moveToTrash: | Přesune soubory do koše. V nastavení můžete zvolit, aby se předem ptal.
 ^deleteForever: | Smaže bez koše. Vždy se zeptá a nelze to vrátit.
 ^undo: | Vrátí kopírování, přesun, přejmenování, nové soubory a složky i koš. Také zabalení a rozbalení: co při nich vzniklo, jde do koše.
@@ -146,6 +158,29 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - Podržte ukazatel nad časovou osou a uvidíte obraz z toho místa.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS a další. Kodeky se instalují spolu s aplikací. Když některý chybí, přehrávač to oznámí, ukáže příkaz, který ho přidá, a jedním kliknutím otevře film v jiném programu.
 - **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Třídění fotek, videí a hudby
+Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom okně: prohlížejte, pojmenovávejte, vyhazujte. Je-li označeno více souborů, zobrazí se jen ty.
+| `N` `B` | Další a předchozí soubor
+| `F2` `Enter` | Změní název. [Save and Next] nebo `Tab` přejde na další soubor. Dříve zadaný název se nabídne s dalším číslem.
+| `Del` | Přesune soubor do koše a zobrazí další
+| `F5` `F6` | Zkopíruje nebo přesune soubor do složky druhého panelu
+| `Ctrl+Z` | Vrátí poslední krok
+| `L` | Zobrazí a skryje seznam souborů
+| `Ctrl+I` | Zobrazí podrobnosti: datum, fotoaparát, objektiv, délku, místo
+| `+` `-` `0` | Větší, menší, celý obrázek
+- Fotka nebo video, které potřebují doplněk z Ubuntu, například HEIC, zobrazí tlačítko [Install]. Po zadání hesla se soubor otevře sám.
+
+# share Sdílení fotek a souborů
+^share: | Připraví kopii a otevře zvolené místo. Odesíláte vy sami: aplikace nikdy nic neodesílá ani nezveřejňuje.
+- Kopie fotky neobsahuje místo ani údaje fotoaparátu a je pro odeslání zmenšená. Obojí můžete změnit v malém okně. Váš soubor zůstává beze změny.
+- HEIC, RAW a TIFF se změní na JPEG, aby je mohl otevřít každý.
+- **Komunikátory a stránky:** kopie už je ve schránce, stiskněte tedy na stránce `Ctrl+V`. Nefunguje-li to, přetáhněte obrázek z malého okna na stránku.
+- **E-mail:** Thunderbird dostane soubor jako přílohu. U Gmailu a Outlook.com se otevře stránka a soubor vložíte.
+- [More Places…] mění pořadí, přidává vlastní stránky a programy a určuje, čím posíláte e-maily.
+- Ve videích místo zůstává a fotky ve sdílené složce si ponechají všechny údaje.
+- iPhone nepřijímá z počítače soubory přes Bluetooth. Použijte kabel, e-mail nebo komunikátor.
+- Kopie leží v Obrázcích ve složce „K odeslání (MarGib Files)“ a po dni se smažou.
 
 # editor Čtení a úpravy textu
 {space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
@@ -184,8 +219,24 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud Soubory v cloudu
-Google Drive, Dropbox, OneDrive, Nextcloud a MEGA jsou v bočním panelu, když je jejich složka ve vaší domovské složce.
+Boční panel ukazuje cloudy, jejichž programy na tomto počítači pracují: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA a pCloud, a také to, co připojil rclone. Jejich složky mohou být kdekoli.
 O aktuálnost této složky se stará program dané služby. MarGib Files s ní pracuje jako s každou jinou.
+- Jsou tam i účty z nastavení Ubuntu. Kliknutí účet připojí.
+- Volné místo je vidět, jen když ho cloud sděluje. Kolik je volných v tomto počítači, říká nápověda u řádku.
+- Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
+- MEGA a pCloud: MEGA své složky ohlásí sama, když její program běží, ať leží kdekoli. pCloud je disk s velikostí účtu a je vidět jen tehdy, když jeho program běží. Když je program nainstalovaný, ale jeho složka není vidět, jeho řádek vede na [Add a Cloud Folder…].
+> Ubuntu 26.04 už samo Google Drive nepřipojuje. Umí to bezplatný program rclone.
+
+# backup Zálohy do cloudů
+Záloha kopíruje složky tohoto počítače do složek jednoho nebo více cloudů: ručně, denně nebo po změnách. Soubory pak odešlou programy cloudů. Aplikace se nikdy nepřihlašuje k vašim účtům.
+^backup: | Založí zálohu vybraných složek. Před prvním kopírováním uvidíte vše v náhledu a bez vašeho souhlasu se nic nezkopíruje.
+| [Backups] | Skupina v postranním panelu. `↑` s číslem znamená soubory na cestě, `!` něco, co čeká na vás. Kliknutí ukáže stav v každém cloudu.
+- Záloha sama nic nemaže. Soubor, který jste smazali tady, zůstane v cloudech, a soubor, který tam někdo změnil, se nikdy nepřepíše bez dotazu.
+- Nahrazené soubory jdou do složky [Earlier versions] vedle zálohy. Zmizí odtud, jen když v náhledu uvolníte místo.
+- [Restore…] vrátí poslední zálohu nebo dřívější verzi do nové složky. Zálohy jsou obyčejné soubory, takže si je z cloudu vezmete i bez této aplikace.
+- S heslem se soubory zašifrují dřív, než se dostanou do cloudu. Každý otevřete i příkazem [Decrypt (.mgenc)…]. Zapomenuté heslo nikdo neobnoví.
+- Nové heslo začíná novou složku s úplnou kopií. Starší kopie zůstane na svém místě a otevře se starším heslem.
+- Záloha čeká, když cloud není k dispozici, baterie je slabá, připojení je účtováno podle dat nebo by na počítači zbylo méně než 5 GB, u velkého disku méně než 5 % místa. Zastaví se a zeptá i tehdy, když se naráz změní mnoho souborů, protože tak se chovají vyděračské programy.
 
 == Pořádek v souborech
 # search Hledání
@@ -224,10 +275,18 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Tyto štítky ukazuje j
 ^exportList: | Uloží seznam souborů jako CSV, Markdown nebo prostý text.
 
 == Nástroje a síť
-# zip Archivy ZIP
-^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
-^unpack: | Rozbalí do nové složky s názvem archivu.
-^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete.
+# zip Archivy
+Stiskněte `Enter` na archivu a otevře se jako složka: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB a další. Nic se přitom nerozbaluje.
+| `F5` | Vytáhne označené soubory do druhého panelu.
+| `F3` | Zobrazí soubor z archivu bez rozbalení.
+^unpack: | Rozbalí celý archiv do druhého panelu, do vlastní složky.
+^browseArchive: | Ukáže také, co je uvnitř souborů DOCX, JAR a podobných, které `Enter` otevírá v jejich programech.
+^pack: | Vytvoří ZIP, 7Z, TAR.GZ, TAR.XZ nebo TAR.ZST z označených souborů, i z více složek. ZIP i 7Z mohou mít heslo.
+- Kliknutí na název formátu vedle cesty ukáže více: rozbalení jinam, kontrolu, zda je archiv celý, porovnání s druhým panelem a jiná písmena v názvech.
+- Archiv z více částí se otevře z kterékoli z nich.
+- ZIP lze měnit jako složku: kopírovat do něj soubory, upravovat je klávesou `F4`, přejmenovávat, mazat a vytvářet nové složky. `Ctrl+Z` to vrátí zpět, dokud je archiv otevřený.
+- Hledání funguje i uvnitř archivu, podle názvu nebo podle textu v souborech.
+> Ostatní archivy, podepsané a rozdělené na části lze jen číst. Chcete-li v nich něco změnit, rozbalte, upravte a znovu zabalte.
 
 # encrypt Šifrování
 ^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.
@@ -255,6 +314,20 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 - Editor ukládá přímo na server. Pokud tam soubor mezitím někdo změnil, aplikace se zeptá, co dělat. Změny, které se nepodařilo odeslat, zůstanou v tomto počítači a aplikace je nabídne k odeslání znovu, i po novém spuštění.
 - Na serveru není koš. Co tam smažete nebo nahradíte, už se nevrátí.
 
+# website Weby
+Web je složka na tomto počítači propojená se svou složkou na serveru. Otevřete jednu v levém panelu a druhou v pravém a zvolte [Save as Website…]. Od té chvíle je v části [My Projects] a štítek nad panelem ukazuje, kolik souborů čeká na odeslání.
+| [Compare and Send…] | Ukáže, co je k odeslání, co je na serveru novější a co se změnilo na obou místech, i s rozdíly v textu. Soubory zaškrtnete vy a nic se neodešle, dokud nestisknete tlačítko.
+^siteAtOnce: | Odešle každý soubor hned po uložení. Aplikace se zastaví a zeptá, když někdo změnil stejný soubor na serveru, když se naráz změní víc než 20 souborů a když by se tam mělo něco smazat.
+^openWebsite: | Otevře web v prohlížeči, na adrese pro návštěvníky.
+^rights: | Ukáže a změní, kdo smí soubory na serveru číst, zapisovat a spouštět.
+^terminalThere: | Otevře terminál ve stejné složce na serveru. Server musí mít SSH.
+- Bez vás se na serveru nic nesmaže. Soubor, který jste smazali tady, není v seznamu zaškrtnutý a ze serveru zmizí, až když ho zaškrtnete.
+- Nový soubor nahradí starý, teprve až dorazí celý, takže návštěvníci nikdy nedostanou půlku stránky. Když to server neumí, aplikace to řekne a nejdřív se zeptá.
+- [History of Sending] ukazuje, co a kdy bylo odesláno. Předchozí verze ze serveru zůstávají na tomto počítači 30 dní, nejvýš 500 MB, a [Put Back] vrátí vybranou na server.
+- Soubory, které nejsou pro návštěvníky, třeba `.git`, `node_modules` a `.env` s hesly, se vynechávají. Seznam je v [Settings of the Website…].
+- Se zapnutou volbou [Panels Walk Together] se složka otevřená v jednom panelu otevře i v druhém.
+- Některé staré servery nabízejí jen SCP. Panel je nezobrazí, ale web na ně odeslat lze. Aplikace takový server pozná sama a nic se nenastavuje.
+
 # git Git
 Když složka patří do úložiště Git, cesta ukazuje jeho větev, například `main ●5 ↑2`: 5 změněných souborů a 2 commity k odeslání. `↓` znamená commity ke stažení. Kliknutím zkontrolujete server, stáhnete, odešlete nebo přepnete větev.
 | `M` `N` `R` | Změněný, nový nebo přejmenovaný soubor. `•` označuje složku se změnami uvnitř.
@@ -276,7 +349,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 - Soubory, které mohou obsahovat hesla nebo klíče, a velmi velké soubory nejsou zaškrtnuté a uvádějí proč. [Ignore] zapíše takový soubor do `.gitignore`. Pravým tlačítkem na souboru lze ignorovat všechny se stejnou příponou.
 - Když má soubor změny na více místech, má každá část v porovnání zaškrtávací políčko. Zapíšou se jen zaškrtnuté a soubor na disku zůstane, jak je. [Correct the last commit] změní jeho popis a přidá zaškrtnuté soubory, dokud není na serveru.
 - Okno Git si zapisuje stav před každou operací. `Ctrl+Z` nebo [Undo] dole v okně vrátí poslední z nich, i po restartu, dokud není na serveru. Vaše soubory se neztratí. Programy, které ukazují vše v repozitáři, ukážou o jednu položku víc, `refs/margib/undo`; nikdy se neodesílá.
-- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
+- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Abort and Return] vrátí předchozí stav.
 - [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
 - **Příkazový řádek Gitu** je dole v okně Git (`Ctrl+L`). `Tab` přijme návrh, `↑` se vrací k dřívějším příkazům. Před příkazem, kterým by se něco ztratilo, program ukáže, co přesně. Funguje tu jen Git; roury a jiné programy patří do Terminálu.
 | `Ctrl+1` `Ctrl+2` | Změny, nebo historie
@@ -290,7 +363,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 - Commit zůstane ve vašem počítači, dokud ho neodešlete. Soubory, které mohou obsahovat heslo nebo klíč, nejsou zaškrtnuté.
 - Některá úložiště spouštějí vlastní programy. Aplikace se nejdříve zeptá: [Do you trust this repository?] Důvěru můžete odebrat v nastavení.
 - Když Git chybí, u cesty je [Install Git]. Jedno kliknutí ho nainstaluje.
-- Aplikace používá Git systému a vaše heslo nikdy nevidí. Když GitHub Git nepustí, zvolte [Log In with the Browser].
+- Aplikace používá Git systému a vaše heslo nikdy nevidí. Když GitHub Git nepustí, zvolte [Sign In with the Browser].
 - S klíčem SSH začíná adresa úložiště na `git@github.com:`. Změníte ji v Terminálu příkazem: `git remote set-url origin git@github.com:name/repository.git`
 > Přepínače v {settings:}: [Show Git in folders] a [Files that Git ignores are pale].
 
@@ -316,6 +389,27 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 ^shortcuts: | Stejný seznam ve vlastním okně s vyhledáváním.
 @keys
 
+# commander Přechod z Total Commanderu
+^fromCommander: | Převezme oblíbené složky a servery FTP ze souboru wincmd.ini. Program soubor jen čte a hesla nečte vůbec.
+Většina kláves je stejná. Zde je jen to, co je jinde: vlevo klávesa z Total Commanderu, vpravo to, co to dělá zde.
+| `Ctrl+D` Oblíbené složky | Dvakrát {goTo}, pak písmeno záložky
+| `Space` Označí soubor | {mark}
+| `Ctrl+L` Velikosti složek | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Výběr disku | {leftDisk} {rightDisk}
+| `Alt+F5` Zabalí soubory | [Pack…] v nabídce Soubor, protože tuto klávesu používá samo Ubuntu
+| `Alt+F7` Hledá soubory | {search}
+| `F2` Načte složku znovu | {refresh}
+| `Ctrl+S` Rychlý filtr | Prostě začněte psát, nebo {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Řazení | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Strom složek | {goTo} a několik písmen názvu
+| `Ctrl+←` `Ctrl+→` Složka v druhém panelu | {sameFolder}
+| `Shift+F2` Porovná složky | {comparePanels}
+| Synchronizace, porovnání obsahu | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Kliknutí na server v bočním panelu, nebo [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Cesta jako text | {copyPath}
+> V nastavení jsou klávesy [As in Total Commander]. Pak `Ctrl+D` otevře záložky, `Ctrl+L` spočítá velikosti složek a `Space` označí soubor.
+**Co tu není:** zásuvné moduly, vlastní panely tlačítek a komentáře k souborům.
+
 # updates Nové verze
 Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodin. Když nějaká je, objeví se nahoře tlačítko a čeká, až na něj kliknete.
 1. Klikněte na [Update and Restart].
@@ -323,8 +417,10 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Probíhající kopírování se nejdřív dokončí.
 - Když systém právě instaluje vlastní aktualizace, aplikace počká na jejich konec a pokračuje sama, i po zavření a novém otevření.
 - Když se cokoli nepovede, zůstane současná verze. Pokud během instalace vypadne proud, aplikace při dalším spuštění ukáže příkaz, který ji dokončí.
+- Je-li vybráno více míst, [Check for Updates…] ukáže verzi z každého a vy si vyberete. Nainstalovat lze jen novější.
+- [Own server] je kopie ve vaší síti: adresa nebo složka, ve které je `releases.json` a složka verze. I soubory odtud musí mít podpis autora. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
-| [Look for new versions by itself] | Přepínač je v nastavení.
+| [Look for new versions by itself] | Přepínač je v nastavení. Pod ním vyberete, kde se má hledat: na serveru autora, na GitHubu nebo na obou místech.
 
 # problems Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a systému jsou přístupné jen správci.
@@ -333,7 +429,8 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Přidejte kodeky příkazem, který ukazuje přehrávač, nebo použijte jeho tlačítko, které film otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte, a k serverům vašich repozitářů Git.
+**Něco nefunguje, nebo se program sám zavřel.** {problemLog} ukazuje, co se nepovedlo. [Save As…] z toho udělá jeden soubor a [Hide names] odstraní názvy. Když se program neotevře, je to soubor `~/.local/state/margib-files/log.txt`.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se na místech vybraných v nastavení ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte, a k serverům vašich repozitářů Git.
 
 # about Autor a licence
 @about

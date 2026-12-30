@@ -17,6 +17,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 The next start opens the same tabs, folders and files, even after a power cut.
 ^toggleSidebar: | Shows or hides the places on the left.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
+^foldPanel: | Folds the other panel to a narrow strip, so the active one has more room. A click on the strip opens it again.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
 ^customizeToolbar: | Chooses the buttons and their order. A right click on the buttons opens it too.
@@ -32,8 +33,8 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
-^pack: | Makes a ZIP archive from the marked files.
-^unpack: | Unpacks the archive into a new folder.
+^pack: | Makes an archive from the marked files.
+^unpack: | Unpacks the archive into the other panel.
 ^checksums: | Shows SHA-256 and MD5 of a file.
 ^folderSizes: | Counts how much every folder takes.
 ^terminalHere: | Opens the Terminal in the current folder.
@@ -50,6 +51,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 | `Home` `End` | First and last row.
 | `Esc` | Stops waiting for a disk or server that does not answer.
 ^openSelected: | Opens the folder or file under the cursor.
+| [Open With] | In the menu of the right mouse button. Offers the programs that know the file, and the usual one stays the usual one.
 ^goBack: | Returns to the previous folder.
 ^goForward: | Goes forward again.
 ^goUp: | Opens the folder above.
@@ -57,6 +59,9 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^editPath: | Type or paste a path and press `Enter`.
 ^switchPanel: | Makes the other panel active.
 ^sameFolder: | Opens this folder in the other panel as well.
+^goTo: | Type a few letters of a name. It finds bookmarks, recent folders, tabs, disks, servers, projects and commands. `Enter` opens it here, `Ctrl+Enter` in the other panel. A path works as well, and `Tab` completes it.
+^bookmarks: | Only the bookmarks, also with {goTo} pressed twice. Right-click one to give it a letter, and that key alone opens it.
+^recentFolders: | The folders where you have been. The list stays on this computer, and you can clear it or turn it off in the settings.
 ^leftDisk: | Lists all disks and places for the left panel, also when the sidebar is hidden.
 ^rightDisk: | The same for the right panel.
 ^swapPanels: | The left panel becomes the right one.
@@ -82,12 +87,17 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^selectPattern: | Selects by a pattern such as `*.jpg`, `photo?.png` or `>10MB`.
 ^deselectPattern: | Takes files out of the selection by a pattern.
 ^invertSelection: | Selects everything that was not selected.
+^selectType: | Selects all files of the same type as the one under the cursor. On a folder: all folders.
+^deselectType: | Takes the same files out of the selection.
+^restoreSelection: | Brings back the selection from before the last copying, renaming or other work. Again: the one before it.
+- Patterns can be joined with a semicolon. `*.jpg; *.png` is one or the other, `!copy*` leaves out, `<7d` is newer than seven days, and there are also `h`, `w` and `y`. `*.jpg; >10MB` finds the large photos.
 > When nothing is marked, commands work on the row with the cursor.
 
 # copy Copying and moving
 Transfers run in the background, so you can go on working. Each one shows its progress, speed, time left and the number of files, with buttons for pause and cancel. A small bar appears on the taskbar as well.
 ^copyToOther: | Copies the marked files to the folder in the other panel.
 ^moveToOther: | Moves them there.
+^copyTo: | Copies to any folder that you type, under new names, or only the files that fit a pattern. `[C]` in a name is a counter. The same window can move instead of copying.
 ^copy: | Remembers the files. You can paste them here or in Files.
 ^copyImage: | Remembers only what is seen in the picture, without its name and the data of the camera, for programs that take no files.
 ^cut: | Remembers the files to move them.
@@ -106,6 +116,7 @@ One window shows all files that exist on both sides, with date and size, and say
 | [Replace] | The arriving file takes the place of the old one.
 | [Replace only files that are older] | Newer files stay as they are.
 | [Skip these] | These files are not copied, all others are.
+| [Decide one by one] | Every file gets a choice of its own. `Space` changes it, `F3` shows both files, `Enter` continues.
 | [Cancel] | Nothing is copied.
 > Replaced files go to the Trash, and {undo:} brings them back.
 
@@ -114,6 +125,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^newFile: | Creates an empty text file.
 ^rename: | Changes the name. The extension stays outside the selection. With several files selected it changes all of their names.
 ^duplicate: | Makes a copy in the same folder.
+^properties: | Opens the window of the system with the rights, dates and size of the files.
 ^moveToTrash: | Moves files to the Trash. In the settings you can choose that it asks first.
 ^deleteForever: | Deletes without the Trash. It always asks, and it cannot be undone.
 ^undo: | Takes back copying, moving, renaming, new files and folders, and the Trash. Packing and unpacking too: what they made goes to the Trash.
@@ -146,6 +158,29 @@ One window shows all files that exist on both sides, with date and size, and say
 - Hold the pointer over the time bar to see the picture at that moment.
 - **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more. The codecs are installed together with the app. When one is missing, the player says so, shows the command that adds it and opens the video in another program with one click.
 - **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Sorting photos, videos and music
+Open the first file with {quickLook:} and go through the whole folder in one window: look, give names, throw away. With several files marked, only those are shown.
+| `N` `B` | Next and previous file
+| `F2` `Enter` | Changes the name. [Save and Next] or `Tab` goes on to the next file. A name given before is offered with the next number.
+| `Del` | Moves the file to the Trash and shows the next one
+| `F5` `F6` | Copies or moves the file to the folder of the other panel
+| `Ctrl+Z` | Takes back the last step
+| `L` | Shows and hides the list of files
+| `Ctrl+I` | Shows the details: date, camera, lens, length, place
+| `+` `-` `0` | Larger, smaller, the whole picture
+- A photo or video that needs an addition from Ubuntu, such as HEIC, shows the button [Install]. After your password the file opens by itself.
+
+# share Sharing photos and files
+^share: | Prepares a copy and opens the place that you choose. You send it yourself: the app never sends or publishes anything.
+- The copy of a photo has no place and no data of the camera, and it is made smaller for sending. You can change both in the small window. Your own file stays as it is.
+- HEIC, RAW and TIFF become JPEG, so that everyone can open them.
+- **Messengers and pages:** the copy is already on the clipboard, so press `Ctrl+V` on the page. If that does not work, drag the picture from the small window to the page.
+- **E-mail:** Thunderbird gets the file as an attachment. For Gmail and Outlook.com the page opens and you paste the file.
+- [More Places…] changes the order, adds your own pages and programs, and sets what you use for e-mail.
+- The place stays in videos, and photos inside a shared folder keep all their data.
+- An iPhone takes no files over Bluetooth from a computer. Use the cable, e-mail or a messenger.
+- The copies lie in Pictures in the folder “To Send (MarGib Files)” and are deleted after a day.
 
 # editor Reading and editing text
 {space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
@@ -184,8 +219,24 @@ One window shows all files that exist on both sides, with date and size, and say
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
-Google Drive, Dropbox, OneDrive, Nextcloud and MEGA are in the sidebar when their folder is in your home folder.
+The sidebar lists the clouds whose programs work on this computer: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA and pCloud, and also what rclone has attached. Their folders can lie anywhere.
 The program of the service keeps that folder up to date. MarGib Files works with it as with any other folder.
+- Accounts from the settings of Ubuntu are there too. A click attaches one.
+- Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
+- A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
+- MEGA and pCloud: MEGA names its folders itself while its program works, wherever they are. pCloud is a disk with the size of the account, and it is there only while its program works. When a program is installed but its folder is not visible, its row leads to [Add a Cloud Folder…].
+> Ubuntu 26.04 no longer attaches Google Drive by itself. The free program rclone can do it.
+
+# backup Backups to clouds
+A backup copies folders of this computer into the folders of one or several clouds, by hand, every day or after changes. The programs of the clouds then send the files. The app never signs in to your accounts.
+^backup: | Makes a backup of the selected folders. Before the first copy you see everything in the preview, and until you agree nothing is copied.
+| [Backups] | The group in the sidebar. `↑` with a number means that files are still on their way, `!` that something waits for you. A click shows the state in every cloud.
+- The backup deletes nothing by itself. A file that you have deleted here stays in the clouds, and one that somebody has changed there is never overwritten without asking.
+- Replaced files go to the folder [Earlier versions] beside the copy. They leave it only when you free up the space in the preview.
+- [Restore…] brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without this app.
+- With a password the files are encrypted before they reach the cloud. Each one also opens with [Decrypt (.mgenc)…]. Nobody can recover a forgotten password.
+- A new password begins a new folder with a whole copy. The older copy stays where it is and opens with the older password.
+- The copy waits when a cloud is not there, when the battery is low, when the connection is metered, and when less than 5 GB, or 5% of a large disk, would stay free on this computer. It also stops and asks when many files change at once, because that is how programs that lock files for a ransom behave.
 
 == Order in your files
 # search Searching
@@ -224,10 +275,18 @@ Right-click a file and choose a color. Only MarGib Files shows these tags; the f
 ^exportList: | Saves the list of files as CSV, Markdown or plain text.
 
 == Tools and network
-# zip ZIP archives
-^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
-^unpack: | Unpacks into a new folder with the name of the archive.
-^browseArchive: | Shows what is inside. Take out only what you need.
+# zip Archives
+Press `Enter` on an archive and it opens like a folder: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB and others. Nothing is unpacked for that.
+| `F5` | Takes the marked files out into the other panel.
+| `F3` | Shows a file from the archive without unpacking it.
+^unpack: | Unpacks the whole archive into the other panel, into a folder of its own.
+^browseArchive: | Shows also what is inside of DOCX, JAR and similar files, which `Enter` opens in their programs.
+^pack: | Makes a ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST from the marked files, also from several folders. A ZIP and a 7Z can have a password.
+- A click on the name of the format next to the path shows more: unpacking somewhere else, checking that the archive is whole, comparing it with the other panel, and other letters in names.
+- An archive in several parts opens from any of them.
+- A ZIP can be changed like a folder: copy files into it, edit them with `F4`, rename, delete and make new folders. `Ctrl+Z` undoes this as long as the archive is open.
+- Searching works inside an archive too, by name or by a text in the files.
+> Other archives, signed ones and those in several parts can only be read. To change something there, unpack it, change it and pack it again.
 
 # encrypt Encryption
 ^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
@@ -255,6 +314,20 @@ Files encrypted here open in the version for macOS, and the other way round.
 - The editor saves straight to the server. If somebody has changed the file there in the meantime, the app asks what to do. If the changes cannot be sent, they stay on this computer, and the app offers to send them again, also after a restart.
 - A server has no Trash. What you delete or replace there does not come back.
 
+# website Websites
+A website is a folder on this computer joined with its folder on a server. Open one in the left panel and the other in the right, then choose [Save as Website…]. From then on it waits under [My Projects], and a badge above the panel shows how many files wait to be sent.
+| [Compare and Send…] | Shows what is to be sent, what is newer on the server and what was changed in both places, with the differences in each text. You tick the files, and nothing is sent before you press the button.
+^siteAtOnce: | Sends every file as soon as you save it. The app stops and asks when somebody has changed the same file on the server, when more than 20 files change at one time and when something would have to be deleted there.
+^openWebsite: | Opens the website in your browser, at the address that visitors use.
+^rights: | Shows and changes who may read, write and run the files on the server.
+^terminalThere: | Opens a terminal in the same folder on the server. This needs a server with SSH.
+- Nothing on the server is deleted without you. A file that you have deleted here stays unticked in the list, and it disappears from the server only when you tick it.
+- A new file takes the place of the old one only after all of it has arrived, so visitors never get half a page. When a server cannot do that, the app says so and asks first.
+- [History of Sending] lists what was sent and when. The earlier versions from the server stay on this computer for 30 days, up to 500 MB, and [Put Back] returns one to the server.
+- Files that are not for visitors, such as `.git`, `node_modules` and `.env` with passwords, are left out. The list is in [Settings of the Website…].
+- With [Panels Walk Together] a folder opened in one panel opens in the other one too.
+- Some old servers offer only SCP. A panel cannot show them, but a website can be sent to them. The app recognizes such a server by itself, and there is nothing to set.
+
 # git Git
 When the folder belongs to a Git repository, the path shows its branch, for example `main ●5 ↑2`: 5 changed files and 2 commits to send. `↓` stands for commits to pull. Click it to check the server, pull, push or switch the branch.
 | `M` `N` `R` | A changed, new or renamed file. `•` marks a folder with changes inside.
@@ -276,7 +349,7 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 - Files that may hold passwords or keys, and very large ones, are not ticked and say why. [Ignore] writes such a file into `.gitignore`. Right-click a file to ignore all with the same ending.
 - When a file has changes in several places, each part has a box in the comparison. Only the checked ones are committed, and the file on the disk stays as it is. [Correct the last commit] changes its description and adds the files you tick, as long as it is not on the server.
 - The Git window writes down the state before each operation. `Ctrl+Z` or [Undo] below the window takes the last one back, also after a restart, as long as it is not on the server. Your files are not lost. Programs that show everything in the repository show one more entry, `refs/margib/undo`; it is never sent.
-- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Break Off and Return] brings back the state before.
+- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Abort and Return] brings back the state before.
 - [Put in Order] above the history changes the order, the descriptions and the number of commits that are not sent yet. For those on the server there is [Revert Safely…]: it makes a new commit that takes the changes back.
 - **The command line of Git** is at the bottom of the Git window (`Ctrl+L`). `Tab` takes a suggestion, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. It runs only Git; pipes and other programs belong in the Terminal.
 | `Ctrl+1` `Ctrl+2` | Changes, or history
@@ -290,7 +363,7 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 - A commit stays on your computer until you push it. Files that may hold a password or a key are not ticked.
 - Some repositories run programs of their own. The app asks about them first: [Do you trust this repository?] You can take your trust back in the settings.
 - If Git is missing, the path shows [Install Git]. One click installs it.
-- The app uses the Git of the system and never sees your password. When GitHub does not let Git in, choose [Log In with the Browser].
+- The app uses the Git of the system and never sees your password. When GitHub does not let Git in, choose [Sign In with the Browser].
 - With an SSH key the address of the repository begins with `git@github.com:`. To change it, type in the Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Switches in {settings:}: [Show Git in folders] and [Files that Git ignores are pale].
 
@@ -316,6 +389,27 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 ^shortcuts: | The same list in its own window, with a search.
 @keys
 
+# commander Moving from Total Commander
+^fromCommander: | Brings over your favourite folders and FTP servers from the file wincmd.ini. The program only reads the file and never your passwords.
+Most keys are the same. Here is only what is elsewhere: on the left the key of Total Commander, on the right what does it here.
+| `Ctrl+D` Favourite folders | {goTo} twice, then the letter of the bookmark
+| `Space` Marks a file | {mark}
+| `Ctrl+L` Sizes of folders | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Choice of a disk | {leftDisk} {rightDisk}
+| `Alt+F5` Packs files | [Pack…] in the File menu, because Ubuntu itself uses this key
+| `Alt+F7` Searches for files | {search}
+| `F2` Reads the folder again | {refresh}
+| `Ctrl+S` Quick filter | Just start typing, or {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sorting | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Tree of folders | {goTo} and a few letters of the name
+| `Ctrl+←` `Ctrl+→` The folder in the other panel | {sameFolder}
+| `Shift+F2` Compares the folders | {comparePanels}
+| Synchronizing, comparing by content | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | A click on the server in the sidebar, or [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` The path as text | {copyPath}
+> The settings have the keys [As in Total Commander]. Then `Ctrl+D` opens the bookmarks, `Ctrl+L` counts the sizes of folders and `Space` marks a file.
+**What is not here:** plugins, button bars of your own and comments to files.
+
 # updates New versions
 The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.
 1. Click [Update and Restart].
@@ -323,8 +417,10 @@ The app looks for a new version by itself, when it opens and then every few hour
 - Copying that is under way is finished first.
 - When the system is just installing its own updates, the app waits until they end and goes on by itself, also after it was closed and opened again.
 - If anything goes wrong, the present version stays. When the power goes off during the installation, the app says at the next start which command finishes it.
+- When more than one place is chosen, [Check for Updates…] shows the version of each, and you choose. Only a newer version can be installed.
+- [Own server] is a copy in your network: an address or a folder with `releases.json` and a folder for the version. Files from there need the signature of the author too. If you want to decide yourself when to update, choose only this place.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
-| [Look for new versions by itself] | The switch is in the settings.
+| [Look for new versions by itself] | The switch is in the settings. Below it you choose where to look: on the author’s server, on GitHub or on both.
 
 # problems Questions and problems
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of the system are open only to the administrator.
@@ -333,7 +429,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
 **A video does not play.** Add the codecs with the command that the player shows, or use its button that opens the video in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
-**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter and to those of your Git repositories.
+**Something does not work, or the app closed by itself.** {problemLog} shows what went wrong. [Save As…] makes one file of it, and [Hide names] takes the names out. If the app does not open, the file is `~/.local/state/margib-files/log.txt`.
+**Does the app send any data?** No. It has no account and no tracking. It only asks the places that you chose in the settings whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter and to those of your Git repositories.
 
 # about Author and license
 @about

@@ -78,6 +78,11 @@ impl DiffPane {
         pane
     }
 
+    /// Something of its own between the name of the file and its text.
+    pub fn put_below_head(&self, widget: &impl IsA<gtk::Widget>) {
+        self.root.insert_child_after(widget, Some(&self.head));
+    }
+
     pub fn say(&self, text: &str) {
         self.head.set_visible(false);
         self.note.set_visible(false);

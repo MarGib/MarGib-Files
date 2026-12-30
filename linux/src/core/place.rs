@@ -11,6 +11,7 @@ use crate::{Cancel, Result};
 use std::borrow::Cow;
 use std::ffi::OsStr;
 use std::io::Read;
+use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
@@ -65,7 +66,7 @@ pub trait Place: Send + Sync {
     fn size(&self, path: &Path, cancel: &Cancel) -> Result<i64>;
     fn space(&self, path: &Path, cancel: &Cancel) -> Option<Space>;
     /// Files of this size and kind are read without asking, to be looked at
-    fn is_quick(&self, size: i64, kind: Kind) -> bool;
+    fn is_quick(&self, path: &Path, size: i64, kind: Kind) -> bool;
     /// The panel offers its filters for photos and films
     fn is_media(&self, _path: &Path) -> bool {
         false
@@ -94,6 +95,18 @@ pub trait Place: Send + Sync {
     fn forget(&self) {}
 }
 
+/// Where files of places lie while somebody looks at them. It is emptied when the program starts and ends.
+pub fn cache() -> PathBuf {
+    gtk::glib::user_cache_dir().join("margib-files/phone")
+}
+
+/// A new folder there, which nobody else can look into.
+pub fn cache_folder(name: &str) -> Result<PathBuf> {
+    let folder = cache().join(name);
+    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&folder)?;
+    Ok(folder)
+}
+
 static PLACES: RwLock<Vec<Arc<dyn Place>>> = RwLock::new(Vec::new());
 
 pub fn add(place: Arc<dyn Place>) {
@@ -109,7 +122,8 @@ pub fn of(path: &Path) -> Option<Arc<dyn Place>> {
     let find = || PLACES.read().unwrap().iter().find(|p| OsStr::new(p.key()) == key).cloned();
     find().or_else(|| {
         // Another thread may add the same one, and then the first counts
-        crate::git::past::from_key(key.to_str()?).map(add)?;
+        let key = key.to_str()?;
+        crate::git::past::from_key(key).or_else(|| crate::archives::place::from_key(key)).map(add)?;
         find()
     })
 }

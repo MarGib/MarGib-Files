@@ -8,15 +8,20 @@ use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::menu::{Choice, Entry, popup};
 use super::options::CodeOptions;
+use super::phone::look::is_fetched;
 use super::style::{background, spawn};
 use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::Cancel;
+use margib_core::archives::place as archives;
 use margib_core::git::past::{self, Seen};
 use margib_core::git::{self, Repository, blame};
+use margib_core::history;
 use margib_core::lines::{self, Tool};
+use margib_core::log::{Area, Noted};
 use margib_core::names::{display_name, grouped, size_text};
+use margib_core::place::{Place, Wish};
 use margib_core::sites;
 use margib_core::syntax::{Language, detect};
 use margib_core::text::{t, tf};
@@ -56,6 +61,8 @@ pub struct Editor {
     app: Rc<App>,
     window: gtk::Window,
     path: PathBuf,
+    /// Where the file is when this one is a copy out of an archive that can be changed, and the sum of its contents there
+    origin: Option<(PathBuf, RefCell<Option<String>>)>,
     pub root: gtk::Box,
     view: CodeView,
     file: RefCell<TextFile>,
@@ -114,6 +121,12 @@ fn mods_of(state: gdk::ModifierType) -> gdk::ModifierType {
     state & (gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK | gdk::ModifierType::ALT_MASK | gdk::ModifierType::SUPER_MASK)
 }
 
+/// The sum of a file in an archive as it is now.
+async fn mark_in_archive(path: &Path) -> Option<String> {
+    let (archive, path) = (archives::of(path)?, path.to_path_buf());
+    background(move || archive.open(&Cancel::default()).ok().and_then(|_| archive.mark_of(&path))).await
+}
+
 impl Editor {
     pub fn new(app: &Rc<App>, window: &gtk::Window, path: &Path, file: TextFile) -> Rc<Editor> {
         let name = path.file_name().unwrap_or_default().to_string_lossy();
@@ -132,6 +145,9 @@ impl Editor {
             app: app.clone(),
             window: window.clone(),
             path: path.to_path_buf(),
+            origin: is_fetched(path)
+                .then(|| app.origin_of(path))
+                .and_then(|from| archives::of(&from).filter(|a| a.refuses(Wish::Write).is_none()).map(|a| (from.clone(), RefCell::new(a.mark_of(&from))))),
             root: gtk::Box::new(gtk::Orientation::Vertical, 0),
             view: CodeView::default(),
             language,
@@ -273,6 +289,7 @@ impl Editor {
         self.show_text();
         self.set_look();
         self.view.set_editable(false);
+        self.edit.set_visible(self.origin.is_some() || !is_fetched(&self.path));
 
         let own = Rc::downgrade(self);
         buffer.connect_changed(move |_| {
@@ -449,6 +466,10 @@ impl Editor {
 
     /// Never by itself: only F4 and the button get here.
     pub fn set_editing(self: &Rc<Self>, on: bool) {
+        // Changes in a copy that was fetched for a look would be lost
+        if self.origin.is_none() && is_fetched(&self.path) {
+            return dialogs::info(&self.window, &self.name(), t("This works only with files on a disk. Copy them first (F5)."));
+        }
         if self.file.borrow().is_cut || self.file.borrow().text.len() as u64 > LARGEST_EDITED {
             return dialogs::info(&self.window, &self.name(), &tf("Files over {0} open only for reading.", &[&size_text(LARGEST_EDITED as i64)]));
         }
@@ -472,7 +493,10 @@ impl Editor {
         let on_server = sites::address_of(&self.path).is_some();
         let path = self.path.clone();
         // The one on a server is compared when it is replaced
-        let is_replaced = !on_server && background(move || textfile::modified(&path)).await.is_some_and(|now| Some(now) != before);
+        let is_replaced = match &self.origin {
+            Some((origin, mark)) => mark_in_archive(origin).await != *mark.borrow(),
+            None => !on_server && background(move || textfile::modified(&path)).await.is_some_and(|now| Some(now) != before),
+        };
         let text = self.view.text();
         if is_replaced && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await {
             return false;
@@ -496,7 +520,22 @@ impl Editor {
         }
         // What is typed while a slow disk writes would be taken for saved
         self.view.set_editable(false);
-        let saved = background(move || textfile::save(&path, &text, encoding, line_end)).await;
+        if let Some((origin, mark)) = &self.origin
+            && let Some(archive) = archives::of(origin)
+        {
+            let (to, own) = (origin.clone(), text.clone());
+            let write = move |cancel: &Cancel| archive.save(&to, &textfile::bytes(&own, encoding, line_end)?, cancel).noted(Area::Archive, &to);
+            let done = self.app.work(&title, t("Writing the archive…"), write).await;
+            let Some(done) = done else {
+                self.view.set_editable(self.editing.get());
+                return false;
+            };
+            history::record(format!("{}: {title}", t("Save")), vec![done.step]);
+            let now = mark_in_archive(origin).await;
+            mark.replace(now);
+            self.app.forget_contents(&self.path);
+        }
+        let saved = background(move || textfile::save(&path, &text, encoding, line_end).noted(Area::Other, &path)).await;
         self.view.set_editable(self.editing.get());
         match saved {
             Ok(modified) => {

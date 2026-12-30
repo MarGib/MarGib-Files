@@ -7,19 +7,22 @@ use super::menu::{self, Choice, Entry};
 use super::style::{self, ICON_STYLES, rgba};
 use gtk::gdk;
 use gtk::prelude::*;
+use margib_core::archives;
+use margib_core::disks::is_near;
 use margib_core::folder::By;
+use margib_core::goto::View;
 use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
 use margib_core::text::{self, t};
 use margib_core::theme::{self, Color, Theme};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 pub struct Command {
     pub id: &'static str,
     /// A command that switches something is named after what it will do
     title: fn(&App) -> &'static str,
-    /// The first one is shown in menus, the others work as well
-    pub keys: &'static str,
+    keys: &'static str,
     run: fn(&Rc<App>),
     is_on: Option<fn(&App) -> bool>,
     /// None when it always can be used
@@ -35,7 +38,17 @@ impl Command {
     pub fn run(&self, app: &Rc<App>) {
         match self.refusal(app) {
             Some(why) => app.toast(why),
-            None if self.can_run(app) => (self.run)(app),
+            None if self.can_run(app) => {
+                // “/” brings the selection back
+                if matches!(
+                    self.id,
+                    "copyToOther" | "moveToOther" | "copyTo" | "pack" | "moveToTrash" | "deleteForever" | "rename" | "multiRename" | "selectAll" | "invertSelection"
+                ) {
+                    app.keep_selection(app.active());
+                    app.count_visit(app.active());
+                }
+                (self.run)(app)
+            }
             None => {}
         }
     }
@@ -46,13 +59,19 @@ impl Command {
         match self.id {
             "copyToOther" => refuses(other, Wish::Write),
             "moveToOther" => refuses(own, Wish::Move).or_else(|| refuses(other, Wish::Write)),
+            // A phone keeps names and folders of its own
+            "copyTo" if app.phones.place(&app.panel(own).path()).is_some() => refuses(own, Wish::RealPath),
             "newFolder" => refuses(own, Wish::NewFolder),
             "newFile" | "edit" | "paste" | "pasteMove" => refuses(own, Wish::Write),
+            "multiRename" if app.archive_of(own).is_some() => refuses(own, Wish::RealPath),
             "rename" | "multiRename" => refuses(own, Wish::Rename),
             "moveToTrash" | "deleteForever" => refuses(own, Wish::Delete),
             "syncFolders" | "toggleAutoSync" | "diffFiles" | "findDuplicates" => refuses(own, Wish::RealPath).or_else(|| refuses(other, Wish::RealPath)),
+            "unpack" | "browseArchive" | "openOutside" | "toggleFlat" | "search" | "copy" | "copyPath" if app.archive_of(own).is_some() => None,
             "duplicate" | "pack" | "unpack" | "browseArchive" | "splitFile" | "joinFiles" | "encrypt" | "decrypt" | "metadata" | "exportList" | "checksums" | "createManifest"
-            | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" => refuses(own, Wish::RealPath),
+            | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" | "properties" => {
+                refuses(own, Wish::RealPath)
+            }
             "reopenTab" if !app.panel(own).has_closed_tab() => Some(t("No tab was closed yet.")),
             _ => None,
         }
@@ -64,17 +83,47 @@ impl Command {
     pub fn is_on(&self, app: &App) -> bool {
         self.is_on.is_some_and(|f| f(app))
     }
+    /// The first one is shown in menus, the others work as well.
+    pub fn keys(&self) -> &'static str {
+        self.commander_keys().filter(|_| is_like_commander()).unwrap_or(self.keys)
+    }
+    /// What is different in the keys of Total Commander. There Space marks in the list, so F3 is left for a look at the file.
+    fn commander_keys(&self) -> Option<&'static str> {
+        match self.id {
+            "bookmarks" => Some("Ctrl+D"),
+            "folderSizes" => Some("Ctrl+L"),
+            "duplicate" | "editPath" | "quickLook" => Some(""),
+            _ => None,
+        }
+    }
     pub fn first_key(&self) -> &'static str {
-        self.keys.split(' ').next().unwrap_or("")
+        self.keys().split(' ').next().unwrap_or("")
     }
     pub fn symbol(&self) -> &'static str {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "copyImage" => "copy",
+            "copyTo" => "copyToOther",
+            "selectType" => "selectPattern",
+            "deselectType" => "deselectPattern",
+            "restoreSelection" => "undo",
+            "properties" => "metadata",
+            "renameOnly" => "rename",
+            "goTo" => "search",
+            "bookmarks" => "bookmark",
+            "recentFolders" => "gitHistory",
+            "openOutside" => "share",
+            "browseArchive" => "openSelected",
             "gitInstall" => "gitWindow",
             "gitPast" => "gitHistory",
             "gitProject" => "bookmark",
             "gitClone" => "gitPull",
+            "fromCommander" => "swapPanels",
+            "siteAtOnce" => "gitPush",
+            "saveWebsite" => "bookmark",
+            "openWebsite" => "siteManager",
+            "terminalThere" => "terminalHere",
+            "rights" => "encrypt",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
@@ -88,7 +137,7 @@ impl Command {
     /// For a tooltip: the name with the first shortcut.
     pub fn tip(&self, app: &App) -> String {
         let title = self.title(app).trim_end_matches('…');
-        if self.keys.is_empty() { title.to_string() } else { format!("{title} ({})", show_keys(self.first_key())) }
+        if self.first_key().is_empty() { title.to_string() } else { format!("{title} ({})", show_keys(self.first_key())) }
     }
 }
 
@@ -128,12 +177,16 @@ static COMMANDS: &[Command] = &[
     command("edit", |_| "Edit Text", "F4", |a| a.view_selected(true)),
     command("copyToOther", |_| "Copy to Other Panel", "F5", |a| a.transfer(false)),
     command("moveToOther", |_| "Move to Other Panel", "F6", |a| a.transfer(true)),
+    command("copyTo", |_| "Copy To…", "Shift+F5", |a| a.copy_to()).when(|a| !a.list().selected().is_empty()),
     // One name in its own window, many by one rule
     command("rename", |_| "Rename…", "F2", |a| if a.list().selected().len() > 1 { super::multirename::show(a) } else { a.rename() }),
+    command("renameOnly", |_| "Rename…", "Shift+F6", |a| a.rename()),
     command("duplicate", |_| "Duplicate", "Ctrl+D", |a| a.duplicate()),
-    command("pack", |_| "Pack to ZIP…", "", |a| a.pack()),
-    command("unpack", |_| "Unpack", "", |a| a.unpack()),
-    command("browseArchive", |_| "Browse Inside ZIP…", "", |a| a.browse_archive()),
+    // Ubuntu keeps Alt+F5 and Alt+F7 for its windows. The space hides them in menus, on other desktops they work
+    command("pack", |_| "Pack…", " Alt+F5", |a| a.pack()),
+    command("unpack", |_| "Unpack", "Alt+F9", |a| a.unpack()),
+    command("browseArchive", |_| "Open Archive", "", |a| a.open_archive()),
+    command("openOutside", |_| "Open in Another Program", "", |a| a.open_outside()),
     command("splitFile", |_| "Split File…", "", |a| a.split_file()),
     command("joinFiles", |_| "Join Parts (.001)", "", |a| a.join_parts()),
     command("encrypt", |_| "Encrypt AES-256 (.mgenc)…", "", |a| a.encrypt()),
@@ -144,7 +197,8 @@ static COMMANDS: &[Command] = &[
     command("createManifest", |_| "Create .sha256 Manifest", "", |a| a.create_sum_list()),
     command("verifyManifest", |_| "Verify .sha256 Manifest", "", |a| a.verify_sum_list()),
     command("revealInFinder", |_| "Show in Files", "", |a| a.reveal()),
-    command("moveToTrash", |_| "Move to Trash", "F8 Del", |a| a.delete(false)).list_only(),
+    command("properties", |_| "Properties", "Alt+Enter", |a| a.show_properties()).when(|a| is_near(&a.panel(a.active()).path())),
+    command("moveToTrash", |a| if is_near(&a.panel(a.active()).path()) { "Move to Trash" } else { "Delete on the Server" }, "F8 Del", |a| a.delete(false)).list_only(),
     command("deleteForever", |_| "Delete Permanently…", "Shift+F8 Shift+Del", |a| a.delete(true)).list_only(),
     command("settings", |_| "Settings…", "Ctrl+,", super::settings::show),
     command("closeTab", |_| "Close Tab", "Ctrl+W", |a| a.close_tab(a.active(), None)),
@@ -156,6 +210,7 @@ static COMMANDS: &[Command] = &[
     command("redo", |_| "Redo", "Ctrl+Shift+Z Ctrl+Y", |a| a.undo(margib_core::history::Direction::Redo)).list_only(),
     command("cut", |_| "Cut", "Ctrl+X", |a| a.copy_to_clipboard(true)).list_only(),
     command("copy", |_| "Copy", "Ctrl+C", |a| a.copy_to_clipboard(false)).list_only(),
+    command("share", |_| "Share…", "Ctrl+Shift+S", |a| a.share_selected()).when(|a| !a.list().selected().is_empty()),
     command("copyImage", |_| "Copy Image", "", |a| a.copy_image()).when(|a| a.chosen_image().is_some()),
     command("paste", |_| "Paste", "Ctrl+V", |a| a.paste(false)).list_only(),
     command("pasteMove", |_| "Move Here", "Ctrl+Shift+V", |a| a.paste(true)).list_only(),
@@ -164,10 +219,14 @@ static COMMANDS: &[Command] = &[
     command("selectPattern", |_| "Select by Pattern…", "", |a| a.select_by_pattern(true)),
     command("deselectPattern", |_| "Deselect by Pattern…", "", |a| a.select_by_pattern(false)),
     command("invertSelection", |_| "Invert Selection", "", |a| a.list().select_where(|_, _, was| !was)),
+    command("selectType", |_| "Select This Type", "Alt++", |a| a.select_type(true)).list_only(),
+    command("deselectType", |_| "Deselect This Type", "Alt+-", |a| a.select_type(false)).list_only(),
+    command("restoreSelection", |_| "Restore Selection", "/", |a| a.restore_selection()).list_only(),
     command("focusFilter", |_| "Filter|command", "Ctrl+F", |a| a.open_filter(a.active(), "")),
     // View
     command("togglePreview", |a| if a.options().preview { "Hide Preview" } else { "Show Preview" }, "Ctrl+Q", |a| a.change(|o| o.preview ^= true)),
     command("toggleSidebar", |a| if a.options().sidebar { "Hide Sidebar" } else { "Show Sidebar" }, "F9 Ctrl+Shift+L", |a| a.change(|o| o.sidebar ^= true)),
+    command("foldPanel", |a| if a.is_folded() { "Expand Panel" } else { "Fold Other Panel" }, "Shift+F9", |a| a.toggle_fold()),
     command("toggleCommandLine", |a| if a.options().command_line { "Hide Command Line" } else { "Show Command Line" }, "Ctrl+F9", |a| a.change(|o| o.command_line ^= true)),
     command("toggleKeyBar", |a| if a.options().key_bar { "Hide Function Keys" } else { "Show Function Keys" }, "", |a| a.change(|o| o.key_bar ^= true)),
     command(
@@ -209,6 +268,9 @@ static COMMANDS: &[Command] = &[
     command("goForward", |_| "Forward", "Alt+→", |a| a.go_forward(a.active())),
     command("goUp", |_| "Parent Folder", "Backspace Alt+↑", |a| a.go_up(a.active())).list_only(),
     command("goHome", |_| "Home", "Alt+Home", |a| a.navigate(a.active(), &gtk::glib::home_dir())),
+    command("goTo", |_| "Go To…", "Ctrl+P", |a| a.show_goto(View::All)),
+    command("bookmarks", |_| "Bookmarks", "", |a| a.show_goto(View::Bookmarks)),
+    command("recentFolders", |_| "Recent Folders", "Alt+↓", |a| a.show_goto(View::Recent)).list_only(),
     command("editPath", |_| "Go to Folder…", "Ctrl+L", |a| a.edit_path(a.active())),
     command("leftDisk", |_| "Disk of the Left Panel…", "Ctrl+F1", |a| a.show_disks(0)),
     command("rightDisk", |_| "Disk of the Right Panel…", "Ctrl+F2", |a| a.show_disks(1)),
@@ -218,11 +280,21 @@ static COMMANDS: &[Command] = &[
     command("nextTab", |_| "Next Tab", "Ctrl+Tab", |a| a.step_tab(true)),
     command("previousTab", |_| "Previous Tab", "Ctrl+Shift+Tab", |a| a.step_tab(false)),
     // Commands
-    command("search", |_| "Search Files…", "Ctrl+Shift+F", super::search::show),
-    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M", super::multirename::show),
+    command("search", |_| "Search Files…", "Ctrl+Shift+F Alt+F7", super::search::show),
+    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", super::multirename::show),
     command("comparePanels", |_| "Compare Panels", "Ctrl+K", |a| a.compare_panels()),
-    command("syncFolders", |_| "Synchronize Folders…", "Ctrl+Shift+K", |a| a.synchronize(false)),
+    command(
+        "syncFolders",
+        |a| if a.meets_server() { "Compare and Send…" } else { "Synchronize Folders…" },
+        "Ctrl+Shift+K",
+        |a| {
+            if !a.compare_with_server() {
+                a.synchronize(false)
+            }
+        },
+    ),
     command("toggleAutoSync", |_| "Check for Differences Every 60 s", "", |a| a.toggle_auto_sync()).on(App::is_checking),
+    command("siteAtOnce", |_| "Send Changes at Once", "", |a| a.toggle_web()).on(|a| a.web_here().is_some_and(|w| w.site.borrow().at_once)).when(|a| a.web_here().is_some()),
     command("diffFiles", |_| "Compare Text Files (Left ↔ Right)", "", |a| a.compare_texts()),
     command("findDuplicates", |_| "Find Duplicates (Left + Right)", "", |a| a.find_duplicates()),
     command("macros", |_| "My Commands…", "", |a| a.show_own_commands()),
@@ -249,23 +321,51 @@ static COMMANDS: &[Command] = &[
     // Network
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
+    command("saveWebsite", |_| "Save as Website…", "", |a| a.new_website()),
+    command("backup", |_| "Backup to Clouds…", "", |a| a.new_backup(None)),
+    command("openWebsite", |_| "Open Website", "", |a| a.web_here().iter().for_each(|w| a.open_page(w))).when(|a| a.web_here().is_some()),
+    command("terminalThere", |_| "Terminal on the Server", "", |a| a.web_here().iter().for_each(|w| a.terminal_there(w))).when(|a| a.web_here().is_some()),
+    command("rights", |_| "Permissions…", "", |a| a.show_rights()).when(App::has_rights),
     command("disconnect", |_| "Disconnect", "", |a| a.disconnect()),
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
     command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", super::shortcuts::show),
+    command("fromCommander", |_| "Moving from Total Commander…", "", super::commander::show),
     command("aboutAuthor", |_| "Author and License", "", super::dialogs::about),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
-    command("github", |_| "MarGib Files — GitHub", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files")),
+    command("problemLog", |_| "Problem Log", "", super::problemlog::show),
+    command("homePage", |_| "MarGib Files: files.margib.smallhost.pl", "", |a| a.open_link(margib_core::update::SERVER)),
     command("linkedin", |_| "LinkedIn: Mariusz Gibki", "", |a| a.open_link("https://www.linkedin.com/in/mariuszgibki")),
-    command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files/blob/main/LICENSE")),
+    command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://www.gnu.org/licenses/gpl-3.0.html")),
 ];
+
+/// The commands that can run now, for the field that finds them by name.
+pub fn usable(app: &App) -> impl Iterator<Item = &'static Command> {
+    COMMANDS.iter().filter(|c| !matches!(c.id, "goTo" | "bookmarks" | "recentFolders") && c.refusal(app).is_none() && c.can_run(app))
+}
 
 pub fn find(id: &str) -> Option<&'static Command> {
     COMMANDS.iter().find(|c| c.id == id)
 }
 
 // ── Keys ──
+
+static LIKE_COMMANDER: AtomicBool = AtomicBool::new(false);
+
+/// Whether the few keys that differ are those of Total Commander.
+pub fn is_like_commander() -> bool {
+    LIKE_COMMANDER.load(Relaxed)
+}
+
+pub fn set_like_commander(on: bool) {
+    LIKE_COMMANDER.store(on, Relaxed);
+}
+
+/// The key that shows the file under the cursor, for sentences.
+pub fn look_key() -> String {
+    show_keys(if is_like_commander() { "F3" } else { "Space" })
+}
 
 /// Names of keys as they are written on keyboards of the current language.
 pub fn show_keys(keys: &str) -> String {
@@ -289,6 +389,9 @@ pub fn show_keys(keys: &str) -> String {
 type Mods = gdk::ModifierType;
 
 fn parse_keys(keys: &str) -> Option<(gdk::Key, Mods)> {
+    if keys.is_empty() {
+        return None;
+    }
     let mut mods = Mods::empty();
     let mut key = None;
     for part in keys.split('+') {
@@ -302,8 +405,14 @@ fn parse_keys(keys: &str) -> Option<(gdk::Key, Mods)> {
             "←" => key = Some(gdk::Key::Left),
             "→" => key = Some(gdk::Key::Right),
             "↑" => key = Some(gdk::Key::Up),
+            "↓" => key = Some(gdk::Key::Down),
             "," => key = Some(gdk::Key::comma),
             "=" => key = Some(gdk::Key::equal),
+            "-" => key = Some(gdk::Key::minus),
+            "/" => key = Some(gdk::Key::slash),
+            "Enter" => key = Some(gdk::Key::Return),
+            // What is left of "Alt++"
+            "" => key = Some(gdk::Key::plus),
             name if name.len() == 1 => key = gdk::Key::from_name(name.to_lowercase()),
             name => key = gdk::Key::from_name(name),
         }
@@ -318,6 +427,9 @@ pub fn plain_key(key: gdk::Key, code: u32) -> gdk::Key {
         gdk::Key::KP_Delete => gdk::Key::Delete,
         gdk::Key::KP_Enter => gdk::Key::Return,
         gdk::Key::KP_Insert => gdk::Key::Insert,
+        gdk::Key::KP_Add => gdk::Key::plus,
+        gdk::Key::KP_Subtract => gdk::Key::minus,
+        gdk::Key::KP_Divide => gdk::Key::slash,
         key => key.to_lower(),
     };
     // Letters with accents, where a French keyboard has digits
@@ -333,8 +445,9 @@ pub fn plain_key(key: gdk::Key, code: u32) -> gdk::Key {
 
 pub fn for_key(key: gdk::Key, mods: Mods, typing: bool) -> Option<&'static Command> {
     let mods = mods & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
-    let fits = |c: &&Command| c.keys.split(' ').filter_map(parse_keys).any(|k| k == (key, mods));
-    COMMANDS.iter().filter(|c| !(typing && c.not_while_typing)).find(fits)
+    let fits = |c: &&Command| c.keys().split(' ').filter_map(parse_keys).any(|k| k == (key, mods));
+    let is_for_list = |c: &Command| c.not_while_typing || is_like_commander() && c.commander_keys().is_some();
+    COMMANDS.iter().filter(|c| !(typing && is_for_list(c))).find(fits)
 }
 
 // ── Menus ──
@@ -346,7 +459,9 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
     let mut add = |ids: &[&str]| list.extend(menu::entries(ids));
     match name {
         "File" => {
-            add(&["newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "-", "copyToOther", "moveToOther", "rename", "duplicate"]);
+            add(&["newTab", "newFolder", "newFile", "-", "openSelected"]);
+            list.push(app.open_with_menu());
+            list.extend(menu::entries(&["quickLook", "view", "edit", "share", "-", "copyToOther", "moveToOther", "copyTo", "rename", "duplicate"]));
             list.push(tag_menu(app));
             list.push(Entry::Line);
             for (symbol, title, ids) in [
@@ -362,6 +477,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
                 "metadata",
                 "exportList",
                 "revealInFinder",
+                "properties",
                 "-",
                 "moveToTrash",
                 "deleteForever",
@@ -388,16 +504,37 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "selectPattern",
             "deselectPattern",
             "invertSelection",
+            "selectType",
+            "deselectType",
+            "restoreSelection",
             "-",
             "focusFilter",
         ]),
         "View|menu" => {
-            add(&["toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-", "toggleFlat"]);
+            add(&["toggleSidebar", "togglePreview", "foldPanel", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-", "toggleFlat"]);
             let by = menu::entries(&["sortName", "sortExt", "sortSize", "sortModified", "sortKind", "sortMode"]);
             list.extend([Entry::Group("sort", t("Sort by").into(), by), Entry::Line, theme_menu(app), icon_menu(app), language_menu(app), Entry::Line]);
             list.extend(menu::entries(&["refresh", "-", "switchToolbar", "customizeToolbar", "-", "switchFullScreen"]));
         }
-        "Go|menu" => add(&["goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-", "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab"]),
+        "Go|menu" => add(&[
+            "goTo",
+            "bookmarks",
+            "recentFolders",
+            "-",
+            "goBack",
+            "goForward",
+            "goUp",
+            "goHome",
+            "editPath",
+            "leftDisk",
+            "rightDisk",
+            "-",
+            "switchPanel",
+            "sameFolder",
+            "swapPanels",
+            "nextTab",
+            "previousTab",
+        ]),
         "Commands" => add(&[
             "search",
             "photosFromPhone",
@@ -405,9 +542,10 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "-",
             "comparePanels",
             "syncFolders",
-            "toggleAutoSync",
+            if app.web_here().is_some() { "siteAtOnce" } else { "toggleAutoSync" },
             "diffFiles",
             "findDuplicates",
+            "backup",
             "-",
             "folderSizes",
             "terminalHere",
@@ -419,8 +557,16 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.push(app.branch_menu());
             list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere", "gitProject"]));
         }
-        "Network|menu" => add(&["siteManager", "connectSMB", "-", "gitClone", "-", "disconnect"]),
-        _ => add(&["help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
+        "Network|menu" => {
+            add(&["siteManager", "connectSMB", "-"]);
+            add(if app.web_here().is_some() { &["openWebsite", "terminalThere", "-"] } else { &["saveWebsite", "-"] });
+            add(&["gitClone", "-", "disconnect"]);
+        }
+        _ => {
+            add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor", "homePage", "blog", "linkedin", "license", "-"]);
+            let app = app.clone();
+            list.push(Entry::Choice(menu::Choice::new(margib_core::update::name(), || false, move || app.check_for_updates())));
+        }
     }
     list
 }
@@ -428,16 +574,30 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
 /// The menu of the right mouse button.
 pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     if app.list().selected().is_empty() {
-        return menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
+        let mut list = menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
+        if app.meets_server() && app.web_here().is_none() {
+            list.extend(menu::entries(&["-", "saveWebsite"]));
+        }
+        return list;
     }
     let left = side == 0;
-    let mut list = menu::entries(&["openSelected", "quickLook", "edit", "-"]);
+    let mut list = menu::entries(&["openSelected"]);
+    list.push(app.open_with_menu());
+    let (folder, name) = (app.list().folder(), app.list().current());
+    let name = name.map(|i| &folder.items[i as usize]).filter(|i| !i.is_folder).map(|i| folder.raw_name(i));
+    match name {
+        Some(name) if archives::is_archive_name(name) => list.extend(menu::entries(&["openOutside", "unpack"])),
+        Some(name) if folder.place.is_none() && margib_core::crypt::plain_name(&name.to_string_lossy()).is_some() => list.extend(menu::entries(&["decrypt"])),
+        Some(name) if archives::is_document(name) => list.extend(menu::entries(&["browseArchive"])),
+        _ => {}
+    }
+    list.extend(menu::entries(&["quickLook", "edit", "share", "-"]));
     for (id, title) in
         [("copyToOther", if left { "Copy to Right Panel →" } else { "← Copy to Left Panel" }), ("moveToOther", if left { "Move to Right Panel →" } else { "← Move to Left Panel" })]
     {
         list.extend(find(id).map(|c| Entry::Renamed(c, title)));
     }
-    list.extend(menu::entries(&["cut", "copy"]));
+    list.extend(menu::entries(&["copyTo", "cut", "copy"]));
     if app.chosen_image().is_some() {
         list.extend(menu::entries(&["copyImage"]));
     }
@@ -446,7 +606,14 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     if app.has_history() {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
     }
-    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash"]));
+    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash", "-"]));
+    if !app.folders_for_backup().is_empty() {
+        list.extend(menu::entries(&["backup"]));
+    }
+    list.extend(menu::entries(&[if app.has_rights() { "rights" } else { "properties" }]));
+    if app.meets_server() && app.web_here().is_none() {
+        list.extend(menu::entries(&["saveWebsite"]));
+    }
     list
 }
 
@@ -554,13 +721,16 @@ mod tests {
 
     #[test]
     fn commands_have_keys_and_symbols() {
-        let mut seen = Vec::new();
-        for c in COMMANDS {
-            assert!(c.symbol().is_empty() || has_symbol(c.symbol()), "{} has no symbol", c.id);
-            for keys in c.keys.split(' ').filter(|k| !k.is_empty()) {
-                let parsed = parse_keys(keys).unwrap_or_else(|| panic!("{}: {keys}", c.id));
-                assert!(!seen.contains(&parsed), "{keys} is used twice");
-                seen.push(parsed);
+        for is_commander in [false, true] {
+            let mut seen = Vec::new();
+            for c in COMMANDS {
+                assert!(c.symbol().is_empty() || has_symbol(c.symbol()), "{} has no symbol", c.id);
+                let own = c.commander_keys().filter(|_| is_commander).unwrap_or(c.keys);
+                for keys in own.split(' ').filter(|k| !k.is_empty()) {
+                    let parsed = parse_keys(keys).unwrap_or_else(|| panic!("{}: {keys}", c.id));
+                    assert!(!seen.contains(&parsed), "{keys} is used twice");
+                    seen.push(parsed);
+                }
             }
         }
     }

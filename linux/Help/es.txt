@@ -17,6 +17,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras un corte de luz.
 ^toggleSidebar: | Muestra u oculta los lugares de la izquierda.
 ^togglePreview: | Muestra u oculta la columna con la imagen o el texto del archivo actual.
+^foldPanel: | Pliega el otro panel en una franja estrecha para que el activo tenga más espacio. Un clic en la franja lo vuelve a abrir.
 ^toggleKeyBar: | Muestra u oculta la fila de teclas de abajo.
 ^switchToolbar: | Muestra u oculta los botones de arriba.
 ^customizeToolbar: | Elige los botones y su orden. También se abre con un clic derecho en la barra.
@@ -32,8 +33,8 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^comparePanels: | Colorea las diferencias entre las dos carpetas. Otra pulsación lo termina.
 ^syncFolders: | Enumera lo que falta o es más reciente en cada lado y copia lo que confirmes.
 ^multiRename: | Cambia de una vez los nombres de todos los archivos marcados.
-^pack: | Crea un archivo ZIP con los archivos marcados.
-^unpack: | Descomprime el ZIP en una carpeta nueva.
+^pack: | Crea un archivo comprimido con los archivos marcados.
+^unpack: | Descomprime el archivo en el otro panel.
 ^checksums: | Muestra SHA-256 y MD5 de un archivo.
 ^folderSizes: | Calcula cuánto ocupa cada carpeta.
 ^terminalHere: | Abre el Terminal en la carpeta actual.
@@ -50,6 +51,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 | `Home` `End` | Primera y última fila.
 | `Esc` | Deja de esperar a un disco o servidor que no responde.
 ^openSelected: | Abre la carpeta o el archivo bajo el cursor.
+| [Open With] | En el menú del botón derecho. Ofrece los programas que conocen el archivo; el predeterminado no cambia.
 ^goBack: | Vuelve a la carpeta anterior.
 ^goForward: | Avanza de nuevo.
 ^goUp: | Abre la carpeta superior.
@@ -57,6 +59,9 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^editPath: | Escribe o pega una ruta y pulsa `Enter`.
 ^switchPanel: | Activa el otro panel.
 ^sameFolder: | Abre esta carpeta también en el otro panel.
+^goTo: | Escribe unas letras de un nombre. Encuentra marcadores, carpetas recientes, pestañas, discos, servidores, proyectos y órdenes. `Enter` abre aquí, `Ctrl+Enter` en el otro panel. También vale una ruta, y `Tab` la completa.
+^bookmarks: | Solo los marcadores, también con {goTo} dos veces. Con el botón derecho das una letra a un marcador, y esa sola tecla lo abre.
+^recentFolders: | Las carpetas en las que has estado. La lista se queda en este ordenador; en los ajustes puedes borrarla o desactivarla.
 ^leftDisk: | Muestra los discos y lugares para el panel izquierdo, también con la barra lateral oculta.
 ^rightDisk: | Lo mismo para el panel derecho.
 ^swapPanels: | El panel izquierdo pasa a ser el derecho.
@@ -82,12 +87,17 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^selectPattern: | Selecciona con un patrón como `*.jpg`, `photo?.png` o `>10MB`.
 ^deselectPattern: | Quita archivos de la selección con un patrón.
 ^invertSelection: | Selecciona todo lo que no lo estaba.
+^selectType: | Selecciona todos los archivos del mismo tipo que el que está bajo el cursor. En una carpeta: todas las carpetas.
+^deselectType: | Quita esos mismos archivos de la selección.
+^restoreSelection: | Recupera la selección de antes de la última copia, cambio de nombre u otra operación. Otra vez: la anterior.
+- El punto y coma une patrones. `*.jpg; *.png` es uno u otro, `!copia*` excluye, `<7d` es más reciente que siete días; también hay `h`, `w` e `y` para horas, semanas y años. `*.jpg; >10MB` encuentra las fotos grandes.
 > Si no hay nada marcado, los comandos actúan sobre la fila del cursor.
 
 # copy Copiar y mover
 Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada una muestra el progreso, la velocidad, el tiempo restante y el número de archivos, con botones para pausarla o cancelarla. También aparece una pequeña barra en la barra de tareas.
 ^copyToOther: | Copia los archivos marcados a la carpeta del otro panel.
 ^moveToOther: | Los mueve allí.
+^copyTo: | Copia a cualquier carpeta que escribas, con nombres nuevos o solo los archivos que cumplan un patrón. `[C]` en un nombre es un contador. La misma ventana puede mover en lugar de copiar.
 ^copy: | Recuerda los archivos. Puedes pegarlos aquí o en Archivos.
 ^copyImage: | Recuerda solo lo que se ve en la imagen, sin su nombre ni los datos de la cámara, para programas que no aceptan archivos.
 ^cut: | Recuerda los archivos para moverlos.
@@ -106,6 +116,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | [Replace] | El archivo que llega ocupa el lugar del antiguo.
 | [Replace only files that are older] | Los archivos más recientes se quedan como están.
 | [Skip these] | Estos archivos no se copian, los demás sí.
+| [Decide one by one] | Cada archivo tiene su propia opción. `Space` la cambia, `F3` muestra los dos archivos, `Enter` continúa.
 | [Cancel] | No se copia nada.
 > Los archivos reemplazados van a la Papelera y {undo:} los recupera.
 
@@ -114,6 +125,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^newFile: | Crea un archivo de texto vacío.
 ^rename: | Cambia el nombre. La extensión queda fuera de la selección. Con varios archivos seleccionados cambia todos los nombres a la vez.
 ^duplicate: | Crea una copia en la misma carpeta.
+^properties: | Abre la ventana del sistema con los permisos, las fechas y el tamaño de los archivos.
 ^moveToTrash: | Traslada archivos a la Papelera. En los ajustes puedes elegir que pregunte antes.
 ^deleteForever: | Elimina sin pasar por la Papelera. Siempre pregunta y no se puede deshacer.
 ^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera. También comprimir y extraer: lo que crearon va a la Papelera.
@@ -146,6 +158,29 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - Mantén el puntero sobre la barra de tiempo para ver la imagen de ese momento.
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS y más. Los códecs se instalan junto con la app. Si falta alguno, el reproductor lo indica, muestra la orden que lo añade y abre la película en otro programa con un clic.
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# sorting Ordenar fotos, vídeos y música
+Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ventana: mira, pon nombres, desecha. Si hay varios archivos marcados, solo se muestran esos.
+| `N` `B` | Archivo siguiente y anterior
+| `F2` `Enter` | Cambia el nombre. [Save and Next] o `Tab` pasa al archivo siguiente. Un nombre ya usado se propone con el número siguiente.
+| `Del` | Mueve el archivo a la papelera y muestra el siguiente
+| `F5` `F6` | Copia o mueve el archivo a la carpeta del otro panel
+| `Ctrl+Z` | Deshace el último paso
+| `L` | Muestra y oculta la lista de archivos
+| `Ctrl+I` | Muestra los detalles: fecha, cámara, objetivo, duración, lugar
+| `+` `-` `0` | Más grande, más pequeña, imagen completa
+- Una foto o un vídeo que necesita un complemento de Ubuntu, como HEIC, muestra el botón [Install]. Tras tu contraseña, el archivo se abre solo.
+
+# share Compartir fotos y archivos
+^share: | Prepara una copia y abre el destino que elijas. El envío lo haces tú: la aplicación nunca envía ni publica nada.
+- La copia de una foto no lleva el lugar ni los datos de la cámara y se reduce para enviarla. Puedes cambiar ambas cosas en la ventana pequeña. Tu archivo se queda como está.
+- HEIC, RAW y TIFF pasan a JPEG para que todos puedan abrirlos.
+- **Mensajería y páginas:** la copia ya está en el portapapeles, así que pulsa `Ctrl+V` en la página. Si no funciona, arrastra la imagen de la ventana pequeña a la página.
+- **Correo:** Thunderbird recibe el archivo como adjunto. Para Gmail y Outlook.com se abre la página y pegas el archivo.
+- [More Places…] cambia el orden, añade tus propias páginas y programas y define qué usas para el correo.
+- En los vídeos el lugar se conserva, y las fotos de una carpeta compartida mantienen todos sus datos.
+- Un iPhone no acepta archivos de un ordenador por Bluetooth. Usa el cable, el correo o una aplicación de mensajería.
+- Las copias están en Imágenes, en la carpeta «Para enviar (MarGib Files)», y se borran al cabo de un día.
 
 # editor Leer y editar texto
 {space} o `F3` en un archivo de texto o de código lo abre al momento con números de línea y colores de sintaxis para 29 lenguajes. `Esc` o {space} lo cierra.
@@ -184,8 +219,24 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
 # cloud Archivos en la nube
-Google Drive, Dropbox, OneDrive, Nextcloud y MEGA están en la barra lateral cuando su carpeta se encuentra en tu carpeta personal.
+La barra lateral muestra las nubes cuyos programas funcionan en este ordenador: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA y pCloud, y también lo que rclone ha conectado. Sus carpetas pueden estar en cualquier sitio.
 El programa del servicio mantiene esa carpeta al día. MarGib Files trabaja con ella como con cualquier otra.
+- También están las cuentas de la configuración de Ubuntu. Un clic conecta una cuenta.
+- El espacio libre se ve solo cuando la nube lo indica. Cuánto queda en este ordenador está en la descripción de la fila.
+- Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
+- MEGA y pCloud: MEGA indica él mismo sus carpetas mientras su programa funciona, estén donde estén. pCloud es un disco con el tamaño de la cuenta y solo está mientras su programa funciona. Si un programa está instalado pero su carpeta no se ve, su fila lleva a [Add a Cloud Folder…].
+> Ubuntu 26.04 ya no conecta Google Drive por sí mismo. El programa gratuito rclone puede hacerlo.
+
+# backup Copias de seguridad en nubes
+Una copia de seguridad copia carpetas de este ordenador en las carpetas de una o varias nubes: a mano, cada día o después de los cambios. Después los programas de las nubes envían los archivos. La app nunca inicia sesión en tus cuentas.
+^backup: | Crea una copia de seguridad de las carpetas seleccionadas. Antes de la primera copia ves todo en la vista previa, y sin tu permiso no se copia nada.
+| [Backups] | El grupo de la barra lateral. `↑` con un número indica archivos en camino y `!` algo que te espera. Un clic muestra el estado en cada nube.
+- La copia de seguridad no elimina nada por sí sola. Un archivo eliminado aquí se queda en las nubes, y uno que alguien ha cambiado allí nunca se sobrescribe sin preguntar.
+- Los archivos sustituidos van a la carpeta [Earlier versions] junto a la copia. Solo salen de ella cuando liberas el espacio en la vista previa.
+- [Restore…] trae la última copia o una versión anterior a una carpeta nueva. Las copias son archivos normales, así que también puedes tomarlas de la nube sin esta app.
+- Con una contraseña, los archivos se cifran antes de llegar a la nube. Cada uno se abre también con [Decrypt (.mgenc)…]. Nadie puede recuperar una contraseña olvidada.
+- Una contraseña nueva empieza una carpeta nueva con una copia completa. La copia anterior se queda en su sitio y se abre con la contraseña anterior.
+- La copia espera cuando falta una nube, la batería está baja, la conexión es de uso medido o quedarían menos de 5 GB libres en este ordenador, o del 5 % en un disco grande. También se detiene y pregunta cuando muchos archivos cambian a la vez, porque así actúan los programas de rescate.
 
 == Orden en los archivos
 # search Buscar
@@ -224,10 +275,18 @@ Haz clic derecho en un archivo y elige un color. Solo MarGib Files muestra estas
 ^exportList: | Guarda la lista de archivos como CSV, Markdown o texto sin formato.
 
 == Herramientas y red
-# zip Archivos ZIP
-^pack: | Crea un ZIP en la misma carpeta. Los archivos de varias carpetas, por ejemplo de los resultados de una búsqueda, van a un solo ZIP.
-^unpack: | Descomprime en una carpeta nueva con el nombre del ZIP.
-^browseArchive: | Muestra el contenido. Saca solo lo que necesites.
+# zip Archivos comprimidos
+Pulsa `Enter` en un archivo comprimido y se abre como una carpeta: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB y otros. Para eso no se descomprime nada.
+| `F5` | Extrae los archivos marcados al otro panel.
+| `F3` | Muestra un archivo de dentro sin descomprimirlo.
+^unpack: | Descomprime todo en el otro panel, en una carpeta propia.
+^browseArchive: | Muestra también lo que hay dentro de DOCX, JAR y archivos parecidos, que `Enter` abre en sus programas.
+^pack: | Crea un ZIP, 7Z, TAR.GZ, TAR.XZ o TAR.ZST con los archivos marcados, también de varias carpetas. Un ZIP y un 7Z pueden tener contraseña.
+- Un clic en el nombre del formato junto a la ruta muestra más: descomprimir en otro sitio, comprobar que está entero, compararlo con el otro panel y otras letras en los nombres.
+- Un archivo en varias partes se abre desde cualquiera de ellas.
+- Un ZIP se puede cambiar como una carpeta: copia archivos en él, edítalos con `F4`, cambia nombres, elimina y crea carpetas. `Ctrl+Z` lo deshace mientras el ZIP esté abierto.
+- La búsqueda también funciona dentro de un archivo comprimido, por nombre o por texto.
+> Los demás formatos, los firmados y los divididos en partes solo se pueden leer. Para cambiar algo, descomprime, cámbialo y vuelve a comprimir.
 
 # encrypt Cifrado
 ^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.
@@ -255,6 +314,20 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 - El editor guarda directamente en el servidor. Si alguien ha cambiado allí el archivo mientras tanto, la app pregunta qué hacer. Si los cambios no se pueden enviar, se quedan en este ordenador y la app ofrece enviarlos de nuevo, también después de reiniciarla.
 - En un servidor no hay papelera. Lo que elimines o reemplaces allí no se recupera.
 
+# website Sitios web
+Un sitio es una carpeta de este ordenador unida a su carpeta en un servidor. Abre una en el panel izquierdo y la otra en el derecho, y elige [Save as Website…]. Desde entonces está en [My Projects], y una etiqueta sobre el panel muestra cuántos archivos esperan el envío.
+| [Compare and Send…] | Muestra lo que hay que enviar, lo que es más nuevo en el servidor y lo que cambió en ambos lados, con las diferencias en los textos. Tú marcas los archivos y no se envía nada hasta que pulsas el botón.
+^siteAtOnce: | Envía cada archivo en cuanto lo guardas. La app se detiene y pregunta si alguien ha cambiado el mismo archivo en el servidor, si cambian más de 20 archivos a la vez o si allí habría que eliminar algo.
+^openWebsite: | Abre el sitio en el navegador, en la dirección para los visitantes.
+^rights: | Muestra y cambia quién puede leer, escribir y ejecutar los archivos en el servidor.
+^terminalThere: | Abre un terminal en la misma carpeta del servidor. El servidor debe tener SSH.
+- Sin ti no se elimina nada del servidor. Un archivo que has eliminado aquí queda sin marcar en la lista y solo desaparece del servidor si lo marcas.
+- Un archivo nuevo ocupa el lugar del anterior solo cuando ha llegado entero, así los visitantes nunca reciben media página. Si un servidor no sabe hacerlo, la app lo dice y pregunta antes.
+- [History of Sending] muestra qué se envió y cuándo. Las versiones anteriores del servidor se quedan 30 días en este ordenador, hasta 500 MB, y [Put Back] devuelve una al servidor.
+- Los archivos que no son para los visitantes, como `.git`, `node_modules` y `.env` con contraseñas, se omiten. La lista está en [Settings of the Website…].
+- Con [Panels Walk Together], una carpeta abierta en un panel se abre también en el otro.
+- Algunos servidores antiguos solo ofrecen SCP. Un panel no puede mostrarlos, pero se les puede enviar un sitio. La app reconoce sola un servidor así y no hay nada que ajustar.
+
 # git Git
 Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por ejemplo `main ●5 ↑2`: 5 archivos cambiados y 2 commits por enviar. `↓` indica commits por descargar. Haz clic para comprobar el servidor, descargar, enviar o cambiar de rama.
 | `M` `N` `R` | Un archivo cambiado, nuevo o renombrado. `•` marca una carpeta con cambios dentro.
@@ -276,7 +349,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 - Los archivos que pueden contener contraseñas o claves, y los muy grandes, no están marcados y dicen por qué. [Ignore] escribe ese archivo en `.gitignore`. Haz clic derecho en un archivo para ignorar todos los de la misma extensión.
 - Cuando un archivo tiene cambios en varios sitios, cada parte tiene una casilla en la comparación. Solo se registran las marcadas, y el archivo del disco queda como está. [Correct the last commit] cambia su descripción y añade los archivos marcados, mientras no esté en el servidor.
 - La ventana de Git anota el estado anterior a cada operación. `Ctrl+Z` o [Undo] en la parte inferior de la ventana deshace la última, también después de reiniciar, mientras no esté en el servidor. Tus archivos no se pierden. Los programas que muestran todo el repositorio muestran una entrada más, `refs/margib/undo`; nunca se envía.
-- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
+- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Abort and Return] devuelve el estado anterior.
 - [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
 - **La línea de comandos de Git** está abajo en la ventana Git (`Ctrl+L`). `Tab` acepta una sugerencia, `↑` vuelve a los comandos anteriores. Antes de un comando que haría perder algo, la aplicación muestra qué exactamente. Aquí solo funciona Git; las tuberías y otros programas van en el Terminal.
 | `Ctrl+1` `Ctrl+2` | Cambios o historial
@@ -290,7 +363,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 - Un commit se queda en tu ordenador hasta que lo envíes. Los archivos que pueden contener una contraseña o una clave no están marcados.
 - Algunos repositorios ejecutan programas propios. La app pregunta antes: [Do you trust this repository?] Puedes retirar la confianza en los ajustes.
 - Si falta Git, la ruta muestra [Install Git]. Un clic lo instala.
-- La app usa el Git del sistema y nunca ve tu contraseña. Si GitHub no deja entrar a Git, elige [Log In with the Browser].
+- La app usa el Git del sistema y nunca ve tu contraseña. Si GitHub no deja entrar a Git, elige [Sign In with the Browser].
 - Con una clave SSH, la dirección del repositorio empieza por `git@github.com:`. Para cambiarla, escribe en el Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Opciones en {settings:}: [Show Git in folders] y [Files that Git ignores are pale].
 
@@ -316,6 +389,27 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 ^shortcuts: | La misma lista en su propia ventana, con búsqueda.
 @keys
 
+# commander Cambio desde Total Commander
+^fromCommander: | Trae tus carpetas favoritas y servidores FTP del archivo wincmd.ini. El programa solo lee el archivo y nunca tus contraseñas.
+La mayoría de las teclas son iguales. Aquí está solo lo que se hace de otro modo: a la izquierda la tecla de Total Commander, a la derecha lo que lo hace aquí.
+| `Ctrl+D` Carpetas favoritas | {goTo} dos veces, luego la letra del marcador
+| `Space` Marca un archivo | {mark}
+| `Ctrl+L` Tamaño de las carpetas | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Elegir el disco | {leftDisk} {rightDisk}
+| `Alt+F5` Comprime archivos | [Pack…] en el menú Archivo, porque Ubuntu usa esta tecla
+| `Alt+F7` Busca archivos | {search}
+| `F2` Vuelve a leer la carpeta | {refresh}
+| `Ctrl+S` Filtro rápido | Empieza a escribir, o {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Ordenar | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Árbol de carpetas | {goTo} y unas letras del nombre
+| `Ctrl+←` `Ctrl+→` La carpeta en el otro panel | {sameFolder}
+| `Shift+F2` Compara las carpetas | {comparePanels}
+| Sincronizar, comparar el contenido | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Un clic en el servidor de la barra lateral, o [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` La ruta como texto | {copyPath}
+> En los ajustes están las teclas [As in Total Commander]. Entonces `Ctrl+D` abre los marcadores, `Ctrl+L` calcula el tamaño de las carpetas y `Space` marca un archivo.
+**Lo que no hay aquí:** complementos, barras de botones propias y comentarios de archivos.
+
 # updates Versiones nuevas
 La app busca por sí sola una versión nueva, al abrirse y después cada pocas horas. Cuando la hay, un botón en la parte superior lo indica y espera a que hagas clic.
 1. Haz clic en [Update and Restart].
@@ -323,8 +417,10 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 - Las copias en curso terminan antes.
 - Si el sistema está instalando sus propias actualizaciones, la app espera a que terminen y sigue sola, también después de cerrarla y volver a abrirla.
 - Si algo sale mal, se queda la versión actual. Si se va la luz durante la instalación, la app indica en el siguiente inicio la orden que la termina.
+- Si hay más de un lugar elegido, [Check for Updates…] muestra la versión de cada uno y tú eliges. Solo se puede instalar una versión más nueva.
+- [Own server] es una copia en tu red: una dirección o una carpeta con `releases.json` y una carpeta para la versión. Los archivos de allí también necesitan la firma del autor. Si quieres decidir tú cuándo actualizar, elige solo este lugar.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
-| [Look for new versions by itself] | El interruptor está en los ajustes.
+| [Look for new versions by itself] | El interruptor está en los ajustes. Debajo eliges dónde buscar: en el servidor del autor, en GitHub o en ambos.
 
 # problems Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** El mensaje del panel dice por qué. Las carpetas de otros usuarios y del sistema solo están abiertas al administrador.
@@ -333,7 +429,8 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferencia de archivos”. Prueba otro cable, porque algunos solo cargan.
 **Una película no se reproduce.** Añade los códecs con la orden que muestra el reproductor, o usa su botón que abre la película en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
-**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques y a los de tus repositorios Git.
+**Algo no funciona o la aplicación se cerró sola.** {problemLog} muestra qué ha fallado. [Save As…] lo guarda en un archivo y [Hide names] quita los nombres. Si la aplicación no se abre, el archivo es `~/.local/state/margib-files/log.txt`.
+**¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo consulta, en los lugares que elijas en los ajustes, si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques y a los de tus repositorios Git.
 
 # about Autor y licencia
 @about

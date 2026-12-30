@@ -16,7 +16,7 @@ pub const LIST_KEYS: [(&str, &str); 5] =
     [("Open", "Enter"), ("Mark and go down", "Insert Shift+Space"), ("Select by Pattern…", "+"), ("Deselect by Pattern…", "−"), ("Invert Selection", "*")];
 
 pub fn all_keys_of(command: &Command) -> Vec<String> {
-    command.keys.split(' ').filter(|k| !k.is_empty()).map(show_keys).collect()
+    command.keys().split(' ').take_while(|k| !k.is_empty()).map(show_keys).collect()
 }
 
 /// Every command that has keys, in the order of the menus.
@@ -24,7 +24,7 @@ pub fn all_keys(app: &Rc<App>) -> Vec<(&'static str, Vec<&'static Command>)> {
     fn collect(entries: Vec<Entry>, found: &mut Vec<&'static Command>) {
         for entry in entries {
             match entry {
-                Entry::Command(command) if !command.keys.is_empty() => found.push(command),
+                Entry::Command(command) if !command.first_key().is_empty() => found.push(command),
                 Entry::Group(_, _, inside) => collect(inside, found),
                 _ => {}
             }
@@ -41,6 +41,9 @@ pub fn all_keys(app: &Rc<App>) -> Vec<(&'static str, Vec<&'static Command>)> {
 pub fn show(app: &Rc<App>) {
     let (window, content) = wide_frame(app, t("Keyboard Shortcuts"), 600, 560);
     let mut rows: Vec<Vec<String>> = LIST_KEYS.iter().map(|(title, keys)| vec![plain(title).into(), keys.split(' ').map(show_keys).collect::<Vec<_>>().join("   ")]).collect();
+    if commands::is_like_commander() {
+        rows.push(vec![t("Mark and stay").into(), show_keys("Space")]);
+    }
     rows.push(vec![t(if app.options().typing_filters { "Filter the list" } else { "Jump to a name" }).into(), t("letters").into()]);
     let commands = all_keys(app).into_iter().flat_map(|menu| menu.1);
     rows.extend(commands.map(|c| vec![c.whole_title(app), all_keys_of(c).join("   ")]));

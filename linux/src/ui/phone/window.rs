@@ -226,8 +226,6 @@ fn day(text: &str) -> Option<i64> {
 impl Window {
     pub fn new(app: &Rc<App>, wanted: Option<&str>) -> Rc<Self> {
         let (window, content) = frame(&app.window, t("Photos from a phone"), WIDTH);
-        window.set_transient_for(None::<&gtk::Window>);
-        window.set_transient_for(Some(&app.window));
         let kinds = KINDS.map(|k| gtk::ToggleButton::builder().label(t(k.2)).css_classes(["segment"]).build());
         kinds[1].set_group(Some(&kinds[0]));
         kinds[2].set_group(Some(&kinds[0]));

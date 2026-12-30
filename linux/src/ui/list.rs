@@ -6,7 +6,7 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
-use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, mode_text};
+use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, Way, mode_text};
 use margib_core::names::{date_text, size_text, strip_diacritics};
 use margib_core::store::TAGS;
 use margib_core::text::t;
@@ -18,6 +18,9 @@ use std::time::{Duration, Instant};
 const HEADER: f64 = 28.0;
 const INSET: f64 = 4.0;
 const GAP: f64 = 8.0;
+/// The size of the titles, and the room for the arrow of the order
+const TITLE: f64 = 11.5;
+const ARROW: f64 = 12.0;
 /// The room for a sign of Git
 const MARK: f64 = 18.0;
 const MIN_NAME: f64 = 130.0;
@@ -47,6 +50,8 @@ pub const WIDTHS: [f64; 5] = [0.0, 58.0, 80.0, 126.0, 78.0];
 pub enum Event {
     /// Other rows are selected, or the cursor has moved
     Selection,
+    /// Several rows were selected, and only one will be
+    Clearing,
     Sort(By),
     Activate,
     /// The number of the item that was clicked with the middle button
@@ -86,6 +91,8 @@ pub struct State {
     tip_delay: Duration,
     /// The folder is in a Git repository, so names leave room for its signs
     versioned: bool,
+    /// In a website, with a place for what has to go to the server or from it
+    paired: bool,
     /// The beginning of a name that is being typed, and when its last letter came
     typed: Option<(String, Instant)>,
 }
@@ -110,6 +117,7 @@ impl Default for State {
             widths: WIDTHS,
             attributes: true,
             versioned: false,
+            paired: false,
             tip_delay: Duration::from_millis(400),
             typed: None,
         }
@@ -123,6 +131,21 @@ impl State {
 
     fn item(&self, row: usize) -> Option<&Item> {
         self.rows.get(row).map(|i| &self.folder.items[*i as usize])
+    }
+
+    /// Marks or unmarks the row under the cursor and keeps the other marks. Gives the row, and whether it is marked now.
+    fn mark(&mut self) -> Option<(usize, bool)> {
+        let focus = self.focus?;
+        if !self.marking {
+            // Until now the only selected row was just the cursor
+            if self.count == 1 {
+                self.clear();
+            }
+            self.marking = true;
+        }
+        let on = self.item(focus).is_some_and(|i| !i.is_parent) && !self.is_selected(focus);
+        self.select(focus, on);
+        Some((focus, on))
     }
 
     fn is_selected(&self, row: usize) -> bool {
@@ -301,6 +324,26 @@ pub fn sign_name(mark: Mark) -> &'static str {
     }
 }
 
+/// The same in words.
+pub fn way_name(way: Way) -> &'static str {
+    match way {
+        Way::None => "",
+        Way::Up => "to send",
+        Way::Down => "newer on the server",
+        Way::Both => "needs your decision",
+        Way::Skipped => "never sent",
+    }
+}
+
+fn way_of(way: Way, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
+    match way {
+        Way::None | Way::Skipped => None,
+        Way::Up => Some(("↑", c.accent)),
+        Way::Down => Some(("↓", c.info)),
+        Way::Both => Some(("!", c.bad)),
+    }
+}
+
 pub fn sign_of(mark: Mark, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
     match mark {
         Mark::None | Mark::Ignored => None,
@@ -396,6 +439,13 @@ impl FileList {
         }
     }
 
+    /// Several marked rows are about to become one, which may be a slip of the hand.
+    fn tell_clearing(&self) {
+        if self.is_marking() {
+            self.tell(Event::Clearing);
+        }
+    }
+
     /// Changes something and draws the list again.
     fn change<T>(&self, change: impl FnOnce(&mut State) -> T) -> T {
         let result = change(&mut self.imp().state.borrow_mut());
@@ -446,11 +496,24 @@ impl FileList {
     }
 
     /// Room for the signs of Git, which come later than the files.
+    pub fn set_paired(&self, paired: bool) {
+        self.change(|s| s.paired = paired);
+    }
     pub fn set_versioned(&self, versioned: bool) {
         self.change(|s| s.versioned = versioned);
     }
 
-    pub fn set_look(&self, font_size: f64, widths: [f64; 5], attributes: bool, tip_delay: Duration) {
+    pub fn set_look(&self, font_size: f64, mut widths: [f64; 5], attributes: bool, tip_delay: Duration) {
+        // A title that is long in this language has room, with the arrow beside it, until somebody chooses a width
+        let layout = self.create_pango_layout(None);
+        layout.set_font_description(self.pango_context().font_description().as_ref());
+        Pen { snapshot: &gtk::Snapshot::new(), layout: layout.clone() }.size(TITLE, pango::Weight::Semibold);
+        for n in 1..5 {
+            if widths[n] == WIDTHS[n] {
+                layout.set_text(t(COLUMNS[n].title));
+                widths[n] = widths[n].max(layout.pixel_size().0 as f64 + GAP * 2.0 + ARROW + 1.0);
+            }
+        }
         self.change(|s| (s.font_size, s.widths, s.attributes, s.tip_delay) = (font_size, widths, attributes, tip_delay));
         self.update_scroll(self.height() as f64);
     }
@@ -516,23 +579,26 @@ impl FileList {
         self.tell(Event::Selection);
     }
 
-    /// Moves the cursor to the next or the previous file, past the folders. What is marked stays marked.
-    pub fn step(&self, forward: bool) -> Option<u32> {
+    /// Numbers of the items in the order in which they are displayed.
+    pub fn rows(&self) -> Vec<u32> {
+        self.imp().state.borrow().rows.clone()
+    }
+
+    /// Moves the cursor to an item. What is marked stays marked.
+    pub fn point_to(&self, is_it: impl Fn(&Folder, &Item) -> bool) {
         let found = self.change(|s| {
-            let is_file = |row: &usize| s.item(*row).is_some_and(|i| !i.is_folder && !i.is_parent);
-            let now = s.focus?;
-            let row = if forward { (now + 1..s.rows.len()).find(is_file) } else { (0..now).rev().find(is_file) }?;
+            let row = s.rows.iter().position(|i| is_it(&s.folder, &s.folder.items[*i as usize]))?;
             if s.marking || s.count > 1 {
                 s.focus = Some(row);
             } else {
                 s.select_only(row);
             }
-            Some((row, s.rows[row]))
+            Some(row)
         });
-        let (row, item) = found?;
-        self.scroll_to(row);
-        self.tell(Event::Selection);
-        Some(item)
+        if let Some(row) = found {
+            self.scroll_to(row);
+            self.tell(Event::Selection);
+        }
     }
 
     /// Goes to the next name that begins with the letters typed in a row. The same letter again goes on to the next one.
@@ -582,24 +648,20 @@ impl FileList {
     /// Insert: marks or unmarks the row under the cursor, keeps the other marks and goes one row down.
     pub fn mark_and_go_down(&self) {
         let target = self.change(|s| {
-            let Some(focus) = s.focus else { return 0 };
-            if !s.marking {
-                // Until now the only selected row was just the cursor
-                if s.count == 1 {
-                    s.clear();
-                }
-                s.marking = true;
-            }
-            if s.item(focus).is_some_and(|i| !i.is_parent) {
-                let on = !s.is_selected(focus);
-                s.select(focus, on);
-            }
+            let Some((focus, _)) = s.mark() else { return 0 };
             let next = (focus + 1).min(s.rows.len() - 1);
             (s.focus, s.anchor) = (Some(next), next);
             next
         });
         self.scroll_to(target);
         self.tell(Event::Selection);
+    }
+
+    /// The same without moving. Gives the item when it is marked now.
+    pub fn mark_here(&self) -> Option<usize> {
+        let marked = self.change(|s| s.mark().and_then(|(focus, on)| s.rows.get(focus).copied().filter(|_| on)));
+        self.tell(Event::Selection);
+        marked.map(|n| n as usize)
     }
 
     pub fn item_at(&self, x: f64, y: f64) -> Option<u32> {
@@ -659,7 +721,7 @@ impl FileList {
         let pen = Pen { snapshot, layout };
         let columns = s.layout(width);
 
-        pen.size(11.5, pango::Weight::Semibold);
+        pen.size(TITLE, pango::Weight::Semibold);
         self.draw_header(&pen, &s, &columns, c);
 
         snapshot.push_clip(&graphene::Rect::new(0.0, HEADER as f32, self.width() as f32, (height - HEADER) as f32));
@@ -701,7 +763,7 @@ impl FileList {
                 continue;
             }
             let sorted = column.by == s.sort.by;
-            let arrow = if sorted { 12.0 } else { 0.0 };
+            let arrow = if sorted { ARROW } else { 0.0 };
             pen.text(t(column.title), x + GAP, middle, width - GAP * 2.0 - arrow, if sorted { c.text } else { c.dim }, column.right);
             if sorted {
                 let (x, d) = (x + width - GAP - 7.0, if s.sort.descending { 1.8 } else { -1.8 });
@@ -736,8 +798,8 @@ impl FileList {
             pen.frame(if strong { c.selection_text } else { c.accent }, INSET, y, width, height, 5.0);
         }
         let mark = item.mark();
-        // What Git ignores stands back
-        let faint = mark == Mark::Ignored && !strong;
+        // What Git ignores, and what is never sent, stands back
+        let faint = (mark == Mark::Ignored || item.way() == Way::Skipped) && !strong;
         if faint {
             pen.snapshot.push_opacity(0.5);
         }
@@ -762,6 +824,15 @@ impl FileList {
         }
         let text_x = icon_x + icon + 8.0;
         let mut name_end = name_x + name_width - GAP;
+        if s.paired {
+            name_end -= MARK;
+            if let Some((sign, color)) = way_of(item.way(), c) {
+                let color = if strong { c.selection_text } else { color.readable(fill.unwrap_or(c.bg), 4.5) };
+                pen.weight(pango::Weight::Bold);
+                pen.text(sign, name_end + 4.0, middle, MARK, color, false);
+                pen.weight(pango::Weight::Normal);
+            }
+        }
         if s.versioned {
             name_end -= MARK;
             if let Some((sign, color)) = sign_of(mark, c) {
@@ -836,6 +907,9 @@ impl FileList {
             _ => return glib::Propagation::Proceed,
         };
         let target = target.min(count - 1);
+        if !shift && !ctrl && !self.imp().state.borrow().marking {
+            self.tell_clearing();
+        }
         self.change(|s| {
             if shift {
                 s.select_range(target, ctrl);
@@ -868,6 +942,9 @@ impl FileList {
             return self.tell(Event::Activate);
         }
         let (shift, ctrl) = (state.contains(gdk::ModifierType::SHIFT_MASK), state.contains(gdk::ModifierType::CONTROL_MASK));
+        if !shift && !ctrl && !self.imp().state.borrow().is_selected(row) {
+            self.tell_clearing();
+        }
         let later = self.change(|s| {
             if shift {
                 s.select_range(row, ctrl);
@@ -898,6 +975,7 @@ impl FileList {
         if let Some((row, true)) = self.imp().press.take()
             && self.row_at(x, y) == Some(row)
         {
+            self.tell_clearing();
             self.change(|s| s.select_only(row));
             self.tell(Event::Selection);
         }

@@ -7,6 +7,7 @@ use gtk::{gio, glib};
 use margib_core::text::t;
 use margib_core::transfer::{State, Work};
 use std::cell::{Cell, RefCell};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
@@ -156,6 +157,11 @@ impl Queue {
 
     pub fn is_working(&self) -> bool {
         self.rows.borrow().iter().any(|r| !r.job.state().finished)
+    }
+
+    /// Whether this file is being copied or moved now.
+    pub fn uses(&self, path: &Path) -> bool {
+        self.rows.borrow().iter().any(|r| r.job.uses(path))
     }
 
     /// Whether something would be lost when the program ends now.

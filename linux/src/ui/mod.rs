@@ -1,20 +1,32 @@
 //! The main window.
 
 mod actions;
+mod addons;
+mod archives;
+mod backup;
+mod backupback;
+mod backupsetup;
+mod backupwindow;
 mod badge;
 mod bars;
 mod clone;
+mod clouds;
 mod code;
 mod columns;
+mod commander;
 mod commands;
 mod compare;
+mod complete;
+mod conflicts;
 mod convert;
+mod copyto;
 mod dialogs;
 mod diff;
 mod editor;
 mod files;
 mod find;
 mod fit;
+mod fold;
 mod frames;
 mod git;
 mod gitconflict;
@@ -27,14 +39,19 @@ mod gitshelf;
 mod gitside;
 mod gittidy;
 mod gitwindow;
+mod goto;
 mod help;
 mod icons;
+mod keyring;
 mod keys;
 mod list;
+mod media;
 mod memory;
 mod menu;
 mod multirename;
+mod openwith;
 mod options;
+mod pack;
 mod panel;
 mod past;
 mod pathbar;
@@ -43,23 +60,34 @@ mod pictures;
 mod playback;
 mod player;
 mod preview;
+mod problemlog;
 mod projects;
 mod queue;
 mod search;
+mod select;
 mod servers;
 mod settings;
+mod share;
 mod shortcuts;
 mod sidebar;
 mod split;
 pub mod style;
 mod table;
+mod taken;
 mod toolbar;
 mod tools;
 mod unsent;
 mod update;
+mod updatechoice;
 mod versions;
 mod viewer;
+mod webfiles;
+mod webmenu;
+mod websetup;
+mod website;
+mod webwindow;
 
+use glib_unix::unix_signal_add_local_once;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use icons::Icon;
@@ -67,9 +95,10 @@ use list::FileList;
 use margib_core::Cancel;
 use margib_core::store::Settings;
 use margib_core::text::{self, plain, t};
-use margib_core::transfer;
+use margib_core::{places, transfer};
 use options::Options;
 use panel::Panel;
+use rustix::process::{Signal, getpid, kill_process};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -97,6 +126,9 @@ pub struct App {
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
     mine: projects::Mine,
+    webs: website::Webs,
+    safes: backup::Safes,
+    fold: fold::Fold,
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
@@ -116,6 +148,11 @@ pub struct App {
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
     help: RefCell<Option<Rc<help::Help>>>,
     git: git::State,
+    /// The word on the key F5, which takes files out of an archive
+    copy_name: RefCell<gtk::Label>,
+    /// Everything in the window, with what lies above it
+    layer: gtk::Overlay,
+    goto: goto::GoTo,
     versions: RefCell<Option<Rc<versions::Versions>>>,
 }
 
@@ -167,6 +204,10 @@ impl App {
     /// Called when the program has ended.
     pub fn finish() {
         phone::look::forget_fetched();
+        margib_core::share::tidy();
+        APP.with(|a| a.get().into_iter().for_each(|app| app.leave_backups()));
+        margib_core::store::finish();
+        margib_core::log::finish();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
 
@@ -175,6 +216,9 @@ impl App {
         options::upgrade(&mut settings);
         let options = Options::load(&settings);
         text::set_language(&options.language);
+        commands::set_like_commander(options.commander_keys);
+        problemlog::set_on(options.problem_log);
+        archives::start();
         style::apply(&options.theme);
         style::set_code_size(options.code.size);
         transfer::set_speed_limit(options.speed_limit);
@@ -199,7 +243,10 @@ impl App {
             tools: Default::default(),
             sidebar: Default::default(),
             mine: Default::default(),
+            webs: Default::default(),
+            safes: Default::default(),
             preview: Default::default(),
+            fold: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
             prompt: label("", "prompt"),
@@ -216,6 +263,9 @@ impl App {
             viewers: Default::default(),
             help: Default::default(),
             git: Default::default(),
+            copy_name: Default::default(),
+            layer: Default::default(),
+            goto: Default::default(),
             versions: Default::default(),
         });
         app.build_window();
@@ -229,9 +279,22 @@ impl App {
         app.activate(active, true);
         app.start_sidebar();
         app.start_updates();
+        glib::timeout_add_seconds_local_once(20, || drop(style::blocking(margib_core::share::tidy)));
         app.find_git_program();
         app.start_phones();
+        app.start_websites();
+        app.start_backups();
         app.offer_unsent();
+        // Logging out is an ordinary end, and the process ends as it would without this
+        for signal in [Signal::HUP, Signal::TERM] {
+            unix_signal_add_local_once(signal.as_raw(), move || {
+                margib_core::log::finish();
+                // By then the signal does again what it does by default
+                glib::idle_add_local_once(move || {
+                    let _ = kill_process(getpid(), signal);
+                });
+            });
+        }
         app
     }
 
@@ -302,9 +365,11 @@ impl App {
         let body = fit::Fit::new(true);
         body.set_vexpand(true);
         body.append(&self.sidebar.root);
+        let app = Rc::downgrade(self);
+        self.sidebar.version.connect_clicked(move |_| app.upgrade().iter().for_each(|app| app.check_for_updates()));
         body.append(&middle);
-        self.let_sidebar_be_resized(&body, &middle);
         body.append(&self.preview.root);
+        self.let_sides_be_resized(&body, &middle);
 
         self.prompt.set_max_width_chars(28);
         self.command_line.append(&self.prompt);
@@ -331,14 +396,17 @@ impl App {
         ] {
             all.append(part);
         }
-        let overlay = gtk::Overlay::builder().child(&all).build();
+        let overlay = &self.layer;
+        overlay.set_child(Some(&all));
         overlay.add_overlay(&self.toast);
-        self.window.set_child(Some(&overlay));
+        self.let_panels_fold(&middle, overlay);
+        self.window.set_child(Some(overlay));
         self.place_window();
         let app = self.clone();
         self.window.connect_is_active_notify(move |window| {
             if window.is_active() {
                 app.refresh_repos();
+                app.refresh_webs();
             }
         });
     }
@@ -362,6 +430,11 @@ impl App {
             self,
             move |_| app.close()
         ));
+        // Help, Git and the like would keep the program running. A text with changes still asks about them
+        self.window.connect_unrealize(|own| {
+            let others = gtk::Window::list_toplevels().into_iter().filter(|w| w != own.upcast_ref::<gtk::Widget>());
+            others.filter_map(|w| w.downcast::<gtk::Window>().ok()).for_each(|w| w.close());
+        });
     }
 
     fn close(self: &Rc<Self>) -> glib::Propagation {
@@ -379,6 +452,21 @@ impl App {
                     app.save_now();
                     app.window.destroy();
                 }
+            });
+            return glib::Propagation::Stop;
+        }
+        let unsent = self.unsent_changes();
+        if unsent > 0 && !self.webs.is_leaving.replace(true) {
+            let app = self.clone();
+            spawn(async move {
+                match app.ask_unsent(unsent).await {
+                    Some(true) => app.send_all_webs().await,
+                    Some(false) => {}
+                    None => return app.webs.is_leaving.set(false),
+                }
+                app.window.close();
+                // A text with changes may keep the program open
+                app.webs.is_leaving.set(false);
             });
             return glib::Propagation::Stop;
         }
@@ -421,6 +509,10 @@ impl App {
     }
 
     pub fn activate(self: &Rc<Self>, side: usize, focus: bool) {
+        // The cursor is never in a panel that cannot be seen
+        if self.fold.side() == Some(side) {
+            self.fold_panel(None, false);
+        }
         let is_other = self.active.replace(side) != side;
         for (n, panel) in self.panels.iter().enumerate() {
             panel.set_active(n == side);
@@ -488,11 +580,22 @@ impl App {
             text::set_language(&now.language);
             self.apply_language();
         }
+        if now.commander_keys != before.commander_keys {
+            commands::set_like_commander(now.commander_keys);
+            self.apply_language();
+        }
         if now.theme != before.theme || now.language != before.language {
             style::apply(&now.theme);
         }
         self.apply_options();
-        if now.preview != before.preview || now.language != before.language {
+        let places = |o: &Options| (o.update_from_server, o.update_from_github, o.update_from_own, o.update_own.clone());
+        if places(&now) != places(&before) {
+            self.change_update_places();
+        }
+        if now.problem_log != before.problem_log {
+            problemlog::set_on(now.problem_log);
+        }
+        if now.preview != before.preview || now.language != before.language || now.commander_keys != before.commander_keys {
             self.show_preview();
         }
         if now.default_sort != before.default_sort {
@@ -515,6 +618,7 @@ impl App {
         let o = self.options();
         self.sidebar.root.set_visible(o.sidebar);
         self.preview.root.set_visible(o.preview);
+        self.hide_hint();
         self.toolbar.set_visible(o.toolbar);
         self.command_line.set_visible(o.command_line);
         self.key_bar.set_visible(o.key_bar);
@@ -554,24 +658,41 @@ impl App {
     }
 
     fn build_key_bar(self: &Rc<Self>) {
+        self.forget_targets();
         while let Some(child) = self.key_bar.first_child() {
             self.key_bar.remove(&child);
         }
         for (id, title) in commands::KEY_BAR {
-            let Some(command) = commands::find(id) else { continue };
+            // The last one has no key as in Total Commander, where F3 does the same
+            let Some(command) = commands::find(id).filter(|c| !c.first_key().is_empty()) else { continue };
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
-            line.append(&label(plain(title), "name"));
+            let name = label(plain(title), "name");
+            if id == "copyToOther" {
+                self.copy_name.replace(name.clone());
+            }
+            if self.fold.side().is_some() && matches!(id, "copyToOther" | "moveToOther") {
+                // In a narrow window the folder gives way to the name
+                let words = fit::Fit::generous();
+                name.set_hexpand(true);
+                words.append(&name);
+                words.append(&self.target_label());
+                line.append(&words);
+            } else {
+                line.append(&name);
+            }
             let button = gtk::Button::builder().child(&line).css_classes(["key"]).hexpand(true).focusable(false).build();
             let app = self.clone();
             button.connect_clicked(move |_| command.run(&app));
             self.key_bar.append(&button);
         }
+        self.show_strip();
         self.show_refusals();
     }
 
     /// Function keys that do nothing here are dimmed, and say why.
     fn show_refusals(&self) {
+        self.copy_name.borrow().set_text(plain(if self.archive_of(self.active()).is_some() { "Extract" } else { "Copy" }));
         let mut button = self.key_bar.first_child();
         for command in commands::KEY_BAR.iter().filter_map(|(id, _)| commands::find(id)) {
             let Some(own) = button else { return };
@@ -608,16 +729,20 @@ impl App {
             s.set("height", height.to_string());
         }
         s.save();
+        places::save();
     }
 
     // ── Messages ──
 
     /// A short note in the corner that goes away by itself.
     pub fn toast(self: &Rc<Self>, text: &str) {
+        self.toast_for(Duration::from_millis(2200 + 40 * text.chars().count().min(120) as u64), text);
+    }
+
+    fn toast_for(self: &Rc<Self>, time: Duration, text: &str) {
         let number = self.show_note(text);
         let app = self.clone();
-        let time = 2200 + 40 * text.chars().count().min(120) as u64;
-        glib::timeout_add_local_once(Duration::from_millis(time), move || app.hide_note(number));
+        glib::timeout_add_local_once(time, move || app.hide_note(number));
     }
 
     /// A note that stays until it is hidden by its number, or another one comes.
@@ -652,7 +777,20 @@ impl App {
     /// Whether the key was for the window; the other ones go on to what has the focus.
     fn key(self: &Rc<Self>, key: gdk::Key, typed: gdk::Key, state: gdk::ModifierType) -> bool {
         use gdk::ModifierType as Mods;
-        let mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        // Whatever the system does with the keyboard, no key works on files under an open question
+        if let Some(question) = dialogs::asking() {
+            question.present();
+            return true;
+        }
+        let mut mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        // These signs count, not the keys, because they need Shift on some keyboards and on others not
+        let is_sign = matches!(key, gdk::Key::plus | gdk::Key::minus | gdk::Key::slash);
+        if is_sign && (mods - Mods::SHIFT_MASK - Mods::ALT_MASK).is_empty() {
+            mods -= Mods::SHIFT_MASK;
+        }
+        if let Some(is_own) = self.goto_key(key, typed, mods) {
+            return is_own;
+        }
         let side = self.active();
         let panel = &self.panels[side];
         let typing = gtk::prelude::RootExt::focus(&self.window).is_some_and(|w| w.is::<gtk::Text>());
@@ -683,14 +821,16 @@ impl App {
         let sign = typed.to_unicode().filter(|c| is_plain && !c.is_control() && *c != ' ');
         match key {
             gdk::Key::Return if mods.is_empty() => self.open_selected(side),
+            gdk::Key::space if mods.is_empty() && commands::is_like_commander() => self.mark_and_count(),
             gdk::Key::space if mods.is_empty() => self.view_selected(false),
             gdk::Key::space if mods == Mods::SHIFT_MASK => panel.list.mark_and_go_down(),
             gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),
             // Also without the numeric keypad, which many laptops do not have
             _ if sign == Some('+') => self.select_by_pattern(true),
             _ if sign == Some('-') => self.select_by_pattern(false),
-            _ if sign == Some('*') => panel.list.select_where(|_, _, was| !was),
+            _ if sign == Some('*') => commands::find("invertSelection").into_iter().for_each(|c| c.run(self)),
             gdk::Key::F10 if mods.is_empty() => self.menus.open(self, 0),
+            gdk::Key::F10 if mods == Mods::SHIFT_MASK => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Menu => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Escape if panel.has_filter() => self.close_filter(side),
             gdk::Key::Escape if panel.is_flat() => self.toggle_flat(),

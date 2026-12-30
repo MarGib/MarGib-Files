@@ -31,11 +31,14 @@ Potrzebne jest Ubuntu 24.04 lub nowsze. Kompilator Rusta z Ubuntu 24.04 jest za 
 
 ```sh
 sudo apt install build-essential pkg-config libgtk-4-dev libssl-dev libpoppler-glib-dev \
-  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libsoup-3.0-dev \
+  zlib1g-dev libbz2-dev liblzma-dev libzstd-dev curl patch
 cd linux
 cargo test
 cargo run --release
 ```
+
+`packaging/build-deb.sh` i testy archiwów budują też mały program pomocniczy z `shared/archives`. Za pierwszym razem pobiera on z GitHuba źródła libarchive i sprawdza ich sumę. Testy Gita potrzebują programu `git`, a testy stron internetowych wykonują się tylko tam, gdzie jest `openssh-server`.
 
 ## Co gdzie jest
 
