@@ -4,7 +4,7 @@ use super::App;
 use super::commands::{self, Command};
 use super::icons::Icon;
 use super::menu::{Choice, Entry as MenuEntry};
-use super::style::{background, blocking, spawn};
+use super::style::{background, spawn};
 use super::{complete, dialogs, label, set_name};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -105,7 +105,7 @@ impl App {
             let app = self.clone();
             glib::timeout_add_local_once(SAVED_EVERY, move || {
                 app.goto.save_waits.set(false);
-                drop(blocking(places::save));
+                places::save();
             });
         }
     }

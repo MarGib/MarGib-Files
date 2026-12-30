@@ -108,8 +108,8 @@ pub fn show(app: &Rc<App>) {
     content.append(&problem);
     parts.iter().for_each(|p| content.append(&p.line));
 
-    content.append(&label(t("Keyboard shortcuts"), "small"));
-    let (line, keys) = segments(t("Keyboard shortcuts"), &["MarGib Files", t("As in Total Commander")], app.options().commander_keys.into());
+    content.append(&label(t("Keyboard Shortcuts"), "small"));
+    let (line, keys) = segments(t("Keyboard Shortcuts"), &["MarGib Files", t("As in Total Commander")], app.options().commander_keys.into());
     content.append(&line);
     let changes = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).css_classes(["outcome"]).build();
     let own = ["Ctrl+D", "Ctrl+L", "Space"].map(show_keys);

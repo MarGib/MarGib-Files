@@ -1,11 +1,10 @@
 //! Folders that were visited lately, names and letters of bookmarks, and paths completed with Tab.
 
 use crate::folder::{entries, open_dir};
-use crate::store::{config_path, is_bookmark, read_lines, write_lines};
+use crate::store::{is_bookmark, read_lines, write_lines};
 use crate::{Cancel, Result};
 use gtk::glib;
 use rustix::fs::FileType;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard};
 
@@ -69,18 +68,15 @@ pub fn forget(path: &Path) {
 /// Also when the user does not want folders to be remembered.
 pub fn forget_all() {
     *visited() = Visits::default();
-    let _ = std::fs::remove_file(config_path(FILE));
+    write_lines(FILE, []);
 }
 
-/// Writes what has changed. Waits for the disk, so it belongs in the background.
+/// Writes what has changed.
 pub fn save() {
     let mut visits = visited();
     if std::mem::take(&mut visits.changed) {
         let lines: Vec<_> = visits.list.iter().map(|v| format!("{}\t{}\t{}", v.last, v.count, v.path.display())).collect();
-        // Nobody waits for the disk to look at the list
-        drop(visits);
         write_lines(FILE, lines);
-        let _ = std::fs::set_permissions(config_path(FILE), std::fs::Permissions::from_mode(0o600));
     }
 }
 

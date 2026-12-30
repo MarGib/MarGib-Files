@@ -91,7 +91,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
             switch(app, "Calculate folder sizes automatically", now.auto_sizes, |o, on| o.auto_sizes = on),
             switch(app, "Typing filters the list", now.typing_filters, |o, on| o.typing_filters = on),
             row(
-                "Keyboard shortcuts:",
+                "Keyboard Shortcuts",
                 &choices(vec![("0".into(), "MarGib Files".into()), ("1".into(), t("As in Total Commander").into())], if now.commander_keys { "1" } else { "0" }, |o, id| {
                     o.commander_keys = id == "1"
                 }),

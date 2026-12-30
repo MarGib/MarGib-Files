@@ -4,6 +4,7 @@ use crate::names::exists;
 use gtk::glib;
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Condvar, LazyLock, Mutex, MutexGuard};
 
@@ -68,14 +69,18 @@ pub fn finish() {
     drop(ALL_WRITTEN.wait_while(on_the_way(), |w| w.is_writing));
 }
 
-/// Written next to the old file and renamed, so a power cut leaves one of the two.
+/// Written next to the old file and renamed, so a power cut leaves one of the two. Nothing to write means no file.
+/// Only the user may read it: it tells where they have been.
 fn write(path: &Path, text: &str) {
     let write = || -> std::io::Result<()> {
+        if text.is_empty() {
+            return std::fs::remove_file(path).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) });
+        }
         if let Some(folder) = path.parent() {
             std::fs::create_dir_all(folder)?;
         }
         let fresh = path.with_extension("new");
-        let mut out = std::fs::File::create(&fresh)?;
+        let mut out = std::fs::File::options().write(true).create(true).truncate(true).mode(0o600).open(&fresh)?;
         out.write_all(text.as_bytes())?;
         out.sync_all()?;
         std::fs::rename(&fresh, path)
