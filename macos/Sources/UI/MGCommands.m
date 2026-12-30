@@ -495,6 +495,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     MGPanel *from = self.active, *to = self.other;
     NSArray<NSString *> *paths = from.targetPaths;
     if (!paths.count) { [self toast:L(@"Select a file or folder first.")]; return; }
+    [from noteSelection];
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
     if (![self allows:MGNeedWrite in:to] || (move && ![self allows:MGNeedMove])) return;
     if (from.place.space && ![MGSpaces canCopy:from.path]) {
@@ -736,6 +737,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     if (![self allows:MGNeedDelete]) return;
     NSArray<MGItem *> *items = self.toolTargets;
     if (!items.count) return;
+    [self.active noteSelection];
     if (items[0]->isRemote) [self deleteOnServer:items]; else [self deletePaths:[items valueForKey:@"path"] permanently:permanently];
 }
 - (void)deleteOnServer:(NSArray<MGItem *> *)items {
@@ -958,18 +960,6 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 
 #pragma mark Selecting and comparing
-
-- (void)selectPattern:(id)sender {
-    MGPrompt(self.window, L(@"Select by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", L(@"Select"), NO, ^(NSString *pattern) {
-        [self.active markWhere:^BOOL(MGItem *it) { return it->marked || [MGTools item:it matches:pattern]; }];
-    });
-}
-- (void)deselectPattern:(id)sender {
-    MGPrompt(self.window, L(@"Deselect by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", L(@"Deselect"), NO, ^(NSString *pattern) {
-        NSSet *chosen = [NSSet setWithArray:self.active.targets];
-        [self.active markWhere:^BOOL(MGItem *it) { return [chosen containsObject:it] && ![MGTools item:it matches:pattern]; }];
-    });
-}
 
 - (void)invertSelection:(id)sender {
     NSSet *chosen = [NSSet setWithArray:self.active.targets];
@@ -1246,6 +1236,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     add(L(@"Select by Pattern…"), @"+");
     add(L(@"Deselect by Pattern…"), @"−");
     add(L(@"Invert Selection"), @"*");
+    add(L(@"Restore Selection"), @"/");
     for (NSMenuItem *top in NSApp.mainMenu.itemArray) {
         group(top.submenu.title);
         [self shortcutsOf:top.submenu add:add];

@@ -253,6 +253,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 
 - (void)multiRename:(id)sender {
     if (![self allows:MGNeedWrite]) return;
+    [self.active noteSelection];
     NSArray<MGItem *> *items = self.active.targets;
     if (items.count < 2) items = [self.active.items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, NSDictionary *b) { return !it->isFolder; }]];
     if (!items.count) return;

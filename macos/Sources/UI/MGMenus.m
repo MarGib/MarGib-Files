@@ -4,6 +4,8 @@
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGPick.h"
+#import "MGArchiveSpace.h"
 #import "MGArchive.h"
 #import "MGUI.h"
 
@@ -12,7 +14,7 @@ enum { Cmd = NSEventModifierFlagCommand, Shift = NSEventModifierFlagShift, Opt =
 static NSString *F(int n) { unichar c = NSF1FunctionKey + n - 1; return [NSString stringWithCharacters:&c length:1]; }
 
 static NSMenuItem *Add(NSMenu *menu, NSString *title, NSString *action, NSString *key, NSUInteger modifiers) {
-    NSMenuItem *item = [menu addItemWithTitle:title action:NSSelectorFromString(action) keyEquivalent:key];
+    NSMenuItem *item = [menu addItemWithTitle:title action:action ? NSSelectorFromString(action) : NULL keyEquivalent:key];
     item.keyEquivalentModifierMask = modifiers;
     return item;
 }
@@ -44,6 +46,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
         @"shareFiles:": @"square.and.arrow.up", @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"selectType:": @"plus.square.on.square", @"deselectType:": @"minus.square", @"restoreSelection:": @"arrow.uturn.backward.square", @"finderInfo:": @"info.square", @"openWith:": @"arrow.up.forward.app",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleFold:": @"arrow.right.to.line", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
@@ -142,6 +145,8 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"New File…"), @"newFile:", F(4), Shift);
     Line(m);
     Add(m, L(@"Open"), @"openSelected:", @"o", Cmd);
+    Add(m, L(@"Open With"), nil, @"", 0).submenu = self.openWithMenu;
+    MGMenuImage(m.itemArray.lastObject, MGSymbol(@"arrow.up.forward.app", nil));
     Add(m, L(@"Quick Look"), @"quickLook:", @"y", Cmd);
     Add(m, L(@"View"), @"view:", F(3), 0);
     Add(m, L(@"Edit Text"), @"edit:", F(4), 0);
@@ -169,6 +174,7 @@ void MGAddTags(NSMenu *menu) {
     Add(sums, L(@"Verify .sha256 Manifest"), @"verifyManifest:", @"", 0);
     Add(m, L(@"Share…"), @"shareFiles:", @"s", Cmd | Shift);
     Add(m, L(@"Metadata and EXIF…"), @"metadata:", @"i", Cmd);
+    Add(m, L(@"Info in Finder"), @"finderInfo:", @"\r", Opt);
     Add(m, L(@"Export File List…"), @"exportList:", @"", 0);
     Add(m, L(@"Show in Finder"), @"revealInFinder:", @"r", Cmd | Opt);
     Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
@@ -196,7 +202,10 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Select All"), @"selectAll:", @"a", Cmd);
     Add(m, L(@"Select by Pattern…"), @"selectPattern:", @"a", Cmd | Opt);
     Add(m, L(@"Deselect by Pattern…"), @"deselectPattern:", @"a", Cmd | Opt | Shift);
+    Add(m, L(@"Select This Type"), @"selectType:", @"+", Opt);
+    Add(m, L(@"Deselect This Type"), @"deselectType:", @"-", Opt);
     Add(m, L(@"Invert Selection"), @"invertSelection:", @"", 0);   // * in the list
+    Add(m, L(@"Restore Selection"), @"restoreSelection:", @"", 0);   // and /
     Line(m);
     Add(m, L(@"Filter|command"), @"focusFilter:", @"f", Cmd);
 
@@ -343,6 +352,10 @@ void MGAddTags(NSMenu *menu) {
     if (panel.targets.count) {
         BOOL right = panel == self.left;
         Add(m, L(@"Open"), @"openSelected:", @"", 0);
+        if ([MGArchiveSpace at:panel.targetPaths[0]] || ![MGSpaces of:panel.targetPaths[0]]) {
+            Add(m, L(@"Open With"), nil, @"", 0).submenu = self.openWithMenu;
+            MGMenuImage(m.itemArray.lastObject, MGSymbol(@"arrow.up.forward.app", nil));
+        } else Add(m, L(@"Open With"), @"openWith:", @"", 0).toolTip = [panel.place.space refuses:MGNeedRealPath];
         if (panel.cursor && panel.cursor->isPackage) Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
         Add(m, L(@"Quick Look"), @"quickLook:", @"", 0);
         Add(m, L(@"Edit Text"), @"edit:", @"", 0);
@@ -380,6 +393,8 @@ void MGAddTags(NSMenu *menu) {
         }
         Line(m);
         Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        Line(m);
+        Add(m, L(@"Info in Finder"), @"finderInfo:", @"", 0);
         Decorate(m);
         return m;
     }
@@ -439,14 +454,14 @@ void MGAddTags(NSMenu *menu) {
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
         always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
-        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
+        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
         writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
         looking = set(@"view: quickLook: toggleFlat:");
-        realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
+        realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");

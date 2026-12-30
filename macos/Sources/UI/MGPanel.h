@@ -135,6 +135,10 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)toggleFlat;
 @property (nonatomic, copy) NSString *filter;
 - (void)markCursor;
+/// Notes what is chosen now, for restoreSelection:. The row of the cursor alone is not a choice.
+- (void)noteSelection;
+/// What was chosen before that, each time one step further back. Gives how many files it found, and how many are gone.
+- (NSUInteger)restoreSelection:(NSUInteger *)lost;
 - (void)computeSizes;
 - (void)focusList;
 /// Puts the cursor on a file. Marks stay, and so does a selection of several files.

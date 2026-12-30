@@ -26,6 +26,7 @@
 #import "MGServerSpace.h"
 #import "MGSubtitles.h"
 #import "MGTools.h"
+#import "MGPattern.h"
 #import "MGTransfer.h"
 #import "MGUpdate.h"
 #import <CommonCrypto/CommonCrypto.h>
@@ -634,8 +635,9 @@ static void TestTools(void) {
     EQUAL([MGTools stripDiacritics:@"Zażółć gęślą jaźń ŁÓDŹ"], @"Zazolc gesla jazn LODZ");
     MGItem *it = [MGItem itemWithName:@"Photo.JPG" directory:@"/x" folder:NO];
     it->size = 11 << 20; it->sizeKnown = YES;
-    CHECK([MGTools item:it matches:@"*.jpg"] && ![MGTools item:it matches:@"*.png"] && [MGTools item:it matches:@">10MB"]);
-    CHECK(![MGTools item:it matches:@"<10 MB"] && ![MGTools item:it matches:@">10XB"] && [MGTools item:it matches:@"photo.???"]);
+    BOOL (^fits)(NSString *) = ^BOOL(NSString *pattern) { return [[MGPattern of:pattern part:NO] fits:it]; };
+    CHECK(fits(@"*.jpg") && !fits(@"*.png") && fits(@">10MB"));
+    CHECK(!fits(@"<10 MB") && [MGPattern of:@">10XB" part:NO].mistake && fits(@"photo.???"));
     CHECK([[MGTools export:@[it] format:@"csv"] containsString:@"\"Photo.JPG\",\"JPG\",11534336"]);
 
     NSStringEncoding encoding;
@@ -1210,7 +1212,7 @@ static void TestUpdate(void) {
         MGItem *sized = [MGItem itemWithName:@"a" directory:@"/" folder:NO];
         sized->size = 553677; sized->sizeKnown = YES;
         CHECK([[MGTools export:@[sized] format:@"md"] containsString:@"| 540.7 KB |"], "the list is the same in every language");
-        CHECK([MGTools item:sized matches:@">0,5MB"] && [MGTools item:sized matches:@">0.5MB"] && ![MGTools item:sized matches:@">0,6MB"], "a size with a comma");
+        CHECK([[MGPattern of:@">0,5MB" part:NO] fits:sized] && [[MGPattern of:@">0.5MB" part:NO] fits:sized] && ![[MGPattern of:@">0,6MB" part:NO] fits:sized], "a size with a comma");
     }
     MGLanguage.current = @"en";
     MGItem *folder = [MGItem itemWithName:@"f" directory:@"/" folder:YES];

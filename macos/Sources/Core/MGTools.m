@@ -413,23 +413,6 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     return result;
 }
 
-+ (BOOL)item:(MGItem *)item matches:(NSString *)pattern {
-    pattern = [pattern stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
-    if (item->isParent || !pattern.length) return NO;
-    unichar first = [pattern characterAtIndex:0];
-    if (first == '>' || first == '<') {
-        NSScanner *scanner = [NSScanner scannerWithString:[[pattern substringFromIndex:1] stringByReplacingOccurrencesOfString:@"," withString:@"."]];
-        double value;
-        if (![scanner scanDouble:&value]) return NO;
-        NSString *unit = [[pattern substringFromIndex:1 + scanner.scanLocation] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].uppercaseString;
-        NSUInteger power = [@[@"", @"KB", @"MB", @"GB"] indexOfObject:[unit isEqualToString:@"B"] ? @"" : unit];
-        if (power == NSNotFound || !item->sizeKnown) return NO;
-        double limit = value * pow(1024, power);
-        return first == '>' ? item->size > limit : item->size < limit;
-    }
-    return !fnmatch(pattern.precomposedStringWithCanonicalMapping.UTF8String, item->name.precomposedStringWithCanonicalMapping.UTF8String, FNM_CASEFOLD);
-}
-
 #pragma mark Text
 
 + (NSString *)export:(NSArray<MGItem *> *)items format:(NSString *)format {

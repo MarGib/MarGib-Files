@@ -9,6 +9,8 @@
 - (void)enter:(MGItem *)archive tab:(BOOL)tab;
 /// A file that is itself in an archive: a copy that can only be read opens in its program. Programs are not started.
 - (void)openPacked:(MGItem *)item;
+/// nil for the usual program.
+- (void)openPacked:(MGItem *)item with:(NSURL *)program;
 /// Asks when so much would come out of so little that somebody may have meant harm. Paths that are in no archive go on at once.
 - (void)trust:(NSArray<NSString *> *)paths then:(MGBlock)then;
 - (void)showArchiveCard:(MGPanel *)panel at:(NSView *)pill;

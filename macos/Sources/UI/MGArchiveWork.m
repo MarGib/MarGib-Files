@@ -1,4 +1,5 @@
 #import "MGArchiveWork.h"
+#import "MGPick.h"
 #import "MGCarry.h"
 #import "MGFetched.h"
 #import "MGGitPill.h"
@@ -219,7 +220,8 @@ static BOOL IsProgram(MGItem *it) {
     return it->extension.length ? [endings containsObject:it->extension] : (it->mode & 0111) != 0;
 }
 
-- (void)openPacked:(MGItem *)it {
+- (void)openPacked:(MGItem *)it { [self openPacked:it with:nil]; }
+- (void)openPacked:(MGItem *)it with:(NSURL *)program {
     if (IsProgram(it)) {
         MGAsk(self.window, it->name, L(@"Programs are not started from inside an archive. Copy it out first (F5)."), @[L(@"Extract"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) [NSApp sendAction:@selector(copyToOther:) to:self from:nil]; });
         return;
@@ -233,7 +235,7 @@ static BOOL IsProgram(MGItem *it) {
             if (error && !MGIsCancelled(error)) MGShowError(self.window, error);
             if (!path) return;
             chmod(path.fileSystemRepresentation, 0400);   // what would be changed in the copy would be lost
-            [self openHere:path];
+            if (program) [self openFiles:@[[NSURL fileURLWithPath:path]] with:program]; else [self openHere:path];
         }];
     };
     if ([fetched known:it] || it->size <= Large) open(); else [self roomFor:it->size then:open];
@@ -333,6 +335,7 @@ static BOOL IsProgram(MGItem *it) {
 - (void)pack:(id)sender {
     NSArray<MGItem *> *targets = self.toolTargets;
     if (!targets) return;
+    [self.active noteSelection];
     NSArray<NSString *> *paths = [targets valueForKey:@"path"];
     NSString *common = [MGPack commonFolderOf:paths], *folder = [self writableFor:common];   // files of a search come from many
     NSString *name = targets.count == 1 ? (targets[0]->isFolder ? targets[0]->name : targets[0]->name.stringByDeletingPathExtension) : [MGSpaces of:common] ? [MGArchive stemOf:MGDisplayName(common)] : common.lastPathComponent;

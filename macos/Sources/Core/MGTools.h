@@ -31,8 +31,6 @@
 /// Groups of files with identical content.
 + (NSArray<NSArray<MGItem *> *> *)duplicatesIn:(NSArray<MGItem *> *)items;
 
-/// Supports *.jpg, photo?.png, >10MB and <50KB.
-+ (BOOL)item:(MGItem *)item matches:(NSString *)pattern;
 /// Format is csv, md or txt.
 + (NSString *)export:(NSArray<MGItem *> *)items format:(NSString *)format;
 /// Pairs of a name and a value.

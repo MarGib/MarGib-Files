@@ -1,4 +1,5 @@
 #import "MGPanel.h"
+#import "MGPattern.h"
 #import "MGCloud.h"
 #import "MGArchiveSpace.h"
 #import "MGFold.h"
@@ -164,10 +165,12 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board) {
 @property MGSortKey sortKey;
 /// Where it was among the others before it was closed.
 @property NSInteger position;
+/// What was chosen in its folder, the last at the end.
+@property NSMutableArray<NSSet<NSString *> *> *chosen;
 @end
 @implementation MGTab
 - (instancetype)init {
-    if ((self = [super init])) { _back = [NSMutableArray array]; _forward = [NSMutableArray array]; }
+    if ((self = [super init])) { _back = [NSMutableArray array]; _forward = [NSMutableArray array]; _chosen = [NSMutableArray array]; }
     return self;
 }
 @end
@@ -444,7 +447,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (c <= ' ' || c == NSDeleteCharacter || (c >= 0xF700 && c <= 0xF8FF)) return NO;
     // On an empty filter, and always on the number pad, these mark files as in every commander.
     if (!filter.length || (event.modifierFlags & NSEventModifierFlagNumericPad)) {
-        SEL mark = c == '+' ? @selector(selectPattern:) : c == '-' ? @selector(deselectPattern:) : c == '*' ? @selector(invertSelection:) : NULL;
+        SEL mark = c == '+' ? @selector(selectPattern:) : c == '-' ? @selector(deselectPattern:) : c == '*' ? @selector(invertSelection:) : c == '/' && !filter.length ? @selector(restoreSelection:) : NULL;
         if (mark) return [NSApp sendAction:mark to:nil from:self];
     }
     if (![NSUserDefaults.standardUserDefaults boolForKey:@"typeToFilter"]) return NO;
@@ -488,6 +491,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             if (control[i].key == key && control[i].shift == shift && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
     }
     if (!flags && key == 0x1b && ([self.panel stopGoing] || [self.panel stopFiltering] || [self.panel leaveFlat])) return;
+    // The sign and not the place of the key: some keyboards need Shift for it.
+    if ((flags & ~NSEventModifierFlagShift) == NSEventModifierFlagOption && (key == '+' || key == '-')) { [NSApp sendAction:key == '+' ? @selector(selectType:) : @selector(deselectType:) to:nil from:self]; return; }
+    if (flags == NSEventModifierFlagOption && (key == NSCarriageReturnCharacter || key == NSEnterCharacter)) { [NSApp sendAction:@selector(finderInfo:) to:nil from:self]; return; }
+    if (!shift && self.selectedRowIndexes.count > 1 && (key == NSUpArrowFunctionKey || key == NSDownArrowFunctionKey)) [self.panel noteSelection];
     if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
     if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
     if ([self typeIntoFilter:event]) return;
@@ -1046,6 +1053,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGPlace *old = tab.place;
     if (!keep) [self rememberListing];
     if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
+    if (![old isSameAs:place]) [tab.chosen removeAllObjects];
     tab.place = place;
     _going = nil;
     _listed = place;
@@ -1543,7 +1551,8 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     if (!self.isFiltered) { _items = _all; return; }
     // Photos and films together are the same as neither of them.
     BOOL photos = _chips[0].state, films = _chips[1].state, large = _chips[2].state, uncopied = _chips[3].state;
-    BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>"]].length > 0;
+    BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>;!\""]].length > 0;
+    MGPattern *rules = special ? [MGPattern of:pattern part:YES] : nil;
     NS_VALID_UNTIL_END_OF_SCOPE NSData *key = [MGItem searchKey:pattern];
     const void *bytes = key.bytes;
     NSUInteger length = key.length;
@@ -1551,7 +1560,7 @@ static NSArray<NSString *> *WayTo(NSString *path) {
     _items = [MGDirectory filter:_all by:^BOOL(MGItem *it) {
         if (it->isParent) return YES;
         if ((photos != films && it->kind != (photos ? MGKindImage : MGKindVideo)) || (large && it->size <= 1 << 30) || (uncopied && it->copied)) return NO;
-        return !length || (special ? [MGTools item:it matches:pattern] : [it nameContains:bytes length:length]);
+        return !length || (special ? [rules fits:it] : [it nameContains:bytes length:length]);
     }];
 }
 
@@ -1644,6 +1653,7 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 }
 
 - (void)selectMatching:(BOOL (^)(MGItem *))test {
+    [self noteSelection];
     [self clearMarks];
     NSIndexSet *rows = [_items indexesOfObjectsPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return !it->isParent && test(it); }];
     [_table selectRowIndexes:rows byExtendingSelection:NO];
@@ -1651,6 +1661,10 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 }
 
 - (void)markWhere:(BOOL (^)(MGItem *))test {
+    [self noteSelection];
+    [self mark:test];
+}
+- (void)mark:(BOOL (^)(MGItem *))test {
     for (MGItem *it in _items) it->marked = !it->isParent && test(it);
     if (_table.selectedRowIndexes.count > 1) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:_table.selectedRow] byExtendingSelection:NO];
     [self redraw];
@@ -1667,7 +1681,33 @@ static NSArray<NSString *> *WayTo(NSString *path) {
 }
 
 - (void)clearMarks { for (MGItem *it in _all) it->marked = NO; }
-- (void)plainClick { [self clearMarks]; [self redraw]; }
+- (void)plainClick { [self noteSelection]; [self clearMarks]; [self redraw]; }
+
+- (void)noteSelection {
+    enum { Most = 20 };
+    NSArray<MGItem *> *targets = self.targets;
+    if (!targets.count || (targets.count == 1 && !targets[0]->marked)) return;
+    NSMutableSet *names = [NSMutableSet setWithCapacity:targets.count];
+    for (MGItem *it in targets) [names addObject:[self key:it]];
+    NSMutableArray *all = _tabs[_selectedTab].chosen;
+    if ([all.lastObject isEqual:names]) return;
+    [all addObject:names];
+    if (all.count > Most) [all removeObjectAtIndex:0];
+}
+
+- (NSUInteger)restoreSelection:(NSUInteger *)lost {
+    NSMutableArray<NSSet<NSString *> *> *all = _tabs[_selectedTab].chosen;
+    NSMutableSet *now = [NSMutableSet set];
+    for (MGItem *it in self.targets) [now addObject:[self key:it]];
+    while (all.lastObject && [all.lastObject isEqual:now]) [all removeLastObject];
+    NSSet *names = all.lastObject;
+    if (!names) return 0;
+    [all removeLastObject];
+    __block NSUInteger found = 0;
+    [self mark:^BOOL(MGItem *it) { BOOL is = [names containsObject:[self key:it]]; found += is; return is; }];
+    *lost = names.count - found;
+    return found;
+}
 - (void)focusList { if (_folded) [_owner panel:self wantsFold:NO]; [self.window makeFirstResponder:_table]; }
 - (void)focusFilter { if (_folded) [_owner panel:self wantsFold:NO]; [self showFilterField:YES]; [self.window makeFirstResponder:_filter]; }
 - (void)tableGotFocus { [_owner panelBecameActive:self]; }

@@ -2,13 +2,14 @@
 #import "MGCloud.h"
 #import "MGCommander.h"
 #import "MGGoTo.h"
-#import "MGPattern.h"
+#import "MGPick.h"
 
 @interface MGMain (HandyTests)
 - (void)addCloud:(NSString *)path service:(NSString *)service;
 @end
 @interface MGPanel (HandyTests)
 - (void)crumbClicked:(NSUInteger)index;
+- (void)plainClick;
 @end
 
 static NSArray *Spots(NSString *key) { return [[Sidebar() valueForKey:@"spots"] valueForKey:key]; }
@@ -157,6 +158,112 @@ static void TestCloudPlaces(void) {
     UNTIL(![Spots(@"title") containsObject:@"Clouds"]);
 }
 
+/// Choosing by a pattern, by type, and going back to what was chosen. Handing files to programs, which are all pretended here.
+static void TestPicking(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *before = app.left.path, *work = P(before, @"picking");
+    [fm createDirectoryAtPath:P(work, @"sub") withIntermediateDirectories:YES attributes:nil error:nil];
+    for (NSString *n in @[@"a.jpg", @"b.JPG", @"c.png", @"copy of a.jpg", @"-x.txt", @"Makefile", @"README"]) [@"text" writeToFile:P(work, n) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [app.left go:work];
+    [app.left focusList];
+    UNTIL([app.left.path isEqualToString:work] && app.left.items.count == 9);
+    NSSet *(^names)(void) = ^{ return [NSSet setWithArray:[app.left.targets valueForKey:@"path"]]; };
+    NSUInteger (^chosen)(void) = ^{ return app.left.targets.count; };
+
+    Key('+', 0);
+    UNTIL(Sheet());
+    CHECK(Says(Sheet(), @"8 of 8 fit"));   // *.* is everything, names without a dot too
+    CheckFits(Sheet().contentView, @"pattern");
+    Type(0, @"*.jpg; *.png; !copy*");
+    CHECK(Says(Sheet(), @"3 of 8 fit"));
+    Shot(@"pattern");
+    Type(0, @">abc");
+    CHECK(Says(Sheet(), @"I do not understand: >abc") && !((NSButton *)ButtonNamed(Sheet().contentView, @"Select")).enabled);
+    Type(0, @"*.jpg; *.png; !copy*");
+    Press(@"Select");
+    UNTIL(!Sheet());
+    CHECK(chosen() == 3);
+    NSSet *three = names();
+    EQUALS([NSUserDefaults.standardUserDefaults stringArrayForKey:@"patterns"].firstObject, @"*.jpg; *.png; !copy*");
+    Key('-', 0);
+    UNTIL(Sheet());
+    NSComboBox *box = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSComboBox.class]; });
+    CHECK(box.numberOfItems >= 1);
+    [box selectItemAtIndex:0];
+    CHECK([box.stringValue isEqualToString:@"*.jpg; *.png; !copy*"] && Says(Sheet(), @"3 of 8 fit"));
+    Type(0, @"*.png");
+    Press(@"Deselect");
+    UNTIL(!Sheet());
+    CHECK(chosen() == 2);
+    for (int i = 0; i < 14; i++) MGKeepPattern([NSString stringWithFormat:@"*.%d", i]);
+    CHECK([NSUserDefaults.standardUserDefaults stringArrayForKey:@"patterns"].count == 10);
+
+    // Back to what was chosen, one step at a time.
+    Key('/', 0);
+    CHECK([names() isEqual:three]);
+    Select(app.left, @[@"a.jpg"]);
+    Key('+', NSEventModifierFlagOption);
+    CHECK(chosen() == 3);   // b.JPG and the copy as well
+    Key('-', NSEventModifierFlagOption);
+    CHECK(chosen() < 2);
+    Key('/', 0);
+    CHECK(chosen() == 3);
+    [fm removeItemAtPath:P(work, @"b.JPG") error:nil];
+    [app.left reload];
+    UNTIL(!Shows(app.left, @"b.JPG"));
+    Send(@"invertSelection:");
+    Key('/', 0);
+    CHECK(chosen() == 2);
+    Select(app.left, @[@"Makefile"]);
+    Key('+', NSEventModifierFlagOption);
+    CHECK(chosen() == 2);   // with README
+    Select(app.left, @[@"sub"]);
+    [app.left plainClick];
+    Key('+', NSEventModifierFlagOption);
+    CHECK(chosen() == 1 && app.left.targets[0]->isFolder);
+    [app.left plainClick];
+
+    // The filter speaks the same language, and an unfinished piece hides nothing.
+    app.left.filter = @"jpg; !copy";
+    CHECK(app.left.items.count == 2 && Shows(app.left, @"a.jpg"));
+    app.left.filter = @"*.jpg; >";
+    CHECK(app.left.items.count == 3);
+    Key('/', 0);
+    CHECK([app.left.filter hasSuffix:@"/"]);
+    app.left.filter = @"";
+
+    // Programs.
+    __block NSArray<NSURL *> *given;
+    __block NSURL *to;
+    MGOutside.open = ^(NSArray<NSURL *> *files, NSURL *program) { given = files; to = program; };
+    MGOutside.info = ^BOOL(NSArray<NSURL *> *files) { given = files; return YES; };
+    Select(app.left, @[@"-x.txt"]);
+    NSMenu *menu = [app contextMenuForPanel:app.left];
+    CHECK([menu indexOfItemWithTitle:@"Open With"] == 1);
+    EQUALS(menu.itemArray.lastObject.title, @"Info in Finder");
+    NSMenu *with = menu.itemArray[1].submenu;
+    [with.delegate menuNeedsUpdate:with];
+    EQUALS(with.itemArray[0].title, @"Looking for programs…");
+    UNTIL([with indexOfItemWithTitle:@"Other Program…"] > 1);
+    CHECK([with.itemArray[0].title hasSuffix:@"(default)"] && with.itemArray[0].image && with.numberOfItems <= 13);
+    [NSApp sendAction:with.itemArray[0].action to:with.itemArray[0].target from:with.itemArray[0]];
+    CHECK(given.count == 1 && [given[0].path isEqualToString:P(work, @"-x.txt")] && [to.pathExtension isEqualToString:@"app"]);
+    Select(app.left, @[@"a.jpg", @"-x.txt", @"Makefile"]);
+    [with.delegate menuNeedsUpdate:with];
+    UNTIL([with indexOfItemWithTitle:@"Other Program…"] >= 0);
+    given = nil;
+    Key('\r', NSEventModifierFlagOption);
+    CHECK(given.count == 3);
+    [app.left goTo:[MGPlace path:work] select:nil];
+    [app.left plainClick];
+    MGOutside.open = nil;
+    MGOutside.info = nil;
+    [app.left go:before];
+    UNTIL([app.left.path isEqualToString:before]);
+    [fm removeItemAtPath:work error:nil];
+}
+
 static void TestHandy(void) {
+    TestPicking();
     TestCloudPlaces();
 }
