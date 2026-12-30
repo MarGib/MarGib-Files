@@ -183,7 +183,7 @@ fn width(name: &[u8], at: usize) -> usize {
 }
 
 /// Goes back only to the last star, so the time does not explode.
-fn fits(glob: &[u8], name: &[u8]) -> bool {
+pub(crate) fn fits(glob: &[u8], name: &[u8]) -> bool {
     let (mut g, mut n, mut star) = (0, 0, None);
     while n < name.len() {
         match glob.get(g) {
