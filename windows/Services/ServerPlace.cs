@@ -26,7 +26,14 @@ public static class ServerFolders
 
     public static void Remove(string folder)
     {
-        try { if (Directory.Exists(folder)) Directory.Delete(SafeCopy.Long(folder), true); }
+        try
+        {
+            var all = new DirectoryInfo(SafeCopy.Long(folder));
+            if (!all.Exists) return;
+            // What was opened in another program only to be read is protected
+            foreach (var f in all.GetFiles("*", SearchOption.AllDirectories)) if (f.IsReadOnly) f.IsReadOnly = false;
+            all.Delete(true);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // in use; ClearOld comes back to it
     }
 

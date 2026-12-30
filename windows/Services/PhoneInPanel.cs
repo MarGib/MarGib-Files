@@ -261,16 +261,12 @@ internal sealed partial class PhoneInPanel : IPlace
         {
             if (total <= LargestCache) return;
             total -= f.Length;
-            try { f.Directory!.Delete(true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            ServerFolders.Remove(f.DirectoryName!);
         }
     }
 
     /// <summary>Previews are not copies, and nothing of them stays after the program.</summary>
-    public static void ClearCache()
-    {
-        try { if (Directory.Exists(Cache)) Directory.Delete(Cache, true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
+    public static void ClearCache() => ServerFolders.Remove(Cache);
 
     // ── What can be done ──
 

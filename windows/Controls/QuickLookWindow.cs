@@ -42,6 +42,7 @@ internal sealed class QuickLookWindow : Window
     private string _facts = "";
     private (int Line, int Column, int Length)? _at;
     private bool _wasSaved;
+    private FileEntryItem? _toEdit;
 
     /// <param name="step">Moves the cursor of the list to the next (true) or the previous file.</param>
     /// <param name="fetch">Where that file is on this computer; null when it could not come here.</param>
@@ -52,6 +53,7 @@ internal sealed class QuickLookWindow : Window
         if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
         var win = new QuickLookWindow(owner, path, edits, step, fetch, send, title, at);
         win.ShowDialog();
+        if (win._toEdit is { } real) Main.EditReal(owner, real);
         return win._wasSaved;
     }
 
@@ -79,6 +81,35 @@ internal sealed class QuickLookWindow : Window
         (_player, _text) = (null, null);
     }
 
+    // ── A copy of a file from a server or a phone ──
+
+    private static MainWindow Main => (MainWindow)System.Windows.Application.Current.MainWindow;
+
+    /// <summary>The file that is shown, when this computer has only a copy of it to look at.</summary>
+    private FileEntryItem? Real => _send == null ? Places.RealOf(_path) : null;
+
+    public string? WhyNoEdit => Real is { } real ? Places.Of(real.FullPath)?.WhyNot(PlaceAction.Edit, real) : null;
+
+    /// <summary>A copy is never edited: the window closes, and the file itself opens. False for a file of this computer.</summary>
+    public bool EditsReal()
+    {
+        if (Real is not { } real) return false;
+        if (WhyNoEdit is { } why) DialogsService.ShowInfo(this, real.Name, why);
+        else
+        {
+            _toEdit = real;
+            Close();
+        }
+        return true;
+    }
+
+    public void OpenElsewhere()
+    {
+        if (Real is { } real) { Main.OpenReal(this, real, _path); return; }
+        try { Process.Start(new ProcessStartInfo(_path) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, Path.GetFileName(_path), ex.Message, "✕", "#EF4444"); }
+    }
+
     // ── Keys and the next file ──
 
     private void OnKey(KeyEventArgs e)
@@ -96,7 +127,7 @@ internal sealed class QuickLookWindow : Window
             if (IsFetched) CopyImage(); else Say(CopyService.File(_path));
         }
         if (e.Handled || _text != null || Keyboard.Modifiers != ModifierKeys.None) return;
-        if (e.Key == Key.F4 && IsRichText(_path)) Fill(_path, true);
+        if (e.Key == Key.F4 && IsRichText(_path)) { if (!EditsReal()) Fill(_path, true); }
         else if (e.Key is Key.Escape or Key.F3 || e.Key == Key.Space && _player == null) Close();
         else return;
         e.Handled = true;
@@ -204,11 +235,6 @@ internal sealed class QuickLookWindow : Window
             new[] { isFolder ? "" : FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
         Describe("");
 
-        void OpenElsewhere()
-        {
-            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, name, ex.Message, "✕", "#EF4444"); }
-        }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         buttons.Children.Add(Ui.Button(this, T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{path}\"")));
         buttons.Children.Add(Ui.Button(this, T("Open"), OpenElsewhere));
