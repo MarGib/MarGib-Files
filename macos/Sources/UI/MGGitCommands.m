@@ -39,42 +39,6 @@ static NSDictionary *Look(NSColor *color) { return @{ NSFontAttributeName: [NSFo
 }
 @end
 
-/// Paints its ground in the colour of the theme, arrow included, and moves through its commands with the arrow keys.
-@interface MGGitCard : NSView
-@property NSArray<NSView *> *stops;
-@end
-/// The same colour behind the card, where it reaches into the arrow.
-@interface MGGitCardGround : NSView
-@end
-@implementation MGGitCardGround
-- (void)drawRect:(NSRect)dirty { [MGTheme.current.dialog ?: MGTheme.current.background set]; NSRectFill(self.bounds); }
-@end
-@implementation MGGitCard
-- (void)viewDidMoveToWindow {
-    [super viewDidMoveToWindow];
-    NSView *frame = self.superview;
-    if (!self.window || !frame) return;
-    MGGitCardGround *ground = [[MGGitCardGround alloc] initWithFrame:frame.bounds];
-    ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-    [frame addSubview:ground positioned:NSWindowBelow relativeTo:self];
-}
-- (BOOL)step:(NSInteger)by {
-    NSMutableArray<NSView *> *open = [NSMutableArray array];
-    for (NSButton *b in self.stops) if (b.enabled) [open addObject:b];
-    if (!open.count) return NO;
-    NSUInteger at = [open indexOfObject:(NSView *)self.window.firstResponder];
-    NSUInteger next = at == NSNotFound ? (by > 0 ? 0 : open.count - 1) : (at + open.count + by) % open.count;
-    return [self.window makeFirstResponder:open[next]];
-}
-- (void)keyDown:(NSEvent *)event {
-    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
-    if (key == NSUpArrowFunctionKey) [self step:-1];
-    else if (key == NSDownArrowFunctionKey) [self step:1];
-    else if (key == NSCarriageReturnCharacter && [self.window.firstResponder isKindOfClass:NSButton.class]) [(NSButton *)self.window.firstResponder performClick:nil];
-    else [super keyDown:event];
-}
-@end
-
 #pragma mark Commands
 
 @implementation MGMain (Git)
@@ -509,7 +473,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
         [views addObject:row];
     }
 
-    MGGitCard *all = [MGGitCard new];
+    MGPopCard *all = [MGPopCard new];
     all.stops = stops;
     NSView *last;
     for (NSView *v in views) {

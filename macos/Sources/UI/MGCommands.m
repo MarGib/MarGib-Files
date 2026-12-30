@@ -9,9 +9,9 @@
 #import "MGArchive.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
-#import "MGPicture.h"
 #import "MGFold.h"
 #import "MGLook.h"
+#import "MGSharing.h"
 #import "MGProcess.h"
 #import "MGTools.h"
 #import "MGUI.h"
@@ -541,23 +541,22 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     return it && !it->isFolder && it->kind == MGKindImage ? it : nil;
 }
 
+- (void)share:(BOOL)mail {
+    NSArray<MGItem *> *items = self.active.targets;
+    if (!items.count) return;
+    NSRect at;
+    NSView *view = [self.active markAt:&at];
+    __weak MGMain *me = self;
+    [MGSharing share:items mail:mail at:view rect:at say:^(NSString *text) { [me toast:text]; }];
+}
+- (void)shareFiles:(id)sender { [self share:NO]; }
+
 - (void)copyImage:(id)sender {
     MGItem *it = self.pictureToCopy;
     if (!it || ![self allows:MGNeedCopy]) return;
     [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) {
-        NSPasteboard *board = NSPasteboard.generalPasteboard;
-        NSInteger before = board.changeCount;
         [self toast:L(@"Opening…") symbol:@"photo" color:MGTheme.current.accent busy:YES];
-        __block NSData *picture;
-        MGBackground(^{ picture = MGPictureForCopying(here[0].path); done(); }, ^{
-            if (!picture) { [self toast:L(@"There is no preview for this kind of file.")]; return; }
-            // Something copied in the meantime is newer, and stays.
-            if (board.changeCount != before) { [self hideToast]; return; }
-            cutChange = -1;
-            [board clearContents];
-            [board setData:picture forType:NSPasteboardTypePNG];
-            [self toast:[NSString stringWithFormat:L(@"Copied. Paste with %@"), @"⌘V"]];
-        });
+        [MGSharing copyPicture:here[0].path say:^(NSString *text) { if (text) [self toast:text]; else [self hideToast]; MGBackground(done, nil); }];
     }];
 }
 

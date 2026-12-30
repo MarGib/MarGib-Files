@@ -58,5 +58,7 @@ typedef NS_ENUM(NSInteger, MGShareGroup) { MGShareTalk, MGSharePublic, MGShareNo
 @property (class) MGSharePlace *last;
 /// nil when neither an https address nor a program.
 + (instancetype)add:(NSString *)name address:(NSString *)address;
+/// The same without putting it on the list.
++ (instancetype)once:(NSString *)name address:(NSString *)address;
 + (void)remove:(MGSharePlace *)place;
 @end

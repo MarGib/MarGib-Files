@@ -9,6 +9,7 @@
 #import "MGMediaKeys.h"
 #import "MGMovie.h"
 #import "MGServerSpace.h"
+#import "MGSharing.h"
 #import "MGVisuals.h"
 #import <AVFoundation/AVFoundation.h>
 #import <sys/stat.h>
@@ -28,6 +29,7 @@
 /// Everything in the window. Knows when the pointer moves, for controls that go away on their own.
 @interface MGLookRoot : NSView
 @property (copy) MGBlock moved, arranged;
+@property (copy) NSMenu *(^menuAt)(NSEvent *event);
 @end
 @implementation MGLookRoot { NSTrackingArea *_pointer; }
 - (void)updateTrackingAreas {
@@ -36,6 +38,7 @@
     _pointer = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseMoved | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil];
     [self addTrackingArea:_pointer];
 }
+- (NSMenu *)menuForEvent:(NSEvent *)event { return self.menuAt ? self.menuAt(event) : nil; }
 - (void)mouseMoved:(NSEvent *)e { if (self.moved) self.moved(); }
 - (void)layout { [super layout]; if (self.arranged) self.arranged(); }
 @end
@@ -123,6 +126,7 @@ static __weak MGMain *app;
     _root = [MGLookRoot new];
     _root.moved = ^{ [me showControls]; };
     _root.arranged = ^{ [me arrange]; };
+    _root.menuAt = ^NSMenu *(NSEvent *event) { MGLook *s = me; return s.bar.naming || !s.list.current ? nil : s.moreMenu; };
     _stage = [NSView new];
     _stage.wantsLayer = YES;
     _stage.layer.masksToBounds = YES;
@@ -133,6 +137,7 @@ static __weak MGMain *app;
     [_stage addSubview:_picture];
     _side = [MGLookSide new];
     _side.picked = ^(NSUInteger index) { [me goTo:index]; };
+    _side.menuFor = ^NSMenu *{ return me.moreMenu; };
     _side.wantsAll = ^{ [me showAll]; };
     _bar = [MGLookBar new];
     _bar.back.block = ^{ [me go:-1]; };
@@ -143,6 +148,8 @@ static __weak MGMain *app;
     _bar.trash.block = ^{ [me trash]; };
     _bar.trash.toolTip = [L(@"Move to Trash") stringByAppendingString:@" (⌘⌫)"];
     _bar.other.block = ^{ [me toOther:YES]; };
+    _bar.share.block = ^{ [me shareFiles:nil]; };
+    _bar.share.toolTip = [L(@"Share…") stringByAppendingString:@" (S)"];
     _bar.wantsName = ^{ [me startNaming]; };
     _bar.more.block = ^{ MGLook *s = me; [s.moreMenu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, -4) inView:s.bar.more]; };
     for (MGButton *b in @[_bar.trash, _bar.other, _bar.share, _bar.list, _bar.more, _bar.back, _bar.next]) b.accessibilityLabel = b.toolTip;
@@ -346,6 +353,7 @@ static __weak MGMain *app;
     _bar.name.stringValue = it->name;
     _bar.counter.stringValue = _list.files.count > 1 ? [NSString stringWithFormat:L(@"%@ of %@"), MGFormatCount(_list.index + 1), MGFormatCount(_list.files.count)] : @"";
     _bar.canName = self.canName;
+    _bar.share.enabled = !_list.current.gone;
     _bar.trash.enabled = _bar.other.enabled = !it->isRemote && !_list.current.gone && app;
     NSString *folder = self.otherFolder;
     _bar.other.enabled &= folder != nil;
@@ -753,6 +761,7 @@ unichar MGKeyOf(NSEvent *event) {
         case 'n': case 'N': case NSPageDownFunctionKey: [self go:1]; return YES;
         case 'b': case 'B': case NSPageUpFunctionKey: [self go:-1]; return YES;
         case 'l': case 'L': if (_list.files.count > 1) [self toggleSide]; return YES;
+        case 's': case 'S': [self shareFiles:nil]; return YES;
         case '\r': case NSEnterCharacter: case NSF2FunctionKey: [self startNaming]; return YES;
         case NSDeleteFunctionKey: case NSF8FunctionKey: [self trash]; return YES;
         case NSF5FunctionKey: case NSF6FunctionKey: [self toOther:key == NSF6FunctionKey]; return YES;
@@ -788,6 +797,41 @@ unichar MGKeyOf(NSEvent *event) {
 - (void)openOutside:(id)sender { if (_here) { [_player isKindOfClass:MGPlayer.class] && _player.playing ? [_player togglePlay] : (void)0; [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:_here]]; } }
 - (void)revealInFinder:(id)sender { if (_here) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:_here]]]; }
 - (void)copyPath:(id)sender { MGCopyText(_list.current.path); [self say:L(@"The path was copied.") button:nil run:nil]; }
+
+- (void)copy:(id)sender {
+    if (!_here) return;
+    [NSPasteboard.generalPasteboard clearContents];
+    [NSPasteboard.generalPasteboard writeObjects:@[[NSURL fileURLWithPath:_here]]];
+    [self say:_media.place ? L(@"Copied the original, with the place where it was taken. Without it: Share") : [NSString stringWithFormat:L(@"Copied. Paste with %@"), @"⌘V"] button:nil run:nil];
+}
+/// Those that were chosen in the panel.
+- (NSArray<NSURL *> *)allChosen {
+    NSMutableArray<NSURL *> *urls = [NSMutableArray array];
+    if (_list.chosen) for (MGLookFile *f in _list.files) if (!f.gone && !f.item->isRemote) [urls addObject:[NSURL fileURLWithPath:f.path]];
+    return urls.count > 1 ? urls : nil;
+}
+- (void)copyAll:(id)sender {
+    NSArray *urls = self.allChosen;
+    if (!urls) return;
+    [NSPasteboard.generalPasteboard clearContents];
+    [NSPasteboard.generalPasteboard writeObjects:urls];
+    [self say:[NSString stringWithFormat:L(@"Copied. Paste with %@"), @"⌘V"] button:nil run:nil];
+}
+- (void)copyImage:(id)sender {
+    __weak MGLook *me = self;
+    if (_here && self.isPicture) [MGSharing copyPicture:_here say:^(NSString *text) { if (text) [me say:text button:nil run:nil]; }];
+}
+- (void)share:(BOOL)mail {
+    if (_list.current.gone || _bar.naming) return;
+    if (_player.playing) [_player togglePlay];
+    // In a window that is too narrow for the button it points at the one with the other commands.
+    NSView *view = [_bar leavesOut:_bar.share] ? _bar.more : _bar.share;
+    __weak MGLook *me = self;
+    [self hideControls:NO];
+    [MGSharing share:@[_list.current.item] mail:mail at:view rect:view.bounds say:^(NSString *text) { [me say:text button:nil run:nil]; }];
+}
+- (void)shareFiles:(id)sender { [self share:NO]; }
+- (void)shareByMail:(id)sender { [self share:YES]; }
 - (void)metadata:(id)sender { [self details]; }
 - (void)undo:(id)sender { [self takeBack:YES]; }
 - (void)redo:(id)sender { [self takeBack:NO]; }
@@ -808,6 +852,9 @@ unichar MGKeyOf(NSEvent *event) {
     MGItem *it = _list.current.item;
     SEL a = item.action;
     if (a == @selector(rename:)) return self.canName;
+    if (a == @selector(copy:)) return _here != nil;
+    if (a == @selector(copyImage:)) return _here && self.isPicture;
+    if (a == @selector(shareFiles:) || a == @selector(shareByMail:)) return !_list.current.gone && !_bar.naming;
     if (a == @selector(setTag:)) { item.state = it->tag == item.tag ? NSControlStateValueOn : NSControlStateValueOff; return !it->isRemote; }
     if (a == @selector(moveToTrash:)) return _bar.trash.enabled;
     if (a == @selector(moveToOther:) || a == @selector(copyToOther:)) return _bar.other.enabled;
@@ -832,6 +879,16 @@ unichar MGKeyOf(NSEvent *event) {
         i.target = me;
         MGMenuImage(i, MGSymbol(symbol, nil));
     };
+    if (_here) add(L(@"Copy"), @selector(copy:), @"doc.on.doc");
+    if (_here && self.isPicture) add(L(@"Copy Image"), @selector(copyImage:), @"photo.on.rectangle");
+    NSUInteger chosen = self.allChosen.count;
+    if (chosen) add([NSString stringWithFormat:L(@"Copy All (%@)"), MGFormatCount(chosen)], @selector(copyAll:), @"square.on.square");
+    if (m.numberOfItems) [m addItem:NSMenuItem.separatorItem];
+    if (!_list.current.gone) {
+        add(L(@"Share…"), @selector(shareFiles:), @"square.and.arrow.up");
+        add(L(@"Send by E-mail…"), @selector(shareByMail:), @"envelope");
+        [m addItem:NSMenuItem.separatorItem];
+    }
     if ([_bar leavesOut:_bar.open]) add(L(@"Open"), @selector(openOutside:), @"arrow.up.forward.app");
     if (self.canName) add(L(@"Rename"), @selector(rename:), @"pencil");
     if (_bar.other.enabled) {
@@ -839,7 +896,7 @@ unichar MGKeyOf(NSEvent *event) {
         add([NSString stringWithFormat:L(@"Move to %@ (F6)"), self.otherFolder.lastPathComponent], @selector(moveToOther:), @"arrow.right.square");
     }
     if (_bar.trash.enabled) add(L(@"Move to Trash"), @selector(moveToTrash:), @"trash");
-    if (m.numberOfItems) [m addItem:NSMenuItem.separatorItem];
+    if (m.numberOfItems && !m.itemArray.lastObject.separatorItem) [m addItem:NSMenuItem.separatorItem];
     if (_here) add(L(@"Show in Finder"), @selector(revealInFinder:), @"macwindow");
     add(L(@"Copy Path"), @selector(copyPath:), @"point.topleft.down.curvedto.point.bottomright.up");
     if (!self.isFull) add(L(@"Metadata and EXIF…"), @selector(metadata:), @"info.circle");

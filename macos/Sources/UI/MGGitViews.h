@@ -49,6 +49,8 @@ typedef struct { NSRect frame; BOOL selected; __unsafe_unretained NSColor *lette
 @property (copy) MGBlock opened;
 /// The box at the beginning of a row, or Space for all selected ones. nil when there are no boxes.
 @property (copy) void (^ticked)(NSIndexSet *rows);
+/// The box is at the end of the row.
+@property BOOL ticksAtEnd;
 /// A click with the mouse, also on the row that is selected already, or Space.
 @property (copy) void (^pressed)(NSUInteger row);
 /// The commands for a row: right click, or Control and Return.

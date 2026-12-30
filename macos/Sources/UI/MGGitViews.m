@@ -328,7 +328,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
 - (void)mouseDown:(NSEvent *)event {
     NSPoint at = [self convertPoint:event.locationInWindow fromView:nil];
     NSInteger row = [self rowAtPoint:at];
-    if (row >= 0 && self.list.ticked && at.x < 34) { [self.list tick:[NSIndexSet indexSetWithIndex:row]]; return; }
+    if (row >= 0 && self.list.ticked && (self.list.ticksAtEnd ? at.x > NSMaxX(self.bounds) - 40 : at.x < 34)) { [self.list tick:[NSIndexSet indexSetWithIndex:row]]; return; }
     if (row >= 0 && self.list.touched) {
         NSRect r = [self rectOfRow:row];
         if (self.list.touched(row, NSMakePoint(at.x - r.origin.x, at.y - r.origin.y), r.size)) return;

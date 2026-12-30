@@ -170,13 +170,14 @@ static unsigned PageOf(NSArray<NSData *> *names, NSArray<NSString *> *languages)
     return common.count ? [NSString pathWithComponents:common] : @"/";
 }
 
-+ (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip error:(NSError **)error {
++ (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip error:(NSError **)error { return [self pack:paths to:zip cancelled:nil error:error]; }
++ (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
     enum { MostBytes = 200000 };   // of names in one call; macOS takes 1 MB together with the environment
     if ([MGFileOps exists:zip]) { if (error) *error = MGPosixError(EEXIST, zip); return NO; }
     NSString *temp = [zip.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%@.zip", NSUUID.UUID.UUIDString]];
     __block NSError *failure;
     [[self groupsOf:paths] enumerateKeysAndObjectsUsingBlock:^(NSString *folder, NSArray<NSString *> *names, BOOL *stop) {
-        for (NSUInteger i = 0; i < names.count && !failure;) {
+        for (NSUInteger i = 0; i < names.count && !failure && !(cancelled && cancelled());) {
             NSMutableArray *arguments = [@[@"-r", @"-q", @"-y", @"-X", temp] mutableCopy];
             // "./" keeps a name that starts with a dash from being taken for an option.
             for (NSUInteger bytes = 0; i < names.count && bytes < MostBytes; i++) {
@@ -184,13 +185,14 @@ static unsigned PageOf(NSArray<NSData *> *names, NSArray<NSString *> *languages)
                 [arguments addObject:[@"./" stringByAppendingString:names[i]]];
             }
             [arguments addObjectsFromArray:@[@"-x", @"*.DS_Store"]];
-            MGProcess *p = [MGProcess run:@"/usr/bin/zip" arguments:arguments folder:folder input:nil];
-            if (!p.status) continue;
+            MGProcess *p = [MGProcess run:@"/usr/bin/zip" arguments:arguments folder:folder input:nil watch:cancelled ? ^(NSTask *task) { if (cancelled()) [task terminate]; } : nil];
+            if (!p.status || (cancelled && cancelled())) continue;
             NSString *reason = p.errorText.length ? p.errorText : [[NSString alloc] initWithData:p.output encoding:NSUTF8StringEncoding];
             failure = MGError(reason.length ? reason : L(@"Packing failed."));
         }
         *stop = failure != nil;
     }];
+    if (cancelled && cancelled()) { unlink(temp.fileSystemRepresentation); return NO; }
     if (!failure) [MGFileOps rename:temp to:zip error:&failure];
     if (failure) unlink(temp.fileSystemRepresentation);
     if (error) *error = failure;

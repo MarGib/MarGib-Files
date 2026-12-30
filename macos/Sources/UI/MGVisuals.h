@@ -64,6 +64,12 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 + (instancetype)symbol:(NSString *)symbol;
 @end
 
+/// Paints its ground in the colour of the theme, arrow included, and moves through its commands with the arrow keys.
+@interface MGPopCard : NSView
+@property NSArray<NSView *> *stops;
+/// To the next one that is not grey.
+- (BOOL)step:(NSInteger)by;
+@end
 /// Says what an empty list means. Lies over the list and lets clicks through.
 /// A ground in a colour of the theme that also follows macOS from light to dark.
 @interface MGPlate : NSView

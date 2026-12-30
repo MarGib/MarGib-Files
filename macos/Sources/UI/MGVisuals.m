@@ -633,3 +633,37 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     if (chosen && focus != chosen && [focus isKindOfClass:MGSwatch.class]) [self.window makeFirstResponder:chosen];
 }
 @end
+
+#pragma mark - Popover
+
+/// The same colour behind the card, where it reaches into the arrow.
+@interface MGPopGround : NSView
+@end
+@implementation MGPopGround
+- (void)drawRect:(NSRect)dirty { [MGTheme.current.dialog ?: MGTheme.current.background set]; NSRectFill(self.bounds); }
+@end
+@implementation MGPopCard
+- (void)viewDidMoveToWindow {
+    [super viewDidMoveToWindow];
+    NSView *frame = self.superview;
+    if (!self.window || !frame) return;
+    MGPopGround *ground = [[MGPopGround alloc] initWithFrame:frame.bounds];
+    ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [frame addSubview:ground positioned:NSWindowBelow relativeTo:self];
+}
+- (BOOL)step:(NSInteger)by {
+    NSMutableArray<NSView *> *open = [NSMutableArray array];
+    for (NSButton *b in self.stops) if (b.enabled) [open addObject:b];
+    if (!open.count) return NO;
+    NSUInteger at = [open indexOfObject:(NSView *)self.window.firstResponder];
+    NSUInteger next = at == NSNotFound ? (by > 0 ? 0 : open.count - 1) : (at + open.count + by) % open.count;
+    return [self.window makeFirstResponder:open[next]];
+}
+- (void)keyDown:(NSEvent *)event {
+    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
+    if (key == NSUpArrowFunctionKey) [self step:-1];
+    else if (key == NSDownArrowFunctionKey) [self step:1];
+    else if (key == NSCarriageReturnCharacter && [self.window.firstResponder isKindOfClass:NSButton.class]) [(NSButton *)self.window.firstResponder performClick:nil];
+    else [super keyDown:event];
+}
+@end

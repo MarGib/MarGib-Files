@@ -39,10 +39,10 @@ NSString *MGSymbolOf(NSString *action) {
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
         @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
-        @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
+        @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"tablecells",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
-        @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"shareFiles:": @"square.and.arrow.up", @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleFold:": @"arrow.right.to.line", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
@@ -166,6 +166,7 @@ void MGAddTags(NSMenu *menu) {
     Add(sums, L(@"Checksums (SHA-256, MD5)…"), @"checksums:", @"", 0);
     Add(sums, L(@"Create .sha256 Manifest"), @"createManifest:", @"", 0);
     Add(sums, L(@"Verify .sha256 Manifest"), @"verifyManifest:", @"", 0);
+    Add(m, L(@"Share…"), @"shareFiles:", @"s", Cmd | Shift);
     Add(m, L(@"Metadata and EXIF…"), @"metadata:", @"i", Cmd);
     Add(m, L(@"Export File List…"), @"exportList:", @"", 0);
     Add(m, L(@"Show in Finder"), @"revealInFinder:", @"r", Cmd | Opt);
@@ -344,6 +345,7 @@ void MGAddTags(NSMenu *menu) {
         if (panel.cursor && panel.cursor->isPackage) Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
         Add(m, L(@"Quick Look"), @"quickLook:", @"", 0);
         Add(m, L(@"Edit Text"), @"edit:", @"", 0);
+        Add(m, L(@"Share…"), @"shareFiles:", @"", 0);
         Line(m);
         Add(m, right ? L(@"Copy to Right Panel →") : L(@"← Copy to Left Panel"), @"copyToOther:", @"", 0);
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
@@ -435,7 +437,7 @@ void MGAddTags(NSMenu *menu) {
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
-                          "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected:");
+                          "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
         writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");

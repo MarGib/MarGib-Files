@@ -137,6 +137,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)point:(NSString *)path;
 - (void)focusFilter;
 - (void)editPath;
+/// The row of the cursor, for something that points at it; the middle of the list when it is not in sight.
+- (NSView *)markAt:(NSRect *)rect;
 @end
 
 /// Icons by file type, cached: asking the system for every row would be slow.

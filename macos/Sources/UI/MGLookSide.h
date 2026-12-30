@@ -11,6 +11,8 @@
 /// A press on a file, or the arrows in the list.
 @property (copy) void (^picked)(NSUInteger index);
 @property (copy) MGBlock wantsAll;
+/// The commands for the file that is shown.
+@property (copy) NSMenu *(^menuFor)(void);
 /// Shows which file is current and brings it into view.
 - (void)point;
 /// The files are others, or have other names.

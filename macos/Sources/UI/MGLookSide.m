@@ -148,6 +148,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
         MGItem *it = [me at:row].item;
         return it->inCloud ? [NSString stringWithFormat:@"%@, %@", it->name, L(@"only in the cloud|file")] : [NSString stringWithFormat:@"%@, %@", it->name, it.sizeText];
     };
+    _table.menuFor = ^NSMenu *(NSUInteger row) { MGLookSide *s = me; if (row != s.list.index && s.picked) s.picked(row); return s.menuFor ? s.menuFor() : nil; };
     _table.chosen = ^{ MGLookSide *s = me; if (s.picked && s.table.selected >= 0) s.picked(s.table.selected); };
     _thumbs = [MGLookThumbs new];
     _thumbs.arrived = ^{ [me redraw]; };

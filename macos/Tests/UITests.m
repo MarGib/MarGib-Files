@@ -2691,6 +2691,7 @@ static void TestFilm(void) {
 }
 
 #include "Look.inc"
+#include "Share.inc"
 #include "Fold.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
@@ -4709,7 +4710,7 @@ static void RunTests(NSString *domain) {
     if (!part || part == 3) {
         TestPlayer();
         TestFilm();
-        TestLook();
+        TestLook(); TestShare();
         TestMatroska();
     }
     if (!part || part == 5) TestServer();

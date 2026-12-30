@@ -1354,6 +1354,13 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     return row >= 0 && row < _table.numberOfRows && NSIntersectsRect([_table rectOfRow:row], _table.visibleRect);
 }
 
+- (NSView *)markAt:(NSRect *)rect {
+    NSInteger row = _table.selectedRow;
+    NSRect seen = _table.visibleRect;
+    *rect = [self seesRow:row] ? NSIntersectionRect([_table rectOfRow:row], seen) : NSMakeRect(NSMidX(seen), NSMidY(seen), 1, 1);
+    return _table;
+}
+
 /// The first of the files after `row`, or else the last one before it, that is still in the list.
 - (NSUInteger)neighbourOf:(NSInteger)row among:(NSArray<MGItem *> *)old {
     if (row < 0 || row >= (NSInteger)old.count) return 0;

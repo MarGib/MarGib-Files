@@ -281,7 +281,7 @@ static NSString *folder;
     if (self.packs) {
         NSString *zip = [self placeFor:[(count == 1 ? _paths[0].lastPathComponent : L(@"Files")) stringByAppendingPathExtension:@"zip"]];
         NSError *error;
-        if (zip && [MGArchive pack:_paths to:zip error:&error]) _files = @[zip]; else { _files = @[]; [self fail:error ?: MGPosixError(errno, MGShareDesk.path)]; }
+        if (zip && [MGArchive pack:_paths to:zip cancelled:^{ return (BOOL)self->_cancelled; } error:&error]) _files = @[zip]; else { _files = @[]; [self fail:error ?: MGPosixError(errno, MGShareDesk.path)]; }
         [self weigh];
         return;
     }
@@ -484,16 +484,20 @@ static BOOL Good(NSString *address) {
 }
 + (void)setLast:(MGSharePlace *)place { [NSUserDefaults.standardUserDefaults setObject:place.ident forKey:Last]; }
 
-+ (instancetype)add:(NSString *)name address:(NSString *)address {
++ (instancetype)once:(NSString *)name address:(NSString *)address {
     NSCharacterSet *space = NSCharacterSet.whitespaceAndNewlineCharacterSet;
     name = [name stringByTrimmingCharactersInSet:space];
     address = [address stringByTrimmingCharactersInSet:space];
     if (address.length && ![address hasPrefix:@"/"] && ![address containsString:@":"]) address = [@"https://" stringByAppendingString:address];
     if (!name.length || !Good(address)) return nil;
-    NSString *ident = NSUUID.UUID.UUIDString;
+    return [[self alloc] initWith:NSUUID.UUID.UUIDString name:name group:MGShareOwn scheme:nil address:address];
+}
++ (instancetype)add:(NSString *)name address:(NSString *)address {
+    MGSharePlace *p = [self once:name address:address];
+    if (!p) return nil;
     NSArray *own = [NSUserDefaults.standardUserDefaults arrayForKey:Own] ?: @[];
-    [NSUserDefaults.standardUserDefaults setObject:[own arrayByAddingObject:@{ @"id": ident, @"name": name, @"address": address }] forKey:Own];
-    return [self named:ident];
+    [NSUserDefaults.standardUserDefaults setObject:[own arrayByAddingObject:@{ @"id": p.ident, @"name": p.name, @"address": p.program ?: p.page.absoluteString }] forKey:Own];
+    return p;
 }
 + (void)remove:(MGSharePlace *)place {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
