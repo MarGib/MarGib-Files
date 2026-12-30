@@ -6,6 +6,7 @@
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGServerSpace.h"
+#import "MGWebSend.h"
 #import <arpa/inet.h>
 #import <signal.h>
 #import <spawn.h>
@@ -650,6 +651,8 @@ static void TestOntoItself(int port, int other) {
     [one.server disconnect]; [two.server disconnect];
 }
 
+#include "Web.inc"
+
 int main(int count, const char **arguments) {
     int status;
     if (MGSshHelper(count, arguments, &status)) return status;
@@ -662,6 +665,7 @@ int main(int count, const char **arguments) {
             Run(@[@"/usr/bin/ssh-keygen", @"-q", @"-t", @"ed25519", @"-N", k[1], @"-f", In(root, k[0])]);
         Put(In(root, @"allowed"), [Text(In(root, @"user.pub")) stringByAppendingString:Text(In(root, @"locked.pub"))]);
         int port = Serve(@"host"), other = Serve(@"host2");
+        if (getenv("MG_WEB")) { Use(@"known", @"user"); TestWebs(port); Cut(); [NSFileManager.defaultManager removeItemAtPath:root error:nil]; printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestOntoItself(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         TestPrompts(arguments[1]);
         TestSigningIn(port, other);
@@ -675,6 +679,7 @@ int main(int count, const char **arguments) {
         Cut();
         TestCarrying(port, other);
         TestOntoItself(port, other);
+        TestWebs(port);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d server checks, %d failed\n", checks, failures);

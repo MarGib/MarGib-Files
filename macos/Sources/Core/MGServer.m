@@ -15,6 +15,11 @@ static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomai
 @implementation MGLoad
 @end
 
+static void Report(MGJob *job, MGLoad *load, NSError *e) { if (load->tells) load->error = e; else [job report:e]; }
+
+static NSString *const QuietKey = @"MGServerQuiet";
+static BOOL IsQuiet(void) { return NSThread.currentThread.threadDictionary[QuietKey] != nil; }
+
 @implementation MGTally {
     os_unfair_lock _lock;
     int64_t _bytes;
@@ -61,6 +66,10 @@ static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomai
 - (void)fileDone { if (_whole) return; os_unfair_lock_lock(&_lock); _filesDone++; [self show]; os_unfair_lock_unlock(&_lock); }
 @end
 
+@interface MGServer ()
+@property BOOL isLeft;
+@end
+
 @interface MGSftpServer : MGServer
 @end
 @interface MGFtpServer : MGServer
@@ -77,6 +86,17 @@ static void (^asks)(MGServer *, MGQuestion *);
 + (void)initialize { if (self == MGServer.class) servers = [NSMutableDictionary dictionary]; }
 + (void (^)(MGServer *, MGQuestion *))ask { return asks; }
 + (void)setAsk:(void (^)(MGServer *, MGQuestion *))ask { asks = [ask copy]; }
+static void (^Asker(void))(MGServer *, MGQuestion *) { return IsQuiet() ? ^(MGServer *s, MGQuestion *q) { [q answer:nil]; } : asks; }
++ (void)quietly:(void (^)(void))work {
+    NSMutableDictionary *thread = NSThread.currentThread.threadDictionary;
+    BOOL already = thread[QuietKey] != nil;
+    thread[QuietKey] = @YES;
+    work();
+    if (!already) [thread removeObjectForKey:QuietKey];
+}
++ (BOOL)needsUser:(NSError *)e {
+    return [e.domain isEqualToString:MGSftpDomain] && (e.code == MGSftpWrongLogin || e.code == MGSftpUnknownKey || e.code == MGSftpChangedKey || e.code == MGSftpCertificate || e.code == MGSftpCancelled);
+}
 
 static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToString:@"SFTP"] ? 22 : 21; }
 
@@ -89,6 +109,10 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 }
 
 + (NSString *)unsafe:(NSString *)name { return [NSString stringWithFormat:L(@"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again."), name]; }
+
++ (NSError *)changed:(NSString *)name {
+    return [NSError errorWithDomain:MGSftpDomain code:MGSftpChanged userInfo:@{ NSLocalizedDescriptionKey: [NSString stringWithFormat:L(@"%@ was changed on the server in the meantime and was left as it is."), name] }];
+}
 
 + (instancetype)of:(MGSite *)site {
     NSString *key = [self keyOf:site];
@@ -148,7 +172,20 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
     return s.password;
 }
 
-- (void)disconnect { self.site.password = nil; self.refused = nil; }
+- (void)disconnect { self.site.password = nil; self.refused = nil; _isLeft = YES; }
+
+- (NSArray *)lists:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSUInteger i = 0; i < folders.count; i++) [all addObject:NSNull.null];
+    [self many:folders.count do:^(NSUInteger i) {
+        if (cancelled && cancelled()) return;
+        NSError *e;
+        id items = [self list:folders[i] cancelled:cancelled error:&e];
+        @synchronized (all) { all[i] = items ?: e ?: MGError(folders[i]); }
+    }];
+    return cancelled && cancelled() ? nil : all;
+}
+- (BOOL)knowsSeconds { return self.exactDates; }
 
 /// Folder after folder of one depth, several at a time.
 - (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *, NSError *))failed { return [self below:folders care:MGCareNone cancelled:cancelled failed:failed]; }
@@ -199,10 +236,12 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
     if (threads < 2) { for (NSUInteger i = 0; i < count; i++) @autoreleasepool { work(i); } return; }
     __block _Atomic(NSUInteger) next = 0;
     dispatch_group_t all = dispatch_group_create();
+    BOOL quiet = IsQuiet();
     // Threads of their own: they wait for the network most of the time, and must not take the places of those who calculate.
     for (NSUInteger t = 0; t < threads; t++) {
         dispatch_group_enter(all);
         NSThread *thread = [[NSThread alloc] initWithBlock:^{
+            if (quiet) NSThread.currentThread.threadDictionary[QuietKey] = @YES;
             for (NSUInteger i; (i = next++) < count;) @autoreleasepool { work(i); }
             dispatch_group_leave(all);
         }];
@@ -303,15 +342,18 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
         MGSite *site = self.site;
         BOOL (^stop)(void) = ^BOOL { return self->_era != era || (cancelled && cancelled()); };
         if (stop()) NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil]));
+        void (^asked)(MGServer *, MGQuestion *) = Asker();
         MGSftp *new = [MGSftp connect:site.host user:site.user port:site.port password:self.password
-                                  ask:^(MGQuestion *q) { void (^ask)(MGServer *, MGQuestion *) = MGServer.ask; if (ask) ask(self, q); else [q answer:nil]; } cancelled:stop error:&e];
+                                  ask:^(MGQuestion *q) { void (^ask)(MGServer *, MGQuestion *) = asked; if (ask) ask(self, q); else [q answer:nil]; } cancelled:stop error:&e];
         if (!new) {
             if (e.code == MGSftpWrongLogin) site.password = nil;   // the next try asks
-            if (e.code == MGSftpWrongLogin || e.code == MGSftpChangedKey || e.code == MGSftpUnknownKey) self.refused = e;
+            // Without the user nothing was tried that a server could count as a wrong password.
+            if (!IsQuiet() && (e.code == MGSftpWrongLogin || e.code == MGSftpChangedKey || e.code == MGSftpUnknownKey)) self.refused = e;
             NOTHING(e);
         }
         @synchronized (self) { if (_odd) [new shareNamesWith:_odd]; else _odd = new.odd; }
         if (new.password) site.password = new.password;
+        if (!IsQuiet()) self.isLeft = NO;
         if (_era != era) { [new close]; NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil])); }
         return line->sftp = new;
     }
@@ -443,11 +485,15 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
             if (n < sizeof pauses / sizeof *pauses) for (int i = 0; i < pauses[n] * 10 && !stop() && _era == era; i++) usleep(100000);
             if (stop()) return nil;
             if (_era != era) { @synchronized (job) { if (!job.errorCount) [job report:MGError(L(@"The connection was closed."))]; } return nil; }
-            if ((now = [self line:which notThis:dead cancelled:stop error:&e])) return now;
+            if ((now = [self line:which notThis:dead cancelled:stop error:&e])) { if (job.insists) job.problem = nil; return now; }
             if (stop()) return nil;
             if (!MGIsLost(e)) { @synchronized (job) { if (!job.errorCount) [job report:e]; } return nil; }
             if (n < sizeof pauses / sizeof *pauses) continue;
             job.problem = e.localizedDescription;
+            if (job.insists) {
+                for (int i = 0; i < 600 && !stop() && _era == era; i++) usleep(100000);
+                continue;
+            }
             if (job.state == MGJobRunning) [job togglePause];
             BOOL go = [job proceed];   // "Resume" tries again
             job.problem = nil;
@@ -484,7 +530,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
                 load->lost = load->reached > before ? 0 : load->lost + 1;
                 if (load->lost < 4) continue;
             }
-            @synchronized (job) { [job report:e]; }
+            @synchronized (job) { Report(job, load, e); }
             [tally moved:load->size];
             return;
         }
@@ -533,13 +579,19 @@ enum { WorthResuming = 5 << 20 };
         l->reached = from;
         l->size = st.st_size;
         l->modified = st.st_mtime;
-        if (!from) l->part = [folder stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.part", (unsigned long long)arc4random() << 32 | arc4random()]];
+        if (!from) l->part = [folder stringByAppendingPathComponent:l->named ?: [NSString stringWithFormat:@".mg-%016llx.part", (unsigned long long)arc4random() << 32 | arc4random()]];
         BOOL good = [s write:fd to:l->part from:from moved:moved reached:&l->reached error:&e];
         BOOL changed = good && (fstat(fd, &after) || after.st_size != st.st_size || after.st_mtimespec.tv_sec != st.st_mtimespec.tv_sec || after.st_mtimespec.tv_nsec != st.st_mtimespec.tv_nsec);
         close(fd);
         if (good && (![s facts:&f of:l->part follow:NO error:&e] || changed || f.size != st.st_size)) {
             if (!e) e = MGError([NSString stringWithFormat:L(@"%@ has changed while it was being copied."), l->here.lastPathComponent]);
             good = NO;
+        }
+        if (good && l->guarded) {
+            NSError *none;
+            BOOL there = [s facts:&f of:l->there follow:NO error:&none];
+            if (!there && none.code != MGSftpMissing) { good = NO; e = none; }
+            else if (there ? l->oldSize < 0 || f.size != l->oldSize || f.modified != l->oldTime || MGSftpIsLink(f) || MGSftpIsFolder(f) : l->oldSize >= 0) { good = NO; e = [MGServer changed:l->there.lastPathComponent]; }
         }
         if (good) {
             uint32_t mode = l->replaces && l->mode >= 0 ? (uint32_t)l->mode : 0644 | (st.st_mode & 0111);
@@ -550,7 +602,7 @@ enum { WorthResuming = 5 << 20 };
             else good = [self swap:l on:s error:&e];
         }
         if (good) return YES;
-        if (e.code == MGSftpRefused && l->replaces && !l->reached) e = MGError([MGServer unsafe:l->there.lastPathComponent]);
+        if (e.code == MGSftpRefused && l->replaces && !l->reached) e = [NSError errorWithDomain:MGSftpDomain code:MGSftpUnsafe userInfo:@{ NSLocalizedDescriptionKey: [MGServer unsafe:l->there.lastPathComponent] }];
         if (s.stands) { [s removeFile:l->part error:nil]; l->part = nil; l->reached = 0; }
         FAIL(e);
     } arrived:arrived];
@@ -604,10 +656,30 @@ enum { WorthResuming = 5 << 20 };
 - (BOOL)isConnected { return _entered; }
 - (BOOL)exactDates { return NO; }
 - (void)disconnect { _entered = _sure = NO; [super disconnect]; }
+- (BOOL)knowsSeconds { return [MGRemote knowsSeconds:self.site]; }
+
+- (NSArray *)lists:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled {
+    enum { AtOnce = 50 };
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSUInteger at = 0; at < folders.count; at += AtOnce) {
+        NSArray<NSString *> *some = [folders subarrayWithRange:NSMakeRange(at, MIN((NSUInteger)AtOnce, folders.count - at))];
+        NSError *e;
+        MGSite *site = [self ready:&e];
+        NSArray *lists = site ? [MGRemote lists:some on:site cancelled:cancelled] : nil;
+        if (cancelled && cancelled()) return nil;
+        for (NSUInteger i = 0; i < some.count; i++) {
+            id one = lists ? lists[i] : e;
+            if ([one isKindOfClass:NSError.class]) [self noted:one]; else _entered = YES;
+            [all addObject:one];
+        }
+    }
+    return all;
+}
 
 /// The same, and sure of its certificate.
 - (MGSite *)ready:(NSError **)error {
     MGSite *site = [self known:error];
+    if (site && !IsQuiet()) self.isLeft = NO;
     if (!site || _sure || ![site.protocol isEqualToString:@"FTPS"]) return site;
     // The certificate comes first. Only a list asks about it without this.
     NSError *e = [MGRemote command:@[] on:site];
@@ -621,7 +693,7 @@ static BOOL IsCertificate(NSError *e) { return [e.domain isEqualToString:MGSftpD
 
 /// Shows a certificate that macOS cannot check. YES when it is to be tried again.
 - (BOOL)asks:(NSError *)problem site:(MGSite *)site cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
-    void (^ask)(MGServer *, MGQuestion *) = MGServer.ask;
+    void (^ask)(MGServer *, MGQuestion *) = Asker();
     if (error) *error = problem;
     if (!IsCertificate(problem) || !ask) return NO;
     @synchronized (_asking) {
@@ -651,7 +723,7 @@ static BOOL IsCertificate(NSError *e) { return [e.domain isEqualToString:MGSftpD
     // Nobody has told the password yet, for example after a bookmark was clicked.
     @synchronized (_asking) {
         if (self.refused) NOTHING(self.refused);
-        void (^ask)(MGServer *, MGQuestion *) = MGServer.ask;
+        void (^ask)(MGServer *, MGQuestion *) = Asker();
         MGSite *site = self.site;
         if (![self password] && site.user.length && ask) {
             dispatch_semaphore_t said = dispatch_semaphore_create(0);
@@ -821,7 +893,7 @@ static NSString *From(NSString *path) { return [path hasPrefix:@"/"] ? [path sub
 - (void)move:(NSArray<MGLoad *> *)loads up:(BOOL)up tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
     NSError *e;
     MGSite *site = [self ready:&e];
-    if (!site) { [tally.job report:e]; return; }
+    if (!site) { for (MGLoad *l in loads) if (l->tells) l->error = e; if (!loads.firstObject->tells) [tally.job report:e]; return; }
     [MGRemote move:loads up:up on:site tally:tally arrived:arrived];
 }
 

@@ -28,6 +28,8 @@ static inline BOOL MGIsOlder(time_t there, time_t arriving) { return arriving - 
 @property BOOL cannotPause;
 /// What the user has to do before the job can go on.
 @property (atomic, copy) NSString *problem;
+/// Without a connection it tries again every minute and does not wait for the user.
+@property BOOL insists;
 @property (atomic) MGJobState state;
 @property (atomic) double fraction;
 @property (atomic, readonly) BOOL finished;

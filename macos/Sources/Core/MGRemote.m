@@ -262,6 +262,98 @@ static NSString *There(NSString *folder, NSString *name) {
     return items;
 }
 
+static NSMutableSet<NSString *> *exact, *vague;   // servers that know MLSD, and those that do not
+
++ (void)initialize { if (self == MGRemote.class) { exact = [NSMutableSet set]; vague = [NSMutableSet set]; } }
++ (BOOL)knowsSeconds:(MGSite *)site { @synchronized (exact) { return [exact containsObject:PlaceOf(site)]; } }
+
++ (NSArray *)lists:(NSArray<NSString *> *)paths on:(MGSite *)site cancelled:(BOOL (^)(void))cancelled {
+    // Both kinds of list: only LIST tells links on some servers, and only MLSD has seconds and hidden files.
+    NSString *place = PlaceOf(site), *desk = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    BOOL both;
+    @synchronized (exact) { both = ![vague containsObject:place]; }
+    [NSFileManager.defaultManager createDirectoryAtPath:desk withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+    NSMutableString *config = [NSMutableString string];
+    NSUInteger ways = both ? 2 : 1;
+    for (NSUInteger i = 0; i < paths.count * ways; i++) {
+        if (i) [config appendString:@"next\n"];
+        [config appendString:[self settingsFor:site]];
+        AddOption(config, @"write-out", @"%{stderr}%{exitcode} %{errormsg}\\n");
+        AddOption(config, @"speed-time", @"60");
+        NSString *path = paths[i / ways];
+        AddOption(config, @"url", [self address:[path hasSuffix:@"/"] ? path : [path stringByAppendingString:@"/"] on:site]);
+        AddOption(config, @"output", [desk stringByAppendingPathComponent:@(i).stringValue]);
+        if (i % ways) AddOption(config, @"request", @"MLSD");
+    }
+    MGProcess *p = [self run:config watch:!cancelled ? nil : ^(NSTask *task) { if (cancelled()) [task terminate]; }];
+    NSArray<NSString *> *answers = [p.errorText ?: @"" componentsSeparatedByString:@"\n"];
+    NSArray<NSString *> *(^lines)(NSUInteger) = ^NSArray<NSString *> *(NSUInteger i) {
+        NSData *data = [NSData dataWithContentsOfFile:[desk stringByAppendingPathComponent:@(i).stringValue]];
+        return data.length ? [[MGTools textFromData:data encoding:NULL] componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet] : @[];
+    };
+    int (^code)(NSUInteger) = ^int(NSUInteger i) { return i < answers.count && answers[i].length ? answers[i].intValue : p.status ?: 56; };
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSUInteger n = 0; n < paths.count; n++) @autoreleasepool {
+        NSUInteger i = n * ways;
+        int plain = code(i), facts = both ? code(i + 1) : -1;
+        if (plain) {
+            NSRange gap = i < answers.count ? [answers[i] rangeOfString:@" "] : NSMakeRange(NSNotFound, 0);
+            [all addObject:Problem(plain, [NSString stringWithFormat:@"%@: %@", [paths[n] lastPathComponent], gap.length && NSMaxRange(gap) < answers[i].length ? [answers[i] substringFromIndex:NSMaxRange(gap)] : [NSString stringWithFormat:@"curl: %d", plain]])];
+            continue;
+        }
+        NSMutableArray<MGItem *> *items = [NSMutableArray array];
+        NSMutableDictionary<NSString *, MGItem *> *byName = [NSMutableDictionary dictionary];
+        for (NSString *line in lines(i)) { MGItem *it = [self itemFromLine:line folder:paths[n]]; if (it) { [items addObject:it]; byName[it->name] = it; } }
+        if (!facts) for (NSString *line in lines(i + 1)) {
+            MGItem *it = [self itemFromFacts:line folder:paths[n]], *known = it ? byName[it->name] : nil;
+            if (!it) continue;
+            if (!known) { [items addObject:it]; continue; }
+            if (it->modified) known->modified = it->modified;
+            if (it->mode >= 0) known->mode = it->mode;
+            if (!known->isFolder && !(known->attributes & MGAttrLink) && it->sizeKnown) known->size = it->size;
+        }
+        if (both && !MGIsLost(Problem(facts, @"")) && facts != 28) @synchronized (exact) { [facts ? vague : exact addObject:place]; }
+        [all addObject:items];
+    }
+    [NSFileManager.defaultManager removeItemAtPath:desk error:nil];
+    return all;
+}
+
+/// "type=file;size=12;modify=20261228120000;UNIX.mode=0644; name"
++ (MGItem *)itemFromFacts:(NSString *)line folder:(NSString *)folder {
+    NSRange gap = [line rangeOfString:@" "];
+    if (!gap.length || gap.location < 2) return nil;
+    NSString *name = [line substringFromIndex:NSMaxRange(gap)], *type = @"";
+    int64_t size = -1;
+    int mode = -1;
+    time_t modified = 0;
+    for (NSString *fact in [[line substringToIndex:gap.location] componentsSeparatedByString:@";"]) {
+        NSRange is = [fact rangeOfString:@"="];
+        if (!is.length) continue;
+        NSString *key = [fact substringToIndex:is.location].lowercaseString, *value = [fact substringFromIndex:NSMaxRange(is)];
+        if ([key isEqualToString:@"type"]) type = value.lowercaseString;
+        else if ([key isEqualToString:@"size"]) size = value.longLongValue;
+        else if ([key isEqualToString:@"unix.mode"]) mode = (int)strtol(value.UTF8String, NULL, 8) & 07777;
+        else if ([key isEqualToString:@"modify"]) {
+            struct tm tm = {0};
+            if (value.length >= 14 && strptime([value substringToIndex:14].UTF8String, "%Y%m%d%H%M%S", &tm)) modified = timegm(&tm);
+        }
+    }
+    BOOL link = [type hasPrefix:@"os.unix=s"], isFolder = [type isEqualToString:@"dir"];
+    if (!(link || isFolder || [type isEqualToString:@"file"]) || [MGFileOps validateName:name]) return nil;
+    MGItem *it = [MGItem itemWithName:name directory:folder folder:isFolder];
+    it->isRemote = YES;
+    it->isPackage = NO;
+    if (isFolder) it->kind = MGKindRemoteFolder;
+    else { it->size = MAX(size, 0); it->sizeKnown = size >= 0; }
+    if (link) it->attributes |= MGAttrLink;
+    if ([name hasPrefix:@"."]) it->attributes |= MGAttrHidden;
+    it->mode = isFolder ? -1 : mode;
+    it->modified = modified;
+    [it prepareSortKey];
+    return it;
+}
+
 /// "Dec 12 10:00" (this past year), "Dec 12 2024" or "12-24-24 10:00AM".
 static time_t ParseDate(NSString *text, BOOL windows) {
     struct tm tm = { .tm_isdst = -1 };
@@ -330,9 +422,19 @@ static time_t ParseDate(NSString *text, BOOL windows) {
     if (!f->part) return config;
     // The dash: in the folder of the file, and only after all of it has arrived.
     if (f->replaces && f->mode >= 0) AddOption(config, @"quote", [NSString stringWithFormat:@"-*SITE CHMOD %03o %@", f->mode, f->part]);
+    if (f->modified > 0) AddOption(config, @"quote", [NSString stringWithFormat:@"-*MFMT %@ %@", Stamp(f->modified), f->part]);
     AddOption(config, @"quote", [@"-RNFR " stringByAppendingString:f->part]);
     AddOption(config, @"quote", [@"-RNTO " stringByAppendingString:name]);
     return config;
+}
+
+/// A date for MFMT.
+static NSString *Stamp(time_t t) {
+    struct tm tm;
+    char text[32];
+    gmtime_r(&t, &tm);
+    strftime(text, sizeof text, "%Y%m%d%H%M%S", &tm);
+    return @(text);
 }
 
 static NSString *Unused(NSString *ending) { return [NSString stringWithFormat:@".mg-%016llx.%@", (unsigned long long)arc4random() << 32 | arc4random(), ending]; }
@@ -349,15 +451,16 @@ static NSString *Unused(NSString *ending) { return [NSString stringWithFormat:@"
         return p.status ? failure : nil;
     }
     NSString *text = [NSString stringWithFormat:L(@"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again."), name];
-    if (!arrived) return MGError(text);
+    NSError *unsafe = [NSError errorWithDomain:MGSftpDomain code:MGSftpUnsafe userInfo:@{ NSLocalizedDescriptionKey: text }];
+    if (!arrived) return unsafe;
     // The old one steps aside, and is deleted only when the new one has its name.
-    NSString *old = Unused(@"old"), *from = There(folder, name), *aside = There(folder, old);
+    NSString *old = f->named ? [f->named stringByReplacingOccurrencesOfString:@".part" withString:@".old"] : Unused(@"old"), *from = There(folder, name), *aside = There(folder, old);
     NSError *problem = [self command:@[[@"RNFR " stringByAppendingString:from], [@"RNTO " stringByAppendingString:aside], [@"RNFR " stringByAppendingString:part], [@"RNTO " stringByAppendingString:from], [@"*DELE " stringByAppendingString:aside]] on:site];
     if (!problem) return nil;
     [self command:@[[@"RNFR " stringByAppendingString:aside], [@"RNTO " stringByAppendingString:from]] on:site];
     [self command:@[[@"*DELE " stringByAppendingString:part]] on:site];
     NSArray<NSString *> *now = [[self list:folder on:site cancelled:nil error:nil] valueForKey:@"name"];
-    if ([now containsObject:name] || (now && ![now containsObject:old] && [name hasPrefix:@"."])) return MGError(text);
+    if ([now containsObject:name] || (now && ![now containsObject:old] && [name hasPrefix:@"."])) return unsafe;
     return MGError([NSString stringWithFormat:L(@"%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@."), name, old]);
 }
 
@@ -384,11 +487,20 @@ enum { WorthResuming = 5 << 20, WorthTheWay = 1 << 20 };
     return NO;
 }
 
+/// Whether the server still has what the user has seen.
++ (BOOL)stands:(MGLoad *)f on:(MGSite *)site {
+    id list = [self lists:@[f->there.stringByDeletingLastPathComponent] on:site cancelled:nil].firstObject;
+    if (![list isKindOfClass:NSArray.class]) return YES;   // the next step finds out why
+    for (MGItem *it in list) if ([it->name isEqualToString:f->there.lastPathComponent]) return it->size == f->oldSize && it->modified == f->oldTime;
+    return f->oldSize < 0;
+}
+
 /// The last step of a file that was sent in parts.
 + (NSError *)finish:(MGLoad *)f on:(MGSite *)site watch:(void (^)(NSTask *))watch {
     NSString *folder = f->there.stringByDeletingLastPathComponent, *name = f->there.lastPathComponent, *part = There(folder, f->part);
     NSMutableArray *steps = [NSMutableArray array];
     if (f->replaces && f->mode >= 0) [steps addObject:[NSString stringWithFormat:@"*SITE CHMOD %03o %@", f->mode, part]];
+    if (f->modified > 0) [steps addObject:[NSString stringWithFormat:@"*MFMT %@ %@", Stamp(f->modified), part]];
     [steps addObjectsFromArray:@[[@"RNFR " stringByAppendingString:part], [@"RNTO " stringByAppendingString:There(folder, name)]]];
     NSError *e = [self command:steps on:site];
     if (!e || [e.domain isEqualToString:MGSftpDomain]) return e;
@@ -407,18 +519,31 @@ enum { WorthResuming = 5 << 20, WorthTheWay = 1 << 20 };
     MGLoad *half = nil;          // a file whose first part has arrived
     int64_t had = 0;             // how long that part was the last time
     BOOL whole = NO;             // the server cannot go on in the middle
+    BOOL broke = NO;             // the connection, at least once
     NSMutableArray<NSString *> *halves = [NSMutableArray array];   // parts to delete as soon as the server is there
     for (NSUInteger at = 0; at < files.count && [job proceed];) {
         NSUInteger end = at;
         for (int64_t bytes = 0; end < files.count && end - at < (half ? 1 : most) && (end == at || bytes + files[end]->size <= mostBytes); end++) bytes += files[end]->size;
         NSArray<MGLoad *> *batch = [files subarrayWithRange:NSMakeRange(at, end - at)];
+        if (upload && broke) {
+            // While the connection was broken somebody else may have changed a file.
+            NSMutableArray<MGLoad *> *left = [files mutableCopy];
+            for (MGLoad *f in batch) if (f->guarded && ![self stands:f on:site]) {
+                [left removeObjectIdenticalTo:f];
+                f->error = [MGServer changed:f->there.lastPathComponent];
+                if (!f->tells) [job report:f->error];
+                if (f == half) { [halves addObject:[@"*DELE " stringByAppendingString:There(f->there.stringByDeletingLastPathComponent, f->part)]]; half = nil; had = 0; }
+                [tally passed:f->size];
+            }
+            if (left.count < files.count) { files = left; continue; }
+        }
         [tally now:batch[0]->there.lastPathComponent];
         BOOL more = half != nil;
         NSMutableString *config;
         struct stat st;
         if (upload) for (MGLoad *f in batch) {
             if (!more) {
-                f->part = Unused(@"part");
+                f->part = f->named ?: Unused(@"part");
                 f->modified = stat(f->here.fileSystemRepresentation, &st) ? 0 : st.st_mtime;
             }
             if (config) [config appendString:@"next\n"]; else config = [NSMutableString string];
@@ -477,8 +602,10 @@ enum { WorthResuming = 5 << 20, WorthTheWay = 1 << 20 };
                 lost = NO;
             }
             if (lost) {
+                broke = YES;
                 BOOL answers = !IsAway(code);
-                if (!answers) pause = tries < 4 ? pauses[tries++] : -1;
+                if (!answers) pause = tries < 4 ? pauses[tries++] : job.insists ? 60 : -1;
+                if (pause == 60) job.problem = failure.localizedDescription;
                 else pause = 1;
                 if (pause > 0) for (int n = 0; n < pause * 10 && job.state != MGJobCancelled; n++) usleep(100000);
                 else {
@@ -529,7 +656,8 @@ enum { WorthResuming = 5 << 20, WorthTheWay = 1 << 20 };
                 struct timespec times[2] = { { 0, UTIME_NOW }, { f->modified, 0 } };
                 if (f->modified > 0) utimensat(AT_FDCWD, f->here.fileSystemRepresentation, times, 0);
             }
-            if (failure) [job report:failure];
+            if (failure && f->tells) f->error = failure;
+            else if (failure) [job report:failure];
             else if (answered) { [tally fileDone]; arrived(f); }
             [tally passed:f->size];
         }
@@ -537,6 +665,7 @@ enum { WorthResuming = 5 << 20, WorthTheWay = 1 << 20 };
         if (halves.count && !away) { [self command:halves on:site]; [halves removeAllObjects]; }
         if (next < end) { at = next; continue; }
         tries = 0;
+        if (job.insists) job.problem = nil;
         at = end;
         most = MIN(most * 4, (NSUInteger)MostFiles);
     }

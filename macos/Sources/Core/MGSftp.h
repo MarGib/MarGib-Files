@@ -9,6 +9,8 @@ typedef NS_ENUM(NSInteger, MGSftpCode) {
     MGSftpMissing = 2, MGSftpRefused = 3, MGSftpFailure = 4, MGSftpUnsupported = 8,
     MGSftpExists = 100, MGSftpNotEmpty,       // what the server only calls a failure
     MGSftpElsewhere,                          // maybe a link to another folder
+    MGSftpChanged,                            // the server has another file now than the one that was seen
+    MGSftpUnsafe,                             // the server lets nobody replace this file safely
     MGSftpLost = 200, MGSftpCancelled,
     MGSftpWrongLogin = 300, MGSftpChangedKey, MGSftpUnknownKey, MGSftpNoServer, MGSftpNoFiles, MGSftpCertificate,   // why there is no connection
 };

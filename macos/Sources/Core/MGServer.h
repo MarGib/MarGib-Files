@@ -10,6 +10,7 @@
     NSString *there;       // its path on the server
     NSString *here;        // on this Mac. A download is written straight to it
     NSString *part;        // the name on the server until all of it is there
+    NSString *named;       // what that name is to be, for somebody who has to find it again: ".mg-….part"
     int64_t size, reached;
     time_t modified;
     int mode;              // rights: of the file that is replaced, or of the one that is fetched. -1 when not known
@@ -17,6 +18,11 @@
     MGItem *item;          // what is fetched
     int deep;              // folders between the one that everything goes to and this file; -1 where a link has no place
     int lost;              // how often the connection broke without any progress
+    BOOL guarded;          // a file on its way there takes only the place of the one that was seen: `oldSize`, -1 for none, and `oldTime`
+    int64_t oldSize;
+    time_t oldTime;
+    BOOL tells;            // `error` says why it did not arrive, and the job hears nothing of it
+    NSError *error;
 }
 @end
 
@@ -44,10 +50,15 @@
 + (NSString *)keyOf:(MGSite *)site;
 /// What a job says about a file that the server does not let anybody replace safely.
 + (NSString *)unsafe:(NSString *)name;
++ (NSError *)changed:(NSString *)name;
 /// Those that are connected, by name.
 @property (class, readonly) NSArray<MGServer *> *connected;
 /// Shows a question of ssh to the user. Called in the background.
 @property (class, copy) void (^ask)(MGServer *server, MGQuestion *question);
+/// Work that nobody has asked for right now: what a server wants to know meanwhile is not shown but refused.
++ (void)quietly:(void (^)(void))work;
+/// The user has disconnected, and has not come back.
+@property (readonly) BOOL isLeft;
 
 @property (readonly) NSString *key;
 @property (readonly) NSString *title;
@@ -59,6 +70,8 @@
 - (void)disconnect;
 /// After a refused login nothing is tried again by itself, because servers lock out whoever does that. The user may.
 - (void)allow;
+/// Some answers are missing, such as a password, and nobody was asked.
++ (BOOL)needsUser:(NSError *)error;
 /// Signs in. The folder to begin with.
 - (NSString *)enter:(BOOL (^)(void))cancelled error:(NSError **)error;
 
@@ -77,6 +90,11 @@ typedef NS_ENUM(uint8_t, MGCare) { MGCareNone, MGCareMove, MGCareDelete };
 /// Everything below these folders, folders before what is in them. Never follows a link. A folder in doubt fails with MGSftpElsewhere.
 - (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders care:(MGCare)care cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *folder, NSError *error))failed;
 - (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *folder, NSError *error))failed;
+/// The lists of many folders, in their order, with dates as exact as the server knows them; an error in the place of a list that could not be read.
+/// nil when it was cancelled.
+- (NSArray *)lists:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled;
+/// Whether those dates have seconds.
+@property (readonly) BOOL knowsSeconds;
 - (int64_t)freeAt:(NSString *)path;
 /// Does something for each number, as many at the same time as the server takes well.
 - (void)many:(NSUInteger)count do:(void (^)(NSUInteger i))work;
