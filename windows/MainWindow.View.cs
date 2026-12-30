@@ -23,7 +23,7 @@ namespace MarGibFiles;
 public partial class MainWindow
 {
     private bool _showCommandLine = true, _showKeyBar = true, _showToolbar = true, _fullScreen;
-    private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true;
+    private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true, _keepsLog = true;
     private SettingsWindow? _settings;
     private WindowState _stateBeforeFullScreen;
 
@@ -31,12 +31,11 @@ public partial class MainWindow
 
     private void ApplyBars()
     {
-        SidebarCol.MinWidth = _sidebarVisible ? NarrowestSidebar : 0;
-        SidebarCol.Width = new GridLength(_sidebarVisible ? _sidebarWidth : 0);
-        SidebarGap.Width = new GridLength(_sidebarVisible ? 7 : 0);
-        SidebarBorder.Visibility = Shown(_sidebarVisible);
-        PreviewCol.Width = new GridLength(_showPreviewPane ? 300 : 0);
-        PreviewPaneBorder.Visibility = Shown(_showPreviewPane);
+        Glide(() =>
+        {
+            SidebarBorder.Visibility = Shown(_sidebarVisible);
+            PreviewPaneBorder.Visibility = Shown(_showPreviewPane);
+        });
         CommandLine.Visibility = Shown(_showCommandLine);
         KeyBar.Visibility = Shown(_showKeyBar);
         ToolbarPanel.Visibility = Shown(_showToolbar);
@@ -48,13 +47,8 @@ public partial class MainWindow
     private const double SidebarWidth = 203, NarrowestSidebar = 160;
     private double _sidebarWidth = SidebarWidth;
 
-    private void SidebarSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) { _sidebarWidth = SidebarCol.ActualWidth; SavePreferences(); }
-
-    /// <summary>A double click brings the first width back.</summary>
-    private void SidebarSplitter_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { _sidebarWidth = SidebarWidth; ApplyBars(); }
-
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
-    private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); }
+    private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); _ = ReadProjectsAsync(); }
 
     private void TogglePreview()
     {
@@ -110,11 +104,18 @@ public partial class MainWindow
         _rightTabs.AddRange(left);
         _rightTabIdx = index;
         await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
-        SwitchPanel(); // the cursor stays with the folder it was in
+        if (_folded == null) SwitchPanel(); // the cursor stays with the folder it was in
+        else { ShowStrip(); FocusGridRow(ActiveGrid); UpdateInlinePreview(ActiveGrid.SelectedItem); }
     }
 
     private async void BtnLeftAddTab_Click(object sender, RoutedEventArgs e) => await AddTabAsync(true);
     private async void BtnRightAddTab_Click(object sender, RoutedEventArgs e) => await AddTabAsync(false);
+
+    private async void BtnLeftSame_Click(object sender, RoutedEventArgs e) => await ShowInOtherAsync(true);
+    private async void BtnRightSame_Click(object sender, RoutedEventArgs e) => await ShowInOtherAsync(false);
+
+    /// <summary>The other panel goes to the folder of this one.</summary>
+    private Task ShowInOtherAsync(bool isLeft) => NavigateAsync(!isLeft, Tab(isLeft).Path);
 
     private async Task AddTabAsync(bool isLeft, string? path = null)
     {
@@ -205,13 +206,15 @@ public partial class MainWindow
         foreach (var (button, id) in new[]
         {
             (BtnLeftBack, "goBack"), (BtnRightBack, "goBack"), (BtnLeftForward, "goForward"), (BtnRightForward, "goForward"), (BtnLeftUp, "goUp"), (BtnRightUp, "goUp"),
-            (BtnLeftNewTab, "newTab"), (BtnRightNewTab, "newTab"), (BtnLeftFilter, "focusFilter"), (BtnRightFilter, "focusFilter"), (BtnLeftDrive, "leftDisk"), (BtnRightDrive, "rightDisk")
+            (BtnLeftNewTab, "newTab"), (BtnRightNewTab, "newTab"), (BtnLeftFilter, "focusFilter"), (BtnRightFilter, "focusFilter"), (BtnLeftDrive, "leftDisk"), (BtnRightDrive, "rightDisk"),
+            (BtnLeftSame, "sameFolder"), (BtnRightSame, "sameFolder")
         })
         {
             button.ToolTip = Tip(id);
             System.Windows.Automation.AutomationProperties.SetName(button, _commands[id].Title().TrimEnd('…'));
         }
         BtnLeftStar.ToolTip = BtnRightStar.ToolTip = T("Bookmarks");
+        BtnLeftFold.ToolTip = BtnRightFold.ToolTip = $"{T("Fold This Panel")} ({ShowKeys("Shift+F9")})";
         TxtLeftFilter.ToolTip = TxtRightFilter.ToolTip = T("Filter: part of a name, *.jpg, >10MB, <50KB");
         TxtCmdBar.ToolTip = TxtCmdHint.Text = T("Command, or cd folder");
         TxtQueueTitle.Text = T("Transfers");
@@ -220,6 +223,8 @@ public partial class MainWindow
         BtnWinMin.ToolTip = T("Minimize");
         BtnWinMax.ToolTip = T("Zoom");
         BtnWinClose.ToolTip = T("Close");
+        foreach (FrameworkElement one in new FrameworkElement[] { BtnSidebarToggle, BtnLeftStar, BtnRightStar, BtnLeftFold, BtnRightFold, TxtLeftFilter, TxtRightFilter, TxtCmdBar, BtnHideQueue, BtnWinMin, BtnWinMax, BtnWinClose })
+            System.Windows.Automation.AutomationProperties.SetName(one, (string)one.ToolTip);
         System.Windows.Automation.AutomationProperties.SetName(GridLeft, T("Left panel"));
         System.Windows.Automation.AutomationProperties.SetName(GridRight, T("Right panel"));
         foreach (var grid in new[] { GridLeft, GridRight })
@@ -244,7 +249,7 @@ public partial class MainWindow
     private AppSetup ReadSetup() => new()
     {
         Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
-        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, Attributes = GridLeft.ShowsAttributes,
+        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, RememberFolders = RecentFolders.IsOn, UpdateFromServer = UpdateOptions.Uses(ReleasePlace.Server), UpdateFromGitHub = UpdateOptions.Uses(ReleasePlace.GitHub), UpdateFromOwn = UpdateOptions.Uses(ReleasePlace.Own), OwnServer = UpdateOptions.OwnServer, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored, CommanderKeys = _commanderKeys,
         SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
     };
 
@@ -260,6 +265,13 @@ public partial class MainWindow
         _typingFilters = s.TypingFilters;
         _autoSizes = s.AutoSizes;
         _checkUpdates = s.CheckUpdates;
+        RecentFolders.Switch(s.RememberFolders);
+        if (s.CommanderKeys != _commanderKeys) { SetCommanderKeys(s.CommanderKeys); ApplyLanguage(); UpdateInlinePreview(ActiveGrid.SelectedItem); }
+        if (s.UpdateFromServer != before.UpdateFromServer || s.UpdateFromGitHub != before.UpdateFromGitHub || s.UpdateFromOwn != before.UpdateFromOwn || s.OwnServer != before.OwnServer)
+        {
+            (UpdateOptions.Server, UpdateOptions.GitHub, UpdateOptions.Own, UpdateOptions.OwnServer) = (s.UpdateFromServer, s.UpdateFromGitHub, s.UpdateFromOwn, s.OwnServer);
+            OnUpdatePlacesChanged();
+        }
         TransferService.SpeedLimitMbps = s.SpeedLimit;
         GridLeft.ShowsAttributes = GridRight.ShowsAttributes = s.Attributes;
         if (s.FontSize != before.FontSize)
@@ -274,28 +286,47 @@ public partial class MainWindow
         if (s.Language != before.Language) SetLanguage(s.Language);
         if (s.DefaultSort != before.DefaultSort) RestoreDefaultSort();
         else if (s.FoldersFirst != before.FoldersFirst) { SortPanel(true); SortPanel(false); }
+        if (s.ShowGit != before.ShowGit || s.DimIgnored != before.DimIgnored)
+        {
+            (_showGit, _dimIgnored) = (s.ShowGit, s.DimIgnored);
+            ApplyGitSettings();
+        }
         SavePreferences();
         // Not awaited: an async method would bring back the way of writing numbers of the language before
         if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) _ = Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MarGibFiles", "settings.ini");
+    private const string SettingsFile = "settings.ini";
+
+    private void StartLog()
+    {
+        ProblemLog.CrashFound -= TellCrash;
+        ProblemLog.CrashFound += TellCrash;
+        ProblemLog.Start(UpdateService.CurrentVersion);
+    }
+
+    private void TellCrash() => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => ShowToast(T("MarGib Files closed unexpectedly the last time. What is known is in the Help menu, “Problem Log”."), 10)));
+
+    private void TurnLog(bool on)
+    {
+        if (_keepsLog = on) StartLog(); else ProblemLog.End();
+        SavePreferences();
+    }
+
+    private string LooksForLog()
+    {
+        var screens = System.Windows.Forms.Screen.AllScreens;
+        return $"Language: {CurrentCode}; theme: {ThemeService.Current}; screens: {screens.Length} ({string.Join(", ", screens.Select(s => $"{s.Bounds.Width}x{s.Bounds.Height}"))}, {System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX * 100:0}%)";
+    }
 
     private void LoadPreferences()
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
+        foreach (string raw in OwnFiles.Read(SettingsFile))
         {
-            if (File.Exists(SettingsPath))
-                foreach (string raw in File.ReadAllLines(SettingsPath, Encoding.UTF8))
-                {
-                    int eq = raw.IndexOf('=');
-                    if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
-                }
+            int eq = raw.IndexOf('=');
+            if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         StartValues.Upgrade(map);
         string Text(string key, string otherwise) => map.TryGetValue(key, out var v) && v.Length > 0 ? v : otherwise;
@@ -314,11 +345,26 @@ public partial class MainWindow
         _typingFilters = Flag("typingFilters", StartValues.TypingFilters);
         _autoSizes = Flag("autoSizes", StartValues.FolderSizes);
         _checkUpdates = Flag("checkUpdates", StartValues.CheckUpdates);
+        if (_keepsLog = Flag("problemLog", true)) StartLog();
+        RecentFolders.Switch(Flag("rememberFolders", true));
+        (_commanderKeys, _isCommanderAsked) = (Flag("commanderKeys", false), Flag("commanderAsked", false));
+        bool? Choice(string key) => map.TryGetValue(key, out var v) && v.Length > 0 ? v == "1" : null;
+        (UpdateOptions.Server, UpdateOptions.GitHub, UpdateOptions.Own, UpdateOptions.OwnServer) = (Choice("updateFromServer"), Choice("updateFromGitHub"), Choice("updateFromOwnServer"), Text("updateOwnServer", ""));
         GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", StartValues.Attributes);
         (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", StartValues.EditorNumbers), Flag("editorColors", StartValues.EditorColors));
         (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", StartValues.EditorWraps), Flag("editorMarks", StartValues.EditorMarks));
+        (_showGit, _dimIgnored) = (Flag("git", StartValues.GitShown), Flag("gitDim", StartValues.GitIgnoredPale));
+        (GitOptions.Widths, GitOptions.FoldedGroups) = (Text("gitWidths", ""), Text("gitFolded", ""));
+        GitOptions.SideBySide = Text("gitSideBySide", "") switch { "1" => true, "0" => false, _ => null };
         EditorOptions.TextSize = Number("editorSize", StartValues.EditorTextSize, 8, 36);
         _sidebarWidth = Number("sidebarWidth", SidebarWidth, NarrowestSidebar, SidebarCol.MaxWidth);
+        _panelShare = Number("panelShare", 0.5, 0.05, 0.95);
+        _previewWidth = Number("previewWidth", PreviewWidth, NarrowestPreview, 5000);
+        _pictureShare = Number("pictureShare", -0.6, -0.95, 0.95);
+        (PreviewOptions.PhotoList, PreviewOptions.FilmList, PreviewOptions.MusicList, PreviewOptions.PlayNext) = (Flag("photoList", true), Flag("filmList", true), Flag("musicList", true), Flag("playNext", false));
+        (ShareOptions.IsSmall, ShareOptions.LastPlace, ShareOptions.Mail) = (Flag("shareSmall", true), Text("lastPlace", ""), Text("mail", ""));
+        PackWindow.Last = (Archives.PackFormat)(int)Number("packFormat", 0, 0, 4);
+        _foldHints = (int)Number("foldHints", 0, 0, FoldHints);
         _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
         _showPreviewPane = Flag("preview", StartValues.Preview);
         _showCommandLine = Flag("commandLine", StartValues.CommandLine);
@@ -333,10 +379,9 @@ public partial class MainWindow
             if (double.TryParse(widths[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double w) && w >= 36 && w <= 400)
                 GridLeft.Columns[i].Width = GridRight.Columns[i].Width = w;
 
-        var hiddenButtons = Text("hiddenButtons", "").Split(',');
-        foreach (var (button, id) in ToolbarButtons) if (hiddenButtons.Contains(id)) button.Visibility = Visibility.Collapsed;
+        _hiddenButtons.UnionWith(Text("hiddenButtons", "").Split(','));
         _toolbarOrder = Text("toolbarOrder", "").Split(',').ToList();
-        ArrangeToolbar();
+        ShowToolbarButtons();
 
         // Folders are not checked here: a disk that is away must not delay the start
         foreach (var (key, tabs) in new[] { ("left", _leftTabs), ("right", _rightTabs) })
@@ -355,6 +400,7 @@ public partial class MainWindow
         }
 
         _leftActive = Text("active", "left") != "right";
+        if (Text("foldedPanel", "") is ("left" or "right") and var folded && folded == "left" != _leftActive) Fold(folded == "left");
 
         double width = Number("width", 0, 700, 20_000), height = Number("height", 0, 400, 20_000);
         double x = Number("x", double.NaN, -20_000, 20_000), y = Number("y", double.NaN, -20_000, 20_000);
@@ -369,31 +415,32 @@ public partial class MainWindow
         if (Flag("maximized", false)) WindowState = WindowState.Maximized;
     }
 
-    private static readonly object PreferencesLock = new();
-    private static long _preferencesQueued, _preferencesWritten;
-
     /// <param name="wait">Write before returning, for when the program is about to exit.</param>
     private void SavePreferences(bool wait = false)
     {
         static string Flag(bool on) => on ? "1" : "0";
+        static string Choice(bool? on) => on is { } chosen ? Flag(chosen) : "";
         static string Number(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
         var lines = new List<string>
         {
             "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"problemLog={Flag(_keepsLog)}", $"rememberFolders={Flag(RecentFolders.IsOn)}", $"commanderKeys={Flag(_commanderKeys)}", $"commanderAsked={Flag(_isCommanderAsked)}", $"updateFromServer={Choice(UpdateOptions.Server)}", $"updateFromGitHub={Choice(UpdateOptions.GitHub)}", $"updateFromOwnServer={Choice(UpdateOptions.Own)}", $"updateOwnServer={UpdateOptions.OwnServer}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"active={(_leftActive ? "left" : "right")}",
+            $"foldedPanel={_folded switch { true => "left", false => "right", _ => "" }}", $"foldHints={_foldHints}",
+            $"photoList={Flag(PreviewOptions.PhotoList)}", $"filmList={Flag(PreviewOptions.FilmList)}", $"musicList={Flag(PreviewOptions.MusicList)}", $"playNext={Flag(PreviewOptions.PlayNext)}", $"shareSmall={Flag(ShareOptions.IsSmall)}", $"lastPlace={ShareOptions.LastPlace}", $"mail={ShareOptions.Mail}", $"packFormat={(int)PackWindow.Last}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
+            $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "toolbarOrder=" + string.Join(",", _toolbarOrder),
-            "hiddenButtons=" + string.Join(",", ToolbarButtons.Where(b => b.Button.Visibility != Visibility.Visible).Select(b => b.Id))
+            "hiddenButtons=" + string.Join(",", ToolbarButtons.Select(b => b.Id).Where(_hiddenButtons.Contains))
         };
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {
-            // Servers need a password, so their tabs are not opened again
-            var local = tabs.Where(t => t.Place is not ServerPlace).ToList();
+            // Servers need a password, so their tabs are not opened again. A version of the past and an archive do not
+            var local = tabs.Where(t => t.Place is not ServerPlace { IsServer: true }).ToList();
             if (local.Count == 0) continue;
             int now = Math.Max(0, local.IndexOf(tabs[index]));
             lines.Add($"{key}={local[now].Path}");
@@ -409,21 +456,7 @@ public partial class MainWindow
             lines.AddRange(new[] { $"x={Number(r.X)}", $"y={Number(r.Y)}", $"width={Number(r.Width)}", $"height={Number(r.Height)}", $"maximized={Flag(WindowState == WindowState.Maximized)}" });
         }
 
-        long number = System.Threading.Interlocked.Increment(ref _preferencesQueued);
-        void Write()
-        {
-            lock (PreferencesLock)
-            {
-                if (number < _preferencesWritten) return; // a newer state is already on disk
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                    File.WriteAllLines(SettingsPath, lines, new UTF8Encoding(false));
-                    _preferencesWritten = number;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            }
-        }
-        if (wait) Write(); else _ = Task.Run(Write);
+        OwnFiles.Write(SettingsFile, lines);
+        if (wait) OwnFiles.Flush();
     }
 }

@@ -113,8 +113,14 @@ public partial class MainWindow
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
+            if (load == view.Load && place is ServerPlace { IsServer: false } fixedPlace && await Task.Run(() => fixedPlace.Instead(tab.Path)) is { } now && load == view.Load)
+            {
+                ShowToast(message);
+                await NavigateAsync(isLeft, now, recordHistory: false);
+                return;
+            }
             // A server can also be connected by going back to it, or by a bookmark
-            if (place is ServerPlace { Server.IsOpen: true } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
+            if (place is ServerPlace { Server.IsOpen: true, IsServer: true } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
             if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
@@ -164,7 +170,10 @@ public partial class MainWindow
         UpdatePanelFooter(isLeft);
         if (focusGrid) FocusGridRow(grid);
 
+        _ = LookForGitAsync(isLeft);
+        KeepArchives();
         if (message.Length > 0) { _known.Remove(key); return; }
+        CompareWithLook(isLeft);
         if (flat) { StopWatching(view); return; }
         Remember(key, isLeft);
         if (tab.IsRemote) { StopWatching(view); return; }
@@ -182,10 +191,12 @@ public partial class MainWindow
         view.Tab = tab;
         view.Path = tab.Path;
         view.IsResults = false;
-        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
+        if (_comparing) _ = MarkDifferencesAsync();
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
+        MoveGit(isLeft, tab);
+        ShowSite(isLeft);
         RenderMediaBar(isLeft);
         UpdateNavButtons(isLeft, tab);
         MarkSidebar();
@@ -195,6 +206,8 @@ public partial class MainWindow
             message = T("This folder is empty.");
         if (isNew) ClearFilter(isLeft);
         ShowItems(isLeft, isNew, message);
+        Linger(isLeft);
+        FolderShown?.Invoke();
     }
 
     private static void PlaceCursor(FileListView grid, string? name, int? index, double? scroll)
@@ -270,7 +283,7 @@ public partial class MainWindow
         await Task.Delay(400);
         var view = View(isLeft);
         if (load != view.Load || !view.Waiting) return;
-        string name = Path.GetFileName(path.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : path;
+        string name = Path.GetFileName(ArchivePlace.Shown(path).TrimEnd('\\', '/')) is { Length: > 0 } n ? n : path;
         List(isLeft).SetBusy(T("Opening “{0}”…   Esc cancels", name));
     }
 
@@ -357,7 +370,7 @@ public partial class MainWindow
     /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
     private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
     {
-        if (!_autoSizes || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes < 0)) return;
+        if (!_autoSizes || _folded == isLeft || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes < 0)) return;
         var cts = new CancellationTokenSource();
         View(isLeft).Sizes = cts;
         var ct = cts.Token;
@@ -381,7 +394,7 @@ public partial class MainWindow
         (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
         (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.Place != null ? tab.Place.Above(tab.Path) != null : Path.GetPathRoot(tab.Path) != tab.Path;
         var star = isLeft ? LeftStarIcon : RightStarIcon;
-        bool marked = PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
+        bool marked = Bookmarks.Has(tab.Path);
         if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
         else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
     }

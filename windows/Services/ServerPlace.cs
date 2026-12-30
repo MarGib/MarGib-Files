@@ -26,7 +26,14 @@ public static class ServerFolders
 
     public static void Remove(string folder)
     {
-        try { if (Directory.Exists(folder)) Directory.Delete(SafeCopy.Long(folder), true); }
+        try
+        {
+            var all = new DirectoryInfo(SafeCopy.Long(folder));
+            if (!all.Exists) return;
+            // What was opened in another program only to be read is protected
+            foreach (var f in all.GetFiles("*", SearchOption.AllDirectories)) if (f.IsReadOnly) f.IsReadOnly = false;
+            all.Delete(true);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // in use; ClearOld comes back to it
     }
 
@@ -51,7 +58,7 @@ public sealed class FileSum
 }
 
 /// <summary>A server in a panel. A path is "sftp://user@host/folder", the same text that other programs understand.</summary>
-public sealed class ServerPlace : IPlace
+public class ServerPlace : IPlace
 {
     private readonly string _id;
     private long _free = -1;
@@ -87,10 +94,10 @@ public sealed class ServerPlace : IPlace
     /// <summary>The folder where the user has begun.</summary>
     public string Home { get; set; } = "";
 
-    public string Title => Server.Site.Name;
-    public string Badge => Server.Site.Protocol;
+    public virtual string Title => Server.Site.Name;
+    public virtual string Badge => Server.Site.Protocol;
 
-    public IReadOnlyList<(string Name, string Path)> Parts(string path)
+    public virtual IReadOnlyList<(string Name, string Path)> Parts(string path)
     {
         var parts = new List<(string, string)> { (Title, _id + "/") };
         string at = _id;
@@ -98,7 +105,7 @@ public sealed class ServerPlace : IPlace
         return parts;
     }
 
-    public (string Path, string Select)? Above(string path)
+    public virtual (string Path, string Select)? Above(string path)
     {
         string inside = Trim(Inside(path));
         if (inside == "/") return null;
@@ -106,7 +113,16 @@ public sealed class ServerPlace : IPlace
         return (_id + (at == 0 ? "/" : inside.Substring(0, at)), inside.Substring(at + 1));
     }
 
-    public string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
+    public virtual string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
+
+    /// <summary>Not a folder of the past or an archive, which are read in the same way.</summary>
+    public virtual bool IsServer => true;
+
+    /// <summary>Why nothing can be changed here; null on a real server, which decides by itself.</summary>
+    public virtual string? Refusal => null;
+
+    /// <summary>Where to go when the place is not there any more; null while it can be read.</summary>
+    public virtual string? Instead(string path) => null;
 
     // ── Lists ──
 
@@ -122,7 +138,7 @@ public sealed class ServerPlace : IPlace
         _why = T("Not connected. Refresh the panel to connect.");
     }
 
-    public async Task<(List<FileEntryItem> Items, string Message)> ListAsync(string path, Action<int> found, CancellationToken cancel)
+    public virtual async Task<(List<FileEntryItem> Items, string Message)> ListAsync(string path, Action<int> found, CancellationToken cancel)
     {
         if (_why != null) return (new(), _why);
         try
@@ -261,9 +277,9 @@ public sealed class ServerPlace : IPlace
     /// <summary>Comes without a question up to this size.</summary>
     private const long SmallFile = 50L << 20;
 
-    public string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("“{0}” has {1}. Download it to look at it?", item.Name, item.SizeDisplay);
+    public virtual string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("“{0}” has {1}. Download it to look at it?", item.Name, item.SizeDisplay);
 
-    public async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)
+    public virtual async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)
     {
         var answers = new List<(FileEntryItem, string?, string?)>();
         foreach (var item in items)
@@ -288,7 +304,7 @@ public sealed class ServerPlace : IPlace
 
     // ── Changes ──
 
-    public string? WhyNot(PlaceAction action, FileEntryItem? item = null) => _why;
+    public virtual string? WhyNot(PlaceAction action, FileEntryItem? item = null) => _why;
 
     /// <summary>What was thrown by the server, in the words of the user.</summary>
     private async Task Try(Action<IServerFiles> work, Action<IServerFiles>? again = null)
@@ -297,14 +313,14 @@ public sealed class ServerPlace : IPlace
         catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
     }
 
-    public Task RenameAsync(FileEntryItem item, string name)
+    public virtual Task RenameAsync(FileEntryItem item, string name)
     {
         string from = Inside(item.FullPath), to = from.Substring(0, from.LastIndexOf('/') + 1) + name;
         return MoveAsync(from, to, item.IsDirectory, $"{T("Rename")}: {item.Name} → {name}");
     }
 
     /// <summary>Names that swap among the files go through a temporary one.</summary>
-    public async Task<(int Renamed, List<string> Errors)> RenameManyAsync(IReadOnlyList<(FileEntryItem Item, string NewName)> plan)
+    public virtual async Task<(int Renamed, List<string> Errors)> RenameManyAsync(IReadOnlyList<(FileEntryItem Item, string NewName)> plan)
     {
         var action = new UndoAction { Title = $"{T("Rename")}: {plan.Count}" };
         var errors = new List<string>();
@@ -314,7 +330,7 @@ public sealed class ServerPlace : IPlace
         async Task<bool> Rename(string from, string to, bool isFolder)
         {
             try { await MoveAsync(from, to, isFolder); }
-            catch (IOException ex) { errors.Add($"{from}\n{ex.Message}"); return false; }
+            catch (IOException ex) { ProblemLog.Error("move", ex, from, to, Server.Address); errors.Add($"{from}\n{ex.Message}"); return false; }
             action.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = PathOf(from), To = PathOf(to), IsDirectory = isFolder });
             return true;
         }
@@ -337,7 +353,7 @@ public sealed class ServerPlace : IPlace
         if (title != null) Record(title, new UndoStep { Kind = UndoStepKind.Moved, From = PathOf(from), To = PathOf(to), IsDirectory = isFolder });
     }
 
-    public async Task NewFolderAsync(string path, string name)
+    public virtual async Task NewFolderAsync(string path, string name)
     {
         string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
         await Try(f => f.NewFolder(inside), f => { if (f.Look(inside) is not { IsFolder: true }) f.NewFolder(inside); });
@@ -362,7 +378,7 @@ public sealed class ServerPlace : IPlace
     }
 
     /// <summary>A server has no Recycle Bin, so it always asks.</summary>
-    public async Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items)
+    public virtual async Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items)
     {
         string what = items.Count == 1 ? $"„{items[0].Name}”" : items.Count.ToString();
         if (!DialogsService.ShowConfirm(owner, T("Delete"), T("Delete permanently: {0}?\nThis cannot be undone.", what) + "\n\n" + T("A server has no Recycle Bin."), isDanger: true)) return false;
@@ -377,7 +393,7 @@ public sealed class ServerPlace : IPlace
             await Task.Run(() => Delete(Server, items.Select(i => (Inside(i.FullPath), i.Handle is ServerEntry e ? e is { IsFolder: true, IsLink: false } : i.IsDirectory)), job, errors));
         }
         catch (OperationCanceledException) { }
-        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+        catch (ServerException ex) { ProblemLog.Error("delete", ex, server: Server.Address); throw new IOException(Server.Say(ex), ex); }
         finally { if (isLong) TransferService.Jobs.Remove(job); }
         if (errors.Count > 0) throw new IOException(string.Join("\n\n", errors.Take(12)));
         return false;
@@ -387,6 +403,7 @@ public sealed class ServerPlace : IPlace
     public static void Delete(Server server, IEnumerable<(string Path, bool IsFolder)> items, TransferJob job, List<string> errors)
     {
         int done = 0;
+        using var doing = ProblemLog.Doing("delete");
         foreach (var (path, isFolder) in items) Delete(path, isFolder);
 
         bool Delete(string path, bool isFolder)
@@ -404,22 +421,25 @@ public sealed class ServerPlace : IPlace
                 if (++done % 10 == 0) job.DetailText = $"{done} • {path}";
                 return true;
             }
-            catch (ServerException ex) when (!ex.EndsAll) { errors.Add($"{path}\n{server.Say(ex)}"); return false; }
+            catch (ServerException ex) when (!ex.EndsAll) { ProblemLog.Error("delete", ex, path, server: server.Address); errors.Add($"{path}\n{server.Say(ex)}"); return false; }
         }
     }
 
     // ── Copying ──
 
     public bool CopiesItself => true;
+    public bool TakesWishes => true;
 
-    public Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public virtual Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null)
     {
         var other = Places.Of(to) as ServerPlace;
         if (other == null && Places.Of(to) != null) throw new IOException(T("Copy through a local folder."));
         // The copy works with the paths of the server, without its name
         var inside = items.Where(i => !i.IsParentEntry).Select(i => new FileEntryItem { Name = i.Name, FullPath = Inside(i.FullPath), IsDirectory = i.IsDirectory, SizeBytes = i.SizeBytes, Modified = i.Modified, Handle = i.Handle }).ToList();
-        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove);
+        return CopyAsync(owner, Server, other?.Server, inside, other == null ? to : Trim(other.Inside(to)), isMove, title: other == null && !isMove ? TitleOfCopy(inside.Count == 1 ? inside[0].Name : inside.Count.ToString()) : null, wish: wish);
     }
+
+    protected virtual string TitleOfCopy(string what) => T("Download: {0}", what);
 
     /// <summary>For synchronizing, where the user has already chosen each file.</summary>
     public static Task<TransferJob?> ReplaceAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to)
@@ -429,16 +449,16 @@ public sealed class ServerPlace : IPlace
         return CopyAsync(owner, from?.Server, there?.Server, items, there == null ? to : Trim(there.Inside(to)), isMove: false, replaces: true);
     }
 
-    public Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove);
+    public virtual Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null) => CopyAsync(owner, null, Server, items, Trim(Inside(to)), isMove, wish: wish);
 
-    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false)
+    private static async Task<TransferJob?> CopyAsync(Window owner, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, bool replaces = false, string? title = null, CopyWish? wish = null)
     {
         string what = items.Count == 1 ? items[0].Name : items.Count.ToString();
-        var job = new TransferJob { Title = isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what), DetailText = T("Connecting…") };
+        var job = new TransferJob { Title = title ?? (isMove ? $"{T("Move:").TrimEnd(':')}: {what}" : from != null && to != null ? $"{T("Copy:").TrimEnd(':')}: {what}" : T(to == null ? "Download: {0}" : "Upload: {0}", what)), DetailText = T("Connecting…") };
         TransferService.Jobs.Insert(0, job);
         await ServerCopy.RunAsync(job, from, to, items, target, isMove,
-            (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
-            folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)));
+            (list, isRough) => replaces ? DialogsService.ConflictResolution.Replace : wish?.Answer ?? owner.Dispatcher.Invoke(() => ConflictWindow.Ask(owner, target, list, isOnServer: to != null, isRough)),
+            folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)), wish);
         return job;
     }
 
@@ -449,7 +469,7 @@ public sealed class ServerPlace : IPlace
 
     public Task NewFileAsync(string path, string name) => NewFileAsync(path, name, Array.Empty<byte>());
 
-    public async Task NewFileAsync(string path, string name, byte[] content)
+    public virtual async Task NewFileAsync(string path, string name, byte[] content)
     {
         string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
         void Make(IServerFiles f)
@@ -461,7 +481,7 @@ public sealed class ServerPlace : IPlace
         await Try(Make, f => { if (f.Look(inside) is not { } there || there.Size != content.Length) Make(f); });
     }
 
-    public async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)
+    public virtual async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)
     {
         if (item.SizeBytes > EditorService.LargestEdited) throw new IOException(T("Texts larger than {0} cannot be edited on a server.", FileEntryItem.FormatBytes(EditorService.LargestEdited)));
         ServerDraft? draft;

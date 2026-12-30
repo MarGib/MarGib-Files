@@ -189,9 +189,9 @@ public sealed class ServerDraft
             string folder = target.LastIndexOf('/') is > 0 and var at ? target.Substring(0, at) : "/";
             var item = new FileEntryItem { Name = Path.GetFileName(copy), FullPath = copy, Modified = state.Item2.ToLocalTime() };
             copying = ServerCopy.RunAsync(job, null, Place.Server, new[] { item }, folder, false,
-                (list, isRough) => isNew ? owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, folder, list, isOnServer: true, isRough)) : DialogsService.ConflictResolution.Replace,
+                (list, isRough) => isNew ? owner.Dispatcher.Invoke(() => ConflictWindow.Ask(owner, folder, list, isOnServer: true, isRough)) : DialogsService.ConflictResolution.Replace,
                 old => owner.Dispatcher.Invoke(() => ServerPlace.MayWriteStraight(owner, Name, old)),
-                newName: target.Substring(target.LastIndexOf('/') + 1));
+                new CopyWish { Names = new[] { target.Substring(target.LastIndexOf('/') + 1) } });
             await Ui.WaitAsync(owner, T("Save"), T("Saving on the server: {0}", Name), stop =>
             {
                 using (stop.Register(job.Cts.Cancel)) copying.Wait();
@@ -281,6 +281,7 @@ public sealed class ServerDraft
             All.Clear();
         }
         ServerFolders.ClearOld();
+        PastPlace.ClearLooked();
     }
 
     /// <summary>What a former run of the program has left. Files without own changes are deleted.</summary>

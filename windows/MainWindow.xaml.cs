@@ -54,7 +54,7 @@ public partial class MainWindow : Window
     private List<FileEntryItem> _leftItems = new();
     private List<FileEntryItem> _rightItems = new();
 
-    private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(3.0) };
+    private readonly DispatcherTimer _toastTimer = new();
     private readonly DispatcherTimer _autoSyncTimer = new() { Interval = TimeSpan.FromSeconds(60) };
     private bool _autoSyncEnabled;
 
@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         {
             g.TipProvider = FileSystemService.BuildHoverTooltip;
             g.TextInput += Grid_TextInput;
+            g.SelectionLeaving += (_, _) => KeepSelection(ReferenceEquals(g, GridLeft));
         }
         BuildContextMenu(isLeft: true);
         BuildContextMenu(isLeft: false);
@@ -100,12 +101,15 @@ public partial class MainWindow : Window
         (_leftSortMember, _leftSortDir) = (_rightSortMember, _rightSortDir) = ParseSortPreset(_defaultSort);
         ApplyLanguage();
         ApplyToolbarIconStyle(_toolbarIconStyle);
+        PrepareStrip();
         ApplyBars();
         LanguageChanged += ApplyLanguage;
         EditorOptions.Changed += () => SavePreferences();
+        GitOptions.Changed += () => SavePreferences();
+        (LeftPathRow.Companion, RightPathRow.Companion) = (BtnLeftSame, BtnRightSame);
 
         WindowChromeHelper.AttachWorkAreaFix(this);
-        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); });
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); foreach (var site in SiteService.Open) site.Host?.Kick(); });
         Closing += (_, e) =>
         {
             var phone = PhoneTasks.All.Find(t => t.IsRunning);
@@ -116,9 +120,10 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+            else if (_updateStage != UpdateStage.Done && !MayLeaveWebsites()) e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done) { SavePreferences(wait: true); RecentFolders.Save(); OwnFiles.Flush(); }
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); }
+            if (!e.Cancel) { SiteService.Close(); BackupService.Close(); PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); FilesOnDemand.Clear(); ShareCopy.Tidy(); }
         };
         StateChanged += (_, _) =>
         {
@@ -146,12 +151,18 @@ public partial class MainWindow : Window
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
+            StartWebsites();
+            StartBackups();
             _ = ServerDraft.OfferLeftAsync(this);
+            _ = Task.Delay(10_000).ContinueWith(_ => ShareCopy.Tidy());
 
-            if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
-            var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
-            again.Tick += (_, _) => { if (_checkUpdates && _pendingUpdate == null) _ = CheckUpdatesSilentlyAsync(); };
+            Activated += (_, _) => { _ = LookForCloudsAsync(); _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); _ = ReadProjectsAsync(); };
+            _ = OfferCommanderAsync();
+            LookForUpdate();
+            var again = new DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
+            again.Tick += (_, _) => LookForUpdate();
             again.Start();
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(Program.EndOfStart));
         };
     }
 
@@ -161,6 +172,8 @@ public partial class MainWindow : Window
         GridRight.RefreshTheme();
         LeftBreadcrumbs.InvalidateVisual();
         RightBreadcrumbs.InvalidateVisual();
+        LeftGit.InvalidateVisual();
+        RightGit.InvalidateVisual();
         ApplyToolbarIconStyle(_toolbarIconStyle);
     }
 
@@ -172,8 +185,11 @@ public partial class MainWindow : Window
     private static List<FileEntryItem> GetSelectedItems(FileListView grid) =>
         grid.SelectedItems.Where(x => !x.IsParentEntry).ToList();
 
-    private void ShowToast(string msg)
+    internal void ShowToast(string msg) => ShowToast(msg, 3);
+
+    private void ShowToast(string msg, int seconds)
     {
+        _toastTimer.Interval = TimeSpan.FromSeconds(seconds);
         TxtToast.Text = msg;
         ToastBorder.Visibility = Visibility.Visible;
         _toastTimer.Stop();
@@ -190,10 +206,13 @@ public partial class MainWindow : Window
 
     private void UpdateActiveBorder()
     {
+        if (_folded == _leftActive) Unfold(); // the panel with the cursor is always open
         LeftPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "AccentBlue" : "BorderSubtle");
         RightPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "BorderSubtle" : "AccentBlue");
         GridLeft.IsActivePanel = _leftActive;
         GridRight.IsActivePanel = !_leftActive;
+        (LeftSite.IsActive, RightSite.IsActive) = (_leftActive, !_leftActive);
+        UpdateGitButton();
         MarkSidebar();
         UpdateTitle();
     }
@@ -201,7 +220,8 @@ public partial class MainWindow : Window
     private void RenderBreadcrumbs(bool isLeft)
     {
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), tab.Path);
+        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), ArchivePlace.Shown(tab.Path));
+        if (_folded == isLeft) ShowStrip();
     }
 
     private async void PathBar_PartClicked(object? sender, PathPart part) => await OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part);
@@ -226,10 +246,12 @@ public partial class MainWindow : Window
     private static List<PathPart> PathParts(PanelTabState tab)
     {
         var result = new List<PathPart>();
-        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select(p => new PathPart(p.Name, p.Path)).ToList();
-        string root = Path.GetPathRoot(tab.Path) ?? "";
+        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select((p, i) => new PathPart(p.Name, p.Path) { IsArchive = tab.Place is ArchivePlace archive && i == archive.PartOfArchive }).ToList();
+        // What lies above the folder of a cloud says nothing to its user
+        var cloud = Clouds.Of(tab.Path);
+        string root = cloud?.Path ?? Path.GetPathRoot(tab.Path) ?? "";
         if (root.Length == 0) return result;
-        result.Add(new PathPart(root.TrimEnd('\\'), root));
+        result.Add(new PathPart(cloud?.Name ?? root.TrimEnd('\\'), root));
         string running = root;
         foreach (string part in tab.Path.Substring(root.Length).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries))
             result.Add(new PathPart(part, running = Path.Combine(running, part)));
@@ -288,7 +310,7 @@ public partial class MainWindow : Window
                 FontSize = 11.5,
                 Margin = new Thickness(0, 0, 4, 2),
                 Focusable = false,
-                ToolTip = tabs[i].Path
+                ToolTip = ArchivePlace.Shown(tabs[i].Path)
             };
             btn.Click += async (_, _) =>
             {
@@ -460,8 +482,8 @@ public partial class MainWindow : Window
         var shown = OnlyMedia(isLeft, src);
         if (q.Length > 0)
         {
-            bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
-            shown = shown.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
+            var pattern = new Comfort.Pattern(q, isFilter: true);
+            shown = shown.FindAll(x => x.IsParentEntry || Fits(pattern, x));
             if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
                 message = T("Nothing matches the filter.");
         }
@@ -486,10 +508,12 @@ public partial class MainWindow : Window
         string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
         if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
         if (selected > 1) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
-        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
+        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text + GitFooter(isLeft) + SiteFooter(isLeft);
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
         if (tab.Place != null) { free.Text = tab.Place.Footer(tab.Path); return; }
+        // Windows would tell the space of this computer, which is not the one in the account
+        if (Clouds.Of(tab.Path) != null) { free.Text = ""; return; }
         string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
         if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
@@ -532,10 +556,9 @@ public partial class MainWindow : Window
     {
         var tab = Tab(isLeft);
         var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftStar : BtnRightStar, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-        var bookmarks = PowerFeaturesService.LoadBookmarks();
-        foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
-        if (bookmarks.Count > 0) menu.Items.Add(new Separator());
-        AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
+        foreach (string path in Bookmarks.All) AddMenuItem(menu, Bookmarks.OwnName(path) is { Length: > 0 } name ? name : ArchivePlace.Shown(path), () => NavigateAsync(isLeft, path), Bookmarks.LetterOf(path));
+        if (Bookmarks.All.Count > 0) menu.Items.Add(new Separator());
+        AddMenuItem(menu, T(Bookmarks.Has(tab.Path) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
         {
             ToggleBookmark(tab.Path);
             return Task.CompletedTask;
@@ -545,7 +568,7 @@ public partial class MainWindow : Window
 
     private void ToggleBookmark(string path)
     {
-        PowerFeaturesService.ToggleBookmark(path);
+        Bookmarks.Toggle(path);
         BuildSidebar();
         UpdateNavButtons(true, Tab(true));
         UpdateNavButtons(false, Tab(false));
@@ -618,17 +641,19 @@ public partial class MainWindow : Window
         UpdateActiveBorder();
         var tab = ActiveTab;
         var box = isLeft ? TxtLeftPath : TxtRightPath;
-        box.Text = tab.Path;
+        box.Text = ArchivePlace.Shown(tab.Path);
         box.Visibility = Visibility.Visible;
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Hidden;
+        (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Hidden;
         box.Focus();
         box.SelectAll();
+        (isLeft ? _leftTyping ??= new(box, text => FullPath(true, text), takesAll: true) : _rightTyping ??= new(box, text => FullPath(false, text), takesAll: true)).Begin();
     }
+    private PathTyping? _leftTyping, _rightTyping;
 
     private void ClosePathBox(bool isLeft)
     {
         (isLeft ? TxtLeftPath : TxtRightPath).Visibility = Visibility.Collapsed;
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Visible;
+        (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Visible;
     }
 
     private async Task PathKeyAsync(bool isLeft, KeyEventArgs e)
@@ -637,17 +662,9 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape) { e.Handled = true; grid.Focus(); return; }
         if (e.Key != Key.Enter) return;
         e.Handled = true;
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
+        string text = (isLeft ? TxtLeftPath : TxtRightPath).Text;
         grid.Focus();
-        if (path.Length == 0) return;
-        if (tab.Place is ServerPlace && path[0] == '/') path = ((ServerPlace)tab.Place).PathOf(path);
-        if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
-        if (path.Length == 2 && path[1] == ':') path += "\\";
-        string? select = null;
-        if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
-        await NavigateAsync(isLeft, path);
-        if (select != null) await RefreshPanelAsync(isLeft, focusGrid: true, selectName: select);
+        await GoToTypedAsync(isLeft, text);
     }
 
     private void BtnLeftFilter_Click(object sender, RoutedEventArgs e) => ToggleFilter(true);
@@ -713,10 +730,8 @@ public partial class MainWindow : Window
             await NavigateAsync(isLeft, path);
             FocusGridRow(grid);
         }
-        static string FreeText(DriveEntry d) => d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
+        static string FreeText(DriveEntry d) => d.Total > 0 && Clouds.Of(d.Root) == null ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
     }
-
-    private void PanelSplitter_DoubleClick(object sender, MouseButtonEventArgs e) => LeftCol.Width = RightCol.Width = new GridLength(1, GridUnitType.Star);
 
     private async void GridLeft_ItemActivated(object? sender, EventArgs e) => await OpenSelectedAsync(true);
 
@@ -734,15 +749,13 @@ public partial class MainWindow : Window
             FocusGridRow(grid);
             return;
         }
-        if (!tab.IsRemote && item.Extension.Equals("ZIP", StringComparison.OrdinalIgnoreCase))
-        {
-            BtnBrowseZip_Click(this, new RoutedEventArgs());
-            return;
-        }
-        if (tab.Place is ServerPlace server) { await OpenFromServerAsync(server, item); return; }
+        if (await OpensAsFolderAsync(item)) { await EnterArchiveAsync(isLeft, item); return; }
+        if (tab.Place is ArchivePlace archive) { await OpenFromArchiveAsync(archive, item); return; }
+        if (SameHere(isLeft, item) is { } same) { OpenWithWindows(same); return; }
+        if (tab.Place is ServerPlace { IsServer: true } server) { await OpenFromServerAsync(this, server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
-        try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        CountVisit(isLeft);
+        OpenWithWindows(item.FullPath);
     }
 
     private string _typed = "";
@@ -799,14 +812,11 @@ public partial class MainWindow : Window
 
 
 
-    private enum UpdateStage { None, Preparing, Starting, Done }
-
     private DispatcherTimer? _taskbarTimer;
 
     /// <summary>The button of the program on the taskbar shows how far all transfers are together.</summary>
     private void ShowTaskbarProgress()
     {
-        TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
         if (_taskbarTimer == null)
         {
             _taskbarTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -814,89 +824,22 @@ public partial class MainWindow : Window
         }
         var working = TransferService.Jobs.Where(j => !j.IsDone && !j.IsFailed).ToList();
         _taskbarTimer.IsEnabled = working.Count > 0;
-        TaskbarItemInfo.ProgressState = working.Count == 0 ? System.Windows.Shell.TaskbarItemProgressState.None
-            : working.All(j => j.IsPaused) ? System.Windows.Shell.TaskbarItemProgressState.Paused : System.Windows.Shell.TaskbarItemProgressState.Normal;
-        if (working.Count > 0) TaskbarItemInfo.ProgressValue = working.Average(j => j.Percent) / 100;
-    }
-
-    private UpdateStage _updateStage;
-    private UpdateService.UpdateInfo? _pendingUpdate;
-
-    private async Task CheckUpdatesSilentlyAsync()
-    {
-        var info = await UpdateService.CheckForUpdateAsync();
-        if (info.Available) ShowUpdateButton(info);
-    }
-
-    private void ShowUpdateButton(UpdateService.UpdateInfo info)
-    {
-        _pendingUpdate = info;
-        BtnUpdateAvailable.Content = "⬆ " + T("Update and Restart");
-        BtnUpdateAvailable.ToolTip = T("MarGib Files {0} is available.", info.LatestVersion);
-        BtnUpdateAvailable.Visibility = Visibility.Visible;
-    }
-
-    private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
-    {
-        ShowToast(T("Looking for a new version…"));
-        var info = await UpdateService.CheckForUpdateAsync();
-        ToastBorder.Visibility = Visibility.Collapsed;
-        if (info.Available)
+        try
         {
-            ShowUpdateButton(info);
-            await PromptAndApplyUpdateAsync(info);
+            TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
+            TaskbarItemInfo.ProgressState = working.Count == 0 ? System.Windows.Shell.TaskbarItemProgressState.None
+                : working.All(j => j.IsPaused) ? System.Windows.Shell.TaskbarItemProgressState.Paused : System.Windows.Shell.TaskbarItemProgressState.Normal;
+            if (working.Count > 0) TaskbarItemInfo.ProgressValue = working.Average(j => j.Percent) / 100;
         }
-        else if (!string.IsNullOrEmpty(info.Error)) ShowProblem(T("Check for Updates…"), T("GitHub cannot be reached. Try again later.") + "\n\n" + info.Error);
-        else DialogsService.ShowInfo(this, T("Check for Updates…"), T("You have the newest version, {0}.", UpdateService.CurrentVersion), "✓", "#22C55E");
+        // There is no taskbar while Explorer does not run, and the files have to be copied all the same
+        catch (Exception ex) when (ex is NotImplementedException or System.Runtime.InteropServices.COMException) { }
     }
 
-    private async void BtnUpdateAvailable_Click(object sender, RoutedEventArgs e)
-    {
-        if (_pendingUpdate != null) await PromptAndApplyUpdateAsync(_pendingUpdate);
-    }
-
-    private async Task PromptAndApplyUpdateAsync(UpdateService.UpdateInfo info)
-    {
-        if (_updateStage != UpdateStage.None) { ShowToast(FileWorkGate.BlockedMessage); return; }
-        if (!DialogsService.ShowConfirm(this, T("MarGib Files {0} is available.", info.LatestVersion), T("You have version {0}. Folders, tabs, theme and settings stay.", UpdateService.CurrentVersion), yes: T("Update and Restart"))) return;
-
-        _updateStage = UpdateStage.Preparing;
-        var (ok, err) = await UpdateService.DownloadAndApplyAsync(
-            info,
-            WaitUntilIdleAsync,
-            () =>
-            {
-                SavePreferences(wait: true);
-                _updateStage = UpdateStage.Starting;
-                IsEnabled = false;
-            },
-            m => Dispatcher.Invoke(() => ShowToast(m)));
-        if (ok)
-        {
-            _updateStage = UpdateStage.Done;
-            System.Windows.Application.Current.Shutdown();
-            return;
-        }
-
-        _updateStage = UpdateStage.None;
-        IsEnabled = true;
-        DialogsService.ShowInfo(this, T("MarGib Files was not updated."), err, "✕", "#EF4444");
-    }
-
-    /// <summary>Waits until no file operation runs and no dialog, such as the text editor, is open.</summary>
-    private async Task WaitUntilIdleAsync()
-    {
-        bool Busy() => !FileWorkGate.IsIdle || OwnedWindows.Count > 0;
-        if (Busy())
-        {
-            ShowToast(T("Update downloaded. It will be installed when copying ends and open windows are closed."));
-        }
-        while (Busy()) await Task.Delay(300);
-    }
 
     private async Task EjectDriveAsync(string root)
     {
-        // An open list of the disk would keep it in use
+        // An open list of the disk would keep it in use, and so would the look-out for changes
+        foreach (var site in SiteService.Open) if (site.Site.Here.StartsWith(root, StringComparison.OrdinalIgnoreCase)) site.Stop();
         foreach (bool isLeft in new[] { true, false })
             if (!Tab(isLeft).IsRemote && Tab(isLeft).Path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
                 await NavigateAsync(isLeft, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));

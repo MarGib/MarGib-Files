@@ -26,12 +26,15 @@ public partial class MainWindow
     {
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        if (!isMove && await CopyInSiteAsync(items)) return;
         using var work = BeginFileWork();
         if (work == null) return;
+        KeepSelection(_leftActive);
 
         if (ActiveTab.Place is { CopiesItself: true } from) { work.Dispose(); await CopyFromPlaceAsync(from, items, isMove); return; }
         if (OppositeTab.Place is { } to)
         {
+            if (IsFixed(OppositeTab)) { work.Dispose(); await RefuseAsync(OppositeTab); return; }
             await SendToPlaceAsync(to, items, OppositeTab.Path, isMove);
             return;
         }
@@ -44,24 +47,52 @@ public partial class MainWindow
         await Task.WhenAll(RefreshPanelAsync(isLeft, selectIndex: isMove ? index : null), RefreshPanelAsync(!isLeft));
     }
 
+    /// <summary>Copies with a choice of the folder, the names, the files, and what happens to those that are there.</summary>
+    private async Task CopyToAsync()
+    {
+        var items = GetSelectedItems(ActiveGrid).Where(i => !i.IsParentEntry).ToList();
+        if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        var place = ActiveTab.Place;
+        if (place is { TakesWishes: false }) { ShowToast(T("Copy the files to this computer first.")); return; }
+        // Where nothing can be written no path can begin
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string Usable(PanelTabState tab, string otherwise) => tab.Place is null or ServerPlace { Refusal: null } ? tab.Path : otherwise;
+        string here = Usable(ActiveTab, Usable(OppositeTab, home)), start = Usable(OppositeTab, here);
+        if (CopyToWindow.Ask(this, items, start, text => WholePath(here, text)) is not { } order) return;
+
+        KeepSelection(_leftActive);
+        bool isLeft = _leftActive;
+        int index = Math.Max(0, ActiveGrid.SelectedIndex);
+        using (var work = BeginFileWork())
+        {
+            if (work == null) return;
+            if (place != null) { work.Dispose(); await CopyFromPlaceAsync(place, order.Items, order.IsMove, order.Target, order.Wish); return; }
+            if (Places.Of(order.Target) is { } to) { await SendToPlaceAsync(to, order.Items, order.Target, order.IsMove, order.Wish); return; }
+            var sources = order.Items.Select((item, i) => new TransferService.Source(item.FullPath, Path.Combine(order.Target, order.Wish.Names![i]), item.IsDirectory)).ToList();
+            await RunTransferAsync(sources, order.Target, order.IsMove, wish: order.Wish);
+        }
+        await Task.WhenAll(RefreshPanelAsync(isLeft, selectIndex: order.IsMove ? index : null), RefreshPanelAsync(!isLeft));
+    }
+
     private static string NothingSelected => T("Select files or folders first.");
 
     /// <summary>Puts a job into the queue and completes when it ends. Problems with single files are shown together at the end.</summary>
-    private async Task RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
+    private async Task<TransferJob?> RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true, CopyWish? wish = null)
     {
         TransferJob? job = null;
-        if (isMove && !await MayMoveAsync(sources)) return;
+        if (isMove && !await MayMoveAsync(sources)) return null;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
-            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(this, dest, list)) : null);
+            askAboutConflicts ? list => wish?.Answer ?? Dispatcher.Invoke(() => ConflictWindow.Ask(Front, dest, list)) : null, wish);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();
-        if (job == null) return;
-        if (job.Errors.Count > 0) ShowErrors(job);
+        if (job == null) return null;
+        if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(dest, sources.Count, isMove);
         RemoveJobLater(job);
+        return job;
     }
 
     /// <summary>
@@ -72,7 +103,7 @@ public partial class MainWindow
     {
         bool isBlind = await Task.Run(() => sources.Exists(s => s.IsDirectory && SafeCopy.IsFar(s.Path)
             && (!string.Equals(Path.GetPathRoot(s.Path), Path.GetPathRoot(s.Target), StringComparison.OrdinalIgnoreCase) || Directory.Exists(SafeCopy.Long(s.Target)) || File.Exists(SafeCopy.Long(s.Target)))));
-        return !isBlind || DialogsService.ShowConfirm(this, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
+        return !isBlind || DialogsService.ShowConfirm(Front, T("Move"), T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too."), yes: T("Move"), enterCancels: true);
     }
 
     private void ShowErrors(TransferJob job)
@@ -80,7 +111,7 @@ public partial class MainWindow
         const int shown = 12;
         string text = string.Join("\n\n", job.Errors.Take(shown));
         if (job.Errors.Count > shown) text += $"\n\n… +{job.Errors.Count - shown}";
-        DialogsService.ShowInfo(this, job.Title, text, "⚠", "#F59E0B");
+        DialogsService.ShowInfo(Front, job.Title, text, "⚠", "#F59E0B");
     }
 
     private async void RemoveJobLater(TransferJob job)
@@ -95,7 +126,20 @@ public partial class MainWindow
     private void Grid_DragStarted(object? sender, EventArgs e)
     {
         if (sender is not FileListView grid) return;
-        if (DataOf(GetSelectedItems(grid)) is { } data) DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move);
+        if (DataOf(GetSelectedItems(grid)) is not { } data) return;
+        if (data is not FilesOnDemand files) { DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move); return; }
+        var last = DragDropEffects.None;
+        void Told(object o, System.Windows.GiveFeedbackEventArgs f) => last = f.Effects;
+        void GoesOn(object o, System.Windows.QueryContinueDragEventArgs q) => OnDragGoesOn(q, files, last);
+        grid.GiveFeedback += Told;
+        grid.QueryContinueDrag += GoesOn;
+        files.IsDragged = true;
+        try { DragDrop.DoDragDrop(grid, new System.Windows.DataObject(files), DragDropEffects.Copy | DragDropEffects.Move); }
+        finally
+        {
+            grid.GiveFeedback -= Told;
+            grid.QueryContinueDrag -= GoesOn;
+        }
     }
 
     private void Grid_DragOver(object sender, DragEventArgs e)
@@ -121,17 +165,19 @@ public partial class MainWindow
     }
 
     /// <summary>A place outside the lists, such as a tab or a row of the sidebar, takes files that are dropped on it.</summary>
-    private void AcceptFiles(FrameworkElement target, string? dest)
+    private void AcceptFiles(FrameworkElement target, string? dest) => AcceptFiles(target, () => dest);
+
+    private void AcceptFiles(FrameworkElement target, Func<string?> dest)
     {
         target.AllowDrop = true;
         void Over(object sender, DragEventArgs e)
         {
-            e.Effects = EffectOf(e, dest);
+            e.Effects = EffectOf(e, dest());
             e.Handled = true;
         }
         target.DragEnter += Over;
         target.DragOver += Over;
-        target.Drop += async (_, e) => { e.Handled = true; if (dest != null) await DropAsync(dest, e); };
+        target.Drop += async (_, e) => { e.Handled = true; if (dest() is { } folder) await DropAsync(folder, e); };
     }
 
     private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !HasFiles(e.Data) || dest == null ? DragDropEffects.None
@@ -176,21 +222,35 @@ public partial class MainWindow
 
     // ── Clipboard, shared with Explorer ──
 
-    private const string DropEffectFormat = "Preferred DropEffect";
-
     private void CopyToClipboard(bool cut)
     {
         var items = GetSelectedItems(ActiveGrid);
-        if (DataOf(items) is not { } data) { ShowToast(NothingSelected); return; }
-        data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? DragDropEffects.Move : DragDropEffects.Copy | DragDropEffects.Link))));
-        try
-        {
-            Clipboard.SetDataObject(data, copy: true);
-            ShowToast(cut
-                ? T("Cut: {0}. Paste with Ctrl+V.", items.Count)
-                : T("Copied: {0}. Paste with Ctrl+V.", items.Count));
-        }
-        catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); } // held by another program
+        if (DataOf(items, cut) is not { } data) { ShowToast(NothingSelected); return; }
+        ShowToast(CopyService.Put(data, cut) ?? T(cut ? "Cut: {0}. Paste with Ctrl+V." : "Copied: {0}. Paste with Ctrl+V.", items.Count));
+    }
+
+    /// <summary>The only selected file, when it is a picture.</summary>
+    private FileEntryItem? ChosenImage => GetSelectedItems(ActiveGrid) is { Count: 1 } one && one[0] is { FileKind: "img" } item && item.Extension != "svg" ? item : null;
+
+    private async Task CopyImageAsync()
+    {
+        if (ChosenImage is not { } item) return;
+        string? path = ActiveTab.Place is { } place ? await FetchFromPlaceAsync(this, place, item) : item.FullPath;
+        if (path == null) return;
+        var copying = CopyService.ImageAsync(path);
+        if (await Task.WhenAny(copying, Task.Delay(300)) != copying) ShowToast(T("Opening…"));
+        ShowToast(await copying);
+    }
+
+    /// <summary>One file from a server or a phone is fetched first; more of them have to be copied here by the user.</summary>
+    private async Task ShareAsync()
+    {
+        var items = GetSelectedItems(ActiveGrid).Where(i => !i.IsParentEntry).ToList();
+        if (items.Count == 0) return;
+        var place = ActiveTab.Place;
+        if (place != null && (items.Count > 1 || items[0].IsDirectory)) { ShowToast(T("Copy the files to this computer first.")); return; }
+        var paths = place == null ? items.ConvertAll(i => i.FullPath) : await FetchFromPlaceAsync(this, place, items[0]) is { } file ? new List<string> { file } : null;
+        if (paths != null) Controls.SharePanel.Show(this, null, paths, place != null, false, ShowToast);
     }
 
     private async Task PasteFromClipboardAsync(bool move)
@@ -206,7 +266,7 @@ public partial class MainWindow
                 ShowToast(T("There are no files on the clipboard."));
                 return;
             }
-            if (data!.GetData(DropEffectFormat) is MemoryStream effect && effect.Length >= 4)
+            if (data!.GetData(CopyService.EffectFormat) is MemoryStream effect && effect.Length >= 4)
                 cut |= ((DragDropEffects)BitConverter.ToInt32(effect.ToArray(), 0) & DragDropEffects.Move) != 0;
             if (cut) Clipboard.Clear();
         }
@@ -269,6 +329,7 @@ public partial class MainWindow
     private async void BtnF4Edit_Click(object sender, RoutedEventArgs e)
     {
         if (IsRefused(PlaceAction.Edit)) return;
+        if (ActiveGrid.SelectedItem is { IsDirectory: false } known && SameHere(_leftActive, known) is { } same) { EditorService.OpenEditor(this, same); return; }
         if (ActiveTab.Place is { } place && ActiveGrid.SelectedItem is { IsDirectory: false } there) { await ChangePlaceAsync(place, () => place.EditAsync(this, there, ShowToast), there.Name); return; }
         if (ActiveGrid.SelectedItem is not { IsDirectory: false } item) { ShowToast(NothingSelected); return; }
         if (EditorService.OpenEditor(this, item.FullPath)) await RefreshPanelAsync(_leftActive);
@@ -309,6 +370,7 @@ public partial class MainWindow
             else
             {
                 SafeCopy.Rename(item.FullPath, target);
+                Naming.Moved(item.FullPath, target);
                 Record($"{T("Rename")}: {old} → {name}", new UndoStep { Kind = UndoStepKind.Moved, From = item.FullPath, To = target, IsDirectory = item.IsDirectory });
             }
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
@@ -345,6 +407,8 @@ public partial class MainWindow
     {
         var items = GetSelectedItems(ActiveGrid);
         if (IsRefused(PlaceAction.Delete) || items.Count == 0) return;
+        KeepSelection(_leftActive);
+        if (await DeleteInSiteAsync(items)) return;
         if (ActiveTab.Place is { } place)
         {
             bool isCopyWanted = false;
@@ -364,7 +428,15 @@ public partial class MainWindow
         if (forever && !hasBin) question += "\n\n" + T("This disk has no Recycle Bin.");
         bool isBlind = forever && items.Exists(i => i.IsDirectory) && SafeCopy.IsFar(folder);
         if (isBlind) question += "\n\n" + T("This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too.");
-        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind)) { FocusGridRow(ActiveGrid); return; }
+        // Somebody who thinks of the folder as a copy would lose the file everywhere
+        var cloud = Clouds.Of(folder) is { } its && !Clouds.IsKnown(its) ? its : null;
+        var known = cloud == null ? null : Ui.Check(T("Do not say this about {0} again", cloud.Name), false);
+        if (cloud != null) question += "\n\n" + T("It will also disappear from the account {0} and from your other devices.", cloud.Name);
+        if (forever || _confirmDelete || cloud != null)
+        {
+            if (!DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever, enterCancels: isBlind, box: known, yes: T("Delete"))) { FocusGridRow(ActiveGrid); return; }
+            if (known?.IsChecked == true) Clouds.Know(cloud!);
+        }
 
         using var work = BeginFileWork();
         if (work == null) return;
@@ -383,7 +455,7 @@ public partial class MainWindow
             : $"{T("In the Recycle Bin")}: {what}   (Ctrl+Z)");
     }
 
-    private static void RecordTrashed(List<FileEntryItem> deleted, string what)
+    internal static void RecordTrashed(List<FileEntryItem> deleted, string what)
     {
         var action = new UndoAction { Title = $"{T("Delete")}: {what}" };
         foreach (var it in deleted) action.Steps.Add(new UndoStep { Kind = UndoStepKind.Trashed, From = it.FullPath, IsDirectory = it.IsDirectory });

@@ -8,7 +8,6 @@ using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Cursors = System.Windows.Input.Cursors;
-using FontFamily = System.Windows.Media.FontFamily;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using Point = System.Windows.Point;
 
@@ -19,6 +18,9 @@ public sealed class PathPart
     public PathPart(string label, string target) { Label = label; Target = target; }
     public string Label { get; }
     public string Target { get; }
+    /// <summary>The archive in whose inside the path ends.</summary>
+    public bool IsArchive { get; set; }
+    internal bool IsHidden;
     internal double Width;
     internal Rect Place;
 }
@@ -31,10 +33,10 @@ public sealed class PathBar : FrameworkElement
 {
     private const double FontSize = 12.5, Pad = 5, Arrow = 12;
     private static readonly PathPart More = new("…", "");
-    private static TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
 
     private IReadOnlyList<PathPart> _parts = Array.Empty<PathPart>();
-    private int _first;
     private PathPart? _hover;
 
     public PathBar() => ClipToBounds = true;
@@ -51,7 +53,33 @@ public sealed class PathBar : FrameworkElement
         _parts = parts;
         _hover = null;
         AutomationProperties.SetName(this, fullPath);
+        InvalidateMeasure();
         InvalidateVisual();
+    }
+
+    /// <summary>Room for the last part and for "…" in place of the others.</summary>
+    internal double LeastWidth { get; private set; }
+
+    internal void ClickEmpty() => EmptyClicked?.Invoke(this, EventArgs.Empty);
+
+    protected override System.Windows.Size MeasureOverride(System.Windows.Size available)
+    {
+        double total = MeasureParts(VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        LeastWidth = _parts.Count == 0 ? 0 : Math.Min(total, Math.Min(150, _parts[_parts.Count - 1].Width) + More.Width + _parts.Take(_parts.Count - 1).Where(p => p.IsArchive).Sum(p => p.Width));
+        return new System.Windows.Size(Math.Min(total, available.Width), double.IsInfinity(available.Height) ? 26 : available.Height);
+    }
+
+    private double MeasureParts(double dip)
+    {
+        double total = 0;
+        for (int i = 0; i < _parts.Count; i++)
+        {
+            bool last = i == _parts.Count - 1;
+            _parts[i].Width = (last ? Semibold : Regular).Measure(_parts[i].Label, FontSize, dip) + Pad * 2 + (last ? 0 : Arrow);
+            total += _parts[i].Width;
+        }
+        More.Width = Regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
+        return total;
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -59,29 +87,24 @@ public sealed class PathBar : FrameworkElement
         double width = ActualWidth, middle = ActualHeight / 2, dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, width, ActualHeight));
         if (_parts.Count == 0 || width < 20) return;
-        var family = new FontFamily("Segoe UI");
-        _regular ??= new TextPainter(family, FontWeights.Normal);
-        _semibold ??= new TextPainter(family, FontWeights.SemiBold);
-
-        double total = 0;
-        for (int i = 0; i < _parts.Count; i++)
+        double total = MeasureParts(dip);
+        foreach (var part in _parts) (part.IsHidden, part.Place) = (false, Rect.Empty);
+        if (total > width + 0.5)
         {
-            bool last = i == _parts.Count - 1;
-            _parts[i].Width = (last ? _semibold : _regular).Measure(_parts[i].Label, FontSize, dip) + Pad * 2 + (last ? 0 : Arrow);
-            total += _parts[i].Width;
-        }
-        _first = 0;
-        if (total > width)
-        {
-            More.Width = _regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
             total += More.Width;
-            while (total > width && _first < _parts.Count - 1) total -= _parts[_first++].Width;
+            // The beginning goes first; the archive and the folder stay the longest
+            foreach (var part in _parts.Take(_parts.Count - 1).OrderBy(p => p.IsArchive))
+            {
+                if (total <= width) break;
+                total -= part.Width;
+                part.IsHidden = true;
+            }
         }
 
         double x = 0;
-        if (_first > 0) x = DrawPart(dc, More, x, middle, width, dip, false);
-        foreach (var hidden in _parts.Take(_first)) hidden.Place = Rect.Empty;
-        for (int i = _first; i < _parts.Count; i++) x = DrawPart(dc, _parts[i], x, middle, width, dip, i == _parts.Count - 1);
+        More.IsHidden = !_parts.Any(p => p.IsHidden);
+        if (!More.IsHidden) x = DrawPart(dc, More, x, middle, width, dip, false);
+        for (int i = 0; i < _parts.Count; i++) if (!_parts[i].IsHidden) x = DrawPart(dc, _parts[i], x, middle, width, dip, i == _parts.Count - 1);
     }
 
     private double DrawPart(DrawingContext dc, PathPart part, double x, double middle, double width, double dip, bool last)
@@ -90,10 +113,10 @@ public sealed class PathBar : FrameworkElement
         part.Place = new Rect(x, 0, Math.Max(0, textWidth), ActualHeight);
         bool hover = ReferenceEquals(part, _hover);
         if (hover) dc.DrawRoundedRectangle(Color("BgSurfaceHover"), null, new Rect(x, middle - 11, Math.Max(0, textWidth), 22), 5, 5);
-        (last ? _semibold! : _regular!).Draw(dc, part.Label, x + Pad, middle, textWidth - Pad * 2 + 1, FontSize, Color(last || hover ? "TextPrimary" : "TextSecondary"), dip);
+        (last ? Semibold : Regular).Draw(dc, part.Label, x + Pad, middle, textWidth - Pad * 2 + 1, FontSize, Color(part.IsArchive ? "AccentBlue" : last || hover ? "TextPrimary" : "TextSecondary"), dip);
         x += textWidth;
         if (last) return x;
-        _regular!.Draw(dc, "›", x + 3, middle, Arrow, FontSize, Color("TextMuted"), dip);
+        Regular.Draw(dc, "›", x + 3, middle, Arrow, FontSize, Color("TextMuted"), dip);
         return x + Arrow;
     }
 
@@ -101,9 +124,8 @@ public sealed class PathBar : FrameworkElement
 
     private PathPart? PartAt(Point p)
     {
-        if (_first > 0 && More.Place.Contains(p)) return More;
-        for (int i = _first; i < _parts.Count; i++) if (_parts[i].Place.Contains(p)) return _parts[i];
-        return null;
+        if (!More.IsHidden && More.Place.Contains(p)) return More;
+        return _parts.FirstOrDefault(part => !part.IsHidden && part.Place.Contains(p));
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -131,8 +153,8 @@ public sealed class PathBar : FrameworkElement
         base.OnMouseLeftButtonUp(e);
         e.Handled = true;
         var part = PartAt(e.GetPosition(this));
-        if (part == null) EmptyClicked?.Invoke(this, EventArgs.Empty);
-        else if (ReferenceEquals(part, More)) MoreClicked?.Invoke(this, _parts.Take(_first).ToList());
+        if (part == null) ClickEmpty();
+        else if (ReferenceEquals(part, More)) MoreClicked?.Invoke(this, _parts.Where(p => p.IsHidden).ToList());
         else PartClicked?.Invoke(this, part);
     }
 }

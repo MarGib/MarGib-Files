@@ -445,32 +445,6 @@ internal sealed class PhoneWindow : Window
         sign.SetResourceReference(TextBlock.ForegroundProperty, step switch { 2 => "AccentGreen", 1 => "AccentBlue", _ => "TextMuted" });
     }
 
-    /// <summary>A few choices joined into one bar, one of them on.</summary>
-    private StackPanel Segments<V>(string name, IReadOnlyList<(V Value, string Title)> items, V selected, Action<V> choose)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        AutomationProperties.SetName(row, name);
-        ToggleButton? on = null;
-        foreach (var (value, title) in items)
-        {
-            var b = new ToggleButton { Content = title, Style = (Style)FindResource("SignToggle"), IsChecked = Equals(value, selected), FontSize = 12.5 };
-            bool isFirst = row.Children.Count == 0, isLast = row.Children.Count == items.Count - 1;
-            b.Margin = new Thickness(isFirst ? 0 : -1, 0, 0, 0);
-            b.Loaded += (_, _) => { if (b.Template.FindName("Bd", b) is Border edge) edge.CornerRadius = new CornerRadius(isFirst ? 6 : 0, isLast ? 6 : 0, isLast ? 6 : 0, isFirst ? 6 : 0); };
-            // Not the click, because screen readers switch it without one. A choice that is on stays on
-            b.Checked += (_, _) =>
-            {
-                on = b;
-                foreach (ToggleButton other in row.Children) if (other != b) other.IsChecked = false;
-                choose(value);
-            };
-            b.Unchecked += (_, _) => { if (on == b) b.IsChecked = true; };
-            if (b.IsChecked == true) on = b;
-            row.Children.Add(b);
-        }
-        return row;
-    }
-
     private Button CloseButton() => Ui.Close(this);
 
     private void ChooseSource()
@@ -551,7 +525,7 @@ internal sealed class PhoneWindow : Window
     }
 
     private UIElement SourceField() => Ui.Field(T("From where"), Beside(_from, Small(T("Choose…"), ChooseSource),
-        Segments(T("View"), new[] { (false, T("Folders")), (true, T("All files")) }, _isTable, v =>
+        Ui.Segments(this, T("View"), new[] { (false, T("Folders")), (true, T("All files")) }, _isTable, v =>
         {
             // One choice in two views: nothing gets lost on the way
             if (v && _plan!.Picked == null) _plan.Picked = new HashSet<PhoneUnit>(_plan.Units.Where(_plan.IsChosen));
@@ -592,7 +566,7 @@ internal sealed class PhoneWindow : Window
     {
         var plan = _plan!;
         plan.Picked = null;
-        var kinds = Segments(T("What to copy"), new[] { (WantedKind.All, T("Photos and videos")), (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Videos only")) }, plan.Kind, v => { plan.Kind = v; _refresh?.Invoke(); });
+        var kinds = Ui.Segments(this, T("What to copy"), new[] { (WantedKind.All, T("Photos and videos")), (WantedKind.Photos, T("Photos only")), (WantedKind.Films, T("Videos only")) }, plan.Kind, v => { plan.Kind = v; _refresh?.Invoke(); });
         var folders = new StackPanel();
         foreach (var f in plan.Folders)
         {
@@ -787,6 +761,7 @@ internal sealed class PhoneWindow : Window
         private readonly PhonePlan _plan;
         private readonly Action _changed;
         public readonly PhoneUnit Unit;
+        public override string ToString() => Name; // for screen readers
 
         public Line(PhonePlan plan, PhoneUnit unit, Action changed)
         {
@@ -1165,6 +1140,7 @@ internal sealed class PhoneWindow : Window
 
     private sealed class ReportLine
     {
+        public override string ToString() => Name;
         public string Name { get; set; } = "";
         public string State { get; set; } = "";
         public string Copy { get; set; } = "";

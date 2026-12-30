@@ -33,7 +33,7 @@ internal static class ServerWindow
             text.SetValue(UIElement.OpacityProperty, strength);
             site.AppendChild(text);
         }
-        var list = new ListBox { ItemTemplate = new DataTemplate { VisualTree = site }, Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
+        var list = Ui.NamedAsWindow(new ListBox { ItemTemplate = new DataTemplate { VisualTree = site }, Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 });
         var name = Ui.Input();
         var protocol = Ui.Choice(new[] { ("SFTP", "SFTP"), ("FTPS", "FTPS"), ("FTP", "FTP") }, StartValues.Protocol);
         var host = Ui.Input();

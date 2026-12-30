@@ -61,6 +61,7 @@ public partial class MainWindow
                 foreach (var (name, free, total) in place.Storages.Where(s => s.Total > 0))
                 {
                     var bar = new ProgressBar { Value = 100.0 * (total - free) / total, Height = 5, Margin = new Thickness(0, 3, 0, 2) };
+                    System.Windows.Automation.AutomationProperties.SetName(bar, name);
                     bar.SetResourceReference(ForegroundProperty, bar.Value >= 90 ? "AccentRed" : "AccentBlue");
                     bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
                     info.Children.Add(bar);
@@ -165,37 +166,40 @@ public partial class MainWindow
 
     // ── Copying and looking ──
 
-    private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
+    private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove, string? to = null, CopyWish? wish = null)
     {
+        if (to == null && IsFixed(OppositeTab)) { await RefuseAsync(OppositeTab); return; }
+        to ??= OppositeTab.Path;
         if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
         if (place is ServerPlace) QueueBorder.Visibility = Visibility.Visible;
         try
         {
-            if (await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove) is { } job)
+            if (await place.CopyAsync(this, items, ActiveTab.Path, to, isMove, wish) is { } job)
             {
-                if (job.Errors.Count > 0) ShowErrors(job);
+                if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
-        FileSystemService.InvalidateFolderSize(Tab(!isLeft).Path);
+        FileSystemService.ForgetSizesIn(to);
         await Task.WhenAll(RefreshPanelAsync(!isLeft), isMove && place is ServerPlace ? RefreshPanelAsync(isLeft) : Task.CompletedTask);
     }
 
     // ── Changing ──
 
     /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
-    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null)
     {
+        if (!await MaySendAsync(items.Select(i => i.FullPath).ToList(), to)) return;
         if (isMove && !await MayMoveAsync(items.Select(i => new TransferService.Source(i.FullPath, to, i.IsDirectory)).ToList())) return;
         QueueBorder.Visibility = Visibility.Visible;
         try
         {
-            if (await place.SendAsync(this, items, to, isMove) is { } job)
+            if (await place.SendAsync(this, items, to, isMove, wish) is { } job)
             {
-                if (job.Errors.Count > 0) ShowErrors(job);
+                if (job.Errors.Count > 0) ShowErrors(job); else if (job.IsDone) TellArrived(to, items.Count, isMove);
                 RemoveJobLater(job);
             }
         }
@@ -210,8 +214,15 @@ public partial class MainWindow
         using (var work = BeginFileWork())
         {
             if (work == null) return;
-            try { await change(); }
+            try
+            {
+                var changing = change();
+                // A large archive is written for a while
+                if (await Task.WhenAny(changing, Task.Delay(400)) != changing && TransferService.Jobs.Count > 0) QueueBorder.Visibility = Visibility.Visible;
+                await changing;
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+            finally { if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed; }
         }
         await RefreshPanelAsync(isLeft, focusGrid: _leftActive == isLeft, selectName: select);
     }
@@ -234,19 +245,37 @@ public partial class MainWindow
         _fetching = null;
         ToastBorder.Visibility = Visibility.Collapsed;
         if (why != null) ShowToast(why);
+        if (file != null) Places.Remember(file, item);
         return file;
     }
 
     /// <summary>Opens a file of a server in the program that Windows has for it, and every save goes back.</summary>
-    private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
+    private async Task OpenFromServerAsync(Window window, ServerPlace place, FileEntryItem item, string? copy = null)
     {
-        if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
-        // What Windows would start, and not open
-        if ((Environment.GetEnvironmentVariable("PATHEXT") + ";.lnk;.url;.ps1;.scr;.msi;.reg;.hta;.jar;.appref-ms;.pif;.msc;.chm").Split(';').Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
-            && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+        if ((copy ?? await FetchFromPlaceAsync(window, place, item)) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
+        if (IsProgram(file) && !DialogsService.ShowConfirm(window, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
         draft.Watch();
-        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        OpenWithWindows(file, window);
+    }
+
+    /// <summary>F4 in the preview of a file that is not on this computer.</summary>
+    internal async void EditReal(Window owner, FileEntryItem item)
+    {
+        if (Places.Of(item.FullPath) is { } place) await ChangePlaceAsync(place, () => place.EditAsync(owner, item, ShowToast), item.Name);
+    }
+
+    /// <summary>Opens such a file in its program. Where a change cannot go back, Windows lets nobody save it in the copy.</summary>
+    internal async void OpenReal(Window window, FileEntryItem item, string copy)
+    {
+        try
+        {
+            var place = Places.Of(item.FullPath);
+            if (place is ServerPlace { IsServer: true } server) { await OpenFromServerAsync(window, server, item, copy); return; }
+            if (place is ArchivePlace && IsProgram(item.Name)) { DialogsService.ShowInfo(window, item.Name, T("A program in an archive is not started. Unpack it first."), "⚠", "#F59E0B"); return; }
+            File.SetAttributes(copy, File.GetAttributes(copy) | FileAttributes.ReadOnly);
+            OpenWithWindows(copy, window);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(window, item.Name, ex.Message, "✕", "#EF4444"); }
     }
 
     /// <summary>A file was saved on its server, from the editor or from another program.</summary>

@@ -12,7 +12,7 @@ using static MarGibFiles.Services.LocalizationService;
 namespace MarGibFiles.Servers;
 
 /// <summary>The files of an FTP or FTPS server. Every request may open a connection of its own, and Windows keeps two of them.</summary>
-internal sealed class FtpFiles : IServerFiles
+internal sealed class FtpFiles : IWebsiteFiles
 {
     private const int AnswerPatience = 20_000, DataPatience = 30_000;
     private readonly RemoteSite _site;
@@ -224,7 +224,9 @@ internal sealed class FtpFiles : IServerFiles
         try
         {
             using var response = Answer(Request(WebRequestMethods.Ftp.GetDateTimestamp, path), cancel);
+            entry.Listed = entry.Modified;
             entry.Modified = response.LastModified;
+            entry.Exact = DateTime.SpecifyKind(response.LastModified, DateTimeKind.Utc);
         }
         catch (ServerException ex) when (!ex.EndsAll) { }
         return entry;
@@ -279,14 +281,80 @@ internal sealed class FtpFiles : IServerFiles
 
     /// <summary>
     /// The rights are also right when the server cannot change them but gives every new file the same ones. For the time
-    /// there is no command that all servers know.
+    /// there is a command that many servers know, and the others keep the time of the copy.
     /// </summary>
     public bool SetAbout(string path, int rights, DateTime modified)
     {
+        if (modified > DateTime.MinValue) _control.SetTime(path, modified.ToUniversalTime());
         if (rights < 0 || _control.SetRights(path, rights)) return true;
         _givenRights ??= Look(path)?.Rights ?? -1;
         return _givenRights == rights;
     }
+
+    public bool SetRights(string path, int rights) => _control.SetRights(path, rights);
+
+    // ── Exactly ──
+
+    private bool _isRough;
+
+    public List<ServerEntry> ListExactly(string folder, CancellationToken cancel = default)
+    {
+        if (!_isRough)
+            try
+            {
+                using var stop = cancel.Register(_control.Dispose);
+                if (Try(() => _control.List(folder), cancel) is { } lines) return lines.Select(ParseExact).Where(e => e != null).ToList()!;
+                _isRough = true;
+            }
+            catch (ServerException ex) when (ex.Trouble != ServerTrouble.Missing)
+            {
+                cancel.ThrowIfCancellationRequested();
+                _isRough = true; // the server knows the command, but its lists do not come through
+            }
+        return List(folder, cancel);
+    }
+
+    public ServerEntry? LookExactly(string path, CancellationToken cancel = default)
+    {
+        if (_isRough || !_control.Can("MLST")) return Look(path, cancel);
+        // Some servers write the whole path here
+        return _control.Look(path) is { } line && line.IndexOf(' ') is > 0 and var end ? ParseExact(line.Substring(0, end + 1) + path.Substring(path.LastIndexOf('/') + 1)) : null;
+    }
+
+    /// <summary>"type=file;size=12;modify=20261230101500;UNIX.mode=0644; page.html"</summary>
+    internal static ServerEntry? ParseExact(string line)
+    {
+        int end = line.IndexOf(' ');
+        if (end < 0) return null;
+        var entry = new ServerEntry { Name = line.Substring(end + 1) };
+        foreach (string fact in line.Substring(0, end).Split(';'))
+        {
+            int at = fact.IndexOf('=');
+            if (at < 0) continue;
+            string value = fact.Substring(at + 1);
+            switch (fact.Substring(0, at).ToLowerInvariant())
+            {
+                case "type":
+                    string type = value.ToLowerInvariant();
+                    if (type is "cdir" or "pdir") return null;
+                    entry.IsLink = type.IndexOf("link", StringComparison.Ordinal) >= 0;
+                    entry.IsFolder = type == "dir" || entry.IsLink;
+                    break;
+                case "size": long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out entry.Size); break;
+                case "modify":
+                    if (value.Length >= 14 && DateTime.TryParseExact(value.Substring(0, 14), "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time))
+                        (entry.Exact, entry.Modified) = (time, time.ToLocalTime());
+                    break;
+                case "unix.mode":
+                    try { entry.Rights = Convert.ToInt32(value, 8) & 0xFFF; } catch (FormatException) { }
+                    break;
+            }
+        }
+        if (entry.IsFolder) entry.Size = 0;
+        return entry.Name is "" or "." or ".." || entry.Name.IndexOf('/') >= 0 ? null : entry;
+    }
+
+    public void WriteOver(string path, Stream from, Action<int> sent, CancellationToken cancel) => Write(path, from, 0, sent, cancel); // a server empties the file first
 
     public bool CopyInside(string from, string to, CancellationToken cancel) => false;
     public long FreeSpace(string folder) => -1;

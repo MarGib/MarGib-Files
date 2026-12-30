@@ -17,7 +17,7 @@ internal static partial class Program
         Console.OutputEncoding = Encoding.UTF8;
         Directory.CreateDirectory(Folder);
         if (args.Length == 2 && args[0] == "speed") { Speed(int.Parse(args[1])); return 0; }
-        if (args.Length == 2 && args[0] == "serve") { Serve(int.Parse(args[1])); return 0; }
+        if (args.Length == 2 && args[0] is "serve" or "serveold") { Serve(int.Parse(args[1]), args[0] == "serveold"); return 0; }
         ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         int failed = 0, passed = 0;
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => args.Length == 0 || args.Contains(m.Name)))
@@ -31,7 +31,12 @@ internal static partial class Program
             }
             catch (AggregateException ex) { failed++; var why = ex.InnerException!.InnerException ?? ex.InnerException; Console.WriteLine($"error: {check.Name}: {(args.Length > 0 ? why.ToString() : why.Message)}"); }
             catch (Exception ex) { failed++; Console.WriteLine($"error: {check.Name}: {ex.Message}"); }
-        Directory.Delete(Folder, true);
+        // What Git has stored can only be read
+        foreach (var file in new DirectoryInfo(Folder).EnumerateFiles("*", SearchOption.AllDirectories).Where(f => f.IsReadOnly)) file.IsReadOnly = false;
+        // A program of Git that waits for more to read goes after a while
+        for (int wait = 0; ; wait++)
+            try { Directory.Delete(Folder, true); break; }
+            catch (IOException) when (wait < 50) { Thread.Sleep(100); }
         Console.WriteLine($"{passed} checks passed, {failed} failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -489,9 +494,9 @@ internal static partial class Program
     }
 
     /// <summary>A server to try the program with. The password is "test".</summary>
-    private static void Serve(int port)
+    private static void Serve(int port, bool isOld)
     {
-        using var server = new SshServer(port) { Password = "test" };
+        using var server = new SshServer(port) { Password = "test", HasSftp = !isOld, Shell = isOld ? StartShell : null };
         var files = server.Files;
         foreach (string folder in new[] { "/home", "/home/tester", "/home/tester/public_html", "/home/tester/public_html/images", "/home/tester/Dokumenty", "/home/tester/.config", "/etc" }) files.Folder(folder);
         files.Put("/home/tester/public_html/index.html", "<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Example</h1>\n  </body>\n</html>\n");
@@ -510,6 +515,7 @@ internal static partial class Program
             else if (line.StartsWith("size ")) Console.WriteLine(files.Get(line.Substring(5))?.Length);
             else if (line.StartsWith("cat1 ")) Console.WriteLine(files.Get(line.Substring(5))?.Split('\n')[0]);
             else if (line.StartsWith("change ")) files.Put(line.Substring(7), "changed by somebody else\n");
+            else if (line.StartsWith("rights ")) Console.WriteLine(files.RightsOf(line.Substring(7)));
     }
 
     // ── Speed, only when asked for ──

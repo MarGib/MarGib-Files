@@ -154,7 +154,7 @@ public static class HelpService
     {
         foreach (var (menu, ids) in owner.CommandsByMenu())
         {
-            var withKeys = ids.Where(id => owner.FindCommand(id)!.AllKeys.Length > 0).ToList();
+            var withKeys = ids.Where(id => owner.FindCommand(id)!.KeyText.Length > 0).ToList();
             if (withKeys.Count == 0) continue;
             yield return "**" + menu + "**";
             foreach (string id in withKeys) yield return $"^{id}*";
@@ -167,7 +167,7 @@ public static class HelpService
         {
             int colon = line.IndexOfAny(new[] { ':', '*' });
             var c = colon > 0 ? owner.FindCommand(line.Substring(1, colon - 1)) : null;
-            return (c == null ? "" : $"{c.Title()} {MainWindow.ShowKeys(string.Join(" ", c.AllKeys))} ") + line.Substring(colon + 1);
+            return (c == null ? "" : $"{c.Title()} {MainWindow.ShowKeys(string.Join(" ", c.AllKeys.DefaultIfEmpty(c.Sign)))} ") + line.Substring(colon + 1);
         }
         return Marks.Replace(line, m => m.Value.Trim('`', '*', '[', ']'));
     }
@@ -223,7 +223,7 @@ public static class HelpService
                 var c = owner.FindCommand(line.Substring(1, colon - 1));
                 if (c == null) continue; // a command that this version does not have
                 var name = new List<Inline> { new Run(all ? c.WholeTitle : c.Title().TrimEnd('…')) { FontWeight = FontWeights.SemiBold } };
-                if (all) Row(name, string.Join("   ", c.AllKeys.Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
+                if (all) Row(name, string.Join("   ", c.AllKeys.DefaultIfEmpty(c.KeyText).Select(k => "`" + MainWindow.ShowKeys(k) + "`")));
                 else
                 {
                     if (c.KeyText.Length > 0) { name.Add(new Run("  ")); name.Add(KeyCap(MainWindow.ShowKeys(c.KeyText))); }
@@ -282,7 +282,7 @@ public static class HelpService
             {
                 case '`': result.Add(KeyCap(m.Value.Trim('`'))); break;
                 case '*': result.Add(new Run(m.Value.Substring(2, m.Value.Length - 4)) { FontWeight = FontWeights.SemiBold }); break;
-                case '[': result.Add(new Run(T(inner).TrimEnd('…', ':')) { FontWeight = FontWeights.SemiBold }); break;
+                case '[': result.Add(new Run(Bare(T(inner))) { FontWeight = FontWeights.SemiBold }); break;
                 default: result.Add(KeyCap(MainWindow.ShowKeys(inner switch { "mark" => "Insert", "space" => "Space", _ => owner.FindCommand(inner)?.KeyText ?? "" }))); break;
             }
         }
@@ -302,7 +302,7 @@ public static class HelpService
 
     // ── Author ──
 
-    public const string License = "https://github.com/MarGib/MarGib-Files/blob/main/LICENSE";
+    public const string Page = "https://files.margib.smallhost.pl", License = "https://www.gnu.org/licenses/gpl-3.0.html";
 
     private static Border AboutCard()
     {
@@ -313,13 +313,13 @@ public static class HelpService
         card.Children.Add(author);
         foreach (var (label, address) in new[]
         {
-            ("Blog", "https://margib.blogspot.com"), ("GitHub", "https://github.com/MarGib/MarGib-Files"),
-            ("LinkedIn", "https://www.linkedin.com/in/mariuszgibki"), (T("GPL-3.0 License"), License)
+            ("MarGib Files", Page), ("Blog", "https://margib.blogspot.com"),
+            ("LinkedIn", "https://www.linkedin.com/in/mariuszgibki"), (T("GPL-3.0 License"), License), (T("Included libraries"), "libarchive, zlib, bzip2, xz, Zstandard")
         })
         {
             var link = new Hyperlink(new Run(address.Replace("https://", "").Replace("www.", ""))) { TextDecorations = null, Cursor = System.Windows.Input.Cursors.Hand };
             link.SetResourceReference(TextElement.ForegroundProperty, "AccentBlue");
-            link.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } };
+            link.Click += (_, _) => { if (!address.StartsWith("https:")) ShowLibraries(Window.GetWindow(link)); else try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } };
             var line = Ui.Text("", size: 13);
             line.Margin = new Thickness(0, 3, 0, 3);
             line.Inlines.Add(new Run(label + ":  "));
@@ -329,6 +329,15 @@ public static class HelpService
         var box = new Border { Child = card, CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 2, 0, 12) };
         box.SetResourceReference(Border.BackgroundProperty, "BgSurface");
         return box;
+    }
+
+    /// <summary>Their licences ask to be shown with the program.</summary>
+    private static void ShowLibraries(Window owner)
+    {
+        var win = Ui.Dialog(owner, T("Included libraries"), 720, 560);
+        var text = new TextBox { Text = LocalizationService.ReadPacked("licences.txt"), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(8) };
+        win.Content = Ui.Rows(text, Ui.NamedAsWindow(text), Ui.Bottom(null, Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.ShowDialog();
     }
 
     public static void ShowAbout(MainWindow owner)

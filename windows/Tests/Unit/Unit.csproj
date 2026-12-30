@@ -8,16 +8,23 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>MarGibFiles.Tests</RootNamespace>
+    <Product>MarGib Files</Product>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Drawing;System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
-    <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\TextFiles.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
+    <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
+    <Compile Include="..\..\Archives\*.cs" LinkBase="Archives" />
+    <Compile Include="..\..\Comfort\*.cs" LinkBase="Comfort" />
+    <EmbeddedResource Include="..\..\Archives\read-archive.gz" LogicalName="read-archive.gz" />
+    <None Include="..\..\..\shared\releases\*" LinkBase="shared\releases" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\shared\archives\cases\*" LinkBase="shared\archives\cases" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\..\Services\AuthorSignature.cs;..\..\Services\Releases.cs;..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
     <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
     <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />
-    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\phone-delete-cases.json;..\..\..\shared\start-values.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json;..\..\..\shared\phone-delete-cases.json;..\..\..\shared\start-values.json;..\..\..\shared\comfort-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

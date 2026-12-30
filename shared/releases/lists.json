@@ -1,0 +1,662 @@
+[
+ {
+  "name": "nowsza dla wszystkich",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.5.2",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.5.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": "3.5.2",
+   "windows": "3.5.2",
+   "ubuntu": "3.5.2"
+  }
+ },
+ {
+  "name": "ta sama i starsza: nic",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.5.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.2.4",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": null,
+   "windows": null,
+   "ubuntu": null
+  }
+ },
+ {
+  "name": "tylko dla Windows",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.5.2",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.5.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": null,
+   "windows": "3.5.2",
+   "ubuntu": null
+  }
+ },
+ {
+  "name": "kolejnosc bez znaczenia, 3.10 po 3.9",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.9.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.10.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.6.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": "3.10.0",
+   "windows": "3.10.0",
+   "ubuntu": "3.10.0"
+  }
+ },
+ {
+  "name": "bez podpisu: pomijana",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.5.3",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.5.2",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": "3.5.2",
+   "windows": "3.5.2",
+   "ubuntu": "3.5.2"
+  }
+ },
+ {
+  "name": "numer, ktory wychodzi z folderu",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.6.0/../../x",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v9.9.9?x",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "../9.0.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": null,
+   "windows": null,
+   "ubuntu": null
+  }
+ },
+ {
+  "name": "szkic i wersja probna",
+  "installed": "3.5.1",
+  "releases": [
+   {
+    "tag_name": "v3.6.0",
+    "draft": true,
+    "prerelease": false,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   {
+    "tag_name": "v3.7.0",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2027-01-05T12:00:00Z",
+    "assets": [
+     {
+      "name": "MarGibFiles-macOS.dmg",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-macOS.dmg.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles.exe.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "name": "MarGibFiles-Ubuntu-amd64.deb.sig",
+      "size": 1000,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   }
+  ],
+  "newest": {
+   "macos": null,
+   "windows": null,
+   "ubuntu": null
+  }
+ },
+ {
+  "name": "pusta lista: odpowiedz jest, wersji nie ma",
+  "installed": "3.5.1",
+  "releases": [],
+  "newest": {
+   "macos": null,
+   "windows": null,
+   "ubuntu": null
+  }
+ }
+]

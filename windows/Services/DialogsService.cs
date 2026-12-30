@@ -54,9 +54,27 @@ public static class DialogsService
         return result;
     }
 
+    /// <summary>The password of an archive, which can be shown while it is written.</summary>
+    public static string? AskArchivePassword(Window owner, string name, bool wasWrong)
+    {
+        var win = Ui.Dialog(owner, Bare(T("Password:")), 460);
+        var (line, password) = Ui.Password(win, Bare(T("Password:")));
+        string? result = null;
+        var ok = Ui.Button(win, T("Open"), () => { result = password.Text; win.DialogResult = true; }, main: true);
+        var wrong = Ui.Text(wasWrong ? T("This password does not fit. Try again.") : "", "AccentRed", 12);
+        (wrong.Visibility, wrong.Margin, line.Margin) = (wasWrong ? Visibility.Visible : Visibility.Collapsed, new Thickness(0, 6, 0, 0), new Thickness(0, 12, 0, 0));
+        var note = Ui.Note(T("It is remembered only while the archive is open."));
+        note.Margin = new Thickness(0, 8, 0, 0);
+        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” is protected with a password.", name), size: 13), line, wrong, note, Ui.Bottom(null, Ui.Cancel(win), ok));
+        win.Loaded += (_, _) => password.Focus();
+        win.ShowDialog();
+        return result;
+    }
+
     /// <param name="yes">The text of the main button says what will happen.</param>
     /// <param name="enterCancels">For questions that come up by surprise: Enter pressed without reading must not lose anything.</param>
-    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false)
+    /// <param name="box">A choice under the question.</param>
+    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false, System.Windows.Controls.CheckBox? box = null)
     {
         bool result = false;
         var win = Ui.Dialog(owner, title.TrimEnd('…'), 480);
@@ -64,7 +82,22 @@ public static class DialogsService
         if (isDanger) Ui.Danger(main);
         var cancel = Ui.Cancel(win);
         if (enterCancels) (main.IsDefault, cancel.IsDefault) = (false, true);
-        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, cancel, main));
+        win.Content = Ui.Rows(null, new UIElement?[] { MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), box, Ui.Bottom(null, cancel, main) }.OfType<UIElement>().ToArray());
+        win.ShowDialog();
+        return result;
+    }
+
+    /// <summary>Two ways to go on, and Enter means the second one.</summary>
+    /// <param name="isDanger">Something is lost with the first one.</param>
+    /// <returns>0, 1, or -1 for neither.</returns>
+    public static int Choose(Window owner, string title, string message, string first, string second, bool isDanger = true)
+    {
+        int result = -1;
+        var win = Ui.Dialog(owner, title, 520);
+        var a = Ui.Button(win, first, () => { result = 0; win.Close(); });
+        if (isDanger) Ui.Danger(a);
+        var b = Ui.Button(win, second, () => { result = 1; win.Close(); }, main: true);
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", message), Ui.Bottom(null, Ui.Cancel(win), a, b));
         win.ShowDialog();
         return result;
     }
@@ -120,7 +153,7 @@ public static class DialogsService
         bool result = false;
         var win = Ui.Dialog(owner, T("Unknown certificate"), 600);
         var details = Ui.Text($"{T("Issued to")}: {certificate.Subject}\n{T("Valid until")}: {certificate.Expires:d}\nSHA-256:\n{certificate.Fingerprint}");
-        details.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        details.FontFamily = ProgramFonts.Code;
         details.Margin = new Thickness(48, 12, 0, 0);
         var trust = Ui.Button(win, T("Trust this certificate"), () => { result = true; win.Close(); });
         var cancel = Ui.Cancel(win);
@@ -143,7 +176,7 @@ public static class DialogsService
         win.ShowDialog();
     }
 
-    private static UIElement MessageRow(Window win, string glyph, string color, string message)
+    internal static UIElement MessageRow(Window win, string glyph, string color, string message)
     {
         var accent = (SolidColorBrush)win.FindResource(color);
         var badge = new Border
@@ -162,68 +195,8 @@ public static class DialogsService
 
     // ── A file that already exists ──
 
-    public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel }
-
-    /// <summary>A file that arrives and the one that is already there.</summary>
-    public sealed class Conflict
-    {
-        public Conflict(string name, string to, long size, long oldSize, DateTime time, DateTime oldTime)
-        {
-            To = to;
-            Name = name;
-            double newer = (time - oldTime).TotalSeconds;
-            (IsNewer, IsOlder) = (newer > 2, newer < -2);
-            string Words(long bytes, DateTime when, bool stands) => $"{when:yyyy-MM-dd HH:mm}  {FileEntryItem.FormatBytes(bytes)}"
-                + (stands ? " · " + T("Newer").ToLower() : IsNewer || IsOlder ? "" : " · " + T("same date"));
-            (Arriving, There) = (Words(size, time, IsNewer), Words(oldSize, oldTime, IsOlder));
-        }
-
-        public string To { get; }
-        public string FileKind => FileEntryItem.KindOf(System.IO.Path.GetExtension(Name));
-        /// <summary>With the folders below the one that gets the files.</summary>
-        public string Name { get; }
-        public string Arriving { get; }
-        public string There { get; }
-        public bool IsNewer { get; }
-        public bool IsOlder { get; }
-    }
-
-    /// <summary>Shows all files that would be replaced and asks once for all of them.</summary>
-    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list, bool isOnServer = false, bool isRough = false)
-    {
-        var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
-        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 245), (T("Already there"), nameof(Conflict.There), 245));
-        Ui.AddIcons(table);
-        table.MaxHeight = 300;
-        table.ItemsSource = list;
-        foreach (var (column, newer) in new[] { (1, nameof(Conflict.IsNewer)), (2, nameof(Conflict.IsOlder)) })
-        {
-            var stands = new DataTrigger { Binding = new System.Windows.Data.Binding(newer), Value = true };
-            stands.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("AccentGreen")));
-            var look = new Style(typeof(TextBlock), ((DataGridTextColumn)table.Columns[column]).ElementStyle);
-            look.Triggers.Add(stands);
-            ((DataGridTextColumn)table.Columns[column]).ElementStyle = look;
-        }
-        var older = Ui.Check(T("Replace only files that are older"), false);
-        older.Margin = new Thickness(0, 14, 0, 0);
-        if (isRough)
-        {
-            older.IsEnabled = false;
-            older.ToolTip = T("Servers of this kind do not tell exact dates.");
-            ToolTipService.SetShowOnDisabled(older, true);
-        }
-        var note = Ui.Note(T(isOnServer ? "A server has no Recycle Bin. Replaced files cannot be brought back." : FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
-        note.Margin = new Thickness(0, 10, 0, 0);
-
-        var chosen = ConflictResolution.Cancel;
-        Button Choose(string text, ConflictResolution r, bool main = false) => Ui.Button(win, text, () => { chosen = r; win.DialogResult = true; }, main);
-        var both = Choose(T("Keep both"), ConflictResolution.KeepBoth, main: true);
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder)), table, older, note,
-            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip these"), ConflictResolution.Skip), Choose(T("Replace"), ConflictResolution.Replace), both));
-        win.Loaded += (_, _) => both.Focus();
-        win.ShowDialog();
-        return chosen == ConflictResolution.Replace && older.IsChecked == true ? ConflictResolution.ReplaceOlder : chosen;
-    }
+    /// <summary>The last one means that every file has an answer of its own.</summary>
+    public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel, Each }
 
     // ── Names of many files ──
 
@@ -361,7 +334,7 @@ public static class DialogsService
     public static void ShowHashesDialog(Window owner, string fileName, string sha256, string md5)
     {
         var win = Ui.Dialog(owner, $"{T("Checksums")} — {fileName}", 640);
-        TextBox Line(string value) => new() { Text = value, IsReadOnly = true, FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 12.5, Padding = new Thickness(6, 5, 6, 5) };
+        TextBox Line(string value) => new() { Text = value, IsReadOnly = true, FontFamily = ProgramFonts.Code, FontSize = 12.5, Padding = new Thickness(6, 5, 6, 5) };
         var sha = Line(sha256);
         var expected = Ui.Input();
         var result = Ui.Note("");

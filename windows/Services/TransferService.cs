@@ -18,6 +18,10 @@ namespace MarGibFiles.Services;
 public static class TransferService
 {
     public static ObservableCollection<TransferJob> Jobs { get; } = new();
+
+    /// <summary>Whether a copy or a move that has not ended works on this file.</summary>
+    public static bool Uses(string path) => Jobs.Any(j => !j.IsDone && !j.IsFailed && j.Sources.Contains(path, StringComparer.OrdinalIgnoreCase));
+
     public static double SpeedLimitMbps { get; set; } = 0; // 0 = unlimited
 
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> DriveLocks = new(StringComparer.OrdinalIgnoreCase);
@@ -63,7 +67,7 @@ public static class TransferService
         bool isMove,
         Action<TransferJob> onJobAdded,
         Action onCompleted,
-        Func<List<DialogsService.Conflict>, DialogsService.ConflictResolution>? onConflict = null)
+        Func<List<Conflict>, DialogsService.ConflictResolution>? onConflict = null)
     {
         var sources = items.Where(i => !i.IsParentEntry && !i.IsRemote)
             .Select(i => new Source(i.FullPath, Path.Combine(destFolder, Path.GetFileName(i.FullPath.TrimEnd('\\'))), i.IsDirectory)).ToList();
@@ -77,22 +81,24 @@ public static class TransferService
         bool isMove,
         Action<TransferJob> onJobAdded,
         Action onCompleted,
-        Func<List<DialogsService.Conflict>, DialogsService.ConflictResolution>? onConflict = null)
+        Func<List<Conflict>, DialogsService.ConflictResolution>? onConflict = null,
+        CopyWish? wish = null)
     {
         if (sources.Count == 0) return Task.CompletedTask;
         string verb = isMove
-            ? T("Move:").TrimEnd(':')
-            : T("Copy:").TrimEnd(':');
+            ? Bare(T("Move:"))
+            : Bare(T("Copy:"));
         string what = sources.Count == 1 ? Path.GetFileName(sources[0].Path) : sources.Count.ToString();
         string where = Path.GetFileName(destFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : destFolder;
-        var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}" };
+        var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}", Sources = sources.ConvertAll(s => s.Path) };
         onJobAdded(job);
 
         // Its own thread: the request to stay awake belongs to a thread, and a long copy should not hold one of the pool
         return Task.Factory.StartNew(() =>
         {
             using var awake = StayAwake();
-            try { new Runner(job, sources, destFolder, isMove, onConflict).Run(); }
+            using var doing = ProblemLog.Doing(isMove ? "move" : "copy");
+            try { new Runner(job, sources, destFolder, isMove, onConflict, wish).Run(); }
             catch (OperationCanceledException)
             {
                 job.DetailText = T("Cancelled");
@@ -100,6 +106,7 @@ public static class TransferService
             }
             catch (Exception ex)
             {
+                ProblemLog.Error(isMove ? "move" : "copy", ex, sources[0].Path, destFolder);
                 job.Errors.Add(ex.Message);
                 job.DetailText = ex.Message;
                 job.IsFailed = true;
@@ -114,12 +121,12 @@ public static class TransferService
         private readonly List<Source> _sources;
         private readonly string _dest;
         private readonly bool _isMove;
-        private readonly Func<List<DialogsService.Conflict>, DialogsService.ConflictResolution>? _onConflict;
+        private readonly Func<List<Conflict>, DialogsService.ConflictResolution>? _onConflict;
         private readonly UndoAction _undo;
         private readonly Stopwatch _clock = new();
         private readonly Pace _pace = new(() => SpeedLimitMbps);
-        private DialogsService.ConflictResolution _answer = DialogsService.ConflictResolution.Replace;
-        private HashSet<string>? _asked; // the files that the answer is about
+        private readonly CopyWish? _wish;
+        private Dictionary<string, DialogsService.ConflictResolution>? _decided; // for the files that were there when it was asked
         private readonly List<string> _entered = new(); // folders whose files go one by one
         private long _total, _done, _lastReport;
         private int _files, _filesDone;
@@ -130,9 +137,9 @@ public static class TransferService
         /// </summary>
         private readonly HashSet<string> _made = new(StringComparer.OrdinalIgnoreCase);
 
-        public Runner(TransferJob job, List<Source> sources, string dest, bool isMove, Func<List<DialogsService.Conflict>, DialogsService.ConflictResolution>? onConflict)
+        public Runner(TransferJob job, List<Source> sources, string dest, bool isMove, Func<List<Conflict>, DialogsService.ConflictResolution>? onConflict, CopyWish? wish)
         {
-            _job = job; _sources = sources; _dest = dest; _isMove = isMove; _onConflict = onConflict;
+            _job = job; _sources = sources; _dest = dest; _isMove = isMove; _onConflict = onConflict; _wish = wish;
             _undo = new UndoAction { Title = job.Title };
         }
 
@@ -141,6 +148,8 @@ public static class TransferService
             using var turn = WaitForDrive();
             var steps = new List<Step>();
             foreach (var s in _sources) Plan(s, steps);
+            if (_wish?.Only != null) LeaveEmptyFolders(steps);
+            if (steps.Count > 0 && !Directory.Exists(SafeCopy.Long(_dest))) AddMissing(steps);
             _files = steps.Count(s => !s.IsFolder);
             _total = Math.Max(1, steps.Sum(s => s.Size));
             CheckSpace(steps);
@@ -157,12 +166,14 @@ public static class TransferService
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or NotSupportedException or ArgumentException)
                 {
+                    ProblemLog.Error(_isMove ? "move" : "copy", ex, step.From, step.To);
                     _job.Errors.Add($"{step.From}\n{ex.Message}");
                 }
             }
 
             if (_isMove) _entered.ForEach(RemoveEmptyFolders);
             if (_undo.Steps.Count > 0) HistoryService.Record(_undo);
+            _job.UndoId = _undo.Id;
 
             _job.Percent = 100;
             string count = $"{_filesDone}/{_files} • {FileEntryItem.FormatBytes(_done)}";
@@ -171,6 +182,22 @@ public static class TransferService
                 ? $"{T("Done")} • {count}"
                 : $"{T("Errors")}: {_job.Errors.Count} • {count}";
             _job.IsDone = true;
+        }
+
+        /// <summary>The folders that the target still needs.</summary>
+        private void AddMissing(List<Step> steps)
+        {
+            if (File.Exists(SafeCopy.Long(_dest))) throw new IOException(T("This is a file, not a folder."));
+            for (string? at = _dest.TrimEnd('\\'); at != null && !Directory.Exists(SafeCopy.Long(at)); at = Path.GetDirectoryName(at)) steps.Insert(0, new Step { From = at, To = at, IsFolder = true });
+        }
+
+        /// <summary>With a pattern only folders on the way to a file are made.</summary>
+        private static void LeaveEmptyFolders(List<Step> steps)
+        {
+            var needed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in steps.Where(s => !s.IsFolder))
+                for (string? at = Path.GetDirectoryName(s.To); at != null && needed.Add(at); at = Path.GetDirectoryName(at)) { }
+            steps.RemoveAll(s => s.IsFolder && !needed.Contains(s.To));
         }
 
         /// <summary>Lists what has to be done before anything is touched.</summary>
@@ -196,7 +223,7 @@ public static class TransferService
             if (_made.Contains(target)) target = FreeName(target, _made.Contains);
             bool isNew = _made.Add(target);
             // On the same disk a folder that is not there yet only gets a new path
-            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target) && isNew)
+            if (_isMove && _wish?.Only == null && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target) && isNew)
             {
                 steps.Add(new Step { From = s.Path, To = target, IsFolder = true, IsWholeTree = true });
                 return;
@@ -210,7 +237,7 @@ public static class TransferService
 
             var stack = new Stack<(string From, string To)>();
             stack.Push((s.Path, target));
-            _entered.Add(s.Path);
+            if (_wish?.Only == null) _entered.Add(s.Path); // otherwise files that nobody wanted stay there
             while (stack.Count > 0)
             {
                 _job.Cts.Token.ThrowIfCancellationRequested();
@@ -218,7 +245,7 @@ public static class TransferService
                 steps.Add(new Step { From = from, To = to, IsFolder = true });
                 List<DirectoryEntry> entries;
                 try { entries = DirectoryReader.Read(from); }
-                catch (Win32Exception ex) { _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
+                catch (Win32Exception ex) { ProblemLog.Error(_isMove ? "move" : "copy", ex, from); _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
                 foreach (var e in entries)
                 {
                     string child = Path.Combine(from, e.Name), childTarget = Path.Combine(to, e.Name);
@@ -228,7 +255,7 @@ public static class TransferService
                         _job.Errors.Add($"{child}\n{T("Link to a folder, skipped.")}");
                     }
                     else if (e.IsDirectory) stack.Push((child, childTarget));
-                    else steps.Add(new Step { From = child, To = childTarget, Size = e.Size });
+                    else if (_wish?.Takes(e.Name, e.Size, e.Modified) != false) steps.Add(new Step { From = child, To = childTarget, Size = e.Size });
                 }
             }
         }
@@ -275,15 +302,14 @@ public static class TransferService
                 to = FreeName(to);
             }
             else if (_made.Contains(to) && File.Exists(SafeCopy.Long(to))) to = FreeName(to);
-            else if (File.Exists(SafeCopy.Long(to)))
+            else if (File.Exists(SafeCopy.Long(to)) || _decided != null && Directory.Exists(SafeCopy.Long(to)))
             {
                 // Through a link or another letter of a disk the target can be the file itself, and replacing would delete it
                 if (SafeCopy.IsSame(from, to)) throw new IOException(T("Both panels show the same folder."));
                 // A file that came after the question is not replaced by an answer that was not about it
-                switch (_asked?.Contains(to) == false ? DialogsService.ConflictResolution.KeepBoth : _answer)
+                switch (_decided == null ? DialogsService.ConflictResolution.Replace : _decided.TryGetValue(to, out var decided) ? decided : DialogsService.ConflictResolution.KeepBoth)
                 {
                     case DialogsService.ConflictResolution.Skip:
-                    case DialogsService.ConflictResolution.ReplaceOlder when File.GetLastWriteTimeUtc(from) <= File.GetLastWriteTimeUtc(to):
                         Finish(step.Size, from);
                         return;
                     case DialogsService.ConflictResolution.KeepBoth: to = FreeName(to); break;
@@ -293,10 +319,11 @@ public static class TransferService
 
             string name = Path.GetFileName(from);
             long before = _done;
+            bool isSaved = false;
             _made.Add(to);
             if (_isMove && SameDisk(from, to))
             {
-                if (replace) SafeCopy.MoveToRecycleBin(to);
+                if (replace) isSaved = SafeCopy.MoveToRecycleBin(to);
                 if (File.Exists(SafeCopy.Long(to))) SafeCopy.Move(from, to, replace: true, null, _job.Cts.Token);
                 else SafeCopy.Rename(from, to);
             }
@@ -312,14 +339,12 @@ public static class TransferService
                 }
                 try
                 {
-                    if (_isMove) SafeCopy.Move(from, to, replace, Progress, _job.Cts.Token);
-                    else SafeCopy.Copy(from, to, replace, verify: false, Progress, _job.Cts.Token);
+                    if (_isMove) isSaved = SafeCopy.Move(from, to, replace, Progress, _job.Cts.Token);
+                    else isSaved = SafeCopy.Copy(from, to, replace, verify: false, Progress, _job.Cts.Token);
                 }
                 catch { _done = before; throw; }
             }
-            _undo.Steps.Add(_isMove
-                ? new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to }
-                : new UndoStep { Kind = UndoStepKind.Created, From = from, To = to });
+            _undo.Steps.Add(new UndoStep { Kind = _isMove ? UndoStepKind.Moved : UndoStepKind.Created, From = from, To = to, HasReplaced = isSaved });
             _done = before;
             Finish(step.Size, from);
         }
@@ -327,24 +352,45 @@ public static class TransferService
         /// <summary>One question about everything that is already there, before anything is touched. Each folder is read once.</summary>
         private void AskAboutConflicts(List<Step> steps)
         {
-            var found = new List<DialogsService.Conflict>();
+            _job.DetailText = T("Looking for files with the same names…");
+            var found = new List<Conflict>();
             string root = _dest.TrimEnd('\\') + "\\";
-            _asked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var group in steps.Where(s => !s.IsFolder && !Same(s.From, s.To)).GroupBy(s => Path.GetDirectoryName(s.To) ?? "", StringComparer.OrdinalIgnoreCase))
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var group in steps.Where(s => !Same(s.From, s.To)).GroupBy(s => Path.GetDirectoryName(s.To) ?? "", StringComparer.OrdinalIgnoreCase))
             {
                 _job.Cts.Token.ThrowIfCancellationRequested();
                 if (!Directory.Exists(SafeCopy.Long(group.Key))) continue;
-                var there = new Dictionary<string, DirectoryEntry>(StringComparer.OrdinalIgnoreCase);
-                foreach (var e in DirectoryReader.TryRead(group.Key)) if (!e.IsDirectory) there[e.Name] = e;
+                var there = DirectoryReader.TryRead(group.Key).GroupBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                 foreach (var step in group)
-                    if (there.TryGetValue(Path.GetFileName(step.To), out var old) && _asked.Add(step.To))
-                        found.Add(new DialogsService.Conflict(step.To.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? step.To.Substring(root.Length) : old.Name, step.To, step.Size, old.Size, File.GetLastWriteTime(SafeCopy.Long(step.From)), old.Modified));
+                {
+                    // Two folders become one, and that is no conflict
+                    if (!there.TryGetValue(Path.GetFileName(step.To), out var old) || step.IsFolder && old.IsDirectory || !seen.Add(step.To)) continue;
+                    found.Add(new Conflict(step.To.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? step.To.Substring(root.Length) : old.Name, step.To, step.Size, old.Size, File.GetLastWriteTime(SafeCopy.Long(step.From)), old.Modified,
+                        step.From, step.IsFolder != old.IsDirectory, step.IsFolder));
+                }
             }
+            _decided = new(StringComparer.OrdinalIgnoreCase);
             if (found.Count == 0) return;
-            _answer = _onConflict!(found);
-            if (_answer != DialogsService.ConflictResolution.Cancel) return;
-            _job.Cts.Cancel();
-            throw new OperationCanceledException();
+            var answer = _onConflict!(found);
+            if (answer == DialogsService.ConflictResolution.Cancel)
+            {
+                _job.Cts.Cancel();
+                throw new OperationCanceledException();
+            }
+            foreach (var c in found) _decided[c.To] = c.Means(answer);
+            // A folder that cannot take the place of a file goes with all that is in it
+            foreach (var folder in steps.Where(s => s.IsFolder && _decided.ContainsKey(s.To)).ToList())
+            {
+                string old = folder.To, inside = old + "\\";
+                bool isLeft = _decided[old] == DialogsService.ConflictResolution.Skip;
+                // Tidying up would take the empty folders of what stays
+                if (isLeft) _entered.RemoveAll(e => Same(e, folder.From) || folder.From.StartsWith(e.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
+                string free = isLeft ? "" : FreeName(old);
+                foreach (var step in steps.Where(s => s == folder || s.To.StartsWith(inside, StringComparison.OrdinalIgnoreCase)).ToList())
+                    if (isLeft) steps.Remove(step); else step.To = free + step.To.Substring(old.Length);
+            }
+            _files = steps.Count(s => !s.IsFolder);
+            _total = Math.Max(1, steps.Sum(s => s.Size));
         }
 
         private void Finish(long size, string path)

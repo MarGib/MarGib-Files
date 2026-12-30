@@ -7,7 +7,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using MarGibFiles.Archives;
 using MarGibFiles.Controls;
+using MarGibFiles.Git;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Services;
@@ -38,6 +40,7 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.Cryptography.CryptographicException or NotSupportedException or ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
+            ProblemLog.Error("other", ex);
             DialogsService.ShowInfo(this, title, ex.Message, "✕", "#EF4444");
         }
         if (TxtToast.Text == note) ToastBorder.Visibility = Visibility.Collapsed;
@@ -53,7 +56,7 @@ public partial class MainWindow
     }
 
     /// <summary>Where the results of tools go: the other panel, or this one when the other shows a phone.</summary>
-    private string ResultFolder => IsOnDiskOrServer(OppositeTab) ? OppositeTab.Path : ActiveTab.Path;
+    private string ResultFolder => IsOnDiskOrServer(OppositeTab) && !IsFixed(OppositeTab) ? OppositeTab.Path : ActiveTab.Path;
 
     /// <summary>A path for a result that takes the place of nothing.</summary>
     private static string FreeIn(string folder, string name) => Path.Combine(folder, name) is var path && (File.Exists(path) || Directory.Exists(path)) ? TransferService.FreeName(path) : path;
@@ -68,16 +71,6 @@ public partial class MainWindow
 
     // ── Looking ──
 
-    private async void BtnQuickLook_Click(object sender, RoutedEventArgs e) => await LookAsync();
-
-    private async Task LookAsync()
-    {
-        var (grid, place) = (ActiveGrid, ActiveTab.Place);
-        if (grid.SelectedItem is not { IsParentEntry: false } item || place != null && item.IsDirectory) return;
-        Task<string?> Fetch(Window window, FileEntryItem file) => place == null ? Task.FromResult<string?>(file.FullPath) : FetchFromPlaceAsync(window, place, file);
-        if (await Fetch(this, item) is { } path) QuickLookWindow.Show(this, path, step: grid.StepFile, fetch: Fetch);
-    }
-
     private void MiReveal_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
@@ -88,7 +81,12 @@ public partial class MainWindow
     private void MiCopyPath_Click(object sender, RoutedEventArgs e)
     {
         var items = GetSelectedItems(ActiveGrid);
-        string text = items.Count > 0 ? string.Join(Environment.NewLine, items.Select(i => i.FullPath)) : ActiveTab.Path;
+        string text = items.Count > 0 ? string.Join(Environment.NewLine, items.Select(i => ArchivePlace.Shown(i.FullPath))) : ArchivePlace.Shown(ActiveTab.Path);
+        CopyPath(text);
+    }
+
+    private void CopyPath(string text)
+    {
         try { System.Windows.Clipboard.SetText(text); ShowToast(T("Path copied.")); }
         catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); }
     }
@@ -122,6 +120,7 @@ public partial class MainWindow
     private async void BtnShaCreate_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
+        if (IsRefused(PlaceAction.Write)) return;
         string folder = ActiveTab.Path;
         await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
         {
@@ -179,43 +178,44 @@ public partial class MainWindow
         var items = GetSelectedItems(ActiveGrid);
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
+        KeepSelection(_leftActive);
+        bool isPast = IsFixed(ActiveTab);
+        if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace { Refusal: null }) { ShowToast(((ServerPlace)ActiveTab.Place!).Refusal!); return; }
         string first = NameIn(items[0].FullPath);
-        string? name = AskName(T("Pack to ZIP"), T("Name:"), (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':') + ".zip");
-        if (name == null) return;
-        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
-        string folder = ActiveTab.IsRemote ? ActiveTab.Path : ZipService.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
-        await ToolAsync(T("Pack to ZIP"), T("Packing…"), items, folder, async (files, to) =>
+        string stem = (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':');
+        if (PackWindow.Ask(this, items, PhonePlace.SafeName(stem)) is not var (name, wish)) return;
+        SavePreferences();
+        string folder = isPast ? OppositeTab.Path : ActiveTab.IsRemote ? ActiveTab.Path : ArchivePack.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
+        await ToolAsync(T("Pack"), T("Packing…"), items, folder, async (files, to) =>
         {
             string target = FreeIn(to, name);
-            var skipped = await Task.Run(() => ZipService.Pack(files, target));
-            if (skipped.Count > 0) ShowProblem(T("Pack to ZIP"), string.Join("\n", skipped.Take(12)));
+            var job = new TransferJob { Title = $"{T("Pack")}: {Path.GetFileName(target)}", DetailText = T("Packing…"), SpeedText = "" };
+            TransferService.Jobs.Insert(0, job);
+            QueueBorder.Visibility = Visibility.Visible;
+            var clock = Stopwatch.StartNew();
+            long told = -100;
+            wish.Progress = (now, all, file) =>
+            {
+                job.PauseEvent.Wait(job.Cts.Token);
+                if (clock.ElapsedMilliseconds - told < 100) return;
+                told = clock.ElapsedMilliseconds;
+                job.Percent = Math.Min(100, now * 100.0 / all);
+                job.DetailText = file == null ? T("Checking…") : $"{FileEntryItem.FormatBytes(now)} / {FileEntryItem.FormatBytes(all)} • {Path.GetFileName(file)}";
+            };
+            try
+            {
+                using var doing = ProblemLog.Doing("archive");
+                var skipped = await Task.Run(() => ArchivePack.Pack(files, target, wish, job.Cts.Token));
+                if (to == folder) HistoryService.Record(new UndoAction { Title = job.Title, Steps = { new UndoStep { Kind = UndoStepKind.Made, To = target } } });
+                if (skipped.Count > 0) ShowProblem(T("Pack"), string.Join("\n", skipped.Take(12).Select(s => s.Why == null ? T("{0} is a link to a folder and was skipped.", s.Path) : $"{s.Path}: {s.Why.Message}")) + (skipped.Count > 12 ? $"\n… +{skipped.Count - 12}" : ""));
+            }
+            catch (ArchiveException ex) { ProblemLog.Error("archive", ex, files[0], target); throw new IOException(ArchivePlace.Say(ex), ex); }
+            finally
+            {
+                TransferService.Jobs.Remove(job);
+                if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed;
+            }
             return T("Packed: {0} ({1})", Path.GetFileName(target), FileEntryItem.FormatBytes(new FileInfo(target).Length));
-        });
-    }
-
-    private async void BtnUnpackZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (!OneFileOnly(out var item)) return;
-        string folder = ResultFolder;
-        await ToolAsync(T("Unpack"), T("Unpacking…"), new[] { item }, folder, async (files, to) =>
-        {
-            string target = FreeIn(to, Path.GetFileNameWithoutExtension(files[0]));
-            var skipped = await Task.Run(() => ZipService.Unpack(files[0], target));
-            if (skipped.Count > 0) ShowProblem(T("Unpack"), string.Join("\n", skipped.Take(12)));
-            return T("Unpacked to: {0}", DirectoryReader.Slashed(folder) + Path.GetFileName(target));
-        });
-    }
-
-    private async void BtnBrowseZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (!OneFileOnly(out var item)) return;
-        string folder = ResultFolder;
-        await ToolAsync(T("Browse Inside ZIP…").TrimEnd('…'), T("Unpacking…"), new[] { item }, folder, (files, to) =>
-        {
-            ToastBorder.Visibility = Visibility.Collapsed;
-            try { ProDialogsService.ShowZipBrowser(this, files[0], to, to == folder ? null : folder); }
-            catch (InvalidDataException) { ShowProblem(item.Name, T("This is not a ZIP archive.")); }
-            return Task.FromResult("");
         });
     }
 
@@ -306,30 +306,22 @@ public partial class MainWindow
         GridRight.Refresh();
     }
 
-    private void SelectByPattern(bool select)
-    {
-        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), StartValues.Pattern);
-        ActiveGrid.Focus();
-        if (string.IsNullOrWhiteSpace(pattern)) return;
-        var grid = ActiveGrid;
-        // The row under the cursor counts as selected only when it was marked
-        bool Marked(FileEntryItem x) => grid.IsSelected(x) && grid.IsMarking;
-        grid.SetSelection(grid.Items.Where(x => !x.IsParentEntry && (ProToolsService.MatchesPattern(x, pattern!) ? select : Marked(x))));
-    }
-
-    private void BtnInvertSelection_Click(object sender, RoutedEventArgs e)
-    {
-        var grid = ActiveGrid;
-        grid.SetSelection(grid.Items.Where(x => !x.IsParentEntry && !(grid.IsSelected(x) && grid.IsMarking)));
-    }
-
     // ── Searching and comparing ──
 
     private async void BtnSearch_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
-        bool isLeft = _leftActive;
-        var (file, results) = PowerFeaturesService.ShowSearchDialog(this, ActiveTab.Path);
+        await SearchInAsync(this, _leftActive, ActiveTab.Path);
+    }
+
+    /// <summary>Looks for a text in all files of a version; what is found opens in the panel next to the active one.</summary>
+    internal void SearchVersion(Window owner, GitPast past, string words) => _ = SearchInAsync(owner, !_leftActive, past.PathOf(""), words);
+
+    private async Task SearchInAsync(Window owner, bool isLeft, string folder, string words = "")
+    {
+        var (file, results) = SearchWindow.Show(owner, folder, HasHistory, this, words);
+        if (file == null && results == null) return;
+        if (owner != this) Activate();
         if (file != null)
         {
             await NavigateAsync(isLeft, DirectoryReader.IsAddress(file) ? DirectoryReader.ParentOf(file) + "/" : Path.GetDirectoryName(file)!);
@@ -341,19 +333,42 @@ public partial class MainWindow
     private bool _comparing;
     private bool AreDatesRough => FolderDifferences.IsRough(Tab(true).Path) || FolderDifferences.IsRough(Tab(false).Path);
 
-    private void ComparePanels()
+    /// <summary>Marks what differs. Null when something else was opened meanwhile, which marks it anew.</summary>
+    private async Task<(int UniqueLeft, int UniqueRight, int Different, int Folders, string Notes)?> MarkDifferencesAsync()
+    {
+        var (leftItems, rightItems) = (_leftItems, _rightItems);
+        HashSet<string>? same = null;
+        string notes = "";
+        bool isPast = Tab(true).Place is PastPlace || Tab(false).Place is PastPlace, isArchive = !isPast && (Tab(true).Place is ArchivePlace || Tab(false).Place is ArchivePlace);
+        if (isPast && await SameAsThenAsync() is var (then, lineEnds))
+        {
+            same = then;
+            if (lineEnds > 0) notes = "\n" + T("Same text with other line ends: {0}", lineEnds);
+        }
+        if (isArchive)
+        {
+            (same, bool isGuess) = await SameInArchiveAsync(leftItems, rightItems, AreDatesRough);
+            if (isGuess) notes = "\n" + T("Only sizes and times were compared, not the contents.");
+        }
+        if (!_comparing || leftItems != _leftItems || rightItems != _rightItems) return null;
+        var (left, right, different, folders) = FileSystemService.ComparePanels(leftItems, rightItems, AreDatesRough, same, isArchive ? ArchiveLikeness.IsSameTime : null);
+        if (same != null) { GridLeft.Refresh(); GridRight.Refresh(); }
+        return (left, right, different, folders, notes);
+    }
+
+    private async Task ComparePanelsAsync()
     {
         _comparing = !_comparing;
         foreach (var it in _leftItems.Concat(_rightItems)) it.CompareTag = "";
         if (_comparing)
         {
+            Unfold();
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
-            else
+            else if (await MarkDifferencesAsync() is var (left, right, different, folders, notes))
             {
-                var (left, right, different, folders) = FileSystemService.ComparePanels(_leftItems, _rightItems, AreDatesRough);
                 bool isSame = left + right + different == 0;
                 ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
-                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : ""));
+                    + (folders > 0 ? "\n" + T(!CanSynchronize ? "The contents of common folders ({0}) were not compared." : "The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + notes);
             }
         }
         else ShowToast(T("Comparison off."));
@@ -361,9 +376,11 @@ public partial class MainWindow
         GridRight.Refresh();
     }
 
+    private bool CanSynchronize => Tab(true).Place is null or ServerPlace { IsServer: true } && Tab(false).Place is null or ServerPlace { IsServer: true };
+
     private async void BtnSync_Click(object sender, RoutedEventArgs e)
     {
-        if (!IsOnDiskOrServer(Tab(true)) || !IsOnDiskOrServer(Tab(false))) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
+        if (!CanSynchronize) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
         if (work != null) await SynchronizeAsync();
     }
@@ -384,7 +401,7 @@ public partial class MainWindow
         bool withHidden = _showHidden;
         FolderDifferences? found;
         try { found = await Ui.WaitAsync(this, title, T("Comparing contents…"), cancel => FolderDifferences.Find(left, right, withHidden, cancel)); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
+        catch (System.ComponentModel.Win32Exception ex) { ProblemLog.Error("sync", ex, left, right); DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
         if (found == null) return;
         _toldDifferences = KeysOf(left, right, found);
         if (found.List.Count > 0) { await ShowDifferencesAsync(left, right, found); return; }
@@ -451,7 +468,7 @@ public partial class MainWindow
     private async void BtnDiffFiles_Click(object sender, RoutedEventArgs e)
     {
         if (GridLeft.SelectedItem is not { IsDirectory: false } l || GridRight.SelectedItem is not { IsDirectory: false } r) { ShowToast(T("Select a file in each panel.")); return; }
-        if (await RealAsync(l) is { } left && await RealAsync(r) is { } right) ProDialogsService.ShowDiffDialog(this, left, right, l.FullPath, r.FullPath);
+        if (await RealAsync(l) is { } left && await RealAsync(r) is { } right) Controls.DiffWindow.Open(left, right, l.FullPath, r.FullPath);
     }
 
     private async void BtnFindDupes_Click(object sender, RoutedEventArgs e)
@@ -462,7 +479,7 @@ public partial class MainWindow
             var groups = await Task.Run(() => ProToolsService.SameContent(sums));
             if (groups.Count == 0) return T("No duplicates.");
             var extra = ProDialogsService.ShowDuplicatesDialog(this, groups);
-            foreach (var there in extra.Where(x => x.IsRemote).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
+            foreach (var there in extra.Where(x => x.IsRemote && Places.Of(x.FullPath) is not ServerPlace { Refusal: not null }).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
             extra.RemoveAll(x => x.IsRemote);
             if (extra.Count == 0) return "";
             var (deleted, errors) = await Task.Run(() => FileSystemService.DeleteItems(extra, forever: false));
@@ -475,6 +492,8 @@ public partial class MainWindow
     private async void BtnMultiRename_Click(object sender, RoutedEventArgs e)
     {
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
+        if (IsRefused(PlaceAction.Rename)) return;
+        KeepSelection(_leftActive);
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count <= 1 && !ActiveGrid.IsMarking) items = ActiveItems.Where(x => !x.IsParentEntry).ToList();
         if (ActiveTab.Place is ServerPlace place)
@@ -609,6 +628,7 @@ public partial class MainWindow
     private async Task DisconnectAsync(ServerPlace place)
     {
         place.Disconnect();
+        SiteService.Disconnected(Server.IdOf(place.Server.Site));
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         foreach (var tab in _leftTabs.Concat(_rightTabs).Where(t => t.Place == place)) tab.Path = home;
         BuildSidebar();

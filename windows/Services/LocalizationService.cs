@@ -29,7 +29,8 @@ public static class LocalizationService
     private static readonly List<LanguageOption> Languages = new()
     {
         new("en", "English"), new("pl", "Polski"), new("de", "Deutsch"), new("fr", "Français"), new("it", "Italiano"),
-        new("es", "Español"), new("nl", "Nederlands"), new("pt", "Português (Brasil)"), new("cs", "Čeština"), new("uk", "Українська")
+        new("es", "Español"), new("nl", "Nederlands"), new("pt", "Português (Brasil)"), new("cs", "Čeština"), new("uk", "Українська"),
+        new("ja", "日本語"), new("zh-Hans", "简体中文"), new("ko", "한국어")
     };
 
     private static string LangFolder => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lang");
@@ -47,9 +48,22 @@ public static class LocalizationService
                 string code = Path.GetFileNameWithoutExtension(file).ToLowerInvariant();
                 if (Languages.All(l => l.Code != code)) Languages.Add(new LanguageOption(code, NameOf(code)));
             }
-        string system = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        Load(Languages.Any(l => l.Code == system) ? system : "en");
+        Load(CodeOf(CultureInfo.CurrentUICulture));
     }
+
+    /// <summary>The language of the program for a language of Windows. Traditional Chinese is not the simplified one.</summary>
+    internal static string CodeOf(CultureInfo culture)
+    {
+        for (var c = culture; c.Name.Length > 0; c = c.Parent)
+            if (Languages.Find(l => l.Code.Equals(c.Name, StringComparison.OrdinalIgnoreCase)) is { } known) return known.Code;
+        return "en";
+    }
+
+    /// <summary>For names of months, and for the forms of signs that Japanese and Chinese write differently.</summary>
+    public static CultureInfo Culture { get; private set; } = CultureInfo.InvariantCulture;
+
+    /// <summary>A label without its colon.</summary>
+    public static string Bare(string label) => label.TrimEnd(':', '：', '…', ' ', '\u00A0');
 
     private static string NameOf(string code)
     {
@@ -82,6 +96,8 @@ public static class LocalizationService
     private static void Load(string code)
     {
         CurrentCode = code;
+        try { Culture = CultureInfo.GetCultureInfo(code); }
+        catch (CultureNotFoundException) { Culture = CultureInfo.InvariantCulture; }
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
         // Built in are only the texts, a line each, in the order of the keys, which all languages share
         if (ReadPacked(code) is { } packed)

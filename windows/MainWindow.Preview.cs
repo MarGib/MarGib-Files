@@ -30,6 +30,7 @@ public partial class MainWindow
         }
 
         string path = item.FullPath, kind = item.FileKind, ext = item.Extension;
+        int wide = Math.Max(560, (int)(PreviewCol.ActualWidth * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX));
         TxtPreviewTitle.Text = item.Name;
         TxtPreviewTitle.ToolTip = path;
         var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.SizeDisplay, "", "", "", item.ModifiedDisplay };
@@ -37,7 +38,8 @@ public partial class MainWindow
         if (ActiveTab.Place is { } place)
         {
             // Only pictures that come quickly, and only when the cursor stays on them
-            ShowPreview(null, item.IsDirectory ? "" : T("Press Space for Quick Look."));
+            ShowPreview(null, item.IsDirectory ? "" : T("Press {0} for Quick Look.", LookKey));
+            if (place is ArchivePlace archive && (item.SizeBytes > 64L << 20 || !archive.IsQuick(item))) return;
             bool isText = kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg";
             if (item.IsDirectory || !isText && (kind != "img" || item.SizeBytes > (place is ServerPlace ? 5L << 20 : PhoneInPanel.SmallFile))) return;
             await Task.Delay(300);
@@ -51,10 +53,10 @@ public partial class MainWindow
                 return;
             }
             var (_, file, why) = (await place.FetchAsync(new[] { item }, (_, _) => { }, default))[0];
-            var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, 560, out facts[2])) : null;
+            var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, wide, out facts[2])) : null;
             if (load != _previewLoad) return;
             ShowFacts(facts);
-            ShowPreview(picture, picture == null ? why ?? T("Press Space for Quick Look.") : null);
+            ShowPreview(picture, picture == null ? why ?? T("Press {0} for Quick Look.", LookKey) : null);
             return;
         }
         // Holding an arrow key does not read every file on the way, and a film is more work
@@ -68,16 +70,16 @@ public partial class MainWindow
             try { facts[4] = (item.IsDirectory ? Directory.GetCreationTime(path) : File.GetCreationTime(path)).ToString("yyyy-MM-dd HH:mm"); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
             if (item.IsDirectory || text != null) return;
-            if (kind == "img" && ext != "svg") image = Pictures.Load(path, 560, out facts[2]);
-            else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, 560);
+            if (kind == "img" && ext != "svg") image = Pictures.Load(path, wide, out facts[2]);
+            else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, wide);
             // A film on a server would have to be read in part before one frame of it is known
-            else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, 560, out facts[2], out facts[3]);
+            else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, wide, out facts[2], out facts[3]);
             else if (kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg") text = ReadTextStart(path);
         });
         if (load != _previewLoad) return;
 
         ShowFacts(facts);
-        ShowPreview(image, image != null ? null : text ?? T(item.IsDirectory ? "Press Space to see what is inside." : "Press Space for Quick Look."));
+        ShowPreview(image, image != null ? null : text ?? T(item.IsDirectory ? "Press {0} to see what is inside." : "Press {0} for Quick Look.", LookKey));
     }
 
     /// <summary>A small table. What is not known takes no line.</summary>

@@ -20,7 +20,9 @@ public enum UndoStepKind
     /// <summary>From is in the Recycle Bin.</summary>
     Trashed,
     /// <summary>To was packed or unpacked. The Recycle Bin gives it back, which is quicker than doing it anew.</summary>
-    Made
+    Made,
+    /// <summary>The archive To was written anew, and From leads to its other version.</summary>
+    Swapped
 }
 
 public sealed class UndoStep
@@ -29,10 +31,15 @@ public sealed class UndoStep
     public string From { get; set; } = "";
     public string To { get; set; } = "";
     public bool IsDirectory { get; set; }
+
+    /// <summary>To took the place of a file that is now in the Recycle Bin.</summary>
+    public bool HasReplaced { get; set; }
 }
 
 public sealed class UndoAction
 {
+    /// <summary>Stays the same when it is undone and done again. Zero until it is recorded.</summary>
+    public int Id { get; set; }
     public string Title { get; set; } = "";
     public List<UndoStep> Steps { get; } = new();
 }
@@ -44,12 +51,17 @@ public static class HistoryService
     private static readonly object Sync = new();
     private static readonly List<UndoAction> UndoStack = new();
     private static readonly List<UndoAction> RedoStack = new();
+    private static int _lastId;
+
+    /// <summary>What would be undone or done again now; zero when there is nothing.</summary>
+    public static int Last(bool isUndo) { lock (Sync) return (isUndo ? UndoStack : RedoStack).LastOrDefault()?.Id ?? 0; }
 
     public static void Record(UndoAction action)
     {
         if (action.Steps.Count == 0) return;
         lock (Sync)
         {
+            action.Id = ++_lastId;
             UndoStack.Add(action);
             if (UndoStack.Count > MaxDepth) UndoStack.RemoveAt(0);
             RedoStack.Clear();
@@ -75,9 +87,10 @@ public static class HistoryService
 
         return Task.Run(() =>
         {
-            var done = new UndoAction { Title = action.Title };
+            var done = new UndoAction { Id = action.Id, Title = action.Title };
             string error = "";
             int failed = 0;
+            using var doing = ProblemLog.Doing("undo");
             foreach (var step in isUndo ? Enumerable.Reverse(action.Steps) : action.Steps)
             {
                 try
@@ -87,6 +100,7 @@ public static class HistoryService
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
                 {
+                    ProblemLog.Error("undo", ex, step.From, step.To);
                     failed++;
                     if (error.Length == 0) error = ex.Message;
                 }
@@ -110,12 +124,16 @@ public static class HistoryService
                 if (Directory.Exists(s.To) && !Directory.EnumerateFileSystemEntries(s.To).Any()) Directory.Delete(s.To);
                 break;
             case UndoStepKind.Trashed: RecycleBin.Restore(s.From); break;
+            case UndoStepKind.Swapped: SwapBack(s); break;
         }
+        // What was there before lies under the file that has just gone to the Recycle Bin
+        if (s.HasReplaced) RecycleBin.Restore(s.To, s.Kind == UndoStepKind.Moved ? 0 : 1);
     }
 
     private static void Redo(UndoStep s)
     {
         if (Places.Of(s.To) is ServerPlace server) { server.Repeat(s, isUndo: false); return; }
+        if (s.HasReplaced) ToRecycleBin(s.To, false);
         switch (s.Kind)
         {
             case UndoStepKind.Moved: Move(s.From, s.To, s.IsDirectory); break;
@@ -127,8 +145,15 @@ public static class HistoryService
                 break;
             case UndoStepKind.Created: using (new FileStream(s.To, FileMode.CreateNew)) { } break;
             case UndoStepKind.Trashed: ToRecycleBin(s.From, s.IsDirectory); break;
-            case UndoStepKind.Made: RecycleBin.Restore(s.To); break;
+            case UndoStepKind.Made: RecycleBin.Restore(s.To, s.HasReplaced ? 1 : 0); break;
+            case UndoStepKind.Swapped: SwapBack(s); break;
         }
+    }
+
+    private static void SwapBack(UndoStep s)
+    {
+        try { s.From = Archives.ArchiveVersions.GoBack(s.From); }
+        catch (Archives.ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
     }
 
     private static void Move(string from, string to, bool isFolder)
@@ -137,6 +162,7 @@ public static class HistoryService
         bool sameDisk = string.Equals(Path.GetPathRoot(from), Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase);
         if (isFolder || sameDisk) SafeCopy.Rename(from, to);
         else SafeCopy.Move(from, to, replace: false, null, CancellationToken.None);
+        Naming.Moved(from, to);
     }
 
     private static void ToRecycleBin(string path, bool isFolder)

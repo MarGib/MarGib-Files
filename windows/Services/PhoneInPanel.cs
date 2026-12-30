@@ -261,16 +261,12 @@ internal sealed partial class PhoneInPanel : IPlace
         {
             if (total <= LargestCache) return;
             total -= f.Length;
-            try { f.Directory!.Delete(true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            ServerFolders.Remove(f.DirectoryName!);
         }
     }
 
     /// <summary>Previews are not copies, and nothing of them stays after the program.</summary>
-    public static void ClearCache()
-    {
-        try { if (Directory.Exists(Cache)) Directory.Delete(Cache, true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-    }
+    public static void ClearCache() => ServerFolders.Remove(Cache);
 
     // ── What can be done ──
 
@@ -281,8 +277,9 @@ internal sealed partial class PhoneInPanel : IPlace
     };
 
     public bool CopiesItself => true;
+    public bool TakesWishes => false;
 
-    public async Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public async Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null)
     {
         if (IsBusy) throw new IOException(T("Files on the phone are being changed. The list comes back afterwards."));
         bool isMedia = IsMedia(from);

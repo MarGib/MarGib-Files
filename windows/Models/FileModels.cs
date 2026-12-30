@@ -73,12 +73,12 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         return extension.TrimStart('.').ToLowerInvariant() switch
         {
             "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" or "sh" or "bash" or "run" or "appimage" or "deb" or "rpm" or "snap" or "flatpak" or "flatpakref" or "bin" or "apk" => "exe",
-            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" or "xcf" or "raw" or "cr2" or "cr3" or "nef" or "arw" or "dng" => "img",
+            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" or "xcf" or "raw" or "cr2" or "cr3" or "nef" or "arw" or "dng" or "orf" or "rw2" or "raf" or "psd" or "icns" => "img",
             "pdf" => "pdf",
             "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
             "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" or "odp" => "sheet",
             "zip" or "rar" or "7z" or "tar" or "gz" or "bz2" or "xz" or "zst" or "tgz" or "txz" or "iso" or "dmg" => "zip",
-            "mp3" or "flac" or "wav" or "ogg" or "oga" or "opus" or "m4a" or "aac" or "wma" => "audio",
+            "mp3" or "flac" or "wav" or "ogg" or "oga" or "opus" or "m4a" or "aac" or "wma" or "aiff" or "aif" or "caf" => "audio",
             "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" or "3gp" or "mts" or "m2ts" or "mpg" or "mpeg" or "ogv" => "video",
             "c" or "cc" or "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "hpp" or "java" or "go" or "rs" or "rb" or "php" or "lua" or "pl" or "vue" or "kt" or "swift" or "m" => "code",
             "txt" or "srt" or "vtt" or "ass" or "ssa" or "sub" or "md" or "ini" or "log" or "cfg" or "conf" or "env" or "toml" => "text",
@@ -134,6 +134,10 @@ public sealed class TransferJob : INotifyPropertyChanged
     public string Operation { get; set; } = "Copy"; // Copy, Move, Delete, Upload, Download
     public string Title { get; set; } = string.Empty;
     public CancellationTokenSource Cts { get; } = new();
+    /// <summary>What it takes files from, so that nothing else changes them meanwhile.</summary>
+    public IReadOnlyCollection<string> Sources { get; set; } = Array.Empty<string>();
+    /// <summary>Its number in the history, or zero when there is nothing to undo.</summary>
+    public int UndoId { get; set; }
     /// <summary>How many files arrived.</summary>
     public int Finished { get; set; }
     /// <summary>Why the connection does not come back.</summary>
@@ -143,7 +147,9 @@ public sealed class TransferJob : INotifyPropertyChanged
     public ManualResetEventSlim PauseEvent { get; } = new(true);
 
     private bool _isPaused;
-    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); } }
+    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); OnPropertyChanged(nameof(PauseName)); } }
+    public string PauseName => Services.LocalizationService.T(IsPaused ? "Continue" : "Pause");
+    public string CancelName => Services.LocalizationService.T("Cancel");
     public string PauseGlyph => IsPaused ? "\uE768" : "\uE769"; // in Segoe MDL2 Assets
 
     private double _percent;
@@ -175,6 +181,8 @@ public sealed class PanelTabState
 
     /// <summary>Set when the tab shows something else than a folder of a disk.</summary>
     public Services.IPlace? Place { get; private set; }
+    /// <summary>What was selected before the last work, for the way back to it; only in the same folder.</summary>
+    public (string Folder, System.Collections.Generic.List<string> Files)? LastSelection { get; set; }
     public System.Collections.Generic.Stack<string> BackStack { get; } = new();
     public System.Collections.Generic.Stack<string> ForwardStack { get; } = new();
     public string Label => Place != null ? Place.Parts(Path)[Place.Parts(Path).Count - 1].Name : string.IsNullOrWhiteSpace(Path)

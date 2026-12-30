@@ -11,10 +11,10 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Program** | jeden przenośny plik `.exe`, około 2,4 MB, z trzynastoma językami i Pomocą |
+| **Program** | jeden przenośny plik `.exe`, około 4,2 MB, z 13 językami i Pomocą |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
-| **Aktualizacje** | z wydań na GitHubie, sprawdzane przy każdym uruchomieniu i co sześć godzin; plik musi zgadzać się z sumą SHA-256, którą podaje GitHub |
+| **Aktualizacje** | z serwera autora, z wydań na GitHubie albo z własnego miejsca, według wyboru w ustawieniach; sprawdzane przy każdym uruchomieniu i co sześć godzin; plik musi mieć podpis autora i zgadzać się z sumą SHA-256 |
 | **Ustawienia** | `%LocalAppData%\MarGibFiles`: ustawienia, zakładki, etykiety, własne polecenia, serwery i zaakceptowane certyfikaty. Haseł tam nie ma: trafiają do Menedżera poświadczeń Windows i tylko na Twoje życzenie |
 
 | Panel podglądu, jasny motyw | Porównane foldery | Odtwarzacz |
@@ -23,12 +23,12 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 
 ## Z czego korzysta
 
-Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET.
+Wszystko pochodzi z Windows lub .NET, z jednym wyjątkiem: archiwa czyta i tworzy mały program `read-archive.exe`, który jest w środku. Jego źródła są w [`../shared/archives`](../shared/archives), a zawiera biblioteki libarchive, zlib, bzip2, xz (liblzma) i Zstandard. Ich licencje są w pliku [`Archives/licences.txt`](Archives/licences.txt) i w aplikacji w Pomoc › O programie.
 
 | Funkcja | Rozwiązanie |
 |---|---|
 | Interfejs | WPF; listę plików program rysuje sam |
-| ZIP | `System.IO.Compression` |
+| Archiwa | czyta je i tworzy `read-archive.exe`; pliki w istniejącym ZIP zmienia sam program |
 | FTP i FTPS | `System.Net.FtpWebRequest` |
 | SFTP | połączenie robi OpenSSH `ssh.exe` z Windows, a protokół plików jest napisany w programie |
 | Sumy kontrolne i AES-256 | `System.Security.Cryptography` i `bcrypt.dll`; format pliku opisuje [`Samples`](Samples) |
@@ -49,7 +49,7 @@ Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET
 | [`Editing`](Editing) | Model tekstu w edytorze, składnia, szukanie, porządkowanie |
 | [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, wspólna z macOS |
 | [`Tests`](Tests) | Kontrole tekstów, kolorów i motywów przy każdym budowaniu oraz testy bez okna |
-| [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w trzynastu językach |
+| [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w 13 językach |
 
 ## Budowanie ze źródeł
 

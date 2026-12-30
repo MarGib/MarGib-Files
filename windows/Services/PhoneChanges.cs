@@ -79,7 +79,7 @@ internal sealed partial class PhoneInPanel
 
     // ── F5 and F6 to the phone ──
 
-    public async Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    public async Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null)
     {
         if (WhyNoChange() is { } why) throw new IOException(why);
         string folder = FolderOf(to);
@@ -122,8 +122,8 @@ internal sealed partial class PhoneInPanel
                         there[parent]?.Add(new PhoneFile { Path = parent + "/" + name, Name = name });
                         sent.Add(f.From);
                     }
-                    catch (PhoneException ex) { job.Errors.Add($"{f.From}\n{Say(ex)}"); }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { job.Errors.Add($"{f.From}\n{ex.Message}"); }
+                    catch (PhoneException ex) { ProblemLog.Error("phone", ex, f.From, f.To); job.Errors.Add($"{f.From}\n{Say(ex)}"); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { ProblemLog.Error("phone", ex, f.From, f.To); job.Errors.Add($"{f.From}\n{ex.Message}"); }
                     before += f.Size;
                 }
             }, job.Cts.Token, w =>
@@ -148,7 +148,7 @@ internal sealed partial class PhoneInPanel
             (job.Percent, job.DetailText, job.IsDone) = (100, T("Done"), true);
         }
         catch (OperationCanceledException) { (job.DetailText, job.IsFailed) = (T("Cancelled"), true); }
-        catch (IOException ex) { job.Errors.Add(ex.Message); }
+        catch (IOException ex) { ProblemLog.Error("phone", ex); job.Errors.Add(ex.Message); }
         if (job.Errors.Count > 0) (job.DetailText, job.IsDone, job.IsFailed) = ($"{T("Errors")}: {job.Errors.Count}", false, true);
         return job;
     }
@@ -274,6 +274,7 @@ internal sealed partial class PhoneInPanel
         string copy = Path.Combine(Edits, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss"), Path.GetFileName(fetched));
         Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
         File.Copy(fetched, copy);
+        File.SetAttributes(copy, FileAttributes.Normal);
         bool wasSaved = EditorService.OpenEditor(owner, copy), isSent = false;
         try
         {

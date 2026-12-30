@@ -23,6 +23,7 @@ public readonly struct DirectoryEntry
     public FileAttributes Attributes { get; }
     public long Size { get; }
     public DateTime Modified => _lastWrite > 0 ? DateTime.FromFileTime(_lastWrite) : DateTime.MinValue;
+    public DateTime ModifiedUtc => _lastWrite > 0 ? DateTime.FromFileTimeUtc(_lastWrite) : DateTime.MinValue;
     public bool IsDirectory => (Attributes & FileAttributes.Directory) != 0;
     public bool IsHidden => (Attributes & FileAttributes.Hidden) != 0;
 
@@ -118,7 +119,7 @@ public static class DirectoryReader
         catch (Win32Exception ex) when (ex.NativeErrorCode != Gone) { return new List<DirectoryEntry>(); }
     }
 
-    private static string LongPath(string path)
+    internal static string LongPath(string path)
     {
         if (path.Length < 248 || path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
         return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path.Substring(2) : @"\\?\" + path;

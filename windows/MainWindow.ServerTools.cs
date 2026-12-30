@@ -1,15 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Servers;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
+using DragAction = System.Windows.DragAction;
+using DragDropEffects = System.Windows.DragDropEffects;
 using DataFormats = System.Windows.DataFormats;
 using IDataObject = System.Windows.IDataObject;
 
@@ -72,7 +77,7 @@ public partial class MainWindow
     {
         QueueBorder.Visibility = Visibility.Visible;
         var sizes = await Ui.WaitAsync(this, title, T("Calculating folder sizes…"), cancel => items.Select(i => i.IsDirectory ? FileSystemService.SizeOfTree(i, cancel) : Math.Max(0, i.SizeBytes)).ToList());
-        if (sizes == null || !MayFetch(title, sizes.Sum())) return null;
+        if (sizes == null || from is not ArchivePlace && !MayFetch(title, sizes.Sum())) return null;
         // Files of several folders, from a list of found ones, keep these folders
         var parents = items.GroupBy(i => DirectoryReader.ParentOf(i.FullPath)).ToList();
         string root = parents.Select(p => p.Key).Aggregate((a, b) =>
@@ -105,7 +110,7 @@ public partial class MainWindow
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { sums[item] = new FileSum(item, "", "", ex); }
                 continue;
             }
-            if (!MayFetch(title, group.Sum(i => Math.Max(0, i.SizeBytes)))) throw new OperationCanceledException();
+            if (place is not ArchivePlace && !MayFetch(title, group.Sum(i => Math.Max(0, i.SizeBytes)))) throw new OperationCanceledException();
             QueueBorder.Visibility = Visibility.Visible;
             var job = new TransferJob { Title = title, DetailText = T("Connecting…") };
             TransferService.Jobs.Insert(0, job);
@@ -121,24 +126,58 @@ public partial class MainWindow
 
     // ── Dragging and the clipboard ──
 
-    /// <summary>Paths of servers for this program only. Other programs would need the files themselves.</summary>
+    /// <summary>All paths, for this program only, when some of them are of servers or archives.</summary>
     private const string ServerPathsFormat = "MarGibFiles.ServerPaths";
 
-    /// <summary>Files of a disk for all programs, or files of servers for this one; null when there is nothing to take.</summary>
-    private System.Windows.DataObject? DataOf(List<FileEntryItem> items)
+    /// <summary>Files for all programs; null when there is nothing to take. Those of an archive or a server are made when another program takes them.</summary>
+    private IDataObject? DataOf(List<FileEntryItem> items, bool cut = false)
     {
         var data = new System.Windows.DataObject();
         var files = items.Where(i => !i.IsRemote).Select(i => i.FullPath).ToArray();
-        var remote = items.Where(i => DirectoryReader.IsAddress(i.FullPath)).Select(i => i.FullPath).ToArray();
+        var remote = items.Where(i => DirectoryReader.IsAddress(i.FullPath)).ToList();
+        if (files.Length + remote.Count == 0) return null;
+        if (remote.Count > 0) data.SetData(ServerPathsFormat, string.Join("\n", files.Concat(remote.Select(i => i.FullPath)).Where(p => p.IndexOf('\n') < 0)));
+        // Another program could copy them, but not remove them afterwards
+        if (!cut && files.Length == 0 && Places.Of(remote[0].FullPath) is ServerPlace place && remote.TrueForAll(i => Places.Of(i.FullPath) == place))
+        {
+            data.SetData(CopyService.EffectFormat, new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
+            return new FilesOnDemand(data, remote, async folder =>
+            {
+                try { return await BringAsync(T("Copy"), place, remote, folder); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); return null; }
+            });
+        }
         if (files.Length > 0) data.SetData(DataFormats.FileDrop, files);
-        if (remote.Length > 0) data.SetData(ServerPathsFormat, string.Join("\n", remote.Where(p => p.IndexOf('\n') < 0)));
-        return files.Length + remote.Length == 0 ? null : data;
+        return data;
     }
+
+    /// <summary>The user has let go of files that another program will take: now they are made.</summary>
+    private static void OnDragGoesOn(System.Windows.QueryContinueDragEventArgs e, FilesOnDemand files, DragDropEffects last)
+    {
+        if (e.EscapePressed || (e.KeyStates & (DragDropKeyStates.LeftMouseButton | DragDropKeyStates.RightMouseButton)) != 0 || last == DragDropEffects.None || IsOverThisProgram()) return;
+        Mouse.Capture(null);
+        ReleaseCapture();
+        if (files.Make()) return;
+        (e.Action, e.Handled) = (DragAction.Cancel, true);
+    }
+
+    private static bool IsOverThisProgram()
+    {
+        GetCursorPos(out var at);
+        GetWindowThreadProcessId(WindowFromPoint(at), out int id);
+        return id == Process.GetCurrentProcess().Id;
+    }
+
+    private struct ScreenPoint { public int X, Y; }
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out ScreenPoint at);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(ScreenPoint at);
+    [DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(IntPtr window, out int process);
+    [DllImport("user32.dll")] private static extern bool ReleaseCapture();
 
     private static bool HasFiles(IDataObject data) => data.GetDataPresent(DataFormats.FileDrop) || data.GetDataPresent(ServerPathsFormat);
 
-    private static string[] PathsIn(IDataObject? data) => (data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>())
-        .Concat((data?.GetData(ServerPathsFormat) as string ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
+    private static string[] PathsIn(IDataObject? data) => data?.GetData(ServerPathsFormat) is string all ? all.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
+        : data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
 
     private async Task PutFromServersAsync(IEnumerable<string> paths, string dest, bool isMove)
     {
@@ -149,10 +188,10 @@ public partial class MainWindow
             try
             {
                 var items = await place.FindAsync(group.ToList());
-                if (items.Count > 0) IsWhole(await place.CopyAsync(this, items, "", dest, isMove));
+                if (items.Count > 0) IsWhole(await place.CopyAsync(this, items, "", dest, isMove && place.WhyNot(PlaceAction.Delete) == null));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
         }
-        FileSystemService.InvalidateFolderSize(dest);
+        FileSystemService.ForgetSizesIn(dest);
     }
 }

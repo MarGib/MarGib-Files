@@ -17,6 +17,7 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een stroomstoring.
 ^toggleSidebar: | Toont of verbergt de locaties links.
 ^togglePreview: | Toont of verbergt de kolom met het beeld of de tekst van het huidige bestand.
+^foldPanel: | Klapt het andere paneel in tot een smalle strook, zodat het actieve meer ruimte heeft. Een klik op de strook opent het weer.
 ^toggleKeyBar: | Toont of verbergt de rij toetsen onderaan.
 ^switchToolbar: | Toont of verbergt de knoppen bovenaan.
 ^customizeToolbar: | Kiest de knoppen en hun volgorde. Rechtsklikken op de balk opent dit ook.
@@ -32,7 +33,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^comparePanels: | Kleurt wat er verschilt tussen de twee mappen. Nog een keer drukken stopt dat.
 ^syncFolders: | Toont wat er aan elke kant ontbreekt of nieuwer is en kopieert wat je bevestigt.
 ^multiRename: | Wijzigt de namen van alle gemarkeerde bestanden tegelijk.
-^pack: | Maakt een ZIP-archief van de gemarkeerde bestanden.
+^pack: | Maakt een archief van de gemarkeerde bestanden.
 ^unpack: | Pakt het archief uit in een nieuwe map.
 ^checksums: | Toont SHA-256 en MD5 van een bestand.
 ^folderSizes: | Berekent hoeveel elke map inneemt.
@@ -56,7 +57,10 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^goHome: | Opent je thuismap.
 ^editPath: | Typ of plak een pad en druk op `Enter`.
 ^switchPanel: | Maakt het andere paneel actief.
-^sameFolder: | Opent deze map ook in het andere paneel.
+^sameFolder: | Opent deze map ook in het andere paneel. De knop aan het einde van het pad doet hetzelfde.
+^goTo: | Typ een paar letters van een naam. Zo vind je bladwijzers, recente mappen, tabbladen, schijven, servers, projecten en opdrachten. `Enter` opent hier, `Ctrl+Enter` in het andere paneel. Een pad kan ook, en `Tab` vult het aan.
+^bookmarks: | Alleen de bladwijzers, ook met twee keer {goTo}. Geef er met de rechtermuisknop een letter aan, dan opent die ene toets hem.
+^recentFolders: | De mappen waar je geweest bent. De lijst blijft op deze computer; in de instellingen kun je hem wissen of uitzetten.
 ^leftDisk: | Toont alle schijven en locaties voor het linkerpaneel, ook als de navigatiekolom verborgen is.
 ^rightDisk: | Hetzelfde voor het rechterpaneel.
 ^swapPanels: | Het linkerpaneel wordt het rechter.
@@ -68,6 +72,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
 ^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
 ^revealInFinder: | Toont het bestand in Verkenner.
+| [Open With] | In het menu van de rechtermuisknop. Biedt de programma’s aan die het bestand kennen; het standaardprogramma blijft.
 > De ster boven een paneel zet de map bij de bladwijzers. Die staan in de navigatiekolom en onder de ster.
 
 # select Selecteren en filteren
@@ -81,13 +86,19 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^selectPattern: | Selecteert met een patroon zoals `*.jpg`, `foto?.png` of `>10MB`.
 ^deselectPattern: | Haalt bestanden met een patroon uit de selectie.
 ^invertSelection: | Selecteert alles wat niet geselecteerd was.
+^selectType: | Selecteert alle bestanden van hetzelfde type als dat onder de cursor. Op een map: alle mappen.
+^deselectType: | Haalt dezelfde bestanden uit de selectie.
+^restoreSelection: | Brengt de selectie terug van vóór het laatste kopiëren, hernoemen of ander werk. Nog een keer: die daarvoor.
+- Een puntkomma verbindt patronen. `*.jpg; *.png` is het een of het ander, `!kopie*` laat weg, `<7d` is nieuwer dan zeven dagen; er zijn ook `h`, `w` en `y` voor uren, weken en jaren. `*.jpg; >10MB` vindt de grote foto’s.
 > Als er niets is gemarkeerd, werken opdrachten op de rij met de cursor.
 
 # copy Kopiëren en verplaatsen
 Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht toont voortgang, snelheid, resterende tijd en het aantal bestanden, met knoppen voor pauze en annuleren. In de taakbalk verschijnt ook een kleine balk.
 ^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
 ^moveToOther: | Verplaatst ze daarheen.
+^copyTo: | Kopieert naar elke map die je typt, onder nieuwe namen, of alleen de bestanden die bij een patroon passen. `[C]` in een naam is een teller. Hetzelfde venster kan ook verplaatsen in plaats van kopiëren.
 ^copy: | Onthoudt de bestanden. Je kunt ze hier of in Verkenner plakken.
+^copyImage: | Onthoudt alleen wat er op de afbeelding te zien is, zonder naam en cameragegevens, voor programma’s die geen bestanden aannemen.
 ^cut: | Onthoudt de bestanden om ze te verplaatsen.
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
@@ -104,6 +115,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
 | [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
 | [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
+| [Decide one by one] | Elk bestand krijgt een eigen keuze. `Space` wijzigt die, `F3` toont beide bestanden, `Enter` gaat door.
 | [Cancel] | Er wordt niets gekopieerd.
 > Vervangen bestanden gaan naar de Prullenbak en {undo:} haalt ze terug.
 
@@ -112,6 +124,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^newFile: | Maakt een leeg tekstbestand.
 ^rename: | Wijzigt de naam. De extensie blijft buiten de selectie. Bij meerdere geselecteerde bestanden wijzigen alle namen tegelijk.
 ^duplicate: | Maakt een kopie in dezelfde map.
+^properties: | Opent het venster van het systeem met rechten, datums en grootte van de bestanden.
 ^moveToTrash: | Verplaatst bestanden naar de Prullenbak. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
 ^deleteForever: | Verwijdert zonder Prullenbak. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
 ^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan. Ook inpakken en uitpakken: wat daarbij ontstond, gaat naar de Prullenbak.
@@ -124,6 +137,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
 - `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
+- `Ctrl+C` kopieert de getoonde foto als bestand. Met de rechtermuisknop is er ook [Copy Image].
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -143,6 +157,29 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - Houd de aanwijzer boven de tijdbalk om het beeld op dat moment te zien.
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI en WMV, voor zover deze Windows er een decoder voor heeft. Ontbreekt die, dan meldt de speler dat en opent hij de film met één klik in een ander programma.
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ondertitels in MKV- en MP4-films en andere geluidssporen staan in het menu onder `C`.
+
+# sorting Foto’s, video’s en muziek ordenen
+Open het eerste bestand met {quickLook:} en ga de hele map door in één venster: bekijken, namen geven, weggooien. Zijn er meerdere bestanden gemarkeerd, dan zie je alleen die.
+| `N` `B` | Volgend en vorig bestand
+| `F2` `Enter` | Wijzigt de naam. [Save and Next] of `Tab` gaat naar het volgende bestand. Een eerder gegeven naam wordt met het volgende nummer voorgesteld.
+| `Del` | Verplaatst het bestand naar de Prullenbak en toont het volgende
+| `F5` `F6` | Kopieert of verplaatst het bestand naar de map van het andere paneel
+| `Ctrl+Z` | Maakt de laatste stap ongedaan
+| `L` | Toont en verbergt de bestandenlijst
+| `Ctrl+I` | Toont de details: datum, camera, lens, duur, plaats
+| `+` `-` `0` | Groter, kleiner, de hele foto
+
+# share Foto’s en bestanden delen
+^share: | Maakt een kopie klaar en opent de plaats die je kiest. Versturen doe je zelf: de app verstuurt of publiceert nooit iets.
+- De kopie van een foto bevat geen plaats en geen cameragegevens en is verkleind om te versturen. Beide kun je in het kleine venster wijzigen. Je eigen bestand blijft zoals het is.
+- HEIC, RAW en TIFF worden JPEG, zodat iedereen ze kan openen.
+- **Berichten en pagina’s:** de kopie staat al op het klembord, dus druk op de pagina op `Ctrl+V`. Werkt dat niet, sleep dan de foto uit het kleine venster naar de pagina.
+- **E-mail:** een mailprogramma zoals Outlook of Thunderbird krijgt het bestand als bijlage. Voor Gmail en Outlook.com opent de pagina en plak je het bestand.
+- **Bluetooth** opent de wizard van Windows, en het pad van het bestand is al gekopieerd. **Windows** opent het deelvenster van het systeem.
+- [More Places…] wijzigt de volgorde, voegt eigen pagina’s en programma’s toe en bepaalt wat je voor e-mail gebruikt.
+- In video’s blijft de plaats staan, en foto’s in een gedeelde map houden al hun gegevens.
+- Een iPhone neemt van een computer geen bestanden via Bluetooth aan. Gebruik de kabel, e-mail of een berichtenapp.
+- De kopieën worden na een dag verwijderd.
 
 # editor Teksteditor
 ^edit: | Opent een tekstbestand om het te wijzigen. {space} en {view:} tonen het alleen, met dezelfde regelnummers en kleuren; daar begint `F4` of [Edit] het bewerken op dezelfde plek.
@@ -181,8 +218,21 @@ De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijz
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud Bestanden in de cloud
-iCloud Drive, Google Drive, Dropbox en OneDrive staan in de navigatiekolom als ze op deze computer zijn ingesteld.
+De navigatiekolom toont de clouds waarvan het programma op deze computer werkt: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA en pCloud. Hun mappen kunnen overal staan.
 Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
+- Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
+- Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
+- pCloud is een schijf met de grootte van het account en is er alleen zolang het programma draait. Als een programma is geïnstalleerd maar de map niet zichtbaar is, leidt de regel naar [Add a Cloud Folder…].
+
+# backup Back-ups naar clouds
+Een back-up kopieert mappen van deze computer naar de mappen van een of meer clouds, handmatig, elke dag of na wijzigingen. De programma’s van de clouds versturen de bestanden daarna. De app meldt zich nooit aan bij je accounts.
+^backup: | Maakt een back-up van de geselecteerde mappen. Vóór de eerste kopie zie je alles in het voorbeeld, en zonder jouw akkoord wordt niets gekopieerd.
+| [Backups] | De groep in de zijbalk. `↑` met een getal betekent dat er nog bestanden onderweg zijn, `!` dat er iets op je wacht. Een klik toont de stand in elke cloud.
+- De back-up verwijdert niets uit zichzelf. Een bestand dat je hier hebt verwijderd blijft in de clouds, en een dat daar is gewijzigd wordt nooit zonder vragen overschreven.
+- Vervangen bestanden gaan naar de map [Earlier Versions] naast de kopie. Ze verdwijnen daar alleen als je in het voorbeeld ruimte vrijmaakt.
+- [Restore…] zet de laatste kopie of een eerdere versie in een nieuwe map. De kopieën zijn gewone bestanden, dus je kunt ze ook zonder deze app uit de cloud halen.
+- Met een wachtwoord worden de bestanden versleuteld voordat ze in de cloud komen. Elk bestand gaat ook open met [Decrypt (.mgenc)…]. Niemand kan een vergeten wachtwoord terughalen.
+- De kopie wacht als een cloud er niet is, de accu bijna leeg is, de verbinding een datalimiet heeft of er minder dan 5 GB (5% van een grote schijf) vrij zou blijven op deze computer. Ze stopt ook en vraagt het als veel bestanden tegelijk veranderen, want zo gedraagt gijzelsoftware zich.
 
 == Orde in je bestanden
 # search Zoeken
@@ -221,10 +271,17 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 ^exportList: | Bewaart de bestandenlijst als CSV, Markdown of gewone tekst.
 
 == Gereedschap en netwerk
-# zip ZIP-archieven
-^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
-^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
-^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
+# zip Archieven
+^pack: | Maakt een ZIP, 7Z, TAR.GZ, TAR.XZ of TAR.ZST van de gemarkeerde bestanden, ook uit meerdere mappen. Een ZIP en een 7Z kunnen een wachtwoord hebben.
+^unpack: | Pakt uit in het andere paneel. De bestanden krijgen een eigen map, tenzij er in het archief al precies één zit.
+^browseArchive: | Toont het archief in het paneel als een map. `Enter` op een archief doet hetzelfde.
+- Het opent ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB en archieven in meerdere delen.
+- Binnenin bekijk je bestanden met `F3` en `Space`, en `F5` pakt de gemarkeerde uit in het andere paneel. Een archief in een archief gaat ook open.
+- Een ZIP kan worden gewijzigd als een map: kopieer er bestanden in, bewerk ze met `F4`, wijzig namen, verwijder en maak nieuwe mappen. `Ctrl+Z` maakt dit ongedaan zolang het archief open is.
+- Zoeken werkt ook in een archief, op naam of op tekst in de bestanden.
+- Het teken aan het eind van het pad kan meer: het pakt alles uit of start [Test Archive]. Hebben oude namen verkeerde letters, kies dan de taal in [Letters in Names].
+- Een wachtwoord wordt alleen onthouden zolang het archief open is en wordt nooit opgeslagen.
+> Andere archieven, ondertekende en die in meerdere delen zijn alleen-lezen. Pak uit, wijzig en pak opnieuw in om iets te veranderen.
 
 # encrypt Versleuteling
 ^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
@@ -253,11 +310,64 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - Valt de verbinding weg, dan blijft de lijst staan, en [Connect again] haalt hem terug. Kopiëren verbindt vanzelf opnieuw en gaat verder.
 - SFTP is gecontroleerd op Windows 11. Werkt een wachtwoord op Windows 10 niet, log dan in met een sleutel.
 
+# website Websites
+Een website is een map op deze computer, gekoppeld aan de map op een server. Open de ene in het linkerpaneel en de andere in het rechter, en kies [Save as Website…]. Daarna staat hij onder [My Projects], en een label boven het paneel toont hoeveel bestanden op verzending wachten.
+| [Compare and Send…] | Toont wat verzonden moet worden, wat nieuwer is op de server en wat aan beide kanten is gewijzigd, met de verschillen in de tekst. Jij vinkt de bestanden aan, en er wordt niets verzonden voordat je op de knop drukt.
+^siteAtOnce: | Verzendt elk bestand zodra je het bewaart. De app stopt en vraagt het als iemand hetzelfde bestand op de server heeft gewijzigd, als er meer dan 20 bestanden tegelijk veranderen en als daar iets verwijderd zou moeten worden.
+^openWebsite: | Opent de website in je browser, op het adres voor bezoekers.
+^rights: | Toont en wijzigt wie de bestanden op de server mag lezen, schrijven en uitvoeren.
+^terminalThere: | Opent een terminal in dezelfde map op de server. Daarvoor heeft de server SSH nodig.
+- Zonder jou wordt er niets van de server verwijderd. Een bestand dat je hier hebt verwijderd, staat niet aangevinkt in de lijst en verdwijnt pas van de server als je het aanvinkt.
+- Een nieuw bestand komt pas op de plaats van het oude als het helemaal is aangekomen, dus bezoekers krijgen nooit een halve pagina. Kan een server dat niet, dan zegt de app dat en vraagt het eerst.
+- [History of Sending] toont wat er wanneer is verzonden. De eerdere versies van de server blijven 30 dagen op deze computer, tot 500 MB, en [Put Back] zet er een terug op de server.
+- Bestanden die niet voor bezoekers zijn, zoals `.git`, `node_modules` en `.env` met wachtwoorden, worden overgeslagen. De lijst staat in [Settings of the Website…].
+- Met [Panels Walk Together] opent een map die je in het ene paneel opent ook in het andere.
+- Sommige oude servers bieden alleen SCP. De app herkent zo’n server vanzelf, je hoeft niets in te stellen.
+
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Opdrachtprompt uitgevoerd.
 ^terminalHere: | Opent de Terminal in de huidige map.
 ^macros: | Bewaart de opdrachten die je vaak gebruikt. `{dir}` staat voor de huidige map, bijvoorbeeld `tree {dir}`.
 > Opdrachten worden met jouw rechten uitgevoerd. Voeg alleen toe wat je begrijpt.
+
+# git Git-repository’s
+Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aantal gewijzigde bestanden, ↑ commits om te sturen en ↓ om op te halen. Klik erop om van branch te wisselen of een nieuwe te maken. Gewijzigde bestanden hebben in de lijst een gekleurd teken: groen is nieuw, amber gewijzigd, violet hernoemd, rood verwijderd of in conflict.
+| `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
+| `!` | Een conflict: Git kon twee versies niet samenvoegen. Het Git-venster toont ze allebei en jij kiest wat blijft.
+^gitWindow: | Kies bestanden, beschrijf wat er is gewijzigd en druk op [Commit|Git]. `Ctrl+Enter` doet hetzelfde. Links staan de geschiedenis, de branches met een zoekveld en de tags.
+^gitDiff: | Beide versies naast elkaar of in één kolom. `Enter` gaat naar het volgende verschil, `F4` bewerkt het bestand.
+^gitHistory: | Commits met een grafiek van de branches. Zoeken vindt beschrijvingen, personen en gewijzigde tekst.
+^gitPast: | Toont de map zoals die in een oudere versie was. Je kunt erin bladeren, zoeken en eruit kopiëren. Op de schijf verandert niets.
+^gitOnlyChanged: | Verbergt alles wat sinds de laatste commit niet is gewijzigd.
+^gitFetch: | Vraagt wat daar nieuw is. Je bestanden veranderen niet.
+^gitPull: | Haalt de nieuwe commits naar deze computer.
+^gitPush: | Stuurt je commits. Een nieuwe branch verschijnt ook op de server.
+^gitOpenPage: | Opent de pagina in de browser.
+^gitCopyLink: | Het adres van precies deze versie, om aan iemand anders te geven.
+^gitRestore: | Gaat terug naar de laatste commit. Het huidige bestand gaat naar de Prullenbak.
+^gitClone: | Downloadt een repository van het adres, of maakt een nieuwe in de huidige map.
+^gitProject: | Zet de repository in de navigatiekolom, met het aantal gewijzigde bestanden en nog te verzenden commits.
+| `Ctrl+1` `Ctrl+2` | Wijzigingen en geschiedenis in het Git-venster.
+| `Ctrl+F` `Ctrl+Shift+F` | Zoeken in de geschiedenis, een branch zoeken.
+| `F6` | Het volgende deel van het venster.
+- Een klik op een branch toont de geschiedenis ervan, een dubbelklik wisselt ernaar. Rechtsklikken op een commit, branch of tag biedt meer: vergelijken, een nieuwe branch of tag, een patch.
+- Een commit blijft op deze computer totdat je hem stuurt.
+- Bestanden die wachtwoorden of sleutels kunnen bevatten en heel grote bestanden zijn niet aangevinkt en vermelden waarom. [Ignore] zet zo’n bestand in `.gitignore`. Klik met rechts op een bestand om alles met dezelfde extensie te negeren.
+- Heeft een bestand wijzigingen op meer plaatsen, dan heeft elk deel een vakje in de vergelijking. Alleen de aangevinkte worden vastgelegd, en het bestand op de schijf blijft zoals het is. [Correct the last commit] wijzigt de beschrijving en voegt de aangevinkte bestanden toe, zolang die commit niet op de server staat.
+- [Put Aside for Later…] zet wijzigingen opzij (in Git: `stash`) en brengt de bestanden terug naar de laatste commit. Ze wachten links onder [Put Aside|git] (Ctrl+3), en [Bring Back] haalt ze terug. Bij het wisselen van branch wordt hetzelfde aangeboden als bestanden in de weg staan.
+- Het Git-venster noteert de toestand vóór elke bewerking. `Ctrl+Z` of [Undo] onder in het venster maakt de laatste ongedaan, ook na opnieuw starten, zolang die niet op de server staat. Je bestanden gaan niet verloren. Programma’s die alles in de repository tonen, laten één item meer zien, `refs/margib/undo`; het wordt nooit verzonden.
+- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Abort and Return] brengt de toestand van ervoor terug.
+- Zijn er verschillende wijzigingen op de server en op deze computer, dan vraagt de app het. [Merge] bewaart beide geschiedenissen; [Mine on Top] zet je commits na die van de server.
+- [Put in Order] boven de geschiedenis wijzigt de volgorde, de beschrijvingen en het aantal commits die nog niet verzonden zijn. Voor die op de server is er [Revert Safely…]: dat maakt een nieuwe commit die de wijzigingen terugdraait.
+- **De opdrachtregel van Git** staat onder in het Git-venster (`Ctrl+L`). `Tab` neemt een suggestie over, `↑` gaat terug naar eerdere opdrachten. Vóór een opdracht waardoor iets verloren gaat, toont de app wat precies. Hier werkt alleen Git; pipes en andere programma’s horen in de Terminal.
+- [Side by Side] vergelijkt twee willekeurige commits, branches of tags, of een daarvan met de bestanden op de schijf. Gelijke regels zijn ingeklapt.
+- [Who Changed the Lines] in het voorbeeld toont naast elke regel wie die het laatst wijzigde en wanneer. Klik om de commit te zien.
+- [Only files kept in Git] in het zoekvenster laat weg wat Git negeert. Het zoekveld van de geschiedenis vindt ook tekst in de bestanden van een versie.
+- Git meldt zich zelf aan bij de server, bij GitHub in de browser. De app vraagt niet om dat wachtwoord en bewaart het niet.
+- Sommige repository’s hebben eigen programma’s die Git zou starten. De app toont ze en vraagt het eerst. De mappen die je vertrouwt staan in de instellingen.
+| [Show Git in folders] | De branch naast het pad en de tekens in de lijst.
+| [Dim files that Git ignores] | Bestanden die niet bij de repository horen zijn bleker.
+> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan helpt een klik op de branch bij het installeren. Uit zichzelf overschrijft de app nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
 
 == De app
 # settings Instellingen
@@ -275,14 +385,33 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 ^shortcuts: | Dezelfde lijst in een eigen venster, met zoekveld.
 @keys
 
+# commander Overstappen van Total Commander
+^commander: | Neemt je favoriete mappen en FTP-servers over uit het bestand wincmd.ini. Het programma leest alleen dat bestand en nooit je wachtwoorden.
+De meeste toetsen zijn hetzelfde. Hier staat alleen wat ergens anders zit: links de toets van Total Commander, rechts wat het hier doet.
+| `Ctrl+D` Favoriete mappen | Twee keer {goTo}, dan de letter van de bladwijzer
+| `Space` Markeert een bestand | {mark}
+| `Ctrl+L` Grootte van mappen | [Calculate Folder Sizes]
+| `F2` Leest de map opnieuw | {refresh}
+| `Ctrl+S` Snel filter | Begin gewoon te typen, of {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Sorteren | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Mappenboom | {goTo} en een paar letters van de naam
+| `Ctrl+←` `Ctrl+→` De map in het andere paneel | {sameFolder}
+| `Shift+F2` Vergelijkt de mappen | {comparePanels}
+| Synchroniseren, vergelijken op inhoud | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Een klik op de server in de navigatiekolom, of [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Het pad als tekst | {copyPath}
+> In de instellingen staan de toetsen [As in Total Commander]. Dan opent `Ctrl+D` de bladwijzers, berekent `Ctrl+L` de grootte van mappen en markeert `Space` een bestand.
+**Wat hier niet is:** plug-ins, eigen knoppenbalken en opmerkingen bij bestanden.
+
 # updates Nieuwe versies
 De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uur. Is die er, dan verschijnt bovenaan een knop die wacht tot je erop klikt.
 1. Klik op [Update and Restart].
-2. De app downloadt de nieuwe versie, vergelijkt de controlesom met die van de auteur en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
+2. De app downloadt de nieuwe versie, controleert de handtekening van de auteur en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
 - Lopend kopieerwerk wordt eerst afgemaakt.
 - Als er iets misgaat, blijft de huidige versie staan. Ook als de nieuwe niet start, komt de oude terug.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.
+| [Own server] | Een kopie van de versies, op een server of in een gedeelde map van je netwerk: `releases.json` en de map van de versie, zoals op de server van de auteur. Kopieer de lijst als laatste. De handtekening van de auteur telt ook hier. Wil je zelf bepalen wanneer je bijwerkt, kies dan alleen deze plek. Bij meerdere plekken zie je de versie van elke plek en kies je er een.
 
 # problems Vragen en problemen
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van Windows zelf zijn alleen open voor beheerders.
@@ -291,7 +420,8 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op. Een telefoon die Verkenner als verbonden toont, is er misschien alleen via wifi.
 **Een film speelt niet af.** Gebruik de knop in de speler die hem in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
-**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.
+**Er ging iets mis en je wilt meer weten.** [Problem Log] in het menu Help bewaart fouten bij het kopiëren, van servers en van andere hulpmiddelen, alleen op deze computer. [Save as…] maakt er één bestand van dat je kunt doorgeven, ook met [Hide names]. Als de app niet start, staat het logboek in de map `%LocalAppData%\MarGibFiles\Log`.
+**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app maakt alleen verbinding met servers die jij invoert en met de plekken waar ze naar nieuwe versies zoekt. Je kiest ze in de instellingen.
 
 # about Auteur en licentie
 @about

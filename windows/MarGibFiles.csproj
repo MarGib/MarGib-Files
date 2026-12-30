@@ -15,10 +15,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>MarGib Files</AssemblyTitle>
     <Product>MarGib Files</Product>
-    <Version>3.2.5</Version>
-    <AssemblyVersion>3.2.5.0</AssemblyVersion>
-    <FileVersion>3.2.5.0</FileVersion>
-    <InformationalVersion>3.2.5</InformationalVersion>
+    <!-- The only place where the number stands -->
+    <Version>3.6.0</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <!-- No symbols: the program would carry the folder names of the computer it was built on -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -39,7 +40,8 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Resource Include="Assets\app.ico" />
-    <!-- Parts of Windows 10 and later: drawing pages of PDF files. Nothing is copied next to the program. -->
+    <!-- Parts of Windows 10 and later: drawing pages of PDF files, and its window for sharing. Nothing is copied next to the program. -->
+    <Reference Include="Windows.ApplicationModel" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.ApplicationModel.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Data" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Data.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Foundation" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Foundation.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Storage" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Storage.winmd" IsWinMDFile="true" Private="false" />
@@ -71,7 +73,9 @@
     <TextFile Include="Languages\*.strings" />
     <TextFile Include="Help\*.txt" Prefix="help-" />
     <TextFile Include="..\shared\syntax.json" />
+    <TextFile Include="Archives\licences.txt" />
     <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
+    <EmbeddedResource Include="Archives\read-archive.gz" LogicalName="read-archive.gz" />
   </ItemGroup>
 
 </Project>

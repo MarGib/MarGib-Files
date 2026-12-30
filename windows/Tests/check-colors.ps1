@@ -17,7 +17,7 @@ $allowed = @(
     @('Controls\FileListView.cs', '"\w+" => Brushes|_ => Brushes|\?\? Brushes\.Gray', 'color tags'),
     @('Controls\PathBar.cs', '\?\? Brushes\.Gray', 'only without a theme'),
     @('Controls\PdfView.cs', 'Brushes\.White', 'the paper of a page'),
-    @('Controls\QuickLookWindow.cs', 'Brushes\.(Black|White)', 'the paper of a document'),
+    @('Controls\QuickLookWindow.Load.cs', 'Brushes\.(Black|White)', 'the paper of a document'),
     @('Controls\PlayerView.cs', 'Brushes\.(Black|White)', 'the film and the subtitles on it'),
     @('Controls\TextPainter.cs', 'Brushes\.Black', 'only measures the text'),
     @('Services\DialogsService.cs', 'accentHex', 'chooses one of the signal colors of the theme'),
@@ -25,9 +25,10 @@ $allowed = @(
 )
 $color = '#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|\bBrushes\.(?!Transparent)\w+|\bColors\.(?!Transparent)[A-Z]\w+|Color\.From(Argb\(\s*\w+,\s*|Rgb\(\s*)\d|="(White|Black|Gr[ae]y|LightGray|DarkGray|Red|Blue|Green)"'
 
-$files = Get-ChildItem $root -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' }
+$files = Get-ChildItem $root -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -notmatch '\\(obj|bin|Tests)\\' }
 $names = @{}
 foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$root\Services\ThemeService.cs"), '\["(\w+)"\]')) { $names[$m.Groups[1].Value] = $true }
+$names['TextFont'] = $names['CodeFont'] = $true # set in ProgramFonts.cs
 foreach ($file in $files) {
     $path = $file.FullName.Substring($root.Length + 1)
     $number = 0

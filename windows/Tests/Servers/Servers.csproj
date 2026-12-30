@@ -7,6 +7,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>CS0649</NoWarn> <!-- the server for FTP can do more than is asked for here -->
     <RootNamespace>MarGibFiles.Tests</RootNamespace>
   </PropertyGroup>
 
@@ -15,6 +16,7 @@
     <Reference Include="PresentationCore;PresentationFramework;WindowsBase;System.Xaml" />
     <Reference Include="System.Web.Extensions;System.Management;System.Numerics" />
     <None Include="..\..\..\shared\ssh-prompts.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\Ftp\FtpServer.cs" Link="FtpServer.cs" />
     <ProjectReference Include="..\..\MarGibFiles.csproj" />
   </ItemGroup>
 

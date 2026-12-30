@@ -12,8 +12,8 @@ namespace MarGibFiles.Services;
 public enum PlaceAction { Write, Rename, Delete, NewFolder, Edit, SearchText }
 
 /// <summary>
-/// Something that a panel shows and that is not a folder of a disk: a phone, later the inside of an archive or a folder of
-/// the past. Panels, copying and the preview ask the place what it can do, and never what kind of place it is. The text of a
+/// Something that a panel shows and that is not a folder of a disk: a phone, a server or a folder of the
+/// past, later the inside of an archive. Panels, copying and the preview ask the place what it can do, and never what kind of place it is. The text of a
 /// path tells the place, so tabs, history and bookmarks work as with folders.
 /// </summary>
 public interface IPlace
@@ -65,13 +65,16 @@ public interface IPlace
     /// <summary>The place copies with a method of its own, which only it can do well.</summary>
     bool CopiesItself { get; }
 
+    /// <summary>Whether it understands new names and patterns.</summary>
+    bool TakesWishes { get; }
+
     /// <summary>Copies with that method, and gives back when all is done. Null when the place shows by itself how it went.</summary>
-    Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove);
+    Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove, CopyWish? wish = null);
 
     // Each of these throws an IOException with a sentence for the user when it cannot be done
 
     /// <summary>Brings files and folders of a disk into the place. The errors of single files are in the job. Null when the user gave up.</summary>
-    Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove);
+    Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove, CopyWish? wish = null);
     Task RenameAsync(FileEntryItem item, string name);
     Task NewFolderAsync(string path, string name);
     Task NewFileAsync(string path, string name);
@@ -90,7 +93,7 @@ public static class Places
     /// <summary>The place that a path belongs to, and null for a folder of a disk.</summary>
     public static IPlace? Of(string path)
     {
-        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null;
+        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return PastPlace.Of(path) ?? ArchivePlace.Of(path) ?? (ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null);
         string id = PhoneInPanel.IdOf(path);
         return Known.TryGetValue(id, out var place) ? place : Known[id] = new PhoneInPanel(id);
     }
@@ -105,6 +108,14 @@ public static class Places
         Known[id] = place;
         return place;
     }
+
+    private static readonly Dictionary<string, FileEntryItem> Copies = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A file of a place came to this computer only to be looked at.</summary>
+    internal static void Remember(string copy, FileEntryItem item) => Copies[copy] = item;
+
+    /// <summary>The file that such a copy was made of. A change belongs there, because the copy disappears. Null for a file of a disk.</summary>
+    internal static FileEntryItem? RealOf(string path) => Copies.TryGetValue(path, out var item) ? item : null;
 
     /// <summary>Servers that are connected.</summary>
     internal static IEnumerable<ServerPlace> Servers => Known.Values.OfType<ServerPlace>().Where(p => p.Server.IsOpen);

@@ -12,7 +12,7 @@
         PreviewKeyDown="Window_PreviewKeyDown"
         Foreground="{DynamicResource TextPrimary}"
         Background="{DynamicResource WindowBgGradient}"
-        FontFamily="Segoe UI">
+        FontFamily="{DynamicResource TextFont}">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
@@ -68,6 +68,11 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="Splitter" TargetType="Thumb">
+            <Setter Property="Cursor" Value="SizeWE" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb"><Border Background="Transparent" /></ControlTemplate></Setter.Value></Setter>
         </Style>
         <Style x:Key="KeyBarButton" TargetType="Button" BasedOn="{StaticResource PanelIconButton}">
             <Setter Property="Width" Value="Auto" />
@@ -162,6 +167,7 @@
                                             <Trigger Property="IsPressed" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgBadge}" />
                                             </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.35" /></Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Setter.Value>
@@ -245,28 +251,37 @@
                               Data="M3,4 H21 A2,2 0 0,1 23,6 V18 A2,2 0 0,1 21,20 H3 A2,2 0 0,1 1,18 V6 A2,2 0 0,1 3,4 Z M15,4 V20" />
                     </Button>
 
+                    <!-- Git (Orange Red) -->
+                    <Button x:Name="BtnGit" Style="{StaticResource MacToolbarBtn}" Tag="gitWindow" Click="ToolbarButton_Click">
+                        <Path Width="16" Height="17" Stretch="Uniform" Stroke="#F4623A" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M6,3 A2.6,2.6 0 1,0 6,8.2 A2.6,2.6 0 1,0 6,3 M6,8.2 V15.8 M6,15.8 A2.6,2.6 0 1,0 6,21 A2.6,2.6 0 1,0 6,15.8 M18,3 A2.6,2.6 0 1,0 18,8.2 A2.6,2.6 0 1,0 18,3 M18,8.2 C18,13 6,11 6,15.8" />
+                    </Button>
                 </WrapPanel>
             </Grid>
 
             <!-- ROW 2: SIDEBAR + DUAL PANES + OPTIONAL INLINE PREVIEW -->
-            <Grid Grid.Row="2">
+            <Grid x:Name="PanelsGrid" Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="SidebarCol" Width="204" MaxWidth="420" />
                     <ColumnDefinition x:Name="SidebarGap" Width="7" />
                     <ColumnDefinition x:Name="LeftCol" Width="*" MinWidth="320" />
                     <ColumnDefinition Width="7" />
                     <ColumnDefinition x:Name="RightCol" Width="*" MinWidth="320" />
+                    <ColumnDefinition x:Name="PreviewGap" Width="0" />
                     <ColumnDefinition x:Name="PreviewCol" Width="0" />
                 </Grid.ColumnDefinitions>
 
                 <!-- CROSS-PLATFORM SIDEBAR (Places, Cloud, Drives, Tools) -->
                 <Border x:Name="SidebarBorder" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="6,8">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="SidebarStack" />
-                    </ScrollViewer>
+                    <DockPanel>
+                        <Button x:Name="BtnVersion" DockPanel.Dock="Bottom" Style="{StaticResource QuietButton}" Height="22" Margin="0,6,0,-4" Padding="6,0" FontSize="11" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="BtnCheckUpdates_Click" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="SidebarStack" />
+                        </ScrollViewer>
+                    </DockPanel>
                 </Border>
 
-                <GridSplitter x:Name="SidebarSplitter" Grid.Column="1" Width="7" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" Focusable="False" DragCompleted="SidebarSplitter_DragCompleted" MouseDoubleClick="SidebarSplitter_DoubleClick" />
+                <Thumb x:Name="SidebarSplitter" Grid.Column="1" Style="{StaticResource Splitter}" DragDelta="SidebarSplitter_DragDelta" DragCompleted="SidebarSplitter_DragCompleted" MouseDoubleClick="SidebarSplitter_DoubleClick" />
 
                 <!-- LEFT PANEL -->
                 <Border x:Name="LeftPanelBorder" Grid.Column="2" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1.6" MouseDown="LeftPanel_MouseDown">
@@ -288,12 +303,18 @@
                             <Button x:Name="BtnLeftForward" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnLeftForward_Click"><Path Style="{StaticResource PanelIcon}" Data="M10,6 L16,12 L10,18" /></Button>
                             <Button x:Name="BtnLeftUp" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnLeftUp_Click"><Path Style="{StaticResource PanelIcon}" Data="M6,14.5 L12,8.5 L18,14.5" /></Button>
                             <Button x:Name="BtnLeftDrive" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnLeftDrive_Click"><Path Style="{StaticResource PanelIcon}" Data="M7,6 H17 L20,13 V17 A1.5,1.5 0 0 1 18.5,18.5 H5.5 A1.5,1.5 0 0 1 4,17 V13 Z M4,13 H20 M16.5,15.8 H16.6" /></Button>
+                            <Button x:Name="BtnLeftFold" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftFold_Click"><Path Style="{StaticResource PanelIcon}" Data="M20,12 H8.5 M13.5,7 L8.5,12 L13.5,17 M4.5,5.5 V18.5" /></Button>
                             <Button x:Name="BtnLeftNewTab" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftAddTab_Click"><Path Style="{StaticResource PanelIcon}" Data="M12,5.5 V18.5 M5.5,12 H18.5" /></Button>
                             <Button x:Name="BtnLeftStar" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftBookmark_Click"><Path x:Name="LeftStarIcon" Style="{StaticResource PanelIcon}" Data="M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z" /></Button>
                             <Button x:Name="BtnLeftFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
+                            <Button x:Name="BtnLeftSame" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftSame_Click"><Grid><Path Style="{StaticResource PanelIcon}" StrokeThickness="1.3" Data="M5,6 H19 A2,2 0 0 1 21,8 V16 A2,2 0 0 1 19,18 H5 A2,2 0 0 1 3,16 V8 A2,2 0 0 1 5,6 Z M5.2,12 H10 M8.2,10 L10.2,12 L8.2,14" /><Path Style="{StaticResource PanelIcon}" StrokeThickness="0" Fill="{DynamicResource AccentBlue}" Data="M12.5,7.2 H18.8 A1.1,1.1 0 0 1 19.9,8.2 V15.8 A1.1,1.1 0 0 1 18.8,16.8 H12.5 Z" /></Grid></Button>
                             <TextBox x:Name="TxtLeftFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtLeftFilter_TextChanged" LostKeyboardFocus="TxtLeftFilter_LostFocus" />
                             <Grid>
-                                <c:PathBar x:Name="LeftBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                <c:PathRow x:Name="LeftPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
+                                    <c:PathBar x:Name="LeftBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                    <c:GitBadge x:Name="LeftGit" x:FieldModifier="private" Click="LeftGit_Click" />
+                                    <c:SiteBadge x:Name="LeftSite" x:FieldModifier="private" Click="LeftSite_Click" SwitchWanted="LeftSite_Switched" />
+                                </c:PathRow>
                                 <TextBox x:Name="TxtLeftPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtLeftPath_KeyDown" LostKeyboardFocus="TxtLeftPath_LostFocus" />
                             </Grid>
                         </DockPanel>
@@ -314,7 +335,7 @@
                     </Grid>
                 </Border>
 
-                <GridSplitter x:Name="PanelSplitter" Grid.Column="3" Width="7" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" Focusable="False" MouseDoubleClick="PanelSplitter_DoubleClick" />
+                <Thumb x:Name="PanelSplitter" Grid.Column="3" Style="{StaticResource Splitter}" DragStarted="PanelSplitter_DragStarted" DragDelta="PanelSplitter_DragDelta" DragCompleted="PanelSplitter_DragCompleted" MouseDoubleClick="PanelSplitter_DoubleClick" />
 
                 <!-- RIGHT PANEL -->
                 <Border x:Name="RightPanelBorder" Grid.Column="4" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1.2" MouseDown="RightPanel_MouseDown">
@@ -336,12 +357,18 @@
                             <Button x:Name="BtnRightForward" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnRightForward_Click"><Path Style="{StaticResource PanelIcon}" Data="M10,6 L16,12 L10,18" /></Button>
                             <Button x:Name="BtnRightUp" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnRightUp_Click"><Path Style="{StaticResource PanelIcon}" Data="M6,14.5 L12,8.5 L18,14.5" /></Button>
                             <Button x:Name="BtnRightDrive" DockPanel.Dock="Left" Style="{StaticResource PanelIconButton}" Click="BtnRightDrive_Click"><Path Style="{StaticResource PanelIcon}" Data="M7,6 H17 L20,13 V17 A1.5,1.5 0 0 1 18.5,18.5 H5.5 A1.5,1.5 0 0 1 4,17 V13 Z M4,13 H20 M16.5,15.8 H16.6" /></Button>
+                            <Button x:Name="BtnRightFold" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightFold_Click"><Path Style="{StaticResource PanelIcon}" Data="M4,12 H15.5 M10.5,7 L15.5,12 L10.5,17 M19.5,5.5 V18.5" /></Button>
                             <Button x:Name="BtnRightNewTab" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightAddTab_Click"><Path Style="{StaticResource PanelIcon}" Data="M12,5.5 V18.5 M5.5,12 H18.5" /></Button>
                             <Button x:Name="BtnRightStar" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightBookmark_Click"><Path x:Name="RightStarIcon" Style="{StaticResource PanelIcon}" Data="M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z" /></Button>
                             <Button x:Name="BtnRightFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
+                            <Button x:Name="BtnRightSame" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightSame_Click"><Grid><Path Style="{StaticResource PanelIcon}" StrokeThickness="1.3" Data="M5,6 H19 A2,2 0 0 1 21,8 V16 A2,2 0 0 1 19,18 H5 A2,2 0 0 1 3,16 V8 A2,2 0 0 1 5,6 Z M18.8,12 H14 M15.8,10 L13.8,12 L15.8,14" /><Path Style="{StaticResource PanelIcon}" StrokeThickness="0" Fill="{DynamicResource AccentBlue}" Data="M11.5,7.2 H5.2 A1.1,1.1 0 0 0 4.1,8.2 V15.8 A1.1,1.1 0 0 0 5.2,16.8 H11.5 Z" /></Grid></Button>
                             <TextBox x:Name="TxtRightFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtRightFilter_TextChanged" LostKeyboardFocus="TxtRightFilter_LostFocus" />
                             <Grid>
-                                <c:PathBar x:Name="RightBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                <c:PathRow x:Name="RightPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
+                                    <c:PathBar x:Name="RightBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                    <c:GitBadge x:Name="RightGit" x:FieldModifier="private" Click="RightGit_Click" />
+                                    <c:SiteBadge x:Name="RightSite" x:FieldModifier="private" Click="RightSite_Click" SwitchWanted="RightSite_Switched" />
+                                </c:PathRow>
                                 <TextBox x:Name="TxtRightPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtRightPath_KeyDown" LostKeyboardFocus="TxtRightPath_LostFocus" />
                             </Grid>
                         </DockPanel>
@@ -362,8 +389,37 @@
                     </Grid>
                 </Border>
 
+                <!-- A folded panel -->
+                <Button x:Name="FoldStrip" Grid.Column="4" Visibility="Collapsed" Focusable="False" Cursor="Hand" BorderBrush="{DynamicResource BorderSubtle}" Click="FoldStrip_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Background" Value="{DynamicResource BgCard}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.2" CornerRadius="10" Padding="0,10"><ContentPresenter /></Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource BgSurfaceHover}" /></Trigger></Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <Grid HorizontalAlignment="Center" Width="24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Path x:Name="StripWay" Style="{StaticResource PanelIcon}" />
+                        <Path x:Name="StripPlace" Grid.Row="1" Style="{StaticResource PanelIcon}" Stroke="{DynamicResource TextSecondary}" Width="17" Height="17" Stretch="Uniform" Margin="0,8,0,12" />
+                        <c:NameLine x:Name="StripName" x:FieldModifier="private" Grid.Row="2" IsUpright="True" HorizontalAlignment="Center" VerticalAlignment="Top" />
+                    </Grid>
+                </Button>
+
+                <Thumb x:Name="PreviewSplitter" Grid.Column="5" Style="{StaticResource Splitter}" DragDelta="PreviewSplitter_DragDelta" DragCompleted="PreviewSplitter_DragCompleted" MouseDoubleClick="PreviewSplitter_DoubleClick" />
+
                 <!-- INLINE LIVE PREVIEW PANE (Ctrl+Q) -->
-                <Border x:Name="PreviewPaneBorder" Grid.Column="5" Style="{StaticResource CardStyle}" Margin="7,0,0,0" Visibility="Collapsed">
+                <Border x:Name="PreviewPaneBorder" Grid.Column="6" Style="{StaticResource CardStyle}" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -379,9 +435,20 @@
                         </Grid>
                         <Grid Grid.Row="2">
                             <Image x:Name="ImgLivePreview" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top" Visibility="Collapsed" />
-                            <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="Consolas" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
+                            <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource CodeFont}" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
                         </Grid>
                     </Grid>
+                </Border>
+
+                <!-- Says where a folded panel is -->
+                <Border x:Name="HintBorder" Grid.Column="2" Visibility="Collapsed" VerticalAlignment="Top" Margin="6" Padding="14,10" MaxWidth="420" CornerRadius="9" BorderThickness="1" Background="{DynamicResource BgPopup}" BorderBrush="{DynamicResource AccentBlue}">
+                    <DockPanel>
+                        <Button x:Name="BtnHintUndo" DockPanel.Dock="Right" Style="{StaticResource ActionButton}" Margin="12,0,0,0" VerticalAlignment="Center" Focusable="False" Click="BtnHintUndo_Click" />
+                        <StackPanel>
+                            <TextBlock x:Name="TxtHint" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtHintMore" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DockPanel>
                 </Border>
             </Grid>
 
@@ -413,12 +480,12 @@
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding SpeedText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
                                                     <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
                                                 </DockPanel>
-                                                <ProgressBar x:Name="Bar" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,4,0,4" Foreground="{DynamicResource AccentBlue}" />
+                                                <ProgressBar x:Name="Bar" AutomationProperties.Name="{Binding Title}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,4,0,4" Foreground="{DynamicResource AccentBlue}" />
                                                 <TextBlock Text="{Binding DetailText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <StackPanel x:Name="Buttons" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                                                <Button Content="{Binding PauseGlyph}" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnPauseJob_Click" />
-                                                <Button Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnCancelJob_Click" />
+                                                <Button Content="{Binding PauseGlyph}" AutomationProperties.Name="{Binding PauseName}" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnPauseJob_Click" />
+                                                <Button Content="&#xE711;" AutomationProperties.Name="{Binding CancelName}" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnCancelJob_Click" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -451,10 +518,10 @@
             <!-- Command line and the row of function keys -->
             <StackPanel Grid.Row="4">
                 <DockPanel x:Name="CommandLine" Margin="0,6,0,0">
-                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="Consolas" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
+                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="{DynamicResource CodeFont}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
                     <TextBlock x:Name="TxtCmdFolder" DockPanel.Dock="Left" FontSize="12" MaxWidth="220" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <Grid>
-                        <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
+                        <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="{DynamicResource CodeFont}" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
                         <TextBlock x:Name="TxtCmdHint" FontSize="12" Foreground="{DynamicResource TextMuted}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,0,0,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">

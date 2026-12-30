@@ -117,6 +117,7 @@ public static class FileSystemService
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
+                if (path.StartsWith(@"\\", StringComparison.Ordinal)) ProblemLog.Error("server", ex, path);
                 error = ex.Message;
             }
             return (list, error);
@@ -143,6 +144,18 @@ public static class FileSystemService
             AttributesText = FormatAttrs(e.Attributes),
             TagColor = tag
         };
+    }
+
+    /// <summary>One file or folder as in a list; null when it is not there.</summary>
+    public static FileEntryItem? EntryOf(string path)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+            if (!info.Exists) return null;
+            return MakeItem(new DirectoryEntry(info.Name, info.Attributes, (info as FileInfo)?.Length ?? 0, info.LastWriteTime.ToFileTime()), info.FullName, ProToolsService.LoadTags());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 
     private static readonly ConcurrentDictionary<string, string> Extensions = new(StringComparer.Ordinal);
@@ -193,13 +206,20 @@ public static class FileSystemService
 
     private static readonly ConcurrentDictionary<string, bool> FastDriveCache = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Not in the network, and not a disk that only pretends to be one, behind which there is a cloud.</summary>
+    public static bool IsOnOwnDisk(string path)
+    {
+        try { return !SafeCopy.IsFar(path) && new DriveInfo(Path.GetPathRoot(path)!).VolumeLabel.IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) < 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
     public static bool IsFastLocalDrive(string path)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             // Skip cloud-synced / system roots for automatic recursive scans (manual Rozmiary still works)
-            if (path.IndexOf("\\OneDrive", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            if (path.IndexOf("\\OneDrive", StringComparison.OrdinalIgnoreCase) >= 0 || Clouds.Of(path) != null) return false;
             if (path.Length <= 3 || path.StartsWith("C:\\Windows", StringComparison.OrdinalIgnoreCase) || path.StartsWith("C:\\Program Files", StringComparison.OrdinalIgnoreCase)) return false;
 
             string root = Path.GetPathRoot(path) ?? "";
@@ -302,7 +322,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false, HashSet<string>? same = null, Func<DateTime, DateTime, bool>? likeTimes = null)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -315,6 +335,13 @@ public static class FileSystemService
         {
             if (!rMap.TryGetValue(kv.Key, out var r)) { kv.Value.CompareTag = "unique"; uL++; }
             else if (kv.Value.IsDirectory && r.IsDirectory) folders++; // what is in them is not compared here
+            else if (same != null && !kv.Value.IsDirectory && !r.IsDirectory)
+            {
+                if (same.Contains(kv.Key)) continue;
+                kv.Value.CompareTag = r.CompareTag = "diff";
+                if (likeTimes?.Invoke(kv.Value.Modified, r.Modified) == false) (kv.Value.Modified > r.Modified ? kv.Value : r).CompareTag = "newer";
+                diff++;
+            }
             else
             {
                 bool isOneKind = kv.Value.IsDirectory == r.IsDirectory, isSameTime = isRough && kv.Value.SizeBytes == r.SizeBytes || FolderDifferences.IsSameTime(kv.Value.Modified, r.Modified);
@@ -345,6 +372,7 @@ public static class FileSystemService
     {
         var deleted = new List<FileEntryItem>();
         var errors = new List<string>();
+        using var doing = ProblemLog.Doing("delete");
         foreach (var it in items.Where(i => !i.IsParentEntry && !i.IsRemote))
         {
             try
@@ -356,6 +384,7 @@ public static class FileSystemService
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
             {
+                ProblemLog.Error("delete", ex, it.FullPath);
                 errors.Add($"{it.FullPath}\n{ex.Message}");
             }
         }

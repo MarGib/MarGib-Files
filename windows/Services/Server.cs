@@ -22,7 +22,7 @@ public sealed class Server
     private CancellationTokenSource _open = new();
     private IServerFiles? _shown;
     private string? _password;
-    private bool _asksEachTime;
+    private bool _asksEachTime, _isOld;
 
     private readonly Func<CancellationToken, IServerFiles>? _connect;
 
@@ -54,6 +54,9 @@ public sealed class Server
 
     public string PathOf(string inside) => IdOf(Site) + inside;
 
+    /// <summary>For the problem log, which takes the name of the user out.</summary>
+    public string Address => IdOf(Site);
+
     public static int PortOf(string protocol) => protocol == "SFTP" ? 22 : 21;
 
     // ── Connections ──
@@ -70,6 +73,7 @@ public sealed class Server
         {
             cancel.ThrowIfCancellationRequested();
             Closing.ThrowIfCancellationRequested();
+            ProblemLog.Error("server", ex, server: Address);
             Forget(files);
             return (again ?? work)(Shown(cancel));
         }
@@ -112,28 +116,33 @@ public sealed class Server
     }
 
     /// <summary>A connection for copying, so that panels stay quick. Where a login needs a new code each time there is only one for all.</summary>
-    public IServerFiles ForCopying(CancellationToken cancel)
+    /// <param name="isQuiet">Nobody is asked for anything. When an answer is needed, this is <see cref="ServerTrouble.NeedsLogin"/>.</param>
+    public IServerFiles ForCopying(CancellationToken cancel, bool isQuiet = false)
     {
-        if (_asksEachTime) return Shown(cancel);
-        var files = Connect(cancel);
+        if (_asksEachTime) return isQuiet && _shown is not { IsAlive: true } ? throw new ServerException(ServerTrouble.NeedsLogin) : Shown(cancel);
+        var files = Connect(cancel, isQuiet);
         IsOpen = true;
         return files;
     }
 
     public void Release(IServerFiles files) { if (!ReferenceEquals(files, _shown)) Forget(files); }
 
-    private IServerFiles Connect(CancellationToken cancel)
+    private IServerFiles Connect(CancellationToken cancel, bool isQuiet = false)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, Closing);
-        IServerFiles Once() => _connect != null ? _connect(stop.Token) : IsSftp ? ConnectSsh(stop.Token) : ConnectFtp(stop.Token);
+        IServerFiles Once() => _connect != null ? _connect(stop.Token) : IsSftp ? ConnectSsh(stop.Token, isQuiet) : ConnectFtp(stop.Token, isQuiet);
         IServerFiles files;
-        try { files = Once(); }
-        catch (ServerException ex) when (ex.Trouble == ServerTrouble.Lost) { files = Once(); } // broken just now, and not a server that is away
+        try
+        {
+            try { files = Once(); }
+            catch (ServerException ex) when (ex.Trouble == ServerTrouble.Lost) { files = Once(); } // broken just now, and not a server that is away
+        }
+        catch (System.IO.IOException ex) { ProblemLog.Error("server", ex, server: Address); throw; }
         lock (_all) _all.Add(files);
         return files;
     }
 
-    private IServerFiles ConnectFtp(CancellationToken cancel)
+    private IServerFiles ConnectFtp(CancellationToken cancel, bool isQuiet)
     {
         while (true)
         {
@@ -146,6 +155,7 @@ public sealed class Server
             catch (UnknownCertificateException ex)
             {
                 files.Dispose();
+                if (isQuiet) throw new ServerException(ServerTrouble.NeedsLogin);
                 if (!Trust(ex)) throw new OperationCanceledException();
                 Certificates.Trust(ex);
             }
@@ -153,6 +163,7 @@ public sealed class Server
             {
                 files.Dispose();
                 if (ex is not ServerException { Trouble: ServerTrouble.WrongLogin } || _password != null || Site.Username is "" or "anonymous") { Refused(ex); throw; }
+                if (isQuiet) throw new ServerException(ServerTrouble.NeedsLogin);
                 _password = Ask(this, SshQuestion.Password, "") ?? throw new OperationCanceledException();
             }
         }
@@ -160,8 +171,15 @@ public sealed class Server
 
     private void Refused(Exception ex) { if (ex is ServerException { Trouble: ServerTrouble.WrongLogin }) _password = null; }
 
-    private IServerFiles ConnectSsh(CancellationToken cancel)
+    private IServerFiles ConnectSsh(CancellationToken cancel, bool isQuiet)
     {
+        bool needsLogin = false;
+        string? AskNow(SshQuestion kind, string question)
+        {
+            if (!isQuiet) return Ask(this, kind, question);
+            needsLogin = true;
+            return null;
+        }
         bool isSent = false, isRefused = false, asksEachTime = false;
         var opened = new Dictionary<string, string>();
         string? password = _password;
@@ -175,24 +193,32 @@ public sealed class Server
                     // Asked for the second time it means that the first answer was wrong, and more of them could lock the account
                     if (isSent) { isRefused = true; return null; }
                     isSent = true;
-                    return password ??= Ask(this, kind, question);
+                    return password ??= AskNow(kind, question);
                 }
                 string key = SshTalk.KeyIn(question);
                 if (kind == SshQuestion.Passphrase && !opened.ContainsKey(key) && _passphrases.TryGetValue(key, out string known)) return opened[key] = known;
                 if (kind == SshQuestion.Other) asksEachTime = true;
-                string? answer = Ask(this, kind, question);
+                string? answer = AskNow(kind, question);
                 if (kind == SshQuestion.Passphrase && !string.IsNullOrEmpty(answer)) opened[key] = answer!;
                 return answer;
-            }, cancel);
+            }, _isOld, cancel);
             _password = password;
             _asksEachTime |= asksEachTime;
             foreach (var (key, phrase) in opened.Select(o => (o.Key, o.Value))) _passphrases[key] = phrase;
             return files;
         }
+        catch (OperationCanceledException) when (needsLogin) { throw new ServerException(ServerTrouble.NeedsLogin); }
         catch (OperationCanceledException) when (isRefused)
         {
             _password = null;
             throw new ServerException(ServerTrouble.WrongLogin);
+        }
+        catch (ServerException ex) when (ex.Trouble == ServerTrouble.NoSftp && !_isOld)
+        {
+            // The login was good, so the password is not asked for again
+            (_password, _isOld) = (password, true);
+            try { return ConnectSsh(cancel, isQuiet); }
+            catch (ServerException) { _isOld = false; throw ex; }
         }
         catch (ServerException ex) { Refused(ex); throw; }
     }
@@ -235,6 +261,7 @@ public sealed class Server
             ServerTrouble.Lost => T("The connection with the server was lost."),
             ServerTrouble.NoAnswer => T("The server does not answer. Check the address, the port and the network.") + said,
             ServerTrouble.WrongLogin => T("The server refused the user name or the password."),
+            ServerTrouble.NeedsLogin => T("The server asks for a password or a code."),
             ServerTrouble.ChangedKey => T("The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect.", Site.Host),
             ServerTrouble.RefusedKey => "",
             ServerTrouble.NoSftp => T("This server lets nobody in to files over SFTP."),

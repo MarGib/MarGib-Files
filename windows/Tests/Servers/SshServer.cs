@@ -19,6 +19,9 @@ internal sealed class SshServer : IDisposable
     public string Password = "zażółć gęślą";
     public bool HasSftp = true, AsksForCode, TakesKeys;
 
+    /// <summary>Gives commands of a real shell to those who log in.</summary>
+    public Func<System.Diagnostics.Process>? Shell;
+
     /// <summary>What the client tried, one word for each time.</summary>
     public readonly List<string> Tries = new();
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
@@ -236,6 +239,7 @@ internal sealed class SshServer : IDisposable
             uint channel = 0;
             long owed = 0;
             var input = new Pipe();
+            System.Diagnostics.Process? shell = null;
             try
             {
                 while (true)
@@ -253,6 +257,12 @@ internal sealed class SshServer : IDisposable
                             p.Number();
                             bool isSftp = p.Text() == "subsystem", isAsked = p.Byte() != 0, isGood = !isSftp || _server.HasSftp;
                             if (isAsked) Put(new Out().Byte((byte)(isGood ? 99 : 100)).Number(channel).ToArray());
+                            if (!isSftp && _server.Shell != null)
+                            {
+                                shell = _server.Shell();
+                                new Thread(() => { try { shell.StandardOutput.BaseStream.CopyTo(new Output(this, channel)); } catch (IOException) { } }) { IsBackground = true }.Start();
+                                new Thread(() => { try { var to = shell.StandardInput.BaseStream; var bytes = new byte[32768]; for (int n; (n = input.Read(bytes, 0, bytes.Length)) > 0; to.Flush()) to.Write(bytes, 0, n); to.Close(); } catch (IOException) { } }) { IsBackground = true }.Start();
+                            }
                             if (isSftp && isGood) new Thread(() => _server.Files.Serve(input, new Output(this, channel))) { IsBackground = true }.Start();
                             break;
                         case 93:
@@ -275,6 +285,7 @@ internal sealed class SshServer : IDisposable
             finally
             {
                 input.Dispose();
+                if (shell is { HasExited: false }) shell.Kill();
                 _windowGrew.Release();
             }
         }

@@ -36,7 +36,7 @@ internal sealed class FilmTracks
     }
 
     private const int Sound = 2, Words = 17;
-    private readonly string _path;
+    private string _path;
     private readonly bool _isMatroska;
     private long _from, _end;
     private double _tick = 1e-3;
@@ -49,6 +49,9 @@ internal sealed class FilmTracks
 
     /// <summary>There are subtitles, but as pictures, like on discs.</summary>
     public bool HasPictures { get; private set; }
+
+    /// <summary>The film has another name now.</summary>
+    public void Follow(string path) => _path = path;
 
     private FilmTracks(string path, bool isMatroska) => (_path, _isMatroska) = (path, isMatroska);
 

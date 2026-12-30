@@ -1,3 +1,6 @@
+using System;
+using System.IO;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 
 namespace MarGibFiles;
@@ -11,8 +14,23 @@ internal static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int Show()
     {
+        Quicken();
         var app = new App();
         app.InitializeComponent();
         return app.Run();
     }
+
+    /// <summary>Windows remembers which parts of the program the start needs, and next time prepares them on another processor meanwhile.</summary>
+    private static void Quicken()
+    {
+        try
+        {
+            ProfileOptimization.SetProfileRoot(Directory.CreateDirectory(Services.OwnFiles.Folder).FullName);
+            ProfileOptimization.StartProfile("start.profile");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>The list is written; what comes later has its own time.</summary>
+    internal static void EndOfStart() => ProfileOptimization.StartProfile(null);
 }

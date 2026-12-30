@@ -7,14 +7,14 @@ namespace MarGibFiles.Servers;
 /// SFTP in its version 3, spoken over two streams. Requests have numbers and many of them travel at once, so a server
 /// far away is not much slower than one near by. One thread reads all answers.
 /// </summary>
-public sealed class Sftp : IServerFiles
+public sealed class Sftp : IWebsiteFiles
 {
     private const int Ahead = 32, FoldersAhead = 8, SmallPiece = 32 << 10, LargestAnswer = 1 << 20;
 
     private const byte Init = 1, Version = 2, Open = 3, Close = 4, ReadFile = 5, WriteFile = 6, LStat = 7, SetStat = 9, OpenDir = 11, ReadDir = 12, Remove = 13, MkDir = 14, RmDir = 15,
         RealPathOf = 16, Stat = 17, RenameTo = 18, Status = 101, HandleOf = 102, Data = 103, Names = 104, Attributes = 105, Extended = 200, ExtendedReply = 201;
     private const int NoMoreData = 1, NoFile = 2, NoRight = 3, Failure = 4, Unknown = 8;
-    private const uint ForReading = 1, ForWriting = 2, Creating = 8, OnlyNew = 32;
+    private const uint ForReading = 1, ForWriting = 2, Creating = 8, Emptying = 16, OnlyNew = 32;
 
     private readonly Stream _in, _out;
     private readonly IDisposable? _carrier;
@@ -94,7 +94,7 @@ public sealed class Sftp : IServerFiles
                 {
                     var real = AttributesOf(Expect(Wait(asked, cancel), Attributes));
                     (link.IsFolder, link.Size) = (real.IsFolder, real.Size);
-                    if (real.Modified > DateTime.MinValue) link.Modified = real.Modified;
+                    if (real.Modified > DateTime.MinValue) (link.Modified, link.Exact) = (real.Modified, real.Exact);
                 }
                 catch (ServerException ex) when (!ex.EndsAll) { link.IsBroken = true; }
         return all;
@@ -172,9 +172,12 @@ public sealed class Sftp : IServerFiles
         static Packet Part(byte[] handle, long at, int size) => new Packet(ReadFile).Bytes(handle).Long(at).Number((uint)size);
     }
 
-    public void Write(string path, Stream from, long at, Action<int> sent, CancellationToken cancel)
+    public void Write(string path, Stream from, long at, Action<int> sent, CancellationToken cancel) => Write(path, at > 0 ? ForWriting : ForWriting | Creating | OnlyNew, from, at, sent, cancel);
+    public void WriteOver(string path, Stream from, Action<int> sent, CancellationToken cancel) => Write(path, ForWriting | Emptying, from, 0, sent, cancel);
+
+    private void Write(string path, uint way, Stream from, long at, Action<int> sent, CancellationToken cancel)
     {
-        byte[] handle = OpenHandle(new Packet(Open).Text(path).Number(at > 0 ? ForWriting : ForWriting | Creating | OnlyNew).Rights(Convert.ToInt32("600", 8)), cancel);
+        byte[] handle = OpenHandle(new Packet(Open).Text(path).Number(way).Rights(Convert.ToInt32("600", 8)), cancel);
         bool isWhole = false;
         try
         {
@@ -221,6 +224,10 @@ public sealed class Sftp : IServerFiles
         if (hasTime) about.Number(seconds).Number(seconds);
         return Try(about) || rights < 0;
     }
+
+    public List<ServerEntry> ListExactly(string folder, CancellationToken cancel = default) => List(folder, cancel);
+    public ServerEntry? LookExactly(string path, CancellationToken cancel = default) => Look(path, cancel);
+    public bool SetRights(string path, int rights) => SetAbout(path, rights, DateTime.MinValue);
 
     public bool CopyInside(string from, string to, CancellationToken cancel)
     {
@@ -452,7 +459,8 @@ public sealed class Sftp : IServerFiles
         if ((has & 8) != 0)
         {
             packet.Number();
-            entry.Modified = Epoch.AddSeconds(packet.Number()).ToLocalTime();
+            entry.Exact = Epoch.AddSeconds(packet.Number());
+            entry.Modified = entry.Exact.ToLocalTime();
         }
         if ((has & 0x80000000) != 0) for (uint left = packet.Number(); left > 0; left--) { packet.Block(); packet.Block(); }
         return entry;

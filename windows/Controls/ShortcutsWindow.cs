@@ -29,10 +29,10 @@ internal static class ShortcutsWindow
     public static void Show(MainWindow owner, bool typingFilters)
     {
         // Keys that work only in the list and are in no menu
-        var rows = new[] { ("Open", "Enter"), ("Mark and go down", "Insert Shift+Space"), ("Select by Pattern…", "+"), ("Deselect by Pattern…", "−"), ("Invert Selection", "*") }
+        var rows = new[] { ("Open", "Enter"), ("Mark and go down", "Insert Shift+Space") }
             .Select(k => new Row(T(k.Item1).TrimEnd('…'), k.Item2.Split(' '))).ToList();
         rows.Add(new Row(T(typingFilters ? "Filter the list" : "Jump to a name"), new[] { T("letters") }));
-        rows.AddRange(owner.CommandsByMenu().SelectMany(m => m.Ids).Select(id => owner.FindCommand(id)!).Where(c => c.AllKeys.Length > 0).Select(c => new Row(c.WholeTitle, c.AllKeys)));
+        rows.AddRange(new[] { "renameOne", "mark", "bookmarks" }.Concat(owner.CommandsByMenu().SelectMany(m => m.Ids)).Select(id => owner.FindCommand(id)!).Where(c => c.KeyText.Length > 0).Select(c => new Row(c.WholeTitle, c.AllKeys.DefaultIfEmpty(c.KeyText))));
 
         var win = Ui.Dialog(owner, T("Keyboard Shortcuts"), 600, 560);
         var search = new System.Windows.Controls.TextBox { MinHeight = 30 };

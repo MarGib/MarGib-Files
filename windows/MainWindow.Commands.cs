@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using MarGibFiles.Archives;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
@@ -29,12 +30,18 @@ public partial class MainWindow
         public Func<string> Title = () => "";
         /// <summary>The first one is shown in menus, the others work as well.</summary>
         public string[] AllKeys = Array.Empty<string>();
-        public string KeyText => AllKeys.Length > 0 ? AllKeys[0] : "";
+        /// <summary>A sign that works in the list, wherever it is on the keyboard.</summary>
+        public string Sign = "";
+        public string KeyText => AllKeys.Length > 0 ? AllKeys[0] : Sign;
         internal (Key Key, ModifierKeys Modifiers)[] Gestures = Array.Empty<(Key, ModifierKeys)>();
         /// <summary>For a list where nothing tells what menu it is in.</summary>
         public string WholeTitle => (Id.StartsWith("sort", StringComparison.Ordinal) ? T("Sort by") + ": " : "") + Title().TrimEnd('…');
         public Func<Task> Run = () => Task.CompletedTask;
         public Func<bool>? IsOn;
+        /// <summary>Null for a command that always works.</summary>
+        public Func<bool>? CanRun;
+        /// <summary>Null for a command that menus always show.</summary>
+        public Func<bool>? IsShown;
         /// <summary>Needs a folder that other programs can open, and is grey elsewhere.</summary>
         public bool OnDiskOnly;
         /// <summary>The same keys mean something else while a text is being typed.</summary>
@@ -76,7 +83,7 @@ public partial class MainWindow
             }
         var k = key switch
         {
-            "Backspace" => Key.Back, "Del" => Key.Delete, "," => Key.OemComma, "=" => Key.OemPlus, "←" => Key.Left, "→" => Key.Right, "↑" => Key.Up,
+            "Backspace" => Key.Back, "Del" => Key.Delete, "," => Key.OemComma, "=" => Key.OemPlus, "←" => Key.Left, "→" => Key.Right, "↑" => Key.Up, "↓" => Key.Down,
             { Length: 1 } when char.IsDigit(key[0]) => Key.D0 + (key[0] - '0'),
             _ => (Key)Enum.Parse(typeof(Key), key)
         };
@@ -98,13 +105,18 @@ public partial class MainWindow
         Add("quickLook", "Quick Look", "Space", () => BtnQuickLook_Click(this, none), notWhileTyping: true);
         Add("view", "View", "F3", () => BtnQuickLook_Click(this, none));
         Add("edit", "Edit Text", "F4", () => BtnF4Edit_Click(this, none));
+        Add("share", "Share…", "Ctrl+Shift+S", () => _ = ShareAsync());
         Add("copyToOther", "Copy to Other Panel", "F5", () => StartTransferAsync(false));
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
+        Add("copyTo", "Copy To…", "Shift+F5", CopyToAsync);
+        _commands["copyTo"].CanRun = () => ActiveGrid.SelectedItems.Any(i => !i.IsParentEntry);
         Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
-        Add("pack", "Pack to ZIP…", "", () => BtnPackZip_Click(this, none));
-        Add("unpack", "Unpack", "", () => BtnUnpackZip_Click(this, none));
-        Add("browseArchive", "Browse Inside ZIP…", "", () => BtnBrowseZip_Click(this, none));
+        Add("renameOne", "Rename…", "Shift+F6", () => BtnF2Rename_Click(this, none));
+        Add("mark", "Mark and stay", "", MarkAndStayAsync, notWhileTyping: true);
+        Add("pack", "Pack…", "Alt+F5", () => BtnPackZip_Click(this, none));
+        Add("unpack", "Unpack", "Alt+F9", UnpackChosenAsync);
+        Add("browseArchive", "Open Archive", "", async () => { if (OneFileOnly(out var file)) await EnterArchiveAsync(_leftActive, file); });
         Add("splitFile", "Split File…", "", () => BtnSplit_Click(this, none));
         Add("joinFiles", "Join Parts (.001)", "", () => BtnJoin_Click(this, none));
         Add("encrypt", "Encrypt AES-256 (.mgenc)…", "", () => BtnEncrypt_Click(this, none));
@@ -113,9 +125,11 @@ public partial class MainWindow
         Add("createManifest", "Create .sha256 Manifest", "", () => BtnShaCreate_Click(this, none));
         Add("verifyManifest", "Verify .sha256 Manifest", "", () => BtnShaVerify_Click(this, none));
         Add("metadata", "Metadata and EXIF…", "Ctrl+I", () => BtnMetadata_Click(this, none));
+        Add("properties", "Properties", "Alt+Enter", ShowPropertiesAsync);
+        _commands["properties"].CanRun = () => !ActiveTab.IsRemote;
         Add("exportList", "Export File List…", "", () => BtnExportList_Click(this, none));
         Add("revealInFinder", "Show in Explorer", "", () => MiReveal_Click(this, none));
-        Add("moveToTrash", "Move to Recycle Bin", "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
+        Add("moveToTrash", () => IsServer(ActiveTab) ? T("Delete on the Server") + "…" : T("Move to Recycle Bin"), "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
         Add("deleteForever", "Delete Permanently…", "Shift+F8 Shift+Del", () => DeleteAsync(true), notWhileTyping: true);
         Add("settings", "Settings…", "Ctrl+,", ShowSettings);
         Add("closeTab", "Close Tab", "Ctrl+W", () => CloseTabAsync(_leftActive, _leftActive ? _leftTabIdx : _rightTabIdx));
@@ -127,18 +141,25 @@ public partial class MainWindow
         Add("redo", "Redo", "Ctrl+Shift+Z Ctrl+Y", () => UndoOrRedoAsync(false), notWhileTyping: true);
         Add("cut", "Cut", "Ctrl+X", () => CopyToClipboard(true), notWhileTyping: true);
         Add("copy", "Copy", "Ctrl+C", () => CopyToClipboard(false), notWhileTyping: true);
+        Add("copyImage", "Copy Image", "", CopyImageAsync);
+        _commands["copyImage"].CanRun = () => ChosenImage != null;
         Add("paste", "Paste", "Ctrl+V", () => PasteFromClipboardAsync(false), notWhileTyping: true);
         Add("pasteMove", "Move Here", "Ctrl+Shift+V", () => PasteFromClipboardAsync(true), notWhileTyping: true);
         Add("copyPath", "Copy Path", "Ctrl+Shift+C", () => MiCopyPath_Click(this, none), notWhileTyping: true);
-        Add("selectAll", "Select All", "Ctrl+A", () => { ActiveGrid.Focus(); ActiveGrid.SelectAll(); }, notWhileTyping: true);
+        Add("selectAll", "Select All", "Ctrl+A", () => { ActiveGrid.Focus(); KeepSelection(_leftActive); ActiveGrid.SelectAll(); }, notWhileTyping: true);
         Add("selectPattern", "Select by Pattern…", "", () => SelectByPattern(true));
         Add("deselectPattern", "Deselect by Pattern…", "", () => SelectByPattern(false));
-        Add("invertSelection", "Invert Selection", "", () => BtnInvertSelection_Click(this, none));
+        Add("invertSelection", "Invert Selection", "", InvertSelection);
+        Add("selectType", "Select This Type", "", () => SelectType(true));
+        Add("deselectType", "Deselect This Type", "", () => SelectType(false));
+        Add("restoreSelection", "Restore Selection", "", RestoreSelection);
+        foreach (var (id, sign) in new[] { ("selectPattern", "+"), ("deselectPattern", "−"), ("invertSelection", "*"), ("selectType", "Alt++"), ("deselectType", "Alt+−"), ("restoreSelection", "/") }) _commands[id].Sign = sign;
         Add("focusFilter", "Filter|command", "Ctrl+F", () => OpenFilter(_leftActive).SelectAll());
 
         // View
         Add("toggleSidebar", () => T(_sidebarVisible ? "Hide Sidebar" : "Show Sidebar"), "F9 Ctrl+Shift+L", Do(ToggleSidebar));
         Add("togglePreview", () => T(_showPreviewPane ? "Hide Preview" : "Show Preview"), "Ctrl+Q", Do(TogglePreview));
+        Add("foldPanel", () => T(_folded == null ? "Fold Other Panel" : "Expand Panel"), "Shift+F9", Do(ToggleFold));
         Add("toggleCommandLine", () => T(_showCommandLine ? "Hide Command Line" : "Show Command Line"), "Ctrl+F9", Do(() => { _showCommandLine = !_showCommandLine; ApplyBars(); }));
         Add("toggleKeyBar", () => T(_showKeyBar ? "Hide Function Keys" : "Show Function Keys"), "", Do(() => { _showKeyBar = !_showKeyBar; ApplyBars(); }));
         Add("toggleHidden", () => T(_showHidden ? "Hide Hidden Files" : "Show Hidden Files"), "Ctrl+H", ToggleHiddenAsync);
@@ -157,21 +178,24 @@ public partial class MainWindow
         Add("goForward", "Forward", "Alt+→", () => GoForwardAsync(_leftActive));
         Add("goUp", "Parent Folder", "Backspace Alt+↑", () => GoUpAsync(_leftActive), notWhileTyping: true);
         Add("goHome", "Home", "Alt+Home", () => NavigateAsync(_leftActive, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+        Add("goTo", "Go To…", "Ctrl+P", () => ShowGoTo(GoToView.All));
+        Add("bookmarks", "Bookmarks", "", () => ShowGoTo(GoToView.Bookmarks), notWhileTyping: true);
+        Add("recentFolders", "Recent Folders", "Alt+↓", () => ShowGoTo(GoToView.Recent));
         Add("editPath", "Go to Folder…", "Ctrl+L", () => EditPath(_leftActive));
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
         Add("rightDisk", "Disk of the Right Panel…", "Alt+F2", () => ShowDriveMenu(false));
         Add("switchPanel", "Other Panel", "Tab", SwitchPanel, notWhileTyping: true);
-        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => NavigateAsync(!_leftActive, ActiveTab.Path));
+        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => ShowInOtherAsync(_leftActive));
         Add("swapPanels", "Swap Panels", "Ctrl+U", SwapPanelsAsync);
         Add("nextTab", "Next Tab", "Ctrl+Tab", () => StepTabAsync(1));
         Add("previousTab", "Previous Tab", "Ctrl+Shift+Tab", () => StepTabAsync(-1));
 
         // Commands
-        Add("search", "Search Files…", "Ctrl+Shift+F", () => BtnSearch_Click(this, none));
+        Add("search", "Search Files…", "Ctrl+Shift+F Alt+F7", () => BtnSearch_Click(this, none));
         Add("photosFromPhone", "Photos from a Phone…", "Ctrl+Shift+I", () => BtnPhotoImport_Click(this, none));
-        Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M", () => BtnMultiRename_Click(this, none));
-        Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanels);
-        Add("syncFolders", "Synchronize Folders…", "Ctrl+Shift+K", () => BtnSync_Click(this, none));
+        Add("multiRename", "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", () => BtnMultiRename_Click(this, none));
+        Add("comparePanels", "Compare Panels", "Ctrl+K", ComparePanelsAsync);
+        Add("syncFolders", () => T(ComparesWithServer ? "Compare and Send…" : "Synchronize Folders…"), "Ctrl+Shift+K", Do(() => CompareWithServer()));
         Add("toggleAutoSync", "Check for Differences Every 60 s", "", () => BtnAutoSync_Click(this, none), () => _autoSyncEnabled);
         Add("diffFiles", "Compare Text Files (Left ↔ Right)", "", () => BtnDiffFiles_Click(this, none));
         Add("findDuplicates", "Find Duplicates (Left + Right)", "", () => BtnFindDupes_Click(this, none));
@@ -180,16 +204,51 @@ public partial class MainWindow
         Add("macros", "My Commands…", "", () => BtnMacros_Click(this, none));
         foreach (string id in new[] { "terminalHere", "macros", "revealInFinder" }) _commands[id].OnDiskOnly = true;
 
+        // Git
+        Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChangesAsync);
+        Add("gitDiff", "What Changed in This File", "Ctrl+E", ShowGitDiffAsync);
+        Add("gitHistory", "History of File or Folder", "Ctrl+J", ShowGitHistoryAsync);
+        Add("gitPast", "This Folder from the Past…", "", ChooseVersionAsync);
+        Add("gitOnlyChanged", "Show Only Changed Files", "", ShowOnlyChanged);
+        Add("gitFetch", "Check Server", "", GitFetchAsync);
+        Add("gitPull", "Pull|Git", "", GitPullAsync);
+        Add("gitPush", "Push|Git", "", GitPushAsync);
+        Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open Repository Page" : "Open on GitHub"), "", Do(OpenGitPage));
+        Add("gitCopyLink", "Copy Link to File", "", CopyGitLinkAsync);
+        Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);
+        Add("gitProject", () => T(ActiveGit is { } git && MyProjects.Has(git.Place.Root) ? "Remove from My Projects" : "Add to My Projects"), "", Do(ToggleProject));
+        foreach (var c in _commands.Values.Where(c => c.Id.StartsWith("git", StringComparison.Ordinal))) c.CanRun = () => ActiveGit != null;
+        foreach (string id in new[] { "gitWindow", "gitDiff", "gitHistory", "gitPast" }) _commands[id].CanRun = () => HasHistory;
+
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
         Add("connectSMB", "Connect to a Windows Share (SMB)…", "", () => BtnConnectSmb_Click(this, none));
+        Add("gitClone", "Clone Repository…", "", CloneRepositoryAsync);
+        _commands["gitClone"].CanRun = () => _showGit;
         Add("disconnect", "Disconnect", "", DisconnectAsync);
+        Add("siteSave", () => T(ActiveSite != null ? "Settings of the Website…" : "Save as Website…"), "", Do(SaveSite));
+        Add("siteAtOnce", "Send Changes at Once", "", () => { if (ActiveSite is { } site) _ = SetAtOnceAsync(this, site, !site.Site.AtOnce); }, () => ActiveSite?.Site.AtOnce == true);
+        Add("siteTogether", "Panels Walk Together", "", () => { if (ActiveSite is { } site) SiteService.Change(site, site.Site.With(together: !site.Site.Together)); }, () => ActiveSite?.Site.Together == true);
+        Add("siteHistory", "History of Sending", "", () => CompareWithServer(SitePage.History));
+        Add("openWebsite", "Open Website", "", OpenWebsite);
+        Add("terminalThere", "Terminal on the Server", "", OpenServerTerminal);
+        Add("rights", "Permissions…", "", ChangeRightsAsync);
+        foreach (string id in new[] { "siteAtOnce", "siteTogether", "siteHistory", "openWebsite" }) _commands[id].IsShown = () => ActiveSite != null;
+        _commands["terminalThere"].IsShown = () => (ActiveTab.Place as ServerPlace ?? ActiveSite?.Place) is { IsServer: true, Server.IsSftp: true };
+        _commands["rights"].IsShown = () => IsServer(ActiveTab);
+        _commands["toggleAutoSync"].IsShown = () => ActiveSite == null;
 
         // Help
         Add("help", "MarGib Files Help", "F1", () => HelpService.ShowUserGuide(this));
         Add("shortcuts", "Keyboard Shortcuts", "Shift+F1", () => ShortcutsWindow.Show(this, _typingFilters));
+        Add("backup", "Backup to Clouds…", "", () => NewBackup(null));
+        Add("commander", "Moving from Total Commander…", "", () => CommanderWindow.Show(this));
         Add("checkForUpdates", "Check for Updates…", "", () => BtnCheckUpdates_Click(this, none));
+        Add("problemLog", "Problem Log", "", () => ProblemLogWindow.Show(this, TurnLog, LooksForLog()));
+        Add("version", () => UpdateService.ProgramAndVersion, "", () => { BtnCheckUpdates_Click(this, none); return Task.CompletedTask; });
         Add("aboutAuthor", "Author and License", "", () => HelpService.ShowAbout(this));
+
+        SetCommanderKeys(_commanderKeys);
 
         static Func<Task> Do(Action action) => () => { action(); return Task.CompletedTask; };
     }
@@ -215,34 +274,38 @@ public partial class MainWindow
     {
         TopMenu.Items.Clear();
         Top("File",
-            "newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "-",
-            "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
+            "newTab", "newFolder", "newFile", "-", "openSelected", OpenWithMenu(), "quickLook", "view", "edit", "share", "-",
+            "copyToOther", "moveToOther", "copyTo", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
-            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
+            "metadata", "properties", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
         Top("Edit|menu",
-            "undo", "redo", "-", "cut", "copy", "paste", "pasteMove", "copyPath", "-",
-            "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
+            "undo", "redo", "-", "cut", "copy", "copyImage", "paste", "pasteMove", "copyPath", "-",
+            "selectAll", "selectPattern", "deselectPattern", "selectType", "deselectType", "invertSelection", "restoreSelection", "-", "focusFilter");
         Top("View|menu",
-            "toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
+            "toggleSidebar", "togglePreview", "foldPanel", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
             "toggleFlat", Group("sort", "Sort by", "sortName", "sortExtension", "sortSizeBytes", "sortModified", "sortFileKind", "sortAttributesText"), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
             "switchToolbar", "customizeToolbar", "-", "switchFullScreen");
         Top("Go|menu",
-            "goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-",
+            "goBack", "goForward", "goUp", "goHome", "-", "goTo", "recentFolders", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
         Top("Commands",
-            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",
+            "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "siteAtOnce", "diffFiles", "findDuplicates", "backup", "-",
             "folderSizes", "terminalHere", "macros");
-        Top("Network|menu", "siteManager", "connectSMB", "-", "disconnect");
-        Top("Help", "help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor",
-            Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
-            Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License));
+        Top("Git", GitItems(withServer: true));
+        Top("Network|menu", "siteManager", "connectSMB", "-", "siteSave", "siteTogether", "siteHistory", "openWebsite", "terminalThere", "rights", "-", "gitClone", "-", "disconnect");
+        Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "problemLog", "-", "aboutAuthor",
+            Link("page", "MarGib Files: files.margib.smallhost.pl", HelpService.Page), Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
+            Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License), "-", "version");
+        BtnVersion.Content = UpdateService.ProgramAndVersion;
+        BtnVersion.ToolTip = T("Check for Updates…");
 
         void Top(string title, params object[] items)
         {
             var top = Sub(title, items);
             // Names and check marks depend on the state, so they are read each time the menu opens
             top.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, top)) { UpdateItems(top); AddSymbols(top); } };
+            if (title == "Git") (_gitMenu, top.Visibility) = (top, HasHistory ? Visibility.Visible : Visibility.Collapsed);
             TopMenu.Items.Add(top);
         }
     }
@@ -288,9 +351,10 @@ public partial class MainWindow
 
     private void AllowItem(MenuItem item, Command c)
     {
-        if (!c.OnDiskOnly) return;
-        item.IsEnabled = !ActiveTab.IsRemote;
-        item.ToolTip = item.IsEnabled ? null : T("This works on local folders only.");
+        bool isElsewhere = c.OnDiskOnly && ActiveTab.IsRemote;
+        item.IsEnabled = !isElsewhere && c.CanRun?.Invoke() != false;
+        item.Visibility = c.IsShown?.Invoke() != false ? Visibility.Visible : Visibility.Collapsed;
+        item.ToolTip = isElsewhere ? T("This works on local folders only.") : null;
         System.Windows.Controls.ToolTipService.SetShowOnDisabled(item, true);
     }
 
@@ -305,6 +369,8 @@ public partial class MainWindow
                 AllowItem(item, c);
             }
             else if (item.Tag is Func<bool> isOn) item.IsChecked = isOn();
+            else if (item.Tag as string == "gitBranch") item.IsEnabled = ActiveGit != null;
+            else if (item.Tag as string == "openWith") item.IsEnabled = CanOpenWith;
             UpdateItems(item);
         }
     }
@@ -323,12 +389,14 @@ public partial class MainWindow
         return item;
     }
 
-    private MenuItem TagMenu()
+    private MenuItem TagMenu() => MakeTagMenu(SetTag);
+
+    internal static MenuItem MakeTagMenu(Action<string> choose)
     {
-        var menu = Group("tags", "Color tag");
+        var menu = new MenuItem { Header = T("Color tag"), Tag = "tags" };
         foreach (var (name, color) in new[] { ("Red", "#EF4444"), ("Orange", "#F59E0B"), ("Green", "#22C55E"), ("Blue", "#3B82F6"), ("Purple", "#A855F7") })
-            menu.Items.Add(Choice(T(name), () => false, () => SetTag(name), Symbols.Dot(Symbols.Stripes(color), 11)));
-        menu.Items.Add(Choice(T("None|tag"), () => false, () => SetTag(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
+            menu.Items.Add(Choice(T(name), () => false, () => choose(name), Symbols.Dot(Symbols.Stripes(color), 11)));
+        menu.Items.Add(Choice(T("None|tag"), () => false, () => choose(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
         return menu;
     }
 
@@ -382,11 +450,21 @@ public partial class MainWindow
     {
         (BtnNewFolderTop, "newFolder"), (BtnSearch, "search"), (BtnSites, "siteManager"), (BtnPhotosTop, "photosFromPhone"), (BtnCompare, "comparePanels"),
         (BtnSync, "syncFolders"), (BtnMultiRename, "multiRename"), (BtnZip, "pack"), (BtnUnzip, "unpack"), (BtnHash, "checksums"), (BtnFolderSizes, "folderSizes"),
-        (BtnTerminal, "terminalHere"), (BtnHidden, "toggleHidden"), (BtnToggleTheme, "toggleDark"), (BtnPreviewPane, "togglePreview")
+        (BtnTerminal, "terminalHere"), (BtnHidden, "toggleHidden"), (BtnToggleTheme, "toggleDark"), (BtnPreviewPane, "togglePreview"), (BtnGit, "gitWindow")
     };
 
     /// <summary>The first commands of the groups in the toolbar; a gap separates the groups, as on macOS.</summary>
-    private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere" };
+    private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere", "gitWindow" };
+
+    /// <summary>What the user has switched off in the menu.</summary>
+    private readonly HashSet<string> _hiddenButtons = new();
+
+    /// <summary>The button of Git is there only in a repository.</summary>
+    private void ShowToolbarButtons()
+    {
+        foreach (var (button, id) in ToolbarButtons) button.Visibility = !_hiddenButtons.Contains(id) && (id != "gitWindow" || ActiveGit != null) ? Visibility.Visible : Visibility.Collapsed;
+        ArrangeToolbar();
+    }
 
     private static int GroupOf(string id, IEnumerable<string> all) => all.TakeWhile(x => x != id).Append(id).Count(ToolbarGroups.Contains);
 
@@ -412,12 +490,13 @@ public partial class MainWindow
 
     private void CustomizeToolbar() => _ = new ToolbarWindow(this,
         () => ButtonOrder.Of(ToolbarButtons.Select(b => b.Id).ToList(), _toolbarOrder).Select(id => (id, Button: ToolbarButtons.First(b => b.Id == id).Button))
-            .Select(b => (b.id, _commands[b.id].Title().TrimEnd('…'), (System.Windows.Shapes.Path)b.Button.Content, b.Button.Visibility == Visibility.Visible)),
+            .Select(b => (b.id, _commands[b.id].Title().TrimEnd('…'), (System.Windows.Shapes.Path)b.Button.Content, !_hiddenButtons.Contains(b.id))),
         (order, hidden) =>
         {
             _toolbarOrder = order.SequenceEqual(ToolbarButtons.Select(b => b.Id)) ? new() : order;
-            foreach (var (button, id) in ToolbarButtons) button.Visibility = hidden.Contains(id) ? Visibility.Collapsed : Visibility.Visible;
-            ArrangeToolbar();
+            _hiddenButtons.Clear();
+            _hiddenButtons.UnionWith(hidden);
+            ShowToolbarButtons();
             SavePreferences();
         });
 
@@ -432,11 +511,50 @@ public partial class MainWindow
         {
             menu.Items.Clear();
             bool any = grid.SelectedItem is { IsParentEntry: false };
-            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); AddSymbols(menu); return; }
-            Fill(menu, "openSelected", "quickLook", "edit", "-");
+            if (Tab(isLeft).Place is ArchivePlace)
+            {
+                bool isOpen = !IsFixed(Tab(isLeft));
+                if (any)
+                {
+                    Fill(menu, "openSelected", OpenWithMenu(), "quickLook");
+                    if (isOpen) Fill(menu, "edit");
+                    Fill(menu, "-", Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
+                    if (isOpen) menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
+                    Fill(menu, "copyTo", "copy");
+                    if (isOpen) Fill(menu, "paste", "-", "rename", "duplicate");
+                    Fill(menu, "-", "checksums", "copyPath");
+                    if (isOpen) Fill(menu, "-", Renamed("moveToTrash", "Remove from the archive"));
+                }
+                else
+                {
+                    if (isOpen) Fill(menu, "newFile", "newFolder", "paste", "-");
+                    Fill(menu, "unpack", "comparePanels", "-", "refresh");
+                }
+                AddSymbols(menu);
+                return;
+            }
+            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh", "-", "properties"); AddSymbols(menu); return; }
+            Fill(menu, "openSelected", OpenWithMenu(), "quickLook", "edit", "share", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
-            Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            Fill(menu, "copyTo", "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            if (Tab(isLeft).Place == null && grid.SelectedItem is { IsDirectory: false } file && ArchiveFormat.LooksLikeOne(file.Name))
+            {
+                int at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"]));
+                menu.Items.Insert(at + 1, ItemFor(_commands["unpack"]));
+            }
+            if (grid.SelectedItem is { IsDirectory: false } secret && Encryption.Extensions.Any(x => secret.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase)))
+                menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"])) + 1, ItemFor(_commands["decrypt"]));
+            if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
+            else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
+            if (IsServer(Tab(isLeft)))
+            {
+                Fill(menu, "-", "rights");
+                if (grid.SelectedItem is { IsDirectory: true } && ActiveSite == null) Fill(menu, "siteSave");
+            }
+            AddCloudItems(menu, isLeft);
+            Fill(menu, "-", "properties");
+            if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
             AddSymbols(menu);
         };
 
@@ -454,40 +572,45 @@ public partial class MainWindow
     {
         KeyBar.Children.Clear();
         KeyBar.ColumnDefinitions.Clear();
+        _targets.Clear();
+        _barKeys.Clear();
+        _keyBar = default;
         foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };
             key.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-            var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center };
+            var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center, Visibility = command.KeyText.Length > 0 ? Visibility.Visible : Visibility.Collapsed };
             cap.SetResourceReference(Border.BackgroundProperty, "ChromeHover");
             var text = new TextBlock { Text = T(title), FontSize = 12.5, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
             row.Children.Add(cap);
             row.Children.Add(text);
+            if (id is "copyToOther" or "moveToOther")
+            {
+                _targets.Add(new NameLine { IsBold = false, Color = "AccentBlue", MaxWidth = 160, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed });
+                row.Children.Add(_targets[_targets.Count - 1]);
+            }
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
+            System.Windows.Automation.AutomationProperties.SetName(button, T(title));
             button.Click += async (_, _) => await command.Run();
+            _barKeys.Add((id, title, button, text));
             // Every key gets as much place as its text needs, and what is left is divided equally
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(button, KeyBar.ColumnDefinitions.Count - 1);
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition());
             KeyBar.Children.Add(button);
         }
+        ShowKeysOfPlace();
+        FitTargets();
     }
 
     // ── Keyboard ──
 
-    /// <summary>The signs + − * change the selection, wherever they are on this keyboard. Text fields take them before.</summary>
-    protected override async void OnTextInput(TextCompositionEventArgs e)
-    {
-        base.OnTextInput(e);
-        if (e.Handled || (e.Text switch { "+" => "selectPattern", "-" => "deselectPattern", "*" => "invertSelection", _ => null }) is not { } command) return;
-        e.Handled = true;
-        await _commands[command].Run();
-    }
-
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // While a question is open no key may reach the panels, where it could delete files
+        if (System.Windows.Interop.ComponentDispatcher.IsThreadModal) { e.Handled = true; return; }
         bool typing = Keyboard.FocusedElement is TextBox;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var mods = Keyboard.Modifiers;
@@ -514,6 +637,12 @@ public partial class MainWindow
             }
         }
         if (typing) return;
+        if (TypeCommand(key, mods) is { } typeCommand)
+        {
+            e.Handled = true;
+            await _commands[typeCommand].Run();
+            return;
+        }
 
         switch (key)
         {

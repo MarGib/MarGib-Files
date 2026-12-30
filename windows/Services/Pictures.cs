@@ -12,18 +12,30 @@ namespace MarGibFiles.Services;
 /// <summary>Reads pictures and pages of PDF files, no larger than they are shown. Everything here may run in the background.</summary>
 internal static class Pictures
 {
+    /// <summary>A larger one would take more memory than anybody can see.</summary>
+    private const double MostPixels = 50e6;
+
     /// <summary>The picture as the camera was held, or null when it is damaged or Windows has no codec for it.</summary>
     /// <param name="size">The full size in pixels, such as "4032 × 3024".</param>
     public static BitmapSource? Load(string path, int maxWidth, out string size)
     {
-        size = "";
+        var picture = Read(path, maxWidth, out var whole);
+        size = whole.Width > 0 ? $"{whole.Width} × {whole.Height}" : "";
+        return picture;
+    }
+
+    /// <param name="whole">The full size in pixels, turned as the camera was held.</param>
+    public static BitmapSource? Read(string path, int maxWidth, out System.Windows.Size whole)
+    {
+        whole = default;
         try
         {
             using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var frame = BitmapDecoder.Create(file, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
             int width = frame.PixelWidth, height = frame.PixelHeight, turn = Turn(frame);
-            size = turn % 180 == 0 ? $"{width} × {height}" : $"{height} × {width}";
+            whole = turn % 180 == 0 ? new(width, height) : new(height, width);
 
+            maxWidth = (int)Math.Min(maxWidth, Math.Sqrt(MostPixels * width / height));
             file.Position = 0;
             var picture = new BitmapImage();
             picture.BeginInit();
@@ -36,10 +48,11 @@ internal static class Pictures
             picture.Freeze();
             return picture;
         }
-        catch (Exception) { return null; } // every codec has errors of its own
+        catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; } // every codec has errors of its own
     }
 
-    private static int Turn(BitmapFrame frame)
+    /// <summary>How the camera was held, in degrees.</summary>
+    internal static int Turn(BitmapFrame frame)
     {
         try
         {
@@ -61,7 +74,7 @@ internal sealed class PdfFile
     public static PdfFile? Open(string path)
     {
         try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(Path.GetFullPath(path)))))); }
-        catch (Exception) { return null; }
+        catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; }
     }
 
     public BitmapSource? Draw(int index, int width)
@@ -94,7 +107,7 @@ internal sealed class PdfFile
         catch (Exception) { return null; }
     }
 
-    private static T Wait<T>(IAsyncOperation<T> operation)
+    internal static T Wait<T>(IAsyncOperation<T> operation)
     {
         using var done = new ManualResetEventSlim();
         operation.Completed = (_, _) => done.Set();

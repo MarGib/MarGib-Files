@@ -13,7 +13,6 @@ using MarGibFiles.Models;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Cursors = System.Windows.Input.Cursors;
-using FontFamily = System.Windows.Media.FontFamily;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using Pen = System.Windows.Media.Pen;
@@ -72,7 +71,8 @@ public sealed class FileListView : FrameworkElement
     private string _sortKey = "";
     private bool _sortDescending;
     private bool _isActivePanel;
-    private TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
     private double _dip = 1;
 
     public FileListView()
@@ -112,6 +112,22 @@ public sealed class FileListView : FrameworkElement
         set { if (_showsAttributes != value) { _showsAttributes = value; InvalidateArrange(); InvalidateVisual(); } }
     }
     public Func<FileEntryItem, string>? TipProvider { get; set; }
+    private Func<FileEntryItem, (Git.GitSign? Sign, bool IsIgnored)>? _gitMarks;
+    /// <summary>What Git says about a row. There is room for its signs only where this is not null.</summary>
+    public Func<FileEntryItem, (Git.GitSign? Sign, bool IsIgnored)>? GitMarks
+    {
+        get => _gitMarks;
+        set { _gitMarks = value; InvalidateVisual(); Peer?.RowsChanged(); }
+    }
+
+    private Func<FileEntryItem, (Websites.WebWay Way, bool IsSkipped)>? _siteMarks;
+    /// <summary>Which files of a website wait to go, and in which direction. There is room for these signs only where this is not null.</summary>
+    public Func<FileEntryItem, (Websites.WebWay Way, bool IsSkipped)>? SiteMarks
+    {
+        get => _siteMarks;
+        set { if (value == null && _siteMarks == null) return; _siteMarks = value; InvalidateVisual(); Peer?.RowsChanged(); }
+    }
+
     public TimeSpan TipDelay { get; set; } = TimeSpan.FromSeconds(1.8);
 
     /// <summary>Text shown under the parent row when a folder is empty or cannot be read.</summary>
@@ -125,6 +141,8 @@ public sealed class FileListView : FrameworkElement
     }
 
     public event EventHandler? SelectionChanged;
+    /// <summary>One click is about to take away a selection of many.</summary>
+    public event EventHandler? SelectionLeaving;
     public event EventHandler<string>? SortRequested;
     public event EventHandler? ItemActivated;
     public event EventHandler<FileEntryItem>? ItemMiddleClicked;
@@ -240,7 +258,9 @@ public sealed class FileListView : FrameworkElement
     }
 
     /// <summary>Insert key: marks or unmarks the row under the cursor, keeps the other marks and goes one row down.</summary>
-    public void ToggleAndMoveDown()
+    public void ToggleAndMoveDown() => Toggle(1);
+
+    public void Toggle(int step)
     {
         if (_focus < 0 || _focus >= _items.Count) return;
         var it = _items[_focus];
@@ -251,22 +271,21 @@ public sealed class FileListView : FrameworkElement
             _marking = true;
         }
         if (!it.IsParentEntry && !_selected.Remove(it)) _selected.Add(it);
-        _focus = _anchor = Clamp(_focus + 1);
+        _focus = _anchor = Clamp(_focus + step);
         ScrollToRow(_focus);
         OnSelectionChanged();
     }
 
-    /// <summary>Moves the cursor to the next or the previous file, past the folders. What is marked stays marked.</summary>
-    public FileEntryItem? StepFile(bool forward)
+    /// <summary>Moves the cursor to a file. What is marked stays marked.</summary>
+    public void PointTo(string path)
     {
-        int by = forward ? 1 : -1, i = _focus + by;
-        while (i >= 0 && i < _items.Count && (_items[i].IsDirectory || _items[i].IsParentEntry)) i += by;
-        if (i < 0 || i >= _items.Count) return null;
+        int i = 0;
+        while (i < _items.Count && _items[i].FullPath != path) i++;
+        if (i == _items.Count || i == _focus) return;
         if (!IsMarking) SelectOnly(i);
         _focus = _anchor = i;
         ScrollToRow(i);
         InvalidateVisual();
-        return _items[i];
     }
 
     public void ScrollToRow(int index)
@@ -383,13 +402,6 @@ public sealed class FileListView : FrameworkElement
         double width = ActualWidth, height = ActualHeight;
         if (width < 20 || height < HeaderHeight) return;
         _dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        if (_regular == null)
-        {
-            var family = new FontFamily("Segoe UI");
-            _regular = new TextPainter(family, FontWeights.Normal);
-            _semibold = new TextPainter(family, FontWeights.SemiBold);
-        }
-
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, width, height)); // catches the mouse everywhere
         LayoutColumns(ListWidth);
         DrawHeader(dc);
@@ -399,12 +411,12 @@ public sealed class FileListView : FrameworkElement
         var (first, last) = VisibleRows;
         for (int i = first; i <= last; i++) DrawRow(dc, i, Math.Round((HeaderHeight + i * rh - _offset) * _dip) / _dip, rh);
         if (Message.Length > 0)
-            _regular.Draw(dc, Message, Inset + TextGap, HeaderHeight + rh * (_items.Count + 1), width - 24, FontSize, Theme("TextSecondary"), _dip);
+            Regular.Draw(dc, Message, Inset + TextGap, HeaderHeight + rh * (_items.Count + 1), width - 24, FontSize, Theme("TextSecondary"), _dip);
         if (_busy.Length > 0)
         {
-            double w = Math.Min(width - 24, _regular.Measure(_busy, FontSize, _dip) + 32), y = HeaderHeight + rh * 1.5;
+            double w = Math.Min(width - 24, Regular.Measure(_busy, FontSize, _dip) + 32), y = HeaderHeight + rh * 1.5;
             dc.DrawRoundedRectangle(Theme("BgPopup"), Line("AccentBlue"), new Rect((width - w) / 2, y, w, rh + 8), 8, 8);
-            _regular.Draw(dc, _busy, (width - w) / 2 + 16, y + rh / 2 + 4, w - 32, FontSize, Theme("TextPrimary"), _dip);
+            Regular.Draw(dc, _busy, (width - w) / 2 + 16, y + rh / 2 + 4, w - 32, FontSize, Theme("TextPrimary"), _dip);
         }
         dc.Pop();
     }
@@ -418,7 +430,7 @@ public sealed class FileListView : FrameworkElement
             if (c.ActualWidth <= 0) continue;
             bool sorted = c.SortKey == _sortKey;
             double arrow = sorted ? 12 : 0;
-            _semibold!.Draw(dc, c.Header, c.X + TextGap, middle, c.ActualWidth - TextGap * 2 - arrow, 11.5, Theme(sorted ? "TextPrimary" : "TextSecondary"), _dip, c.AlignRight);
+            Semibold.Draw(dc, c.Header, c.X + TextGap, middle, c.ActualWidth - TextGap * 2 - arrow, 11.5, Theme(sorted ? "TextPrimary" : "TextSecondary"), _dip, c.AlignRight);
             if (sorted)
             {
                 double x = c.X + c.ActualWidth - TextGap - 7, d = _sortDescending ? 1.8 : -1.8;
@@ -457,6 +469,11 @@ public sealed class FileListView : FrameworkElement
         var name = Columns[0];
         double iconX = name.X + TextGap - 2;
 
+        var (sign, isIgnored) = it.IsParentEntry || _gitMarks == null ? (null, false) : _gitMarks(it);
+        var (way, isSkipped) = it.IsParentEntry || _siteMarks == null ? default : _siteMarks(it);
+        bool isPale = (isIgnored || isSkipped) && !strong;
+        if (isPale) dc.PushOpacity(0.5);
+
         if (it.IsParentEntry)
         {
             double cx = iconX + icon / 2;
@@ -481,10 +498,24 @@ public sealed class FileListView : FrameworkElement
         }
 
         double textX = iconX + icon + 8, textWidth = name.X + name.ActualWidth - textX - TextGap;
+        const double signWidth = 18;
+        double signs = name.X + name.ActualWidth - TextGap;
+        if (_siteMarks != null && !it.IsParentEntry)
+        {
+            textWidth -= signWidth;
+            signs -= signWidth;
+            var (mark, color) = way switch { Websites.WebWay.Up => ("↑", "AccentAmber"), Websites.WebWay.Down => ("↓", "AccentBlue"), Websites.WebWay.Both => ("!", "AccentRed"), _ => ("", "") };
+            if (mark.Length > 0) Semibold.Draw(dc, mark, signs + 4, middle, 14, size, Theme(strong ? "SelectionText" : color), _dip);
+        }
+        if (_gitMarks != null && !it.IsParentEntry)
+        {
+            textWidth -= signWidth;
+            if (sign is { } known) DrawSign(dc, known, signs - signWidth + 4, middle, size, strong);
+        }
         if (it.TagColor.Length > 0)
         {
             textWidth -= 14;
-            dc.DrawEllipse(TagBrush(it.TagColor), strong ? Line("SelectionText") : null, new Point(name.X + name.ActualWidth - TextGap - 5, middle), 4, 4);
+            dc.DrawEllipse(TagBrush(it.TagColor), strong ? Line("SelectionText") : null, new Point(textX + textWidth + 9, middle), 4, 4);
         }
         if (it.IsCloudOnly)
         {
@@ -493,7 +524,7 @@ public sealed class FileListView : FrameworkElement
             dc.DrawGeometry(null, Line(strong ? "SelectionText" : "AccentBlue", 1.3), Cloud);
             dc.Pop();
         }
-        _regular!.Draw(dc, it.Name, textX, middle, textWidth, size, main, _dip);
+        Regular.Draw(dc, it.Name, textX, middle, textWidth, size, main, _dip);
 
         DrawCell(dc, 1, it.Extension, middle, side);
         DrawCell(dc, 2, it.SizeDisplay, middle, side);
@@ -506,12 +537,20 @@ public sealed class FileListView : FrameworkElement
             double w = Math.Max(3, (sizes.ActualWidth - TextGap * 2) * it.SizeRatio / 100);
             dc.DrawRoundedRectangle(strong ? side : Theme("SizeBar"), null, new Rect(sizes.X + sizes.ActualWidth - TextGap - w, y + rh - 3.5, w, 2), 1, 1);
         }
+        if (isPale) dc.Pop();
+    }
+
+    private void DrawSign(DrawingContext dc, Git.GitSign sign, double x, double middle, double size, bool strong)
+    {
+        var brush = Theme(strong ? "SelectionText" : Services.GitService.ColorOf(sign));
+        if (sign == Git.GitSign.Inside) dc.DrawEllipse(brush, null, new Point(x + 6, middle), 2.6, 2.6);
+        else Semibold.Draw(dc, Git.GitChange.LetterOf(sign), x, middle, 14, size, brush, _dip);
     }
 
     private void DrawCell(DrawingContext dc, int column, string text, double middle, Brush brush)
     {
         var c = Columns[column];
-        if (c.ActualWidth > 0) _regular!.Draw(dc, text, c.X + TextGap, middle, c.ActualWidth - TextGap * 2, FontSize - 0.5, brush, _dip, c.AlignRight);
+        if (c.ActualWidth > 0) Regular.Draw(dc, text, c.X + TextGap, middle, c.ActualWidth - TextGap * 2, FontSize - 0.5, brush, _dip, c.AlignRight);
     }
 
     private static readonly Geometry Cloud = Geometry.Parse("M3.2,9.5 H10 A2.6,2.6 0 0 0 10.4,4.4 A3.6,3.6 0 0 0 3.6,3.9 A2.9,2.9 0 0 0 3.2,9.5 Z");
@@ -526,6 +565,13 @@ public sealed class FileListView : FrameworkElement
     };
 
     // ── Selection and keyboard ──
+
+    /// <summary>The user goes to one row, so all the others lose their selection.</summary>
+    private void Choose(int index)
+    {
+        if (IsMarking && _selected.Count > 0) SelectionLeaving?.Invoke(this, EventArgs.Empty);
+        SelectOnly(index);
+    }
 
     private void SelectOnly(int index)
     {
@@ -580,7 +626,7 @@ public sealed class FileListView : FrameworkElement
             InvalidateVisual();
             Peer?.ReportFocus();
         }
-        else SelectOnly(target);
+        else Choose(target);
         ScrollToRow(target);
     }
 
@@ -648,7 +694,7 @@ public sealed class FileListView : FrameworkElement
             OnSelectionChanged();
         }
         else if (_selected.Count > 1 && _selected.Contains(it)) _selectOnRelease = true; // perhaps all of them will be dragged
-        else SelectOnly(i);
+        else Choose(i);
     }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
@@ -660,7 +706,7 @@ public sealed class FileListView : FrameworkElement
             ReleaseMouseCapture();
             ColumnsResized?.Invoke(this, EventArgs.Empty);
         }
-        if (_selectOnRelease && _pressed >= 0 && _pressed == RowAt(e.GetPosition(this))) SelectOnly(_pressed);
+        if (_selectOnRelease && _pressed >= 0 && _pressed == RowAt(e.GetPosition(this))) Choose(_pressed);
         _pressed = -1;
         _selectOnRelease = false;
     }
@@ -676,7 +722,7 @@ public sealed class FileListView : FrameworkElement
         {
             Focus();
             HideTip();
-            if (!_selected.Contains(_items[i])) SelectOnly(i);
+            if (!_selected.Contains(_items[i])) Choose(i);
             else { _focus = i; InvalidateVisual(); }
         }
     }

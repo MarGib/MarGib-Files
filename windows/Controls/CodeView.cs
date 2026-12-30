@@ -27,7 +27,7 @@ namespace MarGibFiles.Controls;
 /// Shows and edits a text with line numbers and colors. Only the rows on the screen are drawn, so the size of the
 /// file does not matter. Letters stand in cells of equal width; Chinese signs and emoji take two of them.
 /// </summary>
-internal sealed class CodeView : FrameworkElement
+internal sealed partial class CodeView : FrameworkElement
 {
     private const double BarSize = 12, MarkStrip = 12, Inset = 8;
     private const int LongestColored = 20_000, MostColored = 6_000_000;
@@ -56,8 +56,8 @@ internal sealed class CodeView : FrameworkElement
         foreach (var c in _children) AddVisualChild(c);
         AddLogicalChild(_bar);
         AddLogicalChild(_side);
-        _bar.ValueChanged += (_, _) => { InvalidateVisual(); };
-        _side.ValueChanged += (_, _) => { InvalidateVisual(); };
+        _bar.ValueChanged += (_, _) => { InvalidateVisual(); Scrolled?.Invoke(); };
+        _side.ValueChanged += (_, _) => { InvalidateVisual(); Scrolled?.Invoke(); };
         _blink.Tick += (_, _) => _caret.Opacity = _caret.Opacity > 0 ? 0 : 1;
         _drag.Tick += (_, _) => DragTo(Mouse.GetPosition(this));
         Loaded += (_, _) => ThemeService.Changed += InvalidateVisual;
@@ -156,6 +156,115 @@ internal sealed class CodeView : FrameworkElement
     public event Action? Edited;
     public event Action? TextSizeChanged;
 
+    // ── A comparison ──
+
+    /// <summary>Which numbers stand before the lines.</summary>
+    public enum Side { Both, Before, After }
+
+    private IReadOnlyList<Git.DiffLine>? _diff;
+    private Side _diffSide;
+    private int _diffDigits;
+
+    /// <summary>Lines of two versions one under another with the numbers of both, or one side of them.</summary>
+    /// <param name="isCut">There is more that is not shown.</param>
+    public void ShowDiff(IReadOnlyList<Git.DiffLine> diff, Syntax? grammar, Side side = Side.Both, bool isCut = false)
+    {
+        (_diff, _diffSide, _chosenRows) = (diff, side, null);
+        _diffDigits = Math.Max(3, diff.Count == 0 ? 0 : diff.Max(l => Math.Max(l.Old ?? 0, l.New ?? 0)).ToString(CultureInfo.InvariantCulture).Length);
+        var lines = diff.Select(l => l.Text.TrimEnd('\r').Replace('\r', '\u240D'));
+        Document = new TextDocument(string.Join("\n", lines) + (isCut ? "\n\u2026" : ""));
+        Grammar = grammar;
+    }
+
+    private (int From, int To)? _chosenRows;
+    /// <summary>The difference that is looked at has a line at its left side.</summary>
+    public void ChooseRows(int from, int to) { _chosenRows = (from, to); InvalidateVisual(); }
+
+    private IReadOnlyList<(int From, int To, string Color)> _bands = Array.Empty<(int, int, string)>();
+    private int _band = -1;
+
+    /// <summary>Colored parts of the text, such as places with a conflict. The chosen one is stronger than the others.</summary>
+    public void ShowBands(IReadOnlyList<(int From, int To, string Color)> bands, int chosen) { (_bands, _band) = (bands, chosen); InvalidateVisual(); }
+
+    private void DrawBand(DrawingContext dc, int line, double y, double width)
+    {
+        for (int i = 0; i < _bands.Count; i++)
+        {
+            var (from, to, color) = _bands[i];
+            if (line < from || line >= to) continue;
+            dc.PushOpacity(i == _band ? 0.24 : 0.1);
+            dc.DrawRectangle(Theme(color), null, new Rect(0, y, width, _row));
+            dc.Pop();
+            dc.DrawRectangle(Theme(color), null, new Rect(0, y, 3, _row));
+        }
+    }
+
+    /// <summary>Lines that are not shown were clicked.</summary>
+    public event Action<Git.DiffLine>? GapClicked;
+
+    // Boxes before the parts that can be chosen
+
+    private const double BoxRoom = 22;
+    private bool _hasBoxes;
+    private IReadOnlyDictionary<int, bool>? _boxes;
+
+    /// <summary>Leaves room for the boxes, also as long as there are none, so that the text does not move.</summary>
+    public bool HasBoxes { get => _hasBoxes; set { _hasBoxes = value; ForgetRows(); } }
+
+    /// <summary>The lines that have a box, and whether it is on.</summary>
+    public void ShowBoxes(IReadOnlyDictionary<int, bool>? boxes) { _boxes = boxes; InvalidateVisual(); }
+
+    /// <summary>A box was clicked, or Space was pressed in some line.</summary>
+    public event Action<int>? BoxWanted;
+
+    private bool IsBoxAt(Point at) => _boxes != null && at.X < BoxRoom + Inset / 2 && at.Y + _bar.Value < RowCount * _row && _boxes.ContainsKey(PlaceAt(at).Line);
+
+    /// <summary>For two views that move together.</summary>
+    public event Action? Scrolled;
+    public (double Down, double Across) Scroll
+    {
+        get => (_bar.Value, _side.Value);
+        set { if (_bar.Value != value.Down) _bar.Value = value.Down; if (_side.Value != value.Across) _side.Value = value.Across; }
+    }
+
+    /// <summary>Puts a line in the upper part of the view.</summary>
+    public void ScrollTo(int line)
+    {
+        UpdateLayout();
+        double top = FirstRow(line) * _row;
+        if (top < _bar.Value + _row || top > _bar.Value + ViewHeight * 0.7) _bar.Value = top - ViewHeight * 0.25;
+    }
+
+    private Git.DiffLine? DiffAt(int line) => _diff != null && line < _diff.Count ? _diff[line] : null;
+
+    private void DrawDiffGutter(DrawingContext dc, int line, double y, double width)
+    {
+        if (DiffAt(line) is not { } l) return;
+        if (l.Kind == Git.LineKind.Gap)
+        {
+            dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            var next = DiffAt(line + 1);
+            string words = l.Hidden != null ? LocalizationService.T("Show {0} unchanged lines", l.Hidden.Count) : LocalizationService.T("line {0}|Git", next?.New ?? next?.Old ?? 0);
+            var text = new FormattedText("\u22EF  " + words, LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, new Typeface(ProgramFonts.Text, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), _size - 1, Theme("TextSecondary"), _dip);
+            dc.DrawText(text, new Point(_gutter, y + (_row - text.Height) / 2));
+            return;
+        }
+        string? fill = l.Kind switch { Git.LineKind.Added => "DiffAddedBg", Git.LineKind.Removed => "DiffRemovedBg", Git.LineKind.None => "BgAltRow", _ => null };
+        if (fill != null) dc.DrawRectangle(Theme(fill), null, new Rect(0, y, width, _row));
+        if (_chosenRows is var (first, last) && line >= first && line < last) dc.DrawRectangle(Theme("AccentBlue"), null, new Rect(0, y, 3, _row));
+        if (_boxes != null && _boxes.TryGetValue(line, out bool isOn)) GitRow.DrawBox(dc, isOn, 4, y + _row / 2, Theme(isOn ? "ButtonBg" : "BorderControl"), Theme("ButtonText"));
+        double digits = _diffDigits * _cell, at = Inset + digits + (_hasBoxes ? BoxRoom : 0);
+        foreach (int? number in _diffSide switch { Side.Before => new[] { l.Old }, Side.After => new[] { l.New }, _ => new[] { l.Old, l.New } })
+        {
+            if (number is { } n) DrawPlain(dc, n.ToString(CultureInfo.InvariantCulture), at - _cell, y, Theme("TextSecondary"), true);
+            at += Inset + digits;
+        }
+        if (l.Kind is Git.LineKind.Added or Git.LineKind.Removed) DrawPlain(dc, l.Kind == Git.LineKind.Added ? "+" : "-", at - digits, y, Theme(l.Kind == Git.LineKind.Added ? "AccentGreen" : "AccentRed"), false);
+    }
+
+    /// <summary>What a screen reader says: the sign of every line goes first.</summary>
+    private string DiffText => string.Join("\r\n", _diff!.Select((l, i) => (_boxes != null && _boxes.TryGetValue(i, out bool isOn) ? $"[{LocalizationService.T(isOn ? "chosen|Git" : "not chosen|Git")}] " : "") + (l.Kind switch { Git.LineKind.Added => "+ ", Git.LineKind.Removed => "- ", _ => "" }) + (l.Hidden != null ? LocalizationService.T("Show {0} unchanged lines", l.Hidden.Count) : l.Text)));
+
     // ── Cells ──
 
     private static bool IsWide(char c) => c >= 0x1100 && (c <= 0x115F || (c >= 0x2E80 && c <= 0xA4CF) || (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE6F) || (c >= 0xFF00 && c <= 0xFF60) || (c >= 0xFFE0 && c <= 0xFFE6) || char.IsHighSurrogate(c));
@@ -204,7 +313,9 @@ internal sealed class CodeView : FrameworkElement
         _dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         _cell = Math.Max(1, Math.Round(_font.AdvanceWidths[_font.CharacterToGlyphMap['0']] * _size * _dip)) / _dip;
         _row = Math.Ceiling(_font.Height * _size * 1.18 * _dip) / _dip;
-        _gutter = _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
+        _gutter = _diff != null ? _diffSide == Side.Both ? (_diffDigits * 2 + 2) * _cell + Inset * 3 : (_diffDigits + 2) * _cell + Inset * 2 : _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
+        if (_diff != null && _hasBoxes) _gutter += BoxRoom;
+        _gutter += PeopleWidth;
         int perRow = Math.Max(10, (int)((width - _gutter - BarSize - Inset) / _cell));
         if (_areRowsKnown && (!_wrap || perRow == _perRow)) return;
         _perRow = perRow;
@@ -347,6 +458,9 @@ internal sealed class CodeView : FrameworkElement
         _hit = -1;
         ChangeStates(first, removed, added);
         if (_areRowsKnown && removed == 1 && added == 1 && _starts == null) _widest = Math.Max(_widest, CellsBefore(_text[first], 0, _text[first].Length));
+        else if (_areRowsKnown && _printed != null && _starts == null)
+            // An output only grows, and is long
+            for (int i = first; i < first + added; i++) _widest = Math.Max(_widest, CellsBefore(_text[i], 0, _text[i].Length));
         else if (_areRowsKnown && _starts != null && removed == added && added < 50)
         {
             // Typing in a wrapped text moves only the rows below
@@ -402,6 +516,14 @@ internal sealed class CodeView : FrameworkElement
     private SyntaxState? StateAfter(int line)
     {
         if (_text[line].Length > LongestColored) return null;
+        if (DiffAt(line) is { Kind: Git.LineKind.Gap } gap)
+        {
+            // A comment can begin in the lines that are not shown
+            var state = _before[line];
+            foreach (string hidden in gap.Hidden ?? new()) if (hidden.Length <= LongestColored) _language!.Scan(hidden, state, out state);
+            return gap.Hidden == null ? null : state;
+        }
+        if (_diffSide != Side.Both && DiffAt(line)?.Kind == Git.LineKind.None) return _before[line];
         _language!.Scan(_text[line], _before[line], out var after);
         return after;
     }
@@ -462,17 +584,20 @@ internal sealed class CodeView : FrameworkElement
         for (int row = first; row <= last; row++)
         {
             double y = Math.Round((row * _row - _bar.Value) * _dip) / _dip;
-            if (line == _text.Caret.Line && !_text.HasSelection) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            if (_diff != null) DrawDiffGutter(dc, line, y, width);
+            else if (line == _text.Caret.Line && !_text.HasSelection && _printed == null) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            if (_bands.Count > 0) DrawBand(dc, line, y, width);
             var (from, to) = PartOf(line, part);
             dc.PushClip(new RectangleGeometry(new Rect(_gutter - 2, 0, Math.Max(0, width - _gutter + 2), height)));
             DrawRow(dc, line, from, to, y, pair);
             dc.Pop();
-            if (_numbers && part == 0)
+            if (_people != null && _diff == null && (part == 0 || row == first)) DrawPerson(dc, line, row == first, y);
+            if (_numbers && part == 0 && _diff == null)
                 DrawPlain(dc, (line + 1).ToString(CultureInfo.InvariantCulture), _gutter - Inset * 2 - _cell, y, Theme(line == _text.Caret.Line ? "TextPrimary" : "TextSecondary"), true);
             part++;
             if (row + 1 >= FirstRow(line + 1)) { line++; part = 0; }
         }
-        if (_numbers) dc.DrawRectangle(Theme("BorderSubtle"), null, new Rect(_gutter - Inset, 0, 1 / _dip, height));
+        if (_numbers && _diff == null) dc.DrawRectangle(Theme("BorderSubtle"), null, new Rect(_gutter - Inset, 0, 1 / _dip, height));
         dc.Pop();
         DrawStrip(dc, width, height);
         DrawCaret(caretRow, caretFrom);
@@ -482,10 +607,12 @@ internal sealed class CodeView : FrameworkElement
     {
         string s = _text[line];
         // Backgrounds: other places of the word, hits, the selection
+        var marks = DiffAt(line)?.Marks;
+        if (marks != null) foreach (var (at, length) in marks) Band(at, at + length, DiffAt(line)!.Kind == Git.LineKind.Added ? "DiffAddedWordBg" : "DiffRemovedWordBg", null);
         int h = FirstHit(_same, line, from);
         for (; h < _same.Count && _same[h].Line == line && _same[h].Column < to; h++) Band(_same[h].Column, _same[h].Column + _same[h].Length, "SelectionIdleBg", null);
         int firstHit = FirstHit(_hits, line, from);
-        for (h = firstHit; h < _hits.Count && _hits[h].Line == line && _hits[h].Column < to; h++) Band(_hits[h].Column, _hits[h].Column + _hits[h].Length, "CmpDiffBg", h == _hit ? "AccentAmber" : null);
+        for (h = firstHit; h < _hits.Count && _hits[h].Line == line && _hits[h].Column < to; h++) Band(_hits[h].Column, _hits[h].Column + _hits[h].Length, _diff != null ? "FoundBg" : "CmpDiffBg", h != _hit ? null : _diff != null ? "AccentBlue" : "AccentAmber");
         int left = -1, right = -1;
         if (_text.HasSelection && line >= _text.From.Line && line <= _text.To.Line)
         {
@@ -499,26 +626,35 @@ internal sealed class CodeView : FrameworkElement
 
         // Letters, in runs of one color
         var pieces = IsColored ? PiecesOf(line) : null;
-        int piece = 0, hit = firstHit, cells = 0, start = from, startCells = 0;
+        var looks = _printed != null && line < _printed.Count ? _printed[line].Looks : null;
+        if (looks != null)
+            for (int l = 0; l < looks.Length; l++)
+                if (looks[l].Look.IsReversed) Band(looks[l].Start, l + 1 < looks.Length ? looks[l + 1].Start : s.Length, ColorOf(looks[l].Look), null);
+        int piece = 0, hit = firstHit, cells = 0, start = from, startCells = 0, look = -1;
         Brush? now = null;
+        bool isBold = false;
         double end = ActualWidth - _gutter + _side.Value;
         for (int i = from; i < to; i++)
         {
             Brush brush;
+            while (looks != null && look + 1 < looks.Length && looks[look + 1].Start <= i) look++;
+            var style = look >= 0 ? looks![look].Look : default;
             while (pieces != null && piece < pieces.Count && pieces[piece].Start + pieces[piece].Length <= i) piece++;
             while (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column + _hits[hit].Length <= i) hit++;
             if (i >= left && i < right) brush = Theme("SelectionText");
             else if (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column <= i) brush = Theme("TextPrimary");
+            else if (marks != null && marks.Exists(m => m.Start <= i && i < m.Start + m.Length)) brush = Theme("TextPrimary");
+            else if (looks != null) brush = Theme(style.IsReversed ? "BgPrimary" : ColorOf(style));
             else brush = Theme(pieces != null && piece < pieces.Count && pieces[piece].Start <= i ? ColorOf(pieces[piece].Role) : "TextPrimary");
-            if (!ReferenceEquals(brush, now))
+            if (!ReferenceEquals(brush, now) || style.IsBold != isBold)
             {
-                if (now != null) DrawRun(dc, s, start, i, startCells, y, now);
-                (now, start, startCells) = (brush, i, cells);
+                if (now != null) DrawRun(dc, s, start, i, startCells, y, now, isBold);
+                (now, start, startCells, isBold) = (brush, i, cells, style.IsBold);
             }
             cells += CellsOf(s, i, cells);
             if (cells * _cell > end) { to = i + 1; break; }
         }
-        if (now != null) DrawRun(dc, s, start, to, startCells, y, now);
+        if (now != null) DrawRun(dc, s, start, to, startCells, y, now, isBold);
         if (_marks) DrawMarks(dc, line, from, to, y);
 
         void Band(int a, int b, string? fill, string? frame, bool takesEnd = false)
@@ -552,8 +688,9 @@ internal sealed class CodeView : FrameworkElement
     }
 
     /// <summary>Letters of one color. Those that the font does not have are drawn by the slower way of Windows, each in its cells.</summary>
-    private void DrawRun(DrawingContext dc, string s, int from, int to, int cells, double y, Brush brush)
+    private void DrawRun(DrawingContext dc, string s, int from, int to, int cells, double y, Brush brush, bool isBold = false)
     {
+        var font = isBold ? Bold : _font;
         var glyphs = new List<ushort>();
         var widths = new List<double>();
         int start = cells;
@@ -563,7 +700,7 @@ internal sealed class CodeView : FrameworkElement
             if (glyphs.Count > 0)
             {
                 var origin = new Point(Snap(XOf(start)), Snap(y + (_row - _font.Height * _size) / 2 + _font.Baseline * _size));
-                dc.DrawGlyphRun(brush, new GlyphRun(_font, 0, false, _size, (float)_dip, glyphs, origin, widths, null, null, null, null, null, null));
+                dc.DrawGlyphRun(brush, new GlyphRun(font, 0, false, _size, (float)_dip, glyphs, origin, widths, null, null, null, null, null, null));
                 glyphs = new List<ushort>();
                 widths = new List<double>();
             }
@@ -587,7 +724,7 @@ internal sealed class CodeView : FrameworkElement
             int next = i + 1;
             while (next < to && CellsOf(s, next, cells + w) == 0) next++;
             string sign = char.IsControl(s[i]) ? ((char)(0x2400 + (s[i] < ' ' ? s[i] : 0x21))).ToString() : s.Substring(i, next - i);
-            var text = new FormattedText(sign, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, _typeface, _size, brush, _dip);
+            var text = new FormattedText(sign, LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, _typeface, _size, brush, _dip);
             dc.DrawText(text, new Point(XOf(cells) + Math.Max(0, (Math.Max(1, w) * _cell - text.Width) / 2), Snap(y + (_row - text.Height) / 2)));
             cells += w;
             i = next;
@@ -643,8 +780,18 @@ internal sealed class CodeView : FrameworkElement
     /// <summary>Hits of the search next to the scroll bar.</summary>
     private void DrawStrip(DrawingContext dc, double width, double height)
     {
-        if (_hits.Count == 0 && _same.Count == 0) return;
         double all = Math.Max(height, RowCount * _row);
+        if (_diff != null)
+            for (int i = 0; i < _diff.Count; i++)
+            {
+                if (_diff[i].Kind is not (Git.LineKind.Added or Git.LineKind.Removed)) continue;
+                int end = i + 1;
+                while (end < _diff.Count && _diff[end].Kind == _diff[i].Kind) end++;
+                double y = Math.Round(FirstRow(i) * _row / all * (height - 4));
+                dc.DrawRectangle(Theme(_diff[i].Kind == Git.LineKind.Added ? "AccentGreen" : "AccentRed"), null, new Rect(width - 4, y, 4, Math.Max(3, (end - i) * _row / all * height)));
+                i = end - 1;
+            }
+        if (_hits.Count == 0 && _same.Count == 0) return;
         void Ticks(IReadOnlyList<Hit> hits, string color)
         {
             double before = -9;
@@ -728,6 +875,7 @@ internal sealed class CodeView : FrameworkElement
         var mods = Keyboard.Modifiers;
         bool shift = mods.HasFlag(ModifierKeys.Shift), ctrl = mods.HasFlag(ModifierKeys.Control), alt = mods.HasFlag(ModifierKeys.Alt);
         if (ctrl && alt) return; // AltGr writes letters
+        if (_boxes?.Count > 0 && key == Key.Space && mods == ModifierKeys.None) { e.Handled = true; BoxWanted?.Invoke(_text.Caret.Line); return; }
         e.Handled = alt ? AltKey(key) : ctrl ? CtrlKey(key, shift) : PlainKey(key, shift);
     }
 
@@ -759,6 +907,7 @@ internal sealed class CodeView : FrameworkElement
                 if (shift) { Cut(); return !_isReadOnly; }
                 return Edit(() => { if (_text.HasSelection) _text.ReplaceSelection(""); else _text.Replace(c, _text.Next(c), "", 'b'); });
             case Key.Insert when shift: Paste(); return !_isReadOnly;
+            case Key.Enter when CommitAt(c) is { } commit: CommitWanted?.Invoke(commit); return true;
             case Key.Enter: return Edit(() => EditCommands.NewLine(_text, Indent, _language is { IndentAfter.Length: > 0 } l ? l.IndentAfter : "{[("));
             case Key.Tab: return Edit(() => { if (shift) EditCommands.Outdent(_text, Indent); else EditCommands.Indent(_text, Indent); });
             default: return false;
@@ -873,7 +1022,10 @@ internal sealed class CodeView : FrameworkElement
         base.OnMouseDown(e);
         Focus();
         var at = e.GetPosition(this);
+        if (e.ChangedButton == MouseButton.Left && ClickPerson(at)) { e.Handled = true; return; }
         var p = PlaceAt(at);
+        if (IsBoxAt(at) && e.ChangedButton == MouseButton.Left) { e.Handled = true; BoxWanted?.Invoke(p.Line); return; }
+        if (GapAt(at) is { } gap && e.ChangedButton == MouseButton.Left) { e.Handled = true; GapClicked?.Invoke(gap); return; }
         if (e.ChangedButton == MouseButton.Right)
         {
             if (!_text.HasSelection || p < _text.From || p > _text.To) Go(p, false);
@@ -888,6 +1040,8 @@ internal sealed class CodeView : FrameworkElement
         _drag.Start();
         DragTo(at);
     }
+
+    private Git.DiffLine? GapAt(Point at) => _diff != null && at.Y + _bar.Value < RowCount * _row && DiffAt(PlaceAt(at).Line) is { Hidden: not null } gap ? gap : null;
 
     /// <summary>One click takes a place, two a word, three a line.</summary>
     private (Place From, Place To) Unit(Place p) => _clicks switch
@@ -911,11 +1065,19 @@ internal sealed class CodeView : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Cursor = _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
+        PointAtPeople(e.GetPosition(this));
+        Cursor = GapAt(e.GetPosition(this)) != null || e.GetPosition(this).X < PeopleWidth || IsBoxAt(e.GetPosition(this)) || _printed != null && CommitAt(PlaceAt(e.GetPosition(this))) != null ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
         if (IsMouseCaptured) DragTo(e.GetPosition(this));
     }
 
-    protected override void OnMouseUp(MouseButtonEventArgs e) { base.OnMouseUp(e); if (e.ChangedButton == MouseButton.Left) ReleaseMouseCapture(); }
+    protected override void OnMouseUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.ChangedButton != MouseButton.Left) return;
+        bool isClick = IsMouseCaptured && _clicks == 1 && !_text.HasSelection;
+        ReleaseMouseCapture();
+        if (isClick && CommitAt(_text.Caret) is { } commit) CommitWanted?.Invoke(commit);
+    }
     protected override void OnLostMouseCapture(MouseEventArgs e) { base.OnLostMouseCapture(e); _drag.Stop(); }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)
@@ -939,7 +1101,7 @@ internal sealed class CodeView : FrameworkElement
         protected override string GetClassNameCore() => nameof(CodeView);
         public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Value ? this : base.GetPattern(pattern);
         public bool IsReadOnly => _view.IsReadOnly;
-        public string Value => _view._text.GetText();
+        public string Value => _view._diff != null ? _view.DiffText : _view._text.GetText();
         public void SetValue(string value) => _view.Do(d => d.Replace(new Place(0, 0), d.End, value));
     }
 }

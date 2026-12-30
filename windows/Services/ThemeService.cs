@@ -181,8 +181,17 @@ public static class ThemeService
         c["SyntaxType"] = Hex(code.Type);
         c["SyntaxFunction"] = Hex(code.Function);
         c["SyntaxError"] = Hex(code.Error);
+        // The same amounts of color on all three systems, measured so that every text on them stays clear
+        foreach (var (row, color, amount) in new[]
+        {
+            ("DiffAddedBg", "AccentGreen", 0.10), ("DiffRemovedBg", "AccentRed", 0.10), ("DiffAddedWordBg", "AccentGreen", 0.28), ("DiffRemovedWordBg", "AccentRed", 0.28),
+            ("FoundBg", "AccentAmber", 0.35), ("ChosenBg", "AccentBlue", 0.10)
+        }) c[row] = Mix(c["BgPrimary"], c[color], amount);
         return c;
     }
+
+    /// <summary>Six colors for the lanes of a graph and for people. The first one belongs to the present branch.</summary>
+    public static readonly string[] LaneColors = { "SyntaxFunction", "SyntaxString", "SyntaxType", "SyntaxNumber", "SyntaxKeyword", "SyntaxError" };
 
     public static readonly string[] MiddleIds = { "sahara" };
     public static readonly string[] LightIds = Palettes.Where(p => !p.Dark && !MiddleIds.Contains(p.Id)).Select(p => p.Id).ToArray();
@@ -217,7 +226,7 @@ public static class ThemeService
     /// <summary>Colors every window's title bar and follows Windows when the "system" theme is chosen.</summary>
     public static void Start()
     {
-        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => ColorTitleBar((Window)s)));
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => { ColorTitleBar((Window)s); Controls.ProgramFonts.Speak((Window)s); }));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category == UserPreferenceCategory.General && Current == "system")
@@ -429,6 +438,10 @@ public static class ThemeService
     /// <summary>The same color, deepened or lightened until an icon of it is clearly visible on the window background.</summary>
     public static System.Windows.Media.Brush IconBrush(System.Windows.Media.Brush brush) =>
         brush is SolidColorBrush b ? Frozen(new SolidColorBrush(Readable(b.Color, Find(Current).Chrome, 3.2))) : brush;
+
+    /// <summary>The color of a text, deepened or lightened until it can be read on a colored row.</summary>
+    internal static System.Windows.Media.Brush ReadableOn(System.Windows.Media.Brush text, System.Windows.Media.Brush row) =>
+        text is SolidColorBrush t && row is SolidColorBrush r ? Frozen(new SolidColorBrush(Readable(t.Color, r.Color, TextContrast))) : text;
 
     // ── Color math ──
 

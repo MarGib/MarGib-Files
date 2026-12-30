@@ -39,14 +39,21 @@ public static class CredentialStore
 
     private static string Target(RemoteSite s) => $"MarGib Files: {s.Protocol.ToLowerInvariant()}://{s.Username}@{s.Host}:{s.Port}";
 
-    public static bool Write(RemoteSite site, string password)
+    public static bool Write(RemoteSite site, string password) => Write(Target(site), site.Username, password);
+    public static string? Read(RemoteSite site) => Read(Target(site));
+    public static void Delete(RemoteSite site) => Delete(Target(site));
+
+    /// <summary>The password of a backup, by its number.</summary>
+    public static string TargetOf(string backup) => "MarGib Files: backup " + backup;
+
+    public static bool Write(string target, string user, string password)
     {
         byte[] bytes = Encoding.Unicode.GetBytes(password);
         IntPtr blob = Marshal.AllocHGlobal(bytes.Length);
         try
         {
             Marshal.Copy(bytes, 0, blob, bytes.Length);
-            var c = new Credential { Type = Generic, TargetName = Target(site), UserName = site.Username, Blob = blob, BlobSize = bytes.Length, Persist = LocalMachine };
+            var c = new Credential { Type = Generic, TargetName = target, UserName = user, Blob = blob, BlobSize = bytes.Length, Persist = LocalMachine };
             return CredWriteW(ref c, 0);
         }
         finally
@@ -56,9 +63,9 @@ public static class CredentialStore
         }
     }
 
-    public static string? Read(RemoteSite site)
+    public static string? Read(string target)
     {
-        if (!CredReadW(Target(site), Generic, 0, out IntPtr found)) return null;
+        if (!CredReadW(target, Generic, 0, out IntPtr found)) return null;
         try
         {
             var c = Marshal.PtrToStructure<Credential>(found);
@@ -67,5 +74,5 @@ public static class CredentialStore
         finally { CredFree(found); }
     }
 
-    public static void Delete(RemoteSite site) => CredDeleteW(Target(site), Generic, 0);
+    public static void Delete(string target) => CredDeleteW(target, Generic, 0);
 }

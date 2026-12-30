@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Input;
 using static MarGibFiles.Services.LocalizationService;
 using Binding = System.Windows.Data.Binding;
@@ -82,7 +85,7 @@ internal static class Ui
     {
         var note = Note(label);
         note.Margin = new Thickness(1, 0, 0, 4);
-        System.Windows.Automation.AutomationProperties.SetName(field, label.TrimEnd(':', ' '));
+        System.Windows.Automation.AutomationProperties.SetName(field, Bare(label));
         var s = new StackPanel { Margin = new Thickness(0, top, 0, 0) };
         s.Children.Add(note);
         s.Children.Add(field);
@@ -106,6 +109,98 @@ internal static class Ui
             Content = text, Style = (Style)window.FindResource(main ? "PrimaryButton" : "ActionButton"),
             Padding = new Thickness(16, 6, 16, 7), Margin = new Thickness(8, 0, 0, 0), FontSize = 12.5, MinWidth = 84, IsDefault = main
         };
+        b.Click += (_, _) => action();
+        return b;
+    }
+
+    /// <summary>A few choices joined into one bar, one of them on.</summary>
+    public static System.Windows.Controls.Panel Segments<V>(Window window, string name, IReadOnlyList<(V Value, string Title)> items, V selected, Action<V> choose, bool isWide = false)
+    {
+        System.Windows.Controls.Panel row = isWide ? new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 } : new StackPanel { Orientation = Orientation.Horizontal };
+        AutomationProperties.SetName(row, name);
+        System.Windows.Controls.Primitives.ToggleButton? on = null;
+        foreach (var (value, title) in items)
+        {
+            var b = new System.Windows.Controls.Primitives.ToggleButton { Content = title, Style = (Style)window.FindResource("SignToggle"), IsChecked = Equals(value, selected), FontSize = 12.5 };
+            bool isFirst = row.Children.Count == 0, isLast = row.Children.Count == items.Count - 1;
+            b.Margin = new Thickness(isFirst ? 0 : -1, 0, 0, 0);
+            b.Loaded += (_, _) => { b.ApplyTemplate(); if (b.Template.FindName("Bd", b) is Border edge) edge.CornerRadius = new CornerRadius(isFirst ? 6 : 0, isLast ? 6 : 0, isLast ? 6 : 0, isFirst ? 6 : 0); };
+            // Not the click, because screen readers switch it without one. A choice that is on stays on
+            b.Checked += (_, _) =>
+            {
+                on = b;
+                foreach (System.Windows.Controls.Primitives.ToggleButton other in row.Children) if (other != b) other.IsChecked = false;
+                choose(value);
+            };
+            b.Unchecked += (_, _) => { if (on == b) b.IsChecked = true; };
+            if (b.IsChecked == true) on = b;
+            row.Children.Add(b);
+        }
+        return row;
+    }
+
+    /// <summary>A password, which can be shown while it is written.</summary>
+    internal sealed class PasswordField
+    {
+        public readonly PasswordBox Hidden = new() { MinHeight = 28 };
+        public readonly TextBox Plain = Input();
+        public bool IsShown;
+        public event Action? Changed;
+        public string Text => IsShown ? Plain.Text : Hidden.Password;
+        public void Tell() => Changed?.Invoke();
+        public void Focus() { if (IsShown) Plain.Focus(); else Hidden.Focus(); }
+    }
+
+    /// <param name="hint">What stands in the field as long as it is empty.</param>
+    public static (DockPanel Line, PasswordField Field) Password(Window window, string name, string hint = "")
+    {
+        var field = new PasswordField();
+        var (hidden, plain) = (field.Hidden, field.Plain);
+        plain.Visibility = Visibility.Collapsed;
+        var eye = new System.Windows.Controls.Primitives.ToggleButton { Content = "\uE7B3", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), Width = 34, Margin = new Thickness(6, 0, 0, 0), Style = (Style)window.FindResource("SignToggle"), ToolTip = T("Show the password") };
+        AutomationProperties.SetName(eye, T("Show the password"));
+        eye.Click += (_, _) =>
+        {
+            field.IsShown = eye.IsChecked == true;
+            if (field.IsShown) plain.Text = hidden.Password; else hidden.Password = plain.Text;
+            (plain.Visibility, hidden.Visibility) = field.IsShown ? (Visibility.Visible, Visibility.Collapsed) : (Visibility.Collapsed, Visibility.Visible);
+            field.Focus();
+            plain.CaretIndex = plain.Text.Length;
+            field.Tell();
+        };
+        var note = Note(hint);
+        (note.IsHitTestVisible, note.Margin, note.VerticalAlignment) = (false, new Thickness(11, 0, 8, 0), VerticalAlignment.Center);
+        void Tell()
+        {
+            note.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            field.Tell();
+        }
+        hidden.PasswordChanged += (_, _) => Tell();
+        plain.TextChanged += (_, _) => Tell();
+        AutomationProperties.SetName(hidden, name);
+        AutomationProperties.SetName(plain, name);
+        var line = new DockPanel();
+        DockPanel.SetDock(eye, Dock.Right);
+        line.Children.Add(eye);
+        line.Children.Add(new Grid { Children = { hidden, plain, note } });
+        return (line, field);
+    }
+
+    /// <summary>What a box does when the user turns it, also with a screen reader, which makes no click.</summary>
+    /// <returns>Shows a state without doing anything.</returns>
+    public static Action<bool?> OnTurned(CheckBox box, Action<bool> action)
+    {
+        bool isShowing = false;
+        box.Checked += (_, _) => { if (!isShowing) action(true); };
+        box.Unchecked += (_, _) => { if (!isShowing) action(false); };
+        return state => (isShowing, box.IsChecked, isShowing) = (true, state, false);
+    }
+
+    /// <summary>A button that looks like a word in a text.</summary>
+    public static Button Quiet(Window window, string text, Action action)
+    {
+        var b = new Button { Content = text, Style = (Style)window.FindResource("FlatButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 3, 6, 4) };
+        b.SetResourceReference(Control.ForegroundProperty, "AccentBlue");
         b.Click += (_, _) => action();
         return b;
     }
@@ -144,10 +239,24 @@ internal static class Ui
         return g;
     }
 
+    /// <summary>A screen reader says the title of the window for a list that has no title of its own.</summary>
+    public static T NamedAsWindow<T>(T list) where T : FrameworkElement
+    {
+        list.SetBinding(AutomationProperties.NameProperty, new Binding("Title") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Window), 1) });
+        return list;
+    }
+
+    /// <summary>All words that are seen in it, for a screen reader.</summary>
+    public static string TextIn(object? content) => content is TextBlock text ? text.Text
+        : content is DependencyObject whole ? string.Join(", ", LogicalTreeHelper.GetChildren(whole).Cast<object>().Where(c => c is not Control).Select(TextIn).Where(t => t.Length > 0)) : "";
+
     /// <summary>A table; a width of 0 takes the rest of the place.</summary>
     public static DataGrid Table(params (string Title, string Property, double Width)[] columns)
     {
-        var grid = new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true };
+        var grid = NamedAsWindow(new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true });
+        var row = new MultiBinding { StringFormat = string.Join(", ", columns.Select((_, i) => $"{{{i}}}")) };
+        foreach (var (_, property, _) in columns) row.Bindings.Add(new Binding(property) { Mode = BindingMode.OneWay });
+        grid.RowStyle = new Style(typeof(DataGridRow), (Style)grid.FindResource(typeof(DataGridRow))) { Setters = { new Setter(AutomationProperties.NameProperty, row) } };
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         foreach (var (title, property, width) in columns)
         {
@@ -190,6 +299,7 @@ internal static class Ui
     {
         var box = new FrameworkElementFactory(typeof(CheckBox));
         box.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(property) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+        box.SetBinding(AutomationProperties.NameProperty, new Binding("Name") { Mode = BindingMode.OneWay });
         box.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 0, 0));
         box.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
         if (isShown != null) box.SetBinding(UIElement.VisibilityProperty, new Binding(isShown) { Converter = new BooleanToVisibilityConverter() });
@@ -223,4 +333,122 @@ internal static class Ui
     }
 
     public static Button Close(Window window) => Button(window, T("Close"), window.Close);
+
+    /// <summary>A part of a window with a border around it.</summary>
+    public static Border Card(UIElement content)
+    {
+        var card = new Border { Child = content, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(8) };
+        card.SetResourceReference(Border.BackgroundProperty, "BgPrimary");
+        card.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
+        return card;
+    }
+
+    /// <summary>A field that says what belongs into it as long as it is empty.</summary>
+    public static Grid Hinted(TextBox field, string hint)
+    {
+        System.Windows.Automation.AutomationProperties.SetName(field, hint);
+        var note = Note(hint);
+        (note.IsHitTestVisible, note.Margin, note.TextWrapping, note.TextTrimming) = (false, new Thickness(11, field.AcceptsReturn ? 8 : 0, 8, 0), TextWrapping.NoWrap, TextTrimming.CharacterEllipsis);
+        note.VerticalAlignment = field.AcceptsReturn ? VerticalAlignment.Top : VerticalAlignment.Center;
+        void Show() => note.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        field.TextChanged += (_, _) => Show();
+        Show();
+        var both = new Grid();
+        both.Children.Add(field);
+        both.Children.Add(note);
+        return both;
+    }
+
+    /// <summary>The name gets shorter when there is no room, and the numbers stay right behind it.</summary>
+    public static Grid NameAndNumbers(TextBlock name, params TextBlock[] numbers)
+    {
+        var line = new Grid();
+        var room = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+        line.ColumnDefinitions.Add(room);
+        foreach (var t in numbers) line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.0001, GridUnitType.Star) });
+        int column = 0;
+        foreach (var t in new[] { name }.Concat(numbers))
+        {
+            (t.VerticalAlignment, t.TextWrapping, t.Margin) = (VerticalAlignment.Center, TextWrapping.NoWrap, new Thickness(column == 0 ? 0 : 12, 0, 0, 0));
+            Grid.SetColumn(t, column++);
+            line.Children.Add(t);
+        }
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        var measure = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
+        void Fit(object? s, EventArgs e)
+        {
+            var free = new TextBlock { Text = name.Text, FontSize = name.FontSize, FontWeight = name.FontWeight, FontFamily = name.FontFamily };
+            free.Measure(new System.Windows.Size(double.PositiveInfinity, 60));
+            room.MaxWidth = free.DesiredSize.Width + 1;
+        }
+        measure.AddValueChanged(name, Fit);
+        line.Unloaded += (_, _) => measure.RemoveValueChanged(name, Fit);
+        return line;
+    }
+
+    /// <summary>A row on the left side of a window that opens one of its pages.</summary>
+    public static Button NavigationRow(Window window, Action action)
+    {
+        var row = new Button { Style = (Style)window.FindResource("SidebarRow"), Padding = new Thickness(8, 6, 8, 7), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        row.Click += (_, _) => action();
+        return row;
+    }
+
+    public static void FillNavigation(Button row, string glyph, string title, string count, bool isChosen)
+    {
+        var line = new DockPanel();
+        var icon = new TextBlock { Text = glyph, FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) };
+        var number = Text(count, "AccentAmber", 12.5, true);
+        number.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(number, Dock.Right);
+        var name = Text(title, size: 13, bold: isChosen);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        name.TextWrapping = TextWrapping.NoWrap;
+        icon.SetResourceReference(TextBlock.ForegroundProperty, isChosen ? "TextPrimary" : "TextSecondary");
+        foreach (UIElement part in new UIElement[] { icon, number, name }) line.Children.Add(part);
+        row.Content = line;
+        System.Windows.Automation.AutomationProperties.SetName(row, count.Length > 0 ? $"{title}, {count}" : title);
+        if (isChosen) row.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "SelectionIdleBg"); else row.Background = System.Windows.Media.Brushes.Transparent;
+    }
+
+    // ── Lists that draw their rows ──
+
+    public static readonly IValueConverter Words = GitRow.Words.Instance;
+
+    /// <summary>What the row under the mouse shows, or null.</summary>
+    public static object? RowAt(System.Windows.Input.MouseEventArgs e)
+    {
+        for (var d = e.OriginalSource as DependencyObject; d != null; d = Above(d)) if (d is ListBoxItem item) return item.DataContext;
+        return null;
+    }
+
+    public static DependencyObject? Above(DependencyObject part) => part is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(part) : null;
+
+    /// <summary>Gives the keyboard to the chosen row, or to the first one.</summary>
+    public static void FocusRow(System.Windows.Controls.ListBox list)
+    {
+        if (list.Items.Count == 0) { list.Focus(); return; }
+        if (list.SelectedIndex < 0) list.SelectedIndex = 0;
+        list.ScrollIntoView(list.SelectedItem);
+        list.UpdateLayout();
+        if (list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) is ListBoxItem item) item.Focus(); else list.Focus();
+    }
+
+    /// <summary>Draws the rows on the screen again, and tells screen readers their new words.</summary>
+    public static void Redraw(DependencyObject parent)
+    {
+        if (parent is GitRow or GitLogRowView) { ((UIElement)parent).InvalidateVisual(); return; }
+        if (parent is ListBoxItem item) item.GetBindingExpression(System.Windows.Automation.AutomationProperties.NameProperty)?.UpdateTarget();
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++) Redraw(System.Windows.Media.VisualTreeHelper.GetChild(parent, i));
+    }
+
+    /// <summary>The time in few signs: the hour of today and yesterday, the day of this year, or the whole date.</summary>
+    public static string When(DateTime time)
+    {
+        string hour = time.ToString("HH:mm");
+        if (time.Date == DateTime.Today) return T("today {0}", hour);
+        if (time.Date == DateTime.Today.AddDays(-1)) return T("yesterday {0}", hour);
+        return time.Year == DateTime.Today.Year ? $"{time.ToString(CurrentCode is "ja" or "zh-Hans" or "ko" ? "m" : "d MMM", Culture)} {hour}" : time.ToString("yyyy-MM-dd");
+    }
 }

@@ -17,6 +17,7 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
 ^toggleSidebar: | Mostra ou oculta os locais à esquerda.
 ^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
+^foldPanel: | Recolhe o outro painel em uma faixa estreita para dar mais espaço ao painel ativo. Um clique na faixa o abre de novo.
 ^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
 ^switchToolbar: | Mostra ou oculta os botões no alto.
 ^customizeToolbar: | Escolhe os botões e a ordem deles. Um clique direito na barra também abre.
@@ -32,7 +33,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^comparePanels: | Colore o que difere entre as duas pastas. Pressionar de novo encerra.
 ^syncFolders: | Lista o que falta ou é mais novo em cada lado e copia o que você confirmar.
 ^multiRename: | Muda o nome de todos os arquivos marcados de uma vez.
-^pack: | Cria um arquivo ZIP com os arquivos marcados.
+^pack: | Cria um arquivo compactado com os arquivos marcados.
 ^unpack: | Descompacta em uma nova pasta.
 ^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
 ^folderSizes: | Calcula quanto cada pasta ocupa.
@@ -56,7 +57,10 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^goHome: | Abre a sua pasta de início.
 ^editPath: | Digite ou cole um caminho e pressione `Enter`.
 ^switchPanel: | Ativa o outro painel.
-^sameFolder: | Abre esta pasta também no outro painel.
+^sameFolder: | Abre esta pasta também no outro painel. O botão no fim do caminho faz o mesmo.
+^goTo: | Digite algumas letras de um nome. Encontra favoritos, pastas recentes, abas, discos, servidores, projetos e comandos. `Enter` abre aqui, `Ctrl+Enter` no outro painel. Um caminho também serve, e `Tab` o completa.
+^bookmarks: | Só os favoritos, também com {goTo} duas vezes. Com o botão direito você dá uma letra a um favorito, e essa única tecla o abre.
+^recentFolders: | As pastas em que você esteve. A lista fica neste computador; nos ajustes você pode limpá-la ou desativá-la.
 ^leftDisk: | Lista os discos e locais para o painel esquerdo, mesmo com a barra lateral oculta.
 ^rightDisk: | O mesmo para o painel direito.
 ^swapPanels: | O painel esquerdo passa a ser o direito.
@@ -68,6 +72,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^revealInFinder: | Mostra o arquivo no Explorador.
+| [Open With] | No menu do botão direito. Oferece os programas que conhecem o arquivo; o padrão não muda.
 > A estrela acima do painel adiciona a pasta aos favoritos. Eles ficam na barra lateral e sob a estrela.
 
 # select Selecionar e filtrar
@@ -81,13 +86,19 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^selectPattern: | Seleciona por um padrão como `*.jpg`, `foto?.png` ou `>10MB`.
 ^deselectPattern: | Retira arquivos da seleção por um padrão.
 ^invertSelection: | Seleciona tudo o que não estava selecionado.
+^selectType: | Seleciona todos os arquivos do mesmo tipo que o que está sob o cursor. Em uma pasta: todas as pastas.
+^deselectType: | Tira esses mesmos arquivos da seleção.
+^restoreSelection: | Traz de volta a seleção de antes da última cópia, renomeação ou outra operação. De novo: a anterior.
+- O ponto e vírgula une padrões. `*.jpg; *.png` é um ou outro, `!cópia*` exclui, `<7d` é mais novo que sete dias; há também `h`, `w` e `y` para horas, semanas e anos. `*.jpg; >10MB` encontra as fotos grandes.
 > Quando nada está marcado, os comandos agem na linha do cursor.
 
 # copy Copiar e mover
 As transferências correm em segundo plano, então você pode continuar trabalhando. Cada uma mostra o progresso, a velocidade, o tempo restante e o número de arquivos, com botões de pausa e cancelamento. Uma pequena barra aparece também na barra de tarefas.
 ^copyToOther: | Copia os arquivos marcados para a pasta do outro painel.
 ^moveToOther: | Move para lá.
+^copyTo: | Copia para qualquer pasta que você digitar, com nomes novos ou só os arquivos que combinam com um padrão. `[C]` em um nome é um contador. A mesma janela pode mover em vez de copiar.
 ^copy: | Memoriza os arquivos. Você pode colá-los aqui ou no Explorador.
+^copyImage: | Guarda só o que se vê na imagem, sem o nome e os dados da câmera, para programas que não aceitam arquivos.
 ^cut: | Memoriza os arquivos para movê-los.
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
@@ -104,6 +115,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | [Replace] | O arquivo que chega toma o lugar do antigo.
 | [Replace only files that are older] | Os arquivos mais novos ficam como estão.
 | [Skip these] | Estes arquivos não são copiados, todos os outros são.
+| [Decide one by one] | Cada arquivo tem a própria escolha. `Space` a muda, `F3` mostra os dois arquivos, `Enter` continua.
 | [Cancel] | Nada é copiado.
 > Os arquivos substituídos vão para a Lixeira, e {undo:} os traz de volta.
 
@@ -112,6 +124,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^newFile: | Cria um arquivo de texto vazio.
 ^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos selecionados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
+^properties: | Abre a janela do sistema com as permissões, as datas e o tamanho dos arquivos.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
 ^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira. Também compactar e extrair: o que foi criado vai para a Lixeira.
@@ -124,6 +137,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
 - `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
+- `Ctrl+C` copia a foto exibida como arquivo. Com o botão direito há também [Copy Image].
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -143,6 +157,29 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 - Mantenha o ponteiro sobre a barra de tempo para ver a imagem daquele momento.
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, desde que este Windows tenha um decodificador. Se não tiver, o reprodutor avisa e abre o vídeo em outro programa com um clique.
 - **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. As que estão dentro de filmes MKV e MP4 e as outras faixas de som ficam no menu da tecla `C`.
+
+# sorting Organizar fotos, vídeos e música
+Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só janela: veja, dê nomes, descarte. Com vários arquivos marcados, só eles aparecem.
+| `N` `B` | Próximo arquivo e anterior
+| `F2` `Enter` | Muda o nome. [Save and Next] ou `Tab` passa ao próximo arquivo. Um nome já usado é sugerido com o número seguinte.
+| `Del` | Move o arquivo para a Lixeira e mostra o próximo
+| `F5` `F6` | Copia ou move o arquivo para a pasta do outro painel
+| `Ctrl+Z` | Desfaz o último passo
+| `L` | Mostra e oculta a lista de arquivos
+| `Ctrl+I` | Mostra os detalhes: data, câmera, lente, duração, local
+| `+` `-` `0` | Maior, menor, imagem inteira
+
+# share Compartilhar fotos e arquivos
+^share: | Prepara uma cópia e abre o destino que você escolher. Quem envia é você: o aplicativo nunca envia nem publica nada.
+- A cópia de uma foto não tem local nem dados da câmera e é reduzida para o envio. Você pode mudar as duas coisas na janela pequena. Seu arquivo fica como está.
+- HEIC, RAW e TIFF viram JPEG, para que todos possam abrir.
+- **Mensageiros e páginas:** a cópia já está na área de transferência, então pressione `Ctrl+V` na página. Se não funcionar, arraste a imagem da janela pequena para a página.
+- **E-mail:** um programa de e-mail como o Outlook ou o Thunderbird recebe o arquivo como anexo. Para Gmail e Outlook.com, a página se abre e você cola o arquivo.
+- **Bluetooth** abre o assistente do Windows, e o caminho do arquivo já está copiado. **Windows** abre a janela de compartilhamento do sistema.
+- [More Places…] muda a ordem, adiciona suas próprias páginas e programas e define o que você usa para e-mail.
+- Nos vídeos o local permanece, e as fotos em uma pasta compartilhada mantêm todos os dados.
+- Um iPhone não aceita arquivos de um computador por Bluetooth. Use o cabo, o e-mail ou um mensageiro.
+- As cópias são apagadas depois de um dia.
 
 # editor Editor de texto
 ^edit: | Abre um arquivo de texto para alterá-lo. {space} e {view:} só o mostram, com os mesmos números de linha e cores; ali `F4` ou [Edit] começa a edição no mesmo lugar.
@@ -181,8 +218,21 @@ A fileira de baixo mostra a linguagem, a codificação e os fins de linha; cliqu
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
-iCloud Drive, Google Drive, Dropbox e OneDrive aparecem na barra lateral quando estão configurados neste computador.
+A barra lateral mostra as nuvens cujos programas funcionam neste computador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA e pCloud. As pastas delas podem ficar em qualquer lugar.
 Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma pequena nuvem ao lado do nome. Nada é baixado até você abrir ou copiar o arquivo, e então você vê o progresso.
+- O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
+- Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
+- O pCloud é um disco com o tamanho da conta e só aparece enquanto seu programa funciona. Quando um programa está instalado, mas sua pasta não está visível, a linha dele leva a [Add a Cloud Folder…].
+
+# backup Backups nas nuvens
+Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: manualmente, todos os dias ou após alterações. Depois os programas das nuvens enviam os arquivos. O app nunca entra nas suas contas.
+^backup: | Cria um backup das pastas selecionadas. Antes da primeira cópia você vê tudo na prévia, e nada é copiado sem o seu acordo.
+| [Backups] | O grupo na barra lateral. `↑` com um número indica arquivos a caminho, e `!` algo que espera por você. Um clique mostra o estado em cada nuvem.
+- O backup não exclui nada sozinho. Um arquivo excluído aqui fica nas nuvens, e um que alguém alterou lá nunca é sobrescrito sem perguntar.
+- Arquivos substituídos vão para a pasta [Earlier Versions] ao lado da cópia. Só saem de lá quando você libera o espaço na prévia.
+- [Restore…] traz a última cópia ou uma versão anterior para uma nova pasta. As cópias são arquivos comuns, então dá para pegá-las na nuvem mesmo sem este app.
+- Com uma senha, os arquivos são criptografados antes de chegar à nuvem. Cada um também abre com [Decrypt (.mgenc)…]. Ninguém recupera uma senha esquecida.
+- A cópia espera quando uma nuvem não está lá, a bateria está fraca, a conexão é limitada ou restariam menos de 5 GB (5% em um disco grande) livres neste computador. Ela também para e pergunta quando muitos arquivos mudam de uma vez, porque é assim que agem os programas de resgate.
 
 == Ordem nos arquivos
 # search Buscar
@@ -221,10 +271,17 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 ^exportList: | Salva a lista de arquivos como CSV, Markdown ou texto simples.
 
 == Ferramentas e rede
-# zip Arquivos ZIP
-^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
-^unpack: | Descompacta em uma nova pasta com o nome do ZIP.
-^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
+# zip Arquivos comprimidos
+^pack: | Cria um ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST com os arquivos marcados, também de várias pastas. Um ZIP e um 7Z podem ter senha.
+^unpack: | Descompacta no outro painel. Os arquivos ganham uma pasta própria, a não ser que dentro já haja só uma.
+^browseArchive: | Mostra o arquivo comprimido no painel como uma pasta. `Enter` sobre ele faz o mesmo.
+- Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e arquivos comprimidos em várias partes.
+- Dentro dele você vê os arquivos com `F3` e `Space`, e `F5` descompacta os marcados no outro painel. Um dentro de outro também abre.
+- Um ZIP pode ser alterado como uma pasta: copie arquivos para ele, edite com `F4`, renomeie, exclua e crie pastas. `Ctrl+Z` desfaz isso enquanto o ZIP estiver aberto.
+- A pesquisa também funciona dentro de um arquivo comprimido, por nome ou por texto.
+- O sinal no fim do caminho faz mais: descompacta tudo ou executa [Test Archive]. Se nomes antigos tiverem letras erradas, escolha o idioma em [Letters in Names].
+- A senha é lembrada só enquanto o arquivo comprimido está aberto e nunca é salva.
+> Os outros formatos, os assinados e os divididos em partes só podem ser lidos. Para mudar algo, descompacte, altere e compacte de novo.
 
 # encrypt Criptografia
 ^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
@@ -253,11 +310,64 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 - Quando a conexão cai, a lista fica, e [Connect again] a traz de volta. A cópia se reconecta sozinha e continua.
 - O SFTP foi verificado no Windows 11. Se a senha não funcionar no Windows 10, entre com uma chave.
 
+# website Sites
+Um site é uma pasta deste computador ligada à pasta dele em um servidor. Abra uma no painel esquerdo e a outra no direito e escolha [Save as Website…]. A partir daí ele fica em [My Projects], e um selo acima do painel mostra quantos arquivos esperam o envio.
+| [Compare and Send…] | Mostra o que há para enviar, o que é mais novo no servidor e o que mudou nos dois lados, com as diferenças nos textos. Você marca os arquivos, e nada é enviado antes de apertar o botão.
+^siteAtOnce: | Envia cada arquivo assim que você o salva. O app para e pergunta quando alguém alterou o mesmo arquivo no servidor, quando mais de 20 arquivos mudam de uma vez e quando seria preciso apagar algo lá.
+^openWebsite: | Abre o site no navegador, no endereço dos visitantes.
+^rights: | Mostra e altera quem pode ler, escrever e executar os arquivos no servidor.
+^terminalThere: | Abre um terminal na mesma pasta do servidor. O servidor precisa ter SSH.
+- Nada é apagado do servidor sem você. Um arquivo que você apagou aqui fica desmarcado na lista e só some do servidor se você o marcar.
+- Um arquivo novo só toma o lugar do antigo depois de chegar inteiro, então os visitantes nunca recebem meia página. Se um servidor não consegue fazer isso, o app avisa e pergunta antes.
+- [History of Sending] mostra o que foi enviado e quando. As versões anteriores do servidor ficam 30 dias neste computador, até 500 MB, e [Put Back] devolve uma ao servidor.
+- Arquivos que não são para os visitantes, como `.git`, `node_modules` e `.env` com senhas, ficam de fora. A lista está em [Settings of the Website…].
+- Com [Panels Walk Together], uma pasta aberta em um painel abre também no outro.
+- Alguns servidores antigos só oferecem SCP. O app reconhece um servidor assim sozinho, e não há nada para configurar.
+
 # commands Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Prompt de Comando.
 ^terminalHere: | Abre o Terminal na pasta atual.
 ^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `tree {dir}`.
 > Os comandos rodam com os seus direitos. Adicione só os que você entende.
+
+# git Repositórios Git
+Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do caminho: o número de arquivos alterados, ↑ commits a enviar e ↓ a baixar. Clique nele para mudar de branch ou criar um novo. Os arquivos alterados têm um sinal colorido na lista: verde é novo, âmbar alterado, violeta renomeado, vermelho excluído ou em conflito.
+| `M` `N` `R` | Um arquivo alterado, novo ou renomeado. `•` marca uma pasta com alterações dentro.
+| `!` | Um conflito: o Git não conseguiu juntar duas versões. A janela Git mostra as duas e você escolhe o que fica.
+^gitWindow: | Escolha os arquivos, descreva o que mudou e pressione [Commit|Git]. `Ctrl+Enter` faz o mesmo. À esquerda ficam o histórico, os branches com uma busca e as tags.
+^gitDiff: | As duas versões lado a lado ou em uma coluna. `Enter` vai para a próxima diferença, `F4` edita o arquivo.
+^gitHistory: | Os commits com um gráfico dos branches. A busca encontra descrições, pessoas e texto alterado.
+^gitPast: | Mostra a pasta como era em uma versão mais antiga. Dá para navegar, pesquisar e copiar dela. Nada muda no disco.
+^gitOnlyChanged: | Oculta tudo o que não mudou desde o último commit.
+^gitFetch: | Pergunta o que há de novo lá. Seus arquivos não mudam.
+^gitPull: | Traz os novos commits para este computador.
+^gitPush: | Envia seus commits. Um branch novo aparece também no servidor.
+^gitOpenPage: | Abre a página no navegador.
+^gitCopyLink: | O endereço exatamente desta versão, para dar a outra pessoa.
+^gitRestore: | Volta ao último commit. O arquivo atual vai para a Lixeira.
+^gitClone: | Baixa um repositório do endereço informado ou cria um novo na pasta atual.
+^gitProject: | Coloca o repositório na barra lateral, com o número de arquivos alterados e de commits a enviar.
+| `Ctrl+1` `Ctrl+2` | Alterações e histórico na janela do Git.
+| `Ctrl+F` `Ctrl+Shift+F` | Buscar no histórico, buscar um branch.
+| `F6` | A próxima parte da janela.
+- Um clique em um branch mostra o histórico dele, um clique duplo muda para ele. O botão direito em um commit, branch ou tag oferece mais: comparar, um novo branch ou tag, um patch.
+- Um commit fica neste computador até você enviá-lo.
+- Arquivos que podem conter senhas ou chaves, e os muito grandes, não ficam marcados e dizem por quê. [Ignore] escreve esse arquivo no `.gitignore`. Clique com o botão direito em um arquivo para ignorar todos com a mesma extensão.
+- Quando um arquivo tem alterações em vários lugares, cada parte tem uma caixa na comparação. Só as marcadas são registradas, e o arquivo no disco fica como está. [Correct the last commit] muda a descrição dele e adiciona os arquivos marcados, enquanto ele não estiver no servidor.
+- [Put Aside for Later…] guarda as alterações (no Git: `stash`) e devolve os arquivos ao último commit. Elas esperam à esquerda em [Put Aside|git] (Ctrl+3), e [Bring Back] as devolve. A troca de branch oferece o mesmo quando há arquivos no caminho.
+- A janela do Git anota o estado antes de cada operação. `Ctrl+Z` ou [Undo] na parte de baixo da janela desfaz a última, mesmo depois de reiniciar, enquanto ela não estiver no servidor. Seus arquivos não se perdem. Programas que mostram tudo no repositório mostram uma entrada a mais, `refs/margib/undo`; ela nunca é enviada.
+- **Mesclar**: clique com o botão direito em um branch e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Abort and Return] traz de volta o estado anterior.
+- Quando há alterações diferentes no servidor e neste computador, o aplicativo pergunta. [Merge] mantém os dois históricos; [Mine on Top] coloca seus commits depois dos do servidor.
+- [Put in Order] acima do histórico muda a ordem, as descrições e o número de commits ainda não enviados. Para os que estão no servidor existe [Revert Safely…]: cria um novo commit que desfaz as alterações.
+- **A linha de comando do Git** fica na parte de baixo da janela Git (`Ctrl+L`). `Tab` aceita uma sugestão, `↑` volta aos comandos anteriores. Antes de um comando que faria perder algo, o aplicativo mostra exatamente o quê. Aqui só o Git funciona; pipes e outros programas ficam para o Terminal.
+- [Side by Side] compara dois commits, branches ou etiquetas quaisquer, ou um deles com os arquivos do disco. As linhas iguais ficam recolhidas.
+- [Who Changed the Lines] na visualização mostra ao lado de cada linha quem a alterou por último e quando. Clique para ver o commit.
+- [Only files kept in Git] na janela de pesquisa deixa de fora o que o Git ignora. O campo de pesquisa do histórico também encontra um texto nos arquivos de uma versão.
+- É o Git que entra no servidor, no GitHub pelo navegador. O aplicativo não pede essa senha nem a guarda.
+- Alguns repositórios trazem programas próprios que o Git executaria. O aplicativo os mostra e pergunta antes. As pastas em que você confia estão nas configurações.
+| [Show Git in folders] | O branch ao lado do caminho e os sinais na lista.
+| [Dim files that Git ignores] | Os arquivos que não pertencem ao repositório ficam mais claros.
+> O aplicativo usa o Git instalado no Windows, versão 2.26 ou mais recente. Se ele faltar, um clique no branch ajuda a instalá-lo. Por conta própria, ele nunca sobrescreve o histórico no servidor e nunca descarta alterações.
 
 == O aplicativo
 # settings Ajustes
@@ -275,14 +385,33 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 ^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
 
+# commander Mudança do Total Commander
+^commander: | Traz suas pastas favoritas e servidores FTP do arquivo wincmd.ini. O programa apenas lê o arquivo e nunca as suas senhas.
+A maioria das teclas é igual. Aqui está só o que fica em outro lugar: à esquerda a tecla do Total Commander, à direita o que faz isso aqui.
+| `Ctrl+D` Pastas favoritas | {goTo} duas vezes, depois a letra do favorito
+| `Space` Marca um arquivo | {mark}
+| `Ctrl+L` Tamanho das pastas | [Calculate Folder Sizes]
+| `F2` Lê a pasta de novo | {refresh}
+| `Ctrl+S` Filtro rápido | Basta começar a digitar, ou {focusFilter}
+| `Ctrl+F3` … `Ctrl+F6` Ordenação | `Ctrl+1` … `Ctrl+6`
+| `Alt+F10` Árvore de pastas | {goTo} e algumas letras do nome
+| `Ctrl+←` `Ctrl+→` A pasta no outro painel | {sameFolder}
+| `Shift+F2` Compara as pastas | {comparePanels}
+| Sincronizar, comparar o conteúdo | {syncFolders}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Um clique no servidor na barra lateral, ou [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` O caminho como texto | {copyPath}
+> Nos ajustes há as teclas [As in Total Commander]. Então `Ctrl+D` abre os favoritos, `Ctrl+L` calcula o tamanho das pastas e `Space` marca um arquivo.
+**O que não há aqui:** plugins, barras de botões próprias e comentários de arquivos.
+
 # updates Novas versões
 O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.
 1. Clique em [Update and Restart].
-2. O aplicativo baixa a nova versão, compara a soma de verificação com a publicada pelo autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
+2. O aplicativo baixa a nova versão, verifica a assinatura do autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
 - As cópias em andamento terminam antes.
 - Se algo der errado, a versão atual permanece. Mesmo que a nova não abra, a antiga volta.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.
+| [Own server] | Uma cópia das versões, em um servidor ou em uma pasta compartilhada da sua rede: `releases.json` e a pasta da versão, como no servidor do autor. Copie a lista por último. A assinatura do autor vale aqui também. Para decidir você mesmo quando atualizar, selecione só este local. Com vários locais, você vê a versão de cada um e escolhe.
 
 # problems Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.
@@ -291,7 +420,8 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam. Um telefone que o Explorador mostra como conectado pode estar lá só pelo Wi-Fi.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
-**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.
+**Algo deu errado e você quer saber mais.** [Problem Log], no menu Ajuda, guarda os erros de cópia, dos servidores e de outras ferramentas, só neste computador. [Save as…] cria um único arquivo que você pode repassar, também com [Hide names]. Se o aplicativo não iniciar, o registro fica na pasta `%LocalAppData%\MarGibFiles\Log`.
+**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes.
 
 # about Autor e licença
 @about

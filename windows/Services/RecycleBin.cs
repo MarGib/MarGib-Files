@@ -15,14 +15,15 @@ namespace MarGibFiles.Services;
 public static class RecycleBin
 {
     /// <summary>Returns the most recently deleted item with this original path to its place.</summary>
-    public static void Restore(string originalPath)
+    /// <param name="newer">So many with the same path were deleted after it.</param>
+    public static void Restore(string originalPath, int newer = 0)
     {
         if (File.Exists(originalPath) || Directory.Exists(originalPath))
             throw new IOException(T("Something with this name is already there."));
 
         var found = Entries(Path.GetPathRoot(originalPath) ?? "")
             .Where(x => x.Original.Equals(originalPath, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(x => x.Deleted).FirstOrDefault();
+            .OrderByDescending(x => x.Deleted).Skip(newer).FirstOrDefault();
         if (found.Info == null)
             throw new FileNotFoundException(T("It is no longer in the Recycle Bin."));
 

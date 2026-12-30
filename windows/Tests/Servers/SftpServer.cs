@@ -39,6 +39,12 @@ internal sealed class SftpServer
     public volatile bool IsSilent;
     public long Room = long.MaxValue;
     public int Delay, OpenHandles, MostAtOnce;
+
+    /// <summary>With it writing gives a file the time of a clock that is wrong by so much.</summary>
+    public TimeSpan? Clock;
+
+    /// <summary>Called after so many further requests, once.</summary>
+    public (int In, Action Do)? Then;
     private long _moved;
     private int _atOnce;
 
@@ -52,6 +58,7 @@ internal sealed class SftpServer
         lock (Files) return Files[Raw(path)] = node;
     }
 
+    public string RightsOf(string path) { lock (Files) return Convert.ToString(Files[Raw(path)].Mode & 0x1FF, 8); }
     public void Folder(string path, uint mode = 0x1ED) { lock (Files) Files[Raw(path)] = new Node { Mode = 0x4000 | mode }; }
     public void Link(string path, string target) { lock (Files) Files[Raw(path)] = new Node { Mode = 0xA000 | 0x1FF, Target = Raw(target) }; }
     public string? Get(string path) { lock (Files) return Files.TryGetValue(Raw(path), out var node) ? node.Text : null; }
@@ -131,7 +138,11 @@ internal sealed class SftpServer
                     continue;
                 }
                 byte[] answer;
-                lock (Files) answer = Answer(kind, id, packet);
+                lock (Files)
+                {
+                    if (Then is { } then && (Then = (then.In - 1, then.Do)).Value.In < 0) { Then = null; then.Do(); }
+                    answer = Answer(kind, id, packet);
+                }
                 if (_moved > BreaksAfter) return;
                 if (BreaksIn != int.MaxValue && BreaksIn-- <= 0) { BreaksIn = int.MaxValue; return; }
                 line.Add((DateTime.UtcNow.AddMilliseconds(Delay), answer));
@@ -180,6 +191,7 @@ internal sealed class SftpServer
                     if (node?.IsFolder == true) return Say(id, Failure);
                     if (node != null && ((how & 1) != 0 && (node.Mode & 0x100) == 0 || (how & 2) != 0 && (node.Mode & 0x80) == 0) || node == null && !MayChange(real!)) return Say(id, Denied);
                     if (node == null) Set(Files[real!] = node = new Node(), p);
+                    else if ((how & 16) != 0) node.Data.SetLength(0);
                     return NewHandle(id, new Handle { File = node, Writes = (how & 2) != 0 });
                 }
                 case 4: return Say(id, handles.TryRemove(p.Text(), out _) ? Ok : Failure);
@@ -202,6 +214,7 @@ internal sealed class SftpServer
                     _moved += data.Count;
                     handle.File!.Data.Position = at;
                     handle.File.Data.Write(data.Array!, data.Offset, data.Count);
+                    if (Clock is { } wrong) handle.File.Time = (uint)(DateTime.UtcNow + wrong - new DateTime(1970, 1, 1)).TotalSeconds;
                     return Say(id, Ok);
                 }
                 case 7: case 17: // about a link itself, or where it leads

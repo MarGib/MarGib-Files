@@ -88,6 +88,22 @@ internal static class Codecs
         return "";
     }
 
+    /// <summary>The part of an MP4 or MOV that describes it; empty when there is none.</summary>
+    internal static byte[] HeaderOf(string path)
+    {
+        using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        long at = 0;
+        for (int i = 0; i < 1000 && at + 16 <= file.Length; i++)
+        {
+            var head = Read(file, at, 16);
+            long size = Number(head, 0, 4) is var n && n == 1 ? Number(head, 8, 8) : n;
+            if (Encoding.ASCII.GetString(head, 4, 4) == "moov") return Read(file, at, (int)Math.Min(size, 16 << 20));
+            if (size < 8) break;
+            at += size;
+        }
+        return Array.Empty<byte>();
+    }
+
     private static byte[] Read(Stream file, long from, int length)
     {
         file.Position = from;

@@ -7,12 +7,20 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using MarGibFiles.Services;
 using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
+using ContextMenu = System.Windows.Controls.ContextMenu;
+using MenuItem = System.Windows.Controls.MenuItem;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Image = System.Windows.Controls.Image;
@@ -22,83 +30,426 @@ using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Controls;
 
-/// <summary>Shows a file large without opening its program: texts, pictures, PDF, sound, films, and what fills a folder.</summary>
-internal sealed class QuickLookWindow : Window
+/// <summary>
+/// Shows a file large without opening its program, and goes on to the next one: photos, films and music one after another,
+/// with their names, details and a list beside them. Also PDF, text, and what fills a folder.
+/// </summary>
+internal sealed partial class QuickLookWindow : Window
 {
-    private readonly Func<bool, FileEntryItem?>? _step;
-    private readonly Func<Window, FileEntryItem, Task<string?>>? _fetch;
+    private const double ColumnWidth = 252, Narrow = 760;
+    private static readonly TimeSpan Rest = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>The file on the screen, from the moment when it is chosen.</summary>
+    private sealed class Shown
+    {
+        public string Path = "", Kind = "";
+        public bool IsFilled, IsMissing;
+        public PhotoView? Picture;
+        public FileFacts? Facts;
+        public BitmapSource? Cover;
+        public readonly CancellationTokenSource Closing = new();
+        public bool IsClosed => Closing.IsCancellationRequested;
+
+        /// <summary>A photo, a film or music.</summary>
+        public bool IsMedia => Kind is "img" or "video" or "audio";
+    }
+
+    private readonly IPreviewHost? _host;
+    private readonly PreviewFiles? _files;
+    private readonly Album? _album;
     private readonly Func<Window, Task>? _send;
     private readonly string? _title;
-    private CancellationTokenSource _closed = new();
+    private readonly Grid _root = new();
+    private readonly Border _stage = new(), _deck = new(), _side = new() { BorderThickness = new Thickness(1, 0, 0, 0) };
+    private readonly PreviewBar _bar;
+    private readonly AlbumList _list = new();
+    private readonly ScrollViewer _details = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+    private readonly System.Windows.Controls.RadioButton[] _tabs;
+    private readonly TextBlock _partText = Ui.Text("");
+    private readonly DockPanel _part = new() { Margin = new Thickness(12, 4, 6, 4) };
+    private readonly DispatcherTimer _rest = new() { Interval = Rest };
+    private Shown _shown = new();
     private EditorView? _text;
     private PlayerView? _player;
-    private string _path = "", _kind = "";
-    private int _turns;
-    private bool _wasSaved;
+    private bool _wantsDetails, _isFull, _isNarrow, _isNear, _mayClose, _wasSaved;
+    private FileEntryItem? _toEdit;
+    private (int Line, int Column, int Length)? _at;
 
-    /// <param name="step">Moves the cursor of the list to the next (true) or the previous file.</param>
-    /// <param name="fetch">Where that file is on this computer; null when it could not come here.</param>
+    /// <param name="files">Where the file was chosen, to go on from there.</param>
+    /// <param name="at">A place in a text to go to; its line counts from one.</param>
     /// <returns>True when a text was saved.</returns>
-    public static bool Show(Window owner, string path, bool edits = false, Func<bool, FileEntryItem?>? step = null, Func<Window, FileEntryItem, Task<string?>>? fetch = null, Func<Window, Task>? send = null, string? title = null)
+    public static bool Show(Window owner, string path, bool edits = false, Func<Window, Task>? send = null, string? title = null, (int Line, int Column, int Length)? at = null, PreviewFiles? files = null, IPreviewHost? host = null)
     {
         if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
-        var win = new QuickLookWindow(owner, path, edits, step, fetch, send, title);
+        var win = new QuickLookWindow(owner, path, edits, send, title, at, files, host);
         win.ShowDialog();
+        if (win._toEdit is { } real) Main.EditReal(owner, real);
         return win._wasSaved;
     }
 
-    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch, Func<Window, Task>? send, string? title)
+    private QuickLookWindow(Window owner, string path, bool edits, Func<Window, Task>? send, string? title, (int Line, int Column, int Length)? at, PreviewFiles? files, IPreviewHost? host)
     {
-        (Owner, WindowStartupLocation, _step, _fetch, _send, _title) = (owner, WindowStartupLocation.CenterOwner, step, fetch, send, title);
+        (Owner, WindowStartupLocation, _send, _title, _at, _files, _host) = (owner, WindowStartupLocation.CenterOwner, send, title, at, files, host);
+        SetResourceReference(FontFamilyProperty, "TextFont");
         SetResourceReference(BackgroundProperty, "BgPrimary");
         SetResourceReference(ForegroundProperty, "TextPrimary");
         ThemeService.UseDialogColors(this);
-        Fill(path, edits);
+        if (files != null) _album = new Album(files.Folder, files.IsFlat, files.Rows, files.Selected, files.Current, files.All);
+        _bar = new PreviewBar(this);
+        _tabs = new[] { MakeTab("Files", false), MakeTab("Details", true) };
+        Arrange();
+
+        bool isText = IsText(path, edits), isAudio = !isText && KindOf(path) == "audio", hasList = _album is { Kind.Length: > 0 } album && (album.Count > 1 || album.IsPart) && PreviewOptions.HasList(album.Kind);
         var area = SystemParameters.WorkArea;
-        (Width, Height) = _text != null ? (1040, 720) : _kind == "audio" ? (620, 350) : (980, 680);
-        (Width, Height, ShowInTaskbar) = (Math.Min(area.Width, Width), Math.Min(area.Height, Height), _text == null);
+        (Width, Height) = isText ? (1040, 720) : isAudio ? hasList ? (900, 460) : (620, 350) : (980, 680);
+        (Width, Height, ShowInTaskbar) = (Math.Min(area.Width, Width), Math.Min(area.Height, Height), !isText);
+        _isNarrow = Width < Narrow;
+        Start(path, edits, isText);
+
         PreviewKeyDown += (_, e) => OnKey(e);
-        Closed += (_, _) => Leave();
+        PreviewMouseDown += (_, e) =>
+        {
+            if (e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2)) return;
+            e.Handled = true;
+            Turn(e.ChangedButton == MouseButton.XButton2);
+        };
+        System.Windows.Point last = default;
+        PreviewMouseMove += (_, e) =>
+        {
+            var now = e.GetPosition(this);
+            if (now == last) return; // a change of the layout is reported as a movement too
+            last = now;
+            ShowControls();
+        };
+        _rest.Tick += (_, _) => HideControls();
+        SizeChanged += (_, _) =>
+        {
+            if (ActualWidth < Narrow == _isNarrow) return;
+            _isNarrow = !_isNarrow;
+            ShowBar();
+            ShowSide();
+        };
+        SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(OnMessage);
+        if (host != null) host.FolderShown += FollowPanel;
+        Closing += OnClosing;
+        Closed += (_, _) =>
+        {
+            if (host != null) host.FolderShown -= FollowPanel;
+            Leave();
+        };
     }
 
     private void Leave()
     {
-        _closed.Cancel();
+        _shown.Closing.Cancel();
         _player?.Dispose();
         _text?.Leave();
         _wasSaved |= _text?.WasSaved == true;
         (_player, _text) = (null, null);
     }
 
-    // ── Keys and the next file ──
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (e.Cancel || _mayClose || !_bar.Field.IsOpen || _bar.Field.Stem == _bar.Field.Old) return;
+        e.Cancel = true;
+        WhenNamed(() =>
+        {
+            _mayClose = true;
+            Dispatcher.BeginInvoke(new Action(Close));
+        });
+    }
+
+    // ── The parts of the window ──
+
+    private void Arrange()
+    {
+        _root.RowDefinitions.Add(new RowDefinition());
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _side.Width = ColumnWidth;
+        _side.SetResourceReference(Border.BackgroundProperty, "BgCard");
+        _side.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
+        // Not columns of the grid: it would measure the list with endless height, and that makes a row for every file
+        DockPanel.SetDock(_side, Dock.Right);
+        var top = new DockPanel { Children = { _side, _stage } };
+        foreach (var part in new UIElement[] { _deck, _bar }) System.Windows.Controls.Panel.SetZIndex(part, 1);
+        foreach (var part in new UIElement[] { top, _deck, _bar }) _root.Children.Add(part);
+
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 6, 8, 2) };
+        foreach (var tab in _tabs) tabs.Children.Add(tab);
+        var all = Ui.Quiet(this, T("Show All"), ShowAll);
+        DockPanel.SetDock(all, Dock.Right);
+        _part.Children.Add(all);
+        _partText.VerticalAlignment = VerticalAlignment.Center;
+        _part.Children.Add(_partText);
+        var side = new DockPanel();
+        DockPanel.SetDock(tabs, Dock.Top);
+        DockPanel.SetDock(_part, Dock.Top);
+        side.Children.Add(tabs);
+        side.Children.Add(_part);
+        side.Children.Add(new Grid { Children = { _list, _details } });
+        _side.Child = side;
+
+        _list.Chosen += entry => Go(_album!.Entries.IndexOf(entry));
+        _list.ContextMenuOpening += (_, e) => e.Handled = _album?.IsPart != true;
+        var menu = _list.ContextMenu = new ContextMenu();
+        menu.Opened += (_, _) =>
+        {
+            menu.Items.Clear();
+            menu.Items.Add(MakeItem(T("Copy All ({0})", _album!.Count), "", "", CopyAll));
+        };
+        _bar.Previous.Click += (_, _) => Turn(false);
+        _bar.Next.Click += (_, _) => Turn(true);
+        _bar.FileName.Click += (_, _) => StartNaming();
+        _bar.Undo.Click += (_, _) => Undo(true);
+        _bar.Trash.Click += (_, _) => Delete();
+        _bar.ToOther.Click += (_, _) => Transfer(true);
+        _bar.List.Click += (_, _) => ToggleList();
+        _bar.Share.Click += (_, _) => Share(false);
+        _bar.Reveal.Click += (_, _) => Reveal();
+        _bar.Open.Click += (_, _) => OpenElsewhere();
+        _bar.More.Click += (_, _) => ShowMore();
+        _bar.Field.Canceled += CloseField;
+        _bar.Field.Saved += SaveAndGo;
+    }
+
+    private System.Windows.Controls.RadioButton MakeTab(string title, bool isDetails)
+    {
+        var tab = new System.Windows.Controls.RadioButton { Content = T(title), Style = (Style)FindResource("SignToggle"), Margin = new Thickness(0, 0, 4, 0), Padding = new Thickness(10, 4, 10, 5), GroupName = "side", Focusable = false };
+        tab.Click += (_, _) =>
+        {
+            _wantsDetails = isDetails;
+            ShowSide();
+        };
+        return tab;
+    }
+
+    // ── From file to file ──
+
+    private bool CanTurn(bool forward) => _album?.Beside(forward) != null;
+
+    /// <summary>The file after or before this one. There is nothing after the end.</summary>
+    private void Turn(bool forward)
+    {
+        if (_album?.Beside(forward) is { } next) Go(next);
+    }
+
+    private void Go(int n)
+    {
+        if (_text is { IsOnlyRead: false } || _album == null) return;
+        var entry = n >= 0 && n < _album.Count ? _album.Entries[n] : null;
+        WhenNamed(() =>
+        {
+            if (entry == null || _album.Entries.IndexOf(entry) is not (>= 0 and var at)) return;
+            _album.Go(at);
+            ShowCurrent();
+        });
+        if (_album.Current != entry) _list.Point(_album); // the name could not be saved
+    }
+
+    /// <summary>Opens the file on which the album stands. With a key that is held only the names change; the file opens when it rests.</summary>
+    private void ShowCurrent()
+    {
+        if (_album?.Current is not { } entry) return;
+        Start(entry.Path, false, false, entry.IsGone || _ready.ContainsKey(entry.Id) ? 0 : entry.Item.FileKind is "audio" or "video" ? 250 : 80);
+        _files!.PointTo(entry);
+    }
+
+    /// <summary>The panel has read its folder again.</summary>
+    private async void FollowPanel()
+    {
+        if (_album == null || _files!.Now() is not { } now) return;
+        bool wasGone = _album.Current?.IsGone == true;
+        if (!_album.Update(now.Rows, now.All)) return;
+        if (_album.Kind.Length > 0) _list.Show(_album);
+        ShowSide();
+        ShowPlace();
+        if (_album.Current is not { } entry || wasGone == entry.IsGone || entry.IsAway) return;
+        // The list can be a moment old: what is on the screen stays when the file is there
+        var shown = _shown;
+        bool isThere = await Task.Run(() => File.Exists(SafeCopy.Long(entry.Path)));
+        if (!shown.IsClosed && isThere == shown.IsMissing) ShowCurrent();
+    }
+
+    private void ShowAll()
+    {
+        _album!.ShowAll();
+        _list.Show(_album);
+        ShowSide();
+        ShowPlace();
+    }
+
+    // ── The column ──
+
+    private bool IsSideShown => _side.Visibility == Visibility.Visible;
+
+    private void ShowSide()
+    {
+        bool hasList = _album is { Kind.Length: > 0 } && (_album.Count > 1 || _album.IsPart), isMedia = _shown.IsMedia && _text == null;
+        bool isOn = isMedia && !_isFull && !_isNarrow && (_wantsDetails || hasList && PreviewOptions.HasList(_album!.Kind)), isDetails = _wantsDetails || !hasList;
+        (_tabs[0].IsChecked, _tabs[1].IsChecked, _tabs[0].IsEnabled) = (!isDetails, isDetails, hasList);
+        (_list.Visibility, _details.Visibility) = (isDetails ? Visibility.Collapsed : Visibility.Visible, isDetails ? Visibility.Visible : Visibility.Collapsed);
+        _part.Visibility = !isDetails && _album?.IsPart == true ? Visibility.Visible : Visibility.Collapsed;
+        _partText.Text = T("Selected: {0}", _album?.Count ?? 0);
+        _bar.List.Visibility = isMedia && hasList ? Visibility.Visible : Visibility.Collapsed;
+        _bar.List.IsChecked = isOn && !isDetails;
+        _side.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
+        if (isOn && isDetails) FillDetails();
+    }
+
+    private void MakeRoom()
+    {
+        if (!_isNarrow || WindowState != WindowState.Normal) return;
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(980, area.Width);
+        Left = Math.Max(area.Left, Math.Min(Left, area.Right - Width));
+    }
+
+    private void ToggleList()
+    {
+        if (_album is not { Kind.Length: > 0 } album) { ShowSide(); return; }
+        bool isOn = !(IsSideShown && !_wantsDetails);
+        _wantsDetails = false;
+        PreviewOptions.SetList(album.Kind, isOn);
+        if (isOn) MakeRoom();
+        ShowSide();
+    }
+
+    private void ToggleDetails()
+    {
+        _wantsDetails = !(IsSideShown && _wantsDetails);
+        if (_wantsDetails) MakeRoom();
+        ShowSide();
+    }
+
+    private void FillDetails()
+    {
+        _details.Content = _shown.Facts is { } facts ? FactsView.Column(this, facts, _shown.Cover) : null;
+        _details.ScrollToTop();
+    }
+
+    // ── The bar ──
+
+    private void ShowBar()
+    {
+        _bar.ShowKind(_shown.IsMedia, OwnPath != null, _isNarrow);
+        _bar.ShowName(Album.NameOf(_shown.Path));
+        PreviewBar.Tell(_bar.ToOther, _host?.OtherFolder is { } folder ? $"{T("Move to {0}", FolderName(folder))} (F6)" : $"{T("Move to Other Panel")} (F6)");
+        ShowPlace();
+    }
+
+    /// <summary>Where the file stands among the others, in the bar, the player and the list.</summary>
+    private void ShowPlace()
+    {
+        string kind = _album?.Kind ?? "";
+        bool isPlaying = _player is { IsFailed: false };
+        _bar.ShowPlace(kind, (_album?.Now ?? 0) + 1, _album?.Count ?? 1, hasButtons: !isPlaying && _deck.Child == null);
+        _player?.ShowTurns(isPlaying && (_album?.Count ?? 0) > 1 ? kind : "", CanTurn(false), CanTurn(true));
+        if (kind.Length > 0) _list.Point(_album!);
+    }
+
+    private void ShowFacts(Shown shown)
+    {
+        if (shown != _shown || shown.Facts is not { } facts) return;
+        _bar.Line = facts.Line;
+        ShowIdeas();
+        if (IsSideShown && _details.Visibility == Visibility.Visible) FillDetails();
+    }
+
+    // ── Full screen ──
+
+    private void SetFull(bool on)
+    {
+        if (on == _isFull || on && !(_shown.IsMedia && _shown.Kind != "audio")) return;
+        _isFull = on;
+        WindowState = WindowState.Normal;
+        WindowStyle = on ? WindowStyle.None : WindowStyle.SingleBorderWindow;
+        ResizeMode = on ? ResizeMode.NoResize : ResizeMode.CanResize;
+        if (on) WindowState = WindowState.Maximized;
+        ShowFull();
+    }
+
+    /// <summary>The buttons of a film, or the bar of a photo, lie on the picture then.</summary>
+    private void ShowFull()
+    {
+        _player?.ShowFullScreen(_isFull);
+        bool isFilm = _shown.Kind == "video";
+        Grid.SetRow(_deck, _isFull && _player?.AllowsOverlay == true ? 0 : 1);
+        _deck.VerticalAlignment = _bar.VerticalAlignment = VerticalAlignment.Bottom;
+        Grid.SetRow(_bar, _isFull && !isFilm ? 0 : 2);
+        _bar.Visibility = _isFull && isFilm && _player is { IsFailed: false } && !_bar.Field.IsOpen ? Visibility.Collapsed : Visibility.Visible;
+        ShowSide();
+        ShowControls();
+    }
+
+    /// <summary>On a photo that fills the screen the bar shows itself when the mouse moves, and leaves when it rests.</summary>
+    private void ShowControls()
+    {
+        _rest.Stop();
+        if (!_isFull || _shown.Kind != "img") return;
+        _bar.Visibility = Visibility.Visible;
+        Cursor = null;
+        _rest.Start();
+    }
+
+    private void HideControls()
+    {
+        _rest.Stop();
+        if (!_isFull || _shown.Kind != "img" || _bar.Field.IsOpen || _bar.IsMouseOver || !IsActive || Mouse.Captured is ContextMenu) return;
+        _bar.Visibility = Visibility.Collapsed;
+        Cursor = System.Windows.Input.Cursors.None;
+    }
+
+    // ── Keys ──
 
     private void OnKey(KeyEventArgs e)
     {
+        if (_bar.Field.IsOpen) { _bar.Field.OnKey(e); return; }
+        var focus = Keyboard.FocusedElement as DependencyObject;
+        // The list goes from file to file with its own keys
+        if (Keyboard.Modifiers == ModifierKeys.None && _list.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End) return;
+        // And so does a button that is pressed with the keyboard
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Enter or Key.Space && focus is System.Windows.Controls.Primitives.ButtonBase { IsKeyboardFocused: true }) return;
         _player?.OnKey(e);
+        if (!e.Handled && e.Key == Key.Escape && _isFull)
+        {
+            e.Handled = true;
+            SetFull(false);
+        }
         if (!e.Handled && Forward(e.Key) is { } forward)
         {
             e.Handled = true;
-            TurnAsync(forward);
+            Turn(forward);
         }
         if (!e.Handled) _text?.OnKey(e);
-        if (e.Handled || _text != null || Keyboard.Modifiers != ModifierKeys.None) return;
-        if (e.Key == Key.F4 && IsRichText(_path)) Fill(_path, true);
-        else if (e.Key is Key.Escape or Key.F3 || e.Key == Key.Space && _player == null) Close();
-        else return;
-        e.Handled = true;
+        if (e.Handled || _text != null) return;
+        e.Handled = _shown.IsMedia && OnKeyOfMedia(e.Key, focus) || OnKeyOfWindow(e.Key);
+    }
+
+    private bool OnKeyOfWindow(Key key)
+    {
+        switch (key, Keyboard.Modifiers)
+        {
+            case (Key.F4, ModifierKeys.None) when IsRichText(_shown.Path): if (!EditsReal()) Start(_shown.Path, true, true); break;
+            case (Key.S, ModifierKeys.None) or (Key.S, ModifierKeys.Control | ModifierKeys.Shift): Share(false); break;
+            case (Key.Escape or Key.F3, ModifierKeys.None): Close(); break;
+            case (Key.Space, ModifierKeys.None) when _player == null: Close(); break;
+            default: return false;
+        }
+        return true;
     }
 
     /// <summary>Whether the key asks for the next (true) or the previous file. The arrows alone do it where nothing else needs them.</summary>
     private bool? Forward(Key key)
     {
-        if (_step == null || _text is { IsOnlyRead: false }) return null;
-        bool isPicture = _kind == "img" && _text == null;
+        if (_album == null || _text is { IsOnlyRead: false }) return null;
+        bool isPicture = _text == null && (_shown.Kind == "img" || _shown.IsMedia && _player == null);
         return (key, Keyboard.Modifiers) switch
         {
             (Key.N, ModifierKeys.None) or (Key.Right, ModifierKeys.Control) => true,
             (Key.B, ModifierKeys.None) or (Key.Left, ModifierKeys.Control) => false,
-            (Key.Right, ModifierKeys.None) when isPicture || _kind == "pdf" => true,
-            (Key.Left, ModifierKeys.None) when isPicture || _kind == "pdf" => false,
+            (Key.Right, ModifierKeys.None) when isPicture || _shown.Kind == "pdf" => true,
+            (Key.Left, ModifierKeys.None) when isPicture || _shown.Kind == "pdf" => false,
             (Key.Down, ModifierKeys.None) when isPicture => true,
             (Key.Up, ModifierKeys.None) when isPicture => false,
             (Key.PageDown, ModifierKeys.None) when isPicture || _player != null => true,
@@ -107,236 +458,50 @@ internal sealed class QuickLookWindow : Window
         };
     }
 
-    /// <summary>Only the cursor of the list moves with a key that is held; the file opens when it rests.</summary>
-    private async void TurnAsync(bool forward)
+    /// <summary>Keys of photos, films and music.</summary>
+    private bool OnKeyOfMedia(Key key, DependencyObject? focus)
     {
-        if (_step!(forward) is not { } next) return;
-        int turn = ++_turns;
-        Title = next.Name;
-        await Task.Delay(next.FileKind is "audio" or "video" ? 250 : 80);
-        if (turn != _turns || !IsVisible) return;
-        string? path = await _fetch!(this, next);
-        if (turn != _turns || !IsVisible) return;
-        if (path != null && File.Exists(path)) Fill(path); else Title = Path.GetFileName(_path);
+        bool isPhoto = _shown.Kind == "img";
+        switch (key, Keyboard.Modifiers)
+        {
+            case (Key.F2 or Key.Enter, ModifierKeys.None): StartNaming(); break;
+            case (Key.L, ModifierKeys.None): ToggleList(); break;
+            case (Key.I, ModifierKeys.Control): ToggleDetails(); break;
+            case (Key.Z, ModifierKeys.Control): Undo(true); break;
+            case (Key.Y, ModifierKeys.Control) or (Key.Z, ModifierKeys.Control | ModifierKeys.Shift): Undo(false); break;
+            // A part of the details that is marked is copied by its own field
+            case (Key.C, ModifierKeys.Control) when focus is not TextBox { SelectionLength: > 0 }: Copy(); break;
+            case (Key.Delete or Key.F8, ModifierKeys.None): Delete(); break;
+            case (Key.F5, ModifierKeys.None): Transfer(false); break;
+            case (Key.F6, ModifierKeys.None): Transfer(true); break;
+            case (Key.Home, ModifierKeys.None) when isPhoto: Go(0); break;
+            case (Key.End, ModifierKeys.None) when isPhoto && _album != null: Go(_album.Count - 1); break;
+            case (Key.F, ModifierKeys.None) when isPhoto: SetFull(!_isFull); break;
+            case (Key.R, ModifierKeys.None) when isPhoto: _shown.Picture?.Turn(90); break;
+            case (Key.R, ModifierKeys.Shift) when isPhoto: _shown.Picture?.Turn(270); break;
+            case (Key.Add or Key.OemPlus, ModifierKeys.None or ModifierKeys.Shift) when isPhoto: _shown.Picture?.Larger(); break;
+            case (Key.Subtract or Key.OemMinus, ModifierKeys.None) when isPhoto: _shown.Picture?.Smaller(); break;
+            case (Key.D0 or Key.NumPad0, ModifierKeys.None) when isPhoto: _shown.Picture?.FitWindow(); break;
+            default: return false;
+        }
+        return true;
     }
 
-    // ── What it shows ──
-
-    private static bool IsRichText(string path) => path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase);
-
-    private void Fill(string path, bool edits = false)
+    /// <summary>The keys for music on a keyboard or on headphones, while a film or a track is open.</summary>
+    private IntPtr OnMessage(IntPtr window, int message, IntPtr w, IntPtr l, ref bool handled)
     {
-        bool isFull = _player?.IsFullScreen == true;
-        var before = _player;
-        bool isFolder = Directory.Exists(path);
-        var file = new FileInfo(path);
-        string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
-        string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension }.FileKind;
-        if (isFull && kind != "video") before!.FullScreen(false);
-        Leave();
-        (_path, _kind, Title, _closed) = (path, kind, name, new CancellationTokenSource());
-        if (edits || !isFolder && !IsRichText(path) && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
+        const int appCommand = 0x319;
+        if (message != appCommand || _player == null) return IntPtr.Zero;
+        switch ((int)(l.ToInt64() >> 16) & 0xFFF)
         {
-            (MinWidth, MinHeight) = (720, 360);
-            Content = _text = new EditorView(this, path, edits, _send, _title);
-            return;
+            case 11: Turn(true); break;
+            case 12: Turn(false); break;
+            case 13 or 47: _player.Play(false); break;
+            case 14: _player.Play(null); break;
+            case 46: _player.Play(true); break;
+            default: return IntPtr.Zero;
         }
-        (MinWidth, MinHeight) = (520, 300);
-
-        var info = Ui.Note("");
-        info.TextWrapping = TextWrapping.NoWrap;
-        info.TextTrimming = TextTrimming.CharacterEllipsis;
-        info.VerticalAlignment = VerticalAlignment.Center;
-        void Describe(string more) => info.Text = string.Join("   •   ",
-            new[] { isFolder ? "" : FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
-        Describe("");
-
-        void OpenElsewhere()
-        {
-            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, name, ex.Message, "✕", "#EF4444"); }
-        }
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        buttons.Children.Add(Ui.Button(this, T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{path}\"")));
-        buttons.Children.Add(Ui.Button(this, T("Open"), OpenElsewhere));
-        foreach (UIElement b in buttons.Children) b.Focusable = false; // Space closes the window
-        var bottom = new DockPanel { Margin = new Thickness(14, 8, 14, 9) };
-        DockPanel.SetDock(buttons, Dock.Right);
-        bottom.Children.Add(buttons);
-        bottom.Children.Add(info);
-        var bar = new Border { Child = bottom, BorderThickness = new Thickness(0, 1, 0, 0) };
-        bar.SetResourceReference(Border.BackgroundProperty, "BgCard");
-        bar.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
-
-        var body = new Border();
-        var root = new DockPanel();
-        DockPanel.SetDock(bar, Dock.Bottom);
-        root.Children.Add(bar);
-        root.Children.Add(body);
-        Content = root;
-        Focus();
-
-        if (kind is "audio" or "video")
-        {
-            _player = new PlayerView(this, path, kind == "audio", OpenElsewhere);
-            _player.FullScreenChanged += on => bar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-            body.Child = _player;
-            if (isFull) _player.FullScreen(true);
-            return;
-        }
-        var closed = _closed.Token;
-        async void Load(object? sender, RoutedEventArgs? e)
-        {
-            Loaded -= Load;
-            if (isFolder) await ShowFolderAsync(body, path, closed);
-            else await ShowFileAsync(this, body, path, kind, Describe, OpenElsewhere, closed);
-        }
-        if (IsLoaded) Load(null, null); else Loaded += Load;
-    }
-
-    private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, Action openElsewhere, CancellationToken closed)
-    {
-        int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(win).DpiScaleX);
-        string size = "";
-        var loading = Task.Run(() => kind == "img" ? Pictures.Load(path, width, out size) : null);
-        if (await Task.WhenAny(loading, Task.Delay(300)) != loading && !closed.IsCancellationRequested) body.Child = Center(Ui.Note(T("Opening…")));
-        var picture = await loading;
-        if (closed.IsCancellationRequested) return;
-        if (picture != null)
-        {
-            describe(size);
-            var image = new Image { Source = picture, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12) };
-            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-            body.Child = image;
-            return;
-        }
-
-        if (kind == "img" && await Task.Run(() => Codecs.MissingFor(path)) is { Count: > 0 } missing)
-        {
-            if (closed.IsCancellationRequested) return;
-            body.Child = Codecs.Explain(win, path, missing, openElsewhere, async () => await ShowFileAsync(win, body, path, kind, describe, openElsewhere, closed));
-            return;
-        }
-
-        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { PageCount: > 0 } pdf)
-        {
-            if (closed.IsCancellationRequested) return;
-            describe(T("Pages: {0}", pdf.PageCount));
-            var pages = new PdfView(pdf);
-            body.Child = pages;
-            pages.Focus();
-            return;
-        }
-
-        if (IsRichText(path) && await ReadRichText(path) is { } page)
-        {
-            if (closed.IsCancellationRequested) return;
-            body.Child = page;
-            page.Focus();
-            return;
-        }
-
-        var about = new StackPanel();
-        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
-        var name = Ui.Text(Path.GetFileName(path), size: 16, bold: true);
-        var note = Ui.Note(T("There is no preview for this kind of file."));
-        name.TextAlignment = note.TextAlignment = TextAlignment.Center;
-        note.Margin = new Thickness(0, 6, 0, 0);
-        about.Children.Add(name);
-        about.Children.Add(note);
-        body.Child = Center(about);
-    }
-
-    /// <summary>A document with its fonts and colors, on white paper. Null when it cannot be read.</summary>
-    private static async Task<RichTextBox?> ReadRichText(string path)
-    {
-        try
-        {
-            var bytes = await Task.Run(() => File.ReadAllBytes(SafeCopy.Long(path)));
-            var box = new RichTextBox
-            {
-                IsReadOnly = true, IsUndoEnabled = false, BorderThickness = new Thickness(0), Padding = new Thickness(24, 18, 24, 18), VerticalContentAlignment = VerticalAlignment.Top,
-                Background = System.Windows.Media.Brushes.White, Foreground = System.Windows.Media.Brushes.Black, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-            };
-            using var data = new MemoryStream(bytes);
-            new System.Windows.Documents.TextRange(box.Document.ContentStart, box.Document.ContentEnd).Load(data, System.Windows.DataFormats.Rtf);
-            return box;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Windows.Markup.XamlParseException) { return null; }
-    }
-
-    private static FrameworkElement Center(FrameworkElement content)
-    {
-        content.HorizontalAlignment = HorizontalAlignment.Center;
-        content.VerticalAlignment = VerticalAlignment.Center;
-        content.MaxWidth = 640;
-        content.Margin = new Thickness(24);
-        return content;
-    }
-
-    private static TextBox MakeTextBox(string text)
-    {
-        var box = new TextBox
-        {
-            Text = text, IsReadOnly = true, IsUndoEnabled = false, BorderThickness = new Thickness(0), Padding = new Thickness(14, 10, 14, 10), VerticalContentAlignment = VerticalAlignment.Top,
-            FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
-        };
-        box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");
-        return box;
-    }
-
-    // ── A folder ──
-
-    /// <summary>Counts everything inside and lists the largest files; the numbers grow while the disk is being read.</summary>
-    private static async Task ShowFolderAsync(Border body, string path, CancellationToken closed)
-    {
-        const int shown = 40;
-        var largest = new List<(string Name, long Size, DateTime Modified)>();
-        long files = 0, folders = 0, bytes = 0;
-        var box = MakeTextBox(T("Calculating…"));
-        body.Child = box;
-        box.Focus();
-
-        string Report()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine(T("Files: {0}, folders: {1}, together {2}", files.ToString("N0"), folders.ToString("N0"), FileEntryItem.FormatBytes(bytes)));
-            sb.AppendLine().AppendLine(T("The largest files:"));
-            lock (largest)
-                foreach (var (name, size, modified) in largest) sb.AppendLine($"{FileEntryItem.FormatBytes(size),12}   {modified:d}   {name}");
-            return sb.ToString();
-        }
-
-        var work = Task.Run(() =>
-        {
-            var stack = new Stack<string>();
-            stack.Push(path);
-            while (stack.Count > 0 && !closed.IsCancellationRequested)
-            {
-                string folder = stack.Pop();
-                foreach (var e in DirectoryReader.TryRead(folder))
-                {
-                    string full = Path.Combine(folder, e.Name);
-                    if (e.IsDirectory)
-                    {
-                        folders++;
-                        if (!e.IsLink) stack.Push(full);
-                        continue;
-                    }
-                    files++;
-                    bytes += e.Size;
-                    if (largest.Count == shown && e.Size <= largest[shown - 1].Size) continue;
-                    lock (largest)
-                    {
-                        int at = largest.FindIndex(x => x.Size < e.Size);
-                        largest.Insert(at < 0 ? largest.Count : at, (full.Substring(path.Length).TrimStart('\\'), e.Size, e.Modified));
-                        if (largest.Count > shown) largest.RemoveAt(shown);
-                    }
-                }
-            }
-        });
-        while (await Task.WhenAny(work, Task.Delay(300)) != work && !closed.IsCancellationRequested) box.Text = Report() + "\n" + T("Calculating…");
-        if (!closed.IsCancellationRequested) box.Text = Report();
+        handled = true;
+        return new IntPtr(1);
     }
 }

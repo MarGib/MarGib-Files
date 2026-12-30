@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace MarGibFiles.Tests;
 
-/// <summary>Runs every public method of the classes whose names end with "Checks", and ends with 1 when any of them fails.</summary>
+/// <summary>Runs every public method of the classes whose names end with "Checks", and ends with 1 when any of them fails. The name of a class, and of one of its methods, limits it to them.</summary>
 internal static class Program
 {
     private static int Main(string[] args)

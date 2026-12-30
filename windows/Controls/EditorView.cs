@@ -34,11 +34,11 @@ namespace MarGibFiles.Controls;
 /// A text for looking at and for changing. It opens for looking, where Space and Esc close the window;
 /// F4 begins editing in the same place. Nothing is ever changed before that.
 /// </summary>
-internal sealed class EditorView : DockPanel
+internal sealed partial class EditorView : DockPanel
 {
     private const int SearchedAtOnce = 1_500_000;
 
-    private readonly Window _window;
+    private readonly QuickLookWindow _window;
     private readonly string _path, _name, _title;
     private readonly CodeView _view = new();
     private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -52,12 +52,14 @@ internal sealed class EditorView : DockPanel
     private bool _isSending;
 
     public bool WasSaved { get; private set; }
+    /// <summary>What to select when the file is there; the line counts from one.</summary>
+    public (int Line, int Column, int Length)? GoesTo;
     /// <summary>Keys are not typed into anything, so they can mean something else.</summary>
     public bool IsOnlyRead => !_edits && _view.IsKeyboardFocusWithin;
     private TextDocument Text => _view.Document;
 
     /// <param name="send">Brings the saved file to where it belongs, when that is not here.</param>
-    public EditorView(Window window, string path, bool edits, Func<Window, Task>? send = null, string? title = null)
+    public EditorView(QuickLookWindow window, string path, bool edits, Func<Window, Task>? send = null, string? title = null)
     {
         (_send, _title) = (send, title ?? Path.GetFileName(path));
         (_window, _path, _name, _edits) = (window, path, Path.GetFileName(path), edits);
@@ -107,6 +109,7 @@ internal sealed class EditorView : DockPanel
         _view.ContextMenuOpening += (_, _) => FillContextMenu(_view.ContextMenu);
         Loaded += async (_, _) => { _view.Focus(); await LoadAsync(); };
         window.Activated += LookAtDisk;
+        _view.CommitWanted += OpenCommit;
         window.Closing += OnClosing;
     }
 
@@ -116,6 +119,7 @@ internal sealed class EditorView : DockPanel
         _window.Activated -= LookAtDisk;
         _window.Closing -= OnClosing;
         _stop.Cancel();
+        _left.Cancel();
     }
 
     private Button Flat(Action action)
@@ -146,8 +150,8 @@ internal sealed class EditorView : DockPanel
         else
         {
             Add(T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{_path}\""), "");
-            Add(T("Open"), OpenElsewhere, "");
-            Add(T("Edit"), BeginEditing, "F4", true);
+            Add(T("Open"), _window.OpenElsewhere, "");
+            if (_window.WhyNoEdit == null) Add(T("Edit"), BeginEditing, "F4", true);
         }
         _view.IsReadOnly = !_edits;
         _encodingButton.IsHitTestVisible = _endsButton.IsHitTestVisible = _edits;
@@ -155,15 +159,9 @@ internal sealed class EditorView : DockPanel
         ShowStatus();
     }
 
-    private void OpenElsewhere()
-    {
-        try { Process.Start(new ProcessStartInfo(_path) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(_window, _name, ex.Message, "✕", "#EF4444"); }
-    }
-
     private void BeginEditing()
     {
-        if (_edits || !_isLoaded) return;
+        if (_edits || !_isLoaded || _window.EditsReal()) return;
         if (_isCut) { DialogsService.ShowInfo(_window, _name, T("Files over {0} can only be viewed.", FileEntryItem.FormatBytes(EditorService.LargestEdited))); return; }
         _edits = true;
         MakeButtons();
@@ -200,8 +198,15 @@ internal sealed class EditorView : DockPanel
             if (_isCut && _edits) { _edits = false; MakeButtons(); }
             Notice(_isBeginning ? T("The first {0} are shown.", FileEntryItem.FormatBytes(EditorService.LargestShown)) : _view.IsTooLargeForColors ? T("This file is too large for colors.") : "");
             if (again) { text.MoveTo(place); _view.Settle(); }
+            else if (GoesTo is var (line, column, length))
+            {
+                text.Select(new Place(line - 1, column), new Place(line - 1, column + length));
+                _view.UpdateLayout();
+                _view.Settle(inMiddle: true);
+            }
             RunSearch(false);
             ShowStatus();
+            await OfferPeopleAsync();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -246,6 +251,7 @@ internal sealed class EditorView : DockPanel
             Text.MarkSaved();
             WasSaved = true;
             ShowStatus();
+            if (_view.People != null) _ = ShowPeopleAsync();
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -426,9 +432,10 @@ internal sealed class EditorView : DockPanel
     {
         void Set(Action change) { change(); EditorOptions.Tell(); }
         yield return Item(T("Line numbers"), () => Set(() => EditorOptions.ShowsNumbers = _view.ShowsNumbers = !_view.ShowsNumbers), "", _view.ShowsNumbers);
-        yield return Item(T("Colors of the code"), () => Set(() => EditorOptions.ShowsColors = _view.ShowsColors = !_view.ShowsColors), "", _view.ShowsColors);
+        yield return Item(T("Syntax Colors"), () => Set(() => EditorOptions.ShowsColors = _view.ShowsColors = !_view.ShowsColors), "", _view.ShowsColors);
         yield return Item(T("Wrap lines"), () => Set(() => EditorOptions.Wraps = _view.Wraps = !_view.Wraps), "", _view.Wraps);
         yield return Item(T("Spaces, tabs and ends of lines"), () => Set(() => EditorOptions.ShowsMarks = _view.ShowsMarks = !_view.ShowsMarks), "", _view.ShowsMarks);
+        if (_inGit != null) yield return Item(T("Who Changed the Lines"), () => { if (_view.People != null) _view.People = null; else _ = ShowPeopleAsync(); }, "", _view.People != null);
         yield return new Separator();
         yield return Item(T("Larger text"), () => _view.TextSize++, "Ctrl++");
         yield return Item(T("Smaller text"), () => _view.TextSize--, "Ctrl+−");
@@ -478,7 +485,7 @@ internal sealed class EditorView : DockPanel
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(T("Select All"), _view.SelectAll, "Ctrl+A"));
         menu.Items.Add(Item(T("Find"), () => ShowFind(false), "Ctrl+F"));
-        if (!_edits) { menu.Items.Add(new Separator()); menu.Items.Add(Item(T("Edit"), BeginEditing, "F4")); return; }
+        if (!_edits) { if (_window.WhyNoEdit == null) { menu.Items.Add(new Separator()); menu.Items.Add(Item(T("Edit"), BeginEditing, "F4")); } return; }
         menu.Items.Add(new Separator());
         foreach (var item in TextMenu()) menu.Items.Add(item);
     }
@@ -590,7 +597,7 @@ internal sealed class EditorView : DockPanel
         _findBar.SetResourceReference(Border.BackgroundProperty, "BgCard");
         _findBar.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
         AutomationProperties.SetName(_find, T("Find"));
-        AutomationProperties.SetName(_replace, T("Replace with:").TrimEnd(':', ' ', ' '));
+        AutomationProperties.SetName(_replace, Bare(T("Replace with:")));
         foreach (var (button, sign, tip) in new[] { (_case, "Aa", T("Match case")), (_words, "|ab|", T("Whole words")), (_pattern, ".*", T("Regular expression")) })
         {
             (button.Content, button.ToolTip, button.Focusable) = (sign, tip, false);
@@ -770,7 +777,7 @@ internal sealed class EditorView : DockPanel
     {
         _resultsBox.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
         _resultsBox.SetResourceReference(Border.BackgroundProperty, "BgPrimary");
-        _results.FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas");
+        _results.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "CodeFont");
         _results.FontSize = 12;
         _results.Margin = new Thickness(6);
         AutomationProperties.SetName(_results, T("Find All"));

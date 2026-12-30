@@ -16,6 +16,7 @@ internal sealed class FtpServer : IDisposable
         public byte[] Bytes = new byte[0];
         public string Mode = "-rw-r--r--";
         public string? Link;
+        public DateTime Time = new(2024, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     }
 
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
@@ -30,6 +31,22 @@ internal sealed class FtpServer : IDisposable
 
     /// <summary>Called while a file arrives, with the number of its bytes.</summary>
     public Action<int>? OnBytes;
+    /// <summary>With it files get the time of a clock that is wrong by so much.</summary>
+    public TimeSpan? Clock;
+
+    /// <summary>Knows the newer commands, with exact lists.</summary>
+    public bool IsExact;
+
+    private string Facts(string path, bool isFolder)
+    {
+        if (isFolder) return "type=dir;modify=20240101120000;UNIX.mode=0755;";
+        var f = Files[path];
+        int mode = 0;
+        foreach (char c in f.Mode.Substring(1)) mode = mode << 1 | (c == '-' ? 0 : 1);
+        return $"type={(f.Link != null ? "OS.unix=symlink" : "file")};size={f.Bytes.Length};modify={f.Time:yyyyMMddHHmmss};UNIX.mode=0{Convert.ToString(mode, 8)};";
+    }
+
+    private static string TimeOf(DateTime time) => (DateTime.UtcNow - time).TotalDays > 180 ? time.ToString("MMM d  yyyy", System.Globalization.CultureInfo.InvariantCulture) : time.ToString("MMM d HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     public bool HidesLinks, RefusesReplacing, RefusesModes, RefusesNewNames;
 
     /// <summary>Gets the old name and the new one.</summary>
@@ -146,12 +163,45 @@ internal sealed class FtpServer : IDisposable
                     {
                         string at = Real(folder).TrimEnd('/') + "/";
                         string[] lines;
-                        lock (Files) lines = FoldersIn(at).Select(f => $"drwxr-xr-x 1 a a 0 Jan 1 2024 {f}\r\n").Concat(Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{(HidesLinks && f.Value.Link != null ? "drwxr-xr-x" : f.Value.Mode)} 1 a a {f.Value.Bytes.Length} Jan 1 2024 {f.Key.Substring(at.Length)}{(!HidesLinks && f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n")).ToArray();
+                        lock (Files) lines = FoldersIn(at).Select(f => $"drwxr-xr-x 1 a a 0 Jan 1 2024 {f}\r\n").Concat(Files.Where(f => f.Key.StartsWith(at, StringComparison.Ordinal) && f.Key.IndexOf('/', at.Length) < 0).Select(f => $"{(HidesLinks && f.Value.Link != null ? "drwxr-xr-x" : f.Value.Mode)} 1 a a {f.Value.Bytes.Length} {TimeOf(f.Value.Time)} {f.Key.Substring(at.Length)}{(!HidesLinks && f.Value.Link != null ? " -> " + f.Value.Link : "")}\r\n")).ToArray();
                         var b = utf8.GetBytes(string.Concat(lines));
                         s.Write(b, 0, b.Length);
                     }
                     Say("226 done");
                     break;
+                case "MLSD" when IsExact:
+                    Say("150 here");
+                    using (var c = data!.AcceptTcpClient())
+                    using (var s = Safe(c.GetStream(), isSafe))
+                    {
+                        string at = Real(folder).TrimEnd('/') + "/";
+                        lock (Files)
+                        {
+                            var lines = new[] { "type=cdir;modify=20240101120000; .\r\n" }.Concat(FoldersIn(at).Select(f => $"{Facts("", true)} {f}\r\n")).Concat(Files.Keys.Where(f => f.StartsWith(at, StringComparison.Ordinal) && f.IndexOf('/', at.Length) < 0).Select(f => $"{Facts(f, false)} {f.Substring(at.Length)}\r\n"));
+                            var b = utf8.GetBytes(string.Concat(lines));
+                            s.Write(b, 0, b.Length);
+                        }
+                    }
+                    Say("226 done");
+                    break;
+                case "MLST" when IsExact:
+                    lock (Files)
+                    {
+                        string whole1 = At(rest);
+                        if (Files.ContainsKey(whole1)) Say($"250-about\r\n {Facts(whole1, false)} {whole1}\r\n250 end");
+                        else Say(IsFolder(Real(Full(rest))) ? $"250-about\r\n {Facts("", true)} {whole1}\r\n250 end" : "550 no such file");
+                    }
+                    break;
+                case "MFMT" when IsExact:
+                    lock (Files)
+                    {
+                        string timed = At(rest.Substring(rest.IndexOf(' ') + 1));
+                        if (!Files.TryGetValue(timed, out var f)) { Say("550 no such file"); break; }
+                        f.Time = DateTime.ParseExact(rest.Substring(0, 14), "yyyyMMddHHmmss", null, System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal);
+                    }
+                    Say("213 ok");
+                    break;
+                case "FEAT" when IsExact: Say("211-Features:\r\n MDTM\r\n MFMT\r\n MLST type*;size*;modify*;UNIX.mode*;\r\n SIZE\r\n211 End"); break;
                 case "RETR":
                     byte[] whole;
                     lock (Files) whole = Files.TryGetValue(Real(Full(rest)), out var asked) ? asked.Bytes.Skip((int)start).ToArray() : null!;
@@ -194,6 +244,7 @@ internal sealed class FtpServer : IDisposable
                         }
                         catch (IOException) { } // the other side has gone
                     }
+                    if (Clock is { } wrong) lock (Files) if (Files.TryGetValue(path, out var stored)) stored.Time = DateTime.UtcNow + wrong;
                     Say("226 done");
                     break;
                 case "SIZE":
@@ -234,7 +285,7 @@ internal sealed class FtpServer : IDisposable
                     string gone = At(rest);
                     lock (Files) Say(Files.Keys.Concat(Folders).Any(k => k.StartsWith(gone + "/", StringComparison.Ordinal)) ? "550 Directory not empty" : Folders.Remove(gone) ? "250 gone" : "550 no such folder");
                     break;
-                case "MDTM": lock (Files) Say(Files.ContainsKey(Real(Full(rest))) ? "213 20240101120000" : "550 no such file"); break;
+                case "MDTM": lock (Files) Say(Files.TryGetValue(Real(Full(rest)), out var dated) ? $"213 {dated.Time:yyyyMMddHHmmss}" : "550 no such file"); break;
                 case "FEAT": Say("500 none"); break;
                 default: Say("200 ok"); break;
             }
