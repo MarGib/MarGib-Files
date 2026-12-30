@@ -313,7 +313,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     [self heading:L(@"File")];
     for (NSArray<NSString *> *r in media.fileRows ?: @[@[L(@"Size"), item.sizeText]]) [self add:r[0] value:[self value:r[1]]];
     NSString *tag = MGTagName(item->tag);
-    if (tag) [self add:L(@"Color Label") value:[self value:tag]];
+    if (tag) [self add:L(@"Color tag") value:[self value:tag]];
     [self add:L(@"Folder") value:[self value:item->isRemote ? item->directory.lastPathComponent : item->directory.stringByAbbreviatingWithTildeInPath]];
     [me.superview layoutSubtreeIfNeeded];
     [_details.contentView scrollToPoint:NSZeroPoint];
