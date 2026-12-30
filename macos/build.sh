@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.6.0
+VERSION=3.6.1
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
