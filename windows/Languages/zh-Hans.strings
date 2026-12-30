@@ -807,6 +807,7 @@
 "only one line for each file|git" = "每个文件仅一行";
 "only show what would happen|git" = "仅显示将会发生什么";
 "only show|git" = "仅显示";
+"Only sizes and times were compared, not the contents." = "只比较了大小和时间，未比较内容。";
 "Only the ends of lines differ." = "只有行尾不同。";
 "Only the last 5 MB are shown." = "仅显示最后 5 MB。";
 "only those that are taken over|git" = "仅已合并的";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
 "The content of files in an archive cannot be searched." = "无法搜索归档中文件的内容。";
 "The content of files on a phone cannot be searched." = "无法搜索手机上文件的内容。";
+"The contents of common folders ({0}) were not compared." = "未比较共同文件夹（{0}）的内容。";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "未比较共同文件夹（{0}）的内容。同步时会比较。";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "副本位于网络或云端，无法检查那里实际保存了什么。要释放手机空间，请把文件也复制到这台计算机的磁盘上。";
 "The copies cannot go into the folder that they come from." = "副本不能放入其来源文件夹。";

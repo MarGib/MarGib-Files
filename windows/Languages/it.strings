@@ -807,6 +807,7 @@
 "only one line for each file|git" = "solo una riga per file";
 "only show what would happen|git" = "mostra solo che cosa succederebbe";
 "only show|git" = "mostra soltanto";
+"Only sizes and times were compared, not the contents." = "Sono stati confrontati solo dimensione e data, non il contenuto.";
 "Only the ends of lines differ." = "Differiscono solo i fine riga.";
 "Only the last 5 MB are shown." = "Sono mostrati solo gli ultimi 5 MB.";
 "only those that are taken over|git" = "solo quelli già integrati";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "Il contenuto è sul server LFS e non nel repository.";
 "The content of files in an archive cannot be searched." = "Non si può cercare nel contenuto dei file di un archivio.";
 "The content of files on a phone cannot be searched." = "Non si può cercare nel contenuto dei file di un telefono.";
+"The contents of common folders ({0}) were not compared." = "Il contenuto delle cartelle comuni ({0}) non è stato confrontato.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Il contenuto delle cartelle comuni ({0}) non è stato confrontato. Lo fa la sincronizzazione.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Le copie sono in rete o nel cloud, e lì non si può controllare che cosa sia stato salvato davvero. Per liberare il telefono, copia i file anche su un disco di questo computer.";
 "The copies cannot go into the folder that they come from." = "Le copie non possono andare nella cartella da cui provengono.";

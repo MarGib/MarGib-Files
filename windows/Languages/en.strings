@@ -807,6 +807,7 @@
 "only one line for each file|git" = "only one line for each file";
 "only show what would happen|git" = "only show what would happen";
 "only show|git" = "only show";
+"Only sizes and times were compared, not the contents." = "Only sizes and times were compared, not the contents.";
 "Only the ends of lines differ." = "Only the ends of lines differ.";
 "Only the last 5 MB are shown." = "Only the last 5 MB are shown.";
 "only those that are taken over|git" = "only those that are taken over";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The content of files in an archive cannot be searched." = "The content of files in an archive cannot be searched.";
 "The content of files on a phone cannot be searched." = "The content of files on a phone cannot be searched.";
+"The contents of common folders ({0}) were not compared." = "The contents of common folders ({0}) were not compared.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too.";
 "The copies cannot go into the folder that they come from." = "The copies cannot go into the folder that they come from.";

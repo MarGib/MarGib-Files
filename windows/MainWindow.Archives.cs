@@ -193,6 +193,38 @@ public partial class MainWindow
         return GitMenu.Plain(lines);
     }
 
+    // ── Comparing panels ──
+
+    /// <summary>Files that are the same in an archive and in the other panel, and whether only sizes and times could tell it for some.</summary>
+    private static Task<(HashSet<string> Same, bool IsGuess)> SameInArchiveAsync(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough) => Task.Run(() =>
+    {
+        var (same, isAnyGuess) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), false);
+        var sums = new Dictionary<ArchivePlace, Dictionary<string, uint>>();
+        ArchiveLikeness.Side SideOf(FileEntryItem item)
+        {
+            var side = new ArchiveLikeness.Side { Size = item.SizeBytes, Time = item.Modified, File = item.IsRemote ? null : item.FullPath };
+            if (Places.Of(item.FullPath) is not ArchivePlace { Archive: { } archive } place) return side;
+            // The sum of a file with a password can be one of something else
+            if (!sums.TryGetValue(place, out var known)) sums[place] = known = archive.Entries.Where(e => e.Crc != null && !e.IsEncrypted).ToDictionary(e => e.Path, e => e.Crc!.Value);
+            if (known.TryGetValue(place.Inside(item.FullPath).Trim('/'), out uint sum)) side.Sum = sum;
+            return side;
+        }
+        var others = right.Where(i => !i.IsDirectory).GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        foreach (var item in left.Where(i => !i.IsDirectory))
+        {
+            if (!others.TryGetValue(item.Name, out var other)) continue;
+            try
+            {
+                bool isSame = ArchiveLikeness.IsSame(SideOf(item), SideOf(other), default, out bool isGuess);
+                // The times of an FTP server say little
+                if (isSame || isGuess && isRough && item.SizeBytes == other.SizeBytes) same.Add(item.Name);
+                isAnyGuess |= isGuess;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // it counts as different
+        }
+        return (same, isAnyGuess);
+    });
+
     // ── The row of function keys ──
 
     /// <summary>In an archive F5 unpacks, and keys that would change something are gray.</summary>

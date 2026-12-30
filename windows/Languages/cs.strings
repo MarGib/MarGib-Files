@@ -807,6 +807,7 @@
 "only one line for each file|git" = "jen jeden řádek na soubor";
 "only show what would happen|git" = "jen ukázat, co by se stalo";
 "only show|git" = "jen ukázat";
+"Only sizes and times were compared, not the contents." = "Porovnána byla jen velikost a čas, ne obsah.";
 "Only the ends of lines differ." = "Liší se jen konce řádků.";
 "Only the last 5 MB are shown." = "Zobrazeno je jen posledních 5 MB.";
 "only those that are taken over|git" = "jen už převzaté";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
 "The content of files in an archive cannot be searched." = "Obsah souborů v archivu nelze prohledávat.";
 "The content of files on a phone cannot be searched." = "V obsahu souborů v telefonu nelze hledat.";
+"The contents of common folders ({0}) were not compared." = "Obsah společných složek ({0}) nebyl porovnán.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Kopie jsou v síti nebo v cloudu a tam nelze zjistit, co se opravdu uložilo. Chcete-li uvolnit telefon, zkopírujte soubory i na disk tohoto počítače.";
 "The copies cannot go into the folder that they come from." = "Kopie nemohou jít do složky, ze které pocházejí.";

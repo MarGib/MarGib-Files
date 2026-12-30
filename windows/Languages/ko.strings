@@ -807,6 +807,7 @@
 "only one line for each file|git" = "파일마다 한 줄만";
 "only show what would happen|git" = "어떻게 될지만 보기";
 "only show|git" = "보기만";
+"Only sizes and times were compared, not the contents." = "크기와 시간만 비교했으며 내용은 비교하지 않았습니다.";
 "Only the ends of lines differ." = "줄 끝만 다릅니다.";
 "Only the last 5 MB are shown." = "마지막 5MB만 표시합니다.";
 "only those that are taken over|git" = "이미 합친 것만";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "내용이 저장소가 아니라 LFS 서버에 있습니다.";
 "The content of files in an archive cannot be searched." = "압축 파일 안에 있는 파일의 내용은 검색할 수 없습니다.";
 "The content of files on a phone cannot be searched." = "휴대전화의 파일 내용은 검색할 수 없습니다.";
+"The contents of common folders ({0}) were not compared." = "공통 폴더({0})의 내용은 비교하지 않았습니다.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "공통 폴더({0})의 내용은 비교하지 않았습니다. 동기화가 비교합니다.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "사본이 네트워크나 클라우드에 있어 실제로 무엇이 저장되었는지 확인할 수 없습니다. 휴대전화의 공간을 확보하려면 이 컴퓨터의 디스크에도 파일을 복사하세요.";
 "The copies cannot go into the folder that they come from." = "사본을 원본 폴더에 저장할 수 없습니다.";

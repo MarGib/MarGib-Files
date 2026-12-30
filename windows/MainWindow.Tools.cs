@@ -348,18 +348,26 @@ public partial class MainWindow
     private bool AreDatesRough => FolderDifferences.IsRough(Tab(true).Path) || FolderDifferences.IsRough(Tab(false).Path);
 
     /// <summary>Marks what differs. Null when something else was opened meanwhile, which marks it anew.</summary>
-    private async Task<(int UniqueLeft, int UniqueRight, int Different, int Folders, int LineEnds)?> MarkDifferencesAsync()
+    private async Task<(int UniqueLeft, int UniqueRight, int Different, int Folders, string Notes)?> MarkDifferencesAsync()
     {
         var (leftItems, rightItems) = (_leftItems, _rightItems);
-        (HashSet<string> Same, int LineEnds)? then = null;
-        if (Tab(true).Place is PastPlace || Tab(false).Place is PastPlace)
+        HashSet<string>? same = null;
+        string notes = "";
+        bool isPast = Tab(true).Place is PastPlace || Tab(false).Place is PastPlace, isArchive = !isPast && (Tab(true).Place is ArchivePlace || Tab(false).Place is ArchivePlace);
+        if (isPast && await SameAsThenAsync() is var (then, lineEnds))
         {
-            then = await SameAsThenAsync();
-            if (!_comparing || leftItems != _leftItems || rightItems != _rightItems) return null;
+            same = then;
+            if (lineEnds > 0) notes = "\n" + T("Same text with other line ends: {0}", lineEnds);
         }
-        var (left, right, different, folders) = FileSystemService.ComparePanels(leftItems, rightItems, AreDatesRough, then?.Same);
-        if (then != null) { GridLeft.Refresh(); GridRight.Refresh(); }
-        return (left, right, different, folders, then?.LineEnds ?? 0);
+        if (isArchive)
+        {
+            (same, bool isGuess) = await SameInArchiveAsync(leftItems, rightItems, AreDatesRough);
+            if (isGuess) notes = "\n" + T("Only sizes and times were compared, not the contents.");
+        }
+        if (!_comparing || leftItems != _leftItems || rightItems != _rightItems) return null;
+        var (left, right, different, folders) = FileSystemService.ComparePanels(leftItems, rightItems, AreDatesRough, same, isArchive ? ArchiveLikeness.IsSameTime : null);
+        if (same != null) { GridLeft.Refresh(); GridRight.Refresh(); }
+        return (left, right, different, folders, notes);
     }
 
     private async Task ComparePanelsAsync()
@@ -370,11 +378,11 @@ public partial class MainWindow
         {
             Unfold();
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
-            else if (await MarkDifferencesAsync() is var (left, right, different, folders, lineEnds))
+            else if (await MarkDifferencesAsync() is var (left, right, different, folders, notes))
             {
                 bool isSame = left + right + different == 0;
                 ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
-                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + (lineEnds > 0 ? "\n" + T("Same text with other line ends: {0}", lineEnds) : ""));
+                    + (folders > 0 ? "\n" + T(IsFixed(Tab(true)) || IsFixed(Tab(false)) ? "The contents of common folders ({0}) were not compared." : "The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : "") + notes);
             }
         }
         else ShowToast(T("Comparison off."));

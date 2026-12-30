@@ -321,7 +321,7 @@ public static class FileSystemService
         return map;
     }
 
-    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false, HashSet<string>? same = null)
+    public static (int UniqueLeft, int UniqueRight, int Different, int Folders) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right, bool isRough = false, HashSet<string>? same = null, Func<DateTime, DateTime, bool>? likeTimes = null)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
@@ -338,6 +338,7 @@ public static class FileSystemService
             {
                 if (same.Contains(kv.Key)) continue;
                 kv.Value.CompareTag = r.CompareTag = "diff";
+                if (likeTimes?.Invoke(kv.Value.Modified, r.Modified) == false) (kv.Value.Modified > r.Modified ? kv.Value : r).CompareTag = "newer";
                 diff++;
             }
             else

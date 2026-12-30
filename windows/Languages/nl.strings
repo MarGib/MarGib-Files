@@ -807,6 +807,7 @@
 "only one line for each file|git" = "maar één regel per bestand";
 "only show what would happen|git" = "alleen tonen wat er zou gebeuren";
 "only show|git" = "alleen tonen";
+"Only sizes and times were compared, not the contents." = "Alleen grootte en tijd zijn vergeleken, niet de inhoud.";
 "Only the ends of lines differ." = "Alleen de regeleinden verschillen.";
 "Only the last 5 MB are shown." = "Alleen de laatste 5 MB worden getoond.";
 "only those that are taken over|git" = "alleen de overgenomen";
@@ -1223,6 +1224,7 @@
 "The content is on the LFS server and not in the repository." = "De inhoud staat op de LFS-server en niet in de repository.";
 "The content of files in an archive cannot be searched." = "De inhoud van bestanden in een archief kan niet worden doorzocht.";
 "The content of files on a phone cannot be searched." = "In de inhoud van bestanden op een telefoon kan niet worden gezocht.";
+"The contents of common folders ({0}) were not compared." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "De kopieën staan op het netwerk of in de cloud, en daar is niet na te gaan wat er echt is opgeslagen. Kopieer de bestanden ook naar een schijf van deze computer om de telefoon vrij te maken.";
 "The copies cannot go into the folder that they come from." = "De kopieën kunnen niet in de map waar ze vandaan komen.";
