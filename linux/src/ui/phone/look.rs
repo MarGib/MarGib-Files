@@ -285,7 +285,7 @@ mod tests {
     /// The editor asks this before it lets anybody write.
     #[test]
     fn only_copies_from_the_phone_count_as_fetched() {
-        let home = glib::user_cache_dir();
+        let home = gtk::glib::user_cache_dir();
         assert!(is_fetched(&cache().join("3/notes.txt")));
         for own in ["notes.txt", "margib-files/notes.txt", "margib-files/phones/notes.txt"] {
             assert!(!is_fetched(&home.join(own)), "{own}");
