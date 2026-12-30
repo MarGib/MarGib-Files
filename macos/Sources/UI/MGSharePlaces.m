@@ -78,13 +78,13 @@ static void DrawPlace(MGSharePlace *p, BOOL star, MGGitRow how) {
     _mine = [MGGitList new];
     _others = [MGGitList new];
     for (MGGitList *l in @[_mine, _others]) { l.rowHeight = 32; l.ticksAtEnd = YES; l.table.usesAlternatingRowBackgroundColors = NO; }
-    _mine.draw = ^(NSUInteger row, MGGitRow how) { MGSharePlaces *s = me; if (row < s->_order.count) DrawPlace(s->_order[row], YES, how); };
-    _mine.spoken = ^NSString *(NSUInteger row) { MGSharePlaces *s = me; if (row >= s->_order.count) return nil; MGSharePlace *p = s->_order[row]; return [NSString stringWithFormat:@"%@, %@, %@", p.name, MGShareOpens(p), [NSString stringWithFormat:L(@"%@ of %@"), MGFormatCount(row + 1), MGFormatCount(s->_order.count)]]; };
-    _mine.ticked = ^(NSIndexSet *rows) { MGSharePlaces *s = me; if (rows.firstIndex < s->_order.count) [s star:s->_order[rows.firstIndex] on:NO]; };
-    _mine.pressed = ^(NSUInteger row) { MGSharePlaces *s = me; if (row < s->_order.count) [s leaveWith:s->_order[row]]; };
-    _mine.opened = ^{ MGSharePlaces *s = me; if (s->_mine.selected >= 0) [s leaveWith:s->_order[s->_mine.selected]]; };
+    _mine.draw = ^(NSUInteger row, MGGitRow how) { MGSharePlaces *s = me; if (!s) return; if (row < s->_order.count) DrawPlace(s->_order[row], YES, how); };
+    _mine.spoken = ^NSString *(NSUInteger row) { MGSharePlaces *s = me; if (!s) return nil; if (row >= s->_order.count) return nil; MGSharePlace *p = s->_order[row]; return [NSString stringWithFormat:@"%@, %@, %@", p.name, MGShareOpens(p), [NSString stringWithFormat:L(@"%@ of %@"), MGFormatCount(row + 1), MGFormatCount(s->_order.count)]]; };
+    _mine.ticked = ^(NSIndexSet *rows) { MGSharePlaces *s = me; if (!s) return; if (rows.firstIndex < s->_order.count) [s star:s->_order[rows.firstIndex] on:NO]; };
+    _mine.pressed = ^(NSUInteger row) { MGSharePlaces *s = me; if (!s) return; if (row < s->_order.count) [s leaveWith:s->_order[row]]; };
+    _mine.opened = ^{ MGSharePlaces *s = me; if (!s) return; if (s->_mine.selected >= 0) [s leaveWith:s->_order[s->_mine.selected]]; };
     _mine.moved = ^(NSUInteger from, NSUInteger to) {
-        MGSharePlaces *s = me;
+        MGSharePlaces *s = me; if (!s) return;
         MGSharePlace *p = s->_order[from];
         [s->_order removeObjectAtIndex:from];
         [s->_order insertObject:p atIndex:to];
@@ -92,18 +92,18 @@ static void DrawPlace(MGSharePlace *p, BOOL star, MGGitRow how) {
         [s refresh];
         s->_mine.selected = to;
     };
-    _mine.menuFor = ^NSMenu *(NSUInteger row) { MGSharePlaces *s = me; return row < s->_order.count ? [s menuFor:s->_order[row]] : nil; };
+    _mine.menuFor = ^NSMenu *(NSUInteger row) { MGSharePlaces *s = me; if (!s) return nil; return row < s->_order.count ? [s menuFor:s->_order[row]] : nil; };
     _others.draw = ^(NSUInteger row, MGGitRow how) {
-        MGSharePlaces *s = me;
+        MGSharePlaces *s = me; if (!s) return;
         MGSharePlace *p = [s other:row];
         if (p) DrawPlace(p, NO, how);
         else if (row < s->_rows.count) MGGitText(s->_rows[row], NSOffsetRect(how.frame, 0, 3), [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold], how.letters ?: MGTheme.current.dim);
     };
-    _others.spoken = ^NSString *(NSUInteger row) { MGSharePlaces *s = me; MGSharePlace *p = [s other:row]; return p ? [NSString stringWithFormat:@"%@, %@", p.name, MGShareOpens(p)] : row < s->_rows.count ? s->_rows[row] : nil; };
-    _others.ticked = ^(NSIndexSet *rows) { MGSharePlaces *s = me; [s star:[s other:rows.firstIndex] on:YES]; };
-    _others.pressed = ^(NSUInteger row) { MGSharePlaces *s = me; MGSharePlace *p = [s other:row]; if (p) [s leaveWith:p]; };
-    _others.opened = ^{ MGSharePlaces *s = me; MGSharePlace *p = [s other:s->_others.selected]; if (p) [s leaveWith:p]; };
-    _others.menuFor = ^NSMenu *(NSUInteger row) { MGSharePlaces *s = me; return [s menuFor:[s other:row]]; };
+    _others.spoken = ^NSString *(NSUInteger row) { MGSharePlaces *s = me; if (!s) return nil; MGSharePlace *p = [s other:row]; return p ? [NSString stringWithFormat:@"%@, %@", p.name, MGShareOpens(p)] : row < s->_rows.count ? s->_rows[row] : nil; };
+    _others.ticked = ^(NSIndexSet *rows) { MGSharePlaces *s = me; if (!s) return; [s star:[s other:rows.firstIndex] on:YES]; };
+    _others.pressed = ^(NSUInteger row) { MGSharePlaces *s = me; if (!s) return; MGSharePlace *p = [s other:row]; if (p) [s leaveWith:p]; };
+    _others.opened = ^{ MGSharePlaces *s = me; if (!s) return; MGSharePlace *p = [s other:s->_others.selected]; if (p) [s leaveWith:p]; };
+    _others.menuFor = ^NSMenu *(NSUInteger row) { MGSharePlaces *s = me; if (!s) return nil; return [s menuFor:[s other:row]]; };
 
     NSTextField *title = MGLabel(L(@"My places, in this order"), theme.dim);
     title.font = [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold];
@@ -114,7 +114,7 @@ static void DrawPlace(MGSharePlace *p, BOOL star, MGGitRow how) {
     NSMutableArray<NSView *> *left = [@[title, _mine, _hint] mutableCopy];
     if (!MGMailTakesFiles()) {
         _mail = MGLabel(@"", theme.text);
-        MGButton *change = [MGButton title:L(@"Change…") run:^{ MGSharePlaces *s = me; MGAskMail(s->_sheet, ^{ [me refresh]; }); }];
+        MGButton *change = [MGButton title:L(@"Change…") run:^{ MGSharePlaces *s = me; if (!s) return; MGAskMail(s->_sheet, ^{ [me refresh]; }); }];
         [left addObject:MGRow(@[_mail, change, MGSpacer()])];
     }
     [left addObject:MGSpacer()];
@@ -126,9 +126,9 @@ static void DrawPlace(MGSharePlace *p, BOOL star, MGGitRow how) {
     [a.topAnchor constraintEqualToAnchor:_others.topAnchor].active = YES;
     row.spacing = 18;
     MGButton *add = [MGButton title:L(@"Add Your Own…") run:^{
-        MGSharePlaces *s = me;
+        MGSharePlaces *s = me; if (!s) return;
         [MGSharePlaces add:s->_sheet title:L(@"Your Own Place") name:@"" then:^(NSString *name, NSString *address) {
-            MGSharePlaces *s = me;
+            MGSharePlaces *s = me; if (!s) return;
             MGSharePlace *p = address ? [MGSharePlace add:name address:address] : nil;
             if (p && s->_order.count < 6) [s star:p on:YES]; else [s refresh];
         }];
