@@ -2944,8 +2944,14 @@ static void TestServer(void) {
     [app.right reload];
     UNTIL(Item(app.right, @"index.html")->size == 10);
     Select(app.right, @[@"index.html"]);
-    Send(@"edit:");
     __block NSWindow *w;
+    // A look brings only a copy. Writing in it would be lost, so Edit opens the file of the server itself.
+    Send(@"quickLook:");
+    UNTIL((w = WindowTitled(@"index.html")) != nil);
+    CHECK(!CodeIn(w).editable);
+    [(MGEditor *)w.windowController edit:nil];
+    UNTIL((w = WindowTitled(@"index.html on Test")) != nil && CodeIn(w).editable);
+    CHECK(!WindowTitled(@"index.html"));
     UNTIL((w = WindowTitled(@"index.html on Test")) != nil);
     MGAway *away = MGAway.all.lastObject;
     CHECK(MGAway.all.count == 1 && [away.here.lastPathComponent isEqualToString:@"index.html"]);
