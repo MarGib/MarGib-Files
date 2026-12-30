@@ -161,6 +161,7 @@ static void TestCloudPlaces(void) {
     [MGClouds.shared lookAfter:0];
     NSString *asks = @"MEGA: Choose a Folder…";
     UNTIL([Spots(@"title") containsObject:asks]);
+    CHECK(Holds(cell([Spots(@"title") indexOfObject:asks]), @"Choose a folder…"));
     CheckFits(cell([Spots(@"title") indexOfObject:asks]), @"a cloud without its folder");
     Shot(@"clouds-lost");
     [app addCloud:own service:@"MEGA"];

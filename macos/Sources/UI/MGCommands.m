@@ -1156,7 +1156,12 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         [credits appendAttributedString:[[NSAttributedString alloc] initWithString:page attributes:link]];
         [credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n" attributes:look]];
     }
-    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\n" stringByAppendingString:[L(@"GPL-3.0 License") stringByAppendingString:@"\nlibarchive · liblzma · Zstandard"]] attributes:look]];
+    // Both lead to one text, which has the licenses of the libraries after that of the program.
+    NSString *text = [NSBundle.mainBundle pathForResource:@"LICENSE" ofType:@"txt" inDirectory:@"Help"];
+    NSMutableDictionary *licenses = [look mutableCopy];
+    if (text) licenses[NSLinkAttributeName] = [NSURL fileURLWithPath:text];
+    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n" attributes:look]];
+    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:[L(@"GPL-3.0 License") stringByAppendingString:@"\nlibarchive (BSD) · liblzma (0BSD) · Zstandard (BSD)"] attributes:licenses]];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionCredits: credits, NSAboutPanelOptionVersion: @"" }];
 }
 

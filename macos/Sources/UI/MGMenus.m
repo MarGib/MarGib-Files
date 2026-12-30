@@ -289,6 +289,7 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"Compare Text Files (Left ↔ Right)"), @"diffFiles:", @"", 0);
     Add(m, L(@"Find Duplicates (Left + Right)"), @"findDuplicates:", @"", 0);
     Line(m);
+    Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
     Add(m, L(@"Calculate Folder Sizes"), @"folderSizes:", @"", 0);
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
@@ -317,8 +318,6 @@ void MGAddTags(NSMenu *menu) {
     Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
     Add(m, L(@"Clone Repository…"), @"cloneRepository:", @"", 0);
-    Line(m);
-    Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
     Line(m);
     Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
     Add(m, L(@"History of Sending"), @"siteHistory:", @"", 0);

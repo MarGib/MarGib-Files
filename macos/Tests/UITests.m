@@ -3170,7 +3170,7 @@ static void TestServer(void) {
     [w performClose:nil];
     [MGAway finish];
 
-    // Synchronizing the open folder with one of this Mac; what is inside of folders is only counted.
+    // Synchronizing two folders of a server; what is inside of folders is only counted. With one of this Mac it is "Compare and Send".
     NSString *ours = P(left, @"Sync");
     for (NSString *f in @[ours, P(ours, @"inner")]) [fm createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
     [@"here" writeToFile:P(ours, @"ours.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
@@ -3179,15 +3179,21 @@ static void TestServer(void) {
     Elsewhere(port, @"both/same.txt", @"same");
     [@"same" writeToFile:P(ours, @"same.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
     [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1704067200] } ofItemAtPath:P(ours, @"same.txt") error:nil];
-    [app.left go:ours]; [app.right go:[space outside:@"/both"]];
+    [server makeFolder:@"/mine" error:nil]; [server makeFolder:@"/mine/inner" error:nil];
+    Elsewhere(port, @"mine/ours.txt", @"here");
+    Elsewhere(port, @"mine/same.txt", @"same");
+    [app.left go:[space outside:@"/mine"]]; [app.right go:[space outside:@"/both"]];
     UNTIL(Shows(app.left, @"ours.txt") && Shows(app.right, @"theirs.txt"));
     Send(@"syncFolders:");
     UNTIL(Sheet() != nil);
     MGGrid *sync = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     CHECK(sync.rows.count == 2 && Holds(Sheet().contentView, @"was not compared: 1") && Holds(Sheet().contentView, @"A server has no Trash"));
     Press(@"Copy selected");
-    UNTIL([OnServer(server, @"/both/ours.txt") isEqualToString:@"here"] && Exists(P(ours, @"theirs.txt")) && !app.queue.busy);
+    UNTIL([OnServer(server, @"/both/ours.txt") isEqualToString:@"here"] && [OnServer(server, @"/mine/theirs.txt") isEqualToString:@"there"] && !app.queue.busy);
     UNTIL(Shows(app.left, @"theirs.txt") && Shows(app.right, @"ours.txt"));
+    [@"there" writeToFile:P(ours, @"theirs.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [app.left go:ours];
+    UNTIL(Shows(app.left, @"theirs.txt"));
     // Duplicates: only files of one size are fetched, and deleting there asks.
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);

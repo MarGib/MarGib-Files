@@ -283,7 +283,7 @@ static void TestAtOnce(NSString *what, NSString *us, NSString *them, MGServerSpa
         }
     }
     CHECK(!half, "%@ %lu", what, half);
-    CHECK(Till(^BOOL { return !k.waiting && !k.isSending; }, 60), "%@ %lu %d %@ %@", what, k.waiting, k.pause, k.held, k.problem);
+    CHECK(Till(^BOOL { return !k.waiting && !k.isSending; }, 60) && !k.held.count, "%@ %lu %d %@ %@", what, k.waiting, k.pause, k.held, k.problem);
     for (int i = 10; i < 20; i++) CHECK([see([NSString stringWithFormat:@"p%d.html", i]) hasPrefix:@"llll"], "%@ %d %.3s", what, i, see([NSString stringWithFormat:@"p%d.html", i]).UTF8String);
     compare();
     CHECK(k.odd == 1 && k.up == 2 && ![k.look in:MGWebGroupOnlyThere].count, "%@ %@", what, States(k.look));
@@ -478,6 +478,7 @@ static void TestWebs(int port) {
         if (text) Dated(In(them, path), text, time(NULL) - 1000 + moment++); else Gone(In(them, path));
     }, ^(NSString *path) { return Text(In(them, path)); });
 
+    if (atoi(getenv("MG_WEB") ?: "1") == 3) { TestAtOnce(@"SFTP", In(root, @"once-here"), In(root, @"once-there"), space); return; }
     if (atoi(getenv("MG_WEB") ?: "1") != 2) {
     TestAtOnce(@"SFTP", In(root, @"once-here"), In(root, @"once-there"), space);
     TestAtOnceGit(In(root, @"git-here"), In(root, @"git-there"), space);

@@ -25,6 +25,7 @@
 }
 @property (readonly) BOOL isHeading;
 @property (readonly) BOOL hasGauge;      // how full it is: a disk, or an account that tells
+@property (readonly) BOOL hasLine;       // one more line below the name
 @property (readonly) double used;
 @property (readonly) NSUInteger percent;
 @property (readonly) NSString *usedText, *freeText;
@@ -32,6 +33,7 @@
 @implementation MGSpot
 - (BOOL)isHeading { return !path && !imports && !unfinished && !project && !lost; }
 - (BOOL)hasGauge { return disk || (cloud && size > 0); }
+- (BOOL)hasLine { return lost || (cloud && !self.hasGauge && free >= 0); }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
 - (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
@@ -433,7 +435,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 /// -1 small, 0 medium, 1 large.
 - (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
 - (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
-    return _spots[row].isHeading ? HeadingHeight : _spots[row].hasGauge ? DiskHeight + self.step * 7 : PlaceHeight + self.step * 4 + (_spots[row]->cloud.free >= 0 && _spots[row]->cloud ? 15 : 0);
+    return _spots[row].isHeading ? HeadingHeight : _spots[row].hasGauge ? DiskHeight + self.step * 7 : PlaceHeight + self.step * 4 + (_spots[row].hasLine ? 15 : 0);
 }
 - (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return !_spots[row].isHeading; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [MGSpotRow new]; }
@@ -442,7 +444,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     MGSpot *s = _spots[row];
     MGTheme *theme = MGTheme.current;
     NSView *cell = s->cloud ? [MGCloudCell of:s->cloud] : [NSView new];
-    NSTextField *title = MGLabel(s->title, s.isHeading ? theme.dim : theme.text);
+    NSTextField *title = MGLabel(s->lost ?: s->title, s.isHeading ? theme.dim : theme.text);
     title.font = [NSFont systemFontOfSize:s.isHeading ? 11 : 13 + self.step * 2 weight:s.isHeading ? NSFontWeightSemibold : NSFontWeightRegular];
     title.lineBreakMode = NSLineBreakByTruncatingTail;
     title.translatesAutoresizingMaskIntoConstraints = NO;
@@ -492,7 +494,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     [NSLayoutConstraint activateConstraints:@[
         [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor constant:s.hasGauge ? 5 : 0],
         [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 28], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
-        s.hasGauge || s->cloud.free > 0 ? [title.topAnchor constraintEqualToAnchor:cell.topAnchor constant:6] : [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor]]];
+        s.hasGauge || s.hasLine ? [title.topAnchor constraintEqualToAnchor:cell.topAnchor constant:6] : [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor]]];
     NSTextField *(^line)(NSString *) = ^(NSString *text) {
         NSTextField *f = MGLabel(text, MGFade(theme.text, 0.85));   // also on the coloured row of the present disk
         f.font = [NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightRegular];
@@ -501,9 +503,9 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         [cell addSubview:f];
         return f;
     };
-    if (s->cloud && !s.hasGauge && s->free >= 0) {
-        NSTextField *free = line(s.freeText);
-        free.accessibilityLabel = [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(s->free, 0)];
+    if (s.hasLine) {
+        NSTextField *free = line(s->lost ? L(@"Choose a folder…") : s.freeText);
+        if (!s->lost) free.accessibilityLabel = [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(s->free, 0)];
         [NSLayoutConstraint activateConstraints:@[[free.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [free.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:1],
             [free.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-SideInset]]];
     }

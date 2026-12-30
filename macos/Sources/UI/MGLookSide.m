@@ -240,8 +240,11 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     NSFont *font = [NSFont systemFontOfSize:12 weight:row == self.list.index ? NSFontWeightSemibold : NSFontWeightRegular];
     MGGitCut(item->name, NSMakeRect(x, middle - 18, wide, 18), font, how.letters ?: theme.text, NSLineBreakByTruncatingMiddle);
     NSString *below = small && small->seconds > 0 ? [NSString stringWithFormat:@"%@ · %@", [MGMedia clock:small->seconds], item.sizeText] : item.sizeText;
-    if (self.base && ![item->directory isEqualToString:self.base] && [item->directory hasPrefix:self.base])
-        below = [NSString stringWithFormat:@"%@ · %@", [item->directory substringFromIndex:self.base.length + 1], below];
+    if (self.base && item->directory && ![item->directory isEqualToString:self.base]) {
+        // Below this folder its way, and from another panel its folder: two files may have one name.
+        NSString *inside = [self.base hasSuffix:@"/"] ? self.base : [self.base stringByAppendingString:@"/"];
+        below = [NSString stringWithFormat:@"%@ · %@", [item->directory hasPrefix:inside] ? [item->directory substringFromIndex:inside.length] : item->directory.lastPathComponent, below];
+    }
     MGGitCut(below, NSMakeRect(x, middle + 1, wide, 16), [NSFont monospacedDigitSystemFontOfSize:11 weight:NSFontWeightRegular], how.letters ?: theme.dim, NSLineBreakByTruncatingMiddle);
 }
 

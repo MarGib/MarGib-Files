@@ -67,6 +67,34 @@ static void TestPacked(void) {
     Send(@"goUp:");
     UNTIL([app.left.path isEqualToString:room] && [app.left.cursor->name isEqualToString:@"many.zip"]);
 
+    // Dragged to Finder or another program: that says where it wants the file, and the file comes there.
+    NSError *(^drag)(NSString *, NSString *, void (^)(void)) = ^NSError *(NSString *name, NSString *to, void (^meanwhile)(void)) {
+        NSUInteger row = [[app.left.items valueForKey:@"path"] indexOfObject:P(app.left.path, name)];
+        NSFilePromiseProvider *file = (id)[(id<NSTableViewDataSource>)app.left tableView:[NSTableView new] pasteboardWriterForRow:row];
+        CHECK([file isKindOfClass:NSFilePromiseProvider.class]);
+        CHECK([[file.delegate filePromiseProvider:file fileNameForType:file.fileType] isEqualToString:name]);
+        __block NSError *problem;
+        __block BOOL done = NO;
+        [file.delegate filePromiseProvider:file writePromiseToURL:[NSURL fileURLWithPath:P(to, name)] completionHandler:^(NSError *e) { problem = e; done = YES; }];
+        if (meanwhile) meanwhile();
+        UNTIL(done && !app.queue.busy);
+        return problem;
+    };
+    NSString *desk = P(right, @"desk");
+    [fm createDirectoryAtPath:desk withIntermediateDirectories:YES attributes:nil error:nil];
+    [app.left go:In(P(room, @"many.zip"), nil)];
+    UNTIL([app.left.path isEqualToString:In(P(room, @"many.zip"), nil)] && Shows(app.left, @"Trip") && Shows(app.left, @"beside.txt"));
+    CHECK(!drag(@"beside.txt", desk, nil) && [Text(P(desk, @"beside.txt")) isEqualToString:@"beside"]);
+    CHECK(!drag(@"Trip", desk, nil) && [Text(P(desk, @"Trip/2026/July/weather.md")) isEqualToString:@"warm"] && Exists(P(desk, @"Trip/beach.jpg")));
+    [app.left go:In(P(room, @"many.tar"), nil)];
+    UNTIL([app.left.path isEqualToString:In(P(room, @"many.tar"), nil)] && Shows(app.left, @"beside.txt"));
+    [fm removeItemAtPath:P(desk, @"beside.txt") error:nil];
+    CHECK(!drag(@"beside.txt", desk, nil) && [Text(P(desk, @"beside.txt")) isEqualToString:@"beside"]);
+    CHECK([fm contentsOfDirectoryAtPath:desk error:nil].count == 2);
+    [fm removeItemAtPath:desk error:nil];
+    [app.left go:room];
+    UNTIL([app.left.path isEqualToString:room] && Shows(app.left, @"many.zip"));
+
     // An address leads into it, and is copied as one.
     [app.left find:P(room, @"many.zip/Trip/2026")];
     UNTIL([app.left.path isEqualToString:In(P(room, @"many.zip"), @"Trip/2026")] && Shows(app.left, @"day.txt"));

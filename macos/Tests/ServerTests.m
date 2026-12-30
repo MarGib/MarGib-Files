@@ -674,6 +674,7 @@ int main(int count, const char **arguments) {
         old = NO;
         if (getenv("MG_SCP")) {
             Use(@"known", @"user");
+            if (getenv("MG_WEB")) { TestWebs(shell); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
             TestListings();
             TestOldServer(shell);
             Cut();
