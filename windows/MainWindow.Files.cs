@@ -97,7 +97,20 @@ public partial class MainWindow
     private void Grid_DragStarted(object? sender, EventArgs e)
     {
         if (sender is not FileListView grid) return;
-        if (DataOf(GetSelectedItems(grid)) is { } data) DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move);
+        if (DataOf(GetSelectedItems(grid)) is not { } data) return;
+        if (data is not FilesOnDemand files) { DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move); return; }
+        var last = DragDropEffects.None;
+        void Told(object o, System.Windows.GiveFeedbackEventArgs f) => last = f.Effects;
+        void GoesOn(object o, System.Windows.QueryContinueDragEventArgs q) => OnDragGoesOn(q, files, last);
+        grid.GiveFeedback += Told;
+        grid.QueryContinueDrag += GoesOn;
+        files.IsDragged = true;
+        try { DragDrop.DoDragDrop(grid, new System.Windows.DataObject(files), DragDropEffects.Copy | DragDropEffects.Move); }
+        finally
+        {
+            grid.GiveFeedback -= Told;
+            grid.QueryContinueDrag -= GoesOn;
+        }
     }
 
     private void Grid_DragOver(object sender, DragEventArgs e)
@@ -183,7 +196,7 @@ public partial class MainWindow
     private void CopyToClipboard(bool cut)
     {
         var items = GetSelectedItems(ActiveGrid);
-        if (DataOf(items) is not { } data) { ShowToast(NothingSelected); return; }
+        if (DataOf(items, cut) is not { } data) { ShowToast(NothingSelected); return; }
         ShowToast(CopyService.Put(data, cut) ?? T(cut ? "Cut: {0}. Paste with Ctrl+V." : "Copied: {0}. Paste with Ctrl+V.", items.Count));
     }
 

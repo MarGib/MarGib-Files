@@ -21,15 +21,16 @@ internal static class CopyService
     public const string EffectFormat = "Preferred DropEffect";
 
     /// <summary>Null when it worked.</summary>
-    public static string? Put(DataObject data, bool cut)
+    public static string? Put(System.Windows.IDataObject data, bool cut)
     {
         data.SetData(EffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? Effects.Move : Effects.Copy | Effects.Link))));
         return Put(data);
     }
 
-    private static string? Put(DataObject data)
+    private static string? Put(System.Windows.IDataObject data)
     {
-        try { Clipboard.SetDataObject(data, copy: true); return null; }
+        // Files that are made only when somebody takes them must not be made now
+        try { Clipboard.SetDataObject(data is FilesOnDemand ? new DataObject(data) : data, copy: data is not FilesOnDemand); return null; }
         catch (ExternalException ex) { return ex.Message; } // held by another program
     }
 
