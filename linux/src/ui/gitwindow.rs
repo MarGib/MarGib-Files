@@ -160,7 +160,8 @@ impl GitWindow {
         window.add_css_class("git");
         body.set_spacing(8);
         let make = |title: &str, class: &str| button(title, class, || ());
-        let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore Last Version…"), "button"));
+        let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore…"), "button"));
+        set_tip(&restore, t("Restore Last Version…"));
         let compare = make(t("Side by Side"), "button");
         set_tip(&compare, &format!("{}   Ctrl+E", t("Compare Versions")));
         let side = Side::new(app);

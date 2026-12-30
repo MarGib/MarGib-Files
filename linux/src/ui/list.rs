@@ -18,6 +18,9 @@ use std::time::{Duration, Instant};
 const HEADER: f64 = 28.0;
 const INSET: f64 = 4.0;
 const GAP: f64 = 8.0;
+/// The size of the titles, and the room for the arrow of the order
+const TITLE: f64 = 11.5;
+const ARROW: f64 = 12.0;
 /// The room for a sign of Git
 const MARK: f64 = 18.0;
 const MIN_NAME: f64 = 130.0;
@@ -500,7 +503,17 @@ impl FileList {
         self.change(|s| s.versioned = versioned);
     }
 
-    pub fn set_look(&self, font_size: f64, widths: [f64; 5], attributes: bool, tip_delay: Duration) {
+    pub fn set_look(&self, font_size: f64, mut widths: [f64; 5], attributes: bool, tip_delay: Duration) {
+        // A title that is long in this language has room, with the arrow beside it, until somebody chooses a width
+        let layout = self.create_pango_layout(None);
+        layout.set_font_description(self.pango_context().font_description().as_ref());
+        Pen { snapshot: &gtk::Snapshot::new(), layout: layout.clone() }.size(TITLE, pango::Weight::Semibold);
+        for n in 1..5 {
+            if widths[n] == WIDTHS[n] {
+                layout.set_text(t(COLUMNS[n].title));
+                widths[n] = widths[n].max(layout.pixel_size().0 as f64 + GAP * 2.0 + ARROW + 1.0);
+            }
+        }
         self.change(|s| (s.font_size, s.widths, s.attributes, s.tip_delay) = (font_size, widths, attributes, tip_delay));
         self.update_scroll(self.height() as f64);
     }
@@ -708,7 +721,7 @@ impl FileList {
         let pen = Pen { snapshot, layout };
         let columns = s.layout(width);
 
-        pen.size(11.5, pango::Weight::Semibold);
+        pen.size(TITLE, pango::Weight::Semibold);
         self.draw_header(&pen, &s, &columns, c);
 
         snapshot.push_clip(&graphene::Rect::new(0.0, HEADER as f32, self.width() as f32, (height - HEADER) as f32));
@@ -750,7 +763,7 @@ impl FileList {
                 continue;
             }
             let sorted = column.by == s.sort.by;
-            let arrow = if sorted { 12.0 } else { 0.0 };
+            let arrow = if sorted { ARROW } else { 0.0 };
             pen.text(t(column.title), x + GAP, middle, width - GAP * 2.0 - arrow, if sorted { c.text } else { c.dim }, column.right);
             if sorted {
                 let (x, d) = (x + width - GAP - 7.0, if s.sort.descending { 1.8 } else { -1.8 });
