@@ -85,6 +85,7 @@
 "Another page" = "Een andere pagina";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Een ander programma is hier iets begonnen dat niet af is ({0}). Maak het eerst af in de terminal.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Een ander programma is hiermee begonnen. Alles gaat terug naar de toestand ervoor en wat al is opgelost, is weg.";
+"Another program has changed this file in the meantime, so nothing was written." = "Een ander programma heeft dit bestand intussen gewijzigd, dus er is niets geschreven.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Een ander programma heeft ook wijzigingen in andere bestanden voorbereid, en Git zou ze samen met deze opzijzetten. Alle wijzigingen opzijzetten?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Een ander programma heeft maar een deel van de wijzigingen klaargezet. Het hele bestand komt in de commit.";
 "Another program is using it." = "Een ander programma gebruikt het.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "een branch maken en erheen gaan";
 "Create Here" = "Hier maken";
 "Created" = "Aangemaakt";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z haalt vervangen bestanden terug zolang het archief open is.";
 "Current Branch" = "Huidige branch";
 "Current branch: {0}" = "Huidige branch: {0}";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "Het is intussen in de cloud gewijzigd.";
 "It has no verified copy." = "Er is geen gecontroleerde kopie.";
 "It is already on the server, so it cannot be undone." = "Het staat al op de server en kan niet ongedaan worden gemaakt.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "Het staat nu in het archief en blijft ook hier, omdat deze schijf geen prullenbak heeft.";
 "It is no longer in the Trash." = "Het staat niet meer in de Prullenbak.";
 "It is not known what will disappear." = "Het is niet bekend wat er verdwijnt.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Er is een naam nodig, en een adres dat met https:// begint of een programma op deze computer.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
 "not enough space: {0} free" = "te weinig ruimte: {0} vrij";
 "Not everything is on the server" = "Niet alles staat op de server";
+"Not everything was copied, so nothing was removed from the archive." = "Niet alles is gekopieerd, dus er is niets uit het archief verwijderd.";
 "not installed" = "niet geïnstalleerd";
 "Not Now" = "Niet nu";
 "Not restored: {0}" = "Niet teruggezet: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Verwijder uit bladwijzers";
 "Remove from List" = "Uit de lijst verwijderen";
 "Remove from My Projects" = "Uit Mijn projecten verwijderen";
+"Remove from the archive" = "Uit het archief verwijderen";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Uit het archief verwijderen: {0}?\nDit kan ongedaan worden gemaakt zolang het archief open is.";
 "Remove from the list" = "Uit de lijst verwijderen";
 "Remove from the Sidebar" = "Verwijderen uit de navigatiekolom";
 "Remove place and camera data" = "Plaats en cameragegevens verwijderen";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "De laatste kopie";
 "The link leads out of the folder, so it was not copied." = "De koppeling leidt buiten de map, daarom is ze niet gekopieerd.";
 "The name is too long." = "De naam is te lang.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Ook de namen van de bestanden zijn verborgen. Een verloren wachtwoord is niet te herstellen.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "De namen van de bestanden blijven zichtbaar. De ontvanger heeft misschien een ander programma nodig. Een verloren wachtwoord kan niet worden hersteld.";
 "The new archive could not be read back, so it was not kept." = "Het nieuwe archief kon niet worden teruggelezen en is daarom niet bewaard.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "De nieuwe branch begint bij {0}. Wijzigingen zonder commit gaan mee.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "Het systeem installeert nu iets. De installatie volgt daarna vanzelf.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "De tag markeert {0}, bijvoorbeeld als versie. Hij blijft op deze computer.";
 "The tag {0} is on the server." = "Tag {0} staat op de server.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "Het hele archief wordt opnieuw geschreven en daarvoor is {0} op deze schijf nodig. Vrij: {1}";
 "The window goes on by itself, there is nothing to click." = "Het venster gaat vanzelf verder, u hoeft niets aan te klikken.";
 "Their work is in the main branch already. They go away only from this computer." = "Hun werk zit al in de hoofdbranch. Ze verdwijnen alleen van deze computer.";
 "Theme" = "Thema";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "Ze nemen ruimte in je accounts in. Ze worden alleen verwijderd als jij dat wilt.";
 "They were changed here. The files from this computer go to the Trash." = "Ze zijn hier gewijzigd. De bestanden van deze computer gaan naar de prullenbak.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Dit archief is {0} groot en wordt vóór het openen naar een tijdelijke plek gekopieerd.";
+"This archive is digitally signed. A change would break the signature." = "Dit archief is digitaal ondertekend. Een wijziging zou de handtekening ongeldig maken.";
 "This archive is not there any more." = "Dit archief is er niet meer.";
 "This archive lies too deep in others. Copy it out first (F5)." = "Dit archief zit te diep in andere. Haal het er eerst uit (F5).";
 "This archive needs more memory than an archive may take." = "Dit archief heeft meer geheugen nodig dan is toegestaan.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "Server overschrijven?";
 "write over whatever is there|git" = "overschrijven wat er ook staat";
 "write over, unless there is something new|git" = "overschrijven, tenzij er iets nieuws is";
+"Writing the archive…" = "Archief schrijven…";
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
 "Year" = "Jaar";
 "Year and month" = "Jaar en maand";

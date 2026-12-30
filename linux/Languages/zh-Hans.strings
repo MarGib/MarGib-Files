@@ -85,6 +85,7 @@
 "Another page" = "其他网页";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "其他程序在此处开始的操作尚未完成 ({0})。请先在终端中完成。";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "这是由另一个程序开始的。一切将恢复到之前的状态，已解决的内容会丢失。";
+"Another program has changed this file in the meantime, so nothing was written." = "期间另一个程序更改了此文件，因此没有写入任何内容。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "另一个程序还准备了其他文件中的更改，Git 会将它们一并搁置。要搁置所有更改吗？";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "其他程序只准备了部分更改。将提交整个文件。";
 "Another program is using it." = "其他程序正在使用它。";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "新建分支并切换过去";
 "Create Here" = "在此创建";
 "Created" = "创建日期";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "只要压缩包仍处于打开状态，按 Ctrl+Z 可恢复被替换的文件。";
 "Current Branch" = "当前分支";
 "Current branch: {0}" = "当前分支：{0}";
 "Customize Toolbar…" = "自定义工具栏…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "其间它在云端已更改。";
 "It has no verified copy." = "没有经验证的副本。";
 "It is already on the server, so it cannot be undone." = "它已在服务器上，因此无法撤销。";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "它已在压缩包中，但由于此磁盘没有回收站，这里也会保留。";
 "It is no longer in the Trash." = "它已不在回收站中。";
 "It is not known what will disappear." = "不知道会丢失什么。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "需要名称，以及以 https:// 开头的地址或此电脑上的程序。";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
 "not enough space: {0} free" = "空间不足：剩余 {0}";
 "Not everything is on the server" = "并非所有内容都在服务器上";
+"Not everything was copied, so nothing was removed from the archive." = "并非所有文件都已复制，因此没有从压缩包中移除任何内容。";
 "not installed" = "未安装";
 "Not Now" = "以后";
 "Not restored: {0}" = "未恢复：{0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "从书签中移除";
 "Remove from List" = "从列表中移除";
 "Remove from My Projects" = "从我的项目中移除";
+"Remove from the archive" = "从压缩包中移除";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "从压缩包中移除：{0}？\n只要压缩包仍处于打开状态，就可以撤销。";
 "Remove from the list" = "从列表中移除";
 "Remove from the Sidebar" = "从侧边栏中移除";
 "Remove place and camera data" = "移除地点和相机数据";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "最新副本";
 "The link leads out of the folder, so it was not copied." = "链接指向文件夹之外，因此未复制。";
 "The name is too long." = "名称过长。";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "文件名也会被隐藏。丢失的密码无法找回。";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "文件名仍然可见。接收者可能需要其他程序才能打开。丢失的密码无法找回。";
 "The new archive could not be read back, so it was not kept." = "新压缩包无法读回，因此未保留。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新分支从 {0} 开始。未提交的更改会一并带过去。";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "系统正在安装其他内容。完成后会自动开始安装。";
 "The tag marks {0}, for example as a version. It stays on this computer." = "标签用于标记 {0}，例如标记为一个版本。它仅保留在此计算机上。";
 "The tag {0} is on the server." = "标签 {0} 已在服务器上。";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "整个压缩包需要重新写入，此磁盘需要 {0}。可用：{1}";
 "The window goes on by itself, there is nothing to click." = "窗口会自动继续，无需单击任何内容。";
 "Their work is in the main branch already. They go away only from this computer." = "它们的内容已在主分支中。只会从本机移除。";
 "Theme" = "主题";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "它们占用您账户的空间。只有在您要求时才会删除。";
 "They were changed here. The files from this computer go to the Trash." = "它们在此处已更改。此电脑上的文件会移到回收站。";
 "This archive has {0} and is copied to a temporary place before it opens." = "此压缩包大小为 {0}，打开前会先复制到临时位置。";
+"This archive is digitally signed. A change would break the signature." = "此压缩包带有数字签名。更改会使签名失效。";
 "This archive is not there any more." = "此压缩包已不存在。";
 "This archive lies too deep in others. Copy it out first (F5)." = "此压缩包嵌套得太深。请先把它提取出来（F5）。";
 "This archive needs more memory than an archive may take." = "此归档文件所需的内存超出允许范围。";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "覆盖服务器？";
 "write over whatever is there|git" = "覆盖服务器上的任何内容";
 "write over, unless there is something new|git" = "覆盖，除非有新内容";
+"Writing the archive…" = "正在写入压缩包…";
 "Wrong password or damaged file." = "密码错误或文件已损坏。";
 "Year" = "年";
 "Year and month" = "年和月";

@@ -59,7 +59,7 @@ pub enum Strength {
 pub struct Options {
     pub format: Format,
     pub strength: Strength,
-    /// Only for ZIP
+    /// For ZIP and 7z
     pub password: Option<String>,
 }
 

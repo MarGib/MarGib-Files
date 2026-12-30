@@ -85,6 +85,7 @@
 "Another page" = "Inna strona";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Inny program zaczął tu coś, co nie jest dokończone ({0}). Najpierw dokończ to w terminalu.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Zaczął to inny program. Wszystko wróci do stanu sprzed tej operacji, a to, co już rozwiązano, zniknie.";
+"Another program has changed this file in the meantime, so nothing was written." = "Inny program zmienił w międzyczasie ten plik, więc nic nie zapisano.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Inny program przygotował zmiany także w innych plikach i Git odłożyłby je razem z tymi. Odłożyć wszystkie zmiany?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Inny program przygotował tylko część zmian. Zatwierdzony zostanie cały plik.";
 "Another program is using it." = "Używa tego inny program.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "załóż nową gałąź i przejdź na nią";
 "Create Here" = "Utwórz tutaj";
 "Created" = "Utworzono";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z przywraca zastąpione pliki, dopóki archiwum jest otwarte.";
 "Current Branch" = "Bieżąca gałąź";
 "Current branch: {0}" = "Bieżąca gałąź: {0}";
 "Customize Toolbar…" = "Dostosuj pasek narzędzi…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "W międzyczasie zmienił się w chmurze.";
 "It has no verified copy." = "Nie ma sprawdzonej kopii.";
 "It is already on the server, so it cannot be undone." = "To jest już na serwerze, więc nie da się tego cofnąć.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "Jest już w archiwum, ale zostaje też tutaj, bo ten dysk nie ma Kosza.";
 "It is no longer in the Trash." = "Nie ma tego już w Koszu.";
 "It is not known what will disappear." = "Nie wiem, co zniknie.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Potrzebna jest nazwa oraz adres zaczynający się od https:// albo program z tego komputera.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Za mało miejsca na {0}: potrzeba {1}, wolne {2}. Niczego nie skopiowano.";
 "not enough space: {0} free" = "za mało miejsca: wolne {0}";
 "Not everything is on the server" = "Nie wszystko jest na serwerze";
+"Not everything was copied, so nothing was removed from the archive." = "Nie wszystko zostało skopiowane, więc z archiwum nic nie usunięto.";
 "not installed" = "nie zainstalowany";
 "Not Now" = "Nie teraz";
 "Not restored: {0}" = "Nie przywrócono: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Usuń z zakładek";
 "Remove from List" = "Usuń z listy";
 "Remove from My Projects" = "Usuń z Moich projektów";
+"Remove from the archive" = "Usuń z archiwum";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Usunąć z archiwum: {0}?\nMożna to cofnąć, dopóki archiwum jest otwarte.";
 "Remove from the list" = "Usuń z listy";
 "Remove from the Sidebar" = "Usuń z paska bocznego";
 "Remove place and camera data" = "Usuń miejsce i dane aparatu";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "Ostatnia kopia";
 "The link leads out of the folder, so it was not copied." = "Dowiązanie prowadzi poza folder, więc nie zostało skopiowane.";
 "The name is too long." = "Nazwa jest za długa.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Nazwy plików też są ukryte. Zgubionego hasła nie da się odzyskać.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Nazwy plików będą widoczne. Odbiorca może potrzebować dodatkowego programu. Zgubionego hasła nie da się odzyskać.";
 "The new archive could not be read back, so it was not kept." = "Nowego archiwum nie dało się odczytać, więc nie zostało zachowane.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nowa gałąź zaczyna się od {0}. Niezatwierdzone zmiany przejdą razem z Tobą.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "System właśnie coś instaluje. Instalacja ruszy sama zaraz potem.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "Etykieta oznacza {0}, na przykład jako wersję. Zostaje na tym komputerze.";
 "The tag {0} is on the server." = "Etykieta {0} jest na serwerze.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "Całe archiwum jest zapisywane od nowa i potrzeba na to {0} na tym dysku. Wolne: {1}";
 "The window goes on by itself, there is nothing to click." = "Okno przejdzie dalej samo, nic nie trzeba klikać.";
 "Their work is in the main branch already. They go away only from this computer." = "Ich praca jest już w głównej gałęzi. Znikną tylko z tego komputera.";
 "Theme" = "Motyw";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "Zajmują miejsce na Twoich kontach. Znikają tylko, gdy tego chcesz.";
 "They were changed here. The files from this computer go to the Trash." = "Zostały zmienione tutaj. Pliki z tego komputera trafią do Kosza.";
 "This archive has {0} and is copied to a temporary place before it opens." = "To archiwum ma {0} i przed otwarciem zostanie skopiowane w miejsce tymczasowe.";
+"This archive is digitally signed. A change would break the signature." = "To archiwum jest podpisane cyfrowo. Zmiana zniszczyłaby podpis.";
 "This archive is not there any more." = "Tego archiwum już tam nie ma.";
 "This archive lies too deep in others. Copy it out first (F5)." = "To archiwum jest zbyt głęboko w innych. Najpierw je wypakuj (F5).";
 "This archive needs more memory than an archive may take." = "To archiwum potrzebuje więcej pamięci, niż wolno zająć archiwum.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "Nadpisać serwer?";
 "write over whatever is there|git" = "nadpisz wszystko, co tam jest";
 "write over, unless there is something new|git" = "nadpisz, chyba że jest tam coś nowego";
+"Writing the archive…" = "Zapisywanie archiwum…";
 "Wrong password or damaged file." = "Złe hasło lub uszkodzony plik.";
 "Year" = "Rok";
 "Year and month" = "Rok i miesiąc";

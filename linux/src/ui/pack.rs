@@ -49,6 +49,10 @@ fn row(title: &str, child: &impl IsA<gtk::Widget>) -> gtk::Box {
     row
 }
 
+fn takes_password(format: Format) -> bool {
+    matches!(format, Format::Zip | Format::Seven)
+}
+
 fn password_field(title: &str) -> gtk::PasswordEntry {
     let field = gtk::PasswordEntry::builder().show_peek_icon(true).activates_default(true).hexpand(true).css_classes(["field"]).build();
     field.update_property(&[gtk::accessible::Property::Label(title)]);
@@ -99,12 +103,7 @@ async fn ask(app: &App, paths: &[PathBuf], stem: &str) -> Option<(String, Option
     secret.append(&row(t("Password"), &password));
     let repeat = row(t("Again|password"), &again);
     secret.append(&repeat);
-    let warning = gtk::Label::builder()
-        .label(t("The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered."))
-        .wrap(true)
-        .xalign(0.0)
-        .css_classes(["note"])
-        .build();
+    let warning = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["note"]).build();
     secret.append(&warning);
     more.append(&secret);
     let (line, strengths) = segments(t("Packing|speed"), &[t("Fast|packing"), t("Normal|packing"), t("Strong|packing")], 1);
@@ -120,8 +119,13 @@ async fn ask(app: &App, paths: &[PathBuf], stem: &str) -> Option<(String, Option
         move || {
             let is_seen = password.first_child().and_downcast::<gtk::Text>().is_some_and(|text| text.is_visible());
             let has_any = !password.text().is_empty();
-            secret.set_visible(format.get() == Format::Zip);
+            secret.set_visible(takes_password(format.get()));
             repeat.set_visible(has_any && !is_seen);
+            warning.set_text(t(if format.get() == Format::Seven {
+                "The names of the files are hidden as well. A lost password cannot be recovered."
+            } else {
+                "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered."
+            }));
             warning.set_visible(has_any);
         }
     };
@@ -193,7 +197,7 @@ async fn ask(app: &App, paths: &[PathBuf], stem: &str) -> Option<(String, Option
         if Format::of(&full) != Some(format) {
             full = format!("{}.{}", full.trim_end_matches('.'), format.ending());
         }
-        let secret = Some(password.text().to_string()).filter(|p| !p.is_empty() && format == Format::Zip);
+        let secret = Some(password.text().to_string()).filter(|p| !p.is_empty() && takes_password(format));
         if secret.is_some() && repeat.is_visible() && again.text() != password.text() {
             return refuse(t("The passwords differ."), again.upcast_ref());
         }

@@ -85,6 +85,7 @@
 "Another page" = "ほかのページ";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "別のプログラムがここで始めた操作がまだ終わっていません（{0}）。先に端末で完了してください。";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "別のプログラムが始めた操作です。すべてその前の状態に戻り、これまでの解決内容は失われます。";
+"Another program has changed this file in the meantime, so nothing was written." = "その間に別のプログラムがこのファイルを変更したため、何も書き込んでいません。";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "別のプログラムがほかのファイルの変更も準備しており、Gitはそれらも一緒に退避します。すべての変更を退避しますか？";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "別のプログラムが変更の一部だけを準備しています。ファイル全体がコミットされます。";
 "Another program is using it." = "別のプログラムが使用中です。";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "ブランチを作って切り替える";
 "Create Here" = "ここに作成";
 "Created" = "作成日";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "アーカイブを開いている間は、Ctrl+Z で置き換えたファイルを元に戻せます。";
 "Current Branch" = "現在のブランチ";
 "Current branch: {0}" = "現在のブランチ: {0}";
 "Customize Toolbar…" = "ツールバーをカスタマイズ…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "その間にクラウドで変更されました。";
 "It has no verified copy." = "検証済みのコピーがありません。";
 "It is already on the server, so it cannot be undone." = "すでにサーバーにあるため、元に戻せません。";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "アーカイブに入りましたが、このディスクにはゴミ箱がないため、ここにも残ります。";
 "It is no longer in the Trash." = "ゴミ箱にはもうありません。";
 "It is not known what will disappear." = "何が失われるかは分かりません。";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "名前と、https:// で始まるアドレスまたはこのコンピューターのプログラムが必要です。";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}の空き容量が足りません。{1}必要ですが、空きは{2}です。何もコピーしていません。";
 "not enough space: {0} free" = "容量不足: 空き{0}";
 "Not everything is on the server" = "サーバーにないものがあります";
+"Not everything was copied, so nothing was removed from the archive." = "すべてをコピーできなかったため、アーカイブからは何も削除していません。";
 "not installed" = "未インストール";
 "Not Now" = "後で";
 "Not restored: {0}" = "復元できなかったもの: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "ブックマークから削除";
 "Remove from List" = "リストから外す";
 "Remove from My Projects" = "マイプロジェクトから外す";
+"Remove from the archive" = "アーカイブから削除";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "アーカイブから削除しますか: {0}\nアーカイブを開いている間は元に戻せます。";
 "Remove from the list" = "リストから削除";
 "Remove from the Sidebar" = "サイドバーから取り除く";
 "Remove place and camera data" = "場所とカメラの情報を削除";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "最新のコピー";
 "The link leads out of the folder, so it was not copied." = "リンクがフォルダーの外を指しているため、コピーしませんでした。";
 "The name is too long." = "名前が長すぎます。";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "ファイル名も隠されます。失くしたパスワードは復元できません。";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "ファイル名は見えたままです。受け取る人は別のプログラムが必要な場合があります。忘れたパスワードは元に戻せません。";
 "The new archive could not be read back, so it was not kept." = "新しいアーカイブを読み返せなかったため、残しませんでした。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新しいブランチは{0}から始まります。コミットしていない変更も引き継がれます。";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "システムが別のインストールを実行中です。終わると自動でインストールが始まります。";
 "The tag marks {0}, for example as a version. It stays on this computer." = "タグは{0}に、バージョンなどの目印を付けます。このコンピューターにのみ残ります。";
 "The tag {0} is on the server." = "タグ {0} はサーバーにあります。";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "アーカイブ全体を書き直すため、このディスクに {0} が必要です。空き: {1}";
 "The window goes on by itself, there is nothing to click." = "ウィンドウは自動的に次へ進みます。クリックは不要です。";
 "Their work is in the main branch already. They go away only from this computer." = "内容はすでにメインブランチにあります。このコンピューターからだけ削除します。";
 "Theme" = "テーマ";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "アカウントの容量を使います。削除されるのは、あなたが望んだときだけです。";
 "They were changed here. The files from this computer go to the Trash." = "ここで変更されています。このコンピューターのファイルはゴミ箱に入ります。";
 "This archive has {0} and is copied to a temporary place before it opens." = "このアーカイブは {0} あり、開く前に一時的な場所へコピーされます。";
+"This archive is digitally signed. A change would break the signature." = "このアーカイブは電子署名されています。変更すると署名が無効になります。";
 "This archive is not there any more." = "このアーカイブはもうありません。";
 "This archive lies too deep in others. Copy it out first (F5)." = "このアーカイブはほかのアーカイブの中で階層が深すぎます。先に取り出してください（F5）。";
 "This archive needs more memory than an archive may take." = "このアーカイブは、許容量を超えるメモリーを必要とします。";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "サーバーを上書きしますか?";
 "write over whatever is there|git" = "サーバーの内容を問わず上書き";
 "write over, unless there is something new|git" = "新しいものがなければ上書き";
+"Writing the archive…" = "アーカイブを書き込み中…";
 "Wrong password or damaged file." = "パスワードが違うか、ファイルが破損しています。";
 "Year" = "年";
 "Year and month" = "年と月";

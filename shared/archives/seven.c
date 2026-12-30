@@ -206,24 +206,7 @@ static int cipher_of(const Coder *c, const Password *password, Cipher *out) {
     if (iv_size) memcpy(out->iv, iv, iv_size);
     for (unsigned i = 0; i < known_count && i < 8; i++)
         if (known[i].rounds == rounds && known[i].salt_size == salt_size && (!salt_size || !memcmp(known[i].salt, salt, salt_size))) return memcpy(out->key, known[i].key, 32), OK;
-    // Salt, password and a counter, many times over, hashed in larger pieces
-    size_t one = salt_size + password->utf16_size + 8, times = (size_t)1 << rounds, in_piece = times < 64 ? times : 64;
-    uint8_t *piece = malloc(one * in_piece);
-    Sha256 *hash = sha256_start();
-    int good = piece && hash;
-    for (size_t i = 0; good && i < times; i += in_piece) {
-        for (size_t k = 0; k < in_piece; k++) {
-            uint8_t *to = piece + one * k;
-            if (!i) {
-                if (salt_size) memcpy(to, salt, salt_size);
-                memcpy(to + salt_size, password->utf16, password->utf16_size);
-            }
-            put64(to + one - 8, i + k);
-        }
-        good = sha256_add(hash, piece, one * in_piece);
-    }
-    free(piece);
-    if (!sha256_end(hash, out->key) || !good) return MEMORY;
+    if (!seven_key(password->utf16, password->utf16_size, salt, salt_size, rounds, out->key)) return MEMORY;
     unsigned at = known_count++ % 8;
     if (salt_size) memcpy(known[at].salt, salt, salt_size);
     known[at].salt_size = salt_size;

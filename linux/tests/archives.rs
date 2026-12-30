@@ -592,20 +592,26 @@ fn large_7z_has_several_blocks() {
 #[test]
 fn packing_protects_with_a_password() {
     start();
-    let folder = Folder::new();
-    things_to_pack(&folder.inside());
-    let target = folder.0.join("secret.zip");
-    let password = "Zażółć 7!".to_string();
-    let options = Options { password: Some(password.clone()), ..Options::default() };
-    assert!(pack(&[folder.inside().join("in")], &target, &options, &Cancel::default()).unwrap().is_empty());
-    let open = |given: &'static str| {
-        let ask = move |_: &str, was_wrong: bool| (!was_wrong).then(|| given.to_string());
-        Archive::open(&target, &Passwords::default(), &ask, &Cancel::default()).unwrap().test(&ask, &Cancel::default())
-    };
-    assert!(open("Zażółć 7!").unwrap().is_empty());
-    assert!(matches!(open("other"), Err(Error::Cancelled)));
-    let bytes = std::fs::read(&target).unwrap();
-    assert!(!bytes.windows(8).any(|w| w == b"repeated"));
+    for format in [Format::Zip, Format::Seven] {
+        let folder = Folder::new();
+        things_to_pack(&folder.inside());
+        let target = folder.0.join("secret");
+        let password = "Zażółć 7!".to_string();
+        let options = Options { format, password: Some(password.clone()), ..Options::default() };
+        assert!(pack(&[folder.inside().join("in")], &target, &options, &Cancel::default()).unwrap().is_empty());
+        let test = |given: &'static str| {
+            let ask = move |_: &str, was_wrong: bool| (!was_wrong).then(|| given.to_string());
+            Archive::open(&target, &Passwords::default(), &ask, &Cancel::default())?.test(&ask, &Cancel::default())
+        };
+        assert!(test("Zażółć 7!").unwrap().is_empty());
+        assert!(matches!(test("other"), Err(Error::Cancelled)));
+        let bytes = std::fs::read(&target).unwrap();
+        assert!(!bytes.windows(8).any(|w| w == b"repeated"));
+        // 7z hides the names too
+        let name: Vec<u8> = "run.sh".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert_eq!(bytes.windows(6).any(|w| w == b"run.sh"), format == Format::Zip);
+        assert!(!bytes.windows(name.len()).any(|w| w == name));
+    }
 }
 
 #[test]
@@ -929,4 +935,29 @@ fn signed_archives_are_only_read() {
     change(&archive, Plan { add: &[(&folder.0.join("META-INF"), "META-INF")], ..Plan::default() }).unwrap();
     let Err(why) = change(&archive, Plan { remove: &["in"], ..Plan::default() }) else { panic!("a signature was broken") };
     assert!(why.to_string().contains("signed"), "{why}");
+}
+
+#[test]
+fn texts_are_found_in_archives() {
+    start();
+    for format in [Format::Zip, Format::Seven, Format::TarZst] {
+        let folder = Folder::new();
+        std::fs::create_dir_all(folder.inside().join("in/deep")).unwrap();
+        for (name, content) in [("one.txt", "Ala ma ŁÓDKĘ i psa"), ("deep/two.md", "nic"), ("deep/three.txt", "łódkę widać"), ("four.bin", "\0\0łódkę")] {
+            std::fs::write(folder.inside().join("in").join(name), content).unwrap();
+        }
+        let target = folder.0.join("t");
+        pack(&[folder.inside().join("in")], &target, &Options { format, ..Options::default() }, &Cancel::default()).unwrap();
+        let find = |name: &str, text: &str| {
+            let found = std::sync::Mutex::new(Vec::new());
+            margib_core::search::find_in_place(&place::path_into(&target), name, text, &Cancel::default(), &found).unwrap();
+            let mut names: Vec<_> = found.into_inner().unwrap().into_iter().map(|f| f.path.to_string_lossy().into_owned()).collect();
+            names.sort_unstable();
+            names
+        };
+        assert_eq!(find("", "Łódkę"), ["in/deep/three.txt", "in/one.txt"]);
+        assert_eq!(find("one", "łódkę"), ["in/one.txt"]);
+        assert_eq!(find("*.md", ""), ["in/deep/two.md"]);
+        assert!(find("", "nowhere").is_empty());
+    }
 }

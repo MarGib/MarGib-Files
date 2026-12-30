@@ -85,6 +85,7 @@
 "Another page" = "Інша сторінка";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Інша програма почала тут щось незавершене ({0}). Спершу завершіть це в терміналі.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Це розпочала інша програма. Усе повернеться до попереднього стану, а вже вирішене зникне.";
+"Another program has changed this file in the meantime, so nothing was written." = "Інша програма тим часом змінила цей файл, тому нічого не записано.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Інша програма підготувала зміни також в інших файлах, і Git відклав би їх разом із цими. Відкласти всі зміни?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Інша програма підготувала лише частину змін. До коміту ввійде весь файл.";
 "Another program is using it." = "Це використовує інша програма.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "створити гілку й перейти на неї";
 "Create Here" = "Створити тут";
 "Created" = "Створено";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z повертає замінені файли, поки архів відкритий.";
 "Current Branch" = "Поточна гілка";
 "Current branch: {0}" = "Поточна гілка: {0}";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "Тим часом він змінився у хмарі.";
 "It has no verified copy." = "Немає перевіреної копії.";
 "It is already on the server, so it cannot be undone." = "Це вже на сервері, тому скасувати не можна.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "Тепер це в архіві й залишається також тут, бо цей диск не має кошика.";
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
 "It is not known what will disappear." = "Невідомо, що зникне.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Потрібні назва й адреса, що починається з https://, або програма на цьому комп’ютері.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "not enough space: {0} free" = "замало місця: вільно {0}";
 "Not everything is on the server" = "Не все є на сервері";
+"Not everything was copied, so nothing was removed from the archive." = "Скопійовано не все, тому з архіву нічого не вилучено.";
 "not installed" = "не встановлено";
 "Not Now" = "Не зараз";
 "Not restored: {0}" = "Не відновлено: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Вилучити із закладок";
 "Remove from List" = "Прибрати зі списку";
 "Remove from My Projects" = "Прибрати з Моїх проєктів";
+"Remove from the archive" = "Вилучити з архіву";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Вилучити з архіву: {0}?\nЦе можна скасувати, поки архів відкритий.";
 "Remove from the list" = "Вилучити зі списку";
 "Remove from the Sidebar" = "Прибрати з бокової панелі";
 "Remove place and camera data" = "Вилучити місце та дані камери";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "Остання копія";
 "The link leads out of the folder, so it was not copied." = "Посилання веде за межі папки, тому його не скопійовано.";
 "The name is too long." = "Назва задовга.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Назви файлів теж приховані. Втрачений пароль неможливо відновити.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Назви файлів залишаться видимими. Отримувачеві може знадобитися інша програма. Втрачений пароль неможливо відновити.";
 "The new archive could not be read back, so it was not kept." = "Новий архів не вдалося прочитати, тому його не збережено.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Нова гілка починається від {0}. Зміни без коміту перейдуть з вами.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "Система зараз щось встановлює. Після цього встановлення почнеться саме.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "Тег позначає {0}, наприклад як версію. Він лишається на цьому комп’ютері.";
 "The tag {0} is on the server." = "Мітка {0} на сервері.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "Увесь архів записується заново, для цього потрібно {0} на цьому диску. Вільно: {1}";
 "The window goes on by itself, there is nothing to click." = "Вікно продовжить само, нічого натискати не треба.";
 "Their work is in the main branch already. They go away only from this computer." = "Їхня робота вже в головній гілці. Вони зникнуть лише з цього комп’ютера.";
 "Theme" = "Тема";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "Вони займають місце у ваших облікових записах. Видаляються лише за вашим бажанням.";
 "They were changed here. The files from this computer go to the Trash." = "Їх змінено тут. Файли із цього комп’ютера потраплять до Кошика.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Цей архів має {0} і перед відкриттям буде скопійований у тимчасове місце.";
+"This archive is digitally signed. A change would break the signature." = "Цей архів має цифровий підпис. Зміна зробила б підпис недійсним.";
 "This archive is not there any more." = "Цього архіву там уже немає.";
 "This archive lies too deep in others. Copy it out first (F5)." = "Цей архів лежить надто глибоко в інших. Спершу видобудьте його (F5).";
 "This archive needs more memory than an archive may take." = "Цей архів потребує більше пам’яті, ніж дозволено.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "Перезаписати сервер?";
 "write over whatever is there|git" = "перезаписати все, що там є";
 "write over, unless there is something new|git" = "перезаписати, якщо там немає нового";
+"Writing the archive…" = "Запис архіву…";
 "Wrong password or damaged file." = "Неправильний пароль або пошкоджений файл.";
 "Year" = "Рік";
 "Year and month" = "Рік і місяць";

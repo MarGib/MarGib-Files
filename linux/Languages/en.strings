@@ -85,6 +85,7 @@
 "Another page" = "Another page";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Another program has begun something here that is not finished ({0}). Finish it in the terminal first.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.";
+"Another program has changed this file in the meantime, so nothing was written." = "Another program has changed this file in the meantime, so nothing was written.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Another program has prepared only a part of the changes. The whole file will be committed.";
 "Another program is using it." = "Another program is using it.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "create a branch and change to it";
 "Create Here" = "Create Here";
 "Created" = "Created";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z brings replaced files back as long as the archive is open.";
 "Current Branch" = "Current Branch";
 "Current branch: {0}" = "Current branch: {0}";
 "Customize Toolbar…" = "Customize Toolbar…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "It has changed in the cloud in the meantime.";
 "It has no verified copy." = "It has no verified copy.";
 "It is already on the server, so it cannot be undone." = "It is already on the server, so it cannot be undone.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "It is in the archive now, and stays here too, because this disk has no Trash.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
 "It is not known what will disappear." = "It is not known what will disappear.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "It needs a name, and an address that begins with https:// or a program from this computer.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "not enough space: {0} free" = "not enough space: {0} free";
 "Not everything is on the server" = "Not everything is on the server";
+"Not everything was copied, so nothing was removed from the archive." = "Not everything was copied, so nothing was removed from the archive.";
 "not installed" = "not installed";
 "Not Now" = "Not Now";
 "Not restored: {0}" = "Not restored: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove from List" = "Remove from List";
 "Remove from My Projects" = "Remove from My Projects";
+"Remove from the archive" = "Remove from the archive";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Remove from the archive: {0}?\nThis can be undone as long as the archive is open.";
 "Remove from the list" = "Remove from the list";
 "Remove from the Sidebar" = "Remove from the Sidebar";
 "Remove place and camera data" = "Remove place and camera data";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "The latest copy";
 "The link leads out of the folder, so it was not copied." = "The link leads out of the folder, so it was not copied.";
 "The name is too long." = "The name is too long.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "The names of the files are hidden as well. A lost password cannot be recovered.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.";
 "The new archive could not be read back, so it was not kept." = "The new archive could not be read back, so it was not kept.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "The new branch begins at {0}. Changes that are not committed go with you.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "The system is installing something now. The installation follows by itself.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "The tag marks {0}, for example as a version. It stays on this computer.";
 "The tag {0} is on the server." = "The tag {0} is on the server.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "The whole archive is written anew, and that needs {0} on this disk. Free: {1}";
 "The window goes on by itself, there is nothing to click." = "The window goes on by itself, there is nothing to click.";
 "Their work is in the main branch already. They go away only from this computer." = "Their work is in the main branch already. They go away only from this computer.";
 "Theme" = "Theme";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "They take space in your accounts. They are deleted only when you want it.";
 "They were changed here. The files from this computer go to the Trash." = "They were changed here. The files from this computer go to the Trash.";
 "This archive has {0} and is copied to a temporary place before it opens." = "This archive has {0} and is copied to a temporary place before it opens.";
+"This archive is digitally signed. A change would break the signature." = "This archive is digitally signed. A change would break the signature.";
 "This archive is not there any more." = "This archive is not there any more.";
 "This archive lies too deep in others. Copy it out first (F5)." = "This archive lies too deep in others. Copy it out first (F5).";
 "This archive needs more memory than an archive may take." = "This archive needs more memory than an archive may take.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "Write Over the Server?";
 "write over whatever is there|git" = "write over whatever is there";
 "write over, unless there is something new|git" = "write over, unless there is something new";
+"Writing the archive…" = "Writing the archive…";
 "Wrong password or damaged file." = "Wrong password or damaged file.";
 "Year" = "Year";
 "Year and month" = "Year and month";

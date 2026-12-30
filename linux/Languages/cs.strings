@@ -85,6 +85,7 @@
 "Another page" = "Jiná stránka";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Jiný program tu začal něco, co není dokončené ({0}). Nejdříve to dokončete v terminálu.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Začal to jiný program. Vše se vrátí do předchozího stavu a co už bylo vyřešeno, zmizí.";
+"Another program has changed this file in the meantime, so nothing was written." = "Jiný program mezitím tento soubor změnil, proto se nic nezapsalo.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Jiný program připravil změny i v dalších souborech a Git by je odložil spolu s těmito. Odložit všechny změny?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Jiný program připravil jen část změn. Do commitu půjde celý soubor.";
 "Another program is using it." = "Používá to jiný program.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "založit větev a přejít na ni";
 "Create Here" = "Vytvořit zde";
 "Created" = "Vytvořeno";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "Ctrl+Z vrátí nahrazené soubory, dokud je archiv otevřený.";
 "Current Branch" = "Aktuální větev";
 "Current branch: {0}" = "Aktuální větev: {0}";
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "Mezitím se v cloudu změnil.";
 "It has no verified copy." = "Nemá ověřenou kopii.";
 "It is already on the server, so it cannot be undone." = "Už je to na serveru, takže to nelze vrátit zpět.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "Teď je v archivu a zůstává i zde, protože tento disk nemá koš.";
 "It is no longer in the Trash." = "Už to není v koši.";
 "It is not known what will disappear." = "Není známo, co zmizí.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Je potřeba název a adresa začínající https:// nebo program v tomto počítači.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "not enough space: {0} free" = "málo místa: volno {0}";
 "Not everything is on the server" = "Na serveru není všechno";
+"Not everything was copied, so nothing was removed from the archive." = "Nezkopírovalo se všechno, proto z archivu nic nezmizelo.";
 "not installed" = "nenainstalováno";
 "Not Now" = "Teď ne";
 "Not restored: {0}" = "Neobnoveno: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove from List" = "Odebrat ze seznamu";
 "Remove from My Projects" = "Odebrat z Mých projektů";
+"Remove from the archive" = "Odebrat z archivu";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "Odebrat z archivu: {0}?\nLze to vrátit zpět, dokud je archiv otevřený.";
 "Remove from the list" = "Odebrat ze seznamu";
 "Remove from the Sidebar" = "Odebrat z bočního panelu";
 "Remove place and camera data" = "Odstranit místo a údaje fotoaparátu";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "Poslední záloha";
 "The link leads out of the folder, so it was not copied." = "Odkaz vede mimo složku, proto nebyl zkopírován.";
 "The name is too long." = "Název je příliš dlouhý.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Skryté jsou i názvy souborů. Ztracené heslo nelze obnovit.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Názvy souborů zůstanou viditelné. Příjemce může potřebovat další program. Ztracené heslo nelze obnovit.";
 "The new archive could not be read back, so it was not kept." = "Nový archiv se nepodařilo zpětně přečíst, proto nebyl zachován.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nová větev začíná u {0}. Necommitnuté změny jdou s vámi.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "Systém právě něco instaluje. Instalace pak začne sama.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "Značka označuje {0}, například jako verzi. Zůstává v tomto počítači.";
 "The tag {0} is on the server." = "Štítek {0} je na serveru.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "Celý archiv se zapisuje znovu a potřebuje {0} na tomto disku. Volno: {1}";
 "The window goes on by itself, there is nothing to click." = "Okno pokračuje samo, na nic není třeba klikat.";
 "Their work is in the main branch already. They go away only from this computer." = "Jejich práce už je v hlavní větvi. Zmizí jen z tohoto počítače.";
 "Theme" = "Motiv";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "Zabírají místo na vašich účtech. Smažou se, jen když chcete.";
 "They were changed here. The files from this computer go to the Trash." = "Byly změněny tady. Soubory z tohoto počítače půjdou do Koše.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Tento archiv má {0} a před otevřením se zkopíruje na dočasné místo.";
+"This archive is digitally signed. A change would break the signature." = "Tento archiv je digitálně podepsaný. Změna by podpis zneplatnila.";
 "This archive is not there any more." = "Tento archiv tam už není.";
 "This archive lies too deep in others. Copy it out first (F5)." = "Tento archiv je příliš hluboko v jiných. Nejprve ho vytáhněte (F5).";
 "This archive needs more memory than an archive may take." = "Tento archiv potřebuje více paměti, než smí archiv zabrat.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "Přepsat server?";
 "write over whatever is there|git" = "přepsat vše, co tam je";
 "write over, unless there is something new|git" = "přepsat, pokud tam není nic nového";
+"Writing the archive…" = "Zapisování archivu…";
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
 "Year" = "Rok";
 "Year and month" = "Rok a měsíc";

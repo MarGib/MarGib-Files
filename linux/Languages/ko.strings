@@ -85,6 +85,7 @@
 "Another page" = "다른 페이지";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "다른 프로그램이 여기에서 시작한 작업이 끝나지 않았습니다({0}). 먼저 터미널에서 완료하세요.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "다른 프로그램이 시작한 작업입니다. 모두 그 전 상태로 돌아가고 지금까지 해결한 내용은 사라집니다.";
+"Another program has changed this file in the meantime, so nothing was written." = "그 사이에 다른 프로그램이 이 파일을 변경하여 아무것도 쓰지 않았습니다.";
 "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "다른 프로그램이 다른 파일의 변경 사항도 준비해 두어 Git이 함께 보관하게 됩니다. 모든 변경 사항을 보관할까요?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "다른 프로그램이 변경 사항의 일부만 준비했습니다. 파일 전체가 커밋됩니다.";
 "Another program is using it." = "다른 프로그램이 사용하고 있습니다.";
@@ -351,6 +352,7 @@
 "create a branch and change to it|git" = "브랜치를 만들어 전환";
 "Create Here" = "여기에 만들기";
 "Created" = "만든 날짜";
+"Ctrl+Z brings replaced files back as long as the archive is open." = "압축 파일이 열려 있는 동안에는 Ctrl+Z로 바뀐 파일을 되돌릴 수 있습니다.";
 "Current Branch" = "현재 브랜치";
 "Current branch: {0}" = "현재 브랜치: {0}";
 "Customize Toolbar…" = "도구 막대 사용자 지정…";
@@ -726,6 +728,7 @@
 "It has changed in the cloud in the meantime." = "그사이 클라우드에서 변경되었습니다.";
 "It has no verified copy." = "확인된 사본이 없습니다.";
 "It is already on the server, so it cannot be undone." = "이미 서버에 있으므로 실행 취소할 수 없습니다.";
+"It is in the archive now, and stays here too, because this disk has no Trash." = "이제 압축 파일에 있지만 이 디스크에는 휴지통이 없어 여기에도 남아 있습니다.";
 "It is no longer in the Trash." = "휴지통에 더 이상 없습니다.";
 "It is not known what will disappear." = "무엇이 사라질지 알 수 없습니다.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "이름과 https://로 시작하는 주소 또는 이 컴퓨터의 프로그램이 필요합니다.";
@@ -970,6 +973,7 @@
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}의 공간이 부족합니다. 필요: {1}, 사용 가능: {2}. 아무것도 복사하지 않았습니다.";
 "not enough space: {0} free" = "공간 부족: 여유 {0}";
 "Not everything is on the server" = "아직 서버에 없는 것이 있습니다";
+"Not everything was copied, so nothing was removed from the archive." = "모두 복사되지 않아 압축 파일에서 아무것도 제거하지 않았습니다.";
 "not installed" = "설치되지 않음";
 "Not Now" = "나중에";
 "Not restored: {0}" = "복원하지 못함: {0}";
@@ -1208,6 +1212,8 @@
 "Remove from Bookmarks" = "책갈피에서 제거";
 "Remove from List" = "목록에서 제거";
 "Remove from My Projects" = "내 프로젝트에서 제거";
+"Remove from the archive" = "압축 파일에서 제거";
+"Remove from the archive: {0}?\nThis can be undone as long as the archive is open." = "압축 파일에서 제거할까요: {0}?\n압축 파일이 열려 있는 동안에는 되돌릴 수 있습니다.";
 "Remove from the list" = "목록에서 제거";
 "Remove from the Sidebar" = "사이드바에서 제거";
 "Remove place and camera data" = "장소와 카메라 정보 제거";
@@ -1586,6 +1592,7 @@
 "The latest copy" = "최신 사본";
 "The link leads out of the folder, so it was not copied." = "링크가 폴더 밖을 가리키므로 복사하지 않았습니다.";
 "The name is too long." = "이름이 너무 깁니다.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "파일 이름도 숨겨집니다. 잃어버린 암호는 복구할 수 없습니다.";
 "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "파일 이름은 그대로 보입니다. 받는 사람에게 다른 프로그램이 필요할 수 있습니다. 잃어버린 암호는 복구할 수 없습니다.";
 "The new archive could not be read back, so it was not kept." = "새 압축 파일을 다시 읽을 수 없어 보관하지 않았습니다.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "새 브랜치는 {0}에서 시작합니다. 커밋하지 않은 변경 사항도 함께 옮겨집니다.";
@@ -1662,6 +1669,7 @@
 "The system is installing something now. The installation follows by itself." = "시스템이 다른 항목을 설치하고 있습니다. 끝나면 설치가 자동으로 시작됩니다.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "태그는 {0}에 버전 같은 표시를 붙입니다. 이 컴퓨터에만 있습니다.";
 "The tag {0} is on the server." = "태그 {0}이(가) 서버에 있습니다.";
+"The whole archive is written anew, and that needs {0} on this disk. Free: {1}" = "압축 파일 전체를 새로 쓰므로 이 디스크에 {0}이(가) 필요합니다. 남은 공간: {1}";
 "The window goes on by itself, there is nothing to click." = "창이 자동으로 넘어가므로 클릭할 필요가 없습니다.";
 "Their work is in the main branch already. They go away only from this computer." = "작업 내용은 이미 기본 브랜치에 있습니다. 이 컴퓨터에서만 사라집니다.";
 "Theme" = "테마";
@@ -1727,6 +1735,7 @@
 "They take space in your accounts. They are deleted only when you want it." = "계정의 공간을 차지합니다. 원할 때만 삭제됩니다.";
 "They were changed here. The files from this computer go to the Trash." = "여기에서 변경된 파일입니다. 이 컴퓨터의 파일은 휴지통으로 이동합니다.";
 "This archive has {0} and is copied to a temporary place before it opens." = "이 압축 파일은 {0}이며, 열기 전에 임시 위치로 복사됩니다.";
+"This archive is digitally signed. A change would break the signature." = "이 압축 파일은 디지털 서명되어 있습니다. 변경하면 서명이 무효가 됩니다.";
 "This archive is not there any more." = "이 압축 파일은 더 이상 없습니다.";
 "This archive lies too deep in others. Copy it out first (F5)." = "이 압축 파일은 다른 압축 파일 안에 너무 깊이 있습니다. 먼저 꺼내십시오(F5).";
 "This archive needs more memory than an archive may take." = "이 압축 파일은 허용된 것보다 많은 메모리가 필요합니다.";
@@ -1930,6 +1939,7 @@
 "Write Over the Server?" = "서버를 덮어쓸까요?";
 "write over whatever is there|git" = "있는 것을 모두 덮어쓰기";
 "write over, unless there is something new|git" = "새 내용이 없을 때만 덮어쓰기";
+"Writing the archive…" = "압축 파일 쓰는 중…";
 "Wrong password or damaged file." = "암호가 틀렸거나 파일이 손상되었습니다.";
 "Year" = "연도";
 "Year and month" = "연도 및 월";

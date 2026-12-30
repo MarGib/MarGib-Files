@@ -79,7 +79,7 @@ pub fn open(app: &Rc<App>, version: Option<Seen>, text: &str) {
         window: window.downgrade(),
         side,
         name: gtk::Entry::new(),
-        text: gtk::Entry::builder().text(text).sensitive(inside.is_none()).build(),
+        text: gtk::Entry::builder().text(text).build(),
         place: gtk::Entry::builder().text(place).sensitive(version.is_none()).build(),
         is_git: gtk::CheckButton::builder().label(t("Only files kept in Git")).valign(gtk::Align::End).visible(version.is_none() && app.can_git()).build(),
         version,
@@ -278,7 +278,7 @@ impl Search {
             let mine = cancel.clone();
             let look = move || match open {
                 Some(open) => find_in_git(open, &root, &name, &text, &mine, &found).err(),
-                None if place::of(&root).is_some() => search::find_in_place(&root, &name, &mine, &found).err().map(|e| e.to_string()),
+                None if place::of(&root).is_some() => search::find_in_place(&root, &name, &text, &mine, &found).err().map(|e| e.to_string()),
                 None => {
                     search::find(&root, &name, &text, &mine, &found);
                     None
