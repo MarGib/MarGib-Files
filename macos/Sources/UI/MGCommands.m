@@ -1209,7 +1209,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         [credits appendAttributedString:[[NSAttributedString alloc] initWithString:page attributes:link]];
         [credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n" attributes:look]];
     }
-    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\n" stringByAppendingString:L(@"GPL-3.0 License")] attributes:look]];
+    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\n" stringByAppendingString:[L(@"GPL-3.0 License") stringByAppendingString:@"\nlibarchive · liblzma · Zstandard"]] attributes:look]];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionCredits: credits, NSAboutPanelOptionVersion: @"" }];
 }
 

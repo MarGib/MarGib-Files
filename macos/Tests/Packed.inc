@@ -280,6 +280,36 @@ static void TestPacked(void) {
     Press(@"Pack");
     UNTIL(Exists(P(out, @"again.zip")) && !app.queue.busy);
 
+    // Only ZIP is made with a password here. A 7Z whose names are secret too asks before it shows anything.
+    NSString *cases = [fm.currentDirectoryPath stringByAppendingPathComponent:@"../shared/archives/cases"];
+    [fm copyItemAtPath:P(cases, @"hidden-names.7z") toPath:P(room, @"secret.7z") error:nil];
+    [app.left go:In(P(room, @"secret.7z"), nil)];
+    UNTIL(Sheet() && Says(Sheet(), @"is protected with a password"));
+    Type(0, @"wrong");
+    Press(@"Continue");
+    UNTIL(Sheet() && Says(Sheet(), @"This password does not fit. Try again."));
+    Type(0, @"Zażółć 7!");
+    Press(@"Continue");
+    UNTIL([app.left.path isEqualToString:In(P(room, @"secret.7z"), nil)] && Shows(app.left, @"photos"));
+    Select(app.left, @[@"photos"]);
+    Send(@"copyToOther:");
+    UNTIL(Exists(P(out, @"photos")) && !app.queue.busy);
+    CHECK(!Sheet() && [fm subpathsOfDirectoryAtPath:P(out, @"photos") error:nil].count > 1);
+
+    // RAR in parts: the last part opens the whole.
+    for (int i = 1; i <= 9; i++) [fm copyItemAtPath:P(cases, ([NSString stringWithFormat:@"parts5.part%d.rar", i])) toPath:P(room, ([NSString stringWithFormat:@"parts5.part%d.rar", i])) error:nil];
+    NSArray<NSString *> *parts = [[fm contentsOfDirectoryAtPath:room error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'parts5'"]];
+    parts = [parts sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
+    CHECK(parts.count > 2);
+    [app.left go:room];
+    UNTIL(Shows(app.left, parts.lastObject));
+    Select(app.left, @[parts.lastObject]);
+    Send(@"openSelected:");
+    UNTIL(Shows(app.left, @"photos"));
+    CHECK([Pill(app.left).accessibilityLabel hasPrefix:@"RAR"]);
+    Send(@"goUp:");
+    UNTIL([app.left.path isEqualToString:room] && Shows(app.left, parts[1]));
+
     // The archive goes away while it is shown.
     [fm removeItemAtPath:P(room, @"both.zip") error:nil];
     Send(@"refresh:");
