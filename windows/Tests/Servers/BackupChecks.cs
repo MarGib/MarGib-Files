@@ -122,6 +122,67 @@ internal static partial class Program
         Same(DateTime.MinValue, Read().Last(c.Backup), "a broken diary is an empty one");
     }
 
+    /// <summary>Windows takes a folder of the check for a cloud, and the check says what its program would say.</summary>
+    public static void OnlyTheCloudItselfConfirmsACopy()
+    {
+        using var c = new Clouds();
+        var target = c.Backup.Targets[0];
+        c.Write(c.Here("a.txt"), "one");
+        c.Write(c.Here("b.txt"), "two");
+        int Left() => BackupState.LeftIn(c.Backup, target, c.Books[0]);
+        Same(-1, Left(), "a common folder tells nothing");
+        var root = new SyncRoot { Size = Marshal.SizeOf<SyncRoot>(), Name = "MarGib Files check", Version = "1", Provider = new Guid("5F0E3C1B-7D0C-4B0E-9C57-0B6C3B1D9A11") };
+        var rules = new SyncRules { Size = Marshal.SizeOf<SyncRules>(), Hydration = 3, Population = 3 };
+        string within = Path.Combine(target.Path, "Documents", "Other cloud");
+        Directory.CreateDirectory(within);
+        Same(0, CfRegisterSyncRoot(target.Path, ref root, ref rules, 0));
+        try
+        {
+            Same(-1, Left(), "nothing was copied yet");
+            foreach (var t in c.Copy()) Same(true, t.IsDone, t.Stop + t.Said);
+            Same(2, Left());
+            Confirm(c.There("a.txt"));
+            Same(1, Left());
+            Confirm(c.There("b.txt"));
+            Same(0, Left());
+            Same(true, BackupDisk.Tells(within));
+            Same(false, BackupDisk.TellsItself(within), "a cloud in the folder of another one");
+            c.Write(c.Here("a.txt"), "three", 5);
+            foreach (var t in c.Copy()) Same(true, t.IsDone, t.Stop + t.Said);
+            Same(1, Left(), "a new version");
+            Confirm(c.There("a.txt"));
+
+            // A copy that is stopped takes back what was said about the one before
+            var state = new BackupState(c.Backup);
+            state.Diary.Write(target, "", DateTime.UtcNow);
+            state.Diary.Of(target).IsSent = true;
+            state.Diary.Save();
+            c.Write(c.Here("c.txt"), "four");
+            state.LookAsync().Wait();
+            state.CopyAsync(BackupState.TasksOf(state.Survey!), false, begun: run => run.Stop.Cancel()).Wait();
+            state.Stop();
+            Same(false, new BackupDiary(c.Backup.OwnMemory).Of(target).IsSent, "stopped");
+
+            File.Delete(c.There("b.txt"));
+            Same(1, Left(), "a file that is gone");
+        }
+        finally { CfUnregisterSyncRoot(target.Path); }
+    }
+
+    private static void Confirm(string file)
+    {
+        using var f = new FileStream(file, FileMode.Open, FileAccess.ReadWrite);
+        Same(0, CfConvertToPlaceholder(f.SafeFileHandle, new byte[] { 1 }, 1, 1, IntPtr.Zero, IntPtr.Zero), file);
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SyncRoot { public int Size; public string Name, Version; public IntPtr Identity; public int IdentitySize; public IntPtr File; public int FileSize; public Guid Provider; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SyncRules { public int Size; public short Hydration, HydrationMore, Population, PopulationMore; public int InSync, HardLinks, Placeholders; }
+    [DllImport("cldapi.dll", CharSet = CharSet.Unicode)] private static extern int CfRegisterSyncRoot(string path, ref SyncRoot root, ref SyncRules rules, int flags);
+    [DllImport("cldapi.dll", CharSet = CharSet.Unicode)] private static extern int CfUnregisterSyncRoot(string path);
+    [DllImport("cldapi.dll")] private static extern int CfConvertToPlaceholder(Microsoft.Win32.SafeHandles.SafeFileHandle file, byte[] identity, int size, int flags, IntPtr usn, IntPtr overlapped);
+
     public static void ABackupCopiesAndKeepsWhatItReplaces()
     {
         using var c = new Clouds();

@@ -49,15 +49,15 @@ public static class BackupDisk
 
     // ── What the program of a cloud has done ──
 
-    private static readonly bool HasClouds = Environment.OSVersion.Version >= new Version(10, 0, 17134);
-
     /// <summary>The program of this cloud tells Windows about its files.</summary>
     public static bool Tells(string folder)
     {
-        if (!HasClouds) return false;
         try { return CfGetSyncRootInfoByPath(SafeCopy.Long(folder), 0, new byte[16], 16, out _) == 0; }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return false; }
     }
+
+    /// <summary>The same, but not for a folder that only lies within another cloud, such as MEGA in Documents that OneDrive keeps: what the other one says is no word about this one.</summary>
+    public static bool TellsItself(string folder) => Tells(folder) && !(Path.GetDirectoryName(Final(folder).TrimEnd('\\')) is { } above && Tells(above));
 
     /// <summary>Whether the account has the file as it is here. Only for a cloud that tells.</summary>
     public static bool IsSent(string file)
@@ -98,7 +98,8 @@ public static class BackupDisk
 
     // ── Windows ──
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    // Without the 4, the times would move everything after them, and the tag would be read from a wrong place
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)]
     private struct FindData
     {
         public uint Attributes;

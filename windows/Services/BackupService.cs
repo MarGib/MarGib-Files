@@ -13,7 +13,7 @@ using static MarGibFiles.Services.LocalizationService;
 namespace MarGibFiles.Services;
 
 /// <summary>What one cloud has to say, in a word, with the color of it and an explanation.</summary>
-internal readonly struct BackupStanding
+public readonly struct BackupStanding
 {
     public BackupStanding(string word, string color, string sign, string about) => (Word, Color, Sign, About) = (word, color, sign, about);
     public readonly string Word, Color, Sign, About;
@@ -21,7 +21,7 @@ internal readonly struct BackupStanding
 }
 
 /// <summary>Files on their way into the clouds.</summary>
-internal sealed class BackupRun
+public sealed class BackupRun
 {
     public BackupRun(List<BackupTask> tasks) => (Tasks, All) = (tasks, Math.Max(1, tasks.Sum(t => t.Size)));
     public readonly List<BackupTask> Tasks;
@@ -36,7 +36,7 @@ internal sealed class BackupRun
 }
 
 /// <summary>A backup that the program works with. Used only on the thread of the windows.</summary>
-internal sealed class BackupState
+public sealed class BackupState
 {
     private static readonly int[] Asks = { 5, 15, 60, 300 };
 
@@ -193,6 +193,9 @@ internal sealed class BackupState
         timer.Start();
         try
         {
+            // Now, and not after the copying: it can be stopped, also together with the program
+            foreach (int cloud in tasks.Select(t => t.Cloud).Distinct()) Diary.Of(Plan.Targets[cloud]).IsSent = false;
+            Diary.Save();
             if (tasks.Count > 0)
                 await DoAsync((plan, books) =>
                 {
@@ -215,12 +218,15 @@ internal sealed class BackupState
             timer.Stop();
         }
         await LookAsync(isQuiet);
-        if (isStopped) return run;
+        if (isStopped)
+        {
+            _ = FollowSendingAsync();
+            return run;
+        }
         for (int i = 0; i < Plan.Targets.Count; i++)
         {
             var failed = tasks.FirstOrDefault(t => t.Cloud == i && !t.IsDone);
             string why = end.Length > 0 ? end : failed != null ? $"{failed.Row.Path}: {Say(failed.Stop, i, failed.Said)}" : Survey?.Clouds.ElementAtOrDefault(i) is { } stop and not BackupStop.None ? Say(stop, i) : "";
-            if (tasks.Exists(t => t.Cloud == i && t.IsDone)) Diary.Of(Plan.Targets[i]).IsSent = false;
             Diary.Write(Plan.Targets[i], why, DateTime.UtcNow);
         }
         Changed?.Invoke();
@@ -260,20 +266,21 @@ internal sealed class BackupState
     }
 
     /// <returns>-1 when this cloud does not tell.</returns>
-    private static int LeftIn(Backup plan, BackupTarget target, WebBooks books)
+    public static int LeftIn(Backup plan, BackupTarget target, WebBooks books)
     {
-        if (!BackupDisk.Tells(target.Path)) return -1;
-        int left = 0;
+        if (!BackupDisk.TellsItself(target.Path)) return -1;
+        int left = 0, files = 0;
         foreach (var sent in books.AllSent.Values.Where(s => s.There.Size >= 0))
         {
             string file = plan.PathThere(target, sent.PathThere);
-            if (!File.Exists(SafeCopy.Long(file))) continue;
+            files++;
+            // A file that is not there any more was not confirmed either
             if (!BackupDisk.IsSent(file)) left++;
             else if (plan.FreesSpace && !new DirectoryEntry("", File.GetAttributes(SafeCopy.Long(file)), 0, 0).IsCloudOnly)
                 try { BackupDisk.Keep(file, isHere: false); }
                 catch (IOException) { } // it stays here as well
         }
-        return left;
+        return files == 0 ? -1 : left;
     }
 
     // ── What is said about it ──

@@ -14,6 +14,8 @@ internal static class Program
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int Show()
     {
+        // Otherwise work begun before the language changed would go on writing numbers as in the old one
+        AppContext.SetSwitch("Switch.System.Globalization.NoAsyncCurrentCulture", true);
         Quicken();
         var app = new App();
         app.InitializeComponent();
