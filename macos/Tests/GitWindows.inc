@@ -840,6 +840,15 @@ static void TestGitPast(MGGitRepo *repo) {
     [past goTo:past.place select:file->name];
     UNTIL([past.cursor->name isEqualToString:file->name]);
     CHECK(Allowed(@"copyToOther:") && Allowed(@"gitDiff:") && Allowed(@"copy:"));
+    // Its text is only for reading: what somebody would write into the copy would be lost.
+    Send(@"quickLook:");
+    __block NSWindow *text;
+    UNTIL((text = WindowTitled(file->name)) != nil);
+    CHECK(!ButtonNamed(text.contentView.superview, @"Edit"));
+    [(MGEditor *)text.windowController edit:nil];
+    CHECK(!CodeIn(text).editable && Holds(text.contentView, @"can only be read"));
+    [text close];
+    [past focusList];
     [now go:here];
     UNTIL([now.path isEqualToString:here]);
     [app panelBecameActive:past];
