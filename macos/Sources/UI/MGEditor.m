@@ -47,6 +47,7 @@ enum { EditLimit = 50 << 20, ReadLimit = 100 << 20 };   // bytes
 
 @implementation MGEditor {
     NSString *_path, *_saved;
+    MGItem *_from;         // the window shows only a copy of this
     MGTextFile *_file;
     MGCoding _savedCoding;
     MGLineEnd _savedEnd;
@@ -114,6 +115,14 @@ static NSString *(^titled)(NSString *);
 + (NSString *(^)(NSString *))titled { return titled; }
 + (void)setTitled:(NSString *(^)(NSString *))block { titled = [block copy]; }
 
+static MGItem *(^origin)(NSString *);
++ (MGItem *(^)(NSString *))origin { return origin; }
++ (void)setOrigin:(MGItem *(^)(NSString *))block { origin = [block copy]; }
+
+static NSString *(^original)(MGItem *, BOOL);
++ (NSString *(^)(MGItem *, BOOL))original { return original; }
++ (void)setOriginal:(NSString *(^)(MGItem *, BOOL))block { original = [block copy]; }
+
 + (BOOL)allSaved {
     for (MGEditor *e in windows)
         if (e.window.documentEdited) { [e.window makeKeyAndOrderFront:nil]; [e.window performClose:nil]; return NO; }
@@ -130,6 +139,7 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
           backing:NSBackingStoreBuffered defer:YES];
     if (!(self = [super initWithWindow:w])) return nil;
     _path = [path copy];
+    _from = origin ? origin(path) : nil;
     _diskDate = DiskDate(path);
     _current = NSNotFound;
     w.delegate = self;
@@ -211,7 +221,7 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     if (_code.editable) {
         [buttons addObject:[MGFlatButton title:L(@"Save") symbol:@"square.and.arrow.down" tip:Tip(@"Save", @"⌘S") run:^{ [me saveDocument:nil]; }]];
         [buttons addObject:[MGFlatButton title:L(@"Tidy Up") symbol:@"wand.and.stars" tip:L(@"Sort, clean and format the text") run:nil]];
-    } else if (!_file.cut && _file.text.length <= EditLimit) [buttons addObject:[MGFlatButton title:L(@"Edit") symbol:@"pencil" tip:L(@"Edit this text (F4)") run:^{ [me edit:nil]; }]];
+    } else if (!_file.cut && _file.text.length <= EditLimit && !(_from && original(_from, NO))) [buttons addObject:[MGFlatButton title:L(@"Edit") symbol:@"pencil" tip:L(@"Edit this text (F4)") run:^{ [me edit:nil]; }]];
     [buttons addObject:[MGFlatButton title:nil symbol:@"magnifyingglass" tip:Tip(@"Find", @"⌘F") run:^{ [me showFind:nil]; }]];
     [buttons addObject:[MGFlatButton title:nil symbol:@"textformat.size" tip:L(@"How the text looks") run:nil]];
     __weak MGFlatButton *look = buttons.lastObject;
@@ -233,6 +243,11 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
 - (void)edit:(id)sender {
     if (_code.editable) return;
     if (_file.cut || _file.text.length > EditLimit) { [self note:[NSString stringWithFormat:L(@"Files over %@ open only for reading."), MGFormatBytes(EditLimit)] bad:NO]; return; }
+    if (_from) {
+        NSString *why = original(_from, YES);
+        if (why) [self note:why bad:NO];
+        return;
+    }
     NSTextView *view = _code.view;
     // Typing must not jump away from what is on the screen.
     NSRange glyphs = [view.layoutManager glyphRangeForBoundingRect:view.visibleRect inTextContainer:view.textContainer];
