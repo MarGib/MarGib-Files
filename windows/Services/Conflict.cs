@@ -30,6 +30,7 @@ public sealed class Conflict : INotifyPropertyChanged
     public string From { get; }
     public string FileKind => FileEntryItem.KindOf(System.IO.Path.GetExtension(Name));
     public string Name { get; }
+    public override string ToString() => Shown; // for screen readers
     public string Shown => IsMixed ? $"{Name} · {T("a file and a folder with the same name")}" : Name;
     public string Arriving { get; }
     public string There { get; }

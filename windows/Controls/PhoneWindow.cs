@@ -761,6 +761,7 @@ internal sealed class PhoneWindow : Window
         private readonly PhonePlan _plan;
         private readonly Action _changed;
         public readonly PhoneUnit Unit;
+        public override string ToString() => Name; // for screen readers
 
         public Line(PhonePlan plan, PhoneUnit unit, Action changed)
         {
@@ -1139,6 +1140,7 @@ internal sealed class PhoneWindow : Window
 
     private sealed class ReportLine
     {
+        public override string ToString() => Name;
         public string Name { get; set; } = "";
         public string State { get; set; } = "";
         public string Copy { get; set; } = "";

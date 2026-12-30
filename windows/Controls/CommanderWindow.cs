@@ -33,6 +33,7 @@ internal sealed class CommanderWindow
         public bool CanCome { get; set; }
         public string Name { get; set; } = "";
         public string Letter = "", Path = "";
+        public override string ToString() => Shown; // for screen readers
         public string Shown => Letter.Length > 0 ? $"{Name} ({Letter})" : Name;
         public string From { get; set; } = "";
         public string State { get; set; } = "";

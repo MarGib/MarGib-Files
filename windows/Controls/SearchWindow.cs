@@ -36,6 +36,7 @@ internal static class SearchWindow
         public string FileKind => Item.FileKind;
         public string SizeDisplay => Item.SizeDisplay;
         public string ModifiedDisplay => Item.ModifiedDisplay;
+        public override string ToString() => Name; // for screen readers
 
         public Found(FileEntryItem item) => (Item, Folder) = (item, ArchivePlace.Shown(item.Folder));
 
