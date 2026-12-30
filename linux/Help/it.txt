@@ -226,6 +226,16 @@ Il programma del servizio tiene aggiornata questa cartella. MarGib Files la usa 
 - Un clic destro su un cloud lo nasconde. Un clic destro sul titolo [Clouds] aggiunge una cartella che non è stata trovata. Entrambi sono anche nelle Impostazioni.
 > Ubuntu 26.04 non collega più Google Drive da solo. Può farlo il programma gratuito rclone.
 
+# backup Backup nei cloud
+Un backup copia le cartelle di questo computer nelle cartelle di uno o più cloud, a mano, ogni giorno o dopo le modifiche. Poi i programmi dei cloud inviano i file. L’app non accede mai ai tuoi account.
+^backup: | Crea un backup delle cartelle selezionate. Prima della prima copia vedi tutto nell’anteprima, e senza il tuo consenso non viene copiato nulla.
+| [Backups] | Il gruppo nella barra laterale. `↑` con un numero indica file ancora in viaggio, `!` qualcosa che aspetta te. Un clic mostra lo stato in ogni cloud.
+- Il backup non elimina nulla da solo. Un file eliminato qui resta nei cloud, e uno che qualcuno ha modificato là non viene mai sovrascritto senza chiedere.
+- I file sostituiti vanno nella cartella [Earlier versions] accanto alla copia. Ne escono solo quando liberi lo spazio nell’anteprima.
+- [Restore…] riporta l’ultima copia o una versione precedente in una nuova cartella. Le copie sono file normali, quindi puoi prenderle dal cloud anche senza questa app.
+- Con una password i file vengono cifrati prima di arrivare nel cloud. Ognuno si apre anche con [Decrypt (.mgenc)…]. Nessuno può recuperare una password dimenticata.
+- La copia attende quando un cloud non c’è, la batteria è scarica, la connessione è a consumo o su questo computer resterebbero meno di 5 GB liberi. Si ferma e chiede anche quando molti file cambiano insieme, perché così si comportano i ransomware.
+
 == Ordine nei file
 # search Cercare
 ^search: | Cerca nella cartella attiva e in tutto ciò che contiene.

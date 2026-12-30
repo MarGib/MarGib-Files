@@ -226,6 +226,16 @@ El programa del servicio mantiene esa carpeta al día. MarGib Files trabaja con 
 - Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
 > Ubuntu 26.04 ya no conecta Google Drive por sí mismo. El programa gratuito rclone puede hacerlo.
 
+# backup Copias de seguridad en nubes
+Una copia de seguridad copia carpetas de este ordenador en las carpetas de una o varias nubes: a mano, cada día o después de los cambios. Después los programas de las nubes envían los archivos. La app nunca inicia sesión en tus cuentas.
+^backup: | Crea una copia de seguridad de las carpetas seleccionadas. Antes de la primera copia ves todo en la vista previa, y sin tu permiso no se copia nada.
+| [Backups] | El grupo de la barra lateral. `↑` con un número indica archivos en camino y `!` algo que te espera. Un clic muestra el estado en cada nube.
+- La copia de seguridad no elimina nada por sí sola. Un archivo eliminado aquí se queda en las nubes, y uno que alguien ha cambiado allí nunca se sobrescribe sin preguntar.
+- Los archivos sustituidos van a la carpeta [Earlier versions] junto a la copia. Solo salen de ella cuando liberas el espacio en la vista previa.
+- [Restore…] trae la última copia o una versión anterior a una carpeta nueva. Las copias son archivos normales, así que también puedes tomarlas de la nube sin esta app.
+- Con una contraseña, los archivos se cifran antes de llegar a la nube. Cada uno se abre también con [Decrypt (.mgenc)…]. Nadie puede recuperar una contraseña olvidada.
+- La copia espera cuando falta una nube, la batería está baja, la conexión es de uso medido o quedarían menos de 5 GB libres en este ordenador. También se detiene y pregunta cuando muchos archivos cambian a la vez, porque así actúan los programas de rescate.
+
 == Orden en los archivos
 # search Buscar
 ^search: | Busca en la carpeta activa y en todo lo que contiene.

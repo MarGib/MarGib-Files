@@ -226,6 +226,16 @@ O aktuálnost této složky se stará program dané služby. MarGib Files s ní 
 - Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
 > Ubuntu 26.04 už samo Google Drive nepřipojuje. Umí to bezplatný program rclone.
 
+# backup Zálohy do cloudů
+Záloha kopíruje složky tohoto počítače do složek jednoho nebo více cloudů: ručně, denně nebo po změnách. Soubory pak odešlou programy cloudů. Aplikace se nikdy nepřihlašuje k vašim účtům.
+^backup: | Založí zálohu vybraných složek. Před prvním kopírováním uvidíte vše v náhledu a bez vašeho souhlasu se nic nezkopíruje.
+| [Backups] | Skupina v postranním panelu. `↑` s číslem znamená soubory na cestě, `!` něco, co čeká na vás. Kliknutí ukáže stav v každém cloudu.
+- Záloha sama nic nemaže. Soubor, který jste smazali tady, zůstane v cloudech, a soubor, který tam někdo změnil, se nikdy nepřepíše bez dotazu.
+- Nahrazené soubory jdou do složky [Earlier versions] vedle zálohy. Zmizí odtud, jen když v náhledu uvolníte místo.
+- [Restore…] vrátí poslední zálohu nebo dřívější verzi do nové složky. Zálohy jsou obyčejné soubory, takže si je z cloudu vezmete i bez této aplikace.
+- S heslem se soubory zašifrují dřív, než se dostanou do cloudu. Každý otevřete i příkazem [Decrypt (.mgenc)…]. Zapomenuté heslo nikdo neobnoví.
+- Záloha čeká, když cloud není k dispozici, baterie je slabá, připojení je účtováno podle dat nebo by na počítači zbylo méně než 5 GB. Zastaví se a zeptá i tehdy, když se naráz změní mnoho souborů, protože tak se chovají vyděračské programy.
+
 == Pořádek v souborech
 # search Hledání
 ^search: | Prohledá aktivní složku a vše v ní.
