@@ -727,7 +727,7 @@ Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba 
 > [!CAUTION]
 > Zapomnianego hasła nikt nie odzyska, a bez niego kopia jest bezużyteczna. Przywróć raz jeden folder, zanim będzie to potrzebne.
 
-Kopia jest bezpieczna dopiero wtedy, gdy wyśle ją program chmury. **Skopiowane** znaczy, że pliki są w folderze chmury na Twoim komputerze. **Wysłane** znaczy, że program tej chmury potwierdził każdy plik. Nie każda chmura to aplikacji mówi, a wtedy zobaczysz najwyżej **skopiowane**. Gdy plik zostanie potem usunięty w chmurze, aplikacja zauważy to przy następnym sprawdzeniu.
+Kopia jest bezpieczna dopiero wtedy, gdy wyśle ją program chmury. **Skopiowane** znaczy, że aplikacja skopiowała pliki do folderu chmury na Twoim komputerze. **Wysłane** znaczy, że program tej chmury potwierdził każdy plik. Nie każda chmura to aplikacji mówi, a wtedy zobaczysz najwyżej **skopiowane**. Gdy plik zostanie potem usunięty w chmurze, aplikacja zauważy to przy następnym sprawdzeniu.
 
 Nie wyłączaj komputera, zanim MEGA, pCloud albo inny program nie zgłosi, że skończył.
 
