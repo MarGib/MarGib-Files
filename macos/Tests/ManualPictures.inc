@@ -60,7 +60,8 @@ static void ManualLook(void) {
     LookKey('i', NSEventModifierFlagCommand);
     UNTIL(look.side.showsDetails);
     Wait(0.5);
-    [ButtonNamed(look.side, L(@"Show")) performClick:nil];
+    for (int i = 0; i < 20 && ButtonNamed(look.side, L(@"Show|place")); i++) { [ButtonNamed(look.side, L(@"Show|place")) performClick:nil]; Wait(0.3); }
+    CHECK(!ButtonNamed(look.side, L(@"Show|place")));
     PageOf(look.window, @"172-sort-details");
     look.side.showsDetails = NO;
     [look goTo:0];
