@@ -251,6 +251,8 @@ fn files_of_the_program() {
     assert_eq!(commander::favourites(&text, &[]).0[0].name, "Zdjęcia");
     fs::write(&settings, vec![b'x'; (4 << 20) + 1]).unwrap();
     assert!(commander::read(&settings).is_err());
+    // The settings are written by a thread of their own
+    store::finish();
     fs::remove_dir_all(&base).unwrap();
 }
 
