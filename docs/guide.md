@@ -756,7 +756,7 @@ Some old servers offer only SCP. The app recognizes them and can send a website 
 
 ## 30. Moving from Total Commander
 
-**Help → Moving from Total Commander…** brings over your favourite folders and FTP servers. The app only reads the file `wincmd.ini`. It does not read passwords, so you enter them at the first connection. Most keys, from `F3` to `F8`, are the same.
+**Help → Moving from Total Commander…** brings over your favourite folders and FTP servers. Folders with letters of disks exist only in Windows, so macOS and Ubuntu show them and leave them out. The app only reads the file `wincmd.ini`. It does not read passwords, so you enter them at the first connection. Most keys, from `F3` to `F8`, are the same.
 
 | In Total Commander | In MarGib Files |
 |---|---|

@@ -756,7 +756,7 @@ Niektóre stare serwery obsługują tylko SCP. Aplikacja je rozpoznaje i potrafi
 
 ## 30. Przesiadka z Total Commandera
 
-**Pomoc → Przesiadka z Total Commandera…** przenosi ulubione foldery i serwery FTP. Aplikacja tylko czyta plik `wincmd.ini`. Haseł nie czyta, więc wpiszesz je przy pierwszym połączeniu. Większość klawiszy, od `F3` do `F8`, jest taka sama.
+**Pomoc → Przesiadka z Total Commandera…** przenosi ulubione foldery i serwery FTP. Foldery z literami dysków istnieją tylko w Windows, więc na macOS i Ubuntu są pokazane, ale pominięte. Aplikacja tylko czyta plik `wincmd.ini`. Haseł nie czyta, więc wpiszesz je przy pierwszym połączeniu. Większość klawiszy, od `F3` do `F8`, jest taka sama.
 
 | W Total Commanderze | W MarGib Files |
 |---|---|
