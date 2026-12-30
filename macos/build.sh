@@ -239,11 +239,12 @@ run_language() {
 }
 
 # Every window in every theme, light and dark, also when macOS itself is set the other way round: can all texts be read?
-run_themes() {
+run_themes() {   # [themes…]
+    local themes=("$@"); [ $# != 0 ] || themes=(System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara)
     local status=0 jobs=() i=0 look theme name demo
     build_test_app
     # The Mac itself may be light or dark: NSRequiresAquaSystemAppearance makes it light for the application alone.
-    for look in Light Dark; do for theme in System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara; do
+    for look in Light Dark; do for theme in "${themes[@]}"; do
         name="ui-tests-theme-$((++i))"
         (
             demo=$(make_demo)
@@ -424,7 +425,7 @@ case "${1:-}" in
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
-    test-themes) run_themes ;;
+    test-themes) shift; run_themes "$@" ;;
     page-pictures) shift; take_page_pictures "$@" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;

@@ -11,22 +11,22 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | macOS 13 or newer, Apple Silicon and Intel in one file |
-| **Built with** | Objective-C and AppKit, no bundled libraries |
+| **Built with** | Objective-C and AppKit. Only a small helper that opens archives uses libraries: libarchive, liblzma and Zstandard |
 | **Signature** | the author's own certificate, so macOS keeps the access to folders after an update; without an Apple Developer account and not notarized, so [the first launch must be allowed](../docs/installation.md#first-launch) |
 | **Accessibility** | follows the Human Interface Guidelines: text contrast of at least 4.5 : 1 in every theme, Return never confirms a permanent deletion, nothing is said by color alone, Increase Contrast and Reduce Motion are respected |
-| **Updates** | from GitHub releases; the disk image must carry the author's signature (ECDSA P-256), and the two versions change places in one step |
+| **Updates** | from the author’s server, GitHub or a server of your own; the disk image must carry the author's signature (ECDSA P-256), and the two versions change places in one step |
 | **Passwords** | saved in the Keychain, and only if you ask for it; they reach `curl` outside the command line, where another user of the Mac could read them |
 
 ## The code
 
 | Folder | Contents |
 |---|---|
-| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, films, FTP. No windows |
+| [`Sources/Core`](Sources/Core) | Reading folders, copying, history, archives, phones, films, Git, servers, backups. No windows |
 | [`Sources/UI`](Sources/UI) | Windows, panels, menus, themes, player, editor |
 | [`Help`](Help) | The manual: a text per language and its pictures |
 | [`Languages`](Languages) | One file per language and [the rules for translators](Languages/README.md) |
 | [`Tests`](Tests) | Tests of the engine, windows and translations, sample files for pictures |
-| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with Windows |
+| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, and the program that reads and makes archives. Shared with the other systems |
 | [`Assets`](Assets) | Icon and the window of the disk image |
 
 ## Differences from the Windows version
@@ -59,7 +59,7 @@ A folder with 100,000 files that was not seen before opens in about 0.13 s (`ls 
 
 ## Build from source
 
-Only the free Command Line Tools are needed (`xcode-select --install`), not Xcode.
+Only the free Command Line Tools are needed (`xcode-select --install`), not Xcode. The first build needs the internet: it fetches the sources of libarchive, xz and Zstandard and checks their SHA-256 sums.
 
 ```bash
 ./build.sh
