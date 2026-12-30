@@ -3,7 +3,7 @@ using System.IO;
 namespace MarGibFiles.Servers;
 
 /// <summary>Why something on a server did not work. What the user reads about it is chosen by the windows.</summary>
-public enum ServerTrouble { Missing, Denied, Taken, NotEmpty, Failed, Unsupported, Lost, NoAnswer, WrongLogin, ChangedKey, RefusedKey, NoSftp, NoSsh }
+public enum ServerTrouble { Missing, Denied, Taken, NotEmpty, Failed, Unsupported, Lost, NoAnswer, WrongLogin, NeedsLogin, ChangedKey, RefusedKey, NoSftp, NoSsh }
 
 public sealed class ServerException : IOException
 {
@@ -15,7 +15,7 @@ public sealed class ServerException : IOException
     public string Said { get; }
 
     /// <summary>Every further request would fail as well.</summary>
-    public bool EndsAll => Trouble is ServerTrouble.Lost or ServerTrouble.NoAnswer or ServerTrouble.WrongLogin or ServerTrouble.ChangedKey or ServerTrouble.RefusedKey or ServerTrouble.NoSftp or ServerTrouble.NoSsh;
+    public bool EndsAll => Trouble is ServerTrouble.Lost or ServerTrouble.NoAnswer or ServerTrouble.WrongLogin or ServerTrouble.NeedsLogin or ServerTrouble.ChangedKey or ServerTrouble.RefusedKey or ServerTrouble.NoSftp or ServerTrouble.NoSsh;
 }
 
 /// <summary>One file or folder on a server.</summary>
@@ -34,6 +34,28 @@ public sealed class ServerEntry
 
     /// <summary>The last twelve bits of the rights, and -1 when the server does not tell them.</summary>
     public int Rights = -1;
+
+    /// <summary>The time of the change in UTC and to the second; <see cref="DateTime.MinValue"/> when the server does not tell it so.</summary>
+    public DateTime Exact;
+
+    /// <summary>The time as a list shows it, when the exact one had to be asked for: often without seconds and in the zone of the server.</summary>
+    public DateTime Listed;
+}
+
+/// <summary>A server where a website can live. It has to be known for certain what stands there and what was changed.</summary>
+public interface IWebsiteFiles : IServerFiles
+{
+    /// <summary>With <see cref="ServerEntry.Exact"/> where the server can. A link is always shown as one.</summary>
+    List<ServerEntry> ListExactly(string folder, CancellationToken cancel = default);
+
+    /// <summary>One file in the same way; null when there is none.</summary>
+    ServerEntry? LookExactly(string path, CancellationToken cancel = default);
+
+    /// <summary>Writes into a file that is there already. When this is interrupted, only a part of it is new.</summary>
+    void WriteOver(string path, Stream from, Action<int> sent, CancellationToken cancel);
+
+    /// <summary>False when the server does not do it.</summary>
+    bool SetRights(string path, int rights);
 }
 
 internal static class ServerLinks
