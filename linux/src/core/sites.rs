@@ -51,6 +51,27 @@ impl Site {
         self.address() + &glib::Uri::escape_string(&self.folder, Some("/"), false)
     }
 
+    /// The server of an address such as `sftp://jan@example.org:2222/folder`. None for what is no website.
+    pub fn at(address: &str) -> Option<Site> {
+        let (scheme, rest) = address.split_once("://")?;
+        let (protocol, usual) = match scheme {
+            "sftp" => ("SFTP", 22),
+            "ftps" => ("FTPS", 21),
+            "ftpis" => ("FTPS", 990),
+            "ftp" => ("FTP", 21),
+            _ => return None,
+        };
+        let (place, folder) = rest.find('/').map_or((rest, ""), |at| rest.split_at(at));
+        let (user, host) = place.rsplit_once('@').unwrap_or(("", place));
+        let (host, port) = match host.rsplit_once(':') {
+            Some((host, port)) if !port.ends_with(']') => (host, port.parse().ok()?),
+            _ => (host, usual),
+        };
+        let plain = |text: &str| glib::Uri::unescape_string(text, None).map(String::from);
+        let host = clean_host(host.trim_start_matches('[').trim_end_matches(']'))?;
+        Some(Site { name: host.clone(), protocol: protocol.into(), host, port, user: plain(user)?, folder: plain(folder)?, keeps_password: false })
+    }
+
     /// SFTP has no guests: without a name, the settings of ssh or the name of the account decide.
     pub fn is_anonymous(&self) -> bool {
         self.protocol != "SFTP" && (self.user.is_empty() || self.user == "anonymous")
@@ -135,6 +156,15 @@ pub fn fingerprint(question: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn servers_of_addresses() {
+        for address in ["sftp://jan@example.org", "ftp://example.org:2121", "ftps://a%40b@example.org", "ftpis://x@example.org:990", "sftp://jan@[::1]:22022"] {
+            let site = Site::at(&format!("{address}/public%20html/a")).unwrap();
+            assert_eq!((site.address().as_str(), site.folder.as_str()), (address, "/public html/a"));
+        }
+        assert_eq!(Site::at("smb://example.org/x"), None);
+    }
 
     #[test]
     fn addresses_of_paths() {

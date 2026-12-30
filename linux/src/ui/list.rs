@@ -6,7 +6,7 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
-use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, mode_text};
+use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, Way, mode_text};
 use margib_core::names::{date_text, size_text, strip_diacritics};
 use margib_core::store::TAGS;
 use margib_core::text::t;
@@ -88,6 +88,8 @@ pub struct State {
     tip_delay: Duration,
     /// The folder is in a Git repository, so names leave room for its signs
     versioned: bool,
+    /// In a website, with a place for what has to go to the server or from it
+    paired: bool,
     /// The beginning of a name that is being typed, and when its last letter came
     typed: Option<(String, Instant)>,
 }
@@ -112,6 +114,7 @@ impl Default for State {
             widths: WIDTHS,
             attributes: true,
             versioned: false,
+            paired: false,
             tip_delay: Duration::from_millis(400),
             typed: None,
         }
@@ -318,6 +321,26 @@ pub fn sign_name(mark: Mark) -> &'static str {
     }
 }
 
+/// The same in words.
+pub fn way_name(way: Way) -> &'static str {
+    match way {
+        Way::None => "",
+        Way::Up => "to send",
+        Way::Down => "newer on the server",
+        Way::Both => "needs your decision",
+        Way::Skipped => "never sent",
+    }
+}
+
+fn way_of(way: Way, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
+    match way {
+        Way::None | Way::Skipped => None,
+        Way::Up => Some(("↑", c.accent)),
+        Way::Down => Some(("↓", c.info)),
+        Way::Both => Some(("!", c.bad)),
+    }
+}
+
 pub fn sign_of(mark: Mark, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
     match mark {
         Mark::None | Mark::Ignored => None,
@@ -470,6 +493,9 @@ impl FileList {
     }
 
     /// Room for the signs of Git, which come later than the files.
+    pub fn set_paired(&self, paired: bool) {
+        self.change(|s| s.paired = paired);
+    }
     pub fn set_versioned(&self, versioned: bool) {
         self.change(|s| s.versioned = versioned);
     }
@@ -759,8 +785,8 @@ impl FileList {
             pen.frame(if strong { c.selection_text } else { c.accent }, INSET, y, width, height, 5.0);
         }
         let mark = item.mark();
-        // What Git ignores stands back
-        let faint = mark == Mark::Ignored && !strong;
+        // What Git ignores, and what is never sent, stands back
+        let faint = (mark == Mark::Ignored || item.way() == Way::Skipped) && !strong;
         if faint {
             pen.snapshot.push_opacity(0.5);
         }
@@ -785,6 +811,15 @@ impl FileList {
         }
         let text_x = icon_x + icon + 8.0;
         let mut name_end = name_x + name_width - GAP;
+        if s.paired {
+            name_end -= MARK;
+            if let Some((sign, color)) = way_of(item.way(), c) {
+                let color = if strong { c.selection_text } else { color.readable(fill.unwrap_or(c.bg), 4.5) };
+                pen.weight(pango::Weight::Bold);
+                pen.text(sign, name_end + 4.0, middle, MARK, color, false);
+                pen.weight(pango::Weight::Normal);
+            }
+        }
         if s.versioned {
             name_end -= MARK;
             if let Some((sign, color)) = sign_of(mark, c) {

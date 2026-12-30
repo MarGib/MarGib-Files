@@ -163,7 +163,8 @@ impl App {
     }
 
     /// The user does not want this server any more, so nothing connects it by itself.
-    pub fn forget_server(&self, path: &Path) {
+    pub fn forget_server(self: &Rc<Self>, path: &Path) {
+        self.leave_webs_of(path);
         if let Some(server) = server_with(path) {
             self.servers.logins.borrow_mut().insert(server, None);
         }
@@ -751,26 +752,50 @@ impl Form {
     }
 }
 
-/// Takes the password of a server out of the keyring, where the system keeps it with these attributes.
-fn forget_password(site: &Site) {
-    const KEYRING: &str = "org.freedesktop.secrets";
+impl Servers {
+    /// What the user typed for a server in this run of the program.
+    pub fn typed_password(&self, address: &str) -> Option<String> {
+        let logins = self.logins.borrow();
+        let own = logins.iter().find(|(path, _)| sites::address_of(path).is_some_and(|a| a == address))?;
+        own.1.as_ref().map(|l| l.password.clone()).filter(|p| !p.is_empty())
+    }
+}
+
+const KEYRING: &str = "org.freedesktop.secrets";
+type Bus<'a> = &'a gio::DBusConnection;
+
+fn call(bus: Bus, path: &str, interface: &str, method: &str, with: Option<&glib::Variant>) -> Option<glib::Variant> {
+    let interface = format!("org.freedesktop.Secret.{interface}");
+    bus.call_sync(Some(KEYRING), path, &interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE).ok()
+}
+
+/// Where the keyring has the passwords of a server. The system keeps them with these attributes.
+fn kept_items(bus: Bus, site: &Site) -> Vec<String> {
     let address = site.address();
     let scheme = address.split("://").next().unwrap_or_default();
-    let words = std::collections::HashMap::from([
-        ("xdg:schema".to_string(), "org.gnome.keyring.NetworkPassword".to_string()),
-        ("protocol".to_string(), scheme.to_string()),
-        ("server".to_string(), site.host.clone()),
-        ("user".to_string(), site.user.clone()),
-    ]);
+    let words = HashMap::from(
+        [("xdg:schema", "org.gnome.keyring.NetworkPassword"), ("protocol", scheme), ("server", &site.host), ("user", &site.user)].map(|(k, v)| (k.to_string(), v.to_string())),
+    );
+    let found = call(bus, "/org/freedesktop/secrets", "Service", "SearchItems", Some(&(words,).to_variant()));
+    found.iter().flat_map(|f| f.iter()).flat_map(|list| list.iter().collect::<Vec<_>>()).filter_map(|item| item.str().map(String::from)).collect()
+}
+
+/// The password that the user let the keyring remember. Without a question: a locked keyring stays locked.
+pub fn kept_password(site: &Site) -> Option<String> {
+    let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).ok()?;
+    let items = kept_items(&bus, site);
+    let first = items.first()?;
+    let session = call(&bus, "/org/freedesktop/secrets", "Service", "OpenSession", Some(&("plain", "".to_variant().to_variant()).to_variant()))?.child_value(1);
+    let secret = call(&bus, first, "Item", "GetSecret", Some(&glib::Variant::tuple_from_iter([&session])))?;
+    call(&bus, session.str()?, "Session", "Close", None);
+    String::from_utf8(secret.child_value(0).child_value(2).fixed_array::<u8>().ok()?.to_vec()).ok()
+}
+
+/// Takes the password of a server out of the keyring.
+fn forget_password(site: &Site) {
     let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else { return };
-    let call = |path: &str, interface: &str, method: &str, with: Option<&glib::Variant>| {
-        bus.call_sync(Some(KEYRING), path, interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE)
-    };
-    let found = call("/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "SearchItems", Some(&(words,).to_variant()));
-    for item in found.iter().flat_map(|f| f.iter()).flat_map(|list| list.iter().collect::<Vec<_>>()) {
-        if let Some(path) = item.str() {
-            let _ = call(path, "org.freedesktop.Secret.Item", "Delete", None);
-        }
+    for item in kept_items(&bus, site) {
+        call(&bus, &item, "Item", "Delete", None);
     }
 }
 

@@ -2,7 +2,7 @@
 
 use super::fit::Fit;
 use super::goto::bookmark_name;
-use super::list::{Event, FileList, Place, sign_name};
+use super::list::{Event, FileList, Place, sign_name, way_name};
 use super::pathbar::{Click, PathBar};
 use super::sidebar::space_of;
 use super::style::{background, blocking, spawn};
@@ -106,6 +106,11 @@ pub struct Panel {
     /// Above the last list of a server that went away
     away: gtk::Box,
     away_text: gtk::Label,
+    /// The other panel is in a folder that this side of the website does not have
+    missing_bar: gtk::Box,
+    missing_text: gtk::Label,
+    make: gtk::Button,
+    pub missing: RefCell<Option<PathBuf>>,
     connect: gtk::Button,
     pub list: FileList,
     status: gtk::Label,
@@ -249,6 +254,10 @@ impl Panel {
             note: ["strong", ""].map(|class| label("", class)),
             away: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
             away_text: label("", "problem"),
+            missing_bar: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
+            missing_text: label("", "problem"),
+            make: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
+            missing: Default::default(),
             connect: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
             list: Default::default(),
             status: label("", "status"),
@@ -291,12 +300,15 @@ impl Panel {
         }
         panel.away.append(&panel.away_text);
         panel.away.append(&panel.connect);
+        panel.missing_bar.append(&panel.missing_text);
+        panel.missing_bar.append(&panel.make);
         for part in [
             tabs.upcast_ref::<gtk::Widget>(),
             top.upcast_ref(),
             panel.chips_bar.upcast_ref(),
             panel.note_bar.upcast_ref(),
             panel.away.upcast_ref(),
+            panel.missing_bar.upcast_ref(),
             panel.list.upcast_ref(),
             foot.upcast_ref(),
         ] {
@@ -352,6 +364,14 @@ impl Panel {
         self.list.set_opacity(if why.is_some() { 0.45 } else { 1.0 });
     }
 
+    /// Says that a folder is not here, and offers to make it.
+    pub fn set_missing(&self, what: Option<(&str, PathBuf)>) {
+        self.missing_bar.set_visible(what.is_some());
+        let (text, path) = what.unzip();
+        self.missing_text.set_text(text.unwrap_or_default());
+        self.missing.replace(path);
+    }
+
     pub fn set_active(&self, active: bool) {
         self.list.set_active(active);
         if active { self.root.add_css_class("active") } else { self.root.remove_css_class("active") }
@@ -387,6 +407,8 @@ impl Panel {
     pub fn apply_language(&self, app: &App) {
         self.away_text.set_text(t("Connection interrupted"));
         self.connect.set_label(t("Connect again"));
+        self.make.set_label(t("Create"));
+        self.set_missing(None);
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
         for (button, id) in [
             (&self.back, "goBack"),
@@ -431,6 +453,8 @@ impl App {
                 }
             });
         });
+        let app = self.clone();
+        self.panel(side).make.connect_clicked(move |_| app.make_missing(side));
         let panel = self.panel(side);
         let on = |button: &gtk::Button, act: fn(&Rc<App>, usize)| {
             let app = self.clone();
@@ -460,6 +484,8 @@ impl App {
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
                 Click::Branch(place) if app.archive_of(side).is_some() => app.show_archive_menu(side, place),
+                Click::Branch(place) if app.has_web_badge(side) => app.show_web_menu(side, place),
+                Click::Switch => app.toggle_at_once(side),
                 Click::Branch(place) => app.show_repo_menu(side, place),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
@@ -568,6 +594,7 @@ impl App {
                 tab.kept = None;
             }
         }
+        self.walk_together(side);
         self.open(side, cursor);
     }
 
@@ -586,6 +613,7 @@ impl App {
             }
             before
         };
+        self.walk_together(side);
         // Coming back from a subfolder, the cursor is on it
         let name = folder_above(&from).filter(|p| *p == self.panel(side).path()).and_then(|_| name_above(&from));
         self.open(side, Cursor { name, row: None });
@@ -630,7 +658,8 @@ impl App {
                 if archives::of(&path).is_some() && kind_of(&path) == Kind::Exe {
                     return dialogs::info(&app.window, &display_name(&path), t("Programs are not started from inside an archive. Copy it out first (F5)."));
                 }
-                if let Some(path) = app.local_file(&folder, n, true).await {
+                let own = app.same_here(&path);
+                if let Some(path) = if own.is_some() { own } else { app.local_file(&folder, n, true).await } {
                     app.open_file(&path);
                 }
             });
@@ -920,6 +949,8 @@ impl App {
         }
         self.guess_repo(side, path);
         self.show_rows(side);
+        self.find_web(side);
+        self.notice_there(side);
         self.show_head(side);
     }
 
@@ -985,7 +1016,7 @@ impl App {
             panel.note_bar.set_tooltip_text(Some(&format!("{first}\n{rest}")));
         }
         if self.repo_of(side).is_none() {
-            panel.path_bar.set_badge(self.archive_badge(side).or_else(|| self.past_badge(side)), "");
+            self.show_badge(side);
             self.show_git_tools();
         }
         self.show_tabs(side);
@@ -1213,6 +1244,9 @@ impl App {
             if let Some(about) = app.archive_of(side).and_then(|a| a.about()) {
                 return app.panel(side).free.set_text(&tf("{0} after unpacking", &[&size_text(about.unpacked)]));
             }
+            if let Some(protocol) = app.web_protocol(side) {
+                return app.panel(side).free.set_text(&protocol);
+            }
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
             let cloud = clouds::around(&folder.path);
             let look = move || match cloud {
@@ -1249,7 +1283,8 @@ impl App {
             }
         };
         let is_fixed = s.folder.place.as_ref().is_some_and(|p| p.refuses(Wish::Write).is_some() && p.refuses(Wish::Delete).is_some());
-        let more = if is_fixed { Some(t("Read only").to_string()) } else { self.git_footer(side) };
+        let more =
+            if is_fixed { Some(t("Read only").to_string()) } else { [self.git_footer(side), self.web_footer(side)].into_iter().flatten().reduce(|a, b| format!("{a} • {b}")) };
         panel.status.set_text(&(text + &more.map(|more| format!(" · {more}")).unwrap_or_default()));
         if side == self.active() {
             self.show_preview();
@@ -1278,6 +1313,10 @@ impl App {
         let sign = sign_name(item.mark());
         if !sign.is_empty() {
             lines.push(format!("Git: {}", t(sign)));
+        }
+        let way = way_name(item.way());
+        if !way.is_empty() {
+            lines.push(format!("{}: {}", t("Website"), t(way)));
         }
         if item.is_link
             && disks::is_near(&folder.path)

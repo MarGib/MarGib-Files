@@ -178,6 +178,9 @@ impl App {
         let item = &folder.items[n as usize];
         let path = folder.path_of(item);
         let album = (!item.is_folder).then(|| Album::new(folder.clone(), &list.rows(), &list.selected(), n));
+        if let Some(here) = self.same_here(&path).filter(|_| edit) {
+            return self.view_file(&here, true);
+        }
         if path.is_absolute() {
             return self.view_in(&path, edit, album);
         }

@@ -1,8 +1,10 @@
-//! "My Projects" in the sidebar: repositories that the user works in, with what waits in each of them.
+//! "My Projects" in the sidebar: repositories and websites that the user works in, with what waits in each of them.
 
+use super::badge::Mood;
 use super::git::{Desk, Repo};
 use super::menu::{Choice, Entry};
 use super::style::{blocking, spawn};
+use super::website::Web;
 use super::{App, label};
 use gtk::glib;
 use gtk::prelude::*;
@@ -13,6 +15,7 @@ use margib_core::git::{self, Problem, Reason, Repository};
 use margib_core::names::{date_text, readable};
 use margib_core::projects::{Project, Projects};
 use margib_core::text::{t, tf};
+use margib_core::www::site::Website;
 use margib_core::{Cancel, Error};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
@@ -51,12 +54,26 @@ pub struct Mine {
     states: RefCell<HashMap<PathBuf, State>>,
     read: Cell<Option<Instant>>,
     is_reading: Cell<bool>,
+    /// What the rows of websites show now
+    signs: RefCell<HashMap<String, Vec<(&'static str, String)>>>,
     shows_all: Cell<bool>,
 }
 
 impl Mine {
     fn projects(&self) -> &RefCell<Projects> {
         self.list.get_or_init(|| RefCell::new(Projects::load()))
+    }
+
+    pub fn websites(&self) -> Vec<Website> {
+        self.projects().borrow().websites()
+    }
+
+    pub fn put_website(&self, site: &Website) {
+        self.projects().borrow_mut().put_website(site);
+    }
+
+    pub fn remove_website(&self, id: &str) {
+        self.projects().borrow_mut().remove_website(id);
     }
 }
 
@@ -136,15 +153,22 @@ impl App {
     }
 
     pub(super) fn show_projects(self: &Rc<Self>) {
-        let list = self.mine.projects().borrow().list();
-        if list.is_empty() || !self.options().git {
+        let sites = self.websites();
+        let mut list = self.mine.projects().borrow().list();
+        list.retain(|p| self.options().git && !sites.iter().any(|s| s.here == p.path));
+        if list.is_empty() && sites.is_empty() {
             return;
         }
+        let has_projects = !list.is_empty();
         let heading = self.sidebar.heading(t("My Projects"));
-        self.add_menu(&heading, |app| {
+        self.add_menu(&heading, move |app| {
             let own = app.clone();
+            if !has_projects {
+                return Vec::new();
+            }
             vec![Entry::Choice(Choice { symbol: "refresh", ..Choice::new(t("Check All Servers"), || false, move || own.check_servers()) })]
         });
+        sites.iter().for_each(|s| self.website_row(s));
         let shown = if self.mine.shows_all.get() || list.len() <= SHOWN { list.len() } else { SHOWN };
         for project in &list[..shown] {
             self.project_row(project);
@@ -182,7 +206,7 @@ impl App {
         if is_gone {
             tip.push(t("This folder is not there now.").into());
         }
-        let row = self.path_row("gitWindow", &project.name, &project.path, &tip.join("\n"), Some(&line), {
+        let row = self.path_row("gitWindow", &project.name, &project.path, &tip.join("\n"), Some(&line), None, {
             let path = project.path.clone();
             move |app| {
                 let (own, path) = (app.clone(), path.clone());
@@ -191,6 +215,70 @@ impl App {
         });
         if is_gone {
             row.add_css_class("gone");
+        }
+    }
+
+    /// What stands at the end of the row of a website: only the most important, the rest is in the hint.
+    fn signs(&self, web: &Web, state: Option<State>) -> Vec<(&'static str, String)> {
+        let badge = web.badge();
+        let changes = match state {
+            Some(State::Known(n)) if self.options().git => n.changes,
+            _ => 0,
+        };
+        let is_quiet = badge.is_known && badge.is_on && badge.mood == Mood::Fine;
+        let first = [
+            (badge.both > 0 || badge.mood != Mood::Fine).then(|| ("decide", "!".into())),
+            (badge.up > 0).then(|| ("ahead", format!("↑ {}", badge.up))),
+            (changes > 0).then(|| ("changes", format!("● {changes}"))),
+            is_quiet.then(|| ("fine", "●".into())),
+        ];
+        first.into_iter().flatten().take(1).collect()
+    }
+
+    fn website_row(self: &Rc<Self>, site: &Website) {
+        let mut tip = vec![readable(&site.here)];
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+        let state = self.mine.states.borrow().get(&site.here).copied();
+        if let Some(web) = self.web(&site.id) {
+            let signs = self.signs(&web, state);
+            signs.iter().for_each(|(class, text)| line.append(&label(text, class)));
+            self.mine.signs.borrow_mut().insert(site.id.clone(), signs);
+            tip.extend(web.about());
+        }
+        if let Some(State::Known(n)) = state.filter(|_| self.options().git) {
+            tip.extend((n.changes > 0).then(|| tf("changed files: {0}", &[&n.changes])));
+        }
+        let own = site.clone();
+        self.path_row(
+            "siteManager",
+            &site.name,
+            &site.here,
+            &tip.join("\n"),
+            Some(&line),
+            Some(Rc::new({
+                let site = site.clone();
+                move |app: &Rc<App>| app.show_website(&site)
+            })),
+            move |app| {
+                let entry = |symbol, title, run: fn(&Rc<App>, &Website)| {
+                    let (app, site) = (app.clone(), own.clone());
+                    Entry::Choice(Choice { symbol, ..Choice::new(t(title), || false, move || run(&app, &site)) })
+                };
+                vec![
+                    entry("computer", "Show Both Folders", |app, site| app.show_website(site)),
+                    entry("settings", "Settings of the Website…", |app, site| app.web_settings(site)),
+                    entry("minus", "Remove from List", |app, site| app.forget_website(site)),
+                ]
+            },
+        );
+    }
+
+    /// The rows are made again only when they would look different.
+    pub fn website_changed(self: &Rc<Self>, web: &Web) {
+        let site = web.site.borrow();
+        let signs = self.signs(web, self.mine.states.borrow().get(&site.here).copied());
+        if self.mine.signs.borrow().get(&site.id) != Some(&signs) {
+            self.build_sidebar();
         }
     }
 

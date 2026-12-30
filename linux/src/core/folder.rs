@@ -47,6 +47,20 @@ pub enum Mark {
     Ignored,
 }
 
+/// What has to go between this computer and the server of a website.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug, PartialOrd, Ord)]
+#[repr(u8)]
+pub enum Way {
+    #[default]
+    None,
+    Down,
+    Up,
+    /// The user has to decide
+    Both,
+    /// Never sent
+    Skipped,
+}
+
 /// One file or folder. Its texts are kept by the folder it was read with.
 pub struct Item {
     name: Range<u32>,
@@ -62,6 +76,7 @@ pub struct Item {
     tag: AtomicU8,
     compared: AtomicU8,
     mark: AtomicU8,
+    way: AtomicU8,
     /// A copy of it is on a disk, and it was compared
     pub has_copy: bool,
     pub is_folder: bool,
@@ -89,6 +104,12 @@ impl Item {
     }
     pub fn set_mark(&self, mark: Mark) {
         self.mark.store(mark as u8, Relaxed);
+    }
+    pub fn way(&self) -> Way {
+        [Way::None, Way::Down, Way::Up, Way::Both, Way::Skipped][self.way.load(Relaxed) as usize]
+    }
+    pub fn set_way(&self, way: Way) {
+        self.way.store(way as u8, Relaxed);
     }
     pub fn compared(&self) -> Compared {
         [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different, Compared::LineEnds][self.compared.load(Relaxed) as usize]
@@ -227,6 +248,7 @@ impl Folder {
             tag: AtomicU8::new(0),
             compared: AtomicU8::new(0),
             mark: Default::default(),
+            way: Default::default(),
             has_copy: false,
             is_folder: false,
             is_link: false,

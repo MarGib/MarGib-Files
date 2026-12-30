@@ -924,7 +924,7 @@ impl GitWindow {
                         None => String::new(),
                     };
                     let is_part = Cell::new(parts.contains_key(&change.path));
-                    File { change, checked: Cell::new(checked), is_part, doubt, counts: None }
+                    File { checked: Cell::new(checked), is_part, doubt, ..File::new(change) }
                 };
                 changes.into_iter().zip(doubts).map(file).collect::<Vec<_>>()
             };

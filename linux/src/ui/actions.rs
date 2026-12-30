@@ -56,10 +56,18 @@ impl App {
         if paths.first().is_some_and(|p| !p.is_absolute()) {
             return self.copy_from_place(paths, target, moves);
         }
-        let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
-        if !sources.is_empty() {
-            self.run_transfer(sources, target, moves, true);
+        if !moves && self.transfer_in_web(&paths, &target) {
+            return;
         }
+        let app = self.clone();
+        spawn(async move {
+            if app.may_leave_for_web(&paths, &target).await {
+                let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
+                if !sources.is_empty() {
+                    app.run_transfer(sources, target, moves, true);
+                }
+            }
+        });
     }
 
     /// Puts a job into the queue. Problems with single files are shown together at the end.
@@ -407,6 +415,9 @@ impl App {
     pub fn delete(self: &Rc<Self>, forever: bool) {
         let paths = self.selected_paths();
         let Some(first) = paths.first() else { return };
+        if self.delete_in_web(&paths) {
+            return;
+        }
         let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
         let app = self.clone();
         let row = self.list().cursor();

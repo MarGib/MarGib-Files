@@ -4,10 +4,12 @@ use super::kept::TEXT;
 use super::record::{Here, Record, Sent, There, key};
 use super::server::{self, Kind, Problem, Remote, is_fit};
 use super::skip::{Skip, is_own};
+use crate::folder::Way;
 use crate::names::now;
 use crate::{Cancel, Error, Result, checksums, fail};
 use openssl::sha::Sha256;
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -41,6 +43,14 @@ pub enum State {
 
 impl State {
     /// Goes to the server without another question.
+    pub fn way(self) -> Way {
+        match self {
+            State::Same | State::Nowhere | State::OnlyThere => Way::None,
+            State::New | State::Changed | State::DeletedHere => Way::Up,
+            State::Newer => Way::Down,
+            _ => Way::Both,
+        }
+    }
     pub fn is_to_send(self) -> bool {
         matches!(self, State::New | State::Changed)
     }
@@ -158,6 +168,13 @@ pub struct Theirs {
     pub at: i64,
 }
 
+impl Theirs {
+    /// As the server was when this program was there the last time. Nobody has looked at it since.
+    pub fn as_sent(record: &Record) -> Theirs {
+        Theirs { files: record.sent.iter().map(|(path, sent)| (path.clone(), (path.clone(), sent.there))).collect(), ..Default::default() }
+    }
+}
+
 /// Reads the whole folder on the server. `tell` gets the number of files on the way.
 pub fn look_there(top: &Path, skip: &Skip, server: &dyn Remote, cancel: &Cancel, tell: &mut dyn FnMut(usize)) -> server::Result<Theirs> {
     let mut theirs = Theirs::default();
@@ -200,6 +217,24 @@ pub struct Survey {
 impl Survey {
     pub fn count(&self, is: impl Fn(State) -> bool) -> usize {
         self.rows.iter().filter(|r| is(r.state)).count()
+    }
+
+    /// What to show next to the names in one folder. A folder has the strongest sign of what is inside.
+    pub fn ways_in(&self, folder: &Path, is_there: bool) -> HashMap<OsString, Way> {
+        let mut ways = HashMap::new();
+        let mut add = |path: &Path, way: Way| {
+            if let Some(name) = path.strip_prefix(folder).ok().and_then(|p| p.iter().next()) {
+                let known = ways.entry(name.to_os_string()).or_insert(way);
+                *known = way.max(*known);
+            }
+        };
+        for row in self.rows.iter().filter(|r| r.state.way() != Way::None) {
+            add(if is_there { &row.there_path } else { &row.here_path }, row.state.way());
+        }
+        for path in self.skipped.iter().filter(|p| p.parent() == Some(folder)) {
+            add(path, Way::Skipped);
+        }
+        ways
     }
 
     /// Files of the same size without a record that are worth comparing by themselves, and their size together.

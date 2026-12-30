@@ -4,7 +4,7 @@ use crate::patterns::fits;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
-pub const USUAL: [&str; 26] = [
+pub const USUAL: [&str; 24] = [
     ".git",
     ".svn",
     ".hg",
@@ -29,8 +29,6 @@ pub const USUAL: [&str; 26] = [
     "*.tmp",
     "*.part",
     "*.mgpart",
-    ".mg-*.part",
-    ".mg-*.old",
 ];
 
 /// Anybody could read passwords from these if they were on the server.

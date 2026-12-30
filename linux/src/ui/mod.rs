@@ -74,6 +74,11 @@ mod unsent;
 mod update;
 mod versions;
 mod viewer;
+mod webfiles;
+mod webmenu;
+mod websetup;
+mod website;
+mod webwindow;
 
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -112,6 +117,7 @@ pub struct App {
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
     mine: projects::Mine,
+    webs: website::Webs,
     fold: fold::Fold,
     preview: preview::Preview,
     queue: queue::Queue,
@@ -224,6 +230,7 @@ impl App {
             tools: Default::default(),
             sidebar: Default::default(),
             mine: Default::default(),
+            webs: Default::default(),
             preview: Default::default(),
             fold: Default::default(),
             queue: Default::default(),
@@ -261,6 +268,7 @@ impl App {
         glib::timeout_add_seconds_local_once(20, || drop(style::blocking(margib_core::share::tidy)));
         app.find_git_program();
         app.start_phones();
+        app.start_websites();
         app.offer_unsent();
         app
     }
@@ -371,6 +379,7 @@ impl App {
         self.window.connect_is_active_notify(move |window| {
             if window.is_active() {
                 app.refresh_repos();
+                app.refresh_webs();
             }
         });
     }
@@ -411,6 +420,21 @@ impl App {
                     app.save_now();
                     app.window.destroy();
                 }
+            });
+            return glib::Propagation::Stop;
+        }
+        let unsent = self.unsent_changes();
+        if unsent > 0 && !self.webs.is_leaving.replace(true) {
+            let app = self.clone();
+            spawn(async move {
+                match app.ask_unsent(unsent).await {
+                    Some(true) => app.send_all_webs().await,
+                    Some(false) => {}
+                    None => return app.webs.is_leaving.set(false),
+                }
+                app.window.close();
+                // A text with changes may keep the program open
+                app.webs.is_leaving.set(false);
             });
             return glib::Propagation::Stop;
         }

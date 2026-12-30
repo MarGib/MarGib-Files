@@ -118,6 +118,11 @@ impl Command {
             "gitProject" => "bookmark",
             "gitClone" => "gitPull",
             "fromCommander" => "swapPanels",
+            "siteAtOnce" => "gitPush",
+            "saveWebsite" => "bookmark",
+            "openWebsite" => "siteManager",
+            "terminalThere" => "terminalHere",
+            "rights" => "encrypt",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
@@ -192,7 +197,7 @@ static COMMANDS: &[Command] = &[
     command("verifyManifest", |_| "Verify .sha256 Manifest", "", |a| a.verify_sum_list()),
     command("revealInFinder", |_| "Show in Files", "", |a| a.reveal()),
     command("properties", |_| "Properties", "Alt+Enter", |a| a.show_properties()).when(|a| is_near(&a.panel(a.active()).path())),
-    command("moveToTrash", |_| "Move to Trash", "F8 Del", |a| a.delete(false)).list_only(),
+    command("moveToTrash", |a| if is_near(&a.panel(a.active()).path()) { "Move to Trash" } else { "Delete on the Server" }, "F8 Del", |a| a.delete(false)).list_only(),
     command("deleteForever", |_| "Delete Permanently…", "Shift+F8 Shift+Del", |a| a.delete(true)).list_only(),
     command("settings", |_| "Settings…", "Ctrl+,", super::settings::show),
     command("closeTab", |_| "Close Tab", "Ctrl+W", |a| a.close_tab(a.active(), None)),
@@ -277,8 +282,18 @@ static COMMANDS: &[Command] = &[
     command("search", |_| "Search Files…", "Ctrl+Shift+F Alt+F7", super::search::show),
     command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M Ctrl+M", super::multirename::show),
     command("comparePanels", |_| "Compare Panels", "Ctrl+K", |a| a.compare_panels()),
-    command("syncFolders", |_| "Synchronize Folders…", "Ctrl+Shift+K", |a| a.synchronize(false)),
+    command(
+        "syncFolders",
+        |a| if a.meets_server() { "Compare and Send…" } else { "Synchronize Folders…" },
+        "Ctrl+Shift+K",
+        |a| {
+            if !a.compare_with_server() {
+                a.synchronize(false)
+            }
+        },
+    ),
     command("toggleAutoSync", |_| "Check for Differences Every 60 s", "", |a| a.toggle_auto_sync()).on(App::is_checking),
+    command("siteAtOnce", |_| "Send Changes at Once", "", |a| a.toggle_web()).on(|a| a.web_here().is_some_and(|w| w.site.borrow().at_once)).when(|a| a.web_here().is_some()),
     command("diffFiles", |_| "Compare Text Files (Left ↔ Right)", "", |a| a.compare_texts()),
     command("findDuplicates", |_| "Find Duplicates (Left + Right)", "", |a| a.find_duplicates()),
     command("macros", |_| "My Commands…", "", |a| a.show_own_commands()),
@@ -305,6 +320,10 @@ static COMMANDS: &[Command] = &[
     // Network
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
+    command("saveWebsite", |_| "Save as Website…", "", |a| a.new_website()),
+    command("openWebsite", |_| "Open Website", "", |a| a.open_page()).when(|a| a.web_here().is_some()),
+    command("terminalThere", |_| "Terminal on the Server", "", |a| a.terminal_there()).when(|a| a.web_here().is_some()),
+    command("rights", |_| "Permissions…", "", |a| a.show_rights()).when(App::has_rights),
     command("disconnect", |_| "Disconnect", "", |a| a.disconnect()),
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
@@ -520,7 +539,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "-",
             "comparePanels",
             "syncFolders",
-            "toggleAutoSync",
+            if app.web_here().is_some() { "siteAtOnce" } else { "toggleAutoSync" },
             "diffFiles",
             "findDuplicates",
             "-",
@@ -534,7 +553,11 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.push(app.branch_menu());
             list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere", "gitProject"]));
         }
-        "Network|menu" => add(&["siteManager", "connectSMB", "-", "gitClone", "-", "disconnect"]),
+        "Network|menu" => {
+            add(&["siteManager", "connectSMB", "-"]);
+            add(if app.web_here().is_some() { &["openWebsite", "terminalThere", "-"] } else { &["saveWebsite", "-"] });
+            add(&["gitClone", "-", "disconnect"]);
+        }
         _ => add(&["help", "shortcuts", "fromCommander", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
     }
     list
@@ -543,7 +566,11 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
 /// The menu of the right mouse button.
 pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     if app.list().selected().is_empty() {
-        return menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
+        let mut list = menu::entries(&["newFile", "newFolder", "paste", "-", "terminalHere", "refresh"]);
+        if app.meets_server() && app.web_here().is_none() {
+            list.extend(menu::entries(&["-", "saveWebsite"]));
+        }
+        return list;
     }
     let left = side == 0;
     let mut list = menu::entries(&["openSelected"]);
@@ -570,7 +597,11 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     if app.has_history() {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
     }
-    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash", "-", "properties"]));
+    list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash", "-"]));
+    list.extend(menu::entries(&[if app.has_rights() { "rights" } else { "properties" }]));
+    if app.meets_server() && app.web_here().is_none() {
+        list.extend(menu::entries(&["saveWebsite"]));
+    }
     list
 }
 

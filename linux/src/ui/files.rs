@@ -1,4 +1,4 @@
-//! A list of files with the signs of Git, for the changes and for the files of a commit.
+//! A list of files with the signs of Git, for the changes, for the files of a commit and for those of a website.
 
 use super::icons::Icon;
 use super::style::spawn;
@@ -20,6 +20,18 @@ pub struct File {
     pub doubt: String,
     /// Lines that were added and removed
     pub counts: Counts,
+    /// Stands above the row, where another group begins
+    pub heading: String,
+    /// At the end of the row
+    pub note: String,
+    /// Where "Ignore" is no answer to the doubt
+    pub is_told: bool,
+}
+
+impl File {
+    pub fn new(change: Change) -> File {
+        File { change, checked: Cell::default(), is_part: Cell::default(), doubt: String::new(), counts: None, heading: String::new(), note: String::new(), is_told: false }
+    }
 }
 
 pub fn sign_class(sign: Sign) -> &'static str {
@@ -58,6 +70,8 @@ pub struct Files {
     menu: MenuHandler,
     ignore: Handler,
     is_filling: Cell<bool>,
+    /// There is nothing to choose in this list now
+    pub is_plain: Cell<bool>,
 }
 
 fn call(handler: &Handler) {
@@ -86,6 +100,7 @@ impl Files {
             menu: Default::default(),
             ignore: Default::default(),
             is_filling: Default::default(),
+            is_plain: Default::default(),
         });
         let factory = gtk::SignalListItemFactory::new();
         let own = Rc::downgrade(&files);
@@ -140,6 +155,7 @@ impl Files {
             }
         });
         row.add_controller(click);
+        row.append(&gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["filegroup"]).visible(false).build());
         row.append(&line);
         if has_checks {
             let check = gtk::CheckButton::builder().focusable(false).build();
@@ -168,6 +184,7 @@ impl Files {
         folder.set_ellipsize(gtk::pango::EllipsizeMode::Start);
         folder.set_hexpand(true);
         line.append(&folder);
+        line.append(&make("dim"));
         if !has_checks {
             line.append(&make("added"));
             line.append(&make("removed"));
@@ -193,10 +210,14 @@ impl Files {
     fn fill_row(&self, item: &gtk::ListItem) {
         let list = self.list.borrow().clone();
         let (Some(file), Some(row)) = (list.get(item.position() as usize), item.child()) else { return };
-        let Some(line) = row.first_child() else { return };
+        let Some(heading) = row.first_child().and_downcast::<gtk::Label>() else { return };
+        heading.set_text(&file.heading);
+        heading.set_visible(!file.heading.is_empty());
+        let Some(line) = heading.next_sibling() else { return };
         let mut parts = std::iter::successors(line.first_child(), |w| w.next_sibling());
         let mut next = parts.next();
         if let Some(check) = next.as_ref().and_then(|w| w.downcast_ref::<gtk::CheckButton>()) {
+            check.set_visible(!self.is_plain.get());
             check.set_active(file.checked.get());
             check.set_inconsistent(file.is_part.get());
             check.update_property(&[gtk::accessible::Property::Label(&file.change.path.to_string_lossy())]);
@@ -212,6 +233,7 @@ impl Files {
             if let Some(text) = warning.first_child().and_then(|w| w.next_sibling()).and_downcast::<gtk::Label>() {
                 text.set_text(&file.doubt);
                 text.set_tooltip_text(Some(&file.doubt));
+                text.next_sibling().iter().for_each(|ignore| ignore.set_visible(!file.is_told));
             }
         }
         if let Some(sign) = next.and_downcast::<gtk::Label>() {
@@ -220,13 +242,13 @@ impl Files {
         }
         let count = |sign: char, n: u32| if n > 0 { format!("{sign}{n}") } else { String::new() };
         let (added, removed) = file.counts.unwrap_or_default();
-        for text in [if change.is_folder { format!("{name}/") } else { name.into_owned() }, more, count('+', added), count('−', removed)] {
+        for text in [if change.is_folder { format!("{name}/") } else { name.into_owned() }, more, file.note.clone(), count('+', added), count('−', removed)] {
             if let Some(label) = parts.next().and_downcast::<gtk::Label>() {
                 label.set_text(&text);
             }
         }
         row.set_tooltip_text(Some(&format!("{path}\n{}", sign_word(change.sign))));
-        item.set_accessible_label(&format!("{}, {path}. {}", sign_word(change.sign), file.doubt));
+        item.set_accessible_label(&format!("{} {}, {path}. {} {}", file.heading, sign_word(change.sign), file.note, file.doubt));
     }
 
     /// Another list; the same file stays selected when it is still there.

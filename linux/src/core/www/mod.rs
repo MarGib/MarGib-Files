@@ -5,6 +5,7 @@ pub mod ask;
 pub mod compare;
 pub mod ftp;
 pub mod kept;
+pub mod pick;
 pub mod record;
 pub mod send;
 pub mod server;

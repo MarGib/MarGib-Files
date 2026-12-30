@@ -90,6 +90,47 @@ impl Diff {
         diff
     }
 
+    /// Two versions of a file that Git may know nothing about. None is a file that is not there.
+    pub fn between(before: Option<&[u8]>, after: Option<&[u8]>) -> Diff {
+        const AROUND: usize = 3;
+        let whole = [before, after].map(Option::unwrap_or_default);
+        if whole.iter().any(|b| b.iter().take(8000).any(|b| *b == 0)) {
+            return Diff { is_binary: true, sizes: Some((whole[0].len() as u64, whole[1].len() as u64)), ..Diff::default() };
+        }
+        let texts = whole.map(|b| String::from_utf8_lossy(&b[..b.len().min(MOST_BYTES)]));
+        let [old, new] = texts.each_ref().map(|t| t.split_inclusive('\n').map(|l| l.strip_suffix('\n').unwrap_or(l)).collect::<Vec<_>>());
+        let rows = diff::compare(&old, &new);
+        let mut is_near = vec![false; rows.len()];
+        for at in (0..rows.len()).filter(|n| rows[*n].kind != diff::Kind::Same) {
+            is_near[at.saturating_sub(AROUND)..(at + AROUND + 1).min(rows.len())].fill(true);
+        }
+        let mut found = Diff { is_cut: whole.iter().any(|b| b.len() > MOST_BYTES), ..Diff::default() };
+        let mut at = 0;
+        while at < rows.len() && found.lines.len() < MOST_LINES {
+            if !is_near[at] {
+                at += is_near[at..].iter().take_while(|n| !**n).count();
+                if at < rows.len() && !found.lines.is_empty() {
+                    found.lines.push(Line { kind: Kind::Gap, old: None, new: None, text: String::new() });
+                }
+                continue;
+            }
+            // What was removed comes before what is there instead
+            let many = rows[at..].iter().take_while(|r| (r.kind == diff::Kind::Same) == (rows[at].kind == diff::Kind::Same)).count();
+            let part = &rows[at..at + many];
+            if rows[at].kind == diff::Kind::Same {
+                let (left, right) = (rows[at].left, rows[at].right);
+                found.lines.push(Line { kind: Kind::Same, old: left.map(|n| n + 1), new: right.map(|n| n + 1), text: left.map_or("", |n| old[n]).into() });
+                at += 1;
+                continue;
+            }
+            found.lines.extend(part.iter().filter_map(|r| r.left).map(|n| Line { kind: Kind::Removed, old: Some(n + 1), new: None, text: old[n].into() }));
+            found.lines.extend(part.iter().filter_map(|r| r.right).map(|n| Line { kind: Kind::Added, old: None, new: Some(n + 1), text: new[n].into() }));
+            at += many;
+        }
+        found.is_cut |= at < rows.len();
+        found
+    }
+
     /// A whole file as new.
     fn added(path: &Path) -> Result<Diff> {
         let info = path.symlink_metadata()?;

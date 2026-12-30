@@ -37,6 +37,15 @@ pub struct Checking {
     last: RefCell<HashSet<(PathBuf, Reason)>>,
 }
 
+/// Lines of two texts next to each other: the number and the text of each side.
+fn lines_beside(texts: [String; 2]) -> (Vec<Row>, Vec<Vec<String>>) {
+    let [a, b] = [0, 1].map(|n| texts[n].split('\n').collect::<Vec<_>>());
+    let rows = diff::compare(&a, &b);
+    let text = |lines: &[&str], at: Option<usize>| [at.map_or(String::new(), |n| (n + 1).to_string()), at.map_or(String::new(), |n| shown(lines[n]))];
+    let cells = rows.iter().map(|r| [text(&a, r.left), text(&b, r.right)].concat()).collect();
+    (rows, cells)
+}
+
 impl App {
     // ── Synchronizing ──
 
@@ -224,27 +233,29 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let (l, r) = (left.clone(), right.clone());
-            let work = move |_: &Cancel| {
-                let texts = [read_text(&l)?, read_text(&r)?];
-                let [a, b] = [0, 1].map(|n| texts[n].split('\n').collect::<Vec<_>>());
-                let rows = diff::compare(&a, &b);
-                let text = |lines: &[&str], at: Option<usize>| [at.map_or(String::new(), |n| (n + 1).to_string()), at.map_or(String::new(), |n| shown(lines[n]))];
-                let cells: Vec<Vec<String>> = rows.iter().map(|r| [text(&a, r.left), text(&b, r.right)].concat()).collect();
-                Ok((rows, cells))
-            };
+            let work = move |_: &Cancel| Ok(lines_beside([read_text(&l)?, read_text(&r)?]));
             let Some((rows, cells)) = app.work(title, t("Comparing contents…"), work).await else { return };
             if rows.iter().all(|r| r.kind == Kind::Same) {
                 return dialogs::info(&app.window, title, t("The files are identical."));
             }
-            app.show_texts(&left, &right, rows, cells);
+            let title = format!("{} ↔ {}", display_name(&left), display_name(&right));
+            app.show_texts(&title, [readable(&left), readable(&right)], rows, cells);
         });
     }
 
-    fn show_texts(self: &Rc<Self>, left: &Path, right: &Path, rows: Vec<Row>, cells: Vec<Vec<String>>) {
-        let title = format!("{} ↔ {}", display_name(left), display_name(right));
-        let (window, content) = wide_frame(self, &title, 1080, 640);
-        let (l, r) = (readable(left), readable(right));
-        let table = Table::new(&title, &[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
+    /// Two texts that are not files of this computer both.
+    pub fn compare_contents(self: &Rc<Self>, names: [String; 2], texts: [String; 2]) {
+        let app = self.clone();
+        spawn(async move {
+            if let Ok((rows, cells)) = blocking(move || lines_beside(texts)).await {
+                app.show_texts(&names.join(" ↔ "), names, rows, cells);
+            }
+        });
+    }
+
+    fn show_texts(self: &Rc<Self>, title: &str, [l, r]: [String; 2], rows: Vec<Row>, cells: Vec<Vec<String>>) {
+        let (window, content) = wide_frame(self, title, 1080, 640);
+        let table = Table::new(title, &[number("", 52), column(&l, 0), number("", 52), column(&r, 0)], false);
         table.root.add_css_class("code");
         table.set_kinds(
             rows.iter()

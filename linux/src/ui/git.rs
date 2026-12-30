@@ -99,6 +99,7 @@ impl Repo {
             guard: self.guard.get(),
             is_past: false,
             archive: None,
+            web: None,
         }
     }
 
@@ -481,16 +482,31 @@ impl App {
         });
     }
 
+    /// What stands after the path: a branch, or what is known about an archive, a version of the past or a website.
+    pub fn show_badge(&self, side: usize) {
+        let missing =
+            |own: Badge| Badge { branch: t(if self.old_git().is_some() { "Git is too old" } else { "Install Git" }).into(), is_remote: own.is_remote, ..Badge::default() };
+        let (badge, tip) = match self.repo_of(side) {
+            Some(repo) if self.has_git() => (Some(repo.badge()), repo.tip()),
+            Some(repo) => (Some(missing(repo.badge())), String::new()),
+            None => match self.spot(side).filter(|s| s.is_there) {
+                Some(spot) => (Some(Badge { web: Some(spot.web.badge()), ..Badge::default() }), spot.web.about().join("\n")),
+                None => (self.archive_badge(side).or_else(|| self.past_badge(side)), String::new()),
+            },
+        };
+        self.panel(side).path_bar.set_badge(badge, &tip);
+    }
+
+    pub fn has_web_badge(&self, side: usize) -> bool {
+        self.repo_of(side).is_none() && self.spot(side).is_some_and(|s| s.is_there)
+    }
+
     /// The badge and the signs of a panel, from what is known now.
     pub fn show_repo(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let repo = self.repo_of(side);
-        let missing =
-            |own: Badge| Badge { branch: t(if self.old_git().is_some() { "Git is too old" } else { "Install Git" }).into(), is_remote: own.is_remote, ..Badge::default() };
         self.show_git_tools();
-        let badge = repo.as_ref().map(|r| if self.has_git() { (r.badge(), r.tip()) } else { (missing(r.badge()), String::new()) });
-        let (badge, tip) = badge.unzip();
-        panel.path_bar.set_badge(badge, &tip.unwrap_or_default());
+        self.show_badge(side);
         panel.list.set_versioned(repo.is_some());
         let folder = panel.list.folder();
         let status = repo.as_ref().and_then(|r| r.status.borrow().clone());

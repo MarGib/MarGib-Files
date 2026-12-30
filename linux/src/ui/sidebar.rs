@@ -596,7 +596,7 @@ impl App {
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path, end: Option<&gtk::Box>) {
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
         let tip = readable(path);
-        self.path_row(symbol, name, path, &tip, end, move |app| {
+        self.path_row(symbol, name, path, &tip, end, None, move |app| {
             let mut entries = Vec::new();
             if is_bookmark {
                 entries.push(app.rename_bookmark_entry(&own));
@@ -623,6 +623,7 @@ impl App {
         path: &Path,
         tip: &str,
         end: Option<&gtk::Box>,
+        go: Option<Rc<dyn Fn(&Rc<App>)>>,
         more: impl Fn(&Rc<App>) -> Vec<Entry> + 'static,
     ) -> gtk::Button {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
@@ -635,7 +636,10 @@ impl App {
         }
         let target = path.to_path_buf();
         let tip = format!("{tip}\n{}", t("Click: active panel • Alt+click: opposite panel"));
-        let row = self.row(&line, &tip, None, move |app, side| app.visit(side, &target));
+        let row = self.row(&line, &tip, None, move |app, side| match &go {
+            Some(go) => go(app),
+            None => app.visit(side, &target),
+        });
         row.update_property(&[gtk::accessible::Property::Label(name)]);
         let own = path.to_path_buf();
         self.add_menu(&row, move |app| {
