@@ -217,8 +217,18 @@ impl<E: Into<Error>> From<E> for Stop {
 /// What cannot be read is taken out of the list and named.
 pub(super) fn make(items: &mut Vec<Item>, skipped: &mut Vec<String>, file: &mut File, path: &Path, options: &Options, cancel: &Cancel) -> Result<()> {
     loop {
-        match write(items, file, options, cancel) {
-            Ok(()) => return check(path, items.len(), options, cancel),
+        let mut closed = Vec::new();
+        match write(items, &mut closed, file, options, cancel) {
+            Ok(()) => {
+                skipped.extend(closed.iter().map(|(at, why)| with_path(&items[*at].path, std::io::Error::from_raw_os_error(*why).into())));
+                let mut at = 0..;
+                items.retain(|_| at.next().is_some_and(|at| closed.binary_search_by_key(&at, |c| c.0).is_err()));
+                // Empty folders alone are not what somebody wanted to keep
+                if !skipped.is_empty() && items.iter().all(Item::is_folder) {
+                    return Err(Error::Text(format!("{}\n\n{}", t("The archive could not be made."), skipped.join("\n"))));
+                }
+                return check(path, items.len(), options, cancel);
+            }
             Err(Stop::Other(e)) => return Err(e),
             // This happens to a disk that breaks, or to a file that is just being written. Without it, from the beginning
             Err(Stop::Unreadable(at, why)) => {
@@ -267,7 +277,8 @@ fn send_whole(from: &mut File, to: &mut File, cancel: &Cancel) -> Result<()> {
     }
 }
 
-fn write(items: &[Item], file: &File, options: &Options, cancel: &Cancel) -> std::result::Result<(), Stop> {
+/// `closed` gets the files that do not open, with the reason: nothing of them is in the archive.
+fn write(items: &[Item], closed: &mut Vec<(usize, i32)>, file: &File, options: &Options, cancel: &Cancel) -> std::result::Result<(), Stop> {
     let size = |i: &Item| if matches!(i.what, What::File) { i.info.len() } else { 0 };
     cancel.restart(items.iter().map(size).sum());
     let mut child = match start("pack").stdin(Stdio::piped()).stdout(file.try_clone()?).stderr(Stdio::piped()).spawn() {
@@ -276,7 +287,7 @@ fn write(items: &[Item], file: &File, options: &Options, cancel: &Cancel) -> std
     };
     let (Some(mut input), Some(mut errors)) = (child.stdin.take(), child.stderr.take()) else { return Err(std::io::Error::from(ErrorKind::BrokenPipe).into()) };
     let guard = Guard::new(child, cancel);
-    let sent = send_all(items, &mut input, options, cancel);
+    let sent = send_all(items, closed, &mut input, options, cancel);
     // The end of the input lets it finish, or give up when something is missing
     drop(input);
     cancel.check()?;
@@ -296,7 +307,7 @@ fn write(items: &[Item], file: &File, options: &Options, cancel: &Cancel) -> std
     }
 }
 
-fn send_all(items: &[Item], to: &mut ChildStdin, options: &Options, cancel: &Cancel) -> std::result::Result<(), Stop> {
+fn send_all(items: &[Item], closed: &mut Vec<(usize, i32)>, to: &mut ChildStdin, options: &Options, cancel: &Cancel) -> std::result::Result<(), Stop> {
     if let Some(password) = &options.password {
         send(to, b'P', password.as_bytes())?;
     }
@@ -309,7 +320,14 @@ fn send_all(items: &[Item], to: &mut ChildStdin, options: &Options, cancel: &Can
             send(to, b'E', &head(item, &item.info, options))?;
             continue;
         }
-        let mut file = File::open(&item.path).map_err(unreadable)?;
+        let mut file = match File::open(&item.path) {
+            Ok(file) => file,
+            Err(e) => {
+                closed.push((at, e.raw_os_error().unwrap_or(0)));
+                cancel.advance(item.info.len() as usize);
+                continue;
+            }
+        };
         let info = file.metadata().map_err(unreadable)?;
         send(to, b'E', &head(item, &info, options))?;
         // What is added to a file meanwhile stays out of the archive

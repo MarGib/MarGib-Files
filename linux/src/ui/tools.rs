@@ -81,6 +81,11 @@ pub fn list_of_problems(list: &[String]) -> String {
     text
 }
 
+/// What an archive went without, and why.
+pub fn left_out(list: &[String]) -> String {
+    format!("{}\n\n{}", tf("Left out: {0}", &[&list.len()]), list_of_problems(list))
+}
+
 impl App {
     /// Runs a longer operation in the background, with a note as long as it takes. Esc cancels it.
     pub async fn work<T: Send + 'static>(self: &Rc<Self>, title: &str, note: &str, run: impl FnOnce(&Cancel) -> Result<T> + Send + 'static) -> Option<T> {

@@ -656,6 +656,64 @@ fn packing_goes_on_without_a_broken_file() {
     }
 }
 
+/// Files that do not open are left out in one go, and the archive that was there before stays as it was.
+#[test]
+fn packing_names_every_file_that_does_not_open() {
+    start();
+    for format in [Format::Zip, Format::Seven, Format::TarZst] {
+        let folder = Folder::new();
+        let from = folder.inside();
+        for name in ["b.txt", "c.txt", "d.txt"] {
+            std::fs::write(from.join(name), name).unwrap();
+        }
+        // While this one is read, two of the others go
+        std::fs::File::create(from.join("a.bin")).unwrap().set_len(1 << 30).unwrap();
+        let gone = [from.join("b.txt"), from.join("d.txt")];
+        let own = gone.clone();
+        let remove = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            own.iter().for_each(|p| std::fs::remove_file(p).unwrap());
+        });
+        let target = folder.0.join(format!("t.{}", format.ending()));
+        let options = Options { format, strength: Strength::Fast, password: None };
+        let skipped = pack(std::slice::from_ref(&from), &target, &options, &Cancel::default()).unwrap();
+        remove.join().unwrap();
+        assert!(skipped.len() == 2 && skipped[0].contains("b.txt") && skipped[1].contains("d.txt"), "{skipped:?}");
+        let archive = Archive::open(&target, &Passwords::default(), &no_password, &Cancel::default()).unwrap();
+        let names: Vec<_> = archive.entries.iter().filter(|e| !e.is_folder()).map(|e| e.path.as_str()).collect();
+        assert_eq!(names, ["inside/a.bin", "inside/c.txt"]);
+        assert_eq!(folder.0.read_dir().unwrap().count(), 2, "nothing is left beside it");
+    }
+}
+
+/// The administrator can read everything, so there it only packs.
+#[test]
+fn nothing_readable_makes_no_archive() {
+    let zip_folder = Folder::new();
+    let ours = zip(&zip_folder, None);
+    let before = std::fs::read(&ours).unwrap();
+    let folder = Folder::new();
+    let closed = folder.inside().join("closed.txt");
+    std::fs::write(&closed, "secret").unwrap();
+    std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0)).unwrap();
+    if std::fs::File::open(&closed).is_ok() {
+        return;
+    }
+    for format in [Format::Zip, Format::Seven, Format::TarGz] {
+        for from in [closed.clone(), folder.inside()] {
+            let target = folder.0.join(format!("t.{}", format.ending()));
+            let options = Options { format, strength: Strength::Fast, password: None };
+            let Err(Error::Text(why)) = pack(&[from], &target, &options, &Cancel::default()) else { panic!("an empty archive") };
+            assert!(why.contains("closed.txt"), "{why}");
+            assert_eq!(folder.0.read_dir().unwrap().count(), 1, "nothing is left");
+        }
+    }
+    assert!(change(&ours, Plan { add: &[(&closed, "in/closed.txt")], ..Plan::default() }).is_err());
+    assert!(std::fs::read(&ours).unwrap() == before, "the archive stays as it was");
+    is_alone(&ours);
+    assert_eq!(closed.metadata().unwrap().len(), 6);
+}
+
 #[test]
 fn cancelled_packing_leaves_nothing() {
     start();

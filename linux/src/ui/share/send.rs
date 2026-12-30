@@ -3,6 +3,7 @@
 use super::super::actions::{file_content, has_browser};
 use super::super::dialogs::{self, Answer, buttons, frame};
 use super::super::style::background;
+use super::super::tools::left_out;
 use super::card::Card;
 use super::{Share, name_of};
 use gtk::prelude::*;
@@ -303,8 +304,11 @@ impl Share {
             _ => t("Files").into(),
         };
         let own = cancel.clone();
-        let (result, bad) = background(move || pack(&paths, wish, photos > 0, &name, &own)).await?;
+        let (result, bad, skipped) = background(move || pack(&paths, wish, photos > 0, &name, &own)).await?;
         self.may_skip(&bad, false).await?;
+        if !skipped.is_empty() && !dialogs::confirm(&self.window, t("Share"), &left_out(&skipped), t("Skip"), false).await {
+            return Err(Error::Cancelled);
+        }
         // Nobody looked into the folders
         Ok((vec![result], photos > 0 && !wish.is_clean))
     }
@@ -315,7 +319,7 @@ impl Share {
 }
 
 /// Photos become copies first; other files go into the ZIP as they are.
-fn pack(paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel) -> Result<(PathBuf, Vec<PathBuf>)> {
+fn pack(paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel) -> Result<(PathBuf, Vec<PathBuf>, Vec<String>)> {
     let folder = share::new_folder()?;
     let mut made = Vec::new();
     let result = pack_in(&folder, paths, wish, has_photos, name, cancel, &mut made);
@@ -327,7 +331,7 @@ fn pack(paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Ca
     result
 }
 
-fn pack_in(folder: &Path, paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel, made: &mut Vec<PathBuf>) -> Result<(PathBuf, Vec<PathBuf>)> {
+fn pack_in(folder: &Path, paths: &[PathBuf], wish: Wish, has_photos: bool, name: &str, cancel: &Cancel, made: &mut Vec<PathBuf>) -> Result<(PathBuf, Vec<PathBuf>, Vec<String>)> {
     let (mut inside, mut bad) = (Vec::new(), Vec::new());
     for path in paths {
         cancel.check()?;
@@ -345,7 +349,8 @@ fn pack_in(folder: &Path, paths: &[PathBuf], wish: Wish, has_photos: bool, name:
             }
         }
     }
-    Ok((share::write_zip(&inside, folder, name, cancel)?, bad))
+    let (path, skipped) = share::write_zip(&inside, folder, name, cancel)?;
+    Ok((path, bad, skipped))
 }
 
 /// The folder is made only when something has to lie in it.
