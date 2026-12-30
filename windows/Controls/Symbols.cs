@@ -38,7 +38,7 @@ internal static class Symbols
         ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["commander"] = "\uE8AB", ["shortcuts"] = "", ["checkForUpdates"] = "",
         ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitPast"] = "\uE81C", ["gitProject"] = "\uE734", ["gitClone"] = "\uE896", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
         ["gitOpenPage"] = "\uE774", ["gitCopyLink"] = "\uE71B", ["gitRestore"] = "\uE7A7",
-        ["aboutAuthor"] = "", ["blog"] = "", ["github"] = "", ["linkedin"] = "", ["license"] = ""
+        ["aboutAuthor"] = "", ["blog"] = "", ["page"] = "\uE774", ["linkedin"] = "", ["license"] = ""
     };
 
     /// <summary>Commands of the toolbar have the same picture in both places.</summary>

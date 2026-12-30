@@ -302,7 +302,7 @@ public static class HelpService
 
     // ── Author ──
 
-    public const string License = "https://github.com/MarGib/MarGib-Files/blob/main/LICENSE";
+    public const string Page = "https://files.margib.smallhost.pl", License = "https://www.gnu.org/licenses/gpl-3.0.html";
 
     private static Border AboutCard()
     {
@@ -313,7 +313,7 @@ public static class HelpService
         card.Children.Add(author);
         foreach (var (label, address) in new[]
         {
-            ("Blog", "https://margib.blogspot.com"), ("GitHub", "https://github.com/MarGib/MarGib-Files"),
+            ("MarGib Files", Page), ("Blog", "https://margib.blogspot.com"),
             ("LinkedIn", "https://www.linkedin.com/in/mariuszgibki"), (T("GPL-3.0 License"), License), (T("Included libraries"), "libarchive, zlib, bzip2, xz, Zstandard")
         })
         {

@@ -280,7 +280,7 @@ public partial class MainWindow
         Top("Git", GitItems(withServer: true));
         Top("Network|menu", "siteManager", "connectSMB", "-", "gitClone", "-", "disconnect");
         Top("Help", "help", "shortcuts", "commander", "-", "checkForUpdates", "-", "aboutAuthor",
-            Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
+            Link("page", "MarGib Files: files.margib.smallhost.pl", HelpService.Page), Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
             Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License), "-", "version");
         BtnVersion.Content = UpdateService.ProgramAndVersion;
         BtnVersion.ToolTip = T("Check for Updates…");
