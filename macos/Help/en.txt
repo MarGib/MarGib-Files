@@ -19,6 +19,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 The next start opens the same tabs, folders and files, even after a power cut.
 ^toggleSidebar: | Shows or hides the places on the left.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
+^toggleFold: | Folds the other panel to a narrow strip, so the active one has more room. A click on the strip opens it again.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
 ^switchFullScreen: | Uses the whole screen.
@@ -134,6 +135,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
+- `⌘C` copies the photo you are looking at, as a file. The right mouse button also offers [Copy Image].
 
 # player play.rectangle Player
 !player
@@ -154,6 +156,29 @@ One window shows all files that exist on both sides, with date and size, and say
 - **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM and some AVI. When macOS cannot decode a video (most DivX and Xvid, DTS sound, VP8, WMV), the player says why and opens it in another program with one click.
 - **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
 - Hold the pointer over the time bar to see the picture at that place.
+
+# sorting photo.on.rectangle.angled Sorting photos, videos and music
+Open the first file with {quickLook:} and go through the whole folder in one window: look, give names, throw away. With several files marked, only those are shown.
+| `N` `B` | Next and previous file
+| `F2` `↩` | Changes the name. [Save and Next] or `⇥` goes on to the next file. A name given before is offered with the next number.
+| `F8` `⌘⌫` | Moves the file to the Trash and shows the next one
+| `F5` `F6` | Copies or moves the file to the folder of the other panel
+| `⌘Z` | Takes back the last step
+| `L` | Shows and hides the list of files
+| `⌘I` | Shows the details: date, camera, lens, length, place
+| `+` `-` `0` | Larger, smaller, the whole picture
+| `S` | [Share…]
+
+# share square.and.arrow.up Sharing photos and files
+^shareFiles: | Prepares a copy and opens the place that you choose. You send it yourself: the app never sends or publishes anything.
+- The copy of a photo has no place and no data of the camera, and it is made smaller for sending. You can change both in the small window. Your own file stays as it is.
+- HEIC, RAW and TIFF become JPEG, so that everyone can open them.
+- **Messengers and pages:** the copy is already on the clipboard, so press `⌘V` on the page. If that does not work, drag the picture from the small window to the page.
+- **E-mail:** Mail gets the file as an attachment. For Gmail and Outlook.com the page opens and you paste the file.
+- [More Places…] changes the order, adds your own pages and programs, and sets what you use for e-mail.
+- The place stays in videos, and photos inside a shared folder keep all their data.
+- An iPhone takes no files over Bluetooth from a computer. Use AirDrop, which is in [macOS Sharing].
+- The copies are kept outside your folders and are deleted after a day.
 
 # editor doc.text Reading and editing text
 !editor

@@ -19,6 +19,7 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers, même après une coupure de courant.
 ^toggleSidebar: | Affiche ou masque les lieux à gauche.
 ^togglePreview: | Affiche ou masque la colonne avec l’image ou le texte du fichier actuel.
+^toggleFold: | Replie l’autre panneau en une bande étroite pour donner plus de place au panneau actif. Un clic sur la bande le rouvre.
 ^toggleKeyBar: | Affiche ou masque la ligne de touches en bas.
 ^switchToolbar: | Affiche ou masque les boutons en haut.
 ^switchFullScreen: | Utilise tout l’écran.
@@ -134,6 +135,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^view: | Affiche le texte d’un fichier, même gros. Le son et la vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
+- `⌘C` copie la photo affichée, comme fichier. Le clic droit propose aussi [Copy Image].
 
 # player play.rectangle Lecteur
 !player
@@ -154,6 +156,29 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 - **Films :** MP4, MOV, M4V, 3GP, MKV, WebM et certains AVI. Si macOS ne sait pas décoder un film (la plupart des DivX et Xvid, le son DTS, VP8, WMV), le lecteur dit pourquoi et l’ouvre d’un clic dans une autre application.
 - **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Les sous-titres contenus dans les fichiers MKV fonctionnent aussi.
 - Laissez le pointeur sur la barre de temps pour voir l’image à cet endroit.
+
+# sorting photo.on.rectangle.angled Trier photos, vidéos et musique
+Ouvrez le premier fichier avec {quickLook:} et parcourez tout le dossier dans une seule fenêtre : regarder, nommer, jeter. Si plusieurs fichiers sont marqués, seuls ceux-ci s’affichent.
+| `N` `B` | Fichier suivant et précédent
+| `F2` `↩` | Change le nom. [Save and Next] ou `⇥` passe au fichier suivant. Un nom déjà donné est proposé avec le numéro suivant.
+| `F8` `⌘⌫` | Met le fichier à la corbeille et affiche le suivant
+| `F5` `F6` | Copie ou déplace le fichier dans le dossier de l’autre panneau
+| `⌘Z` | Annule la dernière étape
+| `L` | Affiche et masque la liste des fichiers
+| `⌘I` | Affiche les détails : date, appareil, objectif, durée, lieu
+| `+` `-` `0` | Plus grand, plus petit, image entière
+| `S` | [Share…]
+
+# share square.and.arrow.up Partager des photos et des fichiers
+^shareFiles: | Prépare une copie et ouvre la destination choisie. C’est vous qui envoyez : l’application n’envoie et ne publie jamais rien.
+- La copie d’une photo ne contient ni lieu ni données de l’appareil, et elle est réduite pour l’envoi. Les deux se changent dans la petite fenêtre. Votre fichier reste tel quel.
+- HEIC, RAW et TIFF deviennent JPEG, pour que tout le monde puisse les ouvrir.
+- **Messageries et pages :** la copie est déjà dans le presse-papiers, appuyez donc sur `⌘V` dans la page. Si cela ne marche pas, faites glisser l’image de la petite fenêtre vers la page.
+- **E-mail :** Mail reçoit le fichier en pièce jointe. Pour Gmail et Outlook.com, la page s’ouvre et vous y collez le fichier.
+- [More Places…] change l’ordre, ajoute vos propres pages et programmes et indique ce que vous utilisez pour vos e-mails.
+- Le lieu reste dans les vidéos, et les photos d’un dossier partagé gardent toutes leurs données.
+- Un iPhone n’accepte pas de fichiers d’un ordinateur par Bluetooth. Utilisez AirDrop, qui se trouve dans [macOS Sharing].
+- Les copies sont conservées hors de vos dossiers et supprimées après un jour.
 
 # editor doc.text Lire et modifier du texte
 !editor

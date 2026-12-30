@@ -2,6 +2,20 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.3.1
+
+### macOS
+
+- **One window for pictures, films and music.** Go through a whole folder with `N` and `B`: look, give names, copy, move or throw away without returning to the list. "Save and Next" offers the last name with the next number, and `⌘Z` takes back every step.
+- A column shows the other files as small pictures, or the details of the current one: date, camera, lens, length, album, tracks and place.
+- **Share (`⇧⌘S`).** The copy of a photo carries neither the place nor the data of the camera, and it is made smaller for sending. HEIC and TIFF become JPEG. The app puts it on the clipboard and opens the messenger, page or e-mail that you choose. It never sends anything by itself.
+- Your own places for sharing: choose six, put them in order, add pages and programs.
+- **Fold a panel to a narrow strip (`⇧F9`)** to give the other one the whole width. Its tabs, selection and position stay.
+- `⌘C` in the preview copies the file, and "Copy Image" the picture itself. Both work with several files.
+- Large files from a phone, a server or a cloud folder are never fetched for the preview without a question.
+- The names of Git functions in English follow those of other Git programs.
+- The manual has chapters about sorting and sharing photos.
+
 ## 3.3.0
 
 ### macOS

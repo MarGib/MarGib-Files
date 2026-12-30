@@ -19,6 +19,7 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
 ^toggleSidebar: | Pokazuje lub ukrywa miejsca po lewej.
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
+^toggleFold: | Zwija drugi panel do wąskiego paska, więc aktywny ma więcej miejsca. Kliknięcie paska otwiera go znowu.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
 ^switchFullScreen: | Zajmuje cały ekran.
@@ -134,6 +135,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+- `⌘C` kopiuje oglądane zdjęcie jako plik. Pod prawym przyciskiem myszy jest też [Copy Image].
 
 # player play.rectangle Odtwarzacz
 !player
@@ -154,6 +156,29 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM i część AVI. Gdy macOS nie potrafi zdekodować filmu (większość DivX i Xvid, dźwięk DTS, VP8, WMV), odtwarzacz mówi dlaczego i jednym kliknięciem otwiera go w innym programie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Działają też napisy wewnątrz plików MKV.
 - Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
+
+# sorting photo.on.rectangle.angled Porządkowanie zdjęć, filmów i muzyki
+Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie: oglądaj, nazywaj, wyrzucaj. Gdy zaznaczysz kilka plików, widać tylko je.
+| `N` `B` | Następny i poprzedni plik
+| `F2` `↩` | Zmienia nazwę. [Save and Next] albo `⇥` przechodzi do następnego pliku. Podana wcześniej nazwa jest proponowana z kolejnym numerem.
+| `F8` `⌘⌫` | Przenosi plik do Kosza i pokazuje następny
+| `F5` `F6` | Kopiuje lub przenosi plik do folderu drugiego panelu
+| `⌘Z` | Cofa ostatni krok
+| `L` | Pokazuje i ukrywa listę plików
+| `⌘I` | Pokazuje szczegóły: datę, aparat, obiektyw, długość, miejsce
+| `+` `-` `0` | Większe, mniejsze, całe zdjęcie
+| `S` | [Share…]
+
+# share square.and.arrow.up Udostępnianie zdjęć i plików
+^shareFiles: | Przygotowuje kopię i otwiera wybrane miejsce. Wysyłasz samodzielnie: aplikacja nigdy niczego nie wysyła ani nie publikuje.
+- Kopia zdjęcia nie ma miejsca ani danych aparatu i jest zmniejszona do wysłania. Jedno i drugie zmienisz w okienku. Twój plik pozostaje bez zmian.
+- HEIC, RAW i TIFF zmieniają się w JPEG, aby każdy mógł je otworzyć.
+- **Komunikatory i strony:** kopia jest już w schowku, więc naciśnij na stronie `⌘V`. Gdy to nie działa, przeciągnij zdjęcie z małego okna na stronę.
+- **E-mail:** Mail dostaje plik jako załącznik. Dla Gmaila i Outlook.com otwiera się strona, a plik wklejasz.
+- [More Places…] zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę.
+- W filmach miejsce zostaje, a zdjęcia w udostępnionym folderze zachowują wszystkie dane.
+- iPhone nie przyjmuje z komputera plików przez Bluetooth. Użyj AirDrop, który jest w [macOS Sharing].
+- Kopie leżą poza Twoimi folderami i są usuwane po dobie.
 
 # editor doc.text Czytanie i edycja tekstu
 !editor

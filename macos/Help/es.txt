@@ -19,6 +19,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras un corte de luz.
 ^toggleSidebar: | Muestra u oculta los lugares de la izquierda.
 ^togglePreview: | Muestra u oculta la columna con la imagen o el texto del archivo actual.
+^toggleFold: | Pliega el otro panel en una franja estrecha para que el activo tenga más espacio. Un clic en la franja lo vuelve a abrir.
 ^toggleKeyBar: | Muestra u oculta la fila de teclas de abajo.
 ^switchToolbar: | Muestra u oculta los botones de arriba.
 ^switchFullScreen: | Usa toda la pantalla.
@@ -134,6 +135,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^view: | Muestra el texto de un archivo, también si es grande. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
+- `⌘C` copia la foto que estás viendo como archivo. Con el botón derecho también está [Copy Image].
 
 # player play.rectangle Reproductor
 !player
@@ -154,6 +156,29 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM y algunos AVI. Si macOS no puede descodificar una película (la mayoría de DivX y Xvid, sonido DTS, VP8, WMV), el reproductor dice por qué y la abre con un clic en otra app.
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. También funcionan los que hay dentro de los archivos MKV.
 - Deja el puntero sobre la barra de tiempo para ver la imagen de ese punto.
+
+# sorting photo.on.rectangle.angled Ordenar fotos, vídeos y música
+Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ventana: mira, pon nombres, desecha. Si hay varios archivos marcados, solo se muestran esos.
+| `N` `B` | Archivo siguiente y anterior
+| `F2` `↩` | Cambia el nombre. [Save and Next] o `⇥` pasa al archivo siguiente. Un nombre ya usado se propone con el número siguiente.
+| `F8` `⌘⌫` | Mueve el archivo a la Papelera y muestra el siguiente
+| `F5` `F6` | Copia o mueve el archivo a la carpeta del otro panel
+| `⌘Z` | Deshace el último paso
+| `L` | Muestra y oculta la lista de archivos
+| `⌘I` | Muestra los detalles: fecha, cámara, objetivo, duración, lugar
+| `+` `-` `0` | Más grande, más pequeña, imagen completa
+| `S` | [Share…]
+
+# share square.and.arrow.up Compartir fotos y archivos
+^shareFiles: | Prepara una copia y abre el destino que elijas. El envío lo haces tú: la aplicación nunca envía ni publica nada.
+- La copia de una foto no lleva el lugar ni los datos de la cámara y se reduce para enviarla. Puedes cambiar ambas cosas en la ventana pequeña. Tu archivo se queda como está.
+- HEIC, RAW y TIFF pasan a JPEG para que todos puedan abrirlos.
+- **Mensajería y páginas:** la copia ya está en el portapapeles, así que pulsa `⌘V` en la página. Si no funciona, arrastra la imagen de la ventana pequeña a la página.
+- **Correo:** Mail recibe el archivo como adjunto. Para Gmail y Outlook.com se abre la página y pegas el archivo.
+- [More Places…] cambia el orden, añade tus propias páginas y programas y define qué usas para el correo.
+- En los vídeos el lugar se conserva, y las fotos de una carpeta compartida mantienen todos sus datos.
+- Un iPhone no acepta archivos de un ordenador por Bluetooth. Usa AirDrop, que está en [macOS Sharing].
+- Las copias se guardan fuera de tus carpetas y se borran al cabo de un día.
 
 # editor doc.text Leer y editar texto
 !editor

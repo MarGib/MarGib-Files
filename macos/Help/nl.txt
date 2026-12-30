@@ -19,6 +19,7 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een stroomstoring.
 ^toggleSidebar: | Toont of verbergt de locaties links.
 ^togglePreview: | Toont of verbergt de kolom met het beeld of de tekst van het huidige bestand.
+^toggleFold: | Klapt het andere paneel in tot een smalle strook, zodat het actieve meer ruimte heeft. Een klik op de strook opent het weer.
 ^toggleKeyBar: | Toont of verbergt de rij toetsen onderaan.
 ^switchToolbar: | Toont of verbergt de knoppen bovenaan.
 ^switchFullScreen: | Gebruikt het hele scherm.
@@ -134,6 +135,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
+- `⌘C` kopieert de getoonde foto als bestand. Met de rechtermuisknop is er ook [Copy Image].
 
 # player play.rectangle Speler
 !player
@@ -154,6 +156,29 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM en sommige AVI. Als macOS een film niet kan decoderen (de meeste DivX en Xvid, DTS-geluid, VP8, WMV), zegt de speler waarom en opent hem met één klik in een ander programma.
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ondertitels in MKV-bestanden werken ook.
 - Houd de aanwijzer boven de tijdbalk om het beeld op die plek te zien.
+
+# sorting photo.on.rectangle.angled Foto’s, video’s en muziek ordenen
+Open het eerste bestand met {quickLook:} en ga de hele map door in één venster: bekijken, namen geven, weggooien. Zijn er meerdere bestanden gemarkeerd, dan zie je alleen die.
+| `N` `B` | Volgend en vorig bestand
+| `F2` `↩` | Wijzigt de naam. [Save and Next] of `⇥` gaat naar het volgende bestand. Een eerder gegeven naam wordt met het volgende nummer voorgesteld.
+| `F8` `⌘⌫` | Verplaatst het bestand naar de prullenmand en toont het volgende
+| `F5` `F6` | Kopieert of verplaatst het bestand naar de map van het andere paneel
+| `⌘Z` | Maakt de laatste stap ongedaan
+| `L` | Toont en verbergt de bestandenlijst
+| `⌘I` | Toont de details: datum, camera, lens, duur, plaats
+| `+` `-` `0` | Groter, kleiner, de hele foto
+| `S` | [Share…]
+
+# share square.and.arrow.up Foto’s en bestanden delen
+^shareFiles: | Maakt een kopie klaar en opent de plaats die je kiest. Versturen doe je zelf: de app verstuurt of publiceert nooit iets.
+- De kopie van een foto bevat geen plaats en geen cameragegevens en is verkleind om te versturen. Beide kun je in het kleine venster wijzigen. Je eigen bestand blijft zoals het is.
+- HEIC, RAW en TIFF worden JPEG, zodat iedereen ze kan openen.
+- **Berichten en pagina’s:** de kopie staat al op het klembord, dus druk op de pagina op `⌘V`. Werkt dat niet, sleep dan de foto uit het kleine venster naar de pagina.
+- **E-mail:** Mail krijgt het bestand als bijlage. Voor Gmail en Outlook.com opent de pagina en plak je het bestand.
+- [More Places…] wijzigt de volgorde, voegt eigen pagina’s en programma’s toe en bepaalt wat je voor e-mail gebruikt.
+- In video’s blijft de plaats staan, en foto’s in een gedeelde map houden al hun gegevens.
+- Een iPhone neemt van een computer geen bestanden via Bluetooth aan. Gebruik AirDrop, dat onder [macOS Sharing] staat.
+- De kopieën staan buiten je mappen en worden na een dag verwijderd.
 
 # editor doc.text Tekst lezen en bewerken
 !editor
