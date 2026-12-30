@@ -379,6 +379,11 @@ impl App {
             self,
             move |_| app.close()
         ));
+        // Help, Git and the like would keep the program running. A text with changes still asks about them
+        self.window.connect_unrealize(|own| {
+            let others = gtk::Window::list_toplevels().into_iter().filter(|w| w != own.upcast_ref::<gtk::Widget>());
+            others.filter_map(|w| w.downcast::<gtk::Window>().ok()).for_each(|w| w.close());
+        });
     }
 
     fn close(self: &Rc<Self>) -> glib::Propagation {
