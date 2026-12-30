@@ -51,6 +51,27 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 
 *Mariusz Gibki*
 
+## Jak powstał
+
+**MarGib Files zrobiłem razem z AI i mówię o tym otwarcie.** Umiałbym napisać go sam, ale jako tata dwójki dzieci raczej nie znalazłbym na to czasu, a już na pewno nie na pisanie trzy razy: w Objective-C na Maca, w C# na Windows i w języku Rust na Ubuntu. Z [Claude Code](https://claude.com/product/claude-code) pomysł stał się programem, którego można dotknąć, sprawdzić go i zmienić. Pierwsza wersja na Windows powstała z Gemini.
+
+| Moja rola | Rola Claude |
+|---|---|
+| Pomysł, wymagania i decyzje | Propozycje i ostrzeżenie, gdy coś da się zrobić lepiej |
+| Jakie systemy, jakie funkcje, jaki wygląd | Kod na trzy systemy |
+| Próby na własnych komputerach i odsyłanie tego, co słabe | Pisanie i uruchamianie testów, szukanie przyczyn błędów i ich poprawianie |
+| Odpowiedzialność za to, co trafia do Ciebie | Opisy i tłumaczenia |
+
+Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyczne i próby na prawdziwych komputerach. Znajdowały błędy, także poważne, przed wydaniem i po nim, a [lista zmian](CHANGELOG.md) je wymienia.
+
+> „AI mnoży to, co wnosisz. Wiedzę eksperta razy sto. Błędy laika też razy sto, tylko że on się z nich jeszcze ucieszy.”
+>
+> *Mariusz Gibki*
+
+[Cała opowieść](https://files.margib.smallhost.pl/pl/story/)
+
+<sub>MarGib Files to niezależny projekt. Firmy Anthropic i Google go nie stworzyły, nie sponsorują i nie są z nim związane. Claude i Claude Code to nazwy firmy Anthropic, a Gemini firmy Google.</sub>
+
 ## Dlaczego MarGib Files
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.

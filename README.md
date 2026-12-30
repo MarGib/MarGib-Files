@@ -51,6 +51,27 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 
 *Mariusz Gibki*
 
+## How it was made
+
+**I made MarGib Files together with AI, and I say so openly.** I could have written it myself, but as a father of two I would hardly have found the time, let alone to write it three times: in Objective-C for the Mac, in C# for Windows and in Rust for Ubuntu. With [Claude Code](https://claude.com/product/claude-code) the idea became an app that you can touch, test and change. The first Windows version was made with Gemini.
+
+| My part | Claude's part |
+|---|---|
+| The idea, the requirements and the decisions | Suggestions, and a warning when something could be done better |
+| Which systems, which functions, how they look | Code for three systems |
+| Trying the versions on my own computers and sending back what is weak | Writing and running tests, finding the causes of faults and fixing them |
+| Responsibility for what reaches you | Descriptions and translations |
+
+The tool makes mistakes, and so do I. That is why every version goes through automatic tests and trials on real computers. They found faults, serious ones too, before and after a release, and the [list of changes](CHANGELOG.md) names them.
+
+> “AI multiplies what you bring to it. An expert's knowledge, a hundredfold. A novice's mistakes, a hundredfold too, except that the novice will be delighted with them.”
+>
+> *Mariusz Gibki*
+
+[The whole story](https://files.margib.smallhost.pl/en/story/)
+
+<sub>MarGib Files is an independent project. Anthropic and Google did not make it, do not sponsor it and are not affiliated with it. Claude and Claude Code are names of Anthropic, Gemini is a name of Google.</sub>
+
 ## Why MarGib Files
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
