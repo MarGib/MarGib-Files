@@ -212,6 +212,22 @@ internal static partial class Program
         Same("first gone.html", live.There("gone.html"));
     }
 
+    /// <summary>A tool that makes the website anew deletes its folder or puts another one in its place.</summary>
+    public static void AFolderMadeAnewIsWatched()
+    {
+        using var live = new LiveSite();
+        Directory.Delete(live.Site.Here, true);
+        Directory.CreateDirectory(live.Site.Here);
+        Wait();
+        live.Site.Write("index.html", "made anew", 1);
+        Until(() => live.There("index.html") == "made anew", "a change in the new folder", 15);
+        Directory.Move(live.Site.Here, live.Site.Here + " old");
+        Directory.CreateDirectory(live.Site.Here);
+        live.Site.Write("index.html", "another folder", 2);
+        Until(() => live.There("index.html") == "another folder", "a change in the other folder", 50);
+        Same("first gone.html", live.There("gone.html"));
+    }
+
     public static void ALostServerComesBack()
     {
         using var live = new LiveSite();

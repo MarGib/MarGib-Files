@@ -108,17 +108,20 @@ public static class SafeCopy
         // Not every server has numbers for its files, but what is put into a folder is there on every way to it
         if (Directory.Exists(Long(a))) return IsOneFolder(a, b);
         return string.Equals(Path.GetFileName(a), Path.GetFileName(b), StringComparison.OrdinalIgnoreCase) && IsOneFolder(Path.GetDirectoryName(a)!, Path.GetDirectoryName(b)!);
-
-        // Nothing when it is not there, as behind a link that leads nowhere
-        static FileInformation? Ask(string path)
-        {
-            const int notFound = 2, noPath = 3, evenAFolder = 0x02000000;
-            using var file = CreateFileW(Long(path), 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, evenAFolder, IntPtr.Zero);
-            if (!file.IsInvalid && GetFileInformationByHandle(file, out var found)) return found;
-            int error = Marshal.GetLastWin32Error();
-            return error is notFound or noPath ? null : throw ErrorOf(error);
-        }
     }
+
+    /// <returns>Nothing when it is not there, as behind a link that leads nowhere.</returns>
+    private static FileInformation? Ask(string path)
+    {
+        const int notFound = 2, noPath = 3, evenAFolder = 0x02000000;
+        using var file = CreateFileW(Long(path), 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, evenAFolder, IntPtr.Zero);
+        if (!file.IsInvalid && GetFileInformationByHandle(file, out var found)) return found;
+        int error = Marshal.GetLastWin32Error();
+        return error is notFound or noPath ? null : throw ErrorOf(error);
+    }
+
+    /// <summary>Another folder under the same name has another number. Nothing when it is not there.</summary>
+    public static string? NumberOf(string path) => Ask(path) is { } p ? $"{p.Volume}-{p.IndexHigh}-{p.IndexLow}" : null;
 
     /// <summary>
     /// Windows remembers what a server has said, so looking for the file on the other way could find an old answer. Only the

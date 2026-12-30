@@ -19,7 +19,7 @@ public enum WebHold { Emptied, Large, Conflict, NoCopy, Failed }
 /// </summary>
 public sealed class WebHost : IDisposable
 {
-    private const int Many = 20;
+    private const int Many = 20, WhichFolder = 30_000;
     private const long LargeFile = 100 << 20;
     private static readonly TimeSpan Burst = TimeSpan.FromSeconds(2);
 
@@ -37,6 +37,8 @@ public sealed class WebHost : IDisposable
     private readonly Dictionary<string, (long Size, DateTime Time)?> _old = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (WebHold Why, (long Size, DateTime Time)? File)> _held = new(StringComparer.Ordinal);
     private FileSystemWatcher? _watcher;
+    private string? _watched;
+    private volatile bool _isDeaf;
     private readonly List<DateTime> _went = new();
     private bool _asksServer, _asksFolder = true, _isNew = true, _isOverflown;
     private DateTime _notBefore;
@@ -193,17 +195,26 @@ public sealed class WebHost : IDisposable
         if (!CanWatch || _watcher != null || !Directory.Exists(Site.Here)) return;
         try
         {
+            (_watched, _isDeaf) = (SafeCopy.NumberOf(Site.Here), false);
             var watcher = new FileSystemWatcher(Site.Here) { IncludeSubdirectories = true, InternalBufferSize = 64 << 10, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size };
             watcher.Changed += (_, e) => Heard(e.Name, e.ChangeType);
             watcher.Created += (_, e) => Heard(e.Name, e.ChangeType);
             watcher.Deleted += (_, e) => Heard(e.Name, e.ChangeType);
             watcher.Renamed += (_, e) => { Heard(e.OldName, e.ChangeType); Heard(e.Name, e.ChangeType); };
-            watcher.Error += (_, _) => { lock (_lock) _isOverflown = true; Kick(); };
+            watcher.Error += (_, _) => { lock (_lock) _isOverflown = true; _isDeaf = true; Kick(); };
             watcher.EnableRaisingEvents = true;
             _watcher = watcher;
             Kick(); // what has happened before it began
         }
         catch (Exception ex) when (ex is IOException or ArgumentException) { } // the folder has just gone; the next time
+    }
+
+    /// <summary>The folder was deleted, or another one stands in its place, as after a tool that makes the website anew. The watcher stays with the old one.</summary>
+    private void LookWhichFolder()
+    {
+        if (_watcher == null || !_isDeaf && SafeCopy.NumberOf(Site.Here) == _watched) return;
+        Unwatch();
+        Kick();
     }
 
     private void Unwatch()
@@ -240,7 +251,7 @@ public sealed class WebHost : IDisposable
         int wait = 0;
         while (!_stop.IsCancellationRequested)
         {
-            _signal.WaitOne(wait);
+            _signal.WaitOne(_watcher != null && wait == Timeout.Infinite ? WhichFolder : wait);
             if (_stop.IsCancellationRequested) break;
             try
             {
@@ -252,6 +263,7 @@ public sealed class WebHost : IDisposable
                     AskServer(ref isClean);
                     Kick();
                 }
+                LookWhichFolder();
                 wait = Step();
             }
             catch (OperationCanceledException) { if (!_stop.IsCancellationRequested) wait = 1000; } // the user has disconnected

@@ -543,6 +543,8 @@ public partial class MainWindow
                 int at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"]));
                 menu.Items.Insert(at + 1, ItemFor(_commands["unpack"]));
             }
+            if (grid.SelectedItem is { IsDirectory: false } secret && Encryption.Extensions.Any(x => secret.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase)))
+                menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"])) + 1, ItemFor(_commands["decrypt"]));
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
             if (IsServer(Tab(isLeft)))
