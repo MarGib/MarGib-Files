@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using MarGibFiles.Archives;
 using MarGibFiles.Controls;
 using MarGibFiles.Git;
 using MarGibFiles.Models;
@@ -179,15 +180,38 @@ public partial class MainWindow
         bool isPast = IsFixed(ActiveTab);
         if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace { Refusal: null }) { ShowToast(((ServerPlace)ActiveTab.Place!).Refusal!); return; }
         string first = NameIn(items[0].FullPath);
-        string? name = AskName(T("Pack to ZIP"), T("Name:"), (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':') + ".zip");
-        if (name == null) return;
-        if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
-        string folder = isPast ? OppositeTab.Path : ActiveTab.IsRemote ? ActiveTab.Path : ZipService.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
-        await ToolAsync(T("Pack to ZIP"), T("Packing…"), items, folder, async (files, to) =>
+        string stem = (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':');
+        if (PackWindow.Ask(this, items, PhonePlace.SafeName(stem)) is not var (name, wish)) return;
+        SavePreferences();
+        string folder = isPast ? OppositeTab.Path : ActiveTab.IsRemote ? ActiveTab.Path : ArchivePack.CommonFolder(items.Select(i => i.FullPath)) ?? ActiveTab.Path;
+        await ToolAsync(T("Pack"), T("Packing…"), items, folder, async (files, to) =>
         {
             string target = FreeIn(to, name);
-            var skipped = await Task.Run(() => ZipService.Pack(files, target));
-            if (skipped.Count > 0) ShowProblem(T("Pack to ZIP"), string.Join("\n", skipped.Take(12)));
+            var job = new TransferJob { Title = $"{T("Pack")}: {Path.GetFileName(target)}", DetailText = T("Packing…"), SpeedText = "" };
+            TransferService.Jobs.Insert(0, job);
+            QueueBorder.Visibility = Visibility.Visible;
+            var clock = Stopwatch.StartNew();
+            long told = -100;
+            wish.Progress = (now, all, file) =>
+            {
+                job.PauseEvent.Wait(job.Cts.Token);
+                if (clock.ElapsedMilliseconds - told < 100) return;
+                told = clock.ElapsedMilliseconds;
+                job.Percent = Math.Min(100, now * 100.0 / all);
+                job.DetailText = file == null ? T("Checking…") : $"{FileEntryItem.FormatBytes(now)} / {FileEntryItem.FormatBytes(all)} • {Path.GetFileName(file)}";
+            };
+            try
+            {
+                var skipped = await Task.Run(() => ArchivePack.Pack(files, target, wish, job.Cts.Token));
+                if (to == folder) HistoryService.Record(new UndoAction { Title = job.Title, Steps = { new UndoStep { Kind = UndoStepKind.Made, To = target } } });
+                if (skipped.Count > 0) ShowProblem(T("Pack"), string.Join("\n", skipped.Take(12).Select(s => s.Why == null ? T("{0} is a link to a folder and was skipped.", s.Path) : $"{s.Path}: {s.Why.Message}")) + (skipped.Count > 12 ? $"\n… +{skipped.Count - 12}" : ""));
+            }
+            catch (ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
+            finally
+            {
+                TransferService.Jobs.Remove(job);
+                if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed;
+            }
             return T("Packed: {0} ({1})", Path.GetFileName(target), FileEntryItem.FormatBytes(new FileInfo(target).Length));
         });
     }

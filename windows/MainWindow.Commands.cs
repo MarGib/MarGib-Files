@@ -106,7 +106,7 @@ public partial class MainWindow
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
         Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
-        Add("pack", "Pack to ZIP…", "", () => BtnPackZip_Click(this, none));
+        Add("pack", "Pack…", "", () => BtnPackZip_Click(this, none));
         Add("unpack", "Unpack", "", UnpackChosenAsync);
         Add("browseArchive", "Open Archive", "", async () => { if (OneFileOnly(out var file)) await EnterArchiveAsync(_leftActive, file); });
         Add("splitFile", "Split File…", "", () => BtnSplit_Click(this, none));

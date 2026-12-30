@@ -33,7 +33,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^comparePanels: | Colore o que difere entre as duas pastas. Pressionar de novo encerra.
 ^syncFolders: | Lista o que falta ou é mais novo em cada lado e copia o que você confirmar.
 ^multiRename: | Muda o nome de todos os arquivos marcados de uma vez.
-^pack: | Cria um arquivo ZIP com os arquivos marcados.
+^pack: | Cria um arquivo compactado com os arquivos marcados.
 ^unpack: | Descompacta em uma nova pasta.
 ^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
 ^folderSizes: | Calcula quanto cada pasta ocupa.
@@ -247,10 +247,10 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 
 == Ferramentas e rede
 # zip Arquivos comprimidos
-^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
+^pack: | Cria um ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST com os arquivos marcados, também de várias pastas. Um ZIP e um 7Z podem ter senha.
 ^unpack: | Descompacta no outro painel. Os arquivos ganham uma pasta própria, a não ser que dentro já haja só uma.
 ^browseArchive: | Mostra o arquivo comprimido no painel como uma pasta. `Enter` sobre ele faz o mesmo.
-- Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e arquivos comprimidos em várias partes. Os novos são sempre ZIP.
+- Abre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB e arquivos comprimidos em várias partes.
 - Dentro dele você vê os arquivos com `F3` e `Space`, e `F5` descompacta os marcados no outro painel. Um dentro de outro também abre. O conteúdo não pode ser alterado.
 - O sinal no fim do caminho faz mais: descompacta tudo ou executa [Test Archive]. Se nomes antigos tiverem letras erradas, escolha o idioma em [Letters in Names].
 - A senha é lembrada só enquanto o arquivo comprimido está aberto e nunca é salva.

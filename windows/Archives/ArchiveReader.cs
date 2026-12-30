@@ -36,9 +36,13 @@ internal sealed class ArchiveReader : IDisposable
     private const int Largest = 1 << 24;
     private const long MostMemory = 1L << 30;
 
+    /// <summary>All that the program is told about this computer.</summary>
+    internal static Dictionary<string, string> Surroundings => new() { ["SystemRoot"] = Environment.GetFolderPath(Environment.SpecialFolder.Windows) };
+
     private readonly ChildProcess _child;
     private readonly Stream _out;
     private readonly System.Threading.Timer _silence;
+    private volatile bool _wasSilent;
     private readonly CancellationToken _cancel;
     private readonly CancellationTokenRegistration _onCancel;
     private readonly byte[] _head = new byte[5];
@@ -55,6 +59,9 @@ internal sealed class ArchiveReader : IDisposable
     public int Number { get; private set; }
     public ArchiveException? Failure { get; private set; }
     public (long Done, long All) Progress { get; private set; }
+
+    /// <summary>The program ended all at once. When nothing in the archive was the reason, a second try goes well.</summary>
+    public bool WasCut { get; private set; }
     public (bool IsPartMissing, string Format, string Filter) About { get; private set; } = (false, "", "");
 
     /// <param name="command">"list", "read" or "test".</param>
@@ -62,16 +69,15 @@ internal sealed class ArchiveReader : IDisposable
     public ArchiveReader(string command, IEnumerable<string> parts, string? password, IEnumerable<int>? numbers, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
-        string system = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         using (var program = ArchiveEngine.Open())
         try
         {
-            _child = ChildProcess.Open(program.Name, command, Environment.SystemDirectory, new Dictionary<string, string> { ["SystemRoot"] = system }, answers: true, MostMemory);
+            _child = ChildProcess.Open(program.Name, command, Environment.SystemDirectory, Surroundings, answers: true, MostMemory);
         }
         // For example when a virus scanner holds it
         catch (Win32Exception ex) { throw new ArchiveException(ArchiveTrouble.NoReader, ex.Message); }
         (_out, _cancel) = (new BufferedStream(_child.Output!, 1 << 16), cancel);
-        _silence = new System.Threading.Timer(_ => _child.Stop());
+        _silence = new System.Threading.Timer(_ => { _wasSilent = true; _child.Stop(); });
         _onCancel = cancel.Register(_child.Stop);
         try
         {
@@ -110,6 +116,7 @@ internal sealed class ArchiveReader : IDisposable
         {
             // It was ended for its silence, or something in the archive broke it
             _cancel.ThrowIfCancellationRequested();
+            WasCut = !_wasSilent;
             throw Damaged();
         }
         finally { _silence.Change(Timeout.Infinite, Timeout.Infinite); }

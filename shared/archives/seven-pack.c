@@ -1,5 +1,6 @@
 // Writes 7z in one go, with LZMA2 on all processors. liblzma does that only for .xz, so its blocks are taken out of that
 // wrapping on the way: the data inside are the same.
+#include "crypto.h"
 #include "pack.h"
 #include "source.h"
 #include <errno.h>
@@ -16,11 +17,12 @@
 
 // Files are compressed together up to this size. More would hardly make them smaller, and one file has to be unpacked
 // with all that come before it.
-enum { TOGETHER = 64 << 20, SIGNATURE = 32 };
+enum { TOGETHER = 64 << 20, SIGNATURE = 32, ROUNDS = 19 };
 
 typedef struct {
-    uint64_t unpacked, packed, files;
+    uint64_t unpacked, packed, files;  // `packed` without what fills the last block of a cipher
     int is_stored, is_closed;
+    uint8_t iv[16];
 } Folder;
 
 typedef struct {
@@ -45,6 +47,11 @@ static struct {
     size_t file_count, file_room;
     Buffer names;
     uint64_t written, unpacked;  // of the archive, and of the folder that comes out
+    // The password
+    int is_secret;
+    uint8_t salt[16], key[32], chain[16];
+    uint8_t open[1 << 16];  // not encrypted yet
+    size_t open_size;
 } seven;
 
 // ── What liblzma gives, without .xz around it ──
@@ -62,9 +69,43 @@ static int put(const void *bytes, size_t size) {
     return put_out(bytes, size);
 }
 
+// ── The password ──
+
+static uint64_t filled(uint64_t size) { return seven.is_secret ? (size + 15) & ~(uint64_t)15 : size; }
+
+static int new_chain(uint8_t iv[16]) {
+    if (!seven.is_secret) return 1;
+    if (!random_bytes(iv, 16)) return errno = EIO, 0;
+    return 1;
+}
+
+// Encrypts what is there. The last block is filled up with zeros.
+static int put_open(void) {
+    size_t size = (size_t)filled(seven.open_size);
+    if (!size) return 1;
+    memset(seven.open + seven.open_size, 0, size - seven.open_size);
+    if (!aes_cbc(1, seven.key, 256, seven.chain, seven.open, size)) return errno = EIO, 0;
+    memcpy(seven.chain, seven.open + size - 16, 16);
+    seven.open_size = 0;
+    return put(seven.open, size);
+}
+
+static int put_secret(const uint8_t *bytes, size_t size) {
+    if (!seven.is_secret) return put(bytes, size);
+    while (size) {
+        size_t room = sizeof seven.open - seven.open_size, part = size < room ? size : room;
+        memcpy(seven.open + seven.open_size, bytes, part);
+        bytes += part, size -= part;
+        if ((seven.open_size += part) == sizeof seven.open && !put_open()) return 0;
+    }
+    return 1;
+}
+
 static int put_packed(const void *bytes, size_t size) {
-    seven.folders[seven.now].packed += size;
-    return put(bytes, size);
+    Folder *folder = &seven.folders[seven.now];
+    if (!folder->packed) memcpy(seven.chain, folder->iv, 16);
+    folder->packed += size;
+    return put_secret(bytes, size);
 }
 
 // All blocks of the folder are out
@@ -73,7 +114,7 @@ static int close_folder(void) {
     Folder *folder = &seven.folders[seven.now];
     if (folder->is_stored || !folder->is_closed || seven.unpacked != folder->unpacked) return 1;
     seven.unpacked = 0;
-    int is_well = put_packed(&end, 1);
+    int is_well = put_packed(&end, 1) && put_open();
     // Only when another one follows, which is known by then
     seven.now++;
     return is_well;
@@ -172,9 +213,17 @@ static int end_folder(lzma_action action) {
     return error;
 }
 
+static int end_stored(void) {
+    Folder *last = last_folder();
+    if (!last || !last->is_stored || last->is_closed) return 1;
+    last->is_closed = 1;
+    return put_open();
+}
+
 static int start_folder(int is_stored) {
     Folder *last = last_folder();
     if (last && !last->is_closed && !last->is_stored && !is_stored && last->unpacked < TOGETHER) return OK;
+    if (!end_stored()) return IO;
     int error = end_folder(is_stored ? LZMA_FINISH : LZMA_FULL_BARRIER);
     Folder *folder = grown(seven.folders, seven.folder_count, &seven.folder_room, sizeof *folder);
     if (error || !folder) return error ? error : MEMORY;
@@ -182,6 +231,7 @@ static int start_folder(int is_stored) {
     folder += seven.folder_count++;
     memset(folder, 0, sizeof *folder);
     folder->is_stored = is_stored;
+    if (!new_chain(folder->iv)) return IO;
     if (is_stored || !seven.runs) seven.now = seven.folder_count - 1;
     if (is_stored || seven.runs) return OK;
     lzma_mt options = {.threads = seven.threads, .preset = seven.level, .check = LZMA_CHECK_NONE};
@@ -193,13 +243,20 @@ static int start_folder(int is_stored) {
     return lzma_stream_encoder_mt(&seven.lzma, &options) == LZMA_OK ? OK : MEMORY;
 }
 
-int seven_start(int strength) {
+int seven_start(int strength, const char *password) {
     static const uint8_t nothing[SIGNATURE];
     lzma_options_lzma options;
     seven.level = lzma_strength(strength, &seven.threads);
     lzma_lzma_preset(&options, seven.level);
     lzma_filter filter = {LZMA_FILTER_LZMA2, &options};
     lzma_properties_encode(&filter, &seven.dictionary);
+    if (password) {
+        Password secret = {0};
+        if (!set_password(&secret, password)) return errno = EINVAL, IO;
+        if (!random_bytes(seven.salt, sizeof seven.salt)) return errno = EIO, IO;
+        if (!seven_key(secret.utf16, secret.utf16_size, seven.salt, sizeof seven.salt, ROUNDS, seven.key)) return errno = ENOMEM, MEMORY;
+        seven.is_secret = 1;
+    }
     return put_out(nothing, SIGNATURE) ? OK : IO;
 }
 
@@ -286,9 +343,23 @@ static void add_bits(Buffer *to, int property, size_t count, int (*is_set)(const
 static int is_empty(const File *file) { return !file->size; }
 static int is_empty_file(const File *file) { return !file->size && !file->is_folder; }
 
-static void add_coder(Buffer *to, int is_stored) {
-    uint8_t lzma2[] = {1, 0x21, 0x21, 1, seven.dictionary}, copy[] = {1, 1, 0};
-    is_stored ? add(to, copy, sizeof copy) : add(to, lzma2, sizeof lzma2);
+static void add_folder(Buffer *to, const Folder *folder, uint8_t dictionary) {
+    uint8_t lzma2[] = {0x21, 0x21, 1, dictionary}, copy[] = {1, 0}, cipher[] = {0x24, 6, 0xf1, 7, 1, 34, 0xc0 | ROUNDS, 0xff};
+    int is_secret = seven.is_secret, is_packed = !folder->is_stored;
+    add_byte(to, (uint8_t)(is_secret && is_packed ? 2 : 1));
+    if (is_packed) add(to, lzma2, sizeof lzma2);
+    else if (!is_secret) add(to, copy, sizeof copy);
+    if (!is_secret) return;
+    add(to, cipher, sizeof cipher);
+    add(to, seven.salt, 16);
+    add(to, folder->iv, 16);
+    // The first takes what the second gives
+    if (is_packed) add(to, "\0\1", 2);
+}
+
+static void add_sizes(Buffer *to, const Folder *folder) {
+    add_number(to, folder->unpacked);
+    if (seven.is_secret && !folder->is_stored) add_number(to, folder->packed);
 }
 
 static void add_streams(Buffer *to) {
@@ -296,15 +367,15 @@ static void add_streams(Buffer *to) {
     add_number(to, 0);
     add_number(to, seven.folder_count);
     add_byte(to, 9);
-    for (size_t i = 0; i < seven.folder_count; i++) add_number(to, seven.folders[i].packed);
+    for (size_t i = 0; i < seven.folder_count; i++) add_number(to, filled(seven.folders[i].packed));
     add_byte(to, 0);
     add_byte(to, 7);
     add_byte(to, 0x0b);
     add_number(to, seven.folder_count);
     add_byte(to, 0);
-    for (size_t i = 0; i < seven.folder_count; i++) add_coder(to, seven.folders[i].is_stored);
+    for (size_t i = 0; i < seven.folder_count; i++) add_folder(to, &seven.folders[i], seven.dictionary);
     add_byte(to, 0x0c);
-    for (size_t i = 0; i < seven.folder_count; i++) add_number(to, seven.folders[i].unpacked);
+    for (size_t i = 0; i < seven.folder_count; i++) add_sizes(to, &seven.folders[i]);
     add_byte(to, 0);
     add_byte(to, 8);
     add_byte(to, 0x0d);
@@ -359,6 +430,7 @@ static void add_files(Buffer *to) {
 int seven_end(void) {
     int error = end_folder(LZMA_FINISH);
     if (error) return error;
+    if (!end_stored()) return IO;
     Buffer list = {0}, outer = {0};
     add_byte(&list, 1);
     if (seven.folder_count) add_byte(&list, 4), add_streams(&list);
@@ -372,20 +444,27 @@ int seven_end(void) {
     size_t room = lzma_stream_buffer_bound(list.size), size = 0;
     uint8_t *packed = malloc(room), dictionary;
     if (!packed) return MEMORY;
-    if (list.size > 200 && lzma_raw_buffer_encode(filters, NULL, list.bytes, list.size, packed, &size, room) == LZMA_OK && size + 40 < list.size) {
+    // One that has to be encrypted is compressed in any case
+    int is_smaller = lzma_raw_buffer_encode(filters, NULL, list.bytes, list.size, packed, &size, room) == LZMA_OK && list.size > 200 && size + 40 < list.size;
+    if (seven.is_secret && !size) return MEMORY;
+    if (is_smaller || seven.is_secret) {
+        Folder folder = {.unpacked = list.size, .packed = size};
         uint64_t at = seven.written;
         lzma_properties_encode(filters, &dictionary);
-        uint8_t coder[] = {1, 0x21, 0x21, 1, dictionary, 0x0c}, crc[4];
-        if (!put(packed, size)) return IO;
+        if (!new_chain(folder.iv)) return IO;
+        memcpy(seven.chain, folder.iv, 16);
+        if (!put_secret(packed, size) || !put_open()) return IO;
+        uint8_t crc[4];
         add_byte(&outer, 0x17);
         add_byte(&outer, 6);
         add_number(&outer, at);
         add_byte(&outer, 1);
         add_byte(&outer, 9);
-        add_number(&outer, size);
+        add_number(&outer, filled(size));
         add(&outer, "\0\7\x0b\1\0", 5);
-        add(&outer, coder, sizeof coder);
-        add_number(&outer, list.size);
+        add_folder(&outer, &folder, dictionary);
+        add_byte(&outer, 0x0c);
+        add_sizes(&outer, &folder);
         add(&outer, "\x0a\1", 2);
         put32(crc, (uint32_t)crc32_z(0, list.bytes, list.size));
         add(&outer, crc, 4);

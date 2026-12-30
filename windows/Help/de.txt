@@ -33,7 +33,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
 ^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
 ^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
-^pack: | Erstellt aus den markierten Dateien ein ZIP-Archiv.
+^pack: | Erstellt ein Archiv aus den markierten Dateien.
 ^unpack: | Entpackt das Archiv in einen neuen Ordner.
 ^checksums: | Zeigt SHA-256 und MD5 einer Datei.
 ^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
@@ -247,10 +247,10 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 
 == Werkzeuge und Netzwerk
 # zip Archive
-^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
+^pack: | Erstellt ein ZIP, 7Z, TAR.GZ, TAR.XZ oder TAR.ZST aus den markierten Dateien, auch aus mehreren Ordnern. Ein ZIP und ein 7Z können ein Passwort haben.
 ^unpack: | Entpackt in den anderen Bereich. Die Dateien bekommen einen eigenen Ordner, außer das Archiv enthält schon genau einen.
 ^browseArchive: | Zeigt das Archiv im Bereich wie einen Ordner. `Enter` auf einem Archiv macht dasselbe.
-- Es öffnet ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB und Archive in mehreren Teilen. Neue Archive sind immer ZIP.
+- Es öffnet ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB und Archive in mehreren Teilen.
 - Darin siehst du Dateien mit `F3` und `Space` an, und `F5` entpackt die markierten in den anderen Bereich. Auch ein Archiv im Archiv lässt sich öffnen. Der Inhalt lässt sich nicht ändern.
 - Das Zeichen am Ende des Pfads kann mehr: Es entpackt alles oder startet [Test Archive]. Haben alte Namen falsche Buchstaben, wähle die Sprache unter [Letters in Names].
 - Ein Passwort bleibt nur im Speicher, solange das Archiv geöffnet ist, und wird nie gespeichert.

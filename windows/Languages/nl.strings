@@ -419,6 +419,7 @@
 "Exposure" = "Belichting";
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Extensies blijven ongewijzigd.";
+"Fast|packing" = "Snel";
 "Feed to panel" = "Zet in paneel";
 "Fetch for the preview" = "Ophalen voor de weergave";
 "Fetching {0}…" = "{0} wordt opgehaald…";
@@ -479,7 +480,9 @@
 "Folders before files" = "Mappen vóór bestanden";
 "Folders: {0}, files: {1} · {2}" = "Mappen: {0}, bestanden: {1} · {2}";
 "for example: Trip_[C]_" = "bijvoorbeeld: Reis_[C]_";
+"For Linux and servers." = "Voor Linux en servers.";
 "forget branches that were deleted there|git" = "daar verwijderde branches vergeten";
+"Format" = "Formaat";
 "Format {0}" = "Maak {0} op";
 "Forward" = "Vooruit";
 "Found: {0}" = "Gevonden: {0}";
@@ -747,11 +750,13 @@
 "No date" = "Geen datum";
 "No duplicates." = "Geen duplicaten.";
 "No limit" = "Geen limiet";
+"no password" = "geen wachtwoord";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "No subfolders" = "Geen submappen";
 "No Subtitles" = "Geen ondertitels";
 "None|tag" = "Geen";
 "Normal text size" = "Normale tekstgrootte";
+"Normal|packing" = "Normaal";
 "not chosen|Git" = "niet gekozen";
 "Not committed yet" = "Nog niet gecommit";
 "Not connected. Refresh the panel to connect." = "Niet verbonden. Vernieuw het paneel om te verbinden.";
@@ -823,6 +828,7 @@
 "Open the optional features of Windows" = "Optionele onderdelen van Windows openen";
 "Opening “{0}”…   Esc cancels" = "“{0}” wordt geopend…   Esc annuleert";
 "Opening…" = "Openen…";
+"Opens on every computer." = "Opent op elke computer.";
 "Operations" = "Bewerkingen";
 "Or begin a new repository in this folder, with the files that are in it." = "Of begin een nieuwe repository in deze map, met de bestanden erin.";
 "Orange" = "Oranje";
@@ -832,11 +838,12 @@
 "Output" = "Uitvoer";
 "Overwrite" = "Overschrijven";
 "own commits on top|git" = "eigen commits bovenop";
-"Pack to ZIP" = "Pak in als ZIP";
-"Pack to ZIP…" = "Pak in als ZIP…";
+"Pack" = "Pak in";
 "Packed" = "Ingepakt";
 "Packed: {0} ({1})" = "Ingepakt: {0} ({1})";
+"Packing|speed" = "Inpakken";
 "Packing…" = "Inpakken…";
+"Pack…" = "Inpakken…";
 "Pages: {0}" = "Pagina’s: {0}";
 "page|web" = "pagina";
 "Parent folder" = "Bovenliggende map";
@@ -845,6 +852,8 @@
 "Part {0} is missing." = "Deel {0} ontbreekt.";
 "Parts created: {0}" = "Gemaakte delen: {0}";
 "Passphrase of the key {0}:" = "Wachtwoord van de sleutel {0}:";
+"Password" = "Wachtwoord";
+"Password and speed" = "Wachtwoord en snelheid";
 "Password. There is no way to recover it." = "Wachtwoord. Het kan niet worden hersteld.";
 "Password:" = "Wachtwoord:";
 "Paste" = "Plak";
@@ -1105,6 +1114,7 @@
 "Skipped, because it is not a usual file: {0}" = "Overgeslagen, omdat het geen gewoon bestand is: {0}";
 "Smaller subtitles" = "Kleinere ondertitels";
 "Smaller text" = "Kleinere tekst";
+"Smaller than TAR.GZ, but slower." = "Kleiner dan TAR.GZ, maar langzamer.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Zoveel van deze commits staan al op de server: {0}. Daarna kun je ze alleen geforceerd verzenden.";
 "Solved files: {0} of {1}. Nothing gets lost." = "Opgeloste bestanden: {0} van {1}. Er gaat niets verloren.";
 "solved in another program" = "opgelost in een ander programma";
@@ -1138,6 +1148,7 @@
 "Stop Keeping" = "Niet meer bewaren";
 "Stopping…" = "Stoppen…";
 "Stop|end copying" = "Breek af";
+"Strong|packing" = "Sterk";
 "Submodules" = "Submodules";
 "Subtitles 0.5 s earlier (G)" = "Ondertitels 0,5 s eerder (G)";
 "Subtitles 0.5 s later (H)" = "Ondertitels 0,5 s later (H)";
@@ -1177,6 +1188,7 @@
 "Text size:" = "Tekstgrootte:";
 "Texts larger than {0} cannot be edited on a server." = "Teksten groter dan {0} zijn op een server niet te bewerken.";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
+"The archive could not be made." = "Het archief kon niet worden gemaakt.";
 "The archive could not be read from the disk." = "Het archief kon niet van de schijf worden gelezen.";
 "The archive is damaged." = "Het archief is beschadigd.";
 "The archive is protected with a password. Refresh the panel to enter it." = "Het archief is beveiligd met een wachtwoord. Vernieuw het paneel om het in te voeren.";
@@ -1249,6 +1261,9 @@
 "The link is copied." = "De koppeling is gekopieerd.";
 "The list of the phone could not be read" = "De lijst van de telefoon kon niet worden gelezen";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "De naam en het e-mailadres staan in elke commit. Ze worden alleen voor deze repository bewaard.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Ook de namen van de bestanden zijn verborgen. Een verloren wachtwoord is niet te herstellen.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "De namen van de bestanden blijven zichtbaar. De ontvanger heeft misschien een ander programma nodig. Een verloren wachtwoord kan niet worden hersteld.";
+"The new archive could not be read back, so it was not kept." = "Het nieuwe archief kon niet worden teruggelezen en is daarom niet bewaard.";
 "The new version did not start. The previous version has been restored." = "De nieuwe versie is niet gestart. De vorige is hersteld.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "De nieuwste bovenaan. Sleep een commit om die te verplaatsen, of druk op Alt+↑ en Alt+↓.";
 "The old file is on the server under the name {0}." = "Het oude bestand staat op de server onder de naam {0}.";
@@ -1477,12 +1492,14 @@
 "UPPERCASE" = "HOOFDLETTERS";
 "Use: {0}" = "Gebruik: {0}";
 "User:" = "Gebruiker:";
+"Usually the smallest file." = "Meestal het kleinste bestand.";
 "Valid until" = "Geldig tot";
 "verified" = "gecontroleerd";
 "Verified copy" = "Gecontroleerde kopie";
 "Verify .sha256 Manifest" = "Controleer lijst .sha256";
 "Verify the copies" = "Controleer de kopieën";
 "Verifying the copy" = "Kopie controleren";
+"Very fast, but needs newer programs." = "Heel snel, maar vraagt om nieuwere programma’s.";
 "Video codec" = "Videocodec";
 "Videos" = "Video’s";
 "Videos larger than 4 GB: {0}" = "Video’s groter dan 4 GB: {0}";

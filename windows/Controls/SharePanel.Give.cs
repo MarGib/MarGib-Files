@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
+using MarGibFiles.Archives;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
@@ -170,7 +171,9 @@ internal sealed partial class SharePanel
             inside.Add(copy);
         }
         string zip = Path.Combine(folder.Value, name + ".zip");
-        if (inside.Count > 0) bad.AddRange(ZipService.Pack(inside, zip, isKept: false, stop));
+        if (inside.Count > 0)
+            try { bad.AddRange(ArchivePack.Pack(inside, zip, new PackWish(), stop).Select(s => s.Path)); }
+            catch (ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
         made.ForEach(File.Delete);
         return (zip, bad);
     }

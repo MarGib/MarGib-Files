@@ -306,13 +306,13 @@ static int read_volume5(Source *s, const Part *part, const Password *password, M
             uint8_t next[16];
             if (got < 16) return DAMAGED;
             memcpy(next, block, 16);
-            if (!aes_cbc_decrypt(keys->key, 256, iv, next, 16)) return MEMORY;
+            if (!aes_cbc(0, keys->key, 256, iv, next, 16)) return MEMORY;
             Reader peek = {next + 4, next + 16, 0};
             uint64_t size = number(&peek);
             if (peek.is_bad || size > LARGEST_HEADER) return DAMAGED;
             size_t whole = ((size_t)(peek.at - next) + (size_t)size + 15) & ~(size_t)15;
             if ((int64_t)whole > got && raw_read(s, at, block, whole) != (int64_t)whole) return DAMAGED;
-            if (!aes_cbc_decrypt(keys->key, 256, iv, block, whole)) return MEMORY;
+            if (!aes_cbc(0, keys->key, 256, iv, block, whole)) return MEMORY;
             got = (int64_t)whole;
         }
         if (got < 7) return DAMAGED;
@@ -440,10 +440,10 @@ static int read_volume3(Source *s, const Part *part, const Password *password, M
             uint8_t next[16];
             if (got < 16) return DAMAGED;
             memcpy(next, block, 16);
-            if (!aes_cbc_decrypt(keys->key, 128, keys->iv, next, 16)) return MEMORY;
+            if (!aes_cbc(0, keys->key, 128, keys->iv, next, 16)) return MEMORY;
             size_t whole = ((size_t)le16(next + 5) + 15) & ~(size_t)15;
             if ((int64_t)whole > got && raw_read(s, at, block, whole) != (int64_t)whole) return *has_main ? DAMAGED : WRONG_PASSWORD;
-            if (!aes_cbc_decrypt(keys->key, 128, keys->iv, block, whole)) return MEMORY;
+            if (!aes_cbc(0, keys->key, 128, keys->iv, block, whole)) return MEMORY;
             got = (int64_t)whole;
         }
         // Older volumes may end without the last block

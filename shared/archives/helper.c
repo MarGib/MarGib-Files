@@ -58,8 +58,7 @@ uint8_t *read_frame(char *type, size_t *size) {
 
 // ── The password ──
 
-// RAR and 7z hash it in UTF-16, RAR only its first 127 characters
-static int set_password(Password *password, const char *text) {
+int set_password(Password *password, const char *text) {
     const uint8_t *p = (const uint8_t *)text;
     password->text = text;
     while (*p && password->utf16_size + 4 <= sizeof password->utf16) {

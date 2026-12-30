@@ -33,7 +33,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^comparePanels: | Colore les différences entre les deux dossiers. Une deuxième pression y met fin.
 ^syncFolders: | Liste ce qui manque ou est plus récent de chaque côté et copie ce que vous confirmez.
 ^multiRename: | Change d’un coup les noms de tous les fichiers marqués.
-^pack: | Crée une archive ZIP avec les fichiers marqués.
+^pack: | Crée une archive à partir des fichiers marqués.
 ^unpack: | Décompresse l’archive dans un nouveau dossier.
 ^checksums: | Affiche les sommes SHA-256 et MD5 d’un fichier.
 ^folderSizes: | Calcule la place occupée par chaque dossier.
@@ -247,10 +247,10 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 
 == Outils et réseau
 # zip Archives
-^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
+^pack: | Crée un ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST à partir des fichiers marqués, même de plusieurs dossiers. Un ZIP et un 7Z peuvent avoir un mot de passe.
 ^unpack: | Décompresse dans l’autre panneau. Les fichiers reçoivent leur propre dossier, sauf si l’archive n’en contient déjà qu’un.
 ^browseArchive: | Montre l’archive dans le panneau comme un dossier. `Enter` sur une archive fait de même.
-- Ouvre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB et les archives en plusieurs parties. Les nouvelles archives sont toujours en ZIP.
+- Ouvre ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB et les archives en plusieurs parties.
 - À l’intérieur, `F3` et `Space` affichent les fichiers, et `F5` décompresse ceux qui sont marqués dans l’autre panneau. Une archive dans une archive s’ouvre aussi. Le contenu ne peut pas être modifié.
 - Le signe au bout du chemin en fait plus : il décompresse tout ou lance [Test Archive]. Si d’anciens noms ont de mauvaises lettres, choisissez la langue dans [Letters in Names].
 - Un mot de passe n’est retenu que tant que l’archive est ouverte et n’est jamais enregistré.

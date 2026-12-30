@@ -202,10 +202,10 @@ public sealed partial class Archive
         public void Files(SortedDictionary<int, List<Target>> files)
         {
             var numbers = new List<int>(files.Keys);
-            int at = 0, failedAt = -1;
+            int at = 0, failedAt = -1, cutAt = -1;
             var keys = new ArchiveKeys(_archive._passwords, _help.Password);
             if (files.Values.SelectMany(t => t).FirstOrDefault(t => t.Entry.IsEncrypted) is { } locked) keys.Next(locked.Entry.Path);
-            // Every turn begins with a file that needs another password
+            // Every turn begins with a file that needs another password, or with the one at which the reader ended all at once
             while (at < numbers.Count)
             {
                 using var reader = new ArchiveReader("read", _archive._parts, keys.Current, numbers.Skip(at), _cancel);
@@ -238,6 +238,7 @@ public sealed partial class Archive
                     if (at < numbers.Count) throw new ArchiveException(ArchiveTrouble.Damaged);
                 }
                 catch (ArchiveException ex) when (ex.IsAboutPassword) { keys.Next(asked); }
+                catch (ArchiveException) when (reader.WasCut && cutAt != at) { cutAt = at; }
                 catch (ArchiveException ex)
                 {
                     // Nothing more can be read, but what is there stays
@@ -293,6 +294,7 @@ public sealed partial class Archive
                 Name(part, target);
                 part = "";
             }
+            catch (ArchiveException) when (reader.WasCut) { _done -= size; throw; }
             finally
             {
                 file?.Dispose();

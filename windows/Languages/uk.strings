@@ -419,6 +419,7 @@
 "Exposure" = "Витримка";
 "Ext" = "Розш.";
 "Extensions stay as they are." = "Розширення залишаються без змін.";
+"Fast|packing" = "Швидко";
 "Feed to panel" = "Вивести на панель";
 "Fetch for the preview" = "Завантажити для перегляду";
 "Fetching {0}…" = "Завантажується {0}…";
@@ -479,7 +480,9 @@
 "Folders before files" = "Папки перед файлами";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
 "for example: Trip_[C]_" = "наприклад: Подорож_[C]_";
+"For Linux and servers." = "Для Linux і серверів.";
 "forget branches that were deleted there|git" = "забути видалені там гілки";
+"Format" = "Формат";
 "Format {0}" = "Форматувати {0}";
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
@@ -747,11 +750,13 @@
 "No date" = "Без дати";
 "No duplicates." = "Дублікатів немає.";
 "No limit" = "Без обмеження";
+"no password" = "без пароля";
 "No saved sites yet" = "Збережених серверів ще немає";
 "No subfolders" = "Без підпапок";
 "No Subtitles" = "Без субтитрів";
 "None|tag" = "Немає";
 "Normal text size" = "Звичайний розмір тексту";
+"Normal|packing" = "Звичайно";
 "not chosen|Git" = "не вибрано";
 "Not committed yet" = "Ще не закомічено";
 "Not connected. Refresh the panel to connect." = "Немає з’єднання. Оновіть панель, щоб з’єднатися.";
@@ -823,6 +828,7 @@
 "Open the optional features of Windows" = "Відкрити додаткові компоненти Windows";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
 "Opening…" = "Відкривання…";
+"Opens on every computer." = "Відкриється на будь-якому комп’ютері.";
 "Operations" = "Операції";
 "Or begin a new repository in this folder, with the files that are in it." = "Або створіть новий репозиторій у цій папці, з файлами, що в ній є.";
 "Orange" = "Оранжевий";
@@ -832,11 +838,12 @@
 "Output" = "Результат";
 "Overwrite" = "Перезаписати";
 "own commits on top|git" = "власні коміти зверху";
-"Pack to ZIP" = "Запакувати в ZIP";
-"Pack to ZIP…" = "Запакувати в ZIP…";
+"Pack" = "Запакувати";
 "Packed" = "Стиснуто";
 "Packed: {0} ({1})" = "Запаковано: {0} ({1})";
+"Packing|speed" = "Стиснення";
 "Packing…" = "Пакування…";
+"Pack…" = "Запакувати…";
 "Pages: {0}" = "Сторінки: {0}";
 "page|web" = "сторінка";
 "Parent folder" = "Папка вище";
@@ -845,6 +852,8 @@
 "Part {0} is missing." = "Бракує частини {0}.";
 "Parts created: {0}" = "Створено частин: {0}";
 "Passphrase of the key {0}:" = "Пароль ключа {0}:";
+"Password" = "Пароль";
+"Password and speed" = "Пароль і швидкість";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
 "Paste" = "Вставити";
@@ -1105,6 +1114,7 @@
 "Skipped, because it is not a usual file: {0}" = "Пропущено, бо це не звичайний файл: {0}";
 "Smaller subtitles" = "Менші субтитри";
 "Smaller text" = "Менший текст";
+"Smaller than TAR.GZ, but slower." = "Менший за TAR.GZ, але повільніший.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Стільки з цих комітів уже на сервері: {0}. Потім їх можна буде надіслати лише примусово.";
 "Solved files: {0} of {1}. Nothing gets lost." = "Вирішено файлів: {0} з {1}. Нічого не пропаде.";
 "solved in another program" = "вирішено в іншій програмі";
@@ -1138,6 +1148,7 @@
 "Stop Keeping" = "Припинити зберігати";
 "Stopping…" = "Зупинка…";
 "Stop|end copying" = "Зупинити";
+"Strong|packing" = "Сильно";
 "Submodules" = "Субмодулі";
 "Subtitles 0.5 s earlier (G)" = "Субтитри на 0,5 с раніше (G)";
 "Subtitles 0.5 s later (H)" = "Субтитри на 0,5 с пізніше (H)";
@@ -1177,6 +1188,7 @@
 "Text size:" = "Розмір тексту:";
 "Texts larger than {0} cannot be edited on a server." = "Тексти, більші за {0}, не можна редагувати на сервері.";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
+"The archive could not be made." = "Не вдалося створити архів.";
 "The archive could not be read from the disk." = "Не вдалося прочитати архів із диска.";
 "The archive is damaged." = "Архів пошкоджено.";
 "The archive is protected with a password. Refresh the panel to enter it." = "Архів захищено паролем. Оновіть панель, щоб ввести його.";
@@ -1249,6 +1261,9 @@
 "The link is copied." = "Посилання скопійовано.";
 "The list of the phone could not be read" = "Не вдалося прочитати список із телефона";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "Ім’я та адресу e-mail записують у кожен коміт. Їх збережено лише для цього репозиторію.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Назви файлів теж приховані. Втрачений пароль неможливо відновити.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Назви файлів залишаться видимими. Отримувачеві може знадобитися інша програма. Втрачений пароль неможливо відновити.";
+"The new archive could not be read back, so it was not kept." = "Новий архів не вдалося прочитати, тому його не збережено.";
 "The new version did not start. The previous version has been restored." = "Нова версія не запустилася. Відновлено попередню.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Найновіші вгорі. Перетягніть коміт, щоб перемістити його, або натисніть Alt+↑ чи Alt+↓.";
 "The old file is on the server under the name {0}." = "Старий файл є на сервері під назвою {0}.";
@@ -1477,12 +1492,14 @@
 "UPPERCASE" = "ВЕЛИКІ ЛІТЕРИ";
 "Use: {0}" = "Використати: {0}";
 "User:" = "Користувач:";
+"Usually the smallest file." = "Зазвичай найменший файл.";
 "Valid until" = "Дійсний до";
 "verified" = "перевірена";
 "Verified copy" = "Перевірена копія";
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
 "Verify the copies" = "Перевірити копії";
 "Verifying the copy" = "Перевірка копії";
+"Very fast, but needs newer programs." = "Дуже швидкий, але потребує новіших програм.";
 "Video codec" = "Кодек відео";
 "Videos" = "Відео";
 "Videos larger than 4 GB: {0}" = "Відео, більші за 4 ГБ: {0}";

@@ -419,6 +419,7 @@
 "Exposure" = "Exposure";
 "Ext" = "Ext";
 "Extensions stay as they are." = "Extensions stay as they are.";
+"Fast|packing" = "Fast";
 "Feed to panel" = "Feed to panel";
 "Fetch for the preview" = "Fetch for the preview";
 "Fetching {0}…" = "Fetching {0}…";
@@ -479,7 +480,9 @@
 "Folders before files" = "Folders before files";
 "Folders: {0}, files: {1} · {2}" = "Folders: {0}, files: {1} · {2}";
 "for example: Trip_[C]_" = "for example: Trip_[C]_";
+"For Linux and servers." = "For Linux and servers.";
 "forget branches that were deleted there|git" = "forget branches that were deleted there";
+"Format" = "Format";
 "Format {0}" = "Format {0}";
 "Forward" = "Forward";
 "Found: {0}" = "Found: {0}";
@@ -747,11 +750,13 @@
 "No date" = "No date";
 "No duplicates." = "No duplicates.";
 "No limit" = "No limit";
+"no password" = "no password";
 "No saved sites yet" = "No saved sites yet";
 "No subfolders" = "No subfolders";
 "No Subtitles" = "No Subtitles";
 "None|tag" = "None";
 "Normal text size" = "Normal text size";
+"Normal|packing" = "Normal";
 "not chosen|Git" = "not chosen";
 "Not committed yet" = "Not committed yet";
 "Not connected. Refresh the panel to connect." = "Not connected. Refresh the panel to connect.";
@@ -823,6 +828,7 @@
 "Open the optional features of Windows" = "Open the optional features of Windows";
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
 "Opening…" = "Opening…";
+"Opens on every computer." = "Opens on every computer.";
 "Operations" = "Operations";
 "Or begin a new repository in this folder, with the files that are in it." = "Or begin a new repository in this folder, with the files that are in it.";
 "Orange" = "Orange";
@@ -832,11 +838,12 @@
 "Output" = "Output";
 "Overwrite" = "Overwrite";
 "own commits on top|git" = "own commits on top";
-"Pack to ZIP" = "Pack to ZIP";
-"Pack to ZIP…" = "Pack to ZIP…";
+"Pack" = "Pack";
 "Packed" = "Packed";
 "Packed: {0} ({1})" = "Packed: {0} ({1})";
+"Packing|speed" = "Packing";
 "Packing…" = "Packing…";
+"Pack…" = "Pack…";
 "Pages: {0}" = "Pages: {0}";
 "page|web" = "page";
 "Parent folder" = "Parent folder";
@@ -845,6 +852,8 @@
 "Part {0} is missing." = "Part {0} is missing.";
 "Parts created: {0}" = "Parts created: {0}";
 "Passphrase of the key {0}:" = "Passphrase of the key {0}:";
+"Password" = "Password";
+"Password and speed" = "Password and speed";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
 "Paste" = "Paste";
@@ -1105,6 +1114,7 @@
 "Skipped, because it is not a usual file: {0}" = "Skipped, because it is not a usual file: {0}";
 "Smaller subtitles" = "Smaller subtitles";
 "Smaller text" = "Smaller text";
+"Smaller than TAR.GZ, but slower." = "Smaller than TAR.GZ, but slower.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force.";
 "Solved files: {0} of {1}. Nothing gets lost." = "Solved files: {0} of {1}. Nothing gets lost.";
 "solved in another program" = "solved in another program";
@@ -1138,6 +1148,7 @@
 "Stop Keeping" = "Stop Keeping";
 "Stopping…" = "Stopping…";
 "Stop|end copying" = "Stop";
+"Strong|packing" = "Strong";
 "Submodules" = "Submodules";
 "Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
 "Subtitles 0.5 s later (H)" = "Subtitles 0.5 s later (H)";
@@ -1177,6 +1188,7 @@
 "Text size:" = "Text size:";
 "Texts larger than {0} cannot be edited on a server." = "Texts larger than {0} cannot be edited on a server.";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
+"The archive could not be made." = "The archive could not be made.";
 "The archive could not be read from the disk." = "The archive could not be read from the disk.";
 "The archive is damaged." = "The archive is damaged.";
 "The archive is protected with a password. Refresh the panel to enter it." = "The archive is protected with a password. Refresh the panel to enter it.";
@@ -1249,6 +1261,9 @@
 "The link is copied." = "The link is copied.";
 "The list of the phone could not be read" = "The list of the phone could not be read";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "The name and the e-mail address are written into every commit. They are kept only for this repository.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "The names of the files are hidden as well. A lost password cannot be recovered.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered.";
+"The new archive could not be read back, so it was not kept." = "The new archive could not be read back, so it was not kept.";
 "The new version did not start. The previous version has been restored." = "The new version did not start. The previous version has been restored.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓.";
 "The old file is on the server under the name {0}." = "The old file is on the server under the name {0}.";
@@ -1477,12 +1492,14 @@
 "UPPERCASE" = "UPPERCASE";
 "Use: {0}" = "Use: {0}";
 "User:" = "User:";
+"Usually the smallest file." = "Usually the smallest file.";
 "Valid until" = "Valid until";
 "verified" = "verified";
 "Verified copy" = "Verified copy";
 "Verify .sha256 Manifest" = "Verify .sha256 Manifest";
 "Verify the copies" = "Verify the copies";
 "Verifying the copy" = "Verifying the copy";
+"Very fast, but needs newer programs." = "Very fast, but needs newer programs.";
 "Video codec" = "Video codec";
 "Videos" = "Videos";
 "Videos larger than 4 GB: {0}" = "Videos larger than 4 GB: {0}";

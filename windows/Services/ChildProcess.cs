@@ -36,29 +36,29 @@ internal sealed class ChildProcess : IDisposable
     /// <param name="most">How much of the first output is kept; null when <see cref="Output"/> is read instead.</param>
     /// <param name="isHelper">It ends together with this program, and has no console: ssh would wait for ever for an answer in one that nobody sees. Git needs one, or it could not be asked to stop.</param>
     /// <param name="tell">Gets both outputs in the order in which they come, and nothing of them is kept.</param>
-    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper, Action<byte[], int>? tell = null, long memory = 0)
+    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper, Action<byte[], int>? tell = null, long memory = 0, SafeHandle? into = null)
     {
         var (stdin, read) = isHelper ? QuietPipe() : UsualPipe();
-        var stdout = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, isHelper ? 1 << 18 : 1 << 16);
+        var stdout = into == null ? new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, isHelper ? 1 << 18 : 1 << 16) : null;
         var stderr = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, 1 << 16);
         try
         {
-            var handles = new[] { read, stdout.ClientSafePipeHandle, (tell == null ? stderr : stdout).ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
+            var handles = new[] { read, into ?? stdout!.ClientSafePipeHandle, (tell == null ? stderr : stdout!).ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
             (_process, _job, _id) = Start(program, arguments, folder, environment, handles, isHelper, memory);
         }
         catch
         {
-            foreach (var pipe in new[] { stdin, stdout, stderr }) pipe.Dispose();
+            foreach (var pipe in new[] { stdin, stdout, stderr }) pipe?.Dispose();
             throw;
         }
         finally
         {
             read.Dispose();
-            stdout.DisposeLocalCopyOfClientHandle();
+            stdout?.DisposeLocalCopyOfClientHandle();
             stderr.DisposeLocalCopyOfClientHandle();
         }
         (Input, _isHelper) = (stdin, isHelper);
-        if (most is { } kept) _out = new Reader(stdout, kept, null, tell);
+        if (most is { } kept) _out = new Reader(stdout!, kept, null, tell);
         else Output = stdout;
         _err = new Reader(stderr, isHelper ? 1 << 16 : 1 << 20, onLine);
     }
@@ -102,6 +102,10 @@ internal sealed class ChildProcess : IDisposable
         return child;
     }
 
+    /// <summary>For a program that writes a file, which has to be open for it. It ends together with this one.</summary>
+    internal static ChildProcess OpenInto(SafeHandle file, string program, string arguments, string folder, IDictionary<string, string> environment) =>
+        new(program, arguments, folder, environment, null, null, false, null, 1L << 40, file);
+
     /// <summary>A program that stands between this one and a server for as long as it is wanted.</summary>
     internal static ChildProcess OpenHelper(string program, IEnumerable<string> arguments, string folder, IDictionary<string, string> environment) =>
         new(program, string.Join(" ", arguments.Select(Quote)), folder, environment, null, null, true);
@@ -114,9 +118,12 @@ internal sealed class ChildProcess : IDisposable
     }
 
     /// <summary>After the end of the output: how it ended and what it said.</summary>
-    internal (int Code, string Err) Result()
+    internal (int Code, string Err) Result() => Ended(Patience);
+
+    /// <param name="limit">In milliseconds; -1 for a program that may go on working for as long as it likes.</param>
+    internal (int Code, string Err) Ended(int limit = -1)
     {
-        using (var ended = new ManualResetEvent(false) { SafeWaitHandle = new Microsoft.Win32.SafeHandles.SafeWaitHandle(_process, false) }) ended.WaitOne(Patience);
+        using (var ended = new ManualResetEvent(false) { SafeWaitHandle = new Microsoft.Win32.SafeHandles.SafeWaitHandle(_process, false) }) ended.WaitOne(limit);
         _err.Join(1000);
         GetExitCodeProcess(_process, out int code);
         return (code, Encoding.UTF8.GetString(_err.Bytes()));

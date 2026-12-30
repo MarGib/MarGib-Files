@@ -76,6 +76,9 @@ typedef struct {
     size_t utf16_size;
 } Password;
 
+// RAR and 7z hash it in UTF-16, RAR only its first 127 characters. 0 when it is too long or not UTF-8.
+int set_password(Password *password, const char *text);
+
 // Both give an error code, and change the source only when it cannot be read as it is
 int rar_layer(Source *s, const Password *password);
 int seven_layer(Source *s, const Password *password);

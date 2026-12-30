@@ -16,7 +16,7 @@ through the standard input and the archive leaves through the standard output.
 | `rar.c` | passwords and parts of RAR: makes one plain archive of them, only in memory |
 | `seven.c` | passwords of 7z, the same way |
 | `pack.c` | making ZIP and TAR with libarchive |
-| `seven-pack.c` | writing 7z: LZMA2 of liblzma on all processors, with a compressed header |
+| `seven-pack.c` | writing 7z: LZMA2 of liblzma on all processors, with a compressed header, and AES-256 |
 | `deflate.c` | the compression of ZIP and TAR.GZ on all processors |
 | `crypto.c` | AES, SHA and HMAC from the system: OpenSSL, CommonCrypto or CNG |
 | `libarchive.patch` | what libarchive 3.8.12 lacks, see below |
@@ -87,7 +87,7 @@ When nothing comes for 30 seconds, end the process: the archive is damaged. `lin
 
 | Kind | Rest |
 |---|---|
-| `P` | password, UTF-8, before `O`; only for ZIP, which is then encrypted with AES-256 |
+| `P` | password, UTF-8, before `O`; for ZIP and 7z, which are then encrypted with AES-256. 7z hides the names too, ZIP does not |
 | `O` | format (0 ZIP, 1 7z, 2 TAR.GZ, 3 TAR.XZ, 4 TAR.ZST), strength (0 fast, 1 normal, 2 strong) |
 | `E` | an entry: 40 bytes, name, target of a link |
 | `D` | the next bytes of its content |

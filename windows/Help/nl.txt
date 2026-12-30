@@ -33,7 +33,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^comparePanels: | Kleurt wat er verschilt tussen de twee mappen. Nog een keer drukken stopt dat.
 ^syncFolders: | Toont wat er aan elke kant ontbreekt of nieuwer is en kopieert wat je bevestigt.
 ^multiRename: | Wijzigt de namen van alle gemarkeerde bestanden tegelijk.
-^pack: | Maakt een ZIP-archief van de gemarkeerde bestanden.
+^pack: | Maakt een archief van de gemarkeerde bestanden.
 ^unpack: | Pakt het archief uit in een nieuwe map.
 ^checksums: | Toont SHA-256 en MD5 van een bestand.
 ^folderSizes: | Berekent hoeveel elke map inneemt.
@@ -247,10 +247,10 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 
 == Gereedschap en netwerk
 # zip Archieven
-^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
+^pack: | Maakt een ZIP, 7Z, TAR.GZ, TAR.XZ of TAR.ZST van de gemarkeerde bestanden, ook uit meerdere mappen. Een ZIP en een 7Z kunnen een wachtwoord hebben.
 ^unpack: | Pakt uit in het andere paneel. De bestanden krijgen een eigen map, tenzij er in het archief al precies één zit.
 ^browseArchive: | Toont het archief in het paneel als een map. `Enter` op een archief doet hetzelfde.
-- Het opent ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB en archieven in meerdere delen. Nieuwe archieven zijn altijd ZIP.
+- Het opent ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB en archieven in meerdere delen.
 - Binnenin bekijk je bestanden met `F3` en `Space`, en `F5` pakt de gemarkeerde uit in het andere paneel. Een archief in een archief gaat ook open. De inhoud kan niet worden gewijzigd.
 - Het teken aan het eind van het pad kan meer: het pakt alles uit of start [Test Archive]. Hebben oude namen verkeerde letters, kies dan de taal in [Letters in Names].
 - Een wachtwoord wordt alleen onthouden zolang het archief open is en wordt nooit opgeslagen.

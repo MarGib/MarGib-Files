@@ -136,6 +136,7 @@ public sealed partial class Archive
     {
         var (parts, missing) = ArchiveFormat.PartsOf(path);
         var keys = new ArchiveKeys(passwords, ask);
+        bool isAgain = false;
         while (true)
         {
             var headers = new List<ArchiveHeader>();
@@ -147,6 +148,7 @@ public sealed partial class Archive
                     else if (kind == 'P') progress?.Invoke(reader.Progress.Done, reader.Progress.All);
             }
             catch (ArchiveException ex) when (ex.IsAboutPassword) { keys.Next(Path.GetFileName(path)); continue; }
+            catch (ArchiveException) when (reader.WasCut && !isAgain) { isAgain = true; continue; }
             // What was found before a missing part can still be used
             catch (ArchiveException) when (reader.About.IsPartMissing && headers.Count > 0) { }
             catch (ArchiveException) when (missing != null) { throw new ArchiveException(ArchiveTrouble.PartMissing, missing); }
@@ -241,6 +243,7 @@ public sealed partial class Archive
     {
         var names = Entries.Where(e => e.Number != null).ToDictionary(e => e.Number!.Value, e => e.Path);
         var keys = new ArchiveKeys(_passwords, ask);
+        bool isAgain = false;
         while (true)
         {
             var bad = new List<(string, ArchiveException)>();
@@ -260,6 +263,7 @@ public sealed partial class Archive
                 return bad;
             }
             catch (ArchiveException ex) when (ex.IsAboutPassword) { keys.Next(asked); }
+            catch (ArchiveException) when (reader.WasCut && !isAgain) { isAgain = true; }
             catch (ArchiveException ex) { bad.Add((Path.GetFileName(File), ex)); return bad; }
         }
     }

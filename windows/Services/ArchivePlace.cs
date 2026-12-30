@@ -164,6 +164,8 @@ public sealed class ArchivePlace : ServerPlace
         ArchiveTrouble.NoReader when ex.Detail.Length > 0 => T("The part of the program that reads archives did not start: {0}", ex.Detail),
         ArchiveTrouble.NoReader => T("The part of the program that reads archives is missing. Install the program again."),
         ArchiveTrouble.NoSpace => ex.Detail.Split(' ') is { Length: 2 } sizes ? T("Not enough space: {0} needed, {1} free.", FileEntryItem.FormatBytes(long.Parse(sizes[0])), FileEntryItem.FormatBytes(long.Parse(sizes[1]))) : new Win32Exception(112).Message,
+        ArchiveTrouble.NotMade => T("The archive could not be made.") + (ex.Detail.Length > 0 ? "\n" + ex.Detail : ""),
+        ArchiveTrouble.NotWhole => T("The new archive could not be read back, so it was not kept."),
         _ => T("The archive is damaged.")
     };
 

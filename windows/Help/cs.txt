@@ -33,7 +33,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^comparePanels: | Obarví, čím se obě složky liší. Druhé stisknutí to ukončí.
 ^syncFolders: | Vypíše, co na které straně chybí nebo je novější, a zkopíruje, co potvrdíte.
 ^multiRename: | Změní názvy všech označených souborů najednou.
-^pack: | Vytvoří z označených souborů archiv ZIP.
+^pack: | Vytvoří archiv z označených souborů.
 ^unpack: | Rozbalí archiv do nové složky.
 ^checksums: | Zobrazí SHA-256 a MD5 souboru.
 ^folderSizes: | Spočítá, kolik místa zabírá každá složka.
@@ -247,10 +247,10 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Tyto štítky ukazuje j
 
 == Nástroje a síť
 # zip Archivy
-^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
+^pack: | Vytvoří ZIP, 7Z, TAR.GZ, TAR.XZ nebo TAR.ZST z označených souborů, i z více složek. ZIP i 7Z mohou mít heslo.
 ^unpack: | Rozbalí do druhého panelu. Soubory dostanou vlastní složku, pokud v archivu už není právě jedna.
 ^browseArchive: | Ukáže archiv v panelu jako složku. Totéž udělá `Enter` na archivu.
-- Otevírá ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB a archivy v několika částech. Nové archivy jsou vždy ZIP.
+- Otevírá ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB a archivy v několika částech.
 - Uvnitř si soubory prohlížíte klávesami `F3` a `Space` a `F5` rozbalí označené do druhého panelu. Otevře se i archiv v archivu. Obsah nelze měnit.
 - Značka na konci cesty umí víc: rozbalí vše nebo spustí [Test Archive]. Mají-li staré názvy špatná písmena, vyberte jazyk v [Letters in Names].
 - Heslo se pamatuje jen, dokud je archiv otevřený, a nikdy se neukládá.

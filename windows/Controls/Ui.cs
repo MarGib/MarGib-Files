@@ -113,6 +113,79 @@ internal static class Ui
         return b;
     }
 
+    /// <summary>A few choices joined into one bar, one of them on.</summary>
+    public static System.Windows.Controls.Panel Segments<V>(Window window, string name, IReadOnlyList<(V Value, string Title)> items, V selected, Action<V> choose, bool isWide = false)
+    {
+        System.Windows.Controls.Panel row = isWide ? new System.Windows.Controls.Primitives.UniformGrid { Rows = 1 } : new StackPanel { Orientation = Orientation.Horizontal };
+        AutomationProperties.SetName(row, name);
+        System.Windows.Controls.Primitives.ToggleButton? on = null;
+        foreach (var (value, title) in items)
+        {
+            var b = new System.Windows.Controls.Primitives.ToggleButton { Content = title, Style = (Style)window.FindResource("SignToggle"), IsChecked = Equals(value, selected), FontSize = 12.5 };
+            bool isFirst = row.Children.Count == 0, isLast = row.Children.Count == items.Count - 1;
+            b.Margin = new Thickness(isFirst ? 0 : -1, 0, 0, 0);
+            b.Loaded += (_, _) => { b.ApplyTemplate(); if (b.Template.FindName("Bd", b) is Border edge) edge.CornerRadius = new CornerRadius(isFirst ? 6 : 0, isLast ? 6 : 0, isLast ? 6 : 0, isFirst ? 6 : 0); };
+            // Not the click, because screen readers switch it without one. A choice that is on stays on
+            b.Checked += (_, _) =>
+            {
+                on = b;
+                foreach (System.Windows.Controls.Primitives.ToggleButton other in row.Children) if (other != b) other.IsChecked = false;
+                choose(value);
+            };
+            b.Unchecked += (_, _) => { if (on == b) b.IsChecked = true; };
+            if (b.IsChecked == true) on = b;
+            row.Children.Add(b);
+        }
+        return row;
+    }
+
+    /// <summary>A password, which can be shown while it is written.</summary>
+    internal sealed class PasswordField
+    {
+        public readonly PasswordBox Hidden = new() { MinHeight = 28 };
+        public readonly TextBox Plain = Input();
+        public bool IsShown;
+        public event Action? Changed;
+        public string Text => IsShown ? Plain.Text : Hidden.Password;
+        public void Tell() => Changed?.Invoke();
+        public void Focus() { if (IsShown) Plain.Focus(); else Hidden.Focus(); }
+    }
+
+    /// <param name="hint">What stands in the field as long as it is empty.</param>
+    public static (DockPanel Line, PasswordField Field) Password(Window window, string name, string hint = "")
+    {
+        var field = new PasswordField();
+        var (hidden, plain) = (field.Hidden, field.Plain);
+        plain.Visibility = Visibility.Collapsed;
+        var eye = new System.Windows.Controls.Primitives.ToggleButton { Content = "\uE7B3", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), Width = 34, Margin = new Thickness(6, 0, 0, 0), Style = (Style)window.FindResource("SignToggle"), ToolTip = T("Show the password") };
+        AutomationProperties.SetName(eye, T("Show the password"));
+        eye.Click += (_, _) =>
+        {
+            field.IsShown = eye.IsChecked == true;
+            if (field.IsShown) plain.Text = hidden.Password; else hidden.Password = plain.Text;
+            (plain.Visibility, hidden.Visibility) = field.IsShown ? (Visibility.Visible, Visibility.Collapsed) : (Visibility.Collapsed, Visibility.Visible);
+            field.Focus();
+            plain.CaretIndex = plain.Text.Length;
+            field.Tell();
+        };
+        var note = Note(hint);
+        (note.IsHitTestVisible, note.Margin, note.VerticalAlignment) = (false, new Thickness(11, 0, 8, 0), VerticalAlignment.Center);
+        void Tell()
+        {
+            note.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            field.Tell();
+        }
+        hidden.PasswordChanged += (_, _) => Tell();
+        plain.TextChanged += (_, _) => Tell();
+        AutomationProperties.SetName(hidden, name);
+        AutomationProperties.SetName(plain, name);
+        var line = new DockPanel();
+        DockPanel.SetDock(eye, Dock.Right);
+        line.Children.Add(eye);
+        line.Children.Add(new Grid { Children = { hidden, plain, note } });
+        return (line, field);
+    }
+
     /// <summary>A button that looks like a word in a text.</summary>
     public static Button Quiet(Window window, string text, Action action)
     {

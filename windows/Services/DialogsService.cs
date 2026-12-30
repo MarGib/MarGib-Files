@@ -58,32 +58,15 @@ public static class DialogsService
     public static string? AskArchivePassword(Window owner, string name, bool wasWrong)
     {
         var win = Ui.Dialog(owner, Bare(T("Password:")), 460);
-        var hidden = new PasswordBox { MinHeight = 28 };
-        var plain = Ui.Input();
-        plain.Visibility = Visibility.Collapsed;
-        var eye = new System.Windows.Controls.Primitives.ToggleButton { Content = "\uE7B3", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), Width = 34, Margin = new Thickness(6, 0, 0, 0), Style = (Style)win.FindResource("SignToggle"), ToolTip = T("Show the password") };
-        System.Windows.Automation.AutomationProperties.SetName(eye, T("Show the password"));
-        eye.Click += (_, _) =>
-        {
-            bool isPlain = eye.IsChecked == true;
-            if (isPlain) plain.Text = hidden.Password; else hidden.Password = plain.Text;
-            (plain.Visibility, hidden.Visibility) = isPlain ? (Visibility.Visible, Visibility.Collapsed) : (Visibility.Collapsed, Visibility.Visible);
-            if (isPlain) { plain.Focus(); plain.CaretIndex = plain.Text.Length; } else hidden.Focus();
-        };
-        var line = new DockPanel();
-        DockPanel.SetDock(eye, Dock.Right);
-        line.Children.Add(eye);
-        line.Children.Add(new Grid { Children = { hidden, plain } });
-        System.Windows.Automation.AutomationProperties.SetName(hidden, Bare(T("Password:")));
-        System.Windows.Automation.AutomationProperties.SetName(plain, Bare(T("Password:")));
+        var (line, password) = Ui.Password(win, Bare(T("Password:")));
         string? result = null;
-        var ok = Ui.Button(win, T("Open"), () => { result = eye.IsChecked == true ? plain.Text : hidden.Password; win.DialogResult = true; }, main: true);
+        var ok = Ui.Button(win, T("Open"), () => { result = password.Text; win.DialogResult = true; }, main: true);
         var wrong = Ui.Text(wasWrong ? T("This password does not fit. Try again.") : "", "AccentRed", 12);
         (wrong.Visibility, wrong.Margin, line.Margin) = (wasWrong ? Visibility.Visible : Visibility.Collapsed, new Thickness(0, 6, 0, 0), new Thickness(0, 12, 0, 0));
         var note = Ui.Note(T("It is remembered only while the archive is open."));
         note.Margin = new Thickness(0, 8, 0, 0);
         win.Content = Ui.Rows(null, Ui.Text(T("“{0}” is protected with a password.", name), size: 13), line, wrong, note, Ui.Bottom(null, Ui.Cancel(win), ok));
-        win.Loaded += (_, _) => hidden.Focus();
+        win.Loaded += (_, _) => password.Focus();
         win.ShowDialog();
         return result;
     }

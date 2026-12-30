@@ -419,6 +419,7 @@
 "Exposure" = "Exposición";
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Las extensiones no cambian.";
+"Fast|packing" = "Rápido";
 "Feed to panel" = "Mostrar en el panel";
 "Fetch for the preview" = "Traer para la vista previa";
 "Fetching {0}…" = "Trayendo {0}…";
@@ -479,7 +480,9 @@
 "Folders before files" = "Carpetas antes que archivos";
 "Folders: {0}, files: {1} · {2}" = "Carpetas: {0}, archivos: {1} · {2}";
 "for example: Trip_[C]_" = "por ejemplo: Viaje_[C]_";
+"For Linux and servers." = "Para Linux y servidores.";
 "forget branches that were deleted there|git" = "olvidar las ramas eliminadas allí";
+"Format" = "Formato";
 "Format {0}" = "Dar formato a {0}";
 "Forward" = "Adelante";
 "Found: {0}" = "Encontrados: {0}";
@@ -747,11 +750,13 @@
 "No date" = "Sin fecha";
 "No duplicates." = "No hay duplicados.";
 "No limit" = "Sin límite";
+"no password" = "sin contraseña";
 "No saved sites yet" = "Aún no hay servidores guardados";
 "No subfolders" = "Sin subcarpetas";
 "No Subtitles" = "Sin subtítulos";
 "None|tag" = "Ninguna";
 "Normal text size" = "Tamaño de texto normal";
+"Normal|packing" = "Normal";
 "not chosen|Git" = "no elegido";
 "Not committed yet" = "Aún sin commit";
 "Not connected. Refresh the panel to connect." = "Sin conexión. Actualiza el panel para conectar.";
@@ -823,6 +828,7 @@
 "Open the optional features of Windows" = "Abrir las características opcionales de Windows";
 "Opening “{0}”…   Esc cancels" = "Abriendo «{0}»…   Esc cancela";
 "Opening…" = "Abriendo…";
+"Opens on every computer." = "Se abre en cualquier ordenador.";
 "Operations" = "Operaciones";
 "Or begin a new repository in this folder, with the files that are in it." = "O crea un repositorio nuevo en esta carpeta, con los archivos que contiene.";
 "Orange" = "Naranja";
@@ -832,11 +838,12 @@
 "Output" = "Resultado";
 "Overwrite" = "Sobrescribir";
 "own commits on top|git" = "los commits propios encima";
-"Pack to ZIP" = "Comprimir en ZIP";
-"Pack to ZIP…" = "Comprimir en ZIP…";
+"Pack" = "Comprimir";
 "Packed" = "Comprimido";
 "Packed: {0} ({1})" = "Comprimido: {0} ({1})";
+"Packing|speed" = "Compresión";
 "Packing…" = "Comprimiendo…";
+"Pack…" = "Comprimir…";
 "Pages: {0}" = "Páginas: {0}";
 "page|web" = "página";
 "Parent folder" = "Carpeta superior";
@@ -845,6 +852,8 @@
 "Part {0} is missing." = "Falta la parte {0}.";
 "Parts created: {0}" = "Partes creadas: {0}";
 "Passphrase of the key {0}:" = "Contraseña de la clave {0}:";
+"Password" = "Contraseña";
+"Password and speed" = "Contraseña y velocidad";
 "Password. There is no way to recover it." = "Contraseña. No hay forma de recuperarla.";
 "Password:" = "Contraseña:";
 "Paste" = "Pegar";
@@ -1105,6 +1114,7 @@
 "Skipped, because it is not a usual file: {0}" = "Omitido porque no es un archivo normal: {0}";
 "Smaller subtitles" = "Subtítulos más pequeños";
 "Smaller text" = "Texto más pequeño";
+"Smaller than TAR.GZ, but slower." = "Más pequeño que TAR.GZ, pero más lento.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Cuántos de estos commits ya están en el servidor: {0}. Después habrá que forzar el envío.";
 "Solved files: {0} of {1}. Nothing gets lost." = "Archivos resueltos: {0} de {1}. No se pierde nada.";
 "solved in another program" = "resuelto en otro programa";
@@ -1138,6 +1148,7 @@
 "Stop Keeping" = "Dejar de guardar";
 "Stopping…" = "Deteniendo…";
 "Stop|end copying" = "Detener";
+"Strong|packing" = "Fuerte";
 "Submodules" = "Submódulos";
 "Subtitles 0.5 s earlier (G)" = "Subtítulos 0,5 s antes (G)";
 "Subtitles 0.5 s later (H)" = "Subtítulos 0,5 s después (H)";
@@ -1177,6 +1188,7 @@
 "Text size:" = "Tamaño del texto:";
 "Texts larger than {0} cannot be edited on a server." = "Los textos de más de {0} no se pueden editar en un servidor.";
 "That would make more than 999 parts. Choose a larger size." = "Saldrían más de 999 partes. Elige un tamaño mayor.";
+"The archive could not be made." = "No se pudo crear el archivo comprimido.";
 "The archive could not be read from the disk." = "No se pudo leer el archivo comprimido del disco.";
 "The archive is damaged." = "El archivo comprimido está dañado.";
 "The archive is protected with a password. Refresh the panel to enter it." = "El archivo comprimido está protegido con contraseña. Actualiza el panel para escribirla.";
@@ -1249,6 +1261,9 @@
 "The link is copied." = "El enlace está copiado.";
 "The list of the phone could not be read" = "No se pudo leer la lista del teléfono";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "El nombre y el correo se escriben en cada commit. Se guardan solo para este repositorio.";
+"The names of the files are hidden as well. A lost password cannot be recovered." = "Los nombres de los archivos también quedan ocultos. Una contraseña perdida no se puede recuperar.";
+"The names of the files stay visible. The other person may need another program to open it. A lost password cannot be recovered." = "Los nombres de los archivos quedan visibles. El destinatario puede necesitar otro programa. Una contraseña perdida no se puede recuperar.";
+"The new archive could not be read back, so it was not kept." = "El nuevo archivo comprimido no se pudo volver a leer, por lo que no se ha guardado.";
 "The new version did not start. The previous version has been restored." = "La nueva versión no se inició. Se ha restaurado la anterior.";
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Los más nuevos arriba. Arrastra un commit para moverlo o pulsa Alt+↑ y Alt+↓.";
 "The old file is on the server under the name {0}." = "El archivo antiguo está en el servidor con el nombre {0}.";
@@ -1477,12 +1492,14 @@
 "UPPERCASE" = "MAYÚSCULAS";
 "Use: {0}" = "Usar: {0}";
 "User:" = "Usuario:";
+"Usually the smallest file." = "Normalmente el archivo más pequeño.";
 "Valid until" = "Válido hasta";
 "verified" = "comprobada";
 "Verified copy" = "Copia comprobada";
 "Verify .sha256 Manifest" = "Verificar lista .sha256";
 "Verify the copies" = "Comprobar las copias";
 "Verifying the copy" = "Comprobando la copia";
+"Very fast, but needs newer programs." = "Muy rápido, pero necesita programas recientes.";
 "Video codec" = "Códec de vídeo";
 "Videos" = "Vídeos";
 "Videos larger than 4 GB: {0}" = "Vídeos de más de 4 GB: {0}";

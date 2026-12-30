@@ -33,7 +33,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 ^comparePanels: | 用颜色标出两个文件夹之间的差异。再按一次即可结束。
 ^syncFolders: | 列出每一侧缺少或较新的内容，并复制您确认的项目。
 ^multiRename: | 一次更改所有已标记文件的名称。
-^pack: | 将已标记的文件制成 ZIP 归档。
+^pack: | 用选中的文件创建压缩包。
 ^unpack: | 将归档解压缩到新文件夹。
 ^checksums: | 显示文件的 SHA-256 和 MD5。
 ^folderSizes: | 计算每个文件夹占用的空间。
@@ -247,10 +247,10 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在此计算机上设置后�
 
 == 工具与网络
 # zip 归档
-^pack: | 在同一文件夹中创建归档。来自多个文件夹的文件（例如搜索结果）会放入同一个归档。
+^pack: | 用选中的文件创建 ZIP、7Z、TAR.GZ、TAR.XZ 或 TAR.ZST，也可来自多个文件夹。ZIP 和 7Z 可以设置密码。
 ^unpack: | 解压缩到另一个面板。文件会放入单独的文件夹，除非归档中本来就只有一个文件夹。
 ^browseArchive: | 在面板中像文件夹一样显示归档。在归档上按 `Enter` 效果相同。
-- 可以打开 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、ZST、ISO、CAB、DEB 以及分成多个部分的归档。新建的归档始终为 ZIP。
+- 可以打开 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、ZST、ISO、CAB、DEB 以及分成多个部分的归档。
 - 在归档中可用 `F3` 和 `Space` 查看文件，`F5` 将已标记的文件解压缩到另一个面板。归档中的归档也能打开。其中的内容无法更改。
 - 路径末尾的标志还能解压缩全部内容或执行 [Test Archive]。如果旧名称中的文字不正确，请在 [Letters in Names] 中选择语言。
 - 密码只在归档打开期间记住，绝不会保存。

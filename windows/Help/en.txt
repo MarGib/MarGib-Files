@@ -33,7 +33,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
-^pack: | Makes a ZIP archive from the marked files.
+^pack: | Makes an archive from the marked files.
 ^unpack: | Unpacks the archive into a new folder.
 ^checksums: | Shows SHA-256 and MD5 of a file.
 ^folderSizes: | Counts how much every folder takes.
@@ -247,10 +247,10 @@ Right-click a file and choose a color. Only MarGib Files shows these tags; the f
 
 == Tools and network
 # zip Archives
-^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
+^pack: | Makes a ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST from the marked files, also from several folders. A ZIP and a 7Z can have a password.
 ^unpack: | Unpacks to the other panel. The files get a folder of their own, unless the archive already holds just one.
 ^browseArchive: | Shows the archive in the panel like a folder. `Enter` on an archive does the same.
-- It opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB and archives in several parts. New archives are always ZIP.
+- It opens ZIP, 7Z, RAR, TAR, GZ, BZ2, XZ, ZST, ISO, CAB, DEB and archives in several parts.
 - Inside you look at files with `F3` and `Space`, and `F5` unpacks the marked ones to the other panel. An archive in an archive opens too. Nothing inside can be changed.
 - The sign at the end of the path has more: it unpacks everything or runs [Test Archive]. If old names have wrong letters, choose the language in [Letters in Names].
 - A password is remembered only while the archive is open, and it is never saved.
