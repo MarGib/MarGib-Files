@@ -11,10 +11,10 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 1.3 MB, with ten languages and the manual |
+| **Program** | one portable `.exe` of about 4.2 MB, with 13 languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
-| **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |
+| **Updates** | from the server of the author, from GitHub releases or from a place of your own, as chosen in the settings; checked at each start and every six hours; the file must have the signature of the author and match its SHA-256 sum |
 | **Settings** | `%LocalAppData%\MarGibFiles`: settings, bookmarks, tags, own commands, servers and accepted certificates. Passwords are never there: they are kept in the Credential Manager of Windows, and only if you ask for it |
 
 | Preview pane, light theme | Compared folders | Player |
@@ -23,12 +23,12 @@ This page is for developers and for those who like details. To use the app, see 
 
 ## What each part uses
 
-No libraries are bundled. Everything comes from Windows or .NET.
+Everything comes from Windows or .NET, with one exception: archives are read and made by the small program `read-archive.exe` that is inside. Its source is in [`../shared/archives`](../shared/archives), and it contains the libraries libarchive, zlib, bzip2, xz (liblzma) and Zstandard. Their licences are in [`Archives/licences.txt`](Archives/licences.txt) and in the app under Help › About.
 
 | Function | Implementation |
 |---|---|
 | Interface | WPF; the file list is drawn by the program itself |
-| ZIP | `System.IO.Compression` |
+| Archives | `read-archive.exe` reads and makes them; the program itself changes a ZIP in place |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
 | SFTP | OpenSSH `ssh.exe` from Windows makes the connection; the protocol for files is written in the program |
 | Checksums and AES-256 | `System.Security.Cryptography` and `bcrypt.dll`; the file format is described in [`Samples`](Samples) |
@@ -49,7 +49,7 @@ No libraries are bundled. Everything comes from Windows or .NET.
 | [`Editing`](Editing) | The text model of the editor, syntax, searching, tidying |
 | [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with macOS |
 | [`Tests`](Tests) | Checks of texts, colors and themes, run by every build, and tests without a window |
-| [`Languages`](Languages), [`Help`](Help) | Texts and the manual in ten languages |
+| [`Languages`](Languages), [`Help`](Help) | Texts and the manual in 13 languages |
 
 ## Build from source
 
