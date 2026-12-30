@@ -22,7 +22,7 @@ fn items(bus: Bus, id: &str) -> Vec<String> {
 }
 
 fn session(bus: Bus) -> Option<glib::Variant> {
-    Some(call(bus, SERVICE, "Service", "OpenSession", Some(&("plain", "".to_variant().to_variant()).to_variant()))?.child_value(1))
+    Some(call(bus, SERVICE, "Service", "OpenSession", Some(&("plain", "".to_variant()).to_variant()))?.child_value(1))
 }
 
 /// Without a question: a locked keyring stays locked.
