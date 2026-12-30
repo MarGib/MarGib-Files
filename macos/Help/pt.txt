@@ -340,7 +340,7 @@ Um site é uma pasta deste computador ligada à pasta dele em um servidor. Abra 
 - [History of Sending] mostra o que foi enviado e quando. As versões anteriores do servidor ficam 30 dias neste computador, até 500 MB, e [Put Back] devolve uma ao servidor.
 - Arquivos que não são para os visitantes, como `.git`, `node_modules` e `.env` com senhas, ficam de fora. A lista está em [Settings of the Website…].
 - Com [Panels Walk Together], uma pasta aberta em um painel abre também no outro.
-- Alguns servidores antigos só oferecem SCP. Um painel não consegue mostrá-los, mas dá para enviar um site a eles. O app reconhece um servidor assim sozinho, e não há nada para configurar.
+- Alguns servidores antigos só oferecem SCP. Escolha SFTP para eles também: o app reconhece um servidor assim sozinho, e não há nada para configurar.
 
 # git arrow.triangle.branch Git e GitHub
 !git

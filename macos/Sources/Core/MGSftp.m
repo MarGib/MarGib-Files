@@ -1,6 +1,7 @@
 #import "MGSftp.h"
 #import "MGFileOps.h"
 #import "MGLocalization.h"
+#import "MGScp.h"
 #import <sys/socket.h>
 #import <sys/stat.h>
 
@@ -60,7 +61,7 @@ static MGSftpFacts GetFacts(Reader *r) {
 
 #pragma mark Errors
 
-static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
+NSError *MGSftpProblem(NSInteger code, NSString *path, NSString *said) {
     NSString *name = path.lastPathComponent, *text;
     switch (code) {
         case MGSftpMissing: return [NSError errorWithDomain:MGSftpDomain code:code userInfo:MGPosixError(ENOENT, path).userInfo];
@@ -92,7 +93,25 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
 
 + (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port password:(NSString *)password
                     ask:(void (^)(MGQuestion *))ask cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
-    MGSftp *s = [self new];
+    // Servers without SFTP are remembered until the program ends, so each signs in once in vain.
+    static NSMutableSet<NSString *> *old;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ old = [NSMutableSet set]; });
+    NSString *key = [NSString stringWithFormat:@"%@@%@:%ld", user, host.lowercaseString, (long)port];
+    BOOL shell;
+    @synchronized (old) { shell = [old containsObject:key]; }
+    NSMutableDictionary<NSString *, NSString *> *known = [NSMutableDictionary dictionary];
+    NSError *e;
+    MGSftp *s = [self connect:host user:user port:port password:&password known:known shell:shell ask:ask cancelled:cancelled error:&e];
+    if (!s && !shell && e.code == MGSftpNoFiles && (s = [self connect:host user:user port:port password:&password known:known shell:YES ask:ask cancelled:cancelled error:&e])) @synchronized (old) { [old addObject:key]; }
+    if (!s && error) *error = e;
+    return s;
+}
+
+/// `password` becomes the one that the user has typed, and `known` keeps the answers about keys, for a second connection right after this one.
++ (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port password:(NSString **)word known:(NSMutableDictionary<NSString *, NSString *> *)known shell:(BOOL)shell
+                    ask:(void (^)(MGQuestion *))ask cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    NSString *password = *word;
     __block BOOL sent = NO, refused = NO, gaveUp = NO;
     __block NSString *typed;
     __block __weak MGSsh *running;
@@ -108,8 +127,18 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
         q.over = ^{ [open answer:nil]; };
         ask(shown);
     };
-    MGSsh *ssh = [MGSsh connect:host user:user port:port ask:^(MGQuestion *q) {
-        if (q.kind == MGAsksPassphrase) { ask(q); return; }   // no answer: ssh goes on without this key
+    MGSsh *ssh = [MGSsh connect:host user:user port:port shell:shell ask:^(MGQuestion *q) {
+        if (q.kind == MGAsksPassphrase) {   // no answer: ssh goes on without this key
+            NSString *before;
+            @synchronized (known) { before = known[q.text]; known[q.text] = nil; }
+            if (before) { [q answer:before]; return; }
+            MGQuestion *shown = [[MGQuestion alloc] initWithText:q.text];
+            [shown onAnswer:^(NSString *answer) { @synchronized (known) { known[q.text] = answer; } [q answer:answer]; }];
+            __weak MGQuestion *open = shown;
+            q.over = ^{ [open answer:nil]; };
+            ask(shown);
+            return;
+        }
         // On the way to a server there may be another one with a password of its own.
         BOOL ours = !q.host || [q.host caseInsensitiveCompare:host] == NSOrderedSame || (q.kind == MGAsksPassword && [q.host caseInsensitiveCompare:[MGSsh realNameOf:host]] == NSOrderedSame);
         if (q.kind != MGAsksPassword || !ours) { show(q, NO); return; }
@@ -122,30 +151,38 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
     } error:error];
     if (!ssh) return nil;
     running = ssh;
-    s->_ssh = ssh;
-    s->_file = ssh.file;
-    s->_writing = [NSLock new];
-    s->_waiting = [NSMutableDictionary dictionary];
-    s->_odd = [NSMutableDictionary dictionary];
-    s->_most = UsualPiece;
-    s->_reader = dispatch_queue_create("sftp", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INITIATED, 0));
-
-    MGSftpReply *hello = [MGSftpReply new];
-    hello->came = dispatch_semaphore_create(0);
-    s->_waiting[@(-1)] = hello;
-    [s listen];
-    const uint8_t init[] = { 0, 0, 0, 5, INIT, 0, 0, 0, 3 };
-    [s send:[NSData dataWithBytes:init length:sizeof init]];
     BOOL stopped = NO;
-    while (dispatch_semaphore_wait(hello->came, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 20))) if (cancelled && cancelled()) { stopped = YES; break; }
-    if (stopped || hello->type != VERSION) {
+    MGSftp *s = shell ? nil : [self new];
+    MGSftpReply *hello = [MGSftpReply new];
+    if (shell) {
+        s = [MGScp over:ssh cancelled:cancelled];
+        stopped = !s && cancelled && cancelled();
+    } else {
+        s->_ssh = ssh;
+        s->_file = ssh.file;
+        s->_writing = [NSLock new];
+        s->_waiting = [NSMutableDictionary dictionary];
+        s->_odd = [NSMutableDictionary dictionary];
+        s->_most = UsualPiece;
+        s->_reader = dispatch_queue_create("sftp", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INITIATED, 0));
+
+        hello->came = dispatch_semaphore_create(0);
+        s->_waiting[@(-1)] = hello;
+        [s listen];
+        const uint8_t init[] = { 0, 0, 0, 5, INIT, 0, 0, 0, 3 };
+        [s send:[NSData dataWithBytes:init length:sizeof init]];
+        while (dispatch_semaphore_wait(hello->came, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 20))) if (cancelled && cancelled()) { stopped = YES; break; }
+    }
+    if (stopped || (shell ? !s : hello->type != VERSION)) {
         NSString *said = stopped ? @"" : ssh.errors;
         [s close];
-        if (stopped) NOTHING(Problem(MGSftpCancelled, nil, nil));
+        [ssh close];
+        @synchronized (gate) { if (typed) *word = typed; }
+        if (stopped) NOTHING(MGSftpProblem(MGSftpCancelled, nil, nil));
         BOOL wrong, cancel;
         @synchronized (gate) { wrong = refused; cancel = gaveUp; }
         MGSshEnd end = MGSshEndOf(said);
-        NSInteger code = cancel && !wrong ? MGSftpCancelled : end == MGSshChangedKey ? MGSftpChangedKey : end == MGSshWrongLogin || wrong ? MGSftpWrongLogin : end == MGSshRefusedByUser ? MGSftpUnknownKey : end == MGSshNoSftp ? MGSftpNoFiles : MGSftpNoServer;
+        NSInteger code = cancel && !wrong ? MGSftpCancelled : end == MGSshChangedKey ? MGSftpChangedKey : end == MGSshWrongLogin || wrong ? MGSftpWrongLogin : end == MGSshRefusedByUser ? MGSftpUnknownKey : end == MGSshNoSftp || shell ? MGSftpNoFiles : MGSftpNoServer;
         // The last line of ssh tells the reason best.
         NSString *last;
         for (NSString *line in [said componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) if ([line stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].length) last = line;
@@ -156,7 +193,8 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
         NOTHING(([NSError errorWithDomain:MGSftpDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }]));
     }
     [ssh connected];
-    @synchronized (gate) { s->_password = typed; }
+    @synchronized (gate) { s->_password = typed ?: shell ? *word : nil; }
+    if (shell) return s;
     Reader r = { hello->body.bytes, (const uint8_t *)hello->body.bytes + hello->body.length, NO };
     Get32(&r);
     BOOL limits = NO;
@@ -183,6 +221,7 @@ static NSError *Problem(NSInteger code, NSString *path, NSString *said) {
 }
 
 - (void)dealloc { [self close]; }
+- (BOOL)exact { return YES; }
 - (BOOL)stands { @synchronized (_waiting) { return !_over; } }
 
 - (void)close {
@@ -348,7 +387,7 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
     MGSftpReply *a = [self ask:REALPATH with:[self path:path.length ? path : @"."]];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
-    if (a->type != NAME) NOTHING(Problem(code ?: MGSftpFailure, path, said));
+    if (a->type != NAME) NOTHING(MGSftpProblem(code ?: MGSftpFailure, path, said));
     Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
     Get32(&r);
     return [[NSString alloc] initWithData:GetData(&r) encoding:NSUTF8StringEncoding] ?: @"/";
@@ -358,7 +397,7 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
     MGSftpReply *a = [self ask:follow ? STAT : LSTAT with:[self path:path]];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
-    if (a->type != ATTRS) FAIL(Problem(code ?: MGSftpFailure, path, said));
+    if (a->type != ATTRS) FAIL(MGSftpProblem(code ?: MGSftpFailure, path, said));
     Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
     *facts = GetFacts(&r);
     return YES;
@@ -384,7 +423,7 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
     MGSftpReply *a = [self ask:how with:body];
     NSString *said;
     NSInteger code = CodeOf(a, &said);
-    if (a->type != HANDLE) NOTHING(Problem(code ?: MGSftpFailure, path, said));
+    if (a->type != HANDLE) NOTHING(MGSftpProblem(code ?: MGSftpFailure, path, said));
     Reader r = { a->body.bytes, (const uint8_t *)a->body.bytes + a->body.length, NO };
     NSMutableData *d = [NSMutableData data];
     PutData(d, GetData(&r));
@@ -435,8 +474,8 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
         if (items.count) part(items);
     }
     [self start:CLOSE with:handle more:NULL length:0 came:nil];
-    if (stopped) FAIL(Problem(MGSftpCancelled, path, nil));
-    if (code && code != 1) FAIL(Problem(code, path, said));   // 1: the end
+    if (stopped) FAIL(MGSftpProblem(MGSftpCancelled, path, nil));
+    if (code && code != 1) FAIL(MGSftpProblem(code, path, said));   // 1: the end
     return YES;
 }
 
@@ -460,13 +499,13 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
 /// The server calls almost everything a "failure". The reason is found out before anybody is told.
 - (NSError *)reasonOf:(NSInteger)code said:(NSString *)said path:(NSString *)path taken:(NSString *)taken folder:(NSString *)folder {
     MGSftpFacts f;
-    if (code == MGSftpFailure && taken && [self facts:&f of:taken follow:NO error:nil]) return Problem(MGSftpExists, taken, nil);
+    if (code == MGSftpFailure && taken && [self facts:&f of:taken follow:NO error:nil]) return MGSftpProblem(MGSftpExists, taken, nil);
     if (code == MGSftpFailure && folder) {
         __block BOOL full = NO;
         [self list:folder part:^(NSArray<MGItem *> *items) { full = YES; } cancelled:^BOOL { return full; } error:nil];
-        if (full) return Problem(MGSftpNotEmpty, folder, nil);
+        if (full) return MGSftpProblem(MGSftpNotEmpty, folder, nil);
     }
-    return Problem(code ?: MGSftpFailure, path, said);
+    return MGSftpProblem(code ?: MGSftpFailure, path, said);
 }
 
 - (BOOL)done:(MGSftpReply *)a path:(NSString *)path taken:(NSString *)taken folder:(NSString *)folder error:(NSError **)error {
@@ -511,7 +550,7 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
         if (letters) [self list:to.stringByDeletingLastPathComponent part:^(NSArray<MGItem *> *items) {
             for (MGItem *it in items) both += [it->name isEqualToString:from.lastPathComponent] || [it->name isEqualToString:to.lastPathComponent];
         } cancelled:nil error:nil];
-        if (!letters || both != 1) FAIL(Problem(MGSftpExists, to, nil));
+        if (!letters || both != 1) FAIL(MGSftpProblem(MGSftpExists, to, nil));
         if (_replaces) return [self replace:to by:from error:error];
     }
     NSMutableData *d = [[self path:from] mutableCopy];
@@ -520,7 +559,7 @@ static NSInteger CodeOf(MGSftpReply *a, NSString **said) {
 }
 
 - (BOOL)replace:(NSString *)to by:(NSString *)from error:(NSError **)error {
-    if (!_replaces) FAIL(Problem(MGSftpUnsupported, to, nil));
+    if (!_replaces) FAIL(MGSftpProblem(MGSftpUnsupported, to, nil));
     NSMutableData *d = [NSMutableData data];
     PutText(d, "posix-rename@openssh.com");
     PutData(d, [self bytesOf:from]);
@@ -638,7 +677,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
     [self start:CLOSE with:handle more:NULL length:0 came:nil];
     if (local) FAIL(MGPosixError(local, path));
     if (changed) FAIL(([NSError errorWithDomain:MGSftpDomain code:MGSftpFailure userInfo:@{ NSLocalizedDescriptionKey: [NSString stringWithFormat:L(@"%@ has changed while it was being copied."), path.lastPathComponent] }]));
-    if (code) FAIL(Problem(code, path, nil));
+    if (code) FAIL(MGSftpProblem(code, path, nil));
     return YES;
 }
 
@@ -659,7 +698,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         [all appendData:piece];
     }
     [self start:CLOSE with:handle more:NULL length:0 came:nil];
-    if (code > 1) NOTHING(Problem(code, path, nil));
+    if (code > 1) NOTHING(MGSftpProblem(code, path, nil));
     return all;
 }
 
@@ -692,7 +731,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
         return [self start:WRITE with:d more:buffer.bytes length:p.length came:nil];
     } end:^NSInteger(Piece *p, MGSftpReply *answer) { return CodeOf(answer, &said) ?: answer->type == STATUS ? CodeOf(answer, NULL) : MGSftpFailure; } moved:moved from:offset reached:reached];
     if (local) FAIL(MGPosixError(local, path));
-    if (code) FAIL(Problem(code, path, said));
+    if (code) FAIL(MGSftpProblem(code, path, said));
     return YES;
 }
 
@@ -734,7 +773,7 @@ typedef struct { int64_t at; uint32_t length; } Piece;
     [self ask:CLOSE with:source];
     MGSftpReply *closed = [self ask:CLOSE with:target];
     if (!code) code = CodeOf(closed, &said);
-    if (code) FAIL(Problem(code, from, said));
+    if (code) FAIL(MGSftpProblem(code, from, said));
     return YES;
 }
 @end

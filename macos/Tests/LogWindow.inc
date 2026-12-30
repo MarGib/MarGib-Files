@@ -56,7 +56,8 @@ static void TestLogWindow(void) {
     [MGLog error:e area:@"other" path:nil to:nil];
     UNTIL([MGLog.text containsString:@"closed.txt"]);
     CHECK([MGLog.text componentsSeparatedByString:@"path="].count == 2);
-    CloseSheet();
+    Press(@"OK");
+    UNTIL(!Sheet());
     // Opened again it is fresh, and names are not hidden. Escape closes it.
     Send(@"problemLog:");
     w = WindowTitled(@"Problem Log");

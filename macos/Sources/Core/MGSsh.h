@@ -29,8 +29,8 @@ MGSshEnd MGSshEndOf(NSString *errors);
 
 /// One running ssh. `ask` is called in the background for every question.
 @interface MGSsh : NSObject
-/// Starts "ssh … sftp"; the protocol then runs over `file`. An empty user is left to the settings of ssh.
-+ (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port ask:(void (^)(MGQuestion *question))ask error:(NSError **)error;
+/// Starts "ssh … sftp", or a shell on the server; the protocol then runs over `file`. An empty user is left to the settings of ssh.
++ (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port shell:(BOOL)shell ask:(void (^)(MGQuestion *question))ask error:(NSError **)error;
 @property (readonly) int file;
 /// What ssh has said until now. Waits for its end first when `file` has ended.
 @property (readonly) NSString *errors;

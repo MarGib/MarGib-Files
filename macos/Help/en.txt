@@ -340,7 +340,7 @@ A website is a folder on this computer joined with its folder on a server. Open 
 - [History of Sending] lists what was sent and when. The earlier versions from the server stay on this computer for 30 days, up to 500 MB, and [Put Back] returns one to the server.
 - Files that are not for visitors, such as `.git`, `node_modules` and `.env` with passwords, are left out. The list is in [Settings of the Website…].
 - With [Panels Walk Together] a folder opened in one panel opens in the other one too.
-- Some old servers offer only SCP. A panel cannot show them, but a website can be sent to them. The app recognizes such a server by itself, and there is nothing to set.
+- Some old servers offer only SCP. Choose SFTP for them as well: the app recognizes such a server by itself, and there is nothing to set.
 
 # git arrow.triangle.branch Git and GitHub
 !git

@@ -35,10 +35,12 @@ static int Run(NSArray<NSString *> *words) {
 
 static NSMutableArray<NSNumber *> *served;   // every connection has a process
 
+static BOOL old;   // the next server offers no SFTP
+
 /// Each connection gets an sshd of its own, so nothing goes on running after the test. Returns the port.
 static int Serve(NSString *key) {
-    NSString *settings = In(root, [key stringByAppendingString:@".conf"]);
-    Put(settings, [NSString stringWithFormat:@"HostKey %@\nAuthorizedKeysFile %@\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp /usr/libexec/sftp-server\n", In(root, key), In(root, @"allowed")]);
+    NSString *settings = In(root, [key stringByAppendingString:old ? @"-old.conf" : @".conf"]);
+    Put(settings, [NSString stringWithFormat:@"HostKey %@\nAuthorizedKeysFile %@\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n%@", In(root, key), In(root, @"allowed"), old ? @"" : @"Subsystem sftp /usr/libexec/sftp-server\n"]);
     int door = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
     socklen_t length = sizeof a;
@@ -652,6 +654,7 @@ static void TestOntoItself(int port, int other) {
 }
 
 #include "Web.inc"
+#include "Scp.inc"
 
 int main(int count, const char **arguments) {
     int status;
@@ -666,6 +669,18 @@ int main(int count, const char **arguments) {
         Put(In(root, @"allowed"), [Text(In(root, @"user.pub")) stringByAppendingString:Text(In(root, @"locked.pub"))]);
         int port = Serve(@"host"), other = Serve(@"host2");
         if (getenv("MG_WEB")) { Use(@"known", @"user"); TestWebs(port); Cut(); [NSFileManager.defaultManager removeItemAtPath:root error:nil]; printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
+        old = YES;
+        int shell = Serve(@"host"), shell2 = Serve(@"host2");
+        old = NO;
+        if (getenv("MG_SCP")) {
+            Use(@"known", @"user");
+            TestListings();
+            TestOldServer(shell);
+            Cut();
+            for (NSString *f in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil]) if ([@[@"many", @"content", @"tree ü"] containsObject:f]) Gone(In(root, f));
+            TestCarrying(shell, shell2); TestOntoItself(shell, shell2); TestWebs(shell);
+            Cut(); [NSFileManager.defaultManager removeItemAtPath:root error:nil]; printf("%d server checks, %d failed\n", checks, failures); return failures > 0;
+        }
         if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestOntoItself(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         TestPrompts(arguments[1]);
         TestSigningIn(port, other);
@@ -680,6 +695,12 @@ int main(int count, const char **arguments) {
         TestCarrying(port, other);
         TestOntoItself(port, other);
         TestWebs(port);
+        TestListings();
+        for (NSString *f in @[@"many", @"content", @"tree ü"]) Gone(In(root, f));
+        TestOldServer(shell);
+        Cut();
+        for (NSString *f in @[@"many", @"content", @"tree ü"]) Gone(In(root, f));
+        TestCarrying(shell, shell2);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d server checks, %d failed\n", checks, failures);

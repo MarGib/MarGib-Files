@@ -1,6 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
 #import "MGGitSpace.h"
+#import <sys/clonefile.h>
 #import "MGCode.h"
 #import "MGDiffView.h"
 #import "MGEditor.h"
@@ -1613,7 +1614,8 @@ static void TestPhonePanel(void) {
     UNTIL(!MGLook.current);
 
     // What cannot be done says why.
-    for (NSString *a in @[@"rename:", @"newFolder:", @"paste:", @"setTag:"]) CHECK([Tip(a) containsString:@"cannot be changed"]);
+    for (NSString *a in @[@"rename:", @"newFolder:", @"paste:"]) CHECK([Tip(a) containsString:@"cannot be changed"]);
+    CHECK([Tip(@"setTag:") containsString:@"only with files on the computer"]);
     for (NSString *a in @[@"moveToTrash:", @"deleteForever:", @"moveToOther:", @"cut:"]) CHECK([Tip(a) containsString:@"cannot be deleted"]);
     for (NSString *a in @[@"checksums:", @"copy:", @"search:", @"revealInFinder:"]) CHECK([Tip(a) containsString:@"only with files on the computer"]);
     for (NSString *a in @[@"copyToOther:", @"quickLook:", @"view:", @"toggleFlat:", @"refresh:", @"toggleBookmark:"]) CHECK(!Tip(a));
@@ -3750,8 +3752,10 @@ static void TestHabits(NSString *a) {
         UNTIL([Sheet().title isEqualToString:k[2]]);
         Press([k[0] isEqualToString:@"m"] ? @"Cancel" : @"Close");
     }
-    Key('m', NSEventModifierFlagControl);   // without Shift it does nothing
-    CHECK(!Sheet());
+    Key('m', NSEventModifierFlagControl);   // as in Total Commander
+    UNTIL([Sheet().title isEqualToString:@"Rename many files"]);
+    Press(@"Cancel");
+    UNTIL(!Sheet());
     // One click beside the names of the path opens the field.
     [panel go:@"/usr"];
     UNTIL([panel.path isEqualToString:@"/usr"] && Shows(panel, @"lib"));

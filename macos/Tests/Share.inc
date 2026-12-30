@@ -130,7 +130,10 @@ static void TestShare(void) {
     // A folder becomes an archive; given up, nothing is left.
     [MGShareCard close];
     [fm removeItemAtPath:desk error:nil];
-    for (int i = 0; i < 300; i++) { NSMutableData *noise = [NSMutableData dataWithLength:1 << 20]; arc4random_buf(noise.mutableBytes, noise.length); [noise writeToFile:P(folder, ([NSString stringWithFormat:@"Trip/%d.bin", i])) atomically:NO]; }
+    NSMutableData *noise = [NSMutableData dataWithLength:4 << 20];   // clones of one file: much to do, little on the disk
+    arc4random_buf(noise.mutableBytes, noise.length);
+    [noise writeToFile:P(folder, @"Trip/0.bin") atomically:NO];
+    for (int i = 1; i < 1000; i++) clonefile(P(folder, @"Trip/0.bin").fileSystemRepresentation, P(folder, ([NSString stringWithFormat:@"Trip/%d.bin", i])).fileSystemRepresentation, 0);
     Select(app.left, @[@"Trip"]);
     Send(@"shareFiles:");
     card = MGSharing.current.popover.contentViewController.view;
@@ -145,7 +148,7 @@ static void TestShare(void) {
     CHECK(!MGShareCard.shown && !MGSharing.current);
     UNTIL(empty());
     CHECK(opened == 3);
-    for (int i = 3; i < 300; i++) [fm removeItemAtPath:P(folder, ([NSString stringWithFormat:@"Trip/%d.bin", i])) error:nil];
+    for (int i = 3; i < 1000; i++) [fm removeItemAtPath:P(folder, ([NSString stringWithFormat:@"Trip/%d.bin", i])) error:nil];
     Send(@"shareFiles:");
     [Tile(@"macOS Sharing") performClick:nil];
     UNTIL(opened == 4);

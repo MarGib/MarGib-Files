@@ -340,7 +340,7 @@ Strona to folder na tym komputerze połączony ze swoim folderem na serwerze. Ot
 - [History of Sending] pokazuje, co i kiedy zostało wysłane. Poprzednie wersje z serwera zostają na tym komputerze przez 30 dni, do 500 MB, a [Put Back] odsyła wybraną na serwer.
 - Pliki nie dla odwiedzających, na przykład `.git`, `node_modules` i `.env` z hasłami, są pomijane. Listę zmienisz w [Settings of the Website…].
 - Gdy włączone jest [Panels Walk Together], folder otwarty w jednym panelu otwiera się też w drugim.
-- Niektóre stare serwery obsługują tylko SCP. Panel ich nie pokaże, ale można na nie wysyłać stronę. Program sam rozpoznaje taki serwer i nie trzeba niczego ustawiać.
+- Niektóre stare serwery obsługują tylko SCP. Dla nich też wybierz SFTP: program sam rozpoznaje taki serwer i nie trzeba niczego ustawiać.
 
 # git arrow.triangle.branch Git i GitHub
 !git

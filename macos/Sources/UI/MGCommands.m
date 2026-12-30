@@ -372,7 +372,7 @@ static BOOL undoWaits;
     if (performing) { more += undo ? 1 : -1; return; }
     if (undo && deleting) { undoWaits = YES; return; }
     MGAction *action = [self.history takeForUndo:undo];
-    if (!action) return;
+    if (!action) { more = 0; return; }
     performing = YES;
     MGJob *job = [MGTransfer perform:action undo:undo completion:^(MGJob *j, MGAction *done, MGAction *failed) {
         performing = NO;

@@ -313,6 +313,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 @implementation MGSftpServer {
     NSArray<MGSftpLine *> *_lines;   // one for looking and for small things, two for copying
     _Atomic(NSUInteger) _jobs;
+    _Atomic(BOOL) _coarse;           // an old server, whose lists have only minutes
     NSMutableDictionary<NSString *, NSData *> *_odd;
     _Atomic(NSUInteger) _era;        // goes up when the user disconnects
 }
@@ -354,6 +355,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
         }
         @synchronized (self) { if (_odd) [new shareNamesWith:_odd]; else _odd = new.odd; }
         if (new.password) site.password = new.password;
+        _coarse = !new.exact;
         if (!IsQuiet()) self.isLeft = NO;
         if (_era != era) { [new close]; NOTHING(([NSError errorWithDomain:MGSftpDomain code:MGSftpCancelled userInfo:nil])); }
         return line->sftp = new;
@@ -633,6 +635,7 @@ enum { WorthResuming = 5 << 20 };
 }
 
 - (BOOL)copies { return _lines[0]->sftp.copies; }
+- (BOOL)exactDates { return !_coarse; }
 
 - (BOOL)copy:(NSString *)from to:(NSString *)to size:(int64_t)size tally:(MGTally *)tally error:(NSError **)error {
     MGSftp *s = [self line:1 notThis:nil job:tally.job era:_era];
