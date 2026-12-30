@@ -224,6 +224,7 @@ Le programme du service tient ce dossier à jour. MarGib Files l’utilise comme
 - Les comptes des paramètres d’Ubuntu y sont aussi. Un clic connecte un compte.
 - L’espace libre n’apparaît que si le cloud l’indique. L’espace libre sur cet ordinateur est dans l’infobulle de la ligne.
 - Un clic droit sur un cloud le masque. Un clic droit sur le titre [Clouds] ajoute un dossier qui n’a pas été trouvé. Les deux sont aussi dans les Réglages.
+- MEGA et pCloud : MEGA indique lui-même ses dossiers quand son programme est lancé, où qu’ils soient. pCloud est un disque de la taille du compte, présent seulement quand son programme est lancé. Quand un programme est installé mais que son dossier n’est pas visible, sa ligne mène à [Add a Cloud Folder…].
 > Ubuntu 26.04 ne connecte plus Google Drive lui-même. Le programme gratuit rclone peut le faire.
 
 # backup Sauvegardes dans les clouds

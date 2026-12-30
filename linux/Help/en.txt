@@ -224,6 +224,7 @@ The program of the service keeps that folder up to date. MarGib Files works with
 - Accounts from the settings of Ubuntu are there too. A click attaches one.
 - Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
 - A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
+- MEGA and pCloud: MEGA names its folders itself while its program works, wherever they are. pCloud is a disk with the size of the account, and it is there only while its program works. When a program is installed but its folder is not visible, its row leads to [Add a Cloud Folder…].
 > Ubuntu 26.04 no longer attaches Google Drive by itself. The free program rclone can do it.
 
 # backup Backups to clouds

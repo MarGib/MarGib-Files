@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";
 "{0} is full." = "{0}に空きがありません。";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0}はインストールされていますが、フォルダーが見つかりません。{0}のアプリを起動するか、クリックしてフォルダーを追加してください。";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} は別のリポジトリや設定を指すため、端末でのみ使えます。";
 "{0} min ago" = "{0}分前";
 "{0} next difference • {1} close" = "{0} 次の相違点 • {1} 閉じる";

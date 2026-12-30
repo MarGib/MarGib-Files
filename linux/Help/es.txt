@@ -224,6 +224,7 @@ El programa del servicio mantiene esa carpeta al día. MarGib Files trabaja con 
 - También están las cuentas de la configuración de Ubuntu. Un clic conecta una cuenta.
 - El espacio libre se ve solo cuando la nube lo indica. Cuánto queda en este ordenador está en la descripción de la fila.
 - Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
+- MEGA y pCloud: MEGA indica él mismo sus carpetas mientras su programa funciona, estén donde estén. pCloud es un disco con el tamaño de la cuenta y solo está mientras su programa funciona. Si un programa está instalado pero su carpeta no se ve, su fila lleva a [Add a Cloud Folder…].
 > Ubuntu 26.04 ya no conecta Google Drive por sí mismo. El programa gratuito rclone puede hacerlo.
 
 # backup Copias de seguridad en nubes

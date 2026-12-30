@@ -801,13 +801,7 @@ impl App {
                 let text = t(
                     "This server cannot replace a file in one step. The program can write into the file itself: if the connection breaks, half of it stays there until the next attempt. The earlier version stays on this computer.",
                 );
-                let is_sure = dialogs::confirm_unlikely(
-                    &window,
-                    t("The server does not let a file be replaced safely."),
-                    text,
-                    t("Write into Files"),
-                )
-                .await;
+                let is_sure = dialogs::confirm_unlikely(&window, t("The server does not let a file be replaced safely."), text, t("Write into Files")).await;
                 if is_sure {
                     self.change_website(&web.id(), |s| s.direct = true);
                 }

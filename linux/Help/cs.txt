@@ -224,6 +224,7 @@ O aktuálnost této složky se stará program dané služby. MarGib Files s ní 
 - Jsou tam i účty z nastavení Ubuntu. Kliknutí účet připojí.
 - Volné místo je vidět, jen když ho cloud sděluje. Kolik je volných v tomto počítači, říká nápověda u řádku.
 - Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
+- MEGA a pCloud: MEGA své složky ohlásí sama, když její program běží, ať leží kdekoli. pCloud je disk s velikostí účtu a je vidět jen tehdy, když jeho program běží. Když je program nainstalovaný, ale jeho složka není vidět, jeho řádek vede na [Add a Cloud Folder…].
 > Ubuntu 26.04 už samo Google Drive nepřipojuje. Umí to bezplatný program rclone.
 
 # backup Zálohy do cloudů

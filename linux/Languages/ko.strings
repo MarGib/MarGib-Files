@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{1}개에서 {0}개로";
 "{0} is being moved onto {1}." = "{0}을(를) {1} 위로 옮기는 중입니다.";
 "{0} is full." = "{0}에 공간이 없습니다.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0}이(가) 설치되어 있지만 폴더가 보이지 않습니다. 해당 프로그램을 실행하거나 클릭하여 폴더를 추가하세요.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0}은(는) 다른 저장소나 설정을 가리키므로 터미널에서만 쓸 수 있습니다.";
 "{0} min ago" = "{0}분 전";
 "{0} next difference • {1} close" = "{0} 다음 차이점 • {1} 닫기";

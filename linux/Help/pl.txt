@@ -224,6 +224,7 @@ O aktualność tego folderu dba program danej usługi. MarGib Files pracuje na n
 - Są tam też konta z ustawień Ubuntu. Kliknięcie podłącza konto.
 - Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
 - Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
+- MEGA i pCloud: MEGA sam podaje swoje foldery, gdy jego program działa, gdziekolwiek leżą. pCloud to dysk z pojemnością konta i jest widoczny tylko wtedy, gdy działa jego program. Gdy program jest zainstalowany, a folderu nie widać, jego wiersz prowadzi do [Add a Cloud Folder…].
 > Ubuntu 26.04 samo nie podłącza już Dysku Google. Potrafi to bezpłatny program rclone.
 
 # backup Kopie do chmur

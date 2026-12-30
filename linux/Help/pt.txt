@@ -224,6 +224,7 @@ O programa do serviço mantém essa pasta atualizada. O MarGib Files trabalha co
 - As contas das configurações do Ubuntu também estão lá. Um clique conecta uma conta.
 - O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
 - Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
+- MEGA e pCloud: o MEGA informa suas próprias pastas enquanto seu programa funciona, onde quer que estejam. O pCloud é um disco com o tamanho da conta e só aparece enquanto seu programa funciona. Quando um programa está instalado, mas sua pasta não está visível, a linha dele leva a [Add a Cloud Folder…].
 > O Ubuntu 26.04 não conecta mais o Google Drive sozinho. O programa gratuito rclone consegue.
 
 # backup Backups nas nuvens

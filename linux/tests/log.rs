@@ -40,7 +40,11 @@ fn a_run_after_a_crash() {
     std::fs::write(own.join("running-2"), format!("9\n3.0.1\n{boot}")).unwrap();
     std::fs::write(own.join("running-3"), "").unwrap();
     let report = reports.join(format!("_usr_bin_margib-files.{}.crash", rustix::process::getuid().as_raw()));
-    std::fs::write(report, format!("ProblemType: Crash\nDate: Wed Dec 30 12:00:00 2026\nProcMaps:\n{}Signal: 11\nCoreDump: base64\n x\n", " 7f00-7f01 r-xp /usr/lib/x.so\n".repeat(9000))).unwrap();
+    std::fs::write(
+        report,
+        format!("ProblemType: Crash\nDate: Wed Dec 30 12:00:00 2026\nProcMaps:\n{}Signal: 11\nCoreDump: base64\n x\n", " 7f00-7f01 r-xp /usr/lib/x.so\n".repeat(9000)),
+    )
+    .unwrap();
 
     log::error(Area::Copy, "EIO", &[("path", "before the log is on")]);
     log::begin(true, own.clone(), &reports, || {});

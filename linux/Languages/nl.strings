@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";
 "{0} is full." = "{0} is vol.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} is geïnstalleerd, maar de map is niet zichtbaar. Start het programma of klik om de map toe te voegen.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} leidt naar een andere repository of andere instellingen en werkt dus alleen in de terminal.";
 "{0} min ago" = "{0} min geleden";
 "{0} next difference • {1} close" = "{0} volgend verschil • {1} sluiten";

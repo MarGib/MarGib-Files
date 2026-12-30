@@ -3,8 +3,11 @@
 use crate::disks::{self, Mount, Space};
 use crate::store;
 use std::collections::{HashMap, HashSet};
+use std::io::{BufRead, BufReader, Read};
+use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::time::Duration;
 use tinyjson::JsonValue;
 
 /// The services that a folder can be said to belong to. The first ones stand first in the sidebar.
@@ -12,6 +15,12 @@ pub const SERVICES: [&str; 10] = ["iCloud Drive", "Google Drive", "OneDrive", "D
 const FIRST: usize = 4;
 /// Folders with these names in the home folder are believed without anything else.
 const KNOWN: [&str; 5] = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"];
+/// The disk of pCloud. Without its program an empty folder stays there, and what lies in it goes nowhere.
+const PCLOUD: &str = "pCloudDrive";
+/// Where the program of MEGA keeps its things: from its package, and from Flatpak
+const MEGA: [&str; 2] = [".local/share/data/Mega Limited/MEGAsync", ".var/app/nz.mega.MEGAsync/data/data/Mega Limited/MEGAsync"];
+/// How long a running program may take to name its folders
+const PATIENCE: Duration = Duration::from_millis(200);
 /// Settings of other programs that are larger are not read
 const MOST: u64 = 1 << 20;
 /// What rclone says when the service does not tell its size
@@ -22,7 +31,7 @@ pub struct Cloud {
     pub service: String,
     /// An address, the name of a company or of a server; empty when nothing says it
     pub account: String,
-    /// None for an account that is not attached yet
+    /// None for an account that is not attached yet, and for a program whose folder was not found
     pub path: Option<PathBuf>,
     /// Attached like a disk, so its size is that of the account. Elsewhere the size is that of this computer.
     pub is_disk: bool,
@@ -39,13 +48,17 @@ pub fn find(home: &Path, config: &Path, mounts: &[Mount], own: &[(String, PathBu
         found.extend(sync_folders(&read(&config.join(file))).into_iter().map(|(account, path)| folder(service, account, path)));
     }
     found.extend(onedrive(home, config).map(|path| folder("OneDrive", String::new(), path)));
+    found.extend(mega(home).into_iter().map(|path| folder("MEGA", String::new(), path)));
     for entry in std::fs::read_dir(home).into_iter().flatten().flatten() {
         found.extend(entry.file_name().to_str().and_then(known).map(|(service, account)| folder(service, account.into(), entry.path())));
     }
-    found.extend(own.iter().map(|(service, path)| Cloud { is_own: true, ..folder(service, String::new(), path.clone()) }));
+    let own = own.iter().filter(|(_, path)| !path.ends_with(PCLOUD) || mounts.iter().any(|m| m.point == *path));
+    found.extend(own.map(|(service, path)| Cloud { is_own: true, ..folder(service, String::new(), path.clone()) }));
     // The same folder can be named by its program, by a link in the home folder and by the user
     let mut seen = HashSet::new();
     found.retain(|c| c.path.as_ref().is_some_and(|p| p.is_absolute() && (c.is_disk || disks::is_folder(p)) && seen.insert(real(p))));
+    let lost: Vec<_> = SERVICES.into_iter().filter(|s| is_installed(s, home) && found.iter().all(|c| c.service != *s)).collect();
+    found.extend(lost.into_iter().map(|service| Cloud { service: service.into(), ..Default::default() }));
     found
 }
 
@@ -70,8 +83,37 @@ pub fn has_program(service: &str, home: &Path, config: &Path) -> bool {
         "OneDrive" => config.join("onedrive").is_dir(),
         "Nextcloud" => config.join("Nextcloud").is_dir(),
         "ownCloud" => config.join("ownCloud").is_dir(),
+        "MEGA" => MEGA.iter().any(|place| home.join(place).is_dir()) || home.join(".megaCmd").is_dir(),
+        "pCloud" => home.join(".pcloud").is_dir(),
         _ => true,
     }
+}
+
+/// Whether the program is here now, so that its folder can be expected.
+fn is_installed(service: &str, home: &Path) -> bool {
+    let program = match service {
+        "Dropbox" => "dropbox",
+        "MEGA" => "megasync",
+        "Nextcloud" => "nextcloud",
+        "ownCloud" => "owncloud",
+        // One file that can lie anywhere
+        "pCloud" => return home.join(".pcloud").is_dir(),
+        _ => return false,
+    };
+    gtk::glib::find_program_in_path(program).is_some()
+}
+
+/// The folders of MEGA. Its settings are closed, but the running program names them to everyone who shows signs at files:
+/// a line `A/home/alex/MEGA` for each, or `A.` when there is none.
+fn mega(home: &Path) -> Vec<PathBuf> {
+    let ask = |place: &str| -> std::io::Result<Vec<PathBuf>> {
+        let line = UnixStream::connect(home.join(place).join("notify.socket"))?;
+        line.set_read_timeout(Some(PATIENCE))?;
+        // It keeps the line open, so silence is the end
+        let lines = BufReader::new(line.take(MOST)).split(b'\n').map_while(Result::ok);
+        Ok(lines.filter_map(|l| String::from_utf8(l).ok()?.strip_prefix('A').map(PathBuf::from)).filter(|p| p.is_absolute()).collect())
+    };
+    MEGA.iter().filter_map(|place| ask(place).ok()).flatten().collect()
 }
 
 fn mounted(mount: &Mount) -> Option<Cloud> {
@@ -224,7 +266,7 @@ pub fn around(path: &Path) -> Option<bool> {
 
 /// Whether a cloud looks after the path, by all that is known and by the names alone.
 pub fn is_cloud(path: &Path) -> bool {
-    let has = |name: &str| KNOWN.iter().any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
+    let has = |name: &str| KNOWN.iter().chain(&["pCloud", PCLOUD]).any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
     around(path).is_some() || path.components().any(|c| c.as_os_str().to_str().is_some_and(has))
 }
 
@@ -273,12 +315,17 @@ impl Choices {
 }
 
 impl Cloud {
+    /// Its program is here, and its folder was not found.
+    pub fn is_lost(&self) -> bool {
+        self.path.is_none() && !self.is_disk
+    }
+
     /// What stays the same between two starts. An account of the system has no folder until it is attached.
     fn key(&self) -> String {
         if self.is_disk && !self.account.is_empty() {
             return format!("{}|{}", self.service, self.account);
         }
-        self.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default()
+        self.path.as_ref().map_or_else(|| format!("{}|", self.service), |p| p.display().to_string())
     }
 }
 
@@ -335,6 +382,48 @@ mod tests {
         std::fs::write(home.join(".dropbox/info.json"), "{\"personal\":[").unwrap();
         std::fs::write(home.join(".config/Nextcloud/nextcloud.cfg"), [0xff, b'\\', b'x']).unwrap();
         assert_eq!(find(&home, &config, &[], &[]).len(), 4);
+        std::fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn mega_and_pcloud() {
+        use std::io::Write;
+        let home = std::env::temp_dir().join(format!("margib-mega-{}", std::process::id()));
+        for folder in ["Praca/zdjęcia", "MEGA", PCLOUD, ".pcloud", MEGA[0]] {
+            std::fs::create_dir_all(home.join(folder)).unwrap();
+        }
+        let server = std::os::unix::net::UnixListener::bind(home.join(MEGA[0]).join("notify.socket")).unwrap();
+        let text = format!("A{0}/MEGA\nA{0}/Praca/zdjęcia\nA{0}/gone\nA.\nD{0}/x\n", home.display());
+        // The line stays open, as in the real program
+        std::thread::spawn(move || {
+            let mut open = Vec::new();
+            for line in server.incoming() {
+                let mut line = line.unwrap();
+                line.write_all(text.as_bytes()).unwrap();
+                open.push(line);
+            }
+        });
+        let disk = home.join(PCLOUD);
+        let own = [("pCloud".to_string(), disk.clone())];
+        let short = |clouds: Vec<Cloud>| {
+            clouds.into_iter().map(|c| (c.service.clone(), c.path.as_ref().map(|p| p.strip_prefix(&home).unwrap().display().to_string()), c.is_disk)).collect::<Vec<_>>()
+        };
+        let mega = [("MEGA".to_string(), Some("MEGA".to_string()), false), ("MEGA".into(), Some("Praca/zdjęcia".into()), false)];
+        // Its program does not work: the empty folder is not a cloud, also when the user has shown it
+        let found = find(&home, &home, &[], &own);
+        assert!(found[2].is_lost());
+        assert_eq!(names(&found), ["MEGA", "MEGA, zdjęcia", "pCloud"]);
+        let mut choices = Choices::default();
+        choices.leave_out(&found[2]);
+        assert_eq!((choices.hidden[0].as_str(), choices.hides(&found[2]), choices.hides(&found[0])), ("pCloud|", true, false));
+        assert_eq!(short(found), [&mega[..], &[("pCloud".into(), None, false)]].concat());
+        // It works: one disk with the size of the account
+        for kind in ["fuse.pcloud", "fuse.pCloud.fs"] {
+            let found = find(&home, &home, &[mount((kind, "pCloud.fs", disk.to_str().unwrap()))], &own);
+            assert_eq!(short(found), [&[("pCloud".into(), Some(PCLOUD.into()), true)], &mega[..]].concat());
+        }
+        assert!(["MEGA", "pCloud"].iter().all(|s| has_program(s, &home, &home) && !has_program(s, &home.join("none"), &home)));
+        assert!(is_cloud(&disk.join("a")) && is_cloud(Path::new("/x/pCloud Drive/a")) && !is_cloud(Path::new("/x/pCloudy/a")));
         std::fs::remove_dir_all(home).unwrap();
     }
 

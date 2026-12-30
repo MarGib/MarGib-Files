@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{0} em vez de {1}";
 "{0} is being moved onto {1}." = "{0} está sendo movida para cima de {1}.";
 "{0} is full." = "{0} está cheio.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} está instalado, mas sua pasta não está visível. Inicie o programa ou clique para adicionar a pasta.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} leva a outro repositório ou a outras configurações, então só funciona no terminal.";
 "{0} min ago" = "há {0} min";
 "{0} next difference • {1} close" = "{0} próxima diferença • {1} fechar";

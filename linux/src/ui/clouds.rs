@@ -29,7 +29,7 @@ impl App {
         let app = self.clone();
         let run = move || {
             let app = app.clone();
-            spawn(async move { app.add_cloud().await });
+            spawn(async move { app.add_cloud(None).await });
         };
         Entry::Choice(Choice { symbol: "newFolder", ..Choice::new(t("Add a Cloud Folder…"), || false, run) })
     }
@@ -56,11 +56,11 @@ impl App {
         Entry::Choice(Choice { symbol: "minus", ..Choice::new(title, || false, run) })
     }
 
-    pub(super) async fn add_cloud(self: &Rc<Self>) {
+    pub(super) async fn add_cloud(self: &Rc<Self>, wanted: Option<&str>) {
         let dialog = gtk::FileDialog::builder().title(t("Add a Cloud Folder…").trim_end_matches('…')).initial_folder(&gio::File::for_path(glib::home_dir())).build();
         let parent = dialogs::front(&self.window);
         let Some(folder) = dialog.select_folder_future(Some(&parent)).await.ok().and_then(|f| f.path()) else { return };
-        let Some(service) = ask_service(&parent, &folder).await else { return };
+        let Some(service) = ask_service(&parent, &folder, wanted).await else { return };
         self.change_clouds(|c| {
             c.own.retain(|own| own.1 != folder);
             c.own.push((service, folder));
@@ -69,11 +69,12 @@ impl App {
     }
 }
 
-/// Which service looks after the folder. Its name often says it.
-async fn ask_service(parent: &gtk::Window, folder: &Path) -> Option<String> {
+/// Which service looks after the folder. Its name often says it, or the row that was clicked.
+async fn ask_service(parent: &gtk::Window, folder: &Path, wanted: Option<&str>) -> Option<String> {
     let name = display_name(folder);
     let mut services: Vec<&str> = SERVICES.to_vec();
-    let guess = services.iter().position(|s| name.to_lowercase().starts_with(&s.to_lowercase()));
+    let is_likely = |s: &&str| wanted.map_or_else(|| name.to_lowercase().starts_with(&s.to_lowercase()), |w| w == *s);
+    let guess = services.iter().position(is_likely);
     // Another service is called like its folder
     services.push(&name);
     let (window, content) = dialogs::frame(parent, t("Add a Cloud Folder…").trim_end_matches('…'), 420);
@@ -138,7 +139,7 @@ pub fn settings_rows(app: &Rc<App>, again: impl Fn() + Clone + 'static) -> Vec<g
     let add = tools::button(t("Add"), "button", move || {
         let (app, again) = (own.clone(), again.clone());
         spawn(async move {
-            app.add_cloud().await;
+            app.add_cloud(None).await;
             again();
         });
     });

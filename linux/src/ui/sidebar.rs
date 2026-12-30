@@ -671,8 +671,28 @@ impl App {
             let heading = self.sidebar.heading(t("Clouds"));
             self.add_menu(&heading, |app| vec![app.add_cloud_entry()]);
         }
-        shown.iter().for_each(|c| self.disk_row(&c.disk, Some(c)));
+        shown.iter().for_each(|c| if c.cloud.is_lost() { self.lost_row(&c.cloud) } else { self.disk_row(&c.disk, Some(c)) });
         clouds.iter().map(|c| c.disk.path.clone()).collect()
+    }
+
+    /// The program of a cloud is here, but nothing says where its folder is.
+    fn lost_row(self: &Rc<Self>, cloud: &Cloud) {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&Icon::new("cloud", 17));
+        let info = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
+        info.append(&label(&cloud.service, "name"));
+        info.append(&label(t("Add a Cloud Folder…"), "small"));
+        line.append(&info);
+        let service = cloud.service.clone();
+        let add = move |app: &Rc<App>, _| {
+            let (app, service) = (app.clone(), service.clone());
+            spawn(async move { app.add_cloud(Some(&service)).await });
+        };
+        let tip = tf("{0} is installed, but its folder is not visible. Start its program, or click to add the folder.", &[&cloud.service]);
+        let row = self.row(&line, &tip, None, add);
+        row.add_css_class("gone");
+        let cloud = cloud.clone();
+        self.add_menu(&row, move |app| vec![app.add_cloud_entry(), app.hide_cloud_entry(&cloud)]);
     }
 
     fn disk_row(self: &Rc<Self>, disk: &Disk, cloud: Option<&CloudRow>) {

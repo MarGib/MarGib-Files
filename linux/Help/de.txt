@@ -224,6 +224,7 @@ Das Programm des Dienstes hält diesen Ordner aktuell. MarGib Files arbeitet dam
 - Auch Konten aus den Einstellungen von Ubuntu stehen dort. Ein Klick verbindet sie.
 - Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
 - Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
+- MEGA und pCloud: MEGA nennt seine Ordner selbst, solange sein Programm läuft, egal wo sie liegen. pCloud ist ein Laufwerk mit der Größe des Kontos und nur da, solange sein Programm läuft. Ist ein Programm installiert, aber sein Ordner nicht zu sehen, führt seine Zeile zu [Add a Cloud Folder…].
 > Ubuntu 26.04 bindet Google Drive nicht mehr selbst ein. Das kostenlose Programm rclone kann es.
 
 # backup Backups in Clouds

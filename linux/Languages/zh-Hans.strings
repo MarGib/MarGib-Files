@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{1} 个变为 {0} 个";
 "{0} is being moved onto {1}." = "正在将 {0} 移到 {1} 之上。";
 "{0} is full." = "{0} 已满。";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "已安装 {0}，但看不到它的文件夹。请启动其程序，或点击以添加文件夹。";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} 会指向其他仓库或其他设置，因此只能在终端中使用。";
 "{0} min ago" = "{0} 分钟前";
 "{0} next difference • {1} close" = "{0} 下一处差异 • {1} 关闭";

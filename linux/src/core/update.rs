@@ -55,7 +55,6 @@ impl Source {
             Source::GitHub => format!("{GITHUB}/download/v{version}/{name}"),
         }
     }
-
 }
 
 /// The address or the folder of a copy as it was typed, without what the program adds by itself. None when it cannot be one.

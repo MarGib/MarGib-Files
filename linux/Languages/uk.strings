@@ -2002,6 +2002,7 @@
 "{0} instead of {1}" = "{0} замість {1}";
 "{0} is being moved onto {1}." = "{0} переноситься на {1}.";
 "{0} is full." = "{0}: немає місця.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} встановлено, але його папки не видно. Запустіть його програму або клацніть, щоб додати папку.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} веде до іншого репозиторію або інших налаштувань, тому працює лише в терміналі.";
 "{0} min ago" = "{0} хв тому";
 "{0} next difference • {1} close" = "{0} наступна відмінність • {1} закрити";
