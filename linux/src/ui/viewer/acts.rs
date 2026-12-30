@@ -44,13 +44,13 @@ impl Viewer {
         spawn(async move { own.say(&own.app.put_image(&own.shown().path()).await) });
     }
 
-    /// The file itself. One that was fetched from a phone or from the past lies here only for a moment, so there it is the picture.
+    /// The file, and the picture for programs that take only those. One that was fetched from a phone or from the past lies here only for a moment, so there it is the picture.
     pub(super) fn copy(self: &Rc<Self>) {
         let path = self.shown().path();
         if is_fetched(&path) {
             return self.copy_image();
         }
-        let told = self.app.put_file(&path);
+        let told = self.app.put_file(&path, self.shown().kind == Some(Kind::Img));
         let has_place = self.shown().facts.borrow().as_ref().is_some_and(|f| f.place.is_some());
         self.say(if has_place { t("Copied the original, with the place where it was taken. Without it: Share") } else { &told });
     }

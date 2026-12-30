@@ -183,7 +183,7 @@ impl Versions {
         window.set_default_height(760.min(screen.height() - 70));
         window.set_resizable(true);
         window.set_size_request(820, 480);
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.set_application(app.window.application().as_ref());
         window.add_css_class("git");
         body.set_spacing(8);

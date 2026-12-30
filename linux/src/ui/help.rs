@@ -64,7 +64,7 @@ impl Help {
         window.set_default_height(720.min(screen.height() - 90));
         window.set_resizable(true);
         window.set_size_request(640, 320);
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.set_application(app.window.application().as_ref());
         body.set_spacing(0);
         body.set_orientation(gtk::Orientation::Horizontal);

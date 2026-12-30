@@ -798,6 +798,7 @@
 "letters" = "문자 키";
 "Letters in Names" = "이름의 문자";
 "Letters look wrong? The file is in:" = "글자가 깨지나요? 파일의 언어:";
+"Libraries and Their Licenses" = "라이브러리와 라이선스";
 "Light" = "라이트";
 "Light / dark" = "라이트/다크";
 "Like the system" = "시스템 설정";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "휴대전화에 남습니다.";
 "They take space in your accounts. They are deleted only when you want it." = "계정의 공간을 차지합니다. 원할 때만 삭제됩니다.";
 "They were changed here. The files from this computer go to the Trash." = "여기에서 변경된 파일입니다. 이 컴퓨터의 파일은 휴지통으로 이동합니다.";
+"This archive can only be read. Unpack it to a folder to change its files." = "이 압축 파일은 읽기만 할 수 있습니다. 파일을 바꾸려면 폴더에 압축을 푸세요.";
 "This archive has {0} and is copied to a temporary place before it opens." = "이 압축 파일은 {0}이며, 열기 전에 임시 위치로 복사됩니다.";
 "This archive is digitally signed. A change would break the signature." = "이 압축 파일은 디지털 서명되어 있습니다. 변경하면 서명이 무효가 됩니다.";
 "This archive is not there any more." = "이 압축 파일은 더 이상 없습니다.";

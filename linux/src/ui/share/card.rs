@@ -44,7 +44,7 @@ impl Card {
     pub fn new(app: &Rc<App>) -> Rc<Card> {
         let (window, content) = dialogs::frame(&app.window, t("Share"), SIZE.0 + 28);
         // It stays in sight when another window of the program comes to the front
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.add_css_class("sharecard");
         content.set_spacing(8);
         let card = Rc::new(Card { window, content, stop: RefCell::default(), is_ready: Cell::default(), is_closed: Cell::default() });

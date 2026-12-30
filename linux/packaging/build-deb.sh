@@ -30,7 +30,6 @@ done
 doc=$root/usr/share/doc/margib-files
 install -Dm644 packaging/copyright "$doc/copyright"
 packaging/licences.py | gzip -9n > "$doc/libraries.gz"
-install -Dm644 ../shared/archives/libarchive-licence.txt "$doc/libarchive-licence.txt"
 mkdir -p "$root/usr/share/man/man1"
 gzip -9n < packaging/margib-files.1 > "$root/usr/share/man/man1/margib-files.1.gz"
 printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://files.margib.smallhost.pl\n\n -- Mariusz Gibki <margib@users.noreply.github.com>  %s\n' \

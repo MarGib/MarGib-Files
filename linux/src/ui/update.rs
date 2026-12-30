@@ -606,7 +606,7 @@ impl App {
 
     /// Nothing is running that a restart would interrupt, and no question is open.
     fn is_idle(&self) -> bool {
-        let asks = gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok()).any(|w| w.is_visible() && w.is_modal());
+        let asks = dialogs::asking().is_some();
         !self.queue.is_working() && !self.has_works() && !asks && !self.viewers.borrow().iter().any(|v| v.is_changed())
     }
 

@@ -798,6 +798,7 @@
 "letters" = "字母键";
 "Letters in Names" = "名称中的文字";
 "Letters look wrong? The file is in:" = "文字显示不正确？文件语言：";
+"Libraries and Their Licenses" = "程序库及其许可证";
 "Light" = "浅色";
 "Light / dark" = "浅色／深色";
 "Like the system" = "跟随系统";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "它们保留在手机上。";
 "They take space in your accounts. They are deleted only when you want it." = "它们占用您账户的空间。只有在您要求时才会删除。";
 "They were changed here. The files from this computer go to the Trash." = "它们在此处已更改。此电脑上的文件会移到回收站。";
+"This archive can only be read. Unpack it to a folder to change its files." = "此压缩包只能读取。要更改其中的文件，请先解压到文件夹。";
 "This archive has {0} and is copied to a temporary place before it opens." = "此压缩包大小为 {0}，打开前会先复制到临时位置。";
 "This archive is digitally signed. A change would break the signature." = "此压缩包带有数字签名。更改会使签名失效。";
 "This archive is not there any more." = "此压缩包已不存在。";

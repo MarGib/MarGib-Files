@@ -2,7 +2,7 @@
 
 use crate::store::{read_lines, write_lines};
 
-const FILE: &str = "places.ini";
+const FILE: &str = "share-places.ini";
 /// So many are shown at once
 pub const MOST: usize = 6;
 

@@ -228,6 +228,15 @@ fn update_places(app: &Rc<App>) -> gtk::Widget {
     field.update_property(&[gtk::accessible::Property::Label(t("Own server"))]);
     let said = note("");
     said.set_visible(false);
+    // It stands below the field, which can be the last thing that is seen of a small window
+    said.connect_label_notify(|said| {
+        let said = said.clone();
+        glib::idle_add_local_once(move || {
+            if let Some(view) = said.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>().filter(|_| said.is_visible()) {
+                view.scroll_to(&said, None);
+            }
+        });
+    });
     let keep = {
         let (app, field) = (app.clone(), field.clone());
         move || app.change(|o| o.update_own = field.text().trim().into())

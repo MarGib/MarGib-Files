@@ -1,9 +1,10 @@
 //! Files of an archive on the clipboard or under the mouse. In this program they are copied straight from the archive;
-//! another program gets files on the disk, which are made when it asks for them.
+//! another program gets files on the disk, which are made when it asks for them. A picture is made in the same way.
 
 use super::App;
 use super::actions::{GNOME_FILES, addresses};
-use super::style::blocking;
+use super::pictures;
+use super::style::{background, blocking};
 use gtk::subclass::prelude::*;
 use gtk::{gdk, gio, glib, prelude::*};
 use margib_core::place;
@@ -18,6 +19,7 @@ use std::sync::Arc;
 /// Addresses that only this program understands
 const START: &str = "margib-place:";
 const ADDRESSES: &str = "text/uri-list";
+const PORTAL: &str = "application/vnd.portal.";
 
 mod imp {
     use super::*;
@@ -40,7 +42,10 @@ mod imp {
 
     impl ContentProviderImpl for Taken {
         fn formats(&self) -> gdk::ContentFormats {
-            gdk::ContentFormatsBuilder::new().add_type(gdk::FileList::static_type()).add_mime_type(ADDRESSES).add_mime_type(GNOME_FILES).build()
+            let own = gdk::ContentFormatsBuilder::new().add_type(gdk::FileList::static_type()).add_mime_type(ADDRESSES).add_mime_type(GNOME_FILES);
+            // GTK would hand over the addresses that only this program understands, so the kinds of the portal are written here too
+            let known = gdk::ContentFormats::for_type(gdk::FileList::static_type()).union_serialize_mime_types();
+            known.mime_types().iter().filter(|m| m.starts_with(PORTAL)).fold(own, |all, kind| all.add_mime_type(kind)).build()
         }
 
         fn value(&self, wanted: glib::Type) -> Result<glib::Value, glib::Error> {
@@ -54,12 +59,62 @@ mod imp {
 
         fn write_mime_type_future(&self, kind: &str, stream: &gio::OutputStream, priority: glib::Priority) -> Pin<Box<dyn Future<Output = Result<(), glib::Error>> + 'static>> {
             let (own, stream, is_gnome) = (self.obj().clone(), stream.clone(), kind == GNOME_FILES);
+            let portal = kind.starts_with(PORTAL).then(|| kind.to_string());
             Box::pin(async move {
-                let list = addresses(&own.make().await);
+                let made = own.make().await;
+                if let Some(kind) = portal {
+                    let files: Vec<_> = made.iter().map(gio::File::for_path).collect();
+                    return gdk::content_serialize_future(&stream, &kind, &gdk::FileList::from_array(&files).to_value(), priority).await;
+                }
+                let list = addresses(&made);
                 let text = if is_gnome { format!("copy\n{}", list.join("\n")) } else { list.iter().map(|a| format!("{a}\r\n")).collect() };
                 stream.write_all_future(text.into_bytes(), priority).await.map(|_| ()).map_err(|(_, e)| e)
             })
         }
+    }
+}
+
+mod seen {
+    use super::*;
+
+    #[derive(Default)]
+    pub struct Seen(pub OnceCell<PathBuf>);
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Seen {
+        const NAME: &'static str = "MarGibSeen";
+        type Type = super::Seen;
+        type ParentType = gdk::ContentProvider;
+    }
+
+    impl ObjectImpl for Seen {}
+
+    impl ContentProviderImpl for Seen {
+        fn formats(&self) -> gdk::ContentFormats {
+            gdk::ContentFormats::new(&["image/png"])
+        }
+
+        fn write_mime_type_future(&self, _: &str, stream: &gio::OutputStream, priority: glib::Priority) -> Pin<Box<dyn Future<Output = Result<(), glib::Error>> + 'static>> {
+            let (path, stream) = (self.0.get().cloned().unwrap_or_default(), stream.clone());
+            Box::pin(async move {
+                let picture = background(move || pictures::whole(&path).map(|p| p.save_to_png_bytes())).await;
+                let picture = picture.ok_or_else(|| glib::Error::new(gio::IOErrorEnum::NotFound, "No picture"))?;
+                stream.write_all_future(picture, priority).await.map(|_| ()).map_err(|(_, e)| e)
+            })
+        }
+    }
+}
+
+glib::wrapper! {
+    /// What is seen in a photo, without the data of the camera.
+    pub struct Seen(ObjectSubclass<seen::Seen>) @extends gdk::ContentProvider;
+}
+
+impl Seen {
+    pub fn new(path: &Path) -> Self {
+        let seen: Self = glib::Object::new();
+        let _ = seen.imp().0.set(path.into());
+        seen
     }
 }
 

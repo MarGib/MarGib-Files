@@ -12,7 +12,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::backup::copy::{Report, Run, Task, open_records, tasks};
 use margib_core::backup::eyes::Eyes;
-use margib_core::backup::look::{Look, look};
+use margib_core::backup::look::{Look, Wait, look};
 use margib_core::backup::plan::{Backup, When, fits_password};
 use margib_core::backup::sending::{self, Sending};
 use margib_core::backup::time::{Diary, is_battery_low, is_due};
@@ -581,7 +581,9 @@ impl App {
         if let Some(wait) = found.as_ref().and_then(|l| l.waits.get(n)).and_then(Option::as_ref) {
             return make(t("waits").into(), "bad", "warning", wait.text(target));
         }
-        if past.failing > 0 {
+        // A look has found the cloud again, so the reason of the last time is over
+        let is_back = found.is_some() && [Wait::Away, Wait::Emptied].iter().any(|w| w.text(target) == past.why);
+        if past.failing > 0 && !is_back {
             return make(t("not copied").into(), "bad", "warning", past.why);
         }
         if past.done == 0 {

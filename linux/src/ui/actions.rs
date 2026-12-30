@@ -5,7 +5,7 @@ use super::dialogs;
 use super::panel::Cursor;
 use super::pictures;
 use super::style::{background, blocking, spawn};
-use super::taken::{self, Taken};
+use super::taken::{self, Seen, Taken};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::archives::place::{self as archives, Changes};
@@ -246,12 +246,18 @@ impl App {
     }
 
     /// Puts the file itself on the clipboard, for a folder, a messenger or a page. Returns what to tell the user.
-    pub fn put_file(&self, path: &Path) -> String {
-        self.put_files_on_clipboard(&[path.to_path_buf()])
+    /// A program that takes only pictures gets what is seen in a photo.
+    pub fn put_file(&self, path: &Path, is_photo: bool) -> String {
+        let file = file_content(&[path.to_path_buf()], false);
+        self.put(&if is_photo { gdk::ContentProvider::new_union(&[file, Seen::new(path).upcast()]) } else { file })
     }
 
     pub fn put_files_on_clipboard(&self, paths: &[PathBuf]) -> String {
-        match self.window.clipboard().set_content(Some(&file_content(paths, false))) {
+        self.put(&file_content(paths, false))
+    }
+
+    fn put(&self, content: &gdk::ContentProvider) -> String {
+        match self.window.clipboard().set_content(Some(content)) {
             Ok(()) => tf("Copied. Paste with {0}", &[&"Ctrl+V"]),
             Err(e) => e.to_string(),
         }

@@ -798,6 +798,7 @@
 "letters" = "letters";
 "Letters in Names" = "Letters in namen";
 "Letters look wrong? The file is in:" = "Kloppen letters niet? Het bestand is in het:";
+"Libraries and Their Licenses" = "Bibliotheken en hun licenties";
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
 "Like the system" = "Zoals het systeem";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "Ze blijven op de telefoon.";
 "They take space in your accounts. They are deleted only when you want it." = "Ze nemen ruimte in je accounts in. Ze worden alleen verwijderd als jij dat wilt.";
 "They were changed here. The files from this computer go to the Trash." = "Ze zijn hier gewijzigd. De bestanden van deze computer gaan naar de prullenbak.";
+"This archive can only be read. Unpack it to a folder to change its files." = "Dit archief kan alleen worden gelezen. Pak het uit in een map om de bestanden te wijzigen.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Dit archief is {0} groot en wordt vóór het openen naar een tijdelijke plek gekopieerd.";
 "This archive is digitally signed. A change would break the signature." = "Dit archief is digitaal ondertekend. Een wijziging zou de handtekening ongeldig maken.";
 "This archive is not there any more." = "Dit archief is er niet meer.";

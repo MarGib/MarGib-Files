@@ -338,7 +338,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Copying from {0} is under way. It continues when you open the program again.";
 "Copying speed limit:" = "Copying speed limit:";
 "copying: {0} left" = "copying: {0} left";
-"Copy|noun" = "Copy|noun";
+"Copy|noun" = "Copy";
 "Correct Commit" = "Correct Commit";
 "Correct Commit ({0})" = "Correct Commit ({0})";
 "Correct the last commit" = "Correct the last commit";
@@ -798,6 +798,7 @@
 "letters" = "letters";
 "Letters in Names" = "Letters in Names";
 "Letters look wrong? The file is in:" = "Letters look wrong? The file is in:";
+"Libraries and Their Licenses" = "Libraries and Their Licenses";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
@@ -855,7 +856,7 @@
 "Mine" = "Mine";
 "Mine Everywhere" = "Mine Everywhere";
 "Mine on Top" = "Mine on Top";
-"Mine|side" = "Mine|side";
+"Mine|side" = "Mine";
 "Minify JSON" = "Minify JSON";
 "Minify XML" = "Minify XML";
 "Minimize" = "Minimize";
@@ -1620,7 +1621,7 @@
 "The other ones are sent." = "The other ones are sent.";
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Trash." = "The other version is not lost: the one from the server stays in the history, and the one from here goes to the Trash.";
-"The Other|side" = "The Other|side";
+"The Other|side" = "The Other";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
 "The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
 "The password does not fit this file." = "The password does not fit this file.";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "They stay on the phone.";
 "They take space in your accounts. They are deleted only when you want it." = "They take space in your accounts. They are deleted only when you want it.";
 "They were changed here. The files from this computer go to the Trash." = "They were changed here. The files from this computer go to the Trash.";
+"This archive can only be read. Unpack it to a folder to change its files." = "This archive can only be read. Unpack it to a folder to change its files.";
 "This archive has {0} and is copied to a temporary place before it opens." = "This archive has {0} and is copied to a temporary place before it opens.";
 "This archive is digitally signed. A change would break the signature." = "This archive is digitally signed. A change would break the signature.";
 "This archive is not there any more." = "This archive is not there any more.";

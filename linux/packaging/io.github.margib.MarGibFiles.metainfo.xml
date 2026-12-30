@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.margib.MarGibFiles</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>GPL-3.0-only</project_license>
   <name>MarGib Files</name>
   <developer id="io.github.margib">
     <name translate="no">Mariusz Gibki</name>

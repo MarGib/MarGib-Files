@@ -715,3 +715,42 @@ fn what_is_in_a_closed_folder_is_told_once() {
     let errors = Job::new(sources, &p.path("to"), false, Some(Box::new(move |_| (fs::write(&late, "late").unwrap(), Choice::Replace).1.into()))).run();
     assert_eq!((errors.len(), p.read("to/d"), p.read("to/e")), (1, "late".into(), "x".into()), "{errors:?}");
 }
+
+/// Two parts of the program that write to one file would lose what the other one has kept.
+/// The keyboard goes to the panel under a question when the question lets go of it for the time of another window.
+#[test]
+fn no_question_lets_go_of_the_keyboard() {
+    fn look(folder: &Path) {
+        for entry in std::fs::read_dir(folder).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                look(&path);
+                continue;
+            }
+            let code = std::fs::read_to_string(&path).unwrap();
+            assert!(!code.contains("set_modal(false)"), "{}", path.display());
+            let alone = code.matches("set_transient_for(None").count();
+            assert!(alone == usize::from(path.ends_with("ui/dialogs.rs")), "{}: dialogs::stand_alone", path.display());
+        }
+    }
+    look(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ui"));
+}
+
+#[test]
+fn every_file_of_the_program_has_one_owner() {
+    fn look(folder: &Path, names: &mut Vec<String>) {
+        for entry in std::fs::read_dir(folder).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                look(&path, names);
+            } else {
+                let text = std::fs::read_to_string(&path).unwrap_or_default();
+                names.extend(text.lines().filter(|l| l.contains("const ")).filter_map(|l| l.split_once(": &str = \"")?.1.strip_suffix(".ini\";").map(String::from)));
+            }
+        }
+    }
+    let mut names = Vec::new();
+    look(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut names);
+    names.sort();
+    assert!(names.len() >= 10 && names.windows(2).all(|two| two[0] != two[1]), "{names:?}");
+}

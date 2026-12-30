@@ -142,6 +142,11 @@ impl App {
 
     /// `album` are the files to go through.
     pub fn view_in(self: &Rc<Self>, path: &Path, edit: bool, album: Option<Album>) {
+        // A question holds back all the windows that were open before it
+        let is_held = dialogs::asking().is_some_and(|q| !self.viewers.borrow().iter().any(|v| v.window == q));
+        if is_held {
+            return Viewer::open(self, path, edit, album);
+        }
         let open = self.viewers.borrow().iter().find(|v| *v.shown().path.borrow() == path).cloned();
         if let Some(viewer) = open {
             if edit && let Some(editor) = viewer.shown().editor.get().filter(|e| !e.is_editing()) {
@@ -259,7 +264,7 @@ impl Viewer {
         let (window, content) = dialogs::frame(&app.window, &display_name(path), wide.min(screen.width() - 60));
         window.set_default_height(high.min(screen.height() - 90));
         window.set_resizable(true);
-        window.set_transient_for(None::<&gtk::Window>);
+        dialogs::stand_alone(&window);
         window.set_application(app.window.application().as_ref());
         window.set_size_request(480, 260);
         window.add_css_class("viewer");

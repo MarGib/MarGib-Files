@@ -60,6 +60,18 @@ fn used_texts_exist() {
     assert!(missing.is_empty(), "{missing:#?}");
 }
 
+/// Whole sentences go through several hands before they are shown, so they are looked for wherever they are written.
+#[test]
+fn every_sentence_is_translated() {
+    let mut code = String::new();
+    sources(Path::new("src"), &mut code);
+    let known: BTreeSet<_> = keys("en").into_iter().map(|(k, _)| k).collect();
+    let code: String = code.lines().filter(|l| !l.trim_start().starts_with("//")).map(|l| format!("{l}\n")).collect();
+    let is_sentence = |s: &&str| s.starts_with(|c: char| c.is_ascii_uppercase()) && s.contains(' ') && s.ends_with('.') && !s.contains(['\n', '\\']);
+    let missing: Vec<_> = code.split('"').filter(is_sentence).filter(|s| !known.contains(*s)).collect();
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
 /// The manual says the same in every language, and names only texts that the program has.
 #[test]
 fn manuals_have_the_same_parts() {

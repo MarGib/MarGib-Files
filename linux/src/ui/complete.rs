@@ -174,9 +174,11 @@ impl Completer {
             }
             cancel.cancel();
             own.popover.popdown();
-            let Ok(Ok((fresh, names))) = found else { return };
+            // A folder that is not there yet has nothing to add, and Tab goes on
+            let Ok(found) = found else { return };
+            let (fresh, names) = found.unwrap_or_else(|_| (text.clone(), Vec::new()));
             if fresh == text && names.len() < 2 {
-                let is_whole = leaves && text.ends_with('/');
+                let is_whole = leaves && (text.ends_with('/') || names.is_empty());
                 own.done.replace(text);
                 if let Some(root) = own.field.upgrade().and_then(|f| f.root()).filter(|_| is_whole) {
                     root.child_focus(gtk::DirectionType::TabForward);

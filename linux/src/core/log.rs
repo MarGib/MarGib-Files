@@ -31,6 +31,8 @@ const PATIENCE: Duration = Duration::from_millis(300);
 const LOOK_AFTER: Duration = Duration::from_secs(3);
 const REPORTS: &str = "/var/crash";
 const FILES: [&str; 2] = ["log-old.txt", "log.txt"];
+/// The date of the report that stands in the log already
+const TOLD: &str = "told.txt";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Area {
@@ -482,11 +484,17 @@ impl Writer {
         if file.metadata()?.len() > LARGEST { std::fs::rename(path, self.folder.join(FILES[0])) } else { Ok(()) }
     }
 
-    /// The report of the system about a run, when there is one.
-    fn report(&self, dead: &Dead) -> Option<File> {
+    /// The signal from the report of the system about a run, and the date of the report, when there is one.
+    fn report(&self, dead: &Dead) -> Option<[String; 2]> {
         let path = self.reports.join(format!("_usr_bin_margib-files.{}.crash", rustix::process::getuid().as_raw()));
         let file = File::open(path).ok()?;
-        (file.metadata().ok()?.mtime() >= dead.started as i64).then_some(file)
+        if file.metadata().ok()?.mtime() < dead.started as i64 {
+            return None;
+        }
+        let report = read_report(file);
+        // The system can still write to it when the next run has already begun
+        let is_told = !report[1].is_empty() && std::fs::read_to_string(self.folder.join(TOLD)).is_ok_and(|told| told == report[1]);
+        (!is_told).then_some(report)
     }
 
     /// The entries about crashes. Without a trace of one there is none.
@@ -499,9 +507,10 @@ impl Writer {
             let more = more.into_iter().filter(|m| !m.1.is_empty());
             let fields: Vec<(&str, &str)> = if let Some((place, words)) = &dead.panic {
                 [("code", "panic"), ("at", place), ("msg", words)].into_iter().chain(more).collect()
-            } else if let Some(report) = self.report(dead).filter(|_| !is_told) {
+            } else if let Some([name, date]) = self.report(dead).filter(|_| !is_told) {
                 is_told = true;
-                signal += &signal_of(report);
+                signal += &name;
+                let _ = std::fs::write(self.folder.join(TOLD), date);
                 std::iter::once(("code", signal.as_str())).chain(more).collect()
             } else {
                 continue;
@@ -515,11 +524,17 @@ impl Writer {
     }
 }
 
-/// Only this field: the rest of the report is about the memory of the program. The list of its libraries comes before it.
-fn signal_of(report: File) -> String {
-    let lines = std::io::BufReader::new(report.take(1 << 20)).split(b'\n').map_while(Result::ok).take_while(|l| !l.starts_with(b"CoreDump:"));
-    let signal = lines.filter_map(|l| Some(String::from_utf8_lossy(l.strip_prefix(b"Signal: ")?).into_owned())).next();
-    signal.unwrap_or_else(|| "unknown".into())
+/// Only the signal and the date: the rest is about the memory of the program. The list of its libraries comes before the signal.
+fn read_report(report: File) -> [String; 2] {
+    let mut found = ["unknown".to_string(), String::new()];
+    for line in std::io::BufReader::new(report.take(1 << 20)).split(b'\n').map_while(Result::ok).take_while(|l| !l.starts_with(b"CoreDump:")) {
+        for (name, value) in [&b"Signal: "[..], b"Date: "].iter().zip(&mut found) {
+            if let Some(rest) = line.strip_prefix(*name) {
+                *value = String::from_utf8_lossy(rest).into_owned();
+            }
+        }
+    }
+    found
 }
 
 /// What a run has left, when it does not live any more. Its files go away.

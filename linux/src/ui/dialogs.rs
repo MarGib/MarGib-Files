@@ -2,17 +2,37 @@
 
 use super::App;
 use super::icons::Icon;
+use super::style::{background, spawn};
 use super::{icon_button, label, set_tip};
 use futures_channel::oneshot;
 use gtk::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, gio, glib};
 use margib_core::text::{plain, t};
 use std::cell::RefCell;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-/// A window in the look of the program: a title, room for its contents, and Escape that closes it.
+/// The question that waits for an answer, the last one when one was asked from another.
+pub fn asking() -> Option<gtk::Window> {
+    let all = || gtk::Window::list_toplevels().into_iter().filter_map(|w| w.downcast::<gtk::Window>().ok()).filter(|w| w.is_visible() && w.is_modal());
+    all().find(|w| !all().any(|other| other.transient_for().as_ref() == Some(w)))
+}
+
+/// Gives a window a place of its own beside the main one, but one that was opened from a question stays with it.
+pub fn stand_alone(window: &gtk::Window) {
+    if !window.is_modal() {
+        window.set_transient_for(None::<&gtk::Window>);
+    }
+}
+
+/// A window in the look of the program: a title, room for its contents, and Escape that closes it. When a question is open,
+/// the new window belongs to it and the keyboard comes back to the question, never to a panel under it.
 pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::Window, gtk::Box) {
     let window = gtk::Window::builder().transient_for(parent).title(title).default_width(width).resizable(false).css_classes(["dialog"]).build();
+    if let Some(question) = asking() {
+        window.set_transient_for(Some(&question));
+        window.set_modal(true);
+    }
     let bar = gtk::CenterBox::builder().css_classes(["dialogbar"]).build();
     let name = label(title, "dialogtitle");
     window.bind_property("title", &name, "label").build();
@@ -268,18 +288,50 @@ pub fn author(app: &Rc<App>) -> gtk::Box {
         t("GPL-3.0 License"),
         t("Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty.")
     )));
+    let link = |symbol, title: &str, run: Box<dyn Fn()>| {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        line.append(&Icon::new(symbol, 16));
+        line.append(&label(title, "name"));
+        let button = gtk::Button::builder().child(&line).css_classes(["link"]).halign(gtk::Align::Start).build();
+        button.connect_clicked(move |_| run());
+        content.append(&button);
+    };
     for (symbol, title, address) in [
         ("homePage", "MarGib Files: files.margib.smallhost.pl", margib_core::update::SERVER),
         ("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"),
         ("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"),
     ] {
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        line.append(&Icon::new(symbol, 16));
-        line.append(&label(title, "name"));
-        let button = gtk::Button::builder().child(&line).css_classes(["link"]).halign(gtk::Align::Start).build();
         let app = app.clone();
-        button.connect_clicked(move |_| app.open_link(address));
-        content.append(&button);
+        link(symbol, title, Box::new(move || app.open_link(address)));
+    }
+    if Path::new(LIBRARIES).exists() {
+        let app = app.clone();
+        link("license", t("Libraries and Their Licenses"), Box::new(move || app.show_libraries()));
     }
     content
+}
+
+/// Comes with the package.
+const LIBRARIES: &str = "/usr/share/doc/margib-files/libraries.gz";
+
+impl App {
+    fn show_libraries(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move {
+            let shown = background(|| -> Result<PathBuf, glib::Error> {
+                let packed = gio::File::for_path(LIBRARIES).read(gio::Cancellable::NONE)?;
+                let plain = gio::ConverterInputStream::new(&packed, &gio::ZlibDecompressor::new(gio::ZlibCompressorFormat::Gzip));
+                let folder = glib::user_cache_dir().join("margib-files");
+                let _ = std::fs::create_dir_all(&folder);
+                let file = gio::File::for_path(folder.join("libraries.txt"));
+                let out = file.replace(None, false, gio::FileCreateFlags::REPLACE_DESTINATION, gio::Cancellable::NONE)?;
+                out.splice(&plain, gio::OutputStreamSpliceFlags::CLOSE_TARGET, gio::Cancellable::NONE)?;
+                Ok(folder.join("libraries.txt"))
+            });
+            match shown.await {
+                Ok(file) => app.view_file(&file, false),
+                Err(e) => app.toast(e.message()),
+            }
+        });
+    }
 }

@@ -187,16 +187,6 @@ impl App {
                 gdk::Key::Return | gdk::Key::KP_Enter if !GtkWindowExt::focus(&window).is_some_and(|w| w.is::<gtk::Button>()) => window.emit_activate_default(),
                 gdk::Key::F3 => {
                     if let Some(app) = app.upgrade() {
-                        // The other window has to get the keys and the mouse, and when it closes this one goes on
-                        if window.is_modal() {
-                            window.set_modal(false);
-                            let own = window.downgrade();
-                            app.window.connect_is_active_notify(move |main| {
-                                if let Some(window) = own.upgrade().filter(|w| main.is_active() && w.is_visible()) {
-                                    window.present();
-                                }
-                            });
-                        }
                         app.show_both(&all[row]);
                     }
                 }

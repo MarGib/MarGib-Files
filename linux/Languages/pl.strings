@@ -798,6 +798,7 @@
 "letters" = "litery";
 "Letters in Names" = "Litery w nazwach";
 "Letters look wrong? The file is in:" = "Litery wyglądają źle? Plik jest w języku:";
+"Libraries and Their Licenses" = "Biblioteki i ich licencje";
 "Light" = "Jasny";
 "Light / dark" = "Jasny / ciemny";
 "Like the system" = "Jak w systemie";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "Zostają w telefonie.";
 "They take space in your accounts. They are deleted only when you want it." = "Zajmują miejsce na Twoich kontach. Znikają tylko, gdy tego chcesz.";
 "They were changed here. The files from this computer go to the Trash." = "Zostały zmienione tutaj. Pliki z tego komputera trafią do Kosza.";
+"This archive can only be read. Unpack it to a folder to change its files." = "To archiwum można tylko czytać. Rozpakuj je do folderu, żeby zmieniać jego pliki.";
 "This archive has {0} and is copied to a temporary place before it opens." = "To archiwum ma {0} i przed otwarciem zostanie skopiowane w miejsce tymczasowe.";
 "This archive is digitally signed. A change would break the signature." = "To archiwum jest podpisane cyfrowo. Zmiana zniszczyłaby podpis.";
 "This archive is not there any more." = "Tego archiwum już tam nie ma.";

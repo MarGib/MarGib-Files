@@ -798,6 +798,7 @@
 "letters" = "літери";
 "Letters in Names" = "Літери в назвах";
 "Letters look wrong? The file is in:" = "Літери неправильні? Файл такою мовою:";
+"Libraries and Their Licenses" = "Бібліотеки та їхні ліцензії";
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "Вони залишаються в телефоні.";
 "They take space in your accounts. They are deleted only when you want it." = "Вони займають місце у ваших облікових записах. Видаляються лише за вашим бажанням.";
 "They were changed here. The files from this computer go to the Trash." = "Їх змінено тут. Файли із цього комп’ютера потраплять до Кошика.";
+"This archive can only be read. Unpack it to a folder to change its files." = "Цей архів можна лише читати. Розпакуйте його до папки, щоб змінювати файли.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Цей архів має {0} і перед відкриттям буде скопійований у тимчасове місце.";
 "This archive is digitally signed. A change would break the signature." = "Цей архів має цифровий підпис. Зміна зробила б підпис недійсним.";
 "This archive is not there any more." = "Цього архіву там уже немає.";

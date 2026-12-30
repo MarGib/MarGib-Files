@@ -798,6 +798,7 @@
 "letters" = "文字キー";
 "Letters in Names" = "名前の文字";
 "Letters look wrong? The file is in:" = "文字化けしていますか？ファイルの言語:";
+"Libraries and Their Licenses" = "ライブラリとそのライセンス";
 "Light" = "ライト";
 "Light / dark" = "ライト／ダーク";
 "Like the system" = "システム";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "ファイルはスマートフォンに残ります。";
 "They take space in your accounts. They are deleted only when you want it." = "アカウントの容量を使います。削除されるのは、あなたが望んだときだけです。";
 "They were changed here. The files from this computer go to the Trash." = "ここで変更されています。このコンピューターのファイルはゴミ箱に入ります。";
+"This archive can only be read. Unpack it to a folder to change its files." = "このアーカイブは読み取り専用です。ファイルを変更するには、フォルダーに展開してください。";
 "This archive has {0} and is copied to a temporary place before it opens." = "このアーカイブは {0} あり、開く前に一時的な場所へコピーされます。";
 "This archive is digitally signed. A change would break the signature." = "このアーカイブは電子署名されています。変更すると署名が無効になります。";
 "This archive is not there any more." = "このアーカイブはもうありません。";

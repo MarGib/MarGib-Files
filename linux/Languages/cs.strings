@@ -798,6 +798,7 @@
 "letters" = "písmena";
 "Letters in Names" = "Písmena v názvech";
 "Letters look wrong? The file is in:" = "Písmena vypadají špatně? Soubor je v jazyce:";
+"Libraries and Their Licenses" = "Knihovny a jejich licence";
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
 "Like the system" = "Jako systém";
@@ -1753,6 +1754,7 @@
 "They stay on the phone." = "Zůstávají v telefonu.";
 "They take space in your accounts. They are deleted only when you want it." = "Zabírají místo na vašich účtech. Smažou se, jen když chcete.";
 "They were changed here. The files from this computer go to the Trash." = "Byly změněny tady. Soubory z tohoto počítače půjdou do Koše.";
+"This archive can only be read. Unpack it to a folder to change its files." = "Tento archiv lze jen číst. Chcete-li měnit jeho soubory, rozbalte ho do složky.";
 "This archive has {0} and is copied to a temporary place before it opens." = "Tento archiv má {0} a před otevřením se zkopíruje na dočasné místo.";
 "This archive is digitally signed. A change would break the signature." = "Tento archiv je digitálně podepsaný. Změna by podpis zneplatnila.";
 "This archive is not there any more." = "Tento archiv tam už není.";

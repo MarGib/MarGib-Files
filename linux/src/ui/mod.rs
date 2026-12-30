@@ -774,6 +774,11 @@ impl App {
     /// Whether the key was for the window; the other ones go on to what has the focus.
     fn key(self: &Rc<Self>, key: gdk::Key, typed: gdk::Key, state: gdk::ModifierType) -> bool {
         use gdk::ModifierType as Mods;
+        // Whatever the system does with the keyboard, no key works on files under an open question
+        if let Some(question) = dialogs::asking() {
+            question.present();
+            return true;
+        }
         let mut mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
         // These signs count, not the keys, because they need Shift on some keyboards and on others not
         let is_sign = matches!(key, gdk::Key::plus | gdk::Key::minus | gdk::Key::slash);
@@ -822,6 +827,7 @@ impl App {
             _ if sign == Some('-') => self.select_by_pattern(false),
             _ if sign == Some('*') => commands::find("invertSelection").into_iter().for_each(|c| c.run(self)),
             gdk::Key::F10 if mods.is_empty() => self.menus.open(self, 0),
+            gdk::Key::F10 if mods == Mods::SHIFT_MASK => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Menu => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Escape if panel.has_filter() => self.close_filter(side),
             gdk::Key::Escape if panel.is_flat() => self.toggle_flat(),
