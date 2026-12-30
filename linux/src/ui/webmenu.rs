@@ -40,7 +40,7 @@ pub fn terminal_command(site: &Website, folder: &Path) -> String {
     words.map(|w| if w.bytes().all(|b| b.is_ascii_alphanumeric() || b"-=._:".contains(&b)) { w } else { quoted(&w) }).collect::<Vec<_>>().join(" ")
 }
 
-fn closes_menu(button: &gtk::Button) {
+pub fn closes_menu(button: &gtk::Button) {
     button.connect_clicked(|b| {
         if let Some(menu) = b.ancestor(gtk::Popover::static_type()).and_downcast::<gtk::Popover>() {
             menu.popdown();

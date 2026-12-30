@@ -2,6 +2,7 @@
 //! copies, and nothing disappears there: what is replaced or removed goes to the earlier versions.
 
 pub mod copy;
+pub mod eyes;
 pub mod look;
 pub mod plan;
 pub mod sending;

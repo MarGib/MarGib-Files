@@ -16,6 +16,8 @@ use std::path::{Path, PathBuf};
 const CLOSE: i64 = 2;
 /// More changes than this at a time look like a program that destroys files
 const MANY: usize = 20;
+/// In a record: the user does not want this file in the cloud as long as it does not change
+const LEFT: u64 = u64::MAX;
 /// The longest path that OneDrive takes, without its own folder
 const LONGEST: usize = 400;
 
@@ -150,7 +152,7 @@ impl Look {
 
     /// Something that only the user can decide.
     pub fn needs_user(&self) -> bool {
-        self.alarm.is_some() || self.lines.iter().any(|l| l.has(State::is_conflict) || l.has(|s| s == State::Newer))
+        self.alarm.is_some() || !self.secrets.is_empty() || self.lines.iter().any(|l| l.has(State::is_conflict) || l.has(|s| s == State::Newer))
     }
 }
 
@@ -178,6 +180,18 @@ fn is_refused(target: &Target, path: &Path) -> bool {
         name.contains(['"', '*', ':', '<', '>', '?', '\\', '|']) || name.ends_with([' ', '.']) || name.starts_with(' ') || is_device || name.starts_with("~$")
     };
     target.service == "OneDrive" && (path.iter().any(is_bad) || path.as_os_str().len() > LONGEST)
+}
+
+/// The user has decided that the clouds stay as they are for this file, until it changes here again.
+pub fn leave(backup: &Backup, line: &Line, records: &mut [Record], cancel: &Cancel) -> Result<()> {
+    let Some(here) = line.here else { return Ok(()) };
+    let sum = checksums::sha256(&backup.here(&line.shown).unwrap_or_default(), cancel)?;
+    for (one, record) in line.each.iter().zip(records) {
+        let Some(one) = one.as_ref().filter(|o| o.state.is_conflict() || o.state == State::Newer) else { continue };
+        let there = one.there.unwrap_or(There { size: LEFT, ..there_of(here) });
+        record.set(&line.path, Sent { here, sum: sum.clone(), there, at: names::now() });
+    }
+    Ok(())
 }
 
 /// What is in one cloud. A folder of the copy that is not there yet is empty.
@@ -255,6 +269,8 @@ pub fn look(backup: &Backup, memory: &Path, records: &mut [Record], cancel: &Can
             own.remove(&key(path));
         }
         look.skipped.append(&mut look.secrets);
+    } else if backup.copies_secrets == Some(true) {
+        look.secrets.clear();
     }
     let own_closed: HashSet<PathBuf> = look.closed.iter().cloned().collect();
     let own_skipped: HashSet<PathBuf> = look.skipped.iter().map(|p| key(p)).collect();
@@ -352,6 +368,14 @@ fn judge_one(backup: &Backup, target: &Target, theirs: &Theirs, record: &mut Rec
         }
         _ => false,
     };
+    if let (Some(sent), None, false) = (&sent, there, is_changed)
+        && sent.there.size == LEFT
+        && here.is_some()
+    {
+        return Ok(Some(InCloud { state: State::Same, there: None }));
+    }
+    // Without the file there, what was left alone begins like a new one
+    let sent = sent.filter(|s| s.there.size != LEFT || there.is_some());
     // An encrypted file is larger than its original, so sizes say nothing without a record
     let to_judge =
         there.map(|t| There { size: if sent.is_none() && here.is_some_and(|h| size_there(backup, h.1.size) == t.size) { here.map_or(0, |h| h.1.size) } else { t.size }, ..t });
@@ -390,16 +414,11 @@ fn alarm(look: &Look, records: &[Record]) -> Option<Alarm> {
     Some(Alarm::Ending(count, format!(".{}", ending.to_string_lossy())))
 }
 
-/// Said once in the preview, because nobody would look for it.
-pub fn note_on_links(count: usize) -> Option<String> {
-    (count > 0).then(|| tf("Links that were not followed: {0}", &[&names::grouped(count as i64)]))
-}
-
 /// The word next to a file, in the column of a cloud.
 pub fn word(state: State) -> &'static str {
     match state {
         State::Same | State::Nowhere => t("up to date"),
-        State::New => t("new"),
+        State::New => t("new|file"),
         State::Changed => t("changed"),
         State::Newer | State::DeletedHereChangedThere => t("changed there"),
         State::Both => t("changed on both sides"),

@@ -26,11 +26,23 @@ pub struct File {
     pub note: String,
     /// Where "Ignore" is no answer to the doubt
     pub is_told: bool,
+    /// One word with its color for each cloud, in place of the sign
+    pub each: Vec<(String, &'static str)>,
 }
 
 impl File {
     pub fn new(change: Change) -> File {
-        File { change, checked: Cell::default(), is_part: Cell::default(), doubt: String::new(), counts: None, heading: String::new(), note: String::new(), is_told: false }
+        File {
+            change,
+            checked: Cell::default(),
+            is_part: Cell::default(),
+            doubt: String::new(),
+            counts: None,
+            heading: String::new(),
+            note: String::new(),
+            is_told: false,
+            each: Vec::new(),
+        }
     }
 }
 
@@ -72,6 +84,9 @@ pub struct Files {
     is_filling: Cell<bool>,
     /// There is nothing to choose in this list now
     pub is_plain: Cell<bool>,
+    pub hides_signs: Cell<bool>,
+    /// How wide a column of `each` is
+    pub each_width: Cell<i32>,
 }
 
 fn call(handler: &Handler) {
@@ -101,6 +116,8 @@ impl Files {
             ignore: Default::default(),
             is_filling: Default::default(),
             is_plain: Default::default(),
+            hides_signs: Default::default(),
+            each_width: Default::default(),
         });
         let factory = gtk::SignalListItemFactory::new();
         let own = Rc::downgrade(&files);
@@ -190,6 +207,7 @@ impl Files {
             line.append(&make("removed"));
             return row;
         }
+        line.append(&gtk::Box::new(gtk::Orientation::Horizontal, 0));
         let warning = gtk::Box::builder().spacing(6).css_classes(["doubt"]).visible(false).build();
         warning.append(&Icon::new("warning", 14));
         let text = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build();
@@ -239,6 +257,7 @@ impl Files {
         if let Some(sign) = next.and_downcast::<gtk::Label>() {
             sign.set_text(change.sign.letter());
             sign.set_css_classes(&["sign", sign_class(change.sign)]);
+            sign.set_visible(file.each.is_empty() && !self.hides_signs.get());
         }
         let count = |sign: char, n: u32| if n > 0 { format!("{sign}{n}") } else { String::new() };
         let (added, removed) = file.counts.unwrap_or_default();
@@ -247,8 +266,33 @@ impl Files {
                 label.set_text(&text);
             }
         }
-        row.set_tooltip_text(Some(&format!("{path}\n{}", sign_word(change.sign))));
-        item.set_accessible_label(&format!("{} {}, {path}. {} {}", file.heading, sign_word(change.sign), file.note, file.doubt));
+        let words: Vec<&str> = file.each.iter().map(|e| e.0.as_str()).collect();
+        let state = if words.is_empty() { sign_word(change.sign).to_string() } else { words.join(", ") };
+        row.set_tooltip_text(Some(&format!("{path}\n{state}")));
+        item.set_accessible_label(&format!("{} {state}, {path}. {} {}", file.heading, file.note, file.doubt));
+        if let Some(each) = line.last_child().and_downcast::<gtk::Box>() {
+            self.fill_each(&each, &file.each);
+        }
+    }
+
+    fn fill_each(&self, line: &gtk::Box, each: &[(String, &'static str)]) {
+        while line.observe_children().n_items() as usize > each.len() {
+            line.last_child().iter().for_each(|l| line.remove(l));
+        }
+        let mut next = line.first_child();
+        for (text, class) in each {
+            let label = next.and_downcast::<gtk::Label>().unwrap_or_else(|| {
+                let label = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(1).build();
+                line.append(&label);
+                label
+            });
+            let width = self.each_width.get();
+            // Without room for words the sign in front of them is enough
+            label.set_text(if width < 60 { text.split(' ').next().unwrap_or_default() } else { text });
+            label.set_width_request(width);
+            label.set_css_classes(&[class]);
+            next = label.next_sibling();
+        }
     }
 
     /// Another list; the same file stays selected when it is still there.

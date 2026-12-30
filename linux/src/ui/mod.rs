@@ -3,6 +3,10 @@
 mod actions;
 mod addons;
 mod archives;
+mod backup;
+mod backupback;
+mod backupsetup;
+mod backupwindow;
 mod badge;
 mod bars;
 mod clone;
@@ -38,6 +42,7 @@ mod gitwindow;
 mod goto;
 mod help;
 mod icons;
+mod keyring;
 mod keys;
 mod list;
 mod media;
@@ -118,6 +123,7 @@ pub struct App {
     sidebar: sidebar::Sidebar,
     mine: projects::Mine,
     webs: website::Webs,
+    safes: backup::Safes,
     fold: fold::Fold,
     preview: preview::Preview,
     queue: queue::Queue,
@@ -195,6 +201,7 @@ impl App {
     pub fn finish() {
         phone::look::forget_fetched();
         margib_core::share::tidy();
+        APP.with(|a| a.get().into_iter().for_each(|app| app.leave_backups()));
         margib_core::store::finish();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
@@ -231,6 +238,7 @@ impl App {
             sidebar: Default::default(),
             mine: Default::default(),
             webs: Default::default(),
+            safes: Default::default(),
             preview: Default::default(),
             fold: Default::default(),
             queue: Default::default(),
@@ -269,6 +277,7 @@ impl App {
         app.find_git_program();
         app.start_phones();
         app.start_websites();
+        app.start_backups();
         app.offer_unsent();
         app
     }

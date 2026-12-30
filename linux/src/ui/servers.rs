@@ -766,9 +766,9 @@ impl Servers {
 }
 
 const KEYRING: &str = "org.freedesktop.secrets";
-type Bus<'a> = &'a gio::DBusConnection;
+pub type Bus<'a> = &'a gio::DBusConnection;
 
-fn call(bus: Bus, path: &str, interface: &str, method: &str, with: Option<&glib::Variant>) -> Option<glib::Variant> {
+pub fn call(bus: Bus, path: &str, interface: &str, method: &str, with: Option<&glib::Variant>) -> Option<glib::Variant> {
     let interface = format!("org.freedesktop.Secret.{interface}");
     bus.call_sync(Some(KEYRING), path, &interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE).ok()
 }

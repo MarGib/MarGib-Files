@@ -60,7 +60,7 @@ pub struct Mine {
 }
 
 impl Mine {
-    fn projects(&self) -> &RefCell<Projects> {
+    pub fn projects(&self) -> &RefCell<Projects> {
         self.list.get_or_init(|| RefCell::new(Projects::load()))
     }
 

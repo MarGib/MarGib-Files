@@ -321,6 +321,7 @@ static COMMANDS: &[Command] = &[
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
     command("saveWebsite", |_| "Save as Website…", "", |a| a.new_website()),
+    command("backup", |_| "Backup to Clouds…", "", |a| a.new_backup(None)),
     command("openWebsite", |_| "Open Website", "", |a| a.web_here().iter().for_each(|w| a.open_page(w))).when(|a| a.web_here().is_some()),
     command("terminalThere", |_| "Terminal on the Server", "", |a| a.web_here().iter().for_each(|w| a.terminal_there(w))).when(|a| a.web_here().is_some()),
     command("rights", |_| "Permissions…", "", |a| a.show_rights()).when(App::has_rights),
@@ -542,6 +543,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             if app.web_here().is_some() { "siteAtOnce" } else { "toggleAutoSync" },
             "diffFiles",
             "findDuplicates",
+            "backup",
             "-",
             "folderSizes",
             "terminalHere",
@@ -598,6 +600,9 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
     }
     list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash", "-"]));
+    if !app.folders_for_backup().is_empty() {
+        list.extend(menu::entries(&["backup"]));
+    }
     list.extend(menu::entries(&[if app.has_rights() { "rights" } else { "properties" }]));
     if app.meets_server() && app.web_here().is_none() {
         list.extend(menu::entries(&["saveWebsite"]));

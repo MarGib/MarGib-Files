@@ -63,6 +63,17 @@ fn known(name: &str) -> Option<(&'static str, &str)> {
     })
 }
 
+/// Whether the program of a service was ever set up here, for those that leave a known folder with settings.
+pub fn has_program(service: &str, home: &Path, config: &Path) -> bool {
+    match service {
+        "Dropbox" => home.join(".dropbox").is_dir(),
+        "OneDrive" => config.join("onedrive").is_dir(),
+        "Nextcloud" => config.join("Nextcloud").is_dir(),
+        "ownCloud" => config.join("ownCloud").is_dir(),
+        _ => true,
+    }
+}
+
 fn mounted(mount: &Mount) -> Option<Cloud> {
     let kind = mount.kind.strip_prefix("fuse.")?.to_lowercase();
     let service = if kind == "rclone" {

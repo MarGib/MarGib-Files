@@ -34,6 +34,12 @@ impl App {
         Entry::Choice(Choice { symbol: "newFolder", ..Choice::new(t("Add a Cloud Folder…"), || false, run) })
     }
 
+    pub(super) fn copy_here_entry(self: &Rc<Self>, cloud: &Cloud) -> Option<Entry> {
+        let path = cloud.path.clone().filter(|p| !App::refuses_backups(p))?;
+        let app = self.clone();
+        Some(Entry::Choice(Choice { symbol: "backup", ..Choice::new(t("Copy a Folder Here Regularly…"), || false, move || app.new_backup(Some(&path))) }))
+    }
+
     /// A folder of the user goes away from the list, one that was found is only hidden.
     pub(super) fn hide_cloud_entry(self: &Rc<Self>, cloud: &Cloud) -> Entry {
         let (app, cloud) = (self.clone(), cloud.clone());

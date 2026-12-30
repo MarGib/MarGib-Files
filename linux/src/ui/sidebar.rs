@@ -39,7 +39,7 @@ pub(super) struct Disk {
     symbol: &'static str,
     volume: Option<gio::Volume>,
     mount: Option<gio::Mount>,
-    space: Option<Space>,
+    pub(super) space: Option<Space>,
     /// Of an account from the settings of the system
     cloud: Option<Cloud>,
 }
@@ -528,6 +528,7 @@ impl App {
         }
         self.show_projects();
         let attached = self.show_clouds();
+        self.show_backups();
         let mut disks = bar.disks.borrow().clone();
         disks.retain(|d| d.cloud.is_none() && (d.path.is_none() || !attached.contains(&d.path)));
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
@@ -710,6 +711,7 @@ impl App {
         let (own, cloud) = (disk.clone(), cloud.map(|c| c.cloud.clone()));
         self.add_menu(&row, move |app| {
             let mut entries = app.disk_menu(&own);
+            entries.extend(cloud.iter().filter_map(|c| app.copy_here_entry(c)));
             entries.extend(cloud.iter().map(|c| app.hide_cloud_entry(c)));
             entries
         });

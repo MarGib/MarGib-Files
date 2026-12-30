@@ -472,7 +472,13 @@ fn names_links_and_passwords_are_shown() {
     assert_eq!((look.links, look.odd.len()), (2, 1));
     assert_eq!(look.secrets, [Path::new("Projekty/.env.local")]);
     assert_eq!(look.skipped, [Path::new("Projekty/node_modules")]);
+    assert!(look.needs_user());
     p.copy();
+    // They wait for an answer
+    assert!(!p.cloud(0, "Projekty/.env.local").exists());
+    p.backup.copies_secrets = Some(true);
+    p.copy();
+    assert!(p.cloud(0, "Projekty/.env.local").exists());
     assert!(p.cloud(0, "Projekty/a:b.txt").exists() && !p.cloud(1, "Projekty/a:b.txt").exists());
     assert!(!p.cloud(0, "Projekty/link").exists() && !p.cloud(0, "Projekty/file link").exists());
     // Passwords that are not copied any more do not count as deleted
@@ -531,4 +537,20 @@ fn twenty_thousand_files() {
     time("first look", &|| assert_eq!(p.look().lines.len(), 20_003));
     time("copy to two clouds", &|| assert!(p.copy().is_empty()));
     time("next look", &|| assert!(p.look().lines.is_empty()));
+}
+
+#[test]
+fn what_is_left_alone_waits_for_the_next_change() {
+    let p = Place::new("leave", 2);
+    p.copy();
+    write(&p.cloud(0, "Projekty/Budżet.txt"), "THEIRS", 50);
+    fs::remove_file(p.cloud(1, "Projekty/Budżet.txt")).unwrap();
+    let found = p.look();
+    margib_core::backup::look::leave(&p.backup, &found.lines[0], &mut open_records(&p.backup, &p.memory()).unwrap(), &Cancel::default()).unwrap();
+    assert!(p.look().lines.is_empty() && p.look().lines.is_empty());
+    write(&p.home("Projekty/Budżet.txt"), "mine", 5);
+    assert_eq!(p.states(), [("Projekty/Budżet.txt".into(), vec![Some(State::Changed), Some(State::New)])]);
+    assert!(p.copy().is_empty());
+    assert_eq!((read(p.cloud(0, "Projekty/Budżet.txt")), read(p.cloud(1, "Projekty/Budżet.txt"))), ("mine".into(), "mine".into()));
+    assert_eq!(p.versions(0), ["Projekty/Budżet.txt"]);
 }

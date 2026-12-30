@@ -88,14 +88,14 @@ pub struct Task {
     pub to: Vec<(usize, Option<There>)>,
 }
 
-/// What needs no decision: new files and those that have changed only here.
+/// What needs no decision: new files and those that have changed only here. Files with passwords wait for an answer.
 pub fn tasks(look: &Look) -> Vec<Task> {
     let is_open = |n: &usize| look.waits.get(*n).is_some_and(Option::is_none);
     let of = |line: &super::look::Line| {
         let to: Vec<_> = line.each.iter().enumerate().filter(|(n, _)| is_open(n)).filter_map(|(n, c)| c.as_ref().filter(|c| c.state.is_to_send()).map(|c| (n, c.there))).collect();
         (!to.is_empty()).then(|| Task { act: Act::Copy, path: line.path.clone(), shown: line.shown.clone(), size: line.size(), to })
     };
-    look.lines.iter().filter_map(of).collect()
+    look.lines.iter().filter(|l| !look.secrets.contains(&l.shown)).filter_map(of).collect()
 }
 
 /// The same for a line that the user has chosen. What is only in the cloud, and what is the same, stays as it is.
