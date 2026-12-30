@@ -109,6 +109,15 @@ static void TestArchive(void) {
     chmod(P(@"zm/locked/no.txt").fileSystemRepresentation, 0); error = nil;
     CHECK(![MGPack pack:@[P(@"zm/locked/no.txt")] to:P(@"zm/alone.zip") format:MGPackZip strength:MGPackFast password:nil moved:nil skipped:nil error:&error] && [error.localizedDescription hasPrefix:@"no.txt: "], @"%@", error);
     CHECK(![MGFileOps exists:P(@"zm/alone.zip")]);
+    // The same for a folder in which nothing can be read, and for a folder that is shut itself. An empty one is packed as it is.
+    MakeFolder(@"zm/all/in"); Write(@"zm/all/in/a", @"1"); Write(@"zm/all/b", @"2"); MakeFolder(@"zm/closed"); MakeFolder(@"zm/empty");
+    chmod(P(@"zm/all/in/a").fileSystemRepresentation, 0); chmod(P(@"zm/all/b").fileSystemRepresentation, 0); chmod(P(@"zm/closed").fileSystemRepresentation, 0);
+    for (NSString *none in @[@"zm/all", @"zm/closed"]) for (MGPackFormat f = 0; f < MGPackFormatCount; f++) {
+        error = nil;
+        CHECK(![MGPack pack:@[P(none)] to:P(@"zm/alone.zip") format:f strength:MGPackFast password:nil moved:nil skipped:nil error:&error] && error && ![MGFileOps exists:P(@"zm/alone.zip")], @"%@ %d", none, f);
+    }
+    chmod(P(@"zm/closed").fileSystemRepresentation, 0700);
+    CHECK(Pack(@[P(@"zm/empty")], @"zm/hollow.zip", MGPackZip, nil, nil));
     // Given up: nothing stays.
     CHECK(![MGPack pack:@[P(@"zm/locked")] to:P(@"zm/stop.zip") format:MGPackZip strength:MGPackFast password:nil moved:^BOOL(int64_t d, int64_t a, NSString *n) { return NO; } skipped:nil error:&error]);
     for (NSString *left in [NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"zm") error:nil]) CHECK(![left hasPrefix:@".mg-"] && ![left isEqualToString:@"stop.zip"], @"%@", left);

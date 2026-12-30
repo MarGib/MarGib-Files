@@ -29,7 +29,7 @@ enum { MGShareSide = 2048, MGShareMost = 30 };
 /// In the order of the paths, without those that failed. Files that need no change are the originals.
 @property (readonly) NSArray<NSString *> *files;
 @property (readonly) int64_t size;
-/// Names of files whose data could not be taken out.
+/// Names of files whose data could not be taken out; of an archive those that could not be read, with the reason.
 @property (readonly) NSArray<NSString *> *failed;
 /// The disk is full, for example.
 @property (readonly) NSError *error;

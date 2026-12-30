@@ -154,6 +154,25 @@ static void TestShare(void) {
     UNTIL(opened == 4);
     CHECK([how isEqualToString:@"system"] && [given[0].lastPathComponent isEqualToString:@"Trip.zip"]);
 
+    // One of them cannot be read: that is said before anything goes out.
+    NSUInteger (^kept)(void) = ^{ return [fm contentsOfDirectoryAtPath:MGShareDesk.path error:nil].count; };
+    NSUInteger had = kept();
+    chmod(P(folder, @"Trip/2.bin").fileSystemRepresentation, 0);
+    Send(@"shareFiles:");
+    [Tile(@"macOS Sharing") performClick:nil];
+    UNTIL(app.window.attachedSheet);
+    CHECK(opened == 4 && [AllTexts(app.window.attachedSheet) containsString:@"Not everything could be packed"] && [AllTexts(app.window.attachedSheet) containsString:@"2.bin: "]);
+    [ButtonNamed(app.window.attachedSheet.contentView, @"Cancel") performClick:nil];
+    UNTIL(!app.window.attachedSheet && kept() == had);
+    CHECK(opened == 4 && !MGSharing.current);
+    Send(@"shareFiles:");
+    [Tile(@"macOS Sharing") performClick:nil];
+    UNTIL(app.window.attachedSheet);
+    [ButtonNamed(app.window.attachedSheet.contentView, @"Continue") performClick:nil];
+    UNTIL(opened == 5);
+    opened = 4;
+    chmod(P(folder, @"Trip/2.bin").fileSystemRepresentation, 0600);
+
     // E-mail
     mailer = @"/System/Applications/Mail.app";
     Select(app.left, @[@"Notes.txt"]);

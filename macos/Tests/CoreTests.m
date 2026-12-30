@@ -1695,6 +1695,25 @@ static void TestShare(void) {
     for (int i = 0; i < 1000 && !heard; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
     EQUAL([pack.files.firstObject lastPathComponent], @"share.zip");
     CHECK([MGArchive open:pack.files.firstObject cancelled:nil error:nil].fileCount > 5, "%@", pack.error);
+    CHECK(!pack.failed.count, "%@", pack.failed);
+
+    // What cannot be read is named, and an archive of nothing is not made.
+    for (int all = 0; all < 2; all++) {
+        NSString *some = [place stringByAppendingPathComponent:all ? @"none" : @"some"], *shut = [some stringByAppendingPathComponent:@"shut.txt"];
+        [fm createDirectoryAtPath:some withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"x" writeToFile:shut atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        if (!all) [@"y" writeToFile:[some stringByAppendingPathComponent:@"open.txt"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        chmod(shut.fileSystemRepresentation, 0);
+        MGShareWork *part = [[MGShareWork alloc] initWithPaths:@[some] clean:YES small:YES];
+        part.packs = YES;
+        heard = NO;
+        [part start:^(MGShareWork *one) { heard = YES; }];
+        for (int i = 0; i < 1000 && !heard; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+        CHECK(heard && part.failed.count == 1 && [part.failed[0] hasPrefix:@"shut.txt: "], "%@", part.failed);
+        CHECK(all ? part.error && !part.files.count : !part.error && [MGArchive open:part.files.firstObject cancelled:nil error:nil].fileCount == 1, "%@", part.error);
+        [part cancel];
+        [fm removeItemAtPath:some error:nil];
+    }
 
     // After a day it is gone, and nothing else is.
     NSString *mine = [desk stringByAppendingPathComponent:@"notes"], *old = [pack.files.firstObject stringByDeletingLastPathComponent];
