@@ -978,6 +978,7 @@
 "None|tag" = "Nessuno";
 "Normal|packing" = "Normale";
 "not a folder" = "non è una cartella";
+"not checked yet" = "non ancora controllato";
 "Not committed yet" = "Non ancora registrato";
 "Not copied" = "Non copiato";
 "not copied" = "non copiato";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "Questi commit lasciano il ramo: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "Queste versioni precedenti non si potranno più recuperare. Le copie attuali restano.";
 "These files are deleted: {0}" = "Questi file vengono eliminati: {0}";
+"These files are missing or different there." = "Questi file lì mancano o sono diversi.";
 "These files are not copied." = "Questi file non vengono copiati.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Questi file non sono in Git e vengono sovrascritti. Prima vanno nel Cestino: {0}";
 "These files are on the server already." = "Questi file sono già sul server.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "In attesa del telefono…";
 "Waiting for the server…" = "In attesa del server…";
 "waits" = "in attesa";
+"waits, files: {0}" = "in attesa, file: {0}";
 "Wave" = "Onda";
 "Website" = "Sito";
 "What Changed in This File" = "Cosa è cambiato in questo file";
@@ -2000,6 +2003,7 @@
 "{0} has confirmed it." = "{0} lo ha confermato.";
 "{0} has everything from {1} already." = "{0} ha già tutto di {1}.";
 "{0} has no commits of its own." = "{0} non ha commit propri.";
+"{0} has not confirmed all files of this copy." = "{0} non ha confermato tutti i file di questa copia.";
 "{0} here" = "{0} qui";
 "{0} instead of {1}" = "{0} invece di {1}";
 "{0} is being moved onto {1}." = "{0} viene spostato su {1}.";

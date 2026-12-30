@@ -220,6 +220,11 @@ impl Viewer {
         if *shown.path.borrow() != from {
             return;
         }
+        let is_open = shown.picture.get().is_some() && shown.facts.borrow().is_some() || shown.player.get().is_some_and(|p| p.about().is_some());
+        if !is_open {
+            // It was still being read under the old name, where there is nothing any more
+            return self.start(to, false, Duration::ZERO, false);
+        }
         shown.path.replace(to.to_path_buf());
         if let Some(player) = shown.player.get() {
             player.set_path(to);

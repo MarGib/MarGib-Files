@@ -529,7 +529,7 @@ impl BackupWindow {
             Page::Versions if self.versions.borrow().is_none() => "Reading…",
             Page::Versions => "There are no earlier versions yet.",
             _ if found.is_none() => "The clouds were not checked.",
-            Page::Of(Group::ToCopy) if found.is_some_and(|f| f.alarm.is_none() && f.waits.iter().all(Option::is_none)) => "Everything is copied.",
+            Page::Of(Group::ToCopy) if found.is_some_and(|f| f.is_complete()) => "Everything is copied.",
             _ => "There is nothing here.",
         }));
         self.show_count();

@@ -978,6 +978,7 @@
 "None|tag" = "Geen";
 "Normal|packing" = "Normaal";
 "not a folder" = "geen map";
+"not checked yet" = "nog niet gecontroleerd";
 "Not committed yet" = "Nog niet gecommit";
 "Not copied" = "Niet gekopieerd";
 "not copied" = "niet gekopieerd";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "Deze commits verdwijnen uit de branch: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "Deze eerdere versies zijn daarna niet meer terug te halen. De huidige kopieën blijven.";
 "These files are deleted: {0}" = "Deze bestanden worden verwijderd: {0}";
+"These files are missing or different there." = "Deze bestanden ontbreken daar of zijn daar anders.";
 "These files are not copied." = "Deze bestanden worden niet gekopieerd.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Deze bestanden staan niet in Git en worden overschreven. Ze gaan eerst naar de prullenbak: {0}";
 "These files are on the server already." = "Deze bestanden staan al op de server.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "Wachten op de telefoon…";
 "Waiting for the server…" = "Wachten op de server…";
 "waits" = "wacht";
+"waits, files: {0}" = "wacht, bestanden: {0}";
 "Wave" = "Golf";
 "Website" = "Website";
 "What Changed in This File" = "Wat is er in dit bestand gewijzigd";
@@ -2000,6 +2003,7 @@
 "{0} has confirmed it." = "{0} heeft het bevestigd.";
 "{0} has everything from {1} already." = "{0} heeft alles van {1} al.";
 "{0} has no commits of its own." = "{0} heeft geen eigen commits.";
+"{0} has not confirmed all files of this copy." = "{0} heeft niet alle bestanden van deze kopie bevestigd.";
 "{0} here" = "{0} hier";
 "{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";

@@ -978,6 +978,7 @@
 "None|tag" = "Немає";
 "Normal|packing" = "Звичайно";
 "not a folder" = "не папка";
+"not checked yet" = "ще не перевірено";
 "Not committed yet" = "Ще не закомічено";
 "Not copied" = "Не скопійовано";
 "not copied" = "не скопійовано";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "Із гілки зникнуть ці коміти: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "Ці попередні версії вже не можна буде повернути. Поточні копії залишаються.";
 "These files are deleted: {0}" = "Ці файли буде видалено: {0}";
+"These files are missing or different there." = "Цих файлів там немає або вони інші.";
 "These files are not copied." = "Ці файли не копіюються.";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Цих файлів немає в Git, і їх буде перезаписано. Спершу вони потраплять до смітника: {0}";
 "These files are on the server already." = "Ці файли вже є на сервері.";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "Очікування телефона…";
 "Waiting for the server…" = "Очікування сервера…";
 "waits" = "чекає";
+"waits, files: {0}" = "чекає, файли: {0}";
 "Wave" = "Хвиля";
 "Website" = "Сайт";
 "What Changed in This File" = "Що змінилося в цьому файлі";
@@ -2000,6 +2003,7 @@
 "{0} has confirmed it." = "{0} це підтверджує.";
 "{0} has everything from {1} already." = "{0} вже має все з {1}.";
 "{0} has no commits of its own." = "{0} не має власних комітів.";
+"{0} has not confirmed all files of this copy." = "{0} не підтверджує всіх файлів цієї копії.";
 "{0} here" = "{0} тут";
 "{0} instead of {1}" = "{0} замість {1}";
 "{0} is being moved onto {1}." = "{0} переноситься на {1}.";

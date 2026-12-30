@@ -229,12 +229,12 @@ pub fn write(ready: &Ready, folder: &Path, cancel: &Cancel) -> Result<PathBuf> {
     Ok(path)
 }
 
-/// All of it in one ZIP, for many files and for folders.
-pub fn write_zip(paths: &[PathBuf], folder: &Path, name: &str, cancel: &Cancel) -> Result<PathBuf> {
+/// All of it in one ZIP, for many files and for folders. What cannot be read is left out and named.
+pub fn write_zip(paths: &[PathBuf], folder: &Path, name: &str, cancel: &Cancel) -> Result<(PathBuf, Vec<String>)> {
     let path = free_path(folder.join(format!("{name}.zip")));
     note(&path)?;
-    crate::archives::pack(paths, &path, &Default::default(), cancel)?;
-    Ok(path)
+    let skipped = crate::archives::pack(paths, &path, &Default::default(), cancel)?;
+    Ok((path, skipped))
 }
 
 /// Deletes the copies that are older than a day. Only files from the own list are touched.

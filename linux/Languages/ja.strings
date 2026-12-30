@@ -978,6 +978,7 @@
 "None|tag" = "なし";
 "Normal|packing" = "標準";
 "not a folder" = "フォルダーではない";
+"not checked yet" = "未確認";
 "Not committed yet" = "まだコミットされていません";
 "Not copied" = "未コピー";
 "not copied" = "未コピー";
@@ -1736,6 +1737,7 @@
 "These commits leave the branch: {0}" = "ブランチから外れるコミット: {0}";
 "These earlier versions cannot be brought back any more. The current copies stay." = "これらの以前のバージョンは二度と復元できません。現在のコピーは残ります。";
 "These files are deleted: {0}" = "削除されるファイル: {0}";
+"These files are missing or different there." = "これらのファイルはそこにないか、内容が異なります。";
 "These files are not copied." = "これらのファイルはコピーされません。";
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Git にないファイルが上書きされます。先にゴミ箱へ移動します: {0}";
 "These files are on the server already." = "これらのファイルはすでにサーバーにあります。";
@@ -1916,6 +1918,7 @@
 "Waiting for the phone…" = "スマートフォンを待っています…";
 "Waiting for the server…" = "サーバーを待っています…";
 "waits" = "待機中";
+"waits, files: {0}" = "待機中、ファイル: {0}";
 "Wave" = "波形";
 "Website" = "ウェブサイト";
 "What Changed in This File" = "このファイルの変更点";
@@ -2000,6 +2003,7 @@
 "{0} has confirmed it." = "{0}が確認しました。";
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";
 "{0} has no commits of its own." = "{0} には独自のコミットがありません。";
+"{0} has not confirmed all files of this copy." = "{0}はこのコピーのすべてのファイルを確認していません。";
 "{0} here" = "{0}（ここ）";
 "{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";

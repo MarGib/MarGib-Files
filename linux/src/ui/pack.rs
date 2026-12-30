@@ -3,7 +3,7 @@
 use super::dialogs::{self, Answer};
 use super::panel::Cursor;
 use super::style::{background, spawn};
-use super::tools::{field, list_of_problems};
+use super::tools::{field, left_out};
 use super::{App, label};
 use gtk::prelude::*;
 use margib_core::archives::{self, Format, Options, Strength, common_folder};
@@ -243,7 +243,7 @@ impl App {
             let size = background(move || own.metadata().map_or(0, |m| m.len() as i64)).await;
             app.toast(&tf("Packed: {0} ({1})", &[&display_name(&target), &size_text(size)]));
             if !skipped.is_empty() {
-                dialogs::info(&app.window, title, &list_of_problems(&skipped));
+                dialogs::info(&app.window, title, &left_out(&skipped));
             }
         });
     }
