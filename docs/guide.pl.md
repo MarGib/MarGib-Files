@@ -572,7 +572,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 `F1` (na **macOS** także `⌘?`) otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, z wyszukiwarką i listą tematów, we wszystkich trzynastu językach. Na **macOS** są tam też zdjęcia. W menu **Pomoc** są też:
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
-- **Autor i licencja** oraz odnośniki do strony programu, bloga i LinkedIn. Na **macOS** i **Ubuntu** okno podaje też użyte biblioteki z ich licencjami
+- **Autor i licencja** oraz odnośniki do strony programu, bloga i LinkedIn. Okno podaje też użyte biblioteki z ich licencjami
 - **Sprawdź aktualizacje…**
 - **Przesiadka z Total Commandera…**: [ulubione foldery, serwery i klawisze](#30-przesiadka-z-total-commandera)
 - **Dziennik problemów**: błędy i nagłe zamknięcia aplikacji. **Zapisz jako…** tworzy jeden plik, a **Ukryj nazwy** usuwa nazwy plików i folderów. Nie ma w nim haseł ani zawartości plików i sam nigdy nie opuszcza komputera. Gdy aplikacja się nie otwiera, plik to `~/Library/Logs/MarGib Files/log.txt` na **macOS** i `~/.local/state/margib-files/log.txt` na **Ubuntu**
@@ -752,7 +752,7 @@ Strona czeka odtąd na pasku bocznym w grupie **Moje projekty**. Znaczek nad pan
 
 Przydają się też: **Otwórz stronę**, która pokazuje ją w przeglądarce, **Terminal na serwerze**, który wymaga serwera z SSH, **Uprawnienia** pod prawym przyciskiem myszy oraz **Panele chodzą razem**: folder otwarty w jednym panelu otwiera się też w drugim.
 
-Niektóre stare serwery obsługują tylko SCP. Aplikacja je rozpoznaje i potrafi wysłać na nie stronę. W panelu widać je tylko na **macOS**. Wysyłanie sprawdzono na próbnych serwerach, jeszcze nie na płatnym hostingu.
+Niektóre stare serwery obsługują tylko SCP. Aplikacja je rozpoznaje i potrafi wysłać na nie stronę. W panelu widać je na **macOS** i **Windows**, a na **Ubuntu** nie. Wysyłanie sprawdzono na próbnych serwerach, jeszcze nie na płatnym hostingu.
 
 ## 30. Przesiadka z Total Commandera
 

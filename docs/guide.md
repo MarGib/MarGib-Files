@@ -572,7 +572,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 `F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all thirteen languages. On **macOS** it has pictures too. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
-- **Author and License**, and links to the page of the app, the blog and LinkedIn. On **macOS** and **Ubuntu** the window also lists the libraries used, with their licenses
+- **Author and License**, and links to the page of the app, the blog and LinkedIn. The window also lists the libraries used, with their licenses
 - **Check for Updates…**
 - **Moving from Total Commander…**: [favourite folders, servers and keys](#30-moving-from-total-commander)
 - **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself. When the app does not open, the file is `~/Library/Logs/MarGib Files/log.txt` on **macOS** and `~/.local/state/margib-files/log.txt` on **Ubuntu**
@@ -752,7 +752,7 @@ The website then waits in the sidebar under **My Projects**. A badge above the p
 
 Also useful: **Open Website** shows it in the browser, **Terminal on the Server** needs a server with SSH, **Permissions** are in the right-click menu, and with **Panels Walk Together** a folder opened in one panel opens in the other one too.
 
-Some old servers offer only SCP. The app recognizes them and can send a website there. A panel shows them on **macOS** only. Sending was tested with trial servers, not yet with a paid web host.
+Some old servers offer only SCP. The app recognizes them and can send a website there. A panel shows them on **macOS** and **Windows**, but not on **Ubuntu**. Sending was tested with trial servers, not yet with a paid web host.
 
 ## 30. Moving from Total Commander
 

@@ -65,7 +65,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Spakuj… | `⌥F5` | `Alt+F5` | – |
 | Rozpakuj | `⌥F9` | `Alt+F9` | `Alt+F9` |
 | Metadane i EXIF | `⌘I` | `Ctrl+I` | `Ctrl+I` |
-| Pokaż w Finderze lub Eksploratorze | `⌥⌘R` | – | – |
+| Pokaż w Finderze | `⌥⌘R` | – | – |
 
 ## Narzędzia
 

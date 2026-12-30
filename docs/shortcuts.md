@@ -65,7 +65,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Pack… | `⌥F5` | `Alt+F5` | – |
 | Unpack | `⌥F9` | `Alt+F9` | `Alt+F9` |
 | Metadata and EXIF | `⌘I` | `Ctrl+I` | `Ctrl+I` |
-| Show in Finder or Explorer | `⌥⌘R` | – | – |
+| Show in Finder | `⌥⌘R` | – | – |
 
 ## Tools
 
