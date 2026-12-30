@@ -659,6 +659,10 @@ impl App {
                     return dialogs::info(&app.window, &display_name(&path), t("Programs are not started from inside an archive. Copy it out first (F5)."));
                 }
                 let own = app.same_here(&path);
+                // No other program opens it. What is not on a disk has to be copied out first
+                if own.is_none() && place::of(&path).is_none() && app.decrypt_file(path.clone()) {
+                    return;
+                }
                 if let Some(path) = if own.is_some() { own } else { app.local_file(&folder, n, true).await } {
                     app.open_file(&path);
                 }
@@ -830,8 +834,8 @@ impl App {
         }
         if folder.error.is_some() {
             self.known.borrow_mut().folders.remove(&path);
-            panel.state.borrow_mut().monitor = None;
-            return;
+            // It may come back, and the system tells about it
+            return self.watch(side, &path);
         }
         let place = panel.list.place();
         self.known.borrow_mut().add(&path, KnownFolder { folder: folder.clone(), sort: panel.sort(), hidden, place, used: 0 });

@@ -1058,6 +1058,7 @@
 "only there" = "クラウドのみ";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "変わるのは次の3つだけです: {0} お気に入りのフォルダー、{1} フォルダーのサイズ、{2} ファイルの選択。";
 "only those that are taken over|git" = "取り込み済みのものだけ";
+"Only while the program is running." = "プログラムの実行中のみ。";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "プログラムの実行中のみ。逃したコピーは次回起動の2分後に行います。";
 "Only your commits that are not sent yet. You can always undo it." = "まだ送信していない自分のコミットだけです。いつでも元に戻せます。";
 "onto another commit|git" = "別のコミットの上に";

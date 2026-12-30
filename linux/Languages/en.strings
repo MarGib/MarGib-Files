@@ -1058,6 +1058,7 @@
 "only there" = "only there";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file.";
 "only those that are taken over|git" = "only those that are taken over";
+"Only while the program is running." = "Only while the program is running.";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "Only while the program is running. A copy that was missed is made two minutes after the next start.";
 "Only your commits that are not sent yet. You can always undo it." = "Only your commits that are not sent yet. You can always undo it.";
 "onto another commit|git" = "onto another commit";

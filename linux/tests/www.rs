@@ -744,6 +744,27 @@ fn saved_files_go_at_once() {
     fs::rename(&trial.site.here, trial.sshd.folder.join("away")).unwrap();
     wait("no folder", || watcher.status().phase == Phase::Stopped(Reason::NoFolder));
     assert!(is("index.html", "four"));
+    // And comes back: what was saved meanwhile is sent, what is missing now is not deleted, and everything goes on
+    let away = trial.sshd.folder.join("away");
+    fs::write(away.join("index.html"), "six").unwrap();
+    fs::remove_file(away.join("busy1.txt")).unwrap();
+    fs::rename(&away, &trial.site.here).unwrap();
+    wait("back", || is("index.html", "six"));
+    trial.here("new/page.html", "after");
+    wait("goes on", || is("new/page.html", "after"));
+    assert!(there("busy1.txt").is_some());
+    // A question that waited before still waits
+    for n in 0..25 {
+        trial.here(&format!("more/{n}.html"), "1");
+    }
+    wait("more", stopped);
+    let question = watcher.status().phase;
+    fs::rename(&trial.site.here, &away).unwrap();
+    wait("no folder again", || watcher.status().phase == Phase::Stopped(Reason::NoFolder));
+    fs::rename(&away, &trial.site.here).unwrap();
+    wait("the question", || watcher.status().phase == question);
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(there("more/0.html").is_none());
 }
 
 /// Real Git changes few files at a time here, and none of them is work to be sent.

@@ -57,7 +57,8 @@ pub fn sign_class(sign: Sign) -> &'static str {
 
 pub fn sign_word(sign: Sign) -> &'static str {
     t(match sign {
-        Sign::Changed | Sign::Inside => "changed",
+        Sign::Inside => return "",
+        Sign::Changed => "changed",
         Sign::New => "new|file",
         Sign::Renamed => "renamed",
         Sign::Deleted => "deleted",
@@ -100,7 +101,7 @@ impl Files {
     pub fn new(name: &str, has_checks: bool) -> Rc<Self> {
         let rows = gio::ListStore::new::<gtk::StringObject>();
         let selection = gtk::SingleSelection::new(Some(rows.clone()));
-        let view = gtk::ListView::builder().model(&selection).css_classes(["files"]).vexpand(true).build();
+        let view = gtk::ListView::builder().model(&selection).css_classes(["files"]).vexpand(true).tab_behavior(gtk::ListTabBehavior::Item).build();
         super::set_name(&view, name);
         let root = gtk::ScrolledWindow::builder().child(&view).hscrollbar_policy(gtk::PolicyType::Never).build();
         let files = Rc::new(Files {
@@ -139,12 +140,14 @@ impl Files {
             }
         });
         let own = Rc::downgrade(&files);
-        let keys = super::keys::first(move |key, _, _| match own.upgrade().filter(|_| has_checks && key == gdk::Key::space) {
-            Some(files) => {
-                files.toggle(files.selection.selected() as usize);
-                glib::Propagation::Stop
+        let keys = super::keys::first(move |key, _, state| {
+            let Some(files) = own.upgrade() else { return glib::Propagation::Proceed };
+            match key {
+                gdk::Key::space if has_checks => files.toggle(files.selection.selected() as usize),
+                gdk::Key::Tab if state.is_empty() && files.leave() => {}
+                _ => return glib::Propagation::Proceed,
             }
-            None => glib::Propagation::Proceed,
+            glib::Propagation::Stop
         });
         files.view.add_controller(keys);
         let keys = gtk::EventControllerKey::new();
@@ -158,6 +161,18 @@ impl Files {
         });
         files.view.add_controller(keys);
         files
+    }
+
+    /// Tab goes on behind the list. The rows belong to the arrows.
+    fn leave(&self) -> bool {
+        let mut at: Option<gtk::Widget> = Some(self.root.clone().upcast());
+        while let Some(widget) = at {
+            if std::iter::successors(widget.next_sibling(), |w| w.next_sibling()).any(|w| w.child_focus(gtk::DirectionType::TabForward)) {
+                return true;
+            }
+            at = widget.parent();
+        }
+        false
     }
 
     fn make_row(self: &Rc<Self>, item: &gtk::ListItem, has_checks: bool) -> gtk::Box {
@@ -268,8 +283,9 @@ impl Files {
         }
         let words: Vec<&str> = file.each.iter().map(|e| e.0.as_str()).collect();
         let state = if words.is_empty() { sign_word(change.sign).to_string() } else { words.join(", ") };
-        row.set_tooltip_text(Some(&format!("{path}\n{state}")));
-        item.set_accessible_label(&format!("{} {state}, {path}. {} {}", file.heading, file.note, file.doubt));
+        let (below, before) = if state.is_empty() { Default::default() } else { (format!("\n{state}"), format!("{state}, ")) };
+        row.set_tooltip_text(Some(&format!("{path}{below}")));
+        item.set_accessible_label(&format!("{} {before}{path}. {} {}", file.heading, file.note, file.doubt));
         if let Some(each) = line.last_child().and_downcast::<gtk::Box>() {
             self.fill_each(&each, &file.each);
         }

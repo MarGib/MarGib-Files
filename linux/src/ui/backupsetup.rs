@@ -215,10 +215,20 @@ impl Setup {
         set_name(&self.when, t("When"));
         title.append(&self.when);
         when.append(&title);
-        let about = explained(t("Only while the program is running. A copy that was missed is made two minutes after the next start."));
+        let about = explained("");
         about.set_hexpand(true);
         about.set_valign(gtk::Align::End);
         when.append(&about);
+        let tell = move |list: &gtk::DropDown| {
+            let when = TIMES[(list.selected() as usize).min(2)];
+            about.set_visible(when != When::ByHand);
+            about.set_text(match when {
+                When::Daily => t("Only while the program is running. A copy that was missed is made two minutes after the next start."),
+                _ => t("Only while the program is running."),
+            });
+        };
+        tell(&self.when);
+        self.when.connect_selected_notify(tell);
         inside.append(&when);
 
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).hexpand(true).build();

@@ -130,6 +130,7 @@ impl Watcher {
             recent: VecDeque::new(),
             head: (None, 0),
             last_event: Instant::now(),
+            before: Phase::Ready,
             next_try: None,
             tries: 0,
         };
@@ -181,6 +182,8 @@ struct Work {
     /// The branch, and the size of the list of what `git stash` has put aside
     head: (Option<Head>, u64),
     last_event: Instant,
+    /// What the user has to decide also when the folder was away in between
+    before: Phase,
     next_try: Option<Instant>,
     tries: usize,
 }
@@ -195,18 +198,22 @@ enum Sort {
 
 impl Work {
     fn run(mut self, mut sleep: std::io::PipeReader) {
-        let watch = inotify::init(CreateFlags::CLOEXEC | CreateFlags::NONBLOCK).ok();
+        let listen = || inotify::init(CreateFlags::CLOEXEC | CreateFlags::NONBLOCK).ok();
+        let mut watch = listen();
         self.head = self.git_head();
         self.snapshot = self.look_through();
         let mut is_watching = watch.as_ref().is_some_and(|w| self.watch(w, Path::new("")));
         self.set(|s| s.is_looking = !is_watching);
+        if !self.site.here.is_dir() {
+            self.go_away();
+        }
         let mut buffer = [MaybeUninit::uninit(); 1 << 14];
         loop {
             let wait = if !self.dirty.is_empty() {
                 Some(Duration::from_millis(100))
             } else {
                 let to_try = self.next_try.map(|t| t.saturating_duration_since(Instant::now()));
-                let to_look = (!is_watching).then_some(LOOK);
+                let to_look = (!is_watching || self.is_away()).then_some(LOOK);
                 [to_try, to_look].into_iter().flatten().min()
             };
             let time = wait.and_then(|w| Timespec::try_from(w).ok());
@@ -221,6 +228,9 @@ impl Work {
                 return;
             }
             if orders.goes_on {
+                self.before = Phase::Ready;
+            }
+            if orders.goes_on && !self.is_away() {
                 self.head = self.git_head();
                 self.recent.clear();
                 self.next_try = None;
@@ -229,7 +239,18 @@ impl Work {
             if orders.connect {
                 self.next_try = Some(Instant::now());
             }
-            if let Some(watch) = watch.as_ref().filter(|_| is_watching) {
+            if self.is_away() {
+                if !self.site.here.is_dir() {
+                    continue;
+                }
+                // The folder is back. The old watches belong to another one, or to nothing
+                self.folders.clear();
+                watch = listen();
+                is_watching = watch.as_ref().is_some_and(|w| self.watch(w, Path::new("")));
+                let before = std::mem::replace(&mut self.before, Phase::Ready);
+                self.set(|s| (s.phase, s.is_looking) = (before, !is_watching));
+                self.come_back();
+            } else if let Some(watch) = watch.as_ref().filter(|_| is_watching) {
                 is_watching = self.read_events(watch, &mut buffer);
                 if !is_watching {
                     self.set(|s| s.is_looking = true);
@@ -309,10 +330,34 @@ impl Work {
         entry.1 = now;
     }
 
+    fn is_away(&self) -> bool {
+        self.phase() == Phase::Stopped(Reason::NoFolder)
+    }
+
+    /// Without the folder nothing was deleted.
+    fn go_away(&mut self) {
+        self.dirty.clear();
+        if let phase @ Phase::Stopped(_) = self.phase()
+            && !self.is_away()
+        {
+            self.before = phase;
+        }
+        self.set(|s| s.phase = Phase::Stopped(Reason::NoFolder));
+    }
+
+    /// What was saved while nobody watched is sent. What is missing may still be on its way, and only the comparison shows it.
+    fn come_back(&mut self) {
+        let found = self.look_through();
+        let changed: Vec<PathBuf> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.0.clone()).collect();
+        // It was not there at the start either, and then nothing is sent by itself
+        let is_first = std::mem::replace(&mut self.snapshot, found).is_empty();
+        changed.into_iter().filter(|_| !is_first).for_each(|path| self.touch(path));
+    }
+
     /// Everything that is not as it was at the last look.
     fn look_for_changes(&mut self) {
         if !self.site.here.is_dir() {
-            return self.set(|s| s.phase = Phase::Stopped(Reason::NoFolder));
+            return self.go_away();
         }
         let found = self.look_through();
         let changed: Vec<PathBuf> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.0.clone()).collect();
@@ -443,10 +488,8 @@ impl Work {
         if ready.is_empty() {
             return;
         }
-        // Without the folder nothing was deleted
         if !self.site.here.is_dir() {
-            self.dirty.clear();
-            return self.set(|s| s.phase = Phase::Stopped(Reason::NoFolder));
+            return self.go_away();
         }
         let place = self.git_place();
         if place.as_ref().is_some_and(|p| p.own.join("index.lock").exists()) {

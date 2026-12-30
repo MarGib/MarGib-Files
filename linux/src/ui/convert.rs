@@ -56,8 +56,14 @@ impl App {
 
     pub fn decrypt(self: &Rc<Self>) {
         let Some(path) = self.one_file() else { return };
-        let name = display_name(&path);
-        let Some(plain) = crypt::plain_name(&name) else { return self.toast(t("Select an .mgenc file.")) };
+        if !self.decrypt_file(path) {
+            self.toast(t("Select an .mgenc file."));
+        }
+    }
+
+    /// False when it is not an encrypted file.
+    pub fn decrypt_file(self: &Rc<Self>, path: PathBuf) -> bool {
+        let Some(plain) = crypt::plain_name(&display_name(&path)).map(str::to_string) else { return false };
         let place = path.with_file_name(plain);
         let app = self.clone();
         spawn(async move {
@@ -67,6 +73,7 @@ impl App {
             let run = move |to: &Path, cancel: &Cancel| crypt::decrypt(&path, to, &password, cancel).map(|()| 1);
             app.make(title, t("Decrypting…"), target, run, |name, _| tf("Decrypted: {0}", &[&name])).await;
         });
+        true
     }
 
     // ── Parts ──

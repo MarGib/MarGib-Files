@@ -587,6 +587,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     let name = name.map(|i| &folder.items[i as usize]).filter(|i| !i.is_folder).map(|i| folder.raw_name(i));
     match name {
         Some(name) if archives::is_archive_name(name) => list.extend(menu::entries(&["openOutside", "unpack"])),
+        Some(name) if folder.place.is_none() && margib_core::crypt::plain_name(&name.to_string_lossy()).is_some() => list.extend(menu::entries(&["decrypt"])),
         Some(name) if archives::is_document(name) => list.extend(menu::entries(&["browseArchive"])),
         _ => {}
     }

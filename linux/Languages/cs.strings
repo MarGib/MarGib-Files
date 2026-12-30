@@ -1058,6 +1058,7 @@
 "only there" = "jen tam";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Změní se jen: {0} oblíbené složky, {1} velikosti složek, {2} označí soubor.";
 "only those that are taken over|git" = "jen už převzaté";
+"Only while the program is running." = "Jen když program běží.";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "Jen když program běží. Zmeškaná záloha proběhne dvě minuty po dalším spuštění.";
 "Only your commits that are not sent yet. You can always undo it." = "Jen vaše dosud neodeslané commity. Vždy to lze vrátit.";
 "onto another commit|git" = "na jiný commit";

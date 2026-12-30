@@ -1058,6 +1058,7 @@
 "only there" = "仅在云端";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "只有这些会改变：{0} 收藏的文件夹，{1} 文件夹大小，{2} 选择文件。";
 "only those that are taken over|git" = "仅已合并的";
+"Only while the program is running." = "仅在程序运行时进行。";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "仅在程序运行时进行。错过的复制会在下次启动两分钟后补上。";
 "Only your commits that are not sent yet. You can always undo it." = "仅限你尚未推送的提交。随时可以撤销。";
 "onto another commit|git" = "移到另一个提交上";

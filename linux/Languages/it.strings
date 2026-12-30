@@ -1058,6 +1058,7 @@
 "only there" = "solo là";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Cambiano solo: {0} cartelle preferite, {1} dimensioni delle cartelle, {2} seleziona un file.";
 "only those that are taken over|git" = "solo quelli già integrati";
+"Only while the program is running." = "Solo mentre il programma è aperto.";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "Solo mentre il programma è aperto. Una copia saltata viene fatta due minuti dopo il prossimo avvio.";
 "Only your commits that are not sent yet. You can always undo it." = "Solo i tuoi commit non ancora inviati. Puoi sempre annullare.";
 "onto another commit|git" = "su un altro commit";

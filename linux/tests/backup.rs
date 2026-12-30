@@ -615,6 +615,36 @@ fn change_passwords(name: &str, copies: [bool; 5], is_away: bool) {
 }
 
 #[test]
+fn a_removed_backup_leaves_its_folder() {
+    for has_settings in [true, false] {
+        let mut p = Place::new(if has_settings { "removed" } else { "removed-settings" }, 2);
+        let list = p.top.join("folders");
+        let mut before: Option<(PathBuf, Vec<String>)> = None;
+        for (n, password) in ["first", "second", "first"].into_iter().enumerate() {
+            // Removed from the list, or the program was removed with all its settings. Then a new one with the same name
+            let _ = fs::remove_dir_all(p.memory());
+            if !has_settings {
+                let _ = fs::remove_file(&list);
+            }
+            p.backup.folder = Backup::new("Ważne pliki", &[]).folder;
+            p.backup.id = format!("backup{n}");
+            let key = Key::new(password, Key::random_salt().unwrap()).unwrap();
+            p.backup.salt = Some(key.salt);
+            p.backup.take_folder(&list, &[], true).unwrap();
+            assert!(!p.cloud(0, "").exists());
+            assert_eq!(tasks(&p.look()).len(), 3, "a whole copy");
+            assert!(p.copy_with(tasks(&p.look()), Some(&key)).is_empty());
+            if let Some((folder, files)) = &before {
+                assert_eq!(p.all(folder), *files);
+            }
+            before = Some((p.cloud(0, ""), p.all(&p.cloud(0, ""))));
+            let files = as_of(&p.backup, &p.backup.targets[1], None, None, &Cancel::default()).unwrap();
+            assert!(restore(&files, &p.top.join(format!("back{n}")), Some(password), &Cancel::default()).unwrap().is_empty());
+        }
+    }
+}
+
+#[test]
 fn passwords_never_share_a_folder() {
     let mut p = Place::new("foreign", 2);
     let first = change_password(&mut p, "first", 0);

@@ -1058,6 +1058,7 @@
 "only there" = "лише там";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Зміниться лише таке: {0} — улюблені папки, {1} — розміри папок, {2} — позначення файлу.";
 "only those that are taken over|git" = "лише вже прийняті";
+"Only while the program is running." = "Лише коли програму відкрито.";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "Лише коли програму відкрито. Пропущену копію буде зроблено за дві хвилини після наступного запуску.";
 "Only your commits that are not sent yet. You can always undo it." = "Лише ваші ще не надіслані коміти. Це завжди можна скасувати.";
 "onto another commit|git" = "на інший коміт";

@@ -1058,6 +1058,7 @@
 "only there" = "alleen daar";
 "Only these change: {0} favourite folders, {1} folder sizes, {2} selects a file." = "Alleen dit verandert: {0} favoriete mappen, {1} mapgroottes, {2} selecteert een bestand.";
 "only those that are taken over|git" = "alleen de overgenomen";
+"Only while the program is running." = "Alleen als het programma draait.";
 "Only while the program is running. A copy that was missed is made two minutes after the next start." = "Alleen als het programma draait. Een gemiste kopie volgt twee minuten na de volgende start.";
 "Only your commits that are not sent yet. You can always undo it." = "Alleen je nog niet verzonden commits. Je kunt het altijd ongedaan maken.";
 "onto another commit|git" = "op een andere commit";

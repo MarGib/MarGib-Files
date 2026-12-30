@@ -810,5 +810,11 @@ fn forget_password(site: &Site) {
 pub fn mount_name(sites: &[Site], mount: &gio::Mount) -> String {
     let address = mount.root().uri();
     let address = address.trim_end_matches('/');
-    sites.iter().find(|s| s.address() == address).map_or_else(|| mount.name().into(), |s| s.name.clone())
+    let own = || sites.iter().find(|s| s.address() == address).map(|s| s.name.clone());
+    // The system says "user on host" in English
+    let of_server = || {
+        let (scheme, host) = address.split_once("://")?;
+        matches!(scheme, "sftp" | "ftp" | "ftps" | "ftpis").then(|| glib::Uri::unescape_string(host, None).map(Into::into)).flatten()
+    };
+    own().or_else(of_server).unwrap_or_else(|| mount.name().into())
 }
