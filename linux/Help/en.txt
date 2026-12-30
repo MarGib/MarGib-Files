@@ -279,10 +279,12 @@ Press `Enter` on an archive and it opens like a folder: ZIP, 7Z, RAR, TAR, ISO, 
 | `F3` | Shows a file from the archive without unpacking it.
 ^unpack: | Unpacks the whole archive into the other panel, into a folder of its own.
 ^browseArchive: | Shows also what is inside of DOCX, JAR and similar files, which `Enter` opens in their programs.
-^pack: | Makes a ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST from the marked files, also from several folders. A ZIP can have a password.
+^pack: | Makes a ZIP, 7Z, TAR.GZ, TAR.XZ or TAR.ZST from the marked files, also from several folders. A ZIP and a 7Z can have a password.
 - A click on the name of the format next to the path shows more: unpacking somewhere else, checking that the archive is whole, comparing it with the other panel, and other letters in names.
 - An archive in several parts opens from any of them.
-> Archives can only be read. To change something, unpack it, change it and pack it again.
+- A ZIP can be changed like a folder: copy files into it, edit them with `F4`, rename, delete and make new folders. `Ctrl+Z` undoes this as long as the archive is open.
+- Searching works inside an archive too, by name or by a text in the files.
+> Other archives, signed ones and those in several parts can only be read. To change something there, unpack it, change it and pack it again.
 
 # encrypt Encryption
 ^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.

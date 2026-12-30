@@ -279,10 +279,12 @@ Appuyez sur `Enter` sur une archive : elle s’ouvre comme un dossier. ZIP, 7Z, 
 | `F3` | Montre un fichier de l’archive sans l’extraire.
 ^unpack: | Extrait toute l’archive dans l’autre panneau, dans son propre dossier.
 ^browseArchive: | Montre aussi ce que contiennent les fichiers DOCX, JAR et similaires, que `Enter` ouvre dans leurs programmes.
-^pack: | Crée un ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST à partir des fichiers marqués, même de plusieurs dossiers. Un ZIP peut avoir un mot de passe.
+^pack: | Crée un ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST à partir des fichiers marqués, même de plusieurs dossiers. Un ZIP et un 7Z peuvent avoir un mot de passe.
 - Un clic sur le nom du format à côté du chemin en montre plus : extraire ailleurs, vérifier que l’archive est entière, la comparer avec l’autre panneau et d’autres lettres dans les noms.
 - Une archive en plusieurs parties s’ouvre depuis n’importe laquelle.
-> Les archives ne peuvent être que lues. Pour changer quelque chose, extrayez, modifiez et compressez à nouveau.
+- Un ZIP se modifie comme un dossier : copiez-y des fichiers, modifiez-les avec `F4`, renommez, supprimez et créez des dossiers. `Ctrl+Z` annule cela tant que l’archive est ouverte.
+- La recherche fonctionne aussi dans une archive, par nom ou par texte dans les fichiers.
+> Les autres archives, ainsi que celles qui sont signées ou en plusieurs parties, sont en lecture seule. Pour y changer quelque chose, décompressez, modifiez et recompressez.
 
 # encrypt Chiffrement
 ^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.

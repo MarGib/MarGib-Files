@@ -279,10 +279,12 @@ Pressione `Enter` em um arquivo compactado e ele abre como uma pasta: ZIP, 7Z, R
 | `F3` | Mostra um arquivo de dentro sem descompactar.
 ^unpack: | Descompacta tudo no outro painel, em uma pasta própria.
 ^browseArchive: | Mostra também o que há dentro de DOCX, JAR e arquivos parecidos, que `Enter` abre nos programas deles.
-^pack: | Cria um ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST com os arquivos marcados, também de várias pastas. Um ZIP pode ter senha.
+^pack: | Cria um ZIP, 7Z, TAR.GZ, TAR.XZ ou TAR.ZST com os arquivos marcados, também de várias pastas. Um ZIP e um 7Z podem ter senha.
 - Um clique no nome do formato ao lado do caminho mostra mais: descompactar em outro lugar, verificar se o arquivo está inteiro, comparar com o outro painel e outras letras nos nomes.
 - Um arquivo em várias partes abre a partir de qualquer uma delas.
-> Arquivos compactados só podem ser lidos. Para mudar algo, descompacte, altere e compacte de novo.
+- Um ZIP pode ser alterado como uma pasta: copie arquivos para ele, edite com `F4`, renomeie, exclua e crie pastas. `Ctrl+Z` desfaz isso enquanto o ZIP estiver aberto.
+- A pesquisa também funciona dentro de um arquivo compactado, por nome ou por texto.
+> Os outros formatos, os assinados e os divididos em partes só podem ser lidos. Para mudar algo, descompacte, altere e compacte de novo.
 
 # encrypt Criptografia
 ^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.

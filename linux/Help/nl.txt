@@ -279,10 +279,12 @@ Druk op `Enter` op een archief en het opent als een map: ZIP, 7Z, RAR, TAR, ISO,
 | `F3` | Toont een bestand uit het archief zonder het uit te pakken.
 ^unpack: | Pakt het hele archief uit in het andere paneel, in een eigen map.
 ^browseArchive: | Toont ook wat er in DOCX, JAR en dergelijke bestanden zit, die `Enter` in hun eigen programma opent.
-^pack: | Maakt een ZIP, 7Z, TAR.GZ, TAR.XZ of TAR.ZST van de gemarkeerde bestanden, ook uit meerdere mappen. Een ZIP kan een wachtwoord hebben.
+^pack: | Maakt een ZIP, 7Z, TAR.GZ, TAR.XZ of TAR.ZST van de gemarkeerde bestanden, ook uit meerdere mappen. Een ZIP en een 7Z kunnen een wachtwoord hebben.
 - Een klik op de naam van het formaat naast het pad toont meer: ergens anders uitpakken, controleren of het archief heel is, vergelijken met het andere paneel en andere letters in namen.
 - Een archief in meerdere delen opent vanuit elk deel.
-> Archieven kunnen alleen worden gelezen. Om iets te wijzigen: pak uit, wijzig het en pak opnieuw in.
+- Een ZIP kan worden gewijzigd als een map: kopieer er bestanden in, bewerk ze met `F4`, wijzig namen, verwijder en maak nieuwe mappen. `Ctrl+Z` maakt dit ongedaan zolang het archief open is.
+- Zoeken werkt ook in een archief, op naam of op tekst in de bestanden.
+> Andere archieven, ondertekende en die in meerdere delen zijn alleen-lezen. Pak uit, wijzig en pak opnieuw in om iets te veranderen.
 
 # encrypt Versleuteling
 ^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.

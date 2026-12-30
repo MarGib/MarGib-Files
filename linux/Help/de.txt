@@ -279,10 +279,12 @@ Drück `Enter` auf einem Archiv, und es öffnet sich wie ein Ordner: ZIP, 7Z, RA
 | `F3` | Zeigt eine Datei aus dem Archiv, ohne sie zu entpacken.
 ^unpack: | Entpackt das ganze Archiv in das andere Panel, in einen eigenen Ordner.
 ^browseArchive: | Zeigt auch, was in DOCX, JAR und ähnlichen Dateien steckt, die `Enter` in ihren Programmen öffnet.
-^pack: | Erstellt ein ZIP, 7Z, TAR.GZ, TAR.XZ oder TAR.ZST aus den markierten Dateien, auch aus mehreren Ordnern. Ein ZIP kann ein Passwort haben.
+^pack: | Erstellt ein ZIP, 7Z, TAR.GZ, TAR.XZ oder TAR.ZST aus den markierten Dateien, auch aus mehreren Ordnern. Ein ZIP und ein 7Z können ein Passwort haben.
 - Ein Klick auf den Namen des Formats neben dem Pfad zeigt mehr: an einen anderen Ort entpacken, prüfen, ob das Archiv vollständig ist, mit dem anderen Panel vergleichen und andere Buchstaben in Namen.
 - Ein Archiv in mehreren Teilen öffnet sich von jedem Teil aus.
-> Archive lassen sich nur lesen. Um etwas zu ändern, entpack es, ändere es und pack es neu.
+- Ein ZIP lässt sich wie ein Ordner ändern: Dateien hineinkopieren, mit `F4` bearbeiten, umbenennen, löschen und neue Ordner anlegen. `Ctrl+Z` macht das rückgängig, solange das Archiv geöffnet ist.
+- Die Suche funktioniert auch in einem Archiv, nach Namen oder nach Text in den Dateien.
+> Andere Archive sowie signierte und mehrteilige lassen sich nur lesen. Um dort etwas zu ändern, entpacke sie, ändere es und packe neu.
 
 # encrypt Verschlüsseln
 ^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.
