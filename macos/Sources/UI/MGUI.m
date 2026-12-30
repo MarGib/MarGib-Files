@@ -553,6 +553,7 @@ void MGBackground(MGBlock work, MGBlock done) {
 @implementation MGGridTable
 - (void)keyDown:(NSEvent *)event {
     MGGrid *grid = (MGGrid *)self.dataSource;
+    if (grid.keyed && grid.keyed(event)) return;
     if (grid.looked && [event.charactersIgnoringModifiers isEqualToString:@" "]) { if (self.selectedRow >= 0) grid.looked(self.selectedRow); }
     else if (grid.opened && [event.charactersIgnoringModifiers isEqualToString:@"\r"] && self.selectedRow >= 0) grid.opened(self.selectedRow);
     else [super keyDown:event];
@@ -740,6 +741,10 @@ void MGBackground(MGBlock work, MGBlock done) {
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
 - (void)tableViewSelectionDidChange:(NSNotification *)n { if (self.selected) self.selected(_table.selectedRow); }
+- (void)setClicked:(void (^)(NSInteger, NSInteger))clicked { _clicked = [clicked copy]; _table.action = clicked ? @selector(click:) : nil; }
+- (void)click:(id)sender {
+    if (_table.clickedRow >= 0 && _table.clickedColumn >= 0) self.clicked(_table.clickedRow, _table.tableColumns[_table.clickedColumn].identifier.integerValue);
+}
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 
 - (void)check:(NSButton *)sender {

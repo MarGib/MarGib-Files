@@ -69,10 +69,10 @@
 - (void)openItem:(MGItem *)item;
 /// Opens a file of a disk in the program that macOS has for it.
 - (void)openHere:(NSString *)path;
-/// Asks what to do with files that exist already.
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
-/// The questions are asked on `window`. `done` hears nil when the user gave up.
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *job))done;
+/// What follows every copy: Undo knows it, and the panels show it.
+- (void)finished:(MGJob *)job of:(NSArray<NSString *> *)paths to:(NSString *)folder;
+/// The differences of two texts.
+- (void)compare:(MGItem *)left with:(MGItem *)right;
 - (void)performUndo:(BOOL)undo;
 - (void)togglePreview:(id)sender;
 /// Reads both panels again and shows what is new there.
@@ -101,7 +101,6 @@
 - (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *error))failed;
 /// A file from the list of a dialog; the panels stay as they are. nil closes it.
 - (void)preview:(MGItem *)it;
-- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
 /// Every shortcut, from the menus: [heading, [[title, [keys]]]].
 @property (readonly) NSArray<NSArray *> *shortcutGroups;
 @end
@@ -116,6 +115,12 @@
 - (void)help:(id)sender;
 @end
 
+/// "Name.ext" for one item, "3 items" for more.
+NSString *MGDescribe(NSArray<NSString *> *paths);
+/// Their names below each other, but no more than eight.
+NSString *MGNamesOf(NSArray<NSString *> *paths);
+/// What deleting folders of a network disk may mean; "" elsewhere.
+NSString *MGBeware(NSArray<NSString *> *paths);
 /// The name of a colour label, nil for none, and the menu with all of them.
 NSString *MGTagName(MGTag tag);
 void MGAddTags(NSMenu *menu);

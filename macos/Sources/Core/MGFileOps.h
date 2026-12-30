@@ -31,6 +31,8 @@ typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
+/// For something of the kind of `item`: what is at `path` may be a folder where a file arrives.
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item;
 /// Asks `taken` instead of the disk. `item` tells whether it is a folder.
 + (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *path))taken;
 

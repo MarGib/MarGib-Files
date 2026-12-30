@@ -198,7 +198,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     enum { Tries = 100 };
     NSString *to = taken;
     if (order) for (int i = 0; i < Tries && [MGFileOps exists:to]; i++) {
-        to = [MGFileOps freePathFor:taken];
+        to = [MGFileOps freePathFor:taken like:from];
         *error = nil;
         if ([MGFileOps rename:from to:to error:error]) { [order isLate:taken.lastPathComponent]; return to; }
     }
@@ -304,12 +304,12 @@ static BOOL Alike(struct stat a, struct stat b) { return a.st_size == b.st_size 
             MGTwins one = move ? [self twins:src :from :dst :&to] : MGTwinsNo;
             if (one == MGTwinsYes) return NO;
             if (one == MGTwinsDoubt) { [job report:MGPosixError(EACCES, dst.stringByDeletingLastPathComponent)]; return NO; }
-            dst = [MGFileOps freePathFor:dst];
+            dst = [MGFileOps freePathFor:dst like:src];
             exists = NO;
         }
     }
     if (exists && !merge) {
-        BOOL folders = S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode), older = to.st_mtime < from.st_mtime;
+        BOOL folders = S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode), older = MGIsOlder(to.st_mtime, from.st_mtime);
         if (answer == MGConflictSkip || (answer == MGConflictReplaceOlder && !folders && !older)) { if (S_ISREG(from.st_mode)) done += from.st_size; files++; return NO; }
         if (folders) {   // never replace a whole folder by a file or the reverse
             [job report:MGError([NSString stringWithFormat:L(@"%@: a file and a folder have the same name"), src.lastPathComponent])];
@@ -515,30 +515,6 @@ static void EndTurn(MGJob *job) {
         if ([MGFileOps exists:target] && ![MGFileOps isSameFile:p as:target]) [names addObject:p.lastPathComponent];
     }
     return names;
-}
-
-/// Two folders become one, so what matters is the files inside them. Only names that both have are looked at.
-static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMutableArray<NSArray<NSString *> *> *found) {
-    struct stat from, to;
-    if (found.count >= most || lstat(path.fileSystemRepresentation, &from) || lstat(target.fileSystemRepresentation, &to)) return;
-    if (from.st_dev == to.st_dev && from.st_ino == to.st_ino) return;
-    if (!S_ISDIR(from.st_mode) || !S_ISDIR(to.st_mode)) { [found addObject:@[path, target]]; return; }
-    @autoreleasepool {
-        for (NSString *name in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:path error:nil] sortedArrayUsingSelector:@selector(localizedStandardCompare:)])
-            FindClashes([path stringByAppendingPathComponent:name], [target stringByAppendingPathComponent:name], most, found);
-    }
-}
-
-+ (NSArray<NSArray<NSString *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most {
-    NSMutableArray<NSArray<NSString *> *> *found = [NSMutableArray array];
-    for (NSString *path in paths) {
-        NSString *target = [folder stringByAppendingPathComponent:path.lastPathComponent];
-        NSUInteger before = found.count;
-        FindClashes(path, target, most, found);
-        // A folder that only gets new files still says that it is there.
-        if (found.count == before && before < most && [MGFileOps exists:target] && ![MGFileOps isSameFile:path as:target]) [found addObject:@[path, target]];
-    }
-    return found;
 }
 
 /// The folder that everything goes to, with those on the way to it.

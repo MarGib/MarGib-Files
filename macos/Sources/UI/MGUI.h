@@ -124,6 +124,10 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (copy) void (^opened)(NSInteger row);
 /// Another row is selected; -1 for none.
 @property (copy) void (^selected)(NSInteger row);
+/// Any other key first; YES when it was used.
+@property (copy) BOOL (^keyed)(NSEvent *event);
+/// A click into a cell.
+@property (nonatomic, copy) void (^clicked)(NSInteger row, NSInteger column);
 /// The space key.
 @property (copy) void (^looked)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);

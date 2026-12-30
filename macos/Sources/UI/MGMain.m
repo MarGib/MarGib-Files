@@ -1,6 +1,7 @@
 #import "MGMain.h"
 #import "MGCloud.h"
 #import "MGArchiveWork.h"
+#import "MGCopyTo.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"

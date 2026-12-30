@@ -41,7 +41,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"about:": @"info.circle", @"checkForUpdates:": @"arrow.down.app", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
         @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
-        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
+        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"copyTo:": @"doc.badge.arrow.up", @"moveTo:": @"arrow.right.square", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"tablecells",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
@@ -155,6 +155,8 @@ void MGAddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Copy to Other Panel"), @"copyToOther:", F(5), 0);
     Add(m, L(@"Move to Other Panel"), @"moveToOther:", F(6), 0);
+    Add(m, L(@"Copy To…"), @"copyTo:", F(5), Shift);
+    Add(m, L(@"Move To…"), @"moveTo:", @"", 0);
     Add(m, L(@"Rename…"), @"rename:", F(2), 0);
     Add(m, L(@"Duplicate"), @"duplicate:", @"d", Cmd);
     MGAddTags(m);
@@ -366,6 +368,7 @@ void MGAddTags(NSMenu *menu) {
         Line(m);
         Add(m, right ? L(@"Copy to Right Panel →") : L(@"← Copy to Left Panel"), @"copyToOther:", @"", 0);
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
+        Add(m, L(@"Copy To…"), @"copyTo:", @"", 0);
         Add(m, L(@"Cut"), @"cut:", @"", 0);
         Add(m, L(@"Copy"), @"copy:", @"", 0);
         if (self.pictureToCopy) Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
@@ -458,7 +461,7 @@ void MGAddTags(NSMenu *menu) {
         always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
-        needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
+        needsTarget = set(@"rename: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
         writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
@@ -467,7 +470,7 @@ void MGAddTags(NSMenu *menu) {
         realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
-                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
+                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: copyTo: moveTo: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
     [self nameByState:item];
@@ -498,7 +501,7 @@ void MGAddTags(NSMenu *menu) {
     NSString *why = nil;
     if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
     else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
-    else if (space && [action isEqualToString:@"moveToOther:"]) why = [space refuses:MGNeedMove];
+    else if (space && ([action isEqualToString:@"moveToOther:"] || [action isEqualToString:@"moveTo:"])) why = [space refuses:MGNeedMove];
     else if (space && [realOnly containsObject:action]) why = [space refuses:MGNeedRealPath];
     else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedCopy];
     if (why || [said containsObject:item]) item.toolTip = why;

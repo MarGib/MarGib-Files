@@ -1,6 +1,7 @@
 // Tests of everything below the interface. They work only inside a fresh temporary folder.
 //   ./build.sh test
 #import "MGCompanions.h"
+#import "MGCopyOrder.h"
 #import "MGLookList.h"
 #import "MGShare.h"
 #import "MGMedia.h"
@@ -151,17 +152,16 @@ static void TestCopy(void) {
     // The three answers to a conflict.
     Write(@"c/src/one.txt", @"newer");
     EQUAL([MGTransfer conflictsOf:@[P(@"c/src")] in:P(@"c/dst")], @[@"src"]);
-    // Files deep in folders that become one are told with their way; a folder that only gets new files is one line.
+    // Files deep in folders that become one are told with their way; a folder that only gets new files is no question.
     for (NSString *f in @[@"t/a/Trip/same.jpg", @"t/a/Trip/in/deep.jpg", @"t/a/Trip/new.jpg", @"t/a/Music/new.mp3", @"t/a/x.txt", @"t/b/Trip/same.jpg", @"t/b/Trip/in/deep.jpg", @"t/b/Trip/other.jpg", @"t/b/Music/old.mp3", @"t/b/x.txt"]) {
         [NSFileManager.defaultManager createDirectoryAtPath:P(f).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         [@"x" writeToFile:P(f) atomically:NO encoding:NSUTF8StringEncoding error:nil];
     }
     NSArray *arriving = @[P(@"t/a/Trip"), P(@"t/a/Music"), P(@"t/a/x.txt")];
     NSMutableArray *there = [NSMutableArray array];
-    for (NSArray *clash in [MGTransfer clashesOf:arriving in:P(@"t/b") most:99]) [there addObject:clash[1]];
-    EQUAL(there, (@[P(@"t/b/Trip/in/deep.jpg"), P(@"t/b/Trip/same.jpg"), P(@"t/b/Music"), P(@"t/b/x.txt")]));
-    CHECK([MGTransfer clashesOf:arriving in:P(@"t/b") most:2].count == 2, "no more than asked for");
-    EQUAL([MGTransfer clashesOf:arriving in:P(@"t/a") most:99], @[]);
+    for (NSArray<MGItem *> *clash in [[MGCopyOrder paths:arriving to:P(@"t/b") move:NO] clashes:99 cancelled:nil error:nil]) [there addObject:clash[1].path];
+    EQUAL(there, (@[P(@"t/b/Trip/in/deep.jpg"), P(@"t/b/Trip/same.jpg"), P(@"t/b/x.txt")]));
+    EQUAL([[MGCopyOrder paths:arriving to:P(@"t/a") move:NO] clashes:99 cancelled:nil error:nil], @[]);
     Transfer(@[@"c/src"], @"c/dst", NO, MGConflictSkip);
     EQUAL(Read(@"c/dst/src/one.txt"), @"one");
     Transfer(@[@"c/src/one.txt"], @"c/dst/src", NO, MGConflictKeepBoth);

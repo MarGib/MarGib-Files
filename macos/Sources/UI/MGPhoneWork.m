@@ -1,4 +1,5 @@
 #import "MGPhoneWindow.h"
+#import "MGCopyTo.h"
 #import "MGLocalization.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
@@ -194,7 +195,7 @@
             NSArray<MGPhoto *> *chosen = photos;
             if (conflict != MGConflictKeepBoth) chosen = [photos objectsAtIndexes:[photos indexesOfObjectsPassingTest:^BOOL(MGPhoto *p, NSUInteger n, BOOL *stop) {
                 NSArray<MGItem *> *pair = taken[@(n)];
-                return !pair || conflict == MGConflictReplace || (conflict == MGConflictReplaceOlder && pair[0]->modified > pair[1]->modified);
+                return !pair || conflict == MGConflictReplace || (conflict == MGConflictReplaceOlder && MGIsOlder(pair[1]->modified, pair[0]->modified));
             }]];
             order.replaces = conflict == MGConflictReplace || conflict == MGConflictReplaceOlder;
             if (chosen.count) [MGPhoneWork.shared copy:chosen from:space.source to:folder order:order move:move then:^(MGImport *import) {}];

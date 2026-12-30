@@ -1,5 +1,6 @@
 #import <sys/stat.h>
 #import "MGGitFind.h"
+#import "MGCopyTo.h"
 #import "MGGitSpace.h"
 #import "MGGoToWork.h"
 #import "MGCarry.h"
@@ -24,8 +25,7 @@ static NSInteger cutChange = -1;
 /// Listens for the copy key while Quick Look is open.
 static id lookKeys;
 
-/// "Name.ext" for one item, "3 items" for more.
-static NSString *Describe(NSArray<NSString *> *paths) {
+NSString *MGDescribe(NSArray<NSString *> *paths) {
     return paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count];
 }
 
@@ -341,12 +341,15 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict done:(void (^)(MGJob *))done {
     if (!paths.count) return;
     [self.queue add:[MGTransfer transfer:paths to:folder move:move conflict:conflict completion:^(MGJob *job) {
-        [self.history record:job.action];   // also what a cancelled job did
-        if (job.state == MGJobDone) { [self.left unmark:paths]; [self.right unmark:paths]; }
-        [self reloadShowing:Results(job.action, NO)];
-        if ([folder isEqualToString:self.foldedPanel.path]) [self.foldedPanel flashStrip];
+        [self finished:job of:paths to:folder];
         if (done) done(job);
     }]];
+}
+- (void)finished:(MGJob *)job of:(NSArray<NSString *> *)paths to:(NSString *)folder {
+    [self.history record:job.action];   // also what a cancelled job did
+    if (job.state == MGJobDone) { [self.left unmark:paths]; [self.right unmark:paths]; }
+    [self reloadShowing:Results(job.action, NO)];
+    if ([folder isEqualToString:self.foldedPanel.path]) [self.foldedPanel flashStrip];
 }
 
 /// Deletions that are not over yet, and an Undo that came meanwhile. It belongs to them, not to what was done before.
@@ -383,110 +386,14 @@ static BOOL undoWaits;
 
 #pragma mark Copying and moving
 
-/// Their names below each other, but no more than eight.
-static NSString *Names(NSArray<NSString *> *paths) {
+NSString *MGNamesOf(NSArray<NSString *> *paths) {
     NSString *names = [[[paths valueForKey:@"lastPathComponent"] subarrayWithRange:NSMakeRange(0, MIN(paths.count, 8u))] componentsJoinedByString:@"\n"];
     return paths.count > 8 ? [names stringByAppendingString:@"\n…"] : names;
 }
 
-/// What deleting folders of a network disk may mean; "" elsewhere.
-static NSString *Beware(NSArray<NSString *> *paths) {
+NSString *MGBeware(NSArray<NSString *> *paths) {
     for (NSString *p in paths) if ([MGFileOps mayBeElsewhere:p]) return [L(@"On a network disk, a link can look like a folder. Then the files that it leads to are gone, too.") stringByAppendingString:@"\n\n"];
     return @"";
-}
-
-/// So many are shown one by one before the question is only about "all of them".
-enum { MostClashes = 200 };
-
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move { [self transfer:paths to:folder move:move on:self.window done:nil]; }
-
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *))done {
-    if (!paths.count) return;
-    // On one disk a folder only gets another name. Otherwise, what is in it is copied and then deleted there.
-    struct stat from, to;
-    NSString *beware = move ? Beware(paths) : @"";
-    BOOL renamed = beware.length && !lstat(paths[0].fileSystemRepresentation, &from) && !stat(folder.fileSystemRepresentation, &to) && from.st_dev == to.st_dev && ![MGTransfer conflictsOf:paths in:folder].count;
-    MGBlock go = ^{ [self trust:paths then:^{ [self transferNow:paths to:folder move:move on:window done:done]; }]; };
-    if (!beware.length || renamed) { go(); return; }
-    MGAsk(window, [NSString stringWithFormat:L(@"Move: %@?"), Describe(paths)], [beware stringByAppendingString:Names(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) go(); else if (done) done(nil); });
-}
-
-- (void)transferNow:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *))done {
-    void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict done:done]; };
-    MGBlock stop = ^{ if (done) done(nil); };
-    __block NSArray<NSArray<MGItem *> *> *pairs;
-    __block NSError *error;
-    BOOL server = [MGCarry carries:paths to:folder];
-    MGCloud *cloud = [MGClouds.shared cloudOf:folder];
-    __block int64_t needed = 0;
-    MGBackground(^{
-        if (cloud.free >= 0 && cloud && !server && [MGClouds.shared cloudOf:paths[0]] != cloud) {
-            CFAbsoluteTime late = CFAbsoluteTimeGetCurrent() + 2;   // only a hint, and not worth more
-            for (NSString *path in paths) {
-                MGItem *it = [MGItem itemAtPath:path];
-                needed += !it ? 0 : it->isFolder ? MAX(0, [MGDirectory measure:path cancelled:^BOOL { return CFAbsoluteTimeGetCurrent() > late; }]) : it->size;
-            }
-        }
-        if (server) { NSError *e; pairs = [MGCarry clashesOf:paths in:folder most:MostClashes + 1 error:&e]; error = e; return; }
-        NSMutableArray *found = [NSMutableArray array];
-        for (NSArray<NSString *> *clash in [MGTransfer clashesOf:paths in:folder most:MostClashes + 1]) {
-            MGItem *new = [MGItem itemAtPath:clash[0]], *old = [MGItem itemAtPath:clash[1]];
-            if (new && old) [found addObject:@[new, old]];
-        }
-        pairs = found;
-    }, ^{
-        if (!pairs) { if (!MGIsCancelled(error)) MGShowError(window, error); stop(); }
-        else {
-            MGBlock go = ^{ if (pairs.count) [self askAbout:pairs in:folder on:window then:start stop:stop]; else start(MGConflictKeepBoth); };
-            if (!cloud || cloud.free < 0 || needed <= cloud.free) go();
-            else MGAsk(window, [NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(needed), MGFormatBytes(cloud.free)], cloud.title, @[move ? L(@"Move") : L(@"Copy"), L(@"Cancel")], YES, ^(NSInteger i) { if (i) stop(); else go(); });
-        }
-    });
-}
-
-/// Each new file next to the one that is there, so that nobody has to guess which one is worth keeping.
-- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start { [self askAbout:pairs in:folder on:self.window then:start stop:nil]; }
-- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder on:(NSWindow *)window then:(void (^)(MGConflict))start stop:(MGBlock)stop {
-    NSMutableArray *rows = [NSMutableArray array];
-    BOOL (^newer)(MGItem *, MGItem *) = ^BOOL(MGItem *it, MGItem *other) { return !it->isFolder && !other->isFolder && it->modified > other->modified; };
-    BOOL more = pairs.count > MostClashes;
-    if (more) pairs = [pairs subarrayWithRange:NSMakeRange(0, MostClashes)];
-    NSString *below = [folder isEqualToString:@"/"] ? folder : [folder stringByAppendingString:@"/"];
-    for (NSArray<MGItem *> *pair in pairs) {
-        MGItem *new = pair[0], *old = pair[1];
-        NSString *place = old.path;   // "Trip/photo.jpg" for one that is deeper
-        NSString *(^facts)(MGItem *, MGItem *) = ^(MGItem *it, MGItem *other) {
-            NSString *text = it->isFolder ? L(@"folder") : [NSString stringWithFormat:@"%@  %@", it.modifiedText, it.sizeText];
-            if (newer(it, other)) return [text stringByAppendingFormat:@" · %@", L(@"newer")];
-            BOOL same = it == old && !it->isFolder && !other->isFolder && it->modified == other->modified;
-            return same ? [text stringByAppendingFormat:@" · %@", L(@"same date")] : text;
-        };
-        NSString *there = facts(old, new);
-        if (new->isFolder && old->isFolder) there = [there stringByAppendingFormat:@" · %@", L(@"will be merged")];
-        [rows addObject:@[[place hasPrefix:below] ? [place substringFromIndex:below.length] : new->name, facts(new, old), there]];
-    }
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there")] widths:@[@190, @220, @280] checkable:NO];
-    grid.icon = ^(NSInteger row) { return MGIconFor(pairs[row][0]); };
-    grid.color = ^NSColor *(NSInteger row, NSUInteger column) { return column && newer(pairs[row][column - 1], pairs[row][2 - column]) ? [MGTheme.current ink:MGTheme.current.good] : nil; };
-    grid.rows = rows;
-    [grid fitRows];
-    __block __weak NSWindow *sheet;
-    NSButton *older = MGCheckbox(L(@"Replace only files that are older"), NO);
-    MGServerSpace *server = [MGServerSpace at:folder] ?: [MGServerSpace at:pairs.firstObject[0].path];
-    NSMutableArray<NSView *> *views = [@[grid, older, MGNote([MGServerSpace at:folder] ? L(@"A server has no Trash: what is replaced there cannot be brought back.") : L(@"Replaced files go to the Trash, and ⌘Z brings them back."))] mutableCopy];
-    if (server && !server.server.exactDates) {
-        older.enabled = NO;
-        [views insertObject:MGNote(L(@"This server does not tell exact times, so nobody can say which file is older.")) atIndex:2];
-    }
-    if (more) [views insertObject:MGNote([NSString stringWithFormat:L(@"Only the first %@ are shown."), @(MostClashes)]) atIndex:1];
-    MGButton *(^choice)(NSString *, MGConflict) = ^(NSString *title, MGConflict conflict) { return [MGButton title:title run:^{
-        MGEndSheet(sheet);
-        start(conflict == MGConflictReplace && older.state ? MGConflictReplaceOlder : conflict);
-    }]; };
-    sheet = MGSheet(window, @"doc.on.doc", [NSString stringWithFormat:L(@"Files that already exist: %@"), more ? [MGFormatCount(MostClashes) stringByAppendingString:@"+"] : MGFormatCount(pairs.count)],
-        MGColumn(views), NSMakeSize(MIN(820, window.frame.size.width - 20), 0), @[
-        choice(L(@"Keep both"), MGConflictKeepBoth), choice(L(@"Replace"), MGConflictReplace),
-        choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); if (stop) stop(); }]]);
 }
 
 /// Also of two folders on a server.
@@ -554,7 +461,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     cutChange = -1;
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard writeObjects:urls];
-    [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([items valueForKey:@"path"])]];
+    [self toast:[NSString stringWithFormat:L(@"Copied: %@"), MGDescribe([items valueForKey:@"path"])]];
 }
 
 /// The only chosen file, or the one in sight, when it is a picture.
@@ -700,15 +607,15 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 
 /// Many network disks and sticks have no Trash. Nothing is gone before the user has said so.
 - (void)offerWithoutTrash:(NSArray<NSString *> *)paths {
-    MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), Describe(paths)],
-          [NSString stringWithFormat:@"%@ %@\n\n%@%@", L(@"This disk has no Trash."), L(@"This cannot be undone."), Beware(paths), Names(paths)],
+    MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), MGDescribe(paths)],
+          [NSString stringWithFormat:@"%@ %@\n\n%@%@", L(@"This disk has no Trash."), L(@"This cannot be undone."), MGBeware(paths), MGNamesOf(paths)],
           @[L(@"Delete"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self remove:paths permanently:YES]; });
 }
 
 - (void)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently {
     __block NSError *error;
     __block NSArray<NSString *> *left;
-    MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Move to Trash"), Describe(paths)]];
+    MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Move to Trash"), MGDescribe(paths)]];
     deleting++;
     MGBackground(^{ NSError *e; left = [MGFileOps remove:paths permanently:permanently action:action error:&e]; error = e; }, ^{
         for (NSString *p in paths) [MGDirectory invalidateSizeOf:p];
@@ -716,7 +623,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         [self reloadBoth];
         if (error) [self refuse:error];
         else if (left.count) [self offerWithoutTrash:left];
-        else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@") : L(@"Moved to Trash: %@"), Describe(paths)]];
+        else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@") : L(@"Moved to Trash: %@"), MGDescribe(paths)]];
         if (--deleting || !undoWaits) return;
         undoWaits = NO;
         if (!permanently) [self performUndo:YES];
@@ -728,9 +635,9 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     BOOL asks = permanently || [NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"];
     MGBlock start = ^{ [self beforeDeleting:paths asked:asks then:^{ [self remove:paths permanently:permanently]; }]; };
     if (!asks) { start(); return; }
-    NSString *names = [[self cloudWarning:paths] stringByAppendingString:Names(paths)];
-    if (permanently) names = [NSString stringWithFormat:@"%@%@\n\n%@", Beware(paths), names, L(@"This cannot be undone.")];
-    MGAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?") : L(@"Move to Trash: %@?"), Describe(paths)], names,
+    NSString *names = [[self cloudWarning:paths] stringByAppendingString:MGNamesOf(paths)];
+    if (permanently) names = [NSString stringWithFormat:@"%@%@\n\n%@", MGBeware(paths), names, L(@"This cannot be undone.")];
+    MGAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?") : L(@"Move to Trash: %@?"), MGDescribe(paths)], names,
           @[permanently ? L(@"Delete") : L(@"Move to Trash"), L(@"Cancel")], permanently, ^(NSInteger i) { if (!i) start(); });
 }
 
@@ -743,8 +650,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
 }
 - (void)deleteOnServer:(NSArray<MGItem *> *)items {
     NSArray<NSString *> *paths = [items valueForKey:@"path"];
-    MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), Describe(paths)],
-          [NSString stringWithFormat:@"%@ %@\n\n%@", L(@"A server has no Trash."), L(@"This cannot be undone."), Names(paths)],
+    MGAsk(self.window, [NSString stringWithFormat:L(@"Delete permanently: %@?"), MGDescribe(paths)],
+          [NSString stringWithFormat:@"%@ %@\n\n%@", L(@"A server has no Trash."), L(@"This cannot be undone."), MGNamesOf(paths)],
           @[L(@"Delete"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self.queue add:[MGCarry remove:items completion:^(MGJob *job) { [self reloadBoth]; }]]; });
 }
 - (void)moveToTrash:(id)sender { [self deleteTargets:NO]; }
@@ -1049,6 +956,9 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     MGItem *l = self.left.cursor, *r = self.right.cursor;
     if (![self allows:MGNeedCopy in:self.left] || ![self allows:MGNeedCopy in:self.right]) return;
     if (!l || !r || l->isFolder || r->isFolder) { [self toast:L(@"Select a file in each panel.")]; return; }
+    [self compare:l with:r];
+}
+- (void)compare:(MGItem *)l with:(MGItem *)r {
     // Of files on a server the window tells the address, not the copy that is read.
     NSString *left = l->isRemote ? [(id)[MGSpaces of:l.path] addressOf:l.path] : l.path, *right = r->isRemote ? [(id)[MGSpaces of:r.path] addressOf:r.path] : r.path;
     [self borrow:@[l] then:^(NSArray<MGItem *> *one, MGBlock done) { [self borrow:@[r] then:^(NSArray<MGItem *> *two, MGBlock doneToo) {

@@ -485,7 +485,7 @@ static void TestCarrying(int port, int other) {
     Folder(In(there, @"d")); Put(In(there, @"d/one"), @"old"); Put(In(there, @"d/two"), @"old"); chmod(In(there, @"d/one").fileSystemRepresentation, 0600);
     struct utimbuf late = { time(NULL) + 5000, time(NULL) + 5000 };
     utime(In(there, @"d/two").fileSystemRepresentation, &late);
-    NSArray<NSArray<MGItem *> *> *clashes = [MGCarry clashesOf:@[In(here, @"x/d")] in:t most:9 error:&e];
+    NSArray<NSArray<MGItem *> *> *clashes = [[MGCopyOrder paths:@[In(here, @"x/d")] to:t move:NO] clashes:9 cancelled:nil error:&e];
     CHECK(clashes.count == 2 && [clashes[0][0]->name isEqualToString:@"one"] && clashes[0][1]->size == 3 && [clashes[0][1].path hasPrefix:space.key], "%lu", clashes.count);
     CHECK(!Go(@[In(here, @"x/d")], t, MGConflictSkip, NO).errorCount && [Text(In(there, @"d/one")) isEqualToString:@"old"] && [Text(In(there, @"d/three")) isEqualToString:@"new three"]);
     utime(In(there, @"d/one").fileSystemRepresentation, &old);

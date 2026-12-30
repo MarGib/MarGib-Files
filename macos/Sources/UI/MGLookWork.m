@@ -1,5 +1,6 @@
 // Names, Trash and the other panel, from the window for looking. Everything goes into the history of the program and can be taken back.
 #import "MGFileOps.h"
+#import "MGCopyTo.h"
 #import "MGHistory.h"
 #import "MGLocalization.h"
 #import "MGLook.h"

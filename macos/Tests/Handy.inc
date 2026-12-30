@@ -1,6 +1,7 @@
 // What came with 3.3.3: clouds, choosing by patterns, going to a folder, copying to one, and moving from Total Commander.
 #import "MGCloud.h"
 #import "MGCommander.h"
+#import "MGCopyTo.h"
 #import "MGGoTo.h"
 #import "MGGoToWork.h"
 #import "MGPick.h"
@@ -464,7 +465,191 @@ static void TestGoTo(void) {
     [fm removeItemAtPath:work error:nil];
 }
 
+/// A control of the sheet by its title or by the name that VoiceOver says.
+static id SheetPart(Class kind, NSString *name) {
+    return Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:kind] && ([v.accessibilityLabel isEqualToString:name] || ([v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:name])); });
+}
+static MGGrid *SheetGrid(void) { return Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; }); }
+static void PutAged(NSString *path, NSString *text, NSTimeInterval ago) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    [text writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-ago] } ofItemAtPath:path error:nil];
+}
+static void FillIn(NSTextField *field, NSString *text) {
+    field.stringValue = text;
+    [NSNotificationCenter.defaultCenter postNotificationName:NSControlTextDidChangeNotification object:field];
+}
+
+static void TestCopyTo(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *work = P(home, @"CopyTo"), *from = P(work, @"Card"), *to = P(work, @"Photos"), *left = app.left.path, *right = app.right.path;
+    for (NSString *n in @[@"IMG_1.jpg", @"IMG_2.jpg", @"IMG_3.jpg", @"list.txt"]) PutAged(P(from, n), n, 100);
+    PutAged(P(from, @"Day/a.jpg"), @"a", 100);
+    PutAged(P(from, @"Day/b.txt"), @"b", 100);
+    [fm createDirectoryAtPath:to withIntermediateDirectories:YES attributes:nil error:nil];
+    [app.left go:from];
+    [app.right go:to];
+    UNTIL([app.left.path isEqualToString:from] && Shows(app.left, @"Day") && [app.right.path isEqualToString:to]);
+
+    // Nothing under the cursor, nothing to copy: the command is grey.
+    NSMenuItem *(^item)(NSString *) = ^(NSString *action) { return [[NSMenuItem alloc] initWithTitle:@"" action:NSSelectorFromString(action) keyEquivalent:@""]; };
+    Select(app.left, @[@"IMG_1.jpg"]);
+    CHECK([app validateMenuItem:item(@"copyTo:")] && [app validateMenuItem:item(@"moveTo:")]);
+
+    // One file: its whole name, and a folder that is not there yet.
+    CHECK(Shortcut(96, kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn));
+    UNTIL(Sheet() != nil);
+    NSTextField *where = SheetPart(NSTextField.class, @"Where to"), *name = SheetPart(NSTextField.class, @"New name");
+    CHECK(where && name && [where.stringValue hasSuffix:@"CopyTo/Photos/"]);
+    EQUALS(name.stringValue, @"IMG_1.jpg");
+    CHECK([Sheet() makeFirstResponder:name] && NSEqualRanges(name.currentEditor.selectedRange, NSMakeRange(0, 5)));
+    NSButton *go = ButtonNamed(Sheet().contentView, @"Copy");
+    CHECK(go.enabled);
+    FillIn(name, @"a/b.jpg");
+    CHECK(!go.enabled);
+    FillIn(name, @"");
+    CHECK(!go.enabled);
+    FillIn(name, @"Crete.jpg");
+    FillIn(where, @"../Photos/2026/Crete");
+    UNTIL(go.enabled && Holds(Sheet().contentView, @"The folder “Crete” will be created"));
+    UNTIL(Holds(Sheet().contentView, @"IMG_1.jpg → Crete.jpg") && Holds(Sheet().contentView, @"files: 1"));
+    ShotOf(Sheet(), @"copy-to-one");
+    CheckFits(Sheet().contentView, @"Copy To");
+    Press(@"Copy");
+    UNTIL(Exists(P(to, @"2026/Crete/Crete.jpg")) && !app.queue.busy);
+    Send(@"undo:");
+    UNTIL(!Exists(P(to, @"2026")));
+
+    // Several with a counter and a pattern: only what fits is counted.
+    Select(app.left, @[@"IMG_1.jpg", @"IMG_2.jpg", @"IMG_3.jpg", @"list.txt", @"Day"]);
+    Send(@"copyTo:");
+    UNTIL(Sheet() != nil);
+    where = SheetPart(NSTextField.class, @"Where to");
+    name = SheetPart(NSTextField.class, @"New name (optional)");
+    NSComboBox *only = SheetPart(NSComboBox.class, @"Only files");
+    go = ButtonNamed(Sheet().contentView, @"Copy");
+    CHECK(where && name && only && !name.stringValue.length);
+    FillIn(name, @"Summer");
+    UNTIL(!go.enabled && Holds(Sheet().contentView, @"Add [C] so that the names differ"));
+    ShotOf(Sheet(), @"copy-to-mistake");
+    FillIn(name, @"Summer [C]");
+    FillIn(only, @"*.jpg");
+    UNTIL(go.enabled && Holds(Sheet().contentView, @"IMG_1.jpg → Summer 01.jpg") && Holds(Sheet().contentView, @"files: 4"));
+    CHECK(Holds(Sheet().contentView, @"and 3 more"));
+    ShotOf(Sheet(), @"copy-to");
+    CheckFits(Sheet().contentView, @"Copy To, several");
+    Press(@"Copy");
+    UNTIL(Exists(P(to, @"Summer 03.jpg")) && Exists(P(to, @"Summer 04/a.jpg")) && !app.queue.busy);
+    CHECK(!Exists(P(to, @"Summer 04/b.txt")) && ![fm fileExistsAtPath:P(to, @"list.txt")]);
+    Send(@"undo:");
+    UNTIL(![fm contentsOfDirectoryAtPath:to error:nil].count);
+    // A folder does not go into itself, and nothing fits.
+    Select(app.left, @[@"Day"]);
+    Send(@"copyTo:");
+    UNTIL(Sheet() != nil);
+    go = ButtonNamed(Sheet().contentView, @"Copy");
+    FillIn(SheetPart(NSTextField.class, @"Where to"), P(from, @"Day/deeper"));
+    UNTIL(!go.enabled && Holds(Sheet().contentView, @"cannot copy a folder into itself"));
+    FillIn(SheetPart(NSTextField.class, @"Where to"), to);
+    UNTIL(go.enabled);
+    FillIn(SheetPart(NSComboBox.class, @"Only files"), @"*.zip");
+    UNTIL(!go.enabled && Holds(Sheet().contentView, @"No file fits the pattern"));
+    Press(@"Cancel");
+    // Moving changes the words, and Move To… begins with it.
+    Select(app.left, @[@"list.txt"]);
+    Send(@"moveTo:");
+    UNTIL(Sheet() != nil);
+    CHECK(ButtonNamed(Sheet().contentView, @"Move") && ((NSButton *)SheetPart(NSButton.class, @"Move instead of copying")).state);
+    FillIn(SheetPart(NSTextField.class, @"New name"), @"moved.txt");
+    Press(@"Move");
+    UNTIL(Exists(P(to, @"moved.txt")) && !Exists(P(from, @"list.txt")) && !app.queue.busy);
+    Send(@"undo:");
+    UNTIL(Exists(P(from, @"list.txt")));
+
+    // One question for everything, and an answer for each.
+    PutAged(P(to, @"IMG_1.jpg"), @"older", 900);
+    PutAged(P(to, @"IMG_2.jpg"), @"newer", 10);
+    PutAged(P(to, @"IMG_3.jpg"), @"same", 100);
+    NSDate *arrives = [fm attributesOfItemAtPath:P(from, @"IMG_3.jpg") error:nil].fileModificationDate;
+    [fm setAttributes:@{ NSFileModificationDate: [arrives dateByAddingTimeInterval:-2] } ofItemAtPath:P(to, @"IMG_3.jpg") error:nil];   // no difference
+    PutAged(P(to, @"Day/a.jpg"), @"older a", 900);
+    PutAged(P(to, @"list.txt/inside.txt"), @"folder", 10); // a folder where a file arrives
+    [app.right reload];
+    UNTIL(Shows(app.right, @"IMG_3.jpg"));
+    NSArray *all = @[@"IMG_1.jpg", @"IMG_2.jpg", @"IMG_3.jpg", @"list.txt", @"Day"];
+    Select(app.left, all);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    CHECK(SheetGrid().rows.count == 5);
+    ShotOf(Sheet(), @"conflicts");
+    CheckFits(Sheet().contentView, @"files that exist");
+    Press(@"Decide one by one");
+    MGGrid *grid = SheetGrid();
+    NSString *(^said)(NSString *) = ^NSString *(NSString *file) {
+        for (NSArray *r in grid.rows) if ([r[0] isEqualToString:file]) return [r[3] componentsSeparatedByString:@"  "][0];
+        return nil;
+    };
+    NSUInteger (^row)(NSString *) = ^(NSString *file) { return [grid.rows indexOfObjectPassingTest:^BOOL(NSArray *r, NSUInteger i, BOOL *stop) { return [r[0] isEqualToString:file]; }]; };
+    EQUALS(said(@"IMG_1.jpg"), @"Replace");
+    EQUALS(said(@"IMG_2.jpg"), @"Keep both");
+    EQUALS(said(@"IMG_3.jpg"), @"Keep both");
+    EQUALS(said(@"Day/a.jpg"), @"Replace");
+    EQUALS(said(@"list.txt"), @"Keep both");
+    CHECK(Sheet().firstResponder == grid.table);
+    CHECK(ButtonNamed(Sheet().contentView, @"Replace").hidden && [ButtonNamed(Sheet().contentView, @"Continue").keyEquivalent isEqualToString:@"\r"]);
+    ShotOf(Sheet(), @"conflicts-each");
+    CheckFits(Sheet().contentView, @"one by one");
+    // Space goes through the answers; several rows change together; what cannot replace, does not.
+    NSMutableIndexSet *two = [NSMutableIndexSet indexSetWithIndex:row(@"IMG_2.jpg")];
+    [two addIndex:row(@"IMG_3.jpg")];
+    [grid.table selectRowIndexes:two byExtendingSelection:NO];
+    WindowKey(Sheet(), ' ', 0);
+    EQUALS(said(@"IMG_2.jpg"), @"Skip");
+    EQUALS(said(@"IMG_3.jpg"), @"Skip");
+    CHECK([grid.table.selectedRowIndexes isEqual:two]);
+    [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:row(@"list.txt")] byExtendingSelection:NO];
+    WindowKey(Sheet(), ' ', 0);
+    EQUALS(said(@"list.txt"), @"Skip");
+    WindowKey(Sheet(), ' ', 0);
+    EQUALS(said(@"list.txt"), @"Keep both");
+    // One that appears after the question keeps both.
+    PutAged(P(from, @"Day/late.jpg"), @"arrives", 100);
+    PutAged(P(to, @"Day/late.jpg"), @"was first", 5);
+    Press(@"Continue");
+    UNTIL([Text(P(to, @"IMG_1.jpg")) isEqualToString:@"IMG_1.jpg"] && !app.queue.busy);
+    EQUALS(Text(P(to, @"IMG_2.jpg")), @"newer");
+    EQUALS(Text(P(to, @"IMG_3.jpg")), @"same");
+    EQUALS(Text(P(to, @"Day/a.jpg")), @"a");
+    EQUALS(Text(P(to, @"Day/late.jpg")), @"was first");
+    EQUALS(Text(P(to, @"Day/late (1).jpg")), @"arrives");
+    CHECK(Exists(P(to, @"list.txt/inside.txt")) && Exists(P(to, @"list (1).txt")) && !Exists(P(to, @"IMG_2 (1).jpg")));
+    Send(@"undo:");
+    UNTIL([Text(P(to, @"IMG_1.jpg")) isEqualToString:@"older"] && !Exists(P(to, @"list (1).txt")));
+    EQUALS(Text(P(to, @"Day/a.jpg")), @"older a");
+    EQUALS(Text(P(to, @"Day/late.jpg")), @"was first");
+    UNTIL(!app.queue.busy);
+
+    // Only older ones, decided in the window before.
+    Select(app.left, @[@"IMG_1.jpg", @"IMG_2.jpg"]);
+    Send(@"copyTo:");
+    UNTIL(Sheet() != nil);
+    NSSegmentedControl *exists = SheetPart(NSSegmentedControl.class, @"When a file already exists");
+    CHECK(exists.selectedSegment == 0 && [exists isEnabledForSegment:1]);
+    exists.selectedSegment = 1;
+    Press(@"Copy");
+    UNTIL([Text(P(to, @"IMG_1.jpg")) isEqualToString:@"IMG_1.jpg"] && !app.queue.busy);
+    CHECK(!Sheet());
+    EQUALS(Text(P(to, @"IMG_2.jpg")), @"newer");
+
+    [app.left go:left];
+    [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+    [fm removeItemAtPath:work error:nil];
+}
+
 static void TestHandy(void) {
+    TestCopyTo();
     TestGoTo();
     TestPicking();
     TestCloudPlaces();

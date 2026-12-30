@@ -137,7 +137,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
 - (NSString *)unused:(NSString *)path like:(MGItem *)it {
     if (target->space) return path;
     NSString *(^key)(NSString *) = ^(NSString *p) { return Plain(p).lowercaseString; };
-    if ([made containsObject:key(path)]) path = [MGFileOps freePathFor:path like:it->isFolder ? NSTemporaryDirectory() : path taken:^BOOL(NSString *p) { return [self->made containsObject:key(p)] || [MGFileOps exists:p]; }];
+    if ([made containsObject:key(path)]) path = [MGFileOps freePathFor:path like:it->isFolder ? NSTemporaryDirectory() : @"" taken:^BOOL(NSString *p) { return [self->made containsObject:key(p)] || [MGFileOps exists:p]; }];
     [made addObject:key(path)];
     return path;
 }
@@ -146,7 +146,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
 - (NSString *)beside:(NSString *)to like:(MGItem *)it {
     __weak MGSide *t = target;
     NSMutableSet<NSString *> *given = made;
-    return [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : to taken:^BOOL(NSString *p) { return [t at:p] != nil || [given containsObject:Plain(p).lowercaseString]; }];
+    return [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : @"" taken:^BOOL(NSString *p) { return [t at:p] != nil || [given containsObject:Plain(p).lowercaseString]; }];
 }
 
 /// Decides about one item and what is inside it. YES when all of it will arrive.
@@ -172,7 +172,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     // What it leads to is somewhere else.
     if (old && it->isFolder && !target->space && IsLink(old)) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
     if (!old || !it->isFolder) {
-        if (old && (answer == MGConflictSkip || (answer == MGConflictReplaceOlder && old->modified >= it->modified))) return NO;
+        if (old && (answer == MGConflictSkip || (answer == MGConflictReplaceOlder && !MGIsOlder(old->modified, it->modified)))) return NO;
         if (move && !fresh && [self isTaken:to by:old] && [self stays:it at:to]) return NO;
         if (!old) to = [self unused:to like:it];
         if (!old && !fresh) [tops addObject:to];
@@ -282,7 +282,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
         if (both || twice || (oneServer && [to isEqualToString:path])) {
             __weak MGSide *t = target;
             BOOL (^there)(NSString *) = ^BOOL(NSString *p) { return [taken containsObject:Plain(p)] || [t at:p] != nil; };
-            to = [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : to taken:there];
+            to = [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : @"" taken:there];
         }
         [taken addObject:Plain(to)];
         if ([self plan:it to:to fresh:NO depth:0]) [whole addObject:it];
@@ -523,7 +523,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     if (old && !keep && [self stays:it at:to]) return NO;
     if (old && keep) {
         __weak MGSide *t = target;
-        to = [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : to taken:^BOOL(NSString *p) { return [t at:p] != nil; }];
+        to = [MGFileOps freePathFor:to like:it->isFolder ? NSTemporaryDirectory() : @"" taken:^BOOL(NSString *p) { return [t at:p] != nil; }];
         old = nil;
     }
     if (old && it->isFolder && old->isFolder && !IsLink(it) && !IsLink(old)) {
@@ -541,7 +541,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     if (old) {
         // A link never takes the place of a real folder, nor the other way round.
         if (it->isFolder != old->isFolder || (it->isFolder && IsLink(it) != IsLink(old))) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
-        if (answer == MGConflictSkip || (answer == MGConflictReplaceOlder && old->modified >= it->modified)) return NO;
+        if (answer == MGConflictSkip || (answer == MGConflictReplaceOlder && !MGIsOlder(old->modified, it->modified))) return NO;
         // The old one steps aside until the new one has its name.
         NSString *aside = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.old", (unsigned long long)arc4random() << 32 | arc4random()]];
         // A link in the place of the file that it leads to would lead to itself, and some servers do not say what is a link.
@@ -625,35 +625,6 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
 @implementation MGCarry
 
 + (BOOL)carries:(NSArray<NSString *> *)paths to:(NSString *)folder { return Loads(folder) || Loads(paths.firstObject); }
-
-static BOOL FindClashes(MGItem *it, NSString *to, MGSide *source, MGSide *target, NSUInteger most, NSMutableArray<NSArray<MGItem *> *> *found) {
-    if (found.count >= most) return YES;
-    MGItem *old = [target at:to];
-    if (target->problem) return NO;
-    if (!old || [old.path isEqualToString:it.path]) return YES;
-    if (!it->isFolder || !old->isFolder || IsLink(it) || IsLink(old)) { [found addObject:@[it, old]]; return YES; }
-    NSUInteger before = found.count;
-    NSDictionary<NSString *, MGItem *> *inside = [source inside:it.path];
-    if (source->problem) return NO;
-    for (NSString *name in [inside.allKeys sortedArrayUsingSelector:@selector(localizedStandardCompare:)])
-        if (!FindClashes(inside[name], [to stringByAppendingPathComponent:inside[name]->name], source, target, most, found)) return NO;
-    return found.count >= before;
-}
-
-+ (NSArray<NSArray<MGItem *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most error:(NSError **)error {
-    NSMutableArray<NSArray<MGItem *> *> *found = [NSMutableArray array];
-    MGSide *source = [MGSide of:paths.firstObject], *target = [MGSide of:folder];
-    for (NSString *p in paths) {
-        MGItem *it = [source at:p];
-        NSString *to = [folder stringByAppendingPathComponent:p.lastPathComponent];
-        NSUInteger before = found.count;
-        if (source->problem || (it && !FindClashes(it, to, source, target, most, found))) { if (error) *error = source->problem ?: target->problem; return nil; }
-        // A folder that only gets new files still says that it is there.
-        MGItem *old = it && found.count == before && before < most ? [target at:to] : nil;
-        if (old && ![old.path isEqualToString:it.path]) [found addObject:@[it, old]];
-    }
-    return found;
-}
 
 static BOOL Look(MGItem *it, NSString *to, MGSide *source, MGSide *target, MGPattern *only, NSMutableSet<NSString *> *taken, NSMutableArray<NSArray<MGItem *> *> *found, BOOL (^cancelled)(void)) {
     if (cancelled && cancelled()) return NO;

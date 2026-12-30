@@ -100,9 +100,8 @@ NSError *MGPosixError(int code, NSString *path) {
     }
 }
 
-+ (NSString *)freePathFor:(NSString *)path {
-    return [self freePathFor:path like:path taken:^BOOL(NSString *p) { return [self exists:p]; }];
-}
++ (NSString *)freePathFor:(NSString *)path { return [self freePathFor:path like:path]; }
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item { return [self freePathFor:path like:item taken:^BOOL(NSString *p) { return [self exists:p]; }]; }
 + (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *))taken {
     if (!taken(path)) return path;
     // The name of a folder has no ending, "Version 1.2" becomes "Version 1.2 (1)", but an application is one too and has.

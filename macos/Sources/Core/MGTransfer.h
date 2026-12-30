@@ -7,6 +7,9 @@
 typedef NS_ENUM(NSInteger, MGConflict) { MGConflictReplace, MGConflictKeepBoth, MGConflictSkip, MGConflictReplaceOlder };
 typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, MGJobFailed, MGJobCancelled };
 
+/// Two seconds are no difference: FAT disks and ZIP archives do not know better.
+static inline BOOL MGIsOlder(time_t there, time_t arriving) { return arriving - there > 2; }
+
 /// A line of the transfer queue. The worker writes, the interface polls: no locks and no notification storm.
 @interface MGJob : NSObject
 @property (copy) NSString *title;
@@ -51,9 +54,6 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 @interface MGTransfer : NSObject
 /// Names from `paths` that already exist in `folder`.
 + (NSArray<NSString *> *)conflictsOf:(NSArray<NSString *> *)paths in:(NSString *)folder;
-/// What is in the way: pairs of the path that arrives and the one that is there. Two folders become one, so the files inside them are
-/// told instead. No more than `most`; not for the main thread.
-+ (NSArray<NSArray<NSString *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most;
 /// Starts immediately, or after other jobs on the same external or network disk. `completion` runs on the main thread, also after an error or cancel.
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(MGConflict)conflict completion:(void (^)(MGJob *job))completion;
