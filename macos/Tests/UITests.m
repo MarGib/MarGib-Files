@@ -4565,6 +4565,7 @@ static void TestLanguage(NSString *code) {
     TestLookWords(code);
     TestPackedWords(code);
     TestGitWords(code);
+    TestHandyWords(code);
     TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];

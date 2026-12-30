@@ -787,3 +787,83 @@ static void TestHandy(void) {
     TestPicking();
     TestCloudPlaces();
 }
+
+/// The windows of this part in another language.
+static void TestHandyWords(NSString *code) {
+    NSString *(^named)(NSString *) = ^(NSString *what) { return [NSString stringWithFormat:@"%@, %@", code, what]; };
+    void (^look)(NSString *) = ^(NSString *what) {
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, named(what));
+        CHECK(Sheet().frame.size.width <= app.window.frame.size.width);
+        ShotOf(Sheet(), [NSString stringWithFormat:@"%@-%@", code, what]);
+    };
+    NSString *work = P(home, @"handy words"), *from = P(work, @"Card"), *to = P(work, @"Photos"), *left = app.left.path, *right = app.right.path;
+    for (NSString *n in @[@"IMG_1.jpg", @"list.txt"]) { PutAged(P(from, n), n, 100); PutAged(P(to, n), @"-", [n hasSuffix:@"jpg"] ? 900 : 10); }
+    PutAged(P(to, @"both/x.txt"), @"x", 10);
+    PutAged(P(from, @"both"), @"x", 10);
+    [app.left go:from];
+    [app.right go:to];
+    UNTIL([app.left.path isEqualToString:from] && Shows(app.left, @"list.txt") && [app.right.path isEqualToString:to]);
+    NSArray *all = @[@"IMG_1.jpg", @"list.txt", @"both"];
+    Select(app.left, all);
+    Send(@"copyTo:");
+    UNTIL(Sheet() != nil);
+    look(@"copy to");
+    FillIn(SheetPart(NSTextField.class, L(@"New name (optional)")), @"Summer");
+    UNTIL(Holds(Sheet().contentView, L(@"Add [C] so that the names differ")));
+    look(@"copy to, mistake");
+    FillIn(SheetPart(NSTextField.class, L(@"New name (optional)")), @"Summer [C]");
+    FillIn(SheetPart(NSTextField.class, L(@"Where to")), @"../A new one");
+    UNTIL(Holds(Sheet().contentView, [NSString stringWithFormat:L(@"The folder “%@” will be created"), @"A new one"]));
+    look(@"copy to, new folder");
+    Press(L(@"Cancel"));
+    UNTIL(!Sheet());
+    Select(app.left, all);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    look(@"conflicts");
+    Press(L(@"Decide one by one"));
+    look(@"conflicts, one by one");
+    CloseSheet();
+
+    [app renameBookmark:from];
+    UNTIL(Sheet() != nil);
+    look(@"bookmark");
+    CloseSheet();
+    for (NSString *mode in @[@"goTo:", @"recentFolders:", @"bookmarks:"]) {
+        Send(mode);
+        UNTIL(MGGoToWindow.current != nil);
+        NSWindow *w = (NSWindow *)MGGoToWindow.current;
+        [w layoutIfNeeded];
+        CheckFits(w.contentView, named([@"go to " stringByAppendingString:mode]));
+        ShotOf(w, [NSString stringWithFormat:@"%@-go-%@", code, mode]);
+        GoKey(0x1b, 0);
+    }
+
+    PutAged(P(work, @"TC/wincmd.ini"), @"[DirMenu]\nmenu1=Photos\ncmd1=cd D:\\Photos\nmenu2=Notes\ncmd2=notepad.exe\n", 1);
+    PutAged(P(work, @"TC/wcx_ftp.ini"), @"[connections]\n1=Blog\n[Blog]\nhost=ftp.example.com\nusername=alex\n", 1);
+    [app bringFrom:nil];
+    UNTIL(Sheet() != nil);
+    look(@"commander, empty");
+    Press(L(@"Close"));
+    UNTIL(!Sheet());
+    [app bringFrom:P(work, @"TC/wincmd.ini")];
+    UNTIL(Sheet() && ButtonNamed(Sheet().contentView, L(@"Bring Over")).enabled);
+    look(@"commander");
+    NSMutableArray<NSButton *> *lists = [NSMutableArray array];
+    Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:L(@"Show List")]) [lists addObject:(id)v]; return NO; });
+    NSWindow *window = Sheet();
+    for (NSButton *b in lists) {
+        [b performClick:nil];
+        UNTIL(Sheet() != window);
+        look([NSString stringWithFormat:@"commander, list %lu", [lists indexOfObject:b]]);
+        Press(L(@"Close"));
+        UNTIL(Sheet() == window);
+    }
+    Press(L(@"Close"));
+    UNTIL(!Sheet());
+    [app.left go:left];
+    [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right] && Shows(app.left, @"notes.txt"));
+    [NSFileManager.defaultManager removeItemAtPath:work error:nil];
+}
