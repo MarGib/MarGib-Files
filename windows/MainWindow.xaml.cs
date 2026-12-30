@@ -817,7 +817,6 @@ public partial class MainWindow : Window
     /// <summary>The button of the program on the taskbar shows how far all transfers are together.</summary>
     private void ShowTaskbarProgress()
     {
-        TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
         if (_taskbarTimer == null)
         {
             _taskbarTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
@@ -825,9 +824,15 @@ public partial class MainWindow : Window
         }
         var working = TransferService.Jobs.Where(j => !j.IsDone && !j.IsFailed).ToList();
         _taskbarTimer.IsEnabled = working.Count > 0;
-        TaskbarItemInfo.ProgressState = working.Count == 0 ? System.Windows.Shell.TaskbarItemProgressState.None
-            : working.All(j => j.IsPaused) ? System.Windows.Shell.TaskbarItemProgressState.Paused : System.Windows.Shell.TaskbarItemProgressState.Normal;
-        if (working.Count > 0) TaskbarItemInfo.ProgressValue = working.Average(j => j.Percent) / 100;
+        try
+        {
+            TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
+            TaskbarItemInfo.ProgressState = working.Count == 0 ? System.Windows.Shell.TaskbarItemProgressState.None
+                : working.All(j => j.IsPaused) ? System.Windows.Shell.TaskbarItemProgressState.Paused : System.Windows.Shell.TaskbarItemProgressState.Normal;
+            if (working.Count > 0) TaskbarItemInfo.ProgressValue = working.Average(j => j.Percent) / 100;
+        }
+        // There is no taskbar while Explorer does not run, and the files have to be copied all the same
+        catch (Exception ex) when (ex is NotImplementedException or System.Runtime.InteropServices.COMException) { }
     }
 
 
