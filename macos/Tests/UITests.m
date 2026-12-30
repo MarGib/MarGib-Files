@@ -1094,9 +1094,14 @@ static void TestSidebar(void) {
     for (int side = 0; side < 2; side++) {
         MGPanel *panel = side ? app.right : app.left;
         __block BOOL seen = NO;
-        NSTimer *look = [NSTimer timerWithTimeInterval:0.4 repeats:NO block:^(NSTimer *t) {
+        __block int rounds = 0;
+        // The menu keeps this thread until it is closed, so it is closed for sure, also when it opens late.
+        NSTimer *look = [NSTimer timerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) {
             NSMenu *open = [Sidebar() valueForKey:@"disks"];
+            if (!open) return;
+            if (seen || rounds++ > 20) { [open cancelTracking]; return; }
             seen = open && [open.itemArray[0].attributedTitle.string hasSuffix:@"\tFree 1.5 GB"];
+            if (!seen) return;
             NSWindow *w = nil;
             for (NSWindow *x in NSApp.windows) if (x.visible && [x.className containsString:@"Menu"]) w = x;
             NSView *button = [panel valueForKey:@"disk"];
@@ -1110,6 +1115,7 @@ static void TestSidebar(void) {
         }];
         [NSRunLoop.mainRunLoop addTimer:look forMode:NSRunLoopCommonModes];
         Send(side ? @"rightDisk:" : @"leftDisk:");
+        [look invalidate];
         CHECK(seen && app.active == panel);
     }
     method_setImplementation(space, real);

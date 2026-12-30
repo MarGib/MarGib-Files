@@ -36,7 +36,7 @@ static void TestPacked(void) {
     Zip(room, @[@"-qr", @"many.zip", @"Trip", @"beside.txt"]);
     Zip(room, @[@"-qr", @"-P", @"right", @"locked.zip", @"beside.txt"]);
     Zip(room, @[@"-qr", @"outer.zip", @"one.zip"]);
-    CHECK([MGProcess run:@"/usr/bin/tar" arguments:@[@"-cf", @"many.tar", @"Trip", @"beside.txt"] folder:room input:nil].status == 0);
+    CHECK(([MGProcess run:@"/usr/bin/tar" arguments:@[@"-cf", @"many.tar", @"Trip", @"beside.txt"] folder:room input:nil].status == 0));
     [fm copyItemAtPath:P(room, @"one.zip") toPath:P(room, @"paper.docx") error:nil];
     [@"no archive at all" writeToFile:P(room, @"broken.zip") atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
@@ -327,7 +327,7 @@ static void TestPacked(void) {
 }
 
 static NSString *Inside(NSString *archive, NSString *file) {
-    MGResult *r = [MGProcess run:@"/usr/bin/unzip" arguments:@[@"-p", archive, file] folder:nil input:nil];
+    MGProcess *r = [MGProcess run:@"/usr/bin/unzip" arguments:@[@"-p", archive, file] folder:nil input:nil];
     return r.status ? nil : [[NSString alloc] initWithData:r.output encoding:NSUTF8StringEncoding];
 }
 
