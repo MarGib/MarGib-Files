@@ -1,16 +1,21 @@
 // The larger dialogs: search, multi-rename, synchronization, sites, own commands, archives, duplicates, settings.
-#import "MGArchive.h"
 #import "MGGitFind.h"
 #import "MGGitSpace.h"
+#import "MGGoTo.h"
 #import "MGCarry.h"
+#import "MGCommanderWork.h"
 #import "MGServerWork.h"
 #import "MGPhoto.h"
 #import "MGLocalization.h"
+#import "MGLook.h"
 #import "MGMain.h"
+#import "MGArchiveSpace.h"
 #import "MGProcess.h"
 #import "MGTools.h"
+#import "MGUpdate.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
+#import "MGWebWork.h"
 
 static NSString *Cancel(void) { return L(@"Cancel"); }
 static NSString *Close(void) { return L(@"Close"); }
@@ -24,7 +29,7 @@ static NSString *Close(void) { return L(@"Close"); }
 
 /// ⌘W and Escape close it.
 @interface MGSettingsWindow : NSWindow
-@property MGFieldWatcher *watcher;
+@property MGFieldWatcher *watcher, *address;
 - (void)useTheme;
 @end
 @implementation MGSettingsWindow
@@ -32,6 +37,10 @@ static NSString *Close(void) { return L(@"Close"); }
     NSColor *own = MGTheme.current.dialog;
     self.backgroundColor = own ?: NSColor.windowBackgroundColor;
     self.titlebarAppearsTransparent = own != nil;
+}
+- (void)close {
+    [self makeFirstResponder:nil];   // what is being typed counts
+    [super close];
 }
 - (void)closeTab:(id)sender { [self performClose:sender]; }
 - (void)cancelOperation:(id)sender { [self performClose:sender]; }
@@ -50,12 +59,14 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     __block NSString *folder = start;
     MGServerSpace *started = [MGServerSpace at:start];
     MGGitSpace *past = [MGGitSpace at:start];   // everything is looked for in this version, not on the disk
-    NSString *inside = [past inside:start], *shown = started ? [started addressOf:start] : !past ? start.stringByAbbreviatingWithTildeInPath
+    MGArchiveSpace *packed = [MGArchiveSpace at:start];   // the list of all its files is here already
+    BOOL fixed = past || packed;
+    NSString *inside = [past inside:start], *shown = packed ? [MGArchiveSpace plain:start].stringByAbbreviatingWithTildeInPath : started ? [started addressOf:start] : !past ? start.stringByAbbreviatingWithTildeInPath
         : inside.length ? [[past titleOf:past.key] stringByAppendingPathComponent:inside] : [past titleOf:start];
     NSTextField *place = MGField(shown, nil, 180), *name = MGField(@"", nil, 180), *text = MGField(wanted ?: @"", nil, 180);
-    place.enabled = !past;
+    place.enabled = !fixed;
     NSButton *tracked = [NSButton checkboxWithTitle:L(@"Only files kept in Git") target:nil action:nil];
-    tracked.hidden = past || started || !self.active.repo;
+    tracked.hidden = fixed || started || !self.active.repo;
     NSTextField *status = MGLabel(@" ", MGTheme.quiet);
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<MGItem *> *found = [NSMutableArray array];
@@ -70,7 +81,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
     lines.hidden = YES;
     for (MGGrid *g in @[grid, lines]) [g hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
-    NSArray *(^Row)(MGItem *) = ^(MGItem *it) { return @[it->name, past ? [past inside:it->directory] : FolderOf(it), it.sizeText, it.modifiedText]; };
+    NSArray *(^Row)(MGItem *) = ^(MGItem *it) { return @[it->name, past ? [past inside:it->directory] : packed ? [packed inside:it->directory] : FolderOf(it), it.sizeText, it.modifiedText]; };
     __block NSUInteger ticket = 0;
     __block __weak NSWindow *sheet;
 
@@ -84,14 +95,14 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         if (!n.length && !t.length) return;
         BOOL git = past || (tracked.state && !tracked.hidden);
         lines.hidden = !(grid.hidden = git && t.length);
-        NSString *address = past ? nil : [MGServerSpace pathOfAddress:place.stringValue], *typed = address ?: place.stringValue.stringByExpandingTildeInPath.stringByStandardizingPath;
+        NSString *address = fixed ? nil : [MGServerSpace pathOfAddress:place.stringValue], *typed = address ?: place.stringValue.stringByExpandingTildeInPath.stringByStandardizingPath;
         MGServerSpace *server = [MGServerSpace at:address];
         BOOL isFolder;
-        if (!past && !server && (!typed.absolutePath || ![NSFileManager.defaultManager fileExistsAtPath:typed isDirectory:&isFolder] || !isFolder)) {
+        if (!fixed && !server && (!typed.absolutePath || ![NSFileManager.defaultManager fileExistsAtPath:typed isDirectory:&isFolder] || !isFolder)) {
             status.stringValue = MGPosixError(ENOENT, place.stringValue).localizedDescription;
             return;
         }
-        folder = past ? start : typed;
+        folder = fixed ? start : typed;
         status.stringValue = L(@"Searching…");
         NSMutableArray *rows = [NSMutableArray array];
         NSString *where = folder;
@@ -123,6 +134,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
                     status.stringValue = [NSString stringWithFormat:L(@"Found: %lu"), rows.count];
                 });
             } error:&e];
+            else if (packed) [packed search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
             else if (server) [server search:where name:n text:t limit:Limit cancelled:over found:found_ error:&e];
             else [MGTools search:where name:n text:t limit:Limit cancelled:over found:found_];
             error = e;
@@ -158,7 +170,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         [self.active focusList];
     };
     grid.opened = go;
-    grid.looked = ^(NSInteger row) { if (past) [self look:found[row]]; else [self preview:found[row]]; };
+    grid.looked = ^(NSInteger row) { if ([MGLook shows:found[row]]) [MGLook open:found[row] among:found chosen:nil from:nil]; else if (fixed) [self look:found[row]]; else [self preview:found[row]]; };
     lines.opened = lines.looked = ^(NSInteger row) { [self showHit:hits[row] failed:^(NSError *e) { status.stringValue = e.localizedDescription; }]; };
     MGButton *choose = [MGButton title:L(@"Choose…") run:^{
         NSOpenPanel *panel = [NSOpenPanel openPanel];
@@ -172,10 +184,11 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         }];
     }];
     choose.accessibilityLabel = L(@"Choose a folder…");
+    NSStackView *words = MGNamed(L(@"text inside files (optional)"), text);
     NSStackView *beside = MGRow(@[choose, tracked]);
-    NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), MGNamed(L(@"text inside files (optional)"), text)]), *where = MGRow(@[MGNamed(L(@"Folder"), place), beside]);
-    choose.hidden = beside.hidden = past != nil;
-    [(past ? place : beside).trailingAnchor constraintEqualToAnchor:where.trailingAnchor].active = YES;   // the path gets all the room
+    NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), words]), *where = MGRow(@[MGNamed(L(@"Folder"), place), beside]);
+    choose.hidden = beside.hidden = fixed;
+    [(fixed ? place : beside).trailingAnchor constraintEqualToAnchor:where.trailingAnchor].active = YES;   // the path gets all the room
     fields.distribution = NSStackViewDistributionFillEqually;
     where.alignment = NSLayoutAttributeBottom;
     MGButton *feed = [MGButton title:L(@"Feed to panel") run:^{
@@ -187,7 +200,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         [self.active goTo:place select:nil];
         [self.active focusList];
     }];
-    feed.hidden = past != nil;
+    feed.hidden = fixed;
     sheet = MGSheet(parent, @"magnifyingglass", L(@"Search files"), MGColumn(@[fields, where, grid, lines, status]), NSMakeSize(920, 600), @[
         [MGButton title:L(@"Search") run:begin],
         [MGButton title:L(@"Go to file") run:^{ go((grid.hidden ? lines : grid).table.selectedRow); }],
@@ -243,7 +256,8 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 }
 
 - (void)multiRename:(id)sender {
-    if (![self allows:MGNeedWrite]) return;
+    if (![self allows:MGNeedWrite] || ([MGArchiveSpace at:self.active.path] && ![self allows:MGNeedRealPath])) return;
+    [self.active noteSelection];
     NSArray<MGItem *> *items = self.active.targets;
     if (items.count < 2) items = [self.active.items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, NSDictionary *b) { return !it->isFolder; }]];
     if (!items.count) return;
@@ -308,7 +322,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 /// Compares the two folders (one level, as shown) and lets the user choose what to copy where.
 - (void)syncQuietly:(BOOL)quietly {
     BOOL fits = YES;
-    for (MGPanel *p in @[self.left, self.right]) fits &= !p.place.flat && !p.place.found && ![p.place.space refuses:MGNeedWrite];
+    for (MGPanel *p in @[self.left, self.right]) fits &= !p.place.flat && !p.place.found && ![p.place.space refuses:MGNeedWrite] && ![MGArchiveSpace at:p.path];
     if (!fits) {
         if (!quietly) [self toast:L(@"Synchronization needs a folder in both panels.")];
         return;
@@ -521,9 +535,10 @@ static NSString *Shown(NSString *folder) { MGServerSpace *server = [MGServerSpac
         copy, [MGButton title:Cancel() run:^{ MGEndSheet(sheet); }]]);
 }
 
-- (void)syncFolders:(id)sender { [self syncQuietly:NO]; }
+- (void)syncFolders:(id)sender { if (self.website || self.webOfPanels) [self compareAndSend:sender]; else [self syncQuietly:NO]; }
 
 - (void)toggleAutoSync:(id)sender {
+    if (self.website) { [self turnAtOnce:!self.website.atOnce of:self.website in:self.window]; return; }
     if (self.autoSync) {
         [self.autoSync invalidate];
         self.autoSync = nil;
@@ -612,53 +627,6 @@ static NSString *Shown(NSString *folder) { MGServerSpace *server = [MGServerSpac
     });
 }
 
-#pragma mark Archive
-
-- (void)browseArchive:(id)sender {
-    MGItem *it = self.toolTargets.firstObject;
-    if (!it) return;
-    NSString *target = !self.other.place.found && ![self.other.place.space refuses:MGNeedWrite] ? self.other.path : it->directory;
-    [self borrow:@[it] then:^(NSArray<MGItem *> *here, MGBlock done) { [self browse:here[0].path of:it to:target done:done]; }];
-}
-
-- (void)browse:(NSString *)path of:(MGItem *)it to:(NSString *)target done:(MGBlock)done {
-    __block NSError *error;
-    __block NSArray<MGArchiveEntry *> *entries;
-    MGBackground(^{ NSError *e; entries = [MGArchive entriesOf:path error:&e]; error = e; }, ^{
-        if (entries) { [self show:entries of:it at:path to:target done:done]; return; }
-        done();
-        MGShowError(self.window, error);
-    });
-}
-
-- (void)show:(NSArray<MGArchiveEntry *> *)entries of:(MGItem *)it at:(NSString *)path to:(NSString *)target done:(MGBlock)done {
-    NSMutableArray *rows = [NSMutableArray array];
-    for (MGArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : MGFormatBytes(e.size), e.isFolder ? @"" : MGFormatBytes(e.packedSize)]];
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
-    grid.numbers = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)];
-    grid.table.allowsMultipleSelection = YES;
-    grid.icon = ^(NSInteger row) { return MGIconFor([MGItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
-    grid.rows = rows;
-    __block __weak NSWindow *sheet;
-    void (^extract)(NSArray<NSString *> *, NSString *) = ^(NSArray<NSString *> *chosen, NSString *folder) {
-        MGEndSheet(sheet);
-        [self run:L(@"Unpacking…") work:^NSString *(NSError **e) {
-            BOOL good = [MGArchive unpack:path entries:chosen to:folder error:e];
-            done();
-            if (good) [self deliver:folder];
-            return good ? [NSString stringWithFormat:L(@"Unpacked to: %@"), [MGServerSpace at:target] ? it->name.stringByDeletingPathExtension : folder] : nil;
-        }];
-    };
-    sheet = MGSheet(self.window, @"archivebox", it->name, MGColumn(@[[MGPathLabel path:Shown(target) prefix:[NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, @""]], grid]),
-        NSMakeSize(700, 440), @[
-        [MGButton title:L(@"Unpack selected") run:^{
-            NSIndexSet *rows = grid.table.selectedRowIndexes;
-            if (rows.count) extract([[entries objectsAtIndexes:rows] valueForKey:@"name"], [self deskFor:target]); else NSBeep();
-        }],
-        [MGButton title:L(@"Unpack all") run:^{ extract(nil, [MGFileOps freePathFor:[[self deskFor:target] stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]]); }],
-        [MGButton title:Close() run:^{ done(); MGEndSheet(sheet); }]]);
-}
-
 #pragma mark Own commands
 
 - (void)macros:(id)sender {
@@ -728,6 +696,19 @@ static void Redraw(NSView *view) {
 }
 
 /// A window of its own that stays open while the work goes on. Every change applies at once.
+
+/// What to type instead. macOS lets http through only to some names of a local network, so for the others it is not spoken of.
+static NSString *WrongAddress(NSString *typed) {
+    NSString *all = L(@"Enter an address that begins with https://, or a folder. In a local network http:// works too.");
+    NSURL *address = [NSURL URLWithString:[typed stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]];
+    if ([address.scheme.lowercaseString isEqualToString:@"http"]) for (NSString *ending in @[@".lan", @".internal", @".home.arpa"]) {
+        if (![address.host.lowercaseString hasSuffix:ending]) continue;
+        NSRange end = [all rangeOfString:@"[.。] ?" options:NSRegularExpressionSearch];
+        return end.length ? [[all substringToIndex:NSMaxRange(end)] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] : all;
+    }
+    return all;
+}
+
 - (void)settings:(id)sender {
     if (self.settingsWindow.visible) { [self.settingsWindow makeKeyAndOrderFront:nil]; return; }
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -764,14 +745,50 @@ static void Redraw(NSView *view) {
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return MGToggle(name, [d boolForKey:key]); };
     NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes"), *updatesName = L(@"Look for new versions by itself"), *gitName = L(@"Show Git in folders"), *dimName = L(@"Dim files that Git ignores");
     NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates"), *git = toggle(gitName, @"git"), *dim = toggle(dimName, @"gitDim");
+    NSButton *(^tick)(NSString *, NSString *) = ^(NSString *title, NSString *key) {
+        NSButton *b = [NSButton checkboxWithTitle:title target:nil action:nil];
+        b.state = [d boolForKey:key];
+        return b;
+    };
+    NSButton *fromServer = tick(L(@"Author’s server"), @"updateFromServer"), *fromGitHub = tick(@"GitHub", @"updateFromGitHub"), *fromOwn = tick(L(@"Own server"), @"updateFromOwnServer");
+    NSTextField *nowhere = MGNote(L(@"No place is selected, so MarGib Files does not look for new versions."));
+    nowhere.hidden = fromServer.state || fromGitHub.state || fromOwn.state;
+    NSTextField *address = MGField([d stringForKey:@"updateOwnServer"], @"https://", 260), *result = MGNote(@"");
+    address.accessibilityLabel = L(@"Own server");
+    address.cell.sendsActionOnEndEditing = YES;
+    address.cell.scrollable = YES;
+    address.enabled = fromOwn.state;
+    result.hidden = YES;
+    [address setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    __block MGBlock ask;
+    MGButton *look = [MGButton title:L(@"Check|button") run:^{ ask(); }];
+    look.controlSize = NSControlSizeSmall;
+    look.enabled = fromOwn.state;
+    NSTextField *placesName = MGLabel([L(@"Look for new versions on:") stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" :：\u00a0"]], nil);
+    [placesName setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+    NSStackView *placesLine = MGRow(@[placesName, MGSpacer(), fromServer, fromGitHub]), *ownLine = MGRow(@[fromOwn, address, look]), *places = MGColumn(@[placesLine, ownLine, result, nowhere]);
+    [placesLine.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+    [ownLine.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+    for (NSTextField *f in @[result, nowhere]) [f.widthAnchor constraintEqualToAnchor:places.widthAnchor].active = YES;
+    places.spacing = 0;
+    places.edgeInsets = NSEdgeInsetsMake(0, 0, 4, 0);
     NSPopUpButton *trusted = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
     [self fillTrusted:trusted];
+    NSPopUpButton *clouds = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    [self fillClouds:clouds];
+    NSString *recentName = L(@"Remember recent folders");
+    NSSwitch *recent = MGToggle(recentName, MGRecent.shared.isOn);
+    MGButton *forget = [MGButton title:L(@"Clear") run:^{ [MGRecent.shared clear]; }];
+    forget.controlSize = NSControlSizeSmall;
+    NSPopUpButton *commander = [NSPopUpButton new];
+    [commander addItemsWithTitles:@[@"MarGib Files", L(@"As in Total Commander")]];
+    [commander selectItemAtIndex:MGCommanderKeys()];
     MGThemePicker *theme = [MGThemePicker new];
     theme.selected = MGTheme.current.name;
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
-        MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]]),
+        MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing], @[L(@"Clouds in the sidebar:"), clouds]]),
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates], @[places]]),
         MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 820 };
     cards.spacing = 16;
@@ -783,11 +800,11 @@ static void Redraw(NSView *view) {
                                                                      backing:NSBackingStoreBuffered defer:YES];
     window.releasedWhenClosed = NO;
     window.title = L(@"MarGib Files Settings");
-    window.contentView = cards;
     [window useTheme];
-    [window setContentSize:cards.fittingSize];
-    CGFloat room = [window contentRectForFrameRect:(self.window.screen ?: NSScreen.mainScreen).visibleFrame].size.height, wide = cards.fittingSize.width;
-    if (cards.fittingSize.height > room) {   // a small screen: the same cards, to be scrolled
+    // Arranging everything is the slowest step here, so it happens before the window has it, and only once.
+    const NSSize fits = cards.fittingSize;
+    CGFloat room = [window contentRectForFrameRect:(self.window.screen ?: NSScreen.mainScreen).visibleFrame].size.height, wide = fits.width;
+    if (fits.height > room) {   // a small screen: the same cards, to be scrolled
         NSScrollView *scroll = [NSScrollView new];
         NSView *page = [MGFlipped new];
         scroll.hasVerticalScroller = YES;
@@ -795,7 +812,6 @@ static void Redraw(NSView *view) {
         page.translatesAutoresizingMaskIntoConstraints = cards.translatesAutoresizingMaskIntoConstraints = NO;
         [page addSubview:cards];
         scroll.documentView = page;
-        window.contentView = scroll;
         for (NSView *inside in @[page, cards]) {
             NSView *around = inside == cards ? page : scroll.contentView;
             [NSLayoutConstraint activateConstraints:@[[inside.topAnchor constraintEqualToAnchor:around.topAnchor], [inside.leadingAnchor constraintEqualToAnchor:around.leadingAnchor],
@@ -803,14 +819,57 @@ static void Redraw(NSView *view) {
         }
         [cards.bottomAnchor constraintEqualToAnchor:page.bottomAnchor].active = YES;
         [window setContentSize:NSMakeSize(wide + [NSScroller scrollerWidthForControlSize:NSControlSizeRegular scrollerStyle:NSScroller.preferredScrollerStyle] * (NSScroller.preferredScrollerStyle == NSScrollerStyleLegacy), room)];
+        window.contentView = scroll;
+    } else {
+        [window setContentSize:fits];
+        window.contentView = cards;
     }
     __weak MGMain *me = self;
     __weak MGSettingsWindow *shown = window;
+    __weak NSView *inside = cards;   // the watcher belongs to the window that they are in
     theme.changed = ^(NSString *name) {
         [MGTheme use:name];
         [me rebuild];
         [shown useTheme];
+        MGColorField(address, @"https://", NO);
+        result.textColor = nowhere.textColor = MGTheme.quiet;
         Redraw(shown.contentView);
+    };
+    void (^say)(NSTextField *, NSString *) = ^(NSTextField *note, NSString *text) {   // nil takes it away
+        if (text) note.stringValue = text;
+        if (note.hidden == !text) return;
+        note.hidden = !text;
+        NSView *all = inside;
+        if (shown.contentView != all) return;   // that one can be scrolled
+        NSRect place = shown.frame;
+        [all layoutSubtreeIfNeeded];
+        [shown setContentSize:all.fittingSize];
+        [shown setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
+    };
+    __block NSUInteger asked = 0;   // an answer about an address that has changed since then is of no use
+    MGFieldWatcher *typed = window.address = [MGFieldWatcher new];
+    typed.changed = ^{
+        NSString *proper = [MGUpdatePlace proper:address.stringValue], *kept = proper ?: @"";
+        if (proper && ![proper isEqualToString:address.stringValue]) address.stringValue = proper;
+        if ([kept isEqualToString:[d stringForKey:@"updateOwnServer"] ?: @""]) return;
+        asked++;
+        [d setObject:kept forKey:@"updateOwnServer"];   // never one with a password in it
+        say(result, proper || !address.stringValue.length ? nil : WrongAddress(address.stringValue));
+        if (fromOwn.state) [MGUpdate.shared placesChanged];
+    };
+    address.target = typed;
+    address.action = @selector(toggled:);
+    ask = ^{
+        [shown makeFirstResponder:nil];
+        NSString *proper = [MGUpdatePlace proper:address.stringValue];
+        if (!proper) { say(result, WrongAddress(address.stringValue)); [shown makeFirstResponder:address]; return; }
+        NSUInteger mine = ++asked;
+        say(result, L(@"Looking for a new version…"));
+        [MGUpdate.shared ask:[MGUpdatePlace own:proper] then:^(MGRelease *newest, BOOL isList) {
+            if (mine != asked) return;
+            say(result, newest ? [NSString stringWithFormat:L(@"Newest version there: %@"), newest.version] : isList ? L(@"There is no version for this system at this address.") : L(@"No list of versions can be read at this address."));
+            NSAccessibilityPostNotificationWithUserInfo(shown, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: result.stringValue });
+        }];
     };
     MGFieldWatcher *watcher = window.watcher = [MGFieldWatcher new];
     watcher.changed = ^{
@@ -835,6 +894,17 @@ static void Redraw(NSView *view) {
         keep(@"NSInitialToolTipDelay", delays[delay.indexOfSelectedItem]);
         [@{ @"showHidden": hidden, @"confirmDelete": confirm, @"updates": updates, @"autoSizes": sizes, @"typeToFilter": typing, @"foldersFirst": folders, @"attributes": attributes, @"git": git, @"gitDim": dim }
             enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSSwitch *s, BOOL *stop) { keep(key, s.state ? @YES : @NO); }];
+        BOOL server = keep(@"updateFromServer", fromServer.state ? @YES : @NO), gitHub = keep(@"updateFromGitHub", fromGitHub.state ? @YES : @NO), own = keep(@"updateFromOwnServer", fromOwn.state ? @YES : @NO);
+        if (server || gitHub || own) [MGUpdate.shared placesChanged];
+        say(nowhere, fromServer.state || fromGitHub.state || fromOwn.state ? nil : nowhere.stringValue);
+        if (own) {
+            address.enabled = look.enabled = fromOwn.state;
+            asked++;
+            say(result, nil);
+            if (fromOwn.state && !address.stringValue.length) [shown makeFirstResponder:address];
+        }
+        if (MGRecent.shared.isOn != (recent.state == NSControlStateValueOn)) MGRecent.shared.isOn = recent.state;
+        MGUseCommanderKeys(commander.indexOfSelectedItem == 1);
         if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
         if (words) MGLanguage.current = code;
         if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
@@ -845,7 +915,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, git, dim]) {
+    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, fromServer, fromGitHub, fromOwn, git, dim, recent, commander]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

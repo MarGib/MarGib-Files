@@ -1,4 +1,5 @@
 #import "MGMain.h"
+#import "MGCloud.h"
 #import "MGDirectory.h"
 #import "MGUpdate.h"
 #import "MGLocalization.h"
@@ -178,12 +179,8 @@ static BOOL ReadFolder(NSString *path) {
 @end
 
 static NSString *FolderName(NSString *path) {
-    if ([path hasSuffix:@"com~apple~CloudDocs"]) return @"iCloud Drive";
-    if ([path.stringByDeletingLastPathComponent.lastPathComponent isEqualToString:@"CloudStorage"]) {
-        NSString *service = [path.lastPathComponent componentsSeparatedByString:@"-"].firstObject;
-        return [service isEqualToString:@"GoogleDrive"] ? @"Google Drive" : service;
-    }
-    return [NSFileManager.defaultManager displayNameAtPath:path];
+    MGCloud *cloud = [MGClouds.shared cloudOf:path];
+    return [cloud.path isEqualToString:path] ? cloud.title : [NSFileManager.defaultManager displayNameAtPath:path];
 }
 
 @implementation MGMain (Access)

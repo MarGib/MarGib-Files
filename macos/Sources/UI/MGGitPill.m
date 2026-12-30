@@ -5,9 +5,9 @@
 enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
 
 @implementation MGGitPill {
-    NSString *_name, *_quiet, *_place, *_tip, *_mark;   // `_mark` asks for attention in place of the numbers
+    NSString *_name, *_quiet, *_place, *_tip, *_sign, *_mark;   // `_mark` asks for attention in place of the numbers
     NSInteger _changes, _ahead, _behind;
-    BOOL _hover, _showsQuiet, _showsPlace, _isLarge;
+    BOOL _hover, _showsQuiet, _showsPlace, _isLarge, _isArchive;
     CGFloat _nameWidth;                          // 0 without a name
 }
 
@@ -61,8 +61,29 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
 
 - (void)setOpen:(BOOL)open { _open = open; self.toolTip = open ? nil : _tip; }
 
+- (void)showArchive:(MGArchive *)a {
+    self.hidden = !a;
+    if (!a) return;
+    _isArchive = YES;
+    _sign = @"doc.zipper";
+    _name = a.format;
+    _quiet = [NSString stringWithFormat:L(@"files: %@"), MGFormatCount(a.fileCount)];
+    _place = a.encrypted ? @"lock" : nil;
+    _mark = a.missing ? @"exclamationmark.triangle" : nil;
+    _changes = _ahead = _behind = 0;
+    NSMutableArray *lines = [NSMutableArray arrayWithObject:[NSString stringWithFormat:@"%@, %@", _name, _quiet]];
+    if (a.missing) [lines addObject:[NSString stringWithFormat:L(@"Part %@ is missing."), a.missing]];
+    if (a.encrypted) [lines addObject:L(@"Protected with a password")];
+    _tip = [lines componentsJoinedByString:@"\n"];
+    self.toolTip = _open ? nil : _tip;
+    self.accessibilityLabel = [lines componentsJoinedByString:@", "];
+    self.needsDisplay = YES;
+}
+
 - (void)show:(MGGitRepo *)repo {
     self.hidden = !repo.look;
+    _isArchive = NO;
+    _sign = @"arrow.triangle.branch";
     if (self.hidden) return;
     MGGitLook *look = repo.look;
     MGGitStatus *status = repo.status;
@@ -133,15 +154,15 @@ enum { IconWidth = 14, PlaceWidth = 27 };
         : MIN(whole, Width([[_name substringToIndex:LeastLetters - 1] stringByAppendingString:@"…"], NSFontWeightSemibold));
     CGFloat quiet = _quiet ? Gap + Width(_quiet, NSFontWeightRegular) : 0;
     BOOL named = _name.length > 0;
-    CGFloat name = named ? Gap - 1 : 0;
+    CGFloat name = named ? Gap - 1 : 0, place = _place ? PlaceWidth : 0;
     if (!named) whole = least = 0;
-    _showsQuiet = fixed + name + whole + quiet + PlaceWidth <= space;
-    _showsPlace = fixed + name + least + PlaceWidth <= space;
-    CGFloat rest = space - fixed - name - (_showsQuiet ? quiet : 0) - (_showsPlace ? PlaceWidth : 0);
+    _showsQuiet = fixed + name + whole + quiet + place <= space;
+    _showsPlace = _place && fixed + name + least + place <= space;
+    CGFloat rest = space - fixed - name - (_showsQuiet ? quiet : 0) - (_showsPlace ? place : 0);
     _nameWidth = named && rest >= least ? MIN(whole, floor(rest)) : 0;
     self.needsDisplay = YES;
     if (!_nameWidth && named) return 2 * Edge + IconWidth + (_changes || _mark ? 3 : 0);
-    return fixed + name + _nameWidth + (_showsQuiet ? quiet : 0) + (_showsPlace ? PlaceWidth : 0);
+    return fixed + name + _nameWidth + (_showsQuiet ? quiet : 0) + (_showsPlace ? place : 0);
 }
 
 #pragma mark Drawing
@@ -167,7 +188,7 @@ enum { IconWidth = 14, PlaceWidth = 27 };
     MGTheme *theme = MGTheme.current;
     NSRect all = NSInsetRect(self.bounds, 0.5, 0.5);
     NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:all xRadius:all.size.height / 2 yRadius:all.size.height / 2];
-    BOOL busy = _changes || _ahead || _behind || _mark;
+    BOOL busy = _changes || _ahead || _behind || _mark || _isArchive;
     NSColor *tone = busy ? theme.accent : theme.text;
     [[tone colorWithAlphaComponent:(busy ? 0.1 : 0.05) + (self.highlighted ? 0.16 : _hover ? 0.08 : 0)] set];
     [shape fill];
@@ -175,7 +196,7 @@ enum { IconWidth = 14, PlaceWidth = 27 };
     [shape stroke];
 
     __block CGFloat x = Edge;   // moved on by `write`, which is made before
-    [self draw:@"arrow.triangle.branch" at:x color:MGVivid(theme.accent, theme.dark)];
+    [self draw:_sign at:x color:MGVivid(theme.accent, theme.dark)];
     x += IconWidth;
     CGFloat height = ceil([@"0" sizeWithAttributes:Letters(NSFontWeightSemibold, theme.text)].height), y = floor((self.bounds.size.height - height) / 2);
     if (!_nameWidth && _name.length) {   // only the picture fits

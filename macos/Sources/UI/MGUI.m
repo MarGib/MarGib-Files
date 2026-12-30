@@ -1,3 +1,6 @@
+#import "MGGit.h"
+#import "MGLog.h"
+#import "MGSftp.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGLocalization.h"
@@ -80,7 +83,7 @@ BOOL MGNeedsFn(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:@
 
 - (void)drawRect:(NSRect)dirty {
     MGTheme *theme = MGTheme.current;
-    [self drawHover];
+    if (self.enabled) [self drawHover]; else CGContextSetAlpha(NSGraphicsContext.currentContext.CGContext, 0.4);
     NSAttributedString *title = self.attributedTitle;
     NSSize size = title.size;
     NSPoint at = NSMakePoint(floor((self.bounds.size.width - size.width) / 2), floor((self.bounds.size.height - size.height) / 2));
@@ -227,7 +230,7 @@ NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows) {
 
 @implementation MGButtonBar {
     NSArray<NSButton *> *_buttons;
-    NSArray<NSAttributedString *> *_titles;
+    NSArray<NSAttributedString *> *_titles, *_plain;
 }
 
 enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
@@ -235,10 +238,45 @@ enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
     _buttons = buttons;
-    _titles = [buttons valueForKey:@"attributedTitle"];
+    _titles = _plain = [buttons valueForKey:@"attributedTitle"];
     self.subviews = buttons;
     [self.heightAnchor constraintEqualToConstant:buttons.firstObject.intrinsicContentSize.height].active = YES;
     return self;
+}
+
+- (void)add:(NSString *)words to:(NSArray<NSNumber *> *)indexes {
+    NSMutableArray *titles = [_plain mutableCopy];
+    for (NSNumber *n in words ? indexes : @[]) {
+        NSMutableAttributedString *s = [_plain[n.unsignedIntegerValue] mutableCopy];
+        [s appendAttributedString:[[NSAttributedString alloc] initWithString:words attributes:[s attributesAtIndex:s.length - 1 effectiveRange:NULL]]];
+        titles[n.unsignedIntegerValue] = s;
+    }
+    if ([titles isEqualToArray:_titles]) return;
+    _titles = titles;
+    for (NSUInteger i = 0; i < titles.count; i++) _buttons[i].attributedTitle = titles[i];
+    self.needsLayout = YES;
+}
+
+- (void)name:(NSString *)name at:(NSUInteger)i {
+    NSAttributedString *old = _plain[i];
+    NSRange words = NSMakeRange([(MGKeyButton *)_buttons[i] keyLength] + 3, 0);
+    words.length = old.length - words.location;
+    if ([[old.string substringWithRange:words] isEqualToString:name]) return;
+    NSMutableAttributedString *s = [old mutableCopy];
+    [s replaceCharactersInRange:words withString:name];
+    NSMutableArray *all = [_plain mutableCopy];
+    all[i] = s;
+    _plain = all;
+    _buttons[i].accessibilityLabel = name;
+    _buttons[i].toolTip = [NSString stringWithFormat:@"%@ (%@)", name, [s.string substringToIndex:words.location - 3]];
+    [self add:nil to:@[]];
+}
+
+- (void)refuse:(NSString *)why at:(NSUInteger)i {
+    NSButton *b = _buttons[i];
+    if (b.enabled == !why) return;
+    b.enabled = !why;
+    b.toolTip = why ?: [NSString stringWithFormat:@"%@ (%@)", b.accessibilityLabel, [_plain[i].string substringToIndex:[(MGKeyButton *)b keyLength]]];
 }
 
 /// The title with every font `less` points smaller.
@@ -362,6 +400,7 @@ NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
     [NSLayoutConstraint activateConstraints:@[
         [inside.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12], [inside.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
         [inside.topAnchor constraintEqualToAnchor:box.topAnchor constant:2], [inside.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-2]]];
+    if (!title) return box;
     NSTextField *heading = MGLabel(title, MGTheme.quiet);
     heading.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
     NSStackView *all = MGColumn(@[heading, box]);
@@ -463,6 +502,9 @@ void MGAlert(NSWindow *parent, NSString *title, NSString *text) { MGAsk(parent, 
 void MGShowError(NSWindow *parent, NSError *error) {
     if (!error) return;
     NSString *path = error.userInfo[NSFilePathErrorKey];
+    // A name that is there already is an answer, not a problem.
+    if (![error.domain isEqualToString:NSPOSIXErrorDomain] || error.code != EEXIST)
+        [MGLog error:error area:[error.domain isEqualToString:MGSftpDomain] ? @"server" : [error.domain isEqualToString:MGGitDomain] ? @"git" : @"other" path:nil to:nil];
     MGAlert(parent, error.localizedDescription, path);
 }
 
@@ -518,6 +560,7 @@ void MGBackground(MGBlock work, MGBlock done) {
 @implementation MGGridTable
 - (void)keyDown:(NSEvent *)event {
     MGGrid *grid = (MGGrid *)self.dataSource;
+    if (grid.keyed && grid.keyed(event)) return;
     if (grid.looked && [event.charactersIgnoringModifiers isEqualToString:@" "]) { if (self.selectedRow >= 0) grid.looked(self.selectedRow); }
     else if (grid.opened && [event.charactersIgnoringModifiers isEqualToString:@"\r"] && self.selectedRow >= 0) grid.opened(self.selectedRow);
     else [super keyDown:event];
@@ -705,6 +748,10 @@ void MGBackground(MGBlock work, MGBlock done) {
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
 - (void)tableViewSelectionDidChange:(NSNotification *)n { if (self.selected) self.selected(_table.selectedRow); }
+- (void)setClicked:(void (^)(NSInteger, NSInteger))clicked { _clicked = [clicked copy]; _table.action = clicked ? @selector(click:) : nil; }
+- (void)click:(id)sender {
+    if (_table.clickedRow >= 0 && _table.clickedColumn >= 0) self.clicked(_table.clickedRow, _table.tableColumns[_table.clickedColumn].identifier.integerValue);
+}
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 
 - (void)check:(NSButton *)sender {

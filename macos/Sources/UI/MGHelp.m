@@ -1,4 +1,5 @@
 #import "MGHelp.h"
+#import "MGCommanderWork.h"
 #import "MGIcons.h"
 #import <AVFoundation/AVFoundation.h>
 #import "MGLocalization.h"
@@ -7,25 +8,6 @@
 
 static NSAttributedStringKey const Key = @"MGKey", Code = @"MGCode";   // text drawn as a key of the keyboard, or as something to type
 enum { Indent = 34, PageWidth = 740, PageMargin = 36, PictureWidth = 720 };
-
-/// The colour of the theme for words: dark or light enough to read on `ground` (4.5 : 1).
-static NSColor *MGReadable(NSColor *color, NSColor *ground) {
-    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
-        __block NSColor *result;
-        [look performAsCurrentDrawingAppearance:^{
-            NSColor *paper = [ground colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            result = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            double back = MGLuminance(paper);
-            NSColor *end = back > 0.18 ? NSColor.blackColor : NSColor.whiteColor;
-            for (int i = 0; i < 40; i++) {
-                double front = MGLuminance(result);
-                if ((MAX(front, back) + 0.05) / (MIN(front, back) + 0.05) >= 4.6) break;
-                result = [[result blendedColorWithFraction:0.04 ofColor:end] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-            }
-        }];
-        return result;
-    }];
-}
 
 #pragma mark Commands
 
@@ -53,7 +35,7 @@ static void ReadMenu(NSMenu *menu, NSMutableDictionary<NSString *, MGCommandName
 
 /// Commands that can be started from the page: they only open something.
 static BOOL Opens(NSString *action) {
-    return [@[@"openBlog:", @"openGitHub:", @"openLinkedIn:", @"openLicense:", @"about:", @"settings:", @"fullAccess:", @"shortcuts:"] containsObject:action];
+    return [@[@"openBlog:", @"openPage:", @"openLinkedIn:", @"openLicense:", @"about:", @"settings:", @"fullAccess:", @"shortcuts:"] containsObject:action];
 }
 
 #pragma mark Drawing
@@ -238,6 +220,7 @@ static NSMutableParagraphStyle *Paragraph(CGFloat before, CGFloat after) {
             while (name.length && [@":：… \u00A0\u202F" containsString:[name substringFromIndex:name.length - 1]]) name = [name substringToIndex:name.length - 1];
             [self add:name with:strong];
         } else if ([inside isEqualToString:@"space"]) [self addBoxed:L(@"Space|key") as:Key with:look];
+        else if ([inside isEqualToString:@"look"]) [self addBoxed:MGLookKey() as:Key with:look];
         else if ([inside isEqualToString:@"mark"]) [self addBoxed:[@"⇧" stringByAppendingString:L(@"Space|key")] as:Key with:look];
         else {
             MGCommandName *c = self->_commands[inside];
@@ -539,7 +522,7 @@ static MGHelp *help;
         [list.trailingAnchor constraintEqualToAnchor:side.view.trailingAnchor], [list.bottomAnchor constraintEqualToAnchor:side.view.bottomAnchor constant:-8],
         [_nothing.topAnchor constraintEqualToAnchor:_search.bottomAnchor constant:24], [_nothing.leadingAnchor constraintEqualToAnchor:_search.leadingAnchor], [_nothing.trailingAnchor constraintEqualToAnchor:_search.trailingAnchor]]];
     NSSplitViewItem *bar = [NSSplitViewItem sidebarWithViewController:side];
-    bar.minimumThickness = 260;
+    bar.minimumThickness = 276;
     bar.maximumThickness = 340;
     bar.canCollapse = NO;
     NSSplitViewController *split = [NSSplitViewController new];
@@ -547,7 +530,7 @@ static MGHelp *help;
     [split addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:main]];
     w.contentViewController = split;
     [w setContentSize:NSMakeSize(1040, 720)];
-    [split.splitView setPosition:296 ofDividerAtIndex:0];
+    [split.splitView setPosition:316 ofDividerAtIndex:0];
     [w center];
     w.frameAutosaveName = @"help";
     return self;

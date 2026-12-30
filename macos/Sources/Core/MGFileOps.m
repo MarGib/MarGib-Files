@@ -12,9 +12,24 @@ NSError *MGError(NSString *message) {
     return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:@{ NSLocalizedDescriptionKey: message }];
 }
 
+BOOL MGStaysInside(NSString *target, int deep) {
+    if (!target.length || [target hasPrefix:@"/"]) return NO;
+    BOOL named = NO;
+    for (NSString *part in [target componentsSeparatedByString:@"/"]) {
+        if ([part isEqualToString:@".."]) { if (named || --deep < 0) return NO; }
+        else if (part.length && ![part isEqualToString:@"."]) named = YES;
+    }
+    return YES;
+}
+
 NSError *MGPosixError(int code, NSString *path) {
     NSString *text = path.length ? [NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)] : @(strerror(code));
-    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }];
+    // The whole path is only for the problem log.
+    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:path.absolutePath ? @{ NSLocalizedDescriptionKey: text, @"MGPath": path } : @{ NSLocalizedDescriptionKey: text }];
+}
+
+NSError *MGErrorFrom(NSString *message, NSError *why) {
+    return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:why ? @{ NSLocalizedDescriptionKey: message, NSUnderlyingErrorKey: why } : @{ NSLocalizedDescriptionKey: message }];
 }
 
 #define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)
@@ -90,9 +105,8 @@ NSError *MGPosixError(int code, NSString *path) {
     }
 }
 
-+ (NSString *)freePathFor:(NSString *)path {
-    return [self freePathFor:path like:path taken:^BOOL(NSString *p) { return [self exists:p]; }];
-}
++ (NSString *)freePathFor:(NSString *)path { return [self freePathFor:path like:path]; }
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item { return [self freePathFor:path like:item taken:^BOOL(NSString *p) { return [self exists:p]; }]; }
 + (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *))taken {
     if (!taken(path)) return path;
     // The name of a folder has no ending, "Version 1.2" becomes "Version 1.2 (1)", but an application is one too and has.

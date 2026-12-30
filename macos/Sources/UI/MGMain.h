@@ -9,7 +9,7 @@
 #import "MGSidebar.h"
 #import "MGUI.h"
 
-@class MGGitHit;
+@class MGGitHit, MGDiff;
 @interface MGMain : NSObject <NSApplicationDelegate, NSWindowDelegate, MGPanelOwner>
 @property (readonly) NSWindow *window;
 @property (readonly) MGPanel *left, *right, *active;
@@ -17,6 +17,9 @@
 @property (readonly) MGQueue *queue;
 @property (readonly) MGHistory *history;
 @property (readonly) MGPreview *preview;
+@property (readonly) MGSidebar *sidebar;
+@property (readonly) NSSplitView *split;       // the panels and the preview
+@property (readonly) MGButtonBar *keyRow;
 /// Runs while "check for differences every 60 s" is on.
 @property NSTimer *autoSync;
 /// What the window of differences showed last; the check every minute does not show the same again.
@@ -64,14 +67,32 @@
 - (BOOL)copiesFromLook:(NSEvent *)event;
 - (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
-/// Asks what to do with files that exist already.
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
+/// Opens a file of a disk in the program that macOS has for it.
+- (void)openHere:(NSString *)path;
+/// What follows every copy: Undo knows it, and the panels show it.
+- (void)finished:(MGJob *)job of:(NSArray<NSString *> *)paths to:(NSString *)folder;
+/// In the editor, on a disk.
+- (void)editFile:(NSString *)path;
+- (void)showDiff:(MGDiff *)diff from:(NSString *)left to:(NSString *)right on:(NSWindow *)window;
+/// The differences of two texts.
+- (void)compare:(MGItem *)left with:(MGItem *)right;
+- (void)performUndo:(BOOL)undo;
+/// Of what is selected, or of an array with one file.
+- (void)rename:(id)sender;
+- (void)togglePreview:(id)sender;
+/// Reads both panels again and shows what is new there.
+- (void)reloadShowing:(NSArray<NSString *> *)paths;
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict;
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict done:(void (^)(MGJob *job))done;
+/// Something new for Undo; what is meant for a server goes there. From any thread.
+- (void)created:(NSString *)path title:(NSString *)title;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
 - (void)runCommand:(NSString *)command;
 /// Selected files that a tool can have a copy of; tells the user why when there are none.
 - (NSArray<MGItem *> *)toolTargets;
+/// The only one, or nil.
+- (MGItem *)toolFile;
 /// Says why not, when a folder does not take it.
 - (BOOL)allows:(MGNeed)need;
 - (BOOL)allows:(MGNeed)need in:(MGPanel *)panel;
@@ -79,12 +100,12 @@
 - (void)deleteOnServer:(NSArray<MGItem *> *)items;
 /// A file of a phone or a server comes to this Mac and is shown.
 - (void)look:(MGItem *)it;
-/// The preview panel is open and the cursor is on another file of a phone.
-- (void)lookOn;
+/// The preview panel is open and the cursor is on another file of a space. In an archive it follows after a moment, so that a held
+/// arrow key unpacks nothing.
+- (void)lookSoon;
 - (void)showHit:(MGGitHit *)hit failed:(void (^)(NSError *error))failed;
 /// A file from the list of a dialog; the panels stay as they are. nil closes it.
 - (void)preview:(MGItem *)it;
-- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
 /// Every shortcut, from the menus: [heading, [[title, [keys]]]].
 @property (readonly) NSArray<NSArray *> *shortcutGroups;
 @end
@@ -99,12 +120,33 @@
 - (void)help:(id)sender;
 @end
 
+/// "Name.ext" for one item, "3 items" for more.
+NSString *MGDescribe(NSArray<NSString *> *paths);
+/// Their names below each other, but no more than eight.
+NSString *MGNamesOf(NSArray<NSString *> *paths);
+/// What deleting folders of a network disk may mean; "" elsewhere.
+NSString *MGBeware(NSArray<NSString *> *paths);
+/// The name of a colour label, nil for none, and the menu with all of them.
+NSString *MGTagName(MGTag tag);
+void MGAddTags(NSMenu *menu);
 /// The symbol of a command in menus and in the toolbar.
 NSString *MGSymbolOf(NSString *action);
 /// Its colour when every icon of the toolbar has its own; nil when it is not in the toolbar.
 NSColor *MGColorOf(NSString *action);
 /// The shortcut of a menu command as it is written: "⇧⌘F".
 NSString *MGShortcutText(NSMenuItem *item);
+
+@interface MGMain (Clouds)
+/// Finds the clouds, and tells the window when they change.
+- (void)startClouds;
+- (void)addCloud:(id)sender;
+/// Fills the list of the settings.
+- (void)fillClouds:(NSPopUpButton *)list;
+/// Asks once for each cloud whether files may be deleted there, because they disappear from other devices as well.
+- (void)beforeDeleting:(NSArray<NSString *> *)paths asked:(BOOL)asked then:(MGBlock)go;
+/// What a question about deleting says in addition; empty when the files are in no cloud.
+- (NSString *)cloudWarning:(NSArray<NSString *> *)paths;
+@end
 
 @interface MGMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
@@ -155,6 +197,12 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)showGitCommands;
 /// Opens and closes the card with the commands under the branch of a panel.
 - (void)showGitCard:(MGPanel *)panel at:(NSView *)pill;
+/// The parts of such a card: anything below each other, rows with commands, and what the arrow keys go through.
+- (NSView *)cardOf:(NSArray<NSView *> *)views stops:(NSArray<NSView *> *)stops;
+- (NSButton *)cardRow:(NSString *)title symbol:(NSString *)symbol keys:(NSString *)keys run:(MGBlock)run;
+- (void)showCard:(NSView *)view at:(NSView *)pill;
+/// YES when one was open.
+- (BOOL)closeCard;
 /// Titles that depend on where the panel is.
 - (void)nameGit:(NSMenuItem *)item;
 - (BOOL)canGit:(NSString *)action;

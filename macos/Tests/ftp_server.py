@@ -6,8 +6,16 @@ of a large file, in /full there is no room for one, /fixed renames nothing, /pla
 connections for a file after 6 MB; /rough does so, too, and cannot go on in the middle. The file "count" tells how many bytes went over. "SITE LINK target name" makes a link, "SITE HIDE" one that
 the server shows as a folder.
 
+MG_CLOCK=18000 lets the server have a clock that is five hours ahead, tell of dates with MLSD and, unless MG_CLOCK ends with "!", set them
+with MFMT. MG_CLOCK=old18000 is a server with that clock and real dates that knows neither, nor tells of hidden files. MG_SMALL=1 lets a file
+that grew larger than 100000 bytes in /lossy lose its end without a word.
+
 With a file that holds a certificate and its key as the argument, the server also speaks TLS (FTPS)."""
-import posixpath, socketserver, socket, ssl, sys
+import calendar, os, posixpath, socketserver, socket, ssl, sys, time
+
+CLOCK = os.environ.get("MG_CLOCK", "")
+AHEAD = int(CLOCK.strip("old!") or 0)
+TIMES = {}
 
 TLS = None
 if len(sys.argv) > 1:
@@ -15,7 +23,7 @@ if len(sys.argv) > 1:
     TLS.load_cert_chain(sys.argv[1])
 
 FILES = {}
-FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/plain", "/careful", "/strange", "/strict", "/breaks", "/rough"}
+FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/plain", "/careful", "/strange", "/strict", "/breaks", "/rough"} | ({"/lossy"} if os.environ.get("MG_CLOCK") else set())
 KIND = set(FOLDERS)   # not listed
 MODES = {}
 LINKS = {}   # path: (target, shown as a link)
@@ -51,9 +59,25 @@ class Handler(socketserver.StreamRequestHandler):
         for path, (target, shown) in LINKS.items():
             if posixpath.dirname(path) == folder:
                 yield f"{'l' if shown else 'd'}rwxr-xr-x 1 u g 9 Jan 1 2024 {posixpath.basename(path)}" + (f" -> {target}" if shown else "")
-        for path, content in FILES.items():
-            if posixpath.dirname(path) == folder:
+        for path, content in list(FILES.items()):
+            if posixpath.dirname(path) == folder and CLOCK:
+                if CLOCK.startswith("old") and posixpath.basename(path).startswith("."):
+                    continue
+                when = TIMES.get(path, 0)
+                shown = time.strftime("%b %d %H:%M" if when > time.time() - 180 * 86400 else "%b %d  %Y", time.localtime(when))
+                yield f"-{MODES.get(path, 'rw-r--r--')} 1 u g {len(content)} {shown} {posixpath.basename(path)}"
+            elif posixpath.dirname(path) == folder:
                 yield f"-{MODES.get(path, 'rw-r--r--')} 1 u g {len(content)} Jan 1 2024 {posixpath.basename(path)}"
+
+    def facts(self, folder):
+        for path in sorted(FOLDERS - KIND):
+            if posixpath.dirname(path) == folder:
+                yield f"type=dir;modify=20260101000000;UNIX.mode=0755; {posixpath.basename(path)}"
+        for path, content in list(FILES.items()):
+            if posixpath.dirname(path) == folder:
+                mode = sum((c != "-") << 8 - i for i, c in enumerate(MODES.get(path, "rw-r--r--")))
+                stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime(TIMES.get(path, 0)))
+                yield f"type=file;size={len(content)};modify={stamp};UNIX.mode={mode:04o}; {posixpath.basename(path)}"
 
     def handle(self):
         self.say("220 ready")
@@ -125,6 +149,7 @@ class Handler(socketserver.StreamRequestHandler):
                     self.say("550 no")
                     continue
                 FILES[path] = FILES.pop(source)
+                TIMES[path] = TIMES.pop(source, 0)
                 MODES[path] = MODES.pop(source, "rw-r--r--")
                 self.say("250 ok")
             elif command == "SITE" and arg[:5] in ("LINK ", "HIDE "):
@@ -138,6 +163,19 @@ class Handler(socketserver.StreamRequestHandler):
                 bits = int(mode, 8)
                 MODES[posixpath.normpath(posixpath.join(here, name))] = "".join(c if bits >> 8 - i & 1 else "-" for i, c in enumerate("rwxrwxrwx"))
                 self.say("200 ok")
+            elif command == "MFMT" and CLOCK and CLOCK[:3] != "old" and CLOCK[-1:] != "!":
+                stamp, _, name = arg.partition(" ")
+                path = posixpath.normpath(posixpath.join(here, name))
+                if path in FILES:
+                    TIMES[path] = calendar.timegm(time.strptime(stamp, "%Y%m%d%H%M%S"))
+                self.say(f"213 Modify={stamp}; {name}" if path in FILES else "550 missing")
+            elif command == "MLSD" and CLOCK and CLOCK[:3] != "old":
+                self.say("150 go")
+                data = listener.accept()[0]
+                for line in ["type=cdir;modify=20260101000000; ."] + list(self.facts(here)):
+                    data.sendall((line + "\r\n").encode())
+                data.close()
+                self.say("226 done")
             elif command == "SIZE":
                 self.say(f"213 {len(FILES[path])}" if path in FILES and arg not in ("logins", "count") else "550 missing" if arg not in ("logins", "count") else "502 no")
             elif command == "REST" and not here.startswith("/rough"):
@@ -176,9 +214,12 @@ class Handler(socketserver.StreamRequestHandler):
                                 self.connection.shutdown(socket.SHUT_RDWR)
                                 return data.close()
                             if path.startswith("/slow/"):
-                                __import__("time").sleep(0.05)
+                                time.sleep(0.05)
                             if folder in ("/broken", "/full") and len(FILES[path]) > 100000:
                                 break
+                    TIMES[path] = int(time.time()) + AHEAD
+                    if folder == "/lossy" and len(FILES.get(path, b"")) > 100000:
+                        FILES[path] = FILES[path][:100000]
                     if folder == "/broken" and len(FILES[path]) > 100000:
                         self.connection.shutdown(socket.SHUT_RDWR)
                         return data.close()

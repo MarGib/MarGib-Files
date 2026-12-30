@@ -189,7 +189,8 @@ static MGTheme *current;
     return [self colorForRole:roles[index % 6]];
 }
 - (NSColor *)ink:(NSColor *)color {
-    if (_selection) return color;
+    // A little of the text in it: rows of lists are darker than the grounds these colours were chosen for.
+    if (_selection) return _dark ? color : [color blendedColorWithFraction:0.15 ofColor:_text];
     int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;
     static const uint32_t deeps[] = { 0x1B7433, 0x0A58CA, 0xA34700, 0xC0201A }, lights[] = { 0x4CD97B, 0x7DB8FF, 0xFFB340, 0xFF9088 };
     NSColor *deep = RGB(deeps[i]), *light = RGB(lights[i]);
@@ -275,3 +276,21 @@ static MGTheme *current;
 + (NSFont *)signs { return [NSFont systemFontOfSize:self.size - 1 weight:NSFontWeightBold]; }
 + (CGFloat)rowHeight { return ceil(self.size * 2); }
 @end
+
+NSColor *MGReadable(NSColor *color, NSColor *ground) {
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        __block NSColor *result;
+        [look performAsCurrentDrawingAppearance:^{
+            NSColor *paper = [ground colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+            result = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+            double back = MGLuminance(paper);
+            NSColor *end = back > 0.18 ? NSColor.blackColor : NSColor.whiteColor;
+            for (int i = 0; i < 40; i++) {
+                double front = MGLuminance(result);
+                if ((MAX(front, back) + 0.05) / (MIN(front, back) + 0.05) >= 4.6) break;
+                result = [[result blendedColorWithFraction:0.04 ofColor:end] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+            }
+        }];
+        return result;
+    }];
+}

@@ -396,7 +396,7 @@ static const Command commands[] = {
 - (NSMenu *)lookMenu {
     NSMenu *m = [NSMenu new];
     [m addItem:[self item:L(@"Line Numbers") action:@selector(toggle:) tag:0 on:_code.numbers]];
-    [m addItem:[self item:L(@"Syntax Colours") action:@selector(toggle:) tag:1 on:_code.colors]];
+    [m addItem:[self item:L(@"Syntax Colors") action:@selector(toggle:) tag:1 on:_code.colors]];
     [m addItem:[self item:L(@"Wrap Lines") action:@selector(toggle:) tag:2 on:_code.wraps]];
     [m addItem:[self item:L(@"Spaces, Tabs and Line Ends") action:@selector(toggle:) tag:3 on:_code.invisibles]];
     [m addItem:NSMenuItem.separatorItem];

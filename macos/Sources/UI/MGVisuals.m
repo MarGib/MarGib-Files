@@ -247,7 +247,7 @@ enum { MostValues = 48 };
 #pragma mark Path
 
 @interface MGCrumb : MGButton
-@property BOOL last;
+@property BOOL last, isFile;
 @property (copy) NSString *symbol;
 @end
 
@@ -286,14 +286,15 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (void)mouseDown:(NSEvent *)e { }   // the window does not move
 - (void)mouseUp:(NSEvent *)e { if (self.emptyClicked && NSPointInRect([self convertPoint:e.locationInWindow fromView:nil], self.bounds)) self.emptyClicked(); }
 
-- (MGCrumb *)crumb:(NSString *)title symbol:(NSString *)symbol last:(BOOL)last run:(MGBlock)run {
+- (MGCrumb *)crumb:(NSString *)title symbol:(NSString *)symbol last:(BOOL)last file:(BOOL)file run:(MGBlock)run {
     MGCrumb *b = [MGCrumb title:title run:run];
     b.bordered = NO;
     b.last = last;
+    b.isFile = file;
     b.refusesFirstResponder = YES;
     b.font = [NSFont systemFontOfSize:12 weight:last ? NSFontWeightSemibold : NSFontWeightRegular];
     b.lineBreakMode = NSLineBreakByTruncatingMiddle;
-    NSColor *color = last ? MGTheme.current.text : MGTheme.current.dim;
+    NSColor *color = file ? MGReadable(MGTheme.current.accent, MGTheme.current.chrome) : last ? MGTheme.current.text : MGTheme.current.dim;
     b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSFontAttributeName: b.font, NSForegroundColorAttributeName: color }];
     if (symbol) {
         b.image = MGNeon(MGSymbol(symbol, nil), 11, MGTheme.current.accent);
@@ -309,13 +310,14 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
         // The way there is mostly the same as before, and only its end is new.
         MGCrumb *old = i < _crumbs.count ? _crumbs[i] : nil;
         NSString *symbol = _symbols[@(i)];
-        if (old && old.last == (i + 1 == _titles.count) && [old.accessibilityLabel isEqualToString:_titles[i]] && (old.symbol == symbol || [old.symbol isEqualToString:symbol])) { [crumbs addObject:old]; continue; }
-        MGCrumb *b = [self crumb:_titles[i] symbol:_symbols[@(i)] last:i + 1 == _titles.count run:^{ if (me.clicked) me.clicked(i); }];
+        BOOL file = [_files containsIndex:i];
+        if (old && old.isFile == file && old.last == (i + 1 == _titles.count) && [old.accessibilityLabel isEqualToString:_titles[i]] && (old.symbol == symbol || [old.symbol isEqualToString:symbol])) { [crumbs addObject:old]; continue; }
+        MGCrumb *b = [self crumb:_titles[i] symbol:_symbols[@(i)] last:i + 1 == _titles.count file:file run:^{ if (me.clicked) me.clicked(i); }];
         b.accessibilityLabel = _titles[i];
         b.symbol = symbol;
         [crumbs addObject:b];
     }
-    if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
+    if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO file:NO run:^{ [me showHidden]; }];
     _more.toolTip = _more.accessibilityLabel = L(@"Folders above");
     _crumbs = crumbs;
     NSMutableArray *views = crumbs.mutableCopy;
@@ -631,5 +633,39 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     }
     NSResponder *focus = self.window.firstResponder;   // goes along, so that never two themes are marked
     if (chosen && focus != chosen && [focus isKindOfClass:MGSwatch.class]) [self.window makeFirstResponder:chosen];
+}
+@end
+
+#pragma mark - Popover
+
+/// The same colour behind the card, where it reaches into the arrow.
+@interface MGPopGround : NSView
+@end
+@implementation MGPopGround
+- (void)drawRect:(NSRect)dirty { [MGTheme.current.dialog ?: MGTheme.current.background set]; NSRectFill(self.bounds); }
+@end
+@implementation MGPopCard
+- (void)viewDidMoveToWindow {
+    [super viewDidMoveToWindow];
+    NSView *frame = self.superview;
+    if (!self.window || !frame) return;
+    MGPopGround *ground = [[MGPopGround alloc] initWithFrame:frame.bounds];
+    ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [frame addSubview:ground positioned:NSWindowBelow relativeTo:self];
+}
+- (BOOL)step:(NSInteger)by {
+    NSMutableArray<NSView *> *open = [NSMutableArray array];
+    for (NSButton *b in self.stops) if (b.enabled) [open addObject:b];
+    if (!open.count) return NO;
+    NSUInteger at = [open indexOfObject:(NSView *)self.window.firstResponder];
+    NSUInteger next = at == NSNotFound ? (by > 0 ? 0 : open.count - 1) : (at + open.count + by) % open.count;
+    return [self.window makeFirstResponder:open[next]];
+}
+- (void)keyDown:(NSEvent *)event {
+    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
+    if (key == NSUpArrowFunctionKey) [self step:-1];
+    else if (key == NSDownArrowFunctionKey) [self step:1];
+    else if (key == NSCarriageReturnCharacter && [self.window.firstResponder isKindOfClass:NSButton.class]) [(NSButton *)self.window.firstResponder performClick:nil];
+    else [super keyDown:event];
 }
 @end

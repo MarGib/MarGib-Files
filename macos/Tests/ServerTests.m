@@ -1,10 +1,13 @@
 // Tests of servers. Never a real one: the sshd of macOS on this Mac, with keys, settings and folders of the test's own.
 //   ./build.sh test-servers
+#import <copyfile.h>
 #import <sys/time.h>
 #import "MGCarry.h"
+#import "MGCopyOrder.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGServerSpace.h"
+#import "MGWebKeeper.h"
 #import <arpa/inet.h>
 #import <signal.h>
 #import <spawn.h>
@@ -33,10 +36,12 @@ static int Run(NSArray<NSString *> *words) {
 
 static NSMutableArray<NSNumber *> *served;   // every connection has a process
 
+static BOOL old;   // the next server offers no SFTP
+
 /// Each connection gets an sshd of its own, so nothing goes on running after the test. Returns the port.
 static int Serve(NSString *key) {
-    NSString *settings = In(root, [key stringByAppendingString:@".conf"]);
-    Put(settings, [NSString stringWithFormat:@"HostKey %@\nAuthorizedKeysFile %@\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp /usr/libexec/sftp-server\n", In(root, key), In(root, @"allowed")]);
+    NSString *settings = In(root, [key stringByAppendingString:old ? @"-old.conf" : @".conf"]);
+    Put(settings, [NSString stringWithFormat:@"HostKey %@\nAuthorizedKeysFile %@\nStrictModes no\nUsePAM no\nPidFile none\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n%@", In(root, key), In(root, @"allowed"), old ? @"" : @"Subsystem sftp /usr/libexec/sftp-server\n"]);
     int door = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in a = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
     socklen_t length = sizeof a;
@@ -384,6 +389,57 @@ static NSDictionary *Tree(NSString *folder) {
     return all;
 }
 static void Folder(NSString *path) { [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:YES attributes:nil error:nil]; }
+
+static MGJob *Order(MGCopyOrder *o) { return Finished(^(void (^done)(MGJob *)) { return [o start:done]; }, nil); }
+
+/// New names, a pattern and an answer for each file, to a server, from it, and on it.
+static void TestOrder(MGServerSpace *space, NSString *here, NSString *there) {
+    NSString *us = In(here, @"order"), *them = In(there, @"order");
+    NSError *e;
+    Folder(them);
+    for (int way = 0; way < 6; way++) {   // up, down, on the server; copied and moved
+        BOOL move = way > 2, up = way % 3 == 0, down = way % 3 == 1;
+        NSString *name = [NSString stringWithFormat:@"%d", way], *from = In(In(up ? us : them, name), @"from"), *to = In(In(down ? us : them, name), @"to");
+        NSString *(^path)(NSString *) = ^(NSString *f) { return [f hasPrefix:them] ? [space outside:f] : f; };
+        Folder(In(from, @"T/in")); Folder(In(from, @"T/words"));
+        for (NSString *f in @[@"T/a.jpg", @"T/in/b.jpg", @"T/in/c.txt", @"T/words/d.txt", @"e.jpg"]) Put(In(from, f), @"new");
+
+        // Into folders that are not there yet, with new names.
+        MGCopyOrder *o = [MGCopyOrder paths:@[path(In(from, @"e.jpg")), path(In(from, @"T/a.jpg"))] to:[path(In(down ? us : them, name)) stringByAppendingPathComponent:@"to/2026/Crete"] move:NO];
+        o.names = @[@"Crete 01.jpg", @"Crete 02.jpg"];
+        CHECK([o clashes:9 cancelled:nil error:&e] && !o.count, "%d %@", way, e);
+        MGJob *job = Order(o);
+        CHECK(!job.errorCount && [Text(In(to, @"2026/Crete/Crete 02.jpg")) isEqualToString:@"new"] && Tree(to).count == 4, "%d %@ %@", way, job.detail, Tree(to));
+
+        // Only some of them; the others stay, and folders without any are not made.
+        o = [MGCopyOrder paths:@[path(In(from, @"T"))] to:path(In(to, @"some")) move:move];
+        o.only = [MGPattern of:@"*.jpg" part:NO];
+        NSUInteger files; int64_t bytes;
+        CHECK([o count:&files bytes:&bytes cancelled:nil] && files == 2 && bytes == 6, "%lu", files);
+        CHECK([o clashes:9 cancelled:nil error:&e] && !o.count, "%d %@", way, e);
+        job = Order(o);
+        CHECK(!job.errorCount && [Text(In(to, @"some/T/in/b.jpg")) isEqualToString:@"new"] && Tree(In(to, @"some")).count == 4, "%d %@ %@", way, job.detail, Tree(In(to, @"some")));
+        CHECK(Tree(In(from, @"T")).count == (move ? 4u : 6u), "%d %@", way, Tree(In(from, @"T")));
+
+        // An answer for each.
+        for (NSString *f in @[@"r", @"k", @"s", @"late", @"in/r", @"mix"]) Put(In(from, [@"T" stringByAppendingPathComponent:f]), @"new");
+        Folder(In(to, @"T/in")); Folder(In(to, @"T/mix"));
+        for (NSString *f in @[@"r", @"k", @"s", @"in/r"]) Put(In(to, [@"T" stringByAppendingPathComponent:f]), @"old");
+        o = [MGCopyOrder paths:@[path(In(from, @"T"))] to:path(to) move:move];
+        CHECK([o clashes:9 cancelled:nil error:&e].count == 5 && o.count == 5, "%d %lu %@", way, o.count, e);
+        o.conflict = MGConflictReplace;
+        o.answers = @{ [MGCopyOrder keyOf:path(In(to, @"T/k"))]: @(MGConflictKeepBoth), [MGCopyOrder keyOf:path(In(to, @"T/s"))]: @(MGConflictSkip) };
+        Put(In(to, @"T/late"), @"mine");
+        job = Order(o);
+        NSString *(^now)(NSString *) = ^(NSString *f) { return Text(In(to, [@"T" stringByAppendingPathComponent:f])) ?: @"none"; };
+        NSString *all = [@[now(@"r"), now(@"k"), now(@"k (1)"), now(@"s"), now(@"late"), now(@"late (1)"), now(@"in/r"), now(@"mix (1)")] componentsJoinedByString:@" "];
+        CHECK(!job.errorCount && [all isEqualToString:@"new old new old mine new new new"] && [o.late isEqual:@[@"late"]], "%d %@ %@ %@", way, all, job.detail, o.late);
+        CHECK([Text(In(from, @"T/s")) isEqualToString:@"new"] && (Text(In(from, @"T/r")) != nil) == !move);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:us error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:them error:nil];
+}
+
 static void Gone(NSString *path) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; }
 
 static void TestCarrying(int port, int other) {
@@ -433,7 +489,7 @@ static void TestCarrying(int port, int other) {
     Folder(In(there, @"d")); Put(In(there, @"d/one"), @"old"); Put(In(there, @"d/two"), @"old"); chmod(In(there, @"d/one").fileSystemRepresentation, 0600);
     struct utimbuf late = { time(NULL) + 5000, time(NULL) + 5000 };
     utime(In(there, @"d/two").fileSystemRepresentation, &late);
-    NSArray<NSArray<MGItem *> *> *clashes = [MGCarry clashesOf:@[In(here, @"x/d")] in:t most:9 error:&e];
+    NSArray<NSArray<MGItem *> *> *clashes = [[MGCopyOrder paths:@[In(here, @"x/d")] to:t move:NO] clashes:9 cancelled:nil error:&e];
     CHECK(clashes.count == 2 && [clashes[0][0]->name isEqualToString:@"one"] && clashes[0][1]->size == 3 && [clashes[0][1].path hasPrefix:space.key], "%lu", clashes.count);
     CHECK(!Go(@[In(here, @"x/d")], t, MGConflictSkip, NO).errorCount && [Text(In(there, @"d/one")) isEqualToString:@"old"] && [Text(In(there, @"d/three")) isEqualToString:@"new three"]);
     utime(In(there, @"d/one").fileSystemRepresentation, &old);
@@ -444,6 +500,7 @@ static void TestCarrying(int port, int other) {
     Put(In(here, @"x/d/one"), @"mine");
     job = Go(@[[t stringByAppendingPathComponent:@"d/one"]], In(here, @"x/d"), MGConflictReplace, NO);
     CHECK(!job.errorCount && [Text(In(here, @"x/d/one")) isEqualToString:@"new one"] && Undo(job, YES) && [Text(In(here, @"x/d/one")) isEqualToString:@"mine"], "%@", job.detail);
+    TestOrder(space, here, there);
     Put(In(here, @"d"), @"a file");
     CHECK(Go(@[In(here, @"d")], t, MGConflictReplace, NO).errorCount == 1 && Tree(In(there, @"d")).count == 3);
 
@@ -597,6 +654,9 @@ static void TestOntoItself(int port, int other) {
     [one.server disconnect]; [two.server disconnect];
 }
 
+#include "Web.inc"
+#include "Scp.inc"
+
 int main(int count, const char **arguments) {
     int status;
     if (MGSshHelper(count, arguments, &status)) return status;
@@ -609,6 +669,20 @@ int main(int count, const char **arguments) {
             Run(@[@"/usr/bin/ssh-keygen", @"-q", @"-t", @"ed25519", @"-N", k[1], @"-f", In(root, k[0])]);
         Put(In(root, @"allowed"), [Text(In(root, @"user.pub")) stringByAppendingString:Text(In(root, @"locked.pub"))]);
         int port = Serve(@"host"), other = Serve(@"host2");
+        if (getenv("MG_WEB")) { Use(@"known", @"user"); TestWebs(port); Cut(); [NSFileManager.defaultManager removeItemAtPath:root error:nil]; printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
+        old = YES;
+        int shell = Serve(@"host"), shell2 = Serve(@"host2");
+        old = NO;
+        if (getenv("MG_SCP")) {
+            Use(@"known", @"user");
+            if (getenv("MG_WEB")) { TestWebs(shell); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
+            TestListings();
+            TestOldServer(shell);
+            Cut();
+            for (NSString *f in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil]) if ([@[@"many", @"content", @"tree ü"] containsObject:f]) Gone(In(root, f));
+            TestCarrying(shell, shell2); TestOntoItself(shell, shell2); TestWebs(shell);
+            Cut(); [NSFileManager.defaultManager removeItemAtPath:root error:nil]; printf("%d server checks, %d failed\n", checks, failures); return failures > 0;
+        }
         if (getenv("MG_ONLY")) { Use(@"known", @"user"); TestOntoItself(port, other); Cut(); printf("%d server checks, %d failed\n", checks, failures); return failures > 0; }
         TestPrompts(arguments[1]);
         TestSigningIn(port, other);
@@ -622,6 +696,14 @@ int main(int count, const char **arguments) {
         Cut();
         TestCarrying(port, other);
         TestOntoItself(port, other);
+        TestWebs(port);
+        TestListings();
+        for (NSString *f in @[@"many", @"content", @"tree ü"]) Gone(In(root, f));
+        TestOldServer(shell);
+        Cut();
+        for (NSString *f in @[@"many", @"content", @"tree ü", @"here", @"there", @"cache"]) Gone(In(root, f));
+        for (MGServer *s in MGServer.connected) [s disconnect];
+        TestCarrying(shell, shell2);
         Cut();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d server checks, %d failed\n", checks, failures);

@@ -16,6 +16,7 @@
 @property (copy) dispatch_block_t run;
 /// Adds what else can be done with it to a menu.
 @property (copy) void (^commands)(NSMenu *menu);
+@property NSString *ident;                // to find it again
 @end
 
 @interface MGSidebar : NSView <NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate>
@@ -23,6 +24,8 @@
 @property (copy) void (^opened)(NSString *path, BOOL other);
 @property (copy) void (^dropped)(NSArray<NSString *> *paths, NSString *folder, BOOL move);
 @property (copy) void (^failed)(NSError *error);
+/// The name of the program with its version, at the very bottom, was pressed.
+@property (copy) dispatch_block_t versionPressed;
 /// Phones and cameras on a cable.
 @property (nonatomic, copy) NSArray<id<MGPhotoSource>> *phones;
 @property (copy) void (^phoneChosen)(id<MGPhotoSource> phone);
@@ -32,6 +35,14 @@
 /// The part "My Projects", and the commands for all of them.
 @property (nonatomic, copy) NSArray<MGProjectRow *> *projects;
 @property (copy) void (^projectCommands)(NSMenu *menu);
+/// The part "Backups"; it is not there without any.
+@property (nonatomic, copy) NSArray<MGProjectRow *> *backups;
+/// The list and the place in it of the row with this `ident`; nil when it is not there. The view of the row itself is replaced with every new number, and a card that hangs on it would close.
+- (NSView *)viewOf:(NSString *)ident rect:(NSRect *)rect;
+/// Asks for a folder of a cloud that was not found.
+@property (copy) void (^addCloud)(NSString *service);   // nil when it is not known
+/// After a cloud was hidden: where it can be brought back.
+@property (copy) dispatch_block_t cloudHidden;
 /// Every few seconds while the window can be seen.
 @property (copy) dispatch_block_t seen;
 /// Names of phones whose copying was not finished.
@@ -43,6 +54,10 @@
 - (void)measure;
 /// All disks for a menu: name, free space, and a mark at the one that holds `path`. The numbers are asked for again while it is open.
 - (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *disk))chosen;
+/// Name and path of every disk.
+@property (readonly) NSArray<NSArray<NSString *> *> *disks;
+/// Asks for the name and the letter of a bookmark.
+@property (copy) void (^renamed)(NSString *path);
 /// Highlights the place that contains `path`, or none for nil.
 - (void)showPath:(NSString *)path;
 @end

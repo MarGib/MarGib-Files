@@ -19,6 +19,11 @@ extern NSNotificationName const MGProjectsChanged;
 - (void)add:(NSString *)path;
 /// Only from the list; the files stay.
 - (void)remove:(NSString *)path;
+/// For what else belongs to the list: entries of a kind, as they are kept. One that is the same in the values of `keys` is replaced.
+- (NSArray<NSDictionary *> *)entriesOf:(NSString *)kind;
+- (void)setEntry:(NSDictionary *)entry same:(NSArray<NSString *> *)keys;
+/// Those that have all these values.
+- (void)removeEntry:(NSDictionary *)like;
 @end
 
 typedef NS_ENUM(NSInteger, MGProjectKind) {

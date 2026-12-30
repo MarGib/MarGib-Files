@@ -1,4 +1,5 @@
 #import "MGSsh.h"
+#import "MGProcess.h"
 #import "MGFileOps.h"
 #import <signal.h>
 #import <spawn.h>
@@ -113,7 +114,7 @@ MGSshEnd MGSshEndOf(NSString *errors) {
     if ([errors containsString:@"REMOTE HOST IDENTIFICATION HAS CHANGED"]) return MGSshChangedKey;
     if ([errors containsString:@"Host key verification failed"]) return MGSshRefusedByUser;
     if ([errors containsString:@"Permission denied"] || [errors containsString:@"Too many authentication failures"]) return MGSshWrongLogin;
-    if ([errors containsString:@"subsystem request failed"]) return MGSshNoSftp;
+    if ([errors containsString:@"subsystem request failed"] || [errors containsString:@"sftp-server"]) return MGSshNoSftp;
     return MGSshNoAnswer;
 }
 
@@ -131,6 +132,13 @@ MGSshEnd MGSshEndOf(NSString *errors) {
 
 static NSString *tool;
 static NSArray<NSString *> *extra;
++ (NSString *)terminalFor:(NSString *)host user:(NSString *)user port:(NSInteger)port folder:(NSString *)folder {
+    NSMutableArray<NSString *> *words = [NSMutableArray arrayWithObjects:@"ssh", @"-t", @"-oRemoteCommand=none", nil];
+    if (port && port != 22) [words addObjectsFromArray:@[@"-p", @(port).stringValue]];
+    NSString *there = [NSString stringWithFormat:@"cd %@ && exec \"$SHELL\" -l", [MGProcess quote:folder]];
+    [words addObjectsFromArray:@[@"--", [MGProcess quote:user.length ? [NSString stringWithFormat:@"%@@%@", user, host] : host], [MGProcess quote:there]]];
+    return [words componentsJoinedByString:@" "];
+}
 + (NSString *)tool { return tool ?: @"/usr/bin/ssh"; }
 + (void)setTool:(NSString *)path { tool = [path copy]; }
 + (NSArray<NSString *> *)extra { return extra ?: @[]; }
@@ -158,7 +166,7 @@ static int OpenDoor(NSString **folder, NSString **path) {
     return -1;
 }
 
-+ (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port ask:(void (^)(MGQuestion *))ask error:(NSError **)error {
++ (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port shell:(BOOL)shell ask:(void (^)(MGQuestion *))ask error:(NSError **)error {
     MGSsh *s = [self new];
     NSString *folder, *path;
     s->_said = [NSMutableData data];
@@ -186,7 +194,7 @@ static int OpenDoor(NSString **folder, NSString **path) {
                           @"ForwardAgent=no", @"ForwardX11=no", @"PermitLocalCommand=no", @"ClearAllForwardings=yes"]) [words addObject:[@"-o" stringByAppendingString:o]];
     [words addObjectsFromArray:self.extra];
     if (port && port != 22) [words addObjectsFromArray:@[@"-p", @(port).stringValue]];   // the usual one is left to the settings of ssh
-    [words addObjectsFromArray:@[@"-s", @"--", user.length ? [NSString stringWithFormat:@"%@@%@", user, host] : host, @"sftp"]];
+    [words addObjectsFromArray:@[shell ? @"-T" : @"-s", @"--", user.length ? [NSString stringWithFormat:@"%@@%@", user, host] : host, shell ? @"exec /bin/sh" : @"sftp"]];
     NSMutableDictionary<NSString *, NSString *> *variables = [NSProcessInfo.processInfo.environment mutableCopy];
     variables[@"SSH_ASKPASS"] = NSBundle.mainBundle.executablePath;
     variables[@"SSH_ASKPASS_REQUIRE"] = @"force";

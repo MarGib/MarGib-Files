@@ -98,6 +98,7 @@ static NSString *Copied(void) {
 /// Work with a server that has no window of its own: it is seen in the list of jobs, and can be stopped there.
 - (void)job:(NSString *)title of:(NSString *)name do:(BOOL (^)(MGGitStop stop, MGGitProgress progress, NSError **error))work then:(void (^)(BOOL done, NSError *error))then {
     MGJob *job = [MGJob new];
+    job.area = @"git";
     job.title = [NSString stringWithFormat:@"%@: %@", title, name];
     job.symbol = @"arrow.down.circle.fill";
     job.cannotPause = YES;
@@ -111,7 +112,7 @@ static NSString *Copied(void) {
             job.current = @[L(@"Preparing…"), L(@"Receiving…"), L(@"Sending…"), L(@"Finishing…")][step];
         }, &e);
         error = e;
-        if (!done && !([e.domain isEqualToString:MGGitDomain] && e.code == MGGitCancelled)) [job report:MGError(L(@"Git could not do this."))];
+        if (!done && !([e.domain isEqualToString:MGGitDomain] && e.code == MGGitCancelled)) [job report:MGErrorFrom(L(@"Git could not do this."), e)];
         [job endWithDetail:done ? [NSString stringWithFormat:L(@"Cloned: %@"), name] : nil];
     }, ^{ then(done, error); });
 }

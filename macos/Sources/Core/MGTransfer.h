@@ -1,15 +1,20 @@
 // Background copy and move with progress, pause and cancel.
 #import "MGItem.h"
 
-@class MGAction;
+@class MGAction, MGCopyOrder;
 
 /// A replaced file goes to the Trash where the disk has one. "ReplaceOlder" leaves files alone that are as new as the arriving ones, or newer.
 typedef NS_ENUM(NSInteger, MGConflict) { MGConflictReplace, MGConflictKeepBoth, MGConflictSkip, MGConflictReplaceOlder };
 typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, MGJobFailed, MGJobCancelled };
 
+/// Two seconds are no difference: FAT disks and ZIP archives do not know better.
+static inline BOOL MGIsOlder(time_t there, time_t arriving) { return arriving - there > 2; }
+
 /// A line of the transfer queue. The worker writes, the interface polls: no locks and no notification storm.
 @interface MGJob : NSObject
 @property (copy) NSString *title;
+/// What is copied or moved.
+@property (copy) NSArray<NSString *> *paths;
 /// How it ended.
 @property (atomic, copy) NSString *detail;
 /// The file being copied now.
@@ -17,12 +22,19 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 @property (atomic) int64_t doneBytes, totalBytes;   // 0 when not known
 @property (atomic) NSUInteger doneFiles, totalFiles;
 @property BOOL moves;
+/// For the problem log: what kind of work it is, when it does not copy or move, and where to.
+@property (nonatomic, copy) NSString *area;
+@property (copy) NSString *target;
+/// It has begun, and the log knows until its end that it runs.
+- (void)noted;
 /// The picture of a job that is neither a copy nor a move.
 @property (copy) NSString *symbol;
 /// Another program does the work, which can only be stopped.
 @property BOOL cannotPause;
 /// What the user has to do before the job can go on.
 @property (atomic, copy) NSString *problem;
+/// Without a connection it tries again every minute and does not wait for the user.
+@property BOOL insists;
 @property (atomic) MGJobState state;
 @property (atomic) double fraction;
 @property (atomic, readonly) BOOL finished;
@@ -49,12 +61,11 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 @interface MGTransfer : NSObject
 /// Names from `paths` that already exist in `folder`.
 + (NSArray<NSString *> *)conflictsOf:(NSArray<NSString *> *)paths in:(NSString *)folder;
-/// What is in the way: pairs of the path that arrives and the one that is there. Two folders become one, so the files inside them are
-/// told instead. No more than `most`; not for the main thread.
-+ (NSArray<NSArray<NSString *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most;
 /// Starts immediately, or after other jobs on the same external or network disk. `completion` runs on the main thread, also after an error or cancel.
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(MGConflict)conflict completion:(void (^)(MGJob *job))completion;
+/// The same with new names, a pattern, or an answer for each file.
++ (MGJob *)carryOut:(MGCopyOrder *)order completion:(void (^)(MGJob *job))completion;
 /// Undoes an action, or does it again. `done` holds the steps that worked, `failed` the others.
 + (MGJob *)perform:(MGAction *)action undo:(BOOL)undo completion:(void (^)(MGJob *job, MGAction *done, MGAction *failed))completion;
 @end

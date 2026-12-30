@@ -144,6 +144,7 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
 + (MGJob *)speak:(NSString *)title symbol:(NSString *)symbol of:(MGGitRepo *)repo in:(NSWindow *)window do:(NSString *(^)(MGGit *, MGGitStop, MGGitProgress, NSError **))work then:(void (^)(NSString *))then unless:(BOOL (^)(NSError *))known {
     if (MGGitRepo.isMissing) { [self howToInstallIn:window]; then(nil); return nil; }
     MGJob *job = [MGJob new];
+    job.area = @"git";
     job.title = [NSString stringWithFormat:@"%@: %@", title, NameOf(repo)];
     job.symbol = symbol;
     job.cannotPause = YES;
@@ -160,7 +161,7 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
         NSError *e;
         result = work(git, stop, progress, &e);
         error = e;
-        if (!result && !([e.domain isEqualToString:MGGitDomain] && (e.code == MGGitCancelled || (known && e.code == MGGitBothSides)))) [job report:MGError(L(@"Git could not do this."))];
+        if (!result && !([e.domain isEqualToString:MGGitDomain] && (e.code == MGGitCancelled || (known && e.code == MGGitBothSides)))) [job report:MGErrorFrom(L(@"Git could not do this."), e)];
         [job endWithDetail:result];
     } then:^{
         repo.work = nil;

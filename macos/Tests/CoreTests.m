@@ -1,5 +1,10 @@
 // Tests of everything below the interface. They work only inside a fresh temporary folder.
 //   ./build.sh test
+#import "MGCompanions.h"
+#import "MGCopyOrder.h"
+#import "MGLookList.h"
+#import "MGShare.h"
+#import "MGMedia.h"
 #import "MGGitBlame.h"
 #import "MGGitClone.h"
 #import "MGGitSpace.h"
@@ -8,6 +13,7 @@
 #import "MGPicture.h"
 #import <AppKit/AppKit.h>
 #import <ImageIO/ImageIO.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGLevels.h"
@@ -21,6 +27,7 @@
 #import "MGServerSpace.h"
 #import "MGSubtitles.h"
 #import "MGTools.h"
+#import "MGPattern.h"
 #import "MGTransfer.h"
 #import "MGUpdate.h"
 #import <CommonCrypto/CommonCrypto.h>
@@ -145,17 +152,16 @@ static void TestCopy(void) {
     // The three answers to a conflict.
     Write(@"c/src/one.txt", @"newer");
     EQUAL([MGTransfer conflictsOf:@[P(@"c/src")] in:P(@"c/dst")], @[@"src"]);
-    // Files deep in folders that become one are told with their way; a folder that only gets new files is one line.
+    // Files deep in folders that become one are told with their way; a folder that only gets new files is no question.
     for (NSString *f in @[@"t/a/Trip/same.jpg", @"t/a/Trip/in/deep.jpg", @"t/a/Trip/new.jpg", @"t/a/Music/new.mp3", @"t/a/x.txt", @"t/b/Trip/same.jpg", @"t/b/Trip/in/deep.jpg", @"t/b/Trip/other.jpg", @"t/b/Music/old.mp3", @"t/b/x.txt"]) {
         [NSFileManager.defaultManager createDirectoryAtPath:P(f).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         [@"x" writeToFile:P(f) atomically:NO encoding:NSUTF8StringEncoding error:nil];
     }
     NSArray *arriving = @[P(@"t/a/Trip"), P(@"t/a/Music"), P(@"t/a/x.txt")];
     NSMutableArray *there = [NSMutableArray array];
-    for (NSArray *clash in [MGTransfer clashesOf:arriving in:P(@"t/b") most:99]) [there addObject:clash[1]];
-    EQUAL(there, (@[P(@"t/b/Trip/in/deep.jpg"), P(@"t/b/Trip/same.jpg"), P(@"t/b/Music"), P(@"t/b/x.txt")]));
-    CHECK([MGTransfer clashesOf:arriving in:P(@"t/b") most:2].count == 2, "no more than asked for");
-    EQUAL([MGTransfer clashesOf:arriving in:P(@"t/a") most:99], @[]);
+    for (NSArray<MGItem *> *clash in [[MGCopyOrder paths:arriving to:P(@"t/b") move:NO] clashes:99 cancelled:nil error:nil]) [there addObject:clash[1].path];
+    EQUAL(there, (@[P(@"t/b/Trip/in/deep.jpg"), P(@"t/b/Trip/same.jpg"), P(@"t/b/x.txt")]));
+    EQUAL([[MGCopyOrder paths:arriving to:P(@"t/a") move:NO] clashes:99 cancelled:nil error:nil], @[]);
     Transfer(@[@"c/src"], @"c/dst", NO, MGConflictSkip);
     EQUAL(Read(@"c/dst/src/one.txt"), @"one");
     Transfer(@[@"c/src/one.txt"], @"c/dst/src", NO, MGConflictKeepBoth);
@@ -358,6 +364,23 @@ static void TestLinksAndItself(void) {
     CheckNoTemporaryFiles();
 }
 
+/// Every file under `relative` with its content; what undo has to bring back exactly.
+static NSDictionary *Snapshot(NSString *relative) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
+        NSString *path = [relative stringByAppendingPathComponent:f];
+        all[f] = [MGFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
+    }
+    return all;
+}
+
+/// The tests use the real Trash; they take out exactly what they put in.
+static void EmptyTrashOf(MGAction *action) {
+    for (MGStep *s in action.steps)
+        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
+            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![MGFileOps exists:path], @"%@", path); }
+}
+
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
 static void TestOtherVolume(void) {
     NSString *image = P(@"disk.dmg"), *mount = P(@"disk");
@@ -388,6 +411,22 @@ static void TestOtherVolume(void) {
     EQUAL(@(Transfer(@[@"v/r/same.txt"], @"disk", YES, MGConflictReplace).state), @(MGJobDone));
     EQUAL(Read(@"disk/same.txt"), @"new");
     CHECK(![MGFileOps exists:P(@"v/r/same.txt")]);
+    CheckNoTemporaryFiles();
+    // Undo brings back what was replaced, in both directions between two disks.
+    for (int back = 0; back < 2; back++) for (int way = 0; way < 4; way++) {
+        NSString *from = back ? @"disk/undo" : @"v/undo", *to = back ? @"v/undone" : @"disk/undone";
+        for (NSString *f in @[from, to]) [NSFileManager.defaultManager removeItemAtPath:P(f) error:nil];
+        Write([from stringByAppendingString:@"/d/one.txt"], @"new one"); Write([to stringByAppendingString:@"/d/one.txt"], @"old one"); Write([to stringByAppendingString:@"/d/only.txt"], @"only here");
+        NSDictionary *a = Snapshot(from), *b = Snapshot(to);
+        MGAction *did = Transfer(@[[from stringByAppendingString:way & 2 ? @"/d" : @"/d/one.txt"]], way & 2 ? to : [to stringByAppendingString:@"/d"], way & 1, MGConflictReplace).action;
+        EQUAL(Read([to stringByAppendingString:@"/d/one.txt"]), @"new one");
+        for (int i = 0; i < 2; i++) {
+            did = Perform(did, YES, YES);
+            EQUAL(Snapshot(from), a); EQUAL(Snapshot(to), b);
+            if (!i) did = Perform(did, NO, YES);
+        }
+        EmptyTrashOf(did);
+    }
     CheckNoTemporaryFiles();
     // A file that somebody still writes to while it is being moved keeps its original.
     [big writeToFile:P(@"v/log.bin") atomically:NO];
@@ -629,8 +668,9 @@ static void TestTools(void) {
     EQUAL([MGTools stripDiacritics:@"Zażółć gęślą jaźń ŁÓDŹ"], @"Zazolc gesla jazn LODZ");
     MGItem *it = [MGItem itemWithName:@"Photo.JPG" directory:@"/x" folder:NO];
     it->size = 11 << 20; it->sizeKnown = YES;
-    CHECK([MGTools item:it matches:@"*.jpg"] && ![MGTools item:it matches:@"*.png"] && [MGTools item:it matches:@">10MB"]);
-    CHECK(![MGTools item:it matches:@"<10 MB"] && ![MGTools item:it matches:@">10XB"] && [MGTools item:it matches:@"photo.???"]);
+    BOOL (^fits)(NSString *) = ^BOOL(NSString *pattern) { return [[MGPattern of:pattern part:NO] fits:it]; };
+    CHECK(fits(@"*.jpg") && !fits(@"*.png") && fits(@">10MB"));
+    CHECK(!fits(@"<10 MB") && [MGPattern of:@">10XB" part:NO].mistake && fits(@"photo.???"));
     CHECK([[MGTools export:@[it] format:@"csv"] containsString:@"\"Photo.JPG\",\"JPG\",11534336"]);
 
     NSStringEncoding encoding;
@@ -752,66 +792,10 @@ static void TestCompare(void) {
     CHECK(different == 1 && Find(l, @"Mod")->compare == MGCompareDifferent && Find(r, @"mod")->compare == MGCompareDifferent);
 }
 
-static void TestArchive(void) {
-    Write(@"z/in/zażółć [1].txt", @"text"); Write(@"z/in/-dash", @"dash"); Write(@"z/in/sub/deep.txt", @"deep"); Write(@"z/in/sub/.DS_Store", @"x");
-    NSError *error = nil;
-    NSArray *sources = @[P(@"z/in/zażółć [1].txt"), P(@"z/in/-dash"), P(@"z/in/sub")];
-    CHECK([MGArchive pack:sources to:P(@"z/a.zip") error:&error], @"%@", error);
-    NSMutableDictionary *sizes = [NSMutableDictionary dictionary];
-    for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil]) sizes[e.name.precomposedStringWithCanonicalMapping] = @(e.size);
-    EQUAL(sizes, (@{ @"zażółć [1].txt": @4, @"-dash": @4, @"sub/": @0, @"sub/deep.txt": @4 }));
-    CHECK([MGArchive unpack:P(@"z/a.zip") entries:nil to:P(@"z/out") error:&error], @"%@", error);
-    EQUAL(Read(@"z/out/zażółć [1].txt"), @"text");
-    EQUAL(Read(@"z/out/sub/deep.txt"), @"deep");
-    for (MGArchiveEntry *e in [MGArchive entriesOf:P(@"z/a.zip") error:nil])
-        if ([e.name containsString:@"["]) CHECK([MGArchive unpack:P(@"z/a.zip") entries:@[e.name] to:P(@"z/one") error:&error], @"%@", error);
-    EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"z/one") error:nil].count), @1);
-    CHECK(![MGArchive entriesOf:P(@"z/in/-dash") error:&error]);
-
-    // From many folders: side by side, and with their folders once two have the same name.
-    Write(@"zm/a/one.txt", @"1"); Write(@"zm/b/-two.txt", @"2"); Write(@"zm/b/c/one.TXT", @"3");
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt")]) to:P(@"zm/flat.zip") error:nil]);
-    EQUAL([[[MGArchive entriesOf:P(@"zm/flat.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"one.txt"]));
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt"), P(@"zm/b/c"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/inner.zip") error:nil]);
-    EQUAL([[[MGArchive entriesOf:P(@"zm/inner.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"c/", @"c/one.TXT", @"one.txt"]));
-    CHECK([MGArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/paths.zip") error:nil]);
-    CHECK([MGArchive unpack:P(@"zm/paths.zip") entries:nil to:P(@"zm/out") error:nil]);
-    EQUAL(Read(@"zm/out/a/one.txt"), @"1");
-    EQUAL(Read(@"zm/out/b/c/one.TXT"), @"3");
-    CHECK(![MGArchive pack:(@[P(@"zm/missing")]) to:P(@"zm/none.zip") error:nil] && ![MGFileOps exists:P(@"zm/none.zip")]);
-    // An archive that tries to climb out of the folder.
-    [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", @"import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w'); z.writestr('../escaped.txt','x'); z.close()", P(@"z/evil.zip")] folder:nil input:nil];
-    if ([MGFileOps exists:P(@"z/evil.zip")]) {
-        [MGArchive unpack:P(@"z/evil.zip") entries:nil to:P(@"z/evil") error:nil];
-        CHECK(![MGFileOps exists:P(@"z/escaped.txt")]);
-    }
-}
-
-/// Archives of old programs for Windows: the names are in the code page of the language, and nothing says so.
-static void TestOldNames(void) {
-    NSString *before = MGLanguage.current;
-    struct { __unsafe_unretained NSString *language, *page, *name; } cases[] = {
-        { @"pl", @"cp852", @"Zażółć/gęślą [jaźń].txt" }, { @"pl", @"cp1250", @"Zdjęcia/Święta – Kraków.jpg" }, { @"pl", @"utf-8", @"Zażółć/gęślą.txt" },
-        { @"cs", @"cp852", @"Příliš žluťoučký kůň.txt" }, { @"de", @"cp850", @"Größe über Straße.doc" }, { @"de", @"cp1252", @"Übersicht für Köln.doc" },
-        { @"pt", @"cp850", @"Relatório de ações.txt" }, { @"uk", @"cp866", @"Моя тека/Рахунки.txt" }, { @"uk", @"cp1251", @"Світлини з моря.txt" },
-        { @"ja", @"cp932", @"写真/表示テスト.txt" }, { @"zh-Hans", @"gb18030", @"照片/新建文件夹.txt" }, { @"ko", @"cp949", @"사진/새 폴더.txt" },
-    };
-    NSString *script = @"import sys,zipfile\nout,page=sys.argv[1:3]\nz=zipfile.ZipFile(out,'w')\nclass I(zipfile.ZipInfo):\n def _encodeFilenameFlags(s): return s.raw,0\n"
-        "for k,n in enumerate(sys.argv[3:]):\n import unicodedata\n i=I(str(k)); i.create_system=0; i.raw=unicodedata.normalize('NFC',n).encode(page); z.writestr(i,'text')\nz.writestr('marked-\\u017c.txt','text')\nz.close()";
-    for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
-        MGLanguage.current = cases[i].language;
-        NSString *zip = P([NSString stringWithFormat:@"old/%zu.zip", i]), *out = P([NSString stringWithFormat:@"old/%zu", i]), *one = [out stringByAppendingString:@"-one"];
-        MakeFolder(@"old");
-        MGProcess *made = [MGProcess run:@"/usr/bin/python3" arguments:@[@"-c", script, zip, cases[i].page, cases[i].name, @"in\\plain.txt"] folder:nil input:nil];
-        CHECK(!made.status, @"%@", made.errorText);
-        NSArray<NSString *> *names = [[MGArchive entriesOf:zip error:nil] valueForKey:@"name"];
-        EQUAL(names, (@[cases[i].name, @"in/plain.txt", @"marked-ż.txt"]));
-        CHECK([MGArchive unpack:zip entries:nil to:out error:nil]);
-        for (NSString *name in names) CHECK([MGFileOps exists:[out stringByAppendingPathComponent:name]], @"%@", name);
-        CHECK([MGArchive unpack:zip entries:@[cases[i].name] to:one error:nil] && [MGFileOps exists:[one stringByAppendingPathComponent:cases[i].name]], @"%@", cases[i].name);
-    }
-    MGLanguage.current = before;
-}
+#include "Archives.inc"
+#include "Changes.inc"
+#include "Log.inc"
+#include "Comfort.inc"
 
 /// A picture for the clipboard: turned, in full size, and without anything about the camera and the place.
 static void TestPicture(void) {
@@ -850,16 +834,6 @@ static void TestShell(void) {
     CHECK([[[NSString alloc] initWithData:p.output encoding:NSUTF8StringEncoding] hasSuffix:[folder.lastPathComponent stringByAppendingString:@"\n"]]);
     CHECK(![MGFileOps exists:P(@"sh/pwned")] && ![MGFileOps exists:[folder stringByAppendingPathComponent:@"pwned"]]);
     CHECK(![MGFileOps exists:P(@"sh/run")]);   // the script removes itself
-}
-
-/// Every file under `relative` with its content; what undo has to bring back exactly.
-static NSDictionary *Snapshot(NSString *relative) {
-    NSMutableDictionary *all = [NSMutableDictionary dictionary];
-    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
-        NSString *path = [relative stringByAppendingPathComponent:f];
-        all[f] = [MGFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
-    }
-    return all;
 }
 
 static void TestRemote(void) {
@@ -1181,13 +1155,6 @@ static void TestTree(void) {
     CHECK(error != nil);
 }
 
-/// The tests use the real Trash; they take out exactly what they put in.
-static void EmptyTrashOf(MGAction *action) {
-    for (MGStep *s in action.steps)
-        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
-            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![MGFileOps exists:path], @"%@", path); }
-}
-
 /// Undo restores the exact state before, redo the exact state after, twice in a row.
 static void CheckUndo(MGAction *action, NSDictionary *before) {
     NSDictionary *after = Snapshot(@"undo");
@@ -1236,7 +1203,7 @@ static void TestUndo(void) {
     CHECK(!history.undoable);
     [history record:action];
     CHECK(history.undoable == action && [history takeForUndo:YES] == action && !history.undoable);
-    [history finished:action failed:[MGAction new] undo:YES];
+    [history finished:action failed:[MGAction new] of:action undo:YES];
     CHECK(history.redoable == action);
     [history record:action];
     CHECK(!history.redoable);
@@ -1263,7 +1230,7 @@ static void TestUpdate(void) {
         MGItem *sized = [MGItem itemWithName:@"a" directory:@"/" folder:NO];
         sized->size = 553677; sized->sizeKnown = YES;
         CHECK([[MGTools export:@[sized] format:@"md"] containsString:@"| 540.7 KB |"], "the list is the same in every language");
-        CHECK([MGTools item:sized matches:@">0,5MB"] && [MGTools item:sized matches:@">0.5MB"] && ![MGTools item:sized matches:@">0,6MB"], "a size with a comma");
+        CHECK([[MGPattern of:@">0,5MB" part:NO] fits:sized] && [[MGPattern of:@">0.5MB" part:NO] fits:sized] && ![[MGPattern of:@">0,6MB" part:NO] fits:sized], "a size with a comma");
     }
     MGLanguage.current = @"en";
     MGItem *folder = [MGItem itemWithName:@"f" directory:@"/" folder:YES];
@@ -1282,6 +1249,7 @@ static void TestUpdate(void) {
     CHECK([MGDirectory spaceAt:NSTemporaryDirectory() free:&free] > free && free > 0 && ![MGDirectory spaceAt:@"/no/such/place" free:&free] && !free);
     CHECK(MGCompareVersions(@"3.1", @"3.1.0") == NSOrderedSame && MGCompareVersions(@"3.2", @"3.10") == NSOrderedAscending && MGCompareVersions(@"4", @"3.9.9") == NSOrderedDescending);
     NSString *base = @"https://github.com/MarGib/MarGib-Files/releases/";
+    MGUpdatePlace *gitHub = [MGUpdatePlace gitHub:@"https://api.github.com/" files:base];
     NSDictionary *(^release)(NSString *, NSArray *, NSDictionary *) = ^(NSString *tag, NSArray *names, NSDictionary *more) {
         NSMutableArray *files = [NSMutableArray array];
         for (NSString *n in names) [files addObject:@{ @"name": n, @"browser_download_url": [NSString stringWithFormat:@"%@download/%@/%@", base, tag, n] }];
@@ -1290,7 +1258,7 @@ static void TestUpdate(void) {
         return d;
     };
     NSArray *mac = @[@"MarGibFiles-macOS.dmg", @"MarGibFiles-macOS.dmg.sig", @"MarGibFiles.exe"], *windows = @[@"MarGibFiles.exe"];
-    NSString *(^newest)(NSArray *, NSString *) = ^(NSArray *all, NSString *own) { return [MGRelease newestIn:[NSJSONSerialization dataWithJSONObject:all options:0 error:nil] after:own].version ?: @"-"; };
+    NSString *(^newest)(NSArray *, NSString *) = ^(NSArray *all, NSString *own) { return [MGRelease newestIn:[NSJSONSerialization dataWithJSONObject:all options:0 error:nil] after:own at:gitHub].version ?: @"-"; };
     NSArray *all = @[release(@"v3.5.0", windows, @{}), release(@"v3.4.0", mac, @{ @"draft": @YES }), release(@"v3.3.1", mac, @{ @"prerelease": @YES }), release(@"v3.3.0", @[@"MarGibFiles-macOS.dmg"], @{}),
                      release(@"v3.1.0", mac, @{}), release(@"v3.2.0", mac, @{}), release(@"nightly", mac, @{})];
     EQUAL(newest(all, @"3.1"), @"3.2");   // not the ones for Windows only, drafts, trials and those without a signature
@@ -1298,7 +1266,7 @@ static void TestUpdate(void) {
     EQUAL(newest(all, @"4.0"), @"-");
     EQUAL(newest(@[], @"3.1"), @"-");
     EQUAL(newest(@[@1, @{}, @{ @"tag_name": @5 }, @{ @"tag_name": @"v9.0", @"assets": @"x" }, @{ @"tag_name": @"v9.0", @"assets": @[@3, @{ @"name": @"MarGibFiles-macOS.dmg", @"browser_download_url": @7 }] }], @"3.1"), @"-");
-    CHECK(![MGRelease newestIn:nil after:@"3.1"] && ![MGRelease newestIn:[@"{\"message\":\"no\"}" dataUsingEncoding:NSUTF8StringEncoding] after:@"3.1"]);
+    CHECK(![MGRelease newestIn:nil after:@"3.1" at:gitHub] && ![MGRelease newestIn:[@"{\"message\":\"no\"}" dataUsingEncoding:NSUTF8StringEncoding] after:@"3.1" at:gitHub]);
     NSMutableDictionary *elsewhere = [release(@"v9.0.0", @[], @{}) mutableCopy];   // files from another place are not taken
     elsewhere[@"assets"] = @[@{ @"name": mac[0], @"browser_download_url": @"https://example.com/a.dmg" }, @{ @"name": mac[1], @"browser_download_url": @"https://example.com/a.sig" }];
     EQUAL(newest(@[elsewhere], @"3.1"), @"-");
@@ -1560,28 +1528,306 @@ static void TestLanguage(void) {
     [d removePersistentDomainForName:domain];
 }
 
+/// The order of the window for looking, names of companions, and what is read from a file.
+#pragma mark Sharing
+
+/// A picture with a place, a camera, a name and a way it is turned.
+static NSData *Photo(CFStringRef type, int wide, int high, int turned, BOOL clear, BOOL place) {
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceDisplayP3);
+    CGContextRef c = CGBitmapContextCreate(NULL, wide, high, 8, 0, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    if (!clear) { CGContextSetRGBFillColor(c, 0.2, 0.5, 0.8, 1); CGContextFillRect(c, CGRectMake(0, 0, wide, high)); }
+    CGContextSetRGBFillColor(c, 1, 0.1, 0.1, 1);
+    CGContextFillRect(c, CGRectMake(0, high / 2, wide / 2, high - high / 2));   // red above on the left
+    CGImageRef image = CGBitmapContextCreateImage(c);
+    CGContextRelease(c);
+    NSMutableDictionary *about = [@{ (id)kCGImagePropertyExifDictionary: @{ (id)kCGImagePropertyExifDateTimeOriginal: @"2026:07:14 12:30:00", (id)kCGImagePropertyExifOffsetTimeOriginal: @"+02:00", (id)kCGImagePropertyExifLensModel: @"SecretLens", (id)kCGImagePropertyExifBodySerialNumber: @"SECRET99" },
+        (id)kCGImagePropertyTIFFDictionary: @{ (id)kCGImagePropertyTIFFMake: @"SecretMake", (id)kCGImagePropertyTIFFArtist: @"SecretName" }, (id)kCGImagePropertyOrientation: @(turned) } mutableCopy];
+    if (place) about[(id)kCGImagePropertyGPSDictionary] = @{ (id)kCGImagePropertyGPSLatitude: @35.2718, (id)kCGImagePropertyGPSLatitudeRef: @"N", (id)kCGImagePropertyGPSLongitude: @23.5412, (id)kCGImagePropertyGPSLongitudeRef: @"E" };
+    NSMutableData *out = [NSMutableData data];
+    CGImageDestinationRef to = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)out, type, 1, NULL);
+    CGImageDestinationAddImage(to, image, (__bridge CFDictionaryRef)about);
+    CGImageDestinationFinalize(to);
+    CFRelease(to);
+    CGImageRelease(image);
+    return out;
+}
+static NSDictionary *AboutPhoto(NSData *d) {
+    CGImageSourceRef s = CGImageSourceCreateWithData((__bridge CFDataRef)d, NULL);
+    NSDictionary *all = s ? (__bridge_transfer NSDictionary *)CGImageSourceCopyPropertiesAtIndex(s, 0, NULL) : nil;
+    if (s) CFRelease(s);
+    return all;
+}
+/// Every point of the picture, turned as it is meant to be seen, in sRGB.
+static NSData *PointsOf(NSData *d, int side) {
+    CGImageSourceRef s = CGImageSourceCreateWithData((__bridge CFDataRef)d, NULL);
+    CGImageRef image = s ? CGImageSourceCreateThumbnailAtIndex(s, 0, (__bridge CFDictionaryRef)@{ (id)kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id)kCGImageSourceCreateThumbnailWithTransform: @YES, (id)kCGImageSourceThumbnailMaxPixelSize: @(side) }) : NULL;
+    if (s) CFRelease(s);
+    if (!image) return nil;
+    size_t w = CGImageGetWidth(image), h = CGImageGetHeight(image);
+    NSMutableData *all = [NSMutableData dataWithLength:w * h * 4];
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef c = CGBitmapContextCreate(all.mutableBytes, w, h, 8, w * 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    CGContextDrawImage(c, CGRectMake(0, 0, w, h), image);
+    CGContextRelease(c);
+    CGImageRelease(image);
+    return all;
+}
+static BOOL Tells(NSData *d) {
+    for (NSString *secret in @[@"Secret", @"SECRET", @"GPS", @"MyFilm"]) if ([d rangeOfData:[secret dataUsingEncoding:NSUTF8StringEncoding] options:0 range:NSMakeRange(0, d.length)].location != NSNotFound) return YES;
+    NSDictionary *a = AboutPhoto(d);
+    return a[(id)kCGImagePropertyGPSDictionary] || a[(id)kCGImagePropertyTIFFDictionary][(id)kCGImagePropertyTIFFMake] || a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifLensModel];
+}
+static MGShareWork *Shared(NSArray *paths, BOOL clean, BOOL small) {
+    MGShareWork *w = [[MGShareWork alloc] initWithPaths:paths clean:clean small:small];
+    __block BOOL done = NO;
+    [w start:^(MGShareWork *one) { done = YES; }];
+    for (int i = 0; i < 3000 && !done; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    CHECK(done && w.isDone && w.fraction == 1, "not done");
+    return w;
+}
+
+static void TestShare(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *place = [root stringByAppendingPathComponent:@"share"], *desk = [root stringByAppendingPathComponent:@"desk"];
+    [fm createDirectoryAtPath:place withIntermediateDirectories:YES attributes:nil error:nil];
+    MGShareDesk.path = desk;
+    NSString *(^put)(NSString *, NSData *) = ^(NSString *name, NSData *d) { NSString *p = [place stringByAppendingPathComponent:name]; [d writeToFile:p atomically:YES]; return p; };
+    NSString *jpeg = UTTypeJPEG.identifier, *png = UTTypePNG.identifier, *heic = UTTypeHEIC.identifier, *tiff = UTTypeTIFF.identifier;
+
+    // The points stay the same to the last one, and only the day and the turn are left.
+    for (int turned = 1; turned <= 8; turned++) {
+        NSMutableData *d = [Photo((__bridge CFStringRef)jpeg, 640, 400, turned, NO, YES) mutableCopy];
+        CHECK(Tells(d), "the sample tells nothing");
+        [d appendData:[@"....MyFilm with its own place" dataUsingEncoding:NSUTF8StringEncoding]];   // as phones do
+        NSData *clean = MGCleanPicture(d);
+        NSDictionary *a = AboutPhoto(clean);
+        CHECK(clean && !Tells(clean), "turned %d still tells", turned);
+        CHECK([PointsOf(clean, 640) isEqual:PointsOf(d, 640)], "turned %d: other points", turned);
+        EQUAL([a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifDateTimeOriginal] description], @"2026:07:14 12:30:00");
+        EQUAL([a[(id)kCGImagePropertyExifDictionary][(id)kCGImagePropertyExifOffsetTimeOriginal] description], @"+02:00");
+        CHECK([(a[(id)kCGImagePropertyOrientation] ?: @1) intValue] == turned, "%@", a[(id)kCGImagePropertyOrientation]);
+        CHECK([a[(id)kCGImagePropertyProfileName] isEqual:AboutPhoto(d)[(id)kCGImagePropertyProfileName]], "%@", a[(id)kCGImagePropertyProfileName]);
+        EQUAL(MGCleanPicture(clean), clean);
+    }
+    NSData *drawn = Photo((__bridge CFStringRef)png, 300, 200, 1, YES, YES), *cleanDrawn = MGCleanPicture(drawn);
+    CHECK(cleanDrawn && !Tells(cleanDrawn) && [PointsOf(cleanDrawn, 300) isEqual:PointsOf(drawn, 300)], "PNG");
+    CHECK(!MGCleanPicture(Photo((__bridge CFStringRef)heic, 300, 200, 1, NO, YES)) && !MGCleanPicture(NSData.data) && !MGCleanPicture([@"no picture at all, only words" dataUsingEncoding:NSUTF8StringEncoding]), "others");
+
+    // Damaged ones: either nothing, or something that says nothing.
+    srand(331);
+    for (NSData *good in @[Photo((__bridge CFStringRef)jpeg, 40, 30, 6, NO, YES), Photo((__bridge CFStringRef)png, 40, 30, 1, NO, YES)]) for (int i = 0; i < 6000; i++) {
+        NSMutableData *d = [good mutableCopy];
+        for (int k = rand() % 6; k >= 0; k--) ((uint8_t *)d.mutableBytes)[rand() % MIN(d.length, i % 2 ? 700u : d.length)] = rand();
+        if (i % 3 == 0) d.length = rand() % d.length;
+        NSData *exact = [NSData dataWithBytes:d.bytes length:d.length], *clean = MGCleanPicture(exact);   // its own block, so that reading past the end is seen
+        if (clean) CHECK([clean rangeOfData:[@"Secret" dataUsingEncoding:NSUTF8StringEncoding] options:0 range:NSMakeRange(0, clean.length)].location == NSNotFound, "damaged %d", i);
+    }
+
+    // Copies
+    NSString *large = put(@"Beach.jpg", Photo((__bridge CFStringRef)jpeg, 3000, 2000, 6, NO, YES)), *little = put(@"Little.jpg", Photo((__bridge CFStringRef)jpeg, 800, 600, 1, NO, YES)), *phone = put(@"IMG_1.heic", Photo((__bridge CFStringRef)heic, 2400, 1600, 1, NO, YES)),
+        *logo = put(@"Logo.png", Photo((__bridge CFStringRef)png, 2600, 1300, 1, YES, YES)), *scan = put(@"Scan.tiff", Photo((__bridge CFStringRef)tiff, 500, 700, 3, NO, NO)), *words = put(@"Words.txt", [@"words" dataUsingEncoding:NSUTF8StringEncoding]), *bad = put(@"Bad.jpg", [NSData dataWithBytes:"\xFF\xD8\xFF broken" length:10]);
+    CHECK(MGTellsPlace(large) && MGTellsPlace(phone) && !MGTellsPlace(scan) && !MGTellsPlace(words) && !MGTellsPlace(bad), "place");
+    NSArray *paths = @[large, little, phone, logo, scan, words];
+    NSArray *before = [paths valueForKey:@"self"];
+    NSMutableArray *sums = [NSMutableArray array];
+    for (NSString *p in before) [sums addObject:[NSData dataWithContentsOfFile:p]];
+    MGShareWork *w = Shared(paths, YES, YES);
+    EQUAL([w.files valueForKey:@"lastPathComponent"], (@[@"Beach.jpg", @"Little.jpg", @"IMG_1.jpg", @"Logo.png", @"Scan.jpg", @"Words.txt"]));
+    CHECK(!w.failed.count && !w.error && w.size > 1000, "%@ %@", w.failed, w.error);
+    int sides[] = { 2048, 800, 2048, 2048, 700 };
+    for (int i = 0; i < 5; i++) {
+        NSData *d = [NSData dataWithContentsOfFile:w.files[i]];
+        NSDictionary *a = AboutPhoto(d);
+        CHECK(!Tells(d), "%@ tells", w.files[i]);
+        CHECK(MAX([a[(id)kCGImagePropertyPixelWidth] intValue], [a[(id)kCGImagePropertyPixelHeight] intValue]) == sides[i], "%@ %@", w.files[i], a);
+        if (i != 1 && i != 3) CHECK([(a[(id)kCGImagePropertyOrientation] ?: @1) intValue] == 1, "%@", a);
+        CHECK(![w.files[i] hasPrefix:place], "%@ is the original", w.files[i]);
+    }
+    const uint8_t *seen = [PointsOf([NSData dataWithContentsOfFile:w.files[0]], 2048) bytes];   // turned by 6: what was above on the left is above on the right
+    NSData *beach = [NSData dataWithContentsOfFile:w.files[0]];
+    int wide = [AboutPhoto(beach)[(id)kCGImagePropertyPixelWidth] intValue], high = [AboutPhoto(beach)[(id)kCGImagePropertyPixelHeight] intValue];
+    CHECK(wide == 1365 && high == 2048, "%d %d", wide, high);
+    NSData *points = PointsOf(beach, 2048);
+    seen = points.bytes;
+    CHECK(seen[(100 * wide + wide - 100) * 4] > 200 && seen[(100 * wide + 100) * 4] < 120, "not turned well: %d %d", seen[(100 * wide + wide - 100) * 4], seen[(100 * wide + 100) * 4]);
+    struct stat st;
+    CHECK(!stat([w.files[0] stringByDeletingLastPathComponent].fileSystemRepresentation, &st) && (st.st_mode & 0777) == 0700, "%o", st.st_mode);
+    CHECK([fm contentsOfDirectoryAtPath:desk error:nil].count == 1, "one folder for one share");
+    [w cancel];
+    for (int i = 0; i < 300 && [fm fileExistsAtPath:desk]; i++) usleep(10000);
+    CHECK(![fm fileExistsAtPath:desk], "an empty folder is left");
+
+    w = Shared(paths, YES, NO);
+    CHECK([[NSData dataWithContentsOfFile:w.files[0]] isEqual:MGCleanPicture(sums[0])], "the original size is not written again");
+    CHECK([AboutPhoto([NSData dataWithContentsOfFile:w.files[2]])[(id)kCGImagePropertyPixelWidth] intValue] == 2400 && !Tells([NSData dataWithContentsOfFile:w.files[2]]), "HEIC in full size");
+    [w cancel];
+    w = Shared(paths, NO, YES);
+    CHECK(MGTellsPlace(w.files[0]) && MGTellsPlace(w.files[1]) && MGTellsPlace(w.files[2]), "with the place when that is wanted");
+    CHECK([(AboutPhoto([NSData dataWithContentsOfFile:w.files[0]])[(id)kCGImagePropertyOrientation] ?: @1) intValue] == 1, "turned twice");
+    [w cancel];
+    for (NSUInteger i = 0; i < paths.count; i++) CHECK([[NSData dataWithContentsOfFile:paths[i]] isEqual:sums[i]], "%@ was changed", paths[i]);
+
+    // What cannot be cleaned is named and never goes as it is; names that are the same stand side by side.
+    [fm createDirectoryAtPath:[place stringByAppendingPathComponent:@"b"] withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *twin = put(@"b/little.JPG", sums[1]);
+    w = Shared(@[little, bad, twin, phone, put(@"IMG_1.jpg", sums[1])], YES, YES);
+    EQUAL(w.failed, @[@"Bad.jpg"]);
+    CHECK(w.files.count == 4 && [NSSet setWithArray:[w.files valueForKeyPath:@"lastPathComponent.lowercaseString"]].count == 4, "%@", w.files);
+    for (NSString *f in w.files) CHECK(!Tells([NSData dataWithContentsOfFile:f]), "%@", f);
+    [w cancel];
+
+    // Given up in the middle
+    MGShareWork *stopped = [[MGShareWork alloc] initWithPaths:@[large, phone, logo, large, phone, logo, large, phone] clean:YES small:YES];
+    __block BOOL heard = NO;
+    [stopped start:^(MGShareWork *one) { heard = YES; }];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.15]];
+    [stopped cancel];
+    for (int i = 0; i < 1000 && (i < 60 || [fm fileExistsAtPath:desk]); i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    CHECK(!heard && ![fm fileExistsAtPath:desk], "given up, but something is left");
+
+    // A folder becomes an archive.
+    MGShareWork *pack = [[MGShareWork alloc] initWithPaths:@[place] clean:YES small:YES];
+    pack.packs = YES;
+    heard = NO;
+    [pack start:^(MGShareWork *one) { heard = YES; }];
+    for (int i = 0; i < 1000 && !heard; i++) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    EQUAL([pack.files.firstObject lastPathComponent], @"share.zip");
+    CHECK([MGArchive open:pack.files.firstObject cancelled:nil error:nil].fileCount > 5, "%@", pack.error);
+
+    // After a day it is gone, and nothing else is.
+    NSString *mine = [desk stringByAppendingPathComponent:@"notes"], *old = [pack.files.firstObject stringByDeletingLastPathComponent];
+    [fm createDirectoryAtPath:mine withIntermediateDirectories:YES attributes:nil error:nil];
+    [MGShareDesk sweep];
+    CHECK([fm fileExistsAtPath:old] && [fm fileExistsAtPath:mine], "too soon");
+    [fm setAttributes:@{ NSFileCreationDate: [NSDate dateWithTimeIntervalSinceNow:-25 * 3600] } ofItemAtPath:old error:nil];
+    [fm setAttributes:@{ NSFileCreationDate: [NSDate dateWithTimeIntervalSinceNow:-25 * 3600] } ofItemAtPath:mine error:nil];
+    [MGShareDesk sweep];
+    CHECK(![fm fileExistsAtPath:old] && [fm fileExistsAtPath:mine], "after a day");
+    [fm removeItemAtPath:mine error:nil];
+    symlink(place.fileSystemRepresentation, [desk stringByAppendingPathComponent:NSUUID.UUID.UUIDString].fileSystemRepresentation);
+    [MGShareDesk sweep];
+    CHECK([fm fileExistsAtPath:large], "through a link");
+
+    // Places
+    CHECK(MGSharePlace.chosen.count == 6 && MGSharePlace.all.count == 16 && !MGSharePlace.last, "places");
+    for (MGSharePlace *p in MGSharePlace.all) CHECK(p.name.length && (p.page ? [p.page.scheme isEqualToString:@"https"] : p.scheme.length), "%@", p.ident);
+    for (NSString *no in @[@"http://a.example", @"file:///etc/passwd", @"javascript:alert(1)", @"https://", @"https://me:secret@a.example/", @"/bin/sh", @"", @"ssh://a.example"]) CHECK(![MGSharePlace add:@"No" address:no], "%@", no);
+    CHECK(![MGSharePlace add:@"  " address:@"https://a.example/"], "without a name");
+    MGSharePlace *own = [MGSharePlace add:@" My page " address:@"a.example/new"], *program = [MGSharePlace add:@"Mail" address:@"/System/Applications/Mail.app"];
+    EQUAL(own.name, @"My page");
+    EQUAL(own.page.absoluteString, @"https://a.example/new");
+    EQUAL(program.program, @"/System/Applications/Mail.app");
+    MGSharePlace.last = own;
+    EQUAL(MGSharePlace.last.ident, own.ident);
+    MGSharePlace.chosen = @[own, [MGSharePlace named:@"x"]];
+    CHECK(!MGSharePlace.last && MGSharePlace.chosen.count == 2 && [MGSharePlace.chosen[0].ident isEqualToString:own.ident], "chosen");
+    [MGSharePlace remove:own];
+    [MGSharePlace remove:program];
+    CHECK(MGSharePlace.chosen.count == 1 && MGSharePlace.all.count == 16, "removed");
+    for (NSString *key in @[@"sharePlaces", @"shareOwn", @"shareLast"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
+    MGShareDesk.path = nil;
+}
+
+static void TestLookList(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *place = [root stringByAppendingPathComponent:@"look"];
+    [fm createDirectoryAtPath:place withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *(^at)(NSString *) = ^(NSString *n) { return [place stringByAppendingPathComponent:n]; };
+    void (^put)(NSString *) = ^(NSString *n) { [n writeToFile:at(n) atomically:YES encoding:NSUTF8StringEncoding error:nil]; };
+    NSArray<MGItem *> *(^items)(NSArray *) = ^(NSArray *names) {
+        NSMutableArray *all = [NSMutableArray array];
+        for (NSString *n in names) { MGItem *it = [MGItem itemWithName:n directory:place folder:NO]; [all addObject:it]; }
+        return all;
+    };
+    NSString *(^order)(MGLookList *) = ^(MGLookList *l) { return [[l.files valueForKeyPath:@"path.lastPathComponent"] componentsJoinedByString:@" "]; };
+    MGLookList *l = [MGLookList items:items(@[@"c.jpg", @"t.txt", @"a.PNG", @"f.mp4", @"b.heic"]) at:at(@"a.PNG")];
+    EQUAL(order(l), @"c.jpg a.PNG b.heic");
+    CHECK(l.index == 1 && l.kind == MGKindImage && ![MGLookList items:items(@[@"c.jpg"]) at:at(@"x.jpg")]);
+    // A new one goes to the end, a lost one disappears; the current one waits until the way goes on.
+    NSArray *now = items(@[@"0.jpg", @"b.heic"]);
+    CHECK([l take:now all:now] && l.current.gone && ![l take:now all:now]);
+    EQUAL(order(l), @"a.PNG b.heic 0.jpg");
+    l.index = 1;
+    EQUAL(order(l), @"b.heic 0.jpg");
+    CHECK(l.index == 0 && !l.current.gone);
+    // Hidden by a filter is not lost, and does not come in either.
+    CHECK(![l take:@[] all:items(@[@"0.jpg", @"b.heic", @"new.jpg"])]);
+    [l moved:at(@"b.heic") to:at(@"z.heic")];
+    EQUAL(order(l), @"z.heic 0.jpg");
+    CHECK([l indexOf:at(@"z.heic")] == 0 && [l indexOf:at(@"b.heic")] == NSNotFound);
+    l.index = 1;
+    CHECK([l remove:at(@"0.jpg")] && l.index == 0);
+    [l insert:items(@[@"0.jpg"])[0] at:0];
+    CHECK(l.index == 1 && [l.current.path hasSuffix:@"z.heic"]);
+    CHECK([l remove:at(@"0.jpg")] && ![l remove:at(@"z.heic")]);
+    NSArray *two = items(@[@"a.jpg", @"b.jpg"]), *three = items(@[@"a.jpg", @"b.jpg", @"c.jpg"]);
+    l = [MGLookList items:two at:at(@"a.jpg")]; l.chosen = YES;
+    CHECK(![l take:three all:three] && l.files.count == 2);
+
+    // Companions.
+    for (NSString *n in @[@"Film.mkv", @"Film.pl.srt", @"Film.srt", @"Film 2.srt", @"Filmy.srt", @"IMG_1.JPG", @"IMG_1.xmp", @"IMG_1.CR2", @"IMG_10.xmp"]) put(n);
+    NSString *(^of)(NSString *) = ^(NSString *n) { return [[[MGCompanions of:at(n)] valueForKey:@"lastPathComponent"] componentsJoinedByString:@" "]; };
+    EQUAL(of(@"Film.mkv"), @"Film.pl.srt Film.srt");
+    CHECK([of(@"IMG_1.JPG") containsString:@"IMG_1.xmp"] && [of(@"IMG_1.JPG") containsString:@"IMG_1.CR2"] && ![of(@"IMG_1.JPG") containsString:@"IMG_10"]);
+    NSError *error = nil;
+    MGAction *action = [MGAction title:@"x"];
+    CHECK([MGCompanions rename:at(@"Film.mkv") to:@"Lato.mkv" with:[MGCompanions of:at(@"Film.mkv")] action:action error:&error]);
+    CHECK([fm fileExistsAtPath:at(@"Lato.mkv")] && [fm fileExistsAtPath:at(@"Lato.pl.srt")] && [fm fileExistsAtPath:at(@"Lato.srt")] && [fm fileExistsAtPath:at(@"Film 2.srt")]);
+    CHECK(action.steps.count == 3);
+    // One name is taken: nothing at all changes, and nothing is overwritten.
+    put(@"Zima.srt");
+    action = [MGAction title:@"y"];
+    CHECK(![MGCompanions rename:at(@"Lato.mkv") to:@"Zima.mkv" with:[MGCompanions of:at(@"Lato.mkv")] action:action error:&error] && error.code == EEXIST);
+    CHECK([fm fileExistsAtPath:at(@"Lato.mkv")] && [fm fileExistsAtPath:at(@"Lato.pl.srt")] && [fm fileExistsAtPath:at(@"Lato.srt")] && !action.steps.count);
+    EQUAL([NSString stringWithContentsOfFile:at(@"Zima.srt") encoding:NSUTF8StringEncoding error:nil], @"Zima.srt");
+    // Only the case.
+    CHECK([MGCompanions rename:at(@"Lato.mkv") to:@"LATO.mkv" with:@[] action:action error:&error]);
+    CHECK([[fm contentsOfDirectoryAtPath:place error:nil] containsObject:@"LATO.mkv"]);
+    EQUAL([MGCompanions freeName:@"Zima.srt" in:place], @"Zima 2.srt");
+    EQUAL([MGCompanions next:@"Kreta 01"], @"Kreta 02");
+    EQUAL([MGCompanions next:@"Kreta 9"], @"Kreta 10");
+    EQUAL([MGCompanions next:@"Kreta"], @"Kreta 2");
+    EQUAL([MGCompanions clean:@"AC/DC: Live?"], @"AC-DC- Live-");
+    EQUAL([MGMedia clock:3725], @"1:02:05");
+    [fm removeItemAtPath:place error:nil];
+}
+
 #include "Git.inc"
+
+#include "Updates.inc"
+#include "Backup.inc"
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
+        FindReader();
+        if (argc > 2 && !strcmp(argv[1], "backup-child")) return BackupChild(argv[2]);
+        if (argc > 3 && !strcmp(argv[1], "log-child")) return LogChild(argv[2], argv[3]);
+        if (argc > 1 && !strcmp(argv[1], "log")) { TestLog(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "backup")) { TestBackups(); goto end; }
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
-        if (argc > 1 && !strcmp(argv[1], "archives")) { TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "updates")) { TestUpdate(); TestUpdatePlaces(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "comfort")) { TestComfort(); TestClouds(); TestOrders(); goto end; }
+        if (argc > 1 && !strcmp(argv[1], "changes")) { FindReader(); TestChanges(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestShare(); TestLookList(); TestArchives(); TestChanges(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
             printf("%d checks, %d failed\n", checks, failures);
             return failures != 0;
         }
+        TestComfort(); TestClouds(); TestOrders();
         TestListing();
         TestLargeListing();
         TestUndo();
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
         TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
-        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestOldNames(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
-        TestFileCount(); TestUpdate();
+        TestSearchAndDuplicates(); TestCompare(); TestArchives(); TestChanges(); TestPicture(); TestShell(); TestRemote(); TestKeychain();
+        TestFileCount(); TestUpdate(); TestUpdatePlaces();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);
         {   // an application can be replaced in any folder that belongs to the user, and there is a clear answer elsewhere
@@ -1594,7 +1840,7 @@ int main(int argc, const char *argv[]) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestGit();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestShare(); TestGit(); TestBackups(); TestLog();
     end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);

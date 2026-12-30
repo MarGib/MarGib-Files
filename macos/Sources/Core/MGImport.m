@@ -76,6 +76,7 @@ typedef NS_ENUM(NSInteger, MGTried) {
     int64_t _done, _total;
     CFAbsoluteTime _shown;
 }
+- (NSString *)area { return @"phone"; }
 
 + (double)patience { return patience; }
 + (void)setPatience:(double)p { patience = p; }
@@ -787,7 +788,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
         dispatch_async(self->_phone, ^{ [source close]; });   // after the piece that is under way
         self.why = self.end == MGImportFull ? L(@"The disk is full.") : self.end == MGImportDiskFailed ? self->_error.localizedDescription
             : self.end == MGImportBadDisk ? L(@"This disk does not store data correctly. Do not delete anything from the phone and choose another disk.") : nil;
-        if (self.why) [self report:MGError(self.why)];
+        if (self.why) [self report:MGErrorFrom(self.why, self->_error)];
         else if (self.end == MGImportDone) for (MGCopy *c in self.failed) [self report:MGError([NSString stringWithFormat:@"%@: %@", c->photo->name, c->why])];
         if (self.end == MGImportLeft) [self cancel];
         [self endWithDetail:self.skipsCheck ? L(@"Copied, but not verified.") : [NSString stringWithFormat:L(@"%@ files have a verified copy"), MGFormatCount(self.verified)]];

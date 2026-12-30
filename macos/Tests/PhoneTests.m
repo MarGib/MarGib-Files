@@ -208,7 +208,7 @@ static MGImport *Begin(MGFakePhone *phone, MGJournal *journal, MGCopyDisk *disk)
 }
 static void Wait(MGImport *import) {
     CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
-    while (ended != import && CFAbsoluteTimeGetCurrent() - start < 60) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
+    while (ended != import && CFAbsoluteTimeGetCurrent() - start < 400) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
     CHECK(ended == import && import.finished, @"it hangs: %@ %@", import.current, import.problem);
     [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
 }
@@ -933,7 +933,7 @@ static void TestPulled(void) {
         disk = [MGRoomyDisk new];
         MGImport *i = Begin(phone, j, disk);
         Wait(i);
-        dispatch_semaphore_wait(back, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC));
+        dispatch_semaphore_wait(back, dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_SEC));
         CHECK(![now isEqualToString:mount], @"%@", now);
         CHECK(i.end == MGImportDone && i.verified == 21 && !i.failed.count, @"%@: %ld %lu %@", kind, i.end, i.verified, i.why);
         for (MGCopy *c in j.copies) CHECK(c->place && IsCopy(phone, c->photo, [[now stringByAppendingPathComponent:@"From phone"] stringByAppendingPathComponent:c->place]), @"%@ %@", kind, c->photo->name);

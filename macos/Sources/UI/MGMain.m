@@ -1,21 +1,35 @@
 #import "MGMain.h"
+#import "MGCloud.h"
+#import "MGArchiveWork.h"
+#import "MGCommanderWork.h"
+#import "MGCopyTo.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
 #import "MGGitProjects.h"
+#import "MGGoToWork.h"
 #import "MGGitSpace.h"
 #import "MGGitWindow.h"
 #import "MGFetched.h"
 #import "MGServerWork.h"
+#import "MGSharing.h"
 #import "MGInstall.h"
+#import "MGLog.h"
+#import "MGLogWindow.h"
 #import "MGLocalization.h"
-#import "MGPlayer.h"
+#import "MGFold.h"
+#import "MGLook.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
+#import "MGWebPill.h"
+#import "MGBackupWindow.h"
+#import "MGBackupWork.h"
+#import "MGWebWork.h"
 #import "MGUpdate.h"
 #import "MGUpdateBar.h"
+#import "MGUpdateChoice.h"
 
 /// The button of macOS in the toolbar asks the split view; it passes the wish on, see -toggleSidebar: of MGMain.
 @interface MGOuterSplit : NSSplitViewController
@@ -31,17 +45,11 @@
 @end
 @implementation MGMainWindow
 - (void)sendEvent:(NSEvent *)e {
+    if (e.type == NSEventTypeKeyDown && self.attachedSheet) return;   // the keyboard belongs to the open question
     if ((e.type == NSEventTypeLeftMouseDown || e.type == NSEventTypeRightMouseDown) && !self.attachedSheet)
         self.pressed([self.contentView.superview hitTest:e.locationInWindow]);
     [super sendEvent:e];
 }
-@end
-
-/// The panels have frames of their own, so the gap between them needs no line.
-@interface MGSplit : NSSplitView
-@end
-@implementation MGSplit
-- (NSColor *)dividerColor { return NSColor.clearColor; }
 @end
 
 enum { ToastWidth = 460 };
@@ -50,11 +58,9 @@ enum { ToastWidth = 460 };
 static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 
 @implementation MGMain {
-    NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
     NSStackView *_commandRow;
-    MGButtonBar *_keyRow;
     MGOuterSplit *_outer;   // the sidebar and the rest
     MGSidebar *_sidebar;
     MGGitProjects *_projects;
@@ -72,7 +78,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"problemLog": @YES, @"updateFromServer": @YES, @"updateFromGitHub": @NO, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
     [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
@@ -112,18 +118,17 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
     __weak MGMain *me = self;
-    MGPlayer.beside = ^NSString *(NSString *path, NSInteger by) {
-        BOOL (^plays)(MGItem *) = ^BOOL(MGItem *it) { return !it->isFolder && !it->isRemote && [MGPlayer canPlay:it.path]; };
-        return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
-    };
+    MGLook.app = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [MGSharing sweep]; });
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
     [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    [self watchArchives];
     MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
     MGGitWindow.folder = ^NSString *{ return me.active.path; };
     MGGitWindow.search = ^(NSString *folder, NSString *text, NSWindow *parent) { [me searchIn:folder for:text on:parent]; };
     MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
     MGEditor.titled = ^NSString *(NSString *path) {
-        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
+        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [MGArchiveSpace at:a.path] ? [NSString stringWithFormat:@"%@ – %@", path.lastPathComponent, [MGArchiveSpace at:a.path].path.lastPathComponent] : [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
         return nil;
     };
     MGEditor.origin = ^MGItem *(NSString *path) { return [MGFetched.shared originOf:path]; };
@@ -199,7 +204,10 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
     }
 
+    if (!NSClassFromString(@"MGUITests")) [self watchProblems];
     [self watchGit];
+    [self watchWebs];
+    [self watchBackups];
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
@@ -212,6 +220,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (void)applicationDidBecomeActive:(NSNotification *)n {
     if (_window && _showsFn != MGNeedsFn()) [self rebuild];
     [_sidebar measure];
+    [MGClouds.shared lookAfter:30];
     [_left refreshGit];
     [_right refreshGit];
 }
@@ -222,6 +231,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (void)volumesChanged:(NSNotification *)n {
     [self readAccess];
     [self placesChanged];
+    [MGClouds.shared lookAfter:0];
     [MGPhoneWork.shared lookAround];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
@@ -278,11 +288,13 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     if (_checking) return;
     if (update.state > MGUpdateAvailable) { [self toast:_updateBar.accessibilityLabel]; return; }   // it is already on its way
     _checking = YES;
+    NSArray<MGUpdatePlace *> *places = MGUpdatePlace.chosen;
+    if (places.count > 1) { MGChooseUpdate(self.window, YES, ^{ self->_checking = NO; }); return; }
     [self toast:L(@"Looking for a new version…") symbol:@"arrow.triangle.2.circlepath" color:MGTheme.current.accent busy:YES];
     [update check:^(NSError *error) {
         self->_checking = NO;
         [self hideToast];
-        if (error) MGAlert(self.window, error.localizedDescription, L(@"Check the internet connection."));
+        if (error) MGAlert(self.window, error.localizedDescription, places.count && !places[0].isOwn ? L(@"Check the internet connection.") : nil);
         else if (!update.found) MGAlert(self.window, [NSString stringWithFormat:L(@"You have the newest version, %@."), @MG_VERSION], nil);
         else MGAsk(self.window, [NSString stringWithFormat:L(@"MarGib Files %@ is available."), update.found.version],
             [NSString stringWithFormat:L(@"You have version %@. Folders, tabs, theme and settings stay."), @MG_VERSION],
@@ -290,7 +302,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGAway finish]; [MGFetched.shared forget]; [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGBackupKeeper end]; [MGShareCard close]; [MGSharing.current leave]; [MGShareDesk sweep]; [MGAway finish]; [MGFetched.shared forget]; [MGRecent.shared save]; [MGArchiveSpace finish]; [MGUpdate.shared finish]; [MGLog end]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
     return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
@@ -360,7 +372,15 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {
     if (![MGEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
-    if (!_queue.busy) return NSTerminateNow;
+    // Changes of a website that wait are asked about first; then the same as always.
+    if ([self websHoldEnd:^(BOOL goes) {
+        if (!goes) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
+        if ([self copiesEnd] == NSTerminateNow) [NSApp replyToApplicationShouldTerminate:YES];
+    }]) return NSTerminateLater;
+    return [self copiesEnd];
+}
+- (NSApplicationTerminateReply)copiesEnd {
+    if (_queue.running <= MGBackupKeeper.queued) return NSTerminateNow;   // a backup goes on by itself the next time
     NSArray<MGImport *> *imports = MGPhoneWork.shared.running;
     if (imports.count == _queue.running) {   // these go on by themselves the next time
         MGAsk(_window, [NSString stringWithFormat:L(@"Copying from %@ is under way. It continues when you open the program again."), imports.firstObject.journal.phoneName], @"", @[L(@"Quit"), L(@"Keep copying")], NO, ^(NSInteger i) {
@@ -390,7 +410,8 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     _right = [[MGPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [MGPreview new];
     [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:225].active = YES;
-    _split = [MGSplit new];
+    _split = [MGPanelSplit new];
+    [self connectSplit];
     _split.vertical = YES;
     _split.dividerStyle = NSSplitViewDividerStyleThin;
     for (NSView *v in @[_left, _right, _preview]) [_split addArrangedSubview:v];
@@ -427,6 +448,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     __weak MGMain *me = self;
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         SEL action = functions[i].action;
+        if (action == @selector(quickLook:) && MGCommanderKeys()) continue;   // there Space marks
         MGKeyButton *b = [MGKeyButton title:@"" run:^{ [NSApp sendAction:action to:me from:nil]; }];
         NSString *key = _showsFn && action != @selector(quickLook:) ? [@"fn " stringByAppendingString:functions[i].key] : functions[i].key;
         NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[key stringByAppendingString:@"   "]
@@ -519,6 +541,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     MGPanel *first = rightActive ? _right : _left;
     [self panelBecameActive:first];
     _window.initialFirstResponder = nil;
+    [self foldAsBefore];
     [first focusList];
 }
 
@@ -535,12 +558,17 @@ static void Fill(NSView *box, NSView *view) {
 - (void)arrange:(NSView *)content {
     enum { SidebarLeast = 170, SidebarMost = 280, InlineLeast = 860 };
     __weak MGMain *me = self;
+    [self startClouds];
     _sidebar = [MGSidebar new];
+    _sidebar.versionPressed = ^{ [me checkForUpdates:nil]; };
+    _sidebar.addCloud = ^(NSString *service) { [me addCloud:service]; };
+    _sidebar.cloudHidden = ^{ [me toast:L(@"Hidden clouds come back in Settings.")]; };
     _sidebar.opened = ^(NSString *path, BOOL other) {
         MGPanel *panel = other ? me.other : me.active;
         [panel go:path];
-        [panel focusList];
+        if (!panel.folded) [panel focusList];   // its strip shows where it went
     };
+    _sidebar.renamed = ^(NSString *path) { [me renameBookmark:path]; };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
     _sidebar.servers = MGServer.connected;
     _sidebar.disconnected = ^(NSString *key) { [me leaveServer:key]; };
@@ -587,6 +615,8 @@ static void Fill(NSView *box, NSView *view) {
     [_right continueFrom:right];
     [MGHelp refresh];
     [MGGitWindow refresh];
+    [MGWebWindow refresh];
+    [MGBackupWindow refresh];
     [MGPhoneWindow rebuild];
 }
 
@@ -594,7 +624,9 @@ static void Fill(NSView *box, NSView *view) {
 
 #pragma mark Panels
 
+- (void)panel:(MGPanel *)panel sendsAtOnce:(BOOL)on { [self turnAtOnce:on of:panel.keeper in:self.window]; }
 - (void)panelBecameActive:(MGPanel *)panel {
+    if (panel.folded) [self unfold];
     if (_active == panel) return;
     _active = panel;
     _left.active = panel == _left;
@@ -611,30 +643,48 @@ static void Fill(NSView *box, NSView *view) {
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
+    [self showKeys];
     [_sidebar showPath:_active.place.isLocalFolder || _active.place.space ? path : nil];
+}
+
+/// Keys that do nothing where the panel is are grey and say why. What is copied out of an archive is unpacked.
+- (void)showKeys {
+    NSString *path = _active.path;
+    id<MGSpace> space = _active.place.space;
+    const NSInteger needs[] = { MGNeedWrite, -1, MGNeedWrite, -1, MGNeedMove, MGNeedWrite, MGNeedDelete };   // F2 to F8
+    for (NSUInteger i = 0; i < sizeof needs / sizeof *needs; i++) [_keyRow refuse:needs[i] < 0 ? nil : [space refuses:(MGNeed)needs[i]] at:i];
+    [_keyRow name:[MGArchiveSpace at:path] ? L(@"Extract") : L(@"Copy") at:3];
+    [self nameFoldedTarget];
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
     [self serversChanged];
-    if (panel == _active) [self showFolder];
+    if (panel == _active) [self showFolder]; else if (panel.folded) [self nameFoldedTarget];
     if (panel != _left && panel != _right) return;
+    [self arrived:panel];
+    [self walkWith:panel];
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
     [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];
 }
 
+- (void)panel:(MGPanel *)panel wantsFold:(BOOL)fold { if (fold) [self fold:panel dragged:NO]; else if (panel.folded) [self unfold]; }
+- (void)panelListed:(MGPanel *)panel { [MGLook.current panelListed:panel]; }
+
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;
     if (!_preview.hidden) [_preview show:panel.cursor];
-    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookOn] : [QLPreviewPanel.sharedPreviewPanel reloadData];
+    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookSoon] : [QLPreviewPanel.sharedPreviewPanel reloadData];
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
-    [self panelBecameActive:panel];
-    [self transfer:paths to:folder move:move];
+    if (!panel.folded) [self panelBecameActive:panel];
+    if (move || ![self carryWeb:paths to:folder]) [self transfer:paths to:folder move:move];
 }
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
+    if (MGIsCancelled(error)) return;   // no password
+    [MGLog error:error area:panel.place.server ? @"server" : [error.domain isEqualToString:@"MarGibFiles"] ? @"archive" : @"other" path:nil to:nil];
     BOOL denied = [error.domain isEqualToString:NSPOSIXErrorDomain] && (error.code == EPERM || error.code == EACCES);
     if (!denied) { MGShowError(_window, error); return; }
     MGAsk(_window, L(@"macOS does not allow reading this folder."),
@@ -649,7 +699,7 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
-- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill { [self showGitCard:panel at:pill]; }
+- (void)panel:(MGPanel *)panel showsCardAt:(NSView *)pill { if ([pill isKindOfClass:MGWebPill.class]) [self showWebCard:panel at:pill]; else if ([MGArchiveSpace at:panel.path]) [self showArchiveCard:panel at:pill]; else [self showGitCard:panel at:pill]; }
 - (void)panelChangedGit:(MGPanel *)panel { if (panel == _active) [self showGitCommands]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }

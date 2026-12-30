@@ -628,6 +628,23 @@
  	archive_string_sprintf(&zip->format_name, "ZIP %d.%d (%s)",
 --- a/libarchive/archive_string.c
 +++ b/libarchive/archive_string.c
+@@ -1287,14 +1287,14 @@
+ 	 */
+ 	if ((flag & SCONV_FROM_CHARSET) &&
+ 	    (flag & (SCONV_FROM_UTF16 | SCONV_FROM_UTF8))) {
+-#if defined(__APPLE__)
++#if 0 /* MarGib Files: names are the same on all systems, not taken apart for HFS+ */
+ 		if (flag & SCONV_TO_UTF8)
+ 			flag |= SCONV_NORMALIZATION_D;
+ 		else
+ #endif
+ 			flag |= SCONV_NORMALIZATION_C;
+ 	}
+-#if defined(__APPLE__)
++#if 0 /* MarGib Files: names are the same on all systems, not taken apart for HFS+ */
+ 	/*
+ 	 * In case writing an archive file, make sure that a filename
+ 	 * going to be passed to iconv is a Unicode NFC string since
 @@ -1830,7 +1830,7 @@
   * So we should make a string conversion between CP_ACP and CP_OEMCP
   * for compatibility.

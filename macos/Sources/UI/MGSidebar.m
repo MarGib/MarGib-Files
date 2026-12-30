@@ -1,5 +1,7 @@
 #import "MGSidebar.h"
+#import "MGCloud.h"
 #import "MGDirectory.h"
+#import "MGGoTo.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
@@ -17,14 +19,21 @@
     NSNumber *unfinished;   // which one
     MGProjectRow *project;
     BOOL projects;          // the heading above them
+    BOOL clouds;            // the same
+    MGCloud *cloud;
+    NSString *lost;         // a cloud whose program is here, but whose folder is not known
 }
 @property (readonly) BOOL isHeading;
+@property (readonly) BOOL hasGauge;      // how full it is: a disk, or an account that tells
+@property (readonly) BOOL hasLine;       // one more line below the name
 @property (readonly) double used;
 @property (readonly) NSUInteger percent;
 @property (readonly) NSString *usedText, *freeText;
 @end
 @implementation MGSpot
-- (BOOL)isHeading { return !path && !imports && !unfinished && !project; }
+- (BOOL)isHeading { return !path && !imports && !unfinished && !project && !lost; }
+- (BOOL)hasGauge { return disk || (cloud && size > 0); }
+- (BOOL)hasLine { return lost || (cloud && !self.hasGauge && free >= 0); }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
 - (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
@@ -55,12 +64,36 @@ static BOOL MGSame(id a, id b) { return a == b || [a isEqual:b]; }
 - (NSBackgroundStyle)interiorBackgroundStyle { return NSBackgroundStyleNormal; }
 @end
 
+/// Its explanation is made when it is shown, because the numbers change.
+@interface MGCloudCell : NSView <NSViewToolTipOwner>
+@property MGCloud *cloud;
+@end
+@implementation MGCloudCell
++ (instancetype)of:(MGCloud *)cloud { MGCloudCell *c = [MGCloudCell new]; c.cloud = cloud; return c; }
+- (void)layout {
+    [super layout];
+    [self removeAllToolTips];
+    [self addToolTipRect:self.bounds owner:self userData:NULL];
+}
+- (NSString *)view:(NSView *)view stringForToolTip:(NSToolTipTag)tag point:(NSPoint)point userData:(void *)data {
+    MGCloud *c = self.cloud;
+    NSMutableArray<NSString *> *lines = [NSMutableArray arrayWithObject:c.title];
+    if (c.account && ![c.title hasSuffix:c.account]) [lines addObject:c.account];
+    [lines addObject:c.path.stringByAbbreviatingWithTildeInPath];
+    [lines addObject:c.free >= 0 ? [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(c.free, 0)] : L(@"How much is free in the account is not known.")];
+    int64_t free = 0;
+    // The disk of the home folder: it is always awake.
+    if (!c.isDisk && [MGDirectory spaceAt:NSHomeDirectory() free:&free]) [lines addObject:[NSString stringWithFormat:L(@"On this computer %@ are free."), MGFormatSpace(free, 0)]];
+    return [lines componentsJoinedByString:@"\n"];
+}
+@end
+
 @implementation MGSidebar {
     NSTableView *_table;
     NSArray<MGSpot *> *_spots;
     NSString *_shown;
     NSTimer *_clock;
-    __weak NSMenu *_disks;
+    __weak NSMenu *_disksMenu;
     void (^_diskChosen)(NSString *);
 }
 
@@ -93,11 +126,22 @@ enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
     scroll.autohidesScrollers = YES;
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:scroll];
+    __weak MGSidebar *me = self;
+    MGButton *version = [MGButton title:@"MarGib Files " @MG_VERSION run:^{ if (me.versionPressed) me.versionPressed(); }];
+    version.bordered = NO;
+    version.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    version.contentTintColor = MGTheme.current.dim;
+    version.toolTip = L(@"Check for Updates…");
+    version.refusesFirstResponder = YES;
+    [version setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    version.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:version];
     [NSLayoutConstraint activateConstraints:@[
         [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
-        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
+        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:version.topAnchor constant:-4],
+        [version.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:SideInset], [version.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-SideInset],
+        [version.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-8]]];
     [self reload];
-    __weak MGSidebar *me = self;
     _clock = [NSTimer scheduledTimerWithTimeInterval:8 repeats:YES block:^(NSTimer *t) { if (me.window.occlusionState & NSWindowOcclusionStateVisible) { [me measure]; if (me.seen) me.seen(); } }];
     _clock.tolerance = 3;
     return self;
@@ -118,22 +162,30 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     _servers = servers.copy;
     [self reload];
 }
-- (void)setProjects:(NSArray<MGProjectRow *> *)projects {
-    NSArray<MGProjectRow *> *before = _projects ?: @[];
-    _projects = projects.copy;
-    BOOL same = before.count == projects.count;
-    for (NSUInteger i = 0; same && i < projects.count; i++) same = MGSame(before[i].path, projects[i].path);
+- (void)setProjects:(NSArray<MGProjectRow *> *)projects { NSArray *before = _projects ?: @[]; _projects = projects.copy; [self change:before to:_projects ?: @[]]; }
+- (void)setBackups:(NSArray<MGProjectRow *> *)backups { NSArray *before = _backups ?: @[]; _backups = backups.copy; [self change:before to:_backups ?: @[]]; }
+- (void)change:(NSArray<MGProjectRow *> *)before to:(NSArray<MGProjectRow *> *)now {
+    BOOL same = before.count == now.count;
+    for (NSUInteger i = 0; same && i < now.count; i++) same = MGSame(before[i].path, now[i].path) && MGSame(before[i].ident, now[i].ident);
     if (!same) { [self reload]; return; }
     // Other numbers only: nothing else is looked at again.
     NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
-    for (NSUInteger row = 0, i = 0; row < _spots.count && i < projects.count; row++) {
-        if (!_spots[row]->project) continue;
-        _spots[row]->project = projects[i];
-        _spots[row]->title = projects[i].name;
-        if (![before[i] looksLike:projects[i]]) [rows addIndex:row];
-        i++;
+    for (NSUInteger row = 0; row < _spots.count; row++) {
+        NSUInteger i = _spots[row]->project ? [before indexOfObjectIdenticalTo:_spots[row]->project] : NSNotFound;
+        if (i == NSNotFound) continue;
+        _spots[row]->project = now[i];
+        _spots[row]->title = now[i].name;
+        if (![before[i] looksLike:now[i]]) [rows addIndex:row];
     }
     if (rows.count) [_table reloadDataForRowIndexes:rows columnIndexes:[NSIndexSet indexSetWithIndex:0]];
+}
+- (NSView *)viewOf:(NSString *)ident rect:(NSRect *)rect {
+    for (NSUInteger row = 0; row < _spots.count; row++) if (ident && [_spots[row]->project.ident isEqualToString:ident]) {
+        [_table scrollRowToVisible:row];
+        *rect = [_table rectOfRow:row];
+        return _table;
+    }
+    return nil;
 }
 - (void)setUnfinished:(NSArray *)unfinished { _unfinished = unfinished.copy; [self reload]; }
 
@@ -155,8 +207,8 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     section(L(@"Places"), spots);
 
     spots = [NSMutableArray array];
-    for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
-        MGSpot *s = Spot([MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"star.fill", path);
+    for (NSString *path in MGBookmarks.paths) {
+        MGSpot *s = Spot([MGBookmarks nameOf:path] ?: MGFolderName(path), @"star.fill", path);
         s->bookmark = YES;
         [spots addObject:s];
     }
@@ -172,19 +224,30 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     if (spots.count) all[all.count - spots.count - 1]->projects = YES;
 
     spots = [NSMutableArray array];
-    NSString *icloud = [home stringByAppendingPathComponent:@"Library/Mobile Documents/com~apple~CloudDocs"];
-    if ([fm fileExistsAtPath:icloud]) [spots addObject:Spot(@"iCloud Drive", @"icloud.fill", icloud)];
-    NSString *cloud = [home stringByAppendingPathComponent:@"Library/CloudStorage"];   // OneDrive, Google Drive, Dropbox
-    for (NSString *name in [fm contentsOfDirectoryAtPath:cloud error:nil]) {
-        if ([name hasPrefix:@"."]) continue;
-        // "GoogleDrive-somebody@example.com": the service is enough, the tooltip has the rest.
-        NSString *service = [name componentsSeparatedByString:@"-"].firstObject;
-        NSString *title = [service isEqualToString:@"GoogleDrive"] ? @"Google Drive" : service, *path = [cloud stringByAppendingPathComponent:name];
-        if ([[spots valueForKey:@"path"] indexOfObjectPassingTest:^BOOL(NSString *other, NSUInteger i, BOOL *stop) { return [other.lastPathComponent hasPrefix:[service stringByAppendingString:@"-"]]; }] != NSNotFound)
-            title = [name substringFromIndex:MIN(service.length + 1, name.length)];   // a second account
-        [spots addObject:Spot(title, @"cloud.fill", path)];
+    NSMutableSet<NSString *> *accounts = [NSMutableSet set];   // disks that are clouds
+    for (MGCloud *c in MGClouds.shared.all) if (c.isDisk) [accounts addObject:c.path];
+    for (MGCloud *c in MGClouds.shared.shown) {
+        MGSpot *s = Spot(c.title, [c.service isEqualToString:@"iCloud Drive"] ? @"icloud.fill" : @"cloud.fill", c.path);
+        s->cloud = c;
+        s->size = MAX(0, c.size);
+        s->free = c.free;
+        [spots addObject:s];
     }
-    section(L(@"Cloud"), spots);
+    for (NSString *service in MGClouds.shared.lost) {
+        MGSpot *s = Spot([NSString stringWithFormat:L(@"%@: Choose a Folder…"), service], @"cloud", nil);
+        s->lost = service;
+        [spots addObject:s];
+    }
+    section(L(@"Clouds"), spots);
+    if (spots.count) all[all.count - spots.count - 1]->clouds = YES;
+
+    spots = [NSMutableArray array];
+    for (MGProjectRow *b in _backups) {
+        MGSpot *s = Spot(b.name, b.symbol, nil);
+        s->project = b;
+        [spots addObject:s];
+    }
+    section(L(@"Backups"), spots);
 
     MGSpot *import = Spot(L(@"Photo Import"), @"square.and.arrow.down.on.square", nil);
     import->imports = YES;
@@ -211,6 +274,7 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 
     NSMutableArray<MGSpot *> *disks = [NSMutableArray array];
     for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
+        if ([accounts containsObject:url.path]) continue;
         BOOL root = [url.path isEqualToString:@"/"];
         MGSpot *s = Spot(MGDisplayName(url.path), nil, url.path);
         s->kind = MGDiskKind(url.path);
@@ -225,6 +289,12 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     [self showPath:_shown];
 
     [self measure];
+}
+
+- (NSArray<NSArray<NSString *> *> *)disks {
+    NSMutableArray *all = [NSMutableArray array];
+    for (MGSpot *s in _spots) if (s->disk) [all addObject:@[s->title, s->path]];
+    return all;
 }
 
 - (void)measure {
@@ -267,6 +337,17 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         MGMenuImage(item, MGDiskIcon(s->kind, 18));
         if (path && IsInside(path, s->path) && s->path.length > (present ? ((MGSpot *)present.representedObject)->path.length : 0)) present = item;
     }
+    BOOL line = NO;
+    for (MGSpot *s in _spots) {
+        if (!s->cloud) continue;
+        if (!line) [menu addItem:NSMenuItem.separatorItem];
+        line = YES;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, MGGlyphIcon(s->symbol, MGTheme.current.accent, 18));
+        if (path && IsInside(path, s->path)) present = item;
+    }
     if (_phones.count) [menu addItem:NSMenuItem.separatorItem];
     for (MGSpot *s in _spots) {
         if (!s->phone) continue;
@@ -286,7 +367,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         if (path && IsInside(path, s->path)) present = item;
     }
     present.state = NSControlStateValueOn;
-    _disks = menu;
+    _disksMenu = menu;
     _diskChosen = chosen;
     [self nameDisksWithBright:nil];
     [self measure];
@@ -295,10 +376,10 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 - (void)diskChosen:(NSMenuItem *)item { _diskChosen(((MGSpot *)item.representedObject)->path); }
 
 /// The name on the left and the free space on the right. A disk that does not answer has only its name.
-- (void)nameDisks { [self nameDisksWithBright:_disks.highlightedItem]; }
-- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disks) [self nameDisksWithBright:item]; }
+- (void)nameDisks { [self nameDisksWithBright:_disksMenu.highlightedItem]; }
+- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disksMenu) [self nameDisksWithBright:item]; }
 - (void)nameDisksWithBright:(NSMenuItem *)bright {
-    NSMenu *menu = _disks;
+    NSMenu *menu = _disksMenu;
     if (!menu) return;
     NSDictionary *font = @{ NSFontAttributeName: menu.font };
     CGFloat names = 0, numbers = 0;
@@ -306,7 +387,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         MGSpot *s = item.representedObject;
         if (!s) continue;   // the line above the phones
         names = MAX(names, [s->title sizeWithAttributes:font].width);
-        numbers = MAX(numbers, [s.freeText sizeWithAttributes:font].width);   // room for it also before the first answer
+        if (s->disk || s->cloud.free > 0) numbers = MAX(numbers, [s.freeText sizeWithAttributes:font].width);   // room for it also before the first answer
     }
     NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
     style.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentRight location:ceil(names + numbers) + 32 options:@{}]];
@@ -314,7 +395,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         MGSpot *s = item.representedObject;
         if (!s) continue;
         NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:s->title attributes:font];
-        if (s->size) [text appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\t" stringByAppendingString:s.freeText] attributes:@{ NSFontAttributeName: menu.font, NSForegroundColorAttributeName: item == bright ? NSColor.selectedMenuItemTextColor : NSColor.secondaryLabelColor }]];
+        if (s->size || s->cloud.free > 0) [text appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\t" stringByAppendingString:s.freeText] attributes:@{ NSFontAttributeName: menu.font, NSForegroundColorAttributeName: item == bright ? NSColor.selectedMenuItemTextColor : NSColor.secondaryLabelColor }]];
         [text addAttribute:NSParagraphStyleAttributeName value:style range:NSMakeRange(0, text.length)];
         if (![item.attributedTitle isEqualToAttributedString:text]) item.attributedTitle = text;
     }
@@ -336,6 +417,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     NSInteger row = _table.clickedRow;
     if (row >= 0 && _spots[row]->project.run) _spots[row]->project.run();
     else if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
+    else if (row >= 0 && _spots[row]->lost) self.addCloud(_spots[row]->lost);
     else if (row >= 0 && _spots[row]->unfinished) self.finishChosen(_spots[row]->unfinished.unsignedIntegerValue);
     else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
@@ -354,7 +436,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 /// -1 small, 0 medium, 1 large.
 - (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
 - (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
-    return _spots[row].isHeading ? HeadingHeight : _spots[row]->disk ? DiskHeight + self.step * 7 : PlaceHeight + self.step * 4;
+    return _spots[row].isHeading ? HeadingHeight : _spots[row].hasGauge ? DiskHeight + self.step * 7 : PlaceHeight + self.step * 4 + (_spots[row].hasLine ? 15 : 0);
 }
 - (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return !_spots[row].isHeading; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [MGSpotRow new]; }
@@ -362,8 +444,8 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
     MGSpot *s = _spots[row];
     MGTheme *theme = MGTheme.current;
-    NSView *cell = [NSView new];
-    NSTextField *title = MGLabel(s->title, s.isHeading ? theme.dim : theme.text);
+    NSView *cell = s->cloud ? [MGCloudCell of:s->cloud] : [NSView new];
+    NSTextField *title = MGLabel(s->lost ?: s->title, s.isHeading ? theme.dim : theme.text);
     title.font = [NSFont systemFontOfSize:s.isHeading ? 11 : 13 + self.step * 2 weight:s.isHeading ? NSFontWeightSemibold : NSFontWeightRegular];
     title.lineBreakMode = NSLineBreakByTruncatingTail;
     title.translatesAutoresizingMaskIntoConstraints = NO;
@@ -373,7 +455,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->project ? s->project.tip : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    if (!s->cloud) cell.toolTip = s->project ? s->project.tip : s->lost ? [NSString stringWithFormat:L(@"%@ is installed, but its folder is not visible. Start its program, or click to add the folder."), s->lost] : s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
     NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || s->project || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
@@ -386,7 +468,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         NSMutableAttributedString *text = [NSMutableAttributedString new];
         for (NSString *number in s->project.numbers) {
             if (text.length) [text appendAttributedString:[[NSAttributedString alloc] initWithString:@"  "]];
-            [text appendAttributedString:[[NSAttributedString alloc] initWithString:number attributes:@{ NSForegroundColorAttributeName: [number hasPrefix:@"●"] ? [theme ink:theme.warn] : theme.text }]];
+            [text appendAttributedString:[[NSAttributedString alloc] initWithString:number attributes:@{ NSForegroundColorAttributeName: [number isEqualToString:@"●"] ? [theme ink:theme.good] : [number hasPrefix:@"●"] || [number isEqualToString:@"!"] ? [theme ink:theme.warn] : theme.text }]];
         }
         [text addAttribute:NSFontAttributeName value:[NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightSemibold] range:NSMakeRange(0, text.length)];
         NSTextField *numbers = [NSTextField labelWithAttributedString:text];
@@ -411,10 +493,24 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         gap = 4;
     }
     [NSLayoutConstraint activateConstraints:@[
-        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor constant:s->disk ? 5 : 0],
+        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor constant:s.hasGauge ? 5 : 0],
         [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 28], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
-        s->disk ? [title.topAnchor constraintEqualToAnchor:cell.topAnchor constant:6] : [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor]]];
-    if (s->disk) {
+        s.hasGauge || s.hasLine ? [title.topAnchor constraintEqualToAnchor:cell.topAnchor constant:6] : [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor]]];
+    NSTextField *(^line)(NSString *) = ^(NSString *text) {
+        NSTextField *f = MGLabel(text, MGFade(theme.text, 0.85));   // also on the coloured row of the present disk
+        f.font = [NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightRegular];
+        f.allowsDefaultTighteningForTruncation = YES;
+        f.translatesAutoresizingMaskIntoConstraints = NO;
+        [cell addSubview:f];
+        return f;
+    };
+    if (s.hasLine) {
+        NSTextField *free = line(s->lost ? L(@"Add a Cloud Folder…") : s.freeText);
+        if (!s->lost) free.accessibilityLabel = [NSString stringWithFormat:L(@"%@ free in the account"), MGFormatSpace(s->free, 0)];
+        [NSLayoutConstraint activateConstraints:@[[free.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [free.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:1],
+            [free.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-SideInset]]];
+    }
+    if (s.hasGauge) {
         MGGauge *gauge = [MGGauge new];
         gauge.fraction = s.used;
         gauge.translatesAutoresizingMaskIntoConstraints = NO;
@@ -422,14 +518,6 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         [NSLayoutConstraint activateConstraints:@[[gauge.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [gauge.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset - (s->size ? 34 + self.step * 3 : 0)],
             [gauge.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:5], [gauge.heightAnchor constraintEqualToConstant:4]]];
         if (!s->size) return cell;
-        NSTextField *(^line)(NSString *) = ^(NSString *text) {
-            NSTextField *f = MGLabel(text, MGFade(theme.text, 0.85));   // also on the coloured row of the present disk
-            f.font = [NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightRegular];
-            f.allowsDefaultTighteningForTruncation = YES;
-            f.translatesAutoresizingMaskIntoConstraints = NO;
-            [cell addSubview:f];
-            return f;
-        };
         NSTextField *used = line([NSString stringWithFormat:@"%@ / %@", MGFormatSpace(s->size - s->free, s->size), MGFormatSpace(s->size, 0)]);
         NSTextField *percent = line([NSString stringWithFormat:@"%lu%%", s.percent]), *free = line(s.freeText);
         used.accessibilityLabel = s.usedText;
@@ -469,6 +557,12 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
     if (row >= 0 && _spots[row]->projects && self.projectCommands) self.projectCommands(menu);
+    if (row >= 0 && _spots[row]->clouds) {
+        NSMenuItem *item = [menu addItemWithTitle:L(@"Add a Cloud Folder…") action:@selector(addCloudFolder:) keyEquivalent:@""];
+        item.target = self;
+        MGMenuImage(item, MGSymbol(@"plus", nil));
+    }
+    if (row >= 0 && _spots[row]->project.run && _spots[row]->project.commands) _spots[row]->project.commands(menu);
     if (row < 0 || _spots[row].isHeading || _spots[row]->project.run) return;
     NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
         NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
@@ -478,25 +572,38 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         return item;
     };
     if (_spots[row]->unfinished) return;
+    if (_spots[row]->lost) { add(L(@"Add a Cloud Folder…"), @"plus", @selector(addCloudFolder:)); add(L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveLost:)); return; }
     if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and videos…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
     if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
     if (_spots[row]->project.commands) _spots[row]->project.commands(menu);
-    if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    if (_spots[row]->bookmark) {
+        add(L(@"Rename Bookmark…"), @"pencil", @selector(renameBookmark:));
+        add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    }
+    if (_spots[row]->cloud) add(_spots[row]->cloud.isAdded ? L(@"Remove from the Sidebar") : L(@"Hide in the Sidebar"), @"eye.slash", @selector(leaveCloud:));
     if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
+}
+- (void)addCloudFolder:(NSMenuItem *)item { if (self.addCloud) self.addCloud(((MGSpot *)item.representedObject)->lost); }
+- (void)leaveLost:(NSMenuItem *)item { [MGClouds.shared forgetLost:((MGSpot *)item.representedObject)->lost]; }
+- (void)leaveCloud:(NSMenuItem *)item {
+    MGCloud *cloud = ((MGSpot *)item.representedObject)->cloud;
+    if (cloud.isAdded) { [MGClouds.shared remove:cloud]; return; }
+    [MGClouds.shared hide:cloud hidden:YES];
+    if (self.cloudHidden) self.cloudHidden();
 }
 - (void)copyPhotos:(NSMenuItem *)item { self.phoneChosen(((MGSpot *)item.representedObject)->phone); }
 - (void)openHere:(NSMenuItem *)item { self.opened(((MGSpot *)item.representedObject)->path, NO); }
 - (void)openThere:(NSMenuItem *)item { self.opened(((MGSpot *)item.representedObject)->path, YES); }
 - (void)disconnectItem:(NSMenuItem *)item { self.disconnected(((MGSpot *)item.representedObject)->path); }
 - (void)ejectItem:(NSMenuItem *)item { [self eject:item.representedObject]; }
+- (void)renameBookmark:(NSMenuItem *)item { self.renamed(((MGSpot *)item.representedObject)->path); }
 - (void)removeBookmark:(NSMenuItem *)item {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSMutableArray *saved = [[d stringArrayForKey:@"bookmarks"] mutableCopy];
+    NSMutableArray *saved = [MGBookmarks.paths mutableCopy];
     [saved removeObject:((MGSpot *)item.representedObject)->path];
-    [d setObject:saved forKey:@"bookmarks"];
+    MGBookmarks.paths = saved;
     [self reload];
 }
 @end

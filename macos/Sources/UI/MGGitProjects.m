@@ -3,6 +3,8 @@
 #import "MGGitViews.h"
 #import "MGGitWork.h"
 #import "MGLocalization.h"
+#import "MGWebPill.h"
+#import "MGWebWork.h"
 
 enum { Shown = 8 };                                       // the rest is behind "More…"
 static const NSTimeInterval Pause = 300, FirstPause = 1;   // seconds; the program is shown before anything is read
@@ -22,6 +24,7 @@ static const NSTimeInterval Pause = 300, FirstPause = 1;   // seconds; the progr
     _states = [NSMutableDictionary dictionary];
     _queue = dispatch_queue_create("projects", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0));
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(listChanged) name:MGProjectsChanged object:MGProjects.shared];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(webMoved) name:MGWebMoved object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(repositoryChanged:) name:MGGitChanged object:nil];
     [self performSelector:@selector(read) withObject:nil afterDelay:FirstPause];
     return self;
@@ -41,6 +44,12 @@ static BOOL IsOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:
 
 - (void)listChanged { _next = 0; [self show]; [self read]; }
 
+/// Comes for every folder while a server is read.
+- (void)webMoved {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(show) object:nil];
+    [self performSelector:@selector(show) withObject:nil afterDelay:0.1];
+}
+
 /// A panel or a window has looked already.
 - (void)repositoryChanged:(NSNotification *)n {
     MGGitRepo *repo = n.object;
@@ -54,12 +63,16 @@ static BOOL IsOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:
 - (void)show {
     MGSidebar *bar = _sidebar;
     if (!bar) return;
-    NSArray<MGProject *> *all = IsOn() ? MGProjects.shared.repositories : @[];
+    // A site and a repository in one folder are one row.
+    NSArray<MGWeb *> *webs = MGWeb.all;
+    NSArray<NSString *> *taken = [webs valueForKey:@"here"];
+    NSMutableArray *all = [webs mutableCopy];
+    if (IsOn()) for (MGProject *p in MGProjects.shared.repositories) if (![taken containsObject:p.path]) [all addObject:p];
     NSMutableArray<MGProjectRow *> *rows = [NSMutableArray array];
     __weak MGGitProjects *me = self;
-    for (MGProject *p in all) {
+    for (id p in all) {
         if (!_showsAll && rows.count == Shown) break;
-        [rows addObject:[self rowFor:p]];
+        [rows addObject:[p isKindOfClass:MGWeb.class] ? [self rowForWeb:p] : [self rowFor:p]];
     }
     if (all.count > Shown) {
         MGProjectRow *more = [MGProjectRow new];
@@ -69,6 +82,45 @@ static BOOL IsOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:
         [rows addObject:more];
     }
     bar.projects = rows;
+}
+
+- (MGProjectRow *)rowForWeb:(MGWeb *)web {
+    MGWebKeeper *k = [MGWebKeeper of:web];
+    MGProjectState *s = IsOn() ? _states[web.here] : nil;
+    MGProjectRow *row = [MGProjectRow new];
+    __weak MGMain *app = _app;
+    row.name = web.name;
+    row.path = web.here;
+    row.symbol = @"globe";
+    row.isGone = k.pause == MGWebPauseFolder;
+    NSUInteger odd = k.odd + k.held.count;
+    NSMutableArray *tip = [NSMutableArray arrayWithObjects:web.here, [NSString stringWithFormat:L(@"on %@"), web.server.title ?: @""], nil];
+    // Only the most important of them has room; the others are in the tooltip.
+    NSString *first = nil;
+    if (k.problem) { first = @"!"; [tip addObject:L(@"No connection")]; }
+    if (k.pause) { first = @"!"; [tip addObject:[MGWebPill reasonOf:k]]; }
+    if (odd) { first = @"!"; [tip addObject:[NSString stringWithFormat:L(@"Need your decision: %@"), MGFormatCount(odd)]]; }
+    if (k.up) { first = first ?: [@"↑" stringByAppendingString:MGFormatCount(k.up)]; [tip addObject:[NSString stringWithFormat:L(@"To send: %@"), MGFormatCount(k.up)]]; }
+    if (k.down) { first = first ?: [@"↓" stringByAppendingString:MGFormatCount(k.down)]; [tip addObject:[NSString stringWithFormat:L(@"Newer on the server: %@"), MGFormatCount(k.down)]]; }
+    if (s.changes) { first = first ?: [@"● " stringByAppendingString:MGFormatCount(s.changes)]; [tip addObject:[NSString stringWithFormat:L(@"Changed files: %lu"), (unsigned long)s.changes]]; }
+    if (k.atOnce) { first = first ?: @"●"; [tip addObject:L(@"Changes are sent at once.")]; }
+    row.numbers = first ? @[first] : @[];
+    row.tip = [tip componentsJoinedByString:@"\n"];
+    row.run = ^{ [app openWebsiteFolders:web]; };
+    row.commands = ^(NSMenu *menu) {
+        MGMain *main = app;
+        if (!main) return;
+        MGGitItem(menu, L(@"Show Both Folders"), @"rectangle.split.2x1", ^{ [main openWebsiteFolders:web]; });
+        MGGitItem(menu, L(@"Compare and Send…"), @"list.bullet", ^{ [MGWebWindow open:k app:main page:MGWebPageSend path:nil]; });
+        NSMenuItem *once = MGGitItem(menu, L(@"Send Changes at Once"), @"arrow.up.to.line", ^{ [main turnAtOnce:!k.atOnce of:k in:main.window]; });
+        once.state = k.atOnce;
+        MGGitItem(menu, L(@"Open Website"), @"globe", ^{ [main openPageOf:k at:@"" in:main.window]; });
+        MGGitItem(menu, L(@"Terminal on the Server"), @"terminal", web.server.site.isSFTP ? ^{ [main terminalOf:web.server at:[web insideOf:@""] in:main.window]; } : nil);
+        [menu addItem:NSMenuItem.separatorItem];
+        MGGitItem(menu, L(@"Settings of the Website…"), @"gearshape", ^{ [main settingsOf:web in:main.window then:nil]; });
+        MGGitItem(menu, L(@"Remove from List"), @"minus.circle", ^{ [main forgetWebsite:web in:main.window then:nil]; });
+    };
+    return row;
 }
 
 - (MGProjectRow *)rowFor:(MGProject *)p {
@@ -134,6 +186,7 @@ static NSString *WhyNot(NSError *e) {
     MGMain *app = _app;
     NSArray<MGProject *> *all = MGProjects.shared.repositories;
     MGJob *job = _checking = [MGJob new];
+    job.area = @"git";
     job.title = L(@"Check All Servers");
     job.symbol = @"arrow.triangle.2.circlepath";
     job.cannotPause = YES;

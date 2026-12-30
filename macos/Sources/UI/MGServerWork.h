@@ -36,5 +36,7 @@
 /// Says so when the disk of this Mac has not enough room.
 - (void)roomFor:(int64_t)size then:(MGBlock)then;
 /// Opens a file with its program, or in the editor.
+/// The window of the sites. With a site it is chosen, and connected at once when nothing has to be typed for it; then the panel goes to `goal`.
+- (void)sites:(MGSite *)site goal:(NSString *)goal in:(MGPanel *)panel;
 - (void)openAway:(MGItem *)item editing:(BOOL)editing;
 @end

@@ -36,6 +36,11 @@
 @interface MGRemote : NSObject
 /// nil and an error when it could not be read.
 + (NSMutableArray<MGItem *> *)list:(NSString *)path on:(MGSite *)site cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
+/// Many folders with one login, each as a list or an error, with seconds where the server knows them (MLSD).
++ (NSArray *)lists:(NSArray<NSString *> *)paths on:(MGSite *)site cancelled:(BOOL (^)(void))cancelled;
++ (BOOL)knowsSeconds:(MGSite *)site;
+/// One line of an MLSD answer; nil for the folder itself and the one above.
++ (MGItem *)itemFromFacts:(NSString *)line folder:(NSString *)folder;
 /// Runs commands on the server one after the other, until one is refused. Those with a "*" may fail.
 + (NSError *)command:(NSArray<NSString *> *)commands on:(MGSite *)site;
 /// `arrived` hears of every file that is complete. Errors of single files go to the job, and the others go on.

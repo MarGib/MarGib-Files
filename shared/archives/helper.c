@@ -19,6 +19,10 @@
 #include <windows.h>
 #else
 #include <sys/resource.h>
+#ifdef __APPLE__
+#include <limits.h>
+#include <sandbox.h>
+#endif
 #endif
 
 enum { BLOCK = 1 << 18, MOST_ENTRIES = 1000000, MOST_NAMES = 1 << 28, MOST_MEMORY = 1 << 30 };
@@ -357,6 +361,14 @@ static int run(Task *task) {
     tzset();
     struct rlimit none = {0, 0};
     setrlimit(RLIMIT_NOFILE, &none);
+#ifdef __APPLE__
+    // Nothing but computing: no files, no network, no other program. What is open stays open. 0: the rules themselves
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    char *words;
+    if (sandbox_init("(version 1)(deny default)", 0, &words)) sandbox_free_error(words);
+#pragma clang diagnostic pop
+#endif
 #endif
     struct archive *a = open_archive(s, &task->password);
     if (!a) return error_frame(MEMORY, NULL), 1;
@@ -423,7 +435,13 @@ int main(int count, char **arguments) {
     if (task.command == 'p') return pack();
     setrlimit(RLIMIT_FSIZE, &nothing);
     // An archive may have more parts than a program usually opens files
+#ifdef __APPLE__
+    // A Mac says "without a limit" and then refuses that
+    enum { MOST_FILES = OPEN_MAX };
+    if (!getrlimit(RLIMIT_NOFILE, &files)) files.rlim_cur = files.rlim_max < MOST_FILES ? files.rlim_max : MOST_FILES, setrlimit(RLIMIT_NOFILE, &files);
+#else
     if (!getrlimit(RLIMIT_NOFILE, &files)) files.rlim_cur = files.rlim_max, setrlimit(RLIMIT_NOFILE, &files);
+#endif
 #ifndef NO_MEMORY_LIMIT
     struct rlimit memory = {MOST_MEMORY, MOST_MEMORY};
     setrlimit(RLIMIT_AS, &memory);

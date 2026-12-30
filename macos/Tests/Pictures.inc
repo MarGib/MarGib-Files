@@ -14,6 +14,12 @@ static void StayBehind(void) {
     method_setImplementation(class_getInstanceMethod(NSWindow.class, @selector(occlusionState)), imp_implementationWithBlock(^NSWindowOcclusionState(id w) { return NSWindowOcclusionStateVisible; }));
 }
 static void LookLikeDemo(void) {
+    // The space of the account that this Mac is signed in to is nobody's business.
+    method_setImplementation(class_getInstanceMethod(MGClouds.class, NSSelectorFromString(@"askQuota")), imp_implementationWithBlock(^(id me) { }));
+    Wait(2);   // an answer that is under way
+    [MGClouds.shared setValue:@(-1) forKey:@"iCloud"];
+    [MGClouds.shared lookAfter:0];
+    Wait(0.5);
     StayBehind();
     method_setImplementation(class_getClassMethod(MGDirectory.class, @selector(spaceAt:free:)), (IMP)DemoSpace);
     method_setImplementation(class_getInstanceMethod(NSFileManager.class, @selector(mountedVolumeURLsIncludingResourceValuesForKeys:options:)), (IMP)DemoDisks);
@@ -37,12 +43,12 @@ static void CloseSheet(void) {
 }
 static NSWindow *DemoFilm(double at) {
     NSString *film = P(left, @"Mountains at Dawn.mp4");
-    [MGPlayer open:film];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"played"];   // from the beginning, without a word about it
+    [MGLook open:film];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(film.lastPathComponent)) != nil);
-    MGPlayer *p = w.windowController;
+    MGPlayer *p = PlayerOf(w);
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
-    [[p valueForKey:@"note"] removeFromSuperview];
     ((AVPlayer *)[p valueForKey:@"player"]).volume = 0;   // nobody has to hear it
     [p seekTo:at exact:YES];
     return w;
@@ -151,7 +157,7 @@ static void OpenSites(void) {
 }
 
 /// A server in a panel: the real SFTP of this Mac, which sees only the folder "Server" beside the demo folders.
-static void ServerShot(void) {
+static void ServerShot(void (^shoot)(void)) {
     NSString *home = P(left.stringByDeletingLastPathComponent, @"Server"), *tool = P(home, @"sftp");
     NSFileManager *fm = NSFileManager.defaultManager;
     for (NSString *name in @[@"www/assets", @"www/blog", @"www/images"]) [fm createDirectoryAtPath:P(home, name) withIntermediateDirectories:YES attributes:nil error:nil];
@@ -183,7 +189,7 @@ static void ServerShot(void) {
     UNTIL(Shows(app.right, @"index.html") && [[[app valueForKey:@"sidebar"] valueForKey:@"servers"] count]);
     Select(app.right, @[@"index.html"]);
     Wait(1);
-    Shot(@"28-server-panel");
+    shoot();
     Send(@"disconnect:");
     [app.right go:before];
     UNTIL([app.right.path isEqualToString:before]);
@@ -207,7 +213,7 @@ static void TakeScreenshots(void) {
     if (NSProcessInfo.processInfo.environment[@"MG_GIT"]) { GitShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     if (NSProcessInfo.processInfo.environment[@"MG_SERVERS"]) {   // only the pictures of servers
-        DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot();
+        DemoSites(); OpenSites(); Shot(@"15-ftp-sites"); CloseSheet(); ServerShot(^{ Shot(@"28-server-panel"); });
         return;
     }
     NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
@@ -245,7 +251,7 @@ static void TakeScreenshots(void) {
     OpenSites();
     Shot(@"15-ftp-sites");
     CloseSheet();
-    ServerShot();
+    ServerShot(^{ Shot(@"28-server-panel"); });
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);
     Shot(@"16-duplicates");
@@ -277,8 +283,8 @@ static void TakeScreenshots(void) {
     Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(1120, 630)];
-    [w.windowController performSelector:@selector(togglePlay)];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [PlayerOf(w) togglePlay];
+    [PlayerOf(w) peek:0.7];
     Wait(0.8);
     ShotOf(w, @"09-player");
     [w performClose:nil];
@@ -358,9 +364,9 @@ static void TakeScreenshots(void) {
     // Music, with the sound off but the bars of the real player. Written now, so that it is in no list of the other pictures.
     NSString *song = [left.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Alex/Evening Tide.m4a"];
     MakeSong(song);
-    [MGPlayer open:song];
+    [MGLook open:song];
     UNTIL((w = WindowTitled(song.lastPathComponent)) != nil);
-    MGPlayer *music = w.windowController;
+    MGPlayer *music = PlayerOf(w);
     ((AVPlayer *)[music valueForKey:@"player"]).volume = 0;
     UNTIL([[music valueForKey:@"ready"] boolValue]);
     [w setContentSize:NSMakeSize(860, 484)];
@@ -430,11 +436,11 @@ static void WindowShots(NSString *theme) {
     shot(w);
     [w performClose:nil];
     w = DemoFilm(21);
-    [(MGPlayer *)w.windowController note:@"Continued at 0:21" button:@"From the Beginning" run:^{}];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [(MGLook *)w.windowController say:@"Continued at 0:21" button:@"From the Beginning" run:^{}];
+    [PlayerOf(w) peek:0.7];
     shot(w);
     [w performClose:nil];
-    [MGPlayer open:P(left, @"Podcast.mp3")];
+    [MGLook open:P(left, @"Podcast.mp3")];
     UNTIL((w = WindowTitled(@"Podcast.mp3")) != nil);
     shot(w);
     [w performClose:nil];
@@ -677,9 +683,9 @@ static void TakeHelpPictures(NSString *code) {
     Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(860, 484)];
-    [w.windowController performSelector:@selector(togglePlay)];
-    [(MGPlayer *)w.windowController seekTo:21 exact:YES];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [PlayerOf(w) togglePlay];
+    [PlayerOf(w) seekTo:21 exact:YES];
+    [PlayerOf(w) peek:0.7];
     Wait(0.8);
     HelpShot(w, nil, NSMakeSize(860, 516), @"player");
     [w performClose:nil];

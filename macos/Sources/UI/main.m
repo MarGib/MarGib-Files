@@ -1,3 +1,4 @@
+#import "MGLogWindow.h"
 #import "MGMain.h"
 #import "MGSsh.h"
 #import <sys/resource.h>
@@ -13,7 +14,7 @@ int main(int argc, const char **argv) {
         // Copying and measuring in parallel need more open files than the 256 that programs start with.
         struct rlimit limit;
         if (!getrlimit(RLIMIT_NOFILE, &limit)) { limit.rlim_cur = MIN((rlim_t)4096, limit.rlim_max); setrlimit(RLIMIT_NOFILE, &limit); }
-        NSApplication *app = NSApplication.sharedApplication;
+        NSApplication *app = MGApplication.sharedApplication;
         MGMain *main = [MGMain new];
         app.delegate = main;
         [app run];

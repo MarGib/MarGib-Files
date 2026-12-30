@@ -89,13 +89,13 @@ enum { MostRows = 200 };
     pages.spacing = 5;
     pages.detachesHiddenViews = YES;
     for (NSView *v in pages.views) [v.widthAnchor constraintEqualToAnchor:pages.widthAnchor].active = YES;
-    _field = MGSearchField(L(@"Find a branch"));
-    _field.toolTip = [L(@"Find a branch") stringByAppendingString:@" (⇧⌘F)"];
+    _field = MGSearchField(L(@"Search Branches"));
+    _field.toolTip = [L(@"Search Branches") stringByAppendingString:@" (⇧⌘F)"];
     _field.controlSize = NSControlSizeRegular;
     _watcher = [MGFieldWatcher new];
     _watcher.changed = ^{ [me fill]; };
     _field.delegate = _watcher;
-    _who = [MGGitWho title:L(@"All people") run:^{ [me choosePerson]; }];
+    _who = [MGGitWho title:L(@"Everyone") run:^{ [me choosePerson]; }];
     _who.toolTip = L(@"By the author of the last commit in a branch");
     _list = [MGGitList new];
     _list.table.accessibilityLabel = L(@"Branches|git");
@@ -352,7 +352,7 @@ static BOOL IsMain(NSString *name) { return [@[@"main", @"master"] containsObjec
     NSString *mine = _host.mail, *author = _host.author;
     NSMenu *menu = [NSMenu new];
     menu.autoenablesItems = NO;
-    MGGitItem(menu, L(@"All people"), @"person.2", ^{ [me take:nil mail:nil mine:NO]; }).state = !_mail;
+    MGGitItem(menu, L(@"Everyone"), @"person.2", ^{ [me take:nil mail:nil mine:NO]; }).state = !_mail;
     NSMenuItem *own = MGGitItem(menu, L(@"Mine|branches"), @"person", mine.length ? ^{ [me take:author mail:mine mine:YES]; } : nil);
     own.state = _mine;
     if (!mine.length) own.toolTip = L(@"Git does not know your address yet. It asks for it at the first commit.");
@@ -373,7 +373,7 @@ static BOOL IsMain(NSString *name) { return [@[@"main", @"master"] containsObjec
     _mine = mine;
     if (!mail && _inHistory) { _inHistory = NO; self.person(nil, nil); }
     else if (_inHistory) self.person(name, mail);
-    _who.title = !mail ? L(@"All people") : mine ? L(@"Mine|branches") : name;
+    _who.title = !mail ? L(@"Everyone") : mine ? L(@"Mine|branches") : name;
     _who.needsDisplay = YES;
     [self fill];
 }

@@ -45,6 +45,24 @@ static NSString *const Repository = @"git";
     for (NSDictionary *e in self.entries) if (![[MGProject read:e].path isEqualToString:path]) [rest addObject:e];
     self.entries = rest;
 }
+
+static BOOL IsLike(NSDictionary *e, NSDictionary *like) {
+    if (![e isKindOfClass:NSDictionary.class]) return NO;
+    for (NSString *key in like) if (![e[key] isEqual:like[key]]) return NO;
+    return YES;
+}
+- (NSArray<NSDictionary *> *)entriesOf:(NSString *)kind {
+    return [self.entries filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id e, id b) { return IsLike(e, @{ @"kind": kind }); }]];
+}
+- (void)setEntry:(NSDictionary *)entry same:(NSArray<NSString *> *)keys {
+    NSMutableArray *all = [self.entries mutableCopy];
+    NSUInteger at = [all indexOfObjectPassingTest:^BOOL(id e, NSUInteger i, BOOL *stop) { return IsLike(e, [entry dictionaryWithValuesForKeys:keys]); }];
+    if (at == NSNotFound) [all addObject:entry]; else all[at] = entry;
+    self.entries = all;
+}
+- (void)removeEntry:(NSDictionary *)like {
+    self.entries = [self.entries filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id e, id b) { return !IsLike(e, like); }]];
+}
 @end
 
 @implementation MGProjectState

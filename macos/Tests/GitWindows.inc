@@ -200,7 +200,7 @@ static void TestGit(void) {
     CHECK(pill.open && !pill.toolTip);
     ShotOf(cardWindow(), @"git-card");
     [app showGitCard:app.left at:pill];
-    UNTIL(!cardWindow() && !pill.open && pill.toolTip.length);
+    if (!Locked(@"the card of Git closes")) UNTIL(!cardWindow() && !pill.open && pill.toolTip.length);
 
     // Only changed files
     Send(@"gitOnlyChanged:");
@@ -1206,6 +1206,12 @@ static BOOL PressBranch(MGGitWindow *git, NSString *name, NSString *title) {
     return NO;
 }
 static NSMenuItem *CommitItem(MGGitWindow *git, NSUInteger row, NSString *title) { return [git.history.list.menuFor(row) itemWithTitle:title]; }
+/// The menu offers it only when nothing is going on, and the window may just be reading what another program has done.
+static void PressCommit(MGGitWindow *git, NSUInteger row, NSString *title) {
+    UNTIL(CommitItem(git, row, title).enabled);
+    NSMenuItem *item = CommitItem(git, row, title);
+    [item.menu performActionForItemAtIndex:[item.menu indexOfItem:item]];
+}
 static void PressItem(NSMenuItem *item) { [item.menu performActionForItemAtIndex:[item.menu indexOfItem:item]]; }
 
 @interface MGGitWindow (Tests)
@@ -1269,9 +1275,9 @@ static void TestJoiningWords(NSString *code) {
     [ButtonIn(w, L(@"Mine Everywhere")) performClick:nil];
     [git.conflicts finishFile];
     UNTIL(git.conflicts.open == 2 && !git.isBusy);
-    [ButtonIn(w, L(@"Break Off and Return")) performClick:nil];
+    [ButtonIn(w, L(@"Abort and Return")) performClick:nil];
     UNTIL(w.attachedSheet != nil);
-    [ButtonIn(w.attachedSheet, L(@"Break Off and Return")) performClick:nil];
+    [ButtonIn(w.attachedSheet, L(@"Abort and Return")) performClick:nil];
     UNTIL(!git.standing && !git.isBusy && [[NSString stringWithContentsOfFile:P(book, @"notes.txt") encoding:NSUTF8StringEncoding error:nil] hasSuffix:@"salt.\n"]);
     [git.window close];
     [MGProjects.shared remove:repo.place.root];
@@ -1349,9 +1355,9 @@ static void TestGitJoining(void) {
     CHECK([files.spoken(row(@"menu.js")) hasSuffix:@", solved"] && Holds(w.contentView, @"Solved files: 1 of 3"));
 
     // Breaking off asks, because something is solved.
-    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    [ButtonIn(w, @"Abort and Return") performClick:nil];
     UNTIL(sheet() != nil);
-    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    [ButtonIn(sheet(), @"Abort and Return") performClick:nil];
     UNTIL(git.page == MGGitPageChanges && !git.standing && !git.isBusy);
     UNTIL(!repo.status.changes.count);
     CHECK([file(@"menu.js") containsString:@"Menu of Alex"] && Holds(w.contentView, @"Everything is as it was before."));
@@ -1447,7 +1453,7 @@ static void TestGitJoining(void) {
 
     // Taken back by a new commit, and taken over from another branch
     UNTIL([git.history.list.spoken(0) containsString:@"Cake without"]);
-    PressItem(CommitItem(git, 0, @"Revert Safely…"));
+    PressCommit(git, 0, @"Revert Safely…");
     UNTIL(sheet() != nil);
     [ButtonIn(sheet(), @"Revert") performClick:nil];
     UNTIL(!git.isBusy && !file(@"cake.txt") && repo.status.ahead == 4 && ButtonIn(w, @"Undo"));
@@ -1458,7 +1464,7 @@ static void TestGitJoining(void) {
     UNTIL([repo.branch isEqualToString:@"autumn"] && !git.isBusy);
     Wait(0.4);
     [git.history.list.table selectRowIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)] byExtendingSelection:NO];
-    PressItem(CommitItem(git, 1, @"Take Over to the Current Branch…"));
+    PressCommit(git, 1, @"Take Over to the Current Branch…");
     UNTIL(sheet() != nil);
     CHECK(Holds(sheet().contentView, @"once more on the branch autumn"));
     [ButtonIn(sheet(), @"Take Over") performClick:nil];
@@ -1520,10 +1526,10 @@ static void TestGitJoining(void) {
     CheckFits(w.contentView, @"window of Git, something half way");
     [ButtonIn(w, @"Finish…") performClick:nil];
     UNTIL(git.page == MGGitPageConflicts && git.conflicts.result);
-    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    [ButtonIn(w, @"Abort and Return") performClick:nil];
     UNTIL(sheet() != nil);
     CHECK(Holds(sheet().contentView, @"Another program has begun this."));
-    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    [ButtonIn(sheet(), @"Abort and Return") performClick:nil];
     UNTIL(!git.standing && !git.isBusy);
     [w close];
     [MGProjects.shared remove:repo.place.root];

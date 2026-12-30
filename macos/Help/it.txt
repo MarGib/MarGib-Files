@@ -19,6 +19,7 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 Il prossimo avvio apre le stesse schede, cartelle e file, anche dopo un’interruzione di corrente.
 ^toggleSidebar: | Mostra o nasconde le posizioni a sinistra.
 ^togglePreview: | Mostra o nasconde la colonna con l’immagine o il testo del file attuale.
+^toggleFold: | Riduce l’altro pannello a una striscia sottile, così quello attivo ha più spazio. Un clic sulla striscia lo riapre.
 ^toggleKeyBar: | Mostra o nasconde la riga dei tasti in basso.
 ^switchToolbar: | Mostra o nasconde i pulsanti in alto.
 ^switchFullScreen: | Usa tutto lo schermo.
@@ -36,7 +37,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^comparePanels: | Colora le differenze tra le due cartelle. Una seconda pressione termina.
 ^syncFolders: | Elenca ciò che manca o è più recente su ogni lato e copia ciò che confermi.
 ^multiRename: | Cambia insieme i nomi di tutti i file segnati.
-^pack: | Crea un archivio ZIP dai file segnati.
+^pack: | Crea un archivio dai file selezionati.
 ^unpack: | Estrae l’archivio in una nuova cartella.
 ^checksums: | Mostra SHA-256 e MD5 di un file.
 ^folderSizes: | Calcola quanto occupa ogni cartella.
@@ -56,11 +57,15 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 | `Home` `End` | Prima e ultima riga.
 | `Esc` | Smette di aspettare un disco o un server che non risponde. Chiude anche l’elenco di tutte le sottocartelle.
 ^openSelected: | Apre la cartella o il file sotto il cursore.
+| [Open With] | Nel menu del tasto destro. Offre i programmi che conoscono il file; quello predefinito resta.
 ^goBack: | Torna alla cartella precedente.
 ^goForward: | Va di nuovo avanti.
 ^goUp: | Apre la cartella superiore.
 ^goHome: | Apre la tua cartella Inizio.
 ^editPath: | Scrivi o incolla un percorso e premi `↩`.
+^goTo: | Scrivi qualche lettera di un nome. Trova preferiti, cartelle recenti, schede, dischi, server, progetti e comandi. `↩` apre qui, `⌘↩` nell’altro pannello. Va bene anche un percorso, e `⇥` lo completa.
+| {goTo:} {goTo:} | Premuto due volte: solo i preferiti. Con il clic destro dai una lettera a un preferito, e quel solo tasto lo apre.
+^recentFolders: | Le cartelle aperte di recente. L’elenco resta su questo computer; nelle impostazioni puoi svuotarlo o disattivarlo.
 ^switchPanel: | Rende attivo l’altro pannello.
 ^leftDisk: | Elenca i dischi per il pannello sinistro, anche con la barra laterale nascosta.
 ^rightDisk: | Lo stesso per il pannello destro.
@@ -89,6 +94,10 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^selectPattern: | Seleziona con un modello come `*.jpg`, `photo?.png` o `>10MB`.
 ^deselectPattern: | Toglie file dalla selezione con un modello.
 ^invertSelection: | Seleziona tutto ciò che non lo era.
+^selectType: | Seleziona tutti i file dello stesso tipo di quello sotto il cursore. Su una cartella: tutte le cartelle.
+^deselectType: | Toglie gli stessi file dalla selezione.
+^restoreSelection: | Ripristina la selezione di prima dell’ultima copia, rinomina o altra operazione. Ancora una volta: quella precedente.
+- Il punto e virgola unisce i modelli. `*.jpg; *.png` è l’uno o l’altro, `!copia*` esclude, `<7d` è più recente di sette giorni; ci sono anche `h`, `w` e `y` per ore, settimane e anni. `*.jpg; >10MB` trova le foto grandi.
 > Se non è segnato nulla, i comandi agiscono sulla riga del cursore.
 
 # copy doc.on.doc Copiare e spostare
@@ -96,6 +105,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mostra avanzamento, velocità, tempo rimanente e numero di file, con pulsanti per metterlo in pausa o annullarlo. Una piccola barra appare anche nel Dock.
 ^copyToOther: | Copia i file segnati nella cartella dell’altro pannello.
 ^moveToOther: | Li sposta lì.
+^copyTo: | Copia in qualsiasi cartella che scrivi, con nomi nuovi, o solo i file che corrispondono a un modello. `[C]` in un nome è un contatore. La stessa finestra può spostare invece di copiare.
 ^copy: | Ricorda i file. Puoi incollarli qui o nel Finder.
 ^cut: | Ricorda i file per spostarli.
 ^paste: | Copia in questa cartella i file ricordati.
@@ -114,6 +124,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | [Replace] | Il file in arrivo prende il posto di quello vecchio.
 | [Replace only files that are older] | I file più recenti restano come sono.
 | [Skip these] | Questi file non vengono copiati, tutti gli altri sì.
+| [Decide one by one] | Ogni file ha la sua scelta. {space} la cambia, `F3` mostra entrambi i file, `↩` continua.
 | [Cancel] | Non viene copiato nulla.
 > I file sostituiti vanno nel Cestino e {undo:} li riporta indietro.
 
@@ -122,6 +133,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 ^newFile: | Crea un file di testo vuoto.
 ^rename: | Cambia il nome. L’estensione resta fuori dalla selezione. Con più file selezionati cambia tutti i nomi insieme.
 ^duplicate: | Crea una copia nella stessa cartella.
+^finderInfo: | Apre la finestra del sistema con permessi, date e dimensioni dei file.
 ^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma. Su un disco senza Cestino chiede prima di eliminare per sempre.
 ^deleteForever: | Elimina senza passare dal Cestino. Chiede sempre e non si può annullare.
 ^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino.
@@ -129,15 +141,16 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Guardare dentro
 # preview eye Visualizzazione rapida e anteprima
-^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude. `N` e `B` passano al file successivo e al precedente.
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {look} apre e chiude. `N` e `B` passano al file successivo e al precedente.
 ^copyImage: | Copia l’immagine stessa, per incollarla in un messaggio o in un documento.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
+- `⌘C` copia la foto mostrata come file. Con il tasto destro c’è anche [Copy Image].
 
 # player play.rectangle Lettore
 !player
-{space} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
+{look} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
 | {space} | Riproduzione o pausa
 | `←` `→` | 10 secondi indietro o avanti, con `⇧` 60 secondi
 | `Home` `End` | Inizio, quasi alla fine
@@ -155,9 +168,32 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 - **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Funzionano anche quelli contenuti nei file MKV.
 - Tieni il puntatore sulla barra del tempo per vedere l’immagine in quel punto.
 
+# sorting photo.on.rectangle.angled Riordinare foto, video e musica
+Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola finestra: guarda, dai i nomi, butta via. Se sono selezionati più file, vedi solo quelli.
+| `N` `B` | File successivo e precedente
+| `F2` `↩` | Cambia il nome. [Save and Next] o `⇥` passa al file successivo. Un nome già dato viene proposto con il numero seguente.
+| `F8` `⌘⌫` | Sposta il file nel Cestino e mostra il successivo
+| `F5` `F6` | Copia o sposta il file nella cartella dell’altro pannello
+| `⌘Z` | Annulla l’ultimo passo
+| `L` | Mostra e nasconde l’elenco dei file
+| `⌘I` | Mostra i dettagli: data, fotocamera, obiettivo, durata, luogo
+| `+` `-` `0` | Più grande, più piccola, immagine intera
+| `S` | [Share…]
+
+# share square.and.arrow.up Condividere foto e file
+^shareFiles: | Prepara una copia e apre la destinazione scelta. L’invio spetta a te: l’app non invia e non pubblica mai nulla.
+- La copia di una foto non contiene luogo né dati della fotocamera ed è ridotta per l’invio. Puoi cambiare entrambe le cose nella piccola finestra. Il tuo file resta com’è.
+- HEIC, RAW e TIFF diventano JPEG, così tutti possono aprirli.
+- **Messaggistica e pagine:** la copia è già negli appunti, quindi premi `⌘V` nella pagina. Se non funziona, trascina l’immagine dalla piccola finestra alla pagina.
+- **E-mail:** Mail riceve il file come allegato. Per Gmail e Outlook.com si apre la pagina e incolli il file.
+- [More Places…] cambia l’ordine, aggiunge pagine e programmi tuoi e stabilisce che cosa usi per l’e-mail.
+- Nei video il luogo rimane, e le foto in una cartella condivisa mantengono tutti i dati.
+- Un iPhone non accetta file da un computer via Bluetooth. Usa AirDrop, che trovi in [macOS Sharing].
+- Le copie restano fuori dalle tue cartelle e vengono eliminate dopo un giorno.
+
 # editor doc.text Leggere e modificare testo
 !editor
-{space} o `F3` su un file di testo o di codice lo apre subito con i numeri di riga e i colori della sintassi di 29 linguaggi. `Esc` o {space} lo chiude.
+{look} o `F3` su un file di testo o di codice lo apre subito con i numeri di riga e i colori della sintassi di 29 linguaggi. `Esc` o {space} lo chiude.
 ^edit: | Attiva la modifica, nella stessa finestra e nello stesso punto. Il pulsante [Edit] fa lo stesso.
 ^saveDocument: | Salva le modifiche. La codifica e i fine riga del file restano com’erano.
 | `⌘F` | Trova, mostra quante volte compare il testo e segna ogni punto, anche accanto alla barra di scorrimento
@@ -181,7 +217,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 3. Scegli che cosa copiare, la cartella di destinazione e [Folder layout].
 4. Fai clic su [Copy and verify]. Dal telefono non sparisce nulla.
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
-- Fai clic sul telefono nella barra laterale per aprirlo nel pannello come un disco. `Spazio` mostra un file e `F5` lo copia nell’altro pannello. Un segno di spunta verde in “Tutte le foto e i video” significa che la copia è ancora sul computer.
+- Fai clic sul telefono nella barra laterale per aprirlo nel pannello come un disco. {look} mostra un file e `F5` lo copia nell’altro pannello. Un segno di spunta verde in “Tutte le foto e i video” significa che la copia è ancora sul computer.
 - [All files] mostra tutte le foto e i video in un’unica tabella. Cerca nei nomi, filtra per dimensione, data, cartella o [Without a copy] e seleziona singoli file. `Spazio` mostra un file.
 - [Choose…] accanto al telefono prende le foto da una cartella, per esempio da una scheda di memoria.
 - Un Mac mostra solo le foto e i filmati di un telefono. Un telefono Android li mostra dopo aver scelto “Trasferimento foto (PTP)”.
@@ -193,10 +229,24 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
 # cloud icloud File nel cloud
-iCloud Drive, Google Drive, Dropbox e OneDrive sono nella barra laterale se li usi sul tuo Mac.
+La barra laterale mostra i cloud i cui programmi sono su questo Mac: iCloud Drive, Google Drive, OneDrive, Dropbox, Box, Proton Drive, Nextcloud, ownCloud, MEGA e pCloud.
 Per risparmiare spazio, alcuni file sono solo sul server. Accanto al nome hanno una piccola nuvola. Non viene scaricato nulla finché non apri o copi il file, e allora vedi l’avanzamento.
+- MEGA e pCloud: pCloud è un disco con la capacità dell’account e c’è solo quando il suo programma è attivo. Se un programma è installato ma la sua cartella non è visibile, la sua riga porta a [Add a Cloud Folder…].
+- Lo spazio libero si vede solo se il cloud lo comunica. Quanto è libero su questo computer è nella descrizione della riga.
+- Un clic destro su un cloud lo nasconde. Un clic destro sul titolo [Clouds] aggiunge una cartella che non è stata trovata. Entrambi sono anche nelle Impostazioni.
 
 == Ordine nei file
+# backup checkmark.shield Backup nei cloud
+Un backup copia le cartelle di questo computer nelle cartelle di uno o più cloud, a mano, ogni giorno o dopo le modifiche. Poi i programmi dei cloud inviano i file. L’app non accede mai ai tuoi account.
+^backup: | Crea un backup delle cartelle selezionate. Prima della prima copia vedi tutto nell’anteprima, e senza il tuo consenso non viene copiato nulla.
+| [Backups] | Il gruppo nella barra laterale. `↑` con un numero indica file ancora in viaggio, `!` qualcosa che aspetta te. Un clic mostra lo stato in ogni cloud.
+- Il backup non elimina nulla da solo. Un file eliminato qui resta nei cloud, e uno che qualcuno ha modificato là non viene mai sovrascritto senza chiedere.
+- I file sostituiti vanno nella cartella [Earlier versions] accanto alla copia. Ne escono solo quando liberi lo spazio nell’anteprima.
+- [Restore…] riporta l’ultima copia o una versione precedente in una nuova cartella. Le copie sono file normali, quindi puoi prenderle dal cloud anche senza questa app.
+- Con una password i file vengono cifrati prima di arrivare nel cloud. Ognuno si apre anche con [Decrypt (.mgenc)…]. Nessuno può recuperare una password dimenticata.
+- Una nuova password inizia una nuova cartella con una copia completa. La copia precedente resta al suo posto e si apre con la password precedente.
+- La copia attende quando un cloud non c’è, la batteria è scarica, la connessione è a consumo o su questo computer resterebbero meno di 5 GB (o il 5% del disco) liberi. Si ferma e chiede anche quando molti file cambiano insieme, perché così si comportano i ransomware.
+
 # search magnifyingglass Cercare
 !search
 ^search: | Cerca nella cartella attiva e in tutto ciò che contiene.
@@ -236,10 +286,18 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 ^exportList: | Salva l’elenco dei file come CSV, Markdown o testo semplice.
 
 == Strumenti e rete
-# zip archivebox Archivi ZIP
-^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
-^unpack: | Estrae nell’altro pannello, in una nuova cartella con il nome dell’archivio.
-^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve. I nomi con lettere accentate negli archivi vecchi vengono letti correttamente.
+# zip archivebox Archivi
+Premi `Enter` su un archivio e si apre come una cartella: ZIP, 7Z, RAR, TAR, ISO, CAB, DEB e altri. Per questo non si estrae nulla.
+| `F5` | Estrae i file selezionati nell’altro pannello.
+| `F3` | Mostra un file dell’archivio senza estrarlo.
+^unpack: | Estrae tutto l’archivio nell’altro pannello, in una cartella propria.
+^browseArchive: | Mostra anche che cosa c’è nei file DOCX, JAR e simili, che `Enter` apre nei loro programmi.
+^pack: | Crea uno ZIP, 7Z, TAR.GZ, TAR.XZ o TAR.ZST dai file selezionati, anche da più cartelle. Uno ZIP e un 7Z possono avere una password.
+- Un clic sul nome del formato accanto al percorso mostra altro: estrarre in un altro posto, controllare che l’archivio sia intero, confrontarlo con l’altro pannello e altre lettere nei nomi.
+- Un archivio in più parti si apre da una qualsiasi.
+- Uno ZIP si modifica come una cartella: copiarvi file, modificarli con `F4`, rinominare, eliminare e creare nuove cartelle. `⌘Z` annulla tutto questo finché l’archivio è aperto.
+- La ricerca funziona anche dentro un archivio, per nome o per testo nei file.
+> Gli altri archivi, quelli firmati e quelli in più parti si possono solo leggere. Per cambiare qualcosa, estrai, modifica e comprimi di nuovo.
 
 # encrypt lock Crittografia
 ^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
@@ -272,6 +330,20 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 ^macros: | Conserva i comandi che usi spesso. `{dir}` indica la cartella attuale, per esempio `du -sh {dir}/*`.
 > I comandi vengono eseguiti con i tuoi permessi. Aggiungi solo quelli che capisci.
 
+# website globe.badge.chevron.backward Siti web
+Un sito è una cartella di questo computer collegata alla sua cartella su un server. Aprine una nel pannello sinistro e l’altra nel destro, poi scegli [Save as Website…]. Da quel momento lo trovi in [My Projects], e un’etichetta sopra il pannello mostra quanti file aspettano l’invio.
+| [Compare and Send…] | Mostra che cosa è da inviare, che cosa è più recente sul server e che cosa è cambiato da entrambe le parti, con le differenze nei testi. Scegli tu i file, e nulla parte prima che tu prema il pulsante.
+^toggleAutoSync: | Invia ogni file appena lo salvi. L’app si ferma e chiede se qualcuno ha modificato lo stesso file sul server, se cambiano più di 20 file insieme e se lì si dovrebbe eliminare qualcosa.
+^openWebsite: | Apre il sito nel browser, all’indirizzo per i visitatori.
+^rights: | Mostra e cambia chi può leggere, scrivere ed eseguire i file sul server.
+^terminalThere: | Apre un terminale nella stessa cartella sul server. Serve un server con SSH.
+- Nulla viene eliminato dal server senza di te. Un file che hai eliminato qui resta non selezionato nell’elenco e sparisce dal server solo se lo selezioni.
+- Un file nuovo prende il posto del vecchio solo quando è arrivato tutto, così i visitatori non ricevono mai mezza pagina. Se un server non ne è capace, l’app lo dice e prima chiede.
+- [History of Sending] mostra che cosa è stato inviato e quando. Le versioni precedenti del server restano su questo computer per 30 giorni, fino a 500 MB, e [Put Back] ne riporta una sul server.
+- I file che non sono per i visitatori, come `.git`, `node_modules` e `.env` con le password, vengono esclusi. L’elenco è in [Settings of the Website…].
+- Con [Panels Walk Together] una cartella aperta in un pannello si apre anche nell’altro.
+- Alcuni vecchi server offrono solo SCP. Scegli SFTP anche per loro: l’app riconosce da sola un server così, non c’è nulla da impostare.
+
 # git arrow.triangle.branch Git e GitHub
 !git
 In una cartella di un repository Git il branch sta accanto al percorso, con il numero di file modificati. Una nuvola indica che il repository è su un server, un portatile che è solo su questo Mac. Fai clic sul branch per vedere tutti i comandi. Il menu Git e la sua icona nella barra degli strumenti ci sono solo in una cartella simile.
@@ -286,7 +358,7 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^gitPull: | Porta i nuovi commit dal server nella tua cartella.
 ^gitPush: | Invia i tuoi commit al server.
 ^gitNewBranch: | Comincia una linea di lavoro a sé. In [Branch|git] passi da un branch all’altro.
-| [Find a branch] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [All people] puoi mostrare solo i branch di una persona.
+| [Search Branches] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [Everyone] puoi mostrare solo i branch di una persona.
 | [Put Aside] | Mette da parte le modifiche per dopo e la cartella è pulita. Aspettano nella pagina [Put Aside].
 ^gitWeb: | Apre la pagina del repository nel browser.
 ^gitCopyLink: | Copia l’indirizzo del file su GitHub, per esempio per mandarlo a qualcuno.
@@ -294,7 +366,7 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^gitProject: | Mette il repository nella barra laterale, con il numero di file modificati e di commit da inviare.
 | [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
 !merge
-- **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
+- **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Abort and Return] riporta allo stato di prima.
 - [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
 - [Only files kept in Git] nella finestra di ricerca esclude ciò che Git ignora. Il campo di ricerca della cronologia trova anche un testo nei file di una versione.
 - **La riga di comando di Git** è in fondo alla finestra Git (`⌘L`). `Tab` accetta un suggerimento, `↑` richiama i comandi precedenti. Prima di un comando che farebbe perdere qualcosa, l’app mostra che cosa esattamente. Qui funziona solo Git; pipe e altri programmi vanno nel Terminale.
@@ -324,6 +396,25 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 Funzionano anche le scorciatoie della versione Windows, con `⌃` al posto di Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Lo stesso elenco in una piccola finestra con un campo di ricerca.
 
+# commander arrow.right.square Passaggio da Total Commander
+^fromCommander: | Porta qui i server FTP dalle impostazioni di Total Commander. Il programma legge soltanto i file e mai le password. Le cartelle preferite con lettere di disco sono solo mostrate, perché esistono solo in Windows.
+La maggior parte dei tasti è uguale. Qui c’è solo ciò che sta altrove: a sinistra il tasto di Total Commander, a destra che cosa lo fa qui.
+| `Ctrl+D` Cartelle preferite | {goTo:} due volte, poi la lettera del preferito
+| {space} Seleziona un file | {mark}
+| `Ctrl+L` Dimensioni delle cartelle | [Calculate Folder Sizes]
+| `Alt+F1` `Alt+F2` Scelta del disco | {leftDisk:} {rightDisk:}
+| `F2` Rilegge la cartella | {refresh:}
+| `Ctrl+S` Filtro rapido | Inizia semplicemente a scrivere, o {focusFilter:}
+| `Ctrl+F3` … `Ctrl+F6` Ordinamento | `⌃⌘1` … `⌃⌘6`
+| `Alt+F10` Albero delle cartelle | {goTo:} e qualche lettera del nome
+| `Ctrl+←` `Ctrl+→` La cartella nell’altro pannello | {sameFolder:}
+| `Shift+F2` Confronta le cartelle | {comparePanels:}
+| Sincronizzazione, confronto del contenuto | {syncFolders:}, [Compare Text Files (Left ↔ Right)]
+| `Ctrl+F` FTP | Un clic sul server nella barra laterale, o [FTP, FTPS and SFTP Sites…]
+| `Ctrl+P` Il percorso come testo | {copyPath:}
+> Nelle impostazioni ci sono i tasti [As in Total Commander]. Allora `⌃D` apre i preferiti, `⌃L` calcola le dimensioni delle cartelle e {space} seleziona un file.
+**Che cosa non c’è:** plugin, barre di pulsanti proprie e commenti ai file.
+
 # updates arrow.down.app Nuove versioni
 !update
 L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Quando c’è, una barra sopra i pannelli lo segnala e aspetta il tuo clic.
@@ -332,7 +423,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 - Le copie in corso vengono prima completate.
 - Se qualcosa va storto, resta la versione attuale.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
-| [Look for new versions by itself] | L’interruttore è nelle impostazioni.
+| [Look for new versions by itself] | L’interruttore è nelle impostazioni, insieme ai luoghi in cui cercare: il server dell’autore, GitHub e [Own server]. Quest’ultimo può essere un indirizzo della tua rete, che funziona anche senza internet, o una cartella su un disco o una condivisione collegata. Metti lì prima i file della nuova versione e per ultimo `releases.json`, disposti come sul server dell’autore. Se è selezionato solo il tuo server, decidi tu quando arriva una nuova versione. Se sono selezionati più luoghi, una finestra mostra che cosa ha ciascuno e scegli tu. Vengono installate solo le versioni firmate dall’autore.
 > Dalla versione 3.2.3 un aggiornamento mantiene l’accesso alle cartelle. Dopo il passaggio da una versione precedente macOS lo chiede ancora una volta.
 
 # problems lifepreserver Domande e problemi
@@ -343,12 +434,14 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
-**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.
+**Qualcosa non ha funzionato, o l’app si è chiusa da sola.** L’app annota i problemi su questo Mac e non li invia da nessuna parte.
+^problemLog: | Mostra le note, le copia o le salva in un file, anche senza nomi. Se l’app non si avvia, si trovano nella cartella ~/Library/Logs/MarGib Files.
+**L’app invia dati?** No. Non ha account né tracciamento. Si collega solo ai server che indichi tu e ai luoghi in cui cerca nuove versioni. Li scegli nelle impostazioni, e la ricerca si può disattivare.
 
 # about person.crop.circle Autore e licenza
 @about
 ^openBlog: | Novità e articoli dell’autore.
-^openGitHub: | Il codice sorgente, le nuove versioni e un posto dove segnalare errori.
+^openPage: | La pagina dell’app, con le nuove versioni, le novità e i manuali.
 ^openLinkedIn: | Il profilo professionale dell’autore.
 ^about: | La versione dell’app.
 **Licenza:** GNU General Public License, versione 3. Puoi usare l’app per qualsiasi scopo, guardarne il codice, modificarlo e distribuirlo. Se la distribuisci, anche modificata, vale la stessa licenza e il codice sorgente va incluso. Non c’è alcuna garanzia.

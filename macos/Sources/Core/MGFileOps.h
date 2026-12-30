@@ -5,6 +5,10 @@
 
 NSError *MGError(NSString *message);
 NSError *MGPosixError(int code, NSString *path);
+/// Own words for an error of somebody else, which the problem log still gets to see.
+NSError *MGErrorFrom(NSString *message, NSError *why);
+/// Whether a link stays in the folder that it is copied with; `deep` folders lie between them. ".." after a name could lead through another link.
+BOOL MGStaysInside(NSString *target, int deep);
 
 @interface MGFileOps : NSObject
 + (BOOL)exists:(NSString *)path;
@@ -29,6 +33,8 @@ typedef NS_ENUM(uint8_t, MGTwins) { MGTwinsDoubt, MGTwinsNo, MGTwinsYes };
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
+/// For something of the kind of `item`: what is at `path` may be a folder where a file arrives.
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item;
 /// Asks `taken` instead of the disk. `item` tells whether it is a folder.
 + (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *path))taken;
 

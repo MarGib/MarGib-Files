@@ -1,5 +1,7 @@
 #import "MGGitSpace.h"
+#import "MGWebWindow.h"
 #import "MGServerWork.h"
+#import "MGArchiveWork.h"
 #import "MGCarry.h"
 #import "MGEditor.h"
 #import "MGFetched.h"
@@ -20,7 +22,9 @@
 
 @implementation MGMain (Servers)
 
-- (void)siteManager:(id)sender {
+- (void)siteManager:(id)sender { [self sites:nil goal:nil in:self.active]; }
+
+- (void)sites:(MGSite *)chosen goal:(NSString *)goal in:(MGPanel *)panel {
     NSMutableArray<MGSite *> *sites = [MGSite.saved mutableCopy];
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name")] widths:@[@190] checkable:NO];
     grid.twoLines = YES;
@@ -83,9 +87,7 @@
         show();
     };
     __block NSUInteger asked = 0;
-    grid.selected = ^(NSInteger row) {
-        if (row < 0 || row >= (NSInteger)sites.count) return;
-        MGSite *s = sites[row];
+    void (^fill)(MGSite *) = ^(MGSite *s) {
         NSUInteger mine = ++asked;
         password.stringValue = @"";
         remember.state = s.remembers;
@@ -100,6 +102,7 @@
         suit();
         say(nil, NO);
     };
+    grid.selected = ^(NSInteger row) { if (row >= 0 && row < (NSInteger)sites.count) fill(sites[row]); };
     NSStackView *address = MGRow(@[MGNamed(L(@"Protocol:"), protocol), MGNamed(L(@"Server:"), host), MGNamed(L(@"Port:"), port)]);
     [port.widthAnchor constraintEqualToConstant:70].active = YES;
     NSStackView *entry = MGColumn(@[MGNamed(L(@"Name:"), name), address, MGNamed(L(@"User:"), user), MGNamed(L(@"Password:"), password), hint, remember, MGNamed(L(@"Folder:"), path), status, MGSpacer()]), *sides = MGRow(@[grid, entry]);
@@ -112,7 +115,6 @@
     __block __weak NSWindow *sheet;
     __block NSUInteger turn = 0;
     MGButton *go = [MGButton title:L(@"Connect") run:nil];
-    MGPanel *panel = self.active;
     // The window stays with everything that was typed until the server has let the user in.
     void (^connect)(MGSite *) = ^(MGSite *s) {
         NSUInteger mine = ++turn;
@@ -130,18 +132,18 @@
             if (s.remembers) save(s);
             MGEndSheet(sheet);
             [self serversChanged];
-            [panel goTo:[MGPlace path:[[MGServerSpace of:server] outside:start]] select:nil];
-            [panel focusList];
+            [panel goTo:[MGPlace path:chosen && server == [MGServer of:chosen] && goal ? goal : [[MGServerSpace of:server] outside:start]] select:nil];
+            if (!panel.folded) [panel focusList];
         });
     };
-    grid.opened = ^(NSInteger row) {
-        MGSite *s = sites[row];
+    void (^open)(MGSite *) = ^(MGSite *s) {
         // Without its password there is nothing to connect with, unless the user has just typed it. ssh has its keys and asks by itself.
         if (!s.isSFTP && s.user.length && !s.remembers && !password.stringValue.length) { [sheet makeFirstResponder:password]; return; }
         if (!s.remembers) { s.password = password.stringValue; connect(s); return; }
         __block NSString *kept;
         MGBackground(^{ kept = s.keptPassword; }, ^{ s.password = kept ?: @""; if (sheet) connect(s); });
     };
+    grid.opened = ^(NSInteger row) { open(sites[row]); };
     go.block = ^{
         (void)watcher;
         MGSite *s = entered();
@@ -159,22 +161,27 @@
             MGSite.saved = sites;
             show();
         }]]);
+    if (!chosen) return;
+    NSString *key = [MGServer keyOf:chosen];
+    NSUInteger row = [sites indexOfObjectPassingTest:^BOOL(MGSite *s, NSUInteger i, BOOL *stop) { return [[MGServer keyOf:s] isEqualToString:key]; }];
+    if (row == NSNotFound) fill(chosen); else { grid.table.allowsEmptySelection = YES; [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO]; }
+    open(row == NSNotFound ? chosen : sites[row]);
 }
 
 - (void)server:(MGServer *)server asks:(MGQuestion *)q {
-    NSWindow *open;
+    NSWindow *open, *window = [MGWebWindow windowOf:server] ?: self.window;
     if (q.kind == MGAsksHostKey) {
         NSString *text = [NSString stringWithFormat:L(@"Fingerprint of the key: %@\n\nCompare it with the one that the hosting company tells you."), q.fingerprint ?: q.text];
-        open = MGAsk(self.window, [NSString stringWithFormat:L(@"First connection to %@."), q.host ?: server.site.host], text, @[L(@"Connect"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
+        open = MGAsk(window, [NSString stringWithFormat:L(@"First connection to %@."), q.host ?: server.site.host], text, @[L(@"Connect"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
     } else if (q.kind == MGAsksCertificate) {
         NSString *title = [NSString stringWithFormat:q.changed ? L(@"The certificate of %@ is not the one you accepted before.") : L(@"macOS cannot verify the certificate of %@."), q.host];
         NSString *text = [NSString stringWithFormat:@"%@\n\n%@\nSHA-256: %@", L(@"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server."), q.text, q.fingerprint];
-        open = MGAsk(self.window, title, text, @[L(@"Trust this certificate"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
+        open = MGAsk(window, title, text, @[L(@"Trust this certificate"), L(@"Cancel")], YES, ^(NSInteger i) { [q answer:i ? nil : @"yes"]; });
     } else {
         NSString *title = q.kind == MGAsksPassphrase ? [NSString stringWithFormat:L(@"Passphrase of the key %@"), q.key.lastPathComponent ?: @""]
             : q.kind == MGAsksPassword ? [NSString stringWithFormat:L(@"Password for %@"), server.title] : [NSString stringWithFormat:L(@"%@ asks:"), server.title];
         BOOL secret = q.kind != MGAsksOther || [q.text rangeOfString:@"pass" options:NSCaseInsensitiveSearch].length;
-        open = MGAskText(self.window, title, q.kind == MGAsksOther ? q.text : q.kind == MGAsksPassword ? [server addressOf:@""] : nil, L(@"Continue"), secret, ^(NSString *answer) { [q answer:answer]; });
+        open = MGAskText(window, title, q.kind == MGAsksOther ? q.text : q.kind == MGAsksPassword ? [server addressOf:@""] : nil, L(@"Continue"), secret, ^(NSString *answer) { [q answer:answer]; });
     }
     __weak NSWindow *asking = open;
     q.over = ^{ dispatch_async(dispatch_get_main_queue(), ^{ NSWindow *w = asking; [w.sheetParent endSheet:w returnCode:NSModalResponseCancel]; }); };
@@ -283,6 +290,7 @@ static NSString *Called(NSArray<MGItem *> *items) { return items.count == 1 ? it
 static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → folder on a server
 
 - (NSString *)deskFor:(NSString *)folder {
+    if ([MGArchiveSpace at:folder]) folder = [self writableFor:folder];
     if (![MGServerSpace at:folder]) return folder;
     NSString *desk = MGFetched.shared.newFolder;
     if (!desks) desks = [NSMutableDictionary dictionary];
@@ -315,7 +323,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 /// Another program was given files of a server.
 - (void)hand:(NSString *)path to:(NSString *)target done:(void (^)(NSError *))done {
     NSString *desk = MGFetched.shared.newFolder;
-    [self fetch:@[@[@[path], desk]] title:[NSString stringWithFormat:L(@"From the server: %@"), path.lastPathComponent] then:^(BOOL whole) {
+    [self fetch:@[@[@[path], desk]] title:[MGServerSpace at:path] ? [NSString stringWithFormat:L(@"From the server: %@"), path.lastPathComponent] : [NSString stringWithFormat:@"%@ %@", L(@"Copy:"), path.lastPathComponent] then:^(BOOL whole) {
         NSString *name = whole ? [NSFileManager.defaultManager contentsOfDirectoryAtPath:desk error:nil].firstObject : nil;
         __block NSError *error;
         MGBackground(^{
@@ -331,7 +339,8 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
 #pragma mark Files that are open
 
 - (void)openAway:(MGItem *)item editing:(BOOL)editing {
-    if (!editing && [item->extension isEqualToString:@"ZIP"]) { [NSApp sendAction:@selector(browseArchive:) to:self from:nil]; return; }
+    MGArchiveSpace *archive = [MGArchiveSpace at:item.path];
+    if (archive.closed || (archive && item->kind == MGKindLink)) { [self toast:archive.closed ?: L(@"This works only with files on a disk. Copy them first (F5).")]; return; }
     void (^show)(MGAway *) = ^(MGAway *away) {
         if (editing) {
             [MGEditor closeReading:[MGFetched.shared known:item]];
@@ -346,7 +355,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     if (old) { show(old); return; }   // it is open, and what was changed there is not to be lost
     MGBlock start = ^{
         MGAway *away = [MGAway of:item];
-        [self fetch:@[@[@[item.path], away.here.stringByDeletingLastPathComponent]] title:[NSString stringWithFormat:L(@"From the server: %@"), item->name] then:^(BOOL whole) {
+        [self fetch:@[@[@[item.path], away.here.stringByDeletingLastPathComponent]] title:[MGServerSpace at:item.path] ? [NSString stringWithFormat:L(@"From the server: %@"), item->name] : [NSString stringWithFormat:@"%@ %@", L(@"Copy:"), item->name] then:^(BOOL whole) {
             if (!whole || ![MGFileOps exists:away.here]) { [away forget]; return; }
             [away arrived:self];
             show(away);
@@ -354,6 +363,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     };
     if ([[MGSpaces of:item.path] isQuick:item]) { start(); return; }
     [self roomFor:item->size then:^{
+        if ([MGArchiveSpace at:item.path]) { start(); return; }
         MGAsk(self.window, item->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), item.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) start(); });
     }];
 }
@@ -365,6 +375,7 @@ static NSMutableDictionary<NSString *, NSString *> *desks;   // folder here → 
     __weak MGMain *_app;
     int64_t _size;           // what the server had when it was fetched or sent
     time_t _modified;
+    mode_t _mode;            // of a file in an archive
     struct stat _sent, _seen;   // what is on the server, and what was looked at last
     BOOL _open, _sending, _again;
 }
@@ -403,6 +414,7 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
     MGAway *a = [[self alloc] initWithRoot:[self.folder stringByAppendingPathComponent:NSUUID.UUID.UUIDString] path:item.path];
     a->_size = item->size;
     a->_modified = item->modified;
+    a->_mode = item->mode & 0777;
     [NSFileManager.defaultManager createDirectoryAtPath:a->_here.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
     chmod(self.folder.fileSystemRepresentation, 0700);
     return a;
@@ -410,13 +422,28 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
 
 - (NSString *)original { return [_root stringByAppendingPathComponent:@"original"]; }
 
+static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec; }
+
+/// Files of the program itself are written and read here, one after the other. The window never waits for a busy disk.
++ (dispatch_queue_t)disk {
+    static dispatch_queue_t disk;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ disk = dispatch_queue_create("away", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INITIATED, 0)); });
+    return disk;
+}
+
 /// What the server has, for the comparison with what will be there, and for a start after a crash.
 - (void)note:(struct stat)st {
     _sent = _seen = st;
-    [NSFileManager.defaultManager removeItemAtPath:self.original error:nil];
-    [NSFileManager.defaultManager copyItemAtPath:_here toPath:self.original error:nil];   // costs no space: APFS shares it
-    [@{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) }
-        writeToFile:[_root stringByAppendingPathComponent:@"about.plist"] atomically:YES];
+    NSString *here = _here, *original = self.original, *note = [_root stringByAppendingPathComponent:@"about.plist"];
+    NSDictionary *about = @{ @"path": _path, @"size": @(_size), @"modified": @(_modified), @"mode": @(_mode), @"sentSize": @(st.st_size), @"sentTime": @(st.st_mtimespec.tv_sec), @"sentNano": @(st.st_mtimespec.tv_nsec), @"pid": @(getpid()) };
+    dispatch_async(MGAway.disk, ^{
+        [NSFileManager.defaultManager removeItemAtPath:original error:nil];
+        [NSFileManager.defaultManager copyItemAtPath:here toPath:original error:nil];   // costs no space: APFS shares it
+        struct stat copied;   // saved once more meanwhile: that is a change, and nothing to compare with
+        if (!stat(original.fileSystemRepresentation, &copied) && !Same(copied, st)) unlink(original.fileSystemRepresentation);
+        [about writeToFile:note atomically:YES];
+    });
 }
 
 - (void)arrived:(MGMain *)app {
@@ -437,8 +464,6 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
     FSEventStreamStart(stream);
 }
 
-static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size && a.st_mtimespec.tv_sec == b.st_mtimespec.tv_sec && a.st_mtimespec.tv_nsec == b.st_mtimespec.tv_nsec; }
-
 - (BOOL)changed { struct stat st; return !stat(_here.fileSystemRepresentation, &st) && !Same(st, _sent); }
 
 - (void)check {
@@ -446,17 +471,26 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     if (stat(_here.fileSystemRepresentation, &st) || Same(st, _seen)) return;   // gone for a moment while a program exchanges it
     if (_sending) { _again = YES; return; }
     _seen = st;
-    if (Same(st, _sent) || [NSFileManager.defaultManager contentsEqualAtPath:_here andPath:self.original]) return;   // only touched
-    [self send:NO];
+    if (Same(st, _sent)) return;
+    NSString *here = _here, *original = self.original;
+    dispatch_async(MGAway.disk, ^{
+        if ([NSFileManager.defaultManager contentsEqualAtPath:here andPath:original]) return;   // only touched
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!self->_open) return;
+            if (self->_sending) { self->_again = YES; self->_seen = (struct stat){0}; } else [self send:NO];
+        });
+    });
 }
 
 - (NSWindow *)window { return [MGEditor windowOf:_here] ?: _app.window; }
+- (MGArchiveSpace *)archive { return [MGArchiveSpace at:_path]; }
+- (NSString *)unsaved { return self.archive ? L(@"Not saved in the archive") : L(@"Not saved on the server"); }
 - (NSString *)name { return _path.lastPathComponent; }
 
 - (void)failed:(NSString *)why {
     _sending = NO;
-    [MGEditor tell:L(@"Not saved on the server") bad:YES about:_here];
-    MGAlert(self.window, [NSString stringWithFormat:L(@"%@ was not saved on the server."), self.name], [NSString stringWithFormat:@"%@\n\n%@", why, L(@"Your version is safe on this Mac. Save it again to try once more; otherwise the program offers it at the next start.")]);
+    [MGEditor tell:self.unsaved bad:YES about:_here];
+    MGAlert(self.window, [NSString stringWithFormat:self.archive ? L(@"%@ was not saved in the archive.") : L(@"%@ was not saved on the server."), self.name], [NSString stringWithFormat:@"%@\n\n%@", why, L(@"Your version is safe on this Mac. Save it again to try once more; otherwise the program offers it at the next start.")]);
     [self goOn];
 }
 - (void)goOn { _sending = NO; if (_again) { _again = NO; [self check]; } }
@@ -467,25 +501,26 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     struct stat st;
     if (stat(_here.fileSystemRepresentation, &st)) { [self goOn]; return; }
     MGServerSpace *space = [MGServerSpace at:_path];
+    MGArchiveSpace *archive = self.archive;
     __block NSError *error;
     __block BOOL other = NO;
     MGBackground(^{
         if (anyway) return;
         NSError *e;
-        MGItem *now = [space now:self->_path error:&e];
+        MGItem *now = archive ? [archive now:self->_path error:&e] : [space now:self->_path error:&e];
         error = e;
         if (!now) return;
         other = now->size != self->_size || now->modified != self->_modified;
         enum { Compared = 5 << 20 };
-        if (other || space.server.exactDates || now->size > Compared || !now->size) return;
+        if (other || archive || space.server.exactDates || now->size > Compared || !now->size) return;
         // FTP tells only minutes, so the content has to decide.
         NSData *there = [space.server start:[space inside:self->_path] length:now->size error:nil], *ours = [NSData dataWithContentsOfFile:self.original];
         other = there && ours && ![there isEqualToData:ours];
     }, ^{
         if (error) { [self failed:error.localizedDescription]; return; }
         if (!other) { [self upload:self->_here as:self->_path stat:st]; return; }
-        [MGEditor tell:L(@"Not saved on the server") bad:YES about:self->_here];
-        MGAsk(self.window, L(@"Somebody has changed this file on the server."), [NSString stringWithFormat:L(@"%@ is not the same any more as when you opened it. Overwriting it would lose those changes."), self.name],
+        [MGEditor tell:self.unsaved bad:YES about:self->_here];
+        MGAsk(self.window, archive ? L(@"This file in the archive was changed in the meantime.") : L(@"Somebody has changed this file on the server."), [NSString stringWithFormat:L(@"%@ is not the same any more as when you opened it. Overwriting it would lose those changes."), self.name],
               @[L(@"Overwrite"), L(@"Save As…"), L(@"Cancel")], YES, ^(NSInteger i) {
             if (i == 0) [self send:YES]; else if (i == 1) [self saveAs]; else [self goOn];
         });
@@ -495,7 +530,7 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)saveAs {
     NSWindow *window = self.window;
     NSString *free = [MGFileOps freePathFor:_path like:_here taken:^BOOL(NSString *p) { return [p isEqualToString:self->_path]; }].lastPathComponent;
-    MGAskValue(window, L(@"Save As"), L(@"In the same folder on the server"), free, L(@"Save"), ^(NSString *name) {
+    MGAskValue(window, L(@"Save As"), self.archive ? [MGArchiveSpace plain:_path.stringByDeletingLastPathComponent] : L(@"In the same folder on the server"), free, L(@"Save"), ^(NSString *name) {
         NSError *error = name ? [MGFileOps validateName:name] : nil;
         if (error) MGShowError(window, error);
         struct stat st;
@@ -509,23 +544,26 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)upload:(NSString *)file as:(NSString *)path stat:(struct stat)st {
     BOOL own = [path isEqualToString:_path];
     MGMain *app = _app;
+    if (self.archive) chmod(file.fileSystemRepresentation, _mode ?: 0644);   // it gets the rights that it had there
     [app.queue add:[MGTransfer transfer:@[file] to:path.stringByDeletingLastPathComponent move:NO conflict:own ? MGConflictReplace : MGConflictSkip completion:^(MGJob *j) {
         if (j.state != MGJobDone || j.errorCount) {
             if ([j.detail containsString:[MGServer unsafe:path.lastPathComponent]]) [self offerOverwrite:st]; else [self failed:j.detail ?: @""];
             return;
         }
+        if ([MGArchiveSpace at:path]) [app.history record:j.action];
         [self landed:path stat:st];
     }]];
 }
 
 - (void)landed:(NSString *)path stat:(struct stat)st {
     MGServerSpace *space = [MGServerSpace at:path];
+    MGArchiveSpace *archive = [MGArchiveSpace at:path];
     __block MGItem *now;
-    MGBackground(^{ now = [space now:path error:nil]; }, ^{
+    MGBackground(^{ now = archive ? [archive now:path error:nil] : [space now:path error:nil]; }, ^{
         self->_path = path;
         if (now) { self->_size = now->size; self->_modified = now->modified; }
         [self note:st];
-        NSString *text = [NSString stringWithFormat:L(@"Saved on the server: %@"), self.name];
+        NSString *text = [NSString stringWithFormat:archive ? L(@"Saved in the archive: %@") : L(@"Saved on the server: %@"), self.name];
         if ([MGEditor windowOf:self->_here]) [MGEditor tell:text bad:NO about:self->_here];
         else [self->_app toast:text];
         for (MGPanel *p in self->_app ? @[self->_app.left, self->_app.right] : @[]) if ([p.path isEqualToString:path.stringByDeletingLastPathComponent]) [p reload];
@@ -566,10 +604,11 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
     _open = NO;
     [all removeObject:self];
-    [NSFileManager.defaultManager removeItemAtPath:_root error:nil];
+    NSString *root = _root;
+    dispatch_async(MGAway.disk, ^{ [NSFileManager.defaultManager removeItemAtPath:root error:nil]; });
 }
 
-+ (void)finish { for (MGAway *a in self.all) if (!a->_open || !a.changed) [a forget]; }
++ (void)finish { for (MGAway *a in self.all) if (!a->_open || !a.changed) [a forget]; dispatch_sync(self.disk, ^{}); }
 
 /// Asks about one file after the other: each of them can be sent, kept for later or given up.
 + (void)offer:(NSArray<NSString *> *)left on:(MGMain *)app {
@@ -579,10 +618,12 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
     NSDictionary *about = [NSDictionary dictionaryWithContentsOfFile:[root stringByAppendingPathComponent:@"about.plist"]];
     NSString *path = about[@"path"], *name = path.lastPathComponent;
     MGServerSpace *space = [MGServerSpace at:path];
-    NSString *text = [NSString stringWithFormat:L(@"“%@” was changed on this Mac, and the changes have not reached the server %@."), name, space.server.title ?: [path componentsSeparatedByString:@"/"].firstObject];
-    MGAsk(app.window, L(@"Not saved on the server"), text, @[L(@"Send"), L(@"Show File"), L(@"Discard Changes…"), L(@"Later")], NO, ^(NSInteger i) {
+    MGArchiveSpace *archive = [MGArchiveSpace at:path];
+    NSString *text = archive ? [NSString stringWithFormat:L(@"“%@” was changed, and the changes have not reached the archive %@."), name, archive.path.lastPathComponent]
+        : [NSString stringWithFormat:L(@"“%@” was changed on this Mac, and the changes have not reached the server %@."), name, space.server.title ?: [path componentsSeparatedByString:@"/"].firstObject];
+    MGAsk(app.window, archive ? L(@"Not saved in the archive") : L(@"Not saved on the server"), text, @[archive ? L(@"Save") : L(@"Send"), L(@"Show File"), L(@"Discard Changes…"), L(@"Later")], NO, ^(NSInteger i) {
         if (i == 2) {
-            NSString *lost = [NSString stringWithFormat:L(@"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is."), name];
+            NSString *lost = [NSString stringWithFormat:archive ? L(@"Your changes to “%@” will be deleted from this Mac. The file in the archive stays as it is.") : L(@"Your changes to “%@” will be deleted from this Mac. The file on the server stays as it is."), name];
             MGAsk(app.window, L(@"Discard Changes?"), [NSString stringWithFormat:@"%@\n%@", lost, L(@"This cannot be undone.")], @[L(@"Discard Changes"), L(@"Cancel")], YES, ^(NSInteger sure) {
                 if (!sure) [NSFileManager.defaultManager removeItemAtPath:root error:nil];
                 [self offer:sure ? left : others on:app];
@@ -590,11 +631,12 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
             return;
         }
         if (i == 1) [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[[NSURL fileURLWithPath:[[root stringByAppendingPathComponent:@"file"] stringByAppendingPathComponent:name]]]];
-        if (!i && space) {
+        if (!i && (space || archive)) {
             MGAway *a = [[MGAway alloc] initWithRoot:root path:path];
             a->_app = app;
             a->_size = [about[@"size"] longLongValue];
             a->_modified = [about[@"modified"] longValue];
+            a->_mode = [about[@"mode"] unsignedShortValue];
             a->_sent.st_size = [about[@"sentSize"] longLongValue];
             a->_sent.st_mtimespec = (struct timespec){ [about[@"sentTime"] longValue], [about[@"sentNano"] longValue] };
             [a follow];

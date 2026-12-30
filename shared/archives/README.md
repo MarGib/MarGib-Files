@@ -5,8 +5,8 @@ test archives: ZIP (also AES and ZIP64), 7z, RAR 3, 4, 5 and 7, TAR with its com
 `.lzma` and `.Z` files, ISO 9660, CAB, LHA, CPIO and DEB. It also makes ZIP, 7z and TAR.
 
 It is separate because damaged and harmful archives are common. The program can end it at any time, a crash does not close
-the window, and it cannot write: when it starts to read an archive, it has given up the right to open or make any file.
-On Linux it may take at most 1 GB of memory for that. While it makes an archive, it opens no files either: the contents come
+the window, and it cannot write: when it starts to read an archive, it has given up the right to open or make any file
+(on macOS a sandbox that denies everything). On Linux it may take at most 1 GB of memory for that. While it makes an archive, it opens no files either: the contents come
 through the standard input and the archive leaves through the standard output.
 
 | File | What it does |
@@ -21,6 +21,8 @@ through the standard input and the archive leaves through the standard output.
 | `crypto.c` | AES, SHA and HMAC from the system: OpenSSL, CommonCrypto or CNG |
 | `libarchive.patch` | what libarchive 3.8.12 lacks, see below |
 | `build.sh`, `config-linux.h` | build it on Linux |
+| `build-macos.sh`, `config-macos.h` | build it on macOS, for both kinds of Mac |
+| `licences-macos.txt` | the licences of what is inside the program on macOS; they are shown with that of MarGib Files |
 | `build-windows.sh`, `config-windows.h` | build it for 64-bit Windows, on any system, with Zig |
 | `cases/` | archives for the tests of all three systems |
 
@@ -40,7 +42,8 @@ For reading it gives the program the sums from the headers and corrects this:
 - solid archives of RAR 3 and 4 were not supported;
 - filters inside of data compressed with PPMd (RAR 3 and 4) were not supported;
 - an empty file in a solid RAR 5 archive ended the reading with an error;
-- a wrong BLAKE2 sum of a stored file in RAR 5 was not noticed.
+- a wrong BLAKE2 sum of a stored file in RAR 5 was not noticed;
+- on macOS names came out with their accents apart from the letters; now they are the same on the three systems.
 
 Not supported: compression of RAR 2 and older, programs for the RAR virtual machine other than the usual filters,
 Deflate64, ZIP cut into `.z01` files, ARJ, ACE, discs with UDF only.

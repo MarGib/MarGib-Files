@@ -9,14 +9,16 @@
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
+#   ./build.sh page-pictures  take the pictures of the page: [languages] [themes] [windows], for example "pl,en light main"
+#   ./build.sh manual-pictures take the other pictures of the handbook, in Polish and English; [parts], for example "look,share"
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.3.0
+VERSION=3.6.0
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DMG_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
@@ -26,25 +28,41 @@ copy_languages() {
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
 }
 
-# The manual: a text per language, the pictures, the license. And the table of the editor.
+# The program beside the application that reads and makes archives. It is built once, and again when something of it changes.
+make_reader() {   # architectures, output file
+    local made="build/read-archive-${1// /-}"
+    mkdir -p build
+    if [ ! -f "$made" ] || [ -n "$(find ../shared/archives -maxdepth 1 -newer "$made" -type f)" ]; then
+        MIN_MACOS=$MIN_MACOS ../shared/archives/build-macos.sh "$made" "$1"
+    fi
+    mkdir -p "$(dirname "$2")"
+    cp "$made" "$2"
+}
+
+# For the tests, unless they are to use another one.
+test_reader() {
+    [ -z "${MG_READER:-}" ] || return 0
+    make_reader "$(uname -m)" build/read-archive
+    export MG_READER="$PWD/build/read-archive"
+}
+
+# The manual: a text per language, the pictures, the licenses. And the table of the editor.
 copy_help() {
     mkdir -p "$1/Help"
     cp Help/*.txt Help/*.mp4 "$1/Help/"
-    cp ../LICENSE "$1/Help/LICENSE.txt"
+    { cat ../LICENSE; printf '\n\n\n'; cat ../shared/archives/licences-macos.txt; } > "$1/Help/LICENSE.txt"
     cp ../shared/syntax.json "$1/"   # the languages that the editor colours
 }
 
 # What macOS says when it asks about a folder, in the language of the user.
 copy_descriptions() {
-    local text file code key
-    text=$(sed -n 's/.*<key>NSDesktopFolderUsageDescription<\/key><string>\(.*\)<\/string>.*/\1/p' Info.plist)
+    local file code key
     for file in Languages/*.strings; do
         code=$(basename "$file" .strings)
-        local said=$(sed -n "s/^\"$text\" = \"\(.*\)\";\$/\1/p" "$file")
-        [ -n "$said" ] || continue
         mkdir -p "$1/$code.lproj"
-        for key in DesktopFolder DocumentsFolder DownloadsFolder RemovableVolumes NetworkVolumes FileProviderDomain; do
-            echo "\"NS${key}UsageDescription\" = \"$said\";"
+        for key in DesktopFolder DocumentsFolder DownloadsFolder RemovableVolumes NetworkVolumes FileProviderDomain LocalNetwork; do
+            local text=$(sed -n "s/.*<key>NS${key}UsageDescription<\\/key><string>\\(.*\\)<\\/string>.*/\\1/p" Info.plist)
+            sed -n "s/^\"$text\" = \"\\(.*\\)\";\$/\"NS${key}UsageDescription\" = \"\\1\";/p" "$file"
         done | plutil -convert binary1 -o "$1/$code.lproj/InfoPlist.strings" -
     done
 }
@@ -53,17 +71,26 @@ build_app() {   # architectures, output folder
     local app="$2/MarGib Files.app"
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    local libraries=() archs=()
+    local libraries=(-lz) archs=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
-    for a in $1; do archs+=(-arch "$a"); done
-    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
+    # The symbols stay beside the application, for reports of crashes. In the program itself they are removed. Each processor has a file
+    # of its own for them: with one name the second would take the place of the first.
+    local objects; objects=$(mktemp -d)
+    for a in $1; do archs+=(-arch "$a" "-Xarch_$a" "-Wl,-object_path_lto,$objects/$a.o"); done
+    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" -gline-tables-only \
         Sources/Core/*.m Sources/UI/*.m "${libraries[@]}" -o "$app/Contents/MacOS/MarGibFiles"
+    rm -rf "$2/MarGibFiles.dSYM"
+    mv "$app/Contents/MacOS/MarGibFiles.dSYM" "$2/"   # clang has made it
+    for a in $1; do dwarfdump --arch="$a" "$2/MarGibFiles.dSYM" | grep DW_TAG_compile_unit > /dev/null || { echo "no symbols for $a"; return 1; }; done
+    rm -rf "$objects"
     strip -rSTx "$app/Contents/MacOS/MarGibFiles"
     sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/;s/@ID@/$ID/" Info.plist > "$app/Contents/Info.plist"
     cp Assets/AppIcon.icns "$app/Contents/Resources/"
     copy_languages "$app/Contents/Resources"
     copy_help "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
+    make_reader "$1" "$app/Contents/Helpers/read-archive"
+    sign_code "$app/Contents/Helpers/read-archive"
     sign_code "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
 }
@@ -99,11 +126,10 @@ make_disk() {   # application, image
     [ ! -e "$disk" ] || { echo "$disk is in use, eject it first"; return 1; }
     work=$(mktemp -d)
     clang -fobjc-arc -framework Cocoa Assets/MakeDisk.m -o "$work/make-disk"
-    hdiutil create -quiet -size 12m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
+    hdiutil create -quiet -size 24m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
     hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
     local status=0
     { ditto "$1" "$disk/MarGib Files.app" && ln -s /Applications "$disk/Applications" && "$work/make-disk" "$disk" Assets/AppIcon.icns; } || status=1
-    rm -rf "$disk/.fseventsd" "$disk/.Trashes"
     hdiutil detach -quiet "$disk" || { sleep 2; hdiutil detach -quiet -force "$disk"; }
     [ $status = 0 ] && mkdir -p "$(dirname "$2")" && hdiutil convert -quiet -ov -format ULMO -o "$2" "$work/disk.dmg" || status=1
     rm -rf "$work"
@@ -142,9 +168,10 @@ run_core() {
     check_languages
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -framework IOKit -framework Network -lz -o build/core-tests
     cp ../shared/*.json build/
     start_ftp
+    test_reader
     ./build/core-tests ${MG_ONLY:-}
 }
 
@@ -154,7 +181,7 @@ run_phone() {
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -o $out
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -framework Network -lz -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
     for part in {0..19}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
@@ -166,15 +193,16 @@ run_phone() {
 run_servers() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/server-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -framework IOKit -framework Network -lz -o build/server-tests
     ./build/server-tests ../shared/ssh-prompts.json
 }
 
 # The complete application plus the driver from Tests/UITests.m.
 build_test_app() {
+    test_reader
     [ -z "${MG_BUILT:-}" ] || return 0   # several parts of the tests can share one build
     mkdir -p build
-    local libraries=()
+    local libraries=(-lz)
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     local kind=(-g -O1 -fsanitize=address,undefined)
     [ -z "${MG_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions)   # as it is released; only the test itself needs exceptions
@@ -211,11 +239,12 @@ run_language() {
 }
 
 # Every window in every theme, light and dark, also when macOS itself is set the other way round: can all texts be read?
-run_themes() {
+run_themes() {   # [themes…]
+    local themes=("$@"); [ $# != 0 ] || themes=(System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara)
     local status=0 jobs=() i=0 look theme name demo
     build_test_app
     # The Mac itself may be light or dark: NSRequiresAquaSystemAppearance makes it light for the application alone.
-    for look in Light Dark; do for theme in System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara; do
+    for look in Light Dark; do for theme in "${themes[@]}"; do
         name="ui-tests-theme-$((++i))"
         (
             demo=$(make_demo)
@@ -239,11 +268,11 @@ run_languages() {
     return $status
 }
 
-run_parts() {   # the window tests in six groups at the same time, each with its own files, settings and name
+run_parts() {   # the window tests in groups at the same time, each with its own files, settings and name
     local status=0 jobs=() part name demo
     build_test_app
     start_ftp
-    for part in 1 2 3 4 5 6; do
+    for part in 1 2 3 4 5 6 7 8 9 10 11; do
         name="ui-tests-part-$part"
         (
             demo=$(make_demo)
@@ -281,12 +310,35 @@ take_screenshots() {
     mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures,Music,Movies},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
     clang -fobjc-arc -framework Cocoa -framework AVFoundation -framework CoreMedia -framework CoreVideo Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
+    if [ -n "${MG_PAGE:-}" ]; then
+        python3 Tests/page_demo.py "$demo/Alex"
+        # The film and the photo that all systems share, when they are at hand
+        [ -z "${PAGE_SAMPLES:-}" ] || { cp "$PAGE_SAMPLES"/Mountains* "$demo/Projects/"; touch -t 202606240620 "$demo/Projects/Mountains.jpg"; touch -t 202606230220 "$demo/Projects/Mountains at Dawn.mp4"; }
+    fi
     build_test_app
     cp build/ui-tests build/ui-pictures   # a name of its own has preferences of its own
     CFFIXED_USER_HOME="$demo/Alex" MG_DEMO=1 MG_SHOTS="${MG_SHOTS:-$PWD/screenshots}" MG_LEFT="$demo/Projects" MG_RIGHT="$demo/Backup" \
         ./build/ui-pictures -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || failed=1
     rm -rf "$demo" build/ui-pictures
     defaults delete ui-pictures 2>/dev/null || true
+    return $failed
+}
+
+# The pictures of the page "See how it looks" in build/page: [languages] [themes] [main,git,editor,media,server], each with commas; all without them.
+take_page_pictures() {
+    mkdir -p build/page
+    MG_PAGE=1 MG_PAGE_LANGUAGES="${1:-}" MG_PAGE_THEMES="${2:-}" MG_PAGE_WINDOWS="${3:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/page}" take_screenshots
+}
+
+# Every language in a run of its own, because the pictures change the sample files.
+take_manual_pictures() {
+    local code
+    local failed=0
+    mkdir -p build/manual
+    start_ftp
+    for code in ${MG_MANUAL_LANGUAGES:-pl en}; do
+        MG_MANUAL=$code MG_MANUAL_ONLY="${1:-}" MG_SHOTS="${MG_SHOTS:-$PWD/build/manual}" take_screenshots || failed=1   # the other languages are taken all the same
+    done
     return $failed
 }
 
@@ -306,15 +358,16 @@ take_help_pictures() {
     du -ch Help/*.mp4
 }
 
-# A list of releases as GitHub sends it, with one version whose files are in `folder`.
+# The list of versions on a server, with one version. Its files are in the folder with the whole number.
 write_feed() {   # folder, version
-    echo "[{\"tag_name\":\"v$2\",\"draft\":false,\"prerelease\":false,\"html_url\":\"file://$1/\",\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg.sig\"}]}]" > "$1/releases.json"
+    mkdir -p "$1/$2.0"; mv "$1"/MarGibFiles-macOS.dmg* "$1/$2.0/"
+    echo "[{\"tag_name\":\"v$2.0\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\"}]}]" > "$1/releases.json"
 }
 
 # The whole way with nothing public: a trial application with a name, settings and a key of its own finds a version in a folder.
 # UPDATE_PLACE is where it lives, for example /Applications.
 test_update() {
-    local work place app status=0 key kind i seen
+    local work place app status=0 key kind i seen looked
     work=$(mktemp -d /private/tmp/margib-update.XXXXXX)
     place="${UPDATE_PLACE:-$work}" app="${UPDATE_PLACE:-$work}/MarGib Update Trial.app"
     [ ! -e "$app" ] || { echo "$app already exists"; return 1; }
@@ -323,7 +376,7 @@ test_update() {
     /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$UPDATE_KEY"
     key=$(/usr/bin/openssl ec -in "$UPDATE_KEY" -pubout -outform DER 2>/dev/null | tail -c 65 | base64)
     mkdir -p "$work"/{old,new,bad,feed}
-    FLAGS+=(-DMG_UPDATE_TRIAL "-DMG_UPDATE_FEED=\"file://$work/feed/releases.json\"" "-DMG_UPDATE_KEY=\"$key\"")
+    FLAGS+=(-DMG_UPDATE_TRIAL "-DMG_UPDATE_SERVER=\"file://$work/feed\"" "-DMG_UPDATE_KEY=\"$key\"")
     local plain=("${FLAGS[@]}")
     build() { VERSION=$1; FLAGS=("${plain[@]}" "-DMG_VERSION=\"$1\"" -Wno-macro-redefined ${3:-}); build_app "$(uname -m)" "$work/$2" >/dev/null; }
     build 3.1 old; build 9.0 new; build 9.0 bad -DMG_UPDATE_BROKEN
@@ -349,12 +402,14 @@ test_update() {
         [ -z "${UPDATE_DOWNLOADED:-}" ] || xattr -w com.apple.quarantine "00c1;$(printf %x "$(date +%s)");Safari;" "$app"
         open "$app"
         [ -z "${UPDATE_DOWNLOADED:-}" ] || { sleep 1; pgrep -fl "/AppTranslocation/.*MarGib Update Trial" >/dev/null && echo "started from a temporary copy"; }
-        for i in $(seq 80); do   # the good one must arrive, the others must not
+        looked=no
+        for i in $(seq 1800); do   # the good one must arrive, the others must not; behind a locked screen macOS needs two minutes for a disk image
             sleep 0.25
+            pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && looked=yes
             [ "$(version)" != 9.0 ] || seen=yes
             [ $kind = good ] && [ "$(version)" = 9.0 ] && break
             [ $kind = broken ] && [ "$(version)" = 9.0 ] && break
-            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && break
+            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && ! pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && break
         done
         [ $kind != broken ] || sleep 14   # the new one cannot start, the old one has to return
         sleep 3
@@ -362,7 +417,7 @@ test_update() {
         [ $kind != good ] || wanted=9.0
         running && alive=yes
         end
-        echo "$kind: 9.0 was in place: $seen, version now $now, running: $alive, tabs $(defaults read $ID leftTabs | tr -d '\n '), tab $(defaults read $ID leftTab), theme $(defaults read $ID theme)"
+        echo "$kind: the disk image was opened: $looked, 9.0 was in place: $seen, version now $now, running: $alive, tabs $(defaults read $ID leftTabs | tr -d '\n '), tab $(defaults read $ID leftTab), theme $(defaults read $ID theme)"
         [ "$now" = $wanted ] && [ $alive = yes ] && { [ $kind = good ] || [ $kind = broken ] || [ $seen = no ]; } && { [ $kind != broken ] || [ $seen = yes ]; } || { echo "FAIL $kind"; status=1; }
         codesign --verify --strict "$app" || status=1
     done
@@ -382,12 +437,14 @@ case "${1:-}" in
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
-    test-themes) run_themes ;;
+    test-themes) shift; run_themes "$@" ;;
+    page-pictures) shift; take_page_pictures "$@" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
+    manual-pictures) shift; take_manual_pictures "$@" ;;
     help-pictures) take_help_pictures ;;
     release)
         build_app "arm64 x86_64" build/release
         make_disk "build/release/MarGib Files.app" ../releases/MarGibFiles-macOS.dmg ;;
-    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

@@ -61,6 +61,12 @@ NSStackView *MGNamed(NSString *name, NSView *control);
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows);
 /// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
 @interface MGButtonBar : NSView
+/// Puts words after the titles of some buttons, nil for none.
+- (void)add:(NSString *)words to:(NSArray<NSNumber *> *)indexes;
+/// Another word behind the key.
+- (void)name:(NSString *)name at:(NSUInteger)index;
+/// A grey button with the reason as its tooltip; nil makes it work again.
+- (void)refuse:(NSString *)why at:(NSUInteger)index;
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
 @end
 
@@ -70,7 +76,7 @@ NSImage *MGSymbol(NSString *name, NSString *description);
 /// Pictures of menu commands stay visible also on macOS 27, which hides them by default.
 void MGMenuImage(NSMenuItem *item, NSImage *image);
 
-/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
+/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right. The heading can be nil.
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
 /// Somebody is choosing a Chinese, Japanese or Korean sign: Return, Esc and the arrows belong to that.
 BOOL MGIsComposing(NSWindow *window);
@@ -118,6 +124,10 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (copy) void (^opened)(NSInteger row);
 /// Another row is selected; -1 for none.
 @property (copy) void (^selected)(NSInteger row);
+/// Any other key first; YES when it was used.
+@property (copy) BOOL (^keyed)(NSEvent *event);
+/// A click into a cell.
+@property (nonatomic, copy) void (^clicked)(NSInteger row, NSInteger column);
 /// The space key.
 @property (copy) void (^looked)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);

@@ -1,4 +1,5 @@
 #import "MGGitSpace.h"
+#import "MGCarry.h"
 #import "MGDirectory.h"
 #import "MGGitParts.h"
 #import "MGLocalization.h"
@@ -236,16 +237,6 @@ static BOOL IsAllowed(NSString *name) {
 
 #pragma mark Content
 
-/// Whether a link stays in the folder that is copied. `deep` folders lie between them.
-static BOOL StaysInside(NSString *target, int deep) {
-    if (!target.length || [target hasPrefix:@"/"]) return NO;
-    for (NSString *part in [target componentsSeparatedByString:@"/"]) {
-        if ([part isEqualToString:@".."]) { if (--deep < 0) return NO; }
-        else if (part.length && ![part isEqualToString:@"."]) deep++;
-    }
-    return YES;
-}
-
 /// The bytes are exactly those that Git has: no line ends are changed, and no program of the repository runs.
 - (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {
     NSError *problem;
@@ -296,7 +287,7 @@ static BOOL StaysInside(NSString *target, int deep) {
         if (small && !failed) {
             if (((MGGitObject *)l->item->handle)->mode == Link) {
                 NSString *target = [[NSString alloc] initWithData:small encoding:NSUTF8StringEncoding];
-                if (!target || l->deep < 0 || !StaysInside(target, l->deep)) failed = MGError([NSString stringWithFormat:L(@"%@ is a link that leads out of the folder and was skipped."), l->item->name]);
+                if (!target || l->deep < 0 || !MGStaysInside(target, l->deep)) failed = MGError([NSString stringWithFormat:L(@"%@ is a link that leads out of the folder and was skipped."), l->item->name]);
                 else if (symlink(target.fileSystemRepresentation, l->here.fileSystemRepresentation)) failed = MGPosixError(errno, l->here.stringByDeletingLastPathComponent);
             } else if (small.length >= sizeof LFS - 1 && !memcmp(small.bytes, LFS, sizeof LFS - 1)) failed = MGError([NSString stringWithFormat:L(@"%@: the content is on the LFS server and not in this repository."), l->item->name]);
             else if (open_()) write_(small.bytes, small.length);
@@ -322,31 +313,13 @@ static BOOL StaysInside(NSString *target, int deep) {
 }
 
 - (BOOL)fetch:(MGItem *)item to:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
-    [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
-    MGLoad *l = [MGLoad new];
-    l->item = item;
-    l->here = [path stringByAppendingString:@".part"];
-    l->size = item->size;
-    l->modified = item->modified;
-    l->mode = 0600;
-    MGJob *job = [MGJob new];
-    __block BOOL whole = NO;
     MGGitObject *entry = item->handle;
-    if (entry->mode == Link) {   // shown as what it says
-        MGGit *git = [self ready:error];
-        NSData *target = git ? [[git ask:@[@"cat-file", @"blob", entry->object]] run:error] : nil;
-        return target && [target writeToFile:path options:0 error:error];
-    }
-    dispatch_semaphore_t done = dispatch_semaphore_create(0);
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        [self fetch:@[l] tally:[[MGTally alloc] initWithJob:job bytes:l->size files:1] arrived:^(MGLoad *x) { whole = YES; }];
-        dispatch_semaphore_signal(done);
-    });
-    while (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 50))) if (cancelled && cancelled()) [job cancel];
-    if (whole && !rename(l->here.fileSystemRepresentation, path.fileSystemRepresentation)) return YES;
-    unlink(l->here.fileSystemRepresentation);
-    if (error && !(cancelled && cancelled())) { [job endWithDetail:@""]; *error = MGError(job.problem ?: job.errorCount ? job.detail : L(@"Git could not do this.")); }
-    return NO;
+    if (entry->mode != Link) return [MGCarry fetch:item from:self to:path cancelled:cancelled error:error];
+    // Shown as what it says.
+    [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{ NSFilePosixPermissions: @0700 } error:nil];
+    MGGit *git = [self ready:error];
+    NSData *target = git ? [[git ask:@[@"cat-file", @"blob", entry->object]] run:error] : nil;
+    return target && [target writeToFile:path options:0 error:error];
 }
 
 #pragma mark Comparing

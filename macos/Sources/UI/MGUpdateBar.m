@@ -1,6 +1,7 @@
 #import "MGUpdateBar.h"
 #import "MGLocalization.h"
 #import "MGUpdate.h"
+#import "MGUpdateChoice.h"
 #import "MGVisuals.h"
 
 @implementation MGUpdateBar {
@@ -14,6 +15,7 @@ enum { Height = 38, RoomForNews = 640 };
 
 - (instancetype)init {
     if (!(self = [super init])) return nil;
+    __weak MGUpdateBar *me = self;
     MGTheme *theme = MGTheme.current;
     NSImageView *icon = [NSImageView imageViewWithImage:MGSymbol(@"arrow.down.app.fill", nil)];
     icon.contentTintColor = theme.accent;
@@ -23,7 +25,7 @@ enum { Height = 38, RoomForNews = 640 };
     _bar = [MGProgressBar new];
     [_bar.widthAnchor constraintEqualToConstant:140].active = YES;
     _news = [MGButton title:L(@"What’s New") run:^{ [NSWorkspace.sharedWorkspace openURL:MGUpdate.shared.found.page]; }];
-    _go = [MGButton title:L(@"Update and Restart") run:^{ [MGUpdate.shared install]; }];
+    _go = [MGButton title:L(@"Update and Restart") run:^{ MGUpdateBar *bar = me; if (MGUpdate.shared.differ && MGUpdate.shared.state == MGUpdateAvailable) MGChooseUpdate(bar.window, NO, nil); else [MGUpdate.shared install]; }];
     _go.bezelColor = theme.accent;
     _cancel = [MGButton title:L(@"Cancel") run:^{ [MGUpdate.shared cancel]; }];
     for (NSView *v in @[icon, _bar, _news, _go, _cancel]) {

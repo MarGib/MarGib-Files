@@ -1,8 +1,14 @@
+#import "MGWebWork.h"
+#import "MGFold.h"
 #import "MGEditor.h"
 #import "MGGitSpace.h"
+#import "MGGoToWork.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
+#import "MGPick.h"
+#import "MGArchiveSpace.h"
+#import "MGArchive.h"
 #import "MGUI.h"
 
 enum { Cmd = NSEventModifierFlagCommand, Shift = NSEventModifierFlagShift, Opt = NSEventModifierFlagOption, Ctrl = NSEventModifierFlagControl };
@@ -10,7 +16,7 @@ enum { Cmd = NSEventModifierFlagCommand, Shift = NSEventModifierFlagShift, Opt =
 static NSString *F(int n) { unichar c = NSF1FunctionKey + n - 1; return [NSString stringWithCharacters:&c length:1]; }
 
 static NSMenuItem *Add(NSMenu *menu, NSString *title, NSString *action, NSString *key, NSUInteger modifiers) {
-    NSMenuItem *item = [menu addItemWithTitle:title action:NSSelectorFromString(action) keyEquivalent:key];
+    NSMenuItem *item = [menu addItemWithTitle:title action:action ? NSSelectorFromString(action) : NULL keyEquivalent:key];
     item.keyEquivalentModifierMask = modifiers;
     return item;
 }
@@ -36,23 +42,25 @@ NSString *MGSymbolOf(NSString *action) {
         @"about:": @"info.circle", @"checkForUpdates:": @"arrow.down.app", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
         @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
-        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
+        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"copyTo:": @"doc.badge.arrow.up", @"moveTo:": @"arrow.right.circle", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
-        @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
+        @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"tablecells",
         @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
-        @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"shareFiles:": @"square.and.arrow.up", @"copyImage:": @"photo.on.rectangle", @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"selectType:": @"plus.square.on.square", @"deselectType:": @"minus.square", @"restoreSelection:": @"arrow.uturn.backward.square", @"finderInfo:": @"info.square", @"openWith:": @"arrow.up.forward.app",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
-        @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
+        @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleFold:": @"arrow.right.to.line", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
-        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
+        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"goTo:": @"magnifyingglass", @"recentFolders:": @"clock", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
+        @"saveAsWebsite:": @"globe.badge.chevron.backward", @"siteHistory:": @"clock", @"openWebsite:": @"globe", @"websiteSettings:": @"gearshape", @"terminalThere:": @"terminal", @"rights:": @"lock.doc",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"cloneRepository:": @"square.and.arrow.down.on.square", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
-        @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
-        @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openPage:": @"globe", @"openBlog:": @"globe",
+        @"help:": @"questionmark.circle", @"fromCommander:": @"arrow.right.square", @"backup:": @"checkmark.shield", @"problemLog:": @"list.bullet.clipboard", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
         @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock", @"gitPeople:": @"person.2", @"gitPast:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
         @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitIgnore:": @"eye.slash", @"gitInstall:": @"questionmark.circle", @"gitProject:": @"plus.circle",
     };
@@ -86,16 +94,26 @@ static NSMenu *Group(NSMenu *menu, NSString *title, NSString *symbol) {
     return sub;
 }
 
-static void AddTags(NSMenu *menu) {
+static NSString *Tag(MGTag tag) {
+    switch (tag) {
+        case MGTagRed: return L(@"Red");
+        case MGTagOrange: return L(@"Orange");
+        case MGTagGreen: return L(@"Green");
+        case MGTagBlue: return L(@"Blue");
+        case MGTagPurple: return L(@"Purple");
+        case MGTagNone: return L(@"None|tag");
+    }
+    return nil;
+}
+NSString *MGTagName(MGTag tag) { return tag ? Tag(tag) : nil; }
+
+void MGAddTags(NSMenu *menu) {
     NSMenu *tags = Group(menu, L(@"Color tag"), @"tag");
-    const struct { MGTag tag; NSString *name; } list[] = {
-        { MGTagRed, L(@"Red") }, { MGTagOrange, L(@"Orange") }, { MGTagGreen, L(@"Green") },
-        { MGTagBlue, L(@"Blue") }, { MGTagPurple, L(@"Purple") }, { MGTagNone, L(@"None|tag") },
-    };
+    const MGTag list[] = { MGTagRed, MGTagOrange, MGTagGreen, MGTagBlue, MGTagPurple, MGTagNone };
     for (size_t i = 0; i < sizeof list / sizeof *list; i++) {
-        NSMenuItem *item = Add(tags, list[i].name, @"setTag:", @"", 0);
-        item.tag = list[i].tag;
-        NSColor *color = [MGTheme colorForTag:list[i].tag];
+        NSMenuItem *item = Add(tags, Tag(list[i]), @"setTag:", @"", 0);
+        item.tag = list[i];
+        NSColor *color = [MGTheme colorForTag:list[i]];
         if (color) MGMenuImage(item, [MGSymbol(@"circle.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]]);
         else MGMenuImage(item, MGSymbol(@"circle.slash", nil));
     }
@@ -106,7 +124,7 @@ static void AddTags(NSMenu *menu) {
 - (void)buildMenus {
     NSMenu *bar = [NSMenu new];
     NSMenu *(^top)(NSString *) = ^(NSString *title) { return Submenu(bar, title); };
-    NSString *up = @"\uF700", *back = @"\b", *left = @"\uF702", *right = @"\uF703";
+    NSString *up = @"\uF700", *down = @"\uF701", *back = @"\b", *left = @"\uF702", *right = @"\uF703";
 
     NSMenu *m = top(@"MarGib Files");
     Add(m, L(@"About MarGib Files"), @"about:", @"", 0);
@@ -130,6 +148,8 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"New File…"), @"newFile:", F(4), Shift);
     Line(m);
     Add(m, L(@"Open"), @"openSelected:", @"o", Cmd);
+    Add(m, L(@"Open With"), nil, @"", 0).submenu = self.openWithMenu;
+    MGMenuImage(m.itemArray.lastObject, MGSymbol(@"arrow.up.forward.app", nil));
     Add(m, L(@"Quick Look"), @"quickLook:", @"y", Cmd);
     Add(m, L(@"View"), @"view:", F(3), 0);
     Add(m, L(@"Edit Text"), @"edit:", F(4), 0);
@@ -137,14 +157,17 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Copy to Other Panel"), @"copyToOther:", F(5), 0);
     Add(m, L(@"Move to Other Panel"), @"moveToOther:", F(6), 0);
+    Add(m, L(@"Copy To…"), @"copyTo:", F(5), Shift);
+    Add(m, L(@"Move To…"), @"moveTo:", @"", 0);
     Add(m, L(@"Rename…"), @"rename:", F(2), 0);
+    Alias(m, @"renameOne:", F(6), Shift);
     Add(m, L(@"Duplicate"), @"duplicate:", @"d", Cmd);
-    AddTags(m);
+    MGAddTags(m);
     Line(m);
     NSMenu *archive = Group(m, L(@"Archive and Encryption"), @"archivebox");
-    Add(archive, L(@"Pack to ZIP…"), @"pack:", @"", 0);
-    Add(archive, L(@"Unpack"), @"unpack:", @"", 0);
-    Add(archive, L(@"Browse Inside ZIP…"), @"browseArchive:", @"", 0);
+    Add(archive, L(@"Pack…"), @"pack:", F(5), Opt);
+    Add(archive, L(@"Unpack"), @"unpack:", F(9), Opt);
+    Add(archive, L(@"Open Archive"), @"browseArchive:", @"", 0);
     Line(archive);
     Add(archive, L(@"Split File…"), @"splitFile:", @"", 0);
     Add(archive, L(@"Join Parts (.001)"), @"joinFiles:", @"", 0);
@@ -155,7 +178,9 @@ static void AddTags(NSMenu *menu) {
     Add(sums, L(@"Checksums (SHA-256, MD5)…"), @"checksums:", @"", 0);
     Add(sums, L(@"Create .sha256 Manifest"), @"createManifest:", @"", 0);
     Add(sums, L(@"Verify .sha256 Manifest"), @"verifyManifest:", @"", 0);
+    Add(m, L(@"Share…"), @"shareFiles:", @"s", Cmd | Shift);
     Add(m, L(@"Metadata and EXIF…"), @"metadata:", @"i", Cmd);
+    Add(m, L(@"Info in Finder"), @"finderInfo:", @"\r", Opt);
     Add(m, L(@"Export File List…"), @"exportList:", @"", 0);
     Add(m, L(@"Show in Finder"), @"revealInFinder:", @"r", Cmd | Opt);
     Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
@@ -183,7 +208,10 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Select All"), @"selectAll:", @"a", Cmd);
     Add(m, L(@"Select by Pattern…"), @"selectPattern:", @"a", Cmd | Opt);
     Add(m, L(@"Deselect by Pattern…"), @"deselectPattern:", @"a", Cmd | Opt | Shift);
+    Add(m, L(@"Select This Type"), @"selectType:", @"+", Opt);
+    Add(m, L(@"Deselect This Type"), @"deselectType:", @"-", Opt);
     Add(m, L(@"Invert Selection"), @"invertSelection:", @"", 0);   // * in the list
+    Add(m, L(@"Restore Selection"), @"restoreSelection:", @"", 0);   // and /
     Line(m);
     Add(m, L(@"Filter|command"), @"focusFilter:", @"f", Cmd);
 
@@ -191,6 +219,8 @@ static void AddTags(NSMenu *menu) {
     Add(m, @"", @"toggleSidebar:", @"s", Cmd | Ctrl);
     Alias(m, @"toggleSidebar:", F(9), 0);
     Add(m, @"", @"togglePreview:", @"p", Cmd | Opt);
+    Add(m, @"", @"toggleFold:", @"0", Cmd | Opt);
+    Alias(m, @"toggleFold:", F(9), Shift);
     Add(m, @"", @"toggleCommandLine:", @"l", Cmd | Opt);
     Add(m, @"", @"toggleKeyBar:", @"", 0);
     Add(m, @"", @"toggleHidden:", @".", Cmd | Shift);
@@ -234,6 +264,8 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Forward"), @"goForward:", @"]", Cmd);
     Add(m, L(@"Parent Folder"), @"goUp:", up, Cmd);
     Add(m, L(@"Home"), @"goHome:", @"h", Cmd | Shift);
+    Add(m, L(@"Go To…"), @"goTo:", @"p", Cmd);
+    Add(m, L(@"Recent Folders"), @"recentFolders:", down, Opt);
     Add(m, L(@"Go to Folder…"), @"editPath:", @"l", Cmd);
     Alias(m, @"editPath:", @"g", Cmd | Shift);
     Add(m, L(@"Disk of the Left Panel…"), @"leftDisk:", F(1), Opt);
@@ -247,6 +279,7 @@ static void AddTags(NSMenu *menu) {
 
     m = top(L(@"Commands"));
     Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
+    Alias(m, @"search:", F(7), Opt);
     Add(m, L(@"Photos from a Phone…"), @"photosFromPhone:", @"i", Cmd | Shift);
     Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
     Line(m);
@@ -256,6 +289,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Compare Text Files (Left ↔ Right)"), @"diffFiles:", @"", 0);
     Add(m, L(@"Find Duplicates (Left + Right)"), @"findDuplicates:", @"", 0);
     Line(m);
+    Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
     Add(m, L(@"Calculate Folder Sizes"), @"folderSizes:", @"", 0);
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
@@ -285,6 +319,13 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
     Add(m, L(@"Clone Repository…"), @"cloneRepository:", @"", 0);
     Line(m);
+    Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
+    Add(m, L(@"History of Sending"), @"siteHistory:", @"", 0);
+    Add(m, L(@"Open Website"), @"openWebsite:", @"", 0);
+    Add(m, L(@"Settings of the Website…"), @"websiteSettings:", @"", 0);
+    Line(m);
+    Add(m, L(@"Terminal on the Server"), @"terminalThere:", @"", 0);
+    Add(m, L(@"Permissions…"), @"rights:", @"", 0);
     Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
 
     m = top(L(@"Window"));
@@ -298,14 +339,18 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"MarGib Files Help"), @"help:", F(1), 0);
     Alias(m, @"help:", @"?", Cmd);
     Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), Shift);
+    Add(m, L(@"Moving from Total Commander…"), @"fromCommander:", @"", 0);
     Line(m);
     Add(m, L(@"Check for Updates…"), @"checkForUpdates:", @"", 0);
+    Add(m, L(@"Problem Log"), @"problemLog:", @"", 0);
     Line(m);
     Add(m, L(@"Author and License"), @"aboutAuthor:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
-    Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
+    Add(m, @"MarGib Files: files.margib.smallhost.pl", @"openPage:", @"", 0);
     Add(m, @"LinkedIn: Mariusz Gibki", @"openLinkedIn:", @"", 0);
     Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
+    Line(m);
+    Add(m, @"MarGib Files " @MG_VERSION, @"checkForUpdates:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
     // These two change with the folder.
@@ -328,12 +373,18 @@ static void AddTags(NSMenu *menu) {
     if (panel.targets.count) {
         BOOL right = panel == self.left;
         Add(m, L(@"Open"), @"openSelected:", @"", 0);
+        if ([MGArchiveSpace at:panel.targetPaths[0]] || ![MGSpaces of:panel.targetPaths[0]]) {
+            Add(m, L(@"Open With"), nil, @"", 0).submenu = self.openWithMenu;
+            MGMenuImage(m.itemArray.lastObject, MGSymbol(@"arrow.up.forward.app", nil));
+        } else Add(m, L(@"Open With"), @"openWith:", @"", 0).toolTip = [panel.place.space refuses:MGNeedRealPath];
         if (panel.cursor && panel.cursor->isPackage) Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
         Add(m, L(@"Quick Look"), @"quickLook:", @"", 0);
         Add(m, L(@"Edit Text"), @"edit:", @"", 0);
+        Add(m, L(@"Share…"), @"shareFiles:", @"", 0);
         Line(m);
         Add(m, right ? L(@"Copy to Right Panel →") : L(@"← Copy to Left Panel"), @"copyToOther:", @"", 0);
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
+        Add(m, L(@"Copy To…"), @"copyTo:", @"", 0);
         Add(m, L(@"Cut"), @"cut:", @"", 0);
         Add(m, L(@"Copy"), @"copy:", @"", 0);
         if (self.pictureToCopy) Add(m, L(@"Copy Image"), @"copyImage:", @"", 0);
@@ -341,9 +392,14 @@ static void AddTags(NSMenu *menu) {
         Line(m);
         Add(m, L(@"Rename…"), @"rename:", @"", 0);
         Add(m, L(@"Duplicate"), @"duplicate:", @"", 0);
-        AddTags(m);
+        MGAddTags(m);
         Line(m);
-        Add(m, L(@"Pack to ZIP…"), @"pack:", @"", 0);
+        Add(m, L(@"Pack…"), @"pack:", @"", 0);
+        MGItem *one = panel.targets.count == 1 && !panel.targets[0]->isFolder ? panel.targets[0] : nil;
+        if (panel.place.isLocalFolder && panel.targets.count && panel.targets[0]->isFolder) Add(m, L(@"Backup to Clouds…"), @"backup:", @"", 0);
+        if (one && [MGArchive isArchiveName:one->name]) Add(m, L(@"Unpack"), @"unpack:", @"", 0);
+        else if (one && [MGArchive isArchiveInside:one->name]) Add(m, L(@"Open as Archive"), @"browseArchive:", @"", 0);
+        else if (one && [@[@"MGENC", @"NCENC"] containsObject:one->extension]) Add(m, L(@"Decrypt (.mgenc)…"), @"decrypt:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);
@@ -360,7 +416,14 @@ static void AddTags(NSMenu *menu) {
             Decorate(git);
         }
         Line(m);
-        Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        if (panel.place.server) {
+            if (!panel.keeper && panel.targets.count == 1 && panel.targets[0]->isFolder && self.other.place.isLocalFolder) Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0).tag = 1;
+            Add(m, L(@"Permissions…"), @"rights:", @"", 0);
+            Line(m);
+        } else if (panel.keeper.web.address.length) { Add(m, L(@"Open Website"), @"openWebsite:", @"", 0); Line(m); }
+        Add(m, panel.place.server ? L(@"Delete on the Server") : [MGArchiveSpace at:panel.path] ? L(@"Remove from the archive") : L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        Line(m);
+        Add(m, L(@"Info in Finder"), @"finderInfo:", @"", 0);
         Decorate(m);
         return m;
     }
@@ -368,7 +431,10 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"New Folder…"), @"newFolder:", @"", 0);
     Add(m, L(@"Paste"), @"paste:", @"", 0);
     Line(m);
-    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
+    if (panel.place.server) {
+        if (!panel.keeper && self.other.place.isLocalFolder) Add(m, L(@"Save as Website…"), @"saveAsWebsite:", @"", 0);
+        Add(m, L(@"Terminal on the Server"), @"terminalThere:", @"", 0);
+    } else Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"Refresh"), @"refresh:", @"", 0);
     Decorate(m);
     return m;
@@ -377,11 +443,11 @@ static void AddTags(NSMenu *menu) {
 - (NSMenu *)bookmarksFor:(MGPanel *)panel {
     [self panelBecameActive:panel];
     NSMenu *m = [NSMenu new];
-    NSArray<NSString *> *saved = [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"];
+    NSArray<NSString *> *saved = MGBookmarks.paths;
     for (NSString *path in saved) {
-        NSMenuItem *item = Add(m, [MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"goBookmark:", @"", 0);
+        NSMenuItem *item = Add(m, [MGBookmarks nameOf:path] ?: MGFolderName(path), @"goBookmark:", @"", 0);
         item.representedObject = path;
-        item.toolTip = path;
+        item.toolTip = MGWritten(path);
         MGMenuImage(item, MGFolderIcon(@"star.fill", MGTheme.current.accent, 16));
         item.target = self;
     }
@@ -399,42 +465,43 @@ static void AddTags(NSMenu *menu) {
     NSString *action = NSStringFromSelector(item.action), *title = nil;
     if ([action isEqualToString:@"toggleSidebar:"]) title = self.showsSidebar ? L(@"Hide Sidebar") : L(@"Show Sidebar");
     else if ([action isEqualToString:@"togglePreview:"]) title = self.preview.hidden ? L(@"Show Preview") : L(@"Hide Preview");
+    else if ([action isEqualToString:@"toggleFold:"]) title = self.foldedPanel ? L(@"Expand Panel") : L(@"Fold the Other Panel");
     else if ([action isEqualToString:@"toggleCommandLine:"]) title = self.showsCommandLine ? L(@"Hide Command Line") : L(@"Show Command Line");
     else if ([action isEqualToString:@"toggleKeyBar:"]) title = self.showsKeyBar ? L(@"Hide Function Keys") : L(@"Show Function Keys");
     else if ([action isEqualToString:@"toggleHidden:"]) title = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"] ? L(@"Hide Hidden Files") : L(@"Show Hidden Files");
     else if ([action isEqualToString:@"switchToolbar:"]) title = !self.window || self.window.toolbar.visible ? L(@"Hide Toolbar") : L(@"Show Toolbar");
     else if ([action isEqualToString:@"switchFullScreen:"]) title = self.window.styleMask & NSWindowStyleMaskFullScreen ? L(@"Exit Full Screen") : L(@"Enter Full Screen");
     if (title) item.title = title;
-    if ([action hasPrefix:@"git"]) [self nameGit:item];
+    if ([action hasPrefix:@"git"]) [self nameGit:item]; else [self nameWeb:item];
 }
 
 - (void)switchToolbar:(id)sender { [self.window toggleToolbarShown:sender]; }
 - (void)switchFullScreen:(id)sender { [self.window toggleFullScreen:sender]; }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
-    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking;
+    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking, *ofWebs;
     static NSHashTable<NSMenuItem *> *said;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
+        always = set(@"about: checkForUpdates: problemLog: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openPage: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
-        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
-        needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
-                          "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected:");
+        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection: selectType: deselectType: restoreSelection: finderInfo: recentFolders:");
+        needsTarget = set(@"rename: renameOne: copyToOther: moveToOther: copyTo: moveTo: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
+                          "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected: shareFiles:");
         said = [NSHashTable weakObjectsHashTable];
-        writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
+        writing = set(@"newFile: newFolder: rename: renameOne: multiRename: paste: pasteMove: edit: duplicate:");
         deleting = set(@"moveToTrash: deleteForever: cut:");
+        ofWebs = set(@"saveAsWebsite: siteHistory: openWebsite: websiteSettings: terminalThere: rights:");
         looking = set(@"view: quickLook: toggleFlat:");
-        realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
-        localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
+        realOnly = set(@"setTag: revealInFinder: terminalHere: macros: finderInfo:");
+        localOnly = set(@"newFile: newFolder: rename: renameOne: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: copyImage: cut: edit: view: openPackage: terminalHere: "
-                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
+                        "backup: syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: copyTo: moveTo: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
     [self nameByState:item];
-    if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
-    else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:MGTheme.current.name];
+    if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:MGTheme.current.name];
     else if ([action isEqualToString:@"useLanguage:"]) item.state = [item.representedObject isEqual:MGLanguage.current];
     else if ([action isEqualToString:@"useToolbarColor:"]) item.state = [item.representedObject isEqual:[NSUserDefaults.standardUserDefaults stringForKey:@"toolbarColor"]];
     else if ([action isEqualToString:@"sortBy:"]) item.state = item.tag == self.active.sortKey;
@@ -455,12 +522,13 @@ static void AddTags(NSMenu *menu) {
     if ([action isEqualToString:@"copyImage:"] && !self.pictureToCopy) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
     if ([action hasPrefix:@"git"]) return [self canGit:action];
+    if ([ofWebs containsObject:action]) return [self canWeb:action];
     // In a folder of a phone or a server the tooltip says why a command is grey.
     id<MGSpace> space = self.active.place.space;
     NSString *why = nil;
-    if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
+    if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite] ?: [action isEqualToString:@"multiRename:"] && [MGArchiveSpace at:self.active.path] ? [space refuses:MGNeedRealPath] : nil;
     else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
-    else if (space && [action isEqualToString:@"moveToOther:"]) why = [space refuses:MGNeedMove];
+    else if (space && ([action isEqualToString:@"moveToOther:"] || [action isEqualToString:@"moveTo:"])) why = [space refuses:MGNeedMove];
     else if (space && [realOnly containsObject:action]) why = [space refuses:MGNeedRealPath];
     else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedCopy];
     if (why || [said containsObject:item]) item.toolTip = why;

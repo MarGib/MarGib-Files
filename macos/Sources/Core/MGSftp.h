@@ -9,9 +9,13 @@ typedef NS_ENUM(NSInteger, MGSftpCode) {
     MGSftpMissing = 2, MGSftpRefused = 3, MGSftpFailure = 4, MGSftpUnsupported = 8,
     MGSftpExists = 100, MGSftpNotEmpty,       // what the server only calls a failure
     MGSftpElsewhere,                          // maybe a link to another folder
+    MGSftpChanged,                            // the server has another file now than the one that was seen
+    MGSftpUnsafe,                             // the server lets nobody replace this file safely
     MGSftpLost = 200, MGSftpCancelled,
     MGSftpWrongLogin = 300, MGSftpChangedKey, MGSftpUnknownKey, MGSftpNoServer, MGSftpNoFiles, MGSftpCertificate,   // why there is no connection
 };
+
+NSError *MGSftpProblem(NSInteger code, NSString *path, NSString *said);
 
 typedef struct {
     int64_t size;
@@ -23,7 +27,7 @@ typedef struct {
 #define MGSftpIsLink(f) (((f).mode & S_IFMT) == S_IFLNK)
 
 @interface MGSftp : NSObject
-/// Signs in. `password` is sent once at most; without one, or for another server on the way, `ask` is asked. `cancelled` works at once.
+/// Signs in. Where there is no SFTP, an MGScp takes its place. `password` is sent once at most; without one, or for another server on the way, `ask` is asked. `cancelled` works at once.
 + (instancetype)connect:(NSString *)host user:(NSString *)user port:(NSInteger)port password:(NSString *)password
                     ask:(void (^)(MGQuestion *question))ask cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 - (void)close;
@@ -37,6 +41,8 @@ typedef struct {
 @property (readonly) BOOL replaces;
 /// The server can copy by itself.
 @property (readonly) BOOL copies;
+/// Its lists tell the seconds.
+@property (readonly) BOOL exact;
 
 /// Names that are no text, with their bytes. Connections to one server share them.
 @property (readonly) NSMutableDictionary<NSString *, NSData *> *odd;
@@ -72,4 +78,11 @@ typedef struct {
 - (BOOL)overwrite:(NSString *)path with:(int)file moved:(BOOL (^)(int64_t bytes))moved error:(NSError **)error;
 /// From one file of the server to a new one. Only when it `copies`.
 - (BOOL)copy:(NSString *)from to:(NSString *)to size:(int64_t)size moved:(BOOL (^)(int64_t bytes))moved error:(NSError **)error;
+@end
+
+/// Names and items, for whoever gets them in another way.
+@interface MGSftp (Names)
+- (NSData *)bytesOf:(NSString *)path;
+- (NSString *)nameOf:(NSData *)bytes in:(NSString *)folder;
+- (MGItem *)itemNamed:(NSString *)name in:(NSString *)folder facts:(MGSftpFacts)f;
 @end

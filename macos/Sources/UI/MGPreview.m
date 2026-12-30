@@ -1,6 +1,7 @@
 #import "MGPreview.h"
 #import "MGDirectory.h"
 #import "MGFetched.h"
+#import "MGArchiveSpace.h"
 #import "MGServerSpace.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
@@ -59,6 +60,9 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _table = MGForm(rows);
     _table.rowSpacing = 5;
     [_table columnAtIndex:0].xPlacement = NSGridCellPlacementLeading;
+    CGFloat widest = 0;
+    for (NSArray<NSView *> *row in rows) widest = MAX(widest, ceil(row[0].fittingSize.width));
+    [_table columnAtIndex:0].width = widest;   // the values stay beside their names, however wide the panel is
     _cloud = MGNote(L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it."));
     _cloudText = _cloud.stringValue;
     _cloud.hidden = YES;
@@ -107,7 +111,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
         [self fact:FactCreated is:nil];
     }
     // Holding an arrow key must not start hundreds of previews, and even less questions to a server.
-    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : 0.08];
+    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : _item && [MGArchiveSpace at:_item.path] ? 0.15 : 0.08];
 }
 
 /// As wide as the pane and as high as the picture needs, but never higher than wide and a third.
