@@ -341,7 +341,7 @@ The sidebar shows the clouds whose programs run on this computer. A click opens 
 | MEGA | The folder that you synchronize in the MEGA app | It can be anywhere, and it is found while MEGA is running |
 | pCloud | The disk **pCloud Drive** | The files are in the cloud and take almost no room on the computer |
 | Nextcloud, ownCloud | A folder for every connection | |
-| Box, Proton Drive | Their folder (**macOS**) | On the other systems add it by hand |
+| Box, Proton Drive | Their folder (**macOS** and **Windows**) | On **Ubuntu** add it by hand |
 
 **A cloud is missing?** Right-click the heading **Clouds**, choose the folder and the service. From then on it works like one that was found, also as a place for backups. A right-click on a cloud hides it. Both are in the settings too. When a program such as MEGA is installed but its folder cannot be seen, its row says so, and a click leads to adding the folder.
 
@@ -575,7 +575,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 - **Author and License**, and links to the page of the app, the blog and LinkedIn. The window also lists the libraries used, with their licenses
 - **Check for Updates…**
 - **Moving from Total Commander…**: [favourite folders, servers and keys](#30-moving-from-total-commander)
-- **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself. When the app does not open, the file is `~/Library/Logs/MarGib Files/log.txt` on **macOS** and `~/.local/state/margib-files/log.txt` on **Ubuntu**
+- **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself. When the app does not open, the file is `~/Library/Logs/MarGib Files/log.txt` on **macOS**, `%LocalAppData%\MarGibFiles\Log\log.txt` on **Windows** and `~/.local/state/margib-files/log.txt` on **Ubuntu**
 - **GPL-3.0 License**: the full text
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. On **Ubuntu** a bar appears as on the Mac, and the new version is installed without a password. Folders and settings stay. Details: [macOS](installation.md#update), [Windows](installation.md#update-1), [Ubuntu](installation.md#update-2)
