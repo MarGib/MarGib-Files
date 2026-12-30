@@ -4767,6 +4767,8 @@ static void MenuShots(void) {
 
 @interface MGUITests : NSObject
 @end
+#import "Rest.inc"
+
 static void RunTests(NSString *domain) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
@@ -4863,6 +4865,7 @@ static void RunTests(NSString *domain) {
     if (!part || part == 8) TestHandy();
     if (!part || part == 9) TestWebWindows();
     if (!part || part == 10) TestBackupWindows();
+    if (!part || part == 11) TestRest();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

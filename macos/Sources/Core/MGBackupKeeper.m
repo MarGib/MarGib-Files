@@ -25,7 +25,8 @@ static const double Soon = 120, Quiet = 600, Tick = 30, Day = 86400;
     NSMutableIndexSet *_says;          // places whose program tells what it has sent
     NSMutableDictionary<NSNumber *, NSString *> *_problems;
     int _asked;
-    BOOL _stop, _isQueued;
+    BOOL _stop, _isQueued, _isChanging;
+    NSString *_mark;                   // of the backup that all of this is about
 }
 
 static NSMutableDictionary<NSString *, MGBackupKeeper *> *keepers;
@@ -58,6 +59,7 @@ static double Now(void) { return clock_gettime_nsec_np(CLOCK_MONOTONIC) / 1e9 * 
     k = keepers[b.ident] = [self new];
     k->_backup = b;
     k->_want = YES;
+    k->_mark = b.mark;
     [k forgetSending];
     return k;
 }
@@ -97,7 +99,7 @@ static BOOL metered;
     }
     for (MGBackup *b in all) {
         MGBackupKeeper *k = [self of:b];
-        if (k->_going.count != b.places.count) { [k forgetSending]; k->_look = nil; k->_results = nil; }
+        if (![k->_mark isEqualToString:b.mark]) { k->_mark = b.mark; [k forgetSending]; k->_look = nil; k->_results = nil; k->_want = YES; k->_tried = 0; }
         [k watch];
     }
     [NSNotificationCenter.defaultCenter postNotificationName:MGBackupMoved object:nil];
@@ -146,7 +148,7 @@ static NSString *Hindrance(void) {
 - (BOOL)isDue {
     MGBackup *b = _backup;
     double now = Now();
-    if (!b.seen || b.paused || b.halt || _isCopying || b.when == MGBackupByHand || now - begun < Soon) return NO;
+    if (!b.seen || b.paused || b.halt || _isCopying || _isChanging || b.when == MGBackupByHand || now - begun < Soon) return NO;
     if (b.isEncrypted && _tried && !b.secret) return NO;                 // somebody has to give the password; that was said already
     if (_tried && now - _tried < (b.failing ? 1800 : 300)) return NO;    // a cloud that is not there is looked for twice an hour
     if (b.failing) return YES;
@@ -204,7 +206,7 @@ static void Changed(ConstFSEventStreamRef s, void *info, size_t count, void *pat
         MGBackupLook *look = [MGBackupLook at:b deep:deep cancelled:^BOOL { return self->_stop || ending; }];
         dispatch_async(dispatch_get_main_queue(), ^{
             self->_isLooking = NO;
-            if (look) self->_look = look;
+            if (look && [look.mark isEqualToString:b.mark]) self->_look = look;
             [self moved];
             if (then) then(look);
         });
@@ -240,7 +242,7 @@ static BOOL Plain(MGBackupFile *f, NSUInteger i) { return f->path && !f->onlyThe
 
 - (void)copyNow:(void (^)(BOOL))then {
     MGBackup *b = _backup;
-    if (!b.seen || (b.isEncrypted && !b.secret)) { if (then) then(NO); return; }
+    if (!b.seen || _isChanging || (b.isEncrypted && !b.secret)) { if (then) then(NO); return; }
     [self look:NO then:^(MGBackupLook *look) {
         NSString *halt = look ? HaltFor(look) : nil;
         if (halt) { b.halt = halt; [b save]; [self moved]; }
@@ -253,6 +255,7 @@ static BOOL Plain(MGBackupFile *f, NSUInteger i) { return f->path && !f->onlyThe
 - (void)copy:(NSArray<MGBackupFile *> *)files goes:(BOOL (^)(MGBackupFile *, NSUInteger))goes away:(NSArray<MGBackupFile *> *)away then:(void (^)(NSArray<MGBackupResult *> *))then {
     MGBackup *b = _backup;
     NSUInteger places = b.places.count;
+    NSString *mark = _look.mark;   // what the files were compared with
     BOOL (^takes)(MGBackupFile *, NSUInteger) = goes ?: ^BOOL(MGBackupFile *f, NSUInteger i) { return Plain(f, i); };
     NSArray<MGBackupFile *> *chosen = [files ?: _look.files filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGBackupFile *f, id x) {
         for (NSUInteger i = 0; i < places; i++) if (takes(f, i)) return YES;
@@ -265,6 +268,7 @@ static BOOL Plain(MGBackupFile *f, NSUInteger i) { return f->path && !f->onlyThe
     _isQueued = queueing && (chosen.count || away.count);
     if (_isQueued) queueing(job);
     [self run:^NSArray<MGBackupResult *> *(MGJob *j, NSString **halt) {
+        if (mark && ![mark isEqualToString:b.mark]) return nil;
         // Of files that are only in a cloud the content is fetched, when the user has chosen them.
         setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_ON);
         NSArray<MGBackupResult *> *moved = away.count ? [MGBackupRun putAway:away of:b job:j] : nil;
@@ -320,6 +324,19 @@ static BOOL Plain(MGBackupFile *f, NSUInteger i) { return f->path && !f->onlyThe
     [_backup save];
     [self watch];
     [self moved];
+}
+
+- (void)encryptWith:(NSString *)password keep:(BOOL)keep then:(void (^)(NSError *))then {
+    MGBackup *b = _backup;
+    _isChanging = YES;
+    dispatch_async(line, ^{ @autoreleasepool {
+        NSError *e;
+        BOOL good = [b encryptWith:password keep:keep error:&e];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self->_isChanging = NO;
+            then(good ? nil : e ?: MGError(L(@"The encrypted file could not be opened again.")));
+        });
+    } });
 }
 
 #pragma mark Sending

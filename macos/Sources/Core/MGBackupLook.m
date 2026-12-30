@@ -80,6 +80,7 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
 + (instancetype)at:(MGBackup *)b deep:(BOOL)deep cancelled:(BOOL (^)(void))cancelled {
     MGBackupLook *look = [self new];
     look->_backup = b;
+    look->_mark = b.mark;
     NSArray<MGBackupPlace *> *places = b.places;
     NSUInteger n = places.count;
     int policy = getiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD);
@@ -100,12 +101,13 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
             NSString *inside = [MGWebRecord keyOf:name];
             if (!inside) return NO;
             any = YES;
-            if ([b skips:inside]) { look->_left++; if (skipped.count < 100) [skipped addObject:[label stringByAppendingPathComponent:inside]]; return NO; }
+            NSString *key = [NSString stringWithFormat:@"%@/%@", label, inside];
+            if ([b skips:key]) { look->_left++; if (skipped.count < 100) [skipped addObject:key]; return NO; }
             if (e->fts_info == FTS_D) return YES;
             if (e->fts_info == FTS_SL || e->fts_info == FTS_SLNONE) { look->_links++; return NO; }
             if (e->fts_info != FTS_F) return NO;
             MGBackupFile *f = [MGBackupFile new];
-            f->key = [NSString stringWithFormat:@"%@/%@", label, inside];
+            f->key = key;
             f->path = [source stringByAppendingPathComponent:name];
             f->size = e->fts_statp->st_size;
             f->time = (int64_t)e->fts_statp->st_mtimespec.tv_sec * NSEC_PER_SEC + e->fts_statp->st_mtimespec.tv_nsec;
@@ -176,9 +178,8 @@ static BOOL Near(int64_t a, int64_t b) { return llabs(a - b) <= 2; }
             NSUInteger slash = [key rangeOfString:@"/"].location;
             // Of a folder that is not in the backup any more, and of what the rules leave out now, nothing was deleted.
             if (slash == NSNotFound || ![b.labels containsObject:[key substringToIndex:slash]]) continue;
-            NSString *inside = [key substringFromIndex:slash + 1];
             BOOL out = NO;
-            for (NSUInteger c = 1; !out && c <= inside.length; c++) if (c == inside.length || [inside characterAtIndex:c] == '/') out = [b skips:[inside substringToIndex:c]];
+            for (NSUInteger c = slash + 2; !out && c <= key.length; c++) if (c == key.length || [key characterAtIndex:c] == '/') out = [b skips:[key substringToIndex:c]];
             if (out) continue;
             MGBackupFile *f = gone[key];
             if (!f) {

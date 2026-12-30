@@ -280,6 +280,11 @@ static BOOL Inside(NSString *path, NSString *folder) {
         if (self.place.length > MGBackup.home.length + 30) [NSFileManager.defaultManager removeItemAtPath:self.place error:nil];
     }
 }
+- (NSString *)mark {
+    NSMutableArray<NSString *> *all = [NSMutableArray arrayWithObject:[_salt base64EncodedStringWithOptions:0] ?: @""];
+    for (MGBackupPlace *p in _places) [all addObject:p.folder];
+    return [all componentsJoinedByString:@"\n"];
+}
 - (NSString *)place { return [MGBackup.home stringByAppendingPathComponent:_ident]; }
 
 - (NSString *)hereOf:(NSString *)key {
@@ -288,14 +293,14 @@ static BOOL Inside(NSString *path, NSString *folder) {
     return i == NSNotFound ? nil : [_sources[i] stringByAppendingPathComponent:[key substringFromIndex:at + 1]];
 }
 
-- (BOOL)skips:(NSString *)relative {
-    const char *whole = relative.UTF8String, *slash = whole ? strrchr(whole, '/') : NULL, *name = slash ? slash + 1 : whole;
+- (BOOL)skips:(NSString *)key {
+    const char *whole = key.UTF8String, *slash = whole ? strrchr(whole, '/') : NULL, *name = slash ? slash + 1 : whole;
     if (!whole || !*whole) return NO;
     for (NSString *p in self.skipped) {
         const char *pattern = p.UTF8String;
         if (*pattern == '/' ? !fnmatch(pattern + 1, whole, FNM_CASEFOLD | FNM_PATHNAME) : !fnmatch(pattern, name, FNM_CASEFOLD)) return YES;
     }
-    return self.secrets == MGBackupSecretsLeftOut && [MGWeb isSecret:relative.lastPathComponent];
+    return self.secrets == MGBackupSecretsLeftOut && [MGWeb isSecret:key.lastPathComponent];
 }
 
 #pragma mark Encryption
@@ -340,16 +345,28 @@ static BOOL Inside(NSString *path, NSString *folder) {
     return YES;
 }
 
-/// A free name beside the old set, the same one in all clouds.
+/// A name without the number that a set got after its first change, and that number.
+static NSString *Unnumbered(NSString *folder, int *number) {
+    NSUInteger at = [folder rangeOfString:@" (" options:NSBackwardsSearch].location;
+    int n = at == NSNotFound || ![folder hasSuffix:@")"] ? 0 : [folder substringFromIndex:at + 2].intValue;
+    BOOL ours = n > 1 && n < 100000 && [folder hasSuffix:[NSString stringWithFormat:@" (%d)", n]];
+    *number = ours ? n : 1;
+    return ours ? [folder substringToIndex:at] : folder;
+}
+
+/// A free name beside the old set, the same number in all clouds. The number only grows, so a set never comes back to a folder that it had,
+/// also when the clouds are away and nobody can look what is there.
 - (void)beginAnew {
     NSMutableArray *places = [NSMutableArray array];
-    for (int i = 2;; i++) {
+    int first = 1, n;
+    for (MGBackupPlace *p in _places) { Unnumbered(p.folder, &n); first = MAX(first, n); }
+    for (int i = first + 1;; i++) {
         BOOL taken = NO;
-        for (MGBackupPlace *p in _places) taken |= [MGFileOps exists:[p.folder stringByAppendingFormat:@" (%d)", i]];
+        for (MGBackupPlace *p in _places) taken |= [MGFileOps exists:[Unnumbered(p.folder, &n) stringByAppendingFormat:@" (%d)", i]];
         if (taken) continue;
         for (MGBackupPlace *p in _places) {
             NSMutableDictionary *d = [p.dictionary mutableCopy];
-            d[@"folder"] = [p.folder stringByAppendingFormat:@" (%d)", i];
+            d[@"folder"] = [Unnumbered(p.folder, &n) stringByAppendingFormat:@" (%d)", i];
             [places addObject:[MGBackupPlace from:d set:nil notes:self.place]];
         }
         break;

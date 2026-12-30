@@ -33,6 +33,7 @@ static inline BOOL MGBackupGoes(MGBackupState s) { return s == MGBackupNew || s 
 /// `deep`: also asks for lists of folders that are not on this Mac yet. nil when it was cancelled.
 + (instancetype)at:(MGBackup *)backup deep:(BOOL)deep cancelled:(BOOL (^)(void))cancelled;
 @property (readonly) MGBackup *backup;
+@property (readonly) NSString *mark;                 // that of the backup when this began
 /// All files that are not the same everywhere, by path.
 @property (readonly) NSArray<MGBackupFile *> *files;
 @property (readonly) NSUInteger same;                // files without changes

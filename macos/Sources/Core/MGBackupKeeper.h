@@ -56,4 +56,6 @@ typedef NS_ENUM(uint8_t, MGBackupStand) {
 /// "Copy Now". `then` gets NO when somebody has to look first, or has to give the password.
 - (void)copyNow:(void (^)(BOOL went))then;
 - (void)pause:(BOOL)on;
+/// Another password, or none for nil. It waits for a copy that runs, and none begins meanwhile: files with two passwords are never in one folder.
+- (void)encryptWith:(NSString *)password keep:(BOOL)keep then:(void (^)(NSError *error))then;
 @end

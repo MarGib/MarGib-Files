@@ -59,13 +59,16 @@ enum { MGBackupMostPlaces = 16 };
 /// Changes what the user may change later. Other sources or clouds keep what is known of the old ones.
 - (void)take:(NSArray<NSString *> *)sources roots:(NSArray<NSDictionary<NSString *, id> *> *)roots;
 - (void)save;
+/// Changes with the folders in the clouds and with the password: what was found out before a change does not count after it.
+@property (readonly) NSString *mark;
 /// Only from the list and with its records; the files stay in the clouds.
 - (void)forget;
 /// Its own place on this Mac.
 @property (readonly) NSString *place;
 /// The path of a file of this Mac for one in the backup.
 - (NSString *)hereOf:(NSString *)key;
-- (BOOL)skips:(NSString *)relative;
+/// Whether the rules leave out this path in the backup. A pattern with "/" at the beginning means the whole path, others the name.
+- (BOOL)skips:(NSString *)key;
 
 #pragma mark Encryption
 /// With this password from now on, or without one for nil. When files were copied already, a new set begins beside the old one.

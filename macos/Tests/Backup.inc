@@ -210,6 +210,28 @@ static void TestBackupCopies(void) {
 }
 
 /// A folder that is not there never means that its files were deleted.
+/// A rule that begins with "/" means the whole path as the window shows it, and the others the name.
+static void TestBackupRules(void) {
+    NSString *docs = At(@"bl/Docs");
+    for (NSString *n in @[@"a.txt", @"in/a.txt", @"in/[x]*.txt", @"in/xy.txt", @"b.log", @"in/c.log"]) Save([docs stringByAppendingFormat:@"/%@", n], n);
+    MGBackup *b = Fresh(@"bl/home", @[docs], @[Cloud(@"bl/A", @"Dropbox")]);
+    b.skipped = @[@"/Docs/a.txt", @"/Docs/in/\\[x\\]\\*.txt", @"*.log"];
+    MGBackupLook *look = Seen(b);
+    EQUAL(Signs(look), @"Docs/in/a.txt:n Docs/in/xy.txt:n");
+    CHECK([look.skipped containsObject:@"Docs/a.txt"] && look.left == 4);
+    // What was copied before the rule was made does not count as deleted.
+    b.skipped = @[];
+    CopyNow(b);
+    CHECK(!Seen(b).files.count);
+    b.skipped = @[@"/Docs/in"];
+    CHECK(!Seen(b).files.count);
+    [NSFileManager.defaultManager removeItemAtPath:[docs stringByAppendingString:@"/in"] error:nil];
+    CHECK(!Seen(b).files.count);
+    b.skipped = @[];
+    CHECK(Seen(b).files.count == 4);
+    [b forget];
+}
+
 static void TestBackupAbsence(void) {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *docs = At(@"ba/Docs"), *pics = At(@"ba/Pics");
@@ -318,6 +340,56 @@ static void TestBackupSecret(void) {
     CHECK([b encryptWith:nil keep:NO error:nil] && !b.isEncrypted && CopyNow(b)[0].copied == 43);
     EQUAL(Words([b.places[0].folder stringByAppendingString:@"/Docs/b.txt"]), @"b");
     [b forget];
+}
+
+/// Password after password, with and without copying in between. Each one has a folder of its own with everything in it, and opens only that.
+static void TestBackupPasswords(void) {
+    NSString *docs = At(@"bp/Docs");
+    for (int i = 0; i < 9; i++) Save([docs stringByAppendingFormat:@"/%d.txt", i], [NSString stringWithFormat:@"text %d", i]);
+    for (int away = 0; away < 2; away++) {
+        MGBackup *b = Fresh([NSString stringWithFormat:@"bp/home %d", away], @[docs], @[Cloud([NSString stringWithFormat:@"bp/A%d", away], @"Dropbox"), Cloud([NSString stringWithFormat:@"bp/B%d", away], @"OneDrive")]);
+        [b save];
+        NSMutableDictionary<NSString *, NSString *> *used = [NSMutableDictionary dictionary];   // folder: password
+        NSArray<NSString *> *words = @[@"one", @"two", @"three", @"four", @"", @"one", @"six"];
+        for (NSUInteger n = 0; n < words.count; n++) {
+            NSString *word = words[n].length ? words[n] : nil;
+            // The cloud is not there while the password changes, and back later.
+            NSString *root = b.places[0].root, *aside = [root stringByAppendingString:@" aside"];
+            if (away) rename(root.fileSystemRepresentation, aside.fileSystemRepresentation);
+            NSString *mark = b.mark;
+            CHECK([b encryptWith:word keep:NO error:nil] && ![b.mark isEqualToString:mark]);
+            if (n % 3 == 1) CHECK([b encryptWith:@"never used" keep:NO error:nil] && [b encryptWith:word keep:NO error:nil]);   // changed again before anything was copied
+            if (away) rename(aside.fileSystemRepresentation, root.fileSystemRepresentation);
+            [b save];
+            NSArray<MGBackupResult *> *r = CopyNow(b);
+            CHECK(r[0].copied == 9 && r[1].copied == 9, "%lu %lu", r[0].copied, r[1].copied);
+            CHECK(!Seen(b).files.count);
+            for (MGBackupPlace *p in b.places) { CHECK(!used[p.folder], "%@", p.folder); used[p.folder] = words[n]; }
+            // Everything that is in any of the folders opens with its own password and with no other.
+            for (NSString *folder in used) for (int i = 0; i < 9; i++) {
+                NSString *file = [folder stringByAppendingFormat:@"/Docs/%d.txt", i], *locked = [file stringByAppendingString:@".mgenc"], *out = At(@"bp/out");
+                unlink(out.fileSystemRepresentation);
+                if (!used[folder].length) { CHECK(!Words(locked)); EQUAL(Words(file), ([NSString stringWithFormat:@"text %d", i])); continue; }
+                if (i) { CHECK(!Words(file)); continue; }
+                CHECK(!Words(file) && [MGTools decrypt:locked to:out password:used[folder] error:nil]);
+                EQUAL(Words(out), ([NSString stringWithFormat:@"text %d", i]));
+                if (n + 1 == words.count) CHECK(![MGTools decrypt:locked to:At(@"bp/no") password:@"never used" error:nil]);
+            }
+            // As the window does it, also after a new start.
+            MGBackup.home = At(([NSString stringWithFormat:@"bp/home %d", away]));
+            b = MGBackup.all.firstObject;
+            CHECK(b.isEncrypted == (word != nil) && (!word || (![b unlock:n ? words[n - 1] : @"x" keep:NO] && [b unlock:word keep:NO])));
+            CHECK(!Seen(b).files.count);
+            for (MGBackupPlace *p in b.places) {
+                NSDictionary *files = [MGBackupRun filesOf:nil in:p of:b deep:YES];
+                NSString *back = At(([NSString stringWithFormat:@"bp/back %d %lu %@", away, n, p.service]));
+                CHECK([MGBackupRun restore:files.allKeys from:files version:nil in:p of:b secret:b.secret to:back job:[MGJob new]] == 9);
+                EQUAL(Words([back stringByAppendingString:@"/Docs/8.txt"]), @"text 8");
+            }
+        }
+        CHECK(used.count == 2 * words.count);
+        [b forget];
+    }
 }
 
 static void TestBackupVersions(void) {
@@ -529,6 +601,7 @@ static void TestBackupKeeper(void) {
 }
 
 static void TestBackups(void) {
-    TestBackupPlaces(); TestBackupCopies(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupVersions(); TestBackupKeeper();
+    MGLanguage.current = @"en";   // the folders in the clouds are named in it
+    TestBackupPlaces(); TestBackupCopies(); TestBackupRules(); TestBackupAbsence(); TestBackupAlarm(); TestBackupSecret(); TestBackupPasswords(); TestBackupVersions(); TestBackupKeeper();
     TestBackupKilled(); TestBackupMany(); TestBackupFull();
 }

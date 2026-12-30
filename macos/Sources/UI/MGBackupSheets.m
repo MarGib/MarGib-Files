@@ -283,9 +283,9 @@ static BOOL CanLetGo(NSString *root) { return [root containsString:@"/Library/Mo
         BOOL remember = keep.state, turnsOff = known.isEncrypted && !on;
         if (turnsOff && b.secrets == MGBackupSecretsCopied) b.secrets = MGBackupSecretsUnasked;   // the answer was for encrypted files
         if (turnsOff || (fresh && known.last)) b.seen = NO;                                     // another set, so the first copy is looked at again
-        __block NSError *error;
         saving = YES;
-        MGBackground(^{ if (fresh || turnsOff) { NSError *e; if (![b encryptWith:word keep:remember error:&e]) error = e; } }, ^{
+        void (^change)(void (^)(NSError *)) = ^(void (^done)(NSError *)) { if (fresh || turnsOff) [[MGBackupKeeper of:b] encryptWith:word keep:remember then:done]; else done(nil); };
+        change(^(NSError *error) {
             saving = NO;
             if (error) { MGShowError(sheet, error); return; }
             [b save];
