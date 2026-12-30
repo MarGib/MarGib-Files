@@ -321,8 +321,8 @@ static COMMANDS: &[Command] = &[
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
     command("saveWebsite", |_| "Save as Website…", "", |a| a.new_website()),
-    command("openWebsite", |_| "Open Website", "", |a| a.open_page()).when(|a| a.web_here().is_some()),
-    command("terminalThere", |_| "Terminal on the Server", "", |a| a.terminal_there()).when(|a| a.web_here().is_some()),
+    command("openWebsite", |_| "Open Website", "", |a| a.web_here().iter().for_each(|w| a.open_page(w))).when(|a| a.web_here().is_some()),
+    command("terminalThere", |_| "Terminal on the Server", "", |a| a.web_here().iter().for_each(|w| a.terminal_there(w))).when(|a| a.web_here().is_some()),
     command("rights", |_| "Permissions…", "", |a| a.show_rights()).when(App::has_rights),
     command("disconnect", |_| "Disconnect", "", |a| a.disconnect()),
     // Help

@@ -228,8 +228,8 @@ impl SiteWindow {
         for button in [&self.check, &self.send, &self.fetch] {
             head.append(button);
         }
-        let app = self.app.clone();
-        head.append(&button(t("Open Website"), "button", move || app.open_page()));
+        let (app, web) = (self.app.clone(), self.web.clone());
+        head.append(&button(t("Open Website"), "button", move || app.open_page(&web)));
         body.append(&head);
         body.append(&self.warning);
 
@@ -918,7 +918,11 @@ impl App {
         self.webs.windows.borrow().clone()
     }
 
+    /// Where a question about a server belongs: over the window of its website, unless the user is in the main one.
     pub fn window_of_server(&self, server: &margib_core::sites::Site) -> gtk::Window {
+        if self.window.is_active() {
+            return self.window.clone().upcast();
+        }
         self.site_windows().iter().find(|w| w.web.site.borrow().server == *server).map_or_else(|| self.window.clone().upcast(), |w| w.window.clone())
     }
 

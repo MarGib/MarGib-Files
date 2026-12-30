@@ -769,7 +769,7 @@ impl App {
                 let text = t(
                     "This server cannot replace a file in one step. The program can write into the file itself: if the connection breaks, half of it stays there until the next attempt. The earlier version stays on this computer.",
                 );
-                let is_sure = dialogs::confirm_unlikely(&self.window, t("The server does not let a file be replaced safely."), text, t("Write into Files")).await;
+                let is_sure = dialogs::confirm_unlikely(&self.window_of_server(&web.site.borrow().server), t("The server does not let a file be replaced safely."), text, t("Write into Files")).await;
                 if is_sure {
                     self.change_website(&web.id(), |s| s.direct = true);
                 }
@@ -778,7 +778,7 @@ impl App {
                 let names: Vec<_> = problems.iter().filter(|p| matches!(p.1, Problem::TooLarge)).map(|p| p.0.display().to_string()).collect();
                 let text =
                     format!("{}\n\n{}", t("The earlier version is too large to keep it on this computer. Replace it without a copy?"), super::tools::list_of_problems(&names));
-                no_copy = dialogs::confirm_unlikely(&self.window, &title, &text, t("Replace")).await;
+                no_copy = dialogs::confirm_unlikely(&self.window_of_server(&web.site.borrow().server), &title, &text, t("Replace")).await;
                 no_copy.then_some((|p: &Problem| matches!(p, Problem::TooLarge)) as fn(&Problem) -> bool)
             } else {
                 None
@@ -789,7 +789,7 @@ impl App {
                 .map(|(path, why)| format!("{}: {why}", path.display()))
                 .collect();
             if !rest.is_empty() {
-                dialogs::info(&self.window, &title, &super::tools::list_of_problems(&rest));
+                dialogs::info(&self.window_of_server(&web.site.borrow().server), &title, &super::tools::list_of_problems(&rest));
                 if has(|p| matches!(p, Problem::Changed)) {
                     self.check_web(web, false);
                 }
@@ -902,12 +902,12 @@ impl App {
             let here = web.site.borrow().here.clone();
             if !background(move || can_watch(&here)).await {
                 let text = t("The folder of the website is on a server or in a cloud, where the system does not tell about changes. “Compare and Send” works.");
-                return dialogs::info(&app.window, t("Send Changes at Once"), text);
+                return dialogs::info(&app.window_of_server(&web.site.borrow().server), t("Send Changes at Once"), text);
             }
             // Only after both sides were compared the program knows what is a change
             if web.survey.borrow().at == 0 && !app.look_at_web(&web, true).await {
                 app.show_web_everywhere(&web);
-                return dialogs::info(&app.window, t("Send Changes at Once"), &web.problem.borrow().clone().unwrap_or_default());
+                return dialogs::info(&app.window_of_server(&web.site.borrow().server), t("Send Changes at Once"), &web.problem.borrow().clone().unwrap_or_default());
             }
             let unknown = web.survey.borrow().count(|s| matches!(s, State::Unchecked | State::Differs));
             if unknown > 0 {

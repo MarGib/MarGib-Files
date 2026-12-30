@@ -4,7 +4,7 @@ use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::spawn;
 use super::tools::button;
-use super::website::{Web, clock};
+use super::website::{Spot, Web, clock};
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -74,8 +74,8 @@ impl App {
             Entry::Line,
             Entry::Choice(Choice { keys: "Ctrl+Shift+K", ..choice("syncFolders", "Compare and Send…", |app, web| app.open_site_window(web)) }),
             Entry::Choice(choice("gitHistory", "History of Sending", |app, web| app.open_web_history(web))),
-            Entry::Choice(choice("siteManager", "Open Website", |app, _| app.open_page())),
-            Entry::Choice(Choice { can: site.server.protocol == "SFTP", ..choice("terminalHere", "Terminal on the Server", |app, _| app.terminal_there()) }),
+            Entry::Choice(choice("siteManager", "Open Website", |app, web| app.open_page(web))),
+            Entry::Choice(Choice { can: site.server.protocol == "SFTP", ..choice("terminalHere", "Terminal on the Server", |app, web| app.terminal_there(web)) }),
             Entry::Line,
             Entry::Choice(choice("settings", "Settings of the Website…", |app, web| app.web_settings(&web.site.borrow().clone()))),
         ];
@@ -151,22 +151,28 @@ impl App {
     }
 
     /// The page of the chosen file, or of the shown folder, in the browser.
-    pub fn open_page(self: &Rc<Self>) {
-        let app = self.clone();
+    /// The panel that shows the website, and the place in it.
+    fn side_of(&self, web: &Rc<Web>) -> Option<(usize, Spot)> {
+        [self.active(), 1 - self.active()].into_iter().find_map(|side| self.spot(side).filter(|s| Rc::ptr_eq(&s.web, web)).map(|s| (side, s)))
+    }
+
+    /// Opens the file under the cursor in the browser, or the website itself.
+    pub fn open_page(self: &Rc<Self>, web: &Rc<Web>) {
+        let (app, web) = (self.clone(), web.clone());
         spawn(async move {
-            let side = if app.spot(app.active()).is_some() { app.active() } else { 1 - app.active() };
-            let Some(spot) = app.spot(side) else { return };
-            let folder = app.panel(side).list.folder();
-            let item = app.panel(side).list.current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent && !i.is_folder && !folder.is_list);
-            let path = item.map_or(spot.inside.clone(), |i| spot.inside.join(folder.raw_name(i)));
-            let site = spot.web.site.borrow().clone();
+            let path = app.side_of(&web).map_or_else(PathBuf::new, |(side, spot)| {
+                let folder = app.panel(side).list.folder();
+                let item = app.panel(side).list.current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent && !i.is_folder && !folder.is_list);
+                item.map_or(spot.inside.clone(), |i| spot.inside.join(folder.raw_name(i)))
+            });
+            let site = web.site.borrow().clone();
             if let Some(address) = site.address_of(&path) {
                 return app.open_link(&address);
             }
             let check = |text: &str| web_address(text).is_none().then(|| t("Enter an address that begins with http:// or https://.").to_string());
             let suggestion = format!("https://{}/", site.server.host);
             let prompt = t("Where do visitors find this website?");
-            let Some(typed) = dialogs::ask(&app.window, t("Open Website"), prompt, &suggestion, t("Open"), -1, check).await else { return };
+            let Some(typed) = dialogs::ask(&app.window_of_server(&site.server), t("Open Website"), prompt, &suggestion, t("Open"), -1, check).await else { return };
             let Some(address) = web_address(&typed) else { return };
             app.change_website(&site.id, |s| s.address = address.clone());
             if let Some(address) = (Website { address, ..site }).address_of(&path) {
@@ -175,14 +181,12 @@ impl App {
         });
     }
 
-    pub fn terminal_there(self: &Rc<Self>) {
-        let side = if self.spot(self.active()).is_some() { self.active() } else { 1 - self.active() };
-        let Some(spot) = self.spot(side) else { return };
-        let site = spot.web.site.borrow().clone();
+    pub fn terminal_there(self: &Rc<Self>, web: &Rc<Web>) {
+        let site = web.site.borrow().clone();
         if site.server.protocol != "SFTP" {
             return self.toast(t("A terminal on the server needs SFTP."));
         }
-        let folder = if spot.is_there { site.there.join(&spot.inside) } else { site.there.clone() };
+        let folder = self.side_of(web).filter(|(_, spot)| spot.is_there).map_or_else(|| site.there.clone(), |(_, spot)| site.there.join(spot.inside));
         self.terminal_in(&glib::home_dir(), &terminal_command(&site, &folder));
     }
 
