@@ -64,10 +64,10 @@ public partial class MainWindow
         if (await FetchFromPlaceAsync(this, place, item) is { } file) OpenWithWindows(file);
     }
 
-    private void OpenWithWindows(string file)
+    private void OpenWithWindows(string file, Window? window = null)
     {
         try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(window ?? this, Path.GetFileName(file), ex.Message, "✕", "#EF4444"); }
     }
 
     /// <summary>Forgets archives that no tab shows and to which none can go back.</summary>

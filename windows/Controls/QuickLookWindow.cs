@@ -72,6 +72,7 @@ internal sealed partial class QuickLookWindow : Window
     private EditorView? _text;
     private PlayerView? _player;
     private bool _wantsDetails, _isFull, _isNarrow, _isNear, _mayClose, _wasSaved;
+    private FileEntryItem? _toEdit;
     private (int Line, int Column, int Length)? _at;
 
     /// <param name="files">Where the file was chosen, to go on from there.</param>
@@ -82,6 +83,7 @@ internal sealed partial class QuickLookWindow : Window
         if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
         var win = new QuickLookWindow(owner, path, edits, send, title, at, files, host);
         win.ShowDialog();
+        if (win._toEdit is { } real) Main.EditReal(owner, real);
         return win._wasSaved;
     }
 
@@ -428,7 +430,7 @@ internal sealed partial class QuickLookWindow : Window
     {
         switch (key, Keyboard.Modifiers)
         {
-            case (Key.F4, ModifierKeys.None) when IsRichText(_shown.Path): Start(_shown.Path, true, true); break;
+            case (Key.F4, ModifierKeys.None) when IsRichText(_shown.Path): if (!EditsReal()) Start(_shown.Path, true, true); break;
             case (Key.S, ModifierKeys.None) or (Key.S, ModifierKeys.Control | ModifierKeys.Shift): Share(false); break;
             case (Key.Escape or Key.F3, ModifierKeys.None): Close(); break;
             case (Key.Space, ModifierKeys.None) when _player == null: Close(); break;

@@ -745,7 +745,7 @@ public partial class MainWindow : Window
         }
         if (await OpensAsFolderAsync(item)) { await EnterArchiveAsync(isLeft, item); return; }
         if (tab.Place is ArchivePlace archive) { await OpenFromArchiveAsync(archive, item); return; }
-        if (tab.Place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(server, item); return; }
+        if (tab.Place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(this, server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
         OpenWithWindows(item.FullPath);
     }

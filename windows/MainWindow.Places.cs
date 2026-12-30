@@ -237,16 +237,37 @@ public partial class MainWindow
         _fetching = null;
         ToastBorder.Visibility = Visibility.Collapsed;
         if (why != null) ShowToast(why);
+        if (file != null) Places.Remember(file, item);
         return file;
     }
 
     /// <summary>Opens a file of a server in the program that Windows has for it, and every save goes back.</summary>
-    private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
+    private async Task OpenFromServerAsync(Window window, ServerPlace place, FileEntryItem item, string? copy = null)
     {
-        if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
-        if (IsProgram(file) && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+        if ((copy ?? await FetchFromPlaceAsync(window, place, item)) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
+        if (IsProgram(file) && !DialogsService.ShowConfirm(window, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
         draft.Watch();
-        OpenWithWindows(file);
+        OpenWithWindows(file, window);
+    }
+
+    /// <summary>F4 in the preview of a file that is not on this computer.</summary>
+    internal async void EditReal(Window owner, FileEntryItem item)
+    {
+        if (Places.Of(item.FullPath) is { } place) await ChangePlaceAsync(place, () => place.EditAsync(owner, item, ShowToast), item.Name);
+    }
+
+    /// <summary>Opens such a file in its program. Where a change cannot go back, Windows lets nobody save it in the copy.</summary>
+    internal async void OpenReal(Window window, FileEntryItem item, string copy)
+    {
+        try
+        {
+            var place = Places.Of(item.FullPath);
+            if (place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(window, server, item, copy); return; }
+            if (place is ArchivePlace && IsProgram(item.Name)) { DialogsService.ShowInfo(window, item.Name, T("A program in an archive is not started. Unpack it first."), "⚠", "#F59E0B"); return; }
+            File.SetAttributes(copy, File.GetAttributes(copy) | FileAttributes.ReadOnly);
+            OpenWithWindows(copy, window);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(window, item.Name, ex.Message, "✕", "#EF4444"); }
     }
 
     /// <summary>A file was saved on its server, from the editor or from another program.</summary>
