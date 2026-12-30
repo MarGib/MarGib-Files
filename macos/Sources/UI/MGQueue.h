@@ -7,6 +7,8 @@
 - (void)add:(MGJob *)job;
 /// Jobs that have not ended.
 @property (readonly) NSUInteger running;
+/// A file, or a folder around it, is copied or moved now.
+- (BOOL)touches:(NSString *)path;
 @property (copy) void (^finishedQuickly)(MGJob *job);
 @property (readonly) BOOL busy;
 - (void)cancelAll;

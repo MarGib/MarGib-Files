@@ -10,7 +10,7 @@
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGPicture.h"
-#import "MGPlayer.h"
+#import "MGLook.h"
 #import "MGProcess.h"
 #import "MGTools.h"
 #import "MGUI.h"
@@ -88,11 +88,24 @@ NSString *MGShortcutText(NSMenuItem *item) {
 
 - (void)openPackage:(id)sender { MGItem *it = self.toolTargets.firstObject; if (it && it->isFolder) [self.active go:it.path]; }
 
+/// Pictures, films and music, with the others of the same kind around them. The same key closes a picture again.
+- (void)showLook:(MGItem *)it {
+    MGLook *look = MGLook.current;
+    MGPanel *panel = self.active;
+    if (look && !look.bar.naming && it->kind == MGKindImage && look.window.visible && [look.list.current.path isEqualToString:it.path]) { [look.window performClose:nil]; return; }
+    BOOL here = [panel.items containsObject:it];
+    NSArray<MGItem *> *targets = here ? panel.targets : nil;
+    NSUInteger same = 0;
+    for (MGItem *t in targets) same += t->kind == it->kind && !t->isFolder;
+    [MGLook open:it among:here ? panel.items : nil chosen:same > 1 && [targets containsObject:it] ? targets : nil from:here ? panel : nil];
+}
+
 /// A file of a phone or a server comes to this Mac first. Large ones only after a question, because that takes time.
 - (void)look:(MGItem *)it {
     enum { Largest = 500 << 20 };
     if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) { [QLPreviewPanel.sharedPreviewPanel orderOut:nil]; return; }
     if (!it || it->isFolder) return;
+    if ([MGLook shows:it]) { [self showLook:it]; return; }
     MGFetched *fetched = MGFetched.shared;
     MGServerSpace *server = [MGServerSpace at:it.path];
     BOOL phone = ![MGSpaces canCopy:it.path];
@@ -104,7 +117,6 @@ NSString *MGShortcutText(NSMenuItem *item) {
             if (!path) return;
             MGItem *here = !phone ? [MGItem itemAtPath:path] : nil;
             if (here && [MGEditor reads:here]) { [self read:here]; return; }
-            if ([MGPlayer canPlay:path]) { [MGPlayer open:path]; return; }
             fetched.shown = path;
             [QLPreviewPanel.sharedPreviewPanel makeKeyAndOrderFront:nil];
             [QLPreviewPanel.sharedPreviewPanel reloadData];
@@ -158,8 +170,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
         __block NSString *text;
         [self toast:L(@"Reading the folder…")];
         MGBackground(^{ text = MGFolderSummary(path); }, ^{ MGShowText(self.window, path.lastPathComponent, text); });
-    } else if ([MGEditor reads:it]) [self read:it];
-    else if ([MGPlayer canPlay:it.path]) [MGPlayer open:it.path];
+    } else if ([MGLook shows:it]) [self showLook:it];
+    else if ([MGEditor reads:it]) [self read:it];
     else [self togglePreviewPanel];
 }
 
@@ -175,8 +187,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
     BOOL open = QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible;
     if (!open && it && !it->isParent && !it->isRemote && it->isFolder && !it->isPackage) { [self view:sender]; return; }
     if (!open && it && self.active.targets.count < 2 && [MGEditor reads:it]) { [self read:it]; return; }
-    // The panel of macOS cannot jump well, knows no subtitles and waits for the cloud without a word.
-    if (!open && it && !it->isParent && !it->isRemote && !it->isFolder && self.active.targets.count < 2 && [MGPlayer canPlay:it.path]) { [MGPlayer open:it.path]; return; }
+    // The panel of macOS cannot jump well in films, knows no subtitles and no names, and waits for the cloud without a word.
+    if (!open && [MGLook shows:it]) { [self showLook:it]; return; }
     [self togglePreviewPanel];
 }
 
@@ -246,7 +258,12 @@ NSString *MGShortcutText(NSMenuItem *item) {
     if (event.type != NSEventTypeKeyDown || self.previewItems.count > 1) return NO;
     unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
     // N and B are the next file and the one before, as in the player.
-    if (key == 'n' || key == 'b') { [self.active step:key == 'n' ? 1 : -1 from:self.active.cursor.path to:^BOOL(MGItem *it) { return !it->isFolder; }]; return YES; }
+    if (key == 'n' || key == 'b') {
+        NSArray<MGItem *> *items = self.active.items;
+        NSInteger by = key == 'n' ? 1 : -1, i = self.active.cursor ? (NSInteger)[items indexOfObjectIdenticalTo:self.active.cursor] : -1;
+        for (i += by; i >= 0 && i < (NSInteger)items.count; i += by) if (!items[i]->isFolder && !items[i]->isParent) { [self.active point:items[i].path]; break; }
+        return YES;
+    }
     if (key != NSUpArrowFunctionKey && key != NSDownArrowFunctionKey) return NO;
     [self.window.firstResponder keyDown:event];
     return YES;
@@ -308,12 +325,14 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
 
 - (void)reloadShowing:(NSArray<NSString *> *)paths { [self.left reloadShowing:paths]; [self.right reloadShowing:paths]; }
 
-- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict {
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict { [self startTransfer:paths to:folder move:move conflict:conflict done:nil]; }
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict done:(void (^)(MGJob *))done {
     if (!paths.count) return;
     [self.queue add:[MGTransfer transfer:paths to:folder move:move conflict:conflict completion:^(MGJob *job) {
         [self.history record:job.action];   // also what a cancelled job did
         if (job.state == MGJobDone) { [self.left unmark:paths]; [self.right unmark:paths]; }
         [self reloadShowing:Results(job.action, NO)];
+        if (done) done(job);
     }]];
 }
 
@@ -330,7 +349,7 @@ static BOOL undoWaits;
     performing = YES;
     MGJob *job = [MGTransfer perform:action undo:undo completion:^(MGJob *j, MGAction *done, MGAction *failed) {
         performing = NO;
-        [self.history finished:done failed:failed undo:undo];
+        [self.history finished:done failed:failed of:action undo:undo];
         [self reloadShowing:Results(done, undo)];
         if (j.state == MGJobFailed) [self refuse:MGError(j.detail)];
         else if (j.state == MGJobDone) [self toast:[NSString stringWithFormat:undo ? L(@"Undone: %@") : L(@"Done again: %@"), action.title]];
@@ -366,42 +385,43 @@ static NSString *Beware(NSArray<NSString *> *paths) {
 /// So many are shown one by one before the question is only about "all of them".
 enum { MostClashes = 200 };
 
-- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
+- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move { [self transfer:paths to:folder move:move on:self.window done:nil]; }
+
+- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *))done {
     if (!paths.count) return;
     // On one disk a folder only gets another name. Otherwise, what is in it is copied and then deleted there.
     struct stat from, to;
     NSString *beware = move ? Beware(paths) : @"";
     BOOL renamed = beware.length && !lstat(paths[0].fileSystemRepresentation, &from) && !stat(folder.fileSystemRepresentation, &to) && from.st_dev == to.st_dev && ![MGTransfer conflictsOf:paths in:folder].count;
-    if (beware.length && !renamed) MGAsk(self.window, [NSString stringWithFormat:L(@"Move: %@?"), Describe(paths)], [beware stringByAppendingString:Names(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self transferNow:paths to:folder move:move]; });
-    else [self transferNow:paths to:folder move:move];
+    MGBlock go = ^{ [self transferNow:paths to:folder move:move on:window done:done]; };
+    if (!beware.length || renamed) { go(); return; }
+    MGAsk(window, [NSString stringWithFormat:L(@"Move: %@?"), Describe(paths)], [beware stringByAppendingString:Names(paths)], @[L(@"Move"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) go(); else if (done) done(nil); });
 }
 
-- (void)transferNow:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
-    void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
-    if ([MGCarry carries:paths to:folder]) { [self askServer:paths to:folder then:start]; return; }
-    NSArray<NSString *> *conflicts = [MGTransfer conflictsOf:paths in:folder];
-    if (!conflicts.count) { start(MGConflictKeepBoth); return; }
-    NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
-    MGBackground(^{
-        for (NSArray<NSString *> *clash in [MGTransfer clashesOf:paths in:folder most:MostClashes + 1]) {
-            MGItem *new = [MGItem itemAtPath:clash[0]], *old = [MGItem itemAtPath:clash[1]];
-            if (new && old) [pairs addObject:@[new, old]];
-        }
-    }, ^{ [self askAbout:pairs in:folder then:start]; });
-}
-
-- (void)askServer:(NSArray<NSString *> *)paths to:(NSString *)folder then:(void (^)(MGConflict))start {
+- (void)transferNow:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *))done {
+    void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict done:done]; };
+    MGBlock stop = ^{ if (done) done(nil); };
     __block NSArray<NSArray<MGItem *> *> *pairs;
     __block NSError *error;
-    MGBackground(^{ NSError *e; pairs = [MGCarry clashesOf:paths in:folder most:MostClashes + 1 error:&e]; error = e; }, ^{
-        if (!pairs) { if (!MGIsCancelled(error)) [self refuse:error]; }
+    BOOL server = [MGCarry carries:paths to:folder];
+    MGBackground(^{
+        if (server) { NSError *e; pairs = [MGCarry clashesOf:paths in:folder most:MostClashes + 1 error:&e]; error = e; return; }
+        NSMutableArray *found = [NSMutableArray array];
+        for (NSArray<NSString *> *clash in [MGTransfer clashesOf:paths in:folder most:MostClashes + 1]) {
+            MGItem *new = [MGItem itemAtPath:clash[0]], *old = [MGItem itemAtPath:clash[1]];
+            if (new && old) [found addObject:@[new, old]];
+        }
+        pairs = found;
+    }, ^{
+        if (!pairs) { if (!MGIsCancelled(error)) MGShowError(window, error); stop(); }
         else if (!pairs.count) start(MGConflictKeepBoth);
-        else [self askAbout:pairs in:folder then:start];
+        else [self askAbout:pairs in:folder on:window then:start stop:stop];
     });
 }
 
 /// Each new file next to the one that is there, so that nobody has to guess which one is worth keeping.
-- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start {
+- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start { [self askAbout:pairs in:folder on:self.window then:start stop:nil]; }
+- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder on:(NSWindow *)window then:(void (^)(MGConflict))start stop:(MGBlock)stop {
     NSMutableArray *rows = [NSMutableArray array];
     BOOL (^newer)(MGItem *, MGItem *) = ^BOOL(MGItem *it, MGItem *other) { return !it->isFolder && !other->isFolder && it->modified > other->modified; };
     BOOL more = pairs.count > MostClashes;
@@ -438,10 +458,10 @@ enum { MostClashes = 200 };
         MGEndSheet(sheet);
         start(conflict == MGConflictReplace && older.state ? MGConflictReplaceOlder : conflict);
     }]; };
-    sheet = MGSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"Files that already exist: %@"), more ? [MGFormatCount(MostClashes) stringByAppendingString:@"+"] : MGFormatCount(pairs.count)],
-        MGColumn(views), NSMakeSize(820, 0), @[
+    sheet = MGSheet(window, @"doc.on.doc", [NSString stringWithFormat:L(@"Files that already exist: %@"), more ? [MGFormatCount(MostClashes) stringByAppendingString:@"+"] : MGFormatCount(pairs.count)],
+        MGColumn(views), NSMakeSize(MIN(820, window.frame.size.width - 20), 0), @[
         choice(L(@"Keep both"), MGConflictKeepBoth), choice(L(@"Replace"), MGConflictReplace),
-        choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); }]]);
+        choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); if (stop) stop(); }]]);
 }
 
 /// Also of two folders on a server.

@@ -38,13 +38,13 @@ static MGKind KindForExtension(NSString *ext) {
     dispatch_once(&once, ^{
         const struct { MGKind kind; const char *list; } groups[] = {
             { MGKindApp, "APP PKG MPKG COMMAND SH ZSH BASH TOOL WORKFLOW SCPT EXE MSI BAT CMD PS1 JAR" },
-            { MGKindImage, "JPG JPEG PNG BMP GIF WEBP ICO ICNS SVG TIF TIFF HEIC HEIF AVIF RAW DNG CR2 CR3 NEF ARW PSD" },
+            { MGKindImage, "JPG JPEG PNG BMP GIF WEBP ICO ICNS SVG TIF TIFF HEIC HEIF AVIF JFIF RAW DNG CR2 CR3 NEF ARW ORF RW2 RAF PSD" },
             { MGKindPDF, "PDF" },
             { MGKindDocument, "DOC DOCX ODT RTF RTFD EPUB PAGES" },
             { MGKindSheet, "XLS XLSX CSV ODS PPT PPTX NUMBERS KEY" },
             { MGKindArchive, "ZIP RAR 7Z TAR GZ TGZ BZ2 XZ ZST ISO DMG" },
-            { MGKindAudio, "MP3 FLAC WAV OGG M4A AAC WMA AIFF AIF OPUS CAF" },
-            { MGKindVideo, "MP4 MKV AVI MOV WEBM WMV M4V 3GP" },
+            { MGKindAudio, "MP3 FLAC WAV OGG OGA M4A AAC WMA AIFF AIF OPUS CAF" },
+            { MGKindVideo, "MP4 MKV AVI MOV WEBM WMV M4V 3GP MTS M2TS MPG MPEG OGV" },
             { MGKindCode, "CS PY JS TS JSX TSX JSON XML HTML CSS SQL YML YAML CPP C H M MM SWIFT JAVA GO RS PHP RB PLIST" },
             { MGKindText, "TXT MD INI LOG CFG CONF ENV SRT VTT" },
             { MGKindLink, "LNK URL WEBLOC INETLOC" },

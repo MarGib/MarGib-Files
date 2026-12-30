@@ -479,6 +479,7 @@ static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMut
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"),
                  paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count], folder.lastPathComponent];
     job.action.title = job.title;
+    job.paths = paths;
     job.moves = move;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         MGTransferWorker *w = [MGTransferWorker new];

@@ -6,7 +6,7 @@
 #import "MGPhoneSpace.h"
 #import "MGPhotoFolder.h"
 #import "MGPhotoTable.h"
-#import "MGPlayer.h"
+#import "MGLook.h"
 #import "MGMain.h"
 #import "MGSpace.h"
 #import "MGPlan.h"
@@ -702,7 +702,7 @@ static MGPhoneWindow *window;
 - (void)look:(MGPhoto *)photo {
     if ([_phone isKindOfClass:MGPhotoFolder.class]) {
         NSString *path = [((MGPhotoFolder *)_phone).path stringByAppendingPathComponent:photo->path];
-        if ([MGPlayer canPlay:path]) [MGPlayer open:path]; else [MGPhoneWork.shared.app preview:[MGItem itemAtPath:path]];
+        if ([MGLook shows:[MGItem itemAtPath:path]]) [MGLook open:path]; else [MGPhoneWork.shared.app preview:[MGItem itemAtPath:path]];
         return;
     }
     id<MGSpace> space = [MGSpaces of:[MGPhoneSpace keyOf:_phone.identity]];

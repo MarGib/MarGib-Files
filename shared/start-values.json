@@ -615,7 +615,7 @@
       "id": "serverProtocol",
       "perSystem": {
         "macos": "SFTP",
-        "windows": "FTPS",
+        "windows": "SFTP",
         "linux": "SFTP"
       },
       "stored": {

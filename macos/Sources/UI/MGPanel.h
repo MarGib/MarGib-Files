@@ -41,6 +41,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
 - (void)panel:(MGPanel *)panel failed:(NSError *)error;
 - (void)panelWantsOppositeFolder:(MGPanel *)panel;
+/// The folder was read, for the first time or again.
+- (void)panelListed:(MGPanel *)panel;
 /// Another program wants a file of a server. The end is told on the main thread.
 - (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *error))done;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
@@ -122,8 +124,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 - (void)markCursor;
 - (void)computeSizes;
 - (void)focusList;
-/// Moves the cursor to the next file that fits, starting at `path`, and returns it; nil when there is none.
-- (MGItem *)step:(NSInteger)by from:(NSString *)path to:(BOOL (^)(MGItem *item))fits;
+/// Puts the cursor on a file. Marks stay, and so does a selection of several files.
+- (void)point:(NSString *)path;
 - (void)focusFilter;
 - (void)editPath;
 @end

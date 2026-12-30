@@ -10,6 +10,8 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 /// A line of the transfer queue. The worker writes, the interface polls: no locks and no notification storm.
 @interface MGJob : NSObject
 @property (copy) NSString *title;
+/// What is copied or moved.
+@property (copy) NSArray<NSString *> *paths;
 /// How it ended.
 @property (atomic, copy) NSString *detail;
 /// The file being copied now.

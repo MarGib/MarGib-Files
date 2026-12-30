@@ -6,7 +6,7 @@
 #import "MGEditor.h"
 #import "MGPanel.h"
 #import "MGTabs.h"
-#import "MGPlayer.h"
+#import "MGLook.h"
 #import "MGRemote.h"
 #import "MGServerWork.h"
 #import <AVFoundation/AVFoundation.h>
@@ -2448,6 +2448,12 @@ static void MakeFilm(NSString *path, int seconds) {
     UNTIL(done);
 }
 
+/// The file is looked for in the background before the player has it.
+static MGPlayer *PlayerOf(NSWindow *w) {
+    MGLook *look = w.windowController;
+    for (int i = 0; i < 100 && !look.player; i++) Wait(0.05);
+    return look.player;
+}
 static void PlayerKey(MGPlayer *p, unichar c, NSEventModifierFlags flags) {
     NSString *s = [NSString stringWithCharacters:&c length:1];
     [p performSelector:@selector(handleKey:) withObject:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:0 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
@@ -2565,10 +2571,10 @@ static void TestMatroska(void) {
     // In the window: its own subtitles are in the menu, and those in the language of the user are shown at once.
     NSString *language = MGLanguage.current;
     MGLanguage.current = @"de";
-    [MGPlayer open:mkv];
+    [MGLook open:mkv];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(@"Short.mkv")) != nil);
-    MGPlayer *p = w.windowController;
+    MGPlayer *p = PlayerOf(w);
     UNTIL([[p valueForKey:@"ready"] boolValue] && [p valueForKey:@"inside"]);
     [p seekTo:11 exact:YES];
     UNTIL([[[p valueForKey:@"subtitle"] stringValue] isEqualToString:@"Schöne Grüße"]);
@@ -2578,7 +2584,7 @@ static void TestMatroska(void) {
     [w performClose:nil];
     UNTIL(!w.visible);
     MGLanguage.current = language;
-    [MGPlayer open:deaf];
+    [MGLook open:deaf];
     UNTIL((w = WindowTitled(@"Deaf.mkv")) != nil && [w.windowController valueForKey:@"message"]);
     Wait(0.3);
     [w makeKeyAndOrderFront:nil];
@@ -2595,16 +2601,16 @@ static void TestFilm(void) {
     [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
     MakeFilm(film, 600);
     [@"1\n00:01:40,000 --> 00:01:50,000\nZażółć gęślą jaźń\n" writeToFile:P(folder, @"Film.pl.srt") atomically:YES encoding:NSWindowsCP1250StringEncoding error:nil];
-    [MGPlayer open:film];
+    [MGLook open:film];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(@"Film.mp4")) != nil);
-    __block MGPlayer *p = w.windowController;
+    __block MGPlayer *p = PlayerOf(w);
     double (^at)(void) = ^{ return [[p valueForKey:@"position"] doubleValue]; };
     AVPlayer *player;
     UNTIL([[p valueForKey:@"ready"] boolValue]);
     player = [p valueForKey:@"player"];
     CHECK(player.rate > 0);
-    [MGPlayer open:film];                                   // no second window
+    [MGLook open:film];                                   // no second window
     NSUInteger open = 0;
     for (NSWindow *x in NSApp.windows) open += x.visible && [x.title isEqualToString:@"Film.mp4"];
     CHECK(open == 1);
@@ -2660,9 +2666,9 @@ static void TestFilm(void) {
     UNTIL(!w.visible);
     CHECK(fabs([[d dictionaryForKey:@"played"][film] doubleValue] - 200) < 0.1);
     Wait(0.1);
-    [MGPlayer open:film];
-    UNTIL((w = WindowTitled(@"Film.mp4")) != nil && [[w.windowController valueForKey:@"ready"] boolValue]);
-    p = w.windowController;
+    [MGLook open:film];
+    UNTIL((w = WindowTitled(@"Film.mp4")) != nil && [[PlayerOf(w) valueForKey:@"ready"] boolValue]);
+    p = PlayerOf(w);
     UNTIL(at() >= 200 && at() < 210);
     CHECK(ButtonNamed(w.contentView, @"From the Beginning") != nil);
     [p seekTo:590 exact:YES];
@@ -2672,13 +2678,15 @@ static void TestFilm(void) {
 
     // A file macOS cannot play says so instead of showing nothing.
     [@"not a film" writeToFile:P(folder, @"Bad.mkv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    [MGPlayer open:P(folder, @"Bad.mkv")];
+    [MGLook open:P(folder, @"Bad.mkv")];
     UNTIL((w = WindowTitled(@"Bad.mkv")) != nil && [w.windowController valueForKey:@"message"] != nil);
-    CHECK([[w.windowController valueForKey:@"controls"] isHidden]);
+    CHECK(PlayerOf(w).controls.hidden);
     [w performClose:nil];
     UNTIL(!w.visible);
     [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
+
+#include "Look.inc"
 
 /// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
 static void TestSession(void) {
@@ -2729,7 +2737,7 @@ static void TestPlayer(void) {
     Select(app.left, @[@"tone.wav"]);
     Send(@"view:");
     __block NSWindow *w;
-    UNTIL((w = WindowTitled(@"tone.wav")) != nil);
+    UNTIL((w = WindowTitled(@"tone.wav")) != nil && PlayerOf(w));
     NSSlider *seek = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSlider.class]; });
     if (w.occlusionState & NSWindowOcclusionStateVisible) UNTIL(seek.doubleValue > 0.1);
     NSView *spectrum = Find(w.contentView, ^BOOL(NSView *v) { return [NSStringFromClass(v.class) isEqualToString:@"MGSpectrum"]; });
@@ -4566,23 +4574,24 @@ static void TestLanguage(NSString *code) {
     for (NSString *state in @[@"playing", @"cloud", @"refused"]) {
         NSString *path = [state isEqualToString:@"refused"] ? P(home, @"Bad.mkv") : film;
         if (!Exists(path)) [@"-" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        [MGPlayer open:path];
+        [MGLook open:path];
         __block NSWindow *window;
         UNTIL((window = WindowTitled(path.lastPathComponent)) != nil);
-        MGPlayer *p = window.windowController;
-        if (path != film) UNTIL([p valueForKey:@"message"] != nil);
+        MGLook *look = window.windowController;
+        MGPlayer *p = PlayerOf(window);
+        if (path != film) UNTIL(look.message != nil);
         else UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
         if ([state isEqualToString:@"playing"]) { [p seekTo:150 exact:YES]; [p peek:0.3]; }
         if ([state isEqualToString:@"cloud"]) {
-            [p setValue:@(CFAbsoluteTimeGetCurrent() + 1000) forKey:@"lastTime"];   // no look at the file, which is here
-            [p waitForCloud];
+            [look performSelector:@selector(waitForCloud)];
+            [look setValue:@(CFAbsoluteTimeGetCurrent() + 1000) forKey:@"lastTime"];   // no look at the file, which is here
             NSProgress *fake = [NSProgress progressWithTotalUnitCount:10134013883];
             fake.completedUnitCount = 5930000000;
-            [p setValue:fake forKey:@"download"];
-            [p setValue:@31457280 forKey:@"speedNow"];
-            [p showDownload];
+            [look setValue:fake forKey:@"download"];
+            [look setValue:@31457280 forKey:@"speedNow"];
+            [look performSelector:@selector(showDownload)];
         }
-        [window setContentSize:NSMakeSize(700, 394)];
+        [window setContentSize:NSMakeSize(760, 480)];
         [window layoutIfNeeded];
         Wait(0.2);
         CheckFits(window.contentView, [NSString stringWithFormat:@"%@, film %@", code, state]);
@@ -4694,6 +4703,7 @@ static void RunTests(NSString *domain) {
     if (!part || part == 3) {
         TestPlayer();
         TestFilm();
+        TestLook();
         TestMatroska();
     }
     if (!part || part == 5) TestServer();

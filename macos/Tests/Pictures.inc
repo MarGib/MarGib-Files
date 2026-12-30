@@ -37,10 +37,10 @@ static void CloseSheet(void) {
 }
 static NSWindow *DemoFilm(double at) {
     NSString *film = P(left, @"Mountains at Dawn.mp4");
-    [MGPlayer open:film];
+    [MGLook open:film];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(film.lastPathComponent)) != nil);
-    MGPlayer *p = w.windowController;
+    MGPlayer *p = PlayerOf(w);
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
     [[p valueForKey:@"note"] removeFromSuperview];
     ((AVPlayer *)[p valueForKey:@"player"]).volume = 0;   // nobody has to hear it
@@ -277,8 +277,8 @@ static void TakeScreenshots(void) {
     Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(1120, 630)];
-    [w.windowController performSelector:@selector(togglePlay)];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [PlayerOf(w) togglePlay];
+    [PlayerOf(w) peek:0.7];
     Wait(0.8);
     ShotOf(w, @"09-player");
     [w performClose:nil];
@@ -358,9 +358,9 @@ static void TakeScreenshots(void) {
     // Music, with the sound off but the bars of the real player. Written now, so that it is in no list of the other pictures.
     NSString *song = [left.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Alex/Evening Tide.m4a"];
     MakeSong(song);
-    [MGPlayer open:song];
+    [MGLook open:song];
     UNTIL((w = WindowTitled(song.lastPathComponent)) != nil);
-    MGPlayer *music = w.windowController;
+    MGPlayer *music = PlayerOf(w);
     ((AVPlayer *)[music valueForKey:@"player"]).volume = 0;
     UNTIL([[music valueForKey:@"ready"] boolValue]);
     [w setContentSize:NSMakeSize(860, 484)];
@@ -430,11 +430,11 @@ static void WindowShots(NSString *theme) {
     shot(w);
     [w performClose:nil];
     w = DemoFilm(21);
-    [(MGPlayer *)w.windowController note:@"Continued at 0:21" button:@"From the Beginning" run:^{}];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [(MGLook *)w.windowController say:@"Continued at 0:21" button:@"From the Beginning" run:^{}];
+    [PlayerOf(w) peek:0.7];
     shot(w);
     [w performClose:nil];
-    [MGPlayer open:P(left, @"Podcast.mp3")];
+    [MGLook open:P(left, @"Podcast.mp3")];
     UNTIL((w = WindowTitled(@"Podcast.mp3")) != nil);
     shot(w);
     [w performClose:nil];
@@ -677,9 +677,9 @@ static void TakeHelpPictures(NSString *code) {
     Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(860, 484)];
-    [w.windowController performSelector:@selector(togglePlay)];
-    [(MGPlayer *)w.windowController seekTo:21 exact:YES];
-    [(MGPlayer *)w.windowController peek:0.7];
+    [PlayerOf(w) togglePlay];
+    [PlayerOf(w) seekTo:21 exact:YES];
+    [PlayerOf(w) peek:0.7];
     Wait(0.8);
     HelpShot(w, nil, NSMakeSize(860, 516), @"player");
     [w performClose:nil];

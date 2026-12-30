@@ -86,16 +86,26 @@ static NSMenu *Group(NSMenu *menu, NSString *title, NSString *symbol) {
     return sub;
 }
 
-static void AddTags(NSMenu *menu) {
+static NSString *Tag(MGTag tag) {
+    switch (tag) {
+        case MGTagRed: return L(@"Red");
+        case MGTagOrange: return L(@"Orange");
+        case MGTagGreen: return L(@"Green");
+        case MGTagBlue: return L(@"Blue");
+        case MGTagPurple: return L(@"Purple");
+        case MGTagNone: return L(@"None|tag");
+    }
+    return nil;
+}
+NSString *MGTagName(MGTag tag) { return tag ? Tag(tag) : nil; }
+
+void MGAddTags(NSMenu *menu) {
     NSMenu *tags = Group(menu, L(@"Color tag"), @"tag");
-    const struct { MGTag tag; NSString *name; } list[] = {
-        { MGTagRed, L(@"Red") }, { MGTagOrange, L(@"Orange") }, { MGTagGreen, L(@"Green") },
-        { MGTagBlue, L(@"Blue") }, { MGTagPurple, L(@"Purple") }, { MGTagNone, L(@"None|tag") },
-    };
+    const MGTag list[] = { MGTagRed, MGTagOrange, MGTagGreen, MGTagBlue, MGTagPurple, MGTagNone };
     for (size_t i = 0; i < sizeof list / sizeof *list; i++) {
-        NSMenuItem *item = Add(tags, list[i].name, @"setTag:", @"", 0);
-        item.tag = list[i].tag;
-        NSColor *color = [MGTheme colorForTag:list[i].tag];
+        NSMenuItem *item = Add(tags, Tag(list[i]), @"setTag:", @"", 0);
+        item.tag = list[i];
+        NSColor *color = [MGTheme colorForTag:list[i]];
         if (color) MGMenuImage(item, [MGSymbol(@"circle.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]]);
         else MGMenuImage(item, MGSymbol(@"circle.slash", nil));
     }
@@ -139,7 +149,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Move to Other Panel"), @"moveToOther:", F(6), 0);
     Add(m, L(@"Rename…"), @"rename:", F(2), 0);
     Add(m, L(@"Duplicate"), @"duplicate:", @"d", Cmd);
-    AddTags(m);
+    MGAddTags(m);
     Line(m);
     NSMenu *archive = Group(m, L(@"Archive and Encryption"), @"archivebox");
     Add(archive, L(@"Pack to ZIP…"), @"pack:", @"", 0);
@@ -341,7 +351,7 @@ static void AddTags(NSMenu *menu) {
         Line(m);
         Add(m, L(@"Rename…"), @"rename:", @"", 0);
         Add(m, L(@"Duplicate"), @"duplicate:", @"", 0);
-        AddTags(m);
+        MGAddTags(m);
         Line(m);
         Add(m, L(@"Pack to ZIP…"), @"pack:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);

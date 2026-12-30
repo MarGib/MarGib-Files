@@ -11,7 +11,7 @@
 #import "MGServerWork.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
-#import "MGPlayer.h"
+#import "MGLook.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGUpdate.h"
@@ -112,10 +112,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
     __weak MGMain *me = self;
-    MGPlayer.beside = ^NSString *(NSString *path, NSInteger by) {
-        BOOL (^plays)(MGItem *) = ^BOOL(MGItem *it) { return !it->isFolder && !it->isRemote && [MGPlayer canPlay:it.path]; };
-        return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
-    };
+    MGLook.app = self;
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
     [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
     MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
@@ -617,6 +614,8 @@ static void Fill(NSView *box, NSView *view) {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
     [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];
 }
+
+- (void)panelListed:(MGPanel *)panel { [MGLook.current panelListed:panel]; }
 
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;

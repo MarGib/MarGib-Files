@@ -229,6 +229,14 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
     }];
 }
 
+- (BOOL)touches:(NSString *)path {
+    for (MGJob *job in [_quick arrayByAddingObjectsFromArray:[_rows valueForKey:@"job"]]) {
+        if (job.finished) continue;
+        for (NSString *p in job.paths) if ([path isEqualToString:p] || [path hasPrefix:[p stringByAppendingString:@"/"]]) return YES;
+    }
+    return NO;
+}
+
 - (void)add:(MGJob *)job {
     [_quick addObject:job];
     if (!_awake) _awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiated reason:@"Copying files"];

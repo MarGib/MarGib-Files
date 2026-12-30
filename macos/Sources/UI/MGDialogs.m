@@ -6,6 +6,7 @@
 #import "MGServerWork.h"
 #import "MGPhoto.h"
 #import "MGLocalization.h"
+#import "MGLook.h"
 #import "MGMain.h"
 #import "MGProcess.h"
 #import "MGTools.h"
@@ -158,7 +159,7 @@ static NSString *FolderOf(MGItem *it) { MGServerSpace *server = it->isRemote ? [
         [self.active focusList];
     };
     grid.opened = go;
-    grid.looked = ^(NSInteger row) { if (past) [self look:found[row]]; else [self preview:found[row]]; };
+    grid.looked = ^(NSInteger row) { if ([MGLook shows:found[row]]) [MGLook open:found[row] among:found chosen:nil from:nil]; else if (past) [self look:found[row]]; else [self preview:found[row]]; };
     lines.opened = lines.looked = ^(NSInteger row) { [self showHit:hits[row] failed:^(NSError *e) { status.stringValue = e.localizedDescription; }]; };
     MGButton *choose = [MGButton title:L(@"Choose…") run:^{
         NSOpenPanel *panel = [NSOpenPanel openPanel];

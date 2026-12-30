@@ -1,5 +1,8 @@
 // Tests of everything below the interface. They work only inside a fresh temporary folder.
 //   ./build.sh test
+#import "MGCompanions.h"
+#import "MGLookList.h"
+#import "MGMedia.h"
 #import "MGGitBlame.h"
 #import "MGGitClone.h"
 #import "MGGitSpace.h"
@@ -1236,7 +1239,7 @@ static void TestUndo(void) {
     CHECK(!history.undoable);
     [history record:action];
     CHECK(history.undoable == action && [history takeForUndo:YES] == action && !history.undoable);
-    [history finished:action failed:[MGAction new] undo:YES];
+    [history finished:action failed:[MGAction new] of:action undo:YES];
     CHECK(history.redoable == action);
     [history record:action];
     CHECK(!history.redoable);
@@ -1560,6 +1563,71 @@ static void TestLanguage(void) {
     [d removePersistentDomainForName:domain];
 }
 
+/// The order of the window for looking, names of companions, and what is read from a file.
+static void TestLookList(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *place = [root stringByAppendingPathComponent:@"look"];
+    [fm createDirectoryAtPath:place withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *(^at)(NSString *) = ^(NSString *n) { return [place stringByAppendingPathComponent:n]; };
+    void (^put)(NSString *) = ^(NSString *n) { [n writeToFile:at(n) atomically:YES encoding:NSUTF8StringEncoding error:nil]; };
+    NSArray<MGItem *> *(^items)(NSArray *) = ^(NSArray *names) {
+        NSMutableArray *all = [NSMutableArray array];
+        for (NSString *n in names) { MGItem *it = [MGItem itemWithName:n directory:place folder:NO]; [all addObject:it]; }
+        return all;
+    };
+    NSString *(^order)(MGLookList *) = ^(MGLookList *l) { return [[l.files valueForKeyPath:@"path.lastPathComponent"] componentsJoinedByString:@" "]; };
+    MGLookList *l = [MGLookList items:items(@[@"c.jpg", @"t.txt", @"a.PNG", @"f.mp4", @"b.heic"]) at:at(@"a.PNG")];
+    EQUAL(order(l), @"c.jpg a.PNG b.heic");
+    CHECK(l.index == 1 && l.kind == MGKindImage && ![MGLookList items:items(@[@"c.jpg"]) at:at(@"x.jpg")]);
+    // A new one goes to the end, a lost one disappears; the current one waits until the way goes on.
+    NSArray *now = items(@[@"0.jpg", @"b.heic"]);
+    CHECK([l take:now all:now] && l.current.gone && ![l take:now all:now]);
+    EQUAL(order(l), @"a.PNG b.heic 0.jpg");
+    l.index = 1;
+    EQUAL(order(l), @"b.heic 0.jpg");
+    CHECK(l.index == 0 && !l.current.gone);
+    // Hidden by a filter is not lost, and does not come in either.
+    CHECK(![l take:@[] all:items(@[@"0.jpg", @"b.heic", @"new.jpg"])]);
+    [l moved:at(@"b.heic") to:at(@"z.heic")];
+    EQUAL(order(l), @"z.heic 0.jpg");
+    CHECK([l indexOf:at(@"z.heic")] == 0 && [l indexOf:at(@"b.heic")] == NSNotFound);
+    l.index = 1;
+    CHECK([l remove:at(@"0.jpg")] && l.index == 0);
+    [l insert:items(@[@"0.jpg"])[0] at:0];
+    CHECK(l.index == 1 && [l.current.path hasSuffix:@"z.heic"]);
+    CHECK([l remove:at(@"0.jpg")] && ![l remove:at(@"z.heic")]);
+    NSArray *two = items(@[@"a.jpg", @"b.jpg"]), *three = items(@[@"a.jpg", @"b.jpg", @"c.jpg"]);
+    l = [MGLookList items:two at:at(@"a.jpg")]; l.chosen = YES;
+    CHECK(![l take:three all:three] && l.files.count == 2);
+
+    // Companions.
+    for (NSString *n in @[@"Film.mkv", @"Film.pl.srt", @"Film.srt", @"Film 2.srt", @"Filmy.srt", @"IMG_1.JPG", @"IMG_1.xmp", @"IMG_1.CR2", @"IMG_10.xmp"]) put(n);
+    NSString *(^of)(NSString *) = ^(NSString *n) { return [[[MGCompanions of:at(n)] valueForKey:@"lastPathComponent"] componentsJoinedByString:@" "]; };
+    EQUAL(of(@"Film.mkv"), @"Film.pl.srt Film.srt");
+    CHECK([of(@"IMG_1.JPG") containsString:@"IMG_1.xmp"] && [of(@"IMG_1.JPG") containsString:@"IMG_1.CR2"] && ![of(@"IMG_1.JPG") containsString:@"IMG_10"]);
+    NSError *error = nil;
+    MGAction *action = [MGAction title:@"x"];
+    CHECK([MGCompanions rename:at(@"Film.mkv") to:@"Lato.mkv" with:[MGCompanions of:at(@"Film.mkv")] action:action error:&error]);
+    CHECK([fm fileExistsAtPath:at(@"Lato.mkv")] && [fm fileExistsAtPath:at(@"Lato.pl.srt")] && [fm fileExistsAtPath:at(@"Lato.srt")] && [fm fileExistsAtPath:at(@"Film 2.srt")]);
+    CHECK(action.steps.count == 3);
+    // One name is taken: nothing at all changes, and nothing is overwritten.
+    put(@"Zima.srt");
+    action = [MGAction title:@"y"];
+    CHECK(![MGCompanions rename:at(@"Lato.mkv") to:@"Zima.mkv" with:[MGCompanions of:at(@"Lato.mkv")] action:action error:&error] && error.code == EEXIST);
+    CHECK([fm fileExistsAtPath:at(@"Lato.mkv")] && [fm fileExistsAtPath:at(@"Lato.pl.srt")] && [fm fileExistsAtPath:at(@"Lato.srt")] && !action.steps.count);
+    EQUAL([NSString stringWithContentsOfFile:at(@"Zima.srt") encoding:NSUTF8StringEncoding error:nil], @"Zima.srt");
+    // Only the case.
+    CHECK([MGCompanions rename:at(@"Lato.mkv") to:@"LATO.mkv" with:@[] action:action error:&error]);
+    CHECK([[fm contentsOfDirectoryAtPath:place error:nil] containsObject:@"LATO.mkv"]);
+    EQUAL([MGCompanions freeName:@"Zima.srt" in:place], @"Zima 2.srt");
+    EQUAL([MGCompanions next:@"Kreta 01"], @"Kreta 02");
+    EQUAL([MGCompanions next:@"Kreta 9"], @"Kreta 10");
+    EQUAL([MGCompanions next:@"Kreta"], @"Kreta 2");
+    EQUAL([MGCompanions clean:@"AC/DC: Live?"], @"AC-DC- Live-");
+    EQUAL([MGMedia clock:3725], @"1:02:05");
+    [fm removeItemAtPath:place error:nil];
+}
+
 #include "Git.inc"
 
 int main(int argc, const char *argv[]) {
@@ -1567,7 +1635,7 @@ int main(int argc, const char *argv[]) {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
-        if (argc > 1 && !strcmp(argv[1], "archives")) { TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
+        if (argc > 1 && !strcmp(argv[1], "archives")) { TestLookList(); TestArchive(); TestOldNames(); TestPicture(); printf("%d checks, %d failed\n", checks, failures); return failures; }
         if (getenv("MG_ONLY") && *getenv("MG_ONLY")) {   // only the server
             TestRemote();
             [NSFileManager.defaultManager removeItemAtPath:root error:nil];
@@ -1594,7 +1662,7 @@ int main(int argc, const char *argv[]) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestGit();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestLookList(); TestGit();
     end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);

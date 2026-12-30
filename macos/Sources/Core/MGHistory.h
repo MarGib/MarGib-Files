@@ -26,6 +26,10 @@ typedef NS_ENUM(uint8_t, MGStepKind) {
 - (void)removedFolder:(NSString *)path;
 @end
 
+/// Posted on the main thread when files were moved, renamed or put into the Trash. userInfo: "action", "undone" when it was taken back, and
+/// "from", the action that was undone or done again.
+extern NSNotificationName const MGFilesMoved;
+
 /// The undo and redo lists. Main thread only.
 @interface MGHistory : NSObject
 @property (readonly) MGAction *undoable, *redoable;
@@ -36,5 +40,5 @@ typedef NS_ENUM(uint8_t, MGStepKind) {
 /// Takes the next action off its list, to be performed.
 - (MGAction *)takeForUndo:(BOOL)undo;
 /// Puts the steps that were performed on the opposite list and the ones that failed back on their own.
-- (void)finished:(MGAction *)done failed:(MGAction *)failed undo:(BOOL)undo;
+- (void)finished:(MGAction *)done failed:(MGAction *)failed of:(MGAction *)action undo:(BOOL)undo;
 @end

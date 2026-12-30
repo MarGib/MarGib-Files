@@ -66,6 +66,11 @@
 - (void)openItem:(MGItem *)item;
 /// Asks what to do with files that exist already.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
+/// The questions are asked on `window`. `done` hears nil when the user gave up.
+- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move on:(NSWindow *)window done:(void (^)(MGJob *job))done;
+- (void)performUndo:(BOOL)undo;
+/// Reads both panels again and shows what is new there.
+- (void)reloadShowing:(NSArray<NSString *> *)paths;
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
@@ -99,6 +104,9 @@
 - (void)help:(id)sender;
 @end
 
+/// The name of a colour label, nil for none, and the menu with all of them.
+NSString *MGTagName(MGTag tag);
+void MGAddTags(NSMenu *menu);
 /// The symbol of a command in menus and in the toolbar.
 NSString *MGSymbolOf(NSString *action);
 /// Its colour when every icon of the toolbar has its own; nil when it is not in the toolbar.

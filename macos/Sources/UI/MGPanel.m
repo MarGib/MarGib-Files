@@ -1373,6 +1373,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     _showing = NO;
     [self showSortArrow];
     [self showStatus];
+    [_owner panelListed:self];
     [_owner panelChangedSelection:self];
 }
 
@@ -1474,16 +1475,12 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     return row >= 0 && row < (NSInteger)_items.count ? _items[row] : nil;
 }
 
-- (MGItem *)step:(NSInteger)by from:(NSString *)path to:(BOOL (^)(MGItem *))fits {
-    NSInteger row = [_items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it.path isEqualToString:path]; }], count = _items.count;
-    if (row == NSNotFound) return nil;
-    for (row += by; row >= 0 && row < count; row += by) {
-        if (_items[row]->isParent || !fits(_items[row])) continue;
-        [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
-        [_table scrollRowToVisible:row];
-        return _items[row];
-    }
-    return nil;
+- (void)point:(NSString *)path {
+    NSString *name = path.lastPathComponent;
+    NSUInteger row = [_items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name] && [it.path isEqualToString:path]; }];
+    if (row == NSNotFound) return;
+    if (_table.selectedRowIndexes.count < 2) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    [_table scrollRowToVisible:row];
 }
 
 - (NSArray<MGItem *> *)targets {

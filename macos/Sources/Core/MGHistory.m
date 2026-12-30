@@ -30,6 +30,8 @@
 - (void)removedFolder:(NSString *)path { [self add:MGStepFolderRemoved from:path to:nil]; }
 @end
 
+NSNotificationName const MGFilesMoved = @"MGFilesMoved";
+
 @implementation MGHistory { NSMutableArray<MGAction *> *_undo, *_redo; }
 
 enum { MostActions = 100 };
@@ -47,6 +49,7 @@ enum { MostActions = 100 };
     [_undo addObject:action];
     [_redo removeAllObjects];
     if (_undo.count > MostActions) [_undo removeObjectAtIndex:0];
+    [NSNotificationCenter.defaultCenter postNotificationName:MGFilesMoved object:self userInfo:@{ @"action": action, @"undone": @NO }];
 }
 
 - (void)forget:(MGAction *)action {
@@ -61,8 +64,9 @@ enum { MostActions = 100 };
     return action;
 }
 
-- (void)finished:(MGAction *)done failed:(MGAction *)failed undo:(BOOL)undo {
+- (void)finished:(MGAction *)done failed:(MGAction *)failed of:(MGAction *)action undo:(BOOL)undo {
     if (failed.steps.count) [undo ? _undo : _redo addObject:failed];
     if (done.steps.count) [undo ? _redo : _undo addObject:done];
+    [NSNotificationCenter.defaultCenter postNotificationName:MGFilesMoved object:self userInfo:@{ @"action": done, @"undone": @(undo), @"from": action }];
 }
 @end

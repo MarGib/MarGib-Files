@@ -1,5 +1,5 @@
 {
-  "about": "What ssh asks through SSH_ASKPASS and what it says when it ends. Every system tests its own recognition against this file; the program does not read it. Texts marked recorded come from OpenSSH 9.6 on 2026-12-28, the others from its source or documentation. Order matters: the first matching kind wins, hostkey before all others. A long path of a key is cut, so a passphrase is recognised by its beginning.",
+  "about": "What ssh asks through SSH_ASKPASS and what it says when it ends. Every system tests its own recognition against this file; the program does not read it. Texts marked recorded come from OpenSSH 9.6 on 2026-12-28, the others from its source or documentation. Order matters: the first matching kind wins, hostkey before all others. A long path of a key is cut, so a passphrase is recognised by its beginning. Newer OpenSSH writes \"key fingerprint is: SHA256:…\" with a colon and without a full stop; the fingerprint is the text from SHA256: to the next space, line end or full stop.",
   "version": 1,
   "prompts": [
     {
@@ -22,6 +22,13 @@
       "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
       "keyType": "ECDSA",
       "text": "The authenticity of host 'password.example.org (192.0.2.7)' can't be established.\nECDSA key fingerprint is SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk.\nAre you sure you want to continue connecting (yes/no)? "
+    },
+    {
+      "kind": "hostkey",
+      "recorded": false,
+      "fingerprint": "SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk",
+      "keyType": "ED25519",
+      "text": "The authenticity of host '[127.0.0.1]:2222 ([127.0.0.1]:2222)' can't be established.\nED25519 key fingerprint is: SHA256:wBZnPLRqi/dKu772hHHGz7eSN4OXfwO/o2z7hIRQDOk\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? "
     },
     {
       "kind": "password",

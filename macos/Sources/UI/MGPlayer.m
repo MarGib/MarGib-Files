@@ -2,6 +2,7 @@
 #import "MGItem.h"
 #import "MGLevels.h"
 #import "MGLocalization.h"
+#import "MGMedia.h"
 #import "MGMovie.h"
 #import "MGSubtitles.h"
 #import "MGTools.h"
@@ -12,7 +13,6 @@
 #import <MediaToolbox/MediaToolbox.h>
 #import <VideoToolbox/VideoToolbox.h>
 #import <stdatomic.h>
-#import <sys/stat.h>
 
 #pragma mark Sound samples
 
@@ -226,50 +226,9 @@ typedef NS_ENUM(NSInteger, MGSpectrumStyle) { MGSpectrumBars, MGSpectrumWave, MG
 - (void)mouseUp:(NSEvent *)e { if (self.clicked) self.clicked(e.clickCount); }
 @end
 
-/// Everything around the picture. Knows when the pointer moves, for controls that go away on their own.
-@interface MGStage : NSView
-@property (copy) MGBlock moved;
-@end
-@implementation MGStage { NSTrackingArea *_pointer; }
-- (void)updateTrackingAreas {
-    [super updateTrackingAreas];
-    if (_pointer) return;
-    _pointer = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseMoved | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil];
-    [self addTrackingArea:_pointer];
-}
-- (void)mouseMoved:(NSEvent *)e { if (self.moved) self.moved(); }
-@end
-
-@interface MGPlayerWindow : NSWindow
-@end
-@implementation MGPlayerWindow
-- (void)keyDown:(NSEvent *)event {
-    if (![self.windowController performSelector:@selector(handleKey:) withObject:event]) [super keyDown:event];
-}
-@end
-
-/// What lies on the film has the colour of the window and lets only a trace of a bright picture through.
-static NSView *OnPlate(NSView *content, CGFloat radius) {
-    NSView *plate = [MGPlate color:MGFade(MGTheme.current.chrome, 0.96) radius:radius];
-    content.translatesAutoresizingMaskIntoConstraints = NO;
-    [plate addSubview:content];
-    [NSLayoutConstraint activateConstraints:@[[content.leadingAnchor constraintEqualToAnchor:plate.leadingAnchor], [content.trailingAnchor constraintEqualToAnchor:plate.trailingAnchor],
-        [content.topAnchor constraintEqualToAnchor:plate.topAnchor], [content.bottomAnchor constraintEqualToAnchor:plate.bottomAnchor]]];
-    return plate;
-}
-
 static double Seconds(CMTime t) { double s = CMTimeGetSeconds(t); return isfinite(s) ? s : 0; }
 
-static NSString *Clock(double t) {
-    int s = (int)t;
-    return s >= 3600 ? [NSString stringWithFormat:@"%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60] : [NSString stringWithFormat:@"%d:%02d", s / 60, s % 60];
-}
-
-/// YES for a file whose content is only in the cloud. Opening it would wait, without a word, until macOS has downloaded all of it.
-static BOOL InCloud(NSString *path) {
-    struct stat st;
-    return !lstat(path.fileSystemRepresentation, &st) && (st.st_flags & SF_DATALESS);
-}
+static NSString *Clock(double t) { return [MGMedia clock:t]; }
 
 @implementation MGPlayer {
     NSString *_path;
@@ -277,18 +236,17 @@ static BOOL InCloud(NSString *path) {
     AVPlayer *_player;
     AVPlayerItem *_item;
     MGMovie *_movie;              // for films that macOS does not open by itself
-    MGStage *_stage;
+    NSView *_stage;
     MGVideoView *_videoView;
     MGSpectrum *_spectrum;
     NSView *_controls;
     MGSeekBar *_seek;
     NSSlider *_volume;
     NSTextField *_time, *_subtitle;
-    NSLayoutConstraint *_subtitleLow, *_subtitleHigh;
-    MGButton *_play, *_captions, *_mute;
+    NSLayoutConstraint *_subtitleLow;
+    MGButton *_play, *_captions, *_mute, *_back, *_next;
     NSPopUpButton *_speed;
     NSTimer *_timer;
-    float _rate;
     BOOL _ready, _closed;
 
     // Position
@@ -306,71 +264,24 @@ static BOOL InCloud(NSString *path) {
     MGTextTrack *_inside;         // or those from the film itself
     double _delay, _fps;
     AVMediaSelectionGroup *_texts, *_voices;
-
-    // Messages in the middle
-    NSView *_message;
-    MGProgressBar *_bar;
-    NSTextField *_amount;
-    NSProgress *_download;
-    id _subscriber;
-    double _speedNow;
-    int64_t _lastBytes;
-    CFAbsoluteTime _lastTime, _movedAt;
-    NSView *_note;
 }
-
-static NSMutableArray<MGPlayer *> *windows;
 
 + (BOOL)canPlay:(NSString *)path {
     MGKind kind = [MGItem itemWithName:path.lastPathComponent directory:@"" folder:NO]->kind;
     return kind == MGKindVideo || kind == MGKindAudio;
 }
 
-+ (void)open:(NSString *)path {
-    if (!windows) windows = [NSMutableArray array];
-    for (MGPlayer *p in windows) if ([p->_path isEqualToString:path] && !p->_closed) { [p.window makeKeyAndOrderFront:nil]; return; }
-    MGPlayer *p = [[self alloc] initWithPath:path window:nil];
-    [windows addObject:p];
-    [p.window makeKeyAndOrderFront:nil];
-}
-
-static NSString *(^beside)(NSString *, NSInteger);
-+ (NSString *(^)(NSString *, NSInteger))beside { return beside; }
-+ (void)setBeside:(NSString *(^)(NSString *, NSInteger))block { beside = [block copy]; }
-
-- (void)step:(NSInteger)by {
-    NSString *path = beside ? beside(_path, by) : nil;
-    if (!path) { NSBeep(); return; }
-    for (MGPlayer *p in windows) if (p != self && !p->_closed && [p->_path isEqualToString:path]) { [p.window makeKeyAndOrderFront:nil]; return; }
-    // The window goes on, so that full screen stays.
-    MGPlayerWindow *w = (MGPlayerWindow *)self.window;
-    [self finish];
-    [windows addObject:[[MGPlayer alloc] initWithPath:path window:w]];
-}
-
-- (instancetype)initWithPath:(NSString *)path window:(MGPlayerWindow *)old {
-    MGPlayerWindow *w = old ?: [[MGPlayerWindow alloc] initWithContentRect:NSMakeRect(0, 0, 960, 540)
-        styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
-          backing:NSBackingStoreBuffered defer:YES];
-    if (!(self = [super initWithWindow:w])) return nil;
+- (instancetype)initWithPath:(NSString *)path host:(id<MGPlayerHost>)host {
+    if (!(self = [super init])) return nil;
     _path = [path copy];
+    _host = host;
     _rate = 1;
     _target = _peekAt = NAN;
     _sound = [MGItem itemWithName:path.lastPathComponent directory:@"" folder:NO]->kind == MGKindAudio;
-    w.delegate = self;
-    w.title = path.lastPathComponent;
-    w.representedURL = [NSURL fileURLWithPath:path];
-    w.backgroundColor = MGTheme.current.chrome;
-    w.titlebarAppearsTransparent = YES;
-    w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
-    w.contentMinSize = NSMakeSize(700, 300);
-    w.releasedWhenClosed = NO;
-
     __weak MGPlayer *me = self;
-    _stage = [MGStage new];
+    _stage = [NSView new];
     _stage.wantsLayer = YES;
     _stage.layer.backgroundColor = NSColor.blackColor.CGColor;
-    _stage.moved = ^{ [me showControls]; };
     NSView *content;
     if (_sound) {
         content = _spectrum = [MGSpectrum new];
@@ -394,33 +305,34 @@ static NSString *(^beside)(NSString *, NSInteger);
     _subtitle.alignment = NSTextAlignmentCenter;
     _subtitle.shadow = ({ NSShadow *s = [NSShadow new]; s.shadowColor = NSColor.blackColor; s.shadowBlurRadius = 5; s.shadowOffset = NSMakeSize(0, -1); s; });
     _peek = [[MGPeek alloc] initWithFrame:NSMakeRect(0, 0, 176, 124)];
-    for (NSView *v in @[content, _subtitle, _controls]) { v.translatesAutoresizingMaskIntoConstraints = NO; [_stage addSubview:v]; }
+    for (NSView *v in @[content, _subtitle]) { v.translatesAutoresizingMaskIntoConstraints = NO; [_stage addSubview:v]; }
     [_stage addSubview:_peek];
-    _subtitleHigh = [_subtitle.bottomAnchor constraintEqualToAnchor:_controls.topAnchor constant:-12];
-    _subtitleLow = [_subtitle.bottomAnchor constraintEqualToAnchor:_stage.bottomAnchor constant:-24];
-    _subtitleHigh.active = YES;
+    _subtitleLow = [_subtitle.bottomAnchor constraintEqualToAnchor:_stage.bottomAnchor constant:-16];
     [NSLayoutConstraint activateConstraints:@[
         [content.leadingAnchor constraintEqualToAnchor:_stage.leadingAnchor], [content.trailingAnchor constraintEqualToAnchor:_stage.trailingAnchor],
-        [content.topAnchor constraintEqualToAnchor:_stage.topAnchor],
-        [content.bottomAnchor constraintEqualToAnchor:_sound ? _controls.topAnchor : _stage.bottomAnchor],
-        [_controls.leadingAnchor constraintEqualToAnchor:_stage.leadingAnchor], [_controls.trailingAnchor constraintEqualToAnchor:_stage.trailingAnchor],
-        [_controls.bottomAnchor constraintEqualToAnchor:_stage.bottomAnchor],
+        [content.topAnchor constraintEqualToAnchor:_stage.topAnchor], [content.bottomAnchor constraintEqualToAnchor:_stage.bottomAnchor], _subtitleLow,
         [_subtitle.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor], [_subtitle.widthAnchor constraintLessThanOrEqualToAnchor:_stage.widthAnchor constant:-60]]];
-    w.contentView = _stage;
-    if (!old) {
-        [w setContentSize:_sound ? NSMakeSize(760, 340) : NSMakeSize(960, 540)];
-        [w center];
-    }
     _timer = [NSTimer timerWithTimeInterval:_sound ? 1 / 60.0 : 0.1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
     [NSRunLoop.mainRunLoop addTimer:_timer forMode:NSRunLoopCommonModes];
-    if (InCloud(path)) [self waitForCloud]; else [self load];
     return self;
 }
+
+- (NSView *)view { return _stage; }
+- (NSWindow *)window { return _stage.window; }
+- (NSURL *)url { return [NSURL fileURLWithPath:_path]; }
+- (BOOL)playing { return _player.rate > 0 || (_dragging && _playAfterDrag); }
+- (void)setFloor:(CGFloat)floor { _floor = floor; _subtitleLow.constant = -floor - 16; }
+- (void)canGoBack:(BOOL)back next:(BOOL)next {
+    _back.hidden = _next.hidden = !back && !next;
+    _back.enabled = back;
+    _next.enabled = next;
+}
+- (void)note:(NSString *)text button:(NSString *)title run:(MGBlock)run { [_host say:text button:title run:run]; }
 
 #pragma mark Opening
 
 - (void)load {
-    if (![MGMovie reads:_path]) { [self play:[AVURLAsset assetWithURL:self.window.representedURL]]; return; }
+    if (![MGMovie reads:_path]) { [self play:[AVURLAsset assetWithURL:self.url]]; return; }
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         VTRegisterSupplementalVideoDecoderIfAvailable(kCMVideoCodecType_VP9);
@@ -433,38 +345,27 @@ static NSString *(^beside)(NSString *, NSInteger);
     __block _Atomic(double) part = 0;
     MGBackground(^{ movie = [MGMovie open:path progress:^(double p) { part = p; } cancelled:^BOOL { MGPlayer *s = me; return !s || s->_closed; } error:&error]; }, ^{
         if (self->_closed) return;
-        [self clearMessage];
-        self->_bar = nil;
+        [self->_host playerFinds:-1];
         self->_movie = movie;
-        if (movie) [self play:[AVURLAsset assetWithURL:movie.url]]; else [self cannotPlay:error.localizedDescription];
+        if (movie) [self play:[AVURLAsset assetWithURL:movie.url]]; else [self cannotPlay:error.localizedDescription ?: @""];
     });
     // Usually over before anyone could read it. Large films on slow disks take a moment.
     __block void (^look)(void) = ^{
         MGPlayer *s = me;
         if (!s || s->_closed || movie || error) { look = nil; return; }
-        if (!s->_message) {
-            s->_bar = [MGProgressBar new];
-            [s->_bar.widthAnchor constraintEqualToConstant:380].active = YES;
-            [s->_bar.heightAnchor constraintEqualToConstant:8].active = YES;
-            [s message:@"film" text:L(@"Finding every picture of the video…") views:@[s->_bar]];
-        }
-        s->_bar.fraction = part;
+        [s->_host playerFinds:part];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), look);
     };
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), look);
 }
 
-- (void)clearMessage {
-    [_message removeFromSuperview];
-    _message = nil;
-    _controls.hidden = NO;
-}
-
 - (void)play:(AVURLAsset *)asset {
+    _asset = asset;
     _item = [AVPlayerItem playerItemWithAsset:asset];
     _player = [AVPlayer playerWithPlayerItem:_item];
     _player.automaticallyWaitsToMinimizeStalling = NO;   // the file is here, there is nothing to wait for
     _player.volume = _volume.floatValue;
+    _player.muted = _muted;
     [_item addObserver:self forKeyPath:@"status" options:NSKeyValueObservingOptionNew context:NULL];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(ended:) name:AVPlayerItemDidPlayToEndTimeNotification object:_item];
     if (_sound) {
@@ -506,13 +407,7 @@ static NSString *(^beside)(NSString *, NSInteger);
 }
 
 - (void)opened {
-    NSSize size = _item.presentationSize;
-    NSRect screen = (self.window.screen ?: NSScreen.mainScreen).visibleFrame;
-    if (!_sound && size.width > 1 && size.height > 1 && !(self.window.styleMask & NSWindowStyleMaskFullScreen)) {
-        CGFloat scale = MIN(1, MIN(screen.size.width * 0.75 / size.width, screen.size.height * 0.75 / size.height));
-        [self.window setContentSize:NSMakeSize(MAX(700, size.width * scale), MAX(300, size.height * scale))];
-        [self.window center];
-    }
+    [_host player:self opened:_item.presentationSize];
     double length = Seconds(_item.duration), before = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"played"][_path] doubleValue];
     if (before > 0 && before < length) {
         [self seekTo:before exact:YES];
@@ -520,6 +415,19 @@ static NSString *(^beside)(NSString *, NSInteger);
         [self note:[NSString stringWithFormat:L(@"Continued at %@"), Clock(before)] button:L(@"From the Beginning") run:^{ [me seekTo:0 exact:YES]; }];
     }
     [_player playImmediatelyAtRate:_rate];
+}
+
+- (void)renamed:(NSString *)path {
+    _path = [path copy];
+    if (!_player || _movie) return;
+    // The film goes on from the open file. The small pictures and the subtitles may be read later, under the new name.
+    if (_pictures) {
+        AVAssetImageGenerator *old = _pictures;
+        _pictures = [AVAssetImageGenerator assetImageGeneratorWithAsset:[AVURLAsset assetWithURL:self.url]];
+        _pictures.appliesPreferredTrackTransform = YES;
+        _pictures.maximumSize = old.maximumSize;
+        _pictures.requestedTimeToleranceBefore = _pictures.requestedTimeToleranceAfter = kCMTimePositiveInfinity;
+    }
 }
 
 /// Films are continued where they were left. Short ones and those seen to the end start again.
@@ -536,119 +444,11 @@ static NSString *(^beside)(NSString *, NSInteger);
     [d setObject:played forKey:@"played"];
 }
 
-/// Text, an optional bar and buttons in the middle instead of the picture.
-- (void)message:(NSString *)symbol text:(NSString *)text views:(NSArray<NSView *> *)views {
-    [_message removeFromSuperview];
-    NSImageView *image = [NSImageView imageViewWithImage:MGSymbol(symbol, nil)];
-    image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:40 weight:NSFontWeightLight];
-    image.contentTintColor = MGTheme.current.dim;
-    NSTextField *label = [NSTextField wrappingLabelWithString:text];
-    label.selectable = NO;
-    label.font = [NSFont systemFontOfSize:14];
-    label.textColor = MGTheme.current.text;
-    label.alignment = NSTextAlignmentCenter;
-    label.preferredMaxLayoutWidth = 440;
-    NSStackView *all = [NSStackView stackViewWithViews:[@[image, label] arrayByAddingObjectsFromArray:views]];
-    all.orientation = NSUserInterfaceLayoutOrientationVertical;
-    all.spacing = 14;
-    all.edgeInsets = NSEdgeInsetsMake(18, 18, 18, 18);
-    _message = OnPlate(all, 14);
-    _message.translatesAutoresizingMaskIntoConstraints = NO;
-    [_stage addSubview:_message];
-    [NSLayoutConstraint activateConstraints:@[[_message.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor],
-        [_message.centerYAnchor constraintEqualToAnchor:_stage.centerYAnchor constant:-30], [_message.widthAnchor constraintEqualToConstant:496]]];
-    _controls.hidden = YES;
-}
-
 /// `why` is a sentence about this film, nil when only macOS knows.
 - (void)cannotPlay:(NSString *)why {
     _ready = NO;
     [_player pause];
-    __weak MGPlayer *me = self;
-    NSURL *url = self.window.representedURL, *app = [NSWorkspace.sharedWorkspace URLForApplicationToOpenURL:url];
-    NSMutableArray *views = [NSMutableArray array];
-    if (app && ![app isEqual:NSBundle.mainBundle.bundleURL])
-        [views addObject:[MGButton title:[NSString stringWithFormat:L(@"Open in %@"), [NSFileManager.defaultManager displayNameAtPath:app.path].stringByDeletingPathExtension]
-                                     run:^{ [NSWorkspace.sharedWorkspace openURL:url]; [me.window performClose:nil]; }]];
-    [self message:@"film" text:why ?: [NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString] views:views];
-}
-
-#pragma mark Cloud
-
-- (void)waitForCloud {
-    NSURL *url = self.window.representedURL;
-    struct stat st;
-    int64_t size = lstat(_path.fileSystemRepresentation, &st) ? 0 : st.st_size;
-    NSNumber *free = nil;
-    [[NSURL fileURLWithPath:NSHomeDirectory()] getResourceValue:&free forKey:NSURLVolumeAvailableCapacityForImportantUsageKey error:nil];
-    if (free && free.longLongValue < size) {
-        [self message:@"externaldrive.badge.exclamationmark" text:[NSString stringWithFormat:L(@"This file is only in the cloud and needs %@ on this Mac. Only %@ are free."), MGFormatBytes(size), MGFormatBytes(free.longLongValue)] views:@[]];
-        return;
-    }
-    _bar = [MGProgressBar new];
-    _bar.fraction = -1;
-    [_bar.widthAnchor constraintEqualToConstant:380].active = YES;
-    [_bar.heightAnchor constraintEqualToConstant:8].active = YES;
-    _amount = [NSTextField labelWithString:MGFormatBytes(size)];
-    _amount.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
-    _amount.textColor = MGTheme.current.dim;
-    __weak MGPlayer *me = self;
-    [self message:@"icloud.and.arrow.down" text:L(@"This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile.")
-            views:@[_bar, _amount, [MGButton title:L(@"Stop Download") run:^{ [me stopDownload]; }]]];
-    _subscriber = [NSProgress addSubscriberForFileURL:url withPublishingHandler:^NSProgressUnpublishingHandler(NSProgress *p) {
-        dispatch_async(dispatch_get_main_queue(), ^{ MGPlayer *s = me; if (s) s->_download = p; });
-        return nil;
-    }];
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        if ([NSFileManager.defaultManager startDownloadingUbiquitousItemAtURL:url error:nil]) return;
-        // Clouds of other makers: a coordinated reading makes them bring the file.
-        [[[NSFileCoordinator alloc] initWithFilePresenter:nil] coordinateReadingItemAtURL:url options:0 error:nil byAccessor:^(NSURL *u) {}];
-    });
-}
-
-/// Called ten times a second while the window is open, also when it is covered.
-- (void)checkCloud {
-    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
-    if (now - _lastTime < 0.5) return;
-    if (!InCloud(_path)) {
-        [self endCloud];
-        [self clearMessage];
-        [self load];
-        return;
-    }
-    NSError *problem = nil;
-    NSURL *fresh = [NSURL fileURLWithPath:_path];
-    [fresh getResourceValue:&problem forKey:NSURLUbiquitousItemDownloadingErrorKey error:nil];
-    int64_t done = _download.completedUnitCount;
-    if (_lastTime && _lastBytes && done > _lastBytes) {
-        double speed = (done - _lastBytes) / (now - _lastTime);
-        _speedNow = _speedNow ? _speedNow * 0.85 + speed * 0.15 : speed;
-    }
-    _lastTime = now;
-    if (done > _lastBytes) _lastBytes = done;
-    if (problem) _amount.stringValue = problem.localizedDescription; else [self showDownload];
-}
-
-- (void)showDownload {
-    int64_t done = _download.completedUnitCount, all = _download.totalUnitCount;
-    if (all > 0 && done > 0) {
-        _bar.fraction = (double)done / all;
-        NSString *text = [NSString stringWithFormat:@"%.0f%%  ·  %@ / %@", 100.0 * done / all, MGFormatBytes(done), MGFormatBytes(all)];
-        if (_speedNow > 1) text = [text stringByAppendingFormat:@"  ·  %@/s  ·  %@", MGFormatBytes((int64_t)_speedNow), [NSString stringWithFormat:L(@"%@ left|time"), Clock((all - done) / _speedNow)]];
-        _amount.stringValue = text;
-    }
-}
-
-- (void)endCloud {
-    if (_subscriber) [NSProgress removeSubscriber:_subscriber];
-    _subscriber = nil;
-    _download = nil;
-    _bar = nil;
-}
-
-- (void)stopDownload {
-    [_download cancel];
-    [self.window performClose:nil];
+    [_host player:self cannot:why ?: [NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString]];
 }
 
 #pragma mark Controls
@@ -663,7 +463,9 @@ static NSString *(^beside)(NSString *, NSInteger);
     [_time setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _volume = [NSSlider sliderWithValue:[NSUserDefaults.standardUserDefaults doubleForKey:@"volume"] minValue:0 maxValue:1 target:self action:@selector(volume:)];
     _volume.accessibilityLabel = L(@"Volume|sound");
-    [_volume.widthAnchor constraintEqualToConstant:80].active = YES;
+    NSLayoutConstraint *wide = [_volume.widthAnchor constraintEqualToConstant:80];
+    wide.priority = 400;                                                                  // a small window takes it from here first
+    [_volume.widthAnchor constraintGreaterThanOrEqualToConstant:44].active = wide.active = YES;
     _play = [MGButton symbol:@"pause.fill" tip:L(@"Play / pause (Space)") run:^{ [me togglePlay]; }];
     _mute = [MGButton symbol:@"speaker.wave.2.fill" tip:L(@"Mute (M)") run:^{ [me mute]; }];
     _speed = [NSPopUpButton new];
@@ -673,12 +475,14 @@ static NSString *(^beside)(NSString *, NSInteger);
     _speed.action = @selector(speed:);
     _speed.toolTip = _speed.accessibilityLabel = L(@"Speed");
     _speed.refusesFirstResponder = _seek.refusesFirstResponder = _volume.refusesFirstResponder = YES;   // the keys belong to the player
-    NSMutableArray<NSView *> *views = [@[
+    _back = [MGButton symbol:@"backward.end.fill" tip:_sound ? L(@"Previous track (B)") : L(@"Previous film (B)") run:^{ [me.host go:-1]; }];
+    _next = [MGButton symbol:@"forward.end.fill" tip:_sound ? L(@"Next track (N)") : L(@"Next film (N)") run:^{ [me.host go:1]; }];
+    NSMutableArray<NSView *> *views = [@[_back,
         [MGButton symbol:@"gobackward.60" tip:L(@"60 s back (⇧←)") run:^{ [me skip:-60]; }],
         [MGButton symbol:@"gobackward.10" tip:L(@"10 s back (←)") run:^{ [me skip:-10]; }], _play,
         [MGButton symbol:@"stop.fill" tip:@"Stop" run:^{ [me stop]; }],
         [MGButton symbol:@"goforward.10" tip:L(@"10 s forward (→)") run:^{ [me skip:10]; }],
-        [MGButton symbol:@"goforward.60" tip:L(@"60 s forward (⇧→)") run:^{ [me skip:60]; }],
+        [MGButton symbol:@"goforward.60" tip:L(@"60 s forward (⇧→)") run:^{ [me skip:60]; }], _next,
         _time, MGSpacer(), _speed] mutableCopy];
     if (_sound) {
         NSSegmentedControl *style = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Bars"), L(@"Wave"), L(@"Both|spectrum")]
@@ -702,42 +506,7 @@ static NSString *(^beside)(NSString *, NSInteger);
     column.edgeInsets = NSEdgeInsetsMake(8, 14, 10, 14);
     for (NSLayoutConstraint *c in column.constraints) if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == column) c.constant = -28;
     [column setHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationVertical];
-    return OnPlate(column, 0);
-}
-
-/// Over a film the controls go away after a moment without the pointer.
-- (void)showControls {
-    _movedAt = CFAbsoluteTimeGetCurrent();
-    [self hideControls:NO];
-}
-- (void)hideControls:(BOOL)hide {
-    if (_sound || _message || (_controls.alphaValue < 0.5) == hide) return;
-    [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
-        c.duration = MGMotion() ? 0.2 : 0;
-        self->_controls.animator.alphaValue = hide ? 0 : 1;
-    }];
-    _subtitleHigh.active = _subtitleLow.active = NO;
-    (hide ? _subtitleLow : _subtitleHigh).active = YES;
-    if (hide) { [self hidePeek]; [NSCursor setHiddenUntilMouseMoves:YES]; }
-}
-
-/// A line at the top that goes away by itself.
-- (void)note:(NSString *)text button:(NSString *)title run:(MGBlock)run {
-    [_note removeFromSuperview];
-    NSTextField *label = MGLabel(text, MGTheme.current.text);
-    NSMutableArray *views = [NSMutableArray arrayWithObject:label];
-    __weak MGPlayer *me = self;
-    if (title) [views addObject:[MGButton title:title run:^{ MGPlayer *s = me; run(); if (s) [s->_note removeFromSuperview]; }]];
-    NSStackView *row = [NSStackView stackViewWithViews:views];
-    row.spacing = 12;
-    row.edgeInsets = NSEdgeInsetsMake(8, 14, 8, title ? 8 : 14);
-    _note = OnPlate(row, 10);
-    _note.translatesAutoresizingMaskIntoConstraints = NO;
-    [_stage addSubview:_note];
-    [NSLayoutConstraint activateConstraints:@[[_note.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor], [_note.topAnchor constraintEqualToAnchor:_stage.topAnchor constant:16],
-        [_note.widthAnchor constraintLessThanOrEqualToAnchor:_stage.widthAnchor constant:-40]]];
-    __weak NSView *shown = _note;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (title ? 6 : 2) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [shown removeFromSuperview]; });
+    return column;
 }
 
 - (void)listenTo:(AVAssetTrack *)track item:(AVPlayerItem *)item {
@@ -876,16 +645,11 @@ static NSString *(^beside)(NSString *, NSInteger);
 - (double)position { return isnan(_target) ? Seconds(_player.currentTime) : _target; }
 
 - (void)tick:(NSTimer *)timer {
-    if (_bar) { [self checkCloud]; return; }
     if (!_ready || !(self.window.occlusionState & NSWindowOcclusionStateVisible)) return;
     [self showTime];
-    NSString *symbol = _player.rate > 0 || (_dragging && _playAfterDrag) ? @"pause.fill" : @"play.fill";
-    if (![_play.image.name isEqualToString:symbol] && ![_play.identifier isEqualToString:symbol]) { _play.image = MGSymbol(symbol, _play.toolTip); _play.identifier = symbol; }
+    NSString *symbol = self.playing ? @"pause.fill" : @"play.fill";
+    if (![_play.image.name isEqualToString:symbol] && ![_play.identifier isEqualToString:symbol]) { _play.image = MGSymbol(symbol, _play.toolTip); _play.identifier = symbol; [_host playerMoved]; }
     _spectrum.needsDisplay = YES;
-    if (_player.rate > 0 && !_dragging && CFAbsoluteTimeGetCurrent() - _movedAt > 2.5) {
-        NSPoint p = [_controls convertPoint:self.window.mouseLocationOutsideOfEventStream fromView:nil];
-        if (!NSPointInRect(p, _controls.bounds)) [self hideControls:YES];
-    } else if (_player.rate == 0) [self hideControls:NO];
 }
 
 - (void)showTime {
@@ -935,29 +699,28 @@ static NSString *(^beside)(NSString *, NSInteger);
     [self seekTo:fraction * Seconds(_item.duration) exact:up];
     [self peek:up ? -1 : fraction];
     if (play) [_player playImmediatelyAtRate:_rate];
-    _movedAt = CFAbsoluteTimeGetCurrent();
+    [_host playerMoved];
 }
 
 - (void)hidePeek {
     _peek.hidden = YES;
     _peekAt = NAN;
-    _subtitleHigh.constant = -12;
+    self.floor = _floor;
 }
 /// Time and picture of a place, -1 hides them. The subtitles make room for them.
 - (void)peek:(double)fraction {
     double length = Seconds(_item.duration);
-    _movedAt = CFAbsoluteTimeGetCurrent();
     if (fraction < 0 || length <= 0) { [self hidePeek]; return; }
     NSSize picture = _item.presentationSize;
     BOOL film = _pictures && picture.width > 1 && !_dragging;   // while dragging the film itself is the picture
     CGFloat width = film ? 176 : 76, height = film ? 26 + MIN(168, 168 * picture.height / picture.width) : 24;
     CGFloat x = [_seek convertPoint:NSMakePoint([_seek xOf:fraction], 0) toView:_stage].x - width / 2;
-    _peek.frame = NSMakeRect(MIN(MAX(6, x), _stage.bounds.size.width - width - 6), NSMaxY(_controls.frame) + 6, width, height);
+    _peek.frame = NSMakeRect(MIN(MAX(6, x), _stage.bounds.size.width - width - 6), _floor + 6, width, height);
     _peek.time.stringValue = Clock(fraction * length);
     _peek.picture.hidden = !film;
     _peek.needsLayout = YES;
     _peek.hidden = NO;
-    _subtitleHigh.constant = -height - 14;
+    _subtitleLow.constant = -_floor - height - 16;
     if (!film) return;
     _peekAt = fraction * length;
     if (!_peeking) [self fetchPicture];
@@ -976,18 +739,19 @@ static NSString *(^beside)(NSString *, NSInteger);
     }];
 }
 
-- (void)skip:(double)s { [self seekTo:self.position + s exact:YES]; [self showControls]; }
+- (void)skip:(double)s { [self seekTo:self.position + s exact:YES]; [_host playerMoved]; }
 - (void)volume:(id)sender {
     _player.volume = _volume.floatValue;
-    _player.muted = NO;
+    _player.muted = _muted = NO;
     [NSUserDefaults.standardUserDefaults setDouble:_volume.doubleValue forKey:@"volume"];
     [self showVolume];
 }
-- (void)mute { _player.muted = !_player.muted; [self showVolume]; }
-- (void)showVolume { _mute.image = MGSymbol(_player.muted || _volume.doubleValue == 0 ? @"speaker.slash.fill" : @"speaker.wave.2.fill", _mute.toolTip); }
+- (void)mute { self.muted = !_muted; }
+- (void)setMuted:(BOOL)muted { _muted = _player.muted = muted; [self showVolume]; }
+- (void)showVolume { _mute.image = MGSymbol(_muted || _volume.doubleValue == 0 ? @"speaker.slash.fill" : @"speaker.wave.2.fill", _mute.toolTip); }
 - (void)rotate:(int)turns { _videoView.turns += turns; }
 - (void)stop { [_player pause]; [self seekTo:0 exact:YES]; }
-- (void)ended:(NSNotification *)n { dispatch_async(dispatch_get_main_queue(), ^{ [self stop]; }); }
+- (void)ended:(NSNotification *)n { dispatch_async(dispatch_get_main_queue(), ^{ if (self->_closed) return; [self stop]; [self->_host playerEnded]; }); }
 - (void)style:(NSSegmentedControl *)sender {
     _spectrum.style = sender.selectedSegment;
     [NSUserDefaults.standardUserDefaults setInteger:sender.selectedSegment forKey:@"spectrum"];
@@ -995,7 +759,11 @@ static NSString *(^beside)(NSString *, NSInteger);
 - (void)togglePlay {
     if (!_ready) return;
     if (_player.rate > 0) [_player pause]; else [_player playImmediatelyAtRate:_rate];
-    [self showControls];
+    [_host playerMoved];
+}
+- (void)setRate:(float)rate {
+    _rate = rate;
+    for (NSInteger i = 0; i < _speed.numberOfItems; i++) if (fabs([[_speed itemTitleAtIndex:i] stringByReplacingOccurrencesOfString:@"," withString:@"."].floatValue - rate) < 0.01) [_speed selectItemAtIndex:i];
 }
 - (void)speed:(id)sender {
     _rate = [_speed.titleOfSelectedItem stringByReplacingOccurrencesOfString:@"," withString:@"."].floatValue;
@@ -1003,7 +771,7 @@ static NSString *(^beside)(NSString *, NSInteger);
 }
 
 - (id)handleKey:(NSEvent *)event {
-    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
+    unichar key = MGKeyOf(event);
     double step = event.modifierFlags & NSEventModifierFlagShift ? 60 : 10;
     if (event.modifierFlags & NSEventModifierFlagCommand) return nil;
     switch (key) {
@@ -1014,7 +782,7 @@ static NSString *(^beside)(NSString *, NSInteger);
         case NSDownArrowFunctionKey: _volume.floatValue -= 0.05; [self volume:nil]; break;
         case NSHomeFunctionKey: [self seekTo:0 exact:YES]; break;
         case NSEndFunctionKey: [self seekTo:Seconds(_item.duration) - 5 exact:YES]; break;
-        case '0' ... '9': [self seekTo:Seconds(_item.duration) * (key - '0') / 10 exact:YES]; [self showControls]; break;
+        case '0' ... '9': [self seekTo:Seconds(_item.duration) * (key - '0') / 10 exact:YES]; [_host playerMoved]; break;
         case ',': case '.': [_player pause]; [_item stepByCount:key == '.' ? 1 : -1]; break;
         case 'c': [self showCaptionsMenu]; break;
         case 'g': [self earlier]; break;
@@ -1023,28 +791,21 @@ static NSString *(^beside)(NSString *, NSInteger);
         case 'R': [self rotate:-1]; break;
         case 'f': if (_videoView) [self.window toggleFullScreen:nil]; break;
         case 'm': [self mute]; break;
-        case 'n': [self step:1]; break;
-        case 'b': [self step:-1]; break;
-        case 0x1B: if (self.window.styleMask & NSWindowStyleMaskFullScreen) [self.window toggleFullScreen:nil]; else [self.window close]; break;
         default: return nil;
     }
     return self;
 }
 
-- (void)closeTab:(id)sender { [self.window performClose:sender]; }
-
-- (void)windowWillClose:(NSNotification *)n { [self finish]; }
 - (void)finish {
     if (_closed) return;
     [self rememberPosition];
     _closed = YES;
     [_timer invalidate];
-    [self endCloud];
     [_pictures cancelAllCGImageGeneration];
     [_player pause];
     [_item removeObserver:self forKeyPath:@"status"];
     [_player replaceCurrentItemWithPlayerItem:nil];
+    _back.block = _next.block = nil;
     [NSNotificationCenter.defaultCenter removeObserver:self];
-    dispatch_async(dispatch_get_main_queue(), ^{ [windows removeObject:self]; });
 }
 @end
