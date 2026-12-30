@@ -341,6 +341,7 @@ Pasek boczny pokazuje chmury, których programy działają na tym komputerze. Kl
 | MEGA | Folder, który synchronizujesz w programie MEGA | Może leżeć gdziekolwiek, a widać go, gdy MEGA działa |
 | pCloud | Dysk **pCloud Drive** | Pliki są w chmurze i prawie nie zajmują miejsca na komputerze |
 | Nextcloud, ownCloud | Folder każdego połączenia | |
+| Box, Proton Drive | Ich folder (**macOS**) | Na innych systemach dodaj go ręcznie |
 
 **Brakuje chmury?** Kliknij prawym przyciskiem nagłówek **Chmury**, wskaż folder i wybierz usługę. Od tej pory działa jak znaleziona sama, także jako miejsce na kopie zapasowe. Prawy przycisk na chmurze ją ukrywa. Jedno i drugie jest też w ustawieniach. Gdy program, na przykład MEGA, jest zainstalowany, a jego folderu nie widać, mówi o tym jego wiersz, a kliknięcie prowadzi do dodania folderu.
 
@@ -353,7 +354,7 @@ Pasek boczny pokazuje chmury, których programy działają na tym komputerze. Kl
 
 ### Pliki, które są tylko w chmurze
 
-Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. Na **macOS** i **Windows** MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i widać wtedy postęp. Panel podglądu informuje, że plik jest tylko w chmurze.
+Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. Na **macOS** i **Windows** MarGib Files oznacza je małą chmurką. Na **macOS** widać ją w iCloud Drive, Google Drive, OneDrive, Dropbox, Box i Proton Drive, a MEGA, pCloud, Nextcloud i ownCloud tego nie podają. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i widać wtedy postęp. Panel podglądu informuje, że plik jest tylko w chmurze.
 
 ![Pliki oznaczone chmurką](../macos/screenshots/18-cloud-files.png)
 
@@ -571,10 +572,10 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 `F1` (na **macOS** także `⌘?`) otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, z wyszukiwarką i listą tematów, we wszystkich trzynastu językach. Na **macOS** są tam też zdjęcia. W menu **Pomoc** są też:
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
-- **Autor i licencja** oraz odnośniki do strony programu, bloga i LinkedIn. Na **Ubuntu** okno podaje też użyte biblioteki z ich licencjami
+- **Autor i licencja** oraz odnośniki do strony programu, bloga i LinkedIn. Na **macOS** i **Ubuntu** okno podaje też użyte biblioteki z ich licencjami
 - **Sprawdź aktualizacje…**
 - **Przesiadka z Total Commandera…**: [ulubione foldery, serwery i klawisze](#30-przesiadka-z-total-commandera)
-- **Dziennik problemów**: błędy i nagłe zamknięcia aplikacji. **Zapisz jako…** tworzy jeden plik, a **Ukryj nazwy** usuwa nazwy plików i folderów. Nie ma w nim haseł ani zawartości plików i sam nigdy nie opuszcza komputera
+- **Dziennik problemów**: błędy i nagłe zamknięcia aplikacji. **Zapisz jako…** tworzy jeden plik, a **Ukryj nazwy** usuwa nazwy plików i folderów. Nie ma w nim haseł ani zawartości plików i sam nigdy nie opuszcza komputera. Gdy aplikacja się nie otwiera, plik to `~/Library/Logs/MarGib Files/log.txt` na **macOS** i `~/.local/state/margib-files/log.txt` na **Ubuntu**
 - **Licencja GPL-3.0**: pełny tekst
 
 **Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Na **Ubuntu** pojawia się pasek taki jak na Macu, a nowa wersja instaluje się bez hasła. Foldery i ustawienia zostają. Szczegóły: [macOS](installation.pl.md#aktualizacja), [Windows](installation.pl.md#aktualizacja-1), [Ubuntu](installation.pl.md#aktualizacja-2)
@@ -701,7 +702,7 @@ Repozytorium może mieć własne programy, które Git by uruchomił. Aplikacja j
 > [!WARNING]
 > W filmach miejsce wykonania zostaje. Zdjęcia w udostępnionym folderze też zachowują wszystkie dane.
 
-**Więcej miejsc…** zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę. **Kopiuj obraz** umieszcza w schowku sam obraz, bez nazwy pliku i danych aparatu.
+**Więcej miejsc…** zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę. Na **macOS** Mail dostaje plik jako załącznik, a AirDrop jest w Udostępnianiu macOS. **Kopiuj obraz** umieszcza w schowku sam obraz, bez nazwy pliku i danych aparatu.
 
 iPhone nie przyjmuje z komputera plików przez Bluetooth. Użyj kabla, poczty albo komunikatora.
 

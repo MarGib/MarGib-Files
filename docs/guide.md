@@ -341,6 +341,7 @@ The sidebar shows the clouds whose programs run on this computer. A click opens 
 | MEGA | The folder that you synchronize in the MEGA app | It can be anywhere, and it is found while MEGA is running |
 | pCloud | The disk **pCloud Drive** | The files are in the cloud and take almost no room on the computer |
 | Nextcloud, ownCloud | A folder for every connection | |
+| Box, Proton Drive | Their folder (**macOS**) | On the other systems add it by hand |
 
 **A cloud is missing?** Right-click the heading **Clouds**, choose the folder and the service. From then on it works like one that was found, also as a place for backups. A right-click on a cloud hides it. Both are in the settings too. When a program such as MEGA is installed but its folder cannot be seen, its row says so, and a click leads to adding the folder.
 
@@ -353,7 +354,7 @@ The sidebar shows the clouds whose programs run on this computer. A click opens 
 
 ### Files that are only in the cloud
 
-To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud on **macOS** and **Windows**. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
+To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud on **macOS** and **Windows**. On **macOS** you see it in iCloud Drive, Google Drive, OneDrive, Dropbox, Box and Proton Drive; MEGA, pCloud, Nextcloud and ownCloud do not say it. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
 
 ![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
 
@@ -571,10 +572,10 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 `F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all thirteen languages. On **macOS** it has pictures too. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
-- **Author and License**, and links to the page of the app, the blog and LinkedIn. On **Ubuntu** the window also lists the libraries used, with their licenses
+- **Author and License**, and links to the page of the app, the blog and LinkedIn. On **macOS** and **Ubuntu** the window also lists the libraries used, with their licenses
 - **Check for Updates…**
 - **Moving from Total Commander…**: [favourite folders, servers and keys](#30-moving-from-total-commander)
-- **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself
+- **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself. When the app does not open, the file is `~/Library/Logs/MarGib Files/log.txt` on **macOS** and `~/.local/state/margib-files/log.txt` on **Ubuntu**
 - **GPL-3.0 License**: the full text
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. On **Ubuntu** a bar appears as on the Mac, and the new version is installed without a password. Folders and settings stay. Details: [macOS](installation.md#update), [Windows](installation.md#update-1), [Ubuntu](installation.md#update-2)
@@ -701,7 +702,7 @@ A repository can bring programs of its own that Git would run. The app notices t
 > [!WARNING]
 > The place stays in videos. Photos inside a shared folder keep all their data too.
 
-**More Places…** changes the order, adds your own pages and programs, and sets what you use for e-mail. **Copy Image** puts only the picture on the clipboard, without the name of the file and the data of the camera.
+**More Places…** changes the order, adds your own pages and programs, and sets what you use for e-mail. On **macOS** Mail gets the file as an attachment, and AirDrop is under macOS Sharing. **Copy Image** puts only the picture on the clipboard, without the name of the file and the data of the camera.
 
 An iPhone takes no files over Bluetooth from a computer. Use the cable, e-mail or a messenger.
 
