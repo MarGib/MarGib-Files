@@ -228,9 +228,9 @@ static NSString *const BesideKey = @"gitSideBySide";
     }
     _head.versions = both;
     _head.swap = [MGButton symbol:@"arrow.left.arrow.right" tip:L(@"Swap") run:^{ [me swap]; }];
-    MGButton *spaces = [MGButton title:L(@"Ignore spaces") run:^{ [me spacesChanged]; }];
+    MGButton *spaces = [MGButton title:L(@"Ignore Spaces") run:^{ [me spacesChanged]; }];
     [spaces setButtonType:NSButtonTypeSwitch];
-    spaces.accessibilityLabel = L(@"Ignore spaces");
+    spaces.accessibilityLabel = L(@"Ignore Spaces");
     spaces.state = [NSUserDefaults.standardUserDefaults boolForKey:@"gitIgnoreSpaces"];
     _head.spaces = spaces;
     NSString *one = L(@"One Column"), *two = L(@"Side by Side");

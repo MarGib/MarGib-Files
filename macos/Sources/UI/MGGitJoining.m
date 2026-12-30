@@ -179,7 +179,7 @@ static NSString *Paragraphs(NSArray<NSString *> *parts) { return [[parts filtere
     };
     NSString *why = !standing.isOwn && standing.what ? L(@"Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.") : hasWork ? L(@"Everything goes back to the state before, and what was solved until now is gone.") : nil;
     if (!why) { run(); return; }
-    MGAsk(window, L(@"Break Off and Return?"), why, @[L(@"Break Off and Return"), L(@"Cancel")], YES, ^(NSInteger i) { if (i) then(nil, NO); else run(); });
+    MGAsk(window, L(@"Abort and Return?"), why, @[L(@"Abort and Return"), L(@"Cancel")], YES, ^(NSInteger i) { if (i) then(nil, NO); else run(); });
 }
 
 #pragma mark Removing

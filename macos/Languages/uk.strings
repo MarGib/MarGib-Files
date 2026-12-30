@@ -356,7 +356,7 @@
 "Edit this text (F4)" = "Редагувати цей текст (F4)";
 "How the text looks" = "Вигляд тексту";
 "Line Numbers" = "Номери рядків";
-"Syntax Colours" = "Кольори синтаксису";
+"Syntax Colors" = "Кольори синтаксису";
 "Spaces, Tabs and Line Ends" = "Пробіли, табуляції та кінці рядків";
 "Larger Text" = "Більший текст";
 "Smaller Text" = "Менший текст";
@@ -986,7 +986,7 @@
 "Restored, files: %lu" = "Відновлено, файли: %lu";
 "History of This Folder" = "Історія цієї папки";
 "History of This File" = "Історія цього файлу";
-"Open the Page of the Repository" = "Відкрити сторінку репозиторію";
+"Open Repository Page" = "Відкрити сторінку репозиторію";
 "Open on GitHub" = "Відкрити на GitHub";
 "only on the server (%@)" = "лише на сервері (%@)";
 "New Branch…" = "Нова гілка…";
@@ -1143,7 +1143,7 @@
 "What is new" = "Що нового";
 "What was before" = "Що було раніше";
 "Swap" = "Поміняти місцями";
-"Ignore spaces" = "Не зважати на пробіли";
+"Ignore Spaces" = "Не зважати на пробіли";
 "One Column" = "Один стовпець";
 "Previous Difference" = "Попередня відмінність";
 "Next Difference" = "Наступна відмінність";
@@ -1192,8 +1192,8 @@
 "%@ of %@" = "%@ з %@";
 "Git is not installed|short" = "Git не встановлено";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Ця папка є репозиторієм Git. Щоб показати гілки й зміни, потрібна програма Git. Вона безкоштовна.";
-"Find a branch" = "Шукати гілку";
-"All people" = "Усі люди";
+"Search Branches" = "Шукати гілку";
+"Everyone" = "Усі люди";
 "By the author of the last commit in a branch" = "За автором останнього коміту в гілці";
 "On this Mac" = "На цьому Mac";
 "On the server" = "На сервері";
@@ -1400,7 +1400,7 @@
 "Conflicts|git" = "Конфлікти";
 "Push Tag" = "Надіслати мітку";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "Триває пошук коміту (bisect). Завершіть його в Терміналі.";
-"Break Off and Return?" = "Перервати й повернутися?";
+"Abort and Return?" = "Перервати й повернутися?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "Гілка %@ зникне з цього Mac. Усі її коміти є також на інших гілках.";
 "Last commit" = "Останній коміт";
 "Their work is in the main branch already. They go away only from this Mac." = "Їхня робота вже є в головній гілці. Вони зникнуть лише з цього Mac.";
@@ -1513,7 +1513,7 @@
 "Keep the File" = "Залишити файл";
 "Delete the File" = "Видалити файл";
 "Deleted here" = "Тут видалено";
-"Break Off and Return" = "Перервати й повернутися";
+"Abort and Return" = "Перервати й повернутися";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Серед цих комітів є злиття гілок, які б пропали. Скористайтеся злиттям.";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@ веде до іншого репозиторію або інших налаштувань, тому працює лише в терміналі.";
 "A quotation mark has no other half." = "Бракує другої лапки.";

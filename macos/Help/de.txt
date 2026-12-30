@@ -286,7 +286,7 @@ In einem Ordner eines Git-Repositorys steht der Branch neben dem Pfad, mit der Z
 ^gitPull: | Bringt die neuen Commits vom Server in deinen Ordner.
 ^gitPush: | Sendet deine Commits an den Server.
 ^gitNewBranch: | Beginnt einen eigenen Arbeitszweig. Unter [Branch|git] wechselst du zwischen Branches.
-| [Find a branch] | Links im Fenster von Git: Ein paar Buchstaben aus dem Namen genügen. [All people] zeigt auf Wunsch nur die Branches einer Person.
+| [Search Branches] | Links im Fenster von Git: Ein paar Buchstaben aus dem Namen genügen. [Everyone] zeigt auf Wunsch nur die Branches einer Person.
 | [Put Aside] | Legt die Änderungen für später weg, der Ordner ist dann sauber. Sie warten auf der Seite [Put Aside].
 ^gitWeb: | Öffnet die Seite des Repositorys im Browser.
 ^gitCopyLink: | Kopiert die Adresse der Datei auf GitHub, zum Beispiel um sie jemandem zu schicken.
@@ -294,7 +294,7 @@ In einem Ordner eines Git-Repositorys steht der Branch neben dem Pfad, mit der Z
 ^gitProject: | Nimmt das Repository in die Seitenleiste auf, mit der Zahl geänderter Dateien und noch nicht gesendeter Commits.
 | [Restore Last Version…] | Klicke mit der rechten Taste auf eine geänderte Datei. Die jetzige kommt in den Papierkorb, und {undo:} holt sie zurück.
 !merge
-- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Break Off and Return] stellt den Stand davor wieder her.
+- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Abort and Return] stellt den Stand davor wieder her.
 - [Put in Order] über dem Verlauf ändert Reihenfolge, Beschreibungen und Zahl der Commits, die noch nicht gesendet sind. Für die auf dem Server gibt es [Revert Safely…]: Das legt einen neuen Commit an, der die Änderungen zurücknimmt.
 - [Only files kept in Git] im Suchfenster lässt aus, was Git ignoriert. Das Suchfeld im Verlauf findet auch Text in den Dateien einer Version.
 - **Die Befehlszeile von Git** ist unten im Git-Fenster (`⌘L`). `Tab` übernimmt einen Vorschlag, `↑` holt frühere Befehle zurück. Vor einem Befehl, durch den etwas verloren ginge, zeigt die App genau, was. Hier läuft nur Git; Pipes und andere Programme gehören ins Terminal.

@@ -286,7 +286,7 @@ En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el n�
 ^gitPull: | Trae los commits nuevos del servidor a tu carpeta.
 ^gitPush: | Envía tus commits al servidor.
 ^gitNewBranch: | Empieza una línea de trabajo propia. En [Branch|git] cambias de una rama a otra.
-| [Find a branch] | A la izquierda en la ventana de Git: bastan unas letras del nombre. Con [All people] puedes ver solo las ramas de una persona.
+| [Search Branches] | A la izquierda en la ventana de Git: bastan unas letras del nombre. Con [Everyone] puedes ver solo las ramas de una persona.
 | [Put Aside] | Aparta los cambios para más tarde y la carpeta queda limpia. Esperan en la página [Put Aside].
 ^gitWeb: | Abre la página del repositorio en el navegador.
 ^gitCopyLink: | Copia la dirección del archivo en GitHub, por ejemplo para enviársela a alguien.
@@ -294,7 +294,7 @@ En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el n�
 ^gitProject: | Pone el repositorio en la barra lateral, con el número de archivos cambiados y de commits por enviar.
 | [Restore Last Version…] | Haz clic derecho en un archivo modificado. El actual va a la Papelera, y {undo:} lo devuelve.
 !merge
-- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Break Off and Return] devuelve el estado anterior.
+- **Fusionar**: haz clic derecho en una rama y únela con la tuya. La ventana avisa antes en qué archivos habrá conflicto. En un conflicto elige [Take Mine], [Take the Other] o [Take Both], o escribe tú el resultado. [Abort and Return] devuelve el estado anterior.
 - [Put in Order] encima del historial cambia el orden, las descripciones y el número de commits que aún no se han enviado. Para los del servidor está [Revert Safely…]: crea un commit nuevo que deshace los cambios.
 - [Only files kept in Git] en la ventana de búsqueda deja fuera lo que Git ignora. El campo de búsqueda del historial también encuentra un texto en los archivos de una versión.
 - **La línea de comandos de Git** está abajo en la ventana de Git (`⌘L`). `Tab` acepta una sugerencia, `↑` vuelve a los comandos anteriores. Antes de un comando que haría perder algo, la app muestra qué exactamente. Aquí solo funciona Git; las tuberías y otros programas van en Terminal.

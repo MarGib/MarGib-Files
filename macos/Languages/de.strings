@@ -356,7 +356,7 @@
 "Edit this text (F4)" = "Diesen Text bearbeiten (F4)";
 "How the text looks" = "Aussehen des Textes";
 "Line Numbers" = "Zeilennummern";
-"Syntax Colours" = "Syntaxfarben";
+"Syntax Colors" = "Syntaxfarben";
 "Spaces, Tabs and Line Ends" = "Leerzeichen, Tabulatoren und Zeilenenden";
 "Larger Text" = "Text größer";
 "Smaller Text" = "Text kleiner";
@@ -986,7 +986,7 @@
 "Restored, files: %lu" = "Wiederhergestellt, Dateien: %lu";
 "History of This Folder" = "Verlauf dieses Ordners";
 "History of This File" = "Verlauf dieser Datei";
-"Open the Page of the Repository" = "Seite des Repositorys öffnen";
+"Open Repository Page" = "Seite des Repositorys öffnen";
 "Open on GitHub" = "Auf GitHub öffnen";
 "only on the server (%@)" = "nur auf dem Server (%@)";
 "New Branch…" = "Neuer Branch…";
@@ -1143,7 +1143,7 @@
 "What is new" = "Was neu ist";
 "What was before" = "Was vorher war";
 "Swap" = "Tauschen";
-"Ignore spaces" = "Leerzeichen ignorieren";
+"Ignore Spaces" = "Leerzeichen ignorieren";
 "One Column" = "Eine Spalte";
 "Previous Difference" = "Voriger Unterschied";
 "Next Difference" = "Nächster Unterschied";
@@ -1192,8 +1192,8 @@
 "%@ of %@" = "%@ von %@";
 "Git is not installed|short" = "Git ist nicht installiert";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Dieser Ordner ist ein Git-Repository. Um Branches und Änderungen zu zeigen, wird das Programm Git gebraucht. Es ist kostenlos.";
-"Find a branch" = "Branch suchen";
-"All people" = "Alle Personen";
+"Search Branches" = "Branch suchen";
+"Everyone" = "Alle Personen";
 "By the author of the last commit in a branch" = "Nach dem Autor des letzten Commits in einem Branch";
 "On this Mac" = "Auf diesem Mac";
 "On the server" = "Auf dem Server";
@@ -1400,7 +1400,7 @@
 "Conflicts|git" = "Konflikte";
 "Push Tag" = "Tag senden";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "Die Suche nach einem Commit läuft (bisect). Schließe sie im Terminal ab.";
-"Break Off and Return?" = "Abbrechen und zurückkehren?";
+"Abort and Return?" = "Abbrechen und zurückkehren?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "Der Branch %@ verschwindet von diesem Mac. Alle seine Commits sind auch auf anderen Branches.";
 "Last commit" = "Letzter Commit";
 "Their work is in the main branch already. They go away only from this Mac." = "Ihre Arbeit ist schon im Hauptbranch. Sie verschwinden nur von diesem Mac.";
@@ -1513,7 +1513,7 @@
 "Keep the File" = "Datei behalten";
 "Delete the File" = "Datei löschen";
 "Deleted here" = "Hier gelöscht";
-"Break Off and Return" = "Abbrechen und zurück";
+"Abort and Return" = "Abbrechen und zurück";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Unter diesen Commits sind Zusammenführungen, die verloren gingen. Nutze Zusammenführen.";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@ führt zu einem anderen Repository oder anderen Einstellungen und funktioniert deshalb nur im Terminal.";
 "A quotation mark has no other half." = "Ein Anführungszeichen hat kein Gegenstück.";

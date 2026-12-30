@@ -356,7 +356,7 @@
 "Edit this text (F4)" = "Edytuj ten tekst (F4)";
 "How the text looks" = "Wygląd tekstu";
 "Line Numbers" = "Numery wierszy";
-"Syntax Colours" = "Kolory składni";
+"Syntax Colors" = "Kolory składni";
 "Spaces, Tabs and Line Ends" = "Spacje, tabulatory i końce wierszy";
 "Larger Text" = "Większy tekst";
 "Smaller Text" = "Mniejszy tekst";
@@ -986,7 +986,7 @@
 "Restored, files: %lu" = "Przywrócono, pliki: %lu";
 "History of This Folder" = "Historia tego folderu";
 "History of This File" = "Historia tego pliku";
-"Open the Page of the Repository" = "Otwórz stronę repozytorium";
+"Open Repository Page" = "Otwórz stronę repozytorium";
 "Open on GitHub" = "Otwórz na GitHubie";
 "only on the server (%@)" = "tylko na serwerze (%@)";
 "New Branch…" = "Nowa gałąź…";
@@ -1143,7 +1143,7 @@
 "What is new" = "Co jest nowe";
 "What was before" = "Co było przedtem";
 "Swap" = "Zamień stronami";
-"Ignore spaces" = "Pomijaj odstępy";
+"Ignore Spaces" = "Pomijaj odstępy";
 "One Column" = "Jedna kolumna";
 "Previous Difference" = "Poprzednia różnica";
 "Next Difference" = "Następna różnica";
@@ -1192,8 +1192,8 @@
 "%@ of %@" = "%@ z %@";
 "Git is not installed|short" = "Git nie jest zainstalowany";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Ten folder jest repozytorium Git. Żeby pokazać gałęzie i zmiany, potrzebny jest program Git. Jest bezpłatny.";
-"Find a branch" = "Szukaj gałęzi";
-"All people" = "Wszystkie osoby";
+"Search Branches" = "Szukaj gałęzi";
+"Everyone" = "Wszystkie osoby";
 "By the author of the last commit in a branch" = "Według autora ostatniego zatwierdzenia w gałęzi";
 "On this Mac" = "Na tym Macu";
 "On the server" = "Na serwerze";
@@ -1400,7 +1400,7 @@
 "Conflicts|git" = "Konflikty";
 "Push Tag" = "Wyślij etykietę";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "Trwa szukanie zatwierdzenia (bisect). Dokończ je w Terminalu.";
-"Break Off and Return?" = "Przerwać i wrócić?";
+"Abort and Return?" = "Przerwać i wrócić?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "Gałąź %@ zniknie z tego Maca. Wszystkie jej zatwierdzenia są też na innych gałęziach.";
 "Last commit" = "Ostatnie zatwierdzenie";
 "Their work is in the main branch already. They go away only from this Mac." = "Ich praca jest już w gałęzi głównej. Znikną tylko z tego Maca.";
@@ -1513,7 +1513,7 @@
 "Keep the File" = "Zostaw plik";
 "Delete the File" = "Usuń plik";
 "Deleted here" = "Tutaj usunięty";
-"Break Off and Return" = "Przerwij i wróć";
+"Abort and Return" = "Przerwij i wróć";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "Wśród tych zatwierdzeń są połączenia gałęzi, które by przepadły. Użyj Połącz.";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@ prowadzi do innego repozytorium albo innych ustawień, więc działa tylko w Terminalu.";
 "A quotation mark has no other half." = "Brakuje drugiego cudzysłowu.";

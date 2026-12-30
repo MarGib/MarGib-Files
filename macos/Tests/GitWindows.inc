@@ -1260,9 +1260,9 @@ static void TestJoiningWords(NSString *code) {
     [ButtonIn(w, L(@"Mine Everywhere")) performClick:nil];
     [git.conflicts finishFile];
     UNTIL(git.conflicts.open == 2 && !git.isBusy);
-    [ButtonIn(w, L(@"Break Off and Return")) performClick:nil];
+    [ButtonIn(w, L(@"Abort and Return")) performClick:nil];
     UNTIL(w.attachedSheet != nil);
-    [ButtonIn(w.attachedSheet, L(@"Break Off and Return")) performClick:nil];
+    [ButtonIn(w.attachedSheet, L(@"Abort and Return")) performClick:nil];
     UNTIL(!git.standing && !git.isBusy && [[NSString stringWithContentsOfFile:P(book, @"notes.txt") encoding:NSUTF8StringEncoding error:nil] hasSuffix:@"salt.\n"]);
     [git.window close];
     [MGProjects.shared remove:repo.place.root];
@@ -1340,9 +1340,9 @@ static void TestGitJoining(void) {
     CHECK([files.spoken(row(@"menu.js")) hasSuffix:@", solved"] && Holds(w.contentView, @"Solved files: 1 of 3"));
 
     // Breaking off asks, because something is solved.
-    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    [ButtonIn(w, @"Abort and Return") performClick:nil];
     UNTIL(sheet() != nil);
-    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    [ButtonIn(sheet(), @"Abort and Return") performClick:nil];
     UNTIL(git.page == MGGitPageChanges && !git.standing && !git.isBusy);
     UNTIL(!repo.status.changes.count);
     CHECK([file(@"menu.js") containsString:@"Menu of Alex"] && Holds(w.contentView, @"Everything is as it was before."));
@@ -1511,10 +1511,10 @@ static void TestGitJoining(void) {
     CheckFits(w.contentView, @"window of Git, something half way");
     [ButtonIn(w, @"Finish…") performClick:nil];
     UNTIL(git.page == MGGitPageConflicts && git.conflicts.result);
-    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    [ButtonIn(w, @"Abort and Return") performClick:nil];
     UNTIL(sheet() != nil);
     CHECK(Holds(sheet().contentView, @"Another program has begun this."));
-    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    [ButtonIn(sheet(), @"Abort and Return") performClick:nil];
     UNTIL(!git.standing && !git.isBusy);
     [w close];
     [MGProjects.shared remove:repo.place.root];

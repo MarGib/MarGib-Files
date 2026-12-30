@@ -286,7 +286,7 @@ In a folder of a Git repository the branch stands next to the path, with the num
 ^gitPull: | Brings the new commits from the server into your folder.
 ^gitPush: | Pushes your commits to the server.
 ^gitNewBranch: | Begins a line of work of its own. Under [Branch|git] you switch between branches.
-| [Find a branch] | On the left in the window of Git: a few letters from anywhere in the name are enough. [All people] shows the branches of one person only.
+| [Search Branches] | On the left in the window of Git: a few letters from anywhere in the name are enough. [Everyone] shows the branches of one person only.
 | [Put Aside] | Takes the changes away for later, so that the folder is clean. They wait on the page [Put Aside].
 ^gitWeb: | Opens the page of the repository in the browser.
 ^gitCopyLink: | Copies the address of the file on GitHub, for example to send it to somebody.
@@ -294,7 +294,7 @@ In a folder of a Git repository the branch stands next to the path, with the num
 ^gitProject: | Puts the repository into the sidebar, with the number of changed files and of commits to send.
 | [Restore Last Version…] | Right-click a changed file. The present one goes to the Trash, and {undo:} brings it back.
 !merge
-- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Break Off and Return] brings back the state before.
+- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Abort and Return] brings back the state before.
 - [Put in Order] above the history changes the order, the descriptions and the number of commits that are not sent yet. For those on the server there is [Revert Safely…]: it makes a new commit that takes the changes back.
 - [Only files kept in Git] in the search window leaves out what Git ignores. The search field of the history can also look for a text in the files of a version.
 - **The command line of Git** is at the bottom of the Git window (`⌘L`). `Tab` takes a suggestion, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. It runs only Git; pipes and other programs belong in the Terminal.

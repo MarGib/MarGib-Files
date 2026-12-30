@@ -286,7 +286,7 @@ Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, av
 ^gitPull: | Apporte les nouveaux commits du serveur dans votre dossier.
 ^gitPush: | Envoie vos commits au serveur.
 ^gitNewBranch: | Commence une ligne de travail à part. Sous [Branch|git], vous passez d’une branche à l’autre.
-| [Find a branch] | À gauche dans la fenêtre de Git : quelques lettres du nom suffisent. [All people] permet de n’afficher que les branches d’une personne.
+| [Search Branches] | À gauche dans la fenêtre de Git : quelques lettres du nom suffisent. [Everyone] permet de n’afficher que les branches d’une personne.
 | [Put Aside] | Met les changements de côté pour plus tard, et le dossier est propre. Ils attendent sur la page [Put Aside].
 ^gitWeb: | Ouvre la page du dépôt dans le navigateur.
 ^gitCopyLink: | Copie l’adresse du fichier sur GitHub, par exemple pour l’envoyer à quelqu’un.
@@ -294,7 +294,7 @@ Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, av
 ^gitProject: | Place le dépôt dans la barre latérale, avec le nombre de fichiers modifiés et de commits à envoyer.
 | [Restore Last Version…] | Faites un clic droit sur un fichier modifié. Le fichier actuel va dans la Corbeille, et {undo:} le ramène.
 !merge
-- **Fusionner** : faites un clic droit sur une branche et réunissez-la à la vôtre. La fenêtre indique à l’avance quels fichiers seront en conflit. En cas de conflit, choisissez [Take Mine], [Take the Other] ou [Take Both], ou écrivez vous-même le résultat. [Break Off and Return] rétablit l’état d’avant.
+- **Fusionner** : faites un clic droit sur une branche et réunissez-la à la vôtre. La fenêtre indique à l’avance quels fichiers seront en conflit. En cas de conflit, choisissez [Take Mine], [Take the Other] ou [Take Both], ou écrivez vous-même le résultat. [Abort and Return] rétablit l’état d’avant.
 - [Put in Order] au-dessus de l’historique change l’ordre, les descriptions et le nombre des commits pas encore envoyés. Pour ceux du serveur, il y a [Revert Safely…] : un nouveau commit annule les changements.
 - [Only files kept in Git] dans la fenêtre de recherche laisse de côté ce que Git ignore. Le champ de recherche de l’historique trouve aussi un texte dans les fichiers d’une version.
 - **La ligne de commande de Git** est en bas de la fenêtre Git (`⌘L`). `Tab` accepte une suggestion, `↑` revient aux commandes précédentes. Avant une commande qui ferait perdre quelque chose, l’app montre quoi exactement. Seul Git s’exécute ici ; les tubes et les autres programmes vont dans le Terminal.

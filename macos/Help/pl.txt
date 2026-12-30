@@ -286,7 +286,7 @@ W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych
 ^gitPull: | Pobiera nowe zatwierdzenia z serwera do Twojego folderu.
 ^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
 ^gitNewBranch: | Zaczyna osobny tok pracy. W menu [Branch|git] przechodzisz między gałęziami.
-| [Find a branch] | Po lewej w oknie Git: wystarczy kilka liter z dowolnego miejsca nazwy. [All people] pozwala zostawić tylko gałęzie jednej osoby.
+| [Search Branches] | Po lewej w oknie Git: wystarczy kilka liter z dowolnego miejsca nazwy. [Everyone] pozwala zostawić tylko gałęzie jednej osoby.
 | [Put Aside] | Zabiera zmiany na później, a folder jest czysty. Czekają na stronie [Put Aside].
 ^gitWeb: | Otwiera stronę repozytorium w przeglądarce.
 ^gitCopyLink: | Kopiuje adres pliku na GitHubie, na przykład aby go komuś wysłać.
@@ -294,7 +294,7 @@ W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych
 ^gitProject: | Dodaje repozytorium do paska bocznego, z liczbą zmienionych plików i zatwierdzeń do wysłania.
 | [Restore Last Version…] | Kliknij zmieniony plik prawym przyciskiem. Obecny trafia do Kosza, a {undo:} go przywraca.
 !merge
-- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Break Off and Return] przywraca stan sprzed łączenia.
+- **Łączenie**: kliknij gałąź prawym przyciskiem i połącz ją ze swoją. Okno z góry mówi, w których plikach będzie konflikt. W konflikcie wybierz [Take Mine], [Take the Other] lub [Take Both] albo wpisz wynik samodzielnie. [Abort and Return] przywraca stan sprzed łączenia.
 - [Put in Order] nad historią zmienia kolejność, opisy i liczbę zatwierdzeń, których jeszcze nie wysłano. Dla tych z serwera jest [Revert Safely…]: tworzy nowe zatwierdzenie, które wycofuje zmiany.
 - [Only files kept in Git] w oknie szukania pomija to, co Git ignoruje. Pole szukania w historii umie też znaleźć tekst w plikach wybranej wersji.
 - **Wiersz poleceń Git** jest na dole okna Git (`⌘L`). `Tab` przyjmuje podpowiedź, `↑` wraca do wcześniejszych poleceń. Przed poleceniem, przez które coś by przepadło, aplikacja pokazuje, co dokładnie. Działa tu tylko Git; potoki i inne programy są dla Terminala.

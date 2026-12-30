@@ -286,7 +286,7 @@ Ve složce repozitáře Git je vedle cesty větev s počtem změněných soubor�
 ^gitPull: | Stáhne nové commity ze serveru do vaší složky.
 ^gitPush: | Odešle vaše commity na server.
 ^gitNewBranch: | Začne samostatnou linii práce. V nabídce [Branch|git] přecházíte mezi větvemi.
-| [Find a branch] | Vlevo v okně Git: stačí pár písmen odkudkoli z názvu. [All people] umožní zobrazit jen větve jednoho člověka.
+| [Search Branches] | Vlevo v okně Git: stačí pár písmen odkudkoli z názvu. [Everyone] umožní zobrazit jen větve jednoho člověka.
 | [Put Aside] | Odloží změny na později a složka je čistá. Čekají na stránce [Put Aside].
 ^gitWeb: | Otevře stránku repozitáře v prohlížeči.
 ^gitCopyLink: | Zkopíruje adresu souboru na GitHubu, třeba abyste ji někomu poslali.
@@ -294,7 +294,7 @@ Ve složce repozitáře Git je vedle cesty větev s počtem změněných soubor�
 ^gitProject: | Přidá repozitář do bočního panelu s počtem změněných souborů a commitů k odeslání.
 | [Restore Last Version…] | Klikněte na změněný soubor pravým tlačítkem. Současný půjde do Koše a {undo:} ho vrátí.
 !merge
-- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
+- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Abort and Return] vrátí předchozí stav.
 - [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
 - [Only files kept in Git] v okně hledání vynechá to, co Git ignoruje. Vyhledávací pole historie najde i text v souborech některé verze.
 - **Příkazový řádek Gitu** je dole v okně Git (`⌘L`). `Tab` přijme návrh, `↑` se vrací k dřívějším příkazům. Před příkazem, kterým by se něco ztratilo, aplikace ukáže, co přesně. Funguje tu jen Git; roury a jiné programy patří do Terminálu.

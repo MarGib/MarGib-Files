@@ -298,7 +298,7 @@ static NSString *(^folder)(void);
     _conflicts = [[MGGitSolve alloc] initWithHost:self];
     _stripWords = MGLabel(@"", theme.text);
     _stripWords.font = [NSFont systemFontOfSize:NSFont.systemFontSize weight:NSFontWeightSemibold];
-    _breakOff = MGGitPush(L(@"Break Off and Return"), @"arrow.uturn.backward", ^{ [me breakOff]; });
+    _breakOff = MGGitPush(L(@"Abort and Return"), @"arrow.uturn.backward", ^{ [me breakOff]; });
     NSImageView *sign = [NSImageView imageViewWithImage:MGSymbol(@"exclamationmark.triangle.fill", nil)];
     sign.contentTintColor = [theme ink:theme.warn];
     [_stripWords setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];

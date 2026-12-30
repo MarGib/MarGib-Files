@@ -341,7 +341,7 @@
 "Edit this text (F4)" = "このテキストを編集 (F4)";
 "How the text looks" = "テキストの表示";
 "Line Numbers" = "行番号";
-"Syntax Colours" = "構文の色分け";
+"Syntax Colors" = "構文の色分け";
 "Spaces, Tabs and Line Ends" = "空白、タブ、改行コード";
 "Larger Text" = "文字を大きく";
 "Smaller Text" = "文字を小さく";
@@ -678,7 +678,7 @@
 "Restored, files: %lu" = "元に戻しました。ファイル: %lu";
 "History of This Folder" = "このフォルダの履歴";
 "History of This File" = "このファイルの履歴";
-"Open the Page of the Repository" = "リポジトリのページを開く";
+"Open Repository Page" = "リポジトリのページを開く";
 "Open on GitHub" = "GitHubで開く";
 "only on the server (%@)" = "サーバのみ (%@)";
 "New Branch…" = "新規ブランチ…";
@@ -840,7 +840,7 @@
 "What is new" = "新しい内容";
 "What was before" = "以前の内容";
 "Swap" = "入れ替える";
-"Ignore spaces" = "空白を無視";
+"Ignore Spaces" = "空白を無視";
 "One Column" = "1列で表示";
 "Previous Difference" = "前の相違点";
 "Next Difference" = "次の相違点";
@@ -890,8 +890,8 @@
 "Show equal lines: %lu" = "同じ行を表示: %lu";
 "Git is not installed|short" = "Gitがありません";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "このフォルダはGitリポジトリです。ブランチと変更を表示するには、無料のプログラムGitが必要です。";
-"Find a branch" = "ブランチを検索";
-"All people" = "すべての人";
+"Search Branches" = "ブランチを検索";
+"Everyone" = "すべての人";
 "By the author of the last commit in a branch" = "ブランチの最後のコミットの作者による絞り込み";
 "On this Mac" = "このMac";
 "On the server" = "サーバ";
@@ -1398,7 +1398,7 @@
 "Conflicts|git" = "競合";
 "Push Tag" = "タグを送信";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "コミットの検索中です(bisect)。ターミナルで完了してください。";
-"Break Off and Return?" = "中止して元に戻しますか?";
+"Abort and Return?" = "中止して元に戻しますか?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "ブランチ%@はこのMacから削除されます。コミットはすべてほかのブランチにもあります。";
 "Last commit" = "最後のコミット";
 "Their work is in the main branch already. They go away only from this Mac." = "作業内容はすでにメインブランチにあります。このMacからだけ削除されます。";
@@ -1511,7 +1511,7 @@
 "Keep the File" = "ファイルを残す";
 "Delete the File" = "ファイルを削除";
 "Deleted here" = "こちらでは削除済み";
-"Break Off and Return" = "中断して元に戻す";
+"Abort and Return" = "中断して元に戻す";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "これらのコミットにはブランチのマージが含まれ、失われてしまいます。マージを使ってください。";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@ は別のリポジトリや設定を指すため、端末でのみ使えます。";
 "A quotation mark has no other half." = "引用符が閉じられていません。";

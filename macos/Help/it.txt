@@ -286,7 +286,7 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^gitPull: | Porta i nuovi commit dal server nella tua cartella.
 ^gitPush: | Invia i tuoi commit al server.
 ^gitNewBranch: | Comincia una linea di lavoro a sé. In [Branch|git] passi da un branch all’altro.
-| [Find a branch] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [All people] puoi mostrare solo i branch di una persona.
+| [Search Branches] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [Everyone] puoi mostrare solo i branch di una persona.
 | [Put Aside] | Mette da parte le modifiche per dopo e la cartella è pulita. Aspettano nella pagina [Put Aside].
 ^gitWeb: | Apre la pagina del repository nel browser.
 ^gitCopyLink: | Copia l’indirizzo del file su GitHub, per esempio per mandarlo a qualcuno.
@@ -294,7 +294,7 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^gitProject: | Mette il repository nella barra laterale, con il numero di file modificati e di commit da inviare.
 | [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
 !merge
-- **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
+- **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Abort and Return] riporta allo stato di prima.
 - [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
 - [Only files kept in Git] nella finestra di ricerca esclude ciò che Git ignora. Il campo di ricerca della cronologia trova anche un testo nei file di una versione.
 - **La riga di comando di Git** è in fondo alla finestra Git (`⌘L`). `Tab` accetta un suggerimento, `↑` richiama i comandi precedenti. Prima di un comando che farebbe perdere qualcosa, l’app mostra che cosa esattamente. Qui funziona solo Git; pipe e altri programmi vanno nel Terminale.

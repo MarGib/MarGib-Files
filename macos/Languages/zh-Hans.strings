@@ -341,7 +341,7 @@
 "Edit this text (F4)" = "编辑此文本 (F4)";
 "How the text looks" = "文本外观";
 "Line Numbers" = "行号";
-"Syntax Colours" = "语法颜色";
+"Syntax Colors" = "语法颜色";
 "Spaces, Tabs and Line Ends" = "空格、制表符和换行符";
 "Larger Text" = "放大文本";
 "Smaller Text" = "缩小文本";
@@ -678,7 +678,7 @@
 "Restored, files: %lu" = "已恢复，文件数：%lu";
 "History of This Folder" = "此文件夹的历史记录";
 "History of This File" = "此文件的历史记录";
-"Open the Page of the Repository" = "打开仓库页面";
+"Open Repository Page" = "打开仓库页面";
 "Open on GitHub" = "在 GitHub 上打开";
 "only on the server (%@)" = "仅在服务器上 (%@)";
 "New Branch…" = "新建分支…";
@@ -840,7 +840,7 @@
 "What is new" = "新内容";
 "What was before" = "之前的内容";
 "Swap" = "交换";
-"Ignore spaces" = "忽略空格";
+"Ignore Spaces" = "忽略空格";
 "One Column" = "单列";
 "Previous Difference" = "上一处差异";
 "Next Difference" = "下一处差异";
@@ -890,8 +890,8 @@
 "Show equal lines: %lu" = "显示相同的行：%lu";
 "Git is not installed|short" = "未安装 Git";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "此文件夹是 Git 仓库。要显示分支和更改，需要安装 Git 程序。它是免费的。";
-"Find a branch" = "查找分支";
-"All people" = "所有人";
+"Search Branches" = "查找分支";
+"Everyone" = "所有人";
 "By the author of the last commit in a branch" = "按分支最后一次提交的作者筛选";
 "On this Mac" = "在此 Mac 上";
 "On the server" = "在服务器上";
@@ -1398,7 +1398,7 @@
 "Conflicts|git" = "冲突";
 "Push Tag" = "发送标签";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "正在查找提交（bisect）。请在“终端”中完成。";
-"Break Off and Return?" = "要中止并返回吗？";
+"Abort and Return?" = "要中止并返回吗？";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "分支 %@ 将从这台 Mac 上移除。它的所有提交也在其他分支上。";
 "Last commit" = "最后一次提交";
 "Their work is in the main branch already. They go away only from this Mac." = "它们的工作已在主分支中。只会从这台 Mac 上移除。";
@@ -1511,7 +1511,7 @@
 "Keep the File" = "保留文件";
 "Delete the File" = "删除文件";
 "Deleted here" = "此处已删除";
-"Break Off and Return" = "中断并返回";
+"Abort and Return" = "中断并返回";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "这些提交中包含分支合并，会因此丢失。请使用合并。";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@ 会指向其他仓库或其他设置，因此只能在终端中使用。";
 "A quotation mark has no other half." = "缺少另一半引号。";

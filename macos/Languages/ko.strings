@@ -341,7 +341,7 @@
 "Edit this text (F4)" = "이 텍스트 편집 (F4)";
 "How the text looks" = "텍스트 모양";
 "Line Numbers" = "행 번호";
-"Syntax Colours" = "구문 색상";
+"Syntax Colors" = "구문 색상";
 "Spaces, Tabs and Line Ends" = "공백, 탭 및 줄 끝 문자";
 "Larger Text" = "텍스트 크게";
 "Smaller Text" = "텍스트 작게";
@@ -678,7 +678,7 @@
 "Restored, files: %lu" = "복원함, 파일: %lu";
 "History of This Folder" = "이 폴더의 기록";
 "History of This File" = "이 파일의 기록";
-"Open the Page of the Repository" = "저장소 페이지 열기";
+"Open Repository Page" = "저장소 페이지 열기";
 "Open on GitHub" = "GitHub에서 열기";
 "only on the server (%@)" = "서버에만 있음 (%@)";
 "New Branch…" = "새 브랜치…";
@@ -840,7 +840,7 @@
 "What is new" = "새 내용";
 "What was before" = "이전 내용";
 "Swap" = "서로 바꾸기";
-"Ignore spaces" = "공백 무시";
+"Ignore Spaces" = "공백 무시";
 "One Column" = "한 열로";
 "Previous Difference" = "이전 차이점";
 "Next Difference" = "다음 차이점";
@@ -890,8 +890,8 @@
 "Show equal lines: %lu" = "같은 행 보기: %lu";
 "Git is not installed|short" = "Git이 설치되지 않음";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "이 폴더는 Git 저장소입니다. 브랜치와 변경 사항을 표시하려면 Git 프로그램이 필요합니다. 무료입니다.";
-"Find a branch" = "브랜치 찾기";
-"All people" = "모든 사람";
+"Search Branches" = "브랜치 찾기";
+"Everyone" = "모든 사람";
 "By the author of the last commit in a branch" = "브랜치의 마지막 커밋 작성자 기준";
 "On this Mac" = "이 Mac";
 "On the server" = "서버";
@@ -1398,7 +1398,7 @@
 "Conflicts|git" = "충돌";
 "Push Tag" = "태그 보내기";
 "A search for a commit is under way (bisect). Finish it in Terminal." = "커밋을 찾는 중입니다(bisect). 터미널에서 마치세요.";
-"Break Off and Return?" = "중단하고 되돌릴까요?";
+"Abort and Return?" = "중단하고 되돌릴까요?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "브랜치 %@이(가) 이 Mac에서 사라집니다. 모든 커밋은 다른 브랜치에도 있습니다.";
 "Last commit" = "마지막 커밋";
 "Their work is in the main branch already. They go away only from this Mac." = "작업 내용이 이미 기본 브랜치에 있습니다. 이 Mac에서만 사라집니다.";
@@ -1511,7 +1511,7 @@
 "Keep the File" = "파일 유지";
 "Delete the File" = "파일 삭제";
 "Deleted here" = "여기서는 삭제됨";
-"Break Off and Return" = "중단하고 되돌리기";
+"Abort and Return" = "중단하고 되돌리기";
 "Branches are joined among these commits, and that would be lost. Use Merge." = "이 커밋들 중에 브랜치 병합이 있어 사라지게 됩니다. 병합을 사용하세요.";
 "%@ leads to another repository or to other settings, so it works only in the Terminal." = "%@은(는) 다른 저장소나 설정을 가리키므로 터미널에서만 쓸 수 있습니다.";
 "A quotation mark has no other half." = "따옴표의 짝이 없습니다.";

@@ -304,7 +304,7 @@ static MGGitVersions *versions;
 - (void)nameGit:(NSMenuItem *)item {
     SEL action = item.action;
     if (action == @selector(gitHistory:)) { BOOL folder = YES; [self gitPath:&folder]; item.title = folder ? L(@"History of This Folder") : L(@"History of This File"); }
-    else if (action == @selector(gitWeb:)) item.title = self.active.repo && self.active.repo.look.address.kind != MGGitServerGitHub ? L(@"Open the Page of the Repository") : L(@"Open on GitHub");
+    else if (action == @selector(gitWeb:)) item.title = self.active.repo && self.active.repo.look.address.kind != MGGitServerGitHub ? L(@"Open Repository Page") : L(@"Open on GitHub");
     else if (action == @selector(gitProject:)) item.title = [MGProjects.shared has:self.active.repo.place.root] ? L(@"Remove from My Projects") : L(@"Add to My Projects");
     else if (action == @selector(gitOnlyChanged:)) item.state = self.active.place.changes;
 }

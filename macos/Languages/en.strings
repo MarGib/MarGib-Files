@@ -356,7 +356,7 @@
 "Edit this text (F4)" = "Edit this text (F4)";
 "How the text looks" = "How the text looks";
 "Line Numbers" = "Line Numbers";
-"Syntax Colours" = "Syntax Colours";
+"Syntax Colors" = "Syntax Colors";
 "Spaces, Tabs and Line Ends" = "Spaces, Tabs and Line Ends";
 "Larger Text" = "Larger Text";
 "Smaller Text" = "Smaller Text";
@@ -986,7 +986,7 @@
 "Restored, files: %lu" = "Restored, files: %lu";
 "History of This Folder" = "History of This Folder";
 "History of This File" = "History of This File";
-"Open the Page of the Repository" = "Open the Page of the Repository";
+"Open Repository Page" = "Open Repository Page";
 "Open on GitHub" = "Open on GitHub";
 "only on the server (%@)" = "only on the server (%@)";
 "New Branch…" = "New Branch…";
@@ -1143,7 +1143,7 @@
 "What is new" = "What is new";
 "What was before" = "What was before";
 "Swap" = "Swap";
-"Ignore spaces" = "Ignore spaces";
+"Ignore Spaces" = "Ignore Spaces";
 "One Column" = "One Column";
 "Previous Difference" = "Previous Difference";
 "Next Difference" = "Next Difference";
@@ -1192,8 +1192,8 @@
 "%@ of %@" = "%@ of %@";
 "Git is not installed|short" = "Git is not installed";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free.";
-"Find a branch" = "Find a branch";
-"All people" = "All people";
+"Search Branches" = "Search Branches";
+"Everyone" = "Everyone";
 "By the author of the last commit in a branch" = "By the author of the last commit in a branch";
 "On this Mac" = "On this Mac";
 "On the server" = "On the server";
@@ -1431,7 +1431,7 @@
 "Everything is as it was before." = "Everything is as it was before.";
 "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone." = "Another program has begun this. Everything goes back to the state before it, and what was solved until now is gone.";
 "Everything goes back to the state before, and what was solved until now is gone." = "Everything goes back to the state before, and what was solved until now is gone.";
-"Break Off and Return?" = "Break Off and Return?";
+"Abort and Return?" = "Break Off and Return?";
 "The branch %@ goes away from this Mac. All of its commits are on other branches as well." = "The branch %@ goes away from this Mac. All of its commits are on other branches as well.";
 "The branch %@ has commits that are nowhere else: %@" = "The branch %@ has commits that are nowhere else: %@";
 "They go away with it. Undo brings the branch back." = "They go away with it. Undo brings the branch back.";
@@ -1507,7 +1507,7 @@
 "Deleted here" = "Deleted here";
 "Close the window?" = "Close the window?";
 "What was chosen in this file is not written yet." = "What was chosen in this file is not written yet.";
-"Break Off and Return" = "Break Off and Return";
+"Abort and Return" = "Abort and Return";
 "Choose first what stays in every file." = "Choose first what stays in every file.";
 "Both sides have changed these files at the same place. Choose what stays." = "Both sides have changed these files at the same place. Choose what stays.";
 "You can finish it or break it off in the Git window." = "You can finish it or break it off in the Git window.";
