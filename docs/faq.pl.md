@@ -62,7 +62,7 @@ Umieść je w tym samym folderze, z nazwą jak film: `Film.mkv` i `Film.srt`. `C
 ## Sieć
 
 **Czy mogę przenosić pliki na serwer i z serwera?**
-Tak, od wersji 3.2.5 na wszystkich systemach. Serwer otwiera się w panelu, a `F6` przenosi tam pliki tak jak na dysku. [Praca na serwerze](guide.pl.md#praca-na-serwerze)
+Tak, od wersji 3.6.0 na wszystkich systemach. Serwer otwiera się w panelu, a `F6` przenosi tam pliki tak jak na dysku. [Praca na serwerze](guide.pl.md#praca-na-serwerze)
 
 **Czy da się odzyskać plik usunięty na serwerze?**
 Nie w aplikacji. Serwer nie ma Kosza, dlatego aplikacja pyta przed usunięciem. Może kopię zapasową ma właściciel serwera.
@@ -99,7 +99,7 @@ Naciśnij `⌘Z` albo `Ctrl+Z` w oknie Git. Odłożone zmiany czekają tam po le
 ## Pozostałe
 
 **Czy aplikacja wysyła jakieś dane?**
-Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz, a z serwerem repozytorium Git po Twoim kliknięciu. To pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
+Nie. Nie ma telemetrii ani konta. Aplikacja łączy się tylko z serwerami, które wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z miejscami, w których szuka nowych wersji. Wybierasz je w ustawieniach, a szukanie możesz wyłączyć: **Sam szuka nowych wersji**. Udostępnianie tylko przygotowuje kopię, a wysyłasz ją samodzielnie. Kopie zapasowe trafiają do folderów Twoich chmur i wysyłają je programy tych chmur.
 
 **Czy działa na Linuksie?**
 Tak, na Ubuntu 24.04 i nowszych, na 64-bitowych komputerach z procesorem Intel lub AMD. [Instalacja](installation.pl.md#ubuntu). Inne dystrybucje i komputery ARM nie były sprawdzane.
@@ -108,7 +108,7 @@ Tak, na Ubuntu 24.04 i nowszych, na 64-bitowych komputerach z procesorem Intel l
 Aplikacja sama o niej powie i zaktualizuje się po Twoim kliknięciu. [Jak to działa](installation.pl.md#aktualizacja). Żeby dostać też e-mail, wybierz na GitHubie **Watch → Custom → Releases**.
 
 **Aktualizacja się nie udała.**
-Obecna wersja zostaje, więc możesz pracować dalej. Aplikacja musi być w folderze, w którym możesz zapisywać, na Macu zwykle w Aplikacjach. Na Ubuntu błąd ze słowami „dpkg frontend lock” oznacza, że system instaluje własne aktualizacje: poczekaj, aż skończy, i kliknij ponownie. Od wersji 3.2.5 aplikacja czeka sama. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
+Obecna wersja zostaje, więc możesz pracować dalej. Aplikacja musi być w folderze, w którym możesz zapisywać, na Macu zwykle w Aplikacjach. Na Ubuntu błąd ze słowami „dpkg frontend lock” oznacza, że system instaluje własne aktualizacje: poczekaj, aż skończy, i kliknij ponownie. Od wersji 3.6.0 aplikacja czeka sama. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
 
 **Znalazłem błąd.**
-[Zgłoś go](https://github.com/MarGib/MarGib-Files/issues/new/choose), po polsku lub angielsku.
+[Zgłoś go](https://github.com/MarGib/MarGib-Files/issues/new/choose), po polsku lub angielsku. **Pomoc → Dziennik problemów → Zapisz jako…** tworzy plik, który możesz dołączyć. Z opcją **Ukryj nazwy** nie ma w nim nazw Twoich plików i folderów.

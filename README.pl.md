@@ -57,7 +57,7 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
 - **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 9 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
-- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
+- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z miejscami, w których ma szukać nowych wersji. Wybierasz je sam.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
 **To samo na Windows:**
@@ -72,15 +72,19 @@ Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa
 
 | Obszar | Co dostajesz |
 |---|---|
-| **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z miejscami, chmurami, telefonami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
+| **Panele** | Karty, historia, klikalna ścieżka, zakładki, każde miejsce po kilku literach, pasek boczny z miejscami, chmurami, telefonami, serwerami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
-| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu przez kabel albo z karty pamięci. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk |
+| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu przez kabel albo z karty pamięci. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk. Cały folder obejrzysz, nazwiesz i uporządkujesz w jednym oknie |
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
 | **Porządek** | Porównywanie i synchronizacja folderów ze sprawdzaniem wszystkich podfolderów, porównywanie plików tekstowych obok siebie, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
-| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
+| **Archiwa** | ZIP, 7Z, RAR, TAR, ISO i inne otwierają się jak foldery. ZIP można zmieniać w środku. Pakowanie do ZIP, 7Z i TAR, z hasłem dla ZIP i 7Z |
+| **Ochrona** | Szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | Serwery SFTP, FTP i FTPS otwierają się w panelu jak folder: kopiowanie, przenoszenie, zmiana nazw, edycja, szukanie i synchronizacja. Udziały Windows (SMB) |
+| **Strony internetowe** | Porównanie folderu z serwerem, każda różnica na ekranie, wysyłanie tego, co zaznaczysz, i powrót do poprzedniej wersji |
+| **Chmury i kopie** | Chmury z Twojego komputera na pasku bocznym. Kopie wybranych folderów w tych chmurach, z podglądem, wcześniejszymi wersjami i hasłem, jeśli chcesz |
+| **Udostępnianie** | Kopia zdjęcia bez miejsca i danych aparatu, wystarczająco mała do wysłania. Wysyłasz samodzielnie |
 | **Git** | Gałąź i zmiany w panelu, okno do zatwierdzania, historia z wykresem, porównywanie, łączenie i konflikty, cofanie, klonowanie. Poza repozytoriami nic z tego nie widać |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
 | **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 13 języków |

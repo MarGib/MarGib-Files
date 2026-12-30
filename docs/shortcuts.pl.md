@@ -16,6 +16,8 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Wstecz / dalej | `⌘[` / `⌘]` | `Alt+←` / `Alt+→` | `Alt+←` / `Alt+→` |
 | Folder domowy | `⇧⌘H` | `Alt+Home` | `Alt+Home` |
 | Wpisanie ścieżki | `⌘L`, `⇧⌘G` | `Ctrl+L` | `Ctrl+L` |
+| Przejdź do…; dwa razy: same zakładki | `⌘P` | `Ctrl+P` | `Ctrl+P` |
+| Ostatnie foldery | `⌥↓` | `Alt+↓` | `Alt+↓` |
 | Dysk lewego / prawego panelu | `⌥F1` / `⌥F2` | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
 | Ten sam folder w drugim panelu | `⌥⌘→` | `Ctrl+=` | `Ctrl+=` |
 | Zamiana paneli | `⌘U` | `Ctrl+U` | `Ctrl+U` |
@@ -35,6 +37,8 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Zaznacz według wzorca | `+`, `⌥⌘A` | `+` | `+` |
 | Odznacz według wzorca | `−`, `⌥⇧⌘A` | `−` | `−` |
 | Odwróć zaznaczenie | `*` | `*` | `*` |
+| Zaznacz / odznacz pliki tego typu | `⌥+` / `⌥−` | `Alt++` / `Alt+-` | `Alt++` / `Alt+-` |
+| Przywróć poprzednie zaznaczenie | `/` | `/` | `/` |
 
 ## Pliki
 
@@ -47,7 +51,8 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Nowy folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` | `F7`, `Ctrl+Shift+N` |
 | Kopiuj do drugiego panelu | `F5` | `F5` | `F5` |
 | Przenieś do drugiego panelu | `F6` | `F6` | `F6` |
-| Zmień nazwę | `F2` | `F2` | `F2` |
+| Kopiuj do… | `⇧F5` | `Shift+F5` | `Shift+F5` |
+| Zmień nazwę | `F2`, `⇧F6` | `F2`, `Shift+F6` | `F2`, `Shift+F6` |
 | Duplikuj | `⌘D` | `Ctrl+D` | `Ctrl+D` |
 | Wytnij, kopiuj, wklej | `⌘X` `⌘C` `⌘V` | `Ctrl+X` `Ctrl+C` `Ctrl+V` | `Ctrl+X` `Ctrl+C` `Ctrl+V` |
 | Wklej, przenosząc | `⌥⌘V` | `Ctrl+Shift+V` | `Ctrl+Shift+V` |
@@ -55,6 +60,10 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Kosz | `F8`, `⌘⌫` | `F8`, `Delete` | `F8`, `Delete` |
 | Usuń trwale | `⌥⌘⌫`, `⇧F8` | `Shift+F8`, `Shift+Delete` | `Shift+F8`, `Shift+Delete` |
 | Cofnij / ponów | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` |
+| Właściwości | `⌥Enter` | `Alt+Enter` | `Alt+Enter` |
+| Udostępnij… | `⇧⌘S` | `Ctrl+Shift+S` | `Ctrl+Shift+S` |
+| Spakuj… | `⌥F5` | `Alt+F5` | – |
+| Rozpakuj | `⌥F9` | `Alt+F9` | `Alt+F9` |
 | Metadane i EXIF | `⌘I` | `Ctrl+I` | `Ctrl+I` |
 | Pokaż w Finderze lub Eksploratorze | `⌥⌘R` | – | – |
 
@@ -62,11 +71,11 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 
 | Działanie | macOS | Windows | Ubuntu |
 |---|---|---|---|
-| Szukaj plików | `⇧⌘F` | `Ctrl+Shift+F` | `Ctrl+Shift+F` |
+| Szukaj plików | `⇧⌘F`, `⌥F7` | `Ctrl+Shift+F`, `Alt+F7` | `Ctrl+Shift+F`, `Alt+F7` |
 | Import zdjęć | `⇧⌘I` | `Ctrl+Shift+I` | `Ctrl+Shift+I` |
-| Zmień wiele nazw | `⇧⌘M` | `Ctrl+Shift+M` | `Ctrl+Shift+M` |
+| Zmień wiele nazw | `⇧⌘M`, `⌃M` | `Ctrl+Shift+M`, `Ctrl+M` | `Ctrl+Shift+M`, `Ctrl+M` |
 | Porównaj panele | `⌘K` | `Ctrl+K` | `Ctrl+K` |
-| Synchronizuj foldery | `⇧⌘K` | `Ctrl+Shift+K` | `Ctrl+Shift+K` |
+| Synchronizuj foldery; dla strony Porównaj i wyślij | `⇧⌘K` | `Ctrl+Shift+K` | `Ctrl+Shift+K` |
 
 ## Widok
 
@@ -75,6 +84,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Wszystkie pliki z podfolderów | `⌘B` | `Ctrl+B` | `Ctrl+B` |
 | Panel podglądu | `⌥⌘P` | `Ctrl+Q` | `Ctrl+Q` |
 | Pasek boczny | `F9`, `⌃⌘S` | `F9`, `Ctrl+Shift+L` | `F9`, `Ctrl+Shift+L` |
+| Zwiń drugi panel | `⇧F9`, `⌥⌘0` | `Shift+F9` | `Shift+F9` |
 | Ukryte pliki | `⇧⌘.` | `Ctrl+H` | `Ctrl+H` |
 | Wiersz poleceń | `⌥⌘L` | `Ctrl+F9` | `Ctrl+F9` |
 | Pasek narzędzi | `⌥⌘T` | `Ctrl+Shift+F9` | `Ctrl+Shift+F9` |
@@ -87,7 +97,9 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 
 Na Macu w panelach działają też skróty z wersji na Windows, z klawiszem `⌃` zamiast `Ctrl`, na przykład `⌃C`, `⌃V`, `⌃T`, `⌃F` i `⌃⇧M`.
 
-Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają na wszystkich systemach także bez bloku numerycznego.
+Na Ubuntu dyski otwiera się z klawiszem `Ctrl`, bo `Alt+F1` i `Alt+F2` należą do systemu. `+`, `−` i `*` działają na wszystkich systemach także bez bloku numerycznego. `Alt+F5` też należy tam do systemu, więc pakowanie jest w menu.
+
+**Zestaw klawiszy Jak w Total Commanderze** wybierzesz w ustawieniach. Zmienia trzy klawisze: `⌃D` / `Ctrl+D` otwiera zakładki, `⌃L` / `Ctrl+L` liczy rozmiary folderów, a `Spacja` zaznacza plik.
 
 ## Git
 

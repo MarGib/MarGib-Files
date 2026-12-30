@@ -62,7 +62,7 @@ Put them in the same folder, with a name like the video: `Film.mkv` and `Film.sr
 ## Network
 
 **Can I move files to or from a server?**
-Yes, since version 3.2.5 on all systems. A server opens in a panel, and `F6` moves files there as on a disk. [Working on a server](guide.md#working-on-a-server)
+Yes, since version 3.6.0 on all systems. A server opens in a panel, and `F6` moves files there as on a disk. [Working on a server](guide.md#working-on-a-server)
 
 **Can I get back a file that I deleted on a server?**
 Not with the app. A server has no Trash, so the app asks before it deletes. Perhaps the owner of the server has a backup.
@@ -99,7 +99,7 @@ Press `⌘Z` or `Ctrl+Z` in the Git window. Changes that you put aside wait ther
 ## The rest
 
 **Does the app send any data?**
-No. There is no telemetry and no account. It asks GitHub whether there is a new version, and otherwise connects only to servers that you enter, and to the server of a Git repository when you click. You can switch the question off in the settings: **Look for new versions by itself**.
+No. There is no telemetry and no account. The app connects only to servers that you enter, to the server of a Git repository when you click, and to the places where it looks for new versions. You choose those in the settings, and you can switch the search off: **Look for new versions by itself**. Sharing only prepares a copy; you send it yourself. Backups go into the folders of your clouds, and the programs of those clouds send them.
 
 **Does it work on Linux?**
 Yes, on Ubuntu 24.04 and newer, on 64-bit Intel and AMD computers. [Installation](installation.md#ubuntu). Other distributions and ARM computers have not been tested.
@@ -108,7 +108,7 @@ Yes, on Ubuntu 24.04 and newer, on 64-bit Intel and AMD computers. [Installation
 The app tells you and updates itself when you click. [How it works](installation.md#update). To get an e-mail as well, choose **Watch → Custom → Releases** on GitHub.
 
 **An update did not work.**
-The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. On Ubuntu an error with the words "dpkg frontend lock" means that the system is installing its own updates: wait until it has finished, and click again. Since version 3.2.5 the app waits by itself. If it fails again, [download the new version](installation.md) and replace the app by hand.
+The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. On Ubuntu an error with the words "dpkg frontend lock" means that the system is installing its own updates: wait until it has finished, and click again. Since version 3.6.0 the app waits by itself. If it fails again, [download the new version](installation.md) and replace the app by hand.
 
 **I found an error.**
-[Report it](https://github.com/MarGib/MarGib-Files/issues/new/choose), in English or Polish.
+[Report it](https://github.com/MarGib/MarGib-Files/issues/new/choose), in English or Polish. **Help → Problem Log → Save As…** makes a file that you can attach. With **Hide names** it holds no names of your files and folders.

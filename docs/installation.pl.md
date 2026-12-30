@@ -81,10 +81,10 @@ Program nie ma płatnego certyfikatu, dlatego SmartScreen może pokazać okno **
 
 ### Aktualizacja
 
-Program szuka nowej wersji przy uruchomieniu i potem co sześć godzin. Gdy ją znajdzie, informuje o tym przycisk na górze okna, który czeka na Ciebie. Kliknij go i wybierz **Zaktualizuj i uruchom**: program pobierze nowy plik, porówna jego sumę SHA-256 z podaną na GitHubie i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
+Program szuka nowej wersji przy uruchomieniu i potem co sześć godzin. Gdy ją znajdzie, informuje o tym przycisk na górze okna, który czeka na Ciebie. Kliknij go i wybierz **Zaktualizuj i uruchom**: program pobierze nowy plik, sprawdzi podpis autora i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
 
 - Trwające kopiowanie najpierw się kończy.
-- Gdy suma się nie zgadza, nic się nie zmienia.
+- Gdy podpis się nie zgadza, nic się nie zmienia.
 - Gdy nowa wersja się nie uruchomi, wraca poprzednia.
 - Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 
@@ -119,7 +119,7 @@ Aplikacja szuka nowej wersji przy uruchomieniu i potem co cztery godziny. Gdy j�
 - Trwające kopiowanie najpierw się kończy.
 - W ten sposób można zainstalować tylko nowszy pakiet podpisany przez autora. Gdy podpis się nie zgadza, nic się nie zmienia.
 - Gdy system instaluje właśnie własne aktualizacje, aplikacja czeka na ich koniec, nawet jeśli potrwa to godzinę. Możesz dalej pracować, tylko nie wyłączaj komputera. Potem aplikacja sama instaluje nową wersję, także po jej zamknięciu i ponownym otwarciu. Po długim czekaniu nie uruchamia się ponownie sama: kliknij **Uruchom teraz** albo nowa wersja otworzy się następnym razem.
-- Wersje starsze niż 3.2.5 nie umieją tak czekać. Jeśli zobaczysz błąd ze słowami „dpkg frontend lock”, poczekaj, aż Ubuntu skończy, i kliknij ponownie **Zaktualizuj i uruchom**.
+- Wersje starsze niż 3.6.0 nie umieją tak czekać. Jeśli zobaczysz błąd ze słowami „dpkg frontend lock”, poczekaj, aż Ubuntu skończy, i kliknij ponownie **Zaktualizuj i uruchom**.
 - Gdy podczas instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
 - Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 

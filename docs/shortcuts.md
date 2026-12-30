@@ -16,6 +16,8 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Back / forward | `⌘[` / `⌘]` | `Alt+←` / `Alt+→` | `Alt+←` / `Alt+→` |
 | Home folder | `⇧⌘H` | `Alt+Home` | `Alt+Home` |
 | Type a path | `⌘L`, `⇧⌘G` | `Ctrl+L` | `Ctrl+L` |
+| Go To…; pressed twice only the bookmarks | `⌘P` | `Ctrl+P` | `Ctrl+P` |
+| Recent folders | `⌥↓` | `Alt+↓` | `Alt+↓` |
 | Disk of the left / right panel | `⌥F1` / `⌥F2` | `Alt+F1` / `Alt+F2` | `Ctrl+F1` / `Ctrl+F2` |
 | Same folder in the other panel | `⌥⌘→` | `Ctrl+=` | `Ctrl+=` |
 | Swap panels | `⌘U` | `Ctrl+U` | `Ctrl+U` |
@@ -35,6 +37,8 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Select by pattern | `+`, `⌥⌘A` | `+` | `+` |
 | Deselect by pattern | `−`, `⌥⇧⌘A` | `−` | `−` |
 | Invert selection | `*` | `*` | `*` |
+| Select / deselect files of this type | `⌥+` / `⌥−` | `Alt++` / `Alt+-` | `Alt++` / `Alt+-` |
+| Bring back the selection from before | `/` | `/` | `/` |
 
 ## Files
 
@@ -47,7 +51,8 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | New folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` | `F7`, `Ctrl+Shift+N` |
 | Copy to the other panel | `F5` | `F5` | `F5` |
 | Move to the other panel | `F6` | `F6` | `F6` |
-| Rename | `F2` | `F2` | `F2` |
+| Copy To… | `⇧F5` | `Shift+F5` | `Shift+F5` |
+| Rename | `F2`, `⇧F6` | `F2`, `Shift+F6` | `F2`, `Shift+F6` |
 | Duplicate | `⌘D` | `Ctrl+D` | `Ctrl+D` |
 | Cut, copy, paste | `⌘X` `⌘C` `⌘V` | `Ctrl+X` `Ctrl+C` `Ctrl+V` | `Ctrl+X` `Ctrl+C` `Ctrl+V` |
 | Paste and move | `⌥⌘V` | `Ctrl+Shift+V` | `Ctrl+Shift+V` |
@@ -55,6 +60,10 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Trash / Recycle Bin | `F8`, `⌘⌫` | `F8`, `Delete` | `F8`, `Delete` |
 | Delete permanently | `⌥⌘⌫`, `⇧F8` | `Shift+F8`, `Shift+Delete` | `Shift+F8`, `Shift+Delete` |
 | Undo / redo | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` |
+| Properties | `⌥Enter` | `Alt+Enter` | `Alt+Enter` |
+| Share… | `⇧⌘S` | `Ctrl+Shift+S` | `Ctrl+Shift+S` |
+| Pack… | `⌥F5` | `Alt+F5` | – |
+| Unpack | `⌥F9` | `Alt+F9` | `Alt+F9` |
 | Metadata and EXIF | `⌘I` | `Ctrl+I` | `Ctrl+I` |
 | Show in Finder or Explorer | `⌥⌘R` | – | – |
 
@@ -62,11 +71,11 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 
 | Action | macOS | Windows | Ubuntu |
 |---|---|---|---|
-| Search files | `⇧⌘F` | `Ctrl+Shift+F` | `Ctrl+Shift+F` |
+| Search files | `⇧⌘F`, `⌥F7` | `Ctrl+Shift+F`, `Alt+F7` | `Ctrl+Shift+F`, `Alt+F7` |
 | Import photos | `⇧⌘I` | `Ctrl+Shift+I` | `Ctrl+Shift+I` |
-| Rename many files | `⇧⌘M` | `Ctrl+Shift+M` | `Ctrl+Shift+M` |
+| Rename many files | `⇧⌘M`, `⌃M` | `Ctrl+Shift+M`, `Ctrl+M` | `Ctrl+Shift+M`, `Ctrl+M` |
 | Compare panels | `⌘K` | `Ctrl+K` | `Ctrl+K` |
-| Synchronize folders | `⇧⌘K` | `Ctrl+Shift+K` | `Ctrl+Shift+K` |
+| Synchronize folders; for a website Compare and Send | `⇧⌘K` | `Ctrl+Shift+K` | `Ctrl+Shift+K` |
 
 ## View
 
@@ -75,6 +84,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | All files in subfolders | `⌘B` | `Ctrl+B` | `Ctrl+B` |
 | Preview pane | `⌥⌘P` | `Ctrl+Q` | `Ctrl+Q` |
 | Sidebar | `F9`, `⌃⌘S` | `F9`, `Ctrl+Shift+L` | `F9`, `Ctrl+Shift+L` |
+| Fold the other panel | `⇧F9`, `⌥⌘0` | `Shift+F9` | `Shift+F9` |
 | Hidden files | `⇧⌘.` | `Ctrl+H` | `Ctrl+H` |
 | Command line | `⌥⌘L` | `Ctrl+F9` | `Ctrl+F9` |
 | Toolbar | `⌥⌘T` | `Ctrl+Shift+F9` | `Ctrl+Shift+F9` |
@@ -87,7 +97,9 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 
 On a Mac the shortcuts of the Windows version work in the panels too, with `⌃` for `Ctrl`, for example `⌃C`, `⌃V`, `⌃T`, `⌃F` and `⌃⇧M`.
 
-On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work on all systems also without a number pad.
+On Ubuntu the disks open with `Ctrl`, because `Alt+F1` and `Alt+F2` belong to the system. `+`, `−` and `*` work on all systems also without a number pad. `Alt+F5` belongs to the system there too, so packing is in the menu.
+
+**The set of keys As in Total Commander** can be chosen in the settings. It changes three keys: `⌃D` / `Ctrl+D` opens the bookmarks, `⌃L` / `Ctrl+L` counts the sizes of folders, and `Space` marks a file.
 
 ## Git
 

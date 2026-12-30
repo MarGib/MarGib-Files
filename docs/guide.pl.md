@@ -31,7 +31,7 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 
 **Narzędzia i sieć**
 
-17. [Archiwa ZIP](#17-archiwa-zip)
+17. [Archiwa](#17-archiwa)
 18. [Szyfrowanie](#18-szyfrowanie)
 19. [Dzielenie i łączenie](#19-dzielenie-i-łączenie)
 20. [Sumy kontrolne, metadane, listy plików](#20-sumy-kontrolne-metadane-listy-plików)
@@ -44,6 +44,13 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 **Git**
 
 26. [Git i GitHub](#26-git-i-github)
+
+**Udostępnianie, kopie, strony**
+
+27. [Udostępnianie zdjęć i plików](#27-udostępnianie-zdjęć-i-plików)
+28. [Kopie do chmur](#28-kopie-do-chmur)
+29. [Strony internetowe](#29-strony-internetowe)
+30. [Przesiadka z Total Commandera](#30-przesiadka-z-total-commandera)
 
 ---
 
@@ -61,10 +68,11 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 </details>
 
 - **Dwa panele.** Jeden jest aktywny i ma kolorową ramkę. Polecenia działają w aktywnym panelu, a kopiowanie odbywa się do drugiego. Aktywny panel zmienia `Tab` albo kliknięcie.
-- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Szerokość paska zmienisz, przeciągając jego krawędź. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny.
+- **Pasek boczny** po lewej: miejsca, zakładki, chmury, telefony, serwery i dyski, a także Twoje projekty i kopie. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows** i **Ubuntu:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Szerokość paska zmienisz, przeciągając jego krawędź. Pod dyskiem widać pasek z procentem oraz zajęte i wolne miejsce. `F9` ukrywa i pokazuje pasek boczny. Na jego dole jest numer wersji, a kliknięcie go szuka nowszej.
 - **Nad każdym panelem:** wstecz, dalej, przycisk dysku, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
 - **Pod każdym panelem:** liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 - **Klawisze funkcyjne** na dole pokazują najczęstsze polecenia i można je klikać.
+- **Jeden panel na całą szerokość:** `⇧F9` / `Shift+F9` zwija drugi panel do wąskiego paska. Ten sam skrót albo kliknięcie paska go rozwija.
 
 Następne uruchomienie otwiera te same karty, foldery i pliki, z tym samym sortowaniem, nawet po nagłym wyłączeniu.
 
@@ -75,6 +83,8 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, z tym samym sorto
 | Otworzyć folder lub plik | `Enter` albo dwuklik |
 | Przejść folder wyżej | `⌫` / `Backspace` albo kliknięcie wcześniejszej części ścieżki |
 | Wrócić i pójść dalej | strzałki nad panelem |
+| Trafić w dowolne miejsce po kilku literach | `⌘P` / `Ctrl+P` otwiera **Przejdź do…** |
+| Wrócić do ostatniego folderu | `⌥↓` / `Alt+↓` |
 | Mieć folder pod ręką | gwiazdka nad panelem dodaje go do zakładek |
 | Pracować w kilku folderach | `⌘T` / `Ctrl+T` otwiera kartę, a krzyżyk na niej lub środkowy przycisk myszy ją zamyka |
 | Przywrócić zamkniętą kartę | `⇧⌘T` / `Ctrl+Shift+T` albo prawy przycisk myszy na karcie |
@@ -84,6 +94,10 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, z tym samym sorto
 | Wybrać dysk dla panelu | przycisk dysku przy ścieżce. Lewy panel: `⌥F1` / `Alt+F1`, prawy: `⌥F2` / `Alt+F2`; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
 | Sortować z klawiatury | od `⌃1` do `⌃6` / od `Ctrl+1` do `Ctrl+6` |
 | Przestać czekać na dysk lub serwer, który nie odpowiada | `Esc` |
+
+**Przejdź do…** znajduje zakładki, ostatnie foldery, karty, dyski, serwery, projekty i polecenia. `Enter` otwiera miejsce w tym panelu, a `⌘Enter` lub `Ctrl+Enter` w drugim. Można też wpisać ścieżkę, a `Tab` ją dokończy. Naciśnięte dwa razy `⌘P` lub `Ctrl+P` pokazuje same zakładki. Prawym przyciskiem możesz nadać zakładce literę i wtedy ta jedna litera ją otwiera.
+
+**Lista ostatnich folderów** zostaje na tym komputerze. W ustawieniach można ją wyczyścić albo wyłączyć.
 
 **Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Ten sam skrót albo `Esc` przywraca zwykły widok.
 
@@ -102,7 +116,20 @@ Kliknięcie nagłówka kolumny sortuje listę. Foldery są przed plikami; można
 - `Insert` albo `⇧Spacja` zaznacza plik i przechodzi wiersz niżej.
 - Kliknięcie z `⌘` lub `Ctrl` dodaje pojedyncze pliki, a z `Shift` cały zakres.
 - `+` zaznacza według wzorca: `*.jpg`, `foto?.png`, `>10MB`, `<50KB`. `−` odznacza według wzorca.
-- `*` odwraca zaznaczenie. Te same polecenia są w menu **Edycja**.
+- `*` odwraca zaznaczenie.
+- `⌥+` / `Alt++` zaznacza wszystkie pliki tego samego typu co plik pod kursorem, a `⌥−` / `Alt+-` je odznacza.
+- `/` przywraca zaznaczenie sprzed ostatniego kopiowania, zmiany nazwy lub innej pracy, więc z tymi samymi plikami można zrobić coś jeszcze. Kolejne naciśnięcie cofa się dalej.
+
+Te polecenia są też w menu **Edycja**.
+
+**Wzorce można łączyć** średnikiem, w filtrze i przy zaznaczaniu:
+
+| Wzorzec | Wynik |
+|---|---|
+| `*.jpg; *.png` | jedno albo drugie |
+| `*.jpg; >10MB` | tylko duże zdjęcia |
+| `!kopia*` | wszystko poza nazwami, które zaczynają się od „kopia” |
+| `<7d` | pliki młodsze niż siedem dni; są też `h`, `w` i `y`: godziny, tygodnie i lata |
 
 Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 
@@ -113,6 +140,8 @@ Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 3. Naciśnij `F5`, żeby skopiować, albo `F6`, żeby przenieść.
 
 Możesz też przeciągać pliki między panelami oraz do i z Findera, Eksploratora plików i Plików na Ubuntu. Przeciąganie kopiuje, a z `Shift` (na **macOS** także `⌘`) przenosi. Przytrzymaj pliki przez chwilę nad kartą, a się otworzy. Kopiowanie i wklejanie przez `⌘C` i `⌘V` albo `Ctrl+C` i `Ctrl+V` działa też między aplikacją a tymi programami.
+
+**Kopiuj do…** (`⇧F5` / `Shift+F5`) kopiuje lub przenosi do wpisanego folderu, bez otwierania go. Może wziąć tylko pliki pasujące do wzorca i nadać im nowe nazwy: `Lato [C]` daje `Lato 01.jpg`, `Lato 02.jpg` i tak dalej.
 
 ![Kolejka transferów](../windows/screenshots/03-transfers.png)
 
@@ -136,6 +165,7 @@ Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 | **Zastąp** | Kopiowany plik zajmuje miejsce starego, a stary trafia do Kosza i cofnięcie go przywraca |
 | **Zastąp tylko pliki, które są starsze** | Zastępowane są tylko pliki starsze od kopiowanych |
 | **Pomiń te** | Istniejące pliki zostają bez zmian |
+| **Zdecyduj osobno** | Otwiera listę, na której każdy plik dostaje własny wybór. `Spacja` go zmienia, `F3` pokazuje oba pliki, a `Enter` kontynuuje |
 
 Jedno okno obejmuje wszystkie konflikty naraz, także te w folderach, zanim cokolwiek się skopiuje.
 
@@ -145,12 +175,29 @@ Jedno okno obejmuje wszystkie konflikty naraz, także te w folderach, zanim coko
 - **Zmiana nazwy:** `F2`. Przy wielu zaznaczonych plikach otwiera okno [Zmień wiele nazw](#15-zmiana-wielu-nazw). **Duplikat w tym samym folderze:** `⌘D` / `Ctrl+D`.
 - **Kosz:** `F8`. **Trwałe usunięcie:** `⇧F8`; aplikacja zawsze o nie pyta i nie można go cofnąć.
 - **Cofnij i ponów:** `⌘Z` i `⇧⌘Z` albo `Ctrl+Z` i `Ctrl+Shift+Z`. Cofanie obejmuje kopiowanie, przenoszenie, zmianę nazwy, także wielu plików naraz, nowe pliki i foldery, pakowanie i rozpakowanie oraz Kosz.
+- **Właściwości:** `⌥Enter` / `Alt+Enter` otwiera okno systemu z prawami, datami i rozmiarem.
+- **Otwórz w** pod prawym przyciskiem myszy podaje programy, które znają ten plik. Program domyślny się nie zmienia.
 
 ---
 
 ## 7. Szybki przegląd i panel podglądu
 
 **Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno. `⌘C` albo `Ctrl+C` kopiuje plik, a **Kopiuj obraz** sam obraz, aby wkleić go do wiadomości lub dokumentu. To polecenie jest też w menu obrazu w panelu.
+
+**Porządkowanie zdjęć, filmów i muzyki** odbywa się w tym samym oknie. W jednym panelu otwórz folder ze zdjęciami, a w drugim folder na te wybrane, na pierwszym pliku naciśnij `Spację` i decyduj o kolejnych. Gdy zaznaczysz kilka plików, zobaczysz tylko je.
+
+| Klawisz | Działanie |
+|---|---|
+| `N` / `B` | Następny / poprzedni plik |
+| `F2` | Zmiana nazwy |
+| `Delete` | Do Kosza, a w oknie pojawia się następny plik |
+| `F5` / `F6` | Kopiowanie / przeniesienie do folderu z drugiego panelu |
+| `⌘Z` / `Ctrl+Z` | Cofnięcie ostatniego kroku |
+| `L` | Lista plików obok obrazu |
+| `⌘I` / `Ctrl+I` | Szczegóły: data, aparat, obiektyw, długość, miejsce |
+| `+` `-` `0` | Większe, mniejsze, całe zdjęcie |
+
+Po wpisaniu nazwy **Zapisz i następny** albo `Tab` podpowiada następnemu plikowi tę samą nazwę z kolejnym numerem. Napisy filmu zmieniają nazwę razem z nim.
 
 **Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz, tekst lub klatkę filmu oraz tabelę z rozmiarem, wymiarami i datami.
 
@@ -285,7 +332,9 @@ Okno zdjęć kopiuje też z karty, dysku lub dowolnego folderu, z takim samym sp
 
 Żeby oszczędzać miejsce, iCloud Drive, OneDrive i podobne usługi trzymają część plików tylko na serwerze. MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i wtedy widać postęp. Panel podglądu mówi, że plik jest tylko w chmurze.
 
-Na **Ubuntu** nie ma takich plików. Foldery Google Drive, Dropbox, OneDrive, Nextcloud i MEGA pojawiają się na pasku bocznym, gdy leżą w folderze domowym, i działają jak każdy inny folder.
+Pasek boczny pokazuje chmury, których programy działają na tym komputerze: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA i pCloud, a na **macOS** także iCloud Drive. Ich foldery mogą leżeć w dowolnym miejscu. Prawym przyciskiem ukryjesz chmurę, a na nagłówku **Chmury** dodasz folder, którego aplikacja nie znalazła. To, co tam usuniesz, zniknie też z serwera i z innych Twoich urządzeń.
+
+**Ubuntu** nie oznacza pojedynczych plików, bo tamtejsze programy chmur trzymają je na dysku. Pokazuje za to konta z ustawień Ubuntu, a kliknięcie je łączy. [Jak zrobić kopię do chmury](#28-kopie-do-chmur)
 
 ![Pliki oznaczone chmurką](../macos/screenshots/18-cloud-files.png)
 
@@ -356,15 +405,32 @@ Kliknij plik prawym przyciskiem i wybierz kolor albo użyj **Plik → Etykieta k
 
 ---
 
-## 17. Archiwa ZIP
+## 17. Archiwa
 
-Menu **Plik → Archiwa i szyfrowanie**.
+**Archiwum otwiera się jak folder.** Naciśnij `Enter` na pliku ZIP, 7Z, RAR, TAR, ISO, CAB, DEB lub innym archiwum. Nic się przy tym nie rozpakowuje.
 
-- **Spakuj** zaznaczone pliki. Archiwum powstaje w tym samym folderze. Pliki z różnych folderów, na przykład z wyników szukania, trafiają do jednego archiwum; gdy dwa mają tę samą nazwę, zachowują swoje foldery.
-- **Rozpakuj** do nowego folderu o nazwie archiwum. Pojawia się on w drugim panelu.
-- **Przeglądaj** zawartość i wyjmij tylko potrzebne pliki.
+- `F3` pokazuje plik z archiwum, a `F5` wypakowuje zaznaczone pliki do drugiego panelu. Przejście wyżej z początku archiwum z niego wychodzi.
+- Szukanie działa także w środku, po nazwie i po tekście w plikach.
+- Archiwum w kilku częściach otwiera się z dowolnej z nich.
+- **Otwórz archiwum** w menu **Plik → Archiwa i szyfrowanie** pokazuje też, co jest w środku plików DOCX, JAR i podobnych, które `Enter` otwiera w ich programach.
 
-Nazwy z polskimi i innymi narodowymi literami w starszych archiwach, na przykład z Windows, czytają się poprawnie, gdy zapisano je w języku aplikacji.
+**ZIP można zmieniać jak folder:** kopiować do niego pliki, edytować je klawiszem `F4`, zmieniać nazwy, usuwać i tworzyć foldery. Cofanie działa, dopóki archiwum jest otwarte. Pozostałe rodzaje, a także archiwa podpisane i podzielone na części, można tylko czytać.
+
+**Rozpakuj** (`⌥F9` / `Alt+F9`) umieszcza całe archiwum w osobnym folderze w drugim panelu. Kliknięcie nazwy formatu obok ścieżki daje więcej: rozpakowanie w inne miejsce, sprawdzenie, czy archiwum jest całe, porównanie z drugim panelem i inne litery w nazwach.
+
+**Spakuj…** (`⌥F5` / `Alt+F5`, na **Ubuntu** w menu) tworzy archiwum z zaznaczonych plików, także z kilku folderów. Gdy dwa mają tę samą nazwę, zachowują swoje foldery.
+
+| Format | Kiedy wybrać |
+|---|---|
+| ZIP | Otwiera się na każdym komputerze |
+| 7Z | Zwykle najmniejszy plik |
+| TAR.GZ | Dla Linuksa i serwerów |
+| TAR.XZ | Mniejszy niż TAR.GZ, ale wolniejszy |
+| TAR.ZST | Bardzo szybki, ale potrzebuje nowszych programów |
+
+ZIP i 7Z mogą mieć hasło. Aplikacja pamięta je tylko tak długo, jak długo archiwum jest otwarte, a zapomnianego nikt nie odzyska. Gdy archiwum po rozpakowaniu zajęłoby ponad 10 GB i było ponad 200 razy większe, aplikacja najpierw pyta.
+
+Nazwy z polskimi i innymi narodowymi literami w starszych plikach ZIP, na przykład z Windows, czytają się poprawnie, gdy zapisano je w języku aplikacji.
 
 ## 18. Szyfrowanie
 
@@ -410,7 +476,7 @@ Hasło jest **zapisywane tylko wtedy, gdy tak wybierzesz**: na **macOS** w Pęku
 |---|---|
 | ![Serwer otwarty w prawym panelu, na macOS](../macos/screenshots/28-server-panel.png) | ![Serwer otwarty w lewym panelu, na Windows](../windows/screenshots/28-server-panel.png) |
 
-Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` kopiuje, `F6` przenosi, `F7` tworzy folder, `F8` usuwa, a `Spacja` pokazuje plik. Działa też szukanie, porównywanie i synchronizacja, a pliki można przesłać z jednego serwera na drugi.
+Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` kopiuje, `F6` przenosi, `F7` tworzy folder, `F8` usuwa, a `Spacja` pokazuje plik. Działa też szukanie, porównywanie i synchronizacja, a pliki można przesłać z jednego serwera na drugi. Jeśli prowadzisz stronę, zajrzyj do rozdziału [Strony internetowe](#29-strony-internetowe).
 
 > [!WARNING]
 > Serwer nie ma Kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
@@ -450,7 +516,10 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Wielkość tekstu | od 10 do 20 | od 10 do 20 | od 10 do 20 |
 | Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak | Tak |
 | Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak | Tak |
-| Wyłączenie szukania nowych wersji | Tak | Tak | Tak |
+| Szukanie nowych wersji i [miejsca, w których ich szukać](#24-pomoc-i-nowe-wersje) | Tak | Tak | Tak |
+| Ostatnie foldery: włączone, wyłączone, wyczyść | Tak | Tak | Tak |
+| Które chmury są na pasku bocznym | Tak | Tak | Tak |
+| Zestaw klawiszy: zwykły albo **Jak w Total Commanderze** | Tak | Tak | Tak |
 | Limit prędkości kopiowania | Tak | Tak | Tak |
 | [Git](#26-git-i-github): znaki w folderach, przygaszanie pomijanych plików, zaufane repozytoria | Tak | Tak | Tak |
 | Przyciski paska narzędzi i ich kolejność (**Widok → Dostosuj pasek narzędzi…**) | Tak | Tak | Tak |
@@ -481,9 +550,15 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
 - **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
 - **Sprawdź aktualizacje…**
+- **Przesiadka z Total Commandera…**: [ulubione foldery, serwery i klawisze](#30-przesiadka-z-total-commandera)
+- **Dziennik problemów**: błędy i nagłe zamknięcia aplikacji. **Zapisz jako…** tworzy jeden plik, a **Ukryj nazwy** usuwa nazwy plików i folderów. Nie ma w nim haseł ani zawartości plików i sam nigdy nie opuszcza komputera
 - **Licencja GPL-3.0**: pełny tekst
 
 **Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Na **Ubuntu** pojawia się pasek taki jak na Macu, a nowa wersja instaluje się bez hasła. Foldery i ustawienia zostają. Szczegóły: [macOS](installation.pl.md#aktualizacja), [Windows](installation.pl.md#aktualizacja-1), [Ubuntu](installation.pl.md#aktualizacja-2)
+
+**Sam wybierasz, gdzie aplikacja szuka:** na serwerze autora, na GitHubie, na własnym serwerze lub w folderze albo w kilku miejscach naraz. Gdy jedno nie działa, aplikacja znajdzie nową wersję w innym. Przy kilku miejscach **Sprawdź aktualizacje…** pokazuje wersję z każdego, a Ty wybierasz. Zainstalować można tylko wersję nowszą od Twojej i tylko wtedy, gdy ma podpis autora.
+
+> Własne miejsce to adres albo folder, w którym leży `releases.json` i foldery wersji. Przydaje się w firmie, gdzie o aktualizacjach decyduje jedna osoba.
 
 > Od wersji 3.2.3 aktualizacja na macOS zachowuje dostęp do folderów. Po aktualizacji ze starszej wersji macOS zapyta o nie jeszcze raz.
 
@@ -497,7 +572,9 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 | Filmy i muzyka | Kodeki są pakietami systemu i instalują się razem z aplikacją |
 | Zdjęcia z iPhone'a (HEIC) | Też potrzebują dwóch pakietów systemu, które od wersji 3.2.2 instalują się razem z aplikacją |
 | Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka, a potem instaluje sama |
-| Pliki tylko w chmurze | Nie istnieją, bo na Ubuntu nie ma takich programów iCloud i OneDrive |
+| Chmury | Pojedyncze pliki, które są tylko na serwerze, nie są oznaczane. Widać też konta z ustawień Ubuntu. Ubuntu 26.04 nie łączy już samo Google Drive, ale potrafi to darmowy rclone |
+| Pakowanie | Bez skrótu, bo `Alt+F5` należy do Ubuntu |
+| Udostępnianie | Kopie leżą w Obrazach, w folderze **Do wysłania (MarGib Files)**, i są usuwane po dobie |
 
 | Ubuntu | |
 |---|---|
@@ -537,7 +614,7 @@ Aplikacja łączy się z serwerem tylko na Twoje polecenie: **Sprawdź serwer** 
 
 Gdy nowe zatwierdzenia są po obu stronach, nic nie łączy się samo. Aplikacja pokazuje, ile ich jest po każdej stronie, i daje wybór: **Połącz** albo **Moje na wierzchu**, czyli zapisanie od nowa Twoich niewysłanych zatwierdzeń.
 
-Aplikacja nigdy nie pyta o hasło, bo Git loguje się tak samo jak w terminalu. Jeśli GitHub odmówi, aplikacja proponuje logowanie przez przeglądarkę; na **Windows** otwiera ją sam Git. **Otwórz na GitHubie** pokazuje stronę repozytorium, a **Kopiuj link do pliku** daje adres pliku.
+Aplikacja nigdy nie pyta o hasło, bo Git loguje się tak samo jak w terminalu. Jeśli GitHub odmówi, aplikacja proponuje **Zaloguj przez przeglądarkę**; na **Windows** otwiera ją sam Git. **Otwórz stronę repozytorium** (**Otwórz na GitHubie**, gdy tam leży) pokazuje stronę repozytorium, a **Kopiuj link do pliku** daje adres pliku.
 
 ### Gałęzie i historia
 
@@ -581,6 +658,95 @@ Obie wersje stoją obok siebie, a wynik jest pod nimi. Przy każdym konflikcie w
 ### Zaufanie
 
 Repozytorium może mieć własne programy, które Git by uruchomił. Aplikacja je zauważa i najpierw pyta. Zgódź się tylko wtedy, gdy wiesz, kto je przygotował. Zaufanie cofniesz w ustawieniach. Tam też można wyłączyć Git: **Pokazuj Git w folderach**.
+
+---
+
+## 27. Udostępnianie zdjęć i plików
+
+**Plik → Udostępnij…** (`⇧⌘S` / `Ctrl+Shift+S`) przygotowuje kopię i otwiera miejsce, w które chcesz ją wysłać: komunikator, stronę albo pocztę. Wysyłasz samodzielnie. Aplikacja nigdy niczego nie wysyła ani nie publikuje, a Twój plik pozostaje bez zmian.
+
+1. Zaznacz pliki i wybierz polecenie.
+2. Wybierz miejsce. W oknie widać, co stanie się z kopią, i możesz to zmienić.
+3. Kopia jest w schowku. Wklej ją przez `⌘V` lub `Ctrl+V` na otwartej stronie. Gdy to nie działa, przeciągnij plik z małego okna.
+
+| Co zmienia się w kopii | Dlaczego |
+|---|---|
+| Znika miejsce wykonania i dane aparatu | Żeby nikt nie dowiedział się przypadkiem, gdzie mieszkasz |
+| Zdjęcie jest mniejsze | Żeby zmieściło się w wiadomości |
+| HEIC, RAW i TIFF stają się plikami JPEG | Żeby każdy mógł je otworzyć |
+
+> [!WARNING]
+> W filmach miejsce wykonania zostaje. Zdjęcia w udostępnionym folderze też zachowują wszystkie dane.
+
+**Więcej miejsc…** zmienia kolejność, dodaje własne strony i programy oraz ustala, czym wysyłasz pocztę. **Kopiuj obraz** umieszcza w schowku sam obraz, bez nazwy pliku i danych aparatu.
+
+iPhone nie przyjmuje z komputera plików przez Bluetooth. Użyj kabla, poczty albo komunikatora.
+
+## 28. Kopie do chmur
+
+**Polecenia → Kopia do chmur…** kopiuje wybrane foldery do folderów jednej lub kilku chmur. Dalej wysyłają je programy tych chmur. Aplikacja nie loguje się na Twoje konta.
+
+1. Zaznacz foldery i wybierz polecenie.
+2. Wybierz chmury i to, kiedy kopia ma się robić: ręcznie, codziennie albo po zmianach.
+3. Przejrzyj podgląd. Dopóki się nie zgodzisz, nic nie jest kopiowane.
+
+Kopie mają swoją grupę na pasku bocznym. `↑` z liczbą oznacza pliki w drodze, a `!` coś, co czeka na Ciebie.
+
+- Kopia sama niczego nie usuwa. Plik usunięty na komputerze zostaje w chmurze.
+- Pliku, który ktoś zmienił w chmurze, aplikacja nie zastępuje bez pytania.
+- Zastąpione pliki trafiają do folderu z wcześniejszymi wersjami. Znikają dopiero wtedy, gdy zwolnisz miejsce w podglądzie.
+- **Przywróć…** odzyskuje ostatnią kopię albo wcześniejszą wersję do nowego folderu. Kopie to zwykłe pliki, więc weźmiesz je z chmury także bez aplikacji.
+- **Z hasłem** pliki są szyfrowane, zanim trafią do chmury. Każdy z nich otworzysz też poleceniem [Odszyfruj](#18-szyfrowanie).
+
+Kopia czeka, gdy folderu chmury nie ma albo jest pusty, gdy bateria jest słaba lub połączenie jest płatne za ilość danych i gdy zostałoby mniej niż 5 GB wolnego miejsca. Gdy naraz zmieni się bardzo wiele plików, zatrzymuje się i pyta, bo tak działają programy, które blokują pliki dla okupu.
+
+> [!CAUTION]
+> Zapomnianego hasła nikt nie odzyska, a bez niego kopia jest bezużyteczna. Przywróć raz jeden folder, zanim będzie to potrzebne.
+
+Kopie sprawdzono na folderach udających chmury, a nie na prawdziwych kontach. Na początku zajrzyj do chmury i upewnij się, że pliki dotarły.
+
+## 29. Strony internetowe
+
+Dla osób, które prowadzą stronę: aplikacja porównuje folder na komputerze z jego miejscem na serwerze i wysyła to, co zaznaczysz.
+
+1. W lewym panelu otwórz folder strony, a w prawym jej folder na [serwerze](#21-ftp-sftp-i-udziały-windows).
+2. Wybierz **Sieć → Zapisz jako stronę…** i podaj nazwę oraz adres dla odwiedzających.
+
+Strona czeka odtąd na pasku bocznym w grupie **Moje projekty**. Znaczek nad panelem pokazuje, ile plików czeka na wysłanie.
+
+**Porównaj i wyślij** (`⇧⌘K` / `Ctrl+Shift+K`) pokazuje, co jest do wysłania, co jest nowsze na serwerze i co zmieniono w obu miejscach. Przy plikach tekstowych widać każdą różnicę. Zanim naciśniesz przycisk, nic nie wychodzi z komputera.
+
+- Plik usunięty na komputerze jest na liście niezaznaczony. Z serwera zniknie dopiero wtedy, gdy go zaznaczysz.
+- Nowy plik zajmuje miejsce starego dopiero wtedy, gdy dotrze w całości. Jeśli serwer tego nie potrafi, aplikacja mówi o tym i najpierw pyta.
+- Pliki nie dla odwiedzających, na przykład `.git`, `node_modules` i `.env`, są pomijane. Lista jest w **Ustawieniach strony…**
+
+**Wysyłaj zmiany od razu** (menu **Polecenia**) wysyła każdy plik, gdy tylko go zapiszesz. Zatrzymuje się i pyta, gdy ktoś zmienił ten sam plik na serwerze, gdy naraz zmieni się ponad 20 plików i gdy trzeba by tam coś usunąć.
+
+**Historia wysyłania** pokazuje, co i kiedy zostało wysłane. Poprzednie wersje z serwera zostają na komputerze przez 30 dni, do 500 MB, a **Przywróć** odsyła wybraną.
+
+Przydają się też: **Otwórz stronę**, która pokazuje ją w przeglądarce, **Terminal na serwerze**, który wymaga serwera z SSH, **Uprawnienia** pod prawym przyciskiem myszy oraz **Panele chodzą razem**: folder otwarty w jednym panelu otwiera się też w drugim.
+
+Niektóre stare serwery obsługują tylko SCP. Panel ich nie pokaże, ale aplikacja je rozpoznaje i potrafi wysłać na nie stronę. Wysyłanie sprawdzono na próbnych serwerach, jeszcze nie na płatnym hostingu.
+
+## 30. Przesiadka z Total Commandera
+
+**Pomoc → Przesiadka z Total Commandera…** przenosi ulubione foldery i serwery FTP. Aplikacja tylko czyta plik `wincmd.ini`. Haseł nie czyta, więc wpiszesz je przy pierwszym połączeniu. Większość klawiszy, od `F3` do `F8`, jest taka sama.
+
+| W Total Commanderze | W MarGib Files |
+|---|---|
+| `Ctrl+D`, ulubione foldery | `⌘P` / `Ctrl+P` dwa razy, potem litera zakładki |
+| `Spacja` zaznacza plik | `⇧Spacja` / `Shift+Spacja` |
+| `Ctrl+L`, rozmiary folderów | **Polecenia → Oblicz rozmiary folderów** |
+| `Alt+F1` `Alt+F2`, wybór dysku | Tak samo; na **Ubuntu** `Ctrl+F1` i `Ctrl+F2` |
+| `Alt+F7`, szukanie | `⌥F7` / `Alt+F7` albo `⇧⌘F` / `Ctrl+Shift+F` |
+| `F2` czyta folder od nowa | `⌘R` / `Ctrl+R`; `F2` zmienia nazwę |
+| `Ctrl+S`, szybki filtr | Po prostu zacznij pisać |
+| od `Ctrl+F3` do `Ctrl+F6`, sortowanie | od `⌃1` do `⌃6` / od `Ctrl+1` do `Ctrl+6` |
+| `Shift+F2`, porównanie folderów | `⌘K` / `Ctrl+K` |
+
+W ustawieniach możesz wybrać klawisze **Jak w Total Commanderze**. Wtedy `⌃D` / `Ctrl+D` otwiera zakładki, `⌃L` / `Ctrl+L` liczy rozmiary folderów, a `Spacja` zaznacza plik.
+
+Nie ma tu wtyczek, własnych pasków przycisków ani komentarzy do plików.
 
 ---
 

@@ -57,7 +57,7 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
 - **Small.** All three downloads together take less than 9 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
-- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, to the server of a Git repository when you click, and to GitHub to look for a new version.
+- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, to the server of a Git repository when you click, and to the places that you choose for new versions.
 - **Open.** The complete source code is here, under GPL-3.0.
 
 **The same on Windows:**
@@ -72,15 +72,19 @@ That is why I built MarGib Files. It looks and works alike on all three systems,
 
 | Area | What you get |
 |---|---|
-| **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
+| **Panels** | Tabs, history, clickable path, bookmarks, any place by a few letters, sidebar with places, clouds, phones, servers and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
-| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable, or from a memory card. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk |
+| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable, or from a memory card. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk. Look, rename and sort a whole folder in one window |
 | **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
 | **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, with a check of all subfolders, compare text files side by side, rename many files with a live preview, color tags |
-| **Archives and safety** | ZIP, AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
+| **Archives** | ZIP, 7Z, RAR, TAR, ISO and more open like folders. A ZIP can be changed inside. Packing to ZIP, 7Z and TAR, with a password for ZIP and 7Z |
+| **Safety** | AES-256 encryption shared by all three systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | SFTP, FTP and FTPS servers open in a panel like a folder: copy, move, rename, edit, search and synchronize. Windows shares (SMB) |
+| **Websites** | Compare a folder with its server, see every difference, send what you tick, and put an earlier version back |
+| **Clouds and backups** | The clouds of your computer in the sidebar. Backups of chosen folders into them, with a preview, earlier versions and a password if you want one |
+| **Sharing** | A copy of a photo without its place and camera data, small enough to send. You send it yourself |
 | **Git** | Branch and changes in the panel, a window for commits, history with a graph, comparing, merging and conflicts, undo, cloning. Nothing of it shows outside of repositories |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
 | **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 13 languages |

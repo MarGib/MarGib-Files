@@ -81,10 +81,10 @@ The program has no paid certificate, so SmartScreen may show **Windows protected
 
 ### Update
 
-The program looks for a new version when it starts and then every six hours. When there is one, a button at the top of the window says so and waits for you. Click it and choose **Update and Restart**: the program downloads the new file, compares its SHA-256 checksum with the one on GitHub and opens again with the same folders, tabs, theme and settings.
+The program looks for a new version when it starts and then every six hours. When there is one, a button at the top of the window says so and waits for you. Click it and choose **Update and Restart**: the program downloads the new file, checks the signature of the author and opens again with the same folders, tabs, theme and settings.
 
 - Copying that is under way is finished first.
-- When the checksum differs, nothing changes.
+- When the signature is wrong, nothing changes.
 - If the new version does not start, the previous one comes back.
 - To look right away, choose **Help → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
 
@@ -119,7 +119,7 @@ The app looks for a new version when it starts and then every four hours. When t
 - Copying that is under way is finished first.
 - Only a newer package signed by the author can be installed this way. When the signature is wrong, nothing changes.
 - When the system is just installing its own updates, the app waits until they end, even if that takes an hour. You can go on working, only do not turn the computer off. Then the app installs the new version by itself, also after it was closed and opened again. After a long wait it does not restart on its own: click **Restart Now**, or the new version opens the next time.
-- Versions before 3.2.5 cannot wait like this. If you see an error with the words "dpkg frontend lock", wait until Ubuntu has finished, and click **Update and Restart** again.
+- Versions before 3.6.0 cannot wait like this. If you see an error with the words "dpkg frontend lock", wait until Ubuntu has finished, and click **Update and Restart** again.
 - If the power goes off during the installation, the app says at the next start which command finishes it.
 - To look right away, choose **Help → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
 

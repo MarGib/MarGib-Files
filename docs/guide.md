@@ -31,7 +31,7 @@ This guide describes every function. The versions for all three systems have the
 
 **Tools and network**
 
-17. [ZIP archives](#17-zip-archives)
+17. [Archives](#17-archives)
 18. [Encryption](#18-encryption)
 19. [Splitting and joining](#19-splitting-and-joining)
 20. [Checksums, metadata, file lists](#20-checksums-metadata-file-lists)
@@ -44,6 +44,13 @@ This guide describes every function. The versions for all three systems have the
 **Git**
 
 26. [Git and GitHub](#26-git-and-github)
+
+**Sharing, backups, websites**
+
+27. [Sharing photos and files](#27-sharing-photos-and-files)
+28. [Backups to clouds](#28-backups-to-clouds)
+29. [Websites](#29-websites)
+30. [Moving from Total Commander](#30-moving-from-total-commander)
 
 ---
 
@@ -61,10 +68,11 @@ This guide describes every function. The versions for all three systems have the
 </details>
 
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
-- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Drag its edge to change the width. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
+- **Sidebar** on the left: places, bookmarks, clouds, phones, servers and disks, and also your projects and backups. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Drag its edge to change the width. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar. At its bottom is the number of the version; a click looks for a newer one.
 - **Above each panel:** back, forward, the disk button, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
+- **One panel across the whole width:** `⇧F9` / `Shift+F9` folds the other panel to a narrow strip. The same keys, or a click on the strip, open it again.
 
 The next start opens the same tabs, folders and files, with the same sorting, even after a power cut.
 
@@ -75,6 +83,8 @@ The next start opens the same tabs, folders and files, with the same sorting, ev
 | Open a folder or file | `Enter` or double-click |
 | Go one folder up | `⌫` / `Backspace`, or click an earlier part of the path |
 | Go back and forward | the arrows above the panel |
+| Go anywhere by a few letters | `⌘P` / `Ctrl+P` opens **Go To…** |
+| Return to a recent folder | `⌥↓` / `Alt+↓` |
 | Keep a folder at hand | the star above the panel adds it to bookmarks |
 | Work in several folders | `⌘T` / `Ctrl+T` opens a tab; the cross on it or the middle mouse button closes it |
 | Open a closed tab again | `⇧⌘T` / `Ctrl+Shift+T`, or right-click a tab |
@@ -84,6 +94,10 @@ The next start opens the same tabs, folders and files, with the same sorting, ev
 | Choose a disk for a panel | the disk button next to the path. Left panel: `⌥F1` / `Alt+F1`, right panel: `⌥F2` / `Alt+F2`; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
 | Sort from the keyboard | `⌃1` to `⌃6` / `Ctrl+1` to `Ctrl+6` |
 | Stop waiting for a disk or server that does not answer | `Esc` |
+
+**Go To…** finds bookmarks, recent folders, tabs, disks, servers, projects and commands. `Enter` opens the place in this panel, `⌘Enter` or `Ctrl+Enter` in the other one. You can also type a path, and `Tab` completes it. Pressed twice, `⌘P` or `Ctrl+P` shows only the bookmarks. With a right-click you can give a bookmark a letter, and then that one letter opens it.
+
+**The list of recent folders** stays on this computer. You can clear it or turn it off in the settings.
 
 **All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest video in a whole disk folder. The same key or `Esc` returns to the normal view.
 
@@ -102,7 +116,20 @@ Click a column header to sort. Folders come before files; you can switch that of
 - `Insert` or `⇧Space` marks the file and goes one row down.
 - `⌘` or `Ctrl` click adds single files, `Shift` click adds a range.
 - `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. `−` deselects by pattern.
-- `*` inverts the selection. The same commands are in the **Edit** menu.
+- `*` inverts the selection.
+- `⌥+` / `Alt++` selects all files of the same type as the one under the cursor, and `⌥−` / `Alt+-` takes them out again.
+- `/` brings back the selection from before the last copying, renaming or other work, so you can do one more thing with the same files. Pressed again, it goes back further.
+
+These commands are also in the **Edit** menu.
+
+**Patterns can be joined** with a semicolon, in the filter and when selecting:
+
+| Pattern | Result |
+|---|---|
+| `*.jpg; *.png` | one or the other |
+| `*.jpg; >10MB` | only large photos |
+| `!copy*` | everything except names that begin with "copy" |
+| `<7d` | files younger than seven days; also `h`, `w` and `y` for hours, weeks and years |
 
 If nothing is marked, commands work on the row with the cursor.
 
@@ -113,6 +140,8 @@ If nothing is marked, commands work on the row with the cursor.
 3. Press `F5` to copy or `F6` to move.
 
 You can also drag files between the panels, or to and from Finder, File Explorer and Files on Ubuntu. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Hold the files over a tab for a moment and it opens. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and these programs too.
+
+**Copy To…** (`⇧F5` / `Shift+F5`) copies or moves to a folder that you type, without opening it first. It can take only the files that fit a pattern, and give them new names: `Summer [C]` makes `Summer 01.jpg`, `Summer 02.jpg` and so on.
 
 ![Transfer queue](../windows/screenshots/03-transfers.png)
 
@@ -136,6 +165,7 @@ The app shows the date and size of both files and marks the newer one. You choos
 | **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin, and undo brings it back |
 | **Replace only files that are older** | Only files older than the arriving ones are replaced |
 | **Skip these** | The existing files stay as they are |
+| **Decide one by one** | Opens a list where every file gets a choice of its own. `Space` changes it, `F3` shows both files, `Enter` goes on |
 
 One window covers all conflicts at once, also those inside folders, before anything is copied.
 
@@ -145,12 +175,29 @@ One window covers all conflicts at once, also those inside folders, before anyth
 - **Rename:** `F2`. With many marked files it opens [Rename Many Files](#15-renaming-many-files). **Duplicate in the same folder:** `⌘D` / `Ctrl+D`.
 - **Trash or Recycle Bin:** `F8`. **Delete permanently:** `⇧F8`; this always asks and cannot be undone.
 - **Undo and redo:** `⌘Z` and `⇧⌘Z`, or `Ctrl+Z` and `Ctrl+Shift+Z`. Undo covers copying, moving, renaming, also of many files, new files and folders, packing and unpacking, and the Trash or Recycle Bin.
+- **Properties:** `⌥Enter` / `Alt+Enter` opens the window of the system with permissions, dates and size.
+- **Open With** in the right-click menu lists the apps that know the file. The default app does not change.
 
 ---
 
 ## 7. Quick Look and the preview pane
 
 **Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window. `⌘C` or `Ctrl+C` copies the file, and **Copy Image** copies the picture itself, to paste it into a message or a document. The command is also in the menu of a picture in the panel.
+
+**Sorting a folder of photos, videos or music** goes in the same window. Open the folder with the photos in one panel and the folder for the good ones in the other, press `Space` on the first file and decide about one after another. When several files are selected, you see only those.
+
+| Key | Action |
+|---|---|
+| `N` / `B` | Next / previous file |
+| `F2` | Rename |
+| `Delete` | To the Trash or Recycle Bin; the next file appears |
+| `F5` / `F6` | Copy / move to the folder of the other panel |
+| `⌘Z` / `Ctrl+Z` | Undo the last step |
+| `L` | List of files beside the picture |
+| `⌘I` / `Ctrl+I` | Details: date, camera, lens, length, place |
+| `+` `-` `0` | Larger, smaller, the whole picture |
+
+After you type a name, **Save and Next** or `Tab` offers the next file the same name with the next number. The subtitles of a video are renamed together with it.
 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, or a frame of a video, and a table with the size, dimensions and dates.
 
@@ -285,7 +332,9 @@ The photo window also copies from a card, a disk or any folder, with the same ve
 
 To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
 
-**Ubuntu** has no such files. The folders of Google Drive, Dropbox, OneDrive, Nextcloud and MEGA appear in the sidebar when they are in your home folder, and work like any other folder.
+The sidebar shows the clouds whose programs run on this computer: Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA and pCloud, and on **macOS** iCloud Drive. Their folders can be anywhere. With a right-click you hide one, and on the heading **Clouds** you add a folder that the app has not found. What you delete there disappears from the server and your other devices too.
+
+**Ubuntu** marks no single files, because its cloud programs keep the files on the disk. It also shows the accounts from the settings of Ubuntu, and a click connects them. [How to back up to a cloud](#28-backups-to-clouds)
 
 ![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
 
@@ -356,15 +405,32 @@ Right-click a file and choose a color, or use **File → Color tag**. On **macOS
 
 ---
 
-## 17. ZIP archives
+## 17. Archives
 
-Menu **File → Archive and Encryption**.
+**An archive opens like a folder.** Press `Enter` on a ZIP, 7Z, RAR, TAR, ISO, CAB, DEB or other archive. Nothing is unpacked for that.
 
-- **Pack** the selected files. The archive is created in the same folder. Files from several folders, for example from search results, go into one archive; when two have the same name, they keep their folders.
-- **Unpack** into a new folder named after the archive. It appears in the other panel.
-- **Browse inside** and take out only the files that you need.
+- `F3` shows a file from the archive, and `F5` copies the selected files out to the other panel. Going up from the top leaves the archive.
+- Searching works inside too, by name and by text in the files.
+- An archive in several parts opens from any of them.
+- **Open Archive** in the menu **File → Archive and Encryption** also shows what is inside DOCX, JAR and similar files, which `Enter` opens in their own apps.
 
-Names with national letters in older archives, for example those made on Windows, are read correctly when they were written in the language of the app.
+**A ZIP can be changed like a folder:** copy files into it, edit them with `F4`, rename, delete and make folders. Undo works as long as the archive is open. The other kinds, and also signed archives and those in several parts, can only be read.
+
+**Unpack** (`⌥F9` / `Alt+F9`) puts the whole archive into a folder of its own in the other panel. A click on the name of the format next to the path offers more: unpacking somewhere else, checking whether the archive is whole, comparing it with the other panel, and other letters in names.
+
+**Pack…** (`⌥F5` / `Alt+F5`, on **Ubuntu** in the menu) makes an archive of the selected files, also from several folders. When two have the same name, they keep their folders.
+
+| Format | When to choose it |
+|---|---|
+| ZIP | Opens on every computer |
+| 7Z | Usually the smallest file |
+| TAR.GZ | For Linux and servers |
+| TAR.XZ | Smaller than TAR.GZ, but slower |
+| TAR.ZST | Very fast, but needs newer programs |
+
+A ZIP and a 7Z can have a password. The app remembers it only as long as the archive is open, and nobody can recover a forgotten one. When an archive would take more than 10 GB after unpacking and grow more than 200 times, the app asks first.
+
+Names with national letters in older ZIP archives, for example those made on Windows, are read correctly when they were written in the language of the app.
 
 ## 18. Encryption
 
@@ -410,7 +476,7 @@ The password is **saved only if you choose it**: on **macOS** in the Keychain, o
 |---|---|
 | ![A server open in the right panel, on macOS](../macos/screenshots/28-server-panel.png) | ![A server open in the left panel, on Windows](../windows/screenshots/28-server-panel.png) |
 
-The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` moves, `F7` makes a folder, `F8` deletes and `Space` shows a file. Searching, comparing and synchronizing work too, and files can go from one server to another.
+The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` moves, `F7` makes a folder, `F8` deletes and `Space` shows a file. Searching, comparing and synchronizing work too, and files can go from one server to another. If you run a website, see [Websites](#29-websites).
 
 > [!WARNING]
 > A server has no Trash. What you delete or replace there does not come back.
@@ -450,7 +516,10 @@ Commands run with your own rights, so add only those that you understand.
 | Text size | 10 to 20 | 10 to 20 | 10 to 20 |
 | Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes | Yes |
 | Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes | Yes |
-| Switching off the search for new versions | Yes | Yes | Yes |
+| Searching for new versions, and [where to look for them](#24-help-and-new-versions) | Yes | Yes | Yes |
+| Recent folders: on, off, clear | Yes | Yes | Yes |
+| Which clouds the sidebar shows | Yes | Yes | Yes |
+| Set of keys: the usual one or **As in Total Commander** | Yes | Yes | Yes |
 | Copying speed limit | Yes | Yes | Yes |
 | [Git](#26-git-and-github): signs in folders, dimmed ignored files, trusted repositories | Yes | Yes | Yes |
 | Buttons of the toolbar and their order (**View → Customize Toolbar…**) | Yes | Yes | Yes |
@@ -481,9 +550,15 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
 - **Check for Updates…**
+- **Moving from Total Commander…**: [favourite folders, servers and keys](#30-moving-from-total-commander)
+- **Problem Log**: errors and sudden closings of the app. **Save As…** makes one file, and **Hide names** removes the names of files and folders. It holds no passwords and no contents of files, and never leaves the computer by itself
 - **GPL-3.0 License**: the full text
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. On **Ubuntu** a bar appears as on the Mac, and the new version is installed without a password. Folders and settings stay. Details: [macOS](installation.md#update), [Windows](installation.md#update-1), [Ubuntu](installation.md#update-2)
+
+**You choose where the app looks:** on the author's server, on GitHub, on a server or in a folder of your own, or in several of these places. When one does not work, the app finds the new version in another. With more than one place, **Check for Updates…** shows the version from each, and you choose. Only a version newer than yours can be installed, and only when it carries the author's signature.
+
+> A place of your own is an address or a folder with `releases.json` and folders of the versions. It helps in a company where one person decides about updates.
 
 > From version 3.2.3 on, an update keeps the access to your folders on macOS. After an update from an older version macOS asks about them once more.
 
@@ -497,7 +572,9 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits and then goes on by itself |
-| Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |
+| Clouds | Single files that are only on the server are not marked. Accounts from the settings of Ubuntu are shown too. Ubuntu 26.04 no longer connects Google Drive by itself, but the free rclone can do it |
+| Packing | No key, because `Alt+F5` belongs to Ubuntu |
+| Sharing | Copies are kept in Pictures, in the folder **To Send (MarGib Files)**, and are deleted after a day |
 
 | Ubuntu | |
 |---|---|
@@ -537,7 +614,7 @@ The app contacts the server only when you ask it to: **Check Server** looks what
 
 When there are new commits on both sides, nothing is joined by itself. The app shows how many there are on each side and lets you choose: **Merge**, or **Mine on Top**, which writes your own unpushed commits anew.
 
-The app never asks for your password, because Git signs in as it does in a terminal. If GitHub refuses, the app offers to sign in with the browser; on **Windows** Git opens it by itself. **Open on GitHub** shows the page of the repository, and **Copy Link to File** the address of a file.
+The app never asks for your password, because Git signs in as it does in a terminal. If GitHub refuses, the app offers **Sign In with the Browser**; on **Windows** Git opens it by itself. **Open Repository Page** (**Open on GitHub** when it is there) shows the page of the repository, and **Copy Link to File** the address of a file.
 
 ### Branches and history
 
@@ -558,7 +635,7 @@ Right-click a branch to merge it with yours. With Git 2.38 or newer the window t
 
 ![Solving a conflict on macOS: both versions at the top, the result below](../macos/screenshots/32-git-conflict.png)
 
-Both versions stand side by side, the result is below. Choose **Take Mine**, **Take the Other** or **Take Both** for each conflict, or write the result yourself. **Break Off and Return** brings back the state before.
+Both versions stand side by side, the result is below. Choose **Take Mine**, **Take the Other** or **Take Both** for each conflict, or write the result yourself. **Abort** (on **Ubuntu** **Abort and Return**) brings back the state before.
 
 ### Undoing and tidying up
 
@@ -581,6 +658,95 @@ Both versions stand side by side, the result is below. Choose **Take Mine**, **T
 ### Trust
 
 A repository can bring programs of its own that Git would run. The app notices them and asks first. Agree only when you know who made the repository. You can take your trust back in the settings, where Git can also be switched off: **Show Git in folders**.
+
+---
+
+## 27. Sharing photos and files
+
+**File → Share…** (`⇧⌘S` / `Ctrl+Shift+S`) prepares a copy and opens the place where you want to send it: a messenger, a page or your mail. You send it yourself. The app never sends or publishes anything, and your own file stays as it is.
+
+1. Select the files and choose the command.
+2. Choose a place. The window shows what happens to the copy, and you can change it.
+3. The copy is on the clipboard. Paste it with `⌘V` or `Ctrl+V` on the page that opens. If that does not work, drag the file from the small window.
+
+| What changes in the copy | Why |
+|---|---|
+| The place and the data of the camera are gone | So that nobody learns by accident where you live |
+| The photo is smaller | So that it fits into a message |
+| HEIC, RAW and TIFF become JPEG | So that everyone can open it |
+
+> [!WARNING]
+> The place stays in videos. Photos inside a shared folder keep all their data too.
+
+**More Places…** changes the order, adds your own pages and programs, and sets what you use for e-mail. **Copy Image** puts only the picture on the clipboard, without the name of the file and the data of the camera.
+
+An iPhone takes no files over Bluetooth from a computer. Use the cable, e-mail or a messenger.
+
+## 28. Backups to clouds
+
+**Commands → Backup to Clouds…** copies chosen folders into the folders of one or several clouds. The programs of those clouds then send the files. The app does not sign in to your accounts.
+
+1. Select the folders and choose the command.
+2. Choose the clouds, and when the backup runs: by hand, every day or after changes.
+3. Go through the preview. Nothing is copied until you agree.
+
+Backups have their own group in the sidebar. `↑` with a number means that files are on their way, `!` that something waits for you.
+
+- The backup deletes nothing by itself. A file deleted on the computer stays in the cloud.
+- A file that somebody has changed in the cloud is not replaced without asking.
+- Replaced files go to a folder with earlier versions. They leave it only when you free up space in the preview.
+- **Restore…** brings the latest copy or an earlier version into a new folder. The copies are ordinary files, so you can also take them from the cloud without the app.
+- **With a password** the files are encrypted before they reach the cloud. Each of them also opens with [Decrypt](#18-encryption).
+
+The backup waits when the folder of the cloud is missing or empty, when the battery is low or the connection is metered, and when less than 5 GB would stay free. When very many files change at once, it stops and asks, because programs that lock files for a ransom behave like that.
+
+> [!CAUTION]
+> Nobody can recover a forgotten password, and without it the backup is useless. Restore one folder once, before you need it.
+
+Backups were tested with folders that stand in for clouds, not with real accounts. At the beginning look into the cloud and make sure that the files have arrived.
+
+## 29. Websites
+
+For people who run a website: the app compares the folder on the computer with its place on the server and sends what you tick.
+
+1. Open the folder of the website in the left panel and its folder on [the server](#21-ftp-sftp-and-windows-shares) in the right one.
+2. Choose **Network → Save as Website…**, and enter a name and the address for visitors.
+
+The website then waits in the sidebar under **My Projects**. A badge above the panel shows how many files wait to be sent.
+
+**Compare and Send** (`⇧⌘K` / `Ctrl+Shift+K`) lists what is to be sent, what is newer on the server and what was changed in both places. For text files you see every difference. Nothing leaves the computer before you press the button.
+
+- A file deleted on the computer is in the list, but not ticked. It disappears from the server only when you tick it.
+- A new file takes the place of the old one only after all of it has arrived. When a server cannot do that, the app says so and asks first.
+- Files that are not for visitors, such as `.git`, `node_modules` and `.env`, are left out. The list is in **Settings of the Website…**
+
+**Send Changes at Once** (menu **Commands**) sends every file as soon as you save it. It stops and asks when somebody has changed the same file on the server, when more than 20 files change at one time, and when something would have to be deleted there.
+
+**History of Sending** shows what was sent and when. The earlier versions from the server stay on the computer for 30 days, up to 500 MB, and **Put Back** returns the chosen one.
+
+Also useful: **Open Website** shows it in the browser, **Terminal on the Server** needs a server with SSH, **Permissions** are in the right-click menu, and with **Panels Walk Together** a folder opened in one panel opens in the other one too.
+
+Some old servers offer only SCP. A panel cannot show them, but the app recognizes them and can send a website there. Sending was tested with trial servers, not yet with a paid web host.
+
+## 30. Moving from Total Commander
+
+**Help → Moving from Total Commander…** brings over your favourite folders and FTP servers. The app only reads the file `wincmd.ini`. It does not read passwords, so you enter them at the first connection. Most keys, from `F3` to `F8`, are the same.
+
+| In Total Commander | In MarGib Files |
+|---|---|
+| `Ctrl+D`, favourite folders | `⌘P` / `Ctrl+P` twice, then the letter of the bookmark |
+| `Space` marks a file | `⇧Space` / `Shift+Space` |
+| `Ctrl+L`, sizes of folders | **Commands → Calculate Folder Sizes** |
+| `Alt+F1` `Alt+F2`, choice of a disk | The same; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
+| `Alt+F7`, searching | `⌥F7` / `Alt+F7`, or `⇧⌘F` / `Ctrl+Shift+F` |
+| `F2` reads the folder again | `⌘R` / `Ctrl+R`; `F2` renames |
+| `Ctrl+S`, quick filter | Just start typing |
+| `Ctrl+F3` to `Ctrl+F6`, sorting | `⌃1` to `⌃6` / `Ctrl+1` to `Ctrl+6` |
+| `Shift+F2`, comparing folders | `⌘K` / `Ctrl+K` |
+
+In the settings you can choose the keys **As in Total Commander**. Then `⌃D` / `Ctrl+D` opens the bookmarks, `⌃L` / `Ctrl+L` counts the sizes of folders, and `Space` marks a file.
+
+There are no plugins, no button bars of your own and no comments to files.
 
 ---
 
