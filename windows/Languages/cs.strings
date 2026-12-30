@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Program si Gitu všimne sám, až se vrátíte.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Program cloudu uvolní místo v tomto počítači, jakmile soubor odešle. S Google Drive, MEGA, pCloud to nefunguje.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Program {0} tuto složku zřejmě nepoužívá. Nejdřív ho spusťte a přihlaste se.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Program {0} je nainstalován, ale neříká, kde má svou složku. Klikněte a vyberte ji.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Program čte soubory z disku znovu a porovnává je s tím, co poslal telefon.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Program tyto soubory z telefonu přečte znovu, {0}, a porovná je s kopiemi. Trvá to stejně dlouho jako kopírování.";
 "The program tries again by itself." = "Program to sám zkusí znovu.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} místo {1}";
 "{0} is a link to a folder and was skipped." = "{0} je odkaz na složku a byl přeskočen.";
 "{0} is being moved onto {1}." = "{0} se přesouvá na {1}.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} je nainstalován, ale jeho složka není vidět. Spusťte jeho program, nebo kliknutím složku přidejte.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} vede do jiného repozitáře nebo k jinému nastavení, a proto funguje jen v terminálu.";
 "{0} min ago" = "před {0} min";
 "{0} new, {1} missing" = "{0} nových, {1} chybí";

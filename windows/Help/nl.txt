@@ -218,10 +218,11 @@ De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijz
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud Bestanden in de cloud
-De navigatiekolom toont de clouds waarvan het programma op deze computer werkt: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA en pCloud. Hun mappen kunnen overal staan.
+De navigatiekolom toont de clouds waarvan het programma op deze computer werkt: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA en pCloud. Hun mappen kunnen overal staan.
 Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
 - Vrije ruimte is alleen te zien als de cloud die doorgeeft. Hoeveel er op deze computer vrij is, staat in de uitleg bij de rij.
 - Een rechtsklik op een cloud verbergt die. Een rechtsklik op de kop [Clouds] voegt een map toe die niet is gevonden. Beide staan ook in de Instellingen.
+- pCloud is een schijf met de grootte van het account en is er alleen zolang het programma draait. Als een programma is geïnstalleerd maar de map niet zichtbaar is, leidt de regel naar [Add a Cloud Folder…].
 
 # backup Back-ups naar clouds
 Een back-up kopieert mappen van deze computer naar de mappen van een of meer clouds, handmatig, elke dag of na wijzigingen. De programma’s van de clouds versturen de bestanden daarna. De app meldt zich nooit aan bij je accounts.

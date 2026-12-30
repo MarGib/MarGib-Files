@@ -223,6 +223,7 @@ public static class ProblemLog
                 while (true)
                 {
                     Entry[] all;
+                    bool isLast; // asked once: what comes after it belongs to the next round
                     var text = new StringBuilder();
                     lock (_gate)
                     {
@@ -230,20 +231,21 @@ public static class ProblemLog
                         Monitor.PulseAll(_gate);
                         while (_waiting.Count == 0 && !_ends && WaitTime() is var wait && wait != TimeSpan.Zero) Monitor.Wait(_gate, wait);
                         _isBusy = true;
+                        isLast = _ends;
                         all = _waiting.ToArray();
                         _waiting.Clear();
                         foreach (var e in all) if (e.Kind == "error" && !Counts(e, text)) e.Kind = "";
                         foreach (var o in _over) _counts[o.Key] = _counts.TryGetValue(o.Key, out var c) ? (c.Since, c.Count + o.Value) : (DateTime.UtcNow, InFull + o.Value);
                         _over.Clear();
-                        foreach (var c in _counts.Where(c => _ends || DateTime.UtcNow - c.Value.Since >= Together).ToList()) Tell(c.Key, text);
+                        foreach (var c in _counts.Where(c => isLast || DateTime.UtcNow - c.Value.Since >= Together).ToList()) Tell(c.Key, text);
                     }
                     foreach (var e in all)
                         if (e.Kind == "error") text.Append(LineOf(e)).Append('\n');
                         else if (e.Kind.Length > 0) Note(e.Kind + e.Area);
                     if (DateTime.UtcNow >= _look) { _look = DateTime.MaxValue; LookInWindows(text); }
-                    if (_ends) text.Append(ProblemLine.Of(DateTime.Now, "end", "app", Array.Empty<(string, string)>())).Append('\n');
+                    if (isLast) text.Append(ProblemLine.Of(DateTime.Now, "end", "app", Array.Empty<(string, string)>())).Append('\n');
                     Write(text.ToString());
-                    if (!_ends) continue;
+                    if (!isLast) continue;
                     _running?.Dispose();
                     TryDelete(RunningFile);
                     return;

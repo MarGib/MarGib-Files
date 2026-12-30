@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "ここに戻ると、Git は自動的に検出されます。";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "クラウドのプログラムは、ファイルを送信するとこのコンピューターの容量を空けます。Google Drive, MEGA, pCloud では使えません。";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "{0}のプログラムはこのフォルダーを使っていないようです。先に起動してサインインしてください。";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "{0}のプログラムはインストールされていますが、フォルダーの場所がわかりません。クリックしてフォルダーを選んでください。";
 "The program reads the files from the disk again and compares them with what the phone sent." = "プログラムはディスクからファイルをもう一度読み取り、スマートフォンが送ったものと比較しています。";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "プログラムはこれらのファイル（{0}）をスマートフォンからもう一度読み取り、コピーと比較します。コピーと同じくらい時間がかかります。";
 "The program tries again by itself." = "自動的にもう一度試します。";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is a link to a folder and was skipped." = "{0}はフォルダーへのリンクのためスキップしました。";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0}はインストールされていますが、フォルダーが見つかりません。{0}のアプリを起動するか、クリックしてフォルダーを追加してください。";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} は別のリポジトリや設定を指すため、端末でのみ使えます。";
 "{0} min ago" = "{0}分前";
 "{0} new, {1} missing" = "新しいもの {0}、足りないもの {1}";

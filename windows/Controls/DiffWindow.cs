@@ -75,9 +75,10 @@ internal sealed class DiffWindow : Window
     }
 
     /// <summary>Two files of this computer. Those that came from somewhere else are shown under their own names.</summary>
-    public static void Open(string left, string right, string leftName, string rightName)
+    /// <param name="over">The question that it is opened from.</param>
+    public static void Open(string left, string right, string leftName, string rightName, Window? over = null)
     {
-        var window = Ready();
+        var window = Ready(over);
         (window._state, window._pair, window._names, window._only, window._about.Text, window._contents) = (null, (left, right), (leftName, rightName), null, "", null);
         window.Bring();
     }
@@ -88,10 +89,14 @@ internal sealed class DiffWindow : Window
         _shown!._contents = (left, right);
     }
 
-    private static DiffWindow Ready()
+    private static DiffWindow Ready(Window? over = null)
     {
+        // It belongs to the window that it is opened from, which gets the keys back. In the main window they could delete files
+        over ??= System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w is not DiffWindow) ?? _shown?.Owner ?? System.Windows.Application.Current.MainWindow;
+        // One that was open before a question cannot be used while the question waits
+        if (_shown != null && _shown.Owner != over) _shown.Close();
         if (_shown != null) return _shown;
-        _shown = new DiffWindow(System.Windows.Application.Current.MainWindow);
+        _shown = new DiffWindow(over);
         _shown.Closed += (_, _) => _shown = null;
         return _shown;
     }

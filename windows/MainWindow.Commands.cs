@@ -607,6 +607,8 @@ public partial class MainWindow
 
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // While a question is open no key may reach the panels, where it could delete files
+        if (System.Windows.Interop.ComponentDispatcher.IsThreadModal) { e.Handled = true; return; }
         bool typing = Keyboard.FocusedElement is TextBox;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var mods = Keyboard.Modifiers;

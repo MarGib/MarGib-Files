@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Program zauważy Gita sam, gdy tu wrócisz.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Program chmury zwalnia miejsce na tym komputerze, gdy wyśle plik. Nie działa to z Google Drive, MEGA, pCloud.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Program {0} chyba nie używa tego folderu. Najpierw uruchom go i zaloguj się.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Program {0} jest zainstalowany, ale nie podaje, gdzie jest jego folder. Kliknij i wskaż folder.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Program czyta pliki z dysku jeszcze raz i porównuje je z tym, co wysłał telefon.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Program przeczyta te pliki z telefonu jeszcze raz, {0}, i porówna je z kopiami. Potrwa to tyle, co ich skopiowanie.";
 "The program tries again by itself." = "Program sam spróbuje ponownie.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} zamiast {1}";
 "{0} is a link to a folder and was skipped." = "{0} to dowiązanie do folderu, pominięto.";
 "{0} is being moved onto {1}." = "Trwa przenoszenie {0} na {1}.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} jest zainstalowany, ale nie widać jego folderu. Uruchom jego program albo kliknij, aby dodać folder.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} prowadzi do innego repozytorium albo innych ustawień, więc działa tylko w Terminalu.";
 "{0} min ago" = "{0} min temu";
 "{0} new, {1} missing" = "{0} nowych, {1} brakujących";

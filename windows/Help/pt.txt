@@ -218,10 +218,11 @@ A fileira de baixo mostra a linguagem, a codificação e os fins de linha; cliqu
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
-A barra lateral mostra as nuvens cujos programas funcionam neste computador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA e pCloud. As pastas delas podem ficar em qualquer lugar.
+A barra lateral mostra as nuvens cujos programas funcionam neste computador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA e pCloud. As pastas delas podem ficar em qualquer lugar.
 Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma pequena nuvem ao lado do nome. Nada é baixado até você abrir ou copiar o arquivo, e então você vê o progresso.
 - O espaço livre só aparece quando a nuvem o informa. Quanto há livre neste computador está na descrição da linha.
 - Um clique direito em uma nuvem a oculta. Um clique direito no título [Clouds] adiciona uma pasta que não foi encontrada. As duas opções estão também nos Ajustes.
+- O pCloud é um disco com o tamanho da conta e só aparece enquanto seu programa funciona. Quando um programa está instalado, mas sua pasta não está visível, a linha dele leva a [Add a Cloud Folder…].
 
 # backup Backups nas nuvens
 Um backup copia pastas deste computador para as pastas de uma ou mais nuvens: manualmente, todos os dias ou após alterações. Depois os programas das nuvens enviam os arquivos. O app nunca entra nas suas contas.

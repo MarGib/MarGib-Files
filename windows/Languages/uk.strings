@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Програма сама помітить Git, коли ви повернетеся.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Програма хмари звільняє місце на цьому комп’ютері, коли надішле файл. З Google Drive, MEGA, pCloud це не працює.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Схоже, програма {0} не використовує цю папку. Спершу запустіть її та ввійдіть.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Програму {0} встановлено, але вона не повідомляє, де її папка. Натисніть і виберіть папку.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Програма ще раз читає файли з диска й порівнює їх із тим, що надіслав телефон.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Програма ще раз прочитає ці файли з телефона, {0}, і порівняє їх із копіями. Це триває стільки ж, скільки копіювання.";
 "The program tries again by itself." = "Програма сама спробує ще раз.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} замість {1}";
 "{0} is a link to a folder and was skipped." = "{0} — посилання на папку, його пропущено.";
 "{0} is being moved onto {1}." = "{0} переноситься на {1}.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} встановлено, але його папки не видно. Запустіть його програму або клацніть, щоб додати папку.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} веде до іншого репозиторію або інших налаштувань, тому працює лише в терміналі.";
 "{0} min ago" = "{0} хв тому";
 "{0} new, {1} missing" = "{0} нових, {1} бракує";

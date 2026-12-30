@@ -218,10 +218,11 @@ Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert s
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud Dateien in der Cloud
-Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Computer laufen: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA und pCloud. Ihre Ordner können überall liegen.
+Die Seitenleiste zeigt die Clouds, deren Programme auf diesem Computer laufen: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA und pCloud. Ihre Ordner können überall liegen.
 Um Platz zu sparen, liegen manche Dateien nur auf dem Server. Neben ihrem Namen steht eine kleine Wolke. Es wird nichts geladen, bis du die Datei öffnest oder kopierst, und dann siehst du den Fortschritt.
 - Freier Platz erscheint nur, wenn die Cloud ihn mitteilt. Wie viel auf diesem Computer frei ist, steht im Hinweis zur Zeile.
 - Ein Rechtsklick auf eine Cloud blendet sie aus. Ein Rechtsklick auf die Überschrift [Clouds] fügt einen Ordner hinzu, der nicht gefunden wurde. Beides gibt es auch in den Einstellungen.
+- pCloud ist ein Laufwerk mit der Größe des Kontos und nur da, solange sein Programm läuft. Ist ein Programm installiert, aber sein Ordner nicht zu sehen, führt seine Zeile zu [Add a Cloud Folder…].
 
 # backup Backups in Clouds
 Ein Backup kopiert Ordner dieses Computers in die Ordner einer oder mehrerer Clouds, von Hand, täglich oder nach Änderungen. Danach senden die Programme der Clouds die Dateien. Das Programm meldet sich nie in deinen Konten an.

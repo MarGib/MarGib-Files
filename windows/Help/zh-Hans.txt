@@ -218,10 +218,11 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 > 开启 iCloud 照片后，部分原件仅存于 iCloud，无法通过数据线读取。请先在手机上下载。
 
 # cloud 云端文件
-侧边栏显示在这台电脑上运行其程序的云盘：iCloud Drive、Google Drive、OneDrive、Dropbox、Nextcloud、ownCloud、Box、MEGA 和 pCloud。它们的文件夹可以位于任何位置。
+侧边栏显示在这台电脑上运行其程序的云盘：iCloud Drive、Google Drive、OneDrive、Dropbox、Nextcloud、ownCloud、Box、Proton Drive、MEGA 和 pCloud。它们的文件夹可以位于任何位置。
 为节省空间，部分文件仅在服务器上，名称旁有一朵小云。在您打开或复制文件之前不会下载任何内容，下载时会显示进度。
 - 只有在云盘提供剩余空间时才会显示。这台电脑的剩余空间可在该行的提示中查看。
 - 右键单击云盘可将其隐藏。右键单击标题 [Clouds] 可添加未找到的文件夹。两者也可在“设置”中进行。
+- pCloud 是一个容量等于账户容量的磁盘，只在其程序运行时出现。如果程序已安装但看不到文件夹，点击它所在的行即可[Add a Cloud Folder…]。
 
 # backup 备份到云端
 备份会把此电脑的文件夹复制到一个或多个云端的文件夹中，可以手动、每天或在更改后进行。之后由云端的程序发送文件。本程序从不登录您的账户。

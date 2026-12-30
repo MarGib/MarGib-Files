@@ -138,7 +138,7 @@ internal static class ConflictWindow
     private static void Look(Window win, Conflict c)
     {
         if (c.IsMixed || !File.Exists(c.From) || !File.Exists(c.To)) return;
-        if (c.FileKind is "text" or "code") { DiffWindow.Open(c.From, c.To, c.From, c.To); return; }
+        if (c.FileKind is "text" or "code") { DiffWindow.Open(c.From, c.To, c.From, c.To, win); return; }
         var both = new[] { c.From, c.To }.Select(p => new FileInfo(p)).Select(f => new FileEntryItem { Name = f.Name, FullPath = f.FullName, Extension = f.Extension.TrimStart('.'), SizeBytes = f.Length, Modified = f.LastWriteTime }).ToList();
         QuickLookWindow.Show(win, c.From, files: new PreviewFiles { Folder = Path.GetDirectoryName(c.From)!, IsFlat = true, Rows = both, All = both, Selected = both, Current = both[0] });
     }

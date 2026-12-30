@@ -218,10 +218,11 @@ The bottom row shows the language, the encoding and the ends of lines; click one
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
-The sidebar lists the clouds whose programs work on this computer: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA and pCloud. Their folders can lie anywhere.
+The sidebar lists the clouds whose programs work on this computer: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA and pCloud. Their folders can lie anywhere.
 To save space, some files are only on the server. They have a small cloud next to their name. Nothing is downloaded until you open or copy the file, and then you see the progress.
 - Free space is shown only when the cloud tells it. How much is free on this computer is in the explanation of the row.
 - A right-click on a cloud hides it. A right-click on the heading [Clouds] adds a folder that was not found. Both are also in Settings.
+- pCloud is a disk with the size of the account, and it is there only while its program works. When a program is installed but its folder is not visible, its row leads to [Add a Cloud Folder…].
 
 # backup Backups to clouds
 A backup copies folders of this computer into the folders of one or several clouds, by hand, every day or after changes. The programs of the clouds then send the files. The app never signs in to your accounts.

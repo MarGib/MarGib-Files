@@ -218,10 +218,11 @@ La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L�
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
 # cloud File nel cloud
-La barra laterale mostra i cloud i cui programmi funzionano su questo computer: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA e pCloud. Le loro cartelle possono trovarsi ovunque.
+La barra laterale mostra i cloud i cui programmi funzionano su questo computer: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA e pCloud. Le loro cartelle possono trovarsi ovunque.
 Per risparmiare spazio, alcuni file sono solo sul server. Accanto al nome hanno una piccola nuvola. Non viene scaricato nulla finché non apri o copi il file, e allora vedi l’avanzamento.
 - Lo spazio libero si vede solo se il cloud lo comunica. Quanto è libero su questo computer è nella descrizione della riga.
 - Un clic destro su un cloud lo nasconde. Un clic destro sul titolo [Clouds] aggiunge una cartella che non è stata trovata. Entrambi sono anche nelle Impostazioni.
+- pCloud è un disco con la capacità dell’account e c’è solo quando il suo programma è attivo. Se un programma è installato ma la sua cartella non è visibile, la sua riga porta a [Add a Cloud Folder…].
 
 # backup Backup nei cloud
 Un backup copia le cartelle di questo computer nelle cartelle di uno o più cloud, a mano, ogni giorno o dopo le modifiche. Poi i programmi dei cloud inviano i file. L’app non accede mai ai tuoi account.

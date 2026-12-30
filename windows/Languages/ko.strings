@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "여기로 돌아오면 프로그램이 Git을 자동으로 찾습니다.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "클라우드 프로그램이 파일을 전송하면 이 컴퓨터의 공간을 비웁니다. Google Drive, MEGA, pCloud에서는 작동하지 않습니다.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "{0} 프로그램이 이 폴더를 사용하지 않는 것 같습니다. 먼저 실행해 로그인하세요.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "{0} 프로그램이 설치되어 있지만 폴더 위치를 알 수 없습니다. 클릭하여 폴더를 선택하세요.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "프로그램이 디스크에서 파일을 다시 읽어 휴대전화가 보낸 것과 비교합니다.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "프로그램이 이 파일들({0})을 휴대전화에서 다시 읽어 사본과 비교합니다. 복사할 때만큼 시간이 걸립니다.";
 "The program tries again by itself." = "프로그램이 자동으로 다시 시도합니다.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{1}개에서 {0}개로";
 "{0} is a link to a folder and was skipped." = "{0}은(는) 폴더 링크이므로 건너뛰었습니다.";
 "{0} is being moved onto {1}." = "{0}을(를) {1} 위로 옮기는 중입니다.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0}이(가) 설치되어 있지만 폴더가 보이지 않습니다. 해당 프로그램을 실행하거나 클릭하여 폴더를 추가하세요.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0}은(는) 다른 저장소나 설정을 가리키므로 터미널에서만 쓸 수 있습니다.";
 "{0} min ago" = "{0}분 전";
 "{0} new, {1} missing" = "새 항목 {0}, 없는 항목 {1}";

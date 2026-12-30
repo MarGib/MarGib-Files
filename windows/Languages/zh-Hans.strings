@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "您返回后，程序会自动检测到 Git。";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "云端程序发送文件后会释放这台电脑上的空间。此功能不适用于 Google Drive, MEGA, pCloud。";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "{0} 的程序似乎没有使用这个文件夹。请先启动它并登录。";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "{0} 的程序已安装，但没有说明其文件夹的位置。请单击并选择文件夹。";
 "The program reads the files from the disk again and compares them with what the phone sent." = "程序正在从磁盘重新读取文件，并与手机发送的内容比较。";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "程序会从手机重新读取这些文件（{0}），并与副本比较。所需时间与复制相同。";
 "The program tries again by itself." = "程序会自动重试。";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{1} 个变为 {0} 个";
 "{0} is a link to a folder and was skipped." = "{0} 是文件夹链接，已跳过。";
 "{0} is being moved onto {1}." = "正在将 {0} 移到 {1} 之上。";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "已安装 {0}，但看不到它的文件夹。请启动其程序，或点击以添加文件夹。";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} 会指向其他仓库或其他设置，因此只能在终端中使用。";
 "{0} min ago" = "{0} 分钟前";
 "{0} new, {1} missing" = "新增 {0}，缺少 {1}";

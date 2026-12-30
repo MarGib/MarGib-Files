@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Le programme remarque Git de lui-même à votre retour.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Le programme du cloud libère l’espace sur cet ordinateur dès qu’il a envoyé un fichier. Cela ne marche pas avec Google Drive, MEGA, pCloud.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Le programme de {0} ne semble pas utiliser ce dossier. Lancez-le et connectez-vous d’abord.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Le programme de {0} est installé, mais il n’indique pas où est son dossier. Cliquez et choisissez le dossier.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Le programme relit les fichiers sur le disque et les compare à ce que le téléphone a envoyé.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Le programme relit ces fichiers sur le téléphone, {0}, et les compare aux copies. Cela prend autant de temps que de les copier.";
 "The program tries again by itself." = "Le programme réessaie tout seul.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} au lieu de {1}";
 "{0} is a link to a folder and was skipped." = "{0} est un lien vers un dossier et a été ignoré.";
 "{0} is being moved onto {1}." = "{0} est en cours de déplacement sur {1}.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} est installé, mais son dossier n’est pas visible. Lancez son programme ou cliquez pour ajouter le dossier.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} mène à un autre dépôt ou à d’autres réglages, cela ne fonctionne donc que dans le terminal.";
 "{0} min ago" = "il y a {0} min";
 "{0} new, {1} missing" = "{0} nouveaux, {1} manquants";

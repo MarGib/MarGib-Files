@@ -72,7 +72,7 @@ public partial class MainWindow
 
         foreach (var cloud in without)
         {
-            string tip = T("The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder.", cloud.Service);
+            string tip = T("{0} is installed, but its folder is not visible. Start its program, or click to add the folder.", cloud.Service);
             var row = MakeRow(RowContent(IconCloud, cloud.Service + "…"), tip, cloud.Service);
             row.Opacity = 0.7;
             row.Click += (_, _) => AddCloud(this, cloud.Service);

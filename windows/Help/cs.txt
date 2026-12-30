@@ -218,10 +218,11 @@ Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změn
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud Soubory v cloudu
-Boční panel ukazuje cloudy, jejichž programy na tomto počítači pracují: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA a pCloud. Jejich složky mohou být kdekoli.
+Boční panel ukazuje cloudy, jejichž programy na tomto počítači pracují: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA a pCloud. Jejich složky mohou být kdekoli.
 Kvůli úspoře místa jsou některé soubory jen na serveru. Vedle názvu mají malý obláček. Nic se nestahuje, dokud soubor neotevřete nebo nezkopírujete, a pak vidíte průběh.
 - Volné místo je vidět, jen když ho cloud sděluje. Kolik je volných v tomto počítači, říká nápověda u řádku.
 - Kliknutí pravým tlačítkem cloud skryje. Pravé tlačítko na nadpisu [Clouds] přidá složku, která nebyla nalezena. Obojí je také v Nastavení.
+- pCloud je disk s velikostí účtu a je vidět jen tehdy, když jeho program běží. Když je program nainstalovaný, ale jeho složka není vidět, jeho řádek vede na [Add a Cloud Folder…].
 
 # backup Zálohy do cloudů
 Záloha kopíruje složky tohoto počítače do složek jednoho nebo více cloudů: ručně, denně nebo po změnách. Soubory pak odešlou programy cloudů. Aplikace se nikdy nepřihlašuje k vašim účtům.

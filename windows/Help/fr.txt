@@ -218,10 +218,11 @@ La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez 
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud Fichiers dans le cloud
-La barre latérale montre les clouds dont les programmes fonctionnent sur cet ordinateur : iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA et pCloud. Leurs dossiers peuvent se trouver n’importe où.
+La barre latérale montre les clouds dont les programmes fonctionnent sur cet ordinateur : iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA et pCloud. Leurs dossiers peuvent se trouver n’importe où.
 Pour gagner de la place, certains fichiers ne sont que sur le serveur. Un petit nuage figure à côté de leur nom. Rien n’est téléchargé tant que vous n’ouvrez ou ne copiez pas le fichier, et vous voyez alors la progression.
 - L’espace libre n’apparaît que si le cloud l’indique. L’espace libre sur cet ordinateur est dans l’infobulle de la ligne.
 - Un clic droit sur un cloud le masque. Un clic droit sur le titre [Clouds] ajoute un dossier qui n’a pas été trouvé. Les deux sont aussi dans les Réglages.
+- pCloud est un disque de la taille du compte, présent seulement quand son programme est lancé. Quand un programme est installé mais que son dossier n’est pas visible, sa ligne mène à [Add a Cloud Folder…].
 
 # backup Sauvegardes dans les clouds
 Une sauvegarde copie des dossiers de cet ordinateur dans les dossiers d’un ou de plusieurs clouds, à la main, chaque jour ou après les modifications. Les programmes des clouds envoient ensuite les fichiers. L’app ne se connecte jamais à vos comptes.

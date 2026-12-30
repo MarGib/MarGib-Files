@@ -296,9 +296,7 @@ public partial class MainWindow
         if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) _ = Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MarGibFiles", "settings.ini");
+    private const string SettingsFile = "settings.ini";
 
     private void StartLog()
     {
@@ -324,16 +322,11 @@ public partial class MainWindow
     private void LoadPreferences()
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
+        foreach (string raw in OwnFiles.Read(SettingsFile))
         {
-            if (File.Exists(SettingsPath))
-                foreach (string raw in File.ReadAllLines(SettingsPath, Encoding.UTF8))
-                {
-                    int eq = raw.IndexOf('=');
-                    if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
-                }
+            int eq = raw.IndexOf('=');
+            if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
         StartValues.Upgrade(map);
         string Text(string key, string otherwise) => map.TryGetValue(key, out var v) && v.Length > 0 ? v : otherwise;
@@ -422,9 +415,6 @@ public partial class MainWindow
         if (Flag("maximized", false)) WindowState = WindowState.Maximized;
     }
 
-    private static readonly object PreferencesLock = new();
-    private static long _preferencesQueued, _preferencesWritten;
-
     /// <param name="wait">Write before returning, for when the program is about to exit.</param>
     private void SavePreferences(bool wait = false)
     {
@@ -466,21 +456,7 @@ public partial class MainWindow
             lines.AddRange(new[] { $"x={Number(r.X)}", $"y={Number(r.Y)}", $"width={Number(r.Width)}", $"height={Number(r.Height)}", $"maximized={Flag(WindowState == WindowState.Maximized)}" });
         }
 
-        long number = System.Threading.Interlocked.Increment(ref _preferencesQueued);
-        void Write()
-        {
-            lock (PreferencesLock)
-            {
-                if (number < _preferencesWritten) return; // a newer state is already on disk
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                    File.WriteAllLines(SettingsPath, lines, new UTF8Encoding(false));
-                    _preferencesWritten = number;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            }
-        }
-        if (wait) Write(); else _ = Task.Run(Write);
+        OwnFiles.Write(SettingsFile, lines);
+        if (wait) OwnFiles.Flush();
     }
 }

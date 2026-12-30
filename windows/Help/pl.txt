@@ -218,10 +218,11 @@ Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmien
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud Pliki w chmurze
-Pasek boczny pokazuje chmury, których programy działają na tym komputerze: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA i pCloud. Ich foldery mogą leżeć gdziekolwiek.
+Pasek boczny pokazuje chmury, których programy działają na tym komputerze: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA i pCloud. Ich foldery mogą leżeć gdziekolwiek.
 Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą chmurkę przy nazwie. Nic się nie pobiera, dopóki nie otworzysz lub nie skopiujesz pliku, a wtedy widzisz postęp.
 - Wolne miejsce widać tylko wtedy, gdy chmura je podaje. Ile jest wolne na tym komputerze, mówi dymek przy wierszu.
 - Prawy przycisk na chmurze ją ukrywa. Prawy przycisk na nagłówku [Clouds] dodaje folder, którego nie znaleziono. Jedno i drugie jest też w Ustawieniach.
+- pCloud to dysk z pojemnością konta i jest widoczny tylko wtedy, gdy działa jego program. Gdy program jest zainstalowany, a folderu nie widać, jego wiersz prowadzi do [Add a Cloud Folder…].
 
 # backup Kopie do chmur
 Kopia do chmur powiela foldery tego komputera w folderach jednej lub kilku chmur: ręcznie, codziennie albo po zmianach. Pliki wysyłają potem programy tych chmur. Program nigdy nie loguje się na Twoje konta.

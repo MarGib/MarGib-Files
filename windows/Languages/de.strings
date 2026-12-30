@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Das Programm bemerkt Git von selbst, wenn du zurückkommst.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Das Programm der Cloud gibt den Platz auf diesem Computer frei, sobald es eine Datei gesendet hat. Mit Google Drive, MEGA, pCloud geht das nicht.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Das Programm von {0} scheint diesen Ordner nicht zu nutzen. Starte es und melde dich zuerst an.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Das Programm von {0} ist installiert, sagt aber nicht, wo sein Ordner ist. Klicke und wähle den Ordner.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Das Programm liest die Dateien noch einmal vom Datenträger und vergleicht sie mit dem, was das Telefon gesendet hat.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Das Programm liest diese Dateien noch einmal vom Telefon, {0}, und vergleicht sie mit den Kopien. Das dauert so lange wie das Kopieren.";
 "The program tries again by itself." = "Das Programm versucht es von selbst noch einmal.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} statt {1}";
 "{0} is a link to a folder and was skipped." = "{0} ist eine Verknüpfung zu einem Ordner und wurde übersprungen.";
 "{0} is being moved onto {1}." = "{0} wird auf {1} verschoben.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} ist installiert, aber der Ordner ist nicht zu sehen. Starte das Programm oder klicke, um den Ordner hinzuzufügen.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} führt zu einem anderen Repository oder anderen Einstellungen und funktioniert deshalb nur im Terminal.";
 "{0} min ago" = "vor {0} Min.";
 "{0} new, {1} missing" = "{0} neu, {1} fehlen";

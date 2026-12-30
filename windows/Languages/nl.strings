@@ -1653,7 +1653,6 @@
 "The program notices Git by itself when you come back." = "Het programma merkt Git vanzelf op als je terugkomt.";
 "The program of the cloud frees the space on this computer when it has sent a file. This does not work with Google Drive, MEGA, pCloud." = "Het programma van de cloud maakt de ruimte op deze computer vrij zodra een bestand is verzonden. Dit werkt niet met Google Drive, MEGA, pCloud.";
 "The program of {0} does not seem to work with this folder. Start it and sign in first." = "Het programma van {0} lijkt deze map niet te gebruiken. Start het en meld je eerst aan.";
-"The program of {0} is installed, but it does not tell where its folder is. Click and choose the folder." = "Het programma van {0} is geïnstalleerd, maar het zegt niet waar zijn map is. Klik en kies de map.";
 "The program reads the files from the disk again and compares them with what the phone sent." = "Het programma leest de bestanden opnieuw van de schijf en vergelijkt ze met wat de telefoon stuurde.";
 "The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them." = "Het programma leest deze bestanden opnieuw van de telefoon, {0}, en vergelijkt ze met de kopieën. Dat duurt net zo lang als kopiëren.";
 "The program tries again by itself." = "Het programma probeert het vanzelf opnieuw.";
@@ -2013,6 +2012,7 @@
 "{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";
+"{0} is installed, but its folder is not visible. Start its program, or click to add the folder." = "{0} is geïnstalleerd, maar de map is niet zichtbaar. Start het programma of klik om de map toe te voegen.";
 "{0} leads to another repository or to other settings, so it works only in the Terminal." = "{0} leidt naar een andere repository of andere instellingen en werkt dus alleen in de terminal.";
 "{0} min ago" = "{0} min geleden";
 "{0} new, {1} missing" = "{0} nieuw, {1} ontbreken";

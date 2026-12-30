@@ -218,10 +218,11 @@ La fila inferior muestra el lenguaje, la codificación y los finales de línea; 
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
 # cloud Archivos en la nube
-La barra lateral muestra las nubes cuyos programas funcionan en este ordenador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, MEGA y pCloud. Sus carpetas pueden estar en cualquier sitio.
+La barra lateral muestra las nubes cuyos programas funcionan en este ordenador: iCloud Drive, Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, Box, Proton Drive, MEGA y pCloud. Sus carpetas pueden estar en cualquier sitio.
 Para ahorrar espacio, algunos archivos están solo en el servidor. Tienen una pequeña nube junto al nombre. No se descarga nada hasta que abres o copias el archivo, y entonces ves el progreso.
 - El espacio libre se ve solo cuando la nube lo indica. Cuánto queda en este ordenador está en la descripción de la fila.
 - Un clic derecho en una nube la oculta. Un clic derecho en el título [Clouds] añade una carpeta que no se encontró. Las dos cosas están también en Ajustes.
+- pCloud es un disco con el tamaño de la cuenta y solo está mientras su programa funciona. Si un programa está instalado pero su carpeta no se ve, su fila lleva a [Add a Cloud Folder…].
 
 # backup Copias de seguridad en nubes
 Una copia de seguridad copia carpetas de este ordenador en las carpetas de una o varias nubes: a mano, cada día o después de los cambios. Después los programas de las nubes envían los archivos. La app nunca inicia sesión en tus cuentas.
