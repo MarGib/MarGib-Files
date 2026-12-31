@@ -183,8 +183,21 @@ pub struct Changed {
     pub whole: Vec<PathBuf>,
 }
 
+/// An archive of another place as a file of this computer. It goes with the last one who uses it.
+struct Copied(PathBuf);
+
+impl Drop for Copied {
+    fn drop(&mut self) {
+        let folder = self.0.parent().map(Path::to_path_buf);
+        // A large file takes the disk a while
+        let _ = std::thread::Builder::new().spawn(move || folder.map(std::fs::remove_dir_all));
+    }
+}
+
 struct Opened {
     archive: Archive,
+    /// The file that is read, when it is only a copy
+    _copy: Option<Arc<Copied>>,
     /// Numbers of the entries by their folder and name, so that a folder is one piece of it
     order: Vec<u32>,
     about: About,
@@ -199,7 +212,7 @@ pub struct ArchivePlace {
     /// Where the archive is, maybe in another place
     pub path: PathBuf,
     /// Of an archive in another place: a file of this computer
-    copy: Mutex<Option<PathBuf>>,
+    copy: Mutex<Option<Arc<Copied>>>,
     open: Mutex<Option<Arc<Opened>>>,
     /// The next reading asks the disk again
     is_old: AtomicBool,
@@ -239,7 +252,7 @@ fn info(entry: &Entry) -> Info {
 }
 
 impl Opened {
-    fn new(archive: Archive, stamp: Mark, language: Option<&'static str>) -> Opened {
+    fn new(archive: Archive, copy: Option<Arc<Copied>>, stamp: Mark, language: Option<&'static str>) -> Opened {
         let mut order: Vec<u32> = (0..archive.entries.len() as u32).collect();
         // Of the same names the first in the archive stays the first
         order.sort_by(|a, b| split(&archive.entries[*a as usize].path).cmp(&split(&archive.entries[*b as usize].path)));
@@ -257,7 +270,7 @@ impl Opened {
             has_sums: archive.entries.iter().all(|e| e.kind != Kind::File || e.crc.is_some()),
             language,
         };
-        Opened { archive, order, about, stamp, proven: Mutex::default() }
+        Opened { archive, _copy: copy, order, about, stamp, proven: Mutex::default() }
     }
 
     fn entry(&self, n: u32) -> &Entry {
@@ -395,48 +408,45 @@ impl ArchivePlace {
         path.strip_prefix(&self.key).unwrap_or(path).to_string_lossy()
     }
 
-    /// The archive as a file of this computer.
-    fn file(&self, cancel: &Cancel) -> Result<PathBuf> {
-        let Some(place) = place::of(&self.path) else { return Ok(self.path.clone()) };
+    /// A copy of the archive as a file of this computer, when it lies in another place.
+    fn copied(&self, cancel: &Cancel) -> Result<Option<Arc<Copied>>> {
+        let Some(place) = place::of(&self.path) else { return Ok(None) };
         let mut copy = self.copy.lock().unwrap();
-        if let Some(there) = copy.as_ref().filter(|c| c.exists()) {
-            return Ok(there.clone());
+        if let Some(there) = copy.as_ref().filter(|c| c.0.exists()) {
+            return Ok(Some(there.clone()));
         }
         static NUMBER: AtomicU32 = AtomicU32::new(0);
         let folder = place::cache_folder(&format!("inside-{}", NUMBER.fetch_add(1, Relaxed)))?;
-        let to = folder.join(self.path.file_name().unwrap_or(OsStr::new("archive")));
+        let to = Copied(folder.join(self.path.file_name().unwrap_or(OsStr::new("archive"))));
         let list = place.everything(std::slice::from_ref(&self.path), cancel)?;
         let Some(n) = list.items.iter().position(|i| !i.is_parent && !i.is_folder && list.path_of(i) == self.path) else { return Err(rustix::io::Errno::NOENT.into()) };
-        let done = place.contents(&list, &[n as u32], cancel, &mut |_, from| {
-            std::io::copy(from, &mut File::create(&to)?)?;
+        place.contents(&list, &[n as u32], cancel, &mut |_, from| {
+            std::io::copy(from, &mut File::create(&to.0)?)?;
             Ok(())
-        });
-        if let Err(e) = done.and_then(|()| cancel.check()) {
-            let _ = std::fs::remove_dir_all(&folder);
-            return Err(e);
-        }
-        *copy = Some(to.clone());
-        Ok(to)
+        })?;
+        cancel.check()?;
+        Ok(Some(copy.insert(Arc::new(to)).clone()))
     }
 
     /// The list, read again when the archive has changed.
     fn opened(&self, cancel: &Cancel) -> Result<Arc<Opened>> {
-        let file = self.file(cancel)?;
+        let copy = self.copied(cancel)?;
+        let file = copy.as_ref().map_or(&self.path, |c| &c.0);
         let mut open = self.open.lock().unwrap();
-        let now = stamp(&file)?;
+        let now = stamp(file)?;
         let is_old = self.is_old.swap(false, Relaxed);
         if let Some(known) = open.as_ref().filter(|o| o.stamp == now && !is_old) {
             return Ok(known.clone());
         }
         *open = None;
-        let mut archive = Archive::open(&file, &PASSWORDS, &ask_password, cancel).noted(Area::Archive, &self.path)?;
+        let mut archive = Archive::open(file, &PASSWORDS, &ask_password, cancel).noted(Area::Archive, &self.path)?;
         let language = *self.language.lock().unwrap();
         if let Some(language) = language {
             archive.read_names_as(language);
         }
         // One in another place is only a copy
-        *self.refusal.lock().unwrap() = if file == self.path { change::refusal(&archive) } else { Some(ONLY_READ) };
-        Ok(open.insert(Arc::new(Opened::new(archive, now, language))).clone())
+        *self.refusal.lock().unwrap() = if copy.is_none() { change::refusal(&archive) } else { Some(ONLY_READ) };
+        Ok(open.insert(Arc::new(Opened::new(archive, copy, now, language))).clone())
     }
 
     pub fn version(&self, cancel: &Cancel) -> Result<Version> {
@@ -528,10 +538,8 @@ impl ArchivePlace {
     /// Whether there was anything to forget. Never waits for a list that is being read.
     fn close(&self) -> bool {
         self.is_old.store(true, Relaxed);
-        if let Some(copy) = self.copy.try_lock().ok().and_then(|mut c| c.take()) {
-            // A large file takes the disk a while
-            std::thread::spawn(move || copy.parent().map(std::fs::remove_dir_all));
-        }
+        // Whoever reads it at this moment keeps it until the end
+        drop(self.copy.try_lock().ok().and_then(|mut c| c.take()));
         if self.path.is_absolute() {
             let path = self.path.clone();
             std::thread::spawn(move || path.canonicalize().map(|path| crate::history::forget_versions(&path)));
