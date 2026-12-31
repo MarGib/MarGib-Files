@@ -27,7 +27,9 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 
 - **Send Changes at Once** sends a file of a website only when it has not changed for 0.6 s. In 3.6.0 a file that an editor was still writing could sometimes reach the server, when several files changed at once or the system could not watch so many folders.
 - **Packing names all files that cannot be read** and packs the rest. When nothing can be read, no empty archive is made.
-- **Share…** as a ZIP asks before it leaves out a file that cannot be read. Before, it left the file out without a word.
+- **Sharing a folder**, which goes as one ZIP, asks before it leaves out a file that cannot be read. Before, it left the file out without a word.
+- **Sharing files:** the window no longer warns that a copy tells where it was made when the file holds no place.
+- **Command line:** `cd "My photos"` works with quotation marks too.
 - **Preview:** a photo shows also when its name changed while it was loading.
 
 ## 3.6.0
