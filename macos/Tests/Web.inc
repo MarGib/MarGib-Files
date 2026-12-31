@@ -276,6 +276,43 @@ static void TestAtOnce(NSString *what, NSString *us, NSString *them, MGServerSpa
         if (parts) break;
     }
 
+    // Files go in groups. While the large ones before it are read, somebody begins to write the last one again.
+    NSData *(^large)(void) = ^{ NSMutableData *d = [NSMutableData dataWithLength:18 << 20]; arc4random_buf(d.mutableBytes, 4096); return (NSData *)d; };
+    for (NSUInteger r = 0; r < rounds; r++) {
+        for (int i = 0; i < 3; i++) [large() writeToFile:near([NSString stringWithFormat:@"big%d.bin", i]) atomically:NO];
+        NSString *path = near(@"z-last.txt");
+        Put(path, whole);
+        __block int done = 0;
+        [NSThread detachNewThreadWithBlock:^{
+            usleep(600000 + arc4random_uniform(250000));
+            int fd = open(path.fileSystemRepresentation, O_WRONLY | O_TRUNC);
+            for (NSUInteger c = 0; c < whole.length; c++) { char letter = (char)[whole characterAtIndex:c]; write(fd, &letter, 1); if (c + 1 < whole.length) usleep(400000); }
+            close(fd);
+            done = 1;
+        }];
+        __block NSString *broken;
+        CHECK(Till(^BOOL {
+            NSString *is = see(@"z-last.txt");
+            if (is && ![is isEqualToString:whole]) broken = is;
+            return broken || (done && !k.up && !k.isSending && is);
+        }, 30) && !broken, "%@ round %lu: %@, up %lu, %d", what, r, broken, k.up, k.pause);
+        if (broken) break;
+    }
+    for (NSString *f in @[@"big0.bin", @"big1.bin", @"big2.bin", @"z-last.txt"]) { Gone(near(f)); Gone(In(them, f)); }
+    compare();
+
+    // A file that is not the one that was seen stays here when it goes by itself; a click sends it as it is.
+    for (int byHand = 0; byHand < 2; byHand++) {
+        Folder(In(root, @"seen-here")); Folder(In(root, @"seen-there"));
+        Put(In(root, @"seen-here/a.txt"), @"seen");
+        MGWeb *other = Fresh(In(root, @"seen-here"), [space outside:In(root, @"seen-there")]);
+        MGWebTask *t = [MGWebTask with:LookAt(other).files.firstObject];
+        t->asSeen = !byHand;
+        Put(In(root, @"seen-here/a.txt"), @"half");
+        [MGWebSend send:@[t] of:other job:[MGJob new] kind:MGWebByItself];
+        CHECK(byHand ? t->done && [Text(In(root, @"seen-there/a.txt")) isEqualToString:@"half"] : !t->done && t->trouble == MGWebChanged && !Text(In(root, @"seen-there/a.txt")), "%@ %d %@", what, byHand, t->error);
+    }
+
     // Single files that look wrong stay, and the others go.
     Put(near(@"p3.html"), @""); Put(near(@"p4.html"), @"a\n<<<<<<< HEAD\nb"); Put(near(@"p5.html"), @"a <<<<<<< b");
     CHECK(Till(^BOOL { return [see(@"p5.html") isEqualToString:@"a <<<<<<< b"] && k.held.count == 2; }, 10), "%@ %@", what, k.held);
