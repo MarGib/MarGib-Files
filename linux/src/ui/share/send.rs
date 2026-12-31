@@ -321,7 +321,7 @@ impl Share {
     }
 
     fn has_film_place(&self) -> bool {
-        self.pin.is_visible() && self.photos == 0
+        self.film_place.get() == Some(true)
     }
 }
 

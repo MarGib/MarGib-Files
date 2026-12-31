@@ -18,7 +18,7 @@ use margib_core::share::{self, MOST, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
 use send::Way;
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use work::Work;
@@ -49,7 +49,8 @@ pub struct Share {
     is_wanted: Cell<bool>,
     /// A question is on the screen, and the window that shows how far it is would cover it
     is_asking: Cell<bool>,
-    film_place: OnceCell<()>,
+    /// Whether a film tells where it was made. None until somebody has begun to look
+    film_place: Cell<Option<bool>>,
 }
 
 pub fn symbol_of(group: Group) -> &'static str {
@@ -138,7 +139,7 @@ impl Share {
             tell,
             is_asking: Cell::default(),
             is_wanted: Cell::default(),
-            film_place: OnceCell::new(),
+            film_place: Cell::default(),
             paths: paths.into(),
             app,
             window,
@@ -434,12 +435,13 @@ impl Share {
     /// A film tells where it was made, too, but nothing is taken out of it.
     fn look_at_films(self: &Rc<Self>) {
         let films: Vec<PathBuf> = self.paths.iter().filter(|p| kind_of(p) == Kind::Video).cloned().collect();
-        if films.is_empty() || self.film_place.set(()).is_err() {
+        if films.is_empty() || self.film_place.replace(self.film_place.get().or(Some(false))).is_some() {
             return;
         }
         let own = self.clone();
         spawn(async move {
             if background(move || films.iter().take(MOST).any(|p| media::probe(p).is_some_and(|a| a.place.is_some()))).await {
+                own.film_place.set(Some(true));
                 own.say_where(t("This video records where it was made"));
             }
         });
