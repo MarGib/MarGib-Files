@@ -55,8 +55,16 @@ public partial class MainWindow
     /// <summary>For the lists that are known. On servers "a" and "A" are two folders, although the keys are compared without capital letters.</summary>
     private static string KeyOf(PanelTabState tab) => tab.Place is ServerPlace ? $"{tab.Path}|{tab.Path.GetHashCode()}" : tab.Path;
 
+    /// <summary>A typed path can hold a character that no name has, or a name that is too long: every question about it ends with an error.</summary>
+    private static bool IsPossible(string path)
+    {
+        try { Path.GetPathRoot(path); return true; }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
+    }
+
     private async Task NavigateAsync(bool isLeft, string path, bool recordHistory = true)
     {
+        if (Places.Of(path) == null && !IsPossible(path)) { ShowToast(T("The folder is no longer there: {0}", path.Length > 80 ? path.Substring(0, 80) + "…" : path)); return; }
         var tab = Tab(isLeft);
         if (recordHistory && tab.Path.Length > 0 && !string.Equals(tab.Path, path, tab.IsRemote ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
         {
