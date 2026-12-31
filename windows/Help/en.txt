@@ -404,14 +404,16 @@ Most keys are the same. Here is only what is elsewhere: on the left the key of T
 **What is not here:** plugins, button bars of your own and comments to files.
 
 # updates New versions
-The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.
-1. Click [Update and Restart].
-2. The app downloads the new version, checks the signature of the author and opens again. Folders, tabs, theme and settings stay.
-- Copying that is under way is finished first.
-- If anything goes wrong, the present version stays. Even when the new one does not start, the old one comes back.
-^checkForUpdates: | Looks right away. It is in the Help menu as well.
-| [Look for new versions by itself] | The switch is in the settings.
-| [Own server] | A copy of the releases, on a server or in a shared folder of your own network: `releases.json` and the folder of the version, as on the author’s server. Copy the list last. The signature of the author counts here too. To decide yourself when to update, select only this place. With several places, you see the version of each and choose one.
+@store This app comes from the Microsoft Store, which also updates it. Folders, tabs, theme and settings stay.
+@store ^checkForUpdates: | Opens the page with updates in the Microsoft Store. It is in the Help menu as well.
+@page The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.
+@page 1. Click [Update and Restart].
+@page 2. The app downloads the new version, checks the signature of the author and opens again. Folders, tabs, theme and settings stay.
+@page - Copying that is under way is finished first.
+@page - If anything goes wrong, the present version stays. Even when the new one does not start, the old one comes back.
+@page ^checkForUpdates: | Looks right away. It is in the Help menu as well.
+@page | [Look for new versions by itself] | The switch is in the settings.
+@page | [Own server] | A copy of the releases, on a server or in a shared folder of your own network: `releases.json` and the folder of the version, as on the author’s server. Copy the list last. The signature of the author counts here too. To decide yourself when to update, select only this place. With several places, you see the version of each and choose one.
 
 # problems Questions and problems
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of Windows itself are open only to administrators.
@@ -421,7 +423,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **A video does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
 **Something went wrong and you want to know more.** [Problem Log] in the Help menu keeps errors of copying, servers and other tools, only on this computer. [Save as…] makes one file of it that you can pass on, also with [Hide names] turned on. If the app does not start, the log is in the folder `%LocalAppData%\MarGibFiles\Log`.
-**Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose them in the settings.
+@store **Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter.
+@page **Does the app send any data?** No. It has no account and no tracking. It connects only to servers that you enter, and to the places where it looks for new versions. You choose them in the settings.
 
 # about Author and license
 @about

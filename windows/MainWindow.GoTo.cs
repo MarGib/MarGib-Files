@@ -121,7 +121,7 @@ public partial class MainWindow
     {
         text = Environment.ExpandEnvironmentVariables(text.Trim().Trim('"'));
         if (text.Length == 0) return Tab(isLeft).Path;
-        if (text[0] == '~') text = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + text.Substring(1);
+        if (text == "~" || text.StartsWith("~\\", StringComparison.Ordinal) || text.StartsWith("~/", StringComparison.Ordinal)) text = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + text.Substring(1);
         if (text.Length == 2 && text[1] == ':') text += "\\";
         if (Tab(isLeft).IsRemote || ServerPlace.IsPath(text)) return text;
         try

@@ -276,7 +276,7 @@ public partial class MainWindow
         var tasks = BackupState.TasksOf(survey);
         await RunBackupAsync(this, state, tasks);
         if (state.NeedsUser) OpenBackup(state);
-        else if (tasks.Count == 0 && survey.IsWhole) ShowToast(T("Everything is copied."));
+        else if (tasks.Count == 0 && survey.IsCopied) ShowToast(T("Everything is copied."));
     }
 
     /// <summary>A copy that the user has asked for stands among the other transfers.</summary>

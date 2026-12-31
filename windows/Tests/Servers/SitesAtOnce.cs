@@ -64,6 +64,7 @@ internal static partial class Program
         Same(null, live.There("index.html.tmp"));
 
         // Only touched, and deleted
+        Until(() => live.Site.Books.History().Count >= 7, "the notes about them"); // a moment after the file is there
         int events = live.Site.Books.History().Count;
         File.SetLastWriteTime(live.Site.Site.PathHere("a.css"), DateTime.Now);
         File.Delete(live.Site.Site.PathHere("gone.html"));
@@ -93,6 +94,47 @@ internal static partial class Program
         Same(false, live.Server.Names.Contains(".part"));
     }
 
+    /// <summary>A file that waits for its turn in a group may be saved again meanwhile. Nobody may ever see a half of it on the server.</summary>
+    public static void OnlyWholeVersionsAreSeen()
+    {
+        using var live = new LiveSite();
+        live.Server.Delay = 40; // a slow line, so the last ones wait long
+        const int files = 8, parts = 4;
+        bool isEnd = false;
+        var halves = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var looks = new Thread(() =>
+        {
+            for (; !Volatile.Read(ref isEnd); Thread.Sleep(3))
+                for (int i = 0; i < files; i++)
+                    if (live.There($"h{i}.html") is { } text && !text.EndsWith("end", StringComparison.Ordinal)) halves.Add($"h{i}: {text.Length}");
+        });
+        looks.Start();
+        try
+        {
+            // Every file has its own beginning, so that some are quiet while others are being saved
+            Task.WaitAll(Enumerable.Range(0, files).Select(i => Task.Factory.StartNew(() =>
+            {
+                Thread.Sleep(i * 130);
+                for (int version = 0; version < 3; version++)
+                {
+                    string path = live.Site.Site.PathHere($"h{i}.html");
+                    for (int p = 0; p < parts; p++)
+                    {
+                        string piece = $"v{version} part {p} " + (p == parts - 1 ? "end" : "");
+                        for (int n = 0; ; n++)
+                            try { if (p == 0) File.WriteAllText(path, piece); else File.AppendAllText(path, piece); break; }
+                            catch (IOException) when (n < 50) { Thread.Sleep(5); }
+                        if (p < parts - 1) Thread.Sleep(350);
+                    }
+                    Thread.Sleep(700 + i * 60);
+                }
+            }, TaskCreationOptions.LongRunning)).ToArray());
+            Until(() => Enumerable.Range(0, files).All(i => live.There($"h{i}.html") is { } t && t.StartsWith("v2") && t.EndsWith("end")), "the last versions", 30);
+        }
+        finally { Volatile.Write(ref isEnd, true); looks.Join(); }
+        Same("", string.Join(", ", halves.Distinct()), "halves that were seen");
+    }
+
     public static void ManyFilesAtATimeWait()
     {
         using var live = new LiveSite();
@@ -106,6 +148,42 @@ internal static partial class Program
         live.Site.Write("p3.html", "saved now", 3);
         Until(() => live.There("p3.html") == "saved now", "a file saved afterwards");
         Same(null, live.There("p4.html"));
+    }
+
+    /// <summary>Not one of them may go before the others are counted, however the news about them is spread.</summary>
+    public static void ManyFilesInANewFolderWaitTogether()
+    {
+        using var live = new LiveSite();
+        for (int round = 0; round < 12; round++)
+        {
+            string folder = "new" + round, here = Path.Combine(live.Site.Here, folder);
+            Directory.CreateDirectory(here);
+            for (int i = 0; i < 25; i++)
+            {
+                File.WriteAllText(Path.Combine(here, $"p{i}.html"), "x");
+                if (round % 6 > 0) Thread.Sleep(round % 6);
+            }
+            Until(() => live.Host.Pause == WebPause.ManyFiles, "a pause in round " + round);
+            Wait();
+            Same("", string.Join(" ", Enumerable.Range(0, 25).Where(i => live.There($"{folder}/p{i}.html") != null)), "on the server in round " + round);
+            live.Host.Resume(false);
+            Thread.Sleep(300);
+        }
+    }
+
+    /// <summary>Windows tells only about the folder, not about the files in it.</summary>
+    public static void AMovedFolderWithManyFilesWaits()
+    {
+        using var live = new LiveSite();
+        string outside = live.Site.Here + "-outside";
+        Directory.CreateDirectory(outside);
+        for (int i = 0; i < 25; i++) File.WriteAllText(Path.Combine(outside, $"p{i}.html"), "x");
+        Directory.Move(outside, Path.Combine(live.Site.Here, "moved"));
+        Until(() => live.Host.Pause == WebPause.ManyFiles || live.There("moved/p24.html") != null, "a pause or a file");
+        Wait();
+        Same("", string.Join(" ", Enumerable.Range(0, 25).Where(i => live.There($"moved/p{i}.html") != null)), "on the server");
+        live.Host.Resume(true);
+        Until(() => Enumerable.Range(0, 25).All(i => live.There($"moved/p{i}.html") != null), "all of them after the consent");
     }
 
     public static void GitChangesWait()
@@ -221,7 +299,10 @@ internal static partial class Program
         Wait();
         live.Site.Write("index.html", "made anew", 1);
         Until(() => live.There("index.html") == "made anew", "a change in the new folder", 15);
-        Directory.Move(live.Site.Here, live.Site.Here + " old");
+        // While the program or a virus scanner reads in it, Windows does not let a folder get another name. That may only last a moment
+        for (int n = 0; ; n++)
+            try { Directory.Move(live.Site.Here, live.Site.Here + " old"); break; }
+            catch (IOException) when (n < 20) { Thread.Sleep(100); }
         Directory.CreateDirectory(live.Site.Here);
         live.Site.Write("index.html", "another folder", 2);
         Until(() => live.There("index.html") == "another folder", "a change in the other folder", 50);

@@ -110,11 +110,14 @@ internal sealed class SettingsWindow : Window
             Row(T("Recent folders"), clear),
             Row(T("Keyboard Shortcuts"), Choice("keys", new[] { (false, "MarGib Files"), (true, T("As in Total Commander")) }, now.CommanderKeys, (s, v) => s.CommanderKeys = v))));
         cards.Children.Add(Card(T("Clouds in the sidebar"), CloudRows().ToArray()));
-        cards.Children.Add(Card(T("Operations"),
+        var operations = new List<FrameworkElement>
+        {
             Switch("Ask before moving to Recycle Bin", now.ConfirmDelete, (s, on) => s.ConfirmDelete = on),
             Row(T("Copying speed limit:"), Choice("limit", StartValues.SpeedLimits.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
-            Row(T("Tooltip delay:"), Choice("delay", StartValues.TooltipDelays.Union(new[] { now.TooltipDelayMs }).OrderBy(x => x).Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v)),
-            Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on), UpdatePlaces(now)));
+            Row(T("Tooltip delay:"), Choice("delay", StartValues.TooltipDelays.Union(new[] { now.TooltipDelayMs }).OrderBy(x => x).Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v))
+        };
+        if (!StorePackage.IsUsed) operations.AddRange(new FrameworkElement[] { Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on), UpdatePlaces(now) });
+        cards.Children.Add(Card(T("Operations"), operations.ToArray()));
 
         var git = new List<FrameworkElement>
         {

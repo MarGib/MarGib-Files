@@ -13,7 +13,7 @@ using static MarGibFiles.Services.LocalizationService;
 namespace MarGibFiles.Services;
 
 /// <summary>What one cloud has to say, in a word, with the color of it and an explanation.</summary>
-internal readonly struct BackupStanding
+public readonly struct BackupStanding
 {
     public BackupStanding(string word, string color, string sign, string about) => (Word, Color, Sign, About) = (word, color, sign, about);
     public readonly string Word, Color, Sign, About;
@@ -21,7 +21,7 @@ internal readonly struct BackupStanding
 }
 
 /// <summary>Files on their way into the clouds.</summary>
-internal sealed class BackupRun
+public sealed class BackupRun
 {
     public BackupRun(List<BackupTask> tasks) => (Tasks, All) = (tasks, Math.Max(1, tasks.Sum(t => t.Size)));
     public readonly List<BackupTask> Tasks;
@@ -36,7 +36,7 @@ internal sealed class BackupRun
 }
 
 /// <summary>A backup that the program works with. Used only on the thread of the windows.</summary>
-internal sealed class BackupState
+public sealed class BackupState
 {
     private static readonly int[] Asks = { 5, 15, 60, 300 };
 
@@ -159,11 +159,16 @@ internal sealed class BackupState
         Changed?.Invoke();
         try
         {
-            return Survey = await DoAsync((plan, books) =>
+            Survey = await DoAsync((plan, books) =>
             {
                 BackupCopy.Repair(plan, books);
                 return BackupLook.Survey(plan, books, n => { _found = n; TellSoon(); }, stop.Token);
             }, isQuiet);
+            // What was confirmed once does not hold for a file that is gone
+            var gone = Plan.Targets.Where((t, i) => Survey.Missing.ElementAtOrDefault(i) > 0 && Diary.Of(t).IsSent).ToList();
+            foreach (var target in gone) Diary.Of(target).IsSent = false;
+            if (gone.Count > 0) Diary.Save();
+            return Survey;
         }
         catch (OperationCanceledException) { return null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Problem = ex.Message; return null; }
@@ -193,6 +198,9 @@ internal sealed class BackupState
         timer.Start();
         try
         {
+            // Now, and not after the copying: it can be stopped, also together with the program
+            foreach (int cloud in tasks.Select(t => t.Cloud).Distinct()) Diary.Of(Plan.Targets[cloud]).IsSent = false;
+            Diary.Save();
             if (tasks.Count > 0)
                 await DoAsync((plan, books) =>
                 {
@@ -215,12 +223,15 @@ internal sealed class BackupState
             timer.Stop();
         }
         await LookAsync(isQuiet);
-        if (isStopped) return run;
+        if (isStopped)
+        {
+            _ = FollowSendingAsync();
+            return run;
+        }
         for (int i = 0; i < Plan.Targets.Count; i++)
         {
             var failed = tasks.FirstOrDefault(t => t.Cloud == i && !t.IsDone);
             string why = end.Length > 0 ? end : failed != null ? $"{failed.Row.Path}: {Say(failed.Stop, i, failed.Said)}" : Survey?.Clouds.ElementAtOrDefault(i) is { } stop and not BackupStop.None ? Say(stop, i) : "";
-            if (tasks.Exists(t => t.Cloud == i && t.IsDone)) Diary.Of(Plan.Targets[i]).IsSent = false;
             Diary.Write(Plan.Targets[i], why, DateTime.UtcNow);
         }
         Changed?.Invoke();
@@ -260,20 +271,21 @@ internal sealed class BackupState
     }
 
     /// <returns>-1 when this cloud does not tell.</returns>
-    private static int LeftIn(Backup plan, BackupTarget target, WebBooks books)
+    public static int LeftIn(Backup plan, BackupTarget target, WebBooks books)
     {
-        if (!BackupDisk.Tells(target.Path)) return -1;
-        int left = 0;
+        if (!BackupDisk.TellsItself(target.Path)) return -1;
+        int left = 0, files = 0;
         foreach (var sent in books.AllSent.Values.Where(s => s.There.Size >= 0))
         {
             string file = plan.PathThere(target, sent.PathThere);
-            if (!File.Exists(SafeCopy.Long(file))) continue;
+            files++;
+            // A file that is not there any more was not confirmed either
             if (!BackupDisk.IsSent(file)) left++;
             else if (plan.FreesSpace && !new DirectoryEntry("", File.GetAttributes(SafeCopy.Long(file)), 0, 0).IsCloudOnly)
                 try { BackupDisk.Keep(file, isHere: false); }
                 catch (IOException) { } // it stays here as well
         }
-        return left;
+        return files == 0 ? -1 : left;
     }
 
     // ── What is said about it ──
@@ -311,6 +323,9 @@ internal sealed class BackupState
         if (Survey?.Clouds.ElementAtOrDefault(n) is { } stop and not BackupStop.None) return new(T("waits"), "AccentRed", "!", Say(stop, n));
         if (page.Failing != default) return new(T("not copied"), "AccentRed", "!", page.Why);
         if (page.Done == default) return new(T("not copied yet"), "TextSecondary", "–", T("The first copy begins in the preview."));
+        if (Survey == null) return new(T("The clouds were not checked.").TrimEnd('.', '。'), "TextSecondary", "–", "");
+        if (Survey.Missing.ElementAtOrDefault(n) is > 0 and var missing)
+            return new(T("waits"), "AccentAmber", "!", T("files: {0}", missing.ToString("N0")) + (Survey.Refused.Exists(r => r.EndsWith("\t" + target.Name, StringComparison.Ordinal)) ? "\n" + T("Names that {0} does not take", target.Service) : ""));
         if (page.IsSent) return new(T("sent"), "AccentGreen", "✓", T("{0} has confirmed it.", target.Service));
         if (Left[n] > 0) return new(T("sending: {0} left", Left[n].ToString("N0")), "AccentAmber", "↑", T("Copied to its folder. The program of {0} sends it.", target.Service));
         return new(T("copied|files"), "TextSecondary", "✓", T("This program does not tell others whether it has sent the files. Look at its icon."));

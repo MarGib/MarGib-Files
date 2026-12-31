@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "correzione di un commit";
 "could not be checked" = "impossibile controllare";
 "Could not be sent" = "Invio non riuscito";
+"Could not read {0}" = "Impossibile leggere {0}";
 "Could not remove the data from {0}" = "Impossibile rimuovere i dati da {0}";
 "counting…" = "calcolo…";
 "Counting…" = "Conteggio…";

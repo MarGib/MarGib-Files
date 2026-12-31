@@ -404,14 +404,16 @@ A maioria das teclas é igual. Aqui está só o que fica em outro lugar: à esqu
 **O que não há aqui:** plugins, barras de botões próprias e comentários de arquivos.
 
 # updates Novas versões
-O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.
-1. Clique em [Update and Restart].
-2. O aplicativo baixa a nova versão, verifica a assinatura do autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
-- As cópias em andamento terminam antes.
-- Se algo der errado, a versão atual permanece. Mesmo que a nova não abra, a antiga volta.
-^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
-| [Look for new versions by itself] | A chave fica nos ajustes.
-| [Own server] | Uma cópia das versões, em um servidor ou em uma pasta compartilhada da sua rede: `releases.json` e a pasta da versão, como no servidor do autor. Copie a lista por último. A assinatura do autor vale aqui também. Para decidir você mesmo quando atualizar, selecione só este local. Com vários locais, você vê a versão de cada um e escolhe.
+@store Este aplicativo vem da Microsoft Store, que também o atualiza. Pastas, abas, tema e ajustes permanecem.
+@store ^checkForUpdates: | Abre a página de atualizações na Microsoft Store. Também está no menu Ajuda.
+@page O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.
+@page 1. Clique em [Update and Restart].
+@page 2. O aplicativo baixa a nova versão, verifica a assinatura do autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
+@page - As cópias em andamento terminam antes.
+@page - Se algo der errado, a versão atual permanece. Mesmo que a nova não abra, a antiga volta.
+@page ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
+@page | [Look for new versions by itself] | A chave fica nos ajustes.
+@page | [Own server] | Uma cópia das versões, em um servidor ou em uma pasta compartilhada da sua rede: `releases.json` e a pasta da versão, como no servidor do autor. Copie a lista por último. A assinatura do autor vale aqui também. Para decidir você mesmo quando atualizar, selecione só este local. Com vários locais, você vê a versão de cada um e escolhe.
 
 # problems Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.
@@ -421,7 +423,8 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
 **Algo deu errado e você quer saber mais.** [Problem Log], no menu Ajuda, guarda os erros de cópia, dos servidores e de outras ferramentas, só neste computador. [Save as…] cria um único arquivo que você pode repassar, também com [Hide names]. Se o aplicativo não iniciar, o registro fica na pasta `%LocalAppData%\MarGibFiles\Log`.
-**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes.
+@store **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar.
+@page **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele se conecta apenas aos servidores que você digitar e aos locais onde busca novas versões. Você os escolhe nos ajustes.
 
 # about Autor e licença
 @about

@@ -135,22 +135,22 @@ internal sealed partial class SharePanel
         if (_isPacked)
         {
             string name = _paths.Count == 1 ? Path.GetFileName(_paths[0].TrimEnd('\\')) : T(_photos == _paths.Count ? "Photos" : "Files");
-            var (zip, left) = await Task.Run(() => Pack(folder, name, stop));
-            return MaySkip(left, false, card) ? (new List<string> { zip }, _photos > 0 && !_isClean) : null;
+            var (zip, unclean, unread) = await Task.Run(() => Pack(folder, name, stop));
+            return MaySkip(unclean, unread, !File.Exists(zip), card) ? (new List<string> { zip }, _photos > 0 && !_isClean) : null;
         }
         if (_work == null || await _work.AllAsync() is not { } made) return null;
         var bad = _paths.Where((_, i) => made[i] == null).ToList();
         var good = made.Where(m => m != null).Select(m => m!).ToList();
-        if (!MaySkip(bad, good.Count == 0, card)) return null;
+        if (!MaySkip(bad, new(), good.Count == 0, card)) return null;
         var files = await Task.Run(() => good.ConvertAll(m => { stop.ThrowIfCancellationRequested(); return m.Write(folder, _isBorrowed); }));
         return (files, good.Exists(m => m.HasPlace) || _filmHasPlace);
     }
 
     /// <summary>Never sends the file itself in place of a copy that could not be made.</summary>
-    private bool MaySkip(List<string> bad, bool isAll, ShareCard card)
+    private bool MaySkip(List<string> bad, List<string> unread, bool isAll, ShareCard card)
     {
-        if (bad.Count == 0) return true;
-        string text = T("Could not remove the data from {0}", string.Join(", ", bad.Take(10).Select(Path.GetFileName))) + ".";
+        if (bad.Count + unread.Count == 0) return true;
+        string text = string.Join("\n", new[] { ("Could not remove the data from {0}", bad), ("Could not read {0}", unread) }.Where(p => p.Item2.Count > 0).Select(p => T(p.Item1, string.Join(", ", p.Item2.Take(10).Select(Path.GetFileName)) + (p.Item2.Count > 10 ? $" + {p.Item2.Count - 10}" : "")) + "."));
         card.Hide();
         if (!isAll) return DialogsService.ShowConfirm(_window, T("Share"), text, yes: T("Skip"));
         Say($"{text}\n{T("Nothing was shared. Without “Remove place and camera data” the file itself is taken.")}");
@@ -158,9 +158,9 @@ internal sealed partial class SharePanel
     }
 
     /// <summary>Photos become copies first; other files go into the ZIP as they are.</summary>
-    private (string Zip, List<string> Left) Pack(Lazy<string> folder, string name, CancellationToken stop)
+    private (string Zip, List<string> Bad, List<string> Unread) Pack(Lazy<string> folder, string name, CancellationToken stop)
     {
-        var (inside, made, bad) = (new List<string>(), new List<string>(), new List<string>());
+        var (inside, made, bad, unread) = (new List<string>(), new List<string>(), new List<string>(), new List<string>());
         foreach (string path in _paths)
         {
             stop.ThrowIfCancellationRequested();
@@ -172,9 +172,9 @@ internal sealed partial class SharePanel
         }
         string zip = Path.Combine(folder.Value, name + ".zip");
         if (inside.Count > 0)
-            try { bad.AddRange(ArchivePack.Pack(inside, zip, new PackWish(), stop).Select(s => s.Path)); }
+            try { unread.AddRange(ArchivePack.Pack(inside, zip, new PackWish(), stop).Select(s => s.Path)); }
             catch (ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
         made.ForEach(File.Delete);
-        return (zip, bad);
+        return (zip, bad, unread);
     }
 }

@@ -356,6 +356,7 @@
 "correction of a commit|undo" = "修正提交";
 "could not be checked" = "无法检查";
 "Could not be sent" = "无法发送";
+"Could not read {0}" = "无法读取 {0}";
 "Could not remove the data from {0}" = "无法从 {0} 中移除数据";
 "counting…" = "计算中…";
 "Counting…" = "正在统计…";

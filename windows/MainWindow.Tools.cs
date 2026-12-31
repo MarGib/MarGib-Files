@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using MarGibFiles.Archives;
+using MarGibFiles.Comfort;
 using MarGibFiles.Controls;
 using MarGibFiles.Git;
 using MarGibFiles.Models;
@@ -593,10 +594,10 @@ public partial class MainWindow
         if (command.Length == 0) return;
         if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
         TxtCmdBar.Clear();
-        if (command.StartsWith("cd ", StringComparison.OrdinalIgnoreCase))
+        if (TypedCommand.Folder(command) is { } folder)
         {
-            string target = Environment.ExpandEnvironmentVariables(command.Substring(3).Trim().Trim('"'));
-            await NavigateAsync(_leftActive, Path.GetFullPath(Path.Combine(ActiveTab.Path, target)));
+            // Alone it only stays here, as it does in a terminal
+            if (folder.Length > 0) await NavigateAsync(_leftActive, FullPath(_leftActive, folder));
             ActiveGrid.Focus();
             return;
         }

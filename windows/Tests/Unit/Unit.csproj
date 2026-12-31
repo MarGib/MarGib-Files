@@ -21,7 +21,7 @@
     <EmbeddedResource Include="..\..\Archives\read-archive.gz" LogicalName="read-archive.gz" />
     <None Include="..\..\..\shared\releases\*" LinkBase="shared\releases" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\shared\archives\cases\*" LinkBase="shared\archives\cases" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Include="..\..\Services\AuthorSignature.cs;..\..\Services\Releases.cs;..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
+    <Compile Include="..\..\Services\AuthorSignature.cs;..\..\Services\Releases.cs;..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs;..\..\Services\StorePackage.cs" LinkBase="Services" />
     <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
     <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />
     <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json;..\..\..\shared\phone-delete-cases.json;..\..\..\shared\start-values.json;..\..\..\shared\comfort-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />

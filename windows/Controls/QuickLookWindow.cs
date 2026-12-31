@@ -44,6 +44,9 @@ internal sealed partial class QuickLookWindow : Window
     {
         public string Path = "", Kind = "";
         public bool IsFilled, IsMissing;
+
+        /// <summary>The file itself is on the screen, not only its small picture or a message.</summary>
+        public bool IsOpen;
         public PhotoView? Picture;
         public FileFacts? Facts;
         public BitmapSource? Cover;

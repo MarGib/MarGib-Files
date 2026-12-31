@@ -122,6 +122,122 @@ internal static partial class Program
         Same(DateTime.MinValue, Read().Last(c.Backup), "a broken diary is an empty one");
     }
 
+    /// <summary>Windows takes a folder of the check for a cloud, and the check says what its program would say.</summary>
+    public static void OnlyTheCloudItselfConfirmsACopy()
+    {
+        using var c = new Clouds();
+        var target = c.Backup.Targets[0];
+        c.Write(c.Here("a.txt"), "one");
+        c.Write(c.Here("b.txt"), "two");
+        int Left() => BackupState.LeftIn(c.Backup, target, c.Books[0]);
+        Same(-1, Left(), "a common folder tells nothing");
+        var root = new SyncRoot { Size = Marshal.SizeOf<SyncRoot>(), Name = "MarGib Files check", Version = "1", Provider = new Guid("5F0E3C1B-7D0C-4B0E-9C57-0B6C3B1D9A11") };
+        var rules = new SyncRules { Size = Marshal.SizeOf<SyncRules>(), Hydration = 3, Population = 3 };
+        string within = Path.Combine(target.Path, "Documents", "Other cloud");
+        Directory.CreateDirectory(within);
+        Same(0, CfRegisterSyncRoot(target.Path, ref root, ref rules, 0));
+        try
+        {
+            Same(-1, Left(), "nothing was copied yet");
+            foreach (var t in c.Copy()) Same(true, t.IsDone, t.Stop + t.Said);
+            Same(2, Left());
+            Confirm(c.There("a.txt"));
+            Same(1, Left());
+            Confirm(c.There("b.txt"));
+            Same(0, Left());
+            Same(true, BackupDisk.Tells(within));
+            Same(false, BackupDisk.TellsItself(within), "a cloud in the folder of another one");
+            c.Write(c.Here("a.txt"), "three", 5);
+            foreach (var t in c.Copy()) Same(true, t.IsDone, t.Stop + t.Said);
+            Same(1, Left(), "a new version");
+            // Space is freed file by file, and never for one that the cloud has not confirmed
+            bool IsFreed(string path) => ((int)File.GetAttributes(c.There(path)) & 0x100000) != 0;
+            Same(false, IsFreed("a.txt") || IsFreed("b.txt"), "nobody has asked for it");
+            var frees = c.Backup.With(freesSpace: true);
+            Same(1, BackupState.LeftIn(frees, target, c.Books[0]));
+            Same("False True", IsFreed("a.txt") + " " + IsFreed("b.txt"));
+            Confirm(c.There("a.txt"));
+            Same(0, BackupState.LeftIn(frees, target, c.Books[0]));
+            Same(true, IsFreed("a.txt"));
+
+            // A copy that is stopped takes back what was said about the one before
+            var state = new BackupState(c.Backup);
+            state.Diary.Write(target, "", DateTime.UtcNow);
+            state.Diary.Of(target).IsSent = true;
+            state.Diary.Save();
+            c.Write(c.Here("c.txt"), "four");
+            state.LookAsync().Wait();
+            state.CopyAsync(BackupState.TasksOf(state.Survey!), false, begun: run => run.Stop.Cancel()).Wait();
+            state.Stop();
+            Same(false, new BackupDiary(c.Backup.OwnMemory).Of(target).IsSent, "stopped");
+
+            File.Delete(c.There("b.txt"));
+            Same(1, Left(), "a file that is gone");
+            state.Diary.Of(target).IsSent = true;
+            state.LookAsync().Wait();
+            Same(false, new BackupDiary(c.Backup.OwnMemory).Of(target).IsSent, "sent, but a file is gone");
+        }
+        finally { CfUnregisterSyncRoot(target.Path); }
+    }
+
+    /// <summary>"Copied" and "sent" are only said when every file is in the cloud, whatever the reason is that one is not.</summary>
+    public static void CopiedMeansEveryFile()
+    {
+        using var c = new Clouds(2);
+        var state = new BackupState(c.Backup);
+        string Of(int cloud) => state.StandingOf(cloud).Color + " " + state.StandingOf(cloud).Sign;
+        void Look() => state.LookAsync().Wait();
+        foreach (var t in c.Backup.Targets) state.Diary.Write(t, "", DateTime.UtcNow);
+        Same("TextSecondary –", Of(0), "nobody has looked yet");
+        c.Write(c.Here("a.txt"), "one");
+        c.Write(c.Here("b.txt"), "two");
+        c.Copy();
+        Look();
+        Same("True 0 0", $"{state.Survey!.IsCopied} {string.Join(" ", state.Survey.Missing)}");
+        Same("TextSecondary ✓", Of(0));
+        // Gone there, after it was confirmed
+        state.Diary.Of(c.Backup.Targets[0]).IsSent = true;
+        Same("AccentGreen ✓", Of(0));
+        File.Delete(c.There("a.txt"));
+        Look();
+        Same("True False 1 0", $"{state.Survey.IsWhole} {state.Survey.IsCopied} {string.Join(" ", state.Survey.Missing)}");
+        Same(0, BackupState.TasksOf(state.Survey).Count, "the user decides about it");
+        Same("AccentAmber ! TextSecondary ✓", Of(0) + " " + Of(1));
+        Same(false, state.Diary.Of(c.Backup.Targets[0]).IsSent);
+        // Another file with the same name
+        c.Write(c.There("a.txt"), "other", 9);
+        Look();
+        Same("AccentAmber !", Of(0));
+        // A name that this cloud does not take
+        c.Write(c.There("a.txt"), "one");
+        Look();
+        Same("TextSecondary ✓", Of(0));
+        state.Stop();
+        var one = c.Backup.Targets[0];
+        c.Backup = c.Backup.With(targets: new[] { new BackupTarget(one.Id, one.Name, "OneDrive", one.Path, false) });
+        c.Write(c.Here("a_vti_b.txt"), "refused");
+        c.Copy();
+        state = new BackupState(c.Backup);
+        Look();
+        Same("False 1 1", $"{state.Survey!.IsCopied} {state.Survey.Missing[0]} {state.Survey.Refused.Count}");
+        Same("AccentAmber !", Of(0));
+        state.Stop();
+    }
+
+    private static void Confirm(string file)
+    {
+        using var f = new FileStream(file, FileMode.Open, FileAccess.ReadWrite);
+        Same(0, CfConvertToPlaceholder(f.SafeFileHandle, new byte[] { 1 }, 1, 1, IntPtr.Zero, IntPtr.Zero), file);
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SyncRoot { public int Size; public string Name, Version; public IntPtr Identity; public int IdentitySize; public IntPtr File; public int FileSize; public Guid Provider; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SyncRules { public int Size; public short Hydration, HydrationMore, Population, PopulationMore; public int InSync, HardLinks, Placeholders; }
+    [DllImport("cldapi.dll", CharSet = CharSet.Unicode)] private static extern int CfRegisterSyncRoot(string path, ref SyncRoot root, ref SyncRules rules, int flags);
+    [DllImport("cldapi.dll", CharSet = CharSet.Unicode)] private static extern int CfUnregisterSyncRoot(string path);
+    [DllImport("cldapi.dll")] private static extern int CfConvertToPlaceholder(Microsoft.Win32.SafeHandles.SafeFileHandle file, byte[] identity, int size, int flags, IntPtr usn, IntPtr overlapped);
+
     public static void ABackupCopiesAndKeepsWhatItReplaces()
     {
         using var c = new Clouds();

@@ -404,14 +404,16 @@ Většina kláves je stejná. Zde je jen to, co je jinde: vlevo klávesa z Total
 **Co tu není:** zásuvné moduly, vlastní panely tlačítek a komentáře k souborům.
 
 # updates Nové verze
-Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodin. Když nějaká je, objeví se nahoře tlačítko a čeká, až na něj kliknete.
-1. Klikněte na [Update and Restart].
-2. Aplikace stáhne novou verzi, ověří podpis autora a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
-- Probíhající kopírování se nejdřív dokončí.
-- Když se cokoli nepovede, zůstane současná verze. I když se nová nespustí, vrátí se stará.
-^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
-| [Look for new versions by itself] | Přepínač je v nastavení.
-| [Own server] | Kopie vydání, na serveru nebo ve sdílené složce vaší sítě: `releases.json` a složka verze, stejně jako na serveru autora. Seznam zkopírujte nakonec. Podpis autora platí i zde. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo. Je-li míst více, uvidíte verzi z každého a vyberete si.
+@store Tato aplikace pochází z Microsoft Store, který ji i aktualizuje. Složky, karty, motiv i nastavení zůstanou.
+@store ^checkForUpdates: | Otevře v Microsoft Store stránku s aktualizacemi. Je i v nabídce Nápověda.
+@page Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodin. Když nějaká je, objeví se nahoře tlačítko a čeká, až na něj kliknete.
+@page 1. Klikněte na [Update and Restart].
+@page 2. Aplikace stáhne novou verzi, ověří podpis autora a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
+@page - Probíhající kopírování se nejdřív dokončí.
+@page - Když se cokoli nepovede, zůstane současná verze. I když se nová nespustí, vrátí se stará.
+@page ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
+@page | [Look for new versions by itself] | Přepínač je v nastavení.
+@page | [Own server] | Kopie vydání, na serveru nebo ve sdílené složce vaší sítě: `releases.json` a složka verze, stejně jako na serveru autora. Seznam zkopírujte nakonec. Podpis autora platí i zde. Chcete-li sami rozhodovat, kdy aktualizovat, vyberte jen toto místo. Je-li míst více, uvidíte verzi z každého a vyberete si.
 
 # problems Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a samotných Windows jsou přístupné jen správcům.
@@ -421,7 +423,8 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
 **Něco se nepovedlo a chcete vědět víc.** [Problem Log] v nabídce Nápověda sbírá chyby kopírování, serverů a dalších nástrojů, jen na tomto počítači. [Save as…] z něj udělá jeden soubor, který můžete předat dál, i se zapnutým [Hide names]. Když se aplikace nespustí, záznam je ve složce `%LocalAppData%\MarGibFiles\Log`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Vybíráte je v nastavení.
+@store **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte.
+@page **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Připojuje se pouze k serverům, které zadáte, a k místům, kde hledá nové verze. Vybíráte je v nastavení.
 
 # about Autor a licence
 @about

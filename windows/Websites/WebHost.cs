@@ -36,6 +36,11 @@ public sealed class WebHost : IDisposable
     private readonly HashSet<string> _touched = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (long Size, DateTime Time)?> _old = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (WebHold Why, (long Size, DateTime Time)? File)> _held = new(StringComparer.Ordinal);
+    /// <summary>Files of which Windows has said nothing, and since when they are seen like this. Only for its own thread.</summary>
+    private readonly Dictionary<string, ((long Size, DateTime Time)? File, DateTime Since)> _unsaid = new(StringComparer.Ordinal);
+    /// <summary>What had gathered when the user let it go: it is not counted once more.</summary>
+    private readonly Dictionary<string, (long Size, DateTime Time)?> _agreed = new(StringComparer.Ordinal);
+    private bool _isAgreed;
     private FileSystemWatcher? _watcher;
     private string? _watched;
     private volatile bool _isDeaf;
@@ -127,6 +132,7 @@ public sealed class WebHost : IDisposable
             _git = ReadGit(Site);
             _events.Clear();
             _went.Clear();
+            _isAgreed = sends;
             if (sends) _old.Clear(); else _isNew = true;
         }
         Kick();
@@ -351,6 +357,12 @@ public sealed class WebHost : IDisposable
                 foreach (var r in survey.Rows) _old[r.Key] = r.Here;
                 _git = ReadGit(site);
             }
+            if (_isAgreed)
+            {
+                _isAgreed = false;
+                _agreed.Clear();
+                foreach (var r in survey.Rows.Where(r => r.IsToSend)) _agreed[r.Key] = r.Here;
+            }
             foreach (string key in _held.Keys.Where(k => !survey.Rows.Exists(r => r.Key == k && r.Here == _held[k].File)).ToList()) _held.Remove(key);
         }
         Survey = survey;
@@ -368,20 +380,28 @@ public sealed class WebHost : IDisposable
         var place = GitPlace.Find(site.Here);
         if (place != null && File.Exists(Path.Combine(place.Own, "index.lock"))) { Kick(); return 300; }
         var ready = new List<WebRow>();
-        bool isBusy = false;
+        bool isBusy = false, isEarly = false;
         foreach (var row in survey.Rows.Where(r => r.IsToSend && !IsOld(r)))
         {
-            bool isTouched;
+            bool isTouched, isSaid;
             lock (_lock)
             {
                 if (_held.ContainsKey(row.Key)) continue;
-                if (_events.TryGetValue(row.Key, out var last) && now - last < Quiet) continue;
+                // Newer than the last news about it: it was saved once more just now
+                isSaid = _events.TryGetValue(row.Key, out var last) && !(row.Here?.Time > last);
+                if (isSaid && now - last < Quiet) continue;
                 isTouched = _touched.Contains(row.Key);
             }
             // An earlier version was put back, and this one would replace it at once
             if (!isTouched && Books.Find(row.Key) is { IsBack: true }) continue;
+            // The list of the folder can be quicker than the news about a file that is being saved right now
+            if (!isSaid)
+            {
+                if (!_unsaid.TryGetValue(row.Key, out var seen) || seen.File != row.Here) _unsaid[row.Key] = seen = (row.Here, now);
+                if (now - seen.Since < Quiet) { isEarly = true; continue; }
+            }
             string path = site.PathHere(row.PathHere);
-            if (IsBeingWritten(path)) { isBusy = true; continue; }
+            if (IsBeingWritten(path)) { _unsaid.Remove(row.Key); isBusy = true; continue; }
             if (WhyHeld(path, row) is { } why) { lock (_lock) _held[row.Key] = (why, row.Here); continue; }
             ready.Add(row);
         }
@@ -389,14 +409,25 @@ public sealed class WebHost : IDisposable
         lock (_lock)
         {
             _went.RemoveAll(t => now - t > Burst + Quiet);
-            _went.AddRange(ready.Where(r => _events.ContainsKey(r.Key)).Select(r => _events[r.Key]));
+            _went.AddRange(ready.Select(Since).OfType<DateTime>());
             foreach (string key in _events.Where(e => now - e.Value >= Quiet).Select(e => e.Key).ToList()) _events.Remove(key);
         }
+        foreach (var row in ready) _unsaid.Remove(row.Key);
         if (ready.Count > 0) Send(ready);
-        if (!isBusy) return Next();
-        Kick();
-        return 1000;
+        if (isBusy)
+        {
+            Kick();
+            return 1000;
+        }
+        if (!isEarly) return Next();
+        lock (_lock) _asksFolder = true;
+        return (int)Quiet.TotalMilliseconds + 5;
     }
+
+    /// <summary>When a file was saved, or first seen, as in a folder that was moved here whole. Null when it does not count.</summary>
+    private DateTime? Since(WebRow row) =>
+        _events.TryGetValue(row.Key, out var said) ? said
+        : _unsaid.TryGetValue(row.Key, out var seen) && seen.File == row.Here && !IsOld(row) && !(_agreed.TryGetValue(row.Key, out var file) && file == row.Here) ? seen.Since : null;
 
     private bool ShouldPause(GitPlace? place, WebSurvey survey, List<WebRow> ready)
     {
@@ -414,7 +445,7 @@ public sealed class WebHost : IDisposable
         {
             (isUnknown, _isOverflown) = (_isOverflown, false);
             // Also those that are still being written, and those that went just now
-            times = survey.Rows.Where(r => r.IsToSend && _events.ContainsKey(r.Key)).Select(r => _events[r.Key]).Concat(_went).OrderBy(t => t).ToList();
+            times = survey.Rows.Where(r => r.IsToSend).Select(Since).OfType<DateTime>().Concat(_went).OrderBy(t => t).ToList();
         }
         if (isUnknown && ready.Count > Many) return Stop(WebPause.ManyFiles);
         for (int i = Many; i < times.Count; i++) if (times[i] - times[i - Many] <= Burst) return Stop(WebPause.ManyFiles);
@@ -436,7 +467,7 @@ public sealed class WebHost : IDisposable
         return (GitPlace.Read(Path.Combine(place.Own, "HEAD")) is { } head ? Encoding.UTF8.GetString(head) : "", new FileInfo(Path.Combine(place.Common, "logs", "refs", "stash")) is { Exists: true } stash ? stash.Length : 0);
     }
 
-    private static bool IsBeingWritten(string path)
+    internal static bool IsBeingWritten(string path)
     {
         try { using (new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 1)) return false; }
         catch (FileNotFoundException) { return false; }

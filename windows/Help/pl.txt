@@ -404,14 +404,16 @@ Większość klawiszy jest taka sama. Tu jest tylko to, co jest gdzie indziej: p
 **Czego tu nie ma:** wtyczek, własnych pasków przycisków i komentarzy do plików.
 
 # updates Nowe wersje
-Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
-1. Kliknij [Update and Restart].
-2. Aplikacja pobiera nową wersję, sprawdza podpis autora i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
-- Trwające kopiowanie najpierw się kończy.
-- Gdy coś pójdzie nie tak, zostaje obecna wersja. Nawet jeśli nowa się nie uruchomi, wraca poprzednia.
-^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
-| [Look for new versions by itself] | Przełącznik jest w ustawieniach.
-| [Own server] | Kopia wydań, na serwerze albo w udostępnionym folderze Twojej sieci: `releases.json` i folder wersji, tak jak na serwerze autora. Listę skopiuj na końcu. Podpis autora obowiązuje także tutaj. Aby samemu decydować, kiedy aktualizować, zaznacz tylko to miejsce. Przy kilku miejscach widzisz wersję z każdego i wybierasz.
+@store Ta aplikacja pochodzi z Microsoft Store, który także ją aktualizuje. Foldery, karty, motyw i ustawienia zostają.
+@store ^checkForUpdates: | Otwiera w Microsoft Store stronę z aktualizacjami. Jest też w menu Pomoc.
+@page Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
+@page 1. Kliknij [Update and Restart].
+@page 2. Aplikacja pobiera nową wersję, sprawdza podpis autora i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
+@page - Trwające kopiowanie najpierw się kończy.
+@page - Gdy coś pójdzie nie tak, zostaje obecna wersja. Nawet jeśli nowa się nie uruchomi, wraca poprzednia.
+@page ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
+@page | [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+@page | [Own server] | Kopia wydań, na serwerze albo w udostępnionym folderze Twojej sieci: `releases.json` i folder wersji, tak jak na serwerze autora. Listę skopiuj na końcu. Podpis autora obowiązuje także tutaj. Aby samemu decydować, kiedy aktualizować, zaznacz tylko to miejsce. Przy kilku miejscach widzisz wersję z każdego i wybierasz.
 
 # problems Pytania i problemy
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i samego Windows są dostępne tylko dla administratorów.
@@ -421,7 +423,8 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
 **Coś się nie udało i chcesz wiedzieć więcej.** [Problem Log] w menu Pomoc zbiera błędy kopiowania, serwerów i innych narzędzi, tylko na tym komputerze. [Save as…] robi z niego jeden plik, który możesz przekazać dalej, także z włączonym [Hide names]. Gdy aplikacja się nie uruchamia, dziennik leży w folderze `%LocalAppData%\MarGibFiles\Log`.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które sam wpiszesz, i z miejscami, w których szuka nowych wersji. Wybierasz je w ustawieniach.
+@store **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które sam wpiszesz.
+@page **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Łączy się tylko z serwerami, które sam wpiszesz, i z miejscami, w których szuka nowych wersji. Wybierasz je w ustawieniach.
 
 # about Autor i licencja
 @about
