@@ -377,7 +377,8 @@ public sealed class WebHost : IDisposable
             lock (_lock)
             {
                 if (_held.ContainsKey(row.Key)) continue;
-                isSaid = _events.TryGetValue(row.Key, out var last);
+                // Newer than the last news about it: it was saved once more just now
+                isSaid = _events.TryGetValue(row.Key, out var last) && !(row.Here?.Time > last);
                 if (isSaid && now - last < Quiet) continue;
                 isTouched = _touched.Contains(row.Key);
             }
@@ -451,7 +452,7 @@ public sealed class WebHost : IDisposable
         return (GitPlace.Read(Path.Combine(place.Own, "HEAD")) is { } head ? Encoding.UTF8.GetString(head) : "", new FileInfo(Path.Combine(place.Common, "logs", "refs", "stash")) is { Exists: true } stash ? stash.Length : 0);
     }
 
-    private static bool IsBeingWritten(string path)
+    internal static bool IsBeingWritten(string path)
     {
         try { using (new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 1)) return false; }
         catch (FileNotFoundException) { return false; }

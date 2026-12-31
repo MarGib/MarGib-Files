@@ -310,13 +310,16 @@ public sealed class WebWork : IDisposable
         var row = task.Row;
         string to = _site.PathThere(row.PathThere);
         (long Size, DateTime Time)? here = path == null ? null : LookHere(path) ?? throw new WebStopException(WebStop.IsGone);
+        // Files go in a group. While this one waited for its turn, it may have been saved again, and then its rest begins anew
+        bool isByItself = path != null && How == SentHow.AtOnce;
+        if (isByItself && (here != row.Here || WebHost.IsBeingWritten(path!))) throw new WebStopException(WebStop.ChangedHere);
         if (path == null && !_books.Has(task.Sum)) throw new WebStopException(WebStop.IsGone);
         using var from = new Passing(path == null ? _books.Open(task.Sum!) : new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, FileOptions.SequentialScan));
         long size = from.Length, sent = 0;
         string? part = null, before = null;
         bool isKept = false, isSwapping = false, isDirect = false;
         void Got(int n) { sent += n; Moved?.Invoke(n); }
-        void CheckHere() { if (path != null && (LookHere(path) != here || here!.Value.Size != size)) throw new WebStopException(WebStop.ChangedHere); }
+        void CheckHere() { if (path != null && (LookHere(path) != here || here!.Value.Size != size || isByItself && WebHost.IsBeingWritten(path))) throw new WebStopException(WebStop.ChangedHere); }
         try
         {
             var there = Do(f =>
