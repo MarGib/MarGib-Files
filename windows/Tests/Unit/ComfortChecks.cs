@@ -36,6 +36,16 @@ internal static class ComfortChecks
         Check.Same("0,2 5,3", string.Join(" ", GoToOrder.Hits("rok łó", "Łódź Rok 2026").Select(h => $"{h.Start},{h.Length}")));
     }
 
+    public static void FolderOfATypedCommand()
+    {
+        foreach (var (typed, folder) in new (string, string?)[]
+        {
+            ("cd", ""), ("CD ", ""), ("cd /d", ""), ("cd ~", "~"), (@"cd ~\Desktop", @"~\Desktop"), (@"cd /d D:\", @"D:\"), (@"cd /D ""D:\My files""", @"""D:\My files"""), ("cd Trip", "Trip"),
+            ("cd ..", ".."), ("cd..", ".."), (@"cd\", @"\"), (@"cd..\Trip", @"..\Trip"), ("cd /docs", "/docs"), (@"cd %TEMP%", "%TEMP%"),
+            ("cdrecord x", null), ("cd.exe", null), ("dir", null), ("echo cd ~", null)
+        }) Check.Same(folder ?? "null", TypedCommand.Folder(typed) ?? "null", typed);
+    }
+
     public static void GoToIsFast()
     {
         var places = Enumerable.Range(0, 1000).Select(i => new GoToItem(GoToKind.Folder, $"Zdjęcia z wakacji {i}", $@"D:\Rodzina\Archiwum\Rok {2000 + i % 30}\Zdjęcia z wakacji {i}") { Visits = i % 9, Days = i % 50 }).ToList();
