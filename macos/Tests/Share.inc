@@ -162,6 +162,8 @@ static void TestShare(void) {
     [Tile(@"macOS Sharing") performClick:nil];
     UNTIL(app.window.attachedSheet);
     CHECK(opened == 4 && [AllTexts(app.window.attachedSheet) containsString:@"Not everything could be packed"] && [AllTexts(app.window.attachedSheet) containsString:@"2.bin: "]);
+    Wait(0.6);   // the note about copying comes after 0.3 s, and never once there is a question
+    CHECK(app.window.attachedSheet && !MGShareCard.shown);
     [ButtonNamed(app.window.attachedSheet.contentView, @"Cancel") performClick:nil];
     UNTIL(!app.window.attachedSheet && kept() == had);
     CHECK(opened == 4 && !MGSharing.current);
