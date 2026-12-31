@@ -291,7 +291,14 @@ impl Share {
             dialogs::info(&self.window, t("Share"), &format!("{text}.\n{}", t("Nothing was shared. Without “Remove place and camera data” the file itself is taken.")));
             return Err(Error::Cancelled);
         }
-        let yes = dialogs::confirm(&self.window, t("Share"), &format!("{text}."), t("Skip"), false).await;
+        self.skip(&format!("{text}.")).await
+    }
+
+    /// Asks whether the copy may go without something.
+    async fn skip(&self, text: &str) -> Result<()> {
+        self.is_asking.set(true);
+        let yes = dialogs::confirm(&self.window, t("Share"), text, t("Skip"), false).await;
+        self.is_asking.set(false);
         if yes { Ok(()) } else { Err(Error::Cancelled) }
     }
 
@@ -306,15 +313,15 @@ impl Share {
         let own = cancel.clone();
         let (result, bad, skipped) = background(move || pack(&paths, wish, photos > 0, &name, &own)).await?;
         self.may_skip(&bad, false).await?;
-        if !skipped.is_empty() && !dialogs::confirm(&self.window, t("Share"), &left_out(&skipped), t("Skip"), false).await {
-            return Err(Error::Cancelled);
+        if !skipped.is_empty() {
+            self.skip(&left_out(&skipped)).await?;
         }
         // Nobody looked into the folders
         Ok((vec![result], photos > 0 && !wish.is_clean))
     }
 
     fn has_film_place(&self) -> bool {
-        self.pin.is_visible() && self.photos == 0
+        self.film_place.get() == Some(true)
     }
 }
 

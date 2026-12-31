@@ -161,6 +161,12 @@ pub fn full_path(text: &str, here: &Path) -> PathBuf {
     path.components().collect()
 }
 
+/// Without the quotes that a shell needs around a name with spaces.
+pub fn without_quotes(text: &str) -> &str {
+    let text = text.trim();
+    ['"', '\''].into_iter().find_map(|quote| text.strip_prefix(quote)?.strip_suffix(quote)).unwrap_or(text)
+}
+
 /// The part of a path that Tab does not change.
 pub fn folder_part(text: &str) -> &str {
     &text[..text.rfind('/').map_or(0, |at| at + 1)]
