@@ -205,4 +205,41 @@ internal static partial class Program
         try { fixedOne.Place.NewFolderAsync(fixedOne.At(""), "x").Wait(); throw new Exception("a 7Z was changed"); }
         catch (AggregateException ex) when (ex.InnerException is IOException) { }
     }
+
+    /// <summary>An archive in another one is read from a copy, which must stay until the reading ends.</summary>
+    public static void AnInnerArchiveIsReadWhileTheOuterOneChanges()
+    {
+        using var inner = new Zipped("hasło 2");
+        using var z = new Zipped();
+        ArchivePlace.AskUser = (_, wasWrong) => wasWrong ? null : "hasło 2";
+        z.Place.SendAsync(null!, Zipped.OnDisk(inner.File), z.At(""), isMove: false, Always(DialogsService.ConflictResolution.Replace)).Wait();
+        var place = ArchivePlace.Of(ArchivePlace.PathOfFile(z.At("a.zip")))!;
+        string Text(string path) => System.Text.Encoding.UTF8.GetString(place.Bytes(place.PathOf("/" + path), 100));
+        string copies = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarGibFiles", "archives", System.Diagnostics.Process.GetCurrentProcess().Id.ToString());
+        int Copies() => Directory.Exists(copies) ? Directory.GetFiles(copies, "a.zip", SearchOption.AllDirectories).Length : 0;
+
+        // The question comes after the copy was made and before it is read
+        int asked = 0;
+        void During(Action work) => ArchivePlace.AskUser = (_, wasWrong) => { if (asked++ == 0) Task.Run(work).Wait(); return wasWrong ? null : "hasło 2"; };
+        During(() => z.Place.NewFolderAsync(z.At(""), "nowy").Wait());
+        Same("sea", Text("lato/morze.txt"), "the outer one is changed");
+        Same(1, asked);
+        Same("top", Text("lato/góry/szczyt.txt"), "the next one");
+        Same(1, Copies(), "the old copy is gone");
+
+        // Another archive with the same name is noticed
+        inner.Place.SendAsync(null!, Zipped.OnDisk(inner.Write(@"new\morze.txt", "other sea")), inner.At("lato"), false, Always(DialogsService.ConflictResolution.Replace)).Wait();
+        z.Place.SendAsync(null!, Zipped.OnDisk(inner.File), z.At(""), false, Always(DialogsService.ConflictResolution.Replace)).Wait();
+        Same("other sea", Text("lato/morze.txt"), "the inner one is replaced");
+
+        // Closed while it is read, as with the last tab
+        ArchivePlace.Keep(new string[0]);
+        place = ArchivePlace.Of(ArchivePlace.PathOfFile(z.At("a.zip")))!;
+        asked = 0;
+        During(() => { ArchivePlace.Keep(new string[0]); Thread.Sleep(300); });
+        Same("ice", Text("zima/morze.txt"), "both are closed");
+        Same(1, asked);
+        for (int i = 0; i < 50 && Copies() > 0; i++) Thread.Sleep(50);
+        Same(0, Copies(), "nothing is left");
+    }
 }
