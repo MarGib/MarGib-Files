@@ -150,6 +150,42 @@ internal static partial class Program
         Same(null, live.There("p4.html"));
     }
 
+    /// <summary>Not one of them may go before the others are counted, however the news about them is spread.</summary>
+    public static void ManyFilesInANewFolderWaitTogether()
+    {
+        using var live = new LiveSite();
+        for (int round = 0; round < 12; round++)
+        {
+            string folder = "new" + round, here = Path.Combine(live.Site.Here, folder);
+            Directory.CreateDirectory(here);
+            for (int i = 0; i < 25; i++)
+            {
+                File.WriteAllText(Path.Combine(here, $"p{i}.html"), "x");
+                if (round % 6 > 0) Thread.Sleep(round % 6);
+            }
+            Until(() => live.Host.Pause == WebPause.ManyFiles, "a pause in round " + round);
+            Wait();
+            Same("", string.Join(" ", Enumerable.Range(0, 25).Where(i => live.There($"{folder}/p{i}.html") != null)), "on the server in round " + round);
+            live.Host.Resume(false);
+            Thread.Sleep(300);
+        }
+    }
+
+    /// <summary>Windows tells only about the folder, not about the files in it.</summary>
+    public static void AMovedFolderWithManyFilesWaits()
+    {
+        using var live = new LiveSite();
+        string outside = live.Site.Here + "-outside";
+        Directory.CreateDirectory(outside);
+        for (int i = 0; i < 25; i++) File.WriteAllText(Path.Combine(outside, $"p{i}.html"), "x");
+        Directory.Move(outside, Path.Combine(live.Site.Here, "moved"));
+        Until(() => live.Host.Pause == WebPause.ManyFiles || live.There("moved/p24.html") != null, "a pause or a file");
+        Wait();
+        Same("", string.Join(" ", Enumerable.Range(0, 25).Where(i => live.There($"moved/p{i}.html") != null)), "on the server");
+        live.Host.Resume(true);
+        Until(() => Enumerable.Range(0, 25).All(i => live.There($"moved/p{i}.html") != null), "all of them after the consent");
+    }
+
     public static void GitChangesWait()
     {
         using var live = new LiveSite(site =>
