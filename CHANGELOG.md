@@ -15,6 +15,8 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 - **macOS:** the window names the cloud that lacks files and says why, and before the first check after a start it says that the clouds were not checked.
 - **macOS:** after a restart the app asks about all copied files again. Freeing the space in iCloud is tried again when it did not work the first time.
 - **Ubuntu:** after a start, before the first check, a backup says **not checked yet**, and not **copied**.
+- **Windows:** **sent** works with clouds whose program confirms files to Windows, such as OneDrive. In 3.6.0 it never appeared. Google Drive, MEGA and pCloud do not confirm files, so there the app says **copied** at most.
+- **Windows:** **After sending keep the copy only in the cloud** frees the space once each file is confirmed. Before, it did nothing.
 
 ### macOS
 
@@ -37,6 +39,19 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 - **Sharing files:** the window no longer warns that a copy tells where it was made when the file holds no place.
 - **Command line:** `cd "My photos"` works with quotation marks too.
 - **Preview:** a photo shows also when its name changed while it was loading.
+
+### Windows
+
+- **Websites, Send Changes at Once:** a folder with more than 20 files that is moved into the website waits for your consent. Before, it went to the server whole, without asking.
+- **Websites, Send Changes at Once:** a file that is still being saved always waits until it is quiet, and size and date are compared once more just before sending.
+- **Path:** typing a path that no folder can have (`<`, `>`, `|`, or a name that is too long) no longer closes the app. A message appears and the panel stays.
+- **Command line:** `cd ~`, `cd ~\folder`, `cd /d D:\`, `cd..` and `cd\` work, and `cd` alone leaves the panel where it is.
+- **Preview:** the photo before stays until the next one is ready, and a file that was renamed while it was being read is opened under its new name.
+- **Packing** no longer fails at times when one of the files cannot be read. When none can be read, no empty archive is made.
+- **Share…** as a ZIP says which files could not be read.
+- **Servers:** an open panel of the server reads its list again after a website has sent changes by itself.
+- Sizes use the point or comma of the chosen language everywhere.
+- The code can also be packed for the Microsoft Store (`windows/Store`).
 
 ## 3.6.0
 
