@@ -641,7 +641,7 @@ impl App {
     pub fn run_command(self: &Rc<Self>, text: &str) {
         match text.strip_prefix("cd").filter(|rest| rest.is_empty() || rest.starts_with(' ')) {
             Some(folder) => {
-                self.navigate(self.active(), &self.full_path(self.active(), folder));
+                self.navigate(self.active(), &self.full_path(self.active(), margib_core::places::without_quotes(folder)));
                 self.list().grab_focus();
             }
             None if !text.is_empty() => self.terminal(text),

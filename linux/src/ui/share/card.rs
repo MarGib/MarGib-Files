@@ -78,9 +78,14 @@ impl Card {
         let waits = Rc::new(Cell::new(true));
         let (card, share, cancel, own) = (self.clone(), share.clone(), cancel.clone(), waits.clone());
         spawn(async move {
-            glib::timeout_future(soon).await;
-            if !own.get() || card.is_closed.get() {
-                return;
+            loop {
+                glib::timeout_future(soon).await;
+                if !own.get() || card.is_closed.get() {
+                    return;
+                }
+                if !share.is_asking.get() {
+                    break;
+                }
             }
             let text = label(t("Preparing the copy…"), "");
             let bar = gtk::ProgressBar::new();
@@ -92,6 +97,7 @@ impl Card {
             button.connect_clicked(move |_| weak.upgrade().into_iter().for_each(|w| w.close()));
             card.window.present();
             while own.get() && !card.is_closed.get() {
+                card.window.set_visible(!share.is_asking.get());
                 let of = share.paths.len();
                 let done = share.work.borrow().as_ref().filter(|w| !w.is_done()).map(|w| w.done());
                 match (done, cancel.percent()) {

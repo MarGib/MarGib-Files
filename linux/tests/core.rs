@@ -754,3 +754,20 @@ fn every_file_of_the_program_has_one_owner() {
     names.sort();
     assert!(names.len() >= 10 && names.windows(2).all(|two| two[0] != two[1]), "{names:?}");
 }
+
+#[test]
+fn a_folder_after_cd_may_have_quotes() {
+    use margib_core::places::without_quotes;
+    for (typed, folder) in [
+        (" \"Moje zdjęcia\" ", "Moje zdjęcia"),
+        ("'Moje zdjęcia'", "Moje zdjęcia"),
+        (" Moje zdjęcia", "Moje zdjęcia"),
+        ("\"~/Moje zdjęcia\"", "~/Moje zdjęcia"),
+        ("Bob's", "Bob's"),
+        ("\"half", "\"half"),
+        ("\"", "\""),
+        ("", ""),
+    ] {
+        assert_eq!(without_quotes(typed), folder);
+    }
+}

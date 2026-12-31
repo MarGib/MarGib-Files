@@ -47,6 +47,8 @@ pub struct Share {
     tell: Box<dyn Fn(&str)>,
     /// Somebody wants the copies, so closing the small window does not end the work
     is_wanted: Cell<bool>,
+    /// A question is on the screen, and the window that shows how far it is would cover it
+    is_asking: Cell<bool>,
     film_place: OnceCell<()>,
 }
 
@@ -134,6 +136,7 @@ impl Share {
             pin: Icon::new("placeMark", 14),
             sizes: [size_button(t("To send")), size_button(t("Original|size"))],
             tell,
+            is_asking: Cell::default(),
             is_wanted: Cell::default(),
             film_place: OnceCell::new(),
             paths: paths.into(),
