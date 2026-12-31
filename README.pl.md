@@ -37,7 +37,7 @@ Napisany natywnie dla każdego systemu.
 | **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3,7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
-> Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
+> Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows na początku przed nią ostrzegają. Na Macu dopuszczasz pobrany plik, a potem aplikację: kliknij w komunikacie **Gotowe** i wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
 
 ## Dlaczego powstał
 

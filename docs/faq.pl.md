@@ -5,10 +5,10 @@
 ## Uruchamianie
 
 **macOS pisze, że nie może sprawdzić aplikacji.**
-Przy pierwszym uruchomieniu to normalne, bo aplikacja nie ma płatnego podpisu Apple. Zamknij komunikat i wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](installation.pl.md#pierwsze-uruchomienie)
+Przy pierwszym uruchomieniu to normalne, bo aplikacja nie ma płatnego podpisu Apple. Zatrzymuje osobno pobrany plik i osobno aplikację, więc zgodę dajesz dwa razy: zamknij komunikat przyciskiem **Gotowe** i wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](installation.pl.md#pierwsze-uruchomienie)
 
 **Nie ma przycisku „Otwórz mimo to”.**
-Pojawia się dopiero po próbie otwarcia aplikacji i znika po około godzinie. Otwórz aplikację jeszcze raz, zamknij komunikat i wróć do Ustawień.
+Pojawia się dopiero po próbie otwarcia i znika po około godzinie. Otwórz plik albo aplikację jeszcze raz, zamknij komunikat i wróć do Ustawień.
 
 **Windows pokazuje „System Windows ochronił ten komputer”.**
 Kliknij **Więcej informacji → Uruchom mimo to**. Program nie ma płatnego certyfikatu.

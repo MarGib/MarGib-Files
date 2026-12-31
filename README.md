@@ -37,7 +37,7 @@ Written natively for each system.
 | **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3.7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
-> The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
+> The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you at first. On a Mac you allow the downloaded file and then the app: click **Done** in the message, then **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
 
 ## Why I built it
 

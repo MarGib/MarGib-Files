@@ -5,10 +5,10 @@
 ## Starting
 
 **macOS says that it cannot check the app.**
-That is expected at the first launch, because the app has no paid Apple signature. Close the message and choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](installation.md#first-launch)
+That is expected at the first launch, because the app has no paid Apple signature. It stops the downloaded file and the app separately, so you allow twice: close the message with **Done**, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](installation.md#first-launch)
 
 **There is no "Open Anyway" button.**
-It appears only after you have tried to open the app, and disappears after about an hour. Open the app again, close the message and return to Settings.
+It appears only after you have tried to open the file, and disappears after about an hour. Open the file or the app again, close the message and return to Settings.
 
 **Windows shows "Windows protected your PC".**
 Click **More info → Run anyway**. The program has no paid certificate.

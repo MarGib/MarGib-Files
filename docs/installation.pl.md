@@ -13,7 +13,7 @@ Wymaga macOS 13 lub nowszego. Jeden plik działa na Apple Silicon i na Intelu.
 
 ### Instalacja na Macu
 
-1. Pobierz [MarGibFiles-macOS.dmg](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) i otwórz go.
+1. Pobierz [MarGibFiles-macOS.dmg](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) i otwórz go. Za pierwszym razem macOS go zatrzyma: zobacz [Pierwsze uruchomienie](#pierwsze-uruchomienie).
 2. Przeciągnij **MarGib Files** na **Applications** (Aplikacje).
 
 Jeśli otworzysz aplikację prosto z obrazu dysku, sama zaproponuje przeniesienie do Aplikacji.
@@ -22,11 +22,29 @@ Jeśli otworzysz aplikację prosto z obrazu dysku, sama zaproponuje przeniesieni
 
 ### Pierwsze uruchomienie
 
-Aplikacja jest darmowa i nie ma płatnego podpisu Apple Developer. Apple jej nie sprawdziło, dlatego macOS blokuje pierwsze uruchomienie. Zezwalasz na nie raz:
+macOS zatrzymuje osobno pobrany plik i osobno program, więc oba dopuszczasz, raz. W skrócie: otwórz, kliknij **Gotowe**, potem **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to** i jeszcze raz **Otwórz mimo to**.
 
-1. Otwórz **MarGib Files** w Aplikacjach. macOS napisze, że nie może sprawdzić aplikacji. Zamknij komunikat i **nie** przenoś aplikacji do Kosza.
-2. Otwórz **Ustawienia systemowe → Prywatność i ochrona** i przewiń w dół do informacji o MarGib Files.
-3. Kliknij **Otwórz mimo to** i potwierdź hasłem lub Touch ID.
+**Skąd to ostrzeżenie?** Apple sprawdza tylko programy autorów, którzy mają u niego płatne konto. Ja go jeszcze nie mam, dlatego macOS zatrzymuje już sam plik `MarGibFiles-macOS.dmg` i pisze, że Apple nie może potwierdzić, czy jest bezpieczny. To nie znaczy, że znaleziono w nim coś złego. Jeśli nie masz pewności albo komunikat mówi, że plik uszkodzi komputer, nie otwieraj go.
+
+Nie wyłączaj ochrony systemu, nie jest to potrzebne. Dopuszczasz tylko ten jeden program. W starszym macOS okna mogą wyglądać trochę inaczej. Podpis Apple jest w planach.
+
+**Dlaczego dwa razy?** macOS sprawdza osobno pobrany plik `.dmg` i osobno program, który jest w środku. Dlatego tę samą drogę przechodzisz dwa razy: najpierw dla pliku, potem dla programu.
+
+#### Pierwszy raz: pobrany plik
+
+1. Otwórz `MarGibFiles-macOS.dmg`. W ostrzeżeniu kliknij **Gotowe**. Nie klikaj „Przenieś do Kosza”, bo wyrzucisz pobrany plik.
+2. Otwórz **Ustawienia systemowe → Prywatność i ochrona** i przewiń w dół, do nazwy `MarGibFiles-macOS.dmg`. Kliknij obok niej **Otwórz mimo to**. Przycisk jest tam mniej więcej przez godzinę. Gdy zniknie, otwórz plik jeszcze raz.
+3. Pojawi się drugie okno. Tu też kliknij **Otwórz mimo to**. Niebieski przycisk „Przenieś do Kosza” zostaw. Potwierdź odciskiem palca (Touch ID) albo hasłem.
+4. W oknie, które się otworzy, przeciągnij **MarGib Files** na **Applications** (Aplikacje).
+
+#### Drugi raz: program
+
+1. Otwórz **MarGib Files** z Aplikacji. W ostrzeżeniu znów kliknij **Gotowe**. Nie klikaj „Przenieś do Kosza”, bo wyrzucisz program.
+2. Wróć do **Ustawienia systemowe → Prywatność i ochrona** i przewiń w dół. Teraz jest tam nazwa **MarGib Files**. Kliknij obok niej **Otwórz mimo to**.
+3. W drugim oknie jeszcze raz kliknij **Otwórz mimo to**, a nie niebieski „Przenieś do Kosza”. Potwierdź odciskiem palca albo hasłem.
+4. Program się otworzy i zapyta, do których folderów ma mieć dostęp. Następnym razem otworzy się od razu.
+
+**Coś trafiło do Kosza?** Nic się nie stało. Otwórz Kosz i przenieś pobrany plik z powrotem do folderu Pobrane, a program do Aplikacji. Możesz też pobrać plik ze strony głównej jeszcze raz.
 
 Od tej pory aplikacja otwiera się normalnie. Jeśli zainstalujesz nowszą wersję ręcznie, macOS może zapytać ponownie.
 

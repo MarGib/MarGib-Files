@@ -13,7 +13,7 @@ Needs macOS 13 or newer. One file works on Apple Silicon and Intel.
 
 ### Install
 
-1. Download [MarGibFiles-macOS.dmg](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) and open it.
+1. Download [MarGibFiles-macOS.dmg](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) and open it. The first time macOS stops it: see [First launch](#first-launch).
 2. Drag **MarGib Files** onto **Applications**.
 
 If you open the app straight from the disk image, it offers to move itself to Applications.
@@ -22,11 +22,29 @@ If you open the app straight from the disk image, it offers to move itself to Ap
 
 ### First launch
 
-The app is free and has no paid Apple Developer signature, so Apple has not checked it and macOS blocks the first launch. You allow it once:
+macOS stops the download and the app separately, so you allow both, once. In short: open it, click **Done**, then **System Settings → Privacy & Security → Open Anyway**, and once more **Open Anyway**.
 
-1. Open **MarGib Files** in Applications. macOS says that it cannot check the app. Close the message, and **do not** move the app to the Trash.
-2. Open **System Settings → Privacy & Security** and scroll down to the message about MarGib Files.
-3. Click **Open Anyway** and confirm with your password or Touch ID.
+**Why does this warning appear?** Apple checks only the apps of authors who have a paid account with it. I do not have one yet, so macOS already stops the file `MarGibFiles-macOS.dmg` itself, and says that Apple could not verify that it is safe. This does not mean that something bad was found in it. If you are not sure, or the message says that the file will damage your computer, do not open it.
+
+Do not turn off the protection of your system, there is no need to. You allow only this one app. In an older macOS the windows may look a little different. The signature from Apple is planned.
+
+**Why twice?** macOS checks the downloaded `.dmg` file and the app inside it separately. That is why you go the same way twice: first for the file, then for the app.
+
+#### The first time: the downloaded file
+
+1. Open `MarGibFiles-macOS.dmg`. In the warning click **Done**. Do not click “Move to Trash” (or “Move to Bin”), or you throw the downloaded file away.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**, to the name `MarGibFiles-macOS.dmg`. Click **Open Anyway** next to it. The button stays there for about an hour. If it is gone, open the file once more.
+3. A second window appears. Click **Open Anyway** here too. Leave the blue button “Move to Trash” alone. Confirm with Touch ID or your password.
+4. In the window that opens, drag **MarGib Files** onto **Applications**.
+
+#### The second time: the app
+
+1. Open **MarGib Files** from Applications. In the warning click **Done** again. Do not click “Move to Trash”, or you throw the app away.
+2. Go back to **System Settings → Privacy & Security** and scroll down. Now the name **MarGib Files** is there. Click **Open Anyway** next to it.
+3. In the second window click **Open Anyway** once more, not the blue “Move to Trash”. Confirm with Touch ID or your password.
+4. The app opens and asks which folders it may open. Next time it opens straight away.
+
+**Did something land in the Trash?** No harm done. Open the Trash and move the downloaded file back to Downloads, or the app back to Applications. You can also download the file from the main page again.
 
 From now on the app opens normally. If you install a newer version by hand, macOS may ask again.
 
