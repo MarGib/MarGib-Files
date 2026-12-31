@@ -22,6 +22,12 @@ Corrections of 3.6.0, no new functions. Please update if you use backups to clou
 - **Preview:** no empty moment between one photo and the next.
 - **Preview:** a photo shows also when its name changed while it was loading.
 - **Servers:** when a website sends changes at once, an open panel of the server shows the new size and date by itself.
+- **Send Changes at Once:** a file that another program writes again just before its turn waits until it is written. Before, an incomplete version of it could reach the server for a moment.
+- **Share…** as a ZIP names a file that cannot be read and asks whether to go on. Before, it left the file out without a word.
+- **Packing:** when nothing in a folder can be read, no archive with an empty folder is made.
+- **Path:** the app no longer quits when the list of suggested folders changes while you type.
+- **First start:** the open disk image of the app is no longer on the list of folders that it asks about.
+- **Updates:** where macOS took up to two minutes to open the downloaded file, it takes some seconds from the next update on.
 
 ### Ubuntu
 
