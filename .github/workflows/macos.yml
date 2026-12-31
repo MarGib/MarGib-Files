@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15-intel   # builds for both kinds of Mac; the tests here are the only ones on Intel
-    timeout-minutes: 15
+    timeout-minutes: 60   # the tests of the core wait much, and an Intel Mac takes long for them
     defaults:
       run:
         working-directory: macos

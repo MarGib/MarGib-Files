@@ -63,7 +63,7 @@ static NSString *program;
     _out = from[0];
     for (int i = 0; i < 2; i++) { int fd = i ? _in : _out; fcntl(fd, F_SETFD, FD_CLOEXEC); fcntl(fd, F_SETFL, O_NONBLOCK); }
     fcntl(_in, F_SETNOSIGPIPE, 1);
-    if (failed) { _pid = 0; code = MGReadingNoProgram; return self; }
+    if (failed) { _pid = 0; [self end]; code = MGReadingNoProgram; return self; }
     _buffer = malloc(_room = Room);
     return self;
 }
