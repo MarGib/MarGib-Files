@@ -519,7 +519,19 @@ Na dysku sieciowym dowiązanie do innego folderu może wyglądać jak zwykły fo
 
 ## 22. Wiersz poleceń i własne polecenia
 
-- **Wiersz poleceń** pod panelami: `cd folder` zmienia folder w panelu, a wszystko inne działa w Terminalu (**macOS**, **Ubuntu**) lub w wierszu poleceń Windows, w bieżącym folderze.
+- **Wiersz poleceń** pod panelami, widoczny od pierwszego uruchomienia: piszesz jak w terminalu, w folderze, który masz przed oczami. `cd folder` zmienia folder w panelu. Każde inne polecenie otwiera w tym folderze okno Terminala (**macOS**, **Ubuntu**) lub Wiersza polecenia (**Windows**) i tam pokazuje wynik. Menu **Widok** albo `⌥⌘L` / `Ctrl+F9` ukrywa go i pokazuje.
+
+| Zadanie | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Przejście do folderu, folder wyżej | `cd Projekty`, `cd ..` | `cd Projekty`, `cd ..` | `cd Projekty`, `cd ..` |
+| Największe pliki na górze | `ls -lhS` | `dir /o-s` | `ls -lhS` |
+| Słowo w plikach dziennika | `grep -in "error" *.log` | `findstr /n /i "error" *.log` | `grep -in "error" *.log` |
+| Suma kontrolna pliku | `shasum -a 256 plik.zip` | `certutil -hashfile plik.zip SHA256` | `sha256sum plik.zip` |
+| Stan repozytorium | `git status` | `git status` | `git status` |
+| Logowanie na serwer | `ssh jan@serwer.example.com` | `ssh jan@serwer.example.com` | `ssh jan@serwer.example.com` |
+
+Wiersz nie pamięta poprzednich poleceń, nie uzupełnia nazw klawiszem `Tab` i nie przekazuje zaznaczonych plików. Nazwę ze spacją po `cd` wpisz bez cudzysłowu. W folderze na serwerze **macOS** przyjmuje tylko `cd`, a **Windows** nie używa tam wiersza.
+
 - **Terminal tutaj** otwiera terminal w bieżącym folderze. Na **Windows** to Windows Terminal, jeśli jest zainstalowany, a w przeciwnym razie PowerShell.
 - **Moje polecenia** przechowują polecenia, których często używasz. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*` na **macOS** i **Ubuntu** albo `tree {dir}` na **Windows**.
 

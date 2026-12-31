@@ -519,7 +519,19 @@ On a network drive a link to another folder can look like an ordinary folder. Wh
 
 ## 22. Command line and your own commands
 
-- **Command line** under the panels: `cd folder` changes the folder in the panel, everything else runs in Terminal (**macOS**, **Ubuntu**) or in the Windows command prompt, in the current folder.
+- **Command line** under the panels, visible from the first start: type as in a terminal, in the folder in front of you. `cd folder` changes the folder in the panel. Every other command opens a window of Terminal (**macOS**, **Ubuntu**) or of the Command Prompt (**Windows**) in that folder and shows the result there. The menu **View** or `⌥⌘L` / `Ctrl+F9` hides and shows the line.
+
+| Task | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Go to a folder, one folder up | `cd Projects`, `cd ..` | `cd Projects`, `cd ..` | `cd Projects`, `cd ..` |
+| The largest files at the top | `ls -lhS` | `dir /o-s` | `ls -lhS` |
+| A word in log files | `grep -in "error" *.log` | `findstr /n /i "error" *.log` | `grep -in "error" *.log` |
+| Checksum of a file | `shasum -a 256 file.zip` | `certutil -hashfile file.zip SHA256` | `sha256sum file.zip` |
+| State of a repository | `git status` | `git status` | `git status` |
+| Log in to a server | `ssh alex@server.example.com` | `ssh alex@server.example.com` | `ssh alex@server.example.com` |
+
+The line does not keep a history, does not complete names with `Tab` and does not pass on the selected files. After `cd` write a name with a space without quotation marks. In a folder on a server, **macOS** accepts only `cd`, and **Windows** does not use the line there.
+
 - **Terminal Here** opens the terminal in the current folder. On **Windows** it is Windows Terminal when it is installed, and PowerShell otherwise.
 - **My Commands** keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*` on **macOS** and **Ubuntu** or `tree {dir}` on **Windows**.
 
