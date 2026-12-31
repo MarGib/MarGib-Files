@@ -248,6 +248,34 @@ static void TestAtOnce(NSString *what, NSString *us, NSString *them, MGServerSpa
     Pass(1.5);
     CHECK([MGWebKept of:w].history.count == sendings && !k.up, "%@", what);
 
+    // Files that are being written, while the whole folder is read again before and after the system has told of them: none goes until it is whole.
+    static NSString *const whole = @"abcdef";
+    NSUInteger parts = 0, rounds = getenv("MG_ROUNDS") ? atoi(getenv("MG_ROUNDS")) : 4;
+    for (NSUInteger r = 0; r < rounds; r++) {
+        NSMutableArray<NSString *> *names = [NSMutableArray array];
+        for (int i = 0; i < 15; i++) [names addObject:[NSString stringWithFormat:@"slow%lu-%d.txt", r, i]];
+        for (NSString *name in names) {
+            NSString *path = near(name);
+            [NSThread detachNewThreadWithBlock:^{
+                usleep(arc4random_uniform(300000));
+                int fd = open(path.fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                for (NSUInteger c = 0; c < whole.length; c++) { char letter = (char)[whole characterAtIndex:c]; write(fd, &letter, 1); if (c + 1 < whole.length) usleep(20000 + arc4random_uniform(380000)); }
+                close(fd);
+            }];
+        }
+        __block NSUInteger there = 0, broken = 0;
+        __block double next = 0;
+        CHECK(Till(^BOOL {
+            if (Now() > next) { [MGWebKeeper awake]; next = Now() + arc4random_uniform(200) / 1000.0; }
+            there = 0;
+            for (NSString *name in names) { NSString *is = see(name); if (!is) continue; there++; if (![is isEqualToString:whole]) broken++; }
+            return there == names.count || broken;
+        }, 20) && !broken, "%@ round %lu: %lu there, %lu broken, %d", what, r, there, broken, k.pause);
+        parts += broken;
+        CHECK(Till(^BOOL { return !k.up && !k.isSending; }, 10), "%@", what);
+        if (parts) break;
+    }
+
     // Single files that look wrong stay, and the others go.
     Put(near(@"p3.html"), @""); Put(near(@"p4.html"), @"a\n<<<<<<< HEAD\nb"); Put(near(@"p5.html"), @"a <<<<<<< b");
     CHECK(Till(^BOOL { return [see(@"p5.html") isEqualToString:@"a <<<<<<< b"] && k.held.count == 2; }, 10), "%@ %@", what, k.held);

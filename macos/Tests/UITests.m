@@ -4822,6 +4822,16 @@ static void RunTests(NSString *domain) {
         [keys addObject:key];
     }
     // Groups that do not need each other, so that build.sh can run them at the same time. Within one the order matters.
+    // AppKit ends the program for an exception while it lays out a window, and says neither why nor where.
+    Method end = class_getClassMethod(NSApplication.class, NSSelectorFromString(@"_crashOnException:"));
+    if (end) {
+        IMP real = method_getImplementation(end);
+        method_setImplementation(end, imp_implementationWithBlock(^(id me, NSException *e) {
+            printf("EXCEPTION %s: %s\n%s\n", e.name.UTF8String, e.reason.UTF8String, [e.callStackSymbols componentsJoinedByString:@"\n"].UTF8String);
+            fflush(stdout);
+            ((void (*)(id, SEL, NSException *))real)(me, NSSelectorFromString(@"_crashOnException:"), e);
+        }));
+    }
     NSInteger part = NSProcessInfo.processInfo.environment[@"MG_PART"].integerValue;   // 0 is everything
     if (!part || part == 1) {
         TestNavigation();
