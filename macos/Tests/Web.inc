@@ -336,6 +336,39 @@ static void TestAtOnce(NSString *what, NSString *us, NSString *them, MGServerSpa
     CHECK(Till(^BOOL { return k.pause == MGWebPauseMany; }, 10) && !see(@"many0.txt"), "%@ %d", what, k.pause);
     [k resume];
     CHECK(Till(^BOOL { return see(@"many24.txt") && see(@"many0.txt") && !k.waiting && !k.isSending; }, 10) && !k.pause, "%@", what);
+    // The same in a new folder, where some files are found by looking into it and the others are told by the system: none goes before all are counted.
+    for (int r = 0; r < 10; r++) {
+        NSString *new = [NSString stringWithFormat:@"new%d", r];
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            mkdir(near(new).fileSystemRepresentation, 0755);
+            for (int i = 0; i < 25; i++) { Put(near([NSString stringWithFormat:@"%@/p%d.html", new, i]), @"m"); if (r % 6) usleep(r % 6 * 1000); }
+        });
+        CHECK(Till(^BOOL { return k.pause == MGWebPauseMany; }, 10), "%@ round %d: %d", what, r, k.pause);
+        Pass(1);
+        NSUInteger there = [NSFileManager.defaultManager contentsOfDirectoryAtPath:In(them, new) error:nil].count;
+        CHECK(!there && k.waiting == 25, "%@ round %d: %lu of a new folder went, %lu wait", what, r, there, k.waiting);
+        Gone(near(new));
+        CHECK(Till(^BOOL { return !k.pause && !k.waiting; }, 10), "%@ round %d: %d", what, r, k.pause);
+    }
+    // A folder that is ready elsewhere and moved in: the system tells only about the folder.
+    for (int r = 0; r < 10; r++) {
+        NSString *name = [NSString stringWithFormat:@"moved%d", r], *ready = [us stringByAppendingFormat:@"-ready%d", r];
+        Folder(ready);
+        for (int i = 0; i < 25; i++) {
+            NSString *in = r % 2 ? [NSString stringWithFormat:@"a%d/b%d", i % 5, i % 2] : @"";
+            if (in.length) Folder(In(ready, in));
+            Put(In(ready, [in stringByAppendingPathComponent:[NSString stringWithFormat:@"p%d.html", i]]), @"m");
+        }
+        if (r % 4 > 1) Pass(1);   // older than the time in which a file has to be quiet
+        CHECK(!rename(ready.fileSystemRepresentation, near(name).fileSystemRepresentation));
+        BOOL stopped = Till(^BOOL { return k.pause == MGWebPauseMany; }, 10);
+        Pass(1.5);
+        NSUInteger there = 0;
+        for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:In(them, name)]) there += [f hasSuffix:@".html"];
+        CHECK(stopped && !there && k.waiting == 25, "%@ moved in, round %d: %d, %lu went, %lu wait", what, r, k.pause, there, k.waiting);
+        Gone(near(name));
+        CHECK(Till(^BOOL { return !k.pause && !k.waiting; }, 10), "%@ moved in, round %d: %d, %lu", what, r, k.pause, k.waiting);
+    }
 
     // The cable is pulled in the middle of everything; what is there is always whole, and in the end it is the last one.
     __block NSUInteger half = 0;
