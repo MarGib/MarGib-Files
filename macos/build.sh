@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.6.0
+VERSION=3.6.1
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
@@ -127,7 +127,7 @@ make_disk() {   # application, image
     work=$(mktemp -d)
     clang -fobjc-arc -framework Cocoa Assets/MakeDisk.m -o "$work/make-disk"
     hdiutil create -quiet -size 24m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
-    hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
+    diskutil image attach --nobrowse "$work/disk.dmg" >/dev/null 2>&1 || hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
     local status=0
     { ditto "$1" "$disk/MarGib Files.app" && ln -s /Applications "$disk/Applications" && "$work/make-disk" "$disk" Assets/AppIcon.icns; } || status=1
     hdiutil detach -quiet "$disk" || { sleep 2; hdiutil detach -quiet -force "$disk"; }
@@ -405,11 +405,11 @@ test_update() {
         looked=no
         for i in $(seq 1800); do   # the good one must arrive, the others must not; behind a locked screen macOS needs two minutes for a disk image
             sleep 0.25
-            pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && looked=yes
+            pgrep -f "(diskutil image|hdiutil) attach .*NSIRD_MarGib Files" >/dev/null && looked=yes
             [ "$(version)" != 9.0 ] || seen=yes
             [ $kind = good ] && [ "$(version)" = 9.0 ] && break
             [ $kind = broken ] && [ "$(version)" = 9.0 ] && break
-            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && ! pgrep -f "hdiutil attach .*NSIRD_MarGib Files" >/dev/null && break
+            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && ! pgrep -f "(diskutil image|hdiutil) attach .*NSIRD_MarGib Files" >/dev/null && break
         done
         [ $kind != broken ] || sleep 14   # the new one cannot start, the old one has to return
         sleep 3

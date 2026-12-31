@@ -185,13 +185,19 @@ static BOOL MakeFolders(NSArray<MGWebTask *> *tasks, MGWeb *web, NSError **error
         for (MGWebTask *t in tasks) @autoreleasepool {
             NSString *from = t->source ?: [web hereOf:Named(t->file->here) ?: t->file->path], *copy = [desk stringByAppendingPathComponent:[NSString stringWithFormat:@"new%lu", copies.count]];
             MGWebSide *now = [MGWebTree fileAt:from];
+            MGWebSide *seen = t->asSeen ? t->file->here : nil;
+            NSError *(^changed)(void) = ^{ return MGError([NSString stringWithFormat:L(@"%@ has changed while it was being copied."), from.lastPathComponent]); };
+            if (now && seen && (now->size != seen->size || now->time != seen->time)) { Fail(t, MGWebChanged, changed()); continue; }
             char *real = now ? realpath(from.fileSystemRepresentation, NULL) : NULL;
             if (!real) { Fail(t, MGWebFailed, MGPosixError(ENOENT, from)); continue; }
-            if (clonefile(real, copy.fileSystemRepresentation, 0) && (now->size > 64 << 20 || copyfile(real, copy.fileSystemRepresentation, NULL, COPYFILE_DATA | COPYFILE_STAT))) copy = from;
+            BOOL copied = !clonefile(real, copy.fileSystemRepresentation, 0) || ((seen || now->size <= 64 << 20) && !copyfile(real, copy.fileSystemRepresentation, NULL, COPYFILE_DATA | COPYFILE_STAT));
+            int problem = errno;
             free(real);
+            if (!copied && seen) { Fail(t, MGWebFailed, MGPosixError(problem, from)); continue; }   // it would be read later, when it may be another one
+            if (!copied) copy = from;
             NSString *sum = MGWebSum(copy);
             MGWebSide *after = [MGWebTree fileAt:from];
-            if (!sum || !after || after->size != now->size || after->time != now->time) { Fail(t, MGWebChanged, MGError([NSString stringWithFormat:L(@"%@ has changed while it was being copied."), from.lastPathComponent])); continue; }
+            if (!sum || !after || after->size != now->size || after->time != now->time) { Fail(t, MGWebChanged, changed()); continue; }
             [copies setObject:copy forKey:t];
             [sums setObject:sum forKey:t];
             [sizes setObject:now forKey:t];

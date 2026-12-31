@@ -2042,6 +2042,16 @@ static void TestAccess(void) {
     [d setObject:saved forKey:@"access"];
     [app readAccess];
     CHECK(!MGDirectory.allowedFolders.count && app.missingFolders.count == app.guardedFolders.count);
+    // A disk image is no reason to ask about disks. Once they are allowed it is as open as they are.
+    [d removeObjectForKey:@"access"];
+    [app askForFolders:@[@"/Volumes/MarGib Test"] now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL([[d dictionaryForKey:@"access"][@"folders"] isEqualToArray:@[@"disks"]] && Sheet() == nil);
+    [app readAccess];
+    for (NSURL *disk in [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
+        if (![disk.path hasPrefix:@"/Volumes/"] || MGDiskKind(disk.path) == MGDiskNetwork) continue;
+        CHECK([app.guardedFolders containsObject:disk.path] == (MGDiskKind(disk.path) != MGDiskImage) && ![MGDirectory isGuarded:disk.path]);
+        if (MGDiskKind(disk.path) == MGDiskImage) fprintf(stderr, "a disk image was looked at\n");
+    }
     [d removeObjectForKey:@"access"];
     MGDirectory.allowedFolders = before;
 }
@@ -4822,6 +4832,16 @@ static void RunTests(NSString *domain) {
         [keys addObject:key];
     }
     // Groups that do not need each other, so that build.sh can run them at the same time. Within one the order matters.
+    // AppKit ends the program for an exception while it lays out a window, and says neither why nor where.
+    Method end = class_getClassMethod(NSApplication.class, NSSelectorFromString(@"_crashOnException:"));
+    if (end) {
+        IMP real = method_getImplementation(end);
+        method_setImplementation(end, imp_implementationWithBlock(^(id me, NSException *e) {
+            printf("EXCEPTION %s: %s\n%s\n", e.name.UTF8String, e.reason.UTF8String, [e.callStackSymbols componentsJoinedByString:@"\n"].UTF8String);
+            fflush(stdout);
+            ((void (*)(id, SEL, NSException *))real)(me, NSSelectorFromString(@"_crashOnException:"), e);
+        }));
+    }
     NSInteger part = NSProcessInfo.processInfo.environment[@"MG_PART"].integerValue;   // 0 is everything
     if (!part || part == 1) {
         TestNavigation();

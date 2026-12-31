@@ -299,6 +299,12 @@ enum { MostMail = 18 << 20 };
         if (!w.error && !w.failed.count) { go(); return; }
         [MGShareCard close];
         if (w.error) { MGShowError(self->_window, w.error); [self leave]; return; }
+        if (w.packs) {
+            NSUInteger most = 8;
+            NSString *names = [[w.failed subarrayWithRange:NSMakeRange(0, MIN(most, w.failed.count))] componentsJoinedByString:@"\n"];
+            MGAsk(self->_window, L(@"Not everything could be packed"), w.failed.count > most ? [names stringByAppendingString:@"\n…"] : names, @[L(@"Continue"), L(@"Cancel")], NO, ^(NSInteger i) { if (i) [self leave]; else go(); });
+            return;
+        }
         NSString *first = [NSString stringWithFormat:L(@"Could not remove the data from %@"), w.failed.count > 3 ? [[[w.failed subarrayWithRange:NSMakeRange(0, 3)] componentsJoinedByString:@", "] stringByAppendingString:@"…"] : [w.failed componentsJoinedByString:@", "]];
         NSString *why = L(@"The file may be damaged. It is not shared as it is.");
         if (!w.files.count) { MGAlert(self->_window, first, why); [self leave]; return; }

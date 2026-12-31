@@ -321,6 +321,7 @@ static __weak MGMain *app;
 
 - (void)letGo {
     _ticket++;
+    _isLost = NO;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(load) object:nil];
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(ahead) object:nil];
     [self endCloud];
@@ -372,6 +373,7 @@ static __weak MGMain *app;
 - (void)show {
     MGLookFile *file = _list.current;
     if (!file) return;
+    _isLost = NO;
     [_bar hush];
     [self tellName];
     [self tellLine];
@@ -388,13 +390,14 @@ static __weak MGMain *app;
     _picture.accessibilityLabel = file.item->name;
     CGImageRef small = self.isPicture ? [_side pictureOf:file.path] : NULL;
     if (small && file.item->size > 400000) [_picture show:small size:NSMakeSize(CGImageGetWidth(small) * 100.0, CGImageGetHeight(small) * 100.0)];
-    else if (!_asked) [_picture show:NULL size:NSZeroSize];
+    else if (!_asked) [_picture leave];
     _root.needsLayout = YES;
     if (_asked) [self load]; else [self performSelector:@selector(load) withObject:nil afterDelay:self.isPicture ? 0.08 : 0.25 inModes:@[NSRunLoopCommonModes]];
 }
 
 - (void)lost {
     [self letGo];
+    _isLost = YES;
     [_picture show:NULL size:NSZeroSize];
     [self message:@"questionmark.folder" text:L(@"This file is not here any more.") views:@[]];
 }
@@ -421,7 +424,8 @@ static __weak MGMain *app;
         known = YES;
         if (self->_ticket != ticket) return;
         self->_far = self->_side.isFar = far;
-        if (!there) [self lost];
+        if (!there && ![path isEqualToString:self->_list.current.path]) [self show];   // renamed in the meantime
+        else if (!there) [self lost];
         else if (cloud) { if (asked) [self waitForCloud]; else [self offerCloud:it]; }
         else [self open:path];
     });
@@ -501,6 +505,8 @@ static __weak MGMain *app;
     [_store want:path side:self.screenSide then:^(CGImageRef image, NSSize size, BOOL moves) {
         over = YES;
         if (self->_ticket != ticket) return;
+        MGLookFile *now = self->_list.current;
+        if (!image && !now.item->isRemote && !now.gone && ![path isEqualToString:now.path]) { [self show]; return; }   // renamed in the meantime
         [self clearMessage];
         [self->_picture fill:image size:size];
         if (!image) [MGLog error:MGError(L(@"This picture cannot be shown here. The file may be damaged, or another program is needed for it.")) area:@"preview" path:path to:nil more:@[@"format", path.pathExtension.lowercaseString ?: @""]];
@@ -600,6 +606,7 @@ static __weak MGMain *app;
 /// Text, an optional bar and buttons in the middle instead of the picture.
 - (void)message:(NSString *)symbol text:(NSString *)text views:(NSArray<NSView *> *)views {
     [_message removeFromSuperview];
+    [_picture clear];
     NSImageView *image = [NSImageView imageViewWithImage:MGSymbol(symbol, nil) ?: MGSymbol(@"info.circle", nil)];
     image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:40 weight:NSFontWeightLight];
     image.contentTintColor = MGTheme.current.dim;
@@ -916,13 +923,14 @@ unichar MGKeyOf(NSEvent *event) {
 
 - (void)panelListed:(MGPanel *)panel {
     if (panel != _panel || ![panel.path isEqualToString:_place] || _closed) return;
-    BOOL was = _list.current.gone;
+    NSString *before = _list.current.path;
     if (_all) _all = panel.items;
-    if (![_list take:panel.items all:panel.allItems]) return;
+    if (![_list take:panel.items all:panel.allItems] && !_isLost) return;
+    if ([_here isEqualToString:before]) _here = _list.current.path;
     [_side refresh];
     [self tellName];
     [self tellSteps];
-    if (_list.current.gone && !was) [self lost];
-    else if (was && !_list.current.gone) { _asked = YES; [self show]; }
+    if (_list.current.gone && !_isLost) [self lost];
+    else if (_isLost && !_list.current.gone) [self show];
 }
 @end

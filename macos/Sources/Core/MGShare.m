@@ -281,7 +281,9 @@ static NSString *folder;
     if (self.packs) {
         NSString *zip = [self placeFor:[(count == 1 ? _paths[0].lastPathComponent : L(@"Files")) stringByAppendingPathExtension:@"zip"]];
         NSError *error;
-        if (zip && [MGPack pack:_paths to:zip format:MGPackZip strength:MGPackNormal password:nil moved:^BOOL(int64_t done, int64_t all, NSString *name) { return !self->_cancelled; } skipped:nil error:&error]) _files = @[zip]; else { _files = @[]; [self fail:error ?: MGPosixError(errno, MGShareDesk.path)]; }
+        NSArray<NSString *> *left;
+        if (zip && [MGPack pack:_paths to:zip format:MGPackZip strength:MGPackNormal password:nil moved:^BOOL(int64_t done, int64_t all, NSString *name) { return !self->_cancelled; } skipped:&left error:&error]) _files = @[zip]; else { _files = @[]; [self fail:error ?: MGPosixError(errno, MGShareDesk.path)]; }
+        _failed = left;
         [self weigh];
         return;
     }

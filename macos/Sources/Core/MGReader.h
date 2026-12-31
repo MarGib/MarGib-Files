@@ -29,6 +29,8 @@ typedef NS_ENUM(uint8_t, MGReading) {
 - (BOOL)send:(char)kind bytes:(const void *)bytes length:(NSUInteger)size;
 /// For packing: no more comes. nil when all went well.
 - (NSError *)finish;
+/// Stops the program and waits until it is gone, so that nothing more comes into the file.
+- (void)end;
 /// Of `code`, in the words of the user; nil when all is well.
 @property (readonly) NSError *error;
 @end

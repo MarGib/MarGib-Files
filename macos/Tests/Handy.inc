@@ -448,6 +448,18 @@ static void TestGoTo(void) {
     ShotOf(completer.list, @"path-list");
     CHECK([completer command:@selector(insertTab:)]);
     EQUALS(field.stringValue, [work stringByAppendingString:@"/Projekty/Kredki"]);
+    // The list gets shorter, or goes, while its window has still to be laid out: it never asks for a folder that is gone.
+    NSWindow *names = completer.list;
+    NSTableView *rows = Labelled(names.contentView, NSTableView.class, @"Folders");
+    NSArray *two = completer.names;
+    for (NSArray *next in @[@[@"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8"], @[@"1"], two, @[], two]) {
+        _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wundeclared-selector\"")
+        [completer performSelector:@selector(show:) withObject:next];
+        _Pragma("clang diagnostic pop")
+        rows.needsLayout = YES;
+        [names layoutIfNeeded];
+        CHECK(rows.numberOfRows == (NSInteger)next.count);
+    }
     CHECK([completer command:@selector(cancelOperation:)] && !completer.list);
     CHECK(![completer command:@selector(insertTab:)]);
     path(@"../umo");

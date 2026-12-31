@@ -134,6 +134,15 @@ static MGCloud *Provided(NSString *name, NSString *path) {
     return c;
 }
 
++ (BOOL)does:(NSString *)service speakIn:(NSString *)root {
+    char real[PATH_MAX];
+    NSString *path = realpath(root.fileSystemRepresentation, real) ? @(real) : root;
+    NSArray<NSString *> *parts = path.pathComponents;
+    NSUInteger at = [parts indexOfObject:@"CloudStorage"];
+    if (at != NSNotFound && at && at + 1 < parts.count && [parts[at - 1] isEqualToString:@"Library"]) return [Provided(parts[at + 1], path).service isEqualToString:service];
+    return [service isEqualToString:@"iCloud Drive"];
+}
+
 + (NSArray<NSDictionary *> *)disks {
     struct statfs *all;
     int n = getmntinfo_r_np(&all, MNT_NOWAIT);

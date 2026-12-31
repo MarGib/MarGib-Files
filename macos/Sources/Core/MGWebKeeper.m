@@ -8,6 +8,7 @@
 #import <sys/stat.h>
 
 NSNotificationName const MGWebMoved = @"MGWebMoved";
+NSNotificationName const MGWebArrived = @"MGWebArrived";
 
 enum { Many = 20, Largest = 100 << 20 };
 static const double Quiet = 0.6;
@@ -423,7 +424,7 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
 - (void)go:(NSArray<MGWebFile *> *)files {   // on the queue
     _going = YES;
     NSMutableArray<MGWebTask *> *tasks = [NSMutableArray array];
-    for (MGWebFile *f in files) [tasks addObject:[MGWebTask with:f]];
+    for (MGWebFile *f in files) { MGWebTask *t = [MGWebTask with:f]; t->asSeen = YES; [tasks addObject:t]; }
     MGJob *job = [MGJob new];
     job.area = @"server";
     job.insists = YES;
@@ -463,7 +464,7 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
             id is = now.allValues.firstObject;
             if (is) _there.files[t->file->path] = is == NSNull.null ? nil : is;
             else [self hold:t->file because:e.localizedDescription];
-        } else if (t->trouble == MGWebChanged) _fresh[t->file->path] = nil;   // changed here while it was read: once more
+        } else if (t->trouble == MGWebChanged) { _fresh[t->file->path] = nil; [_dirty addObject:t->file->here->name]; }   // changed here since it was seen: once it is quiet again
         else if (_web.server.isLeft) [self wait:MGWebPauseLeft before:nil now:nil];
         else if ([MGServer needsUser:e]) [self wait:MGWebPauseSignIn before:nil now:e.localizedDescription];
         else if (MGIsLost(e)) problem = e.localizedDescription;
@@ -482,6 +483,7 @@ static NSString *Doubt(MGWebFile *f, NSString *path) {
         self->_problem = problem;
         if (last) { self->_lastSent = last; self->_lastTime = [NSDate date]; }
         [self tell];
+        if (last) [NSNotificationCenter.defaultCenter postNotificationName:MGWebArrived object:self];
     });
     [self examine];
 }

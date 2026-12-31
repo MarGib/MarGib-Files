@@ -5,6 +5,8 @@
 
 /// The object is the keeper.
 extern NSNotificationName const MGWebMoved;
+/// Files went to the server by themselves.
+extern NSNotificationName const MGWebArrived;
 
 /// Why nothing goes by itself any more until the user has said something.
 typedef NS_ENUM(uint8_t, MGWebPause) {

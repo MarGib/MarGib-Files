@@ -322,6 +322,7 @@ static NSString *lastName;
     if (self.window.visible == NO) return;
     if (names) [self.side refresh];
     if (current) [self renamedTo:self.list.current.path from:before];
+    if (current && self.isLost && !self.list.current.gone) [self show];   // the old name was seen to be gone before the new one was known
     BOOL jumps = self.past.takesBack && show;
     self.past.takesBack = NO;
     if (jumps && [self.list indexOf:show] != self.list.index) [self goTo:[self.list indexOf:show]];

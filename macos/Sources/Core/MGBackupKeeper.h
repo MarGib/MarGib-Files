@@ -6,8 +6,8 @@ extern NSNotificationName const MGBackupMoved;
 
 /// How a backup stands in one cloud.
 typedef NS_ENUM(uint8_t, MGBackupStand) {
-    MGBackupStandUnknown,    // nothing was copied since the program has started, and nobody has looked
-    MGBackupStandCopied,     // in the folder of the cloud; its program does not say whether it has sent the files
+    MGBackupStandUnknown,    // nothing was copied yet, or nobody has looked since the program has started
+    MGBackupStandCopied,     // every file is in the folder of the cloud; its program does not say whether it has sent the files
     MGBackupStandSending,
     MGBackupStandSent,
     MGBackupStandWaits,      // the cloud is not there

@@ -16,6 +16,7 @@ typedef NS_ENUM(uint8_t, MGWebTrouble) {
 @public
     MGWebFile *file;        // as it was seen; `there` is what may be replaced
     NSString *source;       // another file of this Mac than the one of the site
+    BOOL asSeen;            // only as `file->here` tells: somebody may have begun to write it again since
     BOOL withoutCopy;       // the user agreed that what was there is lost
     BOOL done;
     MGWebTrouble trouble;

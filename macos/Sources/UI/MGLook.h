@@ -44,6 +44,8 @@
 - (void)show;
 /// Closes the file so that nothing holds it.
 - (void)letGo;
+/// "This file is not here any more" is shown.
+@property (readonly) BOOL isLost;
 /// A panel has read its folder again.
 - (void)panelListed:(MGPanel *)panel;
 - (BOOL)key:(NSEvent *)event;

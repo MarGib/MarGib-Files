@@ -218,6 +218,7 @@ static void Split(NSString *text, NSString **way, NSString **part) {
 - (void)show:(NSArray<NSString *> *)names {
     _names = names;
     if (self.listed) { self.listed(names, _chosen); return; }
+    [_table reloadData];   // at once: a window that is laid out, or on its way out, still asks for the rows that it had
     NSTextField *f = _field;
     if (!names.count || !f.window) { [_list.parentWindow removeChildWindow:_list]; [_list orderOut:nil]; return; }
     MGTheme *theme = MGTheme.current;
@@ -254,7 +255,6 @@ static void Split(NSString *text, NSString **way, NSString **part) {
     NSRect under = [f.window convertRectToScreen:[f convertRect:f.bounds toView:nil]];
     [_list setFrame:NSMakeRect(NSMinX(under), NSMinY(under) - high - 3, MAX(220, NSWidth(under)), high) display:YES];
     _table.tableColumns[0].width = NSWidth(_list.frame) - 4;
-    [_table reloadData];
     [self mark];
     if (!_list.visible) [f.window addChildWindow:_list ordered:NSWindowAbove];
 }

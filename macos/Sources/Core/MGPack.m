@@ -117,6 +117,12 @@ static NSData *Head(MGPacking *it, const struct stat *st) {
     return all;
 }
 
+/// Folders alone are no archive when all that was in them had to be left out.
+static BOOL OnlyFolders(NSArray<MGPacking *> *items) {
+    for (MGPacking *it in items) if (!S_ISDIR(it->st.st_mode)) return NO;
+    return YES;
+}
+
 + (NSString *)whyNot:(NSString *)path code:(int)code {
     // ESTALE stands for a file that has become shorter.
     return [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, code == ESTALE ? L(@"The file became shorter while it was being read.") : @(strerror(code))];
@@ -152,7 +158,7 @@ static NSData *Head(MGPacking *it, const struct stat *st) {
         close(fd);
     }
     free(buffer);
-    if (*bad != NSNotFound) return nil;
+    if (*bad != NSNotFound) { [w end]; return nil; }
     if (goes) [w send:'Q' bytes:NULL length:0];
     return [w finish];
 }
@@ -187,7 +193,7 @@ static BOOL Check(NSString *path, NSUInteger count, NSString *password, BOOL (^s
     // On the disk of another computer it would be sent, fetched for the check, and sent again.
     BOOL far = [MGFileOps isFar:path.stringByDeletingLastPathComponent];
     NSString *temp = [far ? NSTemporaryDirectory() : path.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString]];
-    NSError *failure = items.count ? nil : MGError(left.firstObject ?: L(@"The archive could not be made."));
+    NSError *failure = items.count && !(left.count && OnlyFolders(items)) ? nil : MGError(left.firstObject ?: L(@"The archive could not be made."));
     int file = failure ? -1 : open(temp.fileSystemRepresentation, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (!failure && file < 0) failure = MGPosixError(errno, temp.stringByDeletingLastPathComponent);
     while (!failure && !stop) {
@@ -207,7 +213,7 @@ static BOOL Check(NSString *path, NSUInteger count, NSString *password, BOOL (^s
         // This happens to a disk that breaks, or to a file that is just being written. Without it, from the beginning.
         [left addObject:[self whyNot:items[bad]->path code:why]];
         [items removeObjectAtIndex:bad];
-        if (!items.count) failure = MGError(left.lastObject);
+        if (OnlyFolders(items)) failure = MGError(left.lastObject);
         else if (ftruncate(file, 0) || lseek(file, 0, SEEK_SET)) failure = MGPosixError(errno, temp);
     }
     if (file >= 0 && close(file) && !failure) failure = MGPosixError(errno, temp);
