@@ -14,6 +14,7 @@ use margib_core::www::site::{Books, Website};
 use margib_core::www::watch::{Phase, Reason, Watcher, Why};
 use margib_core::www::work::{Job, Line};
 use margib_core::www::{ask, compare, server};
+use std::collections::HashSet;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -765,6 +766,96 @@ fn saved_files_go_at_once() {
     wait("the question", || watcher.status().phase == question);
     std::thread::sleep(Duration::from_millis(800));
     assert!(there("more/0.html").is_none());
+}
+
+/// Eight files are written slowly, again and again, while others are sent. Only whole ones may come to the server.
+fn only_whole_files_are_sent(trial: &Trial, watcher: &Watcher, rounds: usize) {
+    const PARTS: usize = 6;
+    let text = |round: usize, part: usize| format!("{round}:{part};").repeat(100 + round);
+    let whole = |round: usize| (0..PARTS).map(|part| text(round, part)).collect::<String>();
+    let all: HashSet<String> = (0..rounds).map(whole).collect();
+    let is_over = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            // What comes there takes its place in one step, so each look sees one version
+            while !is_over.load(Ordering::Relaxed) {
+                for n in 0..8 {
+                    if let Some(there) = trial.is_there(&format!("slow{n}/page.html")) {
+                        assert!(all.contains(std::str::from_utf8(&there).unwrap()), "slow{n}: {} bytes that nobody has finished", there.len());
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(3));
+            }
+        });
+        let writers: Vec<_> = (0..8)
+            .map(|n| {
+                scope.spawn(move || {
+                    let folder = trial.site.here.join(format!("slow{n}"));
+                    for round in 0..rounds {
+                        std::thread::sleep(Duration::from_millis((n * 137 + round * 61) as u64 % 500));
+                        fs::create_dir_all(&folder).unwrap();
+                        let mut file = fs::File::create(folder.join("page.html")).unwrap();
+                        for part in 0..PARTS {
+                            file.write_all(text(round, part).as_bytes()).unwrap();
+                            std::thread::sleep(Duration::from_millis(350));
+                        }
+                        drop(file);
+                        std::thread::sleep(Duration::from_millis(900));
+                    }
+                })
+            })
+            .collect();
+        writers.into_iter().for_each(|w| w.join().unwrap());
+        let last = whole(rounds - 1);
+        let start = Instant::now();
+        while !(0..8).all(|n| trial.is_there(&format!("slow{n}/page.html")).is_some_and(|t| t == last.as_bytes())) && start.elapsed() < Duration::from_secs(15) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        is_over.store(true, Ordering::Relaxed);
+        for n in 0..8 {
+            assert!(trial.is_there(&format!("slow{n}/page.html")).is_some_and(|t| t == last.as_bytes()), "slow{n}: {:?}", watcher.status());
+        }
+    });
+}
+
+#[test]
+fn a_file_that_is_being_written_waits() {
+    let Some(trial) = Trial::start("slowly") else { return };
+    trial.here("index.html", "one");
+    trial.send_all();
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    only_whole_files_are_sent(&trial, &watcher, 3);
+}
+
+/// The same where the system watches no more folders. It takes all watchers of this user away for a moment, so run it alone.
+#[test]
+#[ignore]
+fn a_file_that_is_being_written_waits_without_the_help_of_the_system() {
+    use rustix::fs::inotify::{CreateFlags, init};
+    let Some(trial) = Trial::start("looking") else { return };
+    trial.here("index.html", "one");
+    trial.send_all();
+    let taken: Vec<_> = std::iter::from_fn(|| init(CreateFlags::CLOEXEC).ok()).collect();
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    wait("looking", || watcher.status().is_looking);
+    drop(taken);
+    only_whole_files_are_sent(&trial, &watcher, 6);
+}
+
+/// Between the look at a file and its turn an editor has begun to write it again.
+#[test]
+fn at_once_only_the_file_that_was_quiet() {
+    let Some(trial) = Trial::start("turn") else { return };
+    trial.here("page.html", "one");
+    trial.send_all();
+    trial.here("page.html", "all of two");
+    let row = trial.row("page.html");
+    trial.here("page.html", "half");
+    let mut sender = trial.sender(&trial.server);
+    sender.how = How::AtOnce;
+    assert!(matches!(sender.send(&row, &Cancel::default()), Err(Problem::Moving)));
+    assert!(trial.is_there("page.html").is_some_and(|t| t == b"one") && trial.left_overs() == 0);
 }
 
 /// Real Git changes few files at a time here, and none of them is work to be sent.

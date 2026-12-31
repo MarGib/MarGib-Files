@@ -320,14 +320,15 @@ impl Work {
         true
     }
 
-    fn touch(&mut self, path: PathBuf) {
+    /// `here` is what a look through the folder has found. After an event the file is looked at when it has become quiet.
+    fn touch(&mut self, path: PathBuf, here: Option<Here>) {
         if self.site.skip.has_within(&path) {
             return;
         }
         let now = Instant::now();
         self.last_event = now;
         let entry = self.dirty.entry(path).or_insert((now, now, None));
-        entry.1 = now;
+        (entry.1, entry.2) = (now, here);
     }
 
     fn is_away(&self) -> bool {
@@ -348,10 +349,10 @@ impl Work {
     /// What was saved while nobody watched is sent. What is missing may still be on its way, and only the comparison shows it.
     fn come_back(&mut self) {
         let found = self.look_through();
-        let changed: Vec<PathBuf> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.0.clone()).collect();
+        let changed: Vec<_> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.clone()).collect();
         // It was not there at the start either, and then nothing is sent by itself
         let is_first = std::mem::replace(&mut self.snapshot, found).is_empty();
-        changed.into_iter().filter(|_| !is_first).for_each(|path| self.touch(path));
+        changed.into_iter().filter(|_| !is_first).for_each(|(path, here)| self.touch(path, Some(here)));
     }
 
     /// Everything that is not as it was at the last look.
@@ -360,9 +361,10 @@ impl Work {
             return self.go_away();
         }
         let found = self.look_through();
-        let changed: Vec<PathBuf> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.0.clone()).collect();
+        let changed: Vec<_> = found.iter().filter(|(name, new)| self.snapshot.get(*name).is_none_or(|old| old.1 != new.1)).map(|(_, new)| new.clone()).collect();
         let gone: Vec<PathBuf> = self.snapshot.iter().filter(|(name, _)| !found.contains_key(*name)).map(|(_, old)| old.0.clone()).collect();
-        changed.into_iter().chain(gone).for_each(|path| self.touch(path));
+        changed.into_iter().for_each(|(path, here)| self.touch(path, Some(here)));
+        gone.into_iter().for_each(|path| self.touch(path, None));
     }
 
     fn read_events(&mut self, watch: &OwnedFd, buffer: &mut [MaybeUninit<u8>]) -> bool {
@@ -391,7 +393,7 @@ impl Work {
             let Some(name) = event.file_name() else { continue };
             let path = folder.join(OsStr::from_bytes(name.to_bytes()));
             if !flags.contains(ReadFlags::ISDIR) {
-                self.touch(path);
+                self.touch(path, None);
                 continue;
             }
             if self.site.skip.has_within(&path) {
@@ -431,7 +433,10 @@ impl Work {
         if let Some(entry) = self.dirty.get_mut(path)
             && entry.2 != Some(here)
         {
-            entry.2 = Some(here);
+            if entry.2.replace(here).is_some() {
+                // Written without an event, so the time of quiet begins again
+                entry.1 = Instant::now();
+            }
             return Sort::NotYet;
         }
         self.snapshot.insert(name.clone(), (path.into(), here));

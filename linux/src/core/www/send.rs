@@ -145,6 +145,10 @@ impl<'a> Sender<'a> {
         let source = self.site.here.join(&row.here_path);
         let mut file = File::open(&source).map_err(|e| Problem::Here(e.into()))?;
         let here = Here::of(&file.metadata()?);
+        // It was quiet when it was chosen, and somebody may be writing it again
+        if self.how == How::AtOnce && row.here != Some(here) {
+            return Err(Problem::Moving);
+        }
         if here.size <= TEXT {
             // Its text stays here, for showing differences later
             let mut bytes = Vec::new();
