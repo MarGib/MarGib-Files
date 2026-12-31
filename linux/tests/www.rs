@@ -858,6 +858,27 @@ fn at_once_only_the_file_that_was_quiet() {
     assert!(trial.is_there("page.html").is_some_and(|t| t == b"one") && trial.left_overs() == 0);
 }
 
+/// Some files of a new folder are found by a look through it and others by an event. They count together.
+#[test]
+fn too_many_in_a_new_folder_wait_together() {
+    let Some(trial) = Trial::start("together") else { return };
+    trial.here("index.html", "one");
+    trial.send_all();
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    for round in 0..6 {
+        for n in 0..25 {
+            trial.here(&format!("new{round}/{n}.html"), "1");
+            std::thread::sleep(Duration::from_millis(round));
+        }
+        wait("many", || matches!(watcher.status().phase, Phase::Stopped(Reason::Many(..))));
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!trial.site.there.join(format!("new{round}")).exists(), "round {round}");
+        watcher.go_on();
+        wait("goes on", || watcher.status().phase == Phase::Ready);
+    }
+}
+
 /// Real Git changes few files at a time here, and none of them is work to be sent.
 #[test]
 fn nothing_that_git_does_is_sent() {

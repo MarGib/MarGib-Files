@@ -419,6 +419,17 @@ impl Work {
         is_watching
     }
 
+    /// Whether a file is the same twice, with some time between.
+    fn is_settled(&mut self, path: &Path) -> bool {
+        let here = self.site.here.join(path).metadata().ok().filter(|m| m.is_file()).as_ref().map(Here::of);
+        let Some(entry) = self.dirty.get_mut(path).filter(|e| here.is_some() && e.2 != here) else { return true };
+        if std::mem::replace(&mut entry.2, here).is_some() {
+            // Written without an event, so the time of quiet begins again
+            entry.1 = Instant::now();
+        }
+        false
+    }
+
     /// What a changed file means.
     fn sort(&mut self, path: &Path) -> Sort {
         let whole = self.site.here.join(path);
@@ -429,14 +440,7 @@ impl Work {
             self.snapshot.remove(&name);
             return if sent.is_some() { Sort::Hold(Why::Gone) } else { Sort::Nothing };
         };
-        // The same twice, with some time between
-        if let Some(entry) = self.dirty.get_mut(path)
-            && entry.2 != Some(here)
-        {
-            if entry.2.replace(here).is_some() {
-                // Written without an event, so the time of quiet begins again
-                entry.1 = Instant::now();
-            }
+        if self.dirty.get(path).is_some_and(|entry| entry.2 != Some(here)) {
             return Sort::NotYet;
         }
         self.snapshot.insert(name.clone(), (path.into(), here));
@@ -498,6 +502,10 @@ impl Work {
         }
         let place = self.git_place();
         if place.as_ref().is_some_and(|p| p.own.join("index.lock").exists()) {
+            return;
+        }
+        // All or none, so that too many at a time are counted together
+        if ready.iter().filter(|path| !self.is_settled(path)).count() > 0 {
             return;
         }
         let mut rows = Vec::new();
