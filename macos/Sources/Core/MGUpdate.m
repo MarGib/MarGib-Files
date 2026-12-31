@@ -547,7 +547,9 @@ static BOOL IsWhole(NSString *app) {
     *folder = place.path;
     NSString *file = [place.path stringByAppendingPathComponent:FileName], *disk = [place.path stringByAppendingPathComponent:@"disk"], *app = [place.path stringByAppendingPathComponent:here.lastPathComponent];
     if (![image writeToFile:file options:0 error:error]) return nil;
-    if ([MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", @"-quiet", @"-nobrowse", @"-readonly", @"-noautoopen", @"-mountpoint", disk, file] folder:nil input:nil].status) { *error = Untrusted(); return nil; }
+    // hdiutil is on its way out of macOS and can wait there for two minutes. Older systems know only that one.
+    if ([MGProcess run:@"/usr/sbin/diskutil" arguments:@[@"image", @"attach", @"--readOnly", @"--nobrowse", @"--mountPoint", disk, file] folder:nil input:nil].status
+        && [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", @"-quiet", @"-nobrowse", @"-readonly", @"-noautoopen", @"-mountpoint", disk, file] folder:nil input:nil].status) { *error = Untrusted(); return nil; }
     BOOL copied = [fm copyItemAtPath:[disk stringByAppendingPathComponent:@"MarGib Files.app"] toPath:app error:error];
     // Busy at times, for example while Spotlight looks at it. Left behind it would stay among the disks until the next start of the Mac.
     for (int i = 0; i < 4 && [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", @"-quiet", @"-force", disk] folder:nil input:nil].status; i++) usleep(500000);

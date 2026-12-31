@@ -183,6 +183,13 @@ static NSString *FolderName(NSString *path) {
     return [cloud.path isEqualToString:path] ? cloud.title : [NSFileManager.defaultManager displayNameAtPath:path];
 }
 
+static NSArray<NSString *> *Disks(void) {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSURL *disk in [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes])
+        if ([disk.path hasPrefix:@"/Volumes/"]) [all addObject:disk.path];
+    return all;
+}
+
 @implementation MGMain (Access)
 
 - (NSArray<NSString *> *)guardedFolders {
@@ -194,7 +201,8 @@ static NSString *FolderName(NSString *path) {
     }
     NSString *clouds = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/CloudStorage"];
     for (NSString *name in [fm contentsOfDirectoryAtPath:clouds error:nil]) if (![name hasPrefix:@"."]) [all addObject:[clouds stringByAppendingPathComponent:name]];
-    for (NSURL *disk in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) if ([disk.path hasPrefix:@"/Volumes/"]) [all addObject:disk.path];
+    // A disk image is there for a moment, often the one that this app came on. It gives no reason to ask about all disks.
+    for (NSString *disk in Disks()) if (MGDiskKind(disk) != MGDiskImage) [all addObject:disk];
     return all;
 }
 
@@ -219,7 +227,7 @@ static NSDictionary *Answers(void) {
     NSArray<NSString *> *known = Answers()[@"folders"];
     NSMutableSet *folders = [NSMutableSet set];
     for (NSString *path in known) if (path.isAbsolutePath) [folders addObject:path];
-    for (NSString *path in self.guardedFolders) if ([known containsObject:Permission(path)]) [folders addObject:path];
+    for (NSString *path in [self.guardedFolders arrayByAddingObjectsFromArray:Disks()]) if ([known containsObject:Permission(path)]) [folders addObject:path];
     MGDirectory.allowedFolders = folders;
 }
 

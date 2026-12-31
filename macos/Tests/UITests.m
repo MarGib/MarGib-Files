@@ -2042,6 +2042,16 @@ static void TestAccess(void) {
     [d setObject:saved forKey:@"access"];
     [app readAccess];
     CHECK(!MGDirectory.allowedFolders.count && app.missingFolders.count == app.guardedFolders.count);
+    // A disk image is no reason to ask about disks. Once they are allowed it is as open as they are.
+    [d removeObjectForKey:@"access"];
+    [app askForFolders:@[@"/Volumes/MarGib Test"] now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL([[d dictionaryForKey:@"access"][@"folders"] isEqualToArray:@[@"disks"]] && Sheet() == nil);
+    [app readAccess];
+    for (NSURL *disk in [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
+        if (![disk.path hasPrefix:@"/Volumes/"] || MGDiskKind(disk.path) == MGDiskNetwork) continue;
+        CHECK([app.guardedFolders containsObject:disk.path] == (MGDiskKind(disk.path) != MGDiskImage) && ![MGDirectory isGuarded:disk.path]);
+        if (MGDiskKind(disk.path) == MGDiskImage) fprintf(stderr, "a disk image was looked at\n");
+    }
     [d removeObjectForKey:@"access"];
     MGDirectory.allowedFolders = before;
 }
