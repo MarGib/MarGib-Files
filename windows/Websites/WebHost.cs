@@ -36,6 +36,8 @@ public sealed class WebHost : IDisposable
     private readonly HashSet<string> _touched = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (long Size, DateTime Time)?> _old = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (WebHold Why, (long Size, DateTime Time)? File)> _held = new(StringComparer.Ordinal);
+    /// <summary>Files of which Windows has said nothing, and since when they are seen like this. Only for its own thread.</summary>
+    private readonly Dictionary<string, ((long Size, DateTime Time)? File, DateTime Since)> _unsaid = new(StringComparer.Ordinal);
     private FileSystemWatcher? _watcher;
     private string? _watched;
     private volatile bool _isDeaf;
@@ -368,18 +370,26 @@ public sealed class WebHost : IDisposable
         var place = GitPlace.Find(site.Here);
         if (place != null && File.Exists(Path.Combine(place.Own, "index.lock"))) { Kick(); return 300; }
         var ready = new List<WebRow>();
-        bool isBusy = false;
+        bool isBusy = false, isEarly = false;
         foreach (var row in survey.Rows.Where(r => r.IsToSend && !IsOld(r)))
         {
-            bool isTouched;
+            bool isTouched, isSaid;
             lock (_lock)
             {
                 if (_held.ContainsKey(row.Key)) continue;
-                if (_events.TryGetValue(row.Key, out var last) && now - last < Quiet) continue;
+                isSaid = _events.TryGetValue(row.Key, out var last);
+                if (isSaid && now - last < Quiet) continue;
                 isTouched = _touched.Contains(row.Key);
             }
             // An earlier version was put back, and this one would replace it at once
             if (!isTouched && Books.Find(row.Key) is { IsBack: true }) continue;
+            // The list of the folder can be quicker than the news about a file that is being saved right now
+            if (!isSaid)
+            {
+                if (!_unsaid.TryGetValue(row.Key, out var seen) || seen.File != row.Here) _unsaid[row.Key] = seen = (row.Here, now);
+                if (now - seen.Since < Quiet) { isEarly = true; continue; }
+            }
+            _unsaid.Remove(row.Key);
             string path = site.PathHere(row.PathHere);
             if (IsBeingWritten(path)) { isBusy = true; continue; }
             if (WhyHeld(path, row) is { } why) { lock (_lock) _held[row.Key] = (why, row.Here); continue; }
@@ -393,9 +403,14 @@ public sealed class WebHost : IDisposable
             foreach (string key in _events.Where(e => now - e.Value >= Quiet).Select(e => e.Key).ToList()) _events.Remove(key);
         }
         if (ready.Count > 0) Send(ready);
-        if (!isBusy) return Next();
-        Kick();
-        return 1000;
+        if (isBusy)
+        {
+            Kick();
+            return 1000;
+        }
+        if (!isEarly) return Next();
+        lock (_lock) _asksFolder = true;
+        return (int)Quiet.TotalMilliseconds + 5;
     }
 
     private bool ShouldPause(GitPlace? place, WebSurvey survey, List<WebRow> ready)

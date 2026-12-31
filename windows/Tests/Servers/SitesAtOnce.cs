@@ -221,7 +221,10 @@ internal static partial class Program
         Wait();
         live.Site.Write("index.html", "made anew", 1);
         Until(() => live.There("index.html") == "made anew", "a change in the new folder", 15);
-        Directory.Move(live.Site.Here, live.Site.Here + " old");
+        // While the program or a virus scanner reads in it, Windows does not let a folder get another name. That may only last a moment
+        for (int n = 0; ; n++)
+            try { Directory.Move(live.Site.Here, live.Site.Here + " old"); break; }
+            catch (IOException) when (n < 20) { Thread.Sleep(100); }
         Directory.CreateDirectory(live.Site.Here);
         live.Site.Write("index.html", "another folder", 2);
         Until(() => live.There("index.html") == "another folder", "a change in the other folder", 50);
