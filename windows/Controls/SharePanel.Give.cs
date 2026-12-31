@@ -135,8 +135,8 @@ internal sealed partial class SharePanel
         if (_isPacked)
         {
             string name = _paths.Count == 1 ? Path.GetFileName(_paths[0].TrimEnd('\\')) : T(_photos == _paths.Count ? "Photos" : "Files");
-            var (zip, bad, unread) = await Task.Run(() => Pack(folder, name, stop));
-            return MaySkip(bad, unread, !File.Exists(zip), card) ? (new List<string> { zip }, _photos > 0 && !_isClean) : null;
+            var (zip, unclean, unread) = await Task.Run(() => Pack(folder, name, stop));
+            return MaySkip(unclean, unread, !File.Exists(zip), card) ? (new List<string> { zip }, _photos > 0 && !_isClean) : null;
         }
         if (_work == null || await _work.AllAsync() is not { } made) return null;
         var bad = _paths.Where((_, i) => made[i] == null).ToList();
