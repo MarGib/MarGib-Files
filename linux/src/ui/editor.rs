@@ -9,7 +9,7 @@ use super::icons::Icon;
 use super::menu::{Choice, Entry, popup};
 use super::options::CodeOptions;
 use super::phone::look::is_fetched;
-use super::style::{background, spawn};
+use super::style::{announce, background, spawn};
 use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -459,7 +459,7 @@ impl Editor {
     /// A short message in the bar at the bottom.
     fn say(&self, text: &str) {
         self.note.set_text(text);
-        self.note.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.note, text);
     }
 
     // ── Editing ──

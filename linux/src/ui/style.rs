@@ -157,6 +157,14 @@ pub fn spawn(work: impl Future<Output = ()> + 'static) {
     glib::spawn_future_local(Box::pin(work) as Pin<Box<dyn Future<Output = ()>>>);
 }
 
+/// Says a text to those who use a screen reader.
+pub fn announce(widget: &impl IsA<gtk::Accessible>, text: &str) {
+    // Where the system has no service for that, GTK 4.14 takes this stand-in, which cannot speak: the whole program would end
+    if glib::Type::from_name("GtkTestATContext").is_none() {
+        widget.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+    }
+}
+
 /// Waits for something that may take long without stopping the windows. Everything that asks a disk goes this way,
 /// because a server that has become silent answers only after minutes.
 pub async fn background<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {

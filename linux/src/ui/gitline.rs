@@ -6,7 +6,7 @@ use super::git::Desk;
 use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::past::day;
-use super::style::{background, icon_color, rgba, spawn, theme};
+use super::style::{announce, background, icon_color, rgba, spawn, theme};
 use super::tools::button;
 use super::{label, set_tip};
 use gtk::prelude::*;
@@ -173,7 +173,7 @@ impl Line {
         let next = (self.chosen() as i32 + by).rem_euclid(count.max(1));
         self.list.select_row(self.list.row_at_index(next).as_ref());
         if let Some(one) = self.shown.borrow().get(next as usize) {
-            self.field.announce(&format!("{} {}", one.name, about(one)), gtk::AccessibleAnnouncementPriority::Medium);
+            announce(&self.field, &format!("{} {}", one.name, about(one)));
         }
     }
 
@@ -194,7 +194,7 @@ impl Line {
             self.ways.append(&way);
             self.ways.set_visible(true);
         }
-        self.field.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.field, text);
     }
 
     fn show_pane(&self, command: &str) {
@@ -905,7 +905,7 @@ impl GitWindow {
         if can_undo {
             self.say_done(&name);
         } else {
-            line.field.announce(&format!("{name}: {result}"), gtk::AccessibleAnnouncementPriority::Medium);
+            announce(&line.field, &format!("{name}: {result}"));
         }
         self.app.repo_changed(&self.repo);
         self.app.read_whole_repo(&self.repo);

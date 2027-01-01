@@ -2,7 +2,7 @@
 
 use super::commands::show_keys;
 use super::pack::segments;
-use super::style::{blocking, spawn};
+use super::style::{announce, blocking, spawn};
 use super::table::{Row, Table, column};
 use super::tools::{bottom, button, close_button, wide_frame};
 use super::{App, dialogs, help, label};
@@ -203,7 +203,7 @@ impl Moving {
     fn tell(&self, problem: &str) {
         self.problem.set_text(problem);
         self.problem.set_visible(!problem.is_empty());
-        self.problem.announce(problem, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.problem, problem);
     }
 
     async fn take(self: &Rc<Self>, path: PathBuf, bytes: Vec<u8>, other: Option<Vec<u8>>) {
@@ -385,7 +385,7 @@ impl Moving {
         self.content.append(&bottom(&label("", "small"), &[&undo, &close]));
         self.window.set_default_widget(Some(&close));
         close.grab_focus();
-        self.content.announce(&words, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.content, &words);
     }
 }
 
