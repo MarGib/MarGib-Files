@@ -3,7 +3,7 @@
 use super::super::addons;
 use super::super::editor::{Editor, LARGEST};
 use super::super::menu;
-use super::super::pictures::{self, Pdf};
+use super::super::pictures::{self, NoPdf, Pdf};
 use super::super::player::Player;
 use super::super::set_name;
 use super::super::table::{Column, Table};
@@ -268,6 +268,7 @@ impl Viewer {
     async fn show_file(self: &Rc<Self>, shown: &Rc<Shown>, edit: bool) {
         let path = shown.path();
         let kind = kind_of(&path);
+        let mut no_pdf = None;
         match kind {
             Kind::Img if !edit => {
                 if self.show_photo(shown).await || shown.closed.is_set() {
@@ -275,8 +276,9 @@ impl Viewer {
                 }
             }
             Kind::Video | Kind::Audio if !edit => return self.play(shown, kind == Kind::Audio),
-            Kind::Pdf => {
-                if let Some(pdf) = Pdf::open(path.clone()).await {
+            Kind::Pdf => match Pdf::open(path.clone()).await {
+                Err(why) => no_pdf = Some(why),
+                Ok(pdf) => {
                     if shown.closed.is_set() {
                         return;
                     }
@@ -287,7 +289,7 @@ impl Viewer {
                     pages.grab_focus();
                     return;
                 }
-            }
+            },
             _ => {}
         }
         if shown.kind == Some(Kind::Img) && !has_look(&path) {
@@ -308,7 +310,7 @@ impl Viewer {
             return;
         }
         match read {
-            Ok(file) if kind != Kind::Pdf => {
+            Ok(file) if no_pdf.is_none() => {
                 if file.is_cut {
                     self.describe(&tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]));
                 }
@@ -327,13 +329,13 @@ impl Viewer {
                 log::problem(Area::Preview, Some(&path), None, &e);
                 self.show_nothing(shown, &e.to_string());
             }
-            _ if edit => self.show_nothing(shown, t("This is not a text file.")),
-            _ => {
-                if kind == Kind::Pdf {
-                    log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", "pdf")]);
-                }
-                self.show_nothing(shown, t("There is no preview for this kind of file."));
+            _ if no_pdf == Some(NoPdf::NeedsPassword) => self.show_nothing(shown, &tf("“{0}” is protected with a password.", &[&display_name(&path)])),
+            _ if no_pdf.is_some() => {
+                log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", "pdf")]);
+                self.show_nothing(shown, t("The file may be damaged, or it may need another program."));
             }
+            _ if edit => self.show_nothing(shown, t("This is not a text file.")),
+            _ => self.show_nothing(shown, t("There is no preview for this kind of file.")),
         }
     }
 

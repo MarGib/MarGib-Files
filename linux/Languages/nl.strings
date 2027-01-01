@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in regel {1} bestaat niet in {2}.";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "“{0}” staat niet op deze computer. Kopieer het eerst hierheen, dan kan er een back-up van worden gemaakt.";
 "“{0}” is protected with a password" = "“{0}” is beveiligd met een wachtwoord";
+"“{0}” is protected with a password." = "‘{0}’ is beveiligd met een wachtwoord.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” is op deze computer gewijzigd, en de wijzigingen hebben de server {1} niet bereikt.";
 "← Copy to Left Panel" = "← Kopieer naar linkerpaneel";
 "← Move to Left Panel" = "← Verplaats naar linkerpaneel";

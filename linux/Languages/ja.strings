@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "{1}行目の「{0}」は{2}では表せません。";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "「{0}」はこのコンピューターにありません。先にここへコピーすると、バックアップできます。";
 "“{0}” is protected with a password" = "「{0}」はパスワードで保護されています";
+"“{0}” is protected with a password." = "「{0}」はパスワードで保護されています。";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "「{0}」はこのコンピューターで変更されましたが、変更はサーバー {1} に届いていません。";
 "← Copy to Left Panel" = "← 左のパネルにコピー";
 "← Move to Left Panel" = "← 左のパネルに移動";

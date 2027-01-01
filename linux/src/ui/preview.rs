@@ -190,8 +190,8 @@ async fn read(path: &Path, largest: i32) -> Found {
     let (picture, text) = match kind_of(path) {
         Kind::Img => (blocking(move || pictures::load(&own, largest)).await.ok().flatten().map(|p| p.0), None),
         Kind::Pdf => match Pdf::open(own).await {
-            Some(pdf) => (pdf.draw(0, largest).await, None),
-            None => (None, None),
+            Ok(pdf) => (pdf.draw(0, largest).await, None),
+            Err(_) => (None, None),
         },
         Kind::Audio | Kind::Zip | Kind::Video => (None, None),
         _ => {

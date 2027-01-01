@@ -130,6 +130,14 @@ struct Request {
     answer: oneshot::Sender<Option<gdk::Texture>>,
 }
 
+/// Why a PDF file cannot be shown.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NoPdf {
+    /// Or without a single page
+    Damaged,
+    NeedsPassword,
+}
+
 /// An open PDF file. It lives in a thread of its own, because a large page takes a while to draw.
 pub struct Pdf {
     pub pages: i32,
@@ -137,14 +145,19 @@ pub struct Pdf {
 }
 
 impl Pdf {
-    /// None when the file is damaged or needs a password.
-    pub async fn open(path: PathBuf) -> Option<Pdf> {
+    pub async fn open(path: PathBuf) -> Result<Pdf, NoPdf> {
         let (requests, receiver) = mpsc::channel::<Request>();
         let (opened, count) = oneshot::channel();
         std::thread::spawn(move || {
             let uri = glib::filename_to_uri(&path, None).unwrap_or_default();
-            let Ok(document) = poppler::Document::from_file(&uri, None) else { return };
-            if opened.send(document.n_pages()).is_err() {
+            let document = match poppler::Document::from_file(&uri, None) {
+                Ok(document) => document,
+                Err(e) => {
+                    let _ = opened.send(Err(if e.matches(poppler::Error::Encrypted) { NoPdf::NeedsPassword } else { NoPdf::Damaged }));
+                    return;
+                }
+            };
+            if opened.send(Ok(document.n_pages())).is_err() {
                 return;
             }
             while let Ok(request) = receiver.recv() {
@@ -154,7 +167,10 @@ impl Pdf {
                 }
             }
         });
-        Some(Pdf { pages: count.await.ok().filter(|n| *n > 0)?, requests })
+        match count.await.unwrap_or(Err(NoPdf::Damaged))? {
+            pages @ 1.. => Ok(Pdf { pages, requests }),
+            _ => Err(NoPdf::Damaged),
+        }
     }
 
     pub async fn draw(&self, page: i32, width: i32) -> Option<gdk::Texture> {
@@ -182,4 +198,31 @@ fn draw(document: &poppler::Document, page: i32, width: i32) -> Option<gdk::Text
     // Cairo writes whole numbers in the order of the processor
     let format = if cfg!(target_endian = "little") { gdk::MemoryFormat::B8g8r8x8 } else { gdk::MemoryFormat::X8r8g8b8 };
     Some(gdk::MemoryTexture::new(width, height, format, &bytes, row).upcast())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pdf_that_does_not_open_says_why() {
+        let file = std::env::temp_dir().join(format!("margib-pdf-{}.pdf", std::process::id()));
+        let page = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n\
+            3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 99 99]>>endobj\n";
+        // No password makes these sums
+        let sum = "0".repeat(64);
+        let lock = format!("4 0 obj<</Filter/Standard/V 1/R 2/P -4/O<{sum}>/U<{sum}>>>endobj\n");
+        let cases = [
+            (format!("{page}trailer<</Root 1 0 R>>\n%%EOF"), Ok(1)),
+            (format!("{page}{lock}trailer<</Root 1 0 R/Encrypt 4 0 R/ID[<00><00>]>>\n%%EOF"), Err(NoPdf::NeedsPassword)),
+            ("%PDF-1.4\nnothing more".into(), Err(NoPdf::Damaged)),
+            (String::new(), Err(NoPdf::Damaged)),
+        ];
+        for (content, expected) in cases {
+            std::fs::write(&file, &content).unwrap();
+            let opened = glib::MainContext::new().block_on(Pdf::open(file.clone()));
+            assert_eq!(opened.map(|pdf| pdf.pages), expected, "{content}");
+        }
+        std::fs::remove_file(file).unwrap();
+    }
 }

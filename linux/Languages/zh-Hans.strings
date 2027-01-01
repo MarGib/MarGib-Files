@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "第 {1} 行中的“{0}”在 {2} 中不存在。";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "“{0}”不在这台电脑上。请先复制到这里，然后才能备份。";
 "“{0}” is protected with a password" = "“{0}”受密码保护";
+"“{0}” is protected with a password." = "“{0}”受密码保护。";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”已在这台电脑上更改，但更改尚未送达服务器 {1}。";
 "← Copy to Left Panel" = "← 复制到左侧面板";
 "← Move to Left Panel" = "← 移到左侧面板";

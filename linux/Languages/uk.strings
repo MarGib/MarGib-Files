@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "«{0}» не на цьому комп’ютері. Спершу скопіюйте сюди, тоді можна буде робити резервну копію.";
 "“{0}” is protected with a password" = "«{0}» захищено паролем";
+"“{0}” is protected with a password." = "«{0}» захищено паролем.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";

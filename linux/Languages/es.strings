@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "“{0}” en la línea {1} no existe en {2}.";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "«{0}» no está en este ordenador. Cópialo primero aquí y luego se podrá hacer su copia de seguridad.";
 "“{0}” is protected with a password" = "«{0}» está protegido con contraseña";
+"“{0}” is protected with a password." = "«{0}» está protegido con contraseña.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» se cambió en este equipo, y los cambios no han llegado al servidor {1}.";
 "← Copy to Left Panel" = "← Copiar al panel izquierdo";
 "← Move to Left Panel" = "← Trasladar al panel izquierdo";

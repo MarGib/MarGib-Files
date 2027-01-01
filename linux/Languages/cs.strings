@@ -2038,6 +2038,7 @@
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "„{0}“ není na tomto počítači. Nejdřív to sem zkopírujte, pak to půjde zálohovat.";
 "“{0}” is protected with a password" = "„{0}“ je chráněno heslem";
+"“{0}” is protected with a password." = "„{0}“ je chráněn heslem.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "Soubor „{0}“ byl v tomto počítači změněn a změny se nedostaly na server {1}.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";
 "← Move to Left Panel" = "← Přesunout do levého panelu";
