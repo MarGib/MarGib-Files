@@ -1,8 +1,8 @@
-# Reading and making archives
+# Reading and making archives, reading books
 
 One small program in C, the same on the three systems. MarGib Files starts it as a separate process to list, read and
 test archives: ZIP (also AES and ZIP64), 7z, RAR 3, 4, 5 and 7, TAR with its compressions, single `.gz`, `.bz2`, `.xz`, `.zst`, `.lz`,
-`.lzma` and `.Z` files, ISO 9660, CAB, LHA, CPIO and DEB. It also makes ZIP, 7z and TAR.
+`.lzma` and `.Z` files, ISO 9660, CAB, LHA, CPIO and DEB. It also makes ZIP, 7z and TAR, and reads books: EPUB, MOBI and AZW3.
 
 It is separate because damaged and harmful archives are common. The program can end it at any time, a crash does not close
 the window, and it cannot write: when it starts to read an archive, it has given up the right to open or make any file.
@@ -19,14 +19,20 @@ through the standard input and the archive leaves through the standard output.
 | `seven-pack.c` | writing 7z: LZMA2 of liblzma on all processors, with a compressed header, and AES-256 |
 | `deflate.c` | the compression of ZIP and TAR.GZ on all processors |
 | `crypto.c` | AES, SHA and HMAC from the system: OpenSSL, CommonCrypto or CNG |
+| `book.c` | opens a book: what it is called, its cover, pictures and contents |
+| `pages.c` | makes blocks of its pages: paragraphs, headings, items, cells, pictures |
+| `shelf.c` | the files inside of a book, the words of HTML, old code pages, addresses |
+| `tables.py`, `book-tables.h` | named letters of HTML and the code pages |
 | `libarchive.patch` | what libarchive 3.8.12 lacks, see below |
 | `build.sh`, `config-linux.h` | build it on Linux |
 | `build-windows.sh`, `config-windows.h` | build it for 64-bit Windows, on any system, with Zig |
 | `cases/` | archives for the tests of all three systems |
+| `books/` | small books for the same; `books/check.py <program>` compares what comes out with `books.json` |
 
 ## Libraries
 
 - **libarchive 3.8.12** (BSD), inside the program. The one of Ubuntu 24.04 (3.7.2) never ends on a RAR 5 with one wrong bit.
+- **libmobi 0.12** (LGPL 3 or later), inside the program: makes HTML of Kindle books. Its part that opens locked books is left out.
 - **zlib, bzip2, liblzma, zstd, OpenSSL**: those of the system on Linux, which updates them. On macOS zlib, bzip2 and
   CommonCrypto come from the system, liblzma and zstd have to be built in. On Windows all of them, except CNG.
 
@@ -47,7 +53,7 @@ Deflate64, ZIP cut into `.z01` files, ARJ, ACE, discs with UDF only.
 
 ## Protocol
 
-`read-archive list`, `read`, `test` or `pack` (its frames are below). The password and names go through the standard input, never as arguments.
+`read-archive list`, `read`, `test`, `book`, `cover` or `pack` (the frames of the last three are below). The password and names go through the standard input, never as arguments.
 Everything is in frames, both ways: one byte for the kind, four for the length of the rest (little endian), the rest.
 
 To the program:
@@ -80,6 +86,46 @@ Codes: 0 well, 1 not an archive, 2 damaged, 3 needs a password, 4 wrong password
 8 too many entries (over 1 000 000, or names over 256 MB).
 
 When nothing comes for 30 seconds, end the process: the archive is damaged. `linux/src/core/archives` is an example of the other side.
+
+## Reading a book
+
+`read-archive book` takes one `F` and `G`, and gives the frames below. `read-archive cover` ends after the cover. `book` with `N`
+gives only these pictures. Numbers of pictures stay the same as long as the file does.
+
+| Kind | Rest |
+|---|---|
+| `I` | format (1: 0 EPUB, 1 MOBI, 2 AZW3), flags (1: 1 locked, 2 every page has a fixed look, 4 pages go from right to left), picture of the cover (4), then title, authors, language, publisher and year, each with a zero behind it |
+| `M` | a picture, before it is first used: number (4), width (4), height (4), 1 when it is an SVG drawing (1) |
+| `D`, `Z` | content of a picture, as in `read`: the cover right after `I`, others only when asked for with `N` |
+| `P` | bytes of text read so far (8) and all of them (8), before every file of the book |
+| `B` | a block: number (4, from 0, growing by one), value (4), kind (1), level (1), align (1), flags (1), then its runs |
+| `H` | a line of the contents, after all blocks: its block (4), level (1, from 1), title |
+| `L` | where a link leads, after all blocks: number (4, from 1), its block (4), 1 when it is the sign of a note (1), or an address outside of the book |
+| `Q` | the end; how many blocks there were (4) |
+| `X` | as above. 3: a locked book in the newest format of Kindle; 5: that format, or a PDF in a Kindle file |
+
+A number of ff ff ff ff means that there is none: a book without a cover, a link that leads nowhere.
+
+Kinds of blocks: 0 paragraph, 1 heading (level 1 to 6), 2 item of a list (level from 1; the value is its number, 0 a bullet, ff ff ff ff
+no sign, because it goes on or wants none), 3 quotation, 4 code, 5 cell of a table (the value is the number of columns it takes, and
+of rows in the upper two bytes), 6 caption, 7 picture, 8 line across the page. Align: 0 as the reader likes, 1 left, 2 centre, 3 right.
+Flags: 1 begins a new page, 2 more space before it, 4 first cell of a row, 8 cell of a head, 16 first cell of a table. A table ends
+before the next block that is not a cell, or that begins a table.
+
+A run: style (1), number of a link or 0 (4), size (4), UTF-8. Styles add up: 1 bold, 2 italic, 4 underlined, 8 struck out, 16 raised,
+32 lowered, 64 typed, 128 a picture: its number (4) and the words that stand for it. A line break is `\n`. A picture that is wider or higher
+than 200 points is a block of its own, smaller ones stand in the line.
+
+What the reader has to know:
+
+- A locked book gives `I`, maybe a cover, and `Q`. Nothing here opens it, and nothing may.
+- The cover is not repeated as the first block, so show it as the first page.
+- A paragraph has an indent unless it has more space before it, or stands right after a heading.
+- Letters, sizes and colours of the book do not come out. Of its style sheets only align, bold, italic, lines, hidden parts, page
+  breaks and space are read, and only rules for a name, a class or both. Large letters make a heading.
+- Formulas come as one line of text. Tables that only put things in places become paragraphs, also nested ones.
+- Limits: 16 MB for a file with text, 256 MB for all of them, 64 MB and 64 million points for a picture, 4 million blocks. A block
+  of text is cut after 1 MB.
 
 ## Making an archive
 

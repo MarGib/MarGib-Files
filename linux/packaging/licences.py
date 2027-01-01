@@ -36,8 +36,9 @@ for package in sorted((packages[p] for p in used), key=lambda p: p["name"]):
 print("MarGib Files contains the libraries listed below. The source of each one is at https://crates.io/crates/<name>.\n")
 for text, titles in texts.items():
     print("=" * 100, *dict.fromkeys(titles), "-" * 100, text, "", sep="\n")
-archives = pathlib.Path(__file__).resolve().parents[2] / "shared/archives/libarchive-licence.txt"
-print("=" * 100, "libarchive, which reads and makes archives (https://libarchive.org)", "-" * 100, archives.read_text(), sep="\n")
+shared = pathlib.Path(__file__).resolve().parents[2] / "shared/archives"
+print("=" * 100, "libarchive, which reads and makes archives (https://libarchive.org)", "-" * 100, (shared / "libarchive-licence.txt").read_text(), sep="\n")
+print("=" * 100, (shared / "libmobi-licence.txt").read_text(), sep="\n")
 if without:
     print("=" * 100, "Under the licences named here, without a file with the text of their own:", *without, sep="\n")
 print(f"{len(used)} libraries, {len(without)} without a text", file=sys.stderr)
