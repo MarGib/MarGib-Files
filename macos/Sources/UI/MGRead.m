@@ -1213,6 +1213,7 @@ static MGRead *current;
     }
     NSStackView *all = MGColumn(rows);
     all.spacing = 16;
+    [all.widthAnchor constraintGreaterThanOrEqualToConstant:PanelWide - 32].active = YES;
     for (NSView *v in rows) {
         [v.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
         for (NSView *c in v.subviews) if ([c isKindOfClass:NSSegmentedControl.class]) [c.widthAnchor constraintEqualToAnchor:v.widthAnchor].active = YES;
