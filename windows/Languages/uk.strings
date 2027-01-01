@@ -259,6 +259,9 @@
 "Cloud" = "Хмара";
 "Clouds" = "Хмари";
 "Clouds in the sidebar" = "Хмари на боковій панелі";
+"Color of the page" = "Колір сторінки";
+"Color of the page (C)" = "Колір сторінки (C)";
+"Color of the page: {0}" = "Колір сторінки: {0}";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
@@ -536,6 +539,7 @@
 "Errors" = "Помилки";
 "Errors: {0}. {1}" = "Помилок: {0}. {1}";
 "Even" = "Рівний";
+"Evening|page" = "Вечір";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
 "Every day" = "Щодня";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Кожна сторінка цієї книги має власний макет. Тут видно її текст і зображення, а не друкований вигляд.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google Фото";
 "Go|menu" = "Перехід";
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
-"Gray|page" = "Сіра";
 "Green" = "Зелений";
 "Green|icons" = "Зелені";
+"Green|page" = "Зелена";
 "Group" = "Група";
 "Help" = "Довідка";
 "here" = "тут";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Сторінки: {0}";
 "Pages|book" = "Сторінки";
 "Pages|count" = "Сторінок";
-"Page|color" = "Сторінка";
 "page|web" = "сторінка";
 "Panels Walk Together" = "Панелі рухаються разом";
+"Paper|page" = "Папір";
 "Parent folder" = "Папка вище";
 "Parent Folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";

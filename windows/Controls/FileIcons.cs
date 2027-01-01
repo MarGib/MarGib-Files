@@ -40,9 +40,10 @@ internal static class FileIcons
     /// <summary>After the theme has changed.</summary>
     public static void Forget() => Cache.Clear();
 
-    public static Drawing Get(string kind, bool selected = false)
+    /// <param name="isPlain">Without the colors that the theme gives to icons, because the window has others.</param>
+    public static Drawing Get(string kind, bool selected = false, bool isPlain = false)
     {
-        var own = Services.ThemeService.KindColor(kind, selected);
+        var own = isPlain ? null : Services.ThemeService.KindColor(kind, selected);
         string key = own == null ? kind : kind + (selected ? "!" : "*");
         if (Cache.TryGetValue(key, out var ready)) return ready;
         var g = new DrawingGroup();
@@ -82,13 +83,13 @@ internal static class FileIcons
     }
 
     /// <summary>Draws the icon into a square with the given left edge and vertical middle.</summary>
-    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size, bool selected = false)
+    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size, bool selected = false, bool isPlain = false)
     {
         double s = size / 24;
         var m = new MatrixTransform(s, 0, 0, s, x, middle - size / 2);
         m.Freeze();
         dc.PushTransform(m);
-        dc.DrawDrawing(Get(kind, selected: selected));
+        dc.DrawDrawing(Get(kind, selected, isPlain));
         dc.Pop();
     }
 

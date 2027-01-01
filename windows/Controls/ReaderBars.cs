@@ -63,8 +63,9 @@ internal sealed class ReaderHead : ReaderBar
     private readonly TextBlock _name = Words(13, "TextPrimary"), _about = Words();
     private readonly TextBlock[] _views = { Words(), Words() };
     private readonly System.Windows.Shapes.Path _mark;
+    private readonly System.Windows.Shapes.Ellipse _color = new() { Width = 18, Height = 18, StrokeThickness = 1 };
 
-    public readonly Button Back, Contents, Search, Look, Rotate, Bookmark, List, More;
+    public readonly Button Back, Contents, Search, Look, Color, Rotate, Bookmark, List, More;
     public readonly System.Windows.Controls.Panel Views;
 
     public ReaderHead(Window window, Action<bool> chooseView, bool isOpenBook) : base(window, new Thickness(0, 0, 0, 1))
@@ -88,9 +89,12 @@ internal sealed class ReaderHead : ReaderBar
         (Contents, Search) = (Sign("contents", T("Contents and bookmarks (T)")), Sign("find", T("Find (Ctrl+F)")));
         (Look, Rotate) = (Sign("", T("Look of the page (A)")), Sign("turnRight", T("Rotate (R, Shift+R)")));
         Look.Content = new TextBlock { Text = "Aa", FontFamily = new System.Windows.Media.FontFamily(Books.PageLook.Fonts[0]), FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(5, -2, 5, 0) };
+        Color = Sign("", T("Color of the page (C)"));
+        _color.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "BorderControl");
+        Color.Content = _color;
         (Bookmark, List, More) = (Sign("bookmark", T("Bookmark (D)")), Sign("sideList", T("List of files (L)")), Sign("more", T("More")));
         _mark = (System.Windows.Shapes.Path)((Viewbox)Bookmark.Content).Child;
-        foreach (var button in new[] { More, List, Bookmark, Rotate, Look, Search, Contents }) Add(button, Dock.Right);
+        foreach (var button in new[] { More, List, Bookmark, Rotate, Color, Look, Search, Contents }) Add(button, Dock.Right);
         Add(Views, Dock.Right);
         Add(Back, Dock.Right);
         _name.FontWeight = FontWeights.SemiBold;
@@ -107,6 +111,9 @@ internal sealed class ReaderHead : ReaderBar
 
     public void ShowName(string file) => _name.ToolTip = _name.Text = file;
     public void ShowAbout(string names) => _about.ToolTip = (_about.Text = names).Length > 0 ? names : null;
+
+    /// <summary>Half of the circle is the page, the other half its letters.</summary>
+    public void ShowPaper(Books.Paper paper) => _color.Fill = Symbols.Stripes(paper.Back.Color.ToString(), paper.Text.Color.ToString());
 
     public void ShowMark(bool on)
     {

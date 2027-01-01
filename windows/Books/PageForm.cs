@@ -95,14 +95,23 @@ internal sealed class PageForm
     public double Width => PageSize.TextWidth - Left - Right;
 }
 
-/// <summary>Colors of a page.</summary>
+/// <summary>Colors of a page. The window around a book takes its own colors from them.</summary>
 internal sealed class Paper
 {
-    /// <summary>White, sepia, gray and night.</summary>
+    /// <summary>In the order in which one key goes through them.</summary>
     public static readonly Paper[] All =
     {
-        new(0xFFFFFF, 0x14181F, 0x5B6472, 0x0B5C97), new(0xF6EFDF, 0x2B241A, 0x6E6249, 0x8A3F12), new(0x4A4B50, 0xF0F0F2, 0xC4C5CC, 0xAED3FF), new(0x17171A, 0xC9C9CF, 0x8D8D95, 0x7FB4EA)
+        new("white", 0xFFFFFF, 0x14181F, 0x5B6472, 0x0B5C97), new("paper", 0xF2EFE7, 0x2F2C28, 0x625D54, 0x1F5A85, hasGrain: true), new("sepia", 0xF0E0C0, 0x3A2A18, 0x6A5537, 0x8A3A0E),
+        new("green", 0xDBE7D3, 0x1D2B1F, 0x465A48, 0x17594D), new("evening", 0x2C2119, 0xECD9BF, 0xB89F82, 0xF0AD68, isDark: true), new("night", 0x0E0E10, 0xF0F0F2, 0x9D9DA6, 0x8CBCF0, isDark: true)
     };
+    public static Paper White => All[0];
+    public static Paper Night => All[All.Length - 1];
+
+    public readonly string Id;
+    public readonly bool IsDark;
+
+    /// <summary>Around the pages on a full screen, whatever their color is.</summary>
+    public static readonly SolidColorBrush Dark = Brush(0x0A0A0B);
 
     /// <summary>Of the page that is drawn when a book has no cover.</summary>
     public static readonly SolidColorBrush Binding = Brush(0x1E3A5F), BindingText = Brush(0xFFFFFF), BindingEdge = Brush(0xFFFFFF, 0.18);
@@ -110,7 +119,51 @@ internal sealed class Paper
     /// <summary>Dim is for numbers of pages and words below pictures, Faint behind typed text, Line in tables.</summary>
     public readonly SolidColorBrush Back, Text, Dim, Link, Faint, Line;
 
-    private Paper(int back, int text, int dim, int link) => (Back, Text, Dim, Link, Faint, Line) = (Brush(back), Brush(text), Brush(dim), Brush(link), Brush(text, 0.07), Brush(text, 0.2));
+    private readonly ImageSource? _grain;
+
+    private Paper(string id, int back, int text, int dim, int link, bool isDark = false, bool hasGrain = false)
+    {
+        (Id, IsDark, Back, Text, Dim, Link, Faint, Line) = (id, isDark, Brush(back), Brush(text), Brush(dim), Brush(link), Brush(text, 0.07), Brush(text, 0.2));
+        if (hasGrain) _grain = Grain(Back.Color);
+    }
+
+    private const int Tile = 128, Spot = 4;
+
+    /// <summary>The empty page.</summary>
+    /// <param name="density">Points of the screen in one unit: the grain is never scaled.</param>
+    public void DrawBack(DrawingContext to, Rect area, double density)
+    {
+        to.DrawRectangle(Back, null, area);
+        if (_grain == null) return;
+        var brush = new ImageBrush(_grain) { TileMode = TileMode.Tile, Stretch = Stretch.Fill, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(area.X, area.Y, Tile / density, Tile / density) };
+        RenderOptions.SetBitmapScalingMode(brush, BitmapScalingMode.NearestNeighbor);
+        brush.Freeze();
+        to.DrawRectangle(brush, null, area);
+    }
+
+    /// <summary>Spots and single points, a little lighter or darker than the page. The same numbers on all three systems.</summary>
+    private static ImageSource Grain(Color color)
+    {
+        uint number = 0x2545F491;
+        int Next(int most)
+        {
+            number ^= number << 13;
+            number ^= number >> 17;
+            number ^= number << 5;
+            return (int)(number % (2 * most + 1)) - most;
+        }
+        var spots = new int[Tile / Spot * (Tile / Spot)];
+        for (int n = 0; n < spots.Length; n++) spots[n] = Next(2);
+        var points = new byte[Tile * Tile * 4];
+        for (int n = 0; n < Tile * Tile; n++)
+        {
+            int more = spots[n / Tile / Spot * (Tile / Spot) + n % Tile / Spot] + Next(3);
+            (points[4 * n], points[4 * n + 1], points[4 * n + 2], points[4 * n + 3]) = ((byte)(color.B + more), (byte)(color.G + more), (byte)(color.R + more), 255);
+        }
+        var tile = System.Windows.Media.Imaging.BitmapSource.Create(Tile, Tile, 96, 96, PixelFormats.Bgr32, null, points, Tile * 4);
+        tile.Freeze();
+        return tile;
+    }
 
     private static SolidColorBrush Brush(int color, double opacity = 1)
     {

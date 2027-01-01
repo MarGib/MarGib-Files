@@ -75,7 +75,7 @@ internal abstract class PagesView : System.Windows.Controls.Grid
     protected readonly Surface Desk = new();
     protected readonly PageSource Source;
     protected PagePlan Plan = new();
-    protected Paper Paper = Paper.All[0];
+    protected Paper Paper = Paper.White;
 
     /// <summary>Words that are marked on the pages, as <see cref="BookSearch"/> writes them.</summary>
     protected string Words = "";
@@ -106,6 +106,9 @@ internal abstract class PagesView : System.Windows.Controls.Grid
     public abstract void SetPlan(PagePlan plan, Paper paper);
     public abstract void Go(Goal goal);
     public abstract void Turn(bool forward);
+
+    /// <summary>The key is still down from before. Time between two of its signals would tell it wrongly on a slow screen.</summary>
+    public bool IsHeld;
     public abstract void ShowFound(string words, Place? now);
 
     /// <summary>Gives back what is kept in memory.</summary>

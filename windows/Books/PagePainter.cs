@@ -40,8 +40,8 @@ internal sealed class PagePainter
         hasPictures = pictures.Count > 0 || number == 0;
         if (pictures.Count > 0) Fetch(pictures, width);
         using var to = drawing.Open();
-        // The whole page, so that the drawing always has its size
-        to.DrawRectangle(paper.Back, null, new Rect(0, 0, PageSize.Width, PageSize.Height));
+        // The paper itself lies below. This only gives the drawing the size of the page
+        to.DrawRectangle(System.Windows.Media.Brushes.Transparent, null, new Rect(0, 0, PageSize.Width, PageSize.Height));
         if (number == 0) DrawCover(to, width, pages.Look);
         foreach (var piece in page.Pieces) DrawPiece(to, pages.Look, piece, paper);
         // The numbers are known only from the beginning of the book on

@@ -259,6 +259,9 @@
 "Cloud" = "Nuvem";
 "Clouds" = "Nuvens";
 "Clouds in the sidebar" = "Nuvens na barra lateral";
+"Color of the page" = "Cor da página";
+"Color of the page (C)" = "Cor da página (C)";
+"Color of the page: {0}" = "Cor da página: {0}";
 "Color of the theme" = "Cor do tema";
 "Color tag" = "Etiqueta de cor";
 "Column with attributes" = "Coluna com atributos";
@@ -536,6 +539,7 @@
 "Errors" = "Erros";
 "Errors: {0}. {1}" = "Erros: {0}. {1}";
 "Even" = "Justificado";
+"Evening|page" = "Entardecer";
 "Every 60 s the panels are compared; copying always waits for your decision." = "A cada 60 s os painéis são comparados; a cópia sempre espera a sua decisão.";
 "Every day" = "Todos os dias";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Cada página deste livro tem a sua própria disposição. Aqui você vê o texto e as imagens, não o aspecto impresso.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google Fotos";
 "Go|menu" = "Ir";
 "GPL-3.0 License" = "Licença GPL-3.0";
-"Gray|page" = "Cinzenta";
 "Green" = "Verde";
 "Green|icons" = "Verde";
+"Green|page" = "Verde";
 "Group" = "Grupo";
 "Help" = "Ajuda";
 "here" = "aqui";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Páginas: {0}";
 "Pages|book" = "Páginas";
 "Pages|count" = "Páginas";
-"Page|color" = "Página";
 "page|web" = "página";
 "Panels Walk Together" = "Os painéis andam juntos";
+"Paper|page" = "Papel";
 "Parent folder" = "Pasta superior";
 "Parent Folder" = "Pasta Superior";
 "part of a name or *.jpg" = "parte do nome ou *.jpg";

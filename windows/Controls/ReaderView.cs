@@ -55,7 +55,7 @@ internal sealed partial class ReaderView : Grid
     public Action<ContextMenu, bool> FillMenu = (_, _) => { };
 
     private bool IsBook => _source.IsBook;
-    private Paper Paper => Paper.All[IsBook ? ReadingOptions.PaperNow : 0];
+    private Paper Paper => IsBook ? ReadingOptions.Paper : Paper.White;
     public bool IsOpenBook => _view is SpreadView;
     private SheetsView? Sheets => _view as SheetsView;
     private int Count => Math.Max(1, _plan.Count);
@@ -73,7 +73,14 @@ internal sealed partial class ReaderView : Grid
             RowDefinitions.Add(new RowDefinition { Height = height });
             Children.Add(part);
         }
+        // Otherwise a page would begin between two points of the screen at 125 and 150%
+        UseLayoutRounding = true;
         Connect(file);
+        if (IsBook)
+        {
+            _head.ShowPaper(_shown = Paper);
+            ThemeService.Changed += ShowPaper;
+        }
         ShowView(isOpenBook, ReadingOptions.RemembersPlaces ? _kept.Place : null);
         if (_plan.IsPart) Dress(ReadingOptions.RemembersPlaces ? _kept.Place : null);
         if (source is PdfSource { IsWhole: false } pdf) ReadRest(pdf);
@@ -84,7 +91,7 @@ internal sealed partial class ReaderView : Grid
         ShowName(file);
         _head.ShowAbout(string.Join(", ", new[] { _source.Title, _source.Authors }.Where(n => n.Length > 0)));
         static Visibility If(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
-        _head.Views.Visibility = _head.Look.Visibility = If(IsBook);
+        _head.Views.Visibility = _head.Look.Visibility = _head.Color.Visibility = If(IsBook);
         _head.Rotate.Visibility = If(!IsBook);
         // Windows does not tell what is written in a PDF file
         _head.Search.Visibility = If(_source.HasText);
@@ -97,6 +104,7 @@ internal sealed partial class ReaderView : Grid
         On(_head.Contents, ShowContents, false);
         On(_head.Search, ShowSearch, false);
         On(_head.Look, ShowLook, false);
+        On(_head.Color, ShowPapers, false);
         On(_head.Rotate, () => Rotate(1));
         On(_head.Bookmark, ToggleMark);
         On(_head.Back, GoBack);
@@ -457,6 +465,7 @@ internal sealed partial class ReaderView : Grid
     {
         if (_hasLeft) return;
         _hasLeft = true;
+        ThemeService.Changed -= ShowPaper;
         foreach (var timer in new[] { _remember, _read, _told, _rest }) timer.Stop();
         _panel?.SetCurrentValue(Popup.IsOpenProperty, false);
         _search?.Cancel();
@@ -478,6 +487,7 @@ internal sealed partial class ReaderView : Grid
         SetRow(_foot, on ? 2 : 3);
         (_head.VerticalAlignment, _foot.VerticalAlignment) = (VerticalAlignment.Top, VerticalAlignment.Bottom);
         foreach (var bar in new UIElement[] { _head, _foot }) SetZIndex(bar, 1);
+        if (on) _stage.Background = Paper.Dark; else _stage.SetResourceReference(Border.BackgroundProperty, "BgCard");
         ShowBars(true);
         Wake();
     }
@@ -510,7 +520,14 @@ internal sealed partial class ReaderView : Grid
     public void FocusPages() => _view.Focus();
 
     /// <summary>Whether the reader has used the key.</summary>
-    public bool OnKey(Key key)
+    public bool OnKey(Key key, bool isHeld)
+    {
+        _view.IsHeld = isHeld;
+        try { return OnKey(key); }
+        finally { _view.IsHeld = false; }
+    }
+
+    private bool OnKey(Key key)
     {
         var sheets = Sheets;
         switch (key, Keyboard.Modifiers)
@@ -539,6 +556,7 @@ internal sealed partial class ReaderView : Grid
             case (Key.Subtract or Key.OemMinus, ModifierKeys.None) when IsBook: SizeLetters(-1); break;
             case (Key.K, ModifierKeys.None) when IsBook: ChooseView(!IsOpenBook); break;
             case (Key.A, ModifierKeys.None) when IsBook: ShowLook(); break;
+            case (Key.C, ModifierKeys.None or ModifierKeys.Shift) when IsBook: Recolor(Keyboard.Modifiers == ModifierKeys.None ? 1 : -1); break;
             case (Key.R, ModifierKeys.None or ModifierKeys.Shift) when !IsBook: Rotate(Keyboard.Modifiers == ModifierKeys.None ? 1 : -1); break;
             case (Key.T, ModifierKeys.None): ShowContents(); break;
             case (Key.D, ModifierKeys.None): ToggleMark(); break;

@@ -157,8 +157,8 @@ internal sealed class SheetsView : PagesView
 
     private Rect PlaceOf(int page)
     {
-        double wide = Plan.Sizes[page].Width * _scale;
-        return new Rect(Whole((Wide - wide) / 2 - _x), Whole(Top(page) - _y), Whole(wide), Whole(HeightOf(page) * _scale));
+        double wide = Whole(Plan.Sizes[page].Width * _scale);
+        return new Rect(Whole((Wide - wide) / 2 - _x), Whole(Top(page) - _y), wide, PageSource.RowsOf(Plan.Sizes[page], wide * Density) / Density);
     }
 
     private void Arrange()
@@ -265,7 +265,7 @@ internal sealed class SheetsView : PagesView
         using (var to = live.Back.RenderOpen())
         {
             DrawShadow(to, new Rect(0, 1, size.Width, size.Height), 0.16, 2.6, 8);
-            to.DrawRectangle(Paper.Back, null, area);
+            (live.Sheet?.Paper ?? Paper).DrawBack(to, area, Density);
         }
         using (var to = live.Front.RenderOpen())
         {

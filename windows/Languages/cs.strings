@@ -259,6 +259,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Cloudy";
 "Clouds in the sidebar" = "Cloudy v bočním panelu";
+"Color of the page" = "Barva stránky";
+"Color of the page (C)" = "Barva stránky (C)";
+"Color of the page: {0}" = "Barva stránky: {0}";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
@@ -536,6 +539,7 @@
 "Errors" = "Chyby";
 "Errors: {0}. {1}" = "Chyby: {0}. {1}";
 "Even" = "Do bloku";
+"Evening|page" = "Večer";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
 "Every day" = "Denně";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Každá stránka této knihy má vlastní rozvržení. Zde vidíte její text a obrázky, ne vzhled z tisku.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Fotky Google";
 "Go|menu" = "Otevřít";
 "GPL-3.0 License" = "Licence GPL-3.0";
-"Gray|page" = "Šedá";
 "Green" = "Zelená";
 "Green|icons" = "Zelené";
+"Green|page" = "Zelená";
 "Group" = "Skupina";
 "Help" = "Nápověda";
 "here" = "tady";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Stránky: {0}";
 "Pages|book" = "Stránky";
 "Pages|count" = "Počet stránek";
-"Page|color" = "Stránka";
 "page|web" = "stránka";
 "Panels Walk Together" = "Panely chodí společně";
+"Paper|page" = "Papír";
 "Parent folder" = "Nadřazená složka";
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";

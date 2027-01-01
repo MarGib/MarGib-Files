@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using MarGibFiles.Books;
 using MarGibFiles.Controls;
 
@@ -17,11 +16,11 @@ internal static class ReadingOptions
     public static Fit BookFit, PdfFit;
     public static Turning Turning;
 
-    /// <summary>Null is as the theme: white or night.</summary>
-    public static int? PaperNumber;
+    /// <summary>The color of pages that somebody has chosen. Until then it is white, or night in a dark theme.</summary>
+    public static string PaperId = "";
 
     public static PageLook Look => new(LetterSize, Font, IsJustified);
-    public static int PaperNow => PaperNumber ?? (ThemeService.IsDark ? 3 : 0);
+    public static Paper Paper => Array.Find(Paper.All, p => p.Id == PaperId) ?? (ThemeService.IsDark ? Paper.Night : Paper.White);
 
     public static event Action? Changed;
     public static void Save() => Changed?.Invoke();
@@ -32,7 +31,7 @@ internal static class ReadingOptions
         return new[]
         {
             $"bookView={Flag(IsOpenBook)}", $"bookTwo={Flag(HasTwoPages)}", $"bookJustify={Flag(IsJustified)}", $"bookPlaces={Flag(RemembersPlaces)}", $"bookSize={LetterSize}", $"bookFont={Font}",
-            $"bookZoom={BookFit}", $"pdfZoom={PdfFit}", $"bookTurn={(int)Turning}", $"bookPaper={PaperNumber?.ToString(CultureInfo.InvariantCulture)}"
+            $"bookZoom={BookFit}", $"pdfZoom={PdfFit}", $"bookTurn={(int)Turning}", $"bookColor={PaperId}"
         };
     }
 
@@ -44,6 +43,6 @@ internal static class ReadingOptions
         (IsOpenBook, HasTwoPages, IsJustified, RemembersPlaces) = (Flag("bookView", false), Flag("bookTwo", true), Flag("bookJustify", true), Flag("bookPlaces", true));
         (LetterSize, Font) = (Number("bookSize", LargestLetters, SmallestLetters) ?? 18, Number("bookFont", PageLook.Fonts.Length - 1) ?? 0);
         (BookFit, PdfFit) = (Fit.Read(Text("bookZoom")), Fit.Read(Text("pdfZoom")));
-        (Turning, PaperNumber) = ((Turning)(Number("bookTurn", 2) ?? 0), Number("bookPaper", Paper.All.Length - 1));
+        (Turning, PaperId) = ((Turning)(Number("bookTurn", 2) ?? 0), Text("bookColor"));
     }
 }

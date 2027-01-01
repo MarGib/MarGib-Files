@@ -206,7 +206,8 @@ De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijz
 | `K` | Pagina’s onder elkaar, of een open boek met pagina’s die omslaan
 | `W` `P` `Ctrl+0` | Breedte van het venster, hele pagina, automatische grootte
 | `+` `-` | Grotere of kleinere letters
-| `A` | Lettertype, kleur van de pagina en manier van omslaan
+| `A` | Lettertype en manier van omslaan
+| `C` | Volgende kleur van de pagina, met `Shift` de vorige: wit, papier, sepia, groen, avond, nacht. Het venster rond het boek kleurt mee, de rest van de app blijft gelijk
 | `T` `D` | Inhoud, bladwijzer
 | `Ctrl+F` `Ctrl+G` | Zoekt een tekst, gaat naar een pagina
 | `Alt+←` | Terug naar de plek waar je op een link klikte

@@ -259,6 +259,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Cloud";
 "Clouds in the sidebar" = "Cloud nella barra laterale";
+"Color of the page" = "Colore della pagina";
+"Color of the page (C)" = "Colore della pagina (C)";
+"Color of the page: {0}" = "Colore della pagina: {0}";
 "Color of the theme" = "Colore del tema";
 "Color tag" = "Tag colore";
 "Column with attributes" = "Colonna degli attributi";
@@ -536,6 +539,7 @@
 "Errors" = "Errori";
 "Errors: {0}. {1}" = "Errori: {0}. {1}";
 "Even" = "Giustificato";
+"Evening|page" = "Sera";
 "Every 60 s the panels are compared; copying always waits for your decision." = "I pannelli vengono confrontati ogni 60 s; la copia attende sempre la tua decisione.";
 "Every day" = "Ogni giorno";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Ogni pagina di questo libro ha un proprio layout. Qui vedi il testo e le immagini, non l’aspetto della stampa.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google Foto";
 "Go|menu" = "Vai";
 "GPL-3.0 License" = "Licenza GPL-3.0";
-"Gray|page" = "Grigia";
 "Green" = "Verde";
 "Green|icons" = "Verde";
+"Green|page" = "Verde";
 "Group" = "Gruppo";
 "Help" = "Aiuto";
 "here" = "qui";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Pagine: {0}";
 "Pages|book" = "Pagine";
 "Pages|count" = "Pagine";
-"Page|color" = "Pagina";
 "page|web" = "pagina";
 "Panels Walk Together" = "I pannelli si muovono insieme";
+"Paper|page" = "Carta";
 "Parent folder" = "Cartella superiore";
 "Parent Folder" = "Cartella superiore";
 "part of a name or *.jpg" = "parte del nome o *.jpg";

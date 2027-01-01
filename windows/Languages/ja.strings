@@ -259,6 +259,9 @@
 "Cloud" = "クラウド";
 "Clouds" = "クラウド";
 "Clouds in the sidebar" = "サイドバーのクラウド";
+"Color of the page" = "ページの色";
+"Color of the page (C)" = "ページの色 (C)";
+"Color of the page: {0}" = "ページの色：{0}";
 "Color of the theme" = "テーマの色";
 "Color tag" = "カラータグ";
 "Column with attributes" = "属性の列";
@@ -536,6 +539,7 @@
 "Errors" = "エラー";
 "Errors: {0}. {1}" = "エラー: {0}。{1}";
 "Even" = "両端揃え";
+"Evening|page" = "夕方";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60秒ごとにパネルを比較します。コピーは必ず確認してから行います。";
 "Every day" = "毎日";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "この本はページごとに固有のレイアウトがあります。ここでは印刷時の見た目ではなく、文章と画像を表示しています。";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google フォト";
 "Go|menu" = "移動";
 "GPL-3.0 License" = "GPL-3.0ライセンス";
-"Gray|page" = "グレー";
 "Green" = "グリーン";
 "Green|icons" = "グリーン";
+"Green|page" = "緑";
 "Group" = "グループ";
 "Help" = "ヘルプ";
 "here" = "ここ";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "ページ数: {0}";
 "Pages|book" = "ページ";
 "Pages|count" = "ページ数";
-"Page|color" = "ページ";
 "page|web" = "ページ";
 "Panels Walk Together" = "パネルを一緒に移動";
+"Paper|page" = "紙";
 "Parent Folder" = "上の階層へ";
 "Parent folder" = "上の階層へ";
 "part of a name or *.jpg" = "名前の一部または *.jpg";

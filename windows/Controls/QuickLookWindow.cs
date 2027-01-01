@@ -437,8 +437,9 @@ internal sealed partial class QuickLookWindow : Window
         if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Enter or Key.Space && focus is System.Windows.Controls.Primitives.ButtonBase { IsKeyboardFocused: true }) return;
         if (_reader is { } reader && !_side.IsKeyboardFocusWithin)
         {
+            if (reader.IsInPanel) { e.Handled = reader.OnPanelKey(e.Key); return; }
             // Alt is not said with the key itself
-            if (reader.IsTyping && e.Key != Key.F3 || (e.Handled = reader.OnKey(e.Key == Key.System ? e.SystemKey : e.Key))) return;
+            if (reader.IsTyping && e.Key != Key.F3 || (e.Handled = reader.OnKey(e.Key == Key.System ? e.SystemKey : e.Key, e.IsRepeat))) return;
         }
         _player?.OnKey(e);
         if (!e.Handled && e.Key == Key.Escape && _isFull)

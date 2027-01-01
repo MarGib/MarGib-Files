@@ -259,6 +259,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Clouds";
 "Clouds in the sidebar" = "Clouds in de navigatiekolom";
+"Color of the page" = "Kleur van de pagina";
+"Color of the page (C)" = "Kleur van de pagina (C)";
+"Color of the page: {0}" = "Kleur van de pagina: {0}";
 "Color of the theme" = "Kleur van het thema";
 "Color tag" = "Kleurlabel";
 "Column with attributes" = "Kolom met attributen";
@@ -536,6 +539,7 @@
 "Errors" = "Fouten";
 "Errors: {0}. {1}" = "Fouten: {0}. {1}";
 "Even" = "Uitgevuld";
+"Evening|page" = "Avond";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Elke 60 s worden de panelen vergeleken; kopiëren wacht altijd op jouw beslissing.";
 "Every day" = "Elke dag";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Elke pagina van dit boek heeft een eigen opmaak. Hier zie je de tekst en de afbeeldingen, niet het uiterlijk van de druk.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google Foto’s";
 "Go|menu" = "Ga";
 "GPL-3.0 License" = "GPL-3.0-licentie";
-"Gray|page" = "Grijs";
 "Green" = "Groen";
 "Green|icons" = "Groen";
+"Green|page" = "Groen";
 "Group" = "Groep";
 "Help" = "Help";
 "here" = "hier";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Pagina’s: {0}";
 "Pages|book" = "Pagina’s";
 "Pages|count" = "Pagina’s";
-"Page|color" = "Pagina";
 "page|web" = "pagina";
 "Panels Walk Together" = "Panelen lopen samen";
+"Paper|page" = "Papier";
 "Parent folder" = "Bovenliggende map";
 "Parent Folder" = "Bovenliggende map";
 "part of a name or *.jpg" = "deel van een naam of *.jpg";

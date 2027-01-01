@@ -57,6 +57,8 @@ internal sealed partial class QuickLookWindow
         var shown = _shown = new Shown { Path = path, Kind = isText || path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? "text" : kind };
         Title = Album.NameOf(path.TrimEnd('\\')) is { Length: > 0 } name ? name : path;
         ContextMenu = null;
+        // The colors of the page already now: a bright window before a page of the night would flash
+        ThemeService.Dress(this, shown.Kind == "book" ? ReadingOptions.Paper : null);
         CloseField();
         if (isText) { ShowText(path, edits); return; }
         if (Content != _root)
@@ -305,7 +307,7 @@ internal sealed partial class QuickLookWindow
     {
         string path = shown.Path, why = T("The file may be damaged, or it may need another program.");
         PageSource? source = null;
-        var (look, paper, remembers, isOpenBook, closing) = (ReadingOptions.Look, Paper.All[ReadingOptions.PaperNow], ReadingOptions.RemembersPlaces, ReadingOptions.IsOpenBook, shown.Closing.Token);
+        var (look, paper, remembers, isOpenBook, closing) = (ReadingOptions.Look, ReadingOptions.Paper, ReadingOptions.RemembersPlaces, ReadingOptions.IsOpenBook, shown.Closing.Token);
         try
         {
             source = await Task.Run<PageSource?>(() =>
@@ -367,7 +369,7 @@ internal sealed partial class QuickLookWindow
         _deck.Child = null;
         ShowPlace();
         var about = new StackPanel();
-        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(shown.Kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
+        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(shown.Kind, isPlain: shown.Kind == "book")), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
         var name = Ui.Text(Album.NameOf(shown.Path), size: 16, bold: true);
         var note = Ui.Note(why);
         name.TextAlignment = note.TextAlignment = TextAlignment.Center;

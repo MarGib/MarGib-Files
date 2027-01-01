@@ -39,6 +39,8 @@ public static class ThemeService
         public Color Text { get; }
         public Color Dim { get; }
         public Color Accent { get; }
+        /// <summary>A button and what is chosen, where they are not blue.</summary>
+        public Color? Button { get; set; }
         /// <summary>Colors that are used as they are, instead of being mixed from the base ones.</summary>
         public Dictionary<string, string>? Exact { get; set; }
     }
@@ -174,7 +176,7 @@ public static class ThemeService
 
     private static Dictionary<string, Color> WithCode(Palette p, Dictionary<string, Color> c)
     {
-        var code = CodeColors[p.Id];
+        var code = CodeColors[CodeColors.ContainsKey(p.Id) ? p.Id : p.Dark ? "dark" : "light"];
         c["SyntaxKeyword"] = Hex(code.Keyword);
         c["SyntaxString"] = Hex(code.String);
         c["SyntaxNumber"] = Hex(code.Number);
@@ -187,6 +189,9 @@ public static class ThemeService
             ("DiffAddedBg", "AccentGreen", 0.10), ("DiffRemovedBg", "AccentRed", 0.10), ("DiffAddedWordBg", "AccentGreen", 0.28), ("DiffRemovedWordBg", "AccentRed", 0.28),
             ("FoundBg", "AccentAmber", 0.35), ("ChosenBg", "AccentBlue", 0.10)
         }) c[row] = Mix(c["BgPrimary"], c[color], amount);
+        // The colors of code were chosen for the themes. On the page of a book they are deepened as much as it needs
+        if (!CodeColors.ContainsKey(p.Id))
+            foreach (string part in LaneColors) foreach (string row in new[] { "DiffAddedBg", "DiffRemovedBg", "ChosenBg" }) c[part] = Readable(c[part], c[row], TextContrast);
         return c;
     }
 
@@ -226,6 +231,9 @@ public static class ThemeService
     /// <summary>Colors every window's title bar and follows Windows when the "system" theme is chosen.</summary>
     public static void Start()
     {
+        // Menus and tips are windows of their own
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ContextMenu), System.Windows.Controls.ContextMenu.OpenedEvent, new RoutedEventHandler((s, _) => DressLike(((System.Windows.Controls.ContextMenu)s).PlacementTarget, (FrameworkElement)s)));
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ToolTip), System.Windows.Controls.ToolTip.OpenedEvent, new RoutedEventHandler((s, _) => DressLike(((System.Windows.Controls.ToolTip)s).PlacementTarget, (FrameworkElement)s)));
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => { ColorTitleBar((Window)s); Controls.ProgramFonts.Speak((Window)s); }));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
@@ -241,7 +249,13 @@ public static class ThemeService
         IsDark = p.Dark;
         Controls.FileIcons.Forget();
 
-        var res = System.Windows.Application.Current.Resources;
+        Fill(System.Windows.Application.Current.Resources, p);
+        foreach (Window w in System.Windows.Application.Current.Windows) ColorTitleBar(w);
+        Changed?.Invoke();
+    }
+
+    private static void Fill(ResourceDictionary res, Palette p)
+    {
         foreach (var pair in Build(p)) res[pair.Key] = Frozen(new SolidColorBrush(pair.Value));
         res["WindowBgGradient"] = Frozen(new SolidColorBrush(p.Chrome));
         res["CardBgGradient"] = Frozen(new SolidColorBrush(p.Background));
@@ -252,9 +266,58 @@ public static class ThemeService
             (SystemColors.GrayTextBrushKey, "TextSecondary"), (SystemColors.HighlightBrushKey, "SelectionBg"), (SystemColors.HighlightTextBrushKey, "SelectionText"),
             (SystemColors.InactiveSelectionHighlightBrushKey, "SelectionIdleBg"), (SystemColors.InactiveSelectionHighlightTextBrushKey, "TextPrimary"), (SystemColors.HotTrackBrushKey, "AccentBlue")
         }) res[key] = res[name];
+    }
 
-        foreach (Window w in System.Windows.Application.Current.Windows) ColorTitleBar(w);
-        Changed?.Invoke();
+    // ── A window in the colors of a book ──
+
+    /// <summary>Colors of a window that has others than the program.</summary>
+    private sealed class Dressing : ResourceDictionary
+    {
+        public Dressing(Books.Paper paper)
+        {
+            Paper = paper;
+            Fill(this, PaletteOf(paper));
+        }
+        public Books.Paper Paper { get; }
+    }
+
+    /// <summary>The window of a white page is the light theme. Others are mixed from the page, its letters and its links.</summary>
+    private static Palette PaletteOf(Books.Paper paper)
+    {
+        if (paper == Books.Paper.White) return Find("light");
+        Color back = paper.Back.Color, text = paper.Text.Color, link = paper.Link.Color;
+        string Name(double part) => Mix(back, text, part).ToString();
+        return new($"page-{paper.Id}", paper.IsDark, back.ToString(), Name(paper.IsDark ? 0.11 : 0.05), Name(paper.IsDark ? 0.05 : 0.08), text.ToString(), paper.Dim.Color.ToString(), link.ToString()) { Button = link };
+    }
+
+    private static Dressing? DressingOf(FrameworkElement element) => element.Resources.MergedDictionaries.OfType<Dressing>().FirstOrDefault();
+
+    /// <summary>Gives a window the colors of a page, or its usual ones.</summary>
+    internal static void Dress(Window window, Books.Paper? paper)
+    {
+        if (DressingOf(window)?.Paper == paper) return;
+        Put(window, paper == null ? null : new Dressing(paper));
+        ColorFields(window);
+        ColorTitleBar(window);
+    }
+
+    /// <summary>For what opens above a window: a menu, a tip, a panel.</summary>
+    internal static void DressLike(DependencyObject? from, FrameworkElement to)
+    {
+        var window = from == null ? null : from as Window ?? Window.GetWindow(from);
+        Put(to, window == null ? null : DressingOf(window));
+    }
+
+    internal static bool IsDressed(FrameworkElement element) => Window.GetWindow(element) is { } window && DressingOf(window) != null;
+
+    private static void Put(FrameworkElement element, Dressing? next)
+    {
+        var old = DressingOf(element);
+        if (old == next) return;
+        var all = element.Resources.MergedDictionaries;
+        if (old == null) all.Add(next!);
+        else if (next == null) all.Remove(old);
+        else all[all.IndexOf(old)] = next;
     }
 
     /// <summary>Switches between the last light theme and the last dark one.</summary>
@@ -277,7 +340,10 @@ public static class ThemeService
         catch { return false; }
     }
 
-    internal static Dictionary<string, Color> Build(string id) => Build(Find(id));
+    internal static Dictionary<string, Color> Build(string id) => Build(Array.Find(Books.Paper.All, p => $"page-{p.Id}" == id) is { } paper ? PaletteOf(paper) : Find(id));
+
+    /// <summary>The colors of windows with a book, to be measured together with the themes.</summary>
+    internal static readonly string[] PageIds = Books.Paper.All.Select(p => $"page-{p.Id}").ToArray();
 
     private static Dictionary<string, Color> Build(Palette p) => WithCode(p, p.Exact != null ? BuildExact(p, p.Exact) : BuildMixed(p));
 
@@ -357,7 +423,8 @@ public static class ThemeService
         // A light accent carries dark letters; a dark one is deepened until white letters are clear on it
         var selection = p.Accent;
         var selectionText = Contrast(Colors.White, selection) >= TextContrast ? Colors.White : Hex("#06121F");
-        if (!p.Dark) { selection = Hex("#1D4ED8"); selectionText = Colors.White; }
+        if (p.Button is { } own) selectionText = p.Dark ? Hex("#06121F") : Colors.White;
+        else if (!p.Dark) { selection = Hex("#1D4ED8"); selectionText = Colors.White; }
         else if (Contrast(selectionText, selection) < TextContrast) selection = Readable(selection, selectionText, TextContrast);
 
         Color Signal(string light, string dark) => Readable(Hex(p.Dark ? dark : light), worst, TextContrast);
@@ -392,9 +459,9 @@ public static class ThemeService
             ["SelectionText"] = selectionText,
             ["SelectionIdleBg"] = Toward(p.Dark ? 0.16 : 0.12),
             ["SizeBar"] = Mix(p.Background, p.Accent, 0.6),
-            ["ButtonBg"] = Hex(strong ? "#FFD60A" : "#2563EB"),
-            ["ButtonHoverBg"] = Hex(strong ? "#FFE45C" : "#1D4ED8"),
-            ["ButtonText"] = strong ? Colors.Black : Colors.White,
+            ["ButtonBg"] = p.Button ?? Hex(strong ? "#FFD60A" : "#2563EB"),
+            ["ButtonHoverBg"] = p.Button is { } button ? Mix(button, p.Dark ? Colors.White : Colors.Black, 0.14) : Hex(strong ? "#FFE45C" : "#1D4ED8"),
+            ["ButtonText"] = p.Button != null ? selectionText : strong ? Colors.Black : Colors.White,
             ["DangerBg"] = Hex("#C81E1E"),
             ["DangerText"] = Colors.White,
             ["CmpUniqueBg"] = Tint("#22C55E", p.Dark ? 0.22 : 0.18),
@@ -416,14 +483,16 @@ public static class ThemeService
     /// <summary>A dialog has the background of the lists, so its text fields take the color of buttons to stand out.</summary>
     public static void UseDialogColors(Window window)
     {
-        void Use()
-        {
-            var p = Find(Current);
-            if (p.Exact != null) window.Resources["BgInput"] = Frozen(new SolidColorBrush(p.Surface)); else window.Resources.Remove("BgInput");
-        }
+        void Use() => ColorFields(window);
         Use();
         Changed += Use;
         window.Closed += (_, _) => Changed -= Use;
+    }
+
+    private static void ColorFields(Window window)
+    {
+        var p = Find(Current);
+        if (p.Exact != null && DressingOf(window) == null) window.Resources["BgInput"] = Frozen(new SolidColorBrush(p.Surface)); else window.Resources.Remove("BgInput");
     }
 
     /// <summary>The usual color, or a deeper one where it would be hard to see on the background of the lists.</summary>
@@ -494,7 +563,7 @@ public static class ThemeService
         {
             IntPtr handle = new WindowInteropHelper(window).Handle;
             if (handle == IntPtr.Zero) return;
-            int dark = IsDark ? 1 : 0;
+            int dark = DressingOf(window)?.Paper.IsDark ?? IsDark ? 1 : 0;
             // 20 since Windows 10 version 2004, 19 before
             if (DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int)) != 0) DwmSetWindowAttribute(handle, 19, ref dark, sizeof(int));
             // Windows 11: the bar has the color of the window below it

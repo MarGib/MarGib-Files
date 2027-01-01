@@ -259,6 +259,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Clouds";
 "Clouds in the sidebar" = "Clouds in the sidebar";
+"Color of the page" = "Color of the page";
+"Color of the page (C)" = "Color of the page (C)";
+"Color of the page: {0}" = "Color of the page: {0}";
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
 "Column with attributes" = "Column with attributes";
@@ -536,6 +539,7 @@
 "Errors" = "Errors";
 "Errors: {0}. {1}" = "Errors: {0}. {1}";
 "Even" = "Even";
+"Evening|page" = "Evening";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
 "Every day" = "Every day";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Every page of this book has its own layout. Here you see its text and pictures, not the look from print.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google Photos";
 "Go|menu" = "Go";
 "GPL-3.0 License" = "GPL-3.0 License";
-"Gray|page" = "Gray";
 "Green" = "Green";
 "Green|icons" = "Green";
+"Green|page" = "Green";
 "Group" = "Group";
 "Help" = "Help";
 "here" = "here";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "Pages: {0}";
 "Pages|book" = "Pages";
 "Pages|count" = "Pages";
-"Page|color" = "Page";
 "page|web" = "page";
 "Panels Walk Together" = "Panels Walk Together";
+"Paper|page" = "Paper";
 "Parent folder" = "Parent folder";
 "Parent Folder" = "Parent Folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";

@@ -40,7 +40,9 @@ internal sealed class PagePlan
 /// <summary>A page that is ready to be shown: a drawing in units of the page, which is sharp in every size, or a picture with so many points.</summary>
 internal sealed class PageSheet
 {
+    /// <summary>Letters and pictures without the paper, which lies below them.</summary>
     public DrawingGroup? Drawing;
+    public Paper? Paper;
     public BitmapSource? Picture;
 
     /// <summary>For which width in points of the screen it was made; 0 when it is good for all.</summary>
@@ -128,6 +130,9 @@ internal abstract class PageSource : IDisposable
         return result.Task;
     }
 
+    /// <summary>How many rows of points a page has. The view and the picture count them in the same way: one more or less would blur the page.</summary>
+    public static int RowsOf(System.Windows.Size size, double width) => Math.Max(1, (int)Math.Ceiling(width * size.Height / size.Width - 0.01));
+
     /// <summary>A page for a width in points of the screen.</summary>
     public abstract Task<PageSheet> SheetAsync(int page, int width, CancellationToken cancel);
 
@@ -145,6 +150,7 @@ internal abstract class PageSource : IDisposable
             TextOptions.SetTextRenderingMode(visual, TextRenderingMode.Grayscale);
             using (var to = visual.RenderOpen())
             {
+                sheet.Paper?.DrawBack(to, new Rect(0, 0, width, height), 1);
                 to.PushTransform(new ScaleTransform(width / PageSize.Width, height / PageSize.Height));
                 to.DrawDrawing(sheet.Drawing);
                 if (text != null) foreach (int at in text.Find(words)) foreach (var band in text.Bands(at, at + words.Length)) to.DrawRectangle(mark, null, band);
@@ -205,7 +211,7 @@ internal sealed class PdfSource : PageSource
     public override Task<PageSheet> SheetAsync(int page, int width, CancellationToken cancel) => Ask(() =>
     {
         var size = Plan.Sizes[page];
-        int height = Math.Max(1, (int)Math.Ceiling(width * size.Height / size.Width - 0.01));
+        int height = RowsOf(size, width);
         return new PageSheet { Picture = Turned % 2 == 0 ? _file.Draw(page, width, height) : _file.Draw(page, height, width), Width = width };
     }, cancel);
 
@@ -243,7 +249,7 @@ internal sealed class BookSource : PageSource
     }
 
     /// <summary>Only the cover.</summary>
-    public static BookSource Bare(string path, Book book) => new(path, book, BookPages.Make(book, new PageLook(18, 0, false), (0, book.Blocks.Count), () => NewPress(book), default), Paper.All[0]);
+    public static BookSource Bare(string path, Book book) => new(path, book, BookPages.Make(book, new PageLook(18, 0, false), (0, book.Blocks.Count), () => NewPress(book), default), Paper.White);
 
     private BookSource(string path, Book book, BookPages pages, Paper paper)
     {
@@ -277,7 +283,7 @@ internal sealed class BookSource : PageSource
     public override Task<PageSheet> SheetAsync(int page, int width, CancellationToken cancel)
     {
         var (pages, paper) = (_pages, _paper);
-        return Ask(() => new PageSheet { Drawing = _painter.Draw(pages, page, width, paper, out bool hasPictures), Width = hasPictures ? width : 0 }, cancel);
+        return Ask(() => new PageSheet { Drawing = _painter.Draw(pages, page, width, paper, out bool hasPictures), Paper = paper, Width = hasPictures ? width : 0 }, cancel);
     }
 
     public override Task<PageText> TextAsync(int page, CancellationToken cancel = default)

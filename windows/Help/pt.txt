@@ -206,7 +206,8 @@ A fileira de baixo mostra a linguagem, a codificação e os fins de linha; cliqu
 | `K` | Páginas uma embaixo da outra, ou um livro aberto com páginas que se viram
 | `W` `P` `Ctrl+0` | Largura da janela, página inteira, tamanho automático
 | `+` `-` | Letras maiores ou menores
-| `A` | Tipo de letra, cor da página e modo de virar as páginas
+| `A` | Tipo de letra e modo de virar as páginas
+| `C` | Próxima cor da página, com `Shift` a anterior: branca, papel, sépia, verde, entardecer, noite. A janela em volta do livro acompanha, o resto do aplicativo não muda
 | `T` `D` | Índice, favorito
 | `Ctrl+F` `Ctrl+G` | Procura um texto, vai para uma página
 | `Alt+←` | Volta ao lugar onde você clicou em um link

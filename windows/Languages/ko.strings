@@ -259,6 +259,9 @@
 "Cloud" = "클라우드";
 "Clouds" = "클라우드";
 "Clouds in the sidebar" = "사이드바의 클라우드";
+"Color of the page" = "쪽 색";
+"Color of the page (C)" = "쪽 색 (C)";
+"Color of the page: {0}" = "쪽 색: {0}";
 "Color of the theme" = "테마 색상";
 "Color tag" = "색상 태그";
 "Column with attributes" = "속성 열";
@@ -536,6 +539,7 @@
 "Errors" = "오류";
 "Errors: {0}. {1}" = "오류: {0}. {1}";
 "Even" = "양쪽 맞춤";
+"Evening|page" = "저녁";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60초마다 패널을 비교합니다. 복사는 항상 사용자의 결정을 기다립니다.";
 "Every day" = "매일";
 "Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "이 책은 쪽마다 고유한 배치가 있습니다. 여기서는 인쇄된 모양이 아니라 글과 그림을 보여 줍니다.";
@@ -693,9 +697,9 @@
 "Google Photos" = "Google 포토";
 "Go|menu" = "이동";
 "GPL-3.0 License" = "GPL-3.0 라이선스";
-"Gray|page" = "회색";
 "Green" = "초록색";
 "Green|icons" = "초록색";
+"Green|page" = "초록";
 "Group" = "그룹";
 "Help" = "도움말";
 "here" = "여기";
@@ -1127,9 +1131,9 @@
 "Pages: {0}" = "페이지 수: {0}";
 "Pages|book" = "쪽";
 "Pages|count" = "쪽 수";
-"Page|color" = "쪽";
 "page|web" = "페이지";
 "Panels Walk Together" = "패널 함께 이동";
+"Paper|page" = "종이";
 "Parent Folder" = "상위 폴더";
 "Parent folder" = "상위 폴더";
 "part of a name or *.jpg" = "이름 일부 또는 *.jpg";

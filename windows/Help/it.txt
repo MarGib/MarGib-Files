@@ -206,7 +206,8 @@ La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L�
 | `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
 | `W` `P` `Ctrl+0` | Larghezza della finestra, pagina intera, dimensione automatica
 | `+` `-` | Caratteri più grandi o più piccoli
-| `A` | Carattere, colore della pagina e modo di girare le pagine
+| `A` | Carattere e modo di girare le pagine
+| `C` | Colore successivo della pagina, con `Shift` il precedente: bianca, carta, seppia, verde, sera, notte. La finestra intorno al libro lo segue, il resto dell’app non cambia
 | `T` `D` | Indice, segnalibro
 | `Ctrl+F` `Ctrl+G` | Cerca un testo, va a una pagina
 | `Alt+←` | Torna al punto in cui hai fatto clic su un link

@@ -85,6 +85,7 @@ internal sealed partial class SharePanel
             if (e.Key == Key.Escape) { e.Handled = true; _popup.IsOpen = false; }
         };
         _popup.Child = frame;
+        ThemeService.DressLike(_window, frame);
         (_popup.PlacementTarget, _popup.Placement, _popup.VerticalOffset) = (button ?? (UIElement)_window.Content, button != null ? PlacementMode.Top : PlacementMode.Center, button != null ? -6 : 0);
         if (button != null) _popup.HorizontalOffset = (button.ActualWidth - Width) / 2;
         var before = Keyboard.FocusedElement;

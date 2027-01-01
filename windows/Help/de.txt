@@ -206,7 +206,8 @@ Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert s
 | `K` | Seiten untereinander oder ein offenes Buch mit Seiten zum Umblättern
 | `W` `P` `Ctrl+0` | Fensterbreite, ganze Seite, automatische Größe
 | `+` `-` | Größere oder kleinere Schrift
-| `A` | Schriftart, Farbe der Seite und Art des Umblätterns
+| `A` | Schriftart und Art des Umblätterns
+| `C` | Nächste Farbe der Seite, mit `Shift` die vorige: Weiß, Papier, Sepia, Grün, Abend, Nacht. Das Fenster um das Buch färbt sich mit, der Rest der App bleibt
 | `T` `D` | Inhalt, Lesezeichen
 | `Ctrl+F` `Ctrl+G` | Sucht einen Text, geht zu einer Seite
 | `Alt+←` | Zurück zur Stelle, an der du einen Link angeklickt hast

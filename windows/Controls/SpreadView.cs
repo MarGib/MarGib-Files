@@ -27,9 +27,6 @@ internal sealed class SpreadView : PagesView
     /// <summary>A notch of the wheel turns one leaf, and the rest of its movement none.</summary>
     private static readonly TimeSpan Wheel = TimeSpan.FromMilliseconds(350);
 
-    /// <summary>A held key turns pages faster than leaves come down. Then only the pages change.</summary>
-    private static readonly TimeSpan Held = TimeSpan.FromMilliseconds(120);
-
     /// <summary>Nobody waits for a card that draws fewer pictures in a second.</summary>
     private const double Slowest = 15;
 
@@ -86,7 +83,7 @@ internal sealed class SpreadView : PagesView
     private Drag? _drag;
     private bool _isTicking, _isSlow, _wantsTwo;
     private Turning _turning;
-    private DateTime _wheel, _turned;
+    private DateTime _wheel;
 
     /// <summary>A turn that waits for its pages: nobody sees pages without text.</summary>
     private bool? _awaited;
@@ -388,11 +385,9 @@ internal sealed class SpreadView : PagesView
     {
         if (_drag != null || (forward ? _now + Leaves > Last : _now < Leaves)) return;
         int to = forward ? _now + Leaves : _now - Leaves;
-        bool isHeld = DateTime.UtcNow - _turned < Held;
         if (!IsReady(to)) { _awaited = forward; return; }
-        _turned = DateTime.UtcNow;
         // The next key does not wait until the leaf has come down
-        if (_run != null || isHeld || !IsMoving || Kind == Turning.None) { Open(to); return; }
+        if (_run != null || IsHeld || !IsMoving || Kind == Turning.None) { Open(to); return; }
         double corner = _page.Height * 0.9;
         Settle(new Leaf { From = forward ? _now : to, X = forward ? _page.Width : -_page.Width, Y = corner, Corner = corner }, forward, true, Kind == Turning.Slide ? 0.26 : 0.62);
     }

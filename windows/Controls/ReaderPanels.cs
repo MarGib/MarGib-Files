@@ -107,23 +107,35 @@ internal sealed partial class ReaderView
         KeyboardNavigation.SetTabNavigation(frame, KeyboardNavigationMode.Cycle);
         var panel = _panel = new Popup { Child = frame, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.None, PlacementTarget = at ?? _stage, Placement = at != null ? PlacementMode.Bottom : PlacementMode.MousePoint, VerticalOffset = at != null ? 4 : 0 };
         if (at != null) panel.HorizontalOffset = (at.ActualWidth - width) / 2;
-        System.Windows.Documents.TextElement.SetForeground(frame, (System.Windows.Media.Brush)_window.FindResource("TextPrimary"));
-        frame.PreviewKeyDown += (_, e) =>
-        {
-            if (e.Key != Key.Escape) return;
-            e.Handled = true;
-            panel.IsOpen = false;
-        };
+        frame.SetResourceReference(TextElement.ForegroundProperty, "TextPrimary");
+        // A part of the window, so that it takes its colors, also new ones while it is open
+        Children.Add(panel);
         panel.Opened += (_, _) => Dispatcher.BeginInvoke(new Action(() => Keyboard.Focus(focus)), System.Windows.Threading.DispatcherPriority.Input);
         panel.Closed += (_, _) =>
         {
             (_closed, _closedAt) = (DateTime.UtcNow, at);
+            // Not before its own window has gone
+            Dispatcher.BeginInvoke(new Action(() => Children.Remove(panel)), System.Windows.Threading.DispatcherPriority.ContextIdle);
             if (at != null) ReaderBar.Mark(at, false);
             if (!_hasLeft && (_panel == panel || _panel == null)) _view.Focus();
         };
         if (at != null) ReaderBar.Mark(at, true);
         Wake();
         panel.IsOpen = true;
+    }
+
+    public bool IsInPanel => _panel is { IsOpen: true, Child.IsKeyboardFocusWithin: true };
+
+    /// <summary>An open panel has its own keys. Only those that open panels or change the color work there too, unless somebody writes.</summary>
+    public bool OnPanelKey(Key key)
+    {
+        if (key == Key.Escape)
+        {
+            _panel!.IsOpen = false;
+            return true;
+        }
+        bool isWriting = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+        return (key, Keyboard.Modifiers) is (Key.F, ModifierKeys.Control) ? OnKey(key) : !isWriting && (key, Keyboard.Modifiers) is (Key.A or Key.T or Key.C, ModifierKeys.None) or (Key.C, ModifierKeys.Shift) && OnKey(key);
     }
 
     private void ShowNote(string note, Place place)
@@ -274,8 +286,6 @@ internal sealed partial class ReaderView
         }
         var fonts = Choose(T("Typeface"), new[] { T("With serifs"), T("Humanist"), T("Without serifs") }, ReadingOptions.Font, n => { ReadingOptions.Font = n; Dress(); });
         for (int n = 0; n < fonts.Count; n++) fonts[n].FontFamily = new System.Windows.Media.FontFamily(PageLook.Fonts[n]);
-        var papers = Choose(T("Page|color"), new[] { T("White|page"), T("Sepia"), T("Gray|page"), T("Night") }, ReadingOptions.PaperNow, n => { ReadingOptions.PaperNumber = n; Dress(); });
-        for (int n = 0; n < papers.Count; n++) (papers[n].Background, papers[n].Foreground) = (Paper.All[n].Back, Paper.All[n].Text);
         if (_view is SpreadView spread)
         {
             Choose(T("Turning pages"), new[] { T("Leaf"), T("Slide"), T("No movement") }, (int)ReadingOptions.Turning, n => spread.SetTurning(ReadingOptions.Turning = (Turning)n));
@@ -284,4 +294,60 @@ internal sealed partial class ReaderView
         Choose(T("Edge of the text"), new[] { T("To the left"), T("Even") }, ReadingOptions.IsJustified ? 1 : 0, n => { ReadingOptions.IsJustified = n == 1; Dress(); });
         OpenPanel(_head.Look, content, 330, first!);
     }
+
+    // ── The color of the page ──
+
+    private static string NameOf(Paper paper) => paper.Id switch
+    {
+        "white" => T("White|page"), "paper" => T("Paper|page"), "sepia" => T("Sepia"), "green" => T("Green|page"), "evening" => T("Evening|page"), _ => T("Night")
+    };
+
+    /// <summary>Six small pages in their own colors. The window changes at once, and they stay open.</summary>
+    private void ShowPapers()
+    {
+        var title = Section(T("Color of the page"));
+        title.Margin = new Thickness(3, 0, 0, 6);
+        var pages = new UniformGrid { Columns = 3, Margin = new Thickness(-4, 0, -4, -4) };
+        AutomationProperties.SetName(pages, title.Text);
+        foreach (var paper in Paper.All)
+        {
+            var letters = new TextBlock { Text = "Aa", FontFamily = new System.Windows.Media.FontFamily(PageLook.Fonts[0]), FontSize = 24, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+            var name = new TextBlock { Text = NameOf(paper), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = System.Windows.HorizontalAlignment.Center, Margin = new Thickness(5, 3, 5, 0) };
+            var page = new RadioButton { Style = (Style)_window.FindResource("LookButton"), Height = 84, Margin = new Thickness(4), GroupName = title.Text, Tag = paper, IsChecked = paper == Paper, Background = paper.Back, Foreground = paper.Text, Content = new StackPanel { Children = { letters, name } } };
+            AutomationProperties.SetName(page, name.Text);
+            page.Checked += (_, _) => { if (paper != Paper) Color(paper); };
+            pages.Children.Add(page);
+        }
+        OpenPanel(_head.Color, new StackPanel { Children = { title, pages } }, 312, pages.Children.OfType<RadioButton>().First(p => p.IsChecked == true));
+        _papers = pages;
+    }
+
+    private UniformGrid? _papers;
+
+    /// <summary>The next color, or the one before.</summary>
+    private void Recolor(int by)
+    {
+        int count = Paper.All.Length;
+        Color(Paper.All[(Array.IndexOf(Paper.All, Paper) + by + count) % count]);
+    }
+
+    private void Color(Paper paper)
+    {
+        ReadingOptions.PaperId = paper.Id;
+        foreach (var page in _papers?.Children.OfType<RadioButton>() ?? Enumerable.Empty<RadioButton>()) if (page.Tag == paper) page.IsChecked = true;
+        ShowPaper();
+        Say(T("Color of the page: {0}", NameOf(paper)));
+    }
+
+    /// <summary>Also when the theme of the program changes and nobody has chosen a color yet.</summary>
+    private void ShowPaper()
+    {
+        if (_shown == Paper) return;
+        _shown = Paper;
+        ThemeService.Dress(_window, Paper);
+        _head.ShowPaper(Paper);
+        Dress();
+    }
+
+    private Paper? _shown;
 }
