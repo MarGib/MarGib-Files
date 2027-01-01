@@ -479,7 +479,7 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
     _toast = MGLabel(@"", NSColor.labelColor);
     _toast.cell.wraps = YES;
     _toast.lineBreakMode = NSLineBreakByWordWrapping;
-    _toast.maximumNumberOfLines = 3;
+    _toast.maximumNumberOfLines = 6;
     _toastIcon = [NSImageView new];
     _toastIcon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:16 weight:NSFontWeightSemibold];
     [_toastIcon setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];

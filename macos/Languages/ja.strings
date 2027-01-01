@@ -2234,7 +2234,7 @@
 "This is not an ordinary file." = "これは通常のファイルではありません。";
 "This name is already taken." = "この名前は既に使われています。";
 "This program does not tell others whether it has sent the files. Look at its icon." = "このクラウドのプログラムは送信が済んだかを知らせません。そのアイコンを確認してください。";
-"To" = "終了日";
+"To" = "コピー先";
 "To Copy" = "コピー対象";
 "Type a name." = "名前を入力してください。";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "クラウドのプログラムが送信を終えるまで、コピーはこのコンピュータで最大%@を使います。空き: %@。";

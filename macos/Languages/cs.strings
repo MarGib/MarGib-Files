@@ -221,7 +221,7 @@
 "Hidden files are shown." = "Skryté soubory jsou zobrazeny.";
 "Hidden files are not shown." = "Skryté soubory nejsou zobrazeny.";
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
-"\\\\server\\share or smb://server/share" = "\\\?server\?složka nebo smb://server/složka";
+"\\\\server\\share or smb://server/share" = "\\\\server\\složka nebo smb://server/složka";
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
 "Author" = "Autor";
 "Mark and go down" = "Označit a přejít níž";
@@ -467,7 +467,7 @@
 "Like the system" = "Jako systém";
 "Light|theme" = "Světlý";
 "Dark|theme" = "Tmavý";
-"Dark Ocean" = "Dark Ocean";
+"Dark Ocean" = "Temný oceán";
 "High Contrast" = "Vysoký kontrast";
 "Samurai" = "Samuraj";
 "Bamboo" = "Bambus";
@@ -2236,7 +2236,7 @@
 "This is not an ordinary file." = "Toto není obyčejný soubor.";
 "This name is already taken." = "Tento název je už obsazený.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "Program tohoto cloudu nesděluje, zda soubory odeslal. Podívejte se na jeho ikonu.";
-"To" = "Do";
+"To" = "Kam";
 "To Copy" = "Ke zkopírování";
 "Type a name." = "Zadejte název.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "Než je programy cloudů odešlou, zaberou zálohy na tomto počítači až %@. Volno: %@.";

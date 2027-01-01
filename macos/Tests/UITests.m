@@ -1299,6 +1299,52 @@ static void TestIcons(void) {
     CHECK(MGDiskKind(@"/") == MGDiskInternal);
 }
 
+/// A document that is damaged, empty or locked by a password says so calmly, and it can go to the Trash while it is looked at and right after.
+static void TestDocuments(void) {
+    NSString *folder = P(left, @"documents");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    void (^make)(NSString *, NSDictionary *) = ^(NSString *name, NSDictionary *how) {
+        CGRect page = CGRectMake(0, 0, 400, 300);
+        CGContextRef c = CGPDFContextCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:P(folder, name)], &page, (__bridge CFDictionaryRef)how);
+        for (int i = 0; i < 40; i++) { CGPDFContextBeginPage(c, NULL); CGContextSetRGBFillColor(c, 0.2, 0.4, i / 40.0, 1); CGContextFillRect(c, CGRectMake(40, 40, 200, 200)); CGPDFContextEndPage(c); }
+        CGPDFContextClose(c);
+        CGContextRelease(c);
+    };
+    make(@"1 whole.pdf", nil);
+    make(@"2 locked.pdf", @{ (id)kCGPDFContextUserPassword: @"secret", (id)kCGPDFContextOwnerPassword: @"owner" });
+    NSData *whole = [NSData dataWithContentsOfFile:P(folder, @"1 whole.pdf")];
+    [[whole subdataWithRange:NSMakeRange(0, whole.length / 2)] writeToFile:P(folder, @"3 cut.pdf") atomically:NO];
+    [[NSMutableData dataWithLength:5000] writeToFile:P(folder, @"4 damaged.pdf") atomically:NO];
+    [NSData.data writeToFile:P(folder, @"5 empty.pdf") atomically:NO];
+    NSArray<NSString *> *names = @[@"1 whole.pdf", @"2 locked.pdf", @"3 cut.pdf", @"4 damaged.pdf", @"5 empty.pdf"];
+    [app.left go:folder];
+    for (int after = 0; after < 2; after++) for (NSString *name in names) {
+        NSString *path = P(folder, name);
+        UNTIL([app.left.path isEqualToString:folder] && Shows(app.left, name));
+        Wait(0.3);
+        NSData *before = [NSData dataWithContentsOfFile:path];
+        Select(app.left, @[name]);
+        CHECK([app.left.targetPaths isEqual:@[path]]);
+        Send(@"quickLook:");
+        UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
+        Wait(after ? 0.1 : 2);
+        if (!after) ShotOf(QLPreviewPanel.sharedPreviewPanel, [@"pdf " stringByAppendingString:name]);
+        CHECK([before isEqual:[NSData dataWithContentsOfFile:path]]);
+        if (after) { Send(@"quickLook:"); if (!Locked(@"Quick Look closes")) UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible); }
+        Send(@"moveToTrash:");
+        UNTIL(![MGFileOps exists:path]);
+        UNTIL(!Shows(app.left, name));
+        CHECK(!Sheet());
+        if (QLPreviewPanel.sharedPreviewPanel.visible) [QLPreviewPanel.sharedPreviewPanel orderOut:nil];
+        Send(@"undo:");
+        UNTIL([MGFileOps exists:path]);
+        CHECK([before isEqual:[NSData dataWithContentsOfFile:path]]);
+    }
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
+}
+
 /// Opens a menu for a moment and pictures it.
 static void MenuShot(NSMenu *menu, NSString *name) {
     NSString *folder = NSProcessInfo.processInfo.environment[@"MG_SHOTS"];
@@ -4815,6 +4861,12 @@ static void RunTests(NSString *domain) {
     method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));
     NSString *live = NSProcessInfo.processInfo.environment[@"MG_LIVE"];
     if (live) { TestLive(live, NSProcessInfo.processInfo.environment[@"MG_LIVE_HOME"]); printf("%d live checks, %d failed\n", checks, failures); exit(failures != 0); }
+    if ([NSProcessInfo.processInfo.environment[@"MG_ONLY"] isEqual:@"documents"]) {
+        TestDocuments();
+        printf("%d checks of documents, %d failed\n", checks, failures);
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(failures != 0);
+    }
     if ([NSProcessInfo.processInfo.environment[@"MG_ONLY"] isEqual:@"git"]) {
         TestContrast();
         TestGit();

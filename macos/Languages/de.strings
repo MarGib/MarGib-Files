@@ -2236,7 +2236,7 @@
 "This is not an ordinary file." = "Das ist keine gewöhnliche Datei.";
 "This name is already taken." = "Dieser Name ist schon vergeben.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "Das Programm dieser Cloud verrät nicht, ob es die Dateien gesendet hat. Sieh auf sein Symbol.";
-"To" = "Bis";
+"To" = "Wohin";
 "To Copy" = "Zu kopieren";
 "Type a name." = "Gib einen Namen ein.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "Bis die Programme der Clouds sie gesendet haben, belegen die Kopien bis zu %@ auf diesem Computer. Frei: %@.";

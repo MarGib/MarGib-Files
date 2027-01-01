@@ -221,7 +221,7 @@
 "Hidden files are shown." = "Os arquivos ocultos estão visíveis.";
 "Hidden files are not shown." = "Os arquivos ocultos não estão visíveis.";
 "Connect to a Windows share" = "Conectar a um compartilhamento do Windows";
-"\\\\server\\share or smb://server/share" = "\\\?servidor\?pasta ou smb://servidor/pasta";
+"\\\\server\\share or smb://server/share" = "\\\\servidor\\pasta ou smb://servidor/pasta";
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
 "Author" = "Autor";
 "Mark and go down" = "Marcar e descer";
@@ -467,7 +467,7 @@
 "Like the system" = "Como o sistema";
 "Light|theme" = "Claro";
 "Dark|theme" = "Escuro";
-"Dark Ocean" = "Dark Ocean";
+"Dark Ocean" = "Oceano escuro";
 "High Contrast" = "Alto Contraste";
 "Samurai" = "Samurai";
 "Bamboo" = "Bambu";
@@ -2236,7 +2236,7 @@
 "This is not an ordinary file." = "Este não é um arquivo comum.";
 "This name is already taken." = "Este nome já está em uso.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "O programa desta nuvem não informa se enviou os arquivos. Veja o ícone dele.";
-"To" = "Até";
+"To" = "Destino";
 "To Copy" = "A copiar";
 "Type a name." = "Digite um nome.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "Até os programas das nuvens as enviarem, as cópias ocupam até %@ neste computador. Livre: %@.";
