@@ -14,7 +14,7 @@ namespace MarGibFiles.Controls;
 /// </summary>
 internal sealed class RollEffect : ShaderEffect
 {
-    private static readonly PixelShader Shader = new() { UriSource = new Uri("pack://application:,,,/MarGibFiles;component/Assets/page.ps") };
+    private static readonly Uri Shader = new("pack://application:,,,/MarGibFiles;component/Assets/page.ps");
 
     /// <summary>The pages below on the left and on the right, then the front and the back of the leaf.</summary>
     public static readonly DependencyProperty[] Pages = { Page("Left", 0), Page("Right", 1), Page("Front", 2), Page("Back", 3) };
@@ -32,7 +32,8 @@ internal sealed class RollEffect : ShaderEffect
 
     public RollEffect()
     {
-        PixelShader = Shader;
+        // Its own: a shader knows every effect that uses it, so a shared one would keep the pages of all closed books in memory
+        PixelShader = new PixelShader { UriSource = Shader };
         foreach (var page in Pages) UpdateShaderValue(page);
         foreach (var number in new[] { Room, Origin, Size, Normal, Roll, About, Paper }) UpdateShaderValue(number);
     }

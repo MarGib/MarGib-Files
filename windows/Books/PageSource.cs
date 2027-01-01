@@ -86,9 +86,6 @@ internal abstract class PageSource : IDisposable
         Leave();
         // Whatever draws in a thread gets a hidden window there
         Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
-        // By then the window is gone and nothing holds the pictures
-        Thread.Sleep(1000);
-        GC.Collect();
     }
 
     /// <summary>.NET does not see how large pictures are. Without this, pages that nobody sees any more would fill a gigabyte.</summary>

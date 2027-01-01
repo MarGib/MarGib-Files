@@ -149,6 +149,7 @@ internal sealed partial class QuickLookWindow : Window
         {
             if (host != null) host.FolderShown -= FollowPanel;
             Leave();
+            FreeMemory.Later();
         };
     }
 
@@ -157,6 +158,7 @@ internal sealed partial class QuickLookWindow : Window
         _shown.Closing.Cancel();
         _player?.Dispose();
         _reader?.Leave();
+        if (_reader != null) FreeMemory.Later();
         _text?.Leave();
         _wasSaved |= _text?.WasSaved == true;
         (_player, _reader, _text) = (null, null, null);
