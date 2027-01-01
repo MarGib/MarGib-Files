@@ -338,7 +338,7 @@ public static class ThemeService
         var p = Find(Current);
         if (p.Exact == null) return null;
         if (selected) return (Hex(p.Exact["SelectionText"]), Hex(p.Exact["Selection"]));
-        string name = kind switch { "dir" or "remote" => "Dir", "text" or "other" or "lnk" => "Lnk", _ => char.ToUpperInvariant(kind[0]) + kind.Substring(1) };
+        string name = kind switch { "dir" or "remote" => "Dir", "text" or "other" or "lnk" => "Lnk", "book" => "Doc", _ => char.ToUpperInvariant(kind[0]) + kind.Substring(1) };
         return (Hex(p.Exact[name]), p.Background);
     }
 

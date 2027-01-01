@@ -258,7 +258,7 @@ internal sealed partial class SharePanel
             Note(T("The program does not remove the place from videos."));
             if (_photos == 0) part.Children.Add(_whereLine);
         }
-        if (Has("doc") || Has("sheet") || Has("pdf")) Note(T("A document can contain the name of its author."));
+        if (Has("doc") || Has("book") || Has("sheet") || Has("pdf")) Note(T("A document can contain the name of its author."));
         if (_hasFolder) Note(T("Photos in a folder keep all their data, also the place."));
         if (_photos > 0)
         {

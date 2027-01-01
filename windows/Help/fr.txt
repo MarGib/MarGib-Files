@@ -132,7 +132,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 
 == Voir le contenu
 # preview Coup d’œil et aperçu
-^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme.
+^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, livres, PDF, texte, son et vidéo. {space} ouvre et ferme.
 ^view: | Montre le texte d’un fichier. Son et vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
@@ -199,6 +199,19 @@ La recherche peut respecter la casse, les mots entiers ou une expression réguli
 **Aa** active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Tidy Up] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
 
 La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 50 Mo peuvent seulement être consultés, et les 100 premiers Mo sont affichés.
+
+# books Lire des livres
+{space} sur un fichier EPUB, MOBI ou AZW3 ouvre le livre. Les pages sont l’une sous l’autre, comme dans un PDF, et l’application retient l’endroit où vous vous êtes arrêté.
+| `→` `←` | Page suivante, page précédente
+| `K` | Pages l’une sous l’autre, ou livre ouvert dont les pages se tournent
+| `W` `P` `Ctrl+0` | Largeur de la fenêtre, page entière, taille automatique
+| `+` `-` | Lettres plus grandes ou plus petites
+| `A` | Police, couleur de la page et façon de tourner les pages
+| `T` `D` | Table des matières, signet
+| `Ctrl+F` `Ctrl+G` | Cherche un texte, va à une page
+| `Alt+←` | Retour à l’endroit où vous avez cliqué sur un lien
+- Les fichiers PDF ont la même barre. `R` fait pivoter leurs pages. Windows ne fournit pas le texte d’un fichier PDF : ici, on ne peut donc ni y chercher, ni copier du texte, ni suivre des liens.
+- Un livre verrouillé par sa boutique (DRM) ne montre que sa couverture et son titre. Ouvrez-le dans le programme de cette boutique.
 
 == Photos et cloud
 # phone Photos d’un téléphone

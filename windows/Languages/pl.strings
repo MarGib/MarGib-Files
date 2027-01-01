@@ -88,6 +88,7 @@
 "Also rename: {0}" = "Zmień też nazwę: {0}";
 "Always Keep on This Computer" = "Zawsze trzymaj na tym komputerze";
 "always with a commit of its own|git" = "zawsze z osobnym zatwierdzeniem";
+"An open book with pages that turn (K)" = "Otwarta książka z przewracanymi stronami (K)";
 "An update is being installed. Try again after the restart." = "Trwa instalowanie aktualizacji. Spróbuj po ponownym uruchomieniu.";
 "and {0} more" = "i {0} więcej";
 "Another command is still running." = "Inne polecenie jeszcze działa.";
@@ -120,8 +121,10 @@
 "Author" = "Autor";
 "Author and License" = "Autor i licencja";
 "Author’s server" = "Serwer autora";
+"Automatic" = "Automatycznie";
 "Automatic checking is off." = "Wyłączono automatyczne sprawdzanie.";
 "Back" = "Wstecz";
+"Back to where the link was (Alt+←)" = "Wróć do miejsca z odsyłaczem (Alt+←)";
 "Backup to Clouds…" = "Kopia do chmur…";
 "Backup “{0}”" = "Kopia „{0}”";
 "Backups" = "Kopie";
@@ -135,8 +138,12 @@
 "Blue" = "Niebieska";
 "Blue|icons" = "Niebieskie";
 "bookmark" = "zakładka";
+"Bookmark (D)" = "Zakładka (D)";
+"Bookmark added. You will find it in the contents (T)." = "Dodano zakładkę. Znajdziesz ją w spisie treści (T).";
+"Bookmark removed." = "Usunięto zakładkę.";
 "Bookmark This Folder" = "Dodaj ten folder do zakładek";
 "Bookmarks" = "Zakładki";
+"Book|view" = "Książka";
 "Both folders hold the same files." = "W obu folderach są te same pliki.";
 "Both panels hold the same files." = "W obu panelach są te same pliki.";
 "Both panels show the same folder." = "Oba panele pokazują ten sam folder.";
@@ -296,6 +303,8 @@
 "Connecting again…" = "Łączę ponownie…";
 "Connecting…" = "Łączenie…";
 "Connection interrupted" = "Przerwane połączenie";
+"Contents" = "Spis treści";
+"Contents and bookmarks (T)" = "Spis treści i zakładki (T)";
 "Continue" = "Dalej";
 "Continued at {0}" = "Wznowiono od {0}";
 "copied" = "skopiowana";
@@ -313,6 +322,7 @@
 "copied|files" = "skopiowane";
 "Copy" = "Kopiuj";
 "Copy a Folder Here Regularly…" = "Kopiuj tu folder…";
+"Copy Address" = "Kopiuj adres";
 "Copy All ({0})" = "Kopiuj wszystkie ({0})";
 "Copy and verify" = "Kopiuj i sprawdź";
 "Copy Everything Again" = "Skopiuj wszystko od nowa";
@@ -331,6 +341,7 @@
 "Copy selected" = "Kopiuj zaznaczone";
 "Copy some" = "Skopiuj część";
 "Copy some now, the rest later" = "Skopiuj część teraz, resztę później";
+"Copy Text" = "Kopiuj tekst";
 "Copy the files to this computer first." = "Najpierw skopiuj pliki na ten komputer.";
 "Copy Them" = "Kopiuj";
 "Copy them here too, for a second copy" = "Skopiuj je także tutaj, jako drugą kopię";
@@ -360,6 +371,7 @@
 "Could not remove the data from {0}" = "Nie udało się usunąć danych z {0}";
 "counting…" = "liczę…";
 "Counting…" = "Liczę…";
+"Cover" = "Okładka";
 "Create" = "Utwórz";
 "Create .sha256 Manifest" = "Utwórz listę .sha256";
 "create a branch and change to it|git" = "załóż nową gałąź i przejdź na nią";
@@ -497,6 +509,7 @@
 "earlier version put back" = "przywrócona poprzednia wersja";
 "Earlier Versions" = "Poprzednie wersje";
 "Earlier versions stay on this computer for 30 days." = "Poprzednie wersje zostają na tym komputerze przez 30 dni.";
+"Edge of the text" = "Brzeg tekstu";
 "Edit" = "Edytuj";
 "Edit Text" = "Edytuj tekst";
 "Edit|menu" = "Edycja";
@@ -522,8 +535,10 @@
 "Enter|folder" = "Wejście";
 "Errors" = "Błędy";
 "Errors: {0}. {1}" = "Błędy: {0}. {1}";
+"Even" = "Równy";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Co 60 s panele są porównywane; kopiowanie zawsze czeka na Twoją decyzję.";
 "Every day" = "Codziennie";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Każda strona tej książki ma własny układ. Tutaj widać jej tekst i obrazy, a nie wygląd z druku.";
 "Everybody else" = "Wszyscy inni";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Każdy na tym serwerze mógłby to zmienić. Firmy hostingowe często nie pokazują takich plików.";
 "Everyone" = "Wszystkie osoby";
@@ -583,8 +598,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtr: część nazwy, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtruj";
 "Find" = "Szukaj";
+"Find (Ctrl+F)" = "Znajdź (Ctrl+F)";
 "Find All" = "Znajdź wszystkie";
 "Find Duplicates (Left + Right)" = "Znajdź duplikaty (lewy + prawy)";
+"Find in the text" = "Szukaj w tekście";
 "find the commit that broke something|git" = "znajdź zatwierdzenie, które coś zepsuło";
 "Find:" = "Znajdź:";
 "Fingerprint of the key of the server:" = "Odcisk klucza serwera:";
@@ -670,11 +687,13 @@
 "Go to file" = "Przejdź do pliku";
 "Go to Folder…" = "Idź do folderu…";
 "Go to Line…" = "Przejdź do wiersza…";
+"Go to the Note" = "Przejdź do przypisu";
 "Go To…" = "Przejdź do…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Zniknęła z serwera, ale Git nie znajduje jej pracy w głównej gałęzi. Mogła tam trafić jako jedno zatwierdzenie.";
 "Google Photos" = "Zdjęcia Google";
 "Go|menu" = "Idź";
 "GPL-3.0 License" = "Licencja GPL-3.0";
+"Gray|page" = "Szara";
 "Green" = "Zielona";
 "Green|icons" = "Zielone";
 "Group" = "Grupa";
@@ -702,6 +721,7 @@
 "Holds something that looks like a key" = "Zawiera coś, co wygląda na klucz";
 "Home" = "Folder domowy";
 "How much is free in the account is not known." = "Nie wiadomo, ile miejsca zostało na koncie.";
+"Humanist" = "Książkowa";
 "I do not understand: {0}" = "Nie rozumiem: {0}";
 "Ideas:" = "Pomysły:";
 "Identifier, Branch or Tag" = "Identyfikator, gałąź lub etykieta";
@@ -774,6 +794,8 @@
 "Languages of the sound" = "Języki dźwięku";
 "Large file, {0}. GitHub takes up to 100 MB." = "Duży plik, {0}. GitHub przyjmuje do 100 MB.";
 "Large repository" = "Duże repozytorium";
+"Larger (Ctrl++)" = "Większy (Ctrl++)";
+"Larger letters (+)" = "Większe litery (+)";
 "Larger subtitles" = "Większe napisy";
 "Larger text" = "Większy tekst";
 "Last 30 days" = "Ostatnie 30 dni";
@@ -783,6 +805,8 @@
 "Last: {0}" = "Ostatnio: {0}";
 "Later" = "Później";
 "Lavender" = "Lawenda";
+"Layout" = "Układ";
+"Leaf" = "Kartka";
 "Leave as It Is" = "Zostaw bez zmian";
 "Leave it empty when you log in with a key." = "Zostaw puste, gdy logujesz się kluczem.";
 "Leave one copy in every group." = "Zostaw jedną kopię w każdej grupie.";
@@ -792,6 +816,7 @@
 "Leave Out This Folder: {0}" = "Pomijaj ten folder: {0}";
 "Leave Out…" = "Pomijaj…";
 "Leave Them Out" = "Pomijaj";
+"Left in the chapter: {0}" = "Do końca rozdziału: {0}";
 "Left Out" = "Pomijane";
 "Left out by the rules" = "Pominięte według reguł";
 "Left out, because their names lead out of the archive: {0}" = "Pominięto, bo ich nazwy prowadzą poza archiwum: {0}";
@@ -826,6 +851,7 @@
 "look at a version without a branch|git" = "obejrzyj wersję bez gałęzi";
 "Look for new versions by itself" = "Sam szuka nowych wersji";
 "Look for new versions on:" = "Szukaj nowych wersji na:";
+"Look of the page (A)" = "Wygląd strony (A)";
 "look what is new on the server|git" = "sprawdź, co nowego na serwerze";
 "Looking for a new version…" = "Szukam nowej wersji…";
 "Looking for files with the same names…" = "Szukam plików o tych samych nazwach…";
@@ -939,15 +965,18 @@
 "new|file" = "nowy";
 "new|Git" = "nowy";
 "Next" = "Następne";
+"Next book (N)" = "Następna książka (N)";
 "Next Conflict" = "Następny konflikt";
 "Next difference" = "Następna różnica";
 "Next file (N)" = "Następny plik (N)";
+"Next page (→)" = "Następna strona (→)";
 "Next photo (N)" = "Następne zdjęcie (N)";
 "Next Tab" = "Następna karta";
 "Next track (N)" = "Następny utwór (N)";
 "Next video (N)" = "Następny film (N)";
 "Next:" = "Następne:";
 "Next…" = "Dalej…";
+"Night" = "Noc";
 "no answer" = "brak odpowiedzi";
 "No changes" = "Bez zmian";
 "no changes|Git" = "bez zmian";
@@ -959,6 +988,7 @@
 "No file is left out." = "Żaden plik nie jest pomijany.";
 "No limit" = "Bez limitu";
 "No list of versions can be read at this address." = "Pod tym adresem nie można odczytać listy wersji.";
+"No movement" = "Bez ruchu";
 "no password" = "bez hasła";
 "No place is selected, so MarGib Files does not look for new versions." = "Nie wybrano żadnego miejsca, więc MarGib Files nie szuka nowych wersji.";
 "No problems have been recorded." = "Nie zapisano żadnych problemów.";
@@ -1006,6 +1036,7 @@
 "Now" = "Teraz";
 "of all branches|git" = "wszystkich gałęzi";
 "of what is prepared for the commit|git" = "tego, co przygotowane do zatwierdzenia";
+"of {0}" = "z {0}";
 "often, {0} times" = "często, {0} razy";
 "Older than a year" = "Starsze niż rok";
 "on another disk" = "na innym dysku";
@@ -1021,6 +1052,7 @@
 "on {0}" = "na {0}";
 "One Column" = "Jedna kolumna";
 "one line for each commit|git" = "jeden wiersz na zatwierdzenie";
+"One page" = "Jedna strona";
 "One side has deleted the file, and the other one has changed it." = "Jedna strona usunęła ten plik, a druga go zmieniła.";
 "Only files" = "Tylko pliki";
 "Only files kept in Git" = "Tylko pliki zapisane w Git";
@@ -1056,6 +1088,7 @@
 "Open folders that differ inside with a double click." = "Foldery, które różnią się w środku, otwórz podwójnym kliknięciem.";
 "Open in another program" = "Otwórz w innym programie";
 "Open in Another Program" = "Otwórz w innym programie";
+"Open in the Browser" = "Otwórz w przeglądarce";
 "Open in the Editor" = "Otwórz w edytorze";
 "Open in the Other Panel" = "Otwórz w drugim panelu";
 "Open on GitHub" = "Otwórz na GitHubie";
@@ -1087,7 +1120,14 @@
 "Packing|speed" = "Pakowanie";
 "Packing…" = "Pakuję…";
 "Pack…" = "Spakuj…";
+"Page number (Ctrl+G)" = "Numer strony (Ctrl+G)";
+"Page {0}" = "Strona {0}";
+"Page {0} of {1}" = "Strona {0} z {1}";
+"Pages one under another (K)" = "Strony jedna pod drugą (K)";
 "Pages: {0}" = "Strony: {0}";
+"Pages|book" = "Strony";
+"Pages|count" = "Liczba stron";
+"Page|color" = "Strona";
 "page|web" = "strona";
 "Panels Walk Together" = "Panele chodzą razem";
 "Parent folder" = "Folder nadrzędny";
@@ -1131,7 +1171,9 @@
 "Photos: {0} → {1}" = "Zdjęcia: {0} → {1}";
 "Pictures" = "Obrazy";
 "Pink|icons" = "Różowe";
+"Place in the book" = "Miejsce w książce";
 "Places" = "Miejsca";
+"Places and bookmarks in books" = "Miejsca i zakładki w książkach";
 "Places for sharing" = "Miejsca do udostępniania";
 "Plain FTP sends passwords unencrypted." = "Zwykły FTP wysyła hasła bez szyfrowania.";
 "Plain text" = "Zwykły tekst";
@@ -1150,8 +1192,10 @@
 "Press {0} to see what is inside." = "Naciśnij {0}, aby zobaczyć zawartość.";
 "Preview…" = "Podgląd…";
 "Previous" = "Poprzednie";
+"Previous book (B)" = "Poprzednia książka (B)";
 "Previous difference" = "Poprzednia różnica";
 "Previous file (B)" = "Poprzedni plik (B)";
+"Previous page (←)" = "Poprzednia strona (←)";
 "Previous photo (B)" = "Poprzednie zdjęcie (B)";
 "Previous Tab" = "Poprzednia karta";
 "Previous track (B)" = "Poprzedni utwór (B)";
@@ -1215,6 +1259,7 @@
 "Remember in the Credential Manager of Windows" = "Zapamiętaj w Menedżerze poświadczeń Windows";
 "Remember recent folders" = "Pamiętaj ostatnie foldery";
 "remember the branch of the server|git" = "zapamiętaj gałąź serwera";
+"Remember the place in books" = "Pamiętaj miejsce w książkach";
 "Remove" = "Usuń";
 "Remove diacritics (ą → a)" = "Usuń polskie znaki (ą → a)";
 "Remove empty lines" = "Usuń puste wiersze";
@@ -1419,11 +1464,16 @@
 "Signs of an unfinished Git conflict are in it" = "Są w nim znaki niedokończonego konfliktu Gita";
 "Size" = "Rozmiar";
 "Size before: {0}, now: {1}" = "Rozmiar przedtem: {0}, teraz: {1}";
+"Size of letters: {0}" = "Wielkość liter: {0}";
 "Size of one part in MB:" = "Rozmiar jednej części w MB:";
+"Size of the page" = "Wielkość strony";
 "Skip" = "Pomiń";
 "Skip these" = "Pomiń te";
 "Skip verification" = "Pomiń sprawdzanie";
 "Skipped, because it is not a usual file: {0}" = "Pominięto, bo to nie jest zwykły plik: {0}";
+"Slide" = "Przesunięcie";
+"Smaller (Ctrl+−)" = "Mniejszy (Ctrl+−)";
+"Smaller letters (−)" = "Mniejsze litery (−)";
 "Smaller subtitles" = "Mniejsze napisy";
 "Smaller text" = "Mniejszy tekst";
 "Smaller than TAR.GZ, but slower." = "Mniejszy niż TAR.GZ, ale wolniejszy.";
@@ -1503,6 +1553,7 @@
 "Terminal on the Server" = "Terminal na serwerze";
 "Test Archive" = "Sprawdź, czy archiwum jest całe";
 "Text" = "Tekst";
+"Text copied." = "Skopiowano tekst.";
 "text inside files (optional)" = "tekst w plikach (opcjonalnie)";
 "Text size:" = "Wielkość tekstu:";
 "Texts larger than {0} cannot be edited in an archive." = "Tekstów większych niż {0} nie można edytować w archiwum.";
@@ -1760,6 +1811,8 @@
 "This archive can only be read. A ZIP on a disk of this computer can also be changed." = "To archiwum jest tylko do odczytu. Zmieniać można ZIP na dysku tego komputera.";
 "This archive is digitally signed. A change would break the signature." = "To archiwum jest podpisane cyfrowo. Zmiana zniszczyłaby podpis.";
 "This archive needs more memory than an archive may take." = "To archiwum potrzebuje więcej pamięci, niż wolno zająć archiwum.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "Tej książki nie da się tu otworzyć: księgarnia zablokowała ją przed innymi programami (DRM). Otworzysz ją w programie tej księgarni.";
+"This book is damaged and cannot be read." = "Ta książka jest uszkodzona i nie da się jej odczytać.";
 "This branch has no server to work with." = "Ta gałąź nie ma serwera.";
 "This cannot be undone on a server." = "Na serwerze nie da się tego cofnąć.";
 "This cannot be undone." = "Tego nie da się cofnąć.";
@@ -1775,6 +1828,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Ten dysk nie ma Kosza. Zastąpionych plików nie da się przywrócić.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Ten dysk ma format FAT32, który ich nie pomieści, więc zostaną na telefonie. Wybierz dysk z exFAT lub NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Ten plik zmienił się w międzyczasie na telefonie. Zapisać Twoją wersję obok niego?";
+"This file has no contents. Mark a page with D to find it here." = "Ten plik nie ma spisu treści. Zaznacz stronę klawiszem D, a znajdziesz ją tutaj.";
 "This file has no folders and no servers of Total Commander." = "W tym pliku nie ma folderów ani serwerów Total Commandera.";
 "This file is being copied now." = "Ten plik jest właśnie kopiowany.";
 "This file is never sent." = "Ten plik nigdy nie jest wysyłany.";
@@ -1852,6 +1906,7 @@
 "To send" = "Do wysłania";
 "To Send" = "Do wysłania";
 "To send: {0}" = "Do wysłania: {0}";
+"To the left" = "Do lewej";
 "today {0}" = "dziś {0}";
 "together with {0}" = "razem z {0}";
 "Toolbar Icons" = "Ikony paska narzędzi";
@@ -1863,9 +1918,12 @@
 "Trust this certificate" = "Zaufaj temu certyfikatowi";
 "Try again" = "Spróbuj ponownie";
 "Try Again" = "Spróbuj ponownie";
+"Turning pages" = "Przewracanie stron";
 "Two files would be named {0}." = "Dwa pliki miałyby nazwę {0}.";
+"Two pages" = "Dwie strony";
 "type a command, for example status or log" = "wpisz polecenie, na przykład status albo log";
 "Type a name." = "Wpisz nazwę.";
+"Typeface" = "Krój pisma";
 "Typing filters the list" = "Pisanie filtruje listę";
 "Undo" = "Cofnij";
 "undo a commit with a new one|git" = "cofnij zatwierdzenie nowym";
@@ -1936,10 +1994,15 @@
 "When a file already exists" = "Gdy plik już istnieje";
 "Where do visitors find this website?" = "Gdzie odwiedzający znajdą tę stronę?";
 "Where to" = "Dokąd";
+"White|page" = "Biała";
 "Who Changed the Lines" = "Kto zmienił wiersze";
 "Who records the changes?" = "Kto zatwierdza zmiany?";
+"Whole page" = "Cała strona";
+"Whole page (P)" = "Cała strona (P)";
 "Whole Repository" = "Całe repozytorium";
 "Whole words" = "Całe słowa";
+"Width of the window" = "Szerokość okna";
+"Width of the window (W)" = "Szerokość okna (W)";
 "Will be freed: {0}" = "Zwolni się: {0}";
 "Windows cannot play this file by itself." = "Windows nie potrafi sam odtworzyć tego pliku.";
 "Windows cannot play this sound." = "Windows nie umie odtworzyć tego dźwięku.";
@@ -1956,6 +2019,7 @@
 "with ignored files|git" = "z ignorowanymi plikami";
 "with lines for the branches|git" = "z liniami gałęzi";
 "with new files|git" = "z nowymi plikami";
+"With serifs" = "Z szeryfami";
 "With submenus and letters." = "Z podmenu i literami.";
 "with the branch and its distance|git" = "z gałęzią i jej odległością od serwera";
 "with this description|git" = "z tym opisem";
@@ -1964,6 +2028,7 @@
 "Without a password" = "Bez hasła";
 "without differences in spaces|git" = "bez różnic w spacjach";
 "without encryption" = "bez szyfrowania";
+"Without serifs" = "Bez szeryfów";
 "Without verifying, space on the phone cannot be freed." = "Bez sprawdzenia nie można zwolnić miejsca na telefonie.";
 "word by word|git" = "słowo po słowie";
 "Words about it (optional):" = "Opis (niekonieczny):";

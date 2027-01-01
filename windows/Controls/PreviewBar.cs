@@ -102,6 +102,7 @@ internal sealed class PreviewBar : Border
         ("img", true) => T("Next photo (N)"), ("img", false) => T("Previous photo (B)"),
         ("video", true) => T("Next video (N)"), ("video", false) => T("Previous video (B)"),
         ("audio", true) => T("Next track (N)"), ("audio", false) => T("Previous track (B)"),
+        ("book", true) => T("Next book (N)"), ("book", false) => T("Previous book (B)"),
         (_, true) => T("Next file (N)"), _ => T("Previous file (B)")
     };
 
@@ -140,6 +141,10 @@ internal sealed class PreviewBar : Border
         Tell(Next, TurnTitle(kind, true));
     }
 
+    /// <summary>A message is on the bar, or it has just gone.</summary>
+    public bool IsTelling => _said.IsEnabled;
+    public event Action? Told;
+
     /// <summary>The line with sizes. A message in its place goes first.</summary>
     public string Line
     {
@@ -159,6 +164,7 @@ internal sealed class PreviewBar : Border
         Undo.Visibility = If(canUndo);
         UIElementAutomationPeer.CreatePeerForElement(_facts)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         _said.Start();
+        Told?.Invoke();
     }
 
     private void Rest()
@@ -167,6 +173,7 @@ internal sealed class PreviewBar : Border
         Undo.Visibility = Visibility.Collapsed;
         _facts.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         _facts.Text = _line;
+        Told?.Invoke();
     }
 
     public void OpenField(string name, string count, bool hasNext)

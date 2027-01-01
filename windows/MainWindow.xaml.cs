@@ -106,6 +106,7 @@ public partial class MainWindow : Window
         LanguageChanged += ApplyLanguage;
         EditorOptions.Changed += () => SavePreferences();
         GitOptions.Changed += () => SavePreferences();
+        ReadingOptions.Changed += () => SavePreferences();
         (LeftPathRow.Companion, RightPathRow.Companion) = (BtnLeftSame, BtnRightSame);
 
         WindowChromeHelper.AttachWorkAreaFix(this);

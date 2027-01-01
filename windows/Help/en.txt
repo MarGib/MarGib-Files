@@ -132,7 +132,7 @@ One window shows all files that exist on both sides, with date and size, and say
 
 == Looking inside
 # preview Quick Look and preview
-^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it.
+^quickLook: | Shows the file large, without opening a program: pictures, books, PDF, text, sound and video. {space} opens it and closes it.
 ^view: | Shows the text of a file. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
@@ -199,6 +199,19 @@ Searching can match case, whole words or a regular expression. A selected word s
 **Aa** switches line numbers, colors, wrapping, and the marks of spaces and ends of lines. [Tidy Up] sorts lines, removes repeated and empty ones, changes the case of letters, turns tabs into spaces, lays out JSON and XML, and counts characters and words.
 
 The bottom row shows the language, the encoding and the ends of lines; click one to change it. The editor asks before it closes unsaved changes, and warns when another program has changed the file or when a letter does not exist in the encoding. Files over 50 MB can only be viewed, and the first 100 MB are shown.
+
+# books Reading books
+{space} on an EPUB, MOBI or AZW3 file opens the book. The pages lie one under another, as in a PDF file, and the app remembers where you stopped.
+| `→` `←` | Next page, previous page
+| `K` | Pages one under another, or an open book with pages that turn
+| `W` `P` `Ctrl+0` | Width of the window, whole page, automatic size
+| `+` `-` | Larger or smaller letters
+| `A` | Typeface, color of the page and the way the pages turn
+| `T` `D` | Contents, bookmark
+| `Ctrl+F` `Ctrl+G` | Finds a text, goes to a page
+| `Alt+←` | Back to the place where you clicked a link
+- PDF files have the same bar. `R` turns their pages round. Windows gives no text of a PDF file, so there is no search, copying of text or links in it here.
+- A book that its shop has locked (DRM) shows only its cover and name. Open it in the program of that shop.
 
 == Photos and cloud
 # phone Photos from a phone

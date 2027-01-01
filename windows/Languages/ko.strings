@@ -88,6 +88,7 @@
 "Also rename: {0}" = "함께 이름 변경: {0}";
 "Always Keep on This Computer" = "항상 이 컴퓨터에 유지";
 "always with a commit of its own|git" = "항상 별도 커밋으로";
+"An open book with pages that turn (K)" = "넘길 수 있는 펼친 책 (K)";
 "An update is being installed. Try again after the restart." = "업데이트를 설치하는 중입니다. 다시 시작한 후 시도하세요.";
 "and {0} more" = "외 {0}개";
 "Another command is still running." = "다른 명령이 아직 실행 중입니다.";
@@ -120,8 +121,10 @@
 "Author" = "만든 사람";
 "Author and License" = "만든 사람 및 라이선스";
 "Author’s server" = "제작자 서버";
+"Automatic" = "자동";
 "Automatic checking is off." = "자동 확인이 꺼져 있습니다.";
 "Back" = "뒤로";
+"Back to where the link was (Alt+←)" = "링크가 있던 곳으로 돌아가기 (Alt+←)";
 "Backup to Clouds…" = "클라우드에 백업…";
 "Backup “{0}”" = "백업 “{0}”";
 "Backups" = "백업";
@@ -135,8 +138,12 @@
 "Blue" = "파란색";
 "Blue|icons" = "파란색";
 "bookmark" = "책갈피";
+"Bookmark (D)" = "책갈피 (D)";
+"Bookmark added. You will find it in the contents (T)." = "책갈피를 추가했습니다. 차례(T)에 있습니다.";
+"Bookmark removed." = "책갈피를 지웠습니다.";
 "Bookmark This Folder" = "이 폴더를 책갈피에 추가";
 "Bookmarks" = "책갈피";
+"Book|view" = "책";
 "Both folders hold the same files." = "두 폴더에 같은 파일이 있습니다.";
 "Both panels hold the same files." = "두 패널에 같은 파일이 있습니다.";
 "Both panels show the same folder." = "두 패널이 같은 폴더를 보여주고 있습니다.";
@@ -296,6 +303,8 @@
 "Connecting again…" = "다시 연결하는 중…";
 "Connecting…" = "연결하는 중…";
 "Connection interrupted" = "연결이 끊어짐";
+"Contents" = "차례";
+"Contents and bookmarks (T)" = "차례와 책갈피 (T)";
 "Continue" = "계속";
 "Continued at {0}" = "{0}부터 이어서 재생";
 "copied" = "복사됨";
@@ -313,6 +322,7 @@
 "copied|files" = "복사됨";
 "Copy" = "복사";
 "Copy a Folder Here Regularly…" = "여기에 폴더를 정기적으로 복사…";
+"Copy Address" = "주소 복사";
 "Copy All ({0})" = "모두 복사({0})";
 "Copy and verify" = "복사하고 확인";
 "Copy Everything Again" = "모두 다시 복사";
@@ -331,6 +341,7 @@
 "Copy selected" = "선택 항목 복사";
 "Copy some" = "일부 복사";
 "Copy some now, the rest later" = "일부는 지금, 나머지는 나중에 복사";
+"Copy Text" = "텍스트 복사";
 "Copy the files to this computer first." = "먼저 파일을 이 컴퓨터로 복사하세요.";
 "Copy Them" = "복사";
 "Copy them here too, for a second copy" = "두 번째 사본으로 여기에도 복사";
@@ -360,6 +371,7 @@
 "Could not remove the data from {0}" = "{0}에서 정보를 제거하지 못했습니다";
 "counting…" = "계산 중…";
 "Counting…" = "계산 중…";
+"Cover" = "표지";
 "Create" = "만들기";
 "Create .sha256 Manifest" = ".sha256 체크섬 목록 만들기";
 "create a branch and change to it|git" = "브랜치를 만들어 전환";
@@ -497,6 +509,7 @@
 "earlier version put back" = "이전 버전으로 되돌림";
 "Earlier Versions" = "이전 버전";
 "Earlier versions stay on this computer for 30 days." = "이전 버전은 이 컴퓨터에 30일 동안 남습니다.";
+"Edge of the text" = "글 가장자리";
 "Edit" = "편집";
 "Edit Text" = "텍스트 편집";
 "Edit|menu" = "편집";
@@ -522,8 +535,10 @@
 "Enter|folder" = "들어가기";
 "Errors" = "오류";
 "Errors: {0}. {1}" = "오류: {0}. {1}";
+"Even" = "양쪽 맞춤";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60초마다 패널을 비교합니다. 복사는 항상 사용자의 결정을 기다립니다.";
 "Every day" = "매일";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "이 책은 쪽마다 고유한 배치가 있습니다. 여기서는 인쇄된 모양이 아니라 글과 그림을 보여 줍니다.";
 "Everybody else" = "그 밖의 모든 사용자";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "이 서버의 누구나 변경할 수 있게 됩니다. 호스팅 회사는 이런 파일을 표시하지 않는 경우가 많습니다.";
 "Everyone" = "모든 사람";
@@ -583,8 +598,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "필터: 이름 일부, *.jpg, >10MB, <50KB";
 "Filter|command" = "필터";
 "Find" = "찾기";
+"Find (Ctrl+F)" = "찾기 (Ctrl+F)";
 "Find All" = "모두 찾기";
 "Find Duplicates (Left + Right)" = "중복 파일 찾기 (왼쪽 + 오른쪽)";
+"Find in the text" = "본문에서 찾기";
 "find the commit that broke something|git" = "문제를 일으킨 커밋 찾기";
 "Find:" = "찾기:";
 "Fingerprint of the key of the server:" = "서버 키의 지문:";
@@ -670,11 +687,13 @@
 "Go to file" = "파일로 이동";
 "Go to Folder…" = "폴더로 이동…";
 "Go to Line…" = "행으로 이동…";
+"Go to the Note" = "주석으로 이동";
 "Go To…" = "이동…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "서버에서는 사라졌지만 Git이 기본 브랜치에서 작업 내용을 찾지 못합니다. 그곳에서 하나의 커밋으로 합쳐졌을 수 있습니다.";
 "Google Photos" = "Google 포토";
 "Go|menu" = "이동";
 "GPL-3.0 License" = "GPL-3.0 라이선스";
+"Gray|page" = "회색";
 "Green" = "초록색";
 "Green|icons" = "초록색";
 "Group" = "그룹";
@@ -702,6 +721,7 @@
 "Holds something that looks like a key" = "키처럼 보이는 내용이 있음";
 "Home" = "홈";
 "How much is free in the account is not known." = "계정에 남은 공간은 알 수 없습니다.";
+"Humanist" = "책 글꼴";
 "I do not understand: {0}" = "이해할 수 없음: {0}";
 "Ideas:" = "제안:";
 "Identifier, Branch or Tag" = "식별자, 브랜치 또는 태그";
@@ -774,6 +794,8 @@
 "Languages of the sound" = "음성 언어";
 "Large file, {0}. GitHub takes up to 100 MB." = "큰 파일, {0}. GitHub은 100MB까지 허용합니다.";
 "Large repository" = "큰 저장소";
+"Larger (Ctrl++)" = "크게 (Ctrl++)";
+"Larger letters (+)" = "글자 크게 (+)";
 "Larger subtitles" = "자막 크게";
 "Larger text" = "텍스트 크게";
 "Last 30 days" = "최근 30일";
@@ -783,6 +805,8 @@
 "Last: {0}" = "최근: {0}";
 "Later" = "나중에";
 "Lavender" = "라벤더";
+"Layout" = "배치";
+"Leaf" = "넘김";
 "Leave as It Is" = "그대로 두기";
 "Leave it empty when you log in with a key." = "키로 로그인할 때는 비워 두세요.";
 "Leave one copy in every group." = "각 그룹에 사본을 하나는 남겨 두세요.";
@@ -792,6 +816,7 @@
 "Leave Out This Folder: {0}" = "이 폴더 제외: {0}";
 "Leave Out…" = "제외…";
 "Leave Them Out" = "제외";
+"Left in the chapter: {0}" = "장의 남은 쪽: {0}";
 "Left Out" = "제외됨";
 "Left out by the rules" = "규칙에 따라 제외됨";
 "Left out, because their names lead out of the archive: {0}" = "이름이 압축 파일 밖을 가리켜 제외됨: {0}";
@@ -826,6 +851,7 @@
 "look at a version without a branch|git" = "브랜치 없이 버전 보기";
 "Look for new versions by itself" = "새 버전 자동 확인";
 "Look for new versions on:" = "새 버전을 확인할 곳:";
+"Look of the page (A)" = "쪽 모양 (A)";
 "look what is new on the server|git" = "서버의 새 내용 확인";
 "Looking for a new version…" = "새 버전을 찾는 중…";
 "Looking for files with the same names…" = "같은 이름의 파일을 찾는 중…";
@@ -939,15 +965,18 @@
 "new|file" = "새 파일";
 "new|Git" = "새 파일";
 "Next" = "다음";
+"Next book (N)" = "다음 책 (N)";
 "Next Conflict" = "다음 충돌";
 "Next difference" = "다음 차이점";
 "Next file (N)" = "다음 파일 (N)";
+"Next page (→)" = "다음 쪽 (→)";
 "Next photo (N)" = "다음 사진 (N)";
 "Next Tab" = "다음 탭";
 "Next track (N)" = "다음 곡 (N)";
 "Next video (N)" = "다음 동영상 (N)";
 "Next:" = "다음:";
 "Next…" = "다음…";
+"Night" = "밤";
 "no answer" = "응답 없음";
 "No changes" = "변경 사항 없음";
 "no changes|Git" = "변경 없음";
@@ -959,6 +988,7 @@
 "No file is left out." = "제외된 파일이 없습니다.";
 "No limit" = "제한 없음";
 "No list of versions can be read at this address." = "이 주소에서 버전 목록을 읽을 수 없습니다.";
+"No movement" = "움직임 없음";
 "no password" = "암호 없음";
 "No place is selected, so MarGib Files does not look for new versions." = "선택한 곳이 없으므로 MarGib Files가 새 버전을 확인하지 않습니다.";
 "No problems have been recorded." = "기록된 문제가 없습니다.";
@@ -1006,6 +1036,7 @@
 "Now" = "현재";
 "of all branches|git" = "모든 브랜치";
 "of what is prepared for the commit|git" = "커밋하려고 준비한 내용";
+"of {0}" = "/ {0}";
 "often, {0} times" = "자주, {0}번";
 "Older than a year" = "1년 이상 지남";
 "on another disk" = "다른 디스크에 있음";
@@ -1021,6 +1052,7 @@
 "on {0}" = "{0}";
 "One Column" = "한 열";
 "one line for each commit|git" = "커밋마다 한 줄";
+"One page" = "한 쪽";
 "One side has deleted the file, and the other one has changed it." = "한쪽은 파일을 삭제했고 다른 쪽은 변경했습니다.";
 "Only files" = "다음 파일만";
 "Only files kept in Git" = "Git에 있는 파일만";
@@ -1056,6 +1088,7 @@
 "Open folders that differ inside with a double click." = "안에 다른 점이 있는 폴더는 두 번 클릭해 여세요.";
 "Open in another program" = "다른 프로그램에서 열기";
 "Open in Another Program" = "다른 프로그램에서 열기";
+"Open in the Browser" = "브라우저에서 열기";
 "Open in the Editor" = "편집기에서 열기";
 "Open in the Other Panel" = "다른 패널에서 열기";
 "Open on GitHub" = "GitHub에서 열기";
@@ -1087,7 +1120,14 @@
 "Packing|speed" = "압축";
 "Packing…" = "압축하는 중…";
 "Pack…" = "압축…";
+"Page number (Ctrl+G)" = "쪽 번호 (Ctrl+G)";
+"Page {0}" = "{0}쪽";
+"Page {0} of {1}" = "{1}쪽 중 {0}쪽";
+"Pages one under another (K)" = "아래로 이어지는 쪽 (K)";
 "Pages: {0}" = "페이지 수: {0}";
+"Pages|book" = "쪽";
+"Pages|count" = "쪽 수";
+"Page|color" = "쪽";
 "page|web" = "페이지";
 "Panels Walk Together" = "패널 함께 이동";
 "Parent Folder" = "상위 폴더";
@@ -1131,7 +1171,9 @@
 "Photos: {0} → {1}" = "사진: {0} → {1}";
 "Pictures" = "그림";
 "Pink|icons" = "분홍색";
+"Place in the book" = "책 속 위치";
 "Places" = "위치";
+"Places and bookmarks in books" = "책의 읽던 위치와 책갈피";
 "Places for sharing" = "공유 대상";
 "Plain FTP sends passwords unencrypted." = "일반 FTP는 암호를 암호화하지 않고 보냅니다.";
 "Plain text" = "일반 텍스트";
@@ -1150,8 +1192,10 @@
 "Press {0} to see what is inside." = "내용을 보려면 {0} 키를 누르세요.";
 "Preview…" = "미리보기…";
 "Previous" = "이전";
+"Previous book (B)" = "이전 책 (B)";
 "Previous difference" = "이전 차이";
 "Previous file (B)" = "이전 파일 (B)";
+"Previous page (←)" = "이전 쪽 (←)";
 "Previous photo (B)" = "이전 사진 (B)";
 "Previous Tab" = "이전 탭";
 "Previous track (B)" = "이전 곡 (B)";
@@ -1215,6 +1259,7 @@
 "Remember in the Credential Manager of Windows" = "Windows 자격 증명 관리자에 저장";
 "Remember recent folders" = "최근 폴더 기억하기";
 "remember the branch of the server|git" = "서버 브랜치 기억";
+"Remember the place in books" = "책에서 읽던 위치 기억";
 "Remove" = "제거";
 "Remove diacritics (ą → a)" = "발음 구별 기호 제거 (ą → a)";
 "Remove empty lines" = "빈 행 제거";
@@ -1419,11 +1464,16 @@
 "Signs of an unfinished Git conflict are in it" = "해결되지 않은 Git 충돌 표시가 들어 있습니다";
 "Size" = "크기";
 "Size before: {0}, now: {1}" = "이전 크기: {0}, 현재: {1}";
+"Size of letters: {0}" = "글자 크기: {0}";
 "Size of one part in MB:" = "조각 하나의 크기(MB):";
+"Size of the page" = "쪽 크기";
 "Skip" = "건너뛰기";
 "Skip these" = "이 파일들 건너뛰기";
 "Skip verification" = "확인 건너뛰기";
 "Skipped, because it is not a usual file: {0}" = "일반 파일이 아니므로 건너뜀: {0}";
+"Slide" = "밀기";
+"Smaller (Ctrl+−)" = "작게 (Ctrl+−)";
+"Smaller letters (−)" = "글자 작게 (−)";
 "Smaller subtitles" = "자막 작게";
 "Smaller text" = "텍스트 작게";
 "Smaller than TAR.GZ, but slower." = "TAR.GZ보다 작지만 더 느립니다.";
@@ -1503,6 +1553,7 @@
 "Terminal on the Server" = "서버 터미널";
 "Test Archive" = "압축 파일 검사";
 "Text" = "텍스트";
+"Text copied." = "텍스트를 복사했습니다.";
 "text inside files (optional)" = "파일 안의 텍스트(선택 사항)";
 "Text size:" = "텍스트 크기:";
 "Texts larger than {0} cannot be edited in an archive." = "{0}보다 큰 텍스트는 압축 파일 안에서 편집할 수 없습니다.";
@@ -1760,6 +1811,8 @@
 "This archive can only be read. A ZIP on a disk of this computer can also be changed." = "이 압축 파일은 읽기만 할 수 있습니다. 이 컴퓨터의 디스크에 있는 ZIP은 변경할 수도 있습니다.";
 "This archive is digitally signed. A change would break the signature." = "이 압축 파일은 디지털 서명되어 있습니다. 변경하면 서명이 무효가 됩니다.";
 "This archive needs more memory than an archive may take." = "이 압축 파일은 허용된 것보다 많은 메모리가 필요합니다.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "이 책은 여기서 열 수 없습니다. 서점이 다른 프로그램에서 열지 못하도록 잠갔습니다(DRM). 해당 서점의 프로그램에서 열 수 있습니다.";
+"This book is damaged and cannot be read." = "이 책은 손상되어 읽을 수 없습니다.";
 "This branch has no server to work with." = "이 브랜치에는 연결된 서버가 없습니다.";
 "This cannot be undone on a server." = "서버에서는 되돌릴 수 없습니다.";
 "This cannot be undone." = "이 작업은 되돌릴 수 없습니다.";
@@ -1775,6 +1828,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "이 디스크에는 휴지통이 없습니다. 바꾼 파일은 되돌릴 수 없습니다.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "이 디스크는 FAT32 형식이라 이 파일들을 저장할 수 없어 휴대전화에 남습니다. exFAT 또는 NTFS 디스크를 선택하세요.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "그사이 휴대전화에서 이 파일이 변경되었습니다. 내 버전을 그 옆에 저장할까요?";
+"This file has no contents. Mark a page with D to find it here." = "이 파일에는 차례가 없습니다. D 키로 쪽을 표시하면 여기에 나타납니다.";
 "This file has no folders and no servers of Total Commander." = "이 파일에는 Total Commander의 폴더나 서버가 없습니다.";
 "This file is being copied now." = "이 파일은 지금 복사 중입니다.";
 "This file is never sent." = "이 파일은 보내지 않습니다.";
@@ -1852,6 +1906,7 @@
 "To send" = "보내기용";
 "To Send" = "보낼 파일";
 "To send: {0}" = "보낼 파일: {0}";
+"To the left" = "왼쪽 맞춤";
 "today {0}" = "오늘 {0}";
 "together with {0}" = "{0} 포함";
 "Toolbar Icons" = "도구 막대 아이콘";
@@ -1863,9 +1918,12 @@
 "Trust this certificate" = "이 인증서 신뢰";
 "Try Again" = "다시 시도";
 "Try again" = "다시 시도";
+"Turning pages" = "쪽 넘김";
 "Two files would be named {0}." = "두 파일의 이름이 {0}(으)로 같아집니다.";
+"Two pages" = "두 쪽";
 "type a command, for example status or log" = "명령 입력(예: status, log)";
 "Type a name." = "이름을 입력하세요.";
+"Typeface" = "글꼴";
 "Typing filters the list" = "입력하면 목록 필터링";
 "Undo" = "실행 취소";
 "undo a commit with a new one|git" = "새 커밋으로 커밋 취소";
@@ -1936,10 +1994,15 @@
 "When a file already exists" = "파일이 이미 있을 때";
 "Where do visitors find this website?" = "방문자는 어느 주소에서 이 웹사이트를 보나요?";
 "Where to" = "대상 위치";
+"White|page" = "흰색";
 "Who Changed the Lines" = "줄을 변경한 사람";
 "Who records the changes?" = "누가 변경 사항을 기록합니까?";
+"Whole page" = "쪽 전체";
+"Whole page (P)" = "쪽 전체 (P)";
 "Whole Repository" = "전체 저장소";
 "Whole words" = "전체 단어";
+"Width of the window" = "창 너비";
+"Width of the window (W)" = "창 너비 (W)";
 "Will be freed: {0}" = "확보되는 공간: {0}";
 "Windows cannot play this file by itself." = "Windows 자체로는 이 파일을 재생할 수 없습니다.";
 "Windows cannot play this sound." = "Windows에서 이 소리를 재생할 수 없습니다.";
@@ -1956,6 +2019,7 @@
 "with ignored files|git" = "무시한 파일 포함";
 "with lines for the branches|git" = "브랜치 선 표시";
 "with new files|git" = "새 파일 포함";
+"With serifs" = "세리프";
 "With submenus and letters." = "하위 메뉴와 글자도 포함합니다.";
 "with the branch and its distance|git" = "브랜치와 서버와의 차이 포함";
 "with this description|git" = "이 설명으로";
@@ -1964,6 +2028,7 @@
 "Without a password" = "암호 없음";
 "without differences in spaces|git" = "공백 차이 제외";
 "without encryption" = "암호화 없음";
+"Without serifs" = "산세리프";
 "Without verifying, space on the phone cannot be freed." = "확인하지 않으면 휴대전화의 공간을 확보할 수 없습니다.";
 "word by word|git" = "낱말 단위로";
 "Words about it (optional):" = "설명(선택 사항):";

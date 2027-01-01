@@ -88,6 +88,7 @@
 "Also rename: {0}" = "Ook hernoemen: {0}";
 "Always Keep on This Computer" = "Altijd op deze computer bewaren";
 "always with a commit of its own|git" = "altijd met een eigen commit";
+"An open book with pages that turn (K)" = "Een open boek met pagina’s die omslaan (K)";
 "An update is being installed. Try again after the restart." = "Er wordt een update geïnstalleerd. Probeer het opnieuw na de herstart.";
 "and {0} more" = "en nog {0}";
 "Another command is still running." = "Er loopt nog een andere opdracht.";
@@ -120,8 +121,10 @@
 "Author" = "Auteur";
 "Author and License" = "Auteur en licentie";
 "Author’s server" = "Server van de auteur";
+"Automatic" = "Automatisch";
 "Automatic checking is off." = "Automatische controle is uit.";
 "Back" = "Terug";
+"Back to where the link was (Alt+←)" = "Terug naar de plek van de link (Alt+←)";
 "Backup to Clouds…" = "Back-up naar clouds…";
 "Backup “{0}”" = "Back-up “{0}”";
 "Backups" = "Back-ups";
@@ -135,8 +138,12 @@
 "Blue" = "Blauw";
 "Blue|icons" = "Blauw";
 "bookmark" = "bladwijzer";
+"Bookmark (D)" = "Bladwijzer (D)";
+"Bookmark added. You will find it in the contents (T)." = "Bladwijzer toegevoegd. Je vindt hem in de inhoudsopgave (T).";
+"Bookmark removed." = "Bladwijzer verwijderd.";
 "Bookmark This Folder" = "Zet deze map bij bladwijzers";
 "Bookmarks" = "Bladwijzers";
+"Book|view" = "Boek";
 "Both folders hold the same files." = "Beide mappen bevatten dezelfde bestanden.";
 "Both panels hold the same files." = "Beide panelen bevatten dezelfde bestanden.";
 "Both panels show the same folder." = "Beide panelen tonen dezelfde map.";
@@ -296,6 +303,8 @@
 "Connecting again…" = "Opnieuw verbinden…";
 "Connecting…" = "Verbinden…";
 "Connection interrupted" = "Verbinding verbroken";
+"Contents" = "Inhoud";
+"Contents and bookmarks (T)" = "Inhoud en bladwijzers (T)";
 "Continue" = "Ga door";
 "Continued at {0}" = "Hervat bij {0}";
 "copied" = "gekopieerd";
@@ -313,6 +322,7 @@
 "copied|files" = "gekopieerd";
 "Copy" = "Kopieer";
 "Copy a Folder Here Regularly…" = "Map regelmatig hierheen kopiëren…";
+"Copy Address" = "Adres kopiëren";
 "Copy All ({0})" = "Alles kopiëren ({0})";
 "Copy and verify" = "Kopieer en controleer";
 "Copy Everything Again" = "Alles opnieuw kopiëren";
@@ -331,6 +341,7 @@
 "Copy selected" = "Kopieer selectie";
 "Copy some" = "Kopieer een deel";
 "Copy some now, the rest later" = "Kopieer nu een deel, de rest later";
+"Copy Text" = "Tekst kopiëren";
 "Copy the files to this computer first." = "Kopieer de bestanden eerst naar deze computer.";
 "Copy Them" = "Kopiëren";
 "Copy them here too, for a second copy" = "Kopieer ze ook hierheen, als tweede kopie";
@@ -360,6 +371,7 @@
 "Could not remove the data from {0}" = "De gegevens konden niet worden verwijderd uit {0}";
 "counting…" = "tellen…";
 "Counting…" = "Bezig met tellen…";
+"Cover" = "Omslag";
 "Create" = "Maak aan";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "create a branch and change to it|git" = "een branch maken en erheen gaan";
@@ -497,6 +509,7 @@
 "earlier version put back" = "eerdere versie teruggezet";
 "Earlier Versions" = "Eerdere versies";
 "Earlier versions stay on this computer for 30 days." = "Eerdere versies blijven 30 dagen op deze computer.";
+"Edge of the text" = "Tekstrand";
 "Edit" = "Bewerk";
 "Edit Text" = "Bewerk tekst";
 "Edit|menu" = "Wijzig";
@@ -522,8 +535,10 @@
 "Enter|folder" = "Openen";
 "Errors" = "Fouten";
 "Errors: {0}. {1}" = "Fouten: {0}. {1}";
+"Even" = "Uitgevuld";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Elke 60 s worden de panelen vergeleken; kopiëren wacht altijd op jouw beslissing.";
 "Every day" = "Elke dag";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Elke pagina van dit boek heeft een eigen opmaak. Hier zie je de tekst en de afbeeldingen, niet het uiterlijk van de druk.";
 "Everybody else" = "Alle anderen";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Iedereen op deze server zou het kunnen wijzigen. Hostingbedrijven weigeren zulke bestanden vaak te tonen.";
 "Everyone" = "Alle personen";
@@ -583,8 +598,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: deel van de naam, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Zoek";
+"Find (Ctrl+F)" = "Zoeken (Ctrl+F)";
 "Find All" = "Zoek alles";
 "Find Duplicates (Left + Right)" = "Zoek duplicaten (links + rechts)";
+"Find in the text" = "Zoeken in de tekst";
 "find the commit that broke something|git" = "de commit vinden die iets kapotmaakte";
 "Find:" = "Zoek:";
 "Fingerprint of the key of the server:" = "Vingerafdruk van de sleutel van de server:";
@@ -670,11 +687,13 @@
 "Go to file" = "Ga naar bestand";
 "Go to Folder…" = "Ga naar map…";
 "Go to Line…" = "Ga naar regel…";
+"Go to the Note" = "Naar de noot";
 "Go To…" = "Ga naar…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Weg van de server, maar Git vindt het werk niet in de hoofdbranch. Misschien is het daar tot één commit samengevoegd.";
 "Google Photos" = "Google Foto’s";
 "Go|menu" = "Ga";
 "GPL-3.0 License" = "GPL-3.0-licentie";
+"Gray|page" = "Grijs";
 "Green" = "Groen";
 "Green|icons" = "Groen";
 "Group" = "Groep";
@@ -702,6 +721,7 @@
 "Holds something that looks like a key" = "Bevat iets dat op een sleutel lijkt";
 "Home" = "Thuismap";
 "How much is free in the account is not known." = "Hoeveel er vrij is in het account, is niet bekend.";
+"Humanist" = "Humanistisch";
 "I do not understand: {0}" = "Niet begrepen: {0}";
 "Ideas:" = "Ideeën:";
 "Identifier, Branch or Tag" = "Kenmerk, branch of tag";
@@ -774,6 +794,8 @@
 "Languages of the sound" = "Talen van het geluid";
 "Large file, {0}. GitHub takes up to 100 MB." = "Groot bestand, {0}. GitHub accepteert tot 100 MB.";
 "Large repository" = "Grote repository";
+"Larger (Ctrl++)" = "Groter (Ctrl++)";
+"Larger letters (+)" = "Grotere letters (+)";
 "Larger subtitles" = "Grotere ondertitels";
 "Larger text" = "Grotere tekst";
 "Last 30 days" = "Laatste 30 dagen";
@@ -783,6 +805,8 @@
 "Last: {0}" = "Laatst: {0}";
 "Later" = "Later";
 "Lavender" = "Lavendel";
+"Layout" = "Indeling";
+"Leaf" = "Blad";
 "Leave as It Is" = "Zo laten";
 "Leave it empty when you log in with a key." = "Laat dit leeg als je met een sleutel inlogt.";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
@@ -792,6 +816,7 @@
 "Leave Out This Folder: {0}" = "Deze map overslaan: {0}";
 "Leave Out…" = "Overslaan…";
 "Leave Them Out" = "Overslaan";
+"Left in the chapter: {0}" = "Nog in het hoofdstuk: {0}";
 "Left Out" = "Overgeslagen";
 "Left out by the rules" = "Volgens de regels overgeslagen";
 "Left out, because their names lead out of the archive: {0}" = "Weggelaten, omdat hun namen buiten het archief leiden: {0}";
@@ -826,6 +851,7 @@
 "look at a version without a branch|git" = "een versie zonder branch bekijken";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
 "Look for new versions on:" = "Zoek naar nieuwe versies op:";
+"Look of the page (A)" = "Uiterlijk van de pagina (A)";
 "look what is new on the server|git" = "kijken wat er nieuw is op de server";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "Looking for files with the same names…" = "Bestanden met dezelfde namen zoeken…";
@@ -939,15 +965,18 @@
 "new|file" = "nieuw";
 "new|Git" = "nieuw";
 "Next" = "Volgende";
+"Next book (N)" = "Volgend boek (N)";
 "Next Conflict" = "Volgend conflict";
 "Next difference" = "Volgend verschil";
 "Next file (N)" = "Volgend bestand (N)";
+"Next page (→)" = "Volgende pagina (→)";
 "Next photo (N)" = "Volgende foto (N)";
 "Next Tab" = "Volgend tabblad";
 "Next track (N)" = "Volgend nummer (N)";
 "Next video (N)" = "Volgende video (N)";
 "Next:" = "Volgende:";
 "Next…" = "Volgende…";
+"Night" = "Nacht";
 "no answer" = "geen antwoord";
 "No changes" = "Geen wijzigingen";
 "no changes|Git" = "geen wijzigingen";
@@ -959,6 +988,7 @@
 "No file is left out." = "Er wordt geen bestand overgeslagen.";
 "No limit" = "Geen limiet";
 "No list of versions can be read at this address." = "Op dit adres kan geen lijst met versies worden gelezen.";
+"No movement" = "Geen beweging";
 "no password" = "geen wachtwoord";
 "No place is selected, so MarGib Files does not look for new versions." = "Er is geen plek gekozen, dus MarGib Files zoekt niet naar nieuwe versies.";
 "No problems have been recorded." = "Er zijn geen problemen vastgelegd.";
@@ -1006,6 +1036,7 @@
 "Now" = "Nu";
 "of all branches|git" = "van alle branches";
 "of what is prepared for the commit|git" = "van wat klaarstaat voor de commit";
+"of {0}" = "van {0}";
 "often, {0} times" = "vaak, {0} keer";
 "Older than a year" = "Ouder dan een jaar";
 "on another disk" = "op een andere schijf";
@@ -1021,6 +1052,7 @@
 "on {0}" = "op {0}";
 "One Column" = "Eén kolom";
 "one line for each commit|git" = "één regel per commit";
+"One page" = "Eén pagina";
 "One side has deleted the file, and the other one has changed it." = "De ene kant heeft het bestand verwijderd, de andere heeft het gewijzigd.";
 "Only files" = "Alleen bestanden";
 "Only files kept in Git" = "Alleen bestanden in Git";
@@ -1056,6 +1088,7 @@
 "Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
 "Open in another program" = "Openen in een ander programma";
 "Open in Another Program" = "Open in een ander programma";
+"Open in the Browser" = "Openen in de browser";
 "Open in the Editor" = "Openen in de editor";
 "Open in the Other Panel" = "Open in ander paneel";
 "Open on GitHub" = "Openen op GitHub";
@@ -1087,7 +1120,14 @@
 "Packing|speed" = "Inpakken";
 "Packing…" = "Inpakken…";
 "Pack…" = "Inpakken…";
+"Page number (Ctrl+G)" = "Paginanummer (Ctrl+G)";
+"Page {0}" = "Pagina {0}";
+"Page {0} of {1}" = "Pagina {0} van {1}";
+"Pages one under another (K)" = "Pagina’s onder elkaar (K)";
 "Pages: {0}" = "Pagina’s: {0}";
+"Pages|book" = "Pagina’s";
+"Pages|count" = "Pagina’s";
+"Page|color" = "Pagina";
 "page|web" = "pagina";
 "Panels Walk Together" = "Panelen lopen samen";
 "Parent folder" = "Bovenliggende map";
@@ -1131,7 +1171,9 @@
 "Photos: {0} → {1}" = "Foto’s: {0} → {1}";
 "Pictures" = "Afbeeldingen";
 "Pink|icons" = "Roze";
+"Place in the book" = "Plek in het boek";
 "Places" = "Locaties";
+"Places and bookmarks in books" = "Plekken en bladwijzers in boeken";
 "Places for sharing" = "Plaatsen om te delen";
 "Plain FTP sends passwords unencrypted." = "Gewone FTP verstuurt wachtwoorden onversleuteld.";
 "Plain text" = "Platte tekst";
@@ -1150,8 +1192,10 @@
 "Press {0} to see what is inside." = "Druk op {0} om de inhoud te zien.";
 "Preview…" = "Voorbeeld…";
 "Previous" = "Vorige";
+"Previous book (B)" = "Vorig boek (B)";
 "Previous difference" = "Vorig verschil";
 "Previous file (B)" = "Vorig bestand (B)";
+"Previous page (←)" = "Vorige pagina (←)";
 "Previous photo (B)" = "Vorige foto (B)";
 "Previous Tab" = "Vorig tabblad";
 "Previous track (B)" = "Vorig nummer (B)";
@@ -1215,6 +1259,7 @@
 "Remember in the Credential Manager of Windows" = "Onthouden in Referentiebeheer van Windows";
 "Remember recent folders" = "Recente mappen onthouden";
 "remember the branch of the server|git" = "de branch van de server onthouden";
+"Remember the place in books" = "Plek in boeken onthouden";
 "Remove" = "Verwijder";
 "Remove diacritics (ą → a)" = "Verwijder accenten (é → e)";
 "Remove empty lines" = "Verwijder lege regels";
@@ -1419,11 +1464,16 @@
 "Signs of an unfinished Git conflict are in it" = "Er staan tekens van een onopgelost Git-conflict in";
 "Size" = "Grootte";
 "Size before: {0}, now: {1}" = "Grootte eerst: {0}, nu: {1}";
+"Size of letters: {0}" = "Lettergrootte: {0}";
 "Size of one part in MB:" = "Grootte van één deel in MB:";
+"Size of the page" = "Paginagrootte";
 "Skip" = "Overslaan";
 "Skip these" = "Sla deze over";
 "Skip verification" = "Controle overslaan";
 "Skipped, because it is not a usual file: {0}" = "Overgeslagen, omdat het geen gewoon bestand is: {0}";
+"Slide" = "Schuiven";
+"Smaller (Ctrl+−)" = "Kleiner (Ctrl+−)";
+"Smaller letters (−)" = "Kleinere letters (−)";
 "Smaller subtitles" = "Kleinere ondertitels";
 "Smaller text" = "Kleinere tekst";
 "Smaller than TAR.GZ, but slower." = "Kleiner dan TAR.GZ, maar langzamer.";
@@ -1503,6 +1553,7 @@
 "Terminal on the Server" = "Terminal op de server";
 "Test Archive" = "Controleer archief";
 "Text" = "Tekst";
+"Text copied." = "Tekst gekopieerd.";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
 "Texts larger than {0} cannot be edited in an archive." = "Teksten groter dan {0} zijn in een archief niet te bewerken.";
@@ -1760,6 +1811,8 @@
 "This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Dit archief kun je alleen lezen. Een ZIP op een station van deze computer kun je ook wijzigen.";
 "This archive is digitally signed. A change would break the signature." = "Dit archief is digitaal ondertekend. Een wijziging zou de handtekening ongeldig maken.";
 "This archive needs more memory than an archive may take." = "Dit archief heeft meer geheugen nodig dan is toegestaan.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "Dit boek kan hier niet worden geopend: de winkel heeft het vergrendeld voor andere programma’s (DRM). Je kunt het openen in het programma van die winkel.";
+"This book is damaged and cannot be read." = "Dit boek is beschadigd en kan niet worden gelezen.";
 "This branch has no server to work with." = "Deze branch heeft geen server.";
 "This cannot be undone on a server." = "Op een server is dit niet ongedaan te maken.";
 "This cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
@@ -1775,6 +1828,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Deze schijf heeft de indeling FAT32, waar ze niet op passen, dus blijven ze op de telefoon. Kies een schijf met exFAT of NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Dit bestand is intussen op de telefoon gewijzigd. Jouw versie ernaast opslaan?";
+"This file has no contents. Mark a page with D to find it here." = "Dit bestand heeft geen inhoudsopgave. Markeer een pagina met D om die hier terug te vinden.";
 "This file has no folders and no servers of Total Commander." = "Dit bestand bevat geen mappen of servers van Total Commander.";
 "This file is being copied now." = "Dit bestand wordt nu gekopieerd.";
 "This file is never sent." = "Dit bestand wordt nooit verzonden.";
@@ -1852,6 +1906,7 @@
 "To send" = "Om te versturen";
 "To Send" = "Te verzenden";
 "To send: {0}" = "Te verzenden: {0}";
+"To the left" = "Links";
 "today {0}" = "vandaag {0}";
 "together with {0}" = "samen met {0}";
 "Toolbar Icons" = "Knoppen in de balk";
@@ -1863,9 +1918,12 @@
 "Trust this certificate" = "Dit certificaat vertrouwen";
 "Try again" = "Probeer opnieuw";
 "Try Again" = "Opnieuw proberen";
+"Turning pages" = "Pagina’s omslaan";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
+"Two pages" = "Twee pagina’s";
 "type a command, for example status or log" = "typ een opdracht, bijvoorbeeld status of log";
 "Type a name." = "Typ een naam.";
+"Typeface" = "Lettertype";
 "Typing filters the list" = "Typen filtert de lijst";
 "Undo" = "Herstel";
 "undo a commit with a new one|git" = "een commit terugdraaien met een nieuwe";
@@ -1936,10 +1994,15 @@
 "When a file already exists" = "Als een bestand al bestaat";
 "Where do visitors find this website?" = "Waar vinden bezoekers deze website?";
 "Where to" = "Waarheen";
+"White|page" = "Wit";
 "Who Changed the Lines" = "Wie de regels wijzigde";
 "Who records the changes?" = "Wie maakt de commit?";
+"Whole page" = "Hele pagina";
+"Whole page (P)" = "Hele pagina (P)";
 "Whole Repository" = "Hele repository";
 "Whole words" = "Hele woorden";
+"Width of the window" = "Breedte van het venster";
+"Width of the window (W)" = "Breedte van het venster (W)";
 "Will be freed: {0}" = "Komt vrij: {0}";
 "Windows cannot play this file by itself." = "Windows kan dit bestand niet zelf afspelen.";
 "Windows cannot play this sound." = "Windows kan dit geluid niet afspelen.";
@@ -1956,6 +2019,7 @@
 "with ignored files|git" = "met genegeerde bestanden";
 "with lines for the branches|git" = "met lijnen voor de branches";
 "with new files|git" = "met nieuwe bestanden";
+"With serifs" = "Met schreven";
 "With submenus and letters." = "Met submenu’s en letters.";
 "with the branch and its distance|git" = "met de branch en de afstand";
 "with this description|git" = "met deze beschrijving";
@@ -1964,6 +2028,7 @@
 "Without a password" = "Zonder wachtwoord";
 "without differences in spaces|git" = "zonder verschillen in spaties";
 "without encryption" = "zonder versleuteling";
+"Without serifs" = "Schreefloos";
 "Without verifying, space on the phone cannot be freed." = "Zonder controle kan er geen ruimte op de telefoon worden vrijgemaakt.";
 "word by word|git" = "woord voor woord";
 "Words about it (optional):" = "Beschrijving (optioneel):";

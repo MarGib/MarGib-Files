@@ -60,7 +60,7 @@ internal sealed class Album
 
     public string Folder { get; }
 
-    /// <summary>"img", "video" or "audio". Empty when it goes through every file, and then there is no list.</summary>
+    /// <summary>"img", "video", "audio", "book" or "pdf". Empty when it goes through every file, and then there is no list.</summary>
     public string Kind { get; }
     public List<AlbumEntry> Entries { get; private set; }
     public int Now { get; private set; }
@@ -71,7 +71,7 @@ internal sealed class Album
     public bool IsPart => _rest != null;
 
     /// <summary>The kinds that are looked through one after another. An SVG is shown as the text that it is.</summary>
-    public static string KindOf(FileEntryItem item) => !item.IsDirectory && item.FileKind is "img" or "video" or "audio" && !item.Extension.TrimStart('.').Equals("svg", StringComparison.OrdinalIgnoreCase) ? item.FileKind : "";
+    public static string KindOf(FileEntryItem item) => !item.IsDirectory && item.FileKind is "img" or "video" or "audio" or "book" or "pdf" && !item.Extension.TrimStart('.').Equals("svg", StringComparison.OrdinalIgnoreCase) ? item.FileKind : "";
 
     public static string NameOf(string path) => path.Substring(path.LastIndexOfAny(new[] { '\\', '/' }) + 1);
 

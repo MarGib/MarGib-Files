@@ -113,8 +113,8 @@ internal sealed partial class QuickLookWindow
     {
         if (OwnPath is not { } path || _bar.Field.IsOpen || _shown.IsMissing) return;
         var shown = _shown;
-        _bar.Visibility = Visibility.Visible;
         _bar.OpenField(Path.GetFileName(path), _album!.Count > 1 ? T("{0} of {1}", _album.Now + 1, _album.Count) : "", CanTurn(true));
+        ShowLowerBar();
         ShowIdeas();
         var files = await Task.Run(() => Naming.Companions(path));
         if (shown == _shown && shown.Path == path && _bar.Field.IsOpen) _bar.Field.ShowCompanions(files);
@@ -125,14 +125,14 @@ internal sealed partial class QuickLookWindow
     {
         if (!_bar.Field.IsOpen) return;
         var f = _shown.Facts;
-        _bar.Field.ShowIdeas(Naming.Ideas(_shown.Kind == "audio", f?.Title ?? "", f?.Artist ?? "", f?.Track ?? 0, f?.Day ?? "", _lastName, _bar.Field.Old));
+        _bar.Field.ShowIdeas(Naming.Ideas(_shown.Kind is "audio" or "book", f?.Title ?? "", f?.Artist ?? "", f?.Track ?? 0, f?.Day ?? "", _lastName, _bar.Field.Old));
     }
 
     private void CloseField()
     {
         if (!_bar.Field.IsOpen) return;
         _bar.CloseField();
-        if (_shown.Picture != null) _shown.Picture.Focus(); else Focus();
+        if (_reader != null) _reader.FocusPages(); else if (_shown.Picture != null) _shown.Picture.Focus(); else Focus();
         ShowFull();
     }
 
@@ -221,6 +221,7 @@ internal sealed partial class QuickLookWindow
         if (!_shown.IsOpen) { Start(to, false, false, 80); return; }
         _shown.Path = to;
         if (_player != null) _player.FilePath = to;
+        _reader?.ShowName(Path.GetFileName(to));
         if (_shown.Picture != null) AutomationProperties.SetName(_shown.Picture, Path.GetFileName(to));
         Title = Path.GetFileName(to);
         ShowBar();
@@ -388,47 +389,10 @@ internal sealed partial class QuickLookWindow
     private ContextMenu MakeMenu(bool isAtPicture)
     {
         var menu = new ContextMenu();
-        void Add(string title, string symbol, string keys, Action run) => menu.Items.Add(MakeItem(T(title), symbol, keys, run));
         void AddItems()
         {
             menu.Items.Clear();
-            var path = _shown.Path;
-            bool isFetched = IsFetched(path);
-            if (!isFetched) Add("Copy", "copy", "Ctrl+C", Copy);
-            if (isAtPicture) Add("Copy Image", "copy", isFetched ? "Ctrl+C" : "", CopyImage);
-            if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-            if (isAtPicture || _bar.Share.Visibility != Visibility.Visible) Add("Share…", "share", "S", () => Share(false));
-            if (isAtPicture) Add("Send by E-mail…", "mail", "", () => Share(true));
-            if (menu.Items[menu.Items.Count - 1] is not Separator) menu.Items.Add(new Separator());
-            if (OwnPath != null)
-            {
-                Add("Copy to Other Panel", "copyToOther", "F5", () => Transfer(false));
-                Add("Move to Other Panel", "moveToOther", "F6", () => Transfer(true));
-                menu.Items.Add(new Separator());
-                Add("Show in Explorer", "revealInFinder", "", Reveal);
-                Add("Copy Path", "copyPath", "", () =>
-                {
-                    try { System.Windows.Clipboard.SetText(path); _bar.Say(T("Path copied.")); }
-                    catch (System.Runtime.InteropServices.ExternalException ex) { _bar.Say(ex.Message); }
-                });
-            }
-            Add("Metadata and EXIF…", "metadata", "", () => ProDialogsService.ShowMetadataDialog(this, path, _album?.Current is { IsAway: true } far ? far.Path : null));
-            if (OwnPath != null)
-            {
-                var tags = MainWindow.MakeTagMenu(color =>
-                {
-                    ProToolsService.SetTag(path, color);
-                    RefreshPanels();
-                    _ = ReadFactsAsync(_shown, _album!.Current);
-                });
-                tags.Icon = Symbols.Of("tags", tags);
-                menu.Items.Add(tags);
-            }
-            if (_shown.Kind != "audio") return;
-            var next = MakeItem(T("Play the Next Track Afterwards"), "", "", () => PreviewOptions.PlayNext = !PreviewOptions.PlayNext);
-            next.IsChecked = PreviewOptions.PlayNext;
-            menu.Items.Add(new Separator());
-            menu.Items.Add(next);
+            AddAll(menu, isAtPicture);
         }
         // It can be opened long after the picture came
         AddItems();
@@ -436,8 +400,67 @@ internal sealed partial class QuickLookWindow
         return menu;
     }
 
+    /// <summary>For a book, whose reader has no other buttons for the file.</summary>
+    private void FillBookMenu(ContextMenu menu, bool isMarked)
+    {
+        void Add(string title, string symbol, string keys, Action run) => menu.Items.Add(MakeItem(T(title), symbol, keys, run));
+        Add("Open in another program", "openSelected", "", OpenElsewhere);
+        Add("Share…", "share", "S", () => Share(false));
+        Add("Details", "metadata", "Ctrl+I", ToggleDetails);
+        menu.Items.Add(new Separator());
+        if (OwnPath != null)
+        {
+            Add("Rename", "rename", "F2", StartNaming);
+            Add("Move to Recycle Bin", "moveToTrash", "Del", Delete);
+            menu.Items.Add(new Separator());
+        }
+        AddAll(menu, isAtPicture: false, isMarked);
+    }
+
+    private void AddAll(ContextMenu menu, bool isAtPicture, bool isMarked = false)
+    {
+        void Add(string title, string symbol, string keys, Action run) => menu.Items.Add(MakeItem(T(title), symbol, keys, run));
+        var path = _shown.Path;
+        bool isFetched = IsFetched(path);
+        if (!isFetched) Add("Copy", "copy", isMarked ? "" : "Ctrl+C", Copy);
+        if (isAtPicture) Add("Copy Image", "copy", isFetched ? "Ctrl+C" : "", CopyImage);
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        if (isAtPicture || _reader == null && _bar.Share.Visibility != Visibility.Visible) Add("Share…", "share", "S", () => Share(false));
+        if (isAtPicture) Add("Send by E-mail…", "mail", "", () => Share(true));
+        if (menu.Items.Count > 0 && menu.Items[menu.Items.Count - 1] is not Separator) menu.Items.Add(new Separator());
+        if (OwnPath != null)
+        {
+            Add("Copy to Other Panel", "copyToOther", "F5", () => Transfer(false));
+            Add("Move to Other Panel", "moveToOther", "F6", () => Transfer(true));
+            menu.Items.Add(new Separator());
+            Add("Show in Explorer", "revealInFinder", "", Reveal);
+            Add("Copy Path", "copyPath", "", () =>
+            {
+                try { System.Windows.Clipboard.SetText(path); _bar.Say(T("Path copied.")); }
+                catch (System.Runtime.InteropServices.ExternalException ex) { _bar.Say(ex.Message); }
+            });
+        }
+        Add("Metadata and EXIF…", "metadata", "", () => ProDialogsService.ShowMetadataDialog(this, path, _album?.Current is { IsAway: true } far ? far.Path : null));
+        if (OwnPath != null)
+        {
+            var tags = MainWindow.MakeTagMenu(color =>
+            {
+                ProToolsService.SetTag(path, color);
+                RefreshPanels();
+                _ = ReadFactsAsync(_shown, _album!.Current);
+            });
+            tags.Icon = Symbols.Of("tags", tags);
+            menu.Items.Add(tags);
+        }
+        if (_shown.Kind != "audio") return;
+        var next = MakeItem(T("Play the Next Track Afterwards"), "", "", () => PreviewOptions.PlayNext = !PreviewOptions.PlayNext);
+        next.IsChecked = PreviewOptions.PlayNext;
+        menu.Items.Add(new Separator());
+        menu.Items.Add(next);
+    }
+
     // ── Sharing ──
 
     private void Share(bool byMail) =>
-        SharePanel.Show(this, _bar.Share.IsVisible ? _bar.Share : null, new[] { _shown.Path }, IsFetched(_shown.Path), byMail, text => _bar.Say(text));
+        SharePanel.Show(this, _reader?.MoreButton ?? (_bar.Share.IsVisible ? _bar.Share : null), new[] { _shown.Path }, IsFetched(_shown.Path), byMail, text => _bar.Say(text));
 }

@@ -51,6 +51,30 @@ internal static class Pictures
         catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; } // every codec has errors of its own
     }
 
+    /// <summary>A picture from a book, no larger than it is shown. Null when Windows cannot read it, such as an SVG drawing.</summary>
+    public static BitmapSource? Read(byte[] content, int maxWidth, int maxHeight)
+    {
+        try
+        {
+            using var stream = new MemoryStream(content);
+            var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+            int width = frame.PixelWidth, height = frame.PixelHeight, turn = Turn(frame);
+            double by = turn % 180 == 0 ? Math.Min((double)maxWidth / width, (double)maxHeight / height) : Math.Min((double)maxWidth / height, (double)maxHeight / width);
+            stream.Position = 0;
+            var picture = new BitmapImage();
+            picture.BeginInit();
+            picture.StreamSource = stream;
+            if (by < 1) picture.DecodePixelWidth = Math.Max(1, (int)Math.Ceiling(width * by));
+            picture.Rotation = (Rotation)(turn / 90);
+            picture.CacheOption = BitmapCacheOption.OnLoad;
+            picture.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            picture.EndInit();
+            picture.Freeze();
+            return picture;
+        }
+        catch (Exception) { return null; } // every codec has errors of its own
+    }
+
     /// <summary>How the camera was held, in degrees.</summary>
     internal static int Turn(BitmapFrame frame)
     {
@@ -118,13 +142,25 @@ internal sealed class PdfFile : IDisposable
         return content;
     }
 
-    public BitmapSource? Draw(int index, int width)
+    /// <summary>A page in points of a screen that is not enlarged, so 100% is its real size.</summary>
+    public System.Windows.Size SizeOf(int index)
+    {
+        using var page = _document.GetPage((uint)index);
+        // The compiler does not know the type of this size without one more library, which every Windows has but no SDK
+        var size = typeof(PdfPage).GetProperty("Size")!.GetValue(page) as IFormattable;
+        var sides = size?.ToString(null, System.Globalization.CultureInfo.InvariantCulture).Split(',');
+        return sides?.Length == 2 && Side(sides[0]) is > 0 and var width && Side(sides[1]) is > 0 and var height ? new(width, height) : new(794, 1123);
+        static double Side(string text) => double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double side) ? Math.Min(side, 20000) : 0;
+    }
+
+    /// <param name="height">As many points as the width asks for when it is 0.</param>
+    public BitmapSource? Draw(int index, int width, int height = 0)
     {
         try
         {
             using var page = _document.GetPage((uint)index);
             using var picture = new InMemoryRandomAccessStream();
-            var drawing = page.RenderToStreamAsync(picture, new PdfPageRenderOptions { DestinationWidth = (uint)width });
+            var drawing = page.RenderToStreamAsync(picture, height > 0 ? new PdfPageRenderOptions { DestinationWidth = (uint)width, DestinationHeight = (uint)height } : new PdfPageRenderOptions { DestinationWidth = (uint)width });
             using (var done = new ManualResetEventSlim())
             {
                 drawing.Completed = (_, _) => done.Set();

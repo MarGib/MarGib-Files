@@ -132,7 +132,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Guardare dentro
 # preview Visualizzazione rapida e anteprima
-^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, libri, PDF, testo, audio e video. {space} apre e chiude.
 ^view: | Mostra il testo di un file. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
@@ -199,6 +199,19 @@ La ricerca può distinguere maiuscole e minuscole, parole intere o un’espressi
 **Aa** attiva numeri di riga, colori, a capo automatico e i segni di spazi e fine riga. [Tidy Up] ordina le righe, toglie quelle ripetute e vuote, cambia maiuscole e minuscole, trasforma le tabulazioni in spazi, formatta JSON e XML e conta caratteri e parole.
 
 La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file o se una lettera non esiste nella codifica. I file oltre 50 MB si possono solo visualizzare e se ne vedono i primi 100 MB.
+
+# books Leggere i libri
+{space} su un file EPUB, MOBI o AZW3 apre il libro. Le pagine stanno una sotto l’altra, come in un PDF, e l’app ricorda dove ti sei fermato.
+| `→` `←` | Pagina successiva, pagina precedente
+| `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
+| `W` `P` `Ctrl+0` | Larghezza della finestra, pagina intera, dimensione automatica
+| `+` `-` | Caratteri più grandi o più piccoli
+| `A` | Carattere, colore della pagina e modo di girare le pagine
+| `T` `D` | Indice, segnalibro
+| `Ctrl+F` `Ctrl+G` | Cerca un testo, va a una pagina
+| `Alt+←` | Torna al punto in cui hai fatto clic su un link
+- I file PDF hanno la stessa barra. `R` ruota le loro pagine. Windows non fornisce il testo di un file PDF, quindi qui non si può cercare, copiare il testo o seguire i link.
+- Un libro bloccato dal negozio (DRM) mostra solo copertina e titolo. Aprilo nel programma di quel negozio.
 
 == Foto e cloud
 # phone Foto da un telefono

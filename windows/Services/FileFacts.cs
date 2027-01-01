@@ -40,13 +40,15 @@ internal sealed class FileFacts
 
     /// <param name="kind">"img", "video", "audio" or another one, of which only the file itself is told.</param>
     /// <param name="folder">Where it really is, when it was fetched from somewhere.</param>
-    public static FileFacts Read(string path, string kind, string? folder = null)
+    /// <param name="book">What an open book has told already.</param>
+    public static FileFacts Read(string path, string kind, string? folder = null, (string Title, string Authors, int Pages) book = default)
     {
         var facts = new FileFacts(path, folder);
         try
         {
             if (kind == "img") facts.ReadPhoto();
             else if (kind is "video" or "audio") facts.ReadMedia(kind == "audio");
+            else if (kind is "book" or "pdf") facts.PutBook(book.Title, book.Authors, book.Pages);
         }
         catch (Exception ex) when (ex is NotSupportedException or IOException or UnauthorizedAccessException or FileFormatException or ArgumentException or OverflowException or InvalidOperationException or COMException) { } // damaged, or no codec
         return facts;
@@ -66,6 +68,14 @@ internal sealed class FileFacts
         File.Add((T("Attr"), file.Attributes.ToString()));
         if (ProToolsService.LoadTags().TryGetValue(path, out string? tag)) File.Add((T("Color tag"), T(tag)));
         File.Add((T("Folder"), folder ?? Path.GetDirectoryName(path) ?? ""));
+    }
+
+    private void PutBook(string? title, string? authors, int pages)
+    {
+        (Title, Artist) = (Clean(title), Clean(authors));
+        Put("Title", title);
+        Put("Author", authors);
+        if (pages > 0) Put("Pages|count", pages.ToString("N0"));
     }
 
     private void Put(string name, string? value)

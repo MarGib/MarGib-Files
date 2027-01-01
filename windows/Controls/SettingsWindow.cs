@@ -26,7 +26,7 @@ namespace MarGibFiles.Controls;
 public sealed record AppSetup
 {
     public string Theme = "", Language = "", Icons = "", DefaultSort = "", OwnServer = "";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, RememberFolders, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored, CommanderKeys;
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, RememberFolders, RememberBooks, UpdateFromServer, UpdateFromGitHub, UpdateFromOwn, Attributes, ShowGit, DimIgnored, CommanderKeys;
     public double SpeedLimit, FontSize;
     public int TooltipDelayMs;
 }
@@ -99,6 +99,8 @@ internal sealed class SettingsWindow : Window
             Row(T("Text size:"), TextSize(now.FontSize))));
         var clear = new System.Windows.Controls.Button { Content = T("Clear"), Padding = new Thickness(10, 3, 10, 4), FontSize = 12, Tag = "clearFolders", IsEnabled = Services.RecentFolders.List.Count > 0 };
         clear.Click += (_, _) => { Services.RecentFolders.Clear(); clear.IsEnabled = false; };
+        var clearBooks = new System.Windows.Controls.Button { Content = T("Clear"), Padding = new Thickness(10, 3, 10, 4), FontSize = 12, Tag = "clearBooks", IsEnabled = Books.BookPlaces.HasAny };
+        clearBooks.Click += (_, _) => { Books.BookPlaces.Clear(); clearBooks.IsEnabled = false; };
         cards.Children.Add(Card(T("File list"),
             Row(T("Sort new folders by:"), Choice("sort", StartValues.Sorts.Zip(new[] { "Date, newest first", "Date, oldest first", "Name", "Ext", "Size" }, (id, title) => (id, T(title))), now.DefaultSort, (s, v) => s.DefaultSort = v)),
             Switch("Folders before files", now.FoldersFirst, (s, on) => s.FoldersFirst = on),
@@ -108,6 +110,8 @@ internal sealed class SettingsWindow : Window
             Switch("Typing filters the list", now.TypingFilters, (s, on) => s.TypingFilters = on),
             Switch("Remember recent folders", now.RememberFolders, (s, on) => s.RememberFolders = on),
             Row(T("Recent folders"), clear),
+            Switch("Remember the place in books", now.RememberBooks, (s, on) => s.RememberBooks = on),
+            Row(T("Places and bookmarks in books"), clearBooks),
             Row(T("Keyboard Shortcuts"), Choice("keys", new[] { (false, "MarGib Files"), (true, T("As in Total Commander")) }, now.CommanderKeys, (s, v) => s.CommanderKeys = v))));
         cards.Children.Add(Card(T("Clouds in the sidebar"), CloudRows().ToArray()));
         var operations = new List<FrameworkElement>

@@ -88,6 +88,7 @@
 "Also rename: {0}" = "Also rename: {0}";
 "Always Keep on This Computer" = "Always Keep on This Computer";
 "always with a commit of its own|git" = "always with a commit of its own";
+"An open book with pages that turn (K)" = "An open book with pages that turn (K)";
 "An update is being installed. Try again after the restart." = "An update is being installed. Try again after the restart.";
 "and {0} more" = "and {0} more";
 "Another command is still running." = "Another command is still running.";
@@ -120,8 +121,10 @@
 "Author" = "Author";
 "Author and License" = "Author and License";
 "Author’s server" = "Author’s server";
+"Automatic" = "Automatic";
 "Automatic checking is off." = "Automatic checking is off.";
 "Back" = "Back";
+"Back to where the link was (Alt+←)" = "Back to where the link was (Alt+←)";
 "Backup to Clouds…" = "Backup to Clouds…";
 "Backup “{0}”" = "Backup “{0}”";
 "Backups" = "Backups";
@@ -135,8 +138,12 @@
 "Blue" = "Blue";
 "Blue|icons" = "Blue";
 "bookmark" = "bookmark";
+"Bookmark (D)" = "Bookmark (D)";
+"Bookmark added. You will find it in the contents (T)." = "Bookmark added. You will find it in the contents (T).";
+"Bookmark removed." = "Bookmark removed.";
 "Bookmark This Folder" = "Bookmark This Folder";
 "Bookmarks" = "Bookmarks";
+"Book|view" = "Book";
 "Both folders hold the same files." = "Both folders hold the same files.";
 "Both panels hold the same files." = "Both panels hold the same files.";
 "Both panels show the same folder." = "Both panels show the same folder.";
@@ -296,6 +303,8 @@
 "Connecting again…" = "Connecting again…";
 "Connecting…" = "Connecting…";
 "Connection interrupted" = "Connection interrupted";
+"Contents" = "Contents";
+"Contents and bookmarks (T)" = "Contents and bookmarks (T)";
 "Continue" = "Continue";
 "Continued at {0}" = "Continued at {0}";
 "copied" = "copied";
@@ -313,6 +322,7 @@
 "copied|files" = "copied";
 "Copy" = "Copy";
 "Copy a Folder Here Regularly…" = "Copy a Folder Here Regularly…";
+"Copy Address" = "Copy Address";
 "Copy All ({0})" = "Copy All ({0})";
 "Copy and verify" = "Copy and verify";
 "Copy Everything Again" = "Copy Everything Again";
@@ -331,6 +341,7 @@
 "Copy selected" = "Copy selected";
 "Copy some" = "Copy some";
 "Copy some now, the rest later" = "Copy some now, the rest later";
+"Copy Text" = "Copy Text";
 "Copy the files to this computer first." = "Copy the files to this computer first.";
 "Copy Them" = "Copy Them";
 "Copy them here too, for a second copy" = "Copy them here too, for a second copy";
@@ -360,6 +371,7 @@
 "Could not remove the data from {0}" = "Could not remove the data from {0}";
 "counting…" = "counting…";
 "Counting…" = "Counting…";
+"Cover" = "Cover";
 "Create" = "Create";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "create a branch and change to it|git" = "create a branch and change to it";
@@ -497,6 +509,7 @@
 "earlier version put back" = "earlier version put back";
 "Earlier Versions" = "Earlier Versions";
 "Earlier versions stay on this computer for 30 days." = "Earlier versions stay on this computer for 30 days.";
+"Edge of the text" = "Edge of the text";
 "Edit" = "Edit";
 "Edit Text" = "Edit Text";
 "Edit|menu" = "Edit";
@@ -522,8 +535,10 @@
 "Enter|folder" = "Enter";
 "Errors" = "Errors";
 "Errors: {0}. {1}" = "Errors: {0}. {1}";
+"Even" = "Even";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
 "Every day" = "Every day";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Every page of this book has its own layout. Here you see its text and pictures, not the look from print.";
 "Everybody else" = "Everybody else";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Everybody on this server could change it. Hosting companies often refuse to show such files.";
 "Everyone" = "Everyone";
@@ -583,8 +598,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: part of a name, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Find";
+"Find (Ctrl+F)" = "Find (Ctrl+F)";
 "Find All" = "Find All";
 "Find Duplicates (Left + Right)" = "Find Duplicates (Left + Right)";
+"Find in the text" = "Find in the text";
 "find the commit that broke something|git" = "find the commit that broke something";
 "Find:" = "Find:";
 "Fingerprint of the key of the server:" = "Fingerprint of the key of the server:";
@@ -670,11 +687,13 @@
 "Go to file" = "Go to file";
 "Go to Folder…" = "Go to Folder…";
 "Go to Line…" = "Go to Line…";
+"Go to the Note" = "Go to the Note";
 "Go To…" = "Go To…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there.";
 "Google Photos" = "Google Photos";
 "Go|menu" = "Go";
 "GPL-3.0 License" = "GPL-3.0 License";
+"Gray|page" = "Gray";
 "Green" = "Green";
 "Green|icons" = "Green";
 "Group" = "Group";
@@ -702,6 +721,7 @@
 "Holds something that looks like a key" = "Holds something that looks like a key";
 "Home" = "Home";
 "How much is free in the account is not known." = "How much is free in the account is not known.";
+"Humanist" = "Humanist";
 "I do not understand: {0}" = "I do not understand: {0}";
 "Ideas:" = "Ideas:";
 "Identifier, Branch or Tag" = "Identifier, Branch or Tag";
@@ -774,6 +794,8 @@
 "Languages of the sound" = "Languages of the sound";
 "Large file, {0}. GitHub takes up to 100 MB." = "Large file, {0}. GitHub takes up to 100 MB.";
 "Large repository" = "Large repository";
+"Larger (Ctrl++)" = "Larger (Ctrl++)";
+"Larger letters (+)" = "Larger letters (+)";
 "Larger subtitles" = "Larger subtitles";
 "Larger text" = "Larger text";
 "Last 30 days" = "Last 30 days";
@@ -783,6 +805,8 @@
 "Last: {0}" = "Last: {0}";
 "Later" = "Later";
 "Lavender" = "Lavender";
+"Layout" = "Layout";
+"Leaf" = "Leaf";
 "Leave as It Is" = "Leave as It Is";
 "Leave it empty when you log in with a key." = "Leave it empty when you log in with a key.";
 "Leave one copy in every group." = "Leave one copy in every group.";
@@ -792,6 +816,7 @@
 "Leave Out This Folder: {0}" = "Leave Out This Folder: {0}";
 "Leave Out…" = "Leave Out…";
 "Leave Them Out" = "Leave Them Out";
+"Left in the chapter: {0}" = "Left in the chapter: {0}";
 "Left Out" = "Left Out";
 "Left out by the rules" = "Left out by the rules";
 "Left out, because their names lead out of the archive: {0}" = "Left out, because their names lead out of the archive: {0}";
@@ -826,6 +851,7 @@
 "look at a version without a branch|git" = "look at a version without a branch";
 "Look for new versions by itself" = "Look for new versions by itself";
 "Look for new versions on:" = "Look for new versions on:";
+"Look of the page (A)" = "Look of the page (A)";
 "look what is new on the server|git" = "look what is new on the server";
 "Looking for a new version…" = "Looking for a new version…";
 "Looking for files with the same names…" = "Looking for files with the same names…";
@@ -939,15 +965,18 @@
 "new|file" = "new";
 "new|Git" = "new";
 "Next" = "Next";
+"Next book (N)" = "Next book (N)";
 "Next Conflict" = "Next Conflict";
 "Next difference" = "Next difference";
 "Next file (N)" = "Next file (N)";
+"Next page (→)" = "Next page (→)";
 "Next photo (N)" = "Next photo (N)";
 "Next Tab" = "Next Tab";
 "Next track (N)" = "Next track (N)";
 "Next video (N)" = "Next video (N)";
 "Next:" = "Next:";
 "Next…" = "Next…";
+"Night" = "Night";
 "no answer" = "no answer";
 "No changes" = "No changes";
 "no changes|Git" = "no changes";
@@ -959,6 +988,7 @@
 "No file is left out." = "No file is left out.";
 "No limit" = "No limit";
 "No list of versions can be read at this address." = "No list of versions can be read at this address.";
+"No movement" = "No movement";
 "no password" = "no password";
 "No place is selected, so MarGib Files does not look for new versions." = "No place is selected, so MarGib Files does not look for new versions.";
 "No problems have been recorded." = "No problems have been recorded.";
@@ -1006,6 +1036,7 @@
 "Now" = "Now";
 "of all branches|git" = "of all branches";
 "of what is prepared for the commit|git" = "of what is prepared for the commit";
+"of {0}" = "of {0}";
 "often, {0} times" = "often, {0} times";
 "Older than a year" = "Older than a year";
 "on another disk" = "on another disk";
@@ -1021,6 +1052,7 @@
 "on {0}" = "on {0}";
 "One Column" = "One Column";
 "one line for each commit|git" = "one line for each commit";
+"One page" = "One page";
 "One side has deleted the file, and the other one has changed it." = "One side has deleted the file, and the other one has changed it.";
 "Only files" = "Only files";
 "Only files kept in Git" = "Only files kept in Git";
@@ -1056,6 +1088,7 @@
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
 "Open in another program" = "Open in another program";
 "Open in Another Program" = "Open in Another Program";
+"Open in the Browser" = "Open in the Browser";
 "Open in the Editor" = "Open in the Editor";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Open on GitHub" = "Open on GitHub";
@@ -1087,7 +1120,14 @@
 "Packing|speed" = "Packing";
 "Packing…" = "Packing…";
 "Pack…" = "Pack…";
+"Page number (Ctrl+G)" = "Page number (Ctrl+G)";
+"Page {0}" = "Page {0}";
+"Page {0} of {1}" = "Page {0} of {1}";
+"Pages one under another (K)" = "Pages one under another (K)";
 "Pages: {0}" = "Pages: {0}";
+"Pages|book" = "Pages";
+"Pages|count" = "Pages";
+"Page|color" = "Page";
 "page|web" = "page";
 "Panels Walk Together" = "Panels Walk Together";
 "Parent folder" = "Parent folder";
@@ -1131,7 +1171,9 @@
 "Photos: {0} → {1}" = "Photos: {0} → {1}";
 "Pictures" = "Pictures";
 "Pink|icons" = "Pink";
+"Place in the book" = "Place in the book";
 "Places" = "Places";
+"Places and bookmarks in books" = "Places and bookmarks in books";
 "Places for sharing" = "Places for sharing";
 "Plain FTP sends passwords unencrypted." = "Plain FTP sends passwords unencrypted.";
 "Plain text" = "Plain text";
@@ -1150,8 +1192,10 @@
 "Press {0} to see what is inside." = "Press {0} to see what is inside.";
 "Preview…" = "Preview…";
 "Previous" = "Previous";
+"Previous book (B)" = "Previous book (B)";
 "Previous difference" = "Previous difference";
 "Previous file (B)" = "Previous file (B)";
+"Previous page (←)" = "Previous page (←)";
 "Previous photo (B)" = "Previous photo (B)";
 "Previous Tab" = "Previous Tab";
 "Previous track (B)" = "Previous track (B)";
@@ -1215,6 +1259,7 @@
 "Remember in the Credential Manager of Windows" = "Remember in the Credential Manager of Windows";
 "Remember recent folders" = "Remember recent folders";
 "remember the branch of the server|git" = "remember the branch of the server";
+"Remember the place in books" = "Remember the place in books";
 "Remove" = "Remove";
 "Remove diacritics (ą → a)" = "Remove diacritics (ą → a)";
 "Remove empty lines" = "Remove empty lines";
@@ -1419,11 +1464,16 @@
 "Signs of an unfinished Git conflict are in it" = "Signs of an unfinished Git conflict are in it";
 "Size" = "Size";
 "Size before: {0}, now: {1}" = "Size before: {0}, now: {1}";
+"Size of letters: {0}" = "Size of letters: {0}";
 "Size of one part in MB:" = "Size of one part in MB:";
+"Size of the page" = "Size of the page";
 "Skip" = "Skip";
 "Skip these" = "Skip these";
 "Skip verification" = "Skip verification";
 "Skipped, because it is not a usual file: {0}" = "Skipped, because it is not a usual file: {0}";
+"Slide" = "Slide";
+"Smaller (Ctrl+−)" = "Smaller (Ctrl+−)";
+"Smaller letters (−)" = "Smaller letters (−)";
 "Smaller subtitles" = "Smaller subtitles";
 "Smaller text" = "Smaller text";
 "Smaller than TAR.GZ, but slower." = "Smaller than TAR.GZ, but slower.";
@@ -1503,6 +1553,7 @@
 "Terminal on the Server" = "Terminal on the Server";
 "Test Archive" = "Test Archive";
 "Text" = "Text";
+"Text copied." = "Text copied.";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "Texts larger than {0} cannot be edited in an archive." = "Texts larger than {0} cannot be edited in an archive.";
@@ -1760,6 +1811,8 @@
 "This archive can only be read. A ZIP on a disk of this computer can also be changed." = "This archive can only be read. A ZIP on a disk of this computer can also be changed.";
 "This archive is digitally signed. A change would break the signature." = "This archive is digitally signed. A change would break the signature.";
 "This archive needs more memory than an archive may take." = "This archive needs more memory than an archive may take.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop.";
+"This book is damaged and cannot be read." = "This book is damaged and cannot be read.";
 "This branch has no server to work with." = "This branch has no server to work with.";
 "This cannot be undone on a server." = "This cannot be undone on a server.";
 "This cannot be undone." = "This cannot be undone.";
@@ -1775,6 +1828,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "This disk has no Recycle Bin. Replaced files cannot be brought back.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "This file changed on the phone in the meantime. Save yours next to it?";
+"This file has no contents. Mark a page with D to find it here." = "This file has no contents. Mark a page with D to find it here.";
 "This file has no folders and no servers of Total Commander." = "This file has no folders and no servers of Total Commander.";
 "This file is being copied now." = "This file is being copied now.";
 "This file is never sent." = "This file is never sent.";
@@ -1852,6 +1906,7 @@
 "To send" = "To send";
 "To Send" = "To Send";
 "To send: {0}" = "To send: {0}";
+"To the left" = "To the left";
 "today {0}" = "today {0}";
 "together with {0}" = "together with {0}";
 "Toolbar Icons" = "Toolbar Icons";
@@ -1863,9 +1918,12 @@
 "Trust this certificate" = "Trust this certificate";
 "Try again" = "Try again";
 "Try Again" = "Try Again";
+"Turning pages" = "Turning pages";
 "Two files would be named {0}." = "Two files would be named {0}.";
+"Two pages" = "Two pages";
 "type a command, for example status or log" = "type a command, for example status or log";
 "Type a name." = "Type a name.";
+"Typeface" = "Typeface";
 "Typing filters the list" = "Typing filters the list";
 "Undo" = "Undo";
 "undo a commit with a new one|git" = "undo a commit with a new one";
@@ -1936,10 +1994,15 @@
 "When a file already exists" = "When a file already exists";
 "Where do visitors find this website?" = "Where do visitors find this website?";
 "Where to" = "Where to";
+"White|page" = "White";
 "Who Changed the Lines" = "Who Changed the Lines";
 "Who records the changes?" = "Who records the changes?";
+"Whole page" = "Whole page";
+"Whole page (P)" = "Whole page (P)";
 "Whole Repository" = "Whole Repository";
 "Whole words" = "Whole words";
+"Width of the window" = "Width of the window";
+"Width of the window (W)" = "Width of the window (W)";
 "Will be freed: {0}" = "Will be freed: {0}";
 "Windows cannot play this file by itself." = "Windows cannot play this file by itself.";
 "Windows cannot play this sound." = "Windows cannot play this sound.";
@@ -1956,6 +2019,7 @@
 "with ignored files|git" = "with ignored files";
 "with lines for the branches|git" = "with lines for the branches";
 "with new files|git" = "with new files";
+"With serifs" = "With serifs";
 "With submenus and letters." = "With submenus and letters.";
 "with the branch and its distance|git" = "with the branch and its distance";
 "with this description|git" = "with this description";
@@ -1964,6 +2028,7 @@
 "Without a password" = "Without a password";
 "without differences in spaces|git" = "without differences in spaces";
 "without encryption" = "without encryption";
+"Without serifs" = "Without serifs";
 "Without verifying, space on the phone cannot be freed." = "Without verifying, space on the phone cannot be freed.";
 "word by word|git" = "word by word";
 "Words about it (optional):" = "Words about it (optional):";

@@ -64,11 +64,15 @@ internal sealed class ArchiveReader : IDisposable
     public bool WasCut { get; private set; }
     public (bool IsPartMissing, string Format, string Filter) About { get; private set; } = (false, "", "");
 
-    /// <param name="command">"list", "read" or "test".</param>
+    /// <summary>A book has messages of its own, and Books/BookReader.cs understands them.</summary>
+    private readonly bool _isBook;
+
+    /// <param name="command">"list", "read" or "test"; for books "cover" or "book".</param>
     /// <param name="numbers">The entries to read, growing; null for all.</param>
     public ArchiveReader(string command, IEnumerable<string> parts, string? password, IEnumerable<int>? numbers, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
+        _isBook = command is "cover" or "book";
         using (var program = ArchiveEngine.Open())
         try
         {
@@ -121,6 +125,7 @@ internal sealed class ArchiveReader : IDisposable
         }
         finally { _silence.Change(Timeout.Infinite, Timeout.Infinite); }
         Kind = (char)_head[0];
+        if (_isBook) return Kind;
         try { Understand(); }
         catch (ArgumentException) { throw Damaged(); }
         return Kind;

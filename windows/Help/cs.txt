@@ -132,7 +132,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 
 == Pohled dovnitř
 # preview Rychlý náhled a panel náhledu
-^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {space} ho otevře i zavře.
+^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, knihy, PDF, text, zvuk i video. {space} ho otevře i zavře.
 ^view: | Zobrazí text souboru. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
 ^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
@@ -199,6 +199,19 @@ Hledání může rozlišovat velikost písmen, celá slova nebo regulární výr
 **Aa** přepíná čísla řádků, barvy, zalamování a značky mezer a konců řádků. [Tidy Up] seřadí řádky, odstraní opakované a prázdné, změní velikost písmen, převede tabulátory na mezery, uspořádá JSON a XML a spočítá znaky a slova.
 
 Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změníte. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program nebo když některé písmeno v kódování neexistuje. Soubory nad 50 MB lze jen prohlížet a ukáže se prvních 100 MB.
+
+# books Čtení knih
+{space} na souboru EPUB, MOBI nebo AZW3 otevře knihu. Stránky leží pod sebou jako v PDF a aplikace si pamatuje, kde jste skončili.
+| `→` `←` | Další stránka, předchozí stránka
+| `K` | Stránky pod sebou, nebo otevřená kniha s obracením stránek
+| `W` `P` `Ctrl+0` | Šířka okna, celá stránka, automatická velikost
+| `+` `-` | Větší nebo menší písmo
+| `A` | Typ písma, barva stránky a způsob obracení stránek
+| `T` `D` | Obsah, záložka
+| `Ctrl+F` `Ctrl+G` | Hledá text, přejde na stránku
+| `Alt+←` | Zpět na místo, kde jste klikli na odkaz
+- Soubory PDF mají stejnou lištu. `R` otáčí jejich stránky. Windows neposkytují text souboru PDF, proto v něm zde nelze hledat, kopírovat text ani používat odkazy.
+- Kniha uzamčená obchodem (DRM) ukáže jen obálku a název. Otevřete ji v programu tohoto obchodu.
 
 == Fotky a cloud
 # phone Fotky z telefonu
