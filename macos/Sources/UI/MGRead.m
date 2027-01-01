@@ -414,6 +414,17 @@ static MGRead *current;
 
 #pragma mark Instead of pages
 
+- (NSTextField *)heading:(NSString *)text {
+    NSTextField *f = MGNote(text);
+    f.textColor = MGTheme.current.text;
+    f.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
+    f.alignment = NSTextAlignmentCenter;
+    f.maximumNumberOfLines = 4;
+    f.preferredMaxLayoutWidth = 420;
+    [f.widthAnchor constraintEqualToConstant:420].active = YES;
+    return f;
+}
+
 - (void)say:(NSString *)text title:(NSString *)title cover:(NSImage *)cover {
     [self dropPages];
     __weak MGRead *me = self;
@@ -425,7 +436,7 @@ static MGRead *current;
         [image.heightAnchor constraintEqualToConstant:round(220 * cover.size.height / MAX(1, cover.size.width))].active = YES;
         [views addObject:image];
     }
-    if (title.length) { NSTextField *t = MGLabel(title, MGTheme.current.text); t.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold]; t.alignment = NSTextAlignmentCenter; t.maximumNumberOfLines = 4; [views addObject:t]; }
+    if (title.length) [views addObject:[self heading:title]];
     NSTextField *words = MGNote(text);
     words.alignment = NSTextAlignmentCenter;
     words.preferredMaxLayoutWidth = 420;
@@ -455,12 +466,7 @@ static MGRead *current;
 - (void)askPassword {
     [self dropPages];
     MGReadDoc *doc = _doc;
-    NSTextField *title = MGLabel([NSString stringWithFormat:L(@"“%@” is protected with a password"), self.path.lastPathComponent], MGTheme.current.text), *wrong = MGLabel(@"", MGTheme.current.bad);
-    title.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
-    title.alignment = NSTextAlignmentCenter;
-    title.lineBreakMode = NSLineBreakByWordWrapping;
-    title.maximumNumberOfLines = 4;
-    title.preferredMaxLayoutWidth = 420;
+    NSTextField *title = [self heading:[NSString stringWithFormat:L(@"“%@” is protected with a password"), self.path.lastPathComponent]], *wrong = MGLabel(@"", MGTheme.current.bad);
     _secret = MGSecretField();
     _secret.accessibilityLabel = L(@"Password");
     _secret.target = self;
@@ -946,6 +952,7 @@ static MGRead *current;
     _lines = [self listIn:_panel];
     _lines.rowHeight = 30;
     _lines.table.accessibilityLabel = L(@"Contents");
+    _lines.heightOf = ^CGFloat(NSUInteger row) { return [me heightOfLine:row]; };
     _lines.draw = ^(NSUInteger row, MGGitRow how) { [me drawLine:row how:how]; };
     _lines.spoken = ^NSString *(NSUInteger row) { return [me titleOfLine:row]; };
     _lines.tip = ^NSString *(NSUInteger row) { return [me titleOfLine:row]; };
@@ -970,6 +977,22 @@ static MGRead *current;
     NSArray<MGChapter *> *chapters = _doc.plan->chapters;
     return [_doc.plan pageOf:row < chapters.count ? chapters[row]->place : MGBookPlaceOf(_marks[MIN(row - chapters.count - 1, _marks.count - 1)])];
 }
+/// The name of a line, in two rows when it is long.
+- (NSAttributedString *)wordsOfLine:(NSUInteger)row here:(BOOL)here {
+    NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
+    style.lineBreakMode = NSLineBreakByWordWrapping;
+    return [[NSAttributedString alloc] initWithString:[self titleOfLine:row] ?: @"" attributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:13 weight:here ? NSFontWeightSemibold : NSFontWeightRegular], NSForegroundColorAttributeName: MGTheme.current.text, NSParagraphStyleAttributeName: style }];
+}
+- (NSRect)placeOfLine:(NSUInteger)row in:(NSRect)r {
+    NSArray<MGChapter *> *chapters = _doc.plan->chapters;
+    CGFloat in = row < chapters.count ? 14 * (MAX(1, MIN(5, chapters[row]->level)) - 1) : 22;
+    return NSMakeRect(r.origin.x + in, r.origin.y, r.size.width - in - 40, r.size.height);
+}
+- (CGFloat)heightOfLine:(NSUInteger)row {
+    if (row >= self.lineCount || row == _doc.plan->chapters.count) return 30;
+    CGFloat wide = [self placeOfLine:row in:NSMakeRect(0, 0, MIN(PanelWide, _root.bounds.size.width - 24) - 12 - 24, 30)].size.width;
+    return [[self wordsOfLine:row here:YES] size].width > wide ? 46 : 30;
+}
 - (void)drawLine:(NSUInteger)row how:(MGGitRow)how {
     MGTheme *t = MGTheme.current;
     MGReadPlan *plan = _doc.plan;
@@ -977,14 +1000,14 @@ static MGRead *current;
     BOOL chapter = row < plan->chapters.count, heading = row == plan->chapters.count, here = chapter && [plan chapterOf:self.page] == row;
     NSRect r = NSInsetRect(how.frame, 12, 0);
     if (heading) { MGGitText(L(@"Bookmarks"), r, [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold], t.dim); return; }
-    if (chapter) { CGFloat in = 14 * (MAX(1, MIN(5, plan->chapters[row]->level)) - 1); r.origin.x += in; r.size.width -= in; }
-    else { MGGitSymbol(@"bookmark.fill", NSMakeRect(r.origin.x, r.origin.y, 14, r.size.height), 11, t.accent); r.origin.x += 22; r.size.width -= 22; }
+    if (!chapter) MGGitSymbol(@"bookmark.fill", NSMakeRect(r.origin.x, r.origin.y, 14, 30), 11, t.accent);
     NSFont *digits = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
     NSString *number = plan->isPart ? @"" : Number([self pageOfLine:row] + 1);
     CGFloat w = ceil([number sizeWithAttributes:@{ NSFontAttributeName: digits }].width);
-    MGGitText(number, NSMakeRect(NSMaxX(r) - w, r.origin.y, w + 2, r.size.height), digits, t.dim);
-    r.size.width -= w + 12;
-    MGGitCut([self titleOfLine:row], r, [NSFont systemFontOfSize:13 weight:here ? NSFontWeightSemibold : NSFontWeightRegular], t.text, NSLineBreakByTruncatingTail);
+    MGGitText(number, NSMakeRect(NSMaxX(r) - w, r.origin.y, w + 2, 30), digits, t.dim);
+    NSAttributedString *words = [self wordsOfLine:row here:here];
+    NSRect place = NSInsetRect([self placeOfLine:row in:r], 0, 7);
+    [words drawWithRect:place options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine context:nil];
 }
 - (void)goLine:(NSUInteger)row {
     NSArray<MGChapter *> *chapters = _doc.plan->chapters;
