@@ -287,8 +287,14 @@ internal sealed partial class QuickLookWindow
         var file = new FileInfo(SafeCopy.Long(path));
         void Describe(string more) => _bar.Line = string.Join("   •   ", new[] { FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
         Describe("");
-        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { } pdf)
+        if (kind == "pdf")
         {
+            bool needsPassword = false;
+            if (await Task.Run(() => PdfFile.Open(path, out needsPassword)) is not { } pdf)
+            {
+                if (!shown.IsClosed) ShowNothing(shown, needsPassword ? T("“{0}” is protected with a password.", file.Name) : T("The file may be damaged, or it may need another program."));
+                return;
+            }
             // Closed with the window, or with this file when another one is shown
             shown.Closing.Token.Register(pdf.Dispose);
             if (shown.IsClosed) return;

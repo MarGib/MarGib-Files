@@ -80,8 +80,12 @@ internal sealed class PdfFile : IDisposable
     public int PageCount => (int)_document.PageCount;
 
     /// <summary>Null when the file is damaged, has no pages or needs a password.</summary>
-    public static PdfFile? Open(string path)
+    public static PdfFile? Open(string path) => Open(path, out _);
+
+    public static PdfFile? Open(string path, out bool needsPassword)
     {
+        const int wrongPassword = unchecked((int)0x8007052B);
+        needsPassword = false;
         IRandomAccessStream? content = null;
         try
         {
@@ -89,7 +93,11 @@ internal sealed class PdfFile : IDisposable
             var document = Wait(PdfDocument.LoadFromStreamAsync(content));
             if (document.PageCount > 0) return new PdfFile(document, content);
         }
-        catch (Exception ex) { ProblemLog.Error("preview", ex, path); }
+        catch (Exception ex)
+        {
+            needsPassword = ex.HResult == wrongPassword;
+            ProblemLog.Error("preview", ex, path);
+        }
         content?.Dispose();
         return null;
     }
