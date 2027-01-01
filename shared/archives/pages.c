@@ -229,6 +229,8 @@ struct Pages {
     int has_run, has_text, has_space, is_open;
     uint8_t kind, level, align;
     uint32_t value, sign;
+    uint32_t space_link;  // of the space that waits for the next word, and its look
+    uint8_t space_style;
     uint8_t flags, cell_flags;  // for the next one
     int16_t least_size;
 };
@@ -319,7 +321,11 @@ static void add_words(Pages *p, const char *at, const char *end, int is_plain) {
             uint32_t c = next_letter(&at, end, is_plain);
             if (c <= ' ' && !(is_pre && (c == '\n' || c == ' ' || c == '\t'))) {
                 // One space between words, none at the ends of a block
-                if (p->has_run && p->runs.bytes[p->runs.size - 1] != '\n') p->has_space = 1;
+                if (p->has_run && p->runs.bytes[p->runs.size - 1] != '\n' && !p->has_space) {
+                    p->has_space = 1;
+                    p->space_style = style;
+                    p->space_link = e->link;
+                }
                 continue;
             }
             if (c == '\n' && !p->has_run) continue;  // the line after <pre>
@@ -335,10 +341,8 @@ static void add_words(Pages *p, const char *at, const char *end, int is_plain) {
         }
         if (!p->is_open) begin_block(p);
         if (p->has_space) {
-            // It belongs to the words before, so that a line under a link ends with the link
-            uint8_t *last = (uint8_t *)p->runs.bytes + p->run_at;
-            if (*last & IMAGE) run(p, style, e->link, " ", 1);
-            else run(p, *last, le32(last + 1), " ", 1);
+            // It looks as where it stands, so that a line under a link ends with the link
+            run(p, p->space_style, p->space_link, " ", 1);
             p->has_space = 0;
         }
         run(p, style, e->link, bytes, size);

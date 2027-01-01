@@ -25,6 +25,7 @@ path = "src/installer.rs"
 futures-channel = "0.3"
 gdk-pixbuf = { version = "0.22", features = ["v2_40"] }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+pangocairo = "0.22"
 openssl = "0.10"
 tinyjson = "2.5"
 poppler = { package = "poppler-rs", version = "0.26" }

@@ -230,15 +230,20 @@ impl Reader {
         Ok(head[0])
     }
 
-    pub fn next(&mut self) -> std::result::Result<Frame<'_>, Failure> {
+    /// The next frame as it comes: its kind and its content.
+    pub fn frame(&mut self) -> Result<(u8, &[u8])> {
         self.cancel.check()?;
         self.guard.waits(true);
         let kind = self.fill();
         self.guard.waits(false);
         self.cancel.check()?;
-        // It was ended for its silence, or something in the archive broke it
-        let Ok(kind) = kind else { return Err(text(t("The archive is damaged.")).into()) };
-        let body = &self.buffer[..self.size];
+        // It was ended for its silence, or something in the file broke it
+        let Ok(kind) = kind else { return Err(text(t("The archive is damaged."))) };
+        Ok((kind, &self.buffer[..self.size]))
+    }
+
+    pub fn next(&mut self) -> std::result::Result<Frame<'_>, Failure> {
+        let (kind, body) = self.frame()?;
         let damaged = || Failure::from(text(t("The archive is damaged.")));
         let words = |bytes: &[u8]| String::from_utf8_lossy(bytes).into_owned();
         Ok(match kind {
