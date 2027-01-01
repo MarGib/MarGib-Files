@@ -146,6 +146,32 @@ W oknie Git:
 | Większy / mniejszy / zwykły tekst | `⌘+` / `⌘-` / `⌘0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Zamknij | `⌘W`; podczas czytania `Esc`, `Spacja`, `F3` | `Esc`; podczas czytania `Spacja`, `F3` | `Esc`, `Ctrl+W`; podczas czytania `Spacja`, `F3` |
 
+## Czytnik książek i plików PDF
+
+Czytnik jest na razie na Ubuntu, od wersji 3.7.0.
+
+| Działanie | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Następna / poprzednia strona | – | – | `→` / `←` |
+| Dalej / wstecz: o ekran albo o kartkę | – | – | `Spacja` / `Shift+Spacja`, `PageDown` / `PageUp` |
+| Początek / koniec | – | – | `Home` / `End` |
+| Przejdź do strony | – | – | `Ctrl+G` |
+| Widok Strony albo Książka | – | – | `K` |
+| Szerokość okna / cała strona / automatycznie | – | – | `W` / `P` / `Ctrl+0` |
+| Większa / mniejsza strona | – | – | `Ctrl++` / `Ctrl+-` |
+| Większe / mniejsze litery | – | – | `+` / `-` |
+| Wygląd strony | – | – | `A` |
+| Spis treści i zakładki | – | – | `T` |
+| Dodaj lub usuń zakładkę | – | – | `D` |
+| Szukaj w tekście | – | – | `Ctrl+F` |
+| Powrót po kliknięciu odsyłacza | – | – | `Alt+←` |
+| Kopiuj zaznaczony tekst | – | – | `Ctrl+C` |
+| Obróć strony PDF | – | – | `R`, `Shift+R` |
+| Lista plików | – | – | `L` |
+| Następny / poprzedni plik | – | – | `N` / `B` |
+| Pełny ekran | – | – | `F` |
+| Zamknij | – | – | `Esc` |
+
 ## Odtwarzacz
 
 | Działanie | macOS | Windows | Ubuntu |

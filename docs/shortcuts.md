@@ -146,6 +146,32 @@ In the Git window:
 | Larger / smaller / normal text | `⌘+` / `⌘-` / `⌘0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Close | `⌘W`; while reading `Esc`, `Space`, `F3` | `Esc`; while reading `Space`, `F3` | `Esc`, `Ctrl+W`; while reading `Space`, `F3` |
 
+## Reader of books and PDF files
+
+The reader is for now on Ubuntu, from version 3.7.0.
+
+| Action | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Next / previous page | – | – | `→` / `←` |
+| On / back: by a screen or a leaf | – | – | `Space` / `Shift+Space`, `PageDown` / `PageUp` |
+| Beginning / end | – | – | `Home` / `End` |
+| Go to a page | – | – | `Ctrl+G` |
+| The view Pages or Book | – | – | `K` |
+| Width of the window / whole page / automatic | – | – | `W` / `P` / `Ctrl+0` |
+| Larger / smaller page | – | – | `Ctrl++` / `Ctrl+-` |
+| Larger / smaller letters | – | – | `+` / `-` |
+| Look of the page | – | – | `A` |
+| Contents and bookmarks | – | – | `T` |
+| Add or remove a bookmark | – | – | `D` |
+| Find in the text | – | – | `Ctrl+F` |
+| Back after clicking a link | – | – | `Alt+←` |
+| Copy the marked text | – | – | `Ctrl+C` |
+| Turn the pages of a PDF round | – | – | `R`, `Shift+R` |
+| List of files | – | – | `L` |
+| Next / previous file | – | – | `N` / `B` |
+| Full screen | – | – | `F` |
+| Close | – | – | `Esc` |
+
 ## Player
 
 | Action | macOS | Windows | Ubuntu |
