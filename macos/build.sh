@@ -15,10 +15,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.6.2
+VERSION=3.7.0
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network)
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security IOKit Network Metal QuartzCore)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DMG_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
@@ -26,6 +26,12 @@ SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unw
 copy_languages() {
     mkdir -p "$1/Languages"
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
+}
+
+# What the window for books needs: where words can be divided, and how the card draws a page that turns.
+copy_reading() {
+    mkdir -p "$1/Reading"
+    cp ../shared/reader/hyphens/*.txt Assets/page.metal "$1/Reading/"
 }
 
 # The program beside the application that reads and makes archives. It is built once, and again when something of it changes.
@@ -88,6 +94,7 @@ build_app() {   # architectures, output folder
     cp Assets/AppIcon.icns "$app/Contents/Resources/"
     copy_languages "$app/Contents/Resources"
     copy_help "$app/Contents/Resources"
+    copy_reading "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
     make_reader "$1" "$app/Contents/Helpers/read-archive"
     sign_code "$app/Contents/Helpers/read-archive"
@@ -209,6 +216,7 @@ build_test_app() {
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
     copy_languages build
     copy_help build
+    copy_reading build
 }
 
 # In a throwaway home folder.

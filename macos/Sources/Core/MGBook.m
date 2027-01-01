@@ -64,9 +64,9 @@ static NSError *Damaged(void) { return MGError(L(@"This book is damaged and cann
     NSMutableArray *blocks = [NSMutableArray array], *chapters = [NSMutableArray array], *links = [NSMutableArray array];
     NSMutableDictionary *pictures = [NSMutableDictionary dictionary];
     NSMutableData *cover = [NSMutableData data], *firsts = [NSMutableData data];   // blocks that were cut shift the numbers of all that come after them
-    BOOL (^find)(uint32_t, MGPlace *) = ^BOOL(uint32_t block, MGPlace *place) {
+    BOOL (^find)(uint32_t, MGBookPlace *) = ^BOOL(uint32_t block, MGBookPlace *place) {
         if (block >= firsts.length / 4) return NO;
-        *place = (MGPlace){ ((const uint32_t *)firsts.bytes)[block], 0 };
+        *place = (MGBookPlace){ ((const uint32_t *)firsts.bytes)[block], 0 };
         return YES;
     };
     NSError *failed = nil;
@@ -138,10 +138,10 @@ static NSError *Damaged(void) { return MGError(L(@"This book is damaged and cann
         MGChapter *c = [MGChapter new];
         c->title = title;
         c->level = b->level;
-        c->place = (MGPlace){ (uint32_t)n, 0 };
+        c->place = (MGBookPlace){ (uint32_t)n, 0 };
         [chapters addObject:c];
     }];
-    [chapters sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(MGChapter *a, MGChapter *b) { return MGPlaceBefore(a->place, b->place) ? NSOrderedAscending : MGPlaceBefore(b->place, a->place) ? NSOrderedDescending : NSOrderedSame; }];
+    [chapters sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(MGChapter *a, MGChapter *b) { return MGBookPlaceBefore(a->place, b->place) ? NSOrderedAscending : MGBookPlaceBefore(b->place, a->place) ? NSOrderedDescending : NSOrderedSame; }];
     book->blocks = blocks;
     book->chapters = chapters;
     book->links = links;
@@ -193,7 +193,7 @@ static NSError *Damaged(void) { return MGError(L(@"This book is damaged and cann
     for (MGBookBlock *part in @[first, rest]) { part->kind = b->kind; part->level = b->level; part->align = b->align; part->value = b->value; }
     first->about = b->about;
     rest->about = MGBlockGoesOn;
-    if (b->kind == MGBlockItem) rest->value = MGNoNumber;
+    if (b->kind == MGBlockItem) rest->value = MGNoItemNumber;
     first->text = [b->text substringToIndex:at];
     rest->text = [b->text substringFromIndex:at];
     first->runCount = next;
@@ -255,34 +255,34 @@ static NSString *placesFile;
     return lines;
 }
 
-static BOOL ReadPlace(NSString *text, MGPlace *place) {
+static BOOL ReadPlace(NSString *text, MGBookPlace *place) {
     unsigned block, at;
     if (sscanf(text.UTF8String, "%u:%u", &block, &at) != 2) return NO;
-    *place = (MGPlace){ block, at };
+    *place = (MGBookPlace){ block, at };
     return YES;
 }
 
-+ (void)of:(NSString *)key place:(MGPlace *)place known:(BOOL *)known marks:(NSArray<NSValue *> **)marks {
++ (void)of:(NSString *)key place:(MGBookPlace *)place known:(BOOL *)known marks:(NSArray<NSValue *> **)marks {
     *known = NO;
     *marks = @[];
     NSMutableArray *found = [NSMutableArray array];
     for (NSString *line in self.lines) if ([line hasPrefix:[key stringByAppendingString:@"="]]) {
         NSArray<NSString *> *parts = [[line substringFromIndex:key.length + 1] componentsSeparatedByString:@";"];
         *known = ReadPlace(parts[0], place);
-        for (NSString *p in [parts subarrayWithRange:NSMakeRange(1, parts.count - 1)]) { MGPlace mark; if (ReadPlace(p, &mark)) [found addObject:MGPlaceValue(mark)]; }
+        for (NSString *p in [parts subarrayWithRange:NSMakeRange(1, parts.count - 1)]) { MGBookPlace mark; if (ReadPlace(p, &mark)) [found addObject:MGBookPlaceValue(mark)]; }
         *marks = found;
         return;
     }
 }
 
-+ (void)keep:(NSString *)key place:(const MGPlace *)place marks:(NSArray<NSValue *> *)marks {
++ (void)keep:(NSString *)key place:(const MGBookPlace *)place marks:(NSArray<NSValue *> *)marks {
     NSMutableArray<NSString *> *lines = self.lines;
     NSUInteger before = lines.count;
     [lines filterUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *line, id _) { return ![line hasPrefix:[key stringByAppendingString:@"="]]; }]];
     if (place || marks.count) {
         NSMutableString *line = [NSMutableString stringWithFormat:@"%@=", key];
         if (place) [line appendFormat:@"%u:%u", place->block, place->at];
-        for (NSValue *v in marks) { MGPlace p = MGPlaceOf(v); [line appendFormat:@";%u:%u", p.block, p.at]; }
+        for (NSValue *v in marks) { MGBookPlace p = MGBookPlaceOf(v); [line appendFormat:@";%u:%u", p.block, p.at]; }
         [lines insertObject:line atIndex:0];
         if (lines.count > MostBooks) [lines removeObjectsInRange:NSMakeRange(MostBooks, lines.count - MostBooks)];
     } else if (lines.count == before) return;

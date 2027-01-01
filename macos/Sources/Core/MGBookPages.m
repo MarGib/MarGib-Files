@@ -160,7 +160,7 @@ static CGFloat HoleDeep(void *h) { return 0; }
 static CGFloat HoleWide(void *h) { return ((Hole *)h)->wide; }
 
 /// The letters with their fonts. `ink` and `link` are their colours, which the lines do not depend on; NULL takes those of the context.
-- (CFAttributedStringRef)letters:(MGBookBlock *)b form:(Form)form from:(uint32_t)from to:(uint32_t)to cut:(BOOL)cut link:(CGColorRef)link CF_RETURNS_RETAINED {
+- (CFAttributedStringRef)letters:(MGBookBlock *)b form:(Form)form from:(uint32_t)from to:(uint32_t)to cut:(BOOL)cut ink:(CGColorRef)ink link:(CGColorRef)link CF_RETURNS_RETAINED {
     NSString *text = from || to < b->text.length ? [b->text substringWithRange:NSMakeRange(from, to - from)] : b->text;
     if (cut) text = [text stringByAppendingString:@"-"];
     CFMutableAttributedStringRef all = CFAttributedStringCreateMutable(NULL, 0);
@@ -168,7 +168,8 @@ static CGFloat HoleWide(void *h) { return ((Hole *)h)->wide; }
     CFIndex length = (CFIndex)text.length;
     CFAttributedStringBeginEditing(all);
     CFAttributedStringSetAttribute(all, CFRangeMake(0, length), kCTFontAttributeName, [self font:form style:0]);
-    CFAttributedStringSetAttribute(all, CFRangeMake(0, length), kCTForegroundColorFromContextAttributeName, kCFBooleanTrue);
+    // Letters without a colour would take that of the link before them.
+    if (ink) CFAttributedStringSetAttribute(all, CFRangeMake(0, length), kCTForegroundColorAttributeName, ink);
     for (uint32_t n = 0; n < b->runCount; n++) {
         MGRun run = b->runs[n];
         uint32_t end = n + 1 < b->runCount ? b->runs[n + 1].start : (uint32_t)b->text.length, start = MAX(run.start, from);
@@ -188,10 +189,7 @@ static CGFloat HoleWide(void *h) { return ((Hole *)h)->wide; }
         if (run.style & ~(MGLettersUnderlined | MGLettersStruck)) CFAttributedStringSetAttribute(all, where, kCTFontAttributeName, [self font:form style:run.style]);
         if (run.style & MGLettersUnderlined) CFAttributedStringSetAttribute(all, where, kCTUnderlineStyleAttributeName, (__bridge CFNumberRef)@(kCTUnderlineStyleSingle));
         if (run.style & (MGLettersRaised | MGLettersLowered)) CFAttributedStringSetAttribute(all, where, kCTBaselineOffsetAttributeName, (__bridge CFNumberRef)@(form.size * (run.style & MGLettersRaised ? 0.34 : -0.14)));
-        if (run.number && link) {
-            CFAttributedStringRemoveAttribute(all, where, kCTForegroundColorFromContextAttributeName);
-            CFAttributedStringSetAttribute(all, where, kCTForegroundColorAttributeName, link);
-        }
+        if (run.number && link) CFAttributedStringSetAttribute(all, where, kCTForegroundColorAttributeName, link);
     }
     CFAttributedStringEndEditing(all);
     return all;
@@ -205,7 +203,7 @@ static BOOL IsShortWord(unichar c) { return c < 128 && strchr("aiouwzAIOUWZkvsKV
     Laid laid = { NULL, 0, 0 };
     NSUInteger length = b->text.length;
     if (!length) return laid;
-    CFAttributedStringRef letters = [self letters:b form:form from:0 to:(uint32_t)length cut:NO link:NULL];
+    CFAttributedStringRef letters = [self letters:b form:form from:0 to:(uint32_t)length cut:NO ink:NULL link:NULL];
     CTTypesetterRef setter = CTTypesetterCreateWithAttributedString(letters);
     BOOL hasPictures = NO;
     for (uint32_t i = 0; i < b->runCount; i++) hasPictures |= (b->runs[i].style & MGLettersPicture) != 0;
@@ -232,7 +230,7 @@ static BOOL IsShortWord(unichar c) { return c < 128 && strchr("aiouwzAIOUWZkvsKV
                     CFRelease(sign);
                 }
                 CFIndex most = from + CTTypesetterSuggestClusterBreak(setter, from, wide - hyphen);
-                for (CFIndex at = MIN(most, end); at > first; at--) if (places[at - first]) { to = at; cut = YES; break; }
+                for (CFIndex at = MIN(most, end - 1); at > first; at--) if (places[at - first]) { to = at; cut = YES; break; }
             }
         }
         // A word of one letter goes to the next line, as is usual in Polish and Czech.
@@ -263,7 +261,7 @@ static BOOL IsShortWord(unichar c) { return c < 128 && strchr("aiouwzAIOUWZkvsKV
     while (from < length) {
         NSRange end = [b->text rangeOfString:@"\n" options:NSLiteralSearch range:NSMakeRange(from, length - from)];
         uint32_t to = end.length ? (uint32_t)end.location : length;
-        CFAttributedStringRef letters = [self letters:b form:form from:from to:to cut:NO link:NULL];
+        CFAttributedStringRef letters = [self letters:b form:form from:from to:to cut:NO ink:NULL link:NULL];
         CTLineRef line = CTLineCreateWithAttributedString(letters);
         laid.natural = MAX(laid.natural, (float)CTLineGetTypographicBounds(line, NULL, NULL, NULL) + 1);
         CFRelease(line);
@@ -274,11 +272,11 @@ static BOOL IsShortWord(unichar c) { return c < 128 && strchr("aiouwzAIOUWZkvsKV
 }
 
 /// A line as it is drawn, and how far it stands from the left.
-- (CTLineRef)line:(Line)own of:(MGBookBlock *)b form:(Form)form width:(double)width link:(CGColorRef)link left:(double *)left CF_RETURNS_RETAINED {
+- (CTLineRef)line:(Line)own of:(MGBookBlock *)b form:(Form)form width:(double)width ink:(CGColorRef)ink link:(CGColorRef)link left:(double *)left CF_RETURNS_RETAINED {
     uint32_t to = own.to;
     while (to > own.from && IsSpace([b->text characterAtIndex:to - 1])) to--;
     if (own.isCut && to > own.from && [b->text characterAtIndex:to - 1] == 0xad) to--;
-    CFAttributedStringRef letters = [self letters:b form:form from:own.from to:to cut:own.isCut link:link];
+    CFAttributedStringRef letters = [self letters:b form:form from:own.from to:to cut:own.isCut ink:ink link:link];
     CTLineRef line = CTLineCreateWithAttributedString(letters);
     CFRelease(letters);
     double indent = own.from ? 0 : form.indent, room = width - indent, natural = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
@@ -298,7 +296,7 @@ static BOOL IsShortWord(unichar c) { return c < 128 && strchr("aiouwzAIOUWZkvsKV
 typedef NS_ENUM(uint8_t, PieceKind) { PieceLines, PieceBack, PieceRule, PiecePicture, PieceSign };
 /// Something on a page, in its units from the top left corner.
 typedef struct { PieceKind kind; uint32_t block, from, to; double x, y, wide, high; } Piece;
-typedef struct { MGPlace place; uint32_t first, count; } Page;
+typedef struct { MGBookPlace place; uint32_t first, count; } Page;
 
 @implementation MGBookPages {
     Laid *_laid;             // from the first block on
@@ -309,7 +307,7 @@ typedef struct { MGPlace place; uint32_t first, count; } Page;
     MGPress *_press;         // of the thread that draws
 }
 
-+ (NSRange)around:(MGPlace)place of:(MGBook *)book {
++ (NSRange)around:(MGBookPlace)place of:(MGBook *)book {
     enum { Enough = 15000, Worth = 150000 };
     NSArray<MGBookBlock *> *blocks = book->blocks;
     NSUInteger count = blocks.count, at = MIN(place.block, count ? count - 1 : 0), from = at, end = at, seen = 0, before = 0, all = 0;
@@ -364,7 +362,7 @@ typedef struct { MGPlace place; uint32_t first, count; } Page;
 
 - (BOOL)isPart { return _blocks.length < _book->blocks.count; }
 - (NSUInteger)count { return _pageCount; }
-- (MGPlace)placeOf:(NSUInteger)page { return page < _pageCount ? _pages[page].place : (MGPlace){ 0, 0 }; }
+- (MGBookPlace)placeOf:(NSUInteger)page { return page < _pageCount ? _pages[page].place : (MGBookPlace){ 0, 0 }; }
 
 - (MGBookBlock *)at:(NSUInteger)n { return n < NSMaxRange(_blocks) ? _book->blocks[n] : nil; }
 - (Form)formOf:(NSUInteger)n { return FormOf(_look, _book->blocks[n], n ? _book->blocks[n - 1] : nil); }
@@ -452,7 +450,7 @@ static double High(const Line *lines, NSUInteger count) { double sum = 0; for (N
         _y += before;
         double own = High(laid->lines + from, count);
         if (code) [self put:(Piece){ .kind = PieceBack, .block = (uint32_t)n, .x = Side - 6, .y = Top + _y - 5, .wide = TextWide + 12, .high = own + 10 }];
-        if (!from && b->kind == MGBlockItem && b->value != MGNoNumber) [self put:(Piece){ .kind = PieceSign, .block = (uint32_t)n, .x = Side + form.left - form.size * 0.45, .y = Top + _y }];
+        if (!from && b->kind == MGBlockItem && b->value != MGNoItemNumber) [self put:(Piece){ .kind = PieceSign, .block = (uint32_t)n, .x = Side + form.left - form.size * 0.45, .y = Top + _y }];
         [self put:(Piece){ .kind = PieceLines, .block = (uint32_t)n, .from = from, .to = from + count, .x = Side + form.left, .y = Top + _y, .wide = FormWide(form) }];
         _y += own;
         from += count;
@@ -462,7 +460,7 @@ static double High(const Line *lines, NSUInteger count) { double sum = 0; for (N
     if (_y < Endless) _y += form.after;
 }
 
-static uint32_t PictureOf(const MGBookBlock *b) { for (uint32_t i = 0; i < b->runCount; i++) if (b->runs[i].style & MGLettersPicture) return b->runs[i].number; return MGNoNumber; }
+static uint32_t PictureOf(const MGBookBlock *b) { for (uint32_t i = 0; i < b->runCount; i++) if (b->runs[i].style & MGLettersPicture) return b->runs[i].number; return MGNoItemNumber; }
 
 - (CGSize)sizeOfPicture:(NSUInteger)n {
     NSValue *v = _book->pictures[@(PictureOf(_book->blocks[n]))];
@@ -724,11 +722,12 @@ static double ShowWords(CGContextRef to, NSString *text, CTFontRef font, double 
     Form form = [self formOfPiece:p];
     Laid *laid = [self laidAt:p.block];
     double base = [_press base:form tall:NULL deep:NULL], y = p.y;
+    CGColorRef ink = Color(b->kind == MGBlockCaption ? paper.dim : paper.text, 1);
+    CGContextSetFillColorWithColor(to, ink);
     for (uint32_t n = p.from; n < p.to; n++) {
         Line own = laid->lines[n];
         double left, stand = y + own.height - form.step + base;
-        CTLineRef line = [_press line:own of:b form:form width:p.wide link:link left:&left];
-        Fill(to, b->kind == MGBlockCaption ? paper.dim : paper.text, 1);
+        CTLineRef line = [_press line:own of:b form:form width:p.wide ink:ink link:link left:&left];
         ShowLine(to, line, p.x + left, stand, scale);
         for (uint32_t i = 0; i < b->runCount; i++) {
             MGRun run = b->runs[i];
@@ -748,6 +747,7 @@ static double ShowWords(CGContextRef to, NSString *text, CTFontRef font, double 
         CFRelease(line);
         y += own.height;
     }
+    CGColorRelease(ink);
 }
 
 - (NSIndexSet *)picturesOn:(NSUInteger)number {
@@ -775,11 +775,11 @@ static double ShowWords(CGContextRef to, NSString *text, CTFontRef font, double 
         Laid *laid = [self laidAt:p.block];
         double tall, deep, base = [_press base:form tall:&tall deep:&deep], y = p.y;
         if (text.length) { [text appendString:@"\n"]; if (text.length > room) page->rects = reallocf(page->rects, (room = text.length + 2000) * sizeof(CGRect)); page->rects[text.length - 1] = CGRectZero; }
-        [page starts:(MGPlace){ p.block, laid->lines[p.from].from } at:text.length];
+        [page starts:(MGBookPlace){ p.block, laid->lines[p.from].from } at:text.length];
         for (uint32_t n = p.from; n < p.to; n++) {
             Line own = laid->lines[n];
             double left, top = y + own.height - form.step + base - tall;
-            CTLineRef line = [_press line:own of:b form:form width:p.wide link:NULL left:&left];
+            CTLineRef line = [_press line:own of:b form:form width:p.wide ink:NULL link:NULL left:&left];
             NSUInteger at = text.length, count = own.to - own.from;
             [text appendString:[b->text substringWithRange:NSMakeRange(own.from, count)]];
             if (text.length > room) page->rects = reallocf(page->rects, (room = text.length + 2000) * sizeof(CGRect));
@@ -810,11 +810,11 @@ static double ShowWords(CGContextRef to, NSString *text, CTFontRef font, double 
 }
 
 - (NSString *)titleOf:(NSUInteger)page {
-    MGPlace place = [self placeOf:page], next = page + 1 < _pageCount ? _pages[page + 1].place : (MGPlace){ UINT32_MAX, 0 };
+    MGBookPlace place = [self placeOf:page], next = page + 1 < _pageCount ? _pages[page + 1].place : (MGBookPlace){ UINT32_MAX, 0 };
     BOOL begins = !place.at && place.block < _book->blocks.count && _book->blocks[place.block]->kind == MGBlockHeading;
     NSString *title = @"";
     if (page % 2) title = _book->title;
-    else if (!begins) for (MGChapter *c in _book->chapters) { if (!MGPlaceBefore(c->place, next)) break; if (c->level == 1) title = c->title; }
+    else if (!begins) for (MGChapter *c in _book->chapters) { if (!MGBookPlaceBefore(c->place, next)) break; if (c->level == 1) title = c->title; }
     return [title stringByReplacingOccurrencesOfString:@"\n" withString:@" "];
 }
 
@@ -862,7 +862,6 @@ CGImageRef MGBookPicture(NSData *content, CGSize largest) {
 }
 
 @implementation MGBookShelf { NSMutableDictionary<NSNumber *, id> *_known; NSMutableArray<NSNumber *> *_order; }
-enum { MostPictures = 12 };
 - (instancetype)init { if ((self = [super init])) { _known = [NSMutableDictionary dictionary]; _order = [NSMutableArray array]; } return self; }
 - (BOOL)knows:(uint32_t)number { return _known[@(number)] != nil; }
 - (CGImageRef)picture:(uint32_t)number { id image = _known[@(number)]; return image == NSNull.null ? NULL : (__bridge CGImageRef)image; }
@@ -872,7 +871,7 @@ enum { MostPictures = 12 };
     [_order removeObject:@(number)];
     [_order addObject:@(number)];
 }
-- (void)trim { while (_order.count > MostPictures) { [_known removeObjectForKey:_order[0]]; [_order removeObjectAtIndex:0]; } }
+- (void)trim:(NSUInteger)most { while (_order.count > most) { [_known removeObjectForKey:_order[0]]; [_order removeObjectAtIndex:0]; } }
 - (void)clear { [_known removeAllObjects]; [_order removeAllObjects]; }
 @end
 
@@ -917,13 +916,13 @@ NSArray<NSValue *> *MGPlainFind(NSData *text, NSData *words) {
 }
 
 @implementation MGPageText { NSMutableData *_starts; }
-typedef struct { NSUInteger letter; MGPlace place; } Begin_;
+typedef struct { NSUInteger letter; MGBookPlace place; } Begin_;
 - (instancetype)init {
     if ((self = [super init])) { text = @""; linkRects = [NSMutableArray array]; links = [NSMutableArray array]; _starts = [NSMutableData data]; }
     return self;
 }
 - (void)dealloc { free(rects); }
-- (void)starts:(MGPlace)place at:(NSUInteger)letter { Begin_ b = { letter, place }; [_starts appendBytes:&b length:sizeof b]; }
+- (void)starts:(MGBookPlace)place at:(NSUInteger)letter { Begin_ b = { letter, place }; [_starts appendBytes:&b length:sizeof b]; }
 
 - (NSUInteger)nearest:(CGPoint)p {
     double best = INFINITY;
@@ -961,7 +960,7 @@ typedef struct { NSUInteger letter; MGPlace place; } Begin_;
     while (to < text.length && is(to)) to++;
     return NSMakeRange(from, to - from);
 }
-- (NSUInteger)letterOf:(MGPlace)place {
+- (NSUInteger)letterOf:(MGBookPlace)place {
     const Begin_ *all = _starts.bytes;
     for (NSUInteger i = _starts.length / sizeof *all; i--;) if (all[i].place.block == place.block && all[i].place.at <= place.at) {
         NSUInteger at = all[i].letter + place.at - all[i].place.at, end = i + 1 < _starts.length / sizeof *all ? all[i + 1].letter : text.length;
@@ -969,9 +968,9 @@ typedef struct { NSUInteger letter; MGPlace place; } Begin_;
     }
     return NSNotFound;
 }
-- (BOOL)place:(MGPlace *)place of:(NSUInteger)letter {
+- (BOOL)place:(MGBookPlace *)place of:(NSUInteger)letter {
     const Begin_ *all = _starts.bytes;
-    for (NSUInteger i = _starts.length / sizeof *all; i--;) if (all[i].letter <= letter) { *place = (MGPlace){ all[i].place.block, all[i].place.at + (uint32_t)(letter - all[i].letter) }; return YES; }
+    for (NSUInteger i = _starts.length / sizeof *all; i--;) if (all[i].letter <= letter) { *place = (MGBookPlace){ all[i].place.block, all[i].place.at + (uint32_t)(letter - all[i].letter) }; return YES; }
     return NO;
 }
 - (NSArray<NSValue *> *)bands:(NSRange)letters {

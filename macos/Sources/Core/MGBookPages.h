@@ -26,7 +26,7 @@ extern const MGPaper MGPapers[MGPaperCount];
     NSMutableArray<MGBookLink *> *links;
 }
 /// From which letter on a place in the book begins.
-- (void)starts:(MGPlace)place at:(NSUInteger)letter;
+- (void)starts:(MGBookPlace)place at:(NSUInteger)letter;
 /// The letter nearest to a point; the second half of a letter counts for the next one.
 - (NSUInteger)nearest:(CGPoint)point;
 - (BOOL)has:(CGPoint)point;
@@ -34,8 +34,8 @@ extern const MGPaper MGPapers[MGPaperCount];
 - (MGBookLink *)linkAt:(CGPoint)point words:(NSString **)words;
 - (NSRange)wordAt:(NSUInteger)letter;
 /// NSNotFound when the place is not on this page.
-- (NSUInteger)letterOf:(MGPlace)place;
-- (BOOL)place:(MGPlace *)place of:(NSUInteger)letter;
+- (NSUInteger)letterOf:(MGBookPlace)place;
+- (BOOL)place:(MGBookPlace *)place of:(NSUInteger)letter;
 /// Rectangles of letters beside each other, one for each line.
 - (NSArray<NSValue *> *)bands:(NSRange)letters;
 /// Everywhere the words are, as from MGPlain.
@@ -53,6 +53,8 @@ NSArray<NSValue *> *MGPlainFind(NSData *text, NSData *words);
 - (BOOL)knows:(uint32_t)number;
 /// `largest` is how many points of the screen it can take.
 - (void)add:(NSData *)content number:(uint32_t)number largest:(CGSize)largest;
+/// Lets go of the oldest ones.
+- (void)trim:(NSUInteger)most;
 - (void)clear;
 @end
 /// Read no larger than it is needed; the caller owns it.
@@ -63,13 +65,13 @@ CGImageRef MGBookPicture(NSData *content, CGSize largest) CF_RETURNS_RETAINED;
 + (instancetype)of:(MGBook *)book look:(MGBookLook)look blocks:(NSRange)blocks stopped:(BOOL (^)(void))stopped;
 /// The blocks around a place, which can be laid out at once: from the page break before it, as the pages look the same then.
 /// Length 0 when this would be most of the book.
-+ (NSRange)around:(MGPlace)place of:(MGBook *)book;
++ (NSRange)around:(MGBookPlace)place of:(MGBook *)book;
 @property (readonly) MGBook *book;
 @property (readonly) MGBookLook look;
 @property (readonly) NSRange blocks;
 @property (readonly) BOOL isPart;
 @property (readonly) NSUInteger count;
-- (MGPlace)placeOf:(NSUInteger)page;
+- (MGBookPlace)placeOf:(NSUInteger)page;
 /// The numbers of the pictures on a page.
 - (NSIndexSet *)picturesOn:(NSUInteger)page;
 /// Draws a page `width` points wide into `to`, whose origin is at the bottom as usual. `title` stands above the text.
