@@ -58,7 +58,12 @@ impl Pdf {
 
     pub fn plan(&self) -> Plan {
         let count = self.document.n_pages();
-        Plan { sizes: (0..count).map(|n| self.size(n)).collect(), places: (0..count as u32).map(|block| Place { block, offset: 0 }).collect(), chapters: self.contents() }
+        Plan {
+            sizes: (0..count).map(|n| self.size(n)).collect(),
+            places: (0..count as u32).map(|block| Place { block, offset: 0 }).collect(),
+            chapters: self.contents(),
+            is_part: false,
+        }
     }
 
     pub fn draw(&self, page: usize, width: i32) -> Option<(cairo::ImageSurface, f64)> {

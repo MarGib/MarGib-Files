@@ -412,17 +412,39 @@ fn lines_of(layout: &pango::Layout, added: &Added, step: f64) -> Vec<Line> {
 /// A book on pages.
 pub struct Pages {
     pub look: Look,
+    /// Where these pages begin when they are only a part of the book
+    pub part: Option<usize>,
     pub pages: Vec<Page>,
 }
 
 impl Pages {
     /// None when `is_stopped` says so.
     pub fn new(book: &Book, look: Look, is_stopped: &(dyn Fn() -> bool + Sync)) -> Option<Pages> {
-        let laid = lay_all(book, &look, is_stopped)?;
-        let mut maker = Maker { book, look: &look, laid: &laid, pages: vec![Page { place: COVER, pieces: Vec::new() }], y: f64::INFINITY };
-        maker.run();
+        Pages::part(book, look, 0..book.blocks.len(), is_stopped)
+    }
+
+    /// The blocks around a place, which can be laid out at once: from the page break before it, as the pages look the same
+    /// then. None when this would be most of the book.
+    pub fn around(book: &Book, place: Place) -> Option<Range<usize>> {
+        const ENOUGH: usize = 15_000;
+        const WORTH: usize = 150_000;
+        let at = (place.block as usize).min(book.blocks.len());
+        let from = book.blocks[..at].iter().rposition(|b| b.has(flags::NEW_PAGE)).unwrap_or(0);
+        let from = if book.blocks.get(at).is_some_and(|b| b.has(flags::NEW_PAGE)) { at } else { from };
+        let letters = |blocks: &[Block]| blocks.iter().map(|b| b.text.len()).sum::<usize>();
+        let mut seen = 0;
+        let end = at + book.blocks[at..].iter().take_while(|b| (seen < ENOUGH, seen += b.text.len()).0).count();
+        (letters(&book.blocks[from..end]) < WORTH / 3 && letters(&book.blocks) > WORTH).then_some(from..end)
+    }
+
+    /// The cover and the pages of some blocks. Without the other ones their numbers are not right.
+    pub fn part(book: &Book, look: Look, blocks: Range<usize>, is_stopped: &(dyn Fn() -> bool + Sync)) -> Option<Pages> {
+        let laid = lay_all(book, &look, blocks.clone(), is_stopped)?;
+        let mut maker = Maker { book, look: &look, laid: &laid, first: blocks.start, pages: vec![Page { place: COVER, pieces: Vec::new() }], y: f64::INFINITY };
+        let part = (blocks.len() < book.blocks.len()).then_some(blocks.start);
+        maker.run(blocks);
         let pages = maker.pages;
-        Some(Pages { look, pages })
+        Some(Pages { look, part, pages })
     }
 
     /// The page on which a place is, from 0.
@@ -433,23 +455,23 @@ impl Pages {
 }
 
 /// Breaks all blocks into lines, in several threads.
-fn lay_all(book: &Book, look: &Look, is_stopped: &(dyn Fn() -> bool + Sync)) -> Option<Vec<Laid>> {
+fn lay_all(book: &Book, look: &Look, blocks: Range<usize>, is_stopped: &(dyn Fn() -> bool + Sync)) -> Option<Vec<Laid>> {
     const PART: usize = 64;
-    let count = book.blocks.len();
-    let next = AtomicUsize::new(0);
+    let end = blocks.end;
+    let next = AtomicUsize::new(blocks.start);
     let work = || {
         let mut press = Press::new(&book.language);
         let mut done = Vec::new();
         loop {
             let from = next.fetch_add(PART, Ordering::Relaxed);
-            if from >= count || is_stopped() {
+            if from >= end || is_stopped() {
                 return done;
             }
-            let part = (from..(from + PART).min(count)).map(|n| lay_one(&mut press, book, look, n)).collect::<Vec<_>>();
+            let part = (from..(from + PART).min(end)).map(|n| lay_one(&mut press, book, look, n)).collect::<Vec<_>>();
             done.push((from, part));
         }
     };
-    let letters: usize = book.blocks.iter().map(|b| b.text.len()).sum();
+    let letters: usize = book.blocks[blocks.clone()].iter().map(|b| b.text.len()).sum();
     // A thread has to read the fonts first, which a short book does not pay back
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(4).min(1 + letters / 60_000);
     let mut parts: Vec<(usize, Vec<Laid>)> = std::thread::scope(|scope| {
@@ -463,7 +485,7 @@ fn lay_all(book: &Book, look: &Look, is_stopped: &(dyn Fn() -> bool + Sync)) -> 
     }
     parts.sort_unstable_by_key(|p| p.0);
     let laid: Vec<Laid> = parts.into_iter().flat_map(|p| p.1).collect();
-    (laid.len() == count).then_some(laid)
+    (laid.len() == blocks.len()).then_some(laid)
 }
 
 fn lay_one(press: &mut Press, book: &Book, look: &Look, n: usize) -> Laid {
@@ -486,17 +508,19 @@ fn lay_one(press: &mut Press, book: &Book, look: &Look, n: usize) -> Laid {
 struct Maker<'a> {
     book: &'a Book,
     look: &'a Look,
+    /// From the first block on
     laid: &'a [Laid],
+    first: usize,
     pages: Vec<Page>,
     /// Below what is on the page already
     y: f64,
 }
 
 impl Maker<'_> {
-    fn run(&mut self) {
-        let blocks = &self.book.blocks;
+    fn run(&mut self, part: Range<usize>) {
+        let blocks = &self.book.blocks[..part.end];
         let mut press = None;
-        let mut n = 0;
+        let mut n = part.start;
         while n < blocks.len() {
             let block = &blocks[n];
             let form = Form::new(self.look, block, n.checked_sub(1).map(|b| &blocks[b]));
@@ -543,13 +567,18 @@ impl Maker<'_> {
     }
 
     /// The height that the beginning of a block needs: two of its lines, or all of a short one.
+    /// The block after this one, unless it is not laid out.
+    fn after(&self, n: usize) -> Option<&Block> {
+        self.book.blocks[..self.first + self.laid.len()].get(n + 1)
+    }
+
     fn beginning(&self, n: usize) -> f64 {
-        let Some(block) = self.book.blocks.get(n) else { return 0.0 };
+        let Some(block) = self.book.blocks[..self.first + self.laid.len()].get(n) else { return 0.0 };
         if block.has(flags::NEW_PAGE) {
             return 0.0;
         }
         let form = Form::new(self.look, block, n.checked_sub(1).map(|b| &self.book.blocks[b]));
-        let lines = &self.laid[n].lines;
+        let lines = &self.laid[n - self.first].lines;
         let count = if lines.len() == 3 { 3 } else { 2 };
         let own: f64 = lines.iter().take(count).map(|l| f64::from(l.height)).sum();
         form.before
@@ -562,7 +591,7 @@ impl Maker<'_> {
     }
 
     fn text(&mut self, n: usize, form: &Form) {
-        let lines = &self.laid[n].lines;
+        let lines = &self.laid[n - self.first].lines;
         let heights = |range: Range<usize>| lines[range].iter().map(|l| f64::from(l.height)).sum::<f64>();
         let is_heading = matches!(self.book.blocks[n].kind, BlockKind::Heading(_));
         let is_code = self.book.blocks[n].kind == BlockKind::Code;
@@ -630,8 +659,8 @@ impl Maker<'_> {
         let number = self.book.blocks[n].runs.iter().find(|r| r.style & styles::PICTURE != 0)?.number;
         let (wide, high) = self.book.pictures.get(&number).map(|s| (f64::from(s.0.max(1)), f64::from(s.1.max(1))))?;
         // Its words stay with it
-        let words = match self.book.blocks.get(n + 1) {
-            Some(next) if next.kind == BlockKind::Caption => self.laid[n + 1].lines.iter().take(6).map(|l| f64::from(l.height)).sum::<f64>() + self.look.size,
+        let words = match self.after(n) {
+            Some(next) if next.kind == BlockKind::Caption => self.laid[n + 1 - self.first].lines.iter().take(6).map(|l| f64::from(l.height)).sum::<f64>() + self.look.size,
             _ => 0.0,
         };
         let by = (TEXT_WIDTH / wide).min((TEXT_HEIGHT - words) / high).min(1.0);
@@ -640,7 +669,7 @@ impl Maker<'_> {
 
     fn picture(&mut self, n: usize, form: &Form) {
         let Some((number, width, height)) = self.picture_size(n) else { return };
-        let words = self.book.blocks.get(n + 1).filter(|b| b.kind == BlockKind::Caption).map_or(0.0, |_| self.beginning(n + 1));
+        let words = self.after(n).filter(|b| b.kind == BlockKind::Caption).map_or(0.0, |_| self.beginning(n + 1));
         self.room((form.before + height + words).min(TEXT_HEIGHT), n, 0);
         if self.y.is_infinite() {
             self.new_page(n, 0);
@@ -674,7 +703,7 @@ impl Maker<'_> {
             taken[column..column + wide].fill(high);
             column += wide;
         }
-        let widths = widths(&places, &self.laid[cells.clone()], taken.len());
+        let widths = widths(&places, &self.laid[cells.start - self.first..cells.end - self.first], taken.len());
         let lefts: Vec<f64> = widths.iter().scan(0.0, |x, w| Some(std::mem::replace(x, *x + w))).collect();
         let mut at = 0;
         let step = (self.look.size * 1.55).round();

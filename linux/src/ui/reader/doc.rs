@@ -8,7 +8,7 @@ use gtk::{cairo, gdk, glib};
 use margib_core::book::draw::{self, Binding, Paper, Shelf};
 use margib_core::book::pages::{HEIGHT, Look, Pages, Press, WIDTH};
 use margib_core::book::text::{Hit, PageText, search};
-use margib_core::book::{BlockKind, Book, Chapter, Place, places};
+use margib_core::book::{BlockKind, Book, COVER, Chapter, Place, places};
 use margib_core::folder::kind_of;
 use margib_core::theme::{Color, Kind};
 use margib_core::{Cancel, Error, archives};
@@ -69,6 +69,8 @@ pub struct Plan {
     pub sizes: Vec<(f64, f64)>,
     pub places: Vec<Place>,
     pub chapters: Vec<Chapter>,
+    /// The other pages are still to come
+    pub is_part: bool,
 }
 
 impl Plan {
@@ -110,11 +112,12 @@ pub enum Problem {
 }
 
 impl Doc {
-    /// Reads the file. `stop` ends it also while it is being read.
-    pub async fn open(path: PathBuf, dress: Dress, stop: Cancel) -> Result<(Doc, Info, Plan), Problem> {
+    /// Reads the file. `stop` ends it also while it is being read. Of a long book only the pages that are seen first may be
+    /// ready; [`Doc::dress`] gives all of them. In an open book that goes on in the middle, left and right are not known then.
+    pub async fn open(path: PathBuf, dress: Dress, is_open_book: bool, stop: Cancel) -> Result<(Doc, Info, Plan), Problem> {
         let (asks, receiver) = mpsc::channel();
         let (answer, opened) = oneshot::channel();
-        std::thread::spawn(move || match Source::open(&path, &dress, &stop) {
+        std::thread::spawn(move || match Source::open(&path, &dress, is_open_book, &stop) {
             Ok((mut source, info)) => {
                 if answer.send(Ok((info, source.plan()))).is_ok() {
                     source.serve(&receiver);
@@ -176,7 +179,7 @@ struct Volume {
 }
 
 impl Source {
-    fn open(path: &Path, dress: &Dress, stop: &Cancel) -> Result<(Source, Info), Problem> {
+    fn open(path: &Path, dress: &Dress, is_open_book: bool, stop: &Cancel) -> Result<(Source, Info), Problem> {
         if kind_of(path) == Kind::Pdf {
             let pdf = Pdf::open(path).map_err(|fault| match fault {
                 Fault::Locked => Problem::Password,
@@ -191,7 +194,10 @@ impl Source {
         book.complete();
         let info =
             Info { is_book: true, is_fixed: book.is_fixed, is_locked: book.is_locked, title: book.title.clone(), authors: book.authors.clone(), key: places::key(&book, path) };
-        let pages = Pages::new(&book, dress.look.clone(), &|| stop.is_set()).ok_or(Problem::Book(Error::Cancelled))?;
+        let place = places::get(&info.key).place;
+        let part = if is_open_book && place.is_some() { None } else { Pages::around(&book, place.unwrap_or(COVER)) };
+        let blocks = part.unwrap_or(0..book.blocks.len());
+        let pages = Pages::part(&book, dress.look.clone(), blocks, &|| stop.is_set()).ok_or(Problem::Book(Error::Cancelled))?;
         let press = Press::new(&book.language);
         Ok((Source::Book(Box::new(Volume { path: path.into(), book, pages, press, shelf: Shelf::default(), dress: dress.clone(), stop: stop.clone(), drawn: 0 })), info))
     }
@@ -199,9 +205,12 @@ impl Source {
     fn plan(&self) -> Plan {
         match self {
             Source::Pdf(pdf) => pdf.plan(),
-            Source::Book(own) => {
-                Plan { sizes: vec![(WIDTH, HEIGHT); own.pages.pages.len()], places: own.pages.pages.iter().map(|p| p.place).collect(), chapters: own.book.chapters.clone() }
-            }
+            Source::Book(own) => Plan {
+                sizes: vec![(WIDTH, HEIGHT); own.pages.pages.len()],
+                places: own.pages.pages.iter().map(|p| p.place).collect(),
+                chapters: own.book.chapters.clone(),
+                is_part: own.pages.part.is_some(),
+            },
         }
     }
 
@@ -236,7 +245,7 @@ impl Source {
         match self {
             Source::Pdf(pdf) => pdf.turned = dress.turned,
             Source::Book(own) => {
-                if own.pages.look != dress.look {
+                if own.pages.look != dress.look || own.pages.part.is_some() {
                     let Some(pages) = Pages::new(&own.book, dress.look.clone(), &|| own.stop.is_set()) else { return false };
                     own.pages = pages;
                 }

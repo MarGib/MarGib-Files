@@ -130,6 +130,9 @@ impl Reader {
         let place = if remembers { reader.kept.borrow().place } else { None };
         reader.show_view(reader.info.is_book && app.settings.borrow().flag("bookView", false), place);
         reader.remembers.set(remembers);
+        if reader.plan().is_part {
+            reader.dress_from(place);
+        }
         reader
     }
 
@@ -323,7 +326,7 @@ impl Reader {
             None => {}
         }
         self.foot.slider.set_range(0.0, (plan.sizes.len() as f64 - 1.0).max(1.0));
-        self.foot.of.set_text(&tf("of {0}", &[&plan.sizes.len()]));
+        self.foot.of.set_text(&if plan.is_part { String::new() } else { tf("of {0}", &[&plan.sizes.len()]) });
     }
 
     pub fn focus(&self) {
@@ -476,15 +479,15 @@ impl Reader {
         let (plan, page, end) = (self.plan(), self.page(), self.end_page());
         let foot = &self.foot;
         if !foot.number.has_focus() && !foot.number.focus_child().is_some_and(|f| f.has_focus()) {
-            foot.number.set_text(&(page + 1).to_string());
+            foot.number.set_text(&if plan.is_part && page > 0 { String::new() } else { (page + 1).to_string() });
         }
         foot.previous.set_sensitive(page > 0);
-        foot.next.set_sensitive(end + 1 < self.count());
+        foot.next.set_sensitive(plan.is_part || end + 1 < self.count());
         foot.slider.set_value(page as f64);
         if self.told.get() == 0 {
             let next = plan.chapters.iter().map(|c| plan.page_of(c.place)).find(|p| *p > end).unwrap_or(self.count());
             let left = if plan.chapter(end).is_some() { next.saturating_sub(end + 1) } else { 0 };
-            foot.note.set_text(&if left > 0 { tf("Left in the chapter: {0}", &[&left]) } else { String::new() });
+            foot.note.set_text(&if left > 0 && !plan.is_part { tf("Left in the chapter: {0}", &[&left]) } else { String::new() });
         }
         let has_mark = self.mark_here().is_some();
         self.head.mark_icon.set_symbol(if has_mark { "bookmarked" } else { "bookmark" });
@@ -646,10 +649,16 @@ impl Reader {
 
     /// The same place on pages with another look. Until they are ready the old ones stay.
     pub fn dress_again(self: &Rc<Self>) {
-        let (own, place) = (self.clone(), self.place());
+        self.dress_from(self.place());
+    }
+
+    fn dress_from(self: &Rc<Self>, place: Option<Place>) {
+        let own = self.clone();
         let dress = dress(&self.app, self.turned.get());
         spawn(async move {
             let Some(plan) = own.doc.dress(dress).await else { return };
+            // Someone may have gone on meanwhile
+            let place = own.place().or(place);
             own.plan.replace(Rc::new(plan));
             own.show_plan();
             own.go(place.map_or(Goal::Page(0), Goal::Place));
@@ -884,7 +893,8 @@ pub async fn locked(doc: Doc, info: Info, scale: i32, open: impl Fn() + 'static)
 
 /// Opens a file for the preview.
 pub async fn open(app: &App, path: PathBuf, stop: &Cancel) -> Result<(Doc, Info, Plan), doc::Problem> {
-    Doc::open(path, dress(app, 0), stop.clone()).await
+    let is_open_book = app.settings.borrow().flag("bookView", false);
+    Doc::open(path, dress(app, 0), is_open_book, stop.clone()).await
 }
 
 /// The first page of a book or a PDF file, for lists. It reads the disk.

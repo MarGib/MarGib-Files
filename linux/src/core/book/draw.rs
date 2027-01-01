@@ -148,7 +148,8 @@ impl Pages {
                 Piece::Lines { block, lines, x, y, width } => self.lines(&to, press, book, shelf, *block, lines, (*x, *y, *width), paper)?,
             }
         }
-        if number > 0 {
+        // The numbers are known only from the beginning of the book on
+        if number > 0 && self.part.unwrap_or(0) == 0 {
             set_color(&to, paper.dim);
             let layout = pango::Layout::new(&press.context);
             let mut font = pango::FontDescription::new();

@@ -4,7 +4,7 @@ use margib_core::archives::book::read_book;
 use margib_core::archives::set_reader;
 use margib_core::book::pages::{Look, Pages, Press};
 use margib_core::book::places::{self, Kept};
-use margib_core::book::{Book, Place, text};
+use margib_core::book::{Book, COVER, Place, text};
 use margib_core::{Cancel, Error};
 use std::path::Path;
 use std::process::Command;
@@ -65,6 +65,28 @@ fn a_place_stays_with_another_size_of_letters() {
         let places: Vec<Place> = pages.pages.iter().map(|p| p.place).collect();
         let page = pages.pages.get(Pages::page_of(&places, place)).unwrap();
         assert!(pages.text(&mut press, &book, page).letter_at(place).is_some(), "{size}");
+    }
+}
+
+/// The pages around a place come first, and must not change when the whole book is there.
+#[test]
+fn a_part_has_the_pages_of_the_whole_book() {
+    let mut book = sample("everything.epub").unwrap();
+    assert!(Pages::around(&book, COVER).is_none(), "a short book is laid out at once");
+    let chapter = book.blocks.clone();
+    while book.blocks.iter().map(|b| b.text.len()).sum::<usize>() < 200_000 {
+        book.blocks.extend(chapter.iter().cloned());
+    }
+    let whole = Pages::new(&book, look(18.0), &|| false).unwrap();
+    for block in [0, book.blocks.len() / 2, book.blocks.len() - 1] {
+        let blocks = Pages::around(&book, Place { block: block as u32, offset: 0 }).unwrap();
+        assert!(blocks.contains(&block));
+        let part = Pages::part(&book, look(18.0), blocks.clone(), &|| false).unwrap();
+        let first = whole.pages.iter().skip(1).position(|p| p.place.block as usize == blocks.start).unwrap() + 1;
+        // The last one may go on
+        for (own, all) in part.pages[1..part.pages.len() - 1].iter().zip(&whole.pages[first..]) {
+            assert_eq!(format!("{own:?}"), format!("{all:?}"));
+        }
     }
 }
 
