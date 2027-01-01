@@ -2,7 +2,7 @@
 
 use super::doc::Sheet;
 use gtk::prelude::*;
-use gtk::{gdk, glib};
+use gtk::gdk;
 use std::collections::HashMap;
 use std::ffi::{CString, c_char, c_int, c_uint, c_void};
 
@@ -63,6 +63,7 @@ functions! {
     active_texture = epoxy_glActiveTexture(c_uint);
     bind_texture = epoxy_glBindTexture(c_uint, c_uint);
     texture_parameter = epoxy_glTexParameteri(c_uint, c_uint, c_int);
+    texture_part = epoxy_glTexSubImage2D(c_uint, c_int, c_int, c_int, c_int, c_int, c_uint, c_uint, *const c_void);
     texture_image = epoxy_glTexImage2D(c_uint, c_int, c_int, c_int, c_int, c_int, c_uint, c_uint, *const c_void);
     gen_vertex_arrays = epoxy_glGenVertexArrays(c_int, *mut c_uint);
     delete_vertex_arrays = epoxy_glDeleteVertexArrays(c_int, *const c_uint);
@@ -80,14 +81,16 @@ pub enum Value {
     Whole(i32),
 }
 
+/// The four that are seen, and those behind the next leaf in both directions. Each is sent once, before it is needed:
+/// pages of a large screen take longer to send than a picture of the window may last.
+const KEPT: usize = 8;
 const SHEETS: [&str; 4] = ["below_left", "below_right", "front", "back"];
 
 pub struct Painter {
     program: c_uint,
     points: c_uint,
-    textures: [c_uint; 4],
-    /// What the textures hold, to send each page only once
-    held: [Option<glib::Bytes>; 4],
+    /// Textures and the pages that they hold; the one that was seen last is at the end
+    held: Vec<(c_uint, Option<Sheet>)>,
     places: HashMap<&'static str, c_int>,
 }
 
@@ -121,27 +124,61 @@ impl Painter {
                 delete_program()(program);
                 return None;
             }
-            let (mut textures, mut points) = ([0; 4], 0);
+            let (mut textures, mut points) = ([0; KEPT], 0);
             gen_vertex_arrays()(1, &mut points);
-            gen_textures()(4, textures.as_mut_ptr());
+            gen_textures()(KEPT as c_int, textures.as_mut_ptr());
             use_program()(program);
-            for (n, (texture, name)) in (0..).zip(textures.iter().zip(SHEETS)) {
-                active_texture()(TEXTURE0 + n);
-                bind_texture()(TEXTURE_2D, *texture);
+            for texture in textures {
+                bind_texture()(TEXTURE_2D, texture);
                 for (what, value) in [(WRAP_S, CLAMP_TO_EDGE), (WRAP_T, CLAMP_TO_EDGE), (MIN_FILTER, LINEAR), (MAG_FILTER, LINEAR)] {
                     texture_parameter()(TEXTURE_2D, what, value);
                 }
+            }
+            for (n, name) in SHEETS.into_iter().enumerate() {
                 let name = CString::new(name).ok()?;
                 uniform1i()(uniform_location()(program, name.as_ptr()), n as c_int);
             }
-            Some(Painter { program, points, textures, held: Default::default(), places: HashMap::new() })
+            Some(Painter { program, points, held: textures.map(|t| (t, None)).into(), places: HashMap::new() })
         }
     }
 
-    /// The four pages: left and right below, and both sides of the one that turns.
+    fn place(&self, sheet: &Sheet) -> Option<usize> {
+        self.held.iter().position(|(_, held)| held.as_ref().is_some_and(|held| std::ptr::eq(held.bytes.as_ref(), sheet.bytes.as_ref())))
+    }
+
+    /// Binds the texture that holds a page, and tells whether the page had to be sent.
     #[allow(unsafe_code)]
-    pub fn draw(&mut self, sheets: [&Sheet; 4], values: &[(&'static str, Value)]) {
-        // SAFETY: as above, and each picture has four bytes for every one of its points
+    fn hold(&mut self, sheet: &Sheet) -> bool {
+        let found = self.place(sheet);
+        let (texture, held) = self.held.remove(found.unwrap_or(0));
+        self.held.push((texture, held));
+        // SAFETY: the context is the current one, and each picture has four bytes for every one of its points
+        unsafe {
+            bind_texture()(TEXTURE_2D, texture);
+            if found.is_none() && sheet.bytes.len() >= sheet.width as usize * sheet.height as usize * 4 {
+                let (held, points) = (&mut self.held[KEPT - 1].1, sheet.bytes.as_ref().as_ptr().cast());
+                // Most pages have the same size, and the card takes them into the memory that is there
+                if held.as_ref().is_some_and(|held| (held.width, held.height) == (sheet.width, sheet.height)) {
+                    texture_part()(TEXTURE_2D, 0, 0, 0, sheet.width, sheet.height, RGBA, UNSIGNED_BYTE, points);
+                } else {
+                    texture_image()(TEXTURE_2D, 0, RGBA as c_int, sheet.width, sheet.height, 0, RGBA, UNSIGNED_BYTE, points);
+                }
+                *held = Some(sheet.clone());
+            }
+        }
+        found.is_none()
+    }
+
+    /// Sends one of the pages that may come next, when all that are seen were there. True when there was one to send.
+    pub fn prepare(&mut self, next: &[Sheet]) -> bool {
+        next.iter().find(|sheet| self.place(sheet).is_none()).is_some_and(|sheet| self.hold(sheet))
+    }
+
+    /// The four pages: left and right below, and both sides of the one that turns. Tells whether the card had them already.
+    #[allow(unsafe_code)]
+    pub fn draw(&mut self, sheets: [&Sheet; 4], values: &[(&'static str, Value)]) -> bool {
+        let mut had_all = true;
+        // SAFETY: as above
         unsafe {
             clear_color()(0.0, 0.0, 0.0, 0.0);
             clear()(COLOR_BUFFER);
@@ -149,12 +186,7 @@ impl Painter {
             bind_vertex_array()(self.points);
             for (n, sheet) in sheets.into_iter().enumerate() {
                 active_texture()(TEXTURE0 + n as c_uint);
-                bind_texture()(TEXTURE_2D, self.textures[n]);
-                let is_held = self.held[n].as_ref().is_some_and(|held| std::ptr::eq(held.as_ref(), sheet.bytes.as_ref()));
-                if !is_held && sheet.bytes.len() >= sheet.width as usize * sheet.height as usize * 4 {
-                    texture_image()(TEXTURE_2D, 0, RGBA as c_int, sheet.width, sheet.height, 0, RGBA, UNSIGNED_BYTE, sheet.bytes.as_ref().as_ptr().cast());
-                    self.held[n] = Some(sheet.bytes.clone());
-                }
+                had_all &= !self.hold(sheet);
             }
             for (name, value) in values {
                 let place = *self.places.entry(name).or_insert_with(|| CString::new(*name).map_or(-1, |n| uniform_location()(self.program, n.as_ptr())));
@@ -170,13 +202,14 @@ impl Painter {
             use_program()(0);
             active_texture()(TEXTURE0);
         }
+        had_all
     }
 
     #[allow(unsafe_code)]
     pub fn free(self) {
         // SAFETY: the context in which they were made is the current one
         unsafe {
-            delete_textures()(4, self.textures.as_ptr());
+            self.held.iter().for_each(|(texture, _)| delete_textures()(1, texture));
             delete_vertex_arrays()(1, &self.points);
             delete_program()(self.program);
         }

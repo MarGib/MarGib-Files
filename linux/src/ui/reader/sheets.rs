@@ -469,14 +469,19 @@ impl Sheets {
         };
         for page in self.page_at(top)..(self.page_at(top + height) + 1).min(self.count()) {
             let (x, y, wide, high) = self.place_of(page);
+            let (picture, text) = own.live.borrow().get(&page).map_or((None, None), |l| (l.picture.clone(), l.text.clone()));
+            // Each point of the picture on one point of the screen, otherwise letters are blurred
+            let point = f64::from(self.scale_factor());
+            let whole = |n: f64| (n * point).round() / point;
+            let (x, y) = (whole(x), whole(y));
+            let sharp = picture.as_ref().filter(|p| (f64::from(p.width()) - wide * point).abs() < 1.0);
+            let (wide, high) = sharp.map_or((whole(wide), whole(high)), |p| (f64::from(p.width()) / point, f64::from(p.height()) / point));
+            let filter = if sharp.is_some() { gsk::ScalingFilter::Linear } else { gsk::ScalingFilter::Trilinear };
             let area = box_of(x, y, wide, high);
             let edge = gsk::RoundedRect::from_rect(area, 0.0);
             snapshot.append_outset_shadow(&edge, &gdk::RGBA::new(0.0, 0.0, 0.0, 0.22), 0.0, 1.0, 0.5, 7.0);
             snapshot.append_color(&rgba(own.paper.get()), &area);
-            let (picture, text) = own.live.borrow().get(&page).map_or((None, None), |l| (l.picture.clone(), l.text.clone()));
             if let Some(picture) = picture {
-                let is_sharp = (f64::from(picture.width()) - wide * f64::from(self.scale_factor())).abs() < 1.5;
-                let filter = if is_sharp { gsk::ScalingFilter::Linear } else { gsk::ScalingFilter::Trilinear };
                 snapshot.append_scaled_texture(&picture, filter, &area);
             }
             let Some(text) = text else { continue };
@@ -738,7 +743,13 @@ impl Sheets {
         let wheel = gtk::EventControllerScroll::builder().flags(gtk::EventControllerScrollFlags::VERTICAL).propagation_phase(gtk::PropagationPhase::Capture).build();
         wheel.connect_scroll(|wheel, _, by| {
             let Some(own) = wheel.widget().and_downcast::<Sheets>() else { return glib::Propagation::Proceed };
-            if !wheel.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
+            let keys = wheel.current_event_state();
+            if !keys.contains(gdk::ModifierType::CONTROL_MASK) {
+                // A touchpad moves the pages itself. A notch of a wheel would be a jump.
+                if wheel.unit() == gdk::ScrollUnit::Wheel && !keys.contains(gdk::ModifierType::SHIFT_MASK) {
+                    own.glide_to(own.goal() + by * f64::from(own.height()).powf(2.0 / 3.0));
+                    return glib::Propagation::Stop;
+                }
                 own.imp().glide.take();
                 return glib::Propagation::Proceed;
             }

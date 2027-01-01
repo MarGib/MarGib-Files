@@ -4,7 +4,8 @@ use margib_core::archives::book::read_book;
 use margib_core::archives::set_reader;
 use margib_core::book::pages::{Look, Pages, Press};
 use margib_core::book::places::{self, Kept};
-use margib_core::book::{Book, COVER, Place, text};
+use margib_core::book::draw::{PAPERS, Shelf};
+use margib_core::book::{Align, Block, BlockKind, Book, COVER, Place, text};
 use margib_core::{Cancel, Error};
 use std::path::Path;
 use std::process::Command;
@@ -87,6 +88,35 @@ fn a_part_has_the_pages_of_the_whole_book() {
         for (own, all) in part.pages[1..part.pages.len() - 1].iter().zip(&whole.pages[first..]) {
             assert_eq!(format!("{own:?}"), format!("{all:?}"));
         }
+    }
+}
+
+/// Small letters lose the dots over i and j when a line stands between two rows of points.
+#[test]
+fn the_same_line_looks_the_same_everywhere_on_a_page() {
+    let line = || Block { kind: BlockKind::Paragraph, align: Align::Left, flags: 0, text: "jiżiji".into(), runs: Vec::new() };
+    let book = Book { blocks: (0..12).map(|_| line()).collect(), ..Book::default() };
+    let (pages, mut press) = (Pages::new(&book, look(18.0), &|| false).unwrap(), Press::new(""));
+    for width in [345, 362, 398, 453, 520, 801] {
+        let mut picture = pages.draw(&mut press, &book, &Shelf::default(), 1, "", width, &PAPERS[0]).unwrap();
+        let (row, rows) = (picture.stride() as usize, picture.height() as usize);
+        let points = picture.data().unwrap();
+        // Without the number of the page
+        let rows: Vec<&[u8]> = points.chunks(row).take(rows * 9 / 10).collect();
+        let is_empty = |row: &&[u8]| row.iter().all(|p| *p == row[0] || *p == 255);
+        let mut lines: Vec<Vec<&[u8]>> = vec![Vec::new()];
+        for row in rows {
+            if !is_empty(&row) {
+                lines.last_mut().unwrap().push(row);
+            } else if !lines.last().unwrap().is_empty() {
+                lines.push(Vec::new());
+            }
+        }
+        lines.retain(|l| !l.is_empty());
+        // Dots and letters can be separate pieces
+        let pieces = lines.len() / 12;
+        assert!(pieces > 0 && lines.len() == pieces * 12, "{width}: {}", lines.len());
+        assert!(lines.chunks(pieces).all(|l| l == &lines[..pieces]), "{width}");
     }
 }
 

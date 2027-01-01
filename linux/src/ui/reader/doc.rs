@@ -1,6 +1,7 @@
 //! A book or a PDF file that is open. It lives in a thread of its own: pages are laid out, drawn and searched there, and
 //! the window only shows what is ready.
 
+use super::super::style::background;
 use super::pdf::{Fault, Pdf};
 use futures_channel::oneshot;
 use gtk::prelude::*;
@@ -13,6 +14,7 @@ use margib_core::folder::kind_of;
 use margib_core::theme::{Color, Kind};
 use margib_core::{Cancel, Error, archives};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
@@ -91,15 +93,24 @@ type Answer<T> = oneshot::Sender<T>;
 pub type Marks = (Arc<[char]>, Color);
 
 enum Ask {
-    Dress(Dress, Answer<Plan>),
+    Dress(Dress, Answer<Dressed>),
+    Laid(Box<Pages>, Dress, Answer<Plan>),
     Sheet(usize, i32, Option<Marks>, Answer<Option<Sheet>>),
     Text(usize, Answer<PageText>),
     Note(Place, Answer<String>),
     Find(Arc<[char]>, usize, Answer<(Vec<Hit>, Option<usize>)>),
 }
 
+enum Dressed {
+    Ready(Plan),
+    /// The lines change too, and a long book takes a while. Others do that, and pages are drawn meanwhile.
+    Lay(Arc<Book>, Cancel),
+}
+
 pub struct Doc {
     asks: mpsc::Sender<Ask>,
+    /// How often the look was changed. Only the last one counts.
+    changes: Arc<AtomicU32>,
 }
 
 #[derive(Debug)]
@@ -128,7 +139,7 @@ impl Doc {
             }
         });
         let (info, plan) = opened.await.unwrap_or(Err(Problem::Pdf))?;
-        Ok((Doc { asks }, info, plan))
+        Ok((Doc { asks, changes: Arc::default() }, info, plan))
     }
 
     async fn ask<T>(&self, ask: impl FnOnce(Answer<T>) -> Ask) -> Option<T> {
@@ -137,8 +148,20 @@ impl Doc {
         result.await.ok()
     }
 
+    /// None when the look was changed again meanwhile.
     pub async fn dress(&self, dress: Dress) -> Option<Plan> {
-        self.ask(|answer| Ask::Dress(dress, answer)).await
+        let number = self.changes.fetch_add(1, Ordering::Relaxed) + 1;
+        let (book, stop) = match self.ask(|answer| Ask::Dress(dress.clone(), answer)).await? {
+            Dressed::Ready(plan) => return Some(plan),
+            Dressed::Lay(book, stop) => (book, stop),
+        };
+        let (look, changes) = (dress.look.clone(), self.changes.clone());
+        let is_old = move || stop.is_set() || changes.load(Ordering::Relaxed) != number;
+        let pages = background(move || Pages::new(&book, look, &is_old)).await?;
+        if self.changes.load(Ordering::Relaxed) != number {
+            return None;
+        }
+        self.ask(|answer| Ask::Laid(Box::new(pages), dress, answer)).await
     }
 
     /// The picture of a page that is `width` points wide. Nobody draws it any more once the answer is not waited for.
@@ -168,7 +191,7 @@ enum Source {
 
 struct Volume {
     path: PathBuf,
-    book: Book,
+    book: Arc<Book>,
     pages: Pages,
     press: Press,
     shelf: Shelf,
@@ -199,7 +222,7 @@ impl Source {
         let blocks = part.unwrap_or(0..book.blocks.len());
         let pages = Pages::part(&book, dress.look.clone(), blocks, &|| stop.is_set()).ok_or(Problem::Book(Error::Cancelled))?;
         let press = Press::new(&book.language);
-        Ok((Source::Book(Box::new(Volume { path: path.into(), book, pages, press, shelf: Shelf::default(), dress: dress.clone(), stop: stop.clone(), drawn: 0 })), info))
+        Ok((Source::Book(Box::new(Volume { path: path.into(), book: book.into(), pages, press, shelf: Shelf::default(), dress: dress.clone(), stop: stop.clone(), drawn: 0 })), info))
     }
 
     fn plan(&self) -> Plan {
@@ -219,9 +242,14 @@ impl Source {
             // Nobody waits any more for a page that has left the screen
             match ask {
                 Ask::Dress(dress, answer) => {
-                    if self.dress(dress) {
-                        let _ = answer.send(self.plan());
+                    let _ = answer.send(self.dress(dress));
+                }
+                Ask::Laid(pages, dress, answer) => {
+                    if let Source::Book(own) = self {
+                        own.pages = *pages;
+                        own.dress = dress;
                     }
+                    let _ = answer.send(self.plan());
                 }
                 Ask::Sheet(page, width, marks, answer) if !answer.is_canceled() => {
                     let _ = answer.send(self.sheet(page, width, marks));
@@ -240,19 +268,17 @@ impl Source {
         }
     }
 
-    /// False when the book was closed meanwhile.
-    fn dress(&mut self, dress: Dress) -> bool {
+    fn dress(&mut self, dress: Dress) -> Dressed {
         match self {
             Source::Pdf(pdf) => pdf.turned = dress.turned,
             Source::Book(own) => {
                 if own.pages.look != dress.look || own.pages.part.is_some() {
-                    let Some(pages) = Pages::new(&own.book, dress.look.clone(), &|| own.stop.is_set()) else { return false };
-                    own.pages = pages;
+                    return Dressed::Lay(own.book.clone(), own.stop.clone());
                 }
                 own.dress = dress;
             }
         }
-        true
+        Dressed::Ready(self.plan())
     }
 
     fn sheet(&mut self, page: usize, width: i32, marks: Option<Marks>) -> Option<Sheet> {

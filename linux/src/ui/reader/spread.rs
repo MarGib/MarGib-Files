@@ -18,6 +18,8 @@ use std::time::{Duration, Instant};
 const NARROW: i32 = 700;
 /// A notch of the wheel turns one leaf, and the rest of its movement none
 const WHEEL: Duration = Duration::from_millis(350);
+/// A held key turns pages faster than leaves come down. Then only the pages change.
+const HELD: Duration = Duration::from_millis(120);
 /// Nobody waits for a card that draws fewer pictures in a second
 const SLOWEST: f64 = 15.0;
 
@@ -102,6 +104,8 @@ mod imp {
         pub(super) run: Cell<Option<Run>>,
         pub(super) drag: Cell<Option<Drag>>,
         pub(super) wheel: Cell<Option<Instant>>,
+        /// When a key turned a page
+        pub(super) turned: Cell<Option<Instant>>,
         pub(super) area: OnceCell<gtk::GLArea>,
         pub(super) painter: RefCell<Option<Painter>>,
         /// The graphics card cannot draw the book, or not fast enough to roll a leaf
@@ -276,10 +280,12 @@ impl Spread {
         let two = self.is_two();
         let (wide, high) = self.imp().plan.borrow().sizes.first().copied().unwrap_or((520.0, 780.0));
         let by = ((width - 56.0) / if two { 2.0 } else { 1.0 } / wide).min((height - 40.0) / high).max(0.05);
-        // Whole points of the screen, so that letters are as sharp as they were drawn
+        // A page has as many points on the screen as its picture, which begins with the width. One row more or less, and
+        // the card would mix rows: small letters lose their thin parts.
         let point = f64::from(self.scale_factor());
         let whole = |n: f64| (n * point).round() / point;
-        let (wide, high) = (whole(wide * by), whole(high * by));
+        let drawn = (wide * by * point).floor();
+        let (wide, high) = (drawn / point, (high * (drawn / wide)).round() / point);
         let frame = Frame { x: whole(if two { width / 2.0 } else { (width - wide) / 2.0 }), y: whole((height - high) / 2.0), width: wide, height: high };
         let old = self.imp().frame.replace(frame);
         let now = self.right_of(self.imp().now.get());
@@ -347,6 +353,12 @@ impl Spread {
                 }
             }));
         }
+    }
+
+    /// Whether the pages that are seen with this one to the right are drawn.
+    fn is_ready(&self, right: usize) -> bool {
+        let live = self.imp().live.borrow();
+        ((right + 1).saturating_sub(self.step())..=right).filter(|p| *p < self.count()).all(|p| live.get(&p).is_some_and(|l| l.sheet.is_some()))
     }
 
     fn sheet(&self, page: Option<usize>) -> Sheet {
@@ -437,7 +449,18 @@ impl Spread {
                 ("turned", Value::One(turned)),
             ]);
         }
-        painter.draw(sheets.each_ref(), &values);
+        if painter.draw(sheets.each_ref(), &values) {
+            let now = own.now.get();
+            let next: Vec<Sheet> = {
+                let live = own.live.borrow();
+                [now + 1, now + 2, now.wrapping_sub(2), now.wrapping_sub(3), now.wrapping_sub(1)].iter().filter_map(|p| live.get(p)?.sheet.clone()).collect()
+            };
+            if painter.prepare(&next) {
+                // The others with the next pictures
+                let own = self.downgrade();
+                glib::idle_add_local_once(move || own.upgrade().iter().for_each(|o| o.show_leaf()));
+            }
+        }
     }
 
     /// Without a graphics card: the same pages, and they only slide.
@@ -493,9 +516,15 @@ impl Spread {
             return;
         }
         let to = if forward { now + step } else { now - step };
+        let is_held = own.turned.get().is_some_and(|t| t.elapsed() < HELD);
+        if is_held && !self.is_ready(to) {
+            // The next one comes at once, and nobody sees pages without text
+            return;
+        }
+        own.turned.set(Some(Instant::now()));
         // The next key does not wait until the leaf has come down
         let moves = self.settings().is_gtk_enable_animations() && self.kind() != Turning::None;
-        if own.run.get().is_some() || !moves {
+        if own.run.get().is_some() || is_held || !moves {
             return self.go(to);
         }
         let Frame { width, height, .. } = own.frame.get();

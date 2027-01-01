@@ -107,6 +107,20 @@ fn set_faint(to: &cairo::Context, color: Color, part: f64) {
     to.set_source_rgba(f64::from(color.r) / 255.0, f64::from(color.g) / 255.0, f64::from(color.b) / 255.0, part);
 }
 
+/// The nearest height at which letters stand on a whole row of points. Between two rows their thin parts, such as the dots
+/// over i and j, get lost in small letters, and lines of the same text would differ.
+fn on_row(to: &cairo::Context, y: f64) -> f64 {
+    let scale = to.matrix().yy();
+    (y * scale).round() / scale
+}
+
+/// Shows a text whose top is at `y`, or a little beside it.
+fn show_text(to: &cairo::Context, layout: &pango::Layout, x: f64, y: f64) {
+    let base = f64::from(layout.baseline()) / SCALE;
+    to.move_to(x, on_row(to, y + base) - base);
+    pangocairo::functions::show_layout(to, layout);
+}
+
 impl Form {
     /// From the top of a line to the line on which letters stand; then the top and the height of letters.
     pub(super) fn base(&self, press: &Press, look: &super::pages::Look) -> (f64, f64, f64) {
@@ -162,8 +176,7 @@ impl Pages {
             layout.set_height(-1);
             for (text, y) in [(title, HEIGHT * 0.036), (&(number + 1).to_string(), HEIGHT * 0.95)] {
                 layout.set_text(text);
-                to.move_to(WIDTH * 0.15, y);
-                pangocairo::functions::show_layout(&to, &layout);
+                show_text(&to, &layout, WIDTH * 0.15, y);
             }
         }
         drop(to);
@@ -198,7 +211,7 @@ impl Pages {
                 let own = f64::from(line.height()) / SCALE;
                 let height = if own > form.step * 1.3 { own } else { form.step };
                 let (_, place) = all.line_extents();
-                let stand = top + height - form.step + base.0;
+                let stand = on_row(to, top + height - form.step + base.0);
                 let (left, wide) = (x + f64::from(place.x()) / SCALE, f64::from(place.width()) / SCALE);
                 to.move_to(left, stand);
                 // Pango lets a hyphen at the end stand out. The line gets narrower by the little that it is.
@@ -239,7 +252,7 @@ impl Pages {
         layout.set_font_description(Some(&Press::font(&self.look, &form)));
         layout.set_text(&if value > 0 { format!("{value}.") } else { if level % 2 == 1 { "•" } else { "◦" }.to_string() });
         set_color(to, paper.text);
-        to.move_to(x - f64::from(layout.size().0) / SCALE, y + form.base(press, &self.look).0);
+        to.move_to(x - f64::from(layout.size().0) / SCALE, on_row(to, y + form.base(press, &self.look).0));
         if let Some(line) = layout.line_readonly(0) {
             pangocairo::functions::show_layout_line(to, &line);
         }
@@ -263,8 +276,7 @@ impl Pages {
             layout.set_width(((width - 16.0).max(1.0) * SCALE) as i32);
             layout.set_wrap(pango::WrapMode::WordChar);
             layout.set_text(words);
-            to.move_to(x + 8.0, y + 8.0);
-            pangocairo::functions::show_layout(to, &layout);
+            show_text(to, &layout, x + 8.0, y + 8.0);
             to.restore()?;
         }
         Ok(())
@@ -334,8 +346,7 @@ pub fn cover(press: &Press, book: &Book, width: i32, paper: &Paper, binding: &Bi
         layout.set_height((HEIGHT * 0.45 * SCALE) as i32);
         layout.set_ellipsize(pango::EllipsizeMode::End);
         layout.set_text(text);
-        to.move_to(73.0, y);
-        pangocairo::functions::show_layout(&to, &layout);
+        show_text(&to, &layout, 73.0, y);
         y += f64::from(layout.size().1) / SCALE + 34.0;
     }
     drop(to);

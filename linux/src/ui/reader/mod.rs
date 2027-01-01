@@ -329,12 +329,19 @@ impl Reader {
         self.foot.of.set_text(&if plan.is_part { String::new() } else { tf("of {0}", &[&plan.sizes.len()]) });
     }
 
+    /// What shows the pages.
+    fn seen(&self) -> Option<gtk::Widget> {
+        Some(match &*self.view.borrow() {
+            Some(View::Pages(sheets)) => sheets.clone().upcast(),
+            Some(View::Book(spread)) => spread.clone().upcast(),
+            None => return None,
+        })
+    }
+
     pub fn focus(&self) {
-        match &*self.view.borrow() {
-            Some(View::Pages(sheets)) => sheets.grab_focus(),
-            Some(View::Book(spread)) => spread.grab_focus(),
-            None => false,
-        };
+        if let Some(view) = self.seen() {
+            view.grab_focus();
+        }
     }
 
     fn plan(&self) -> Rc<Plan> {
@@ -502,11 +509,7 @@ impl Reader {
             spawn(async move {
                 let text = own.doc.text(page).await;
                 let number = tf("Page {0} of {1}", &[&(page + 1), &own.count()]);
-                let view: gtk::Widget = match &*own.view.borrow() {
-                    Some(View::Pages(sheets)) => sheets.clone().upcast(),
-                    Some(View::Book(spread)) => spread.clone().upcast(),
-                    None => return,
-                };
+                let Some(view) = own.seen() else { return };
                 set_name(&view, &number);
                 view.update_property(&[gtk::accessible::Property::Description(&text.text(0..text.letters.len()))]);
                 announce(&view, &number);
@@ -519,6 +522,10 @@ impl Reader {
         let number = self.told.get() + 1;
         self.told.set(number);
         self.foot.note.set_text(text);
+        // The bar is not there on a full screen
+        if let Some(view) = self.seen() {
+            announce(&view, text);
+        }
         let own = Rc::downgrade(self);
         glib::timeout_add_local_once(Duration::from_secs(4), move || {
             if let Some(own) = own.upgrade().filter(|o| o.told.get() == number) {
@@ -862,7 +869,7 @@ impl Reader {
 /// A book that only the program of its shop opens: its cover, its name, and why it stays closed.
 pub async fn locked(doc: Doc, info: Info, scale: i32, open: impl Fn() + 'static) -> gtk::Widget {
     const WIDE: i32 = 220;
-    let line = gtk::Box::builder().spacing(30).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
+    let line = gtk::Box::builder().spacing(30).halign(gtk::Align::Center).valign(gtk::Align::Center).margin_start(24).margin_end(24).build();
     if let Some(cover) = doc.sheet(0, WIDE * scale, None).await {
         let picture = gtk::Picture::builder().paintable(&cover.texture()).width_request(WIDE).height_request(WIDE * 3 / 2).css_classes(["page"]).valign(gtk::Align::Center).build();
         set_name(&picture, t("Cover"));
@@ -882,7 +889,7 @@ pub async fn locked(doc: Doc, info: Info, scale: i32, open: impl Fn() + 'static)
     let lock = Icon::new("lock", 20);
     lock.set_valign(gtk::Align::Start);
     sentence.append(&lock);
-    sentence.append(&gtk::Label::builder().label(why).wrap(true).xalign(0.0).width_chars(40).max_width_chars(44).build());
+    sentence.append(&gtk::Label::builder().label(why).wrap(true).xalign(0.0).width_chars(24).max_width_chars(36).build());
     text.append(&sentence);
     let button = gtk::Button::builder().label(t("Open in another program")).css_classes(["button"]).halign(gtk::Align::Start).focus_on_click(false).build();
     button.connect_clicked(move |_| open());
