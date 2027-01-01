@@ -99,7 +99,18 @@ internal sealed class PdfFile : IDisposable
     private readonly IRandomAccessStream _content;
     private PdfFile(PdfDocument document, IRandomAccessStream content) => (_document, _content) = (document, content);
 
-    public void Dispose() => _content.Dispose();
+    public void Dispose()
+    {
+        _content.Dispose();
+        Free(_document);
+        Free(_content);
+    }
+
+    /// <summary>
+    /// Gives back at once what Windows keeps for a file or a page. That is tens of megabytes, of which .NET does not know, so it
+    /// would keep them until it tidies its memory, and every file that is opened would add more.
+    /// </summary>
+    private static void Free(object from) => System.Runtime.InteropServices.Marshal.FinalReleaseComObject(from);
 
     public int PageCount => (int)_document.PageCount;
 
@@ -158,30 +169,44 @@ internal sealed class PdfFile : IDisposable
     {
         try
         {
-            using var page = _document.GetPage((uint)index);
-            using var picture = new InMemoryRandomAccessStream();
-            var drawing = page.RenderToStreamAsync(picture, height > 0 ? new PdfPageRenderOptions { DestinationWidth = (uint)width, DestinationHeight = (uint)height } : new PdfPageRenderOptions { DestinationWidth = (uint)width });
+            using var page = new Freed<PdfPage>(_document.GetPage((uint)index));
+            using var picture = new Freed<InMemoryRandomAccessStream>(new InMemoryRandomAccessStream());
+            var drawing = page.Value.RenderToStreamAsync(picture.Value, height > 0 ? new PdfPageRenderOptions { DestinationWidth = (uint)width, DestinationHeight = (uint)height } : new PdfPageRenderOptions { DestinationWidth = (uint)width });
             using (var done = new ManualResetEventSlim())
             {
                 drawing.Completed = (_, _) => done.Set();
                 done.Wait();
                 drawing.GetResults();
             }
-            using var reader = new DataReader(picture.GetInputStreamAt(0));
-            var loading = reader.LoadAsync((uint)picture.Size);
+            Free(drawing);
+            using var input = new Freed<IInputStream>(picture.Value.GetInputStreamAt(0));
+            using var reader = new DataReader(input.Value);
+            var loading = reader.LoadAsync((uint)picture.Value.Size);
             using (var done = new ManualResetEventSlim())
             {
                 loading.Completed = (_, _) => done.Set();
                 done.Wait();
                 loading.GetResults();
             }
-            var bytes = new byte[picture.Size];
+            var bytes = new byte[picture.Value.Size];
             reader.ReadBytes(bytes);
             var frame = BitmapFrame.Create(new MemoryStream(bytes), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             frame.Freeze();
             return frame;
         }
         catch (Exception) { return null; }
+    }
+
+    /// <summary>Something of Windows that is closed and given back at the end of a block.</summary>
+    private readonly struct Freed<T> : IDisposable where T : class, IDisposable
+    {
+        public readonly T Value;
+        public Freed(T value) => Value = value;
+        public void Dispose()
+        {
+            Value.Dispose();
+            Free(Value);
+        }
     }
 
     internal static T Wait<T>(IAsyncOperation<T> operation)

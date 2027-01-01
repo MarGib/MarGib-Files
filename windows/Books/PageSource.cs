@@ -58,6 +58,9 @@ internal abstract class PageSource : IDisposable
     private readonly BlockingCollection<Action> _asks = new();
     private readonly CancellationTokenSource _closing = new();
 
+    /// <summary>Points of the pictures that were drawn since the memory was tidied.</summary>
+    private long _drawn;
+
     public string Title = "", Authors = "", Key = "";
 
     /// <summary>A text whose letters can have another size and look.</summary>
@@ -83,6 +86,18 @@ internal abstract class PageSource : IDisposable
         Leave();
         // Whatever draws in a thread gets a hidden window there
         Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
+        // By then the window is gone and nothing holds the pictures
+        Thread.Sleep(1000);
+        GC.Collect();
+    }
+
+    /// <summary>.NET does not see how large pictures are. Without this, pages that nobody sees any more would fill a gigabyte.</summary>
+    protected void Count(BitmapSource? picture)
+    {
+        const long most = 60_000_000;
+        if (picture == null || (_drawn += (long)picture.PixelWidth * picture.PixelHeight) < most) return;
+        _drawn = 0;
+        GC.Collect(2, GCCollectionMode.Forced, blocking: false);
     }
 
     /// <summary>The last thing in the thread of the pages.</summary>
@@ -159,6 +174,7 @@ internal abstract class PageSource : IDisposable
             var picture = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
             picture.Render(visual);
             picture.Freeze();
+            Count(picture);
             return picture;
         }, cancel).ConfigureAwait(false);
     }
@@ -212,7 +228,9 @@ internal sealed class PdfSource : PageSource
     {
         var size = Plan.Sizes[page];
         int height = RowsOf(size, width);
-        return new PageSheet { Picture = Turned % 2 == 0 ? _file.Draw(page, width, height) : _file.Draw(page, height, width), Width = width };
+        var picture = Turned % 2 == 0 ? _file.Draw(page, width, height) : _file.Draw(page, height, width);
+        Count(picture);
+        return new PageSheet { Picture = picture, Width = width };
     }, cancel);
 
     protected override void Leave() => _file.Dispose();
