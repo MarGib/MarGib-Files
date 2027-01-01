@@ -992,7 +992,11 @@ static MGRead *current;
     if (!_panel) return;
     NSRect all = _root.bounds;
     CGFloat most = all.size.height - HeadHigh - FootHigh - 20, high = most, wide = MIN(PanelWide, all.size.width - 24);
-    if (_kind == MGPanelLook || _kind == MGPanelColor) high = MIN(most, ceil(_panel.subviews.firstObject.fittingSize.height) + 32);
+    if (_kind == MGPanelLook || _kind == MGPanelColor) {   // as wide as the words of the language need
+        NSSize fits = _panel.subviews.firstObject.fittingSize;
+        high = MIN(most, ceil(fits.height) + 32);
+        wide = MIN(MAX(PanelWide, ceil(fits.width) + 32), all.size.width - 24);
+    }
     _panel.frame = NSMakeRect(all.size.width - wide - 10, HeadHigh + 4, wide, high);
     if (_kind == MGPanelContents) _lines.frame = NSMakeRect(6, 8, wide - 12, high - 16);
     else if (_kind == MGPanelFind) {
