@@ -148,29 +148,29 @@ In the Git window:
 
 ## Reader of books and PDF files
 
-The reader is for now on Ubuntu, from version 3.7.0.
+The reader is there from version 3.7.0.
 
 | Action | macOS | Windows | Ubuntu |
 |---|---|---|---|
-| Next / previous page | – | – | `→` / `←` |
-| On / back: by a screen or a leaf | – | – | `Space` / `Shift+Space`, `PageDown` / `PageUp` |
-| Beginning / end | – | – | `Home` / `End` |
-| Go to a page | – | – | `Ctrl+G` |
-| The view Pages or Book | – | – | `K` |
-| Width of the window / whole page / automatic | – | – | `W` / `P` / `Ctrl+0` |
-| Larger / smaller page | – | – | `Ctrl++` / `Ctrl+-` |
-| Larger / smaller letters | – | – | `+` / `-` |
-| Look of the page | – | – | `A` |
-| Contents and bookmarks | – | – | `T` |
-| Add or remove a bookmark | – | – | `D` |
-| Find in the text | – | – | `Ctrl+F` |
-| Back after clicking a link | – | – | `Alt+←` |
-| Copy the marked text | – | – | `Ctrl+C` |
-| Turn the pages of a PDF round | – | – | `R`, `Shift+R` |
-| List of files | – | – | `L` |
-| Next / previous file | – | – | `N` / `B` |
-| Full screen | – | – | `F` |
-| Close | – | – | `Esc` |
+| Next / previous page | `→` / `←` | `→` / `←` | `→` / `←` |
+| On / back: by a screen or a leaf | `Space` / `⇧Space`, `PageDown` / `PageUp` | `Space` / `Shift+Space`, `PageDown` / `PageUp` | `Space` / `Shift+Space`, `PageDown` / `PageUp` |
+| Beginning / end | `Home` / `End` | `Home` / `End` | `Home` / `End` |
+| Go to a page | `⌘G` | `Ctrl+G` | `Ctrl+G` |
+| The view Pages or Book | `K` | `K` | `K` |
+| Width of the window / whole page / automatic | `W` / `P` / `⌘0` | `W` / `P` / `Ctrl+0` | `W` / `P` / `Ctrl+0` |
+| Larger / smaller page | `⌘+` / `⌘-` | `Ctrl++` / `Ctrl+-` | `Ctrl++` / `Ctrl+-` |
+| Larger / smaller letters | `+` / `-` | `+` / `-` | `+` / `-` |
+| Look of the page | `A` | `A` | `A` |
+| Contents and bookmarks | `T` | `T` | `T` |
+| Add or remove a bookmark | `D` | `D` | `D` |
+| Find in the text | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Back after clicking a link | `⌘[` | `Alt+←` | `Alt+←` |
+| Copy the marked text | `⌘C` | `Ctrl+C` | `Ctrl+C` |
+| Turn the pages of a PDF round | `R`, `⇧R` | `R`, `Shift+R` | `R`, `Shift+R` |
+| List of files | `L` | `L` | `L` |
+| Next / previous file | `N` / `B` | `N` / `B` | `N` / `B` |
+| Full screen | `F` | `F` | `F` |
+| Close | `Esc` | `Esc` | `Esc` |
 
 ## Player
 

@@ -148,29 +148,29 @@ W oknie Git:
 
 ## Czytnik książek i plików PDF
 
-Czytnik jest na razie na Ubuntu, od wersji 3.7.0.
+Czytnik jest od wersji 3.7.0.
 
 | Działanie | macOS | Windows | Ubuntu |
 |---|---|---|---|
-| Następna / poprzednia strona | – | – | `→` / `←` |
-| Dalej / wstecz: o ekran albo o kartkę | – | – | `Spacja` / `Shift+Spacja`, `PageDown` / `PageUp` |
-| Początek / koniec | – | – | `Home` / `End` |
-| Przejdź do strony | – | – | `Ctrl+G` |
-| Widok Strony albo Książka | – | – | `K` |
-| Szerokość okna / cała strona / automatycznie | – | – | `W` / `P` / `Ctrl+0` |
-| Większa / mniejsza strona | – | – | `Ctrl++` / `Ctrl+-` |
-| Większe / mniejsze litery | – | – | `+` / `-` |
-| Wygląd strony | – | – | `A` |
-| Spis treści i zakładki | – | – | `T` |
-| Dodaj lub usuń zakładkę | – | – | `D` |
-| Szukaj w tekście | – | – | `Ctrl+F` |
-| Powrót po kliknięciu odsyłacza | – | – | `Alt+←` |
-| Kopiuj zaznaczony tekst | – | – | `Ctrl+C` |
-| Obróć strony PDF | – | – | `R`, `Shift+R` |
-| Lista plików | – | – | `L` |
-| Następny / poprzedni plik | – | – | `N` / `B` |
-| Pełny ekran | – | – | `F` |
-| Zamknij | – | – | `Esc` |
+| Następna / poprzednia strona | `→` / `←` | `→` / `←` | `→` / `←` |
+| Dalej / wstecz: o ekran albo o kartkę | `Spacja` / `⇧Spacja`, `PageDown` / `PageUp` | `Spacja` / `Shift+Spacja`, `PageDown` / `PageUp` | `Spacja` / `Shift+Spacja`, `PageDown` / `PageUp` |
+| Początek / koniec | `Home` / `End` | `Home` / `End` | `Home` / `End` |
+| Przejdź do strony | `⌘G` | `Ctrl+G` | `Ctrl+G` |
+| Widok Strony albo Książka | `K` | `K` | `K` |
+| Szerokość okna / cała strona / automatycznie | `W` / `P` / `⌘0` | `W` / `P` / `Ctrl+0` | `W` / `P` / `Ctrl+0` |
+| Większa / mniejsza strona | `⌘+` / `⌘-` | `Ctrl++` / `Ctrl+-` | `Ctrl++` / `Ctrl+-` |
+| Większe / mniejsze litery | `+` / `-` | `+` / `-` | `+` / `-` |
+| Wygląd strony | `A` | `A` | `A` |
+| Spis treści i zakładki | `T` | `T` | `T` |
+| Dodaj lub usuń zakładkę | `D` | `D` | `D` |
+| Szukaj w tekście | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Powrót po kliknięciu odsyłacza | `⌘[` | `Alt+←` | `Alt+←` |
+| Kopiuj zaznaczony tekst | `⌘C` | `Ctrl+C` | `Ctrl+C` |
+| Obróć strony PDF | `R`, `⇧R` | `R`, `Shift+R` | `R`, `Shift+R` |
+| Lista plików | `L` | `L` | `L` |
+| Następny / poprzedni plik | `N` / `B` | `N` / `B` | `N` / `B` |
+| Pełny ekran | `F` | `F` | `F` |
+| Zamknij | `Esc` | `Esc` | `Esc` |
 
 ## Odtwarzacz
 
