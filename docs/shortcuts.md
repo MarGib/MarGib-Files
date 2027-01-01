@@ -161,6 +161,7 @@ The reader is there from version 3.7.0.
 | Larger / smaller page | `⌘+` / `⌘-` | `Ctrl++` / `Ctrl+-` | `Ctrl++` / `Ctrl+-` |
 | Larger / smaller letters | `+` / `-` | `+` / `-` | `+` / `-` |
 | Look of the page | `A` | `A` | `A` |
+| Color of the page: next / previous | `C` / `⇧C` | `C` / `Shift+C` | `C` / `Shift+C` |
 | Contents and bookmarks | `T` | `T` | `T` |
 | Add or remove a bookmark | `D` | `D` | `D` |
 | Find in the text | `⌘F` | `Ctrl+F` | `Ctrl+F` |

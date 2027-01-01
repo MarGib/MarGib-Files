@@ -161,6 +161,7 @@ Czytnik jest od wersji 3.7.0.
 | Większa / mniejsza strona | `⌘+` / `⌘-` | `Ctrl++` / `Ctrl+-` | `Ctrl++` / `Ctrl+-` |
 | Większe / mniejsze litery | `+` / `-` | `+` / `-` | `+` / `-` |
 | Wygląd strony | `A` | `A` | `A` |
+| Kolor strony: następny / poprzedni | `C` / `⇧C` | `C` / `Shift+C` | `C` / `Shift+C` |
 | Spis treści i zakładki | `T` | `T` | `T` |
 | Dodaj lub usuń zakładkę | `D` | `D` | `D` |
 | Szukaj w tekście | `⌘F` | `Ctrl+F` | `Ctrl+F` |
