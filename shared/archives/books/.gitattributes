@@ -1,0 +1,5 @@
+# Every byte matters to the tests
+* -text
+*.py text
+*.md text
+books.json text

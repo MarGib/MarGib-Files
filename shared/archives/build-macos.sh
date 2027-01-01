@@ -21,12 +21,14 @@ fetch() {   # name, sum, address
         mv "$sources/$1.part" "$sources/$1"
     fi
     mkdir "$work/$4"
-    tar -xJf "$sources/$1" -C "$work/$4" --strip-components=1
+    tar -xf "$sources/$1" -C "$work/$4" --strip-components=1
 }
 debian=https://deb.debian.org/debian/pool/main
 fetch libarchive-3.8.12.tar.xz eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950 https://www.libarchive.org/downloads/libarchive-3.8.12.tar.xz libarchive
 fetch xz-utils_5.8.5.orig.tar.xz 753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2 $debian/x/xz-utils/xz-utils_5.8.5.orig.tar.xz xz
 fetch zstd_1.5.7.orig.tar.xz 0c092ef267edce57ba7f3f2645c861f72eaf5e76273c6c3632869423464b90a5 "$debian/libz/libzstd/libzstd_1.5.7+dfsg.orig.tar.xz" zstd
+
+fetch libmobi-0.12.tar.gz 9a6fb2c56b916f8fa8b15e0c71008d908109508c944ea1d297881d4e277bf7e7 https://github.com/bfabiszewski/libmobi/releases/download/v0.12/libmobi-0.12.tar.gz mobi
 
 patch -s -d "$work/libarchive" -p1 < "$here/libarchive.patch"
 cp "$here/config-macos.h" "$work/libarchive/libarchive/config.h"
@@ -54,8 +56,11 @@ for cpu in $architectures; do
         compile "$cpu" "$out/libarchive" "-DHAVE_CONFIG_H -I$work/libarchive/libarchive -I$lzma/api -I$work/zstd/lib -w"
     find "$lzma" "$work/xz/src/common" -name '*.c' | grep -vE 'tablegen|consts_gen|_small|tuklib_(exit|mbstr|open|progname)' | compile "$cpu" "$out/lzma" "$lzma_options"
     find "$work"/zstd/lib/{common,compress,decompress} -name '*.c' | compile "$cpu" "$out/zstd" "$zstd_options"
-    printf '%s\n' "$here"/{helper,source,crypto,rar,seven,pack,deflate,seven-pack}.c |
-        compile "$cpu" "$out/helper" "-std=gnu11 -Wall -Wextra -I$work/libarchive/libarchive -I$lzma/api"
+    # Without the part that opens locked books, and without all that writes files
+    find "$work/mobi/src" -name '*.c' | grep -vE 'miniz|encryption|randombytes|sha1|debug|/write' |
+        compile "$cpu" "$out/mobi" '-w -DPACKAGE_VERSION="0.12" -DHAVE_STRDUP -DUSE_XMLWRITER'
+    printf '%s\n' "$here"/{helper,source,crypto,rar,seven,pack,deflate,seven-pack,book,pages,shelf}.c |
+        compile "$cpu" "$out/helper" "-std=gnu11 -Wall -Wextra -I$work/libarchive/libarchive -I$lzma/api -I$work/mobi/src"
     # shellcheck disable=SC2086
     clang -arch "$cpu" $common "$out"/*/*.o -Wl,-dead_strip -lz -lbz2 -o "$work/read-archive-$cpu"
     [ -n "${NO_STRIP:-}" ] || strip -rSTx "$work/read-archive-$cpu"
