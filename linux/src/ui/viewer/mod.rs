@@ -814,7 +814,7 @@ impl Viewer {
     }
 
     fn has_menu(&self) -> bool {
-        gtk::prelude::GtkWindowExt::focus(&self.window).is_some_and(|f| f.ancestor(gtk::Popover::static_type()).is_some())
+        gtk::prelude::GtkWindowExt::focus(&self.window).and_then(|f| f.ancestor(gtk::Popover::static_type())).is_some_and(|p| p.is_visible())
     }
 
     // ── Keys and the mouse ──
@@ -919,7 +919,9 @@ impl Viewer {
                 }
                 return key == Key::Escape;
             }
-            if !is_in(self.side.upcast_ref()) && reader.key(key, mods) {
+            // The list goes up and down, so these arrows are free for the pages
+            let is_beside = is_in(self.side.upcast_ref()) && !(mods.is_empty() && matches!(key, Key::Left | Key::Right));
+            if !is_beside && reader.key(key, mods) {
                 return true;
             }
             // Here it goes on reading, or presses a button
