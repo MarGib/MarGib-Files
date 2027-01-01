@@ -8,6 +8,7 @@
 #import "MGPanel.h"
 #import "MGTabs.h"
 #import "MGLook.h"
+#import "MGLookSide.h"
 #import "MGRead.h"
 #import "MGSheets.h"
 #import "MGSpread.h"
@@ -1335,6 +1336,20 @@ static void TestDocuments(void) {
         Wait(after ? 0.1 : 2);
         if (!after) { printf("%s: %s\n", name.UTF8String, NSStringFromClass([shown() class]).UTF8String); ShotOf(shown(), [@"pdf " stringByAppendingString:name]); }
         CHECK([before isEqual:[NSData dataWithContentsOfFile:path]]);
+        if (!after && [name hasPrefix:@"2"]) {   // the password is asked for in our window
+            CHECK(MGRead.current.doc.needsPassword && !MGRead.current.doc.plan);
+            for (NSString *word in @[@"wrong", @"secret"]) {
+                NSTextField *field = [MGRead.current valueForKey:@"secret"];
+                CHECK([field isKindOfClass:NSSecureTextField.class]);
+                field.stringValue = word;
+                [MGRead.current performSelector:@selector(passwordTyped:) withObject:nil];
+                Wait(0.6);
+                if ([word isEqualToString:@"wrong"]) { CHECK(MGRead.current.doc.needsPassword); ShotOf(MGRead.current.window, @"pdf wrong password"); }
+            }
+            CHECK(!MGRead.current.doc.needsPassword && MGRead.current.doc.plan && MGRead.current.doc.plan->count == 40);
+            CHECK([MGRead.current.pages isKindOfClass:MGSheets.class]);
+            ShotOf(MGRead.current.window, @"pdf unlocked");
+        }
         if (after) { if (MGRead.current.window.visible) [MGRead.current.window performClose:nil]; else Send(@"quickLook:"); if (!Locked(@"Quick Look closes")) UNTIL(!shown()); }
         Send(@"moveToTrash:");
         UNTIL(![MGFileOps exists:path]);

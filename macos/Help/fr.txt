@@ -141,7 +141,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 
 == Voir le contenu
 # preview eye Coup d’œil et aperçu
-^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {look} ouvre et ferme. `N` et `B` passent au fichier suivant et au précédent.
+^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, livres, PDF, texte, son et vidéo. {look} ouvre et ferme. `N` et `B` passent au fichier suivant et au précédent.
 ^copyImage: | Copie l’image elle-même, pour la coller dans un message ou un document.
 ^view: | Affiche le texte d’un fichier, même gros. Le son et la vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
@@ -208,6 +208,19 @@ Ouvrez le premier fichier avec {quickLook:} et parcourez tout le dossier dans un
 - [Tidy Up] trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `⌘Z` annule chaque étape.
 - La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Le bouton aux deux lettres contient les numéros de ligne, le retour à la ligne et les statistiques.
 - Les fichiers jusqu’à 50 Mo peuvent être modifiés, les plus grands s’ouvrent en lecture. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
+
+# books book Lire des livres
+{look} sur un fichier EPUB, MOBI ou AZW3 ouvre le livre. Les pages sont l’une sous l’autre, comme dans un PDF, et l’application retient l’endroit où vous vous êtes arrêté.
+| `→` `←` | Page suivante, page précédente
+| `K` | Pages l’une sous l’autre, ou livre ouvert dont les pages se tournent
+| `W` `P` `⌘0` | Largeur de la fenêtre, page entière, taille automatique
+| `+` `-` | Lettres plus grandes ou plus petites
+| `A` | Police, couleur de la page et façon de tourner les pages
+| `T` `D` | Table des matières, signet
+| `⌘F` `⌘G` | Cherche un texte, va à une page
+| `⌘[` | Retour à l’endroit où vous avez cliqué sur un lien
+- Les fichiers PDF ont la même barre. `R` fait pivoter leurs pages.
+- Un livre verrouillé par sa boutique (DRM) ne montre que sa couverture et son titre. Ouvrez-le dans le programme de cette boutique.
 
 == Photos et cloud
 # phone iphone.gen2 Photos d’un téléphone

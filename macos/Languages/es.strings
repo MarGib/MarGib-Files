@@ -2352,3 +2352,7 @@
 "With serifs" = "Con serifas";
 "Without serifs" = "Sin serifas";
 "Rotate (R, ⇧R)" = "Girar (R, Mayús+R)";
+"Remember the place in books" = "Recordar el lugar en los libros";
+"Places and bookmarks in books" = "Lugares y marcadores en los libros";
+"Pages|count" = "Páginas";
+"Page %@ of %@" = "Página %@ de %@";

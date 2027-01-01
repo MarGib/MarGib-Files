@@ -2,6 +2,7 @@
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGPanel.h"
+#import "MGReadDoc.h"
 #import "MGServerSpace.h"
 #import "MGVisuals.h"
 #import <QuickLookThumbnailing/QuickLookThumbnailing.h>
@@ -30,6 +31,7 @@
     BOOL _tooSlow;
 }
 enum { MostKept = 200, AtOnce = 2 };
+enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44 };
 
 - (instancetype)init {
     if (!(self = [super init])) return nil;
@@ -89,6 +91,10 @@ enum { MostKept = 200, AtOnce = 2 };
             [self next];
         });
     };
+    if ([MGBook reads:item->name]) {   // macOS knows no covers of books
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ CGImageRef cover = MGCoverPicture(path, 2 * PictureWide); done(cover, 0); CGImageRelease(cover); });
+        return;
+    }
     QLThumbnailGenerationRequest *request = [[QLThumbnailGenerationRequest alloc] initWithFileAtURL:[NSURL fileURLWithPath:path] size:CGSizeMake(66, 66) scale:2
                                                                                  representationTypes:QLThumbnailGenerationRequestRepresentationTypeThumbnail];
     [QLThumbnailGenerator.sharedGenerator generateBestRepresentationForRequest:request completionHandler:^(QLThumbnailRepresentation *picture, NSError *error) {
@@ -118,8 +124,6 @@ enum { MostKept = 200, AtOnce = 2 };
     NSStackView *_rows;
     MGItem *_told;
 }
-
-enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44 };
 
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -276,7 +280,9 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     [_rows setCustomSpacing:7 afterView:h];
 }
 
-- (void)tell:(MGMedia *)media of:(MGItem *)item {
+- (void)tell:(MGMedia *)media of:(MGItem *)item { [self tell:media rows:media.rows heading:item->kind == MGKindImage ? L(@"Picture") : item->kind == MGKindVideo ? L(@"Film") : L(@"Track|music") of:item]; }
+- (void)tell:(NSArray<NSArray<NSString *> *> *)rows heading:(NSString *)heading of:(MGItem *)item { [self tell:nil rows:rows heading:heading of:item]; }
+- (void)tell:(MGMedia *)media rows:(NSArray<NSArray<NSString *> *> *)rows heading:(NSString *)heading of:(MGItem *)item {
     for (NSView *v in _rows.arrangedSubviews.copy) [v removeFromSuperview];
     _told = item;
     if (!item) return;
@@ -291,8 +297,8 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
         [view.heightAnchor constraintEqualToAnchor:view.widthAnchor].active = YES;
         [_rows setCustomSpacing:12 afterView:view];
     }
-    if (media.rows.count || media.place) [self heading:item->kind == MGKindImage ? L(@"Picture") : item->kind == MGKindVideo ? L(@"Film") : L(@"Track|music")];
-    for (NSArray<NSString *> *r in media.rows) [self add:r[0] value:[self value:r[1]]];
+    if (rows.count || media.place) [self heading:heading];
+    for (NSArray<NSString *> *r in rows) [self add:r[0] value:[self value:r[1]]];
     if (media.place) {
         // Nobody sees by accident where a picture was taken.
         __block __weak NSStackView *row;
@@ -314,7 +320,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
         [self add:L(@"Location") value:line];
     }
     [self heading:L(@"File")];
-    for (NSArray<NSString *> *r in media.fileRows ?: @[@[L(@"Size"), item.sizeText]]) [self add:r[0] value:[self value:r[1]]];
+    for (NSArray<NSString *> *r in media.fileRows ?: @[@[L(@"Size"), item.sizeText], @[L(@"Modified"), item.modifiedText]]) [self add:r[0] value:[self value:r[1]]];
     NSString *tag = MGTagName(item->tag);
     if (tag) [self add:L(@"Color tag") value:[self value:tag]];
     [self add:L(@"Folder") value:[self value:item->isRemote ? item->directory.lastPathComponent : item->directory.stringByAbbreviatingWithTildeInPath]];

@@ -57,6 +57,44 @@ static void TestBooks(void) {
     ReadKey('k');
     Wait(0.3);
     CHECK([MGRead.current.pages isKindOfClass:MGSheets.class]);
+    // What VoiceOver says.
+    [MGRead.current performSelector:@selector(voice)];
+    Wait(0.4);
+    NSView *ground = ((MGSheets *)MGRead.current.pages).documentView;
+    CHECK([ground.accessibilityRole isEqualToString:NSAccessibilityStaticTextRole]);
+    CHECK([ground.accessibilityValue length] > 20 && ![ground.accessibilityValue containsString:@"\uFFFC"]);
+    CHECK(([ground.accessibilityLabel containsString:@(BookPage()).stringValue]));
+    // Marking with the mouse and copying, over the end of a line.
+    MGSheets *sheets = (MGSheets *)MGRead.current.pages;
+    [sheets reveal:MGToPage(1)];
+    Wait(0.5);
+    void (^mouse)(NSEventType, double, double) = ^(NSEventType type, double x, double y) {
+        NSPoint at = [ground convertPoint:NSMakePoint(NSMinX(ground.visibleRect) + NSWidth(ground.visibleRect) * x, NSMinY(ground.visibleRect) + NSHeight(ground.visibleRect) * y) toView:nil];
+        NSEvent *e = [NSEvent mouseEventWithType:type location:at modifierFlags:0 timestamp:0 windowNumber:MGRead.current.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
+        if (type == NSEventTypeLeftMouseDown) [ground mouseDown:e]; else if (type == NSEventTypeLeftMouseUp) [ground mouseUp:e]; else [ground mouseDragged:e];
+    };
+    mouse(NSEventTypeLeftMouseDown, 0.45, 0.2);
+    for (int i = 1; i <= 10; i++) mouse(NSEventTypeLeftMouseDragged, 0.45 + 0.01 * i, 0.2 + 0.05 * i);
+    mouse(NSEventTypeLeftMouseUp, 0.55, 0.7);
+    CHECK(sheets.hasMarked);
+    ShotOf(MGRead.current.window, @"book marked");
+    __block NSString *copied;
+    [sheets marked:^(NSString *text) { copied = text; }];
+    UNTIL(copied);
+    printf("marked: %s\n", [copied stringByReplacingOccurrencesOfString:@"\n" withString:@" / "].UTF8String);
+    CHECK(copied.length > 20);
+    [MGRead.current performSelector:@selector(copy:) withObject:nil];
+    UNTIL([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:copied]);
+    ReadKey(27);
+    CHECK(!sheets.hasMarked && MGRead.current.window.visible);
+    // Names, author and pages at the side, and covers in the list.
+    UNTIL([(NSView *)[MGRead.current valueForKey:@"side"] superview]);
+    Wait(1);
+    CHECK([(MGLookSide *)[MGRead.current valueForKey:@"side"] pictureOf:path]);
+    ((MGLookSide *)[MGRead.current valueForKey:@"side"]).showsDetails = YES;
+    Wait(0.3);
+    ShotOf(MGRead.current.window, @"book details");
+    ((MGLookSide *)[MGRead.current valueForKey:@"side"]).showsDetails = NO;
     ReadKey('n');
     UNTIL(Reads(P(folder, @"fixed.epub")));
     ReadKey('b');
@@ -69,6 +107,23 @@ static void TestBooks(void) {
     UNTIL([MGFileOps exists:path]);
     if (MGRead.current.window.visible) [MGRead.current.window performClose:nil];
     UNTIL(!MGRead.current.window.visible);
+    // Who does not want it is not remembered, but the bookmarks stay.
+    MGBookPlace place = { 3, 5 };
+    BOOL known;
+    NSArray *marks;
+    [MGBookPlaces keep:@"test" place:&place marks:@[MGBookPlaceValue(place)]];
+    [MGBookPlaces of:@"test" place:&place known:&known marks:&marks];
+    CHECK(known && marks.count == 1);
+    [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"bookPlaces"];
+    [MGBookPlaces of:@"test" place:&place known:&known marks:&marks];
+    CHECK(!known && marks.count == 1);
+    [MGBookPlaces keep:@"test" place:&place marks:marks];
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"bookPlaces"];
+    [MGBookPlaces of:@"test" place:&place known:&known marks:&marks];
+    CHECK(!known && marks.count == 1);
+    [MGBookPlaces forgetAll];
+    [MGBookPlaces of:@"test" place:&place known:&known marks:&marks];
+    CHECK(!known && !marks.count);
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     [fm removeItemAtPath:folder error:nil];

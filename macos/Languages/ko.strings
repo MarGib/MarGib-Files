@@ -2350,3 +2350,7 @@
 "With serifs" = "세리프";
 "Without serifs" = "산세리프";
 "Rotate (R, ⇧R)" = "회전 (R, ⇧R)";
+"Remember the place in books" = "책에서 읽던 위치 기억";
+"Places and bookmarks in books" = "책의 읽던 위치와 책갈피";
+"Pages|count" = "쪽 수";
+"Page %@ of %@" = "%@쪽 중 %@쪽";

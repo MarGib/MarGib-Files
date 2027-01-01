@@ -3,6 +3,16 @@
 #import <PDFKit/PDFKit.h>
 #import <stdatomic.h>
 
+CGImageRef MGCoverPicture(NSString *path, size_t width) {
+    MGBook *book = [MGBook coverOf:path cancelled:^BOOL { return NO; } error:nil];
+    CGContextRef to = book ? MGPageContext(width, MGSheetHigh(CGSizeMake(MGPageWide, MGPageHigh), width)) : NULL;
+    if (!to) return NULL;
+    MGDrawCover(book, to, width, MGPapers[MGPaperWhite]);
+    CGImageRef image = CGBitmapContextCreateImage(to);
+    CGContextRelease(to);
+    return image;
+}
+
 @implementation MGReadPlan
 - (void)dealloc { free(sizes); free(places); }
 - (NSUInteger)pageOf:(MGBookPlace)place {
@@ -44,7 +54,7 @@ static const double Dot = 96.0 / 72.0;
     d->_dress = dress;
     dispatch_async(d->_queue, ^{
         NSString *problem = [MGBook reads:path] ? [d openBook:asBook] : [d openPDF];
-        MGReadPlan *plan = problem ? nil : [d makePlan];
+        MGReadPlan *plan = problem || d->_needsPassword ? nil : [d makePlan];
         dispatch_async(dispatch_get_main_queue(), ^{ d->_plan = plan; then(problem ? nil : d, problem); });
     });
 }
@@ -72,7 +82,24 @@ static const double Dot = 96.0 / 72.0;
 
 - (NSString *)openPDF {
     _pdf = [[PDFDocument alloc] initWithURL:[NSURL fileURLWithPath:_path]];
-    if (!_pdf || _pdf.isLocked || !_pdf.pageCount) return @"";
+    if (_pdf.isLocked) { _needsPassword = YES; return nil; }
+    return [self knowPDF];
+}
+
+- (void)unlock:(NSString *)password then:(void (^)(BOOL))then {
+    dispatch_async(_queue, ^{
+        BOOL fits = [self->_pdf unlockWithPassword:password] && ![self knowPDF];
+        MGReadPlan *plan = fits ? [self makePlan] : nil;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self->_closed) return;
+            if (fits) { self->_needsPassword = NO; self->_plan = plan; }
+            then(fits);
+        });
+    });
+}
+
+- (NSString *)knowPDF {
+    if (!_pdf.pageCount) return @"";
     NSString *(^text)(id) = ^(id value) { return [value isKindOfClass:NSString.class] ? [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @""; };
     _title = text(_pdf.documentAttributes[PDFDocumentTitleAttribute]);
     _authors = text(_pdf.documentAttributes[PDFDocumentAuthorAttribute]);

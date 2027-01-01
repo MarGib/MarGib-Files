@@ -79,6 +79,8 @@ enum { MGNoItemNumber = UINT32_MAX };
 + (void)of:(NSString *)key place:(MGBookPlace *)place known:(BOOL *)known marks:(NSArray<NSValue *> **)marks;
 + (void)keep:(NSString *)key place:(const MGBookPlace *)place marks:(NSArray<NSValue *> *)marks;
 + (void)forgetAll;
+/// Whether places are kept ("bookPlaces" in the settings). Bookmarks always are: a person sets them.
+@property (class, readonly) BOOL isOn;
 /// Tests have their own.
 @property (class, copy) NSString *file;
 @end

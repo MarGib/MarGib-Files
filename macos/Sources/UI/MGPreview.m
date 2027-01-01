@@ -1,4 +1,5 @@
 #import "MGPreview.h"
+#import "MGReadDoc.h"
 #import "MGDirectory.h"
 #import "MGFetched.h"
 #import "MGArchiveSpace.h"
@@ -215,6 +216,16 @@ static void ReadFacts(MGItem *item, NSString *path, struct stat st, NSString *__
 - (void)showPicture:(MGItem *)item from:(NSString *)path {
     NSUInteger ticket = _ticket;
     CGFloat side = MIN(MAX(NSWidth(self.bounds), 200), 900);
+    if ([MGBook reads:item->name]) {
+        size_t width = (size_t)(side * (self.window.backingScaleFactor ?: 2));
+        __block NSImage *cover;
+        MGBackground(^{
+            CGImageRef image = MGCoverPicture(path, width);
+            if (image) cover = [[NSImage alloc] initWithCGImage:image size:NSMakeSize(side, side * CGImageGetHeight(image) / CGImageGetWidth(image))];
+            CGImageRelease(image);
+        }, ^{ if (self->_ticket == ticket) { if (cover) [self showImage:cover]; else [self showLargeIcon:item]; } });
+        return;
+    }
     _request = [[QLThumbnailGenerationRequest alloc] initWithFileAtURL:[NSURL fileURLWithPath:path] size:NSMakeSize(side, side)
         scale:self.window.backingScaleFactor ?: 2 representationTypes:QLThumbnailGenerationRequestRepresentationTypeThumbnail];
     [QLThumbnailGenerator.sharedGenerator generateBestRepresentationForRequest:_request completionHandler:^(QLThumbnailRepresentation *result, NSError *error) {

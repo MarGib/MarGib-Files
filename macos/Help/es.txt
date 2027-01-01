@@ -141,7 +141,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 
 == Ver el contenido
 # preview eye Vista rápida y previsualización
-^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {look} abre y cierra. `N` y `B` pasan al archivo siguiente y al anterior.
+^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, libros, PDF, texto, sonido y vídeo. {look} abre y cierra. `N` y `B` pasan al archivo siguiente y al anterior.
 ^copyImage: | Copia la imagen misma, para pegarla en un mensaje o un documento.
 ^view: | Muestra el texto de un archivo, también si es grande. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
@@ -208,6 +208,19 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 - [Tidy Up] ordena líneas, quita las repetidas, las vacías y los espacios al final, cambia mayúsculas y minúsculas y da formato a JSON y XML. `⌘Z` deshace cada paso.
 - La fila inferior muestra el lugar del cursor, el lenguaje, la codificación y los finales de línea. Haz clic en los tres últimos para cambiarlos. El botón con dos letras tiene números de línea, ajuste de líneas y estadísticas.
 - Se pueden editar archivos de hasta 50 MB; los más grandes se abren para leer. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
+
+# books book Leer libros
+{look} sobre un archivo EPUB, MOBI o AZW3 abre el libro. Las páginas están una debajo de otra, como en un PDF, y la app recuerda dónde lo dejaste.
+| `→` `←` | Página siguiente, página anterior
+| `K` | Páginas una debajo de otra, o un libro abierto con páginas que se pasan
+| `W` `P` `⌘0` | Ancho de la ventana, página completa, tamaño automático
+| `+` `-` | Letra más grande o más pequeña
+| `A` | Tipo de letra, color de la página y forma de pasar las páginas
+| `T` `D` | Índice, marcador
+| `⌘F` `⌘G` | Busca un texto, va a una página
+| `⌘[` | Vuelve al lugar donde hiciste clic en un enlace
+- Los archivos PDF tienen la misma barra. `R` gira sus páginas.
+- Un libro bloqueado por su tienda (DRM) muestra solo la portada y el título. Ábrelo en el programa de esa tienda.
 
 == Fotos y nube
 # phone iphone.gen2 Fotos de un teléfono

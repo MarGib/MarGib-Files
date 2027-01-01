@@ -2352,3 +2352,7 @@
 "With serifs" = "Patkové";
 "Without serifs" = "Bezpatkové";
 "Rotate (R, ⇧R)" = "Otočit (R, ⇧R)";
+"Remember the place in books" = "Pamatovat si místo v knihách";
+"Places and bookmarks in books" = "Místa a záložky v knihách";
+"Pages|count" = "Počet stránek";
+"Page %@ of %@" = "Stránka %@ z %@";

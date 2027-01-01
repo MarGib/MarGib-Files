@@ -2350,3 +2350,7 @@
 "With serifs" = "有衬线";
 "Without serifs" = "无衬线";
 "Rotate (R, ⇧R)" = "旋转 (R, ⇧R)";
+"Remember the place in books" = "记住书中的阅读位置";
+"Places and bookmarks in books" = "书中的阅读位置和书签";
+"Pages|count" = "页数";
+"Page %@ of %@" = "第 %@ 页，共 %@ 页";

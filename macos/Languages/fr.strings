@@ -2352,3 +2352,7 @@
 "With serifs" = "Avec empattements";
 "Without serifs" = "Sans empattements";
 "Rotate (R, ⇧R)" = "Pivoter (R, Maj+R)";
+"Remember the place in books" = "Mémoriser l’endroit dans les livres";
+"Places and bookmarks in books" = "Endroits et signets dans les livres";
+"Pages|count" = "Pages";
+"Page %@ of %@" = "Page %@ sur %@";

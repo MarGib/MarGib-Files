@@ -2350,3 +2350,7 @@
 "With serifs" = "セリフ";
 "Without serifs" = "サンセリフ";
 "Rotate (R, ⇧R)" = "回転 (R, ⇧R)";
+"Remember the place in books" = "本の読んだ位置を記憶する";
+"Places and bookmarks in books" = "本の読んだ位置とブックマーク";
+"Pages|count" = "ページ数";
+"Page %@ of %@" = "%@ / %@ページ";

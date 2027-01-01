@@ -268,7 +268,7 @@ static BOOL ReadPlace(NSString *text, MGBookPlace *place) {
     NSMutableArray *found = [NSMutableArray array];
     for (NSString *line in self.lines) if ([line hasPrefix:[key stringByAppendingString:@"="]]) {
         NSArray<NSString *> *parts = [[line substringFromIndex:key.length + 1] componentsSeparatedByString:@";"];
-        *known = ReadPlace(parts[0], place);
+        *known = ReadPlace(parts[0], place) && self.isOn;
         for (NSString *p in [parts subarrayWithRange:NSMakeRange(1, parts.count - 1)]) { MGBookPlace mark; if (ReadPlace(p, &mark)) [found addObject:MGBookPlaceValue(mark)]; }
         *marks = found;
         return;
@@ -276,6 +276,7 @@ static BOOL ReadPlace(NSString *text, MGBookPlace *place) {
 }
 
 + (void)keep:(NSString *)key place:(const MGBookPlace *)place marks:(NSArray<NSValue *> *)marks {
+    if (!self.isOn) place = NULL;
     NSMutableArray<NSString *> *lines = self.lines;
     NSUInteger before = lines.count;
     [lines filterUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *line, id _) { return ![line hasPrefix:[key stringByAppendingString:@"="]]; }]];
@@ -289,5 +290,6 @@ static BOOL ReadPlace(NSString *text, MGBookPlace *place) {
     [NSFileManager.defaultManager createDirectoryAtPath:self.file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
     [[[lines componentsJoinedByString:@"\n"] stringByAppendingString:@"\n"] writeToFile:self.file atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
++ (BOOL)isOn { NSUserDefaults *d = NSUserDefaults.standardUserDefaults; return ![d objectForKey:@"bookPlaces"] || [d boolForKey:@"bookPlaces"]; }
 + (void)forgetAll { unlink(self.file.fileSystemRepresentation); }
 @end

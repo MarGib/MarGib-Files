@@ -28,11 +28,14 @@ typedef struct { MGBookLook look; MGPaper paper; int turned; } MGDress;
 @end
 
 @interface MGReadDoc : NSObject
-/// An `error` without text means: another program should try it, for example a PDF file with a password.
+/// A `problem` without text means: another program should try it.
 /// Of a long book only the pages that are seen first may be ready; `dress:then:` gives all of them.
 + (void)open:(NSString *)path dress:(MGDress)dress asBook:(BOOL)asBook then:(void (^)(MGReadDoc *doc, NSString *problem))then;
 @property (readonly) NSString *path, *title, *authors, *key;
 @property (readonly) BOOL isBook, isFixed, isLocked;
+/// A PDF file that waits for its password. Until then there are no pages and no plan.
+@property (readonly) BOOL needsPassword;
+- (void)unlock:(NSString *)password then:(void (^)(BOOL fits))then;
 @property (readonly) MGReadPlan *plan;
 /// `then` comes only for the last of several changes.
 - (void)dress:(MGDress)dress then:(MGBlock)then;
@@ -45,6 +48,9 @@ typedef struct { MGBookLook look; MGPaper paper; int turned; } MGDress;
 - (MGReadAsk *)find:(NSData *)words found:(void (^)(NSArray<MGHit *> *hits, BOOL over))found;
 - (void)close;
 @end
+
+/// The cover of a book, or one made of its title. NULL when it cannot be read. Blocks; not for the main thread.
+CGImageRef MGCoverPicture(NSString *path, size_t width) CF_RETURNS_RETAINED;
 
 /// How many points high a page is when it is `width` points wide.
 static inline size_t MGSheetHigh(CGSize page, size_t width) { return MIN((size_t)16000, MGPageHeight(page, width)); }

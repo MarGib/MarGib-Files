@@ -142,6 +142,9 @@ typedef NS_ENUM(uint8_t, MGPanelKind) { MGPanelNone, MGPanelContents, MGPanelFin
     NSData *_wanted;
     MGReadAsk *_finding;
     NSPopover *_popover;
+    NSTextField *_secret;              // while the password is asked for
+    MGBlock _unlock;
+    NSString *_voiced;
     BOOL _closed, _hidden, _placed;
     CFAbsoluteTime _movedAt;
     NSTimer *_clock;
@@ -311,6 +314,7 @@ static MGRead *current;
     [MGBookPlaces of:doc.key place:&place known:&known marks:&marks];
     _marks = [marks mutableCopy];
     if (doc.isLocked) { [self showLocked]; return; }
+    if (doc.needsPassword) { [self askPassword]; return; }
     [self makePages];
     if (known) [self reveal:MGToPlace(place)];
     _placed = YES;
@@ -319,6 +323,7 @@ static MGRead *current;
         [doc dress:self.dress then:^{ [me replanned]; }];
     }
     [self tell];
+    [self tellDetails];
 }
 
 - (void)letGo {
@@ -336,7 +341,7 @@ static MGRead *current;
     _marks = nil;
     _hits = nil;
 }
-- (void)dropPages { [self.spread close]; [_pages removeFromSuperview]; _pages = nil; [_told removeFromSuperview]; _told = nil; }
+- (void)dropPages { _secret = nil; _unlock = nil; [self.spread close]; [_pages removeFromSuperview]; _pages = nil; [_told removeFromSuperview]; _told = nil; }
 
 /// The view that is chosen, for the same file.
 - (void)makePages {
@@ -366,7 +371,7 @@ static MGRead *current;
 }
 
 /// The same pages, or others, of the same file.
-- (void)replanned { [(id)_pages replan:self.ground]; [self tell]; if (_kind == MGPanelContents) _lines.count = self.lineCount; }
+- (void)replanned { [(id)_pages replan:self.ground]; [self tell]; [self tellDetails]; if (_kind == MGPanelContents) _lines.count = self.lineCount; }
 
 - (void)dressAgain {
     MGBookPlace place;
@@ -393,7 +398,7 @@ static MGRead *current;
 }
 - (void)keepPlace {
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(keepPlace) object:nil];
-    if (!_doc.key || !_pages || !_placed || _doc.isLocked) return;
+    if (!_doc.key || !_pages || !_placed || _doc.isLocked || _doc.needsPassword) return;
     MGBookPlace place;
     BOOL known = [self place:&place];
     [MGBookPlaces keep:_doc.key place:known ? &place : NULL marks:_marks];
@@ -427,6 +432,11 @@ static MGRead *current;
     [words.widthAnchor constraintEqualToConstant:420].active = YES;
     [views addObject:words];
     [views addObject:MGGitPush(L(@"Open in another program"), nil, ^{ [me openOutside]; })];
+    [self showInstead:views];
+}
+
+/// In the middle, where the pages would be.
+- (void)showInstead:(NSArray<NSView *> *)views {
     NSStackView *all = MGColumn(views);
     all.alignment = NSLayoutAttributeCenterX;
     all.spacing = 14;
@@ -440,6 +450,42 @@ static MGRead *current;
     [self tell];
     _root.needsLayout = YES;
 }
+
+/// The password is nowhere kept: not in the settings, not in the log.
+- (void)askPassword {
+    [self dropPages];
+    MGReadDoc *doc = _doc;
+    NSTextField *title = MGLabel([NSString stringWithFormat:L(@"“%@” is protected with a password"), self.path.lastPathComponent], MGTheme.current.text), *wrong = MGLabel(@"", MGTheme.current.bad);
+    title.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
+    title.alignment = NSTextAlignmentCenter;
+    title.lineBreakMode = NSLineBreakByWordWrapping;
+    title.maximumNumberOfLines = 4;
+    title.preferredMaxLayoutWidth = 420;
+    _secret = MGSecretField();
+    _secret.accessibilityLabel = L(@"Password");
+    _secret.target = self;
+    [_secret.widthAnchor constraintEqualToConstant:260].active = YES;
+    __weak MGRead *me = self;
+    MGBlock open = ^{
+        MGRead *s = me;
+        NSString *password = s->_secret.stringValue;
+        if (!password.length || s->_doc != doc) return;
+        [doc unlock:password then:^(BOOL fits) {
+            MGRead *r = me;
+            if (!r || r->_doc != doc || !r->_secret) return;
+            if (fits) { [r take:doc]; [r focus]; return; }
+            wrong.stringValue = L(@"This password does not fit. Try again.");
+            NSAccessibilityPostNotificationWithUserInfo(r.window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: wrong.stringValue, NSAccessibilityPriorityKey: @(NSAccessibilityPriorityHigh) });
+            [r.window makeFirstResponder:r->_secret];
+            [r->_secret selectText:nil];
+        }];
+    };
+    _unlock = open;
+    _secret.action = @selector(passwordTyped:);
+    [(NSTextFieldCell *)_secret.cell setSendsActionOnEndEditing:NO];
+    [self showInstead:@[title, _secret, wrong, MGGitPush(L(@"Open"), nil, open)]];
+}
+- (void)passwordTyped:(id)sender { if (_unlock) _unlock(); }
 
 - (void)showLocked {
     MGReadDoc *doc = _doc;
@@ -504,7 +550,7 @@ static MGRead *current;
 
 - (void)arrangeHead:(CGFloat)wide {
     enum { Button = 32, Tall = 28 };
-    BOOL pages = _pages && _doc && !_doc.isLocked, book = pages && _doc.isBook;
+    BOOL pages = self.sheets || self.spread, book = pages && _doc.isBook;
     _views.hidden = !book;
     _back.hidden = !pages || !_trail.count;
     _contents.hidden = _find.hidden = _mark.hidden = !pages;
@@ -562,7 +608,7 @@ static MGRead *current;
     dispatch_async(dispatch_get_main_queue(), ^{ (void)me; });
 }
 - (void)closeTab:(id)sender { [self.window performClose:sender]; }
-- (void)focus { [self.window makeFirstResponder:self.sheets ? self.sheets.documentView : _pages]; }
+- (void)focus { [self.window makeFirstResponder:_secret ?: self.sheets ? self.sheets.documentView : _pages]; }
 
 - (void)showBars { _movedAt = CFAbsoluteTimeGetCurrent(); [self hideBars:NO]; }
 - (void)hideBars:(BOOL)hide {
@@ -571,7 +617,33 @@ static MGRead *current;
     [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) { c.duration = MGMotion() ? 0.2 : 0; self->_head.animator.alphaValue = self->_foot.animator.alphaValue = hide ? 0 : 1; }];
     if (hide) [NSCursor setHiddenUntilMouseMoves:YES];
 }
+/// The text of the pages that are open, for VoiceOver. It is only read when somebody listens.
+- (void)voice {
+    NSView *view = self.sheets ? self.sheets.documentView : self.spread;
+    MGReadPlan *plan = _doc.plan;
+    if (!view || !plan->count) return;
+    NSUInteger page = self.page, end = self.spread ? self.spread.endPage : page;
+    NSString *now = [NSString stringWithFormat:@"%p %p %lu %lu", view, plan, page, end];
+    if ([now isEqualToString:_voiced]) return;
+    BOOL first = !_voiced || ![_voiced hasPrefix:[NSString stringWithFormat:@"%p", view]];
+    _voiced = now;
+    NSMutableString *all = [NSMutableString string];
+    for (NSUInteger n = page; n <= end; n++) [_doc text:n then:^(MGPageText *text) {
+        if (text->text.length) [all appendFormat:@"%@%@", all.length ? @"\n" : @"", text->text];
+        if (n < end || ![self->_voiced isEqualToString:now]) return;
+        for (NSString *sign in @[@"\uFFFC", @"\u00AD"]) [all replaceOccurrencesOfString:sign withString:@"" options:0 range:NSMakeRange(0, all.length)];
+        NSString *name = plan->isPart ? self->_doc.title : [NSString stringWithFormat:L(@"Page %@ of %@"), Number(page + 1), Number(plan->count)];
+        view.accessibilityElement = YES;
+        view.accessibilityRole = NSAccessibilityStaticTextRole;
+        view.accessibilityLabel = name;
+        view.accessibilityValue = all.length ? all : self->_doc.title;
+        NSAccessibilityPostNotification(view, NSAccessibilityValueChangedNotification);
+        if (!first) NSAccessibilityPostNotificationWithUserInfo(self.window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: name, NSAccessibilityPriorityKey: @(NSAccessibilityPriorityMedium) });
+    }];
+}
+
 - (void)tick {
+    if (NSWorkspace.sharedWorkspace.voiceOverEnabled) [self voice];
     if (!self.isFull || _panel || self.isTyping) { [self hideBars:NO]; return; }
     NSPoint p = self.window.mouseLocationOutsideOfEventStream;
     if (CFAbsoluteTimeGetCurrent() - _movedAt < 2.5 || NSPointInRect([_foot convertPoint:p fromView:nil], _foot.bounds) || NSPointInRect([_head convertPoint:p fromView:nil], _head.bounds)) return;
@@ -615,6 +687,15 @@ static MGRead *current;
     if (!_said) _note.stringValue = plan->isPart ? @"" : [self left:end];
     if (_kind == MGPanelContents) _lines.table.needsDisplay = YES;
 }
+- (void)tellDetails {
+    NSMutableArray<NSArray<NSString *> *> *rows = [NSMutableArray array];
+    if (_doc.title.length) [rows addObject:@[L(@"Title"), _doc.title]];
+    if (_doc.authors.length) [rows addObject:@[L(@"Author"), _doc.authors]];
+    if (_doc.plan && !_doc.plan->isPart && !_doc.isLocked) [rows addObject:@[L(@"Pages|count"), Number(_doc.plan->count)]];
+    MGItem *item = _list.current.item;
+    [_side tell:rows heading:_doc.isBook ? L(@"Book|view") : @"PDF" of:item];
+}
+
 /// How many pages until the next chapter.
 - (NSString *)left:(NSUInteger)page {
     MGReadPlan *plan = _doc.plan;

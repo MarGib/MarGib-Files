@@ -141,7 +141,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 == Zaglądanie do środka
 # preview eye Szybki podgląd i panel podglądu
-^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {look} otwiera i zamyka. `N` i `B` przechodzą do następnego i poprzedniego pliku.
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, książki, PDF, tekst, dźwięk i wideo. {look} otwiera i zamyka. `N` i `B` przechodzą do następnego i poprzedniego pliku.
 ^copyImage: | Kopiuje sam obraz, aby wkleić go do wiadomości lub dokumentu.
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
@@ -208,6 +208,19 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 - [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `⌘Z` cofa każdy krok.
 - Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
 - Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+
+# books book Czytanie książek
+{look} na pliku EPUB, MOBI lub AZW3 otwiera książkę. Strony leżą jedna pod drugą, jak w pliku PDF, a aplikacja pamięta, gdzie skończono czytać.
+| `→` `←` | Następna strona, poprzednia strona
+| `K` | Strony jedna pod drugą albo otwarta książka z przewracanymi stronami
+| `W` `P` `⌘0` | Szerokość okna, cała strona, wielkość automatyczna
+| `+` `-` | Większe lub mniejsze litery
+| `A` | Krój pisma, kolor strony i sposób przewracania stron
+| `T` `D` | Spis treści, zakładka
+| `⌘F` `⌘G` | Szuka tekstu, przechodzi do strony
+| `⌘[` | Powrót do miejsca, w którym kliknięto odsyłacz
+- Pliki PDF mają ten sam pasek. `R` obraca ich strony.
+- Książka zablokowana przez księgarnię (DRM) pokazuje tylko okładkę i tytuł. Otwórz ją w programie tej księgarni.
 
 == Zdjęcia i chmura
 # phone iphone.gen2 Zdjęcia z telefonu

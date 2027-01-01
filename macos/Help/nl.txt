@@ -141,7 +141,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 
 == Bekijken
 # preview eye Snelle weergave en voorvertoning
-^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {look} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
+^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, boeken, PDF, tekst, geluid en video. {look} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
 ^copyImage: | Kopieert de afbeelding zelf, om die in een bericht of document te plakken.
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
@@ -208,6 +208,19 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 - [Tidy Up] sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `⌘Z` maakt elke stap ongedaan.
 - De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knop met twee letters bevat regelnummers, regelafbreking en statistieken.
 - Bestanden tot 50 MB kun je bewerken, grotere openen om te lezen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
+
+# books book Boeken lezen
+{look} op een EPUB-, MOBI- of AZW3-bestand opent het boek. De pagina’s staan onder elkaar, zoals in een PDF, en de app onthoudt waar je bent gestopt.
+| `→` `←` | Volgende pagina, vorige pagina
+| `K` | Pagina’s onder elkaar, of een open boek met pagina’s die omslaan
+| `W` `P` `⌘0` | Breedte van het venster, hele pagina, automatische grootte
+| `+` `-` | Grotere of kleinere letters
+| `A` | Lettertype, kleur van de pagina en manier van omslaan
+| `T` `D` | Inhoud, bladwijzer
+| `⌘F` `⌘G` | Zoekt een tekst, gaat naar een pagina
+| `⌘[` | Terug naar de plek waar je op een link klikte
+- PDF-bestanden hebben dezelfde balk. `R` draait hun pagina’s.
+- Een boek dat de winkel heeft vergrendeld (DRM) toont alleen de omslag en de titel. Open het in het programma van die winkel.
 
 == Foto’s en cloud
 # phone iphone.gen2 Foto’s van een telefoon
