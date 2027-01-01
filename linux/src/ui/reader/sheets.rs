@@ -1,6 +1,7 @@
 //! Pages one under another, as in a PDF reader. Only those on the screen and beside it are drawn and kept.
 
 use super::super::style::{rgba, task, theme};
+use super::Grid;
 use super::doc::{Doc, Plan};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -418,7 +419,7 @@ impl Sheets {
         let order = near.clone().filter(|n| seen.contains(n)).chain(near.filter(|n| !seen.contains(n)));
         for page in order {
             let (_, _, wide, high) = self.place_of(page);
-            let scale = f64::from(self.scale_factor());
+            let scale = Grid::of(self).density;
             let fitting = (MOST_POINTS / (wide * high)).sqrt().min(scale);
             let width = (wide * fitting).round().max(1.0) as i32;
             let live = all.entry(page).or_default();
@@ -462,7 +463,7 @@ impl Sheets {
         }
         let (top, height) = (self.down().value(), f64::from(self.height()));
         let (scale, words) = (self.scale(), own.words.borrow().clone());
-        let theme = theme();
+        let (theme, grid) = (theme(), Grid::of(self));
         let see = |color: Color, part: f32| {
             let c = rgba(color);
             gdk::RGBA::new(c.red(), c.green(), c.blue(), part)
@@ -471,18 +472,20 @@ impl Sheets {
             let (x, y, wide, high) = self.place_of(page);
             let (picture, text) = own.live.borrow().get(&page).map_or((None, None), |l| (l.picture.clone(), l.text.clone()));
             // Each point of the picture on one point of the screen, otherwise letters are blurred
-            let point = f64::from(self.scale_factor());
-            let whole = |n: f64| (n * point).round() / point;
-            let (x, y) = (whole(x), whole(y));
-            let sharp = picture.as_ref().filter(|p| (f64::from(p.width()) - wide * point).abs() < 1.0);
-            let (wide, high) = sharp.map_or((whole(wide), whole(high)), |p| (f64::from(p.width()) / point, f64::from(p.height()) / point));
-            let filter = if sharp.is_some() { gsk::ScalingFilter::Linear } else { gsk::ScalingFilter::Trilinear };
+            let ((right, below), (x, y)) = (grid.whole(x + wide, y + high), grid.whole(x, y));
+            let sharp = picture.as_ref().filter(|p| (f64::from(p.width()) - wide * grid.density).abs() < 1.0);
+            let (wide, high) = sharp.map_or((right - x, below - y), |p| (f64::from(p.width()) / grid.density, f64::from(p.height()) / grid.density));
+            let is_sharp = sharp.is_some();
             let area = box_of(x, y, wide, high);
             let edge = gsk::RoundedRect::from_rect(area, 0.0);
             snapshot.append_outset_shadow(&edge, &gdk::RGBA::new(0.0, 0.0, 0.0, 0.22), 0.0, 1.0, 0.5, 7.0);
             snapshot.append_color(&rgba(own.paper.get()), &area);
             if let Some(picture) = picture {
-                snapshot.append_scaled_texture(&picture, filter, &area);
+                if is_sharp {
+                    snapshot.append_texture(&picture, &area);
+                } else {
+                    snapshot.append_scaled_texture(&picture, gsk::ScalingFilter::Trilinear, &area);
+                }
             }
             let Some(text) = text else { continue };
             let fill = |part: Range<usize>, color: &gdk::RGBA| {

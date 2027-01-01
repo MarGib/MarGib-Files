@@ -1,6 +1,7 @@
 //! An open book: two pages beside each other, and leaves that turn with the keys or follow the mouse.
 
 use super::super::style::{rgba, spawn, task};
+use super::Grid;
 use super::doc::{Doc, Marks, Plan, Sheet};
 use super::gl::{Painter, Value};
 use gtk::prelude::*;
@@ -18,8 +19,6 @@ use std::time::{Duration, Instant};
 const NARROW: i32 = 700;
 /// A notch of the wheel turns one leaf, and the rest of its movement none
 const WHEEL: Duration = Duration::from_millis(350);
-/// A held key turns pages faster than leaves come down. Then only the pages change.
-const HELD: Duration = Duration::from_millis(120);
 /// Nobody waits for a card that draws fewer pictures in a second
 const SLOWEST: f64 = 15.0;
 
@@ -96,6 +95,7 @@ mod imp {
         pub(super) turning: Cell<Option<Turning>>,
         pub(super) wants_two: Cell<bool>,
         pub(super) frame: Cell<Frame>,
+        pub(super) grid: Cell<Grid>,
         /// The page to the right, or the only one
         pub(super) now: Cell<usize>,
         pub(super) live: RefCell<BTreeMap<usize, Live>>,
@@ -104,8 +104,6 @@ mod imp {
         pub(super) run: Cell<Option<Run>>,
         pub(super) drag: Cell<Option<Drag>>,
         pub(super) wheel: Cell<Option<Instant>>,
-        /// When a key turned a page
-        pub(super) turned: Cell<Option<Instant>>,
         pub(super) area: OnceCell<gtk::GLArea>,
         pub(super) painter: RefCell<Option<Painter>>,
         /// The graphics card cannot draw the book, or not fast enough to roll a leaf
@@ -143,8 +141,16 @@ mod imp {
 
     impl WidgetImpl for Spread {
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            let grid = Grid::of(&*self.obj());
+            self.grid.set(grid);
             if let Some(area) = self.area.get() {
-                area.allocate(width, height, baseline, None);
+                // The picture of the card has a whole number of points for one of the window, two at 150%. So that none of
+                // them are mixed, it is as large as the screen needs and is drawn smaller.
+                let by = grid.density / f64::from(area.scale_factor());
+                let (left, top) = self.obj().corner();
+                let long = |n: i32, from: f64| ((f64::from(n) - from) * by).ceil() as i32;
+                let place = gsk::Transform::new().translate(&graphene::Point::new(left as f32, top as f32)).scale((1.0 / by) as f32, (1.0 / by) as f32);
+                area.allocate(long(width, left), long(height, top), baseline, Some(place));
             }
             self.obj().arrange();
         }
@@ -282,11 +288,12 @@ impl Spread {
         let by = ((width - 56.0) / if two { 2.0 } else { 1.0 } / wide).min((height - 40.0) / high).max(0.05);
         // A page has as many points on the screen as its picture, which begins with the width. One row more or less, and
         // the card would mix rows: small letters lose their thin parts.
-        let point = f64::from(self.scale_factor());
-        let whole = |n: f64| (n * point).round() / point;
+        let grid = self.imp().grid.get();
+        let point = grid.density;
         let drawn = (wide * by * point).floor();
         let (wide, high) = (drawn / point, (high * (drawn / wide)).round() / point);
-        let frame = Frame { x: whole(if two { width / 2.0 } else { (width - wide) / 2.0 }), y: whole((height - high) / 2.0), width: wide, height: high };
+        let (x, y) = grid.whole(if two { width / 2.0 } else { (width - wide) / 2.0 }, (height - high) / 2.0);
+        let frame = Frame { x, y, width: wide, height: high };
         let old = self.imp().frame.replace(frame);
         let now = self.right_of(self.imp().now.get());
         self.imp().now.set(now);
@@ -298,6 +305,13 @@ impl Spread {
             let own = self.downgrade();
             glib::idle_add_local_once(move || own.upgrade().iter().for_each(|o| o.tell()));
         }
+    }
+
+    /// The first point of the screen that belongs to the widget, at 125% and 150% a part of a point to the left.
+    fn corner(&self) -> (f64, f64) {
+        let grid = self.imp().grid.get();
+        let first = |from: f64| (from * grid.density).floor() / grid.density - from;
+        (first(grid.left), first(grid.top))
     }
 
     /// The pair in which a page is.
@@ -329,7 +343,7 @@ impl Spread {
         if frame.width < 1.0 || self.count() == 0 {
             return;
         }
-        let width = (frame.width * f64::from(self.scale_factor())).round() as i32;
+        let width = (frame.width * own.grid.get().density).round() as i32;
         let (now, turned) = (own.now.get(), own.leaf.get().map_or(own.now.get(), |l| l.from));
         let (low, high) = (now.min(turned), now.max(turned));
         let pages = [now, now.wrapping_sub(1), now + 1, now + 2, now.wrapping_sub(2), now.wrapping_sub(3)];
@@ -398,15 +412,15 @@ impl Spread {
         let mut painter = own.painter.borrow_mut();
         let Some(painter) = painter.as_mut() else { return };
         let (frame, two) = (own.frame.get(), self.is_two());
-        let density = f64::from(area.scale_factor());
+        let (density, (left, top)) = (own.grid.get().density, self.corner());
         let sheets = self.pages().map(|page| self.sheet(page));
         let leaf = self.leaf();
         let first = leaf.map_or(own.now.get(), |l| l.from);
         let part = first as f64 / self.last().max(1) as f64;
         let paper = own.paper.get().unwrap_or(Color::hex(0xffffff));
         let mut values = vec![
-            ("origin", Value::Two(frame.x, frame.y)),
-            ("height", Value::One(f64::from(area.height()) * density)),
+            ("origin", Value::Two(frame.x - left, frame.y - top)),
+            ("height", Value::One(f64::from(area.height() * area.scale_factor()))),
             ("density", Value::One(density)),
             ("page", Value::Two(frame.width, frame.height)),
             ("is_single", Value::Whole(i32::from(!two))),
@@ -450,17 +464,29 @@ impl Spread {
             ]);
         }
         if painter.draw(sheets.each_ref(), &values) {
-            let now = own.now.get();
+            self.send_next();
+        }
+    }
+
+    /// Sends the pages that may come next to the card, one at a time and without a new picture of the window.
+    fn send_next(&self) {
+        let own = self.downgrade();
+        let next = move || {
+            let Some(own) = own.upgrade() else { return };
+            let imp = own.imp();
+            let now = imp.now.get();
             let next: Vec<Sheet> = {
-                let live = own.live.borrow();
+                let live = imp.live.borrow();
                 [now + 1, now + 2, now.wrapping_sub(2), now.wrapping_sub(3), now.wrapping_sub(1)].iter().filter_map(|p| live.get(p)?.sheet.clone()).collect()
             };
-            if painter.prepare(&next) {
-                // The others with the next pictures
-                let own = self.downgrade();
-                glib::idle_add_local_once(move || own.upgrade().iter().for_each(|o| o.show_leaf()));
+            let Some(area) = imp.area.get().filter(|a| a.is_realized()) else { return };
+            area.make_current();
+            let has_sent = imp.painter.borrow_mut().as_mut().filter(|_| area.error().is_none()).is_some_and(|p| p.prepare(&next));
+            if has_sent {
+                own.send_next();
             }
-        }
+        };
+        glib::idle_add_local_once(next);
     }
 
     /// Without a graphics card: the same pages, and they only slide.
@@ -509,19 +535,18 @@ impl Spread {
         self.tell();
     }
 
-    pub fn turn(&self, forward: bool) {
+    /// A held key turns pages faster than leaves come down. Then only the pages change.
+    pub fn turn(&self, forward: bool, is_held: bool) {
         let own = self.imp();
         let (now, step) = (own.now.get(), self.step());
         if own.drag.get().is_some() || (if forward { now + step > self.last() } else { now < step }) {
             return;
         }
         let to = if forward { now + step } else { now - step };
-        let is_held = own.turned.get().is_some_and(|t| t.elapsed() < HELD);
         if is_held && !self.is_ready(to) {
             // The next one comes at once, and nobody sees pages without text
             return;
         }
-        own.turned.set(Some(Instant::now()));
         // The next key does not wait until the leaf has come down
         let moves = self.settings().is_gtk_enable_animations() && self.kind() != Turning::None;
         if own.run.get().is_some() || is_held || !moves {
@@ -600,7 +625,7 @@ impl Spread {
             let least = if wheel.unit() == gdk::ScrollUnit::Wheel { 0.1 } else { 4.0 };
             if by.abs() >= least && own.imp().wheel.get().is_none_or(|w| w.elapsed() > WHEEL) {
                 own.imp().wheel.set(Some(Instant::now()));
-                own.turn(by > 0.0);
+                own.turn(by > 0.0, false);
             }
             glib::Propagation::Stop
         });
@@ -683,7 +708,7 @@ impl Spread {
             let Some(own) = weak.upgrade() else { return };
             match (link, own.imp().followed.get()) {
                 (Some((target, words)), Some(run)) => run(target, words),
-                _ => own.turn(drag.forward),
+                _ => own.turn(drag.forward, false),
             }
         });
     }

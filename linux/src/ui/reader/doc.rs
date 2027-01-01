@@ -27,11 +27,11 @@ pub struct Sheet {
 }
 
 impl Sheet {
-    pub fn new(mut surface: cairo::ImageSurface) -> Option<Sheet> {
+    pub fn new(surface: cairo::ImageSurface) -> Option<Sheet> {
         let (width, height) = (surface.width(), surface.height());
         surface.flush();
-        // Four bytes for a point leave no gap between the rows
-        let bytes = glib::Bytes::from(&*surface.data().ok()?);
+        // Four bytes for a point leave no gap between the rows. The picture is not copied: a page of a large screen has 10 MB.
+        let bytes = glib::Bytes::from_owned(surface.take_data().ok()?);
         Some(Sheet { width, height, bytes })
     }
 

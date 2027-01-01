@@ -16,7 +16,7 @@ use super::{App, label, set_name};
 use bars::{Foot, Head};
 use doc::{Doc, Dress, Info, Plan};
 use gtk::prelude::*;
-use gtk::{gdk, glib};
+use gtk::{gdk, glib, graphene};
 use margib_core::book::draw::{self, Binding, PAPERS};
 use margib_core::book::pages::{Look, Press};
 use margib_core::book::places::{self, Kept};
@@ -46,6 +46,31 @@ const BINDING: Binding = Binding { back: Color::hex(0x1e3a5f), text: Color::hex(
 /// How long the bars stay over a full screen after the mouse has moved
 const REST: Duration = Duration::from_millis(2500);
 
+/// The points of the screen under a widget. At 125% and 150% one point of the window has a part of a point more.
+#[derive(Clone, Copy, Default, PartialEq)]
+struct Grid {
+    density: f64,
+    left: f64,
+    top: f64,
+}
+
+impl Grid {
+    fn of(widget: &impl IsA<gtk::Widget>) -> Grid {
+        let Some((native, surface)) = widget.native().and_then(|n| Some((n.clone(), n.surface()?))) else {
+            return Grid { density: f64::from(widget.scale_factor()), ..Grid::default() };
+        };
+        let (x, y) = native.surface_transform();
+        let place = widget.compute_point(&native, &graphene::Point::zero()).unwrap_or(graphene::Point::zero());
+        Grid { density: surface.scale(), left: f64::from(place.x()) + x, top: f64::from(place.y()) + y }
+    }
+
+    /// The nearest place in the widget where a point of the screen begins.
+    fn whole(&self, x: f64, y: f64) -> (f64, f64) {
+        let whole = |n: f64, from: f64| ((n + from) * self.density).round() / self.density - from;
+        (whole(x, self.left), whole(y, self.top))
+    }
+}
+
 enum View {
     Pages(Sheets),
     Book(Spread),
@@ -71,6 +96,8 @@ pub struct Reader {
     search: RefCell<Option<glib::JoinHandle<()>>>,
     found: RefCell<Arc<[char]>>,
     remembers: Cell<bool>,
+    /// The key that is pressed. It comes again and again as long as it is held, also when a slow screen takes them late.
+    down: Cell<Option<gdk::Key>>,
     told: Cell<u32>,
     moved: Cell<Instant>,
     /// The page that was read out last
@@ -122,6 +149,7 @@ impl Reader {
             search: RefCell::default(),
             found: RefCell::new(Arc::new([])),
             remembers: Cell::default(),
+            down: Cell::default(),
             told: Cell::default(),
             moved: Cell::new(Instant::now()),
             said: Cell::new(usize::MAX),
@@ -146,6 +174,10 @@ impl Reader {
         self.column.append(&foot.root);
         self.root.set_child(Some(&self.column));
         self.show_name(file);
+        let keys = gtk::EventControllerKey::new();
+        let own = Rc::downgrade(self);
+        keys.connect_key_released(move |_, _, _, _| own.upgrade().iter().for_each(|o| o.down.set(None)));
+        self.root.add_controller(keys);
         let names = [&self.info.title, &self.info.authors].into_iter().filter(|n| !n.is_empty()).cloned().collect::<Vec<_>>().join(", ");
         head.about.set_text(&names);
         head.about.set_tooltip_text(Some(&names));
@@ -164,8 +196,8 @@ impl Reader {
                 menu::popup(&r.app, &r.head.more, None, viewer.entries_of_book());
             }
         });
-        self.on(&foot.previous, |r| r.turn(false));
-        self.on(&foot.next, |r| r.turn(true));
+        self.on(&foot.previous, |r| r.turn(false, false));
+        self.on(&foot.next, |r| r.turn(true, false));
         self.on(&foot.smaller, |r| r.zoom(false));
         self.on(&foot.larger, |r| r.zoom(true));
         self.on(&foot.width, |r| r.set_fit(Fit::Width));
@@ -457,10 +489,10 @@ impl Reader {
         Some((f64::from(point.x()), f64::from(point.y())))
     }
 
-    fn turn(&self, forward: bool) {
+    fn turn(&self, forward: bool, is_held: bool) {
         match &*self.view.borrow() {
             Some(View::Pages(sheets)) => sheets.turn(forward),
-            Some(View::Book(spread)) => spread.turn(forward),
+            Some(View::Book(spread)) => spread.turn(forward, is_held),
             None => {}
         }
     }
@@ -811,6 +843,7 @@ impl Reader {
         use gdk::{Key, ModifierType as Mods};
         let (control, shift, alt) = (Mods::CONTROL_MASK, Mods::SHIFT_MASK, Mods::ALT_MASK);
         let plain = (mods - shift).is_empty();
+        let is_held = self.down.replace(Some(key)) == Some(key);
         let is_open_book = self.is_open_book();
         let sheets = match &*self.view.borrow() {
             Some(View::Pages(sheets)) => Some(sheets.clone()),
@@ -821,19 +854,19 @@ impl Reader {
             return false;
         }
         match key {
-            Key::Right | Key::Left if mods.is_empty() => self.turn(key == Key::Right),
+            Key::Right | Key::Left if mods.is_empty() => self.turn(key == Key::Right, is_held),
             Key::Left if mods == alt => self.go_back(),
             Key::space if plain => match &sheets {
                 Some(sheets) => sheets.by_screen(mods.is_empty()),
-                None => self.turn(mods.is_empty()),
+                None => self.turn(mods.is_empty(), is_held),
             },
             Key::Page_Down | Key::Page_Up if mods.is_empty() => match &sheets {
                 Some(sheets) => sheets.by_screen(key == Key::Page_Down),
-                None => self.turn(key == Key::Page_Down),
+                None => self.turn(key == Key::Page_Down, is_held),
             },
             Key::Down | Key::Up if mods.is_empty() => match &sheets {
                 Some(sheets) => sheets.by_line(key == Key::Down),
-                None => self.turn(key == Key::Down),
+                None => self.turn(key == Key::Down, is_held),
             },
             Key::Home | Key::End if (mods - control).is_empty() => match &sheets {
                 Some(sheets) => sheets.to_end(key == Key::End),
