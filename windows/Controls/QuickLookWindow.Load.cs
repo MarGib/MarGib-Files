@@ -51,6 +51,7 @@ internal sealed partial class QuickLookWindow
     private void Start(string path, bool edits, bool isText, int rest = 0)
     {
         Leave();
+        _early.Clear();
         var entry = _album?.Current;
         // The first file has been fetched already, and its kind was not looked for on a server
         string kind = entry != null && !edits ? entry.Item.FileKind : KindOf(path);
@@ -104,6 +105,7 @@ internal sealed partial class QuickLookWindow
     private void Fill(Shown shown, UIElement content)
     {
         shown.IsFilled = shown.IsOpen = true;
+        if (_reader == null) _early.Clear();
         _stage.Child = content;
         ShowLowerBar();
     }
@@ -356,7 +358,13 @@ internal sealed partial class QuickLookWindow
             Fill(shown, reader);
             ShowFull();
             // The list goes on with its own keys, and the field for a name may have been opened meanwhile
-            if (!_list.IsKeyboardFocusWithin && !_bar.Field.IsOpen) reader.FocusPages();
+            if (!_list.IsKeyboardFocusWithin && !_bar.Field.IsOpen)
+            {
+                reader.FocusPages();
+                reader.SearchOpened += () => reader.Replay(_early);
+                reader.Replay(_early);
+            }
+            else _early.Clear();
         }
         await ReadFactsAsync(shown, entry);
     }

@@ -616,6 +616,8 @@ public partial class MainWindow
         var mods = Keyboard.Modifiers;
 
         if (key == Key.Escape && (StopFetching() || CancelOpening(_leftActive))) { e.Handled = true; return; }
+        // The number of a page or a word that is sought must not act on the files of the panel
+        if (_toRead != null && (_asksReader |= mods == ModifierKeys.Control && key is Key.G or Key.F)) { e.Handled = true; return; }
         var filter = _leftActive ? TxtLeftFilter : TxtRightFilter;
         if (filter.IsKeyboardFocused && key is (Key.Escape or Key.Enter or Key.Down))
         {

@@ -135,7 +135,7 @@ internal sealed partial class ReaderView
             return true;
         }
         bool isWriting = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
-        return (key, Keyboard.Modifiers) is (Key.F, ModifierKeys.Control) ? OnKey(key) : !isWriting && (key, Keyboard.Modifiers) is (Key.A or Key.T or Key.C, ModifierKeys.None) or (Key.C, ModifierKeys.Shift) && OnKey(key);
+        return (key, Keyboard.Modifiers) is (Key.F, ModifierKeys.Control) ? OnKey(key, Keyboard.Modifiers) : !isWriting && (key, Keyboard.Modifiers) is (Key.A or Key.T or Key.C, ModifierKeys.None) or (Key.C, ModifierKeys.Shift) && OnKey(key, Keyboard.Modifiers);
     }
 
     private void ShowNote(string note, Place place)
@@ -177,6 +177,12 @@ internal sealed partial class ReaderView
 
     // ── Search ──
 
+    private System.Windows.Controls.TextBox? _field;
+
+    /// <summary>The search has been asked for, but its field cannot take letters yet.</summary>
+    public bool IsSearchOpening { get; private set; }
+    public event Action? SearchOpened;
+
     private void ShowSearch()
     {
         var field = Ui.Input(_sought);
@@ -203,7 +209,18 @@ internal sealed partial class ReaderView
             list.ScrollIntoView(rows[now]);
             if (rows[now].Goal is { } goal) Jump(goal);
         };
+        var before = _panel;
         OpenPanel(_head.Search, new StackPanel { Children = { box, status, list } }, 360, field);
+        // It may not be open yet: right after the book it waits until the window has been laid out
+        if (_panel is not { } panel || panel == before) return;
+        (_field, IsSearchOpening) = (field, true);
+        panel.Closed += (_, _) => { if (_field == field) (_field, IsSearchOpening) = (null, false); };
+        field.GotKeyboardFocus += (_, _) =>
+        {
+            if (!IsSearchOpening) return;
+            IsSearchOpening = false;
+            SearchOpened?.Invoke();
+        };
         field.SelectAll();
         if (_sought.Length > 0) Seek(_sought, rows, status);
     }
