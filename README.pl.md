@@ -117,9 +117,9 @@ Trzy wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nielic
 
 ### Książki czytasz tam, gdzie leżą
 
-Naciśnij `Spację` na książce EPUB, MOBI lub AZW3 i czytaj. Strony leżą jedna pod drugą jak w PDF, a klawisz `K` robi z nich otwartą książkę, której kartki przewracasz myszą. `C` zmienia kolor strony: biała, papier, sepia, zielona, wieczorna i noc, niezależnie od motywu aplikacji. Są zakładki, spis treści i szukanie, a każda książka otwiera się tam, gdzie skończyło się czytać. **Nowość w 3.7.0, na wszystkich systemach; obrazy pokazują Ubuntu.** [Więcej w instrukcji](docs/guide.pl.md#czytanie-książek-i-plików-pdf)
+Naciśnij `Spację` na książce EPUB, MOBI lub AZW3 i czytaj. Strony leżą jedna pod drugą jak w PDF, a klawisz `K` robi z nich otwartą książkę, której kartki przewracasz myszą. `C` zmienia kolor strony: biała, papier, sepia, zielona, wieczorna i noc, niezależnie od motywu aplikacji. Są zakładki, spis treści i szukanie, a każda książka otwiera się tam, gdzie skończyło się czytać. **Nowość w 3.7.0, na wszystkich systemach; film pokazuje macOS, obrazy Ubuntu.** [Więcej w instrukcji](docs/guide.pl.md#czytanie-książek-i-plików-pdf)
 
-![Otwarta książka z kartką przewracaną myszą](linux/screenshots/35-book-turn.png)
+![Książka na macOS: strony, otwarta książka, kartka przewracana myszą i kolory strony](macos/screenshots/reader.gif)
 
 | | |
 |---|---|

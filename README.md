@@ -117,9 +117,9 @@ The three versions are separate native programs with the same menus and function
 
 ### Read books where they are
 
-Press `Space` on an EPUB, MOBI or AZW3 book and read. The pages lie one under another as in a PDF, and the key `K` makes an open book of them, with leaves that you turn with the mouse. `C` changes the color of the page: white, paper, sepia, green, evening and night, whatever theme the app has. Bookmarks, contents and search are there, and every book opens where you stopped. **New in 3.7.0, on all systems; the pictures show Ubuntu.** [More in the guide](docs/guide.md#reading-books-and-pdf-files)
+Press `Space` on an EPUB, MOBI or AZW3 book and read. The pages lie one under another as in a PDF, and the key `K` makes an open book of them, with leaves that you turn with the mouse. `C` changes the color of the page: white, paper, sepia, green, evening and night, whatever theme the app has. Bookmarks, contents and search are there, and every book opens where you stopped. **New in 3.7.0, on all systems; the film shows macOS, the pictures Ubuntu.** [More in the guide](docs/guide.md#reading-books-and-pdf-files)
 
-![An open book with a leaf that the mouse turns](linux/screenshots/35-book-turn.png)
+![A book on macOS: pages, an open book, a leaf turned with the mouse and the colors of the page](macos/screenshots/reader.gif)
 
 | | |
 |---|---|
