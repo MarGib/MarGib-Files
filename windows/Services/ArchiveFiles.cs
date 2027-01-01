@@ -23,18 +23,38 @@ internal sealed class ArchiveFiles : IServerFiles
     /// <summary>In which the old names are read, when the user has chosen it.</summary>
     private CultureInfo? _language;
 
-    /// <summary>The files lie here as in the archive, so parts of an inner one and pictures of a page find one another.</summary>
-    private readonly string _cache = Path.Combine(Mine, Guid.NewGuid().ToString("N").Substring(0, 8));
-
     public ArchiveFiles(string[] chain, ArchivePasswords passwords) => (_chain, _passwords) = (chain, passwords);
 
-    private sealed class Lists
+    /// <summary>What was read, and the copies that were taken out. They go away when it is old and nobody reads it any more.</summary>
+    internal sealed class Lists : IDisposable
     {
         public Archive Archive = null!;
+
+        /// <summary>That of the outer archive, which has the file of this one among its copies.</summary>
+        public Lists? Outer;
+
+        /// <summary>The files lie here as in the archive, so parts of an inner one and pictures of a page find one another.</summary>
+        public readonly string Cache = Path.Combine(Mine, Guid.NewGuid().ToString("N").Substring(0, 8));
         public readonly Dictionary<string, List<ArchiveEntry>> Folders = new(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, ArchiveEntry> Entries = new(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, long> Sizes = new(StringComparer.OrdinalIgnoreCase);
         public readonly HashSet<ArchiveEntry> Taken = new();
+
+        private int _users = 1;
+        private volatile bool _isOld;
+        public bool IsOld => _isOld;
+
+        public Lists Hold() { Interlocked.Increment(ref _users); return this; }
+
+        /// <summary>Ends one use.</summary>
+        public void Dispose()
+        {
+            if (Interlocked.Decrement(ref _users) > 0) return;
+            Remove(Cache);
+            Outer?.Dispose();
+        }
+
+        public void Retire() { _isOld = true; Dispose(); }
     }
 
     public Archive? Known => _lists?.Archive;
@@ -49,29 +69,43 @@ internal sealed class ArchiveFiles : IServerFiles
     /// <summary>Reads the list when it is not known yet, or when the file is another one now.</summary>
     public Archive Open(CancellationToken cancel = default, Action? beat = null) => Now(cancel, beat).Archive;
 
+    /// <summary>The archive and its copies stay until the result is disposed, also when it is closed or changed in the meantime.</summary>
+    public Lists Held(CancellationToken cancel = default, Action? beat = null) { lock (_opening) return Now(cancel, beat).Hold(); }
+
     private Lists Now(CancellationToken cancel = default, Action? beat = null)
     {
         lock (_opening)
         {
-            if (_lists is { } known && !known.Archive.HasChanged) return known;
-            if (_lists != null) Clear();
-            _lists = null;
+            if (_lists is { } known && !known.Archive.HasChanged && known.Outer is not { IsOld: true }) return known;
+            Drop();
             string file = _chain[0];
+            Lists? from = null;
             if (_chain.Length > 1)
             {
                 var outer = ArchivePlace.Of("arc://" + string.Join(":", _chain.Take(_chain.Length - 1).Select(Uri.EscapeDataString)))!;
-                file = outer.TakeInner(_chain[_chain.Length - 1], cancel);
+                (file, from) = outer.TakeInner(_chain[_chain.Length - 1], cancel);
             }
-            var archive = Archive.Open(file, _passwords, Ask, (_, _) => beat?.Invoke(), cancel);
-            if (_language != null && archive.HasOldNames) archive.ReadNamesAs(_language);
-            _lock = _chain.Length > 1 || SafeCopy.IsFar(file) ? ArchiveLock.ReadOnly : archive.LookAtLock();
-            return _lists = Listed(archive);
+            try
+            {
+                var archive = Archive.Open(file, _passwords, Ask, (_, _) => beat?.Invoke(), cancel);
+                if (_language != null && archive.HasOldNames) archive.ReadNamesAs(_language);
+                _lock = _chain.Length > 1 || SafeCopy.IsFar(file) ? ArchiveLock.ReadOnly : archive.LookAtLock();
+                return _lists = Listed(archive, from);
+            }
+            catch { from?.Dispose(); throw; }
         }
     }
 
-    private static Lists Listed(Archive archive)
+    private void Drop()
     {
-        var lists = new Lists { Archive = archive };
+        var old = _lists;
+        _lists = null;
+        old?.Retire();
+    }
+
+    private static Lists Listed(Archive archive, Lists? outer)
+    {
+        var lists = new Lists { Archive = archive, Outer = outer };
         lists.Folders[""] = new();
         foreach (var e in archive.Entries.Where(e => e.IsFolder)) lists.Folders[e.Path] = new();
         foreach (var e in archive.Entries)
@@ -90,8 +124,9 @@ internal sealed class ArchiveFiles : IServerFiles
         {
             if (_lists is not { } known) return;
             known.Archive.ReadNamesAs(_language = language);
-            Clear();
-            _lists = Listed(known.Archive);
+            var outer = known.Outer?.Hold();
+            Drop();
+            _lists = Listed(known.Archive, outer);
         }
     }
 
@@ -116,16 +151,21 @@ internal sealed class ArchiveFiles : IServerFiles
     /// <summary>The files in the cache, all taken out in one go, in the order of the paths.</summary>
     public List<(string? File, Exception? Why)> Bring(IReadOnlyList<string> paths, Action<long, long> progress, CancellationToken cancel)
     {
-        var lists = Now(cancel);
+        using var lists = Held(cancel);
+        return Bring(lists, paths, progress, cancel);
+    }
+
+    private List<(string? File, Exception? Why)> Bring(Lists lists, IReadOnlyList<string> paths, Action<long, long> progress, CancellationToken cancel)
+    {
         var wanted = paths.Select(p => lists.Entries.TryGetValue(Bare(p), out var entry) ? entry : null).ToList();
-        string PlaceOf(ArchiveEntry e) => Path.Combine(_cache, e.Path.Replace('/', '\\'));
+        string PlaceOf(ArchiveEntry e) => Path.Combine(lists.Cache, e.Path.Replace('/', '\\'));
         lock (_taking)
         {
             var missing = wanted.OfType<ArchiveEntry>().Distinct().Where(e => e.HasContent && !(lists.Taken.Contains(e) && File.Exists(SafeCopy.Long(PlaceOf(e))))).ToList();
             var why = new Dictionary<string, Exception?>();
             if (missing.Count > 0)
             {
-                var done = lists.Archive.Unpack(missing.ConvertAll(e => (e, e.Path)), _cache, new UnpackHelp { Password = Ask, Clashes = all => { foreach (var c in all) c.Answer = ClashAnswer.Replace; return true; }, Progress = (now, all, _) => progress(now, all) }, cancel);
+                var done = lists.Archive.Unpack(missing.ConvertAll(e => (e, e.Path)), lists.Cache, new UnpackHelp { Password = Ask, Clashes = all => { foreach (var c in all) c.Answer = ClashAnswer.Replace; return true; }, Progress = (now, all, _) => progress(now, all) }, cancel);
                 if (done.EndedBy is OperationCanceledException) throw done.EndedBy;
                 foreach (var e in done.Places.Keys)
                 {
@@ -162,29 +202,34 @@ internal sealed class ArchiveFiles : IServerFiles
     /// <param name="got">Gets the path and the beginning of a buffer; false when it has enough.</param>
     public void Read(IReadOnlyList<string> paths, long most, Func<string, byte[], int, bool> got, CancellationToken cancel)
     {
-        var lists = Now(cancel);
+        using var lists = Held(cancel);
         lists.Archive.Read(paths.Select(p => lists.Entries.TryGetValue(Bare(p), out var e) ? e : null).OfType<ArchiveEntry>(), most, Ask, (e, bytes, size) => got(e.Path, bytes, size), cancel);
     }
 
-    /// <summary>An archive in this one, with all its parts, as a file of the disk.</summary>
-    public string TakeInner(string path, CancellationToken cancel)
+    /// <summary>An archive in this one, with all its parts, as a file of the disk that stays as long as the lists are held.</summary>
+    public (string File, Lists Held) TakeInner(string path, CancellationToken cancel)
     {
         var (stem, way, _) = ArchiveFormat.Cut(path);
         var parts = way == ArchiveFormat.Way.None ? new List<string> { path } : In(FolderOf(path)).Where(e => ArchiveFormat.Cut(e.Path) is var other && other.Way == way && other.Stem.Equals(stem, StringComparison.OrdinalIgnoreCase)).Select(e => e.Path).ToList();
         if (parts.Count == 0) parts.Add(path);
-        var found = Bring(parts, (_, _) => { }, cancel);
         int at = Math.Max(0, parts.FindIndex(p => p.Equals(path, StringComparison.OrdinalIgnoreCase)));
-        return found[at].File ?? throw found[at].Why!;
+        var lists = Held(cancel);
+        try
+        {
+            var found = Bring(lists, parts, (_, _) => { }, cancel);
+            return (found[at].File ?? throw found[at].Why!, lists);
+        }
+        catch { lists.Dispose(); throw; }
     }
-
-    private void Clear() { lock (_taking) Remove(_cache); }
 
     /// <summary>The archive is in no tab any more.</summary>
     public void Close()
     {
-        lock (_opening) _lists = null;
+        Lists? old;
+        lock (_opening) (old, _lists) = (_lists, null);
+        // Undo must not find a version while the copies are being removed
         if (_chain.Length == 1) ArchiveVersions.Forget(_chain[0]);
-        Clear();
+        old?.Retire();
     }
 
     private static void Remove(string folder)
@@ -231,7 +276,8 @@ internal sealed class ArchiveFiles : IServerFiles
 
     public void Read(string path, long from, long size, Stream to, Action<int> got, CancellationToken cancel)
     {
-        string file = Told(() => Bring(new[] { path }, (_, _) => { }, cancel)[0] is var (found, why) && found != null ? found : throw why!);
+        using var lists = Told(() => Held(cancel));
+        string file = Told(() => Bring(lists, new[] { path }, (_, _) => { }, cancel)[0] is var (found, why) && found != null ? found : throw why!);
         using var source = new FileStream(SafeCopy.Long(file), FileMode.Open, FileAccess.Read, FileShare.Read);
         source.Position = from;
         var part = new byte[1 << 17];

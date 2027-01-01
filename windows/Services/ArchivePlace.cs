@@ -190,7 +190,7 @@ public sealed partial class ArchivePlace : ServerPlace
 
     private static string Say(Exception ex) => ex is ArchiveException archive ? Say(archive) : ex.Message;
 
-    internal string TakeInner(string path, CancellationToken cancel) => _files.TakeInner(path, cancel);
+    internal (string File, ArchiveFiles.Lists Held) TakeInner(string path, CancellationToken cancel) => _files.TakeInner(path, cancel);
 
     // ── The list ──
 
@@ -297,7 +297,8 @@ public sealed partial class ArchivePlace : ServerPlace
             }
             finally { await Task.Run(() => ServerFolders.Remove(bench)); }
         }
-        var archive = await OpenAsync(default);
+        using var held = await Task.Run(() => _files.Held());
+        var archive = held.Archive;
         var chosen = Chosen(archive, paths, wish);
         if (isInSingle) chosen = chosen.Where(c => c.Path.IndexOf('/') > 0).Select(c => (c.Entry, c.Path.Substring(c.Path.IndexOf('/') + 1))).ToList();
         if (archive.IsSuspicious(chosen.Select(c => c.Entry)) && !DialogsService.ShowConfirm(owner, Title,
@@ -385,11 +386,15 @@ public sealed partial class ArchivePlace : ServerPlace
         TransferService.Jobs.Insert(0, job);
         try
         {
-            var bad = await Task.Run(() => _files.Open(job.Cts.Token).Test(_files.Ask, (now, all) =>
+            var bad = await Task.Run(() =>
             {
-                job.PauseEvent.Wait(job.Cts.Token);
-                job.Percent = Math.Min(100, now * 100.0 / Math.Max(1, all));
-            }, job.Cts.Token));
+                using var held = _files.Held(job.Cts.Token);
+                return held.Archive.Test(_files.Ask, (now, all) =>
+                {
+                    job.PauseEvent.Wait(job.Cts.Token);
+                    job.Percent = Math.Min(100, now * 100.0 / Math.Max(1, all));
+                }, job.Cts.Token);
+            });
             return bad.ConvertAll(b => $"{b.Name}\n{Say(b.Why)}");
         }
         catch (OperationCanceledException) { return null; }

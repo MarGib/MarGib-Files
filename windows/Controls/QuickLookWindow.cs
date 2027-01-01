@@ -32,7 +32,7 @@ namespace MarGibFiles.Controls;
 
 /// <summary>
 /// Shows a file large without opening its program, and goes on to the next one: photos, films and music one after another,
-/// with their names, details and a list beside them. Also PDF, text, and what fills a folder.
+/// with their names, details and a list beside them. Also books and PDF, text, and what fills a folder.
 /// </summary>
 internal sealed partial class QuickLookWindow : Window
 {
@@ -50,11 +50,17 @@ internal sealed partial class QuickLookWindow : Window
         public PhotoView? Picture;
         public FileFacts? Facts;
         public BitmapSource? Cover;
+
+        /// <summary>What a book tells about itself, when it is open.</summary>
+        public (string Title, string Authors, int Pages) Book = ("", "", 0);
         public readonly CancellationTokenSource Closing = new();
         public bool IsClosed => Closing.IsCancellationRequested;
 
-        /// <summary>A photo, a film or music.</summary>
-        public bool IsMedia => Kind is "img" or "video" or "audio";
+        /// <summary>A book or a PDF file, on pages.</summary>
+        public bool IsRead => Kind is "book" or "pdf";
+
+        /// <summary>A photo, a film, music or a book: what has a list, details and a name that can be changed here.</summary>
+        public bool IsMedia => IsRead || Kind is "img" or "video" or "audio";
     }
 
     private readonly IPreviewHost? _host;
@@ -74,6 +80,10 @@ internal sealed partial class QuickLookWindow : Window
     private Shown _shown = new();
     private EditorView? _text;
     private PlayerView? _player;
+    private ReaderView? _reader;
+
+    /// <summary>An open book takes the whole window, until the list is asked for.</summary>
+    private bool _makesWay;
     private bool _wantsDetails, _isFull, _isNarrow, _isNear, _mayClose, _wasSaved;
     private FileEntryItem? _toEdit;
     private (int Line, int Column, int Length)? _at;
@@ -104,7 +114,7 @@ internal sealed partial class QuickLookWindow : Window
 
         bool isText = IsText(path, edits), isAudio = !isText && KindOf(path) == "audio", hasList = _album is { Kind.Length: > 0 } album && (album.Count > 1 || album.IsPart) && PreviewOptions.HasList(album.Kind);
         var area = SystemParameters.WorkArea;
-        (Width, Height) = isText ? (1040, 720) : isAudio ? hasList ? (900, 460) : (620, 350) : (980, 680);
+        (Width, Height) = isText ? (1040, 720) : KindOf(path) is "book" or "pdf" ? (1040, 800) : isAudio ? hasList ? (900, 460) : (620, 350) : (980, 680);
         (Width, Height, ShowInTaskbar) = (Math.Min(area.Width, Width), Math.Min(area.Height, Height), !isText);
         _isNarrow = Width < Narrow;
         Start(path, edits, isText);
@@ -146,9 +156,10 @@ internal sealed partial class QuickLookWindow : Window
     {
         _shown.Closing.Cancel();
         _player?.Dispose();
+        _reader?.Leave();
         _text?.Leave();
         _wasSaved |= _text?.WasSaved == true;
-        (_player, _text) = (null, null);
+        (_player, _reader, _text) = (null, null, null);
     }
 
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -214,6 +225,7 @@ internal sealed partial class QuickLookWindow : Window
         _bar.More.Click += (_, _) => ShowMore();
         _bar.Field.Canceled += CloseField;
         _bar.Field.Saved += SaveAndGo;
+        _bar.Told += ShowLowerBar;
     }
 
     private System.Windows.Controls.RadioButton MakeTab(string title, bool isDetails)
@@ -289,7 +301,7 @@ internal sealed partial class QuickLookWindow : Window
     private void ShowSide()
     {
         bool hasList = _album is { Kind.Length: > 0 } && (_album.Count > 1 || _album.IsPart), isMedia = _shown.IsMedia && _text == null;
-        bool isOn = isMedia && !_isFull && !_isNarrow && (_wantsDetails || hasList && PreviewOptions.HasList(_album!.Kind)), isDetails = _wantsDetails || !hasList;
+        bool isOn = isMedia && !_isFull && !_isNarrow && (_wantsDetails || hasList && !_makesWay && PreviewOptions.HasList(_album!.Kind)), isDetails = _wantsDetails || !hasList;
         (_tabs[0].IsChecked, _tabs[1].IsChecked, _tabs[0].IsEnabled) = (!isDetails, isDetails, hasList);
         (_list.Visibility, _details.Visibility) = (isDetails ? Visibility.Collapsed : Visibility.Visible, isDetails ? Visibility.Visible : Visibility.Collapsed);
         _part.Visibility = !isDetails && _album?.IsPart == true ? Visibility.Visible : Visibility.Collapsed;
@@ -297,6 +309,7 @@ internal sealed partial class QuickLookWindow : Window
         _bar.List.Visibility = isMedia && hasList ? Visibility.Visible : Visibility.Collapsed;
         _bar.List.IsChecked = isOn && !isDetails;
         _side.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
+        _reader?.ShowList(hasList, isOn && !isDetails);
         if (isOn && isDetails) FillDetails();
     }
 
@@ -312,7 +325,7 @@ internal sealed partial class QuickLookWindow : Window
     {
         if (_album is not { Kind.Length: > 0 } album) { ShowSide(); return; }
         bool isOn = !(IsSideShown && !_wantsDetails);
-        _wantsDetails = false;
+        (_wantsDetails, _makesWay) = (false, false);
         PreviewOptions.SetList(album.Kind, isOn);
         if (isOn) MakeRoom();
         ShowSide();
@@ -341,6 +354,13 @@ internal sealed partial class QuickLookWindow : Window
         ShowPlace();
     }
 
+    /// <summary>A reader has bars of its own. This one comes for a new name and for messages.</summary>
+    private void ShowLowerBar()
+    {
+        bool isRead = _shown.IsRead && (_reader != null || !_shown.IsFilled), isFilm = _isFull && _shown.Kind == "video" && _player is { IsFailed: false };
+        _bar.Visibility = !_bar.Field.IsOpen && (isFilm || isRead && !_bar.IsTelling) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     /// <summary>Where the file stands among the others, in the bar, the player and the list.</summary>
     private void ShowPlace()
     {
@@ -363,7 +383,7 @@ internal sealed partial class QuickLookWindow : Window
 
     private void SetFull(bool on)
     {
-        if (on == _isFull || on && !(_shown.IsMedia && _shown.Kind != "audio")) return;
+        if (on == _isFull || on && !(_reader != null || _shown.Kind is "img" or "video")) return;
         _isFull = on;
         WindowState = WindowState.Normal;
         WindowStyle = on ? WindowStyle.None : WindowStyle.SingleBorderWindow;
@@ -376,11 +396,12 @@ internal sealed partial class QuickLookWindow : Window
     private void ShowFull()
     {
         _player?.ShowFullScreen(_isFull);
+        _reader?.ShowFull(_isFull);
         bool isFilm = _shown.Kind == "video";
         Grid.SetRow(_deck, _isFull && _player?.AllowsOverlay == true ? 0 : 1);
         _deck.VerticalAlignment = _bar.VerticalAlignment = VerticalAlignment.Bottom;
         Grid.SetRow(_bar, _isFull && !isFilm ? 0 : 2);
-        _bar.Visibility = _isFull && isFilm && _player is { IsFailed: false } && !_bar.Field.IsOpen ? Visibility.Collapsed : Visibility.Visible;
+        ShowLowerBar();
         ShowSide();
         ShowControls();
     }
@@ -389,6 +410,7 @@ internal sealed partial class QuickLookWindow : Window
     private void ShowControls()
     {
         _rest.Stop();
+        _reader?.Wake();
         if (!_isFull || _shown.Kind != "img") return;
         _bar.Visibility = Visibility.Visible;
         Cursor = null;
@@ -413,6 +435,12 @@ internal sealed partial class QuickLookWindow : Window
         if (Keyboard.Modifiers == ModifierKeys.None && _list.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End) return;
         // And so does a button that is pressed with the keyboard
         if (Keyboard.Modifiers == ModifierKeys.None && e.Key is Key.Enter or Key.Space && focus is System.Windows.Controls.Primitives.ButtonBase { IsKeyboardFocused: true }) return;
+        if (_reader is { } reader && !_side.IsKeyboardFocusWithin)
+        {
+            if (reader.IsInPanel) { e.Handled = reader.OnPanelKey(e.Key); return; }
+            // Alt is not said with the key itself
+            if (reader.IsTyping && e.Key != Key.F3 || (e.Handled = reader.OnKey(e.Key == Key.System ? e.SystemKey : e.Key, e.IsRepeat))) return;
+        }
         _player?.OnKey(e);
         if (!e.Handled && e.Key == Key.Escape && _isFull)
         {
@@ -436,7 +464,7 @@ internal sealed partial class QuickLookWindow : Window
             case (Key.F4, ModifierKeys.None) when IsRichText(_shown.Path): if (!EditsReal()) Start(_shown.Path, true, true); break;
             case (Key.S, ModifierKeys.None) or (Key.S, ModifierKeys.Control | ModifierKeys.Shift): Share(false); break;
             case (Key.Escape or Key.F3, ModifierKeys.None): Close(); break;
-            case (Key.Space, ModifierKeys.None) when _player == null: Close(); break;
+            case (Key.Space, ModifierKeys.None) when _player == null && _reader == null: Close(); break;
             default: return false;
         }
         return true;
@@ -446,13 +474,14 @@ internal sealed partial class QuickLookWindow : Window
     private bool? Forward(Key key)
     {
         if (_album == null || _text is { IsOnlyRead: false }) return null;
-        bool isPicture = _text == null && (_shown.Kind == "img" || _shown.IsMedia && _player == null);
+        // A book that cannot be read leaves them free; while it opens they wait for it
+        bool isPicture = _text == null && (_shown.IsRead ? _reader == null && _shown.IsFilled : _shown.Kind == "img" || _shown.IsMedia && _player == null);
         return (key, Keyboard.Modifiers) switch
         {
             (Key.N, ModifierKeys.None) or (Key.Right, ModifierKeys.Control) => true,
             (Key.B, ModifierKeys.None) or (Key.Left, ModifierKeys.Control) => false,
-            (Key.Right, ModifierKeys.None) when isPicture || _shown.Kind == "pdf" => true,
-            (Key.Left, ModifierKeys.None) when isPicture || _shown.Kind == "pdf" => false,
+            (Key.Right, ModifierKeys.None) when isPicture => true,
+            (Key.Left, ModifierKeys.None) when isPicture => false,
             (Key.Down, ModifierKeys.None) when isPicture => true,
             (Key.Up, ModifierKeys.None) when isPicture => false,
             (Key.PageDown, ModifierKeys.None) when isPicture || _player != null => true,
@@ -461,7 +490,7 @@ internal sealed partial class QuickLookWindow : Window
         };
     }
 
-    /// <summary>Keys of photos, films and music.</summary>
+    /// <summary>Keys of photos, films, music and books.</summary>
     private bool OnKeyOfMedia(Key key, DependencyObject? focus)
     {
         bool isPhoto = _shown.Kind == "img";
@@ -479,7 +508,7 @@ internal sealed partial class QuickLookWindow : Window
             case (Key.F6, ModifierKeys.None): Transfer(true); break;
             case (Key.Home, ModifierKeys.None) when isPhoto: Go(0); break;
             case (Key.End, ModifierKeys.None) when isPhoto && _album != null: Go(_album.Count - 1); break;
-            case (Key.F, ModifierKeys.None) when isPhoto: SetFull(!_isFull); break;
+            case (Key.F, ModifierKeys.None) when isPhoto || _reader != null: SetFull(!_isFull); break;
             case (Key.R, ModifierKeys.None) when isPhoto: _shown.Picture?.Turn(90); break;
             case (Key.R, ModifierKeys.Shift) when isPhoto: _shown.Picture?.Turn(270); break;
             case (Key.Add or Key.OemPlus, ModifierKeys.None or ModifierKeys.Shift) when isPhoto: _shown.Picture?.Larger(); break;

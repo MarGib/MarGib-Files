@@ -16,7 +16,7 @@
     <AssemblyTitle>MarGib Files</AssemblyTitle>
     <Product>MarGib Files</Product>
     <!-- The only place where the number stands -->
-    <Version>3.6.1</Version>
+    <Version>3.7.0</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
@@ -40,6 +40,7 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\page.ps" />
     <!-- Parts of Windows 10 and later: drawing pages of PDF files, and its window for sharing. Nothing is copied next to the program. -->
     <Reference Include="Windows.ApplicationModel" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.ApplicationModel.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Data" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Data.winmd" IsWinMDFile="true" Private="false" />
@@ -74,6 +75,7 @@
     <TextFile Include="Help\*.txt" Prefix="help-" />
     <TextFile Include="..\shared\syntax.json" />
     <TextFile Include="Archives\licences.txt" />
+    <TextFile Include="..\shared\reader\hyphens\*.txt" Prefix="hyphens-" />
     <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
     <EmbeddedResource Include="Archives\read-archive.gz" LogicalName="read-archive.gz" />
   </ItemGroup>

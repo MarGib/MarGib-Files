@@ -69,7 +69,8 @@ internal sealed class Thumbnails
             var watch = Stopwatch.StartNew();
             var made = await Task.Run(() =>
             {
-                var picture = ShellFile.Frame(path, _size, out _, out string duration, isCloud);
+                string duration = "";
+                var picture = entry.Item.FileKind is "book" or "pdf" ? isCloud ? null : Books.PageSource.Cover(path, _size) : ShellFile.Frame(path, _size, out _, out duration, isCloud);
                 return new Thumbnail { Picture = picture, Duration = duration };
             });
             if (!_isNear && watch.ElapsedMilliseconds > Slow) _isOff = true;

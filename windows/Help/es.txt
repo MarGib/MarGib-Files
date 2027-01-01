@@ -132,7 +132,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 
 == Ver el contenido
 # preview Vista rápida y previsualización
-^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {space} abre y cierra.
+^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, libros, PDF, texto, sonido y vídeo. {space} abre y cierra.
 ^view: | Muestra el texto de un archivo. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
@@ -199,6 +199,20 @@ La búsqueda puede distinguir mayúsculas, palabras completas o una expresión r
 **Aa** activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Tidy Up] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
 
 La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 50 MB solo se pueden ver, y se muestran los primeros 100 MB.
+
+# books Leer libros
+{space} sobre un archivo EPUB, MOBI o AZW3 abre el libro. Las páginas están una debajo de otra, como en un PDF, y la app recuerda dónde lo dejaste.
+| `→` `←` | Página siguiente, página anterior
+| `K` | Páginas una debajo de otra, o un libro abierto con páginas que se pasan
+| `W` `P` `Ctrl+0` | Ancho de la ventana, página completa, tamaño automático
+| `+` `-` | Letra más grande o más pequeña
+| `A` | Tipo de letra y forma de pasar las páginas
+| `C` | Siguiente color de la página, con `Shift` el anterior: blanco, papel, sepia, verde, tarde, noche. La ventana del libro cambia con él, el resto de la aplicación no
+| `T` `D` | Índice, marcador
+| `Ctrl+F` `Ctrl+G` | Busca un texto, va a una página
+| `Alt+←` | Vuelve al lugar donde hiciste clic en un enlace
+- Los archivos PDF tienen la misma barra. `R` gira sus páginas. Windows no da el texto de un archivo PDF, así que aquí no se puede buscar, copiar texto ni seguir enlaces en él.
+- Un libro bloqueado por su tienda (DRM) muestra solo la portada y el título. Ábrelo en el programa de esa tienda.
 
 == Fotos y nube
 # phone Fotos de un teléfono

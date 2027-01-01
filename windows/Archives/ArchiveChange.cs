@@ -287,8 +287,13 @@ public static class ArchiveVersions
     /// <returns>What brings back the one that was there.</returns>
     public static string GoBack(string id)
     {
-        Version version;
-        lock (All) version = All.Find(v => v.Id == id) ?? throw new ArchiveException(ArchiveTrouble.NoOldVersion);
+        // The archive can be closed at the same time, and then its versions wait until this one is back
+        lock (All) return Return(id);
+    }
+
+    private static string Return(string id)
+    {
+        var version = All.Find(v => v.Id == id) ?? throw new ArchiveException(ArchiveTrouble.NoOldVersion);
         string path = version.Path, home = Path.GetDirectoryName(path)!, part = PartIn(home);
         var now = Archive.Hold(path);
         bool isKept = false;
@@ -304,14 +309,14 @@ public static class ArchiveVersions
             }
             var before = SafePath.MarkOf(version.File.SafeFileHandle);
             File.SetLastWriteTimeUtc(DirectoryReader.LongPath(part), DateTime.FromFileTimeUtc(before.Written));
-            lock (All) All.Remove(version); // it gives its place to the one that is there now
+            All.Remove(version); // it gives its place to the one that is there now
             string back;
             try { back = Swap(path, now, part); }
-            catch { lock (All) All.Add(version); throw; }
+            catch { All.Add(version); throw; }
             isKept = true;
             var after = SafePath.MarkOfFile(path) ?? default;
             // What was before that version finds its copy now
-            lock (All) foreach (var v in All.Where(v => v.After == before)) v.After = after;
+            foreach (var v in All.Where(v => v.After == before)) v.After = after;
             version.File.Dispose();
             return back;
         }

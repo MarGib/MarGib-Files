@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <Reference Include="System.Drawing;System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem" />
+    <Reference Include="System.Drawing;System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem;PresentationCore;WindowsBase;System.Xaml" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
     <Compile Include="..\..\Archives\*.cs" LinkBase="Archives" />
@@ -21,7 +21,11 @@
     <EmbeddedResource Include="..\..\Archives\read-archive.gz" LogicalName="read-archive.gz" />
     <None Include="..\..\..\shared\releases\*" LinkBase="shared\releases" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\shared\archives\cases\*" LinkBase="shared\archives\cases" CopyToOutputDirectory="PreserveNewest" />
-    <Compile Include="..\..\Services\AuthorSignature.cs;..\..\Services\Releases.cs;..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs;..\..\Services\StorePackage.cs" LinkBase="Services" />
+    <Compile Include="..\..\Services\AuthorSignature.cs;..\..\Services\Releases.cs;..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\FilmEnd.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs;..\..\Services\StorePackage.cs" LinkBase="Services" />
+    <!-- Books without the window: reading, hyphens, lines and pages -->
+    <Compile Include="..\..\Books\Book.cs;..\..\Books\BookReader.cs;..\..\Books\Hyphens.cs;..\..\Books\PageForm.cs;..\..\Books\BlockText.cs;..\..\Books\BookPages.cs;..\..\Books\PageText.cs" LinkBase="Books" />
+    <None Include="..\..\..\shared\archives\books\*.epub;..\..\..\shared\archives\books\*.mobi;..\..\..\shared\archives\books\*.kfx" LinkBase="shared\archives\books" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\shared\reader\hyphens\*.txt" LinkBase="shared\reader\hyphens" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
     <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />
     <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json;..\..\..\shared\phone-delete-cases.json;..\..\..\shared\start-values.json;..\..\..\shared\comfort-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />

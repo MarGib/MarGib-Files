@@ -9,15 +9,16 @@ namespace MarGibFiles.Services;
 /// <summary>What the preview remembers.</summary>
 internal static class PreviewOptions
 {
-    public static bool PhotoList = true, FilmList = true, MusicList = true, PlayNext;
+    public static bool PhotoList = true, FilmList = true, MusicList = true, BookList = true, PlayNext;
 
     /// <summary>Whether the list is shown beside files of a kind.</summary>
-    public static bool HasList(string kind) => kind switch { "img" => PhotoList, "video" => FilmList, _ => MusicList };
+    public static bool HasList(string kind) => kind switch { "img" => PhotoList, "video" => FilmList, "book" or "pdf" => BookList, _ => MusicList };
 
     public static void SetList(string kind, bool on)
     {
         if (kind == "img") PhotoList = on;
         else if (kind == "video") FilmList = on;
+        else if (kind is "book" or "pdf") BookList = on;
         else MusicList = on;
     }
 }

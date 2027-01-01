@@ -9,7 +9,7 @@ $service = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($Program)).GetTyp
 $private = [Reflection.BindingFlags]'NonPublic,Public,Static'
 $build = $service.GetMethod('Build', $private, $null, [type[]]@([string]), $null)
 $contrast = $service.GetMethod('Contrast', $private)
-$ids = $service.GetField('Ids').GetValue($null)
+$ids = $service.GetField('Ids').GetValue($null) + $service.GetField('PageIds', $private).GetValue($null)
 
 $pairs = New-Object System.Collections.Generic.List[object]
 $surfaces = 'BgPrimary', 'BgCard', 'BgSurface', 'BgSurfaceHover', 'ChromeHover', 'BgInput', 'BgAltRow', 'BgTabHover', 'BgPopup'
@@ -36,5 +36,5 @@ foreach ($id in $ids) {
     }
     Write-Output ("{0}: {1} pairs, least contrast {2:0.00}" -f $id, $all.Count, $least)
 }
-if ($ids.Count -lt 16) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
+if ($ids.Count -lt 22) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
 if ($problems -gt 0) { exit 1 }

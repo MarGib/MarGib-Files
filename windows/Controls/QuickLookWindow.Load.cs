@@ -16,6 +16,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using MarGibFiles.Books;
 using MarGibFiles.Services;
 using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
@@ -44,7 +45,7 @@ internal sealed partial class QuickLookWindow
     private static bool IsRichText(string path) => path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsText(string path, bool edits) => edits || !IsRichText(path) && KindOf(path) is var kind && kind != "dir"
-        && (kind is not ("img" or "pdf" or "audio" or "video") || path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path);
+        && (kind is not ("img" or "pdf" or "book" or "audio" or "video") || path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path);
 
     /// <summary>Shows a file after a while, unless another one comes first.</summary>
     private void Start(string path, bool edits, bool isText, int rest = 0)
@@ -56,6 +57,8 @@ internal sealed partial class QuickLookWindow
         var shown = _shown = new Shown { Path = path, Kind = isText || path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? "text" : kind };
         Title = Album.NameOf(path.TrimEnd('\\')) is { Length: > 0 } name ? name : path;
         ContextMenu = null;
+        // The colors of the page already now: a bright window before a page of the night would flash
+        ThemeService.Dress(this, shown.Kind == "book" ? ReadingOptions.Paper : null);
         CloseField();
         if (isText) { ShowText(path, edits); return; }
         if (Content != _root)
@@ -64,7 +67,7 @@ internal sealed partial class QuickLookWindow
             (MinWidth, MinHeight) = (520, 300);
         }
         if (shown.Kind is not ("audio" or "video")) _deck.Child = null;
-        if (_isFull && shown.Kind is not ("img" or "video")) SetFull(false);
+        if (_isFull && !shown.IsRead && shown.Kind is not ("img" or "video")) SetFull(false);
         _bar.Line = "";
         ShowBar();
         ShowFull();
@@ -76,7 +79,11 @@ internal sealed partial class QuickLookWindow
         {
             if (!IsLoaded) await WhenLoaded();
             if (rest > 0) await Task.Delay(rest);
-            if (!shown.IsClosed) await LoadAsync(shown, entry, isAsked: rest == 0 && entry?.IsGone != true && !_ready.ContainsKey(entry?.Id ?? 0));
+            if (shown.IsClosed) return;
+            try { await LoadAsync(shown, entry, isAsked: rest == 0 && entry?.IsGone != true && !_ready.ContainsKey(entry?.Id ?? 0)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { ProblemLog.Error("preview", ex, shown.Path); }
+            // Whatever happened, "Opening…" must not stay for ever
+            if (!shown.IsClosed && !shown.IsFilled) ShowNothing(shown, T("There is no preview for this kind of file."));
         }
     }
 
@@ -98,12 +105,13 @@ internal sealed partial class QuickLookWindow
     {
         shown.IsFilled = shown.IsOpen = true;
         _stage.Child = content;
+        ShowLowerBar();
     }
 
     /// <summary>The small picture from the list, until the large one is there.</summary>
     private void ShowThumbnail(Shown shown, AlbumEntry? entry)
     {
-        if (!shown.IsMedia || entry == null || !IsLoaded || _ready.ContainsKey(entry.Id)) return;
+        if (!shown.IsMedia || shown.IsRead || entry == null || !IsLoaded || _ready.ContainsKey(entry.Id)) return;
         if (_list.Thumbnail(entry)?.Picture is not { } small) return;
         double by = 6000.0 / Math.Max(small.PixelWidth, small.PixelHeight);
         Fill(shown, new PhotoView(small, new System.Windows.Size(small.PixelWidth * by, small.PixelHeight * by), isStandIn: true));
@@ -155,7 +163,7 @@ internal sealed partial class QuickLookWindow
         var (isThere, isFolder, isText) = await Task.Run(() => (File.Exists(SafeCopy.Long(path)) || Directory.Exists(path), Directory.Exists(path), IsText(path, false)));
         if (shown.IsClosed) return;
         if (!isThere) ShowMissing(shown);
-        else if (isFolder) await ShowFolderAsync(_stage, path, shown.Closing.Token);
+        else if (isFolder) await ShowFolderAsync(shown);
         else if (isText)
         {
             shown.Kind = "text";
@@ -253,7 +261,7 @@ internal sealed partial class QuickLookWindow
         BitmapSource? cover = null;
         var facts = await Task.Run(() =>
         {
-            var read = FileFacts.Read(path, kind, folder);
+            var read = FileFacts.Read(path, kind, folder, shown.Book);
             if (kind == "audio") cover = ShellFile.Frame(path, 300, out _, out _);
             return read;
         });
@@ -279,19 +287,10 @@ internal sealed partial class QuickLookWindow
             else ShowNothing(shown, T(shown.Kind == "img" ? "The file may be damaged, or it may need another program." : "There is no preview for this kind of file."));
             return;
         }
+        if (shown.IsRead) { await ReadAsync(shown, entry); return; }
 
         var file = new FileInfo(SafeCopy.Long(path));
-        void Describe(string more) => _bar.Line = string.Join("   •   ", new[] { FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
-        Describe("");
-        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { PageCount: > 0 } pdf)
-        {
-            if (shown.IsClosed) return;
-            Describe(T("Pages: {0}", pdf.PageCount));
-            var pages = new PdfView(pdf);
-            Fill(shown, pages);
-            pages.Focus();
-            return;
-        }
+        _bar.Line = string.Join("   •   ", FileEntryItem.FormatBytes(file.Length), file.LastWriteTime.ToString("g"));
         if (!shown.IsClosed && IsRichText(path) && await ReadRichText(path) is { } page)
         {
             if (shown.IsClosed) return;
@@ -302,6 +301,66 @@ internal sealed partial class QuickLookWindow
         if (!shown.IsClosed) ShowNothing(shown, T("There is no preview for this kind of file."));
     }
 
+    // ── Books and PDF ──
+
+    private async Task ReadAsync(Shown shown, AlbumEntry? entry)
+    {
+        string path = shown.Path, why = T("The file may be damaged, or it may need another program.");
+        PageSource? source = null;
+        var (look, paper, remembers, isOpenBook, closing) = (ReadingOptions.Look, ReadingOptions.Paper, ReadingOptions.RemembersPlaces, ReadingOptions.IsOpenBook, shown.Closing.Token);
+        try
+        {
+            source = await Task.Run<PageSource?>(() =>
+            {
+                if (shown.Kind == "book") return BookSource.Open(path, look, paper, remembers, isOpenBook, closing);
+                if (PdfFile.Open(path, out bool needsPassword) is { } pdf) return new PdfSource(pdf, path, new FileInfo(SafeCopy.Long(path)).Length);
+                if (needsPassword) why = T("“{0}” is protected with a password.", Album.NameOf(path));
+                return null;
+            });
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) when (ex is BookException or System.Runtime.InteropServices.COMException)
+        {
+            ProblemLog.Error("preview", ex, path);
+            if (ex is BookException) why = ex.Message;
+        }
+        if (shown.IsClosed) { source?.Dispose(); return; }
+        if (source == null) { ShowNothing(shown, why); await ReadFactsAsync(shown, entry); return; }
+
+        shown.Book = (source.Title, source.Authors, source.IsLocked || source.Plan.IsPart ? 0 : source.Plan.Count);
+        if (source.IsLocked)
+        {
+            closing.Register(source.Dispose);
+            var about = await LockedBook.ShowAsync(this, (BookSource)source, OpenElsewhere);
+            if (shown.IsClosed) return;
+            Fill(shown, Center(about));
+            ShowPlace();
+        }
+        else
+        {
+            var reader = _reader = new ReaderView(this, source, Album.NameOf(path)) { FillMenu = FillBookMenu };
+            _makesWay = reader.IsOpenBook;
+            reader.WayAsked += isOpen =>
+            {
+                _makesWay = isOpen;
+                ShowSide();
+            };
+            reader.ListAsked += ToggleList;
+            reader.OpenAsked += OpenElsewhere;
+            reader.Counted += pages =>
+            {
+                if (shown.Book.Pages == pages) return;
+                shown.Book.Pages = pages;
+                _ = ReadFactsAsync(shown, entry);
+            };
+            Fill(shown, reader);
+            ShowFull();
+            // The list goes on with its own keys, and the field for a name may have been opened meanwhile
+            if (!_list.IsKeyboardFocusWithin && !_bar.Field.IsOpen) reader.FocusPages();
+        }
+        await ReadFactsAsync(shown, entry);
+    }
+
     // ── Nothing to show ──
 
     /// <summary>The icon of the file, its name, and why there is nothing else.</summary>
@@ -310,7 +369,7 @@ internal sealed partial class QuickLookWindow
         _deck.Child = null;
         ShowPlace();
         var about = new StackPanel();
-        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(shown.Kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
+        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(shown.Kind, isPlain: shown.Kind == "book")), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
         var name = Ui.Text(Album.NameOf(shown.Path), size: 16, bold: true);
         var note = Ui.Note(why);
         name.TextAlignment = note.TextAlignment = TextAlignment.Center;
@@ -420,13 +479,15 @@ internal sealed partial class QuickLookWindow
     // ── A folder ──
 
     /// <summary>Counts everything inside and lists the largest files; the numbers grow while the disk is being read.</summary>
-    private static async Task ShowFolderAsync(Border body, string path, CancellationToken closed)
+    private async Task ShowFolderAsync(Shown shown)
     {
-        const int shown = 40;
+        const int most = 40;
+        string path = shown.Path;
+        var closed = shown.Closing.Token;
         var largest = new List<(string Name, long Size, DateTime Modified)>();
         long files = 0, folders = 0, bytes = 0;
         var box = MakeTextBox(T("Calculating…"));
-        body.Child = box;
+        Fill(shown, box);
         box.Focus();
 
         string Report()
@@ -457,12 +518,12 @@ internal sealed partial class QuickLookWindow
                     }
                     files++;
                     bytes += e.Size;
-                    if (largest.Count == shown && e.Size <= largest[shown - 1].Size) continue;
+                    if (largest.Count == most && e.Size <= largest[most - 1].Size) continue;
                     lock (largest)
                     {
                         int at = largest.FindIndex(x => x.Size < e.Size);
                         largest.Insert(at < 0 ? largest.Count : at, (full.Substring(path.Length).TrimStart('\\'), e.Size, e.Modified));
-                        if (largest.Count > shown) largest.RemoveAt(shown);
+                        if (largest.Count > most) largest.RemoveAt(most);
                     }
                 }
             }

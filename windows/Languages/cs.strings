@@ -88,6 +88,7 @@
 "Also rename: {0}" = "Přejmenovat také: {0}";
 "Always Keep on This Computer" = "Vždy ponechat v tomto počítači";
 "always with a commit of its own|git" = "vždy s vlastním commitem";
+"An open book with pages that turn (K)" = "Otevřená kniha s obracením stránek (K)";
 "An update is being installed. Try again after the restart." = "Instaluje se aktualizace. Zkuste to znovu po restartu.";
 "and {0} more" = "a dalších {0}";
 "Another command is still running." = "Jiný příkaz ještě běží.";
@@ -120,8 +121,10 @@
 "Author" = "Autor";
 "Author and License" = "Autor a licence";
 "Author’s server" = "Server autora";
+"Automatic" = "Automaticky";
 "Automatic checking is off." = "Automatická kontrola je vypnutá.";
 "Back" = "Zpět";
+"Back to where the link was (Alt+←)" = "Zpět na místo s odkazem (Alt+←)";
 "Backup to Clouds…" = "Záloha do cloudů…";
 "Backup “{0}”" = "Záloha „{0}“";
 "Backups" = "Zálohy";
@@ -135,8 +138,12 @@
 "Blue" = "Modrá";
 "Blue|icons" = "Modré";
 "bookmark" = "záložka";
+"Bookmark (D)" = "Záložka (D)";
+"Bookmark added. You will find it in the contents (T)." = "Záložka přidána. Najdete ji v obsahu (T).";
+"Bookmark removed." = "Záložka odstraněna.";
 "Bookmark This Folder" = "Přidat tuto složku do záložek";
 "Bookmarks" = "Záložky";
+"Book|view" = "Kniha";
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
 "Both panels hold the same files." = "Oba panely obsahují stejné soubory.";
 "Both panels show the same folder." = "Oba panely zobrazují stejnou složku.";
@@ -252,6 +259,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Cloudy";
 "Clouds in the sidebar" = "Cloudy v bočním panelu";
+"Color of the page" = "Barva stránky";
+"Color of the page (C)" = "Barva stránky (C)";
+"Color of the page: {0}" = "Barva stránky: {0}";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
@@ -296,6 +306,8 @@
 "Connecting again…" = "Znovu se připojuje…";
 "Connecting…" = "Připojování…";
 "Connection interrupted" = "Spojení přerušeno";
+"Contents" = "Obsah";
+"Contents and bookmarks (T)" = "Obsah a záložky (T)";
 "Continue" = "Pokračovat";
 "Continued at {0}" = "Pokračuje se od {0}";
 "copied" = "zkopírovaná";
@@ -313,6 +325,7 @@
 "copied|files" = "zkopírováno";
 "Copy" = "Kopírovat";
 "Copy a Folder Here Regularly…" = "Pravidelně sem kopírovat složku…";
+"Copy Address" = "Kopírovat adresu";
 "Copy All ({0})" = "Kopírovat vše ({0})";
 "Copy and verify" = "Kopírovat a ověřit";
 "Copy Everything Again" = "Zkopírovat vše znovu";
@@ -331,6 +344,7 @@
 "Copy selected" = "Kopírovat vybrané";
 "Copy some" = "Zkopírovat část";
 "Copy some now, the rest later" = "Zkopírovat část teď a zbytek později";
+"Copy Text" = "Kopírovat text";
 "Copy the files to this computer first." = "Nejprve soubory zkopírujte do tohoto počítače.";
 "Copy Them" = "Kopírovat";
 "Copy them here too, for a second copy" = "Zkopírovat je i sem jako druhou kopii";
@@ -360,6 +374,7 @@
 "Could not remove the data from {0}" = "Nepodařilo se odstranit údaje z {0}";
 "counting…" = "počítám…";
 "Counting…" = "Počítám…";
+"Cover" = "Obálka";
 "Create" = "Vytvořit";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "create a branch and change to it|git" = "založit větev a přejít na ni";
@@ -497,6 +512,7 @@
 "earlier version put back" = "vrácena předchozí verze";
 "Earlier Versions" = "Dřívější verze";
 "Earlier versions stay on this computer for 30 days." = "Předchozí verze zůstanou na tomto počítači 30 dní.";
+"Edge of the text" = "Okraj textu";
 "Edit" = "Upravit";
 "Edit Text" = "Upravit text";
 "Edit|menu" = "Úpravy";
@@ -522,8 +538,11 @@
 "Enter|folder" = "Vstup";
 "Errors" = "Chyby";
 "Errors: {0}. {1}" = "Chyby: {0}. {1}";
+"Even" = "Do bloku";
+"Evening|page" = "Večer";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
 "Every day" = "Denně";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Každá stránka této knihy má vlastní rozvržení. Zde vidíte její text a obrázky, ne vzhled z tisku.";
 "Everybody else" = "Všichni ostatní";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Kdokoli na tomto serveru by to mohl změnit. Hostingové firmy takové soubory často odmítají zobrazit.";
 "Everyone" = "Všichni lidé";
@@ -583,8 +602,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtr: část názvu, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrovat";
 "Find" = "Najít";
+"Find (Ctrl+F)" = "Najít (Ctrl+F)";
 "Find All" = "Najít vše";
 "Find Duplicates (Left + Right)" = "Najít duplikáty (vlevo + vpravo)";
+"Find in the text" = "Hledat v textu";
 "find the commit that broke something|git" = "najít commit, který něco rozbil";
 "Find:" = "Najít:";
 "Fingerprint of the key of the server:" = "Otisk klíče serveru:";
@@ -670,6 +691,7 @@
 "Go to file" = "Přejít na soubor";
 "Go to Folder…" = "Přejít do složky…";
 "Go to Line…" = "Přejít na řádek…";
+"Go to the Note" = "Přejít na poznámku";
 "Go To…" = "Přejít na…";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Zmizela ze serveru, ale Git její práci v hlavní větvi nenachází. Mohla tam být spojena do jednoho commitu.";
 "Google Photos" = "Fotky Google";
@@ -677,6 +699,7 @@
 "GPL-3.0 License" = "Licence GPL-3.0";
 "Green" = "Zelená";
 "Green|icons" = "Zelené";
+"Green|page" = "Zelená";
 "Group" = "Skupina";
 "Help" = "Nápověda";
 "here" = "tady";
@@ -702,6 +725,7 @@
 "Holds something that looks like a key" = "Obsahuje něco, co vypadá jako klíč";
 "Home" = "Domů";
 "How much is free in the account is not known." = "Není známo, kolik místa na účtu zbývá.";
+"Humanist" = "Knižní";
 "I do not understand: {0}" = "Nerozumím: {0}";
 "Ideas:" = "Nápady:";
 "Identifier, Branch or Tag" = "Identifikátor, větev nebo značka";
@@ -774,6 +798,8 @@
 "Languages of the sound" = "Jazyky zvuku";
 "Large file, {0}. GitHub takes up to 100 MB." = "Velký soubor, {0}. GitHub přijímá do 100 MB.";
 "Large repository" = "Velký repozitář";
+"Larger (Ctrl++)" = "Větší (Ctrl++)";
+"Larger letters (+)" = "Větší písmo (+)";
 "Larger subtitles" = "Větší titulky";
 "Larger text" = "Větší text";
 "Last 30 days" = "Posledních 30 dní";
@@ -783,6 +809,8 @@
 "Last: {0}" = "Naposledy: {0}";
 "Later" = "Později";
 "Lavender" = "Levandule";
+"Layout" = "Rozvržení";
+"Leaf" = "List";
 "Leave as It Is" = "Nechat, jak je";
 "Leave it empty when you log in with a key." = "Nechte prázdné, když se přihlašujete klíčem.";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
@@ -792,6 +820,7 @@
 "Leave Out This Folder: {0}" = "Vynechat tuto složku: {0}";
 "Leave Out…" = "Vynechat…";
 "Leave Them Out" = "Vynechat";
+"Left in the chapter: {0}" = "Do konce kapitoly: {0}";
 "Left Out" = "Vynechané";
 "Left out by the rules" = "Vynechané podle pravidel";
 "Left out, because their names lead out of the archive: {0}" = "Vynecháno, protože jejich názvy vedou mimo archiv: {0}";
@@ -826,6 +855,7 @@
 "look at a version without a branch|git" = "prohlédnout verzi bez větve";
 "Look for new versions by itself" = "Sám hledat nové verze";
 "Look for new versions on:" = "Hledat nové verze na:";
+"Look of the page (A)" = "Vzhled stránky (A)";
 "look what is new on the server|git" = "zjistit, co je nového na serveru";
 "Looking for a new version…" = "Hledání nové verze…";
 "Looking for files with the same names…" = "Hledám soubory se stejnými názvy…";
@@ -939,15 +969,18 @@
 "new|file" = "nový";
 "new|Git" = "nový";
 "Next" = "Další";
+"Next book (N)" = "Další kniha (N)";
 "Next Conflict" = "Další konflikt";
 "Next difference" = "Další rozdíl";
 "Next file (N)" = "Další soubor (N)";
+"Next page (→)" = "Další stránka (→)";
 "Next photo (N)" = "Další fotka (N)";
 "Next Tab" = "Další karta";
 "Next track (N)" = "Další skladba (N)";
 "Next video (N)" = "Další video (N)";
 "Next:" = "Následující:";
 "Next…" = "Dále…";
+"Night" = "Noc";
 "no answer" = "žádná odpověď";
 "No changes" = "Beze změn";
 "no changes|Git" = "beze změn";
@@ -959,6 +992,7 @@
 "No file is left out." = "Žádný soubor se nevynechává.";
 "No limit" = "Bez omezení";
 "No list of versions can be read at this address." = "Na této adrese nelze načíst seznam verzí.";
+"No movement" = "Bez pohybu";
 "no password" = "bez hesla";
 "No place is selected, so MarGib Files does not look for new versions." = "Není vybráno žádné místo, takže MarGib Files nové verze nehledá.";
 "No problems have been recorded." = "Nebyly zaznamenány žádné problémy.";
@@ -1006,6 +1040,7 @@
 "Now" = "Nyní";
 "of all branches|git" = "všech větví";
 "of what is prepared for the commit|git" = "toho, co je připravené k commitu";
+"of {0}" = "z {0}";
 "often, {0} times" = "často, {0}×";
 "Older than a year" = "Starší než rok";
 "on another disk" = "na jiném disku";
@@ -1021,6 +1056,7 @@
 "on {0}" = "na {0}";
 "One Column" = "Jeden sloupec";
 "one line for each commit|git" = "jeden řádek na commit";
+"One page" = "Jedna stránka";
 "One side has deleted the file, and the other one has changed it." = "Jedna strana soubor smazala, druhá ho změnila.";
 "Only files" = "Jen soubory";
 "Only files kept in Git" = "Jen soubory v Gitu";
@@ -1056,6 +1092,7 @@
 "Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
 "Open in another program" = "Otevřít v jiném programu";
 "Open in Another Program" = "Otevřít v jiném programu";
+"Open in the Browser" = "Otevřít v prohlížeči";
 "Open in the Editor" = "Otevřít v editoru";
 "Open in the Other Panel" = "Otevřít v druhém panelu";
 "Open on GitHub" = "Otevřít na GitHubu";
@@ -1087,9 +1124,16 @@
 "Packing|speed" = "Komprese";
 "Packing…" = "Balení…";
 "Pack…" = "Zabalit…";
+"Page number (Ctrl+G)" = "Číslo stránky (Ctrl+G)";
+"Page {0}" = "Stránka {0}";
+"Page {0} of {1}" = "Stránka {0} z {1}";
+"Pages one under another (K)" = "Stránky pod sebou (K)";
 "Pages: {0}" = "Stránky: {0}";
+"Pages|book" = "Stránky";
+"Pages|count" = "Počet stránek";
 "page|web" = "stránka";
 "Panels Walk Together" = "Panely chodí společně";
+"Paper|page" = "Papír";
 "Parent folder" = "Nadřazená složka";
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
@@ -1131,7 +1175,9 @@
 "Photos: {0} → {1}" = "Fotky: {0} → {1}";
 "Pictures" = "Obrázky";
 "Pink|icons" = "Růžové";
+"Place in the book" = "Místo v knize";
 "Places" = "Místa";
+"Places and bookmarks in books" = "Místa a záložky v knihách";
 "Places for sharing" = "Místa ke sdílení";
 "Plain FTP sends passwords unencrypted." = "Obyčejné FTP posílá hesla nešifrovaně.";
 "Plain text" = "Prostý text";
@@ -1150,8 +1196,10 @@
 "Press {0} to see what is inside." = "{0} zobrazí obsah.";
 "Preview…" = "Náhled…";
 "Previous" = "Předchozí";
+"Previous book (B)" = "Předchozí kniha (B)";
 "Previous difference" = "Předchozí rozdíl";
 "Previous file (B)" = "Předchozí soubor (B)";
+"Previous page (←)" = "Předchozí stránka (←)";
 "Previous photo (B)" = "Předchozí fotka (B)";
 "Previous Tab" = "Předchozí karta";
 "Previous track (B)" = "Předchozí skladba (B)";
@@ -1215,6 +1263,7 @@
 "Remember in the Credential Manager of Windows" = "Zapamatovat ve Správci přihlašovacích údajů Windows";
 "Remember recent folders" = "Pamatovat si poslední složky";
 "remember the branch of the server|git" = "zapamatovat si větev serveru";
+"Remember the place in books" = "Pamatovat si místo v knihách";
 "Remove" = "Odebrat";
 "Remove diacritics (ą → a)" = "Odstranit diakritiku (č → c)";
 "Remove empty lines" = "Odstranit prázdné řádky";
@@ -1419,11 +1468,16 @@
 "Signs of an unfinished Git conflict are in it" = "Jsou v něm značky nedořešeného konfliktu Gitu";
 "Size" = "Velikost";
 "Size before: {0}, now: {1}" = "Velikost předtím: {0}, nyní: {1}";
+"Size of letters: {0}" = "Velikost písma: {0}";
 "Size of one part in MB:" = "Velikost jedné části v MB:";
+"Size of the page" = "Velikost stránky";
 "Skip" = "Přeskočit";
 "Skip these" = "Přeskočit tyto";
 "Skip verification" = "Přeskočit ověření";
 "Skipped, because it is not a usual file: {0}" = "Přeskočeno, protože to není běžný soubor: {0}";
+"Slide" = "Posun";
+"Smaller (Ctrl+−)" = "Menší (Ctrl+−)";
+"Smaller letters (−)" = "Menší písmo (−)";
 "Smaller subtitles" = "Menší titulky";
 "Smaller text" = "Menší text";
 "Smaller than TAR.GZ, but slower." = "Menší než TAR.GZ, ale pomalejší.";
@@ -1503,6 +1557,7 @@
 "Terminal on the Server" = "Terminál na serveru";
 "Test Archive" = "Zkontrolovat archiv";
 "Text" = "Text";
+"Text copied." = "Text zkopírován.";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "Texts larger than {0} cannot be edited in an archive." = "Texty větší než {0} nelze v archivu upravovat.";
@@ -1760,6 +1815,8 @@
 "This archive can only be read. A ZIP on a disk of this computer can also be changed." = "Tento archiv lze jen číst. Měnit lze ZIP na disku tohoto počítače.";
 "This archive is digitally signed. A change would break the signature." = "Tento archiv je digitálně podepsaný. Změna by podpis zneplatnila.";
 "This archive needs more memory than an archive may take." = "Tento archiv potřebuje více paměti, než smí archiv zabrat.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "Tuto knihu zde nelze otevřít: obchod ji uzamkl pro jiné programy (DRM). Otevřete ji v programu tohoto obchodu.";
+"This book is damaged and cannot be read." = "Tato kniha je poškozená a nelze ji přečíst.";
 "This branch has no server to work with." = "Tato větev nemá server.";
 "This cannot be undone on a server." = "Na serveru to nelze vrátit zpět.";
 "This cannot be undone." = "Tohle nejde vrátit zpět.";
@@ -1775,6 +1832,7 @@
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Tento disk nemá koš. Nahrazené soubory nelze vrátit.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Tento disk má formát FAT32, na který se nevejdou, takže zůstanou v telefonu. Vyberte disk s exFAT nebo NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Tento soubor se mezitím v telefonu změnil. Uložit vaši verzi vedle něj?";
+"This file has no contents. Mark a page with D to find it here." = "Tento soubor nemá obsah. Označte stránku klávesou D a najdete ji zde.";
 "This file has no folders and no servers of Total Commander." = "V tomto souboru nejsou složky ani servery Total Commanderu.";
 "This file is being copied now." = "Tento soubor se právě kopíruje.";
 "This file is never sent." = "Tento soubor se nikdy neodesílá.";
@@ -1833,6 +1891,7 @@
 "This version is not kept on this computer any more." = "Tato verze už na tomto počítači není uložená.";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "Tato verze Gitu zde má známou chybu: nepřátelský repozitář mohl zapisovat mimo svou složku. Stahujte je jen od lidí, kterým důvěřujete, a nejprve nainstalujte nejnovější Git.";
 "This version only copies from phones and changes nothing on them." = "Tato verze z telefonů pouze kopíruje a nic v nich nemění.";
+"This video is damaged or not complete." = "Tento film je poškozený nebo neúplný.";
 "This video is in the {0} format." = "Tento film je ve formátu {0}.";
 "This video records where it was made" = "V tomto videu je zapsáno, kde vzniklo";
 "This way of compression is not supported." = "Tento způsob komprese není podporován.";
@@ -1851,6 +1910,7 @@
 "To send" = "K odeslání";
 "To Send" = "K odeslání";
 "To send: {0}" = "K odeslání: {0}";
+"To the left" = "Vlevo";
 "today {0}" = "dnes {0}";
 "together with {0}" = "společně s {0}";
 "Toolbar Icons" = "Ikony panelu nástrojů";
@@ -1862,9 +1922,12 @@
 "Trust this certificate" = "Důvěřovat tomuto certifikátu";
 "Try again" = "Zkusit znovu";
 "Try Again" = "Zkusit znovu";
+"Turning pages" = "Obracení stránek";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
+"Two pages" = "Dvě stránky";
 "type a command, for example status or log" = "napište příkaz, třeba status nebo log";
 "Type a name." = "Zadejte název.";
+"Typeface" = "Typ písma";
 "Typing filters the list" = "Psaním se filtruje seznam";
 "Undo" = "Zpět";
 "undo a commit with a new one|git" = "vrátit commit novým commitem";
@@ -1935,10 +1998,15 @@
 "When a file already exists" = "Když soubor už existuje";
 "Where do visitors find this website?" = "Kde návštěvníci tento web najdou?";
 "Where to" = "Kam";
+"White|page" = "Bílá";
 "Who Changed the Lines" = "Kdo změnil řádky";
 "Who records the changes?" = "Kdo dělá commit?";
+"Whole page" = "Celá stránka";
+"Whole page (P)" = "Celá stránka (P)";
 "Whole Repository" = "Celý repozitář";
 "Whole words" = "Celá slova";
+"Width of the window" = "Šířka okna";
+"Width of the window (W)" = "Šířka okna (W)";
 "Will be freed: {0}" = "Uvolní se: {0}";
 "Windows cannot play this file by itself." = "Windows tento soubor samy přehrát neumějí.";
 "Windows cannot play this sound." = "Windows tento zvuk neumí přehrát.";
@@ -1955,6 +2023,7 @@
 "with ignored files|git" = "s ignorovanými soubory";
 "with lines for the branches|git" = "s čarami větví";
 "with new files|git" = "s novými soubory";
+"With serifs" = "Patkové";
 "With submenus and letters." = "S podnabídkami a písmeny.";
 "with the branch and its distance|git" = "s větví a jejím odstupem";
 "with this description|git" = "s tímto popisem";
@@ -1963,6 +2032,7 @@
 "Without a password" = "Bez hesla";
 "without differences in spaces|git" = "bez rozdílů v mezerách";
 "without encryption" = "bez šifrování";
+"Without serifs" = "Bezpatkové";
 "Without verifying, space on the phone cannot be freed." = "Bez ověření nelze v telefonu uvolnit místo.";
 "word by word|git" = "slovo po slovu";
 "Words about it (optional):" = "Popis (nepovinný):";

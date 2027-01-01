@@ -22,6 +22,7 @@ internal static class FileIcons
         ["pdf"] = ("#F87171", "#DC2626", "M8.5,17.5 H15.5", "M8.5,10 H15.5 V15 H8.5 Z"),
         ["img"] = ("#E879F9", "#A21CAF", "", "M7.2,18 L10.6,12.8 L12.7,15.8 L14,14.2 L16.8,18 Z M14.6,9.6 A1.3,1.3 0 1 1 14.59,9.6 Z"),
         ["doc"] = ("#60A5FA", "#2563EB", Lines, ""),
+        ["book"] = ("#60A5FA", "#2563EB", "M12,11.2 V18 M12,11.2 C10.5,10.2 9,10 7.6,10.2 V17 C9,16.8 10.5,17 12,18 C13.5,17 15,16.8 16.4,17 V10.2 C15,10 13.5,10.2 12,11.2", ""),
         ["sheet"] = ("#4ADE80", "#16A34A", "M8.5,10.5 H15.5 V17.5 H8.5 Z M8.5,14 H15.5 M12,10.5 V17.5", ""),
         ["zip"] = ("#FDBA74", "#EA580C", "M12,9.8 L15.8,11.8 V16 L12,18 L8.2,16 V11.8 Z M8.2,11.8 L12,13.8 L15.8,11.8 M12,13.8 V18", ""),
         ["audio"] = ("#FB7185", "#E11D48", "M10.6,16.4 V10.8 L15,9.8 V15.4", "M9.2,15 A1.6,1.6 0 1 1 9.19,15 Z M13.6,14 A1.6,1.6 0 1 1 13.59,14 Z"),
@@ -39,9 +40,10 @@ internal static class FileIcons
     /// <summary>After the theme has changed.</summary>
     public static void Forget() => Cache.Clear();
 
-    public static Drawing Get(string kind, bool selected = false)
+    /// <param name="isPlain">Without the colors that the theme gives to icons, because the window has others.</param>
+    public static Drawing Get(string kind, bool selected = false, bool isPlain = false)
     {
-        var own = Services.ThemeService.KindColor(kind, selected);
+        var own = isPlain ? null : Services.ThemeService.KindColor(kind, selected);
         string key = own == null ? kind : kind + (selected ? "!" : "*");
         if (Cache.TryGetValue(key, out var ready)) return ready;
         var g = new DrawingGroup();
@@ -81,13 +83,13 @@ internal static class FileIcons
     }
 
     /// <summary>Draws the icon into a square with the given left edge and vertical middle.</summary>
-    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size, bool selected = false)
+    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size, bool selected = false, bool isPlain = false)
     {
         double s = size / 24;
         var m = new MatrixTransform(s, 0, 0, s, x, middle - size / 2);
         m.Freeze();
         dc.PushTransform(m);
-        dc.DrawDrawing(Get(kind, selected: selected));
+        dc.DrawDrawing(Get(kind, selected, isPlain));
         dc.Pop();
     }
 

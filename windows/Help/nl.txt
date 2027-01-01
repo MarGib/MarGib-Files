@@ -132,7 +132,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 
 == Bekijken
 # preview Snelle weergave en voorvertoning
-^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
+^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, boeken, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
 ^view: | Toont de tekst van een bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
@@ -199,6 +199,20 @@ Zoeken kan letten op hoofdletters, hele woorden of een reguliere expressie. Een 
 **Aa** schakelt regelnummers, kleuren, regelafbreking en de tekens voor spaties en regeleinden. [Tidy Up] sorteert regels, verwijdert herhaalde en lege, wijzigt hoofdletters, maakt van tabs spaties, maakt JSON en XML op en telt tekens en woorden.
 
 De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijzigen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd of als een letter niet in de codering bestaat. Bestanden boven 50 MB kunnen alleen worden bekeken, en de eerste 100 MB worden getoond.
+
+# books Boeken lezen
+{space} op een EPUB-, MOBI- of AZW3-bestand opent het boek. De pagina’s staan onder elkaar, zoals in een PDF, en de app onthoudt waar je bent gestopt.
+| `→` `←` | Volgende pagina, vorige pagina
+| `K` | Pagina’s onder elkaar, of een open boek met pagina’s die omslaan
+| `W` `P` `Ctrl+0` | Breedte van het venster, hele pagina, automatische grootte
+| `+` `-` | Grotere of kleinere letters
+| `A` | Lettertype en manier van omslaan
+| `C` | Volgende kleur van de pagina, met `Shift` de vorige: wit, papier, sepia, groen, avond, nacht. Het venster rond het boek kleurt mee, de rest van de app blijft gelijk
+| `T` `D` | Inhoud, bladwijzer
+| `Ctrl+F` `Ctrl+G` | Zoekt een tekst, gaat naar een pagina
+| `Alt+←` | Terug naar de plek waar je op een link klikte
+- PDF-bestanden hebben dezelfde balk. `R` draait hun pagina’s. Windows geeft de tekst van een pdf-bestand niet door, dus zoeken, tekst kopiëren en links werken daar hier niet.
+- Een boek dat de winkel heeft vergrendeld (DRM) toont alleen de omslag en de titel. Open het in het programma van die winkel.
 
 == Foto’s en cloud
 # phone Foto’s van een telefoon

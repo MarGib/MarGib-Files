@@ -118,10 +118,14 @@ internal sealed class AlbumList : ListBox
                 ToolTip = (DataContext as AlbumEntry)?.Name;
             };
             SetBinding(IsSelectedProperty, new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
+            // Drawn again when the window takes other colors
+            SetResourceReference(InkProperty, "TextPrimary");
             ToolTipOpening += (_, _) => ToolTip = (DataContext as AlbumEntry)?.Name;
         }
 
         private static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register("IsSelected", typeof(bool), typeof(Row), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        private static readonly DependencyProperty InkProperty = DependencyProperty.Register("Ink", typeof(Brush), typeof(Row), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
         protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, High);
 
@@ -143,7 +147,7 @@ internal sealed class AlbumList : ListBox
                 dc.DrawImage(picture, place);
                 dc.Pop();
             }
-            else FileIcons.Draw(dc, entry.Item.FileKind, (Wide - 30) / 2, High / 2, 30, isSelected);
+            else FileIcons.Draw(dc, entry.Item.FileKind, (Wide - 30) / 2, High / 2, 30, isSelected, ThemeService.IsDressed(this));
 
             string about = entry.IsGone ? T("This file is no longer here.") : string.Join(" · ", new[] { known?.Duration ?? "", entry.Item.SizeDisplay, entry.Item.IsCloudOnly ? T("only in the cloud|file") : "", entry.Folder }.Where(p => p.Length > 0));
             var painter = ProgramFonts.Regular;

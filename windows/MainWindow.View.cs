@@ -249,7 +249,7 @@ public partial class MainWindow
     private AppSetup ReadSetup() => new()
     {
         Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
-        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, RememberFolders = RecentFolders.IsOn, UpdateFromServer = UpdateOptions.Uses(ReleasePlace.Server), UpdateFromGitHub = UpdateOptions.Uses(ReleasePlace.GitHub), UpdateFromOwn = UpdateOptions.Uses(ReleasePlace.Own), OwnServer = UpdateOptions.OwnServer, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored, CommanderKeys = _commanderKeys,
+        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, RememberFolders = RecentFolders.IsOn, RememberBooks = ReadingOptions.RemembersPlaces, UpdateFromServer = UpdateOptions.Uses(ReleasePlace.Server), UpdateFromGitHub = UpdateOptions.Uses(ReleasePlace.GitHub), UpdateFromOwn = UpdateOptions.Uses(ReleasePlace.Own), OwnServer = UpdateOptions.OwnServer, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored, CommanderKeys = _commanderKeys,
         SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
     };
 
@@ -266,6 +266,7 @@ public partial class MainWindow
         _autoSizes = s.AutoSizes;
         _checkUpdates = s.CheckUpdates;
         RecentFolders.Switch(s.RememberFolders);
+        ReadingOptions.RemembersPlaces = s.RememberBooks;
         if (s.CommanderKeys != _commanderKeys) { SetCommanderKeys(s.CommanderKeys); ApplyLanguage(); UpdateInlinePreview(ActiveGrid.SelectedItem); }
         if (s.UpdateFromServer != before.UpdateFromServer || s.UpdateFromGitHub != before.UpdateFromGitHub || s.UpdateFromOwn != before.UpdateFromOwn || s.OwnServer != before.OwnServer)
         {
@@ -361,7 +362,8 @@ public partial class MainWindow
         _panelShare = Number("panelShare", 0.5, 0.05, 0.95);
         _previewWidth = Number("previewWidth", PreviewWidth, NarrowestPreview, 5000);
         _pictureShare = Number("pictureShare", -0.6, -0.95, 0.95);
-        (PreviewOptions.PhotoList, PreviewOptions.FilmList, PreviewOptions.MusicList, PreviewOptions.PlayNext) = (Flag("photoList", true), Flag("filmList", true), Flag("musicList", true), Flag("playNext", false));
+        (PreviewOptions.PhotoList, PreviewOptions.FilmList, PreviewOptions.MusicList, PreviewOptions.BookList, PreviewOptions.PlayNext) = (Flag("photoList", true), Flag("filmList", true), Flag("musicList", true), Flag("bookList", true), Flag("playNext", false));
+        ReadingOptions.Read(map);
         (ShareOptions.IsSmall, ShareOptions.LastPlace, ShareOptions.Mail) = (Flag("shareSmall", true), Text("lastPlace", ""), Text("mail", ""));
         PackWindow.Last = (Archives.PackFormat)(int)Number("packFormat", 0, 0, 4);
         _foldHints = (int)Number("foldHints", 0, 0, FoldHints);
@@ -431,7 +433,7 @@ public partial class MainWindow
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"active={(_leftActive ? "left" : "right")}",
             $"foldedPanel={_folded switch { true => "left", false => "right", _ => "" }}", $"foldHints={_foldHints}",
-            $"photoList={Flag(PreviewOptions.PhotoList)}", $"filmList={Flag(PreviewOptions.FilmList)}", $"musicList={Flag(PreviewOptions.MusicList)}", $"playNext={Flag(PreviewOptions.PlayNext)}", $"shareSmall={Flag(ShareOptions.IsSmall)}", $"lastPlace={ShareOptions.LastPlace}", $"mail={ShareOptions.Mail}", $"packFormat={(int)PackWindow.Last}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
+            $"photoList={Flag(PreviewOptions.PhotoList)}", $"filmList={Flag(PreviewOptions.FilmList)}", $"musicList={Flag(PreviewOptions.MusicList)}", $"bookList={Flag(PreviewOptions.BookList)}", $"playNext={Flag(PreviewOptions.PlayNext)}", $"shareSmall={Flag(ShareOptions.IsSmall)}", $"lastPlace={ShareOptions.LastPlace}", $"mail={ShareOptions.Mail}", $"packFormat={(int)PackWindow.Last}", $"panelShare={Number(_panelShare)}", $"previewWidth={Number(_previewWidth)}", $"pictureShare={Number(_pictureShare)}",
             $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "toolbarOrder=" + string.Join(",", _toolbarOrder),
@@ -456,6 +458,7 @@ public partial class MainWindow
             lines.AddRange(new[] { $"x={Number(r.X)}", $"y={Number(r.Y)}", $"width={Number(r.Width)}", $"height={Number(r.Height)}", $"maximized={Flag(WindowState == WindowState.Maximized)}" });
         }
 
+        lines.AddRange(ReadingOptions.Lines());
         OwnFiles.Write(SettingsFile, lines);
         if (wait) OwnFiles.Flush();
     }

@@ -106,10 +106,10 @@ internal static class Naming
     /// <summary>At most three ideas.</summary>
     /// <param name="before">The name that was given last.</param>
     /// <param name="day">Such as "2026-07-14".</param>
-    public static List<string> Ideas(bool isAudio, string title, string artist, int track, string day, string before, string now)
+    public static List<string> Ideas(bool hasAuthor, string title, string artist, int track, string day, string before, string now)
     {
         var list = new List<string>();
-        if (isAudio)
+        if (hasAuthor)
         {
             if (title.Length > 0 && artist.Length > 0) list.Add($"{artist} - {title}");
             if (title.Length > 0 && track > 0) list.Add($"{track:00} {title}");

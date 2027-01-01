@@ -132,7 +132,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 == Zaglądanie do środka
 # preview Szybki podgląd i panel podglądu
-^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, książki, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
 ^view: | Pokazuje tekst pliku. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
@@ -199,6 +199,20 @@ Szukanie może uwzględniać wielkość liter, całe słowa albo wyrażenie regu
 **Aa** przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Tidy Up] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
 
 Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 50 MB można tylko przeglądać, widać z nich pierwsze 100 MB.
+
+# books Czytanie książek
+{space} na pliku EPUB, MOBI lub AZW3 otwiera książkę. Strony leżą jedna pod drugą, jak w pliku PDF, a aplikacja pamięta, gdzie skończono czytać.
+| `→` `←` | Następna strona, poprzednia strona
+| `K` | Strony jedna pod drugą albo otwarta książka z przewracanymi stronami
+| `W` `P` `Ctrl+0` | Szerokość okna, cała strona, wielkość automatyczna
+| `+` `-` | Większe lub mniejsze litery
+| `A` | Krój pisma i sposób przewracania stron
+| `C` | Następny kolor strony, z `Shift` poprzedni: biała, papier, sepia, zielona, wieczorna, noc. Okno wokół książki zmienia się razem z nią, reszta aplikacji zostaje bez zmian
+| `T` `D` | Spis treści, zakładka
+| `Ctrl+F` `Ctrl+G` | Szuka tekstu, przechodzi do strony
+| `Alt+←` | Powrót do miejsca, w którym kliknięto odsyłacz
+- Pliki PDF mają ten sam pasek. `R` obraca ich strony. Windows nie podaje tekstu pliku PDF, więc nie ma w nim tutaj szukania, kopiowania tekstu ani odsyłaczy.
+- Książka zablokowana przez księgarnię (DRM) pokazuje tylko okładkę i tytuł. Otwórz ją w programie tej księgarni.
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu
