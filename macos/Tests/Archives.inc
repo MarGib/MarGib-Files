@@ -164,7 +164,8 @@ static void TestHarmful(void) {
     // A program that is not there, and one that says nothing sensible.
     NSString *before = MGReader.program;
     MGReader.program = P(@"zh/no-program"); error = nil;
-    CHECK(![MGArchive open:P(@"zh/whole.zip") cancelled:nil error:&error] && error);
+    CHECK(![MGArchive open:P(@"zh/whole.zip") cancelled:nil error:&error]);
+    EQUAL(error.localizedDescription, L(@"The part of the program that reads archives is missing. Install the program again."));
     MGReader.program = @"/bin/cat"; error = nil;
     CHECK(![MGArchive open:P(@"zh/whole.zip") cancelled:nil error:&error] && error);
     MGReader.program = before;
@@ -261,6 +262,16 @@ static void TestArchiveSpace(void) {
     unlink(P(@"zs/inner.zip").fileSystemRepresentation);
     EQUAL([zip instead:zip.key], P(@"zs"));
     CHECK(![zip list:zip.key flat:NO cancelled:nil error:&error] && error);
+    // Work that begins just when unused copies are thrown away keeps its own.
+    [deep list:inner flat:NO cancelled:nil error:nil];
+    BOOL (^shows)(NSString *) = MGArchiveSpace.shows;
+    __block BOOL began = NO;
+    [space enter];
+    MGArchiveSpace.shows = ^BOOL(NSString *key) { if (!began && [key isEqualToString:deep.key]) { began = YES; [deep enter]; } return NO; };
+    [MGArchiveSpace sweep];
+    CHECK(began && [MGFileOps exists:deep.archive.path], @"%@", deep.archive.path);
+    MGArchiveSpace.shows = shows;
+    [deep leave]; [space leave];
     // Nobody shows it any more.
     [space enter]; [MGArchiveSpace sweep];
     CHECK(space.archive && !deep.archive);

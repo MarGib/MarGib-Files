@@ -221,7 +221,7 @@
 "Hidden files are shown." = "Приховані файли показано.";
 "Hidden files are not shown." = "Приховані файли не показано.";
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
-"\\\\server\\share or smb://server/share" = "\\\?сервер\?папка або smb://сервер/папка";
+"\\\\server\\share or smb://server/share" = "\\\\сервер\\папка або smb://сервер/папка";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Author" = "Автор";
 "Mark and go down" = "Позначити й перейти нижче";
@@ -467,7 +467,7 @@
 "Like the system" = "Як у системі";
 "Light|theme" = "Світла";
 "Dark|theme" = "Темна";
-"Dark Ocean" = "Dark Ocean";
+"Dark Ocean" = "Темний океан";
 "High Contrast" = "Високий контраст";
 "Samurai" = "Самурай";
 "Bamboo" = "Бамбук";
@@ -2236,7 +2236,7 @@
 "This is not an ordinary file." = "Це не звичайний файл.";
 "This name is already taken." = "Ця назва вже зайнята.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "Програма цієї хмари не повідомляє, чи надіслала файли. Подивіться на її значок.";
-"To" = "До";
+"To" = "Куди";
 "To Copy" = "До копіювання";
 "Type a name." = "Введіть назву.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "Доки програми хмар їх не надішлють, копії займуть на цьому комп’ютері до %@. Вільно: %@.";

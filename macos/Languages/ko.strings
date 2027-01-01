@@ -2234,7 +2234,7 @@
 "This is not an ordinary file." = "일반 파일이 아닙니다.";
 "This name is already taken." = "이미 사용 중인 이름입니다.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "이 클라우드의 프로그램은 파일을 보냈는지 알려 주지 않습니다. 해당 아이콘을 확인하세요.";
-"To" = "종료일";
+"To" = "복사할 위치";
 "To Copy" = "복사할 항목";
 "Type a name." = "이름을 입력하세요.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "클라우드 프로그램이 전송을 마칠 때까지 사본은 이 컴퓨터에서 최대 %@을(를) 차지합니다. 여유: %@.";

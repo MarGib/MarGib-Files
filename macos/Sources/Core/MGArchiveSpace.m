@@ -31,7 +31,7 @@ static const char Quarantine[] = "com.apple.quarantine";
     int64_t _length;
     NSString *_closed;
     BOOL _old;                              // the next reading asks the disk again
-    _Atomic(int) _shown;   // by panels and by work in the background
+    int _shown;                             // by panels and by work in the background
     NSLock *_opening;
 }
 @synthesize key = _key;
@@ -127,18 +127,20 @@ static NSString *Outer(NSString *path) {
     return a && e && [a canRead:e] && (e->kind == MGPackedLink || (item->sizeKnown ? [a wayTo:e] : a.packedSize) <= Quick);
 }
 
-- (void)enter { _shown++; }
+- (void)enter { @synchronized (self) { _shown++; } }
 - (void)leave {
-    if (--_shown) return;
+    @synchronized (self) { if (--_shown) return; }
     // The next folder of the same archive comes at once.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [MGArchiveSpace sweep]; });
 }
+- (BOOL)isShown { @synchronized (self) { return _shown > 0; } }
 - (void)forget { @synchronized (self) { _old = YES; } }
 
+/// Work that began while the others were looked at keeps its copy.
 - (void)drop {
     NSString *copy;
     BOOL open;
-    @synchronized (self) { open = _archive != nil; _archive = nil; copy = _copy; _copy = nil; }
+    @synchronized (self) { if (_shown > 0) return; open = _archive != nil; _archive = nil; copy = _copy; _copy = nil; }
     if (open && ![MGSpaces of:_path]) [MGArchiveChange forget:_path];
     // A large file takes the disk a while.
     if (copy) dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ [NSFileManager.defaultManager removeItemAtPath:copy.stringByDeletingLastPathComponent error:nil]; });
@@ -148,7 +150,7 @@ static NSString *Outer(NSString *path) {
     NSArray<MGArchiveSpace *> *spaces;
     @synchronized (self) { spaces = all.allObjects; }
     NSMutableSet<NSString *> *used = [NSMutableSet set];
-    for (MGArchiveSpace *s in spaces) if (s->_shown > 0 || (shows && shows(s->_key))) for (NSString *k = s->_key; k;) {   // with those around it
+    for (MGArchiveSpace *s in spaces) if (s.isShown || (shows && shows(s->_key))) for (NSString *k = s->_key; k;) {   // with those around it
         [used addObject:k];
         NSString *outer = Outer(k);
         k = [outer hasPrefix:Start] ? [outer componentsSeparatedByString:@"/"].firstObject : nil;

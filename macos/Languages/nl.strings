@@ -221,7 +221,7 @@
 "Hidden files are shown." = "Verborgen bestanden zijn zichtbaar.";
 "Hidden files are not shown." = "Verborgen bestanden zijn onzichtbaar.";
 "Connect to a Windows share" = "Verbind met een Windows-share";
-"\\\\server\\share or smb://server/share" = "\\\?server\?map of smb://server/map";
+"\\\\server\\share or smb://server/share" = "\\\\server\\map of smb://server/map";
 "Enter the server and the share." = "Voer de server en de gedeelde map in.";
 "Author" = "Auteur";
 "Mark and go down" = "Markeer en ga omlaag";
@@ -467,7 +467,7 @@
 "Like the system" = "Zoals het systeem";
 "Light|theme" = "Licht";
 "Dark|theme" = "Donker";
-"Dark Ocean" = "Dark Ocean";
+"Dark Ocean" = "Donkere oceaan";
 "High Contrast" = "Hoog contrast";
 "Samurai" = "Samoerai";
 "Bamboo" = "Bamboe";
@@ -2236,7 +2236,7 @@
 "This is not an ordinary file." = "Dit is geen gewoon bestand.";
 "This name is already taken." = "Deze naam is al in gebruik.";
 "This program does not tell others whether it has sent the files. Look at its icon." = "Het programma van deze cloud meldt niet of de bestanden zijn verstuurd. Kijk naar het pictogram.";
-"To" = "Tot";
+"To" = "Naar";
 "To Copy" = "Te kopiëren";
 "Type a name." = "Typ een naam.";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "Totdat de programma’s van de clouds ze hebben verstuurd, nemen de kopieën tot %@ in op deze computer. Vrij: %@.";

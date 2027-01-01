@@ -2234,7 +2234,7 @@
 "This is not an ordinary file." = "这不是普通文件。";
 "This name is already taken." = "此名称已被使用。";
 "This program does not tell others whether it has sent the files. Look at its icon." = "该云端的程序不会告知是否已发送文件。请查看它的图标。";
-"To" = "结束日期";
+"To" = "复制到";
 "To Copy" = "待复制";
 "Type a name." = "请输入名称。";
 "Until the programs of the clouds have sent them, the copies take up to %@ on this computer. Free: %@." = "在云端程序发送完之前，副本最多占用这台电脑 %@。可用：%@。";
