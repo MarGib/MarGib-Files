@@ -190,9 +190,11 @@ internal sealed class PdfFile : IDisposable
             }
             var bytes = new byte[picture.Value.Size];
             reader.ReadBytes(bytes);
-            var frame = BitmapFrame.Create(new MemoryStream(bytes), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            frame.Freeze();
-            return frame;
+            using var file = new MemoryStream(bytes);
+            // Only its points: a frame keeps the whole file it was read from as long as it lives
+            var points = new WriteableBitmap(BitmapFrame.Create(file, BitmapCreateOptions.None, BitmapCacheOption.None));
+            points.Freeze();
+            return points;
         }
         catch (Exception) { return null; }
     }
