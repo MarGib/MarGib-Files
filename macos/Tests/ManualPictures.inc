@@ -413,15 +413,7 @@ static void ManualProgram(void) {
     method_setImplementation(many, manys);
     [d removeObjectForKey:@"updateFromGitHub"];
 
-    // The lower end of the sidebar.
-    NSView *version = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title hasPrefix:@"MarGib Files "]; });
-    CHECK(version && !version.hidden);
-    Wait(0.6);
-    NSBitmapImageRep *all = PictureOf(app.window);
-    const double scale = all.pixelsWide / app.window.frame.size.width;
-    CGImageRef part = CGImageCreateWithImageInRect(all.CGImage, CGRectMake(0, all.pixelsHigh - 260 * scale, 420 * scale, 260 * scale));
-    [[[[NSBitmapImageRep alloc] initWithCGImage:part] representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(NSProcessInfo.processInfo.environment[@"MG_SHOTS"], [Named(@"162-version") stringByAppendingString:@".png"]) atomically:YES];
-    CGImageRelease(part);
+    ShotVersion(Named(@"162-version"));
 
     MGLog.folder = P(home, @"Library/Logs/MarGib Files");
     [MGLog start];

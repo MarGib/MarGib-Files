@@ -141,7 +141,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 == Hineinschauen
 # preview eye Übersicht und Vorschau
-^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {look} öffnet und schließt. `N` und `B` gehen zur nächsten und zur vorigen Datei.
+^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, Bücher, PDF, Text, Ton und Video. {look} öffnet und schließt. `N` und `B` gehen zur nächsten und zur vorigen Datei.
 ^copyImage: | Kopiert das Bild selbst, um es in eine Nachricht oder ein Dokument einzufügen.
 ^view: | Zeigt den Text einer Datei, auch einer großen. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
@@ -208,6 +208,20 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - [Tidy Up] sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `⌘Z` nimmt jeden Schritt zurück.
 - Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Taste mit zwei Buchstaben enthält Zeilennummern, Umbruch und Statistik.
 - Dateien bis 50 MB lassen sich bearbeiten, größere öffnen sich zum Lesen. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
+
+# books book Bücher lesen
+{look} auf einer EPUB-, MOBI- oder AZW3-Datei öffnet das Buch. Die Seiten liegen untereinander wie in einer PDF-Datei, und die App merkt sich, wo du aufgehört hast.
+| `→` `←` | Nächste Seite, vorige Seite
+| `K` | Seiten untereinander oder ein offenes Buch mit Seiten zum Umblättern
+| `W` `P` `⌘0` | Fensterbreite, ganze Seite, automatische Größe
+| `+` `-` | Größere oder kleinere Schrift
+| `A` | Schriftart und Art des Umblätterns
+| `C` `⇧C` | Farbe der Seite: nächste, mit `⇧` vorige
+| `T` `D` | Inhalt, Lesezeichen
+| `⌘F` `⌘G` | Sucht einen Text, geht zu einer Seite
+| `⌘[` | Zurück zur Stelle, an der du einen Link angeklickt hast
+- PDF-Dateien haben dieselbe Leiste. `R` dreht ihre Seiten.
+- Ein vom Shop gesperrtes Buch (DRM) zeigt nur Umschlag und Titel. Öffne es im Programm dieses Shops.
 
 == Fotos und Cloud
 # phone iphone.gen2 Fotos vom Telefon

@@ -11,22 +11,23 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | macOS 13 lub nowszy, Apple Silicon i Intel w jednym pliku |
-| **Technologia** | Objective-C i AppKit. Bibliotek używa tylko mały program pomocniczy do archiwów: libarchive, liblzma i Zstandard |
+| **Technologia** | Objective-C i AppKit. Bibliotek używa tylko mały program pomocniczy do archiwów i książek: libarchive, liblzma, Zstandard i libmobi |
 | **Podpis** | własny certyfikat autora, dzięki czemu macOS po aktualizacji zachowuje dostęp do folderów; bez konta Apple Developer i bez notaryzacji, dlatego [pierwsze uruchomienie trzeba zatwierdzić](../docs/installation.pl.md#pierwsze-uruchomienie) |
 | **Dostępność** | według Human Interface Guidelines: kontrast tekstu co najmniej 4,5 : 1 w każdym motywie, Return nigdy nie zatwierdza trwałego usunięcia, żadna informacja nie jest przekazywana samym kolorem, działają ustawienia Zwiększ kontrast i Redukuj ruch |
 | **Aktualizacje** | z serwera autora, GitHuba albo własnego serwera; obraz dysku musi mieć podpis autora (ECDSA P-256), a obie wersje zamieniają się miejscami w jednym kroku |
+| **Książki** | EPUB, MOBI i AZW3 czyta osobny proces bez dostępu do sieci; strony układa sam program, a przewraca je Metal |
 | **Hasła** | zapisywane w Pęku kluczy i tylko na Twoje życzenie; do programu `curl` trafiają poza wierszem poleceń, gdzie mógłby je odczytać inny użytkownik Maca |
 
 ## Układ kodu
 
 | Folder | Zawartość |
 |---|---|
-| [`Sources/Core`](Sources/Core) | Czytanie folderów, kopiowanie, historia, archiwa, telefony, filmy, Git, serwery, kopie zapasowe. Bez okien |
-| [`Sources/UI`](Sources/UI) | Okna, panele, menu, motywy, odtwarzacz, edytor |
+| [`Sources/Core`](Sources/Core) | Czytanie folderów, kopiowanie, historia, archiwa, telefony, filmy, Git, serwery, kopie zapasowe, strony książek. Bez okien |
+| [`Sources/UI`](Sources/UI) | Okna, panele, menu, motywy, odtwarzacz, edytor, czytnik książek |
 | [`Help`](Help) | Instrukcja: tekst w każdym języku i zdjęcia |
 | [`Languages`](Languages) | Jeden plik na język i [zasady tłumaczenia](Languages/README.md) |
 | [`Tests`](Tests) | Testy silnika, okien i tłumaczeń, pliki przykładowe do zrzutów |
-| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, oraz program, który czyta i tworzy archiwa. Wspólne z pozostałymi systemami |
+| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, oraz program, który czyta i tworzy archiwa oraz czyta książki. Wspólne z pozostałymi systemami |
 | [`Assets`](Assets) | Ikona i okno obrazu dysku |
 
 ## Różnice względem wersji Windows
@@ -54,11 +55,11 @@ Zmierzone na Apple M5 z macOS 27:
 | Zmiana karty | 16 ms |
 | Wyjście z dysku, który nie odpowiada | 24 ms |
 
-Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 5,8 MB, z czego około jednej piątej zajmują zdjęcia instrukcji.
+Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 6 MB, z czego około jednej piątej zajmują zdjęcia instrukcji.
 
 ## Budowanie ze źródeł
 
-Wystarczą darmowe Command Line Tools (`xcode-select --install`), Xcode nie jest potrzebny. Pierwsze budowanie wymaga internetu: pobiera źródła libarchive, xz i Zstandard i sprawdza ich sumy SHA-256.
+Wystarczą darmowe Command Line Tools (`xcode-select --install`), Xcode nie jest potrzebny. Pierwsze budowanie wymaga internetu: pobiera źródła libarchive, xz, Zstandard i libmobi i sprawdza ich sumy SHA-256.
 
 ```bash
 ./build.sh

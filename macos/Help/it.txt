@@ -141,7 +141,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Guardare dentro
 # preview eye Visualizzazione rapida e anteprima
-^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {look} apre e chiude. `N` e `B` passano al file successivo e al precedente.
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, libri, PDF, testo, audio e video. {look} apre e chiude. `N` e `B` passano al file successivo e al precedente.
 ^copyImage: | Copia l’immagine stessa, per incollarla in un messaggio o in un documento.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
@@ -208,6 +208,20 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 - [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `⌘Z` annulla ogni passo.
 - La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. Il pulsante con due lettere contiene numeri di riga, a capo automatico e statistiche.
 - Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
+
+# books book Leggere i libri
+{look} su un file EPUB, MOBI o AZW3 apre il libro. Le pagine stanno una sotto l’altra, come in un PDF, e l’app ricorda dove ti sei fermato.
+| `→` `←` | Pagina successiva, pagina precedente
+| `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
+| `W` `P` `⌘0` | Larghezza della finestra, pagina intera, dimensione automatica
+| `+` `-` | Caratteri più grandi o più piccoli
+| `A` | Carattere e modo di girare le pagine
+| `C` `⇧C` | Colore della pagina: il successivo, con `⇧` il precedente
+| `T` `D` | Indice, segnalibro
+| `⌘F` `⌘G` | Cerca un testo, va a una pagina
+| `⌘[` | Torna al punto in cui hai fatto clic su un link
+- I file PDF hanno la stessa barra. `R` ruota le loro pagine.
+- Un libro bloccato dal negozio (DRM) mostra solo copertina e titolo. Aprilo nel programma di quel negozio.
 
 == Foto e cloud
 # phone iphone.gen2 Foto da un telefono

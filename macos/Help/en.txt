@@ -141,7 +141,7 @@ One window shows all files that exist on both sides, with date and size, and say
 
 == Looking inside
 # preview eye Quick Look and preview
-^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {look} opens it and closes it. `N` and `B` go to the next and the previous file.
+^quickLook: | Shows the file large, without opening a program: pictures, books, PDF, text, sound and video. {look} opens it and closes it. `N` and `B` go to the next and the previous file.
 ^copyImage: | Copies the picture itself, to paste it into a message or a document.
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
@@ -208,6 +208,20 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 - [Tidy Up] sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, and formats JSON and XML. `⌘Z` takes back every step.
 - The bottom row shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them. The button with two letters has line numbers, wrapping and statistics.
 - Files up to 50 MB can be edited, larger ones open for reading. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+
+# books book Reading books
+{look} on an EPUB, MOBI or AZW3 file opens the book. The pages lie one under another, as in a PDF file, and the app remembers where you stopped.
+| `→` `←` | Next page, previous page
+| `K` | Pages one under another, or an open book with pages that turn
+| `W` `P` `⌘0` | Width of the window, whole page, automatic size
+| `+` `-` | Larger or smaller letters
+| `A` | Typeface and the way the pages turn
+| `C` `⇧C` | Color of the page: the next one, with `⇧` the previous one
+| `T` `D` | Contents, bookmark
+| `⌘F` `⌘G` | Finds a text, goes to a page
+| `⌘[` | Back to the place where you clicked a link
+- PDF files have the same bar. `R` turns their pages round.
+- A book that its shop has locked (DRM) shows only its cover and name. Open it in the program of that shop.
 
 == Photos and cloud
 # phone iphone.gen2 Photos from a phone

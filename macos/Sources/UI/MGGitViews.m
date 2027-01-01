@@ -346,10 +346,9 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     NSTableView *table = self.list.table;
     NSInteger row = [table rowForView:self];
     if (row < 0 || row >= (NSInteger)self.list.count) return;
-    MGTheme *theme = MGTheme.current;
+    MGTheme *theme = [MGTheme of:self.window];
     CGFloat gap = self.list.gapOf ? self.list.gapOf(row) : 0;
-    [row & 1 && !self.list.gapOf ? theme.stripe : theme.background set];
-    NSRectFill(self.bounds);
+    if (self.list.drawsBackground) { [row & 1 && !self.list.gapOf ? theme.stripe : theme.background set]; NSRectFill(self.bounds); }
     BOOL strong = self.selected && self.emphasized;
     NSColor *over, *highlight = [theme selection:&over];
     if (self.selected && self.list.isSoft) {

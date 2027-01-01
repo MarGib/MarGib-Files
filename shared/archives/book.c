@@ -339,8 +339,16 @@ static void add_parts(const MOBIPart *part, const char *kind) {
     }
 }
 
+#ifdef __APPLE__
+// On a Mac fdopen refuses when no more files may be opened, although this one is open
+static int read_more(void *fd, char *to, int size) { return (int)read((int)(intptr_t)fd, to, (size_t)size); }
+static fpos_t go_to(void *fd, fpos_t at, int from) { return lseek((int)(intptr_t)fd, at, from); }
+#endif
+
 static const Inner *open_kindle(const Source *source) {
-#ifdef _WIN32
+#ifdef __APPLE__
+    FILE *file = lseek(source->parts->fd, 0, SEEK_SET) < 0 ? NULL : funopen((void *)(intptr_t)source->parts->fd, read_more, NULL, go_to, NULL);
+#elif defined _WIN32
     FILE *file = _lseeki64(source->parts->fd, 0, SEEK_SET) < 0 ? NULL : _fdopen(source->parts->fd, "rb");
 #else
     FILE *file = lseek(source->parts->fd, 0, SEEK_SET) < 0 ? NULL : fdopen(source->parts->fd, "rb");

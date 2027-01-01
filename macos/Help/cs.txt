@@ -141,7 +141,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 
 == Pohled dovnitř
 # preview eye Rychlý náhled a panel náhledu
-^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {look} ho otevře i zavře. `N` a `B` přejdou na další a předchozí soubor.
+^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, knihy, PDF, text, zvuk i video. {look} ho otevře i zavře. `N` a `B` přejdou na další a předchozí soubor.
 ^copyImage: | Zkopíruje samotný obrázek, abyste ho mohli vložit do zprávy nebo dokumentu.
 ^view: | Ukáže text souboru, i velkého. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
@@ -208,6 +208,20 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 - [Tidy Up] seřadí řádky, odstraní opakované a prázdné i mezery na koncích, změní velikost písmen a naformátuje JSON a XML. `⌘Z` vrátí každý krok.
 - Spodní řádek ukazuje místo kurzoru, jazyk, kódování a konce řádků. Kliknutím na poslední tři je změníte. Tlačítko se dvěma písmeny má čísla řádků, zalamování a statistiku.
 - Upravovat lze soubory do 50 MB, větší se otevřou ke čtení. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
+
+# books book Čtení knih
+{look} na souboru EPUB, MOBI nebo AZW3 otevře knihu. Stránky leží pod sebou jako v PDF a aplikace si pamatuje, kde jste skončili.
+| `→` `←` | Další stránka, předchozí stránka
+| `K` | Stránky pod sebou, nebo otevřená kniha s obracením stránek
+| `W` `P` `⌘0` | Šířka okna, celá stránka, automatická velikost
+| `+` `-` | Větší nebo menší písmo
+| `A` | Typ písma a způsob obracení stránek
+| `C` `⇧C` | Barva stránky: další, s `⇧` předchozí
+| `T` `D` | Obsah, záložka
+| `⌘F` `⌘G` | Hledá text, přejde na stránku
+| `⌘[` | Zpět na místo, kde jste klikli na odkaz
+- Soubory PDF mají stejnou lištu. `R` otáčí jejich stránky.
+- Kniha uzamčená obchodem (DRM) ukáže jen obálku a název. Otevřete ji v programu tohoto obchodu.
 
 == Fotky a cloud
 # phone iphone.gen2 Fotky z telefonu

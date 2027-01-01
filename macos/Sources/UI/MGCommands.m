@@ -15,6 +15,7 @@
 #import "MGArchiveWork.h"
 #import "MGFold.h"
 #import "MGLook.h"
+#import "MGRead.h"
 #import "MGSharing.h"
 #import "MGProcess.h"
 #import "MGTools.h"
@@ -129,6 +130,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
             if (!path) return;
             MGItem *here = !phone ? [MGItem itemAtPath:path] : nil;
             if (here && [MGEditor reads:here]) { [self read:here]; return; }
+            if (here && [MGRead shows:here]) { [MGRead open:here among:nil from:nil failed:^{ fetched.shown = path; [QLPreviewPanel.sharedPreviewPanel makeKeyAndOrderFront:nil]; [QLPreviewPanel.sharedPreviewPanel reloadData]; }]; return; }
             fetched.shown = path;
             [QLPreviewPanel.sharedPreviewPanel makeKeyAndOrderFront:nil];
             [QLPreviewPanel.sharedPreviewPanel reloadData];
@@ -188,7 +190,16 @@ NSString *MGShortcutText(NSMenuItem *item) {
         MGBackground(^{ text = MGFolderSummary(path); }, ^{ MGShowText(self.window, path.lastPathComponent, text); });
     } else if ([MGLook shows:it]) [self showLook:it];
     else if ([MGEditor reads:it]) [self read:it];
-    else [self togglePreviewPanel];
+    else if (![self readBook:it]) [self togglePreviewPanel];
+}
+
+/// Books and PDF files, with the others around them. What only macOS can show goes to its panel. Nothing is fetched from a cloud here.
+- (BOOL)readBook:(MGItem *)it {
+    if (![MGRead shows:it] || it->isRemote || it->inCloud || (self.active.targets.count > 1 && self.active.targets.firstObject != it)) return NO;
+    __weak typeof(self) me = self;
+    BOOL here = [self.active.items containsObject:it];
+    [MGRead open:it among:here ? self.active.items : nil from:here ? self.active : nil failed:^{ [me togglePreviewPanel]; }];
+    return YES;
 }
 
 /// Text opens in our own window, with line numbers and colours. The same key closes it again.
@@ -203,6 +214,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
     BOOL open = QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible;
     if (!open && it && !it->isParent && !it->isRemote && it->isFolder && !it->isPackage) { [self view:sender]; return; }
     if (!open && it && self.active.targets.count < 2 && [MGEditor reads:it]) { [self read:it]; return; }
+    if (!open && [self readBook:it]) return;
     // The panel of macOS cannot jump well in films, knows no subtitles and no names, and waits for the cloud without a word.
     if (!open && [MGLook shows:it]) { [self showLook:it]; return; }
     [self togglePreviewPanel];

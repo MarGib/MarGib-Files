@@ -1,5 +1,6 @@
 // The larger dialogs: search, multi-rename, synchronization, sites, own commands, archives, duplicates, settings.
 #import "MGGitFind.h"
+#import "MGBook.h"
 #import "MGGitSpace.h"
 #import "MGGoTo.h"
 #import "MGCarry.h"
@@ -780,6 +781,12 @@ static NSString *WrongAddress(NSString *typed) {
     NSSwitch *recent = MGToggle(recentName, MGRecent.shared.isOn);
     MGButton *forget = [MGButton title:L(@"Clear") run:^{ [MGRecent.shared clear]; }];
     forget.controlSize = NSControlSizeSmall;
+    NSString *booksName = L(@"Remember the place in books");
+    NSSwitch *books = MGToggle(booksName, MGBookPlaces.isOn);
+    MGButton *forgetBooks = [MGButton title:L(@"Clear") run:^{ [MGBookPlaces forgetAll]; }];
+    forgetBooks.controlSize = NSControlSizeSmall;
+    forgetBooks.toolTip = L(@"Places and bookmarks in books");
+    forgetBooks.accessibilityLabel = [NSString stringWithFormat:@"%@: %@", L(@"Places and bookmarks in books"), L(@"Clear")];
     NSPopUpButton *commander = [NSPopUpButton new];
     [commander addItemsWithTitles:@[@"MarGib Files", L(@"As in Total Commander")]];
     [commander selectItemAtIndex:MGCommanderKeys()];
@@ -788,7 +795,7 @@ static NSString *WrongAddress(NSString *typed) {
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing], @[L(@"Clouds in the sidebar:"), clouds]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[updatesName, updates], @[places]]),
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[L(@"Keys:"), commander], @[recentName, MGRow(@[forget, recent])], @[booksName, MGRow(@[forgetBooks, books])], @[updatesName, updates], @[places]]),
         MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 820 };
     cards.spacing = 16;
@@ -904,6 +911,7 @@ static NSString *WrongAddress(NSString *typed) {
             if (fromOwn.state && !address.stringValue.length) [shown makeFirstResponder:address];
         }
         if (MGRecent.shared.isOn != (recent.state == NSControlStateValueOn)) MGRecent.shared.isOn = recent.state;
+        [NSUserDefaults.standardUserDefaults setBool:books.state == NSControlStateValueOn forKey:@"bookPlaces"];
         MGUseCommanderKeys(commander.indexOfSelectedItem == 1);
         if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
         if (words) MGLanguage.current = code;
@@ -915,7 +923,7 @@ static NSString *WrongAddress(NSString *typed) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, fromServer, fromGitHub, fromOwn, git, dim, recent, commander]) {
+    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates, fromServer, fromGitHub, fromOwn, git, dim, recent, books, commander]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

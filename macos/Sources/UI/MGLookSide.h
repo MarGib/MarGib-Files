@@ -15,10 +15,14 @@
 @property (copy) NSMenu *(^menuFor)(void);
 /// Shows which file is current and brings it into view.
 - (void)point;
+/// The theme of the window is another.
+- (void)repaint;
 /// The files are others, or have other names.
 - (void)refresh;
 /// nil while the file is not read yet.
 - (void)tell:(MGMedia *)media of:(MGItem *)item;
+/// The same for a file without MGMedia: names and values below a heading.
+- (void)tell:(NSArray<NSArray<NSString *> *> *)rows heading:(NSString *)heading of:(MGItem *)item;
 @property (nonatomic) BOOL showsDetails;
 /// Far away one small picture at a time is asked for, and none any more when it takes too long.
 @property (nonatomic) BOOL isFar;
