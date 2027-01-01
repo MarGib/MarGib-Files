@@ -2303,7 +2303,6 @@
 "Contents" = "차례";
 "Contents and bookmarks (T)" = "차례와 책갈피 (T)";
 "Copy Address" = "주소 복사";
-"Copy Text" = "텍스트 복사";
 "Edge of the text" = "글 가장자리";
 "Even" = "양쪽 맞춤";
 "To the left" = "왼쪽 맞춤";
@@ -2332,7 +2331,6 @@
 "Open in the Browser" = "브라우저에서 열기";
 "Page number (⌘G)" = "쪽 번호 (⌘G)";
 "Page %@" = "%@쪽";
-"Page %@ of %@" = "%@쪽 중 %@쪽";
 "of %@" = "/ %@";
 "Pages|book" = "쪽";
 "Page|color" = "쪽";
@@ -2347,9 +2345,7 @@
 "Turning pages" = "쪽 넘김";
 "Typeface" = "글꼴";
 "White|page" = "흰색";
-"Whole page" = "쪽 전체";
 "Whole page (P)" = "쪽 전체 (P)";
-"Width of the window" = "창 너비";
 "Width of the window (W)" = "창 너비 (W)";
 "With serifs" = "세리프";
 "Without serifs" = "산세리프";

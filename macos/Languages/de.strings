@@ -2305,7 +2305,6 @@
 "Contents" = "Inhalt";
 "Contents and bookmarks (T)" = "Inhalt und Lesezeichen (T)";
 "Copy Address" = "Adresse kopieren";
-"Copy Text" = "Text kopieren";
 "Edge of the text" = "Textrand";
 "Even" = "Blocksatz";
 "To the left" = "Linksbündig";
@@ -2334,7 +2333,6 @@
 "Open in the Browser" = "Im Browser öffnen";
 "Page number (⌘G)" = "Seitenzahl (⌘G)";
 "Page %@" = "Seite %@";
-"Page %@ of %@" = "Seite %@ von %@";
 "of %@" = "von %@";
 "Pages|book" = "Seiten";
 "Page|color" = "Seite";
@@ -2349,9 +2347,7 @@
 "Turning pages" = "Umblättern";
 "Typeface" = "Schriftart";
 "White|page" = "Weiß";
-"Whole page" = "Ganze Seite";
 "Whole page (P)" = "Ganze Seite (P)";
-"Width of the window" = "Fensterbreite";
 "Width of the window (W)" = "Fensterbreite (W)";
 "With serifs" = "Mit Serifen";
 "Without serifs" = "Ohne Serifen";

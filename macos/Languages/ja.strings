@@ -2303,7 +2303,6 @@
 "Contents" = "目次";
 "Contents and bookmarks (T)" = "目次とブックマーク (T)";
 "Copy Address" = "アドレスをコピー";
-"Copy Text" = "テキストをコピー";
 "Edge of the text" = "行末";
 "Even" = "両端揃え";
 "To the left" = "左揃え";
@@ -2332,7 +2331,6 @@
 "Open in the Browser" = "ブラウザで開く";
 "Page number (⌘G)" = "ページ番号 (⌘G)";
 "Page %@" = "%@ページ";
-"Page %@ of %@" = "%@ / %@ページ";
 "of %@" = "/ %@";
 "Pages|book" = "ページ";
 "Page|color" = "ページ";
@@ -2347,9 +2345,7 @@
 "Turning pages" = "ページめくり";
 "Typeface" = "書体";
 "White|page" = "白";
-"Whole page" = "ページ全体";
 "Whole page (P)" = "ページ全体 (P)";
-"Width of the window" = "ウインドウの幅";
 "Width of the window (W)" = "ウインドウの幅 (W)";
 "With serifs" = "セリフ";
 "Without serifs" = "サンセリフ";

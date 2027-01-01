@@ -2303,7 +2303,6 @@
 "Contents" = "目录";
 "Contents and bookmarks (T)" = "目录和书签（T）";
 "Copy Address" = "复制地址";
-"Copy Text" = "复制文本";
 "Edge of the text" = "文字边缘";
 "Even" = "两端对齐";
 "To the left" = "左对齐";
@@ -2332,7 +2331,6 @@
 "Open in the Browser" = "在浏览器中打开";
 "Page number (⌘G)" = "页码（⌘G）";
 "Page %@" = "第 %@ 页";
-"Page %@ of %@" = "第 %@ 页，共 %@ 页";
 "of %@" = "/ %@";
 "Pages|book" = "页面";
 "Page|color" = "页面";
@@ -2347,9 +2345,7 @@
 "Turning pages" = "翻页方式";
 "Typeface" = "字体";
 "White|page" = "白色";
-"Whole page" = "整页";
 "Whole page (P)" = "整页（P）";
-"Width of the window" = "窗口宽度";
 "Width of the window (W)" = "窗口宽度（W）";
 "With serifs" = "有衬线";
 "Without serifs" = "无衬线";

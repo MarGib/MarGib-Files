@@ -2305,7 +2305,6 @@
 "Contents" = "Índice";
 "Contents and bookmarks (T)" = "Índice e favoritos (T)";
 "Copy Address" = "Copiar endereço";
-"Copy Text" = "Copiar texto";
 "Edge of the text" = "Margem do texto";
 "Even" = "Justificado";
 "To the left" = "À esquerda";
@@ -2334,7 +2333,6 @@
 "Open in the Browser" = "Abrir no navegador";
 "Page number (⌘G)" = "Número da página (⌘G)";
 "Page %@" = "Página %@";
-"Page %@ of %@" = "Página %@ de %@";
 "of %@" = "de %@";
 "Pages|book" = "Páginas";
 "Page|color" = "Página";
@@ -2349,9 +2347,7 @@
 "Turning pages" = "Virar as páginas";
 "Typeface" = "Tipo de letra";
 "White|page" = "Branca";
-"Whole page" = "Página inteira";
 "Whole page (P)" = "Página inteira (P)";
-"Width of the window" = "Largura da janela";
 "Width of the window (W)" = "Largura da janela (W)";
 "With serifs" = "Com serifas";
 "Without serifs" = "Sem serifas";

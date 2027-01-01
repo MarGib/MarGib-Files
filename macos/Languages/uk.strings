@@ -2305,7 +2305,6 @@
 "Contents" = "Зміст";
 "Contents and bookmarks (T)" = "Зміст і закладки (T)";
 "Copy Address" = "Копіювати адресу";
-"Copy Text" = "Копіювати текст";
 "Edge of the text" = "Край тексту";
 "Even" = "Рівний";
 "To the left" = "Ліворуч";
@@ -2334,7 +2333,6 @@
 "Open in the Browser" = "Відкрити у браузері";
 "Page number (⌘G)" = "Номер сторінки (⌘G)";
 "Page %@" = "Сторінка %@";
-"Page %@ of %@" = "Сторінка %@ з %@";
 "of %@" = "з %@";
 "Pages|book" = "Сторінки";
 "Page|color" = "Сторінка";
@@ -2349,9 +2347,7 @@
 "Turning pages" = "Гортання сторінок";
 "Typeface" = "Шрифт";
 "White|page" = "Біла";
-"Whole page" = "Уся сторінка";
 "Whole page (P)" = "Уся сторінка (P)";
-"Width of the window" = "Ширина вікна";
 "Width of the window (W)" = "Ширина вікна (W)";
 "With serifs" = "Із засічками";
 "Without serifs" = "Без засічок";

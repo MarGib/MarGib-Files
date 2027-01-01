@@ -2305,7 +2305,6 @@
 "Contents" = "Obsah";
 "Contents and bookmarks (T)" = "Obsah a záložky (T)";
 "Copy Address" = "Kopírovat adresu";
-"Copy Text" = "Kopírovat text";
 "Edge of the text" = "Okraj textu";
 "Even" = "Do bloku";
 "To the left" = "Vlevo";
@@ -2334,7 +2333,6 @@
 "Open in the Browser" = "Otevřít v prohlížeči";
 "Page number (⌘G)" = "Číslo stránky (⌘G)";
 "Page %@" = "Stránka %@";
-"Page %@ of %@" = "Stránka %@ z %@";
 "of %@" = "z %@";
 "Pages|book" = "Stránky";
 "Page|color" = "Stránka";
@@ -2349,9 +2347,7 @@
 "Turning pages" = "Obracení stránek";
 "Typeface" = "Typ písma";
 "White|page" = "Bílá";
-"Whole page" = "Celá stránka";
 "Whole page (P)" = "Celá stránka (P)";
-"Width of the window" = "Šířka okna";
 "Width of the window (W)" = "Šířka okna (W)";
 "With serifs" = "Patkové";
 "Without serifs" = "Bezpatkové";

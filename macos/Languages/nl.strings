@@ -2305,7 +2305,6 @@
 "Contents" = "Inhoud";
 "Contents and bookmarks (T)" = "Inhoud en bladwijzers (T)";
 "Copy Address" = "Adres kopiëren";
-"Copy Text" = "Tekst kopiëren";
 "Edge of the text" = "Tekstrand";
 "Even" = "Uitgevuld";
 "To the left" = "Links";
@@ -2334,7 +2333,6 @@
 "Open in the Browser" = "Openen in de browser";
 "Page number (⌘G)" = "Paginanummer (⌘G)";
 "Page %@" = "Pagina %@";
-"Page %@ of %@" = "Pagina %@ van %@";
 "of %@" = "van %@";
 "Pages|book" = "Pagina’s";
 "Page|color" = "Pagina";
@@ -2349,9 +2347,7 @@
 "Turning pages" = "Pagina’s omslaan";
 "Typeface" = "Lettertype";
 "White|page" = "Wit";
-"Whole page" = "Hele pagina";
 "Whole page (P)" = "Hele pagina (P)";
-"Width of the window" = "Breedte van het venster";
 "Width of the window (W)" = "Breedte van het venster (W)";
 "With serifs" = "Met schreven";
 "Without serifs" = "Schreefloos";
