@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "Tato verze už na tomto počítači není uložená.";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "Tato verze Gitu zde má známou chybu: nepřátelský repozitář mohl zapisovat mimo svou složku. Stahujte je jen od lidí, kterým důvěřujete, a nejprve nainstalujte nejnovější Git.";
 "This version only copies from phones and changes nothing on them." = "Tato verze z telefonů pouze kopíruje a nic v nich nemění.";
+"This video is damaged or not complete." = "Tento film je poškozený nebo neúplný.";
 "This video is in the {0} format." = "Tento film je ve formátu {0}.";
 "This video records where it was made" = "V tomto videu je zapsáno, kde vzniklo";
 "This way of compression is not supported." = "Tento způsob komprese není podporován.";

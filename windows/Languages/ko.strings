@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "이 버전은 이 컴퓨터에 더 이상 남아 있지 않습니다.";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "이 버전의 Git에는 알려진 취약점이 있어 악의적인 저장소가 폴더 밖에 쓸 수 있었습니다. 신뢰하는 사람의 것만 가져오고 먼저 최신 Git을 설치하세요.";
 "This version only copies from phones and changes nothing on them." = "이 버전은 휴대전화에서 복사만 하고 휴대전화의 내용은 바꾸지 않습니다.";
+"This video is damaged or not complete." = "이 비디오는 손상되었거나 완전하지 않습니다.";
 "This video is in the {0} format." = "이 동영상은 {0} 형식입니다.";
 "This video records where it was made" = "이 동영상에 촬영 장소가 기록되어 있습니다";
 "This way of compression is not supported." = "지원하지 않는 압축 방식입니다.";

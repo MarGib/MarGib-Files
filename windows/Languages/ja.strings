@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "このバージョンは、このコンピューターにはもう残っていません。";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "このバージョンの Git には既知の脆弱性があり、悪意のあるリポジトリがフォルダーの外に書き込めました。信頼できる相手のものだけを取得し、先に最新の Git をインストールしてください。";
 "This version only copies from phones and changes nothing on them." = "このバージョンはスマートフォンからコピーするだけで、スマートフォンの内容は変更しません。";
+"This video is damaged or not complete." = "このビデオは破損しているか、不完全です。";
 "This video is in the {0} format." = "このビデオは {0} 形式です。";
 "This video records where it was made" = "この動画には撮影場所が記録されています";
 "This way of compression is not supported." = "この圧縮方式には対応していません。";

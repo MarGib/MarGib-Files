@@ -73,6 +73,17 @@ internal static class Codecs
         return "";
     }
 
+    /// <summary>The film is not whole, as far as the file tells.</summary>
+    public static bool IsCut(string path)
+    {
+        try
+        {
+            using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return FilmEnd.IsCut(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
     /// <summary>Every track describes its samples in a part called "stsd", and the first word there is the codec.</summary>
     private static string OfMovie(byte[] b)
     {

@@ -322,7 +322,9 @@ internal sealed class PlayerView : Grid, IDisposable
         ProblemLog.Error("media", number.Success ? number.Value : "app", reason, _path);
         ShowPlaying();
         var title = Ui.Text(T("Windows cannot play this file by itself."), size: 15, bold: true);
-        var text = Ui.Note(T("The file may be damaged, or it needs another program.") + (reason.Length > 0 ? "\n\n" + reason : ""));
+        // What Windows said, with its number, is in the problem log
+        bool isCut = !_isAudio && Codecs.IsCut(_path);
+        var text = Ui.Note(T(isCut ? "This video is damaged or not complete." : "The file may be damaged, or it needs another program."));
         title.TextAlignment = text.TextAlignment = TextAlignment.Center;
         text.Margin = new Thickness(0, 8, 0, 16);
         var open = Ui.Button(_window, T("Open in another program"), _openElsewhere, main: true);

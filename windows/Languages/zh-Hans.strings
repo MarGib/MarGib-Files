@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "此版本已不再保留在此电脑上。";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "此版本的 Git 在这方面有已知漏洞：恶意仓库曾可能写入其文件夹之外。请只从您信任的人那里获取，并先安装最新的 Git。";
 "This version only copies from phones and changes nothing on them." = "此版本只从手机复制，不会更改手机上的任何内容。";
+"This video is damaged or not complete." = "此视频已损坏或不完整。";
 "This video is in the {0} format." = "此视频为 {0} 格式。";
 "This video records where it was made" = "此视频记录了拍摄地点";
 "This way of compression is not supported." = "不支持此压缩方式。";

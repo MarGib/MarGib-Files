@@ -71,7 +71,11 @@ public partial class MainWindow
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
             if (item.IsDirectory || text != null) return;
             if (kind == "img" && ext != "svg") image = Pictures.Load(path, wide, out facts[2]);
-            else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, wide);
+            else if (kind == "pdf")
+            {
+                using var pdf = PdfFile.Open(path);
+                image = pdf?.Draw(0, wide);
+            }
             // A film on a server would have to be read in part before one frame of it is known
             else if (kind == "video" && !SafeCopy.IsFar(path)) image = ShellFile.Frame(path, wide, out facts[2], out facts[3]);
             else if (kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg") text = ReadTextStart(path);

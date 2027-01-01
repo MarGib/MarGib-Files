@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "Diese Version ist auf diesem Computer nicht mehr vorhanden.";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "Diese Version von Git hat hier eine bekannte Lücke: Ein bösartiges Repository konnte außerhalb seines Ordners schreiben. Hole sie nur von Leuten, denen du vertraust, und installiere vorher das neueste Git.";
 "This version only copies from phones and changes nothing on them." = "Diese Version kopiert nur von Telefonen und ändert dort nichts.";
+"This video is damaged or not complete." = "Dieser Film ist beschädigt oder unvollständig.";
 "This video is in the {0} format." = "Dieser Film hat das Format {0}.";
 "This video records where it was made" = "In diesem Video steht, wo es aufgenommen wurde";
 "This way of compression is not supported." = "Diese Art der Komprimierung wird nicht unterstützt.";

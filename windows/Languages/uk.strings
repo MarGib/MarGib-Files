@@ -1833,6 +1833,7 @@
 "This version is not kept on this computer any more." = "Цієї версії вже немає на цьому комп’ютері.";
 "This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and install the newest Git first." = "Ця версія Git має тут відому вразливість: ворожий репозиторій міг записувати поза своєю папкою. Отримуйте їх лише від людей, яким довіряєте, і спершу встановіть найновіший Git.";
 "This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
+"This video is damaged or not complete." = "Цей фільм пошкоджений або неповний.";
 "This video is in the {0} format." = "Це відео у форматі {0}.";
 "This video records where it was made" = "У цьому відео записано, де його знято";
 "This way of compression is not supported." = "Цей спосіб стиснення не підтримується.";

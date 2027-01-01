@@ -62,19 +62,52 @@ internal static class Pictures
     }
 }
 
-/// <summary>A PDF file, drawn by Windows itself.</summary>
-internal sealed class PdfFile
+/// <summary>
+/// A PDF file, drawn by Windows itself. Windows keeps a file that it opens by its path until .NET tidies its memory, and until
+/// then nobody can delete, move or rename it. So the program opens the file, and closes it when it is no longer shown.
+/// </summary>
+internal sealed class PdfFile : IDisposable
 {
+    /// <summary>A smaller file is read at once and is not in use even while it is shown.</summary>
+    private const long LargestInMemory = 32 << 20;
+
     private readonly PdfDocument _document;
-    private PdfFile(PdfDocument document) => _document = document;
+    private readonly IRandomAccessStream _content;
+    private PdfFile(PdfDocument document, IRandomAccessStream content) => (_document, _content) = (document, content);
+
+    public void Dispose() => _content.Dispose();
 
     public int PageCount => (int)_document.PageCount;
 
-    /// <summary>Null when the file is damaged or needs a password.</summary>
+    /// <summary>Null when the file is damaged, has no pages or needs a password.</summary>
     public static PdfFile? Open(string path)
     {
-        try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(Path.GetFullPath(path)))))); }
-        catch (Exception ex) { ProblemLog.Error("preview", ex, path); return null; }
+        IRandomAccessStream? content = null;
+        try
+        {
+            content = ContentOf(path);
+            var document = Wait(PdfDocument.LoadFromStreamAsync(content));
+            if (document.PageCount > 0) return new PdfFile(document, content);
+        }
+        catch (Exception ex) { ProblemLog.Error("preview", ex, path); }
+        content?.Dispose();
+        return null;
+    }
+
+    private static IRandomAccessStream ContentOf(string path)
+    {
+        using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (file.Length > LargestInMemory) return Wait(Wait(StorageFile.GetFileFromPathAsync(Path.GetFullPath(path))).OpenReadAsync());
+        var bytes = new byte[file.Length];
+        for (int read, at = 0; at < bytes.Length; at += read)
+            if ((read = file.Read(bytes, at, bytes.Length - at)) == 0) throw new EndOfStreamException();
+        var content = new InMemoryRandomAccessStream();
+        using var writer = new DataWriter(content);
+        writer.WriteBytes(bytes);
+        Wait(writer.StoreAsync());
+        writer.DetachStream(); // otherwise the content would be closed with the writer
+        content.Seek(0);
+        return content;
     }
 
     public BitmapSource? Draw(int index, int width)

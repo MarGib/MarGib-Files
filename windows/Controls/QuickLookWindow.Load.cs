@@ -76,7 +76,11 @@ internal sealed partial class QuickLookWindow
         {
             if (!IsLoaded) await WhenLoaded();
             if (rest > 0) await Task.Delay(rest);
-            if (!shown.IsClosed) await LoadAsync(shown, entry, isAsked: rest == 0 && entry?.IsGone != true && !_ready.ContainsKey(entry?.Id ?? 0));
+            if (shown.IsClosed) return;
+            try { await LoadAsync(shown, entry, isAsked: rest == 0 && entry?.IsGone != true && !_ready.ContainsKey(entry?.Id ?? 0)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { ProblemLog.Error("preview", ex, shown.Path); }
+            // Whatever happened, "Opening…" must not stay for ever
+            if (!shown.IsClosed && !shown.IsFilled) ShowNothing(shown, T("There is no preview for this kind of file."));
         }
     }
 
@@ -155,7 +159,7 @@ internal sealed partial class QuickLookWindow
         var (isThere, isFolder, isText) = await Task.Run(() => (File.Exists(SafeCopy.Long(path)) || Directory.Exists(path), Directory.Exists(path), IsText(path, false)));
         if (shown.IsClosed) return;
         if (!isThere) ShowMissing(shown);
-        else if (isFolder) await ShowFolderAsync(_stage, path, shown.Closing.Token);
+        else if (isFolder) await ShowFolderAsync(shown);
         else if (isText)
         {
             shown.Kind = "text";
@@ -283,8 +287,10 @@ internal sealed partial class QuickLookWindow
         var file = new FileInfo(SafeCopy.Long(path));
         void Describe(string more) => _bar.Line = string.Join("   •   ", new[] { FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
         Describe("");
-        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { PageCount: > 0 } pdf)
+        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { } pdf)
         {
+            // Closed with the window, or with this file when another one is shown
+            shown.Closing.Token.Register(pdf.Dispose);
             if (shown.IsClosed) return;
             Describe(T("Pages: {0}", pdf.PageCount));
             var pages = new PdfView(pdf);
@@ -420,13 +426,15 @@ internal sealed partial class QuickLookWindow
     // ── A folder ──
 
     /// <summary>Counts everything inside and lists the largest files; the numbers grow while the disk is being read.</summary>
-    private static async Task ShowFolderAsync(Border body, string path, CancellationToken closed)
+    private async Task ShowFolderAsync(Shown shown)
     {
-        const int shown = 40;
+        const int most = 40;
+        string path = shown.Path;
+        var closed = shown.Closing.Token;
         var largest = new List<(string Name, long Size, DateTime Modified)>();
         long files = 0, folders = 0, bytes = 0;
         var box = MakeTextBox(T("Calculating…"));
-        body.Child = box;
+        Fill(shown, box);
         box.Focus();
 
         string Report()
@@ -457,12 +465,12 @@ internal sealed partial class QuickLookWindow
                     }
                     files++;
                     bytes += e.Size;
-                    if (largest.Count == shown && e.Size <= largest[shown - 1].Size) continue;
+                    if (largest.Count == most && e.Size <= largest[most - 1].Size) continue;
                     lock (largest)
                     {
                         int at = largest.FindIndex(x => x.Size < e.Size);
                         largest.Insert(at < 0 ? largest.Count : at, (full.Substring(path.Length).TrimStart('\\'), e.Size, e.Modified));
-                        if (largest.Count > shown) largest.RemoveAt(shown);
+                        if (largest.Count > most) largest.RemoveAt(most);
                     }
                 }
             }
