@@ -206,7 +206,8 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 | `K` | Strony jedna pod drugą albo otwarta książka z przewracanymi stronami
 | `W` `P` `Ctrl+0` | Szerokość okna, cała strona, wielkość automatyczna
 | `+` `-` | Większe lub mniejsze litery
-| `A` | Krój pisma, kolor strony i sposób przewracania stron
+| `A` | Krój pisma i sposób przewracania stron
+| `C` | Następny kolor strony, z `Shift` poprzedni: biała, papier, sepia, zielona, wieczorna, noc. Okno wokół książki zmienia się razem z nią, reszta aplikacji zostaje bez zmian
 | `T` `D` | Spis treści, zakładka
 | `Ctrl+F` `Ctrl+G` | Szuka tekstu, przechodzi do strony
 | `Alt+←` | Powrót do miejsca, w którym kliknięto odsyłacz

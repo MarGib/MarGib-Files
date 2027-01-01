@@ -254,6 +254,9 @@
 "Cloud" = "클라우드";
 "Clouds" = "클라우드";
 "Clouds in the sidebar" = "사이드바의 클라우드";
+"Color of the page" = "쪽 색";
+"Color of the page (C)" = "쪽 색 (C)";
+"Color of the page: {0}" = "쪽 색: {0}";
 "Color of the theme" = "테마 색상";
 "Color tag" = "색상 태그";
 "Column with attributes" = "속성 열";
@@ -515,6 +518,7 @@
 "Enter|folder" = "들어가기";
 "Errors" = "오류";
 "Even" = "양쪽 맞춤";
+"Evening|page" = "저녁";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60초마다 패널을 비교합니다. 복사는 항상 사용자의 결정을 기다립니다.";
 "Every cloud where the copy has room, or where the room is not known" = "사본이 들어갈 공간이 있거나 공간을 알 수 없는 모든 클라우드";
 "Every day" = "매일";
@@ -678,9 +682,9 @@
 "Google Photos" = "Google 포토";
 "Go|menu" = "이동";
 "GPL-3.0 License" = "GPL-3.0 라이선스";
-"Gray|page" = "회색";
 "Green" = "초록색";
 "Green|icons" = "초록색";
+"Green|page" = "초록";
 "Group" = "그룹";
 "Help" = "도움말";
 "Here" = "여기";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "페이지 수: {0}";
 "Pages|book" = "쪽";
 "Pages|count" = "쪽 수";
-"Page|color" = "쪽";
 "page|web" = "페이지";
 "Panels Walk Together" = "패널 함께 이동";
+"Paper|page" = "종이";
 "Parent Folder" = "상위 폴더";
 "part of a name or *.jpg" = "이름 일부 또는 *.jpg";
 "Part {0} is missing." = "분할 파일 {0}이(가) 없습니다.";

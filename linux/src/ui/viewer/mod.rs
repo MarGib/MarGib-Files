@@ -15,7 +15,7 @@ mod zoom;
 use super::editor::Editor;
 use super::phone::look::is_fetched;
 use super::player::Player;
-use super::reader::Reader;
+use super::reader::{self, Reader};
 use super::style::{background, blocking, spawn};
 use super::{App, dialogs, label, memory};
 use acts::Deed;
@@ -1020,6 +1020,13 @@ impl Viewer {
     fn set_body(&self, shown: &Shown, content: &impl IsA<gtk::Widget>) {
         while let Some(child) = self.body.first_child() {
             self.body.remove(&child);
+        }
+        // A book has the colors of its page around it, already while it opens
+        if kind_of(&shown.path()) == Kind::Book {
+            reader::set_room(&self.app);
+            self.window.add_css_class("room");
+        } else {
+            self.window.remove_css_class("room");
         }
         content.set_vexpand(true);
         self.body.append(content);

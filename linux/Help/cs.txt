@@ -206,7 +206,8 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 | `K` | Stránky pod sebou, nebo otevřená kniha s obracením stránek
 | `W` `P` `Ctrl+0` | Šířka okna, celá stránka, automatická velikost
 | `+` `-` | Větší nebo menší písmo
-| `A` | Typ písma, barva stránky a způsob obracení stránek
+| `A` | Typ písma a způsob obracení stránek
+| `C` | Další barva stránky, s `Shift` předchozí: bílá, papír, sépie, zelená, večer, noc. Okno kolem knihy se barví s ní, zbytek aplikace zůstává
 | `T` `D` | Obsah, záložka
 | `Ctrl+F` `Ctrl+G` | Hledá text, přejde na stránku
 | `Alt+←` | Zpět na místo, kde jste klikli na odkaz

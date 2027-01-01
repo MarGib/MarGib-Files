@@ -33,6 +33,7 @@ pub struct Head {
     pub contents: gtk::Button,
     pub search: gtk::Button,
     pub look: gtk::Button,
+    pub color: gtk::Button,
     pub rotate: gtk::Button,
     pub mark: gtk::Button,
     pub mark_icon: Icon,
@@ -47,6 +48,10 @@ impl Head {
         back.set_tooltip_text(Some(t("Back to where the link was (Alt+←)")));
         let look = gtk::Button::builder().label("Aa").css_classes(["barbutton", "letters"]).focus_on_click(false).valign(gtk::Align::Center).build();
         set_tip(&look, t("Look of the page (A)"));
+        let sample = gtk::Box::builder().css_classes(["sample"]).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
+        let color = gtk::Button::builder().child(&sample).css_classes(["barbutton"]).focus_on_click(false).build();
+        color.set_valign(gtk::Align::Center);
+        set_tip(&color, t("Color of the page (C)"));
         let mark = symbol("bookmark", t("Bookmark (D)"));
         let list = gtk::ToggleButton::builder().child(&Icon::new("togglePreview", 18)).css_classes(["barbutton"]).focus_on_click(false).valign(gtk::Align::Center).build();
         set_tip(&list, t("List of files (L)"));
@@ -61,6 +66,7 @@ impl Head {
             contents: symbol("contents", t("Contents and bookmarks (T)")),
             search: symbol("search", t("Find (Ctrl+F)")),
             look,
+            color,
             rotate: symbol("rotate", t("Rotate (R, Shift+R)")),
             mark_icon: mark.child().and_downcast::<Icon>().unwrap_or_else(|| Icon::new("bookmark", 18)),
             mark,
@@ -77,7 +83,7 @@ impl Head {
             head.root.append(part);
         }
         head.views.set_margin_end(8);
-        for part in [&head.look, &head.rotate, &head.mark, head.list.upcast_ref(), &head.more] {
+        for part in [&head.look, &head.color, &head.rotate, &head.mark, head.list.upcast_ref(), &head.more] {
             head.root.append(part);
         }
         head

@@ -1,10 +1,10 @@
 //! Drawn icons: symbols of commands and places, and pictures of files. All are paths in a box of 24×24.
 
-use super::style::{rgba, theme};
+use super::style::{rgba, theme, theme_at};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
-use margib_core::theme::{Color, Kind};
+use margib_core::theme::{Color, Kind, Theme};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
@@ -266,8 +266,7 @@ fn middle_of(kind: Kind) -> Color {
 }
 
 /// Draws the picture of a file into a square.
-pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32, selected: bool) {
-    let theme = theme();
+pub fn draw_file(snapshot: &gtk::Snapshot, theme: &Theme, kind: Kind, x: f32, y: f32, size: f32, selected: bool) {
     let selection = theme.color.selection_text;
     snapshot.save();
     snapshot.translate(&graphene::Point::new(x, y));
@@ -352,7 +351,7 @@ mod imp {
             let widget = self.obj();
             let size = self.size.get() as f32;
             if let Some((kind, selected)) = self.file.get() {
-                return draw_file(snapshot, kind, (widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0, size, selected);
+                return draw_file(snapshot, &theme_at(&*widget), kind, (widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0, size, selected);
             }
             let color = self.color.get().unwrap_or_else(|| widget.color());
             snapshot.translate(&graphene::Point::new((widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0));

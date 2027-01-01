@@ -254,6 +254,9 @@
 "Cloud" = "Хмара";
 "Clouds" = "Хмари";
 "Clouds in the sidebar" = "Хмари на боковій панелі";
+"Color of the page" = "Колір сторінки";
+"Color of the page (C)" = "Колір сторінки (C)";
+"Color of the page: {0}" = "Колір сторінки: {0}";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
@@ -515,6 +518,7 @@
 "Enter|folder" = "Вхід";
 "Errors" = "Помилки";
 "Even" = "Рівний";
+"Evening|page" = "Вечір";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
 "Every cloud where the copy has room, or where the room is not known" = "Кожна хмара, де копія вміщується або вільне місце невідоме";
 "Every day" = "Щодня";
@@ -678,9 +682,9 @@
 "Google Photos" = "Google Фото";
 "Go|menu" = "Перехід";
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
-"Gray|page" = "Сіра";
 "Green" = "Зелений";
 "Green|icons" = "Зелені";
+"Green|page" = "Зелена";
 "Group" = "Група";
 "Help" = "Довідка";
 "Here" = "Тут";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "Сторінки: {0}";
 "Pages|book" = "Сторінки";
 "Pages|count" = "Сторінок";
-"Page|color" = "Сторінка";
 "page|web" = "сторінка";
 "Panels Walk Together" = "Панелі рухаються разом";
+"Paper|page" = "Папір";
 "Parent Folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
 "Part {0} is missing." = "Бракує частини {0}.";

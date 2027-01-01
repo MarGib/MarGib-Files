@@ -254,6 +254,9 @@
 "Cloud" = "云端";
 "Clouds" = "云盘";
 "Clouds in the sidebar" = "侧边栏中的云盘";
+"Color of the page" = "页面颜色";
+"Color of the page (C)" = "页面颜色（C）";
+"Color of the page: {0}" = "页面颜色：{0}";
 "Color of the theme" = "主题颜色";
 "Color tag" = "颜色标签";
 "Column with attributes" = "属性列";
@@ -515,6 +518,7 @@
 "Enter|folder" = "进入";
 "Errors" = "错误";
 "Even" = "两端对齐";
+"Evening|page" = "傍晚";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
 "Every cloud where the copy has room, or where the room is not known" = "容得下副本或剩余空间未知的所有云端";
 "Every day" = "每天";
@@ -678,9 +682,9 @@
 "Google Photos" = "Google 相册";
 "Go|menu" = "前往";
 "GPL-3.0 License" = "GPL-3.0 许可证";
-"Gray|page" = "灰色";
 "Green" = "绿色";
 "Green|icons" = "绿色";
+"Green|page" = "绿色";
 "Group" = "组";
 "Help" = "帮助";
 "Here" = "此处";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "页数：{0}";
 "Pages|book" = "页面";
 "Pages|count" = "页数";
-"Page|color" = "页面";
 "page|web" = "网页";
 "Panels Walk Together" = "面板同步浏览";
+"Paper|page" = "纸张";
 "Parent Folder" = "上层文件夹";
 "part of a name or *.jpg" = "部分名称或 *.jpg";
 "Part {0} is missing." = "缺少分卷 {0}。";

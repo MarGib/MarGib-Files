@@ -1,6 +1,6 @@
 //! Pages one under another, as in a PDF reader. Only those on the screen and beside it are drawn and kept.
 
-use super::super::style::{rgba, task, theme};
+use super::super::style::{rgba, task, theme_at};
 use super::Grid;
 use super::doc::{Doc, Plan};
 use gtk::prelude::*;
@@ -463,7 +463,7 @@ impl Sheets {
         }
         let (top, height) = (self.down().value(), f64::from(self.height()));
         let (scale, words) = (self.scale(), own.words.borrow().clone());
-        let (theme, grid) = (theme(), Grid::of(self));
+        let (theme, grid) = (theme_at(self), Grid::of(self));
         let see = |color: Color, part: f32| {
             let c = rgba(color);
             gdk::RGBA::new(c.red(), c.green(), c.blue(), part)

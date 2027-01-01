@@ -254,6 +254,9 @@
 "Cloud" = "Nuvem";
 "Clouds" = "Nuvens";
 "Clouds in the sidebar" = "Nuvens na barra lateral";
+"Color of the page" = "Cor da página";
+"Color of the page (C)" = "Cor da página (C)";
+"Color of the page: {0}" = "Cor da página: {0}";
 "Color of the theme" = "Cor do tema";
 "Color tag" = "Etiqueta de cor";
 "Column with attributes" = "Coluna com atributos";
@@ -515,6 +518,7 @@
 "Enter|folder" = "Entrar";
 "Errors" = "Erros";
 "Even" = "Justificado";
+"Evening|page" = "Entardecer";
 "Every 60 s the panels are compared; copying always waits for your decision." = "A cada 60 s os painéis são comparados; a cópia sempre espera a sua decisão.";
 "Every cloud where the copy has room, or where the room is not known" = "Cada nuvem em que a cópia cabe ou cujo espaço é desconhecido";
 "Every day" = "Todos os dias";
@@ -678,9 +682,9 @@
 "Google Photos" = "Google Fotos";
 "Go|menu" = "Ir";
 "GPL-3.0 License" = "Licença GPL-3.0";
-"Gray|page" = "Cinzenta";
 "Green" = "Verde";
 "Green|icons" = "Verde";
+"Green|page" = "Verde";
 "Group" = "Grupo";
 "Help" = "Ajuda";
 "Here" = "Aqui";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "Páginas: {0}";
 "Pages|book" = "Páginas";
 "Pages|count" = "Páginas";
-"Page|color" = "Página";
 "page|web" = "página";
 "Panels Walk Together" = "Os painéis andam juntos";
+"Paper|page" = "Papel";
 "Parent Folder" = "Pasta Superior";
 "part of a name or *.jpg" = "parte do nome ou *.jpg";
 "Part {0} is missing." = "Falta a parte {0}.";

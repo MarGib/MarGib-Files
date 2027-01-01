@@ -254,6 +254,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Cloudy";
 "Clouds in the sidebar" = "Cloudy v bočním panelu";
+"Color of the page" = "Barva stránky";
+"Color of the page (C)" = "Barva stránky (C)";
+"Color of the page: {0}" = "Barva stránky: {0}";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
@@ -515,6 +518,7 @@
 "Enter|folder" = "Vstup";
 "Errors" = "Chyby";
 "Even" = "Do bloku";
+"Evening|page" = "Večer";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
 "Every cloud where the copy has room, or where the room is not known" = "Každý cloud, kam se záloha vejde nebo kde místo není známé";
 "Every day" = "Denně";
@@ -678,9 +682,9 @@
 "Google Photos" = "Fotky Google";
 "Go|menu" = "Otevřít";
 "GPL-3.0 License" = "Licence GPL-3.0";
-"Gray|page" = "Šedá";
 "Green" = "Zelená";
 "Green|icons" = "Zelené";
+"Green|page" = "Zelená";
 "Group" = "Skupina";
 "Help" = "Nápověda";
 "Here" = "Tady";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "Stránky: {0}";
 "Pages|book" = "Stránky";
 "Pages|count" = "Počet stránek";
-"Page|color" = "Stránka";
 "page|web" = "stránka";
 "Panels Walk Together" = "Panely chodí společně";
+"Paper|page" = "Papír";
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
 "Part {0} is missing." = "Chybí část {0}.";

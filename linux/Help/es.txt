@@ -206,7 +206,8 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 | `K` | Páginas una debajo de otra, o un libro abierto con páginas que se pasan
 | `W` `P` `Ctrl+0` | Ancho de la ventana, página completa, tamaño automático
 | `+` `-` | Letra más grande o más pequeña
-| `A` | Tipo de letra, color de la página y forma de pasar las páginas
+| `A` | Tipo de letra y forma de pasar las páginas
+| `C` | Siguiente color de la página, con `Shift` el anterior: blanco, papel, sepia, verde, tarde, noche. La ventana del libro cambia con él, el resto de la aplicación no
 | `T` `D` | Índice, marcador
 | `Ctrl+F` `Ctrl+G` | Busca un texto, va a una página
 | `Alt+←` | Vuelve al lugar donde hiciste clic en un enlace

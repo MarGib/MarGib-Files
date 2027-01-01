@@ -254,6 +254,9 @@
 "Cloud" = "Cloud";
 "Clouds" = "Clouds";
 "Clouds in the sidebar" = "Clouds in de navigatiekolom";
+"Color of the page" = "Kleur van de pagina";
+"Color of the page (C)" = "Kleur van de pagina (C)";
+"Color of the page: {0}" = "Kleur van de pagina: {0}";
 "Color of the theme" = "Kleur van het thema";
 "Color tag" = "Kleurlabel";
 "Column with attributes" = "Kolom met attributen";
@@ -515,6 +518,7 @@
 "Enter|folder" = "Openen";
 "Errors" = "Fouten";
 "Even" = "Uitgevuld";
+"Evening|page" = "Avond";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Elke 60 s worden de panelen vergeleken; kopiëren wacht altijd op jouw beslissing.";
 "Every cloud where the copy has room, or where the room is not known" = "Elke cloud waar de kopie past of waarvan de ruimte onbekend is";
 "Every day" = "Elke dag";
@@ -678,9 +682,9 @@
 "Google Photos" = "Google Foto’s";
 "Go|menu" = "Ga";
 "GPL-3.0 License" = "GPL-3.0-licentie";
-"Gray|page" = "Grijs";
 "Green" = "Groen";
 "Green|icons" = "Groen";
+"Green|page" = "Groen";
 "Group" = "Groep";
 "Help" = "Help";
 "Here" = "Hier";
@@ -1138,9 +1142,9 @@
 "Pages: {0}" = "Pagina’s: {0}";
 "Pages|book" = "Pagina’s";
 "Pages|count" = "Pagina’s";
-"Page|color" = "Pagina";
 "page|web" = "pagina";
 "Panels Walk Together" = "Panelen lopen samen";
+"Paper|page" = "Papier";
 "Parent Folder" = "Bovenliggende map";
 "part of a name or *.jpg" = "deel van een naam of *.jpg";
 "Part {0} is missing." = "Deel {0} ontbreekt.";

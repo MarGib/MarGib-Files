@@ -10,7 +10,7 @@ mod spread;
 
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
-use super::style::{announce, spawn, theme};
+use super::style::{self, announce, spawn, theme, theme_at};
 use super::viewer::Viewer;
 use super::{App, label, set_name};
 use bars::{Foot, Head};
@@ -23,7 +23,7 @@ use margib_core::book::places::{self, Kept};
 use margib_core::book::{Place, Target};
 use margib_core::folder::kind_of;
 use margib_core::text::{t, tf};
-use margib_core::theme::{Color, Kind};
+use margib_core::theme::{Color, Kind, Theme};
 use margib_core::{Cancel, archives};
 use sheets::{Fit, Goal, Sheets};
 use spread::{Spread, Turning};
@@ -98,6 +98,8 @@ pub struct Reader {
     remembers: Cell<bool>,
     /// The key that is pressed. It comes again and again as long as it is held, also when a slow screen takes them late.
     down: Cell<Option<gdk::Key>>,
+    /// A page that was asked for before the whole book was laid out. Until then nobody knows where it is.
+    awaited: Cell<Option<usize>>,
     told: Cell<u32>,
     moved: Cell<Instant>,
     /// The page that was read out last
@@ -109,7 +111,14 @@ fn number(app: &App, key: &str, otherwise: usize, most: usize) -> usize {
 }
 
 fn paper_of(app: &App) -> usize {
-    number(app, "bookPaper", if theme().dark { 3 } else { 0 }, PAPERS.len() - 1)
+    let chosen = app.settings.borrow().text("bookColor").and_then(|id| PAPERS.iter().position(|p| p.id == id));
+    chosen.unwrap_or(if theme().dark { PAPERS.len() - 1 } else { 0 })
+}
+
+/// The window around a book takes the colors of its page.
+pub fn set_room(app: &App) {
+    let paper = &PAPERS[paper_of(app)];
+    style::set_room(Theme::around([paper.back, paper.text, paper.dim, paper.link]));
 }
 
 /// How books look now.
@@ -150,6 +159,7 @@ impl Reader {
             found: RefCell::new(Arc::new([])),
             remembers: Cell::default(),
             down: Cell::default(),
+            awaited: Cell::default(),
             told: Cell::default(),
             moved: Cell::new(Instant::now()),
             said: Cell::new(usize::MAX),
@@ -183,11 +193,13 @@ impl Reader {
         head.about.set_tooltip_text(Some(&names));
         head.views.set_visible(self.info.is_book);
         head.look.set_visible(self.info.is_book);
+        head.color.set_visible(self.info.is_book);
         head.rotate.set_visible(!self.info.is_book);
 
         self.on(&head.contents, |r| r.show_contents());
         self.on(&head.search, |r| r.show_search());
         self.on(&head.look, |r| r.show_look());
+        self.on(&head.color, |r| r.show_colors());
         self.on(&head.rotate, |r| r.rotate(1));
         self.on(&head.mark, |r| r.toggle_mark());
         self.on(&head.back, |r| r.go_back());
@@ -215,7 +227,7 @@ impl Reader {
         foot.number.connect_activate(move |entry| {
             let Some(own) = own.upgrade() else { return };
             if let Ok(page) = entry.text().trim().parse::<usize>() {
-                own.jump(Goal::Page(page.clamp(1, own.count()) - 1));
+                own.go_to_page(page.saturating_sub(1));
             }
             own.focus();
             own.show_place();
@@ -227,7 +239,7 @@ impl Reader {
         let own = Rc::downgrade(self);
         foot.slider.connect_change_value(move |_, _, value| {
             if let Some(own) = own.upgrade() {
-                own.go(Goal::Page((value.round().max(0.0) as usize).min(own.count() - 1)));
+                own.go_to_page(value.round().max(0.0) as usize);
             }
             glib::Propagation::Proceed
         });
@@ -425,7 +437,16 @@ impl Reader {
         }
     }
 
-    /// From the contents, the search or the number of a page.
+    fn go_to_page(&self, page: usize) {
+        if self.plan().is_part && page > 0 {
+            self.awaited.set(Some(page));
+        } else {
+            self.awaited.take();
+            self.go(Goal::Page(page.min(self.count() - 1)));
+        }
+    }
+
+    /// From the contents or the search.
     fn jump(&self, goal: Goal) {
         if let Goal::Hit(place) = goal {
             let found = self.found.borrow().clone();
@@ -672,6 +693,15 @@ impl Reader {
         }
     }
 
+    fn set_paper(self: &Rc<Self>, paper: usize) {
+        if paper != self.paper() {
+            self.keep("bookColor", PAPERS[paper].id);
+            set_room(&self.app);
+            self.say(&tf("Color of the page: {0}", &[&panels::name_of(PAPERS[paper].id)]));
+            self.dress_again();
+        }
+    }
+
     fn size_letters(self: &Rc<Self>, by: i32) {
         let size = (self.letters() + by).clamp(SMALLEST_LETTERS, LARGEST_LETTERS);
         if size != self.letters() {
@@ -700,7 +730,10 @@ impl Reader {
             let place = own.place().or(place);
             own.plan.replace(Rc::new(plan));
             own.show_plan();
-            own.go(place.map_or(Goal::Page(0), Goal::Place));
+            match own.awaited.take() {
+                Some(page) => own.go_to_page(page),
+                None => own.go(place.map_or(Goal::Page(0), Goal::Place)),
+            }
             own.show_place();
         });
     }
@@ -710,7 +743,7 @@ impl Reader {
     fn show_found(&self, words: Arc<[char]>, now: Option<Place>) {
         match &*self.view.borrow() {
             Some(View::Pages(sheets)) => sheets.show_found(words.clone(), now),
-            Some(View::Book(spread)) => spread.show_found((!words.is_empty()).then(|| (words.clone(), theme().color.warn))),
+            Some(View::Book(spread)) => spread.show_found((!words.is_empty()).then(|| (words.clone(), theme_at(&self.root).color.warn))),
             None => {}
         }
         self.found.replace(words);
@@ -869,8 +902,8 @@ impl Reader {
                 None => self.turn(key == Key::Down, is_held),
             },
             Key::Home | Key::End if (mods - control).is_empty() => match &sheets {
-                Some(sheets) => sheets.to_end(key == Key::End),
-                None => self.go(Goal::Page(if key == Key::End { self.count() - 1 } else { 0 })),
+                Some(sheets) if !self.plan().is_part => sheets.to_end(key == Key::End),
+                _ => self.go_to_page(if key == Key::End { usize::MAX } else { 0 }),
             },
             Key::g if mods == control => {
                 self.wake();
@@ -887,6 +920,10 @@ impl Reader {
             Key::minus | Key::KP_Subtract if mods.is_empty() && self.info.is_book => self.size_letters(-1),
             Key::k if mods.is_empty() && self.info.is_book => self.choose_view(!is_open_book),
             Key::a if mods.is_empty() && self.info.is_book => self.show_look(),
+            Key::c | Key::C if plain && self.info.is_book => {
+                let (now, count) = (self.paper(), PAPERS.len());
+                self.set_paper((now + if mods.is_empty() { 1 } else { count - 1 }) % count);
+            }
             Key::r | Key::R if plain && !self.info.is_book => self.rotate(if mods.is_empty() { 1 } else { -1 }),
             Key::t if mods.is_empty() => self.show_contents(),
             Key::d if mods.is_empty() => self.toggle_mark(),

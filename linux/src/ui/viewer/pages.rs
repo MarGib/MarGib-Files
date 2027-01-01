@@ -75,7 +75,7 @@ pub fn has_look(path: &Path) -> bool {
 pub fn file_picture(path: &Path, size: i32) -> gtk::Image {
     let kind = kind_of(path);
     let snapshot = gtk::Snapshot::new();
-    icons::draw_file(&snapshot, kind, 0.0, 0.0, size as f32, false);
+    icons::draw_file(&snapshot, &super::super::style::theme(), kind, 0.0, 0.0, size as f32, false);
     let picture = snapshot.to_paintable(Some(&graphene::Size::new(size as f32, size as f32)));
     gtk::Image::builder().paintable(&picture.expect("An icon has a size")).pixel_size(size).halign(gtk::Align::Center).build()
 }

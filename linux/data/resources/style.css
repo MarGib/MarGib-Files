@@ -445,10 +445,14 @@ popover.reading > contents { padding: 10px 11px; }
 .choice:checked { border-color: @accent; box-shadow: inset 0 0 0 1px @accent; }
 .smallletter { font-family: Georgia, "Noto Serif", "Liberation Serif", serif; font-size: 13px; }
 .largeletter { font-family: Georgia, "Noto Serif", "Liberation Serif", serif; font-size: 20px; }
-.paper0, .paper0:hover { background: #ffffff; color: #14181f; }
-.paper1, .paper1:hover { background: #f6efdf; color: #2b241a; }
-.paper2, .paper2:hover { background: #4a4b50; color: #f0f0f2; }
-.paper3, .paper3:hover { background: #17171a; color: #c9c9cf; }
+.paperpage { padding: 7px 5px 8px; }
+.paperpage.white, .paperpage.white:hover { background: #ffffff; color: #14181f; }
+.paperpage.paper, .paperpage.paper:hover { background: #f2efe7; color: #2f2c28; }
+.paperpage.sepia, .paperpage.sepia:hover { background: #f0e0c0; color: #3a2a18; }
+.paperpage.green, .paperpage.green:hover { background: #dbe7d3; color: #1d2b1f; }
+.paperpage.evening, .paperpage.evening:hover { background: #2c2119; color: #ecd9bf; }
+.paperpage.night, .paperpage.night:hover { background: #0e0e10; color: #f0f0f2; }
+.sample { min-width: 16px; min-height: 16px; border-radius: 99px; border: 1px solid @control; background: linear-gradient(90deg, @bg 50%, @text 50%); }
 .places { background: none; color: @text; }
 .places > row { padding: 6px 8px; border-radius: 6px; }
 .places > row.activatable:hover { background: @hover; }

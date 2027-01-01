@@ -13,18 +13,28 @@ const SCALE: f64 = pango::SCALE as f64;
 /// Colors of a page
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Paper {
+    /// Its name in the settings
+    pub id: &'static str,
     pub back: Color,
     pub text: Color,
     /// Numbers of pages and words below pictures
     pub dim: Color,
     pub link: Color,
+    pub has_grain: bool,
 }
 
-pub const PAPERS: [Paper; 4] = [
-    Paper { back: Color::hex(0xffffff), text: Color::hex(0x14181f), dim: Color::hex(0x5b6472), link: Color::hex(0x0b5c97) },
-    Paper { back: Color::hex(0xf6efdf), text: Color::hex(0x2b241a), dim: Color::hex(0x6e6249), link: Color::hex(0x8a3f12) },
-    Paper { back: Color::hex(0x4a4b50), text: Color::hex(0xf0f0f2), dim: Color::hex(0xc4c5cc), link: Color::hex(0xaed3ff) },
-    Paper { back: Color::hex(0x17171a), text: Color::hex(0xc9c9cf), dim: Color::hex(0x8d8d95), link: Color::hex(0x7fb4ea) },
+const fn paper(id: &'static str, [back, text, dim, link]: [u32; 4]) -> Paper {
+    Paper { id, back: Color::hex(back), text: Color::hex(text), dim: Color::hex(dim), link: Color::hex(link), has_grain: false }
+}
+
+/// From the brightest to the darkest, the same on macOS and Windows
+pub const PAPERS: [Paper; 6] = [
+    paper("white", [0xffffff, 0x14181f, 0x5b6472, 0x0b5c97]),
+    Paper { has_grain: true, ..paper("paper", [0xf2efe7, 0x2f2c28, 0x625d54, 0x1f5a85]) },
+    paper("sepia", [0xf0e0c0, 0x3a2a18, 0x6a5537, 0x8a3a0e]),
+    paper("green", [0xdbe7d3, 0x1d2b1f, 0x465a48, 0x17594d]),
+    paper("evening", [0x2c2119, 0xecd9bf, 0xb89f82, 0xf0ad68]),
+    paper("night", [0x0e0e10, 0xf0f0f2, 0x9d9da6, 0x8cbcf0]),
 ];
 
 /// Of the page that is drawn when the book has no cover
@@ -139,6 +149,10 @@ impl Pages {
         let to = cairo::Context::new(&surface)?;
         set_color(&to, paper.back);
         to.paint()?;
+        if paper.has_grain {
+            to.set_source(grain(paper.back)?)?;
+            to.paint()?;
+        }
         to.scale(scale, scale);
         let Some(page) = self.pages.get(number) else { return Ok(surface) };
         for piece in &page.pieces {
@@ -305,6 +319,31 @@ fn show(to: &cairo::Context, picture: &cairo::ImageSurface, x: f64, y: f64, widt
     to.rectangle(0.0, 0.0, f64::from(picture.width()), f64::from(picture.height()));
     to.fill()?;
     to.restore()
+}
+
+/// The fibers of real paper, a few steps lighter and darker. Each point of it is one of the screen, below the letters.
+fn grain(back: Color) -> Result<cairo::SurfacePattern, cairo::Error> {
+    const SIDE: usize = 128;
+    const SPOT: usize = 4;
+    let mut state = 0x2545_f491_u32;
+    let mut step = |most: u32| {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        (state % (2 * most + 1)) as i32 - most as i32
+    };
+    let spots: Vec<i32> = (0..(SIDE / SPOT).pow(2)).map(|_| step(2)).collect();
+    let mut data = Vec::with_capacity(SIDE * SIDE * 4);
+    for n in 0..SIDE * SIDE {
+        let by = spots[n / SIDE / SPOT * (SIDE / SPOT) + n % SIDE / SPOT] + step(3);
+        let part = |c: u8| u32::from((i32::from(c) + by).clamp(0, 255) as u8);
+        data.extend((part(back.r) << 16 | part(back.g) << 8 | part(back.b)).to_ne_bytes());
+    }
+    let side = SIDE as i32;
+    let pattern = cairo::SurfacePattern::create(cairo::ImageSurface::create_for_data(data, cairo::Format::Rgb24, side, side, side * 4)?);
+    pattern.set_extend(cairo::Extend::Repeat);
+    pattern.set_filter(cairo::Filter::Nearest);
+    Ok(pattern)
 }
 
 /// The first page: the cover, or the title and the authors when the book has none.

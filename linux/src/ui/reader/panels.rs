@@ -5,7 +5,7 @@ use super::super::set_name;
 use super::super::style::task;
 use super::sheets::Goal;
 use super::spread::Turning;
-use super::{FONTS, Reader};
+use super::{FONTS, PAPERS, Reader};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::book::text::{Hit, words};
@@ -252,6 +252,32 @@ impl Reader {
 
     // ── The look ──
 
+    /// Each color as a small page, so that it is seen before it is chosen.
+    pub(super) fn show_colors(self: &Rc<Self>) {
+        let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
+        content.append(&section(t("Color of the page")));
+        let grid = gtk::Grid::builder().row_spacing(8).column_spacing(8).column_homogeneous(true).build();
+        let mut first: Option<gtk::ToggleButton> = None;
+        for (n, paper) in PAPERS.iter().enumerate() {
+            let page = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+            page.append(&gtk::Label::builder().label("Aa").css_classes(["largeletter"]).build());
+            page.append(&gtk::Label::builder().label(name_of(paper.id)).ellipsize(gtk::pango::EllipsizeMode::End).build());
+            let button = gtk::ToggleButton::builder().child(&page).css_classes(["button", "choice", "paperpage", paper.id]).active(n == self.paper()).build();
+            set_name(&button, name_of(paper.id));
+            button.set_group(first.as_ref());
+            first.get_or_insert_with(|| button.clone());
+            let own = Rc::downgrade(self);
+            button.connect_toggled(move |button| {
+                if let Some(own) = own.upgrade().filter(|_| button.is_active()) {
+                    own.set_paper(n);
+                }
+            });
+            grid.attach(&button, n as i32 % 3, n as i32 / 3, 1, 1);
+        }
+        content.append(&grid);
+        self.open_panel(&self.head.color, &content, 300);
+    }
+
     pub(super) fn show_look(self: &Rc<Self>) {
         let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
         let size = section("");
@@ -308,10 +334,6 @@ impl Reader {
                 }
             },
         );
-        let papers = choices(t("Page|color"), &[t("White|page"), t("Sepia"), t("Gray|page"), t("Night")], self.paper(), |r, n| r.set_choice("bookPaper", n));
-        for (n, button) in papers.iter().enumerate() {
-            button.add_css_class(&format!("paper{n}"));
-        }
         if self.is_open_book() {
             let now = match self.turning() {
                 Turning::Leaf => 0,
@@ -323,6 +345,18 @@ impl Reader {
         }
         choices(t("Edge of the text"), &[t("To the left"), t("Even")], usize::from(self.is_justified()), |r, n| r.set_choice("bookJustify", n));
         self.open_panel(&self.head.look, &content, 320);
+    }
+}
+
+/// The color of a page in words.
+pub(super) fn name_of(paper: &str) -> &'static str {
+    match paper {
+        "white" => t("White|page"),
+        "paper" => t("Paper|page"),
+        "sepia" => t("Sepia"),
+        "green" => t("Green|page"),
+        "evening" => t("Evening|page"),
+        _ => t("Night"),
     }
 }
 
