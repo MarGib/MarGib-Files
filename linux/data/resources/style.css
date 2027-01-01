@@ -452,7 +452,7 @@ popover.reading > contents { padding: 10px 11px; }
 .paperpage.green, .paperpage.green:hover { background: #dbe7d3; color: #1d2b1f; }
 .paperpage.evening, .paperpage.evening:hover { background: #2c2119; color: #ecd9bf; }
 .paperpage.night, .paperpage.night:hover { background: #0e0e10; color: #f0f0f2; }
-.sample { min-width: 16px; min-height: 16px; border-radius: 99px; border: 1px solid @control; background: linear-gradient(90deg, @bg 50%, @text 50%); }
+.halves { min-width: 16px; min-height: 16px; border-radius: 99px; border: 1px solid @control; background: linear-gradient(90deg, @bg 50%, @text 50%); }
 .places { background: none; color: @text; }
 .places > row { padding: 6px 8px; border-radius: 6px; }
 .places > row.activatable:hover { background: @hover; }
