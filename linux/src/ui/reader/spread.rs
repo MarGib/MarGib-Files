@@ -547,9 +547,9 @@ impl Spread {
             // The next one comes at once, and nobody sees pages without text
             return;
         }
-        // The next key does not wait until the leaf has come down
+        // The next key does not wait until the leaf has come down: the next leaf goes up at once
         let moves = self.settings().is_gtk_enable_animations() && self.kind() != Turning::None;
-        if own.run.get().is_some() || is_held || !moves {
+        if is_held || !moves {
             return self.go(to);
         }
         let Frame { width, height, .. } = own.frame.get();
