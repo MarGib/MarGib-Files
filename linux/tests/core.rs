@@ -1,5 +1,6 @@
 //! Checks of the work on files, on folders made for each test.
 
+use margib_core::book::draw::PAPERS;
 use margib_core::conflicts::{Answer, Decision};
 use margib_core::folder::{By, Compared, Folder, Sort, compare, kind_of, mode_text};
 use margib_core::history::{self, Direction, Step};
@@ -401,9 +402,10 @@ fn folders_are_compared() {
 #[test]
 fn every_text_is_readable_in_every_theme() {
     let mut bad = Vec::new();
-    for id in theme::GROUPS.iter().copied().flatten().filter(|id| **id != "system") {
-        let theme = Theme::build(id);
-        assert_eq!(theme.id, *id);
+    let of_programs = theme::GROUPS.iter().copied().flatten().filter(|id| **id != "system").map(|id| (*id, Theme::build(id)));
+    let of_books = PAPERS.iter().map(|p| ("page", Theme::around([p.back, p.text, p.dim, p.link])));
+    for (id, theme) in of_programs.chain(of_books) {
+        assert_eq!(theme.id, id);
         let c = &theme.color;
         let mut check = |what: String, text: Color, on: Color, least: f64| {
             if text.contrast(on) < least {

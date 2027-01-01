@@ -122,6 +122,16 @@ pub fn of_media(path: &Path, about: &About, is_audio: bool) -> Facts {
     Facts { line, rows, file, cover: about.cover(), place: about.place, known }
 }
 
+/// Of a book or a PDF file with its title, its authors, and how many pages it has when it is open.
+pub fn of_book(path: &Path, title: &str, authors: &str, pages: usize) -> Facts {
+    let (size, changed, file) = file(path);
+    let pages = if pages > 0 { pages.to_string() } else { String::new() };
+    let rows = [("Title", title), ("Author", authors), ("Pages|count", &pages)];
+    let rows = rows.into_iter().filter(|r| !r.1.is_empty()).map(|(name, value)| (t(name).to_string(), value.to_string())).collect();
+    let known = Known { title: title.into(), artist: authors.into(), ..Known::default() };
+    Facts { line: line(&[ending(path), size_text(size), changed]), rows, file, known, ..Facts::default() }
+}
+
 /// Without a player. None when the file says nothing.
 pub fn of(path: &Path) -> Facts {
     match kind_of(path) {

@@ -1,0 +1,295 @@
+{
+ "everything.epub": {
+  "pictures": {
+   "9": [
+    300,
+    450,
+    0
+   ],
+   "10": [
+    400,
+    300,
+    0
+   ],
+   "11": [
+    16,
+    16,
+    0
+   ]
+  },
+  "format": 0,
+  "flags": 0,
+  "cover": 9,
+  "info": [
+   "A book of everything",
+   "Anna Example, Jan Przykład",
+   "en",
+   "Nobody",
+   "2025"
+  ],
+  "cover_bytes": 992,
+  "blocks": [
+   "title1: Chapter & <i|verse>",
+   "text: Words with spaces, <b|bold>, <i|slanted ><bi|and both>, H<L|2>O, x<S|2>, <t|code>, <u|under>, <s|gone>.",
+   "text centre: In the middle",
+   "text right: At the right",
+   "text centre: <i|By itself>",
+   "text: Only inside of a div, which this reader does not ask",
+   "text: A <1|place>, a <2|page>, a note<3|1>, <4|nowhere>.",
+   "text space: After a pause",
+   "text space: After another",
+   "text: First line\nsecond line",
+   "title2 centre: A title by its size",
+   "quote: Said by somebody",
+   "rule: ",
+   "text: 1. The note",
+   "text: Zażółć gęślą jaźń — ż … &unknown;",
+   "title2 new-page: Lists",
+   "item1 3: three",
+   "item1 4: four",
+   "item1 no-sign: goes on",
+   "item2 0: inner",
+   "item1 9: nine",
+   "item1 no-sign: without a sign",
+   "text: <b|Word>",
+   "item1 no-sign: What it means",
+   "title2 new-page: Tables",
+   "caption: Prices",
+   "cell 1x1 row head table: <b|Thing>",
+   "cell 1x1 head: <b|Price>",
+   "cell 1x1 row: Tea",
+   "cell 1x1: 2",
+   "cell 2x1 row: Both\nlines",
+   "text: Only a frame",
+   "code: int main(void) {\n    return 0;  // <ok>\n}",
+   "text: <t|typed>",
+   "picture: (picture 10 Large)",
+   "caption: Under it",
+   "text: A small (picture 11 sign) in the line, one [missing], one [outside].",
+   "text: x = a/b",
+   "text new-page: Beside the text"
+  ],
+  "contents": [
+   [
+    1,
+    0,
+    "Chapter one"
+   ],
+   [
+    1,
+    15,
+    "Part"
+   ],
+   [
+    2,
+    15,
+    "Lists"
+   ],
+   [
+    2,
+    24,
+    "Tables"
+   ]
+  ],
+  "links": [
+   [
+    1,
+    24,
+    0
+   ],
+   [
+    2,
+    "https://example.com/?a=1&b=2",
+    0
+   ],
+   [
+    3,
+    13,
+    1
+   ],
+   [
+    4,
+    null,
+    0
+   ]
+  ]
+ },
+ "fixed.epub": {
+  "format": 0,
+  "flags": 6,
+  "cover": null,
+  "info": [
+   "Fixed",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "blocks": [
+   "text: A page",
+   "picture centre new-page: (picture 4 )"
+  ],
+  "pictures": {
+   "4": [
+    300,
+    400,
+    0
+   ]
+  }
+ },
+ "harmful.epub": {
+  "format": 0,
+  "flags": 0,
+  "cover": null,
+  "info": [
+   "Harmful",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "blocks": [
+   "text: <i|xy>",
+   "text: <i|Still here>"
+  ]
+ },
+ "locked-fonts-only.epub": {
+  "format": 0,
+  "flags": 0,
+  "cover": null,
+  "info": [
+   "Open",
+   "",
+   "",
+   "",
+   ""
+  ],
+  "blocks": [
+   "title1: First",
+   "text: Words",
+   "title1: Second"
+  ],
+  "contents": [
+   [
+    1,
+    0,
+    "First"
+   ],
+   [
+    1,
+    2,
+    "Second"
+   ]
+  ]
+ },
+ "locked.epub": {
+  "format": 0,
+  "flags": 1,
+  "cover": null,
+  "info": [
+   "Locked",
+   "",
+   "",
+   "",
+   ""
+  ]
+ },
+ "locked.kfx": {
+  "error": 3
+ },
+ "locked.mobi": {
+  "format": 1,
+  "flags": 1,
+  "cover": null,
+  "info": [
+   "Locked",
+   "Nobody",
+   "",
+   "",
+   ""
+  ]
+ },
+ "new.kfx": {
+  "error": 5
+ },
+ "not-a-book.epub": {
+  "error": 1
+ },
+ "old.epub": {
+  "pictures": {
+   "4": [
+    400,
+    600,
+    0
+   ]
+  },
+  "format": 0,
+  "flags": 0,
+  "cover": 4,
+  "info": [
+   "Stara książka",
+   "Jan Przykład",
+   "pl",
+   "",
+   ""
+  ],
+  "cover_bytes": 41,
+  "blocks": [
+   "title2: Część I",
+   "text: Zażółć gęślą jaźń",
+   "text: Without an end",
+   "text centre: In the middle",
+   "text new-page: Pierwszy",
+   "title1: Rozdział 2",
+   "text: Drugi"
+  ],
+  "contents": [
+   [
+    1,
+    0,
+    "Część I"
+   ],
+   [
+    2,
+    5,
+    "Rozdział 2"
+   ]
+  ]
+ },
+ "plain.mobi": {
+  "format": 1,
+  "flags": 0,
+  "cover": null,
+  "info": [
+   "Książka Kindle",
+   "Jan Przykład",
+   "en",
+   "",
+   ""
+  ],
+  "blocks": [
+   "title1 centre: <b|Część pierwsza>",
+   "text: Zażółć gęślą jaźń.",
+   "title2 new-page: Chapter two",
+   "text: Words",
+   "quote: Said",
+   "item1 0: one",
+   "item1 0: two",
+   "text: The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again.",
+   "text: The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again.",
+   "text: The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again. The same words again and again."
+  ],
+  "contents": [
+   [
+    1,
+    0,
+    "Część pierwsza"
+   ],
+   [
+    2,
+    2,
+    "Chapter two"
+   ]
+  ]
+ }
+}

@@ -12,7 +12,7 @@ use super::gitside::{Place, Side};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::pathbar::{Click, PathBar};
-use super::style::{blocking, icon_color, spawn};
+use super::style::{announce, blocking, icon_color, spawn};
 use super::tools::button;
 use super::versions::{Asked, End};
 use super::{App, dialogs, label, set_tip};
@@ -791,7 +791,7 @@ impl GitWindow {
         self.note.set_text(text);
         self.back.set_visible(back.is_some());
         self.back.set_label(back.unwrap_or_default());
-        self.note.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.note, text);
         let (own, number) = (Rc::downgrade(self), self.said.get());
         glib::timeout_add_local_once(time, move || {
             if let Some(own) = own.upgrade().filter(|w| w.said.get() == number) {

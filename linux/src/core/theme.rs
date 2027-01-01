@@ -116,6 +116,7 @@ pub enum Kind {
     Link,
     Text,
     Other,
+    Book,
 }
 
 const KINDS: usize = Kind::Link as usize + 1;
@@ -354,12 +355,31 @@ impl Theme {
         let palette = PALETTES.iter().find(|p| p.id == id).unwrap_or(&PALETTES[0]);
         match &palette.own {
             Some(own) => exact(palette, own),
-            None => mixed(palette),
+            None => mixed(&Base { id: palette.id, dark: palette.dark, base: palette.base.map(Color::hex) }),
         }
     }
 
-    /// Texts and unknown files share the color of links.
+    /// What surrounds a page of a book: everything in the colors of its paper, its text and its links.
+    /// Around a white one it is the light theme of the program.
+    pub fn around([back, text, dim, link]: [Color; 4]) -> Theme {
+        if back == WHITE {
+            return Theme { id: "page", ..Theme::build("light") };
+        }
+        let dark = back.contrast(WHITE) > back.contrast(BLACK);
+        let (surface, chrome) = if dark { (0.11, 0.05) } else { (0.05, 0.08) };
+        let mut theme = mixed(&Base { id: "page", dark, base: [back, back.mix(text, surface), back.mix(text, chrome), text, dim, link] });
+        let color = &mut theme.color;
+        if !dark {
+            (color.selection, color.selection_text) = (link, WHITE);
+        }
+        (color.button, color.button_text) = (color.selection, color.selection_text);
+        color.button_hover = color.button.mix(if dark { WHITE } else { BLACK }, 0.14);
+        theme
+    }
+
+    /// Texts and unknown files share the color of links, books that of documents.
     pub fn kind(&self, kind: Kind) -> Color {
+        let kind = if kind == Kind::Book { Kind::Doc } else { kind };
         self.kinds[(kind as usize).min(KINDS - 1)]
     }
 
@@ -433,8 +453,15 @@ fn exact(p: &Palette, own: &[u32; 13 + KINDS]) -> Theme {
     Theme { id: p.id, dark: p.dark, exact: true, color, kinds: std::array::from_fn(|k| own[13 + k]) }
 }
 
-fn mixed(p: &Palette) -> Theme {
-    let [bg, surface, chrome, text, base_dim, base_accent] = p.base.map(Color::hex);
+/// The colors from which all others are mixed, in the order of `Palette`
+struct Base {
+    id: &'static str,
+    dark: bool,
+    base: [Color; 6],
+}
+
+fn mixed(p: &Base) -> Theme {
+    let [bg, surface, chrome, text, base_dim, base_accent] = p.base;
     let (dark, strong) = (p.dark, p.id == "contrast");
     let pick = |light: f64, for_dark: f64| if dark { for_dark } else { light };
     let toward = |amount: f64| bg.mix(text, amount);

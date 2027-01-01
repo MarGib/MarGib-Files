@@ -879,6 +879,42 @@ fn too_many_in_a_new_folder_wait_together() {
     }
 }
 
+/// A whole folder comes with one event of the system, whatever is in it.
+#[test]
+fn a_folder_that_was_moved_here_is_counted_as_a_whole() {
+    let Some(trial) = Trial::start("moved") else { return };
+    trial.here("index.html", "one");
+    trial.send_all();
+    let watcher = Watcher::start(trial.site.clone(), trial.books.clone(), trial.line(), || ()).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    let aside = trial.site.here.with_file_name("aside");
+    let run = |line: &[&std::ffi::OsStr]| assert!(Command::new(line[0]).args(&line[1..]).status().unwrap().success());
+    let stops = |name: &str| {
+        wait(name, || matches!(watcher.status().phase, Phase::Stopped(Reason::Many(..))));
+        std::thread::sleep(Duration::from_millis(400));
+        assert!(!trial.site.there.join(name).exists(), "{name}");
+        watcher.go_on();
+        wait("goes on", || watcher.status().phase == Phase::Ready);
+    };
+    for round in 0..4 {
+        for (kind, folders) in [("flat", vec![""]), ("deep", vec!["", "a", "a/b", "a/b/c", "d"]), ("below", vec!["a/b", "c/d/e"])] {
+            let name = format!("{kind}{round}");
+            for n in 0..25 {
+                let folder = aside.join(&name).join(folders[n % folders.len()]);
+                std::fs::create_dir_all(&folder).unwrap();
+                std::fs::write(folder.join(format!("{n}.html")), "1").unwrap();
+            }
+            std::fs::rename(aside.join(&name), trial.site.here.join(&name)).unwrap();
+            stops(&name);
+            let (from, copy, new) = (trial.site.here.join(&name), format!("copy-{name}"), format!("new-{name}"));
+            run(&["cp".as_ref(), "-a".as_ref(), from.as_ref(), trial.site.here.join(&copy).as_ref()]);
+            stops(&copy);
+            std::fs::rename(&from, trial.site.here.join(&new)).unwrap();
+            stops(&new);
+        }
+    }
+}
+
 /// Real Git changes few files at a time here, and none of them is work to be sent.
 #[test]
 fn nothing_that_git_does_is_sent() {

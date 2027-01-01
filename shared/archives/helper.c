@@ -1,5 +1,6 @@
 // Reads and makes archives for MarGib Files in a process of its own: a harmful archive can at most end this one. It gets
 // open files and never creates any. What goes in and out is described in README.md.
+#include "book.h"
 #include "crypto.h"
 #include "pack.h"
 #include "source.h"
@@ -36,7 +37,7 @@ void archive_read_set_is_list(struct archive *, int);
 
 void die(void) { exit(1); }
 
-static void frame(char type, const void *head, size_t head_size, const void *body, size_t body_size) {
+void frame(char type, const void *head, size_t head_size, const void *body, size_t body_size) {
     uint8_t start[5] = {(uint8_t)type};
     put32(start + 1, (uint32_t)(head_size + body_size));
     if (fwrite(start, 1, 5, stdout) != 5 || fwrite(head, 1, head_size, stdout) != head_size || fwrite(body, 1, body_size, stdout) != body_size) die();
@@ -47,6 +48,11 @@ static void error_frame(int code, const char *text) {
     if (!text) text = "";
     frame('X', &number, 1, text, strlen(text));
     fflush(stdout);
+}
+
+void fail(int code) {
+    error_frame(code, NULL);
+    exit(1);
 }
 
 uint8_t *read_frame(char *type, size_t *size) {
@@ -194,7 +200,7 @@ typedef struct {
     Password password;
     uint32_t *wanted;
     size_t wanted_count;
-    int command;       // 'l'ist, 'r'ead or 't'est
+    int command;       // 'l'ist, 'r'ead, 't'est, 'b'ook or 'c'over
     int password_works;  // something encrypted with it was read and its sum was right
 } Task;
 
@@ -348,16 +354,12 @@ static void give_up_writing(void) {
 }
 #endif
 
-static int run(Task *task) {
-    Source *s = &task->source;
-    s->is_list = task->command == 'l';
-    int error = rar_layer(s, &task->password);
-    if (!error) error = seven_layer(s, &task->password);
-    if (error) return error_frame(error, NULL), 1;
+// Everything is open by now. From here on nothing can be opened or made.
+static void close_doors(void) {
 #ifdef _WIN32
     give_up_writing();
 #else
-    // Everything is open by now, also the rules of the local time, in which ZIP writes
+    // Also the rules of the local time, in which ZIP writes
     tzset();
     struct rlimit none = {0, 0};
     setrlimit(RLIMIT_NOFILE, &none);
@@ -370,6 +372,15 @@ static int run(Task *task) {
 #pragma clang diagnostic pop
 #endif
 #endif
+}
+
+static int run(Task *task) {
+    Source *s = &task->source;
+    s->is_list = task->command == 'l';
+    int error = rar_layer(s, &task->password);
+    if (!error) error = seven_layer(s, &task->password);
+    if (error) return error_frame(error, NULL), 1;
+    close_doors();
     struct archive *a = open_archive(s, &task->password);
     if (!a) return error_frame(MEMORY, NULL), 1;
     struct archive_entry *e;
@@ -419,7 +430,7 @@ int main(int count, char **arguments) {
     char *password = NULL;
     size_t size;
     char type;
-    if (count != 2 || !strchr("lrtp", *arguments[1])) return fputs("This program belongs to MarGib Files.\n", stderr), 2;
+    if (count != 2 || !strchr("lrtpbc", *arguments[1])) return fputs("This program belongs to MarGib Files.\n", stderr), 2;
     task.command = *arguments[1];
 #ifdef _WIN32
     _setmode(0, _O_BINARY);
@@ -471,5 +482,10 @@ int main(int count, char **arguments) {
     uint8_t start[4] = {0};
     if (password && raw_read(&task.source, 0, start, 4) == 4 && !memcmp(start, "Rar!", 4)) cut_for_rar(&task.password, password);
     if (task.wanted && !task.wanted_count) return error_frame(OK, NULL), 0;
+    if (task.command == 'b' || task.command == 'c') {
+        if (task.source.part_count != 1) return error_frame(NOT_AN_ARCHIVE, NULL), 1;
+        close_doors();
+        return book(&task.source, task.command == 'c', task.wanted, task.wanted_count) || fflush(stdout);
+    }
     return run(&task);
 }

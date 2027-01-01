@@ -133,7 +133,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 == Zaglądanie do środka
 # preview Szybki podgląd i panel podglądu
-^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, książki, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty. Film pokazuje jedną ze swoich klatek.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
@@ -198,6 +198,21 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 - [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `Ctrl+Z` cofa każdy krok.
 - Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przyciski po prawej włączają numery wierszy, kolory, zawijanie i znaki odstępów. [Statistics] jest w menu [Tidy Up].
 - Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+
+# books Czytanie książek
+{space} na pliku EPUB, MOBI lub AZW3 otwiera książkę. Strony leżą jedna pod drugą, jak w pliku PDF, a aplikacja pamięta, gdzie skończono czytać.
+| `→` `←` | Następna strona, poprzednia strona
+| {space} `Esc` | Przewija dalej, zamyka okno
+| `K` | Strony jedna pod drugą albo otwarta książka z przewracanymi stronami
+| `W` `P` `Ctrl+0` | Szerokość okna, cała strona, wielkość automatyczna
+| `+` `-` | Większe lub mniejsze litery
+| `A` | Krój pisma i sposób przewracania stron
+| `C` | Następny kolor strony, z `Shift` poprzedni: biała, papier, sepia, zielona, wieczorna, noc. Okno wokół książki zmienia się razem z nią, reszta aplikacji zostaje bez zmian
+| `T` `D` | Spis treści, zakładka
+| `Ctrl+F` `Ctrl+G` | Szuka tekstu, przechodzi do strony
+| `Alt+←` | Powrót do miejsca, w którym kliknięto odsyłacz
+- Pliki PDF mają ten sam pasek. `R` obraca ich strony.
+- Książka zablokowana przez księgarnię (DRM) pokazuje tylko okładkę i tytuł. Otwórz ją w programie tej księgarni.
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu

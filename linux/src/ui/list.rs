@@ -817,7 +817,7 @@ impl FileList {
             if item.is_hidden {
                 pen.snapshot.push_opacity(0.55);
             }
-            draw_file(pen.snapshot, item.kind, icon_x as f32, (middle - icon / 2.0).round() as f32, icon as f32, strong);
+            draw_file(pen.snapshot, &theme(), item.kind, icon_x as f32, (middle - icon / 2.0).round() as f32, icon as f32, strong);
             if item.is_hidden {
                 pen.snapshot.pop();
             }

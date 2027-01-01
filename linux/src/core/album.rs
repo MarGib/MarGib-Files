@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 /// Kinds that are looked through one after another. The other files have no list.
 pub fn is_media(kind: Kind) -> bool {
-    matches!(kind, Kind::Img | Kind::Video | Kind::Audio)
+    matches!(kind, Kind::Img | Kind::Video | Kind::Audio | Kind::Book | Kind::Pdf)
 }
 
 pub struct Entry {

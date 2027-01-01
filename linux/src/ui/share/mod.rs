@@ -350,7 +350,7 @@ impl Share {
                 all.append(&self.place_line());
             }
         }
-        if has(Kind::Doc) || has(Kind::Sheet) || has(Kind::Pdf) {
+        if has(Kind::Doc) || has(Kind::Book) || has(Kind::Sheet) || has(Kind::Pdf) {
             all.append(&note(t("A document can contain the name of its author.")));
         }
         if has_folder {

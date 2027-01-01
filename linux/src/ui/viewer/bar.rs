@@ -24,6 +24,8 @@ pub fn turn_title(kind: Option<Kind>, forward: bool) -> &'static str {
         (Some(Kind::Video), false) => t("Previous video (B)"),
         (Some(Kind::Audio), true) => t("Next track (N)"),
         (Some(Kind::Audio), false) => t("Previous track (B)"),
+        (Some(Kind::Book), true) => t("Next book (N)"),
+        (Some(Kind::Book), false) => t("Previous book (B)"),
         (_, true) => t("Next file (N)"),
         (_, false) => t("Previous file (B)"),
     }

@@ -9,8 +9,8 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 
 # window La finestra
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `Tab` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra. Trascina il bordo per cambiare la larghezza; un doppio clic ripristina quella normale.
-| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
+| Barra laterale | Posizioni, segnalibri, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra. Trascina il bordo per cambiare la larghezza; un doppio clic ripristina quella normale.
+| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i segnalibri e + per una nuova scheda. Ogni parte del percorso si può premere.
 | Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine. `Ctrl+1` … `Ctrl+6` fanno lo stesso dalla tastiera.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
 | Riga in basso | I comandi più comuni con i loro tasti. Puoi farci clic.
@@ -74,7 +74,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^revealInFinder: | Mostra il file in File, il gestore di file di Ubuntu.
-> La stella sopra un pannello aggiunge la cartella ai preferiti. Li trovi nella barra laterale e sotto la stella.
+> La stella sopra un pannello aggiunge la cartella ai segnalibri. Li trovi nella barra laterale e sotto la stella.
 
 # select Selezionare e filtrare
 **Inizia semplicemente a scrivere.** L’elenco si accorcia a ogni lettera ed `Esc` lo ripristina. Il filtro capisce anche i modelli: `*.jpg`, `>10MB`, `<50KB`. Nelle impostazioni puoi scegliere che la scrittura salti a un nome.
@@ -133,7 +133,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Guardare dentro
 # preview Visualizzazione rapida e anteprima
-^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, libri, PDF, testo, audio e video. {space} apre e chiude.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date. Un film mostra uno dei suoi fotogrammi.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
@@ -198,6 +198,21 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 - [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `Ctrl+Z` annulla ogni passo.
 - La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. I pulsanti a destra attivano numeri di riga, colori, a capo automatico e segni degli spazi. [Statistics] è nel menu [Tidy Up].
 - Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
+
+# books Leggere i libri
+{space} su un file EPUB, MOBI o AZW3 apre il libro. Le pagine stanno una sotto l’altra, come in un PDF, e l’app ricorda dove ti sei fermato.
+| `→` `←` | Pagina successiva, pagina precedente
+| {space} `Esc` | Scorre avanti, chiude la finestra
+| `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
+| `W` `P` `Ctrl+0` | Larghezza della finestra, pagina intera, dimensione automatica
+| `+` `-` | Caratteri più grandi o più piccoli
+| `A` | Carattere e modo di girare le pagine
+| `C` | Colore successivo della pagina, con `Shift` il precedente: bianca, carta, seppia, verde, sera, notte. La finestra intorno al libro lo segue, il resto dell’app non cambia
+| `T` `D` | Indice, segnalibro
+| `Ctrl+F` `Ctrl+G` | Cerca un testo, va a una pagina
+| `Alt+←` | Torna al punto in cui hai fatto clic su un link
+- I file PDF hanno la stessa barra. `R` ruota le loro pagine.
+- Un libro bloccato dal negozio (DRM) mostra solo copertina e titolo. Aprilo nel programma di quel negozio.
 
 == Foto e cloud
 # phone Foto da un telefono

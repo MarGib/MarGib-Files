@@ -63,6 +63,7 @@ mod preview;
 mod problemlog;
 mod projects;
 mod queue;
+mod reader;
 mod search;
 mod select;
 mod servers;
@@ -103,7 +104,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
-use style::spawn;
+use style::{announce, spawn};
 
 /// The program and its window. Both live equally long, so handlers simply hold on to it.
 pub struct App {
@@ -749,7 +750,7 @@ impl App {
     fn show_note(&self, text: &str) -> u32 {
         self.toast.set_text(text);
         self.toast.set_visible(true);
-        self.toast.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.toast, text);
         self.toast_number.set(self.toast_number.get() + 1);
         self.toast_number.get()
     }

@@ -4,7 +4,7 @@ use super::App;
 use super::commands::{self, Command};
 use super::icons::Icon;
 use super::menu::{Choice, Entry as MenuEntry};
-use super::style::{background, spawn};
+use super::style::{announce, background, spawn};
 use super::{complete, dialogs, label, set_name};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -380,7 +380,7 @@ impl Window {
             button.connect_clicked(move |_| remove());
             self.problem.append(&button);
         }
-        self.field.announce(words, gtk::AccessibleAnnouncementPriority::Medium);
+        announce(&self.field, words);
     }
 
     fn select(&self, n: u32) {

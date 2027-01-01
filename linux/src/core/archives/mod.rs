@@ -1,6 +1,7 @@
 //! Archives that can be looked through like folders: ZIP, 7z, RAR, TAR and more. A small program reads them
 //! (see [`reader`]), here is what they mean: names, passwords, parts and safe files.
 
+pub mod book;
 mod change;
 mod format;
 mod pack;

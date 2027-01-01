@@ -79,6 +79,7 @@
 "also from before a file was renamed|git" = "також до перейменування файлу";
 "Also rename: {0}" = "Перейменувати також: {0}";
 "always with a commit of its own|git" = "завжди з окремим комітом";
+"An open book with pages that turn (K)" = "Розгорнута книга, сторінки якої гортаються (K)";
 "and {0} more" = "і ще {0}";
 "Another command is still running." = "Інша команда ще виконується.";
 "Another computer or another person has put them there. They stay as they are." = "Їх додав інший комп’ютер або інша людина. Вони залишаються як є.";
@@ -110,8 +111,10 @@
 "Author" = "Автор";
 "Author and License" = "Автор і ліцензія";
 "Author’s server" = "Сервер автора";
+"Automatic" = "Автоматично";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
+"Back to where the link was (Alt+←)" = "Назад до місця з посиланням (Alt+←)";
 "Backup" = "Резервна копія";
 "Backup to Clouds…" = "Резервна копія у хмари…";
 "Backup “{0}”" = "Резервна копія «{0}»";
@@ -129,8 +132,12 @@
 "Blue" = "Синій";
 "Blue|icons" = "Сині";
 "bookmark" = "закладка";
+"Bookmark (D)" = "Закладка (D)";
+"Bookmark added. You will find it in the contents (T)." = "Закладку додано. Вона є у змісті (T).";
+"Bookmark removed." = "Закладку прибрано.";
 "Bookmark This Folder" = "Додати цю папку до закладок";
 "Bookmarks" = "Закладки";
+"Book|view" = "Книга";
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
 "Both panels hold the same files." = "Обидві панелі містять однакові файли.";
 "Both panels show the same folder." = "Обидві панелі показують ту саму папку.";
@@ -247,6 +254,9 @@
 "Cloud" = "Хмара";
 "Clouds" = "Хмари";
 "Clouds in the sidebar" = "Хмари на боковій панелі";
+"Color of the page" = "Колір сторінки";
+"Color of the page (C)" = "Колір сторінки (C)";
+"Color of the page: {0}" = "Колір сторінки: {0}";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
@@ -290,6 +300,8 @@
 "Connected" = "Підключено";
 "Connecting…" = "Під’єднання…";
 "Connection interrupted" = "З’єднання перервано";
+"Contents" = "Зміст";
+"Contents and bookmarks (T)" = "Зміст і закладки (T)";
 "Continue" = "Продовжити";
 "Continued at {0}" = "Продовжено з {0}";
 "Continue…" = "Далі…";
@@ -307,6 +319,7 @@
 "Copy" = "Копіювати";
 "Copy a Folder Here Regularly…" = "Регулярно копіювати сюди папку…";
 "Copy a part" = "Скопіювати частину";
+"Copy Address" = "Копіювати адресу";
 "Copy All ({0})" = "Копіювати всі ({0})";
 "Copy also what another disk already has ({0})" = "Скопіювати й те, що вже є на іншому диску ({0})";
 "Copy and verify" = "Копіювати й перевірити";
@@ -323,6 +336,7 @@
 "Copy photos and videos…" = "Копіювати фото й відео…";
 "Copy selected" = "Копіювати вибрані";
 "Copy some now, the rest later" = "Частину скопіювати зараз, решту пізніше";
+"Copy Text" = "Копіювати текст";
 "Copy the Code and Open the Browser" = "Скопіювати код і відкрити браузер";
 "Copy the files to this computer first." = "Спершу скопіюйте файли на цей комп’ютер.";
 "Copy Them" = "Копіювати";
@@ -349,6 +363,7 @@
 "Could not remove the data from {0}" = "Не вдалося вилучити дані з {0}";
 "counting…" = "рахую…";
 "Counting…" = "Підрахунок…";
+"Cover" = "Обкладинка";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "create a branch and change to it|git" = "створити гілку й перейти на неї";
@@ -474,6 +489,7 @@
 "Earlier Versions" = "Попередні версії";
 "Earlier versions" = "Попередні версії";
 "Earlier versions stay on this computer for 30 days." = "Попередні версії залишаються на цьому комп’ютері 30 днів.";
+"Edge of the text" = "Край тексту";
 "Edit" = "Редагувати";
 "Edit Text" = "Редагувати текст";
 "Edit|menu" = "Редагування";
@@ -501,9 +517,12 @@
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Enter|folder" = "Вхід";
 "Errors" = "Помилки";
+"Even" = "Рівний";
+"Evening|page" = "Вечір";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
 "Every cloud where the copy has room, or where the room is not known" = "Кожна хмара, де копія вміщується або вільне місце невідоме";
 "Every day" = "Щодня";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "Кожна сторінка цієї книги має власний макет. Тут видно її текст і зображення, а не друкований вигляд.";
 "Everybody else" = "Усі інші";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "Будь-хто на цьому сервері міг би це змінити. Хостингові компанії часто відмовляються показувати такі файли.";
 "Everyone" = "Усі люди";
@@ -563,8 +582,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Фільтр: частина назви, *.jpg, >10MB, <50KB";
 "Filter|command" = "Фільтрувати";
 "Find" = "Знайти";
+"Find (Ctrl+F)" = "Знайти (Ctrl+F)";
 "Find All" = "Знайти все";
 "Find Duplicates (Left + Right)" = "Знайти дублікати (ліворуч + праворуч)";
+"Find in the text" = "Пошук у тексті";
 "find the commit that broke something|git" = "знайти коміт, що щось зламав";
 "Find:" = "Знайти:";
 "Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Відбиток ключа: {0}\n\nПорівняйте його з тим, який надає хостингова компанія.";
@@ -654,6 +675,7 @@
 "Go to file" = "Перейти до файлу";
 "Go to Folder…" = "Перейти до папки…";
 "Go to Line…" = "Перейти до рядка…";
+"Go to the Note" = "Перейти до примітки";
 "Go To…" = "Перейти до…";
 "Goes on with copying from where it stopped" = "Продовжує копіювання з місця зупинки";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "Зникла із сервера, але Git не знаходить її роботи в головній гілці. Можливо, там її об’єднали в один коміт.";
@@ -662,6 +684,7 @@
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
 "Green" = "Зелений";
 "Green|icons" = "Зелені";
+"Green|page" = "Зелена";
 "Group" = "Група";
 "Help" = "Довідка";
 "Here" = "Тут";
@@ -688,6 +711,7 @@
 "Holds something that looks like a key" = "Містить щось схоже на ключ";
 "Home" = "Домівка";
 "How much is free in the account is not known." = "Невідомо, скільки вільного місця в обліковому записі.";
+"Humanist" = "Книжковий";
 "I do not trust it" = "Не довіряю";
 "I do not understand: {0}" = "Не зрозуміло: {0}";
 "I Have an SSH Key" = "Я маю ключ SSH";
@@ -770,6 +794,8 @@
 "Large file, without colors" = "Великий файл, без кольорів";
 "Large file, {0}. GitHub takes up to 100 MB." = "Великий файл, {0}. GitHub приймає до 100 МБ.";
 "large repository" = "великий репозиторій";
+"Larger (Ctrl++)" = "Більше (Ctrl++)";
+"Larger letters (+)" = "Більші літери (+)";
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
 "Last Commit" = "Останній коміт";
@@ -779,6 +805,8 @@
 "Later" = "Пізніше";
 "Latest Commits" = "Останні коміти";
 "Lavender" = "Лаванда";
+"Layout" = "Розташування";
+"Leaf" = "Аркуш";
 "Leave as It Is" = "Залишити як є";
 "Leave empty if you log in with a key." = "Залиште порожнім, якщо входите за ключем.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
@@ -788,6 +816,7 @@
 "Leave Out This Folder: {0}" = "Пропускати цю папку: {0}";
 "Leave Out…" = "Пропускати…";
 "Leave Them Out" = "Пропускати";
+"Left in the chapter: {0}" = "До кінця розділу: {0}";
 "Left Out" = "Пропущені";
 "Left out by the rules" = "Пропущені за правилами";
 "Left out: {0}" = "Пропущено: {0}";
@@ -822,6 +851,7 @@
 "look at a version without a branch|git" = "переглянути версію без гілки";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
 "Look for new versions on:" = "Шукати нові версії на:";
+"Look of the page (A)" = "Вигляд сторінки (A)";
 "look what is new on the server|git" = "перевірити, що нового на сервері";
 "Looking for a new version…" = "Пошук нової версії…";
 "Looking for files with the same names…" = "Пошук файлів з такими самими назвами…";
@@ -941,14 +971,17 @@
 "Newest version there: {0}" = "Найновіша версія там: {0}";
 "new|file" = "новий";
 "Next" = "Наступний";
+"Next book (N)" = "Наступна книга (N)";
 "Next Conflict" = "Наступний конфлікт";
 "Next difference" = "Наступна відмінність";
 "Next file (N)" = "Наступний файл (N)";
+"Next page (→)" = "Наступна сторінка (→)";
 "Next photo (N)" = "Наступне фото (N)";
 "Next Tab" = "Наступна вкладка";
 "Next track (N)" = "Наступна композиція (N)";
 "Next video (N)" = "Наступне відео (N)";
 "Next|found" = "Наступний";
+"Night" = "Ніч";
 "no answer" = "немає відповіді";
 "No branches yet" = "Гілок ще немає";
 "no changes" = "без змін";
@@ -963,6 +996,7 @@
 "No folders" = "Без папок";
 "No limit" = "Без обмеження";
 "No list of versions can be read at this address." = "За цією адресою не вдається прочитати список версій.";
+"No movement" = "Без руху";
 "no password" = "без пароля";
 "No phone is connected" = "Телефон не підключено";
 "No place is selected, so MarGib Files does not look for new versions." = "Не вибрано жодного місця, тому MarGib Files не шукає нових версій.";
@@ -1015,6 +1049,7 @@
 "Now choose the other commit from its menu." = "Тепер виберіть «Порівняти» в меню іншого коміту.";
 "of all branches|git" = "усіх гілок";
 "of what is prepared for the commit|git" = "того, що підготовлено до коміту";
+"of {0}" = "з {0}";
 "often, {0} times" = "часто, {0} разів";
 "Older than a year" = "Старші за рік";
 "on another disk" = "на іншому диску";
@@ -1031,6 +1066,7 @@
 "on {0}" = "на {0}";
 "One Column" = "Один стовпець";
 "one line for each commit|git" = "один рядок на коміт";
+"One page" = "Одна сторінка";
 "One side has deleted the file, and the other one has changed it." = "Одна сторона видалила файл, а інша його змінила.";
 "One-time code:" = "Одноразовий код:";
 "Only files" = "Лише файли";
@@ -1069,6 +1105,7 @@
 "Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
 "Open in another program" = "Відкрити в іншій програмі";
 "Open in Another Program" = "Відкрити в іншій програмі";
+"Open in the Browser" = "Відкрити у браузері";
 "Open in the Editor" = "Відкрити в редакторі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
 "Open on GitHub" = "Відкрити на GitHub";
@@ -1098,9 +1135,16 @@
 "Packing|speed" = "Стиснення";
 "Packing…" = "Пакування…";
 "Pack…" = "Запакувати…";
+"Page number (Ctrl+G)" = "Номер сторінки (Ctrl+G)";
+"Page {0}" = "Сторінка {0}";
+"Page {0} of {1}" = "Сторінка {0} з {1}";
+"Pages one under another (K)" = "Сторінки одна під одною (K)";
 "Pages: {0}" = "Сторінки: {0}";
+"Pages|book" = "Сторінки";
+"Pages|count" = "Сторінок";
 "page|web" = "сторінка";
 "Panels Walk Together" = "Панелі рухаються разом";
+"Paper|page" = "Папір";
 "Parent Folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
 "Part {0} is missing." = "Бракує частини {0}.";
@@ -1142,7 +1186,9 @@
 "Photos: {0}" = "Фото: {0}";
 "Pictures" = "Зображення";
 "Pink|icons" = "Рожеві";
+"Place in the book" = "Місце в книзі";
 "Places" = "Місця";
+"Places and bookmarks in books" = "Місця й закладки в книгах";
 "Places for sharing" = "Місця для поширення";
 "Plain FTP sends passwords unencrypted." = "Звичайний FTP надсилає паролі без шифрування.";
 "Plain Text" = "Звичайний текст";
@@ -1158,8 +1204,10 @@
 "Press {0} to see what is inside." = "Натисніть {0}, щоб побачити вміст.";
 "Preview…" = "Перегляд…";
 "Previous" = "Попередній";
+"Previous book (B)" = "Попередня книга (B)";
 "Previous difference" = "Попередня відмінність";
 "Previous file (B)" = "Попередній файл (B)";
+"Previous page (←)" = "Попередня сторінка (←)";
 "Previous photo (B)" = "Попереднє фото (B)";
 "Previous Tab" = "Попередня вкладка";
 "Previous track (B)" = "Попередня композиція (B)";
@@ -1226,6 +1274,7 @@
 "Remember in the keyring of the system" = "Запам’ятати у сховищі ключів системи";
 "Remember recent folders" = "Пам’ятати останні папки";
 "remember the branch of the server|git" = "запам’ятати гілку сервера";
+"Remember the place in books" = "Пам’ятати місце в книгах";
 "Remove" = "Вилучити";
 "Remove diacritics (ą → a)" = "Прибрати діакритику (é → e)";
 "Remove Empty Lines" = "Видалити порожні рядки";
@@ -1433,10 +1482,15 @@
 "Sign In with the Browser" = "Увійти через браузер";
 "Signs of an unfinished Git conflict are in it" = "У ньому є позначки незавершеного конфлікту Git";
 "Size" = "Розмір";
+"Size of letters: {0}" = "Розмір літер: {0}";
 "Size of one part in MB:" = "Розмір однієї частини в МБ:";
+"Size of the page" = "Розмір сторінки";
 "Skip" = "Пропустити";
 "Skip these" = "Пропустити ці";
 "Skip verification" = "Пропустити перевірку";
+"Slide" = "Зсув";
+"Smaller (Ctrl+−)" = "Менше (Ctrl+−)";
+"Smaller letters (−)" = "Менші літери (−)";
 "Smaller subtitles" = "Менші субтитри";
 "Smaller than TAR.GZ, but slower." = "Менший за TAR.GZ, але повільніший.";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Стільки з цих комітів уже на сервері: {0}. Потім їх можна буде надіслати лише примусово.";
@@ -1511,6 +1565,7 @@
 "Terminal Here" = "Термінал тут";
 "Terminal on the Server" = "Термінал на сервері";
 "Text" = "Текст";
+"Text copied." = "Текст скопійовано.";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
@@ -1764,6 +1819,8 @@
 "This archive is not there any more." = "Цього архіву там уже немає.";
 "This archive lies too deep in others. Copy it out first (F5)." = "Цей архів лежить надто глибоко в інших. Спершу видобудьте його (F5).";
 "This archive needs more memory than an archive may take." = "Цей архів потребує більше пам’яті, ніж дозволено.";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "Цю книгу тут не можна відкрити: магазин заблокував її для інших програм (DRM). Її можна відкрити в програмі цього магазину.";
+"This book is damaged and cannot be read." = "Ця книга пошкоджена, її не можна прочитати.";
 "This branch has no server yet." = "Ця гілка ще не має сервера.";
 "This cannot be undone." = "Це не можна скасувати.";
 "This command asks questions, so it works only in the Terminal." = "Ця команда ставить запитання, тому працює лише в терміналі.";
@@ -1780,6 +1837,7 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
 "This disk is read-only." = "Цей диск лише для читання.";
 "This disk is still in use." = "Цей диск ще використовується.";
+"This file has no contents. Mark a page with D to find it here." = "Цей файл не має змісту. Позначте сторінку клавішею D, і вона буде тут.";
 "This file has no folders and no servers of Total Commander." = "У цьому файлі немає папок і серверів Total Commander.";
 "This file has {0} and has to be fetched from the phone first." = "Цей файл має {0}, і спочатку його треба отримати з телефона.";
 "This file has {0}. Copy it to the computer first (F5)." = "Цей файл має {0}. Спочатку скопіюйте його на комп’ютер (F5).";
@@ -1858,6 +1916,7 @@
 "to send" = "до надсилання";
 "To Send (MarGib Files)" = "Для надсилання (MarGib Files)";
 "To send: {0}" = "До надсилання: {0}";
+"To the left" = "Ліворуч";
 "together with {0}" = "разом із {0}";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
@@ -1867,10 +1926,13 @@
 "Trusted: {0}" = "Довірений: {0}";
 "Try again" = "Спробувати ще";
 "Try it once in the terminal, where Git can ask you:" = "Спробуйте один раз у терміналі, де Git може вас запитати:";
+"Turning pages" = "Гортання сторінок";
 "Two commits can be compared: click them with the right button." = "Два коміти можна порівняти: клацніть їх правою кнопкою.";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
+"Two pages" = "Дві сторінки";
 "type a command, for example status or log" = "введіть команду, наприклад status або log";
 "Type a name." = "Введіть назву.";
+"Typeface" = "Шрифт";
 "Typing filters the list" = "Введення фільтрує список";
 "Ubuntu cannot play this file by itself." = "Ubuntu не може саме відтворити цей файл.";
 "Undo" = "Скасувати дію";
@@ -1935,9 +1997,14 @@
 "Where do visitors find this website?" = "Де відвідувачі знаходять цей сайт?";
 "Where to" = "Куди";
 "Where to search" = "Де шукати";
+"White|page" = "Біла";
 "Who Changed the Lines" = "Хто змінив рядки";
 "Who commits?" = "Хто робить коміт?";
+"Whole page" = "Уся сторінка";
+"Whole page (P)" = "Уся сторінка (P)";
 "Whole Words" = "Цілі слова";
+"Width of the window" = "Ширина вікна";
+"Width of the window (W)" = "Ширина вікна (W)";
 "Will be freed: {0}" = "Звільниться: {0}";
 "with a word in the description|git" = "зі словом в описі";
 "with all differences|git" = "з усіма відмінностями";
@@ -1947,6 +2014,7 @@
 "with ignored files|git" = "з ігнорованими файлами";
 "with lines for the branches|git" = "з лініями гілок";
 "with new files|git" = "з новими файлами";
+"With serifs" = "Із засічками";
 "With submenus and letters." = "З підменю та літерами.";
 "with the branch and its distance|git" = "з гілкою та її відставанням";
 "with this description|git" = "з цим описом";
@@ -1954,6 +2022,7 @@
 "Without a description" = "Без опису";
 "without differences in spaces|git" = "без відмінностей у пробілах";
 "without encryption" = "без шифрування";
+"Without serifs" = "Без засічок";
 "Without verification you cannot free up space on the phone." = "Без перевірки не можна звільнити місце в телефоні.";
 "word by word|git" = "слово за словом";
 "Words: {0}" = "Слова: {0}";
@@ -2038,6 +2107,7 @@
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
 "“{0}” is not on this computer. Copy it here first, then it can be backed up." = "«{0}» не на цьому комп’ютері. Спершу скопіюйте сюди, тоді можна буде робити резервну копію.";
 "“{0}” is protected with a password" = "«{0}» захищено паролем";
+"“{0}” is protected with a password." = "«{0}» захищено паролем.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";

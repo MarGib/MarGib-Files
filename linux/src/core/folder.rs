@@ -404,7 +404,8 @@ fn kind_of_extension(extension: &str) -> Kind {
         "jpg" | "jpeg" | "png" | "bmp" | "gif" | "webp" | "ico" | "svg" | "tif" | "tiff" | "heic" | "heif" | "avif" | "jfif" | "xcf" | "raw" | "cr2" | "cr3" | "nef" | "arw"
         | "dng" | "orf" | "rw2" | "raf" | "psd" | "icns" => Kind::Img,
         "pdf" => Kind::Pdf,
-        "doc" | "docx" | "odt" | "rtf" | "epub" => Kind::Doc,
+        "doc" | "docx" | "odt" | "rtf" => Kind::Doc,
+        "epub" | "mobi" | "prc" | "azw" | "azw3" => Kind::Book,
         "xls" | "xlsx" | "csv" | "ods" | "ppt" | "pptx" | "odp" => Kind::Sheet,
         "zip" | "rar" | "7z" | "tar" | "gz" | "bz2" | "xz" | "zst" | "lz" | "lzma" | "tgz" | "tbz" | "tbz2" | "txz" | "tzst" | "iso" | "cab" | "lha" | "lzh" | "cpio" | "dmg" => {
             Kind::Zip

@@ -36,8 +36,21 @@ for package in sorted((packages[p] for p in used), key=lambda p: p["name"]):
 print("MarGib Files contains the libraries listed below. The source of each one is at https://crates.io/crates/<name>.\n")
 for text, titles in texts.items():
     print("=" * 100, *dict.fromkeys(titles), "-" * 100, text, "", sep="\n")
-archives = pathlib.Path(__file__).resolve().parents[2] / "shared/archives/libarchive-licence.txt"
-print("=" * 100, "libarchive, which reads and makes archives (https://libarchive.org)", "-" * 100, archives.read_text(), sep="\n")
+shared = pathlib.Path(__file__).resolve().parents[2] / "shared/archives"
+print("=" * 100, "libarchive, which reads and makes archives (https://libarchive.org)", "-" * 100, (shared / "libarchive-licence.txt").read_text(), sep="\n")
+print("=" * 100, (shared / "libmobi-licence.txt").read_text(), sep="\n")
+MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
+this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED
+"AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
+for file in sorted((shared.parent / "reader/hyphens").glob("*.txt")):
+    about = "\n".join(line[2:] for line in file.read_text().splitlines() if line.startswith("% "))
+    print("=" * 100, about, *([MIT] if "MIT" in about else []), "", sep="\n")
 if without:
     print("=" * 100, "Under the licences named here, without a file with the text of their own:", *without, sep="\n")
 print(f"{len(used)} libraries, {len(without)} without a text", file=sys.stderr)

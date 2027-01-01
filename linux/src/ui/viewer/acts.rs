@@ -69,7 +69,8 @@ impl Viewer {
     fn open_share(self: &Rc<Self>, by_mail: bool) {
         self.set_full(false);
         let own = self.clone();
-        let button = Some(&self.bar.share).filter(|b| b.is_visible()).unwrap_or(&self.bar.more);
+        let shown = self.shown();
+        let button = shown.reader.get().map_or_else(|| Some(&self.bar.share).filter(|b| b.is_visible()).unwrap_or(&self.bar.more), |r| r.more_button());
         self.app.share(self.window.upcast_ref(), Some(button), vec![self.shown().path()], by_mail, move |text| own.say(text));
     }
 
@@ -129,6 +130,11 @@ impl Viewer {
             Some(picture) => drop(picture.grab_focus()),
             None => gtk::prelude::GtkWindowExt::set_focus(&self.window, None::<&gtk::Widget>),
         }
+        if let Some(reader) = self.shown().reader.get() {
+            reader.show_name(&display_name(&self.shown().path()));
+            reader.focus();
+        }
+        self.show_lower_bar();
     }
 
     pub(super) fn key_of_field(self: &Rc<Self>, key: gdk::Key, mods: gdk::ModifierType) -> bool {
@@ -486,6 +492,25 @@ impl Viewer {
                 },
             )));
         }
+        list
+    }
+
+    /// For the bar of a reader, which has no other buttons for the file.
+    pub fn entries_of_book(self: &Rc<Self>) -> Vec<Entry> {
+        let entry = |title: &str, symbol, keys, act: fn(&Rc<Viewer>)| {
+            let own = self.clone();
+            Entry::Choice(Choice { symbol, keys, ..Choice::new(title, || false, move || act(&own)) })
+        };
+        let mut list = vec![entry(t("Open in another program"), "openSelected", "", |v| v.open_outside()), entry(t("Share…"), "share", "S", Viewer::share)];
+        list.push(entry(t("Details"), "metadata", "Ctrl+I", Viewer::toggle_details));
+        if self.own_path().is_some() {
+            list.push(Entry::Line);
+            list.push(entry(t("Rename"), "rename", "F2", Viewer::start_naming));
+            list.push(entry(t("Move to Trash"), "moveToTrash", "Delete", Viewer::delete));
+        }
+        let is_share = |e: &Entry| matches!(e, Entry::Choice(c) if c.keys == "S");
+        list.push(Entry::Line);
+        list.extend(self.entries(false).into_iter().filter(|e| !is_share(e)));
         list
     }
 
