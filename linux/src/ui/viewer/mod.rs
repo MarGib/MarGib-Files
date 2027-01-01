@@ -103,6 +103,9 @@ pub struct Shown {
     editor: OnceCell<Rc<Editor>>,
     player: OnceCell<Rc<Player>>,
     reader: OnceCell<Rc<Reader>>,
+    /// The pages are on the screen and take keys
+    is_read: Cell<bool>,
+    early: RefCell<Vec<(gdk::Key, gdk::ModifierType)>>,
     /// Something is on the screen
     is_filled: Cell<bool>,
     /// The file was not there when it was opened
@@ -154,12 +157,12 @@ impl App {
             if edit && let Some(editor) = viewer.shown().editor.get().filter(|e| !e.is_editing()) {
                 editor.set_editing(true);
             }
-            return viewer.window.present();
+            return viewer.come();
         }
         let free = self.viewers.borrow().iter().find(|v| !v.shown().editor.get().is_some_and(|e| e.is_editing())).cloned();
         let Some(viewer) = free else { return Viewer::open(self, path, edit, album) };
         let path = path.to_path_buf();
-        viewer.window.present();
+        viewer.come();
         viewer.when_named(move |v| {
             v.set_album(album);
             v.start(&path, edit, Duration::ZERO, true);
@@ -230,6 +233,8 @@ impl Shown {
             editor: OnceCell::new(),
             player: OnceCell::new(),
             reader: OnceCell::new(),
+            is_read: Cell::default(),
+            early: RefCell::default(),
             is_filled: Cell::default(),
             is_missing: Cell::default(),
             closed: Cancel::default(),
@@ -311,7 +316,12 @@ impl Viewer {
         viewer.set_album(album);
         viewer.start(path, edit, Duration::ZERO, true);
         app.viewers.borrow_mut().push(viewer.clone());
-        viewer.window.present();
+        viewer.come();
+    }
+
+    fn come(self: &Rc<Self>) {
+        self.app.coming.replace(Some((Rc::downgrade(self), Instant::now())));
+        self.window.present();
     }
 
     fn build(self: &Rc<Self>) {
@@ -811,10 +821,17 @@ impl Viewer {
 
     fn watch(self: &Rc<Self>) {
         let own = Rc::downgrade(self);
-        self.window.add_controller(super::keys::first(move |key, code, state| {
+        let keys = super::keys::first(move |key, code, state| {
             let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
             if viewer.key(super::commands::plain_key(key, code), state) { glib::Propagation::Stop } else { glib::Propagation::Proceed }
-        }));
+        });
+        // The window hears of the end of a key wherever the keyboard is. In another window nobody does, so it ends there too.
+        let let_go = |viewer: &Weak<Self>| viewer.upgrade().iter().filter_map(|v| v.shown().reader.get().cloned()).for_each(|r| r.let_go());
+        let own = Rc::downgrade(self);
+        keys.connect_key_released(move |_, _, _, _| let_go(&own));
+        self.window.add_controller(keys);
+        let own = Rc::downgrade(self);
+        self.window.connect_is_active_notify(move |_| let_go(&own));
         let own = Rc::downgrade(self);
         self.window.connect_close_request(move |_| own.upgrade().map_or(glib::Propagation::Proceed, |viewer| viewer.close()));
         let own = Rc::downgrade(self);
@@ -863,7 +880,7 @@ impl Viewer {
         self.content.prepend(&ruler);
     }
 
-    fn key(self: &Rc<Self>, key: gdk::Key, state: gdk::ModifierType) -> bool {
+    pub fn key(self: &Rc<Self>, key: gdk::Key, state: gdk::ModifierType) -> bool {
         use gdk::{Key, ModifierType as Mods};
         let mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
         if self.field.is_open() {
@@ -885,6 +902,15 @@ impl Viewer {
         }
         if shown.player.get().is_some_and(|p| p.key(key, state)) {
             return true;
+        }
+        // Keys pressed while the pages open wait for them, otherwise a correction of a page number could delete the file
+        let is_there = if shown.reader.get().is_some() { shown.is_read.get() } else { shown.is_filled.get() };
+        if matches!(shown.kind, Some(Kind::Book | Kind::Pdf)) && !is_there && key != Key::Escape {
+            let mut early = shown.early.borrow_mut();
+            if !early.is_empty() || !matches!(key, Key::space | Key::F3 | Key::n | Key::b | Key::w) {
+                early.push((key, state));
+                return true;
+            }
         }
         if let Some(reader) = shown.reader.get() {
             if reader.is_typing() {

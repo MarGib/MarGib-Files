@@ -14,6 +14,7 @@ use margib_core::documents::{self, Rtf};
 use margib_core::log::{self, Area};
 use margib_core::names::{grouped, readable};
 use margib_core::textfile;
+use std::cell::Cell;
 use std::sync::{Arc, Mutex};
 
 /// A photo on a server that is larger waits for a click
@@ -370,6 +371,39 @@ impl Viewer {
         self.show_full();
         if !self.side.is_visible() || !self.shelf.view.has_focus() {
             reader.focus();
+        }
+        // What the early keys open has its place only after the first picture
+        let (own, shown, is_drawn) = (Rc::downgrade(self), shown.clone(), Cell::new(false));
+        reader.root.add_tick_callback(move |_, _| {
+            if !is_drawn.replace(true) {
+                return glib::ControlFlow::Continue;
+            }
+            shown.is_read.set(true);
+            if let Some(viewer) = own.upgrade().filter(|_| !shown.closed.is_set()) {
+                shown.early.take().into_iter().for_each(|(key, state)| viewer.take_early(key, state));
+            }
+            glib::ControlFlow::Break
+        });
+    }
+
+    /// A key that was pressed before the pages were there. What was typed goes into the field that an earlier key has opened.
+    fn take_early(self: &Rc<Self>, key: gdk::Key, state: gdk::ModifierType) {
+        let Some(field) = gtk::prelude::GtkWindowExt::focus(&self.window).and_downcast::<gtk::Text>() else {
+            self.key(key, state);
+            return;
+        };
+        let end = field.text_length() as i32;
+        match key {
+            gdk::Key::Return | gdk::Key::KP_Enter => field.emit_activate(),
+            gdk::Key::BackSpace => field.delete_text((end - 1).max(0), end),
+            _ => {
+                let sign = key.to_unicode().filter(|s| !s.is_control() && !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK));
+                if let Some(sign) = sign {
+                    field.delete_selection();
+                    field.insert_text(&sign.to_string(), &mut field.position());
+                    field.set_position(-1);
+                }
+            }
         }
     }
 

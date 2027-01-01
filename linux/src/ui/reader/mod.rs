@@ -184,10 +184,6 @@ impl Reader {
         self.column.append(&foot.root);
         self.root.set_child(Some(&self.column));
         self.show_name(file);
-        let keys = gtk::EventControllerKey::new();
-        let own = Rc::downgrade(self);
-        keys.connect_key_released(move |_, _, _, _| own.upgrade().iter().for_each(|o| o.down.set(None)));
-        self.root.add_controller(keys);
         let names = [&self.info.title, &self.info.authors].into_iter().filter(|n| !n.is_empty()).cloned().collect::<Vec<_>>().join(", ");
         head.about.set_text(&names);
         head.about.set_tooltip_text(Some(&names));
@@ -869,6 +865,11 @@ impl Reader {
     /// The keyboard writes the number of a page.
     pub fn is_typing(&self) -> bool {
         self.root.root().and_then(|r| r.focus()).is_some_and(|f| f.is_ancestor(&self.foot.number))
+    }
+
+    /// No key is held any more.
+    pub fn let_go(&self) {
+        self.down.set(None);
     }
 
     /// Whether the reader has used the key.

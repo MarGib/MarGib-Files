@@ -102,8 +102,8 @@ use panel::Panel;
 use rustix::process::{Signal, getpid, kill_process};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::path::PathBuf;
-use std::rc::Rc;
-use std::time::Duration;
+use std::rc::{Rc, Weak};
+use std::time::{Duration, Instant};
 use style::{announce, spawn};
 
 /// The program and its window. Both live equally long, so handlers simply hold on to it.
@@ -147,6 +147,8 @@ pub struct App {
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
+    /// The window with a file that is on its way to the front, and since when
+    coming: RefCell<Option<(Weak<viewer::Viewer>, Instant)>>,
     help: RefCell<Option<Rc<help::Help>>>,
     git: git::State,
     /// The word on the key F5, which takes files out of an archive
@@ -262,6 +264,7 @@ impl App {
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
+            coming: Default::default(),
             help: Default::default(),
             git: Default::default(),
             copy_name: Default::default(),
@@ -773,6 +776,8 @@ impl App {
         let keys = keys::first(move |key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
         self.window.add_controller(keys);
         keys::watch(&self.window);
+        let app = self.clone();
+        self.window.connect_is_active_notify(move |_| drop(app.coming.take()));
     }
 
     /// Whether the key was for the window; the other ones go on to what has the focus.
@@ -781,6 +786,12 @@ impl App {
         // Whatever the system does with the keyboard, no key works on files under an open question
         if let Some(question) = dialogs::asking() {
             question.present();
+            return true;
+        }
+        // Keys pressed right after a file was opened are meant for its window, which gets the keyboard only a moment later
+        let coming = self.coming.borrow().as_ref().filter(|(_, since)| since.elapsed() < Duration::from_secs(1)).and_then(|(viewer, _)| viewer.upgrade());
+        if let Some(viewer) = coming {
+            viewer.key(key, state);
             return true;
         }
         let mut mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);

@@ -48,7 +48,7 @@ impl Head {
         back.set_tooltip_text(Some(t("Back to where the link was (Alt+←)")));
         let look = gtk::Button::builder().label("Aa").css_classes(["barbutton", "letters"]).focus_on_click(false).valign(gtk::Align::Center).build();
         set_tip(&look, t("Look of the page (A)"));
-        let sample = gtk::Box::builder().css_classes(["sample"]).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
+        let sample = gtk::Box::builder().css_classes(["halves"]).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
         let color = gtk::Button::builder().child(&sample).css_classes(["barbutton"]).focus_on_click(false).build();
         color.set_valign(gtk::Align::Center);
         set_tip(&color, t("Color of the page (C)"));

@@ -108,7 +108,8 @@ mod imp {
         pub(super) painter: RefCell<Option<Painter>>,
         /// The graphics card cannot draw the book, or not fast enough to roll a leaf
         pub(super) has_failed: Cell<bool>,
-        pub(super) is_slow: Cell<bool>,
+        /// How many leaves one after another moved in jumps. The first one may, because it also prepares the drawing.
+        pub(super) slow: Cell<u32>,
         pub(super) marks: RefCell<Option<Marks>>,
         pub(super) moved: OnceCell<Box<dyn Fn()>>,
         pub(super) followed: OnceCell<Box<dyn Fn(Target, String)>>,
@@ -404,7 +405,7 @@ impl Spread {
 
     fn kind(&self) -> Turning {
         let chosen = self.imp().turning.get().unwrap_or(Turning::Leaf);
-        if chosen == Turning::Leaf && (self.imp().is_slow.get() || self.imp().has_failed.get()) { Turning::Slide } else { chosen }
+        if chosen == Turning::Leaf && (self.imp().slow.get() > 2 || self.imp().has_failed.get()) { Turning::Slide } else { chosen }
     }
 
     fn paint(&self, area: &gtk::GLArea) {
@@ -547,9 +548,9 @@ impl Spread {
             // The next one comes at once, and nobody sees pages without text
             return;
         }
-        // The next key does not wait until the leaf has come down
+        // The next key does not wait until the leaf has come down: the next leaf goes up at once
         let moves = self.settings().is_gtk_enable_animations() && self.kind() != Turning::None;
-        if own.run.get().is_some() || is_held || !moves {
+        if is_held || !moves {
             return self.go(to);
         }
         let Frame { width, height, .. } = own.frame.get();
@@ -576,8 +577,8 @@ impl Spread {
             if part >= 1.0 {
                 imp.run.take();
                 imp.leaf.take();
-                if f64::from(run.frames) < SLOWEST * passed && own.kind() == Turning::Leaf {
-                    imp.is_slow.set(true);
+                if own.kind() == Turning::Leaf {
+                    imp.slow.set(if f64::from(run.frames) < SLOWEST * passed { imp.slow.get() + 1 } else { 0 });
                 }
                 own.want();
                 own.show_leaf();
