@@ -56,12 +56,16 @@ fn list(name: &str, chosen: impl Fn(Goal) + 'static) -> (gtk::ScrolledWindow, gt
         goal.into_iter().for_each(&chosen);
     });
     let scroll = gtk::ScrolledWindow::builder().child(&view).hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(520).build();
-    // Long titles take two rows, which the list knows only once it is shown
+    // Long titles take two rows, which the list knows only once it has its width. A popover that changes its size while it
+    // is being laid out closes at once, so the height follows right after that, still before the first picture.
     let weak = scroll.downgrade();
-    scroll.vadjustment().connect_upper_notify(move |all| {
-        if let Some(scroll) = weak.upgrade() {
-            scroll.set_min_content_height((all.upper() as i32).min(scroll.max_content_height()));
-        }
+    scroll.vadjustment().connect_upper_notify(move |_| {
+        let weak = weak.clone();
+        glib::MainContext::default().spawn_local_with_priority(glib::Priority::HIGH, async move {
+            if let Some(scroll) = weak.upgrade() {
+                scroll.set_min_content_height((scroll.vadjustment().upper() as i32).min(scroll.max_content_height()));
+            }
+        });
     });
     (scroll, view, rows)
 }
