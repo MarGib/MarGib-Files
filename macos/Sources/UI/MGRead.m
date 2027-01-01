@@ -182,6 +182,8 @@ typedef NS_ENUM(uint8_t, MGPanelKind) { MGPanelNone, MGPanelContents, MGPanelFin
     MGBlock _unlock;
     NSString *_voiced;
     BOOL _closed, _hidden, _placed;
+    NSMutableArray<NSEvent *> *_held;  // while a file is opening
+    __weak NSWindow *_asker;
     CFAbsoluteTime _movedAt;
     NSTimer *_clock;
 }
@@ -363,6 +365,14 @@ static MGRead *current;
     _turned = 0;
     [self repaint];
     [_side point];
+    [self hold];
+    // A slow disk: the window comes before the file.
+    if (!self.window.visible) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{
+        if (ticket != self->_ticket || self->_closed || self.window.visible) return;
+        [self showInstead:@[MGNote(L(@"Opening…"))]];
+        [self showWindow:nil];
+        [self.window makeKeyAndOrderFront:nil];
+    });
     [MGReadDoc open:path dress:self.dress asBook:isBook && self.wantsBook then:^(MGReadDoc *doc, NSString *problem) {
         if (ticket != self->_ticket || self->_closed) { [doc close]; return; }
         if (!doc && !problem.length && failed) { failed(); [self.window close]; return; }
@@ -370,7 +380,47 @@ static MGRead *current;
         if (!self.window.visible) [self showWindow:nil];
         [self.window makeKeyAndOrderFront:nil];
         [self focus];
+        [self giveHeld];
     }];
+}
+
+/// Nothing typed after the key that opens a book may act on the files behind it, and nothing of it is lost: the keys wait here until there are pages to give them to.
+- (void)hold {
+    if (!_held) _asker = NSApp.keyWindow;
+    _held = [NSMutableArray array];
+}
++ (BOOL)holds:(NSEvent *)e { return current && current->_held && [current holds:e]; }
+- (BOOL)holds:(NSEvent *)e {
+    NSWindow *w = self.window;
+    BOOL ours = e.window == w;
+    if (w.attachedSheet || (!ours && (w.visible || (_asker && e.window != _asker)))) return NO;
+    NSEventModifierFlags flags = e.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl);
+    BOOL cmd = flags == NSEventModifierFlagCommand;
+    NSString *text = e.charactersIgnoringModifiers.lowercaseString;
+    unichar c = text.length ? [text characterAtIndex:0] : 0;
+    if (cmd && (c == 'q' || c == 'h' || c == 'm')) return NO;
+    BOOL first = !_held.count, pages = self.sheets || self.spread;
+    // The first pages are there and the rest is counted: only what needs the number of a page waits.
+    if (pages && first && !(cmd && c == 'g') && c != NSEndFunctionKey) return NO;
+    if ((c == 27 && !flags) || (cmd && c == 'w') || (first && c == ' ' && !e.isARepeat)) { [_held removeAllObjects]; [w close]; return YES; }
+    if (first && c == ' ') return YES;
+    if (first && ours && !flags && (c == 'n' || c == 'b' || c == 'l')) return NO;
+    [_held addObject:e];
+    return YES;
+}
+/// In the order in which they were typed.
+- (void)giveHeld {
+    BOOL pages = self.sheets || self.spread;
+    if (pages && _doc.plan->isPart) return;
+    NSArray<NSEvent *> *held = pages ? _held : nil;
+    _held = nil;
+    for (NSUInteger i = 0; i < held.count && !_closed; i++) {
+        if (_held) { [_held addObjectsFromArray:[held subarrayWithRange:NSMakeRange(i, held.count - i)]]; return; }   // one of them went to another file
+        NSEvent *e = held[i];
+        e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:e.modifierFlags timestamp:e.timestamp windowNumber:self.window.windowNumber context:nil characters:e.characters charactersIgnoringModifiers:e.charactersIgnoringModifiers isARepeat:e.isARepeat keyCode:e.keyCode];
+        if (!(e.modifierFlags & NSEventModifierFlagCommand)) [self.window sendEvent:e];
+        else if (![self.window performKeyEquivalent:e] && self.window.keyWindow) [NSApp.mainMenu performKeyEquivalent:e];
+    }
 }
 
 - (void)take:(MGReadDoc *)doc {
@@ -438,7 +488,7 @@ static MGRead *current;
 }
 
 /// The same pages, or others, of the same file.
-- (void)replanned { [(id)_pages replan:self.ground]; [self tell]; [self tellDetails]; if (_kind == MGPanelContents) _lines.count = self.lineCount; }
+- (void)replanned { [(id)_pages replan:self.ground]; [self tell]; [self tellDetails]; if (_kind == MGPanelContents) _lines.count = self.lineCount; [self giveHeld]; }
 
 - (void)dressAgain {
     MGBookPlace place;
@@ -672,6 +722,7 @@ static MGRead *current;
 - (void)windowDidResize:(NSNotification *)n { _root.needsLayout = YES; }
 - (void)windowWillClose:(NSNotification *)n {
     _ticket++;
+    _held = nil;
     [self letGo];
     _closed = YES;
     [_clock invalidate];

@@ -1,6 +1,7 @@
 #import "MGLogWindow.h"
 #import "MGLocalization.h"
 #import "MGLog.h"
+#import "MGRead.h"
 #import "MGTheme.h"
 #import "MGUI.h"
 
@@ -132,4 +133,5 @@ static MGLogWindow *shown;
 
 @implementation MGApplication
 - (void)reportException:(NSException *)exception { [MGLog exception:exception]; [super reportException:exception]; }
+- (void)sendEvent:(NSEvent *)e { if (e.type != NSEventTypeKeyDown || ![MGRead holds:e]) [super sendEvent:e]; }
 @end

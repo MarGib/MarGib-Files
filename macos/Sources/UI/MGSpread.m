@@ -307,8 +307,9 @@ static dispatch_group_t making;
     // The next one comes at once, and nobody sees pages without text.
     if (held && ![self isReady:to]) return;
     _turned = time;
-    // The next key does not wait until the leaf has come down.
-    if (_run.on || held || !MGMotion() || _turning == MGTurnNone || !pipeline) { [self go:to]; return; }
+    // The next key does not wait until the leaf has come down: that one lies at once, and another one rises. A key held down only changes the pages.
+    NSEvent *e = NSApp.currentEvent;
+    if (held || (_run.on && e.type == NSEventTypeKeyDown && e.isARepeat) || !MGMotion() || _turning == MGTurnNone || !pipeline) { [self go:to]; return; }
     double wide = _frame.size.width, corner = _frame.size.height * 0.9;
     [self settle:(Leaf){ forward ? _now : to, forward ? wide : -wide, corner, corner } forward:forward arc:YES seconds:_turning == MGTurnSlide ? 0.26 : 0.62];
 }

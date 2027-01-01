@@ -59,6 +59,63 @@ static void TestBooks(void) {
     Send(@"quickLook:");
     UNTIL(Reads(path) && MGRead.current.doc.plan && MGRead.current.doc.plan->count > 4);
     CHECK([MGRead.current.pages isKindOfClass:MGSheets.class]);
+    // Nothing typed right after Space reaches the list behind: the keys wait for the book.
+    void (^press)(unichar, unsigned short, NSEventModifierFlags) = ^(unichar c, unsigned short code, NSEventModifierFlags flags) {
+        NSString *s = [NSString stringWithCharacters:&c length:1];
+        NSWindow *w = MGRead.current.window.visible ? MGRead.current.window : app.window;
+        NSEvent *e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:w.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:code];
+        // The program of the tests is not in front and has no key window: a window that is there gets its keys from here.
+        if ([MGRead holds:e]) return;
+        CHECK(MGRead.current.window.visible);
+        if (!(flags & NSEventModifierFlagCommand)) [w sendEvent:e]; else CHECK([w performKeyEquivalent:e]);
+    };
+    void (^again)(void) = ^{
+        for (int i = 0; i < 3 && MGRead.current.window.visible; i++) ReadKey(27);
+        UNTIL(!MGRead.current.window.visible);
+        Send(@"quickLook:");
+        CHECK(!MGRead.current.window.visible);
+    };
+    BOOL (^calm)(void) = ^BOOL { return [app.left.cursor->name isEqualToString:@"everything.epub"] && [fm fileExistsAtPath:path] && !Sheet() && ![app.window.firstResponder isKindOfClass:NSTextView.class]; };
+    BOOL (^ready)(void) = ^BOOL { return Reads(path) && MGRead.current.doc.plan && MGRead.current.doc.plan->count > 4 && !MGRead.current.doc.plan->isPart; };
+    for (int late = 0; late < 2; late++) {
+        again();
+        if (late) UNTIL(MGRead.current.window.visible);
+        press('g', 5, NSEventModifierFlagCommand);
+        press('1', 18, 0);
+        press('9', 25, 0);
+        press(NSDeleteCharacter, 51, 0);
+        press(NSDeleteCharacter, 51, 0);
+        press('4', 21, 0);
+        CHECK(calm());
+        press(NSCarriageReturnCharacter, 36, 0);
+        UNTIL(ready());
+        Wait(0.3);
+        CHECK(calm() && BookPage() == 4);
+        again();
+        if (late) UNTIL(MGRead.current.window.visible);
+        press('f', 3, NSEventModifierFlagCommand);
+        press('s', 1, 0);
+        press('e', 14, 0);
+        press('n', 45, 0);
+        UNTIL(ready());
+        Wait(0.3);
+        CHECK(calm() && [[(NSSearchField *)[MGRead.current valueForKey:@"words"] stringValue] isEqualToString:@"sen"]);
+        again();
+        if (late) UNTIL(MGRead.current.window.visible);
+        press(NSEndFunctionKey, 119, NSEventModifierFlagFunction);
+        UNTIL(ready());
+        Wait(0.3);
+        CHECK(calm() && BookPage() > 4);
+    }
+    // Esc forgets them and the book.
+    again();
+    press('g', 5, NSEventModifierFlagCommand);
+    press(27, 53, 0);
+    Wait(0.6);
+    CHECK(!MGRead.current && calm());
+    Send(@"quickLook:");
+    UNTIL(ready());
+    ReadKey(NSHomeFunctionKey);
     ReadKey(NSRightArrowFunctionKey);
     ReadKey(NSRightArrowFunctionKey);
     Wait(0.6);
@@ -69,6 +126,34 @@ static void TestBooks(void) {
     CHECK([MGRead.current.pages isKindOfClass:MGSpread.class]);
     CHECK(BookPage() / 2 == page / 2);
     ShotOf(MGRead.current.window, @"book open");
+    // Every press turns a leaf, also while the one before is still on its way; a key held down only changes the pages.
+    BOOL (^turns)(void) = ^{ return [[(MGSpread *)MGRead.current.pages valueForKey:@"hasLeaf"] boolValue]; };
+    ReadKey(NSHomeFunctionKey);
+    Wait(0.3);
+    for (NSNumber *pause in @[@0.2, @0.6, @1.0]) {
+        int moved[2] = { 0, 0 };
+        for (int way = 0; way < 2; way++) for (int i = 0; i < 5; i++) {
+            NSInteger was = BookPage();
+            ReadKey(way ? NSLeftArrowFunctionKey : NSRightArrowFunctionKey);
+            if (BookPage() != was) { moved[way]++; CHECK(turns() == MGMotion()); }
+            Wait(pause.doubleValue - 0.05);
+        }
+        CHECK(moved[0] >= 2 && moved[0] == moved[1] && BookPage() == 1);
+    }
+    // The same with a panel open and after it was closed, with the files at the side, and after another window had the keyboard.
+    for (int i = 0; i < 4; i++) {
+        if (i == 0) [(NSButton *)[MGRead.current valueForKey:@"dye"] performClick:nil];
+        if (i == 1) ReadKey(27);
+        if (i == 2) ReadKey('l');
+        if (i == 3) { ReadKey('l'); [app.window makeKeyAndOrderFront:nil]; Wait(0.1); [MGRead.current.window makeKeyAndOrderFront:nil]; }
+        Wait(0.7);
+        ReadKey(i % 2 ? NSLeftArrowFunctionKey : NSRightArrowFunctionKey);
+        CHECK(turns() == MGMotion());
+    }
+    Wait(0.7);
+    ReadKey(NSHomeFunctionKey);
+    ReadKey(NSRightArrowFunctionKey);
+    Wait(0.8);
     ReadKey(27);
     UNTIL(!MGRead.current.window.visible);
     Send(@"quickLook:");
