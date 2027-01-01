@@ -12,6 +12,8 @@ enum { HeadHigh = 46, FootHigh = 46, FilesWide = 252, FilesFrom = 820, PanelWide
 static NSUserDefaults *Settings(void) { return NSUserDefaults.standardUserDefaults; }
 static NSString *Number(NSUInteger n) { return [NSNumberFormatter localizedStringFromNumber:@(n) numberStyle:NSNumberFormatterDecimalStyle]; }
 
+static NSArray<NSString *> *PaperNames(void) { return @[L(@"White|page"), L(@"Paper|page"), L(@"Sepia"), L(@"Green|page"), L(@"Evening|page"), L(@"Night")]; }
+
 /// Also when the theme only follows macOS.
 static BOOL IsDark(void) { return MGTheme.current.appearance ? MGTheme.current.dark : [[NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua]; }
 
@@ -20,6 +22,8 @@ static BOOL IsDark(void) { return MGTheme.current.appearance ? MGTheme.current.d
 /// A symbol without a frame. `isOn` gives it the colour of the theme.
 @interface MGReadButton : MGHoverButton
 @property (nonatomic) BOOL isOn;
+/// The theme of the window is another.
+- (void)repaint;
 @end
 @implementation MGReadButton
 + (instancetype)symbol:(NSString *)symbol tip:(NSString *)tip run:(MGBlock)run {
@@ -30,9 +34,11 @@ static BOOL IsDark(void) { return MGTheme.current.appearance ? MGTheme.current.d
     b.isOn = NO;
     return b;
 }
-- (void)setIsOn:(BOOL)on { _isOn = on; self.contentTintColor = on ? MGTheme.current.accent : MGTheme.current.text; self.needsDisplay = YES; }
+- (void)setIsOn:(BOOL)on { _isOn = on; [self repaint]; }
+- (void)viewDidMoveToWindow { [super viewDidMoveToWindow]; [self repaint]; }
+- (void)repaint { const BOOL on = _isOn; self.contentTintColor = on ? [MGTheme of:self.window].accent : [MGTheme of:self.window].text; self.needsDisplay = YES; }
 - (void)drawRect:(NSRect)dirty {
-    if (_isOn && !self.pointedAt) { [MGFade(MGTheme.current.accent, 0.14) set]; [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill]; }
+    if (_isOn && !self.pointedAt) { [MGFade([MGTheme of:self.window].accent, 0.14) set]; [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill]; }
     [self drawHover];
     [super drawRect:dirty];
 }
@@ -46,18 +52,23 @@ static BOOL IsDark(void) { return MGTheme.current.appearance ? MGTheme.current.d
 @implementation MGPaperButton
 static NSColor *Of(uint32_t c) { return [NSColor colorWithSRGBRed:(c >> 16 & 255) / 255.0 green:(c >> 8 & 255) / 255.0 blue:(c & 255) / 255.0 alpha:1]; }
 - (void)setIsOn:(BOOL)on { _isOn = on; self.state = on; self.needsDisplay = YES; }
-- (NSSize)intrinsicContentSize { return NSMakeSize(66, 48); }
+- (NSSize)intrinsicContentSize { return NSMakeSize(99, 54); }
 - (void)drawRect:(NSRect)dirty {
     NSRect r = NSInsetRect(self.bounds, 2, 2);
     NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:r xRadius:8 yRadius:8];
     [Of(self.paper.back) set];
     [shape fill];
-    [_isOn ? MGTheme.current.accent : MGTheme.current.border set];
+    [_isOn ? [MGTheme of:self.window].accent : [MGTheme of:self.window].border set];
     shape.lineWidth = _isOn ? 2.5 : 1;
     [shape stroke];
     NSDictionary *look = @{ NSFontAttributeName: [NSFont fontWithName:@"Georgia" size:17] ?: [NSFont systemFontOfSize:17], NSForegroundColorAttributeName: Of(self.paper.text) };
     NSSize s = [@"Aa" sizeWithAttributes:look];
-    [@"Aa" drawAtPoint:NSMakePoint(round(NSMidX(r) - s.width / 2), round(NSMidY(r) - s.height / 2)) withAttributes:look];
+    [@"Aa" drawAtPoint:NSMakePoint(round(NSMidX(r) - s.width / 2), r.origin.y + 4) withAttributes:look];
+    NSMutableParagraphStyle *middle = [NSMutableParagraphStyle new];
+    middle.alignment = NSTextAlignmentCenter;
+    middle.lineBreakMode = NSLineBreakByTruncatingTail;
+    [self.accessibilityLabel drawWithRect:NSMakeRect(r.origin.x + 4, r.origin.y + 28, r.size.width - 8, 16) options:NSStringDrawingUsesLineFragmentOrigin
+                                attributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:11], NSForegroundColorAttributeName: Of(self.paper.text), NSParagraphStyleAttributeName: middle } context:nil];
 }
 @end
 
@@ -84,7 +95,7 @@ static NSColor *Of(uint32_t c) { return [NSColor colorWithSRGBRed:(c >> 16 & 255
 - (BOOL)isFlipped { return YES; }
 - (BOOL)wantsUpdateLayer { return YES; }
 - (void)updateLayer {
-    MGTheme *t = MGTheme.current;
+    MGTheme *t = [MGTheme of:self.window];
     self.layer.backgroundColor = (t.dialog ?: t.chrome).CGColor;
     self.layer.cornerRadius = 12;
     self.layer.borderWidth = 1;
@@ -104,19 +115,43 @@ static NSColor *Of(uint32_t c) { return [NSColor colorWithSRGBRed:(c >> 16 & 255
 }
 @end
 
-typedef NS_ENUM(uint8_t, MGPanelKind) { MGPanelNone, MGPanelContents, MGPanelFind, MGPanelLook };
+typedef NS_ENUM(uint8_t, MGPanelKind) { MGPanelNone, MGPanelContents, MGPanelFind, MGPanelLook, MGPanelColor };
+
+/// One half has the colour of the page and the other that of its letters.
+@interface MGDyeButton : MGReadButton
+@property (nonatomic) MGPaper paper;
+@end
+@implementation MGDyeButton
+- (void)setPaper:(MGPaper)paper { _paper = paper; self.needsDisplay = YES; }
+- (void)drawRect:(NSRect)dirty {
+    [super drawRect:dirty];
+    NSRect r = NSMakeRect(round(NSMidX(self.bounds)) - 8, round(NSMidY(self.bounds)) - 8, 16, 16);
+    NSBezierPath *round = [NSBezierPath bezierPathWithOvalInRect:NSInsetRect(r, 0.5, 0.5)];
+    [NSGraphicsContext saveGraphicsState];
+    [round addClip];
+    [Of(_paper.back) set];
+    NSRectFill(r);
+    [Of(_paper.text) set];
+    NSRectFill(NSMakeRect(NSMidX(r), r.origin.y, 8, 16));
+    [NSGraphicsContext restoreGraphicsState];
+    [[MGTheme of:self.window].dim set];
+    [round stroke];
+}
+@end
 
 #pragma mark -
 
 @implementation MGRead {
     MGReadRoot *_root;
-    NSView *_stage, *_head, *_foot;
+    MGPlate *_stage;
+    NSView *_head, *_foot;
     MGLookSide *_side;
     MGLookList *_list;
     // Above
     NSTextField *_title;
     NSSegmentedControl *_views;
     MGReadButton *_back, *_contents, *_find, *_look, *_rotate, *_mark, *_files, *_more;
+    MGDyeButton *_dye;
     NSArray<MGReadButton *> *_tools;
     // Below
     MGReadButton *_before, *_after, *_smaller, *_larger, *_wide, *_whole;
@@ -142,6 +177,7 @@ typedef NS_ENUM(uint8_t, MGPanelKind) { MGPanelNone, MGPanelContents, MGPanelFin
     NSData *_wanted;
     MGReadAsk *_finding;
     NSPopover *_popover;
+    MGTheme *_theme;                   // only while a book is open
     NSTextField *_secret;              // while the password is asked for
     MGBlock _unlock;
     NSString *_voiced;
@@ -171,10 +207,8 @@ static MGRead *current;
     MGReadWindow *w = [[MGReadWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1080, 860)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:YES];
     if (!(self = [super initWithWindow:w])) return nil;
-    MGTheme *theme = MGTheme.current;
     __weak MGRead *me = self;
     w.delegate = self;
-    w.backgroundColor = theme.chrome;
     w.titlebarAppearsTransparent = YES;
     w.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
     w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
@@ -184,7 +218,7 @@ static MGRead *current;
     _root = [MGReadRoot new];
     _root.moved = ^{ [me showBars]; };
     _root.arranged = ^{ [me arrange]; };
-    _stage = [MGPlate color:MGFade(theme.text, IsDark() ? 0.04 : 0.1) radius:0];
+    _stage = [MGPlate color:nil radius:0];
     _stage.layer.masksToBounds = YES;
     _side = [MGLookSide new];
     _side.picked = ^(NSUInteger index) { [me goTo:index]; };
@@ -192,6 +226,7 @@ static MGRead *current;
     [self makeFoot];
     for (NSView *v in @[_stage, _side, _head, _foot]) [_root addSubview:v];
     w.contentView = _root;
+    [self repaint];
     NSRect screen = (NSScreen.mainScreen ?: NSScreen.screens.firstObject).visibleFrame;
     [w setContentSize:NSMakeSize(MIN(1080, screen.size.width * 0.9), MIN(900, screen.size.height * 0.9))];
     [w center];
@@ -204,7 +239,7 @@ static MGRead *current;
     __weak MGRead *me = self;
     _head = [NSView new];
     _head.wantsLayer = YES;
-    _title = MGLabel(@"", MGTheme.current.dim);
+    _title = MGLabel(@"", self.theme.dim);
     _title.lineBreakMode = NSLineBreakByTruncatingTail;
     _views = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Pages|book"), L(@"Book|view")] trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(chooseView:)];
     [_views setToolTip:L(@"Pages one under another (K)") forSegment:0];
@@ -218,7 +253,9 @@ static MGRead *current;
     _mark = [MGReadButton symbol:@"bookmark" tip:L(@"Bookmark (D)") run:^{ [me toggleMark]; }];
     _files = [MGReadButton symbol:@"sidebar.right" tip:[L(@"List of files") stringByAppendingString:@" (L)"] run:^{ [me toggleFiles]; }];
     _more = [MGReadButton symbol:@"ellipsis.circle" tip:L(@"More") run:^{ [me showMore]; }];
-    _tools = @[_back, _contents, _find, _look, _rotate, _mark, _files, _more];
+    _dye = [MGDyeButton symbol:@"circle" tip:L(@"Color of the page (C)") run:^{ [me toggle:MGPanelColor]; }];
+    _dye.image = nil;
+    _tools = @[_back, _contents, _find, _look, _dye, _rotate, _mark, _files, _more];
     for (NSView *v in [@[_title, _views] arrayByAddingObjectsFromArray:_tools]) [_head addSubview:v];
 }
 
@@ -235,8 +272,8 @@ static MGRead *current;
     _number.delegate = self;
     _number.target = self;
     _number.action = @selector(numberTyped:);
-    _of = MGLabel(@"", MGTheme.current.dim);
-    _note = MGLabel(@"", MGTheme.current.dim);
+    _of = MGLabel(@"", self.theme.dim);
+    _note = MGLabel(@"", self.theme.dim);
     _smaller = [MGReadButton symbol:@"minus" tip:L(@"Smaller (⌘−)") run:^{ [me.sheets step:NO]; }];
     _larger = [MGReadButton symbol:@"plus" tip:L(@"Larger (⌘+)") run:^{ [me.sheets step:YES]; }];
     _zoom = MGGitPush(@"100%", nil, ^{ [me showZooms]; });
@@ -264,9 +301,38 @@ static MGRead *current;
     return (MGDress){ .look = { size ? MAX(Smallest, MIN(Largest, size)) : Usual, face >= 0 && face < MGFaceCount ? (MGFace)face : MGFaceSerif, [s objectForKey:@"bookJustify"] ? [s boolForKey:@"bookJustify"] : YES },
         .paper = MGPapers[self.paper], .turned = _turned };
 }
+- (MGTheme *)theme { return _theme ?: MGTheme.current; }
+/// Everything around the pages in the colours of the page.
+- (void)repaint {
+    BOOL book = [MGBook reads:self.path];   // before it is open, so that nothing bright flashes
+    _theme = book ? [MGTheme themeOfPage:MGPapers[self.paper]] : nil;
+    MGTheme *t = self.theme;
+    self.window.appearance = _theme.appearance;
+    self.window.backgroundColor = t.chrome;
+    _stage.color = self.isFull ? Of(0x101012) : MGFade(t.text, (_theme ? _theme.dark : IsDark()) ? 0.04 : 0.1);
+    _dye.paper = MGPapers[self.paper];
+    for (NSTextField *f in @[_title, _of, _note]) f.textColor = t.dim;
+    _views.selectedSegmentBezelColor = _slider.trackFillColor = t.chosen;
+    for (MGReadButton *b in [_tools arrayByAddingObjectsFromArray:@[_before, _after, _smaller, _larger, _wide, _whole]]) [b repaint];
+    [_side repaint];
+    _root.needsLayout = YES;
+    if (!_panel) return;
+    _panel.needsDisplay = YES;
+    _found.textColor = t.dim;
+    [_lines.table enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *v, NSInteger row) { v.needsDisplay = YES; }];
+    if (_kind == MGPanelLook || _kind == MGPanelColor) { MGPanelKind kind = _kind; [self closePanel]; [self openPanel:kind]; }
+}
+- (void)usePaper:(NSInteger)paper {
+    [Settings() setObject:MGPapers[paper].name forKey:@"bookColor"];
+    [self repaint];
+    [self dressAgain];
+    [self say:[NSString stringWithFormat:L(@"Color of the page: %@"), PaperNames()[(NSUInteger)paper]]];
+}
+- (void)nextPaper:(BOOL)forward { [self usePaper:(self.paper + (forward ? 1 : MGPaperCount - 1)) % MGPaperCount]; }
 - (NSInteger)paper {
-    NSNumber *chosen = [Settings() objectForKey:@"bookPaper"];
-    return chosen && chosen.integerValue >= 0 && chosen.integerValue < MGPaperCount ? chosen.integerValue : IsDark() ? MGPaperNight : MGPaperWhite;
+    NSString *chosen = [Settings() stringForKey:@"bookColor"];
+    for (NSInteger i = 0; i < MGPaperCount; i++) if ([chosen isEqualToString:MGPapers[i].name]) return i;
+    return IsDark() ? MGPaperNight : MGPaperWhite;
 }
 - (uint32_t)ground { return _doc.isBook ? MGPapers[self.paper].back : 0xffffff; }
 - (MGTurning)turning { NSInteger t = [Settings() integerForKey:@"bookTurn"]; return t >= 0 && t <= MGTurnNone ? (MGTurning)t : MGTurnLeaf; }
@@ -295,6 +361,7 @@ static MGRead *current;
     self.window.title = path.lastPathComponent;
     self.window.representedURL = [NSURL fileURLWithPath:path];
     _turned = 0;
+    [self repaint];
     [_side point];
     [MGReadDoc open:path dress:self.dress asBook:isBook && self.wantsBook then:^(MGReadDoc *doc, NSString *problem) {
         if (ticket != self->_ticket || self->_closed) { [doc close]; return; }
@@ -416,7 +483,7 @@ static MGRead *current;
 
 - (NSTextField *)heading:(NSString *)text {
     NSTextField *f = MGNote(text);
-    f.textColor = MGTheme.current.text;
+    f.textColor = self.theme.text;
     f.font = [NSFont systemFontOfSize:17 weight:NSFontWeightSemibold];
     f.alignment = NSTextAlignmentCenter;
     f.maximumNumberOfLines = 4;
@@ -466,7 +533,7 @@ static MGRead *current;
 - (void)askPassword {
     [self dropPages];
     MGReadDoc *doc = _doc;
-    NSTextField *title = [self heading:[NSString stringWithFormat:L(@"“%@” is protected with a password"), self.path.lastPathComponent]], *wrong = MGLabel(@"", MGTheme.current.bad);
+    NSTextField *title = [self heading:[NSString stringWithFormat:L(@"“%@” is protected with a password"), self.path.lastPathComponent]], *wrong = MGLabel(@"", self.theme.bad);
     _secret = MGSecretField();
     _secret.accessibilityLabel = L(@"Password");
     _secret.target = self;
@@ -548,7 +615,7 @@ static MGRead *current;
     // In full screen the bars lie over the pages, so that nothing moves when they go.
     NSRect stage = full ? _root.bounds : NSMakeRect(0, HeadHigh + note, wide - side, high - HeadHigh - FootHigh - note);
     if (!NSEqualRects(_stage.frame, stage)) _stage.frame = stage;
-    _head.layer.backgroundColor = _foot.layer.backgroundColor = full ? MGTheme.current.chrome.CGColor : NULL;
+    _head.layer.backgroundColor = _foot.layer.backgroundColor = full ? self.theme.chrome.CGColor : NULL;
     [self arrangeHead:wide];
     [self arrangeFoot:wide];
     [self arrangePanel];
@@ -560,7 +627,7 @@ static MGRead *current;
     _views.hidden = !book;
     _back.hidden = !pages || !_trail.count;
     _contents.hidden = _find.hidden = _mark.hidden = !pages;
-    _look.hidden = !book;
+    _look.hidden = _dye.hidden = !book;
     _rotate.hidden = !pages || _doc.isBook;
     _files.hidden = _list.files.count < 2 || self.isFull;
     _files.isOn = self.seesFiles;
@@ -600,8 +667,8 @@ static MGRead *current;
     put(_note, x, MAX(0, right - x - 12), label);
 }
 
-- (void)windowDidEnterFullScreen:(NSNotification *)n { _root.needsLayout = YES; [self showBars]; }
-- (void)windowDidExitFullScreen:(NSNotification *)n { [self hideBars:NO]; _root.needsLayout = YES; }
+- (void)windowDidEnterFullScreen:(NSNotification *)n { [self repaint]; _root.needsLayout = YES; [self showBars]; }
+- (void)windowDidExitFullScreen:(NSNotification *)n { [self repaint]; [self hideBars:NO]; _root.needsLayout = YES; }
 - (void)windowDidResize:(NSNotification *)n { _root.needsLayout = YES; }
 - (void)windowWillClose:(NSNotification *)n {
     _ticket++;
@@ -858,7 +925,7 @@ static MGRead *current;
     [_popover close];
     NSTextField *words = MGNote(text);
     words.selectable = YES;
-    words.textColor = MGTheme.current.text;
+    words.textColor = self.theme.text;
     words.preferredMaxLayoutWidth = 340;
     MGGitButton *go = MGGitPush(L(@"Go to the Note"), nil, ^{ MGRead *s = me; [s->_popover close]; [s goLink:place]; });
     NSStackView *all = MGColumn(@[words, go]);
@@ -875,7 +942,7 @@ static MGRead *current;
     _popover.contentViewController = c;
     _popover.behavior = NSPopoverBehaviorTransient;
     _popover.animates = MGMotion();
-    _popover.appearance = MGTheme.current.appearance;
+    _popover.appearance = self.theme.appearance;
     [_popover showRelativeToRect:NSMakeRect(at.x - 1, at.y - 6, 2, 12) ofView:_stage preferredEdge:NSRectEdgeMaxY];
 }
 
@@ -896,12 +963,12 @@ static MGRead *current;
     _words = nil;
     _found = _size = nil;
     _papers = nil;
-    _contents.isOn = _find.isOn = _look.isOn = NO;
+    _contents.isOn = _find.isOn = _look.isOn = _dye.isOn = NO;
     _root.needsLayout = YES;
     if (typed || self.window.firstResponder == self.window) [self focus];
 }
 - (void)openPanel:(MGPanelKind)kind {
-    if (kind == MGPanelLook && !_doc.isBook) return;
+    if ((kind == MGPanelLook || kind == MGPanelColor) && !_doc.isBook) return;
     _kind = kind;
     _panel = [MGReadPanel new];
     _panel.wantsLayer = YES;
@@ -913,7 +980,8 @@ static MGRead *current;
     [_root addSubview:_panel];
     if (kind == MGPanelContents) { _contents.isOn = YES; [self makeContents]; }
     else if (kind == MGPanelFind) { _find.isOn = YES; [self makeFind]; }
-    else { _look.isOn = YES; [self makeLook]; }
+    else if (kind == MGPanelLook) { _look.isOn = YES; [self makeLook]; }
+    else { _dye.isOn = YES; [self makeColors]; }
     _root.needsLayout = YES;
     [_root layoutSubtreeIfNeeded];
     // The present chapter, with some of those around it.
@@ -924,7 +992,7 @@ static MGRead *current;
     if (!_panel) return;
     NSRect all = _root.bounds;
     CGFloat most = all.size.height - HeadHigh - FootHigh - 20, high = most, wide = MIN(PanelWide, all.size.width - 24);
-    if (_kind == MGPanelLook) high = MIN(most, ceil(_panel.subviews.firstObject.fittingSize.height) + 32);
+    if (_kind == MGPanelLook || _kind == MGPanelColor) high = MIN(most, ceil(_panel.subviews.firstObject.fittingSize.height) + 32);
     _panel.frame = NSMakeRect(all.size.width - wide - 10, HeadHigh + 4, wide, high);
     if (_kind == MGPanelContents) _lines.frame = NSMakeRect(6, 8, wide - 12, high - 16);
     else if (_kind == MGPanelFind) {
@@ -981,7 +1049,7 @@ static MGRead *current;
 - (NSAttributedString *)wordsOfLine:(NSUInteger)row here:(BOOL)here {
     NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
     style.lineBreakMode = NSLineBreakByWordWrapping;
-    return [[NSAttributedString alloc] initWithString:[self titleOfLine:row] ?: @"" attributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:13 weight:here ? NSFontWeightSemibold : NSFontWeightRegular], NSForegroundColorAttributeName: MGTheme.current.text, NSParagraphStyleAttributeName: style }];
+    return [[NSAttributedString alloc] initWithString:[self titleOfLine:row] ?: @"" attributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:13 weight:here ? NSFontWeightSemibold : NSFontWeightRegular], NSForegroundColorAttributeName: self.theme.text, NSParagraphStyleAttributeName: style }];
 }
 - (NSRect)placeOfLine:(NSUInteger)row in:(NSRect)r {
     NSArray<MGChapter *> *chapters = _doc.plan->chapters;
@@ -994,7 +1062,7 @@ static MGRead *current;
     return [[self wordsOfLine:row here:YES] size].width > wide ? 46 : 30;
 }
 - (void)drawLine:(NSUInteger)row how:(MGGitRow)how {
-    MGTheme *t = MGTheme.current;
+    MGTheme *t = self.theme;
     MGReadPlan *plan = _doc.plan;
     if (row >= self.lineCount) return;
     BOOL chapter = row < plan->chapters.count, heading = row == plan->chapters.count, here = chapter && [plan chapterOf:self.page] == row;
@@ -1020,7 +1088,7 @@ static MGRead *current;
     __weak MGRead *me = self;
     _words = MGSearchField(L(@"Find in the text"));
     _words.delegate = self;
-    _found = MGLabel(@"", MGTheme.current.dim);
+    _found = MGLabel(@"", self.theme.dim);
     _found.font = [NSFont systemFontOfSize:11];
     [_panel addSubview:_words];
     [_panel addSubview:_found];
@@ -1034,7 +1102,7 @@ static MGRead *current;
 }
 - (void)drawHit:(NSUInteger)row how:(MGGitRow)how {
     if (row >= _hits.count) return;
-    MGTheme *t = MGTheme.current;
+    MGTheme *t = self.theme;
     MGHit *h = _hits[row];
     NSRect r = NSInsetRect(how.frame, 12, 5);
     NSFont *font = [NSFont systemFontOfSize:12];
@@ -1100,29 +1168,40 @@ static MGRead *current;
     c.identifier = key;
     c.segmentDistribution = NSSegmentDistributionFillEqually;
     c.refusesFirstResponder = YES;
+    c.selectedSegmentBezelColor = self.theme.chosen;
     return c;
 }
-- (void)makeLook {
+- (void)makeColors {
     __weak MGRead *me = self;
-    MGBookLook look = self.dress.look;
-    _size = MGLabel(@"", MGTheme.current.text);
-    _size.font = [NSFont monospacedDigitSystemFontOfSize:13 weight:NSFontWeightMedium];
-    MGReadButton *less = [MGReadButton symbol:@"textformat.size.smaller" tip:L(@"Smaller letters (−)") run:^{ [me resize:-1]; }], *more = [MGReadButton symbol:@"textformat.size.larger" tip:L(@"Larger letters (+)") run:^{ [me resize:1]; }];
-    for (NSView *b in @[less, more]) { [b.widthAnchor constraintEqualToConstant:40].active = YES; [b.heightAnchor constraintEqualToConstant:28].active = YES; }
     NSMutableArray<MGPaperButton *> *papers = [NSMutableArray array];
-    NSArray *names = @[L(@"White|page"), L(@"Sepia"), L(@"Gray|page"), L(@"Night")];
+    NSArray<NSString *> *names = PaperNames();
     for (NSInteger i = 0; i < MGPaperCount; i++) {
-        MGPaperButton *b = [MGPaperButton title:@"" run:^{ [Settings() setInteger:i forKey:@"bookPaper"]; [me tellLook]; [me dressAgain]; }];
+        MGPaperButton *b = [MGPaperButton title:@"" run:^{ [me usePaper:i]; }];
         b.paper = MGPapers[i];
         b.toolTip = b.accessibilityLabel = names[(NSUInteger)i];
         b.refusesFirstResponder = YES;
         [papers addObject:b];
     }
     _papers = papers;
+    NSStackView *colors = MGColumn(@[MGRow([papers subarrayWithRange:NSMakeRange(0, 3)]), MGRow([papers subarrayWithRange:NSMakeRange(3, papers.count - 3)])]);
+    colors.spacing = 6;
+    NSTextField *title = MGLabel(L(@"Color of the page"), self.theme.text);
+    title.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+    NSStackView *all = MGColumn(@[title, colors]);
+    all.spacing = 12;
+    [_panel addSubview:all];
+    for (NSUInteger i = 0; i < _papers.count; i++) _papers[i].isOn = (NSInteger)i == self.paper;
+}
+- (void)makeLook {
+    __weak MGRead *me = self;
+    MGBookLook look = self.dress.look;
+    _size = MGLabel(@"", self.theme.text);
+    _size.font = [NSFont monospacedDigitSystemFontOfSize:13 weight:NSFontWeightMedium];
+    MGReadButton *less = [MGReadButton symbol:@"textformat.size.smaller" tip:L(@"Smaller letters (−)") run:^{ [me resize:-1]; }], *more = [MGReadButton symbol:@"textformat.size.larger" tip:L(@"Larger letters (+)") run:^{ [me resize:1]; }];
+    for (NSView *b in @[less, more]) { [b.widthAnchor constraintEqualToConstant:40].active = YES; [b.heightAnchor constraintEqualToConstant:28].active = YES; }
     NSMutableArray<NSView *> *rows = [NSMutableArray arrayWithArray:@[
         MGRow(@[_size, MGSpacer(), less, more]),
         MGNamed(L(@"Typeface"), [self choice:@[L(@"With serifs"), L(@"Humanist"), L(@"Without serifs")] of:@"bookFont" now:look.face]),
-        MGNamed(L(@"Page|color"), MGRow(papers)),
         MGNamed(L(@"Edge of the text"), [self choice:@[L(@"To the left"), L(@"Even")] of:@"bookJustify" now:look.isEven])]];
     if (self.isBookView) {
         [rows addObject:MGNamed(L(@"Turning pages"), [self choice:@[L(@"Leaf"), L(@"Slide"), L(@"No movement")] of:@"bookTurn" now:self.turning])];
@@ -1139,7 +1218,6 @@ static MGRead *current;
 }
 - (void)tellLook {
     _size.stringValue = [NSString stringWithFormat:L(@"Size of letters: %@"), Number((NSUInteger)self.dress.look.size)];
-    for (NSUInteger i = 0; i < _papers.count; i++) _papers[i].isOn = (NSInteger)i == self.paper;
 }
 - (void)chosen:(NSSegmentedControl *)sender {
     NSString *key = sender.identifier;
@@ -1212,6 +1290,7 @@ static MGRead *current;
         case '+': case '=': if (_doc.isBook) [self resize:1]; else [self.sheets step:YES]; return YES;
         case '-': if (_doc.isBook) [self resize:-1]; else [self.sheets step:NO]; return YES;
         case 'k': [self useBook:!book]; return YES;
+        case 'c': if (_doc.isBook) [self nextPaper:!shift]; return YES;
         case 'a': if (_doc.isBook) [self toggle:MGPanelLook]; return YES;
         case 't': [self toggle:MGPanelContents]; return YES;
         case 'd': [self toggleMark]; return YES;

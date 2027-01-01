@@ -215,7 +215,8 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 | `K` | Pages one under another, or an open book with pages that turn
 | `W` `P` `⌘0` | Width of the window, whole page, automatic size
 | `+` `-` | Larger or smaller letters
-| `A` | Typeface, color of the page and the way the pages turn
+| `A` | Typeface and the way the pages turn
+| `C` `⇧C` | Color of the page: the next one, with `⇧` the previous one
 | `T` `D` | Contents, bookmark
 | `⌘F` `⌘G` | Finds a text, goes to a page
 | `⌘[` | Back to the place where you clicked a link

@@ -4,11 +4,14 @@
 #import <ImageIO/ImageIO.h>
 #import <stdatomic.h>
 
+// The same on Windows and Linux.
 const MGPaper MGPapers[MGPaperCount] = {
-    { 0xffffff, 0x14181f, 0x5b6472, 0x0b5c97 },
-    { 0xf6efdf, 0x2b241a, 0x6e6249, 0x8a3f12 },
-    { 0x4a4b50, 0xf0f0f2, 0xc4c5cc, 0xaed3ff },
-    { 0x17171a, 0xc9c9cf, 0x8d8d95, 0x7fb4ea },
+    { @"white", 0xffffff, 0x14181f, 0x5b6472, 0x0b5c97, 0, 0, NO, NO },
+    { @"paper", 0xf2efe7, 0x2f2c28, 0x625d54, 0x1f5a85, 0xe2dfd8, 0xe8e5dd, NO, YES },
+    { @"sepia", 0xf0e0c0, 0x3a2a18, 0x6a5537, 0x8a3a0e, 0xe1d1b3, 0xe7d7b8, NO, NO },
+    { @"green", 0xdbe7d3, 0x1d2b1f, 0x465a48, 0x17594d, 0xccd8c5, 0xd2deca, NO, NO },
+    { @"evening", 0x2c2119, 0xecd9bf, 0xb89f82, 0xf0ad68, 0x362a21, 0x41352b, YES, NO },
+    { @"night", 0x0e0e10, 0xf0f0f2, 0x9d9da6, 0x8cbcf0, 0x19191b, 0x272729, YES, NO },
 };
 /// Of a book without a cover.
 static const uint32_t Binding = 0x1e3a5f, BindingText = 0xffffff;
@@ -591,6 +594,27 @@ CGContextRef MGPageContext(size_t width, size_t height) {
 static CGColorRef Color(uint32_t rgb, double alpha) CF_RETURNS_RETAINED { return CGColorCreateSRGB((rgb >> 16 & 255) / 255.0, (rgb >> 8 & 255) / 255.0, (rgb & 255) / 255.0, alpha); }
 static void Fill(CGContextRef to, uint32_t rgb, double alpha) { CGColorRef c = Color(rgb, alpha); CGContextSetFillColorWithColor(to, c); CGContextSetStrokeColorWithColor(to, c); CGColorRelease(c); }
 
+/// The ground of a page. Paper has a grain that is hardly seen: blots of 4 x 4 points of the screen, and single points, a little lighter or darker.
+/// It lies below the letters, so they stay as sharp as on a smooth page. The numbers are the same on Windows and Linux.
+static void Ground(CGContextRef to, MGPaper paper) {
+    enum { Tile = 128, Blot = 4 };
+    size_t wide = CGBitmapContextGetWidth(to), high = CGBitmapContextGetHeight(to), step = CGBitmapContextGetBytesPerRow(to);
+    uint8_t *points = CGBitmapContextGetData(to);
+    if (!paper.hasGrain || !points) { Fill(to, paper.back, 1); CGContextFillRect(to, CGRectMake(0, 0, wide, high)); return; }
+    uint32_t tile[Tile][Tile];
+    int8_t blots[Tile / Blot][Tile / Blot];
+    __block uint32_t seed = 0x2545f491;
+    int (^next)(int) = ^int(int most) { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (int)(seed % (uint32_t)(2 * most + 1)) - most; };
+    for (int y = 0; y < Tile / Blot; y++) for (int x = 0; x < Tile / Blot; x++) blots[y][x] = (int8_t)next(2);
+    for (int y = 0; y < Tile; y++) for (int x = 0; x < Tile; x++) {
+        int by = blots[y / Blot][x / Blot] + next(3);
+        uint32_t c = 0xff;
+        for (int shift = 16; shift >= 0; shift -= 8) c = c << 8 | (uint32_t)MAX(0, MIN(255, (int)(paper.back >> shift & 255) + by));
+        tile[y][x] = c;
+    }
+    for (size_t y = 0; y < high; y++) for (size_t x = 0; x < wide; x += Tile) memcpy(points + y * step + x * 4, tile[y % Tile], MIN(wide - x, (size_t)Tile) * 4);
+}
+
 /// From now on places count from the top left corner, in units of the page. Letters and pictures are turned back.
 static double Begin(CGContextRef to, size_t width) {
     double scale = width / (double)MGPageWide;
@@ -656,8 +680,7 @@ static double ShowWords(CGContextRef to, NSString *text, CTFontRef font, double 
 
 - (void)draw:(NSUInteger)number to:(CGContextRef)to width:(size_t)width paper:(MGPaper)paper shelf:(MGBookShelf *)shelf title:(NSString *)title {
     CGContextSaveGState(to);
-    Fill(to, paper.back, 1);
-    CGContextFillRect(to, CGRectMake(0, 0, width, MGPageHeight(CGSizeMake(MGPageWide, MGPageHigh), width)));
+    Ground(to, paper);
     double scale = Begin(to, width);
     CGColorRef link = Color(paper.link, 1);
     Page page = number < _pageCount ? _pages[number] : (Page){ { 0, 0 }, 0, 0 };

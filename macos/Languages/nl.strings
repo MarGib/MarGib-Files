@@ -2313,7 +2313,6 @@
 "Find in the text" = "Zoeken in de tekst";
 "First %@ results" = "Eerste %@ resultaten";
 "Go to the Note" = "Naar de noot";
-"Gray|page" = "Grijs";
 "Humanist" = "Humanistisch";
 "Larger (⌘+)" = "Groter (⌘+)";
 "Smaller (⌘−)" = "Kleiner (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Pagina %@";
 "of %@" = "van %@";
 "Pages|book" = "Pagina’s";
-"Page|color" = "Pagina";
 "Place in the book" = "Plek in het boek";
 "Size of letters: %@" = "Lettergrootte: %@";
 "Size of the page" = "Paginagrootte";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Pagina’s omslaan";
 "Typeface" = "Lettertype";
 "White|page" = "Wit";
+"Paper|page" = "Papier";
+"Green|page" = "Groen";
+"Evening|page" = "Avond";
+"Color of the page" = "Kleur van de pagina";
+"Color of the page (C)" = "Kleur van de pagina (C)";
+"Color of the page: %@" = "Kleur van de pagina: %@";
 "Whole page (P)" = "Hele pagina (P)";
 "Width of the window (W)" = "Breedte van het venster (W)";
 "With serifs" = "Met schreven";

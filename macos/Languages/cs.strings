@@ -2313,7 +2313,6 @@
 "Find in the text" = "Hledat v textu";
 "First %@ results" = "Prvních %@ výsledků";
 "Go to the Note" = "Přejít na poznámku";
-"Gray|page" = "Šedá";
 "Humanist" = "Knižní";
 "Larger (⌘+)" = "Větší (⌘+)";
 "Smaller (⌘−)" = "Menší (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Stránka %@";
 "of %@" = "z %@";
 "Pages|book" = "Stránky";
-"Page|color" = "Stránka";
 "Place in the book" = "Místo v knize";
 "Size of letters: %@" = "Velikost písma: %@";
 "Size of the page" = "Velikost stránky";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Obracení stránek";
 "Typeface" = "Typ písma";
 "White|page" = "Bílá";
+"Paper|page" = "Papír";
+"Green|page" = "Zelená";
+"Evening|page" = "Večer";
+"Color of the page" = "Barva stránky";
+"Color of the page (C)" = "Barva stránky (C)";
+"Color of the page: %@" = "Barva stránky: %@";
 "Whole page (P)" = "Celá stránka (P)";
 "Width of the window (W)" = "Šířka okna (W)";
 "With serifs" = "Patkové";

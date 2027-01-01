@@ -13,8 +13,9 @@ typedef struct { double size; MGFace face; BOOL isEven; } MGBookLook;
 static inline BOOL MGBookLookSame(MGBookLook a, MGBookLook b) { return a.size == b.size && a.face == b.face && a.isEven == b.isEven; }
 
 /// Colours of a page, as 0xRRGGBB. `dim` is for numbers of pages and words below pictures.
-typedef struct { uint32_t back, text, dim, link; } MGPaper;
-enum { MGPaperWhite, MGPaperSepia, MGPaperGray, MGPaperNight, MGPaperCount };
+/// `bar` is around the pages and `field` where something is typed; the white page has none and takes the light theme. `name` is the one in the settings.
+typedef struct { __unsafe_unretained NSString *name; uint32_t back, text, dim, link, bar, field; BOOL isDark, hasGrain; } MGPaper;
+enum { MGPaperWhite, MGPaperGrain, MGPaperSepia, MGPaperGreen, MGPaperEvening, MGPaperNight, MGPaperCount };
 extern const MGPaper MGPapers[MGPaperCount];
 
 /// The text of a page with the place of each letter: for marking and copying, for what is found, and for links.

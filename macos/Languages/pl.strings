@@ -2313,7 +2313,6 @@
 "Find in the text" = "Szukaj w tekście";
 "First %@ results" = "Pierwsze wyniki: %@";
 "Go to the Note" = "Przejdź do przypisu";
-"Gray|page" = "Szara";
 "Humanist" = "Książkowa";
 "Larger (⌘+)" = "Większy (⌘+)";
 "Smaller (⌘−)" = "Mniejszy (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Strona %@";
 "of %@" = "z %@";
 "Pages|book" = "Strony";
-"Page|color" = "Strona";
 "Place in the book" = "Miejsce w książce";
 "Size of letters: %@" = "Wielkość liter: %@";
 "Size of the page" = "Wielkość strony";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Przewracanie stron";
 "Typeface" = "Krój pisma";
 "White|page" = "Biała";
+"Paper|page" = "Papier";
+"Green|page" = "Zielona";
+"Evening|page" = "Wieczorna";
+"Color of the page" = "Kolor strony";
+"Color of the page (C)" = "Kolor strony (C)";
+"Color of the page: %@" = "Kolor strony: %@";
 "Whole page (P)" = "Cała strona (P)";
 "Width of the window (W)" = "Szerokość okna (W)";
 "With serifs" = "Z szeryfami";

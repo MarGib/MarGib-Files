@@ -2313,7 +2313,6 @@
 "Find in the text" = "Find in the text";
 "First %@ results" = "First %@ results";
 "Go to the Note" = "Go to the Note";
-"Gray|page" = "Gray";
 "Humanist" = "Humanist";
 "Larger (⌘+)" = "Larger (⌘+)";
 "Smaller (⌘−)" = "Smaller (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Page %@";
 "of %@" = "of %@";
 "Pages|book" = "Pages";
-"Page|color" = "Page";
 "Place in the book" = "Place in the book";
 "Size of letters: %@" = "Size of letters: %@";
 "Size of the page" = "Size of the page";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Turning pages";
 "Typeface" = "Typeface";
 "White|page" = "White";
+"Paper|page" = "Paper";
+"Green|page" = "Green";
+"Evening|page" = "Evening";
+"Color of the page" = "Color of the page";
+"Color of the page (C)" = "Color of the page (C)";
+"Color of the page: %@" = "Color of the page: %@";
 "Whole page (P)" = "Whole page (P)";
 "Width of the window (W)" = "Width of the window (W)";
 "With serifs" = "With serifs";

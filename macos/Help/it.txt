@@ -215,7 +215,8 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 | `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
 | `W` `P` `⌘0` | Larghezza della finestra, pagina intera, dimensione automatica
 | `+` `-` | Caratteri più grandi o più piccoli
-| `A` | Carattere, colore della pagina e modo di girare le pagine
+| `A` | Carattere e modo di girare le pagine
+| `C` `⇧C` | Colore della pagina: il successivo, con `⇧` il precedente
 | `T` `D` | Indice, segnalibro
 | `⌘F` `⌘G` | Cerca un testo, va a una pagina
 | `⌘[` | Torna al punto in cui hai fatto clic su un link

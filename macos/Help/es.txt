@@ -215,7 +215,8 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 | `K` | Páginas una debajo de otra, o un libro abierto con páginas que se pasan
 | `W` `P` `⌘0` | Ancho de la ventana, página completa, tamaño automático
 | `+` `-` | Letra más grande o más pequeña
-| `A` | Tipo de letra, color de la página y forma de pasar las páginas
+| `A` | Tipo de letra y forma de pasar las páginas
+| `C` `⇧C` | Color de la página: el siguiente, con `⇧` el anterior
 | `T` `D` | Índice, marcador
 | `⌘F` `⌘G` | Busca un texto, va a una página
 | `⌘[` | Vuelve al lugar donde hiciste clic en un enlace

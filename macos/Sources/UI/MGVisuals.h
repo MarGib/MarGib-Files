@@ -80,6 +80,7 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// Says what an empty list means. Lies over the list and lets clicks through.
 /// A ground in a colour of the theme that also follows macOS from light to dark.
 @interface MGPlate : NSView
+@property (nonatomic) NSColor *color;
 + (instancetype)color:(NSColor *)color radius:(CGFloat)radius;
 @end
 

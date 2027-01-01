@@ -2313,7 +2313,6 @@
 "Find in the text" = "Procurar no texto";
 "First %@ results" = "Primeiros %@ resultados";
 "Go to the Note" = "Ir para a nota";
-"Gray|page" = "Cinzenta";
 "Humanist" = "Humanista";
 "Larger (⌘+)" = "Maior (⌘+)";
 "Smaller (⌘−)" = "Menor (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Página %@";
 "of %@" = "de %@";
 "Pages|book" = "Páginas";
-"Page|color" = "Página";
 "Place in the book" = "Lugar no livro";
 "Size of letters: %@" = "Tamanho das letras: %@";
 "Size of the page" = "Tamanho da página";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Virar as páginas";
 "Typeface" = "Tipo de letra";
 "White|page" = "Branca";
+"Paper|page" = "Papel";
+"Green|page" = "Verde";
+"Evening|page" = "Entardecer";
+"Color of the page" = "Cor da página";
+"Color of the page (C)" = "Cor da página (C)";
+"Color of the page: %@" = "Cor da página: %@";
 "Whole page (P)" = "Página inteira (P)";
 "Width of the window (W)" = "Largura da janela (W)";
 "With serifs" = "Com serifas";

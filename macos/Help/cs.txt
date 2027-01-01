@@ -215,7 +215,8 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 | `K` | Stránky pod sebou, nebo otevřená kniha s obracením stránek
 | `W` `P` `⌘0` | Šířka okna, celá stránka, automatická velikost
 | `+` `-` | Větší nebo menší písmo
-| `A` | Typ písma, barva stránky a způsob obracení stránek
+| `A` | Typ písma a způsob obracení stránek
+| `C` `⇧C` | Barva stránky: další, s `⇧` předchozí
 | `T` `D` | Obsah, záložka
 | `⌘F` `⌘G` | Hledá text, přejde na stránku
 | `⌘[` | Zpět na místo, kde jste klikli na odkaz

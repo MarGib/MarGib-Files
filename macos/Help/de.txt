@@ -215,7 +215,8 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `K` | Seiten untereinander oder ein offenes Buch mit Seiten zum Umblättern
 | `W` `P` `⌘0` | Fensterbreite, ganze Seite, automatische Größe
 | `+` `-` | Größere oder kleinere Schrift
-| `A` | Schriftart, Farbe der Seite und Art des Umblätterns
+| `A` | Schriftart und Art des Umblätterns
+| `C` `⇧C` | Farbe der Seite: nächste, mit `⇧` vorige
 | `T` `D` | Inhalt, Lesezeichen
 | `⌘F` `⌘G` | Sucht einen Text, geht zu einer Seite
 | `⌘[` | Zurück zur Stelle, an der du einen Link angeklickt hast

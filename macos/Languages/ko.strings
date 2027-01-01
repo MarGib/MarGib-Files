@@ -2311,7 +2311,6 @@
 "Find in the text" = "본문에서 찾기";
 "First %@ results" = "처음 %@개 결과";
 "Go to the Note" = "주석으로 이동";
-"Gray|page" = "회색";
 "Humanist" = "책 글꼴";
 "Larger (⌘+)" = "크게 (⌘+)";
 "Smaller (⌘−)" = "작게 (⌘−)";
@@ -2333,7 +2332,6 @@
 "Page %@" = "%@쪽";
 "of %@" = "/ %@";
 "Pages|book" = "쪽";
-"Page|color" = "쪽";
 "Place in the book" = "책 속 위치";
 "Size of letters: %@" = "글자 크기: %@";
 "Size of the page" = "쪽 크기";
@@ -2345,6 +2343,12 @@
 "Turning pages" = "쪽 넘김";
 "Typeface" = "글꼴";
 "White|page" = "흰색";
+"Paper|page" = "종이";
+"Green|page" = "초록";
+"Evening|page" = "저녁";
+"Color of the page" = "쪽 색";
+"Color of the page (C)" = "쪽 색 (C)";
+"Color of the page: %@" = "쪽 색: %@";
 "Whole page (P)" = "쪽 전체 (P)";
 "Width of the window (W)" = "창 너비 (W)";
 "With serifs" = "세리프";

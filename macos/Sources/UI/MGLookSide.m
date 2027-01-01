@@ -118,6 +118,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
 @implementation MGLookSide {
     NSSegmentedControl *_tabs;
     NSTextField *_chosen;
+    MGPlate *_ground;
     MGButton *_all;
     MGLookThumbs *_thumbs;
     NSScrollView *_details;
@@ -129,7 +130,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     if (!(self = [super initWithFrame:frame])) return nil;
     __weak MGLookSide *me = self;
     MGTheme *theme = MGTheme.current;
-    MGPlate *ground = [MGPlate color:theme.chrome radius:0];
+    MGPlate *ground = _ground = [MGPlate color:theme.chrome radius:0];
     ground.frame = self.bounds;
     ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [self addSubview:ground];
@@ -181,6 +182,17 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     return self;
 }
 
+- (void)repaint {
+    MGTheme *theme = [MGTheme of:self.window];
+    _ground.color = theme.chrome;
+    _chosen.textColor = theme.dim;
+    _tabs.selectedSegmentBezelColor = theme.chosen;
+    _table.drawsBackground = NO;
+    _table.table.backgroundColor = NSColor.clearColor;
+    _table.table.usesAlternatingRowBackgroundColors = NO;
+    [self redraw];
+}
+
 - (MGLookFile *)at:(NSUInteger)row { return row < self.list.files.count ? self.list.files[row] : nil; }
 
 - (void)layout {
@@ -227,7 +239,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
     MGLookFile *file = [self at:row];
     MGItem *item = file.item;
     if (!item) return;
-    MGTheme *theme = MGTheme.current;
+    MGTheme *theme = [MGTheme of:self.window];
     MGLookSmall *small = [_thumbs of:item];
     NSRect box = NSMakeRect(how.frame.origin.x, NSMidY(how.frame) - PictureHigh / 2, PictureWide, PictureHigh);
     CGImageRef image = small ? small->image : NULL;
@@ -255,7 +267,7 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
 #pragma mark Details
 
 - (void)add:(NSString *)name value:(NSView *)value {
-    NSTextField *label = MGLabel(name, MGTheme.current.dim);
+    NSTextField *label = MGLabel(name, [MGTheme of:self.window].dim);
     label.font = [NSFont systemFontOfSize:11];
     [_rows addArrangedSubview:label];
     [_rows addArrangedSubview:value];
@@ -266,14 +278,14 @@ enum { Head = 44, Extra = 26, RowHeight = 56, PictureWide = 66, PictureHigh = 44
 - (NSTextField *)value:(NSString *)text {
     NSTextField *v = MGNote(text);
     v.selectable = YES;
-    v.textColor = MGTheme.current.text;
+    v.textColor = [MGTheme of:self.window].text;
     v.font = [NSFont systemFontOfSize:12];
     v.lineBreakMode = NSLineBreakByWordWrapping;
     v.preferredMaxLayoutWidth = self.bounds.size.width - 28 - 15;
     return v;
 }
 - (void)heading:(NSString *)text {
-    NSTextField *h = MGLabel(text, MGTheme.current.text);
+    NSTextField *h = MGLabel(text, [MGTheme of:self.window].text);
     h.font = [NSFont systemFontOfSize:12 weight:NSFontWeightSemibold];
     if (_rows.arrangedSubviews.count) [_rows setCustomSpacing:16 afterView:_rows.arrangedSubviews.lastObject];
     [_rows addArrangedSubview:h];

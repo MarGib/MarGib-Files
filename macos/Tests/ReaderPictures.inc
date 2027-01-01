@@ -27,7 +27,7 @@ static NSEvent *ReaderMouse(NSEventType type, double x, double y) {
 
 static void ReaderSet(BOOL polish, BOOL dark, NSString *(^name)(NSString *)) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    for (NSString *key in @[@"bookPaper", @"bookSize", @"bookFont", @"lookSideBook", @"lookSidePages"]) [d removeObjectForKey:key];
+    for (NSString *key in @[@"bookColor", @"bookSize", @"bookFont", @"lookSideBook", @"lookSidePages"]) [d removeObjectForKey:key];
     [MGBookPlaces forgetAll];
     NSString *book = polish ? @"Lalka.epub" : @"Moby-Dick.epub", *locked = polish ? @"Latarnik z wyspy.epub" : @"The Lighthouse Keeper.epub";
     NSUInteger page = polish ? 14 : 4;
@@ -67,11 +67,11 @@ static void ReaderSet(BOOL polish, BOOL dark, NSString *(^name)(NSString *)) {
     PageShot(MGRead.current.window, name(@"look"));
     ReadKey('a');
     if (!dark) {
-        [d setInteger:MGPaperNight forKey:@"bookPaper"];
+        [d setObject:@"night" forKey:@"bookColor"];
         ReaderClose();
         ReaderOpen(book, YES, page);
         PageShot(MGRead.current.window, name(@"night"));
-        [d removeObjectForKey:@"bookPaper"];
+        [d removeObjectForKey:@"bookColor"];
     }
     ReaderClose();
     ReaderOpen(locked, NO, 1);

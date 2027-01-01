@@ -4,11 +4,33 @@ static NSInteger BookPage(void) { return [[MGRead.current valueForKey:@"page"] i
 
 static void ReadKey(unichar key) {
     NSString *s = [NSString stringWithCharacters:&key length:1];
-    [MGRead.current key:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:MGRead.current.window.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+    [MGRead.current key:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:key >= 'A' && key <= 'Z' ? NSEventModifierFlagShift : 0 timestamp:0 windowNumber:MGRead.current.window.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
     Wait(0.05);
 }
 
+/// Every page can be read, and everything in the window around it.
+static void TestPageColors(void) {
+    for (int i = 0; i < MGPaperCount; i++) {
+        MGPaper p = MGPapers[i];
+        MGTheme *theme = [MGTheme themeOfPage:p];
+        NSColor *(^of)(uint32_t) = ^(uint32_t c) { return [NSColor colorWithSRGBRed:(c >> 16 & 255) / 255.0 green:(c >> 8 & 255) / 255.0 blue:(c & 255) / 255.0 alpha:1]; };
+        NSColor *page = of(p.back);
+        __block double least = MIN(MIN(Contrast(of(p.text), page), Contrast(of(p.dim), page)), Contrast(of(p.link), page)), around = 99, chosen = 99;
+        [theme.appearance ?: NSApp.effectiveAppearance performAsCurrentDrawingAppearance:^{
+            NSColor *bar = [theme.chrome colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+            around = MIN(Contrast(theme.text, bar), Contrast(theme.dim, bar));
+            if (theme.chosen) chosen = Contrast(NSColor.whiteColor, [theme.chosen colorUsingColorSpace:NSColorSpace.sRGBColorSpace]);
+            NSColor *over, *highlight = [theme selection:&over];
+            chosen = MIN(chosen, Contrast(over, highlight));
+        }];
+        printf("page %-8s least %.1f  bars %.1f  chosen %.1f\n", p.name.UTF8String, least, around, chosen);
+        CHECK(least >= 4.5 && around >= 4.5 && chosen >= 4.5);
+        CHECK(Contrast(of(p.text), page) >= 7);
+    }
+}
+
 static void TestBooks(void) {
+    TestPageColors();
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *folder = P(left, @"books"), *samples = P([NSString stringWithUTF8String:__FILE__].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent, @"shared/archives/books");
     if (![fm fileExistsAtPath:samples]) samples = P(fm.currentDirectoryPath, @"../shared/archives/books");
@@ -57,6 +79,37 @@ static void TestBooks(void) {
     ReadKey('k');
     Wait(0.3);
     CHECK([MGRead.current.pages isKindOfClass:MGSheets.class]);
+    // The color of the page: C and Shift+C go round, it is remembered, and the program around keeps its own.
+    NSUserDefaults *settings = NSUserDefaults.standardUserDefaults;
+    NSString *(^color)(void) = ^{ return [settings stringForKey:@"bookColor"]; };
+    MGTheme *own = MGTheme.current;
+    [settings setObject:@"white" forKey:@"bookColor"];
+    for (int i = 1; i <= MGPaperCount; i++) { ReadKey('c'); CHECK([color() isEqualToString:MGPapers[i % MGPaperCount].name]); }
+    ReadKey('C');
+    CHECK([color() isEqualToString:@"night"]);
+    CHECK([MGTheme of:MGRead.current.window].dark && MGTheme.current == own && [MGTheme of:app.window] == own);
+    CHECK(([[MGRead.current.window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua]));
+    CHECK(BookPage() / 2 == page / 2);
+    ReadKey('n');
+    UNTIL(Reads(P(folder, @"fixed.epub")));
+    CHECK([color() isEqualToString:@"night"] && [MGTheme of:MGRead.current.window].dark);
+    ReadKey('b');
+    UNTIL(Reads(path) && MGRead.current.doc.plan && MGRead.current.doc.plan->count > 4);
+    [(NSButton *)[MGRead.current valueForKey:@"dye"] performClick:nil];
+    Wait(0.3);
+    NSArray<NSButton *> *cards = [MGRead.current valueForKey:@"papers"];
+    CHECK(cards.count == MGPaperCount);
+    ShotOf(MGRead.current.window, @"book colors");
+    [cards[MGPaperGrain] performClick:nil];
+    Wait(0.3);
+    CHECK([color() isEqualToString:@"paper"]);
+    ReadKey(27);
+    CHECK(MGRead.current.window.visible);
+    // Who has not chosen gets a white page, or a dark one in a dark program.
+    [settings removeObjectForKey:@"bookColor"];
+    BOOL isDark = [[NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+    CHECK([[MGRead.current valueForKey:@"paper"] integerValue] == (own.dark || (!own.appearance && isDark) ? MGPaperNight : MGPaperWhite));
+    [settings setObject:@"white" forKey:@"bookColor"];
     // What VoiceOver says.
     [MGRead.current performSelector:@selector(voice)];
     Wait(0.4);

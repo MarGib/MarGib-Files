@@ -215,7 +215,8 @@ Open het eerste bestand met {quickLook:} en ga de hele map door in één venster
 | `K` | Pagina’s onder elkaar, of een open boek met pagina’s die omslaan
 | `W` `P` `⌘0` | Breedte van het venster, hele pagina, automatische grootte
 | `+` `-` | Grotere of kleinere letters
-| `A` | Lettertype, kleur van de pagina en manier van omslaan
+| `A` | Lettertype en manier van omslaan
+| `C` `⇧C` | Kleur van de pagina: de volgende, met `⇧` de vorige
 | `T` `D` | Inhoud, bladwijzer
 | `⌘F` `⌘G` | Zoekt een tekst, gaat naar een pagina
 | `⌘[` | Terug naar de plek waar je op een link klikte

@@ -15,6 +15,8 @@
 @property (copy) NSMenu *(^menuFor)(void);
 /// Shows which file is current and brings it into view.
 - (void)point;
+/// The theme of the window is another.
+- (void)repaint;
 /// The files are others, or have other names.
 - (void)refresh;
 /// nil while the file is not read yet.

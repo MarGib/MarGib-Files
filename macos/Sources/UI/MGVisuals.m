@@ -469,7 +469,8 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 }
 @end
 
-@implementation MGPlate { NSColor *_color; CGFloat _radius; }
+@implementation MGPlate { CGFloat _radius; }
+- (void)setColor:(NSColor *)color { _color = color; self.needsDisplay = YES; }
 + (instancetype)color:(NSColor *)color radius:(CGFloat)radius {
     MGPlate *p = [self new];
     p->_color = color;

@@ -1,11 +1,18 @@
 // Colours and fonts of the window. "System", "Light" and "Dark" use the colours of macOS itself.
 #import <Cocoa/Cocoa.h>
+#import "MGBookPages.h"
 #import "MGItem.h"
 #import "MGSyntax.h"
 
 /// A paler tone that still follows light and dark. -colorWithAlphaComponent: outside of drawing takes the colour of macOS,
 /// not that of the chosen theme: white on white when the two differ.
 NSColor *MGFade(NSColor *color, CGFloat alpha);
+
+@class MGTheme;
+/// A window with colours of its own.
+@protocol MGThemed
+@property (readonly) MGTheme *theme;
+@end
 
 @interface MGTheme : NSObject
 /// The names in the settings, and what the user sees, in the same order.
@@ -16,6 +23,10 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 + (void)use:(NSString *)name;
 /// Any theme, to show what it looks like without using it.
 + (instancetype)themeNamed:(NSString *)name;
+/// The colours of a page for reading, for everything around it.
++ (instancetype)themeOfPage:(MGPaper)paper;
+/// That of a window. The one for reading has its own, all others have the current one.
++ (MGTheme *)of:(NSWindow *)window;
 /// The appearance of macOS that belongs to it; nil follows the system.
 @property (readonly) NSAppearance *appearance;
 
@@ -24,6 +35,8 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 @property (readonly) NSColor *background, *stripe, *chrome, *text, *dim, *accent, *border;
 /// The highlight of a selected row: the accent, darker where white letters need it. `letters` gets their colour.
 - (NSColor *)selection:(NSColor **)letters;
+/// For the chosen part of a switch, below the white letters of macOS; nil leaves its own colour.
+@property (readonly) NSColor *chosen;
 /// Names of marked files, and what went well, is new, needs a look or went wrong.
 @property (readonly) NSColor *marked, *good, *info, *warn, *bad;
 /// `part` of a colour over the background, for whole lines.

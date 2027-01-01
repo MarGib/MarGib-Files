@@ -215,7 +215,8 @@ Ouvrez le premier fichier avec {quickLook:} et parcourez tout le dossier dans un
 | `K` | Pages l’une sous l’autre, ou livre ouvert dont les pages se tournent
 | `W` `P` `⌘0` | Largeur de la fenêtre, page entière, taille automatique
 | `+` `-` | Lettres plus grandes ou plus petites
-| `A` | Police, couleur de la page et façon de tourner les pages
+| `A` | Police et façon de tourner les pages
+| `C` `⇧C` | Couleur de la page : la suivante, avec `⇧` la précédente
 | `T` `D` | Table des matières, signet
 | `⌘F` `⌘G` | Cherche un texte, va à une page
 | `⌘[` | Retour à l’endroit où vous avez cliqué sur un lien

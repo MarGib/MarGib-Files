@@ -2313,7 +2313,6 @@
 "Find in the text" = "Пошук у тексті";
 "First %@ results" = "Перші %@ результатів";
 "Go to the Note" = "Перейти до примітки";
-"Gray|page" = "Сіра";
 "Humanist" = "Книжковий";
 "Larger (⌘+)" = "Більше (⌘+)";
 "Smaller (⌘−)" = "Менше (⌘−)";
@@ -2335,7 +2334,6 @@
 "Page %@" = "Сторінка %@";
 "of %@" = "з %@";
 "Pages|book" = "Сторінки";
-"Page|color" = "Сторінка";
 "Place in the book" = "Місце в книзі";
 "Size of letters: %@" = "Розмір літер: %@";
 "Size of the page" = "Розмір сторінки";
@@ -2347,6 +2345,12 @@
 "Turning pages" = "Гортання сторінок";
 "Typeface" = "Шрифт";
 "White|page" = "Біла";
+"Paper|page" = "Папір";
+"Green|page" = "Зелена";
+"Evening|page" = "Вечір";
+"Color of the page" = "Колір сторінки";
+"Color of the page (C)" = "Колір сторінки (C)";
+"Color of the page: %@" = "Колір сторінки: %@";
 "Whole page (P)" = "Уся сторінка (P)";
 "Width of the window (W)" = "Ширина вікна (W)";
 "With serifs" = "Із засічками";

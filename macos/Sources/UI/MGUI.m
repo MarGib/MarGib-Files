@@ -56,7 +56,7 @@
 - (void)mouseExited:(NSEvent *)e { _hover = NO; self.needsDisplay = YES; }
 - (void)drawHover {
     if (!self.enabled || !(_hover || self.highlighted)) return;
-    [[MGTheme.current.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
+    [[[MGTheme of:self.window].accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
     [[NSBezierPath bezierPathWithRoundedRect:self.hoverRect xRadius:8 yRadius:8] fill];
 }
 - (NSRect)hoverRect { return self.bounds; }

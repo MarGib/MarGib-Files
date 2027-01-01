@@ -33,7 +33,7 @@ static const double Gap = 14, Side = 20, Least = 0.4, Most = 4, MostPoints = 12e
     void (^fill)(NSArray<NSValue *> *, NSColor *) = ^(NSArray<NSValue *> *all, NSColor *color) { [color set]; for (NSValue *v in all) if (NSIntersectsRect(v.rectValue, dirty)) NSRectFillUsingOperation(v.rectValue, NSCompositingOperationSourceOver); };
     fill(found, [NSColor colorWithSRGBRed:1 green:0.72 blue:0.1 alpha:0.32]);
     fill(now, [NSColor colorWithSRGBRed:1 green:0.55 blue:0 alpha:0.5]);
-    fill(marked, [MGTheme.current.accent colorWithAlphaComponent:0.3]);
+    fill(marked, [[MGTheme of:self.window].accent colorWithAlphaComponent:0.3]);
 }
 @end
 
@@ -81,6 +81,7 @@ static BOOL SpotBefore(Spot a, Spot b) { return a.page != b.page ? a.page < b.pa
     // What stays where it is when the window changes: a page, how far down in it, and the place in the window.
     NSUInteger _heldPage;
     double _heldPart, _heldAt;
+    double _heldAcross;         // the middle of the window, as a part of the width
     BOOL _moving;
     double _goal;               // where the window will be when it stops gliding
     NSUInteger _glides;
@@ -96,6 +97,7 @@ static BOOL SpotBefore(Spot a, Spot b) { return a.page != b.page ? a.page < b.pa
     _doc = doc;
     _fit = fit;
     _scale = 1;
+    _heldAcross = 0.5;
     _goal = NAN;
     _live = [NSMutableDictionary dictionary];
     _ground = [MGSheetsGround new];
@@ -188,7 +190,7 @@ static int ByNumber(const void *a, const void *b) { double x = *(const double *)
     return NSMakeRect(round((_ground.frame.size.width - wide / dot) / 2 * dot) / dot, round([self top:page] * dot) / dot, wide / dot, MGSheetHigh(_plan->sizes[page], (size_t)wide) / dot);
 }
 
-- (void)setFrameSize:(NSSize)size { [super setFrameSize:size]; [self arrange]; }
+- (void)setFrameSize:(NSSize)size { _moving = YES; [super setFrameSize:size]; _moving = NO; [self arrange]; }   // AppKit keeps the left side in place, not the middle
 - (void)viewDidMoveToWindow { [super viewDidMoveToWindow]; [self arrange]; }
 - (void)viewDidChangeBackingProperties { [super viewDidChangeBackingProperties]; [self arrange]; }
 
@@ -196,12 +198,11 @@ static int ByNumber(const void *a, const void *b) { double x = *(const double *)
     if (!self.count || self.wide < 2 || !self.window) return;
     double old = _scale;
     _scale = self.fitting;
-    NSSize whole = self.whole, before = _ground.frame.size;
-    double middle = before.width > 0 ? (self.contentView.bounds.origin.x + self.wide / 2) / before.width : 0.5;
+    NSSize whole = self.whole;
     _moving = YES;
     _goal = NAN;
     [_ground setFrameSize:whole];
-    [self scrollTo:NSMakePoint(middle * whole.width - self.wide / 2, [self top:_heldPage] + _heldPart * _plan->sizes[MIN(_heldPage, self.count - 1)].height * _scale - _heldAt)];
+    [self scrollTo:NSMakePoint(_heldAcross * whole.width - self.wide / 2, [self top:_heldPage] + _heldPart * _plan->sizes[MIN(_heldPage, self.count - 1)].height * _scale - _heldAt)];
     _moving = NO;
     [self want];
     if (fabs(old - _scale) > 1e-6 && self.zoomed) self.zoomed();
@@ -219,6 +220,7 @@ static int ByNumber(const void *a, const void *b) { double x = *(const double *)
     _heldPage = [self pageAt:y];
     _heldPart = (y - [self top:_heldPage]) / (_plan->sizes[_heldPage].height * _scale);
     _heldAt = at;
+    _heldAcross = (self.contentView.bounds.origin.x + self.wide / 2) / MAX(1, _ground.frame.size.width);
 }
 - (void)scrolled:(NSNotification *)n {
     if (_moving || !self.count) return;

@@ -106,6 +106,19 @@ static MGTheme *current;
     return [[self alloc] initWithPreset:&presets[index == NSNotFound ? 0 : index]];
 }
 
++ (instancetype)themeOfPage:(MGPaper)p {
+    if (!p.bar) return [self themeNamed:@"Light"];
+    Preset own = { .name = "", .dark = p.isDark, .background = p.back, .stripe = p.bar, .chrome = p.bar, .text = p.text, .dim = p.dim, .accent = p.link, .surface = p.field };
+    MGTheme *t = [[self alloc] initWithPreset:&own];
+    t->_chosen = t.accent;
+    for (int i = 0; i < 40 && MGLuminance([t->_chosen colorUsingColorSpace:NSColorSpace.sRGBColorSpace]) > 0.15; i++) t->_chosen = [t->_chosen blendedColorWithFraction:0.04 ofColor:NSColor.blackColor];
+    return t;
+}
++ (MGTheme *)of:(NSWindow *)window {
+    id owner = window.windowController;
+    return [owner conformsToProtocol:@protocol(MGThemed)] ? [(id<MGThemed>)owner theme] : self.current;
+}
+
 + (void)use:(NSString *)name {
     current = [self themeNamed:name];
     NSApp.appearance = current.appearance;

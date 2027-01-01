@@ -215,7 +215,8 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 | `K` | Páginas uma embaixo da outra, ou um livro aberto com páginas que se viram
 | `W` `P` `⌘0` | Largura da janela, página inteira, tamanho automático
 | `+` `-` | Letras maiores ou menores
-| `A` | Tipo de letra, cor da página e modo de virar as páginas
+| `A` | Tipo de letra e modo de virar as páginas
+| `C` `⇧C` | Cor da página: a seguinte, com `⇧` a anterior
 | `T` `D` | Índice, favorito
 | `⌘F` `⌘G` | Procura um texto, vai para uma página
 | `⌘[` | Volta ao lugar onde você clicou em um link
