@@ -52,9 +52,10 @@ def main(program, book):
                 faults += moved < MOVING
                 print(f"{name:5} then {pause:.1f} s: {len(times):3} pictures in {moved:.2f} s", "" if moved >= MOVING else " JUMPED")
 
-            # The first leaf also prepares the drawing
-            screen.key("Right")
-            screen.pictures(2)
+            # The cover and the first leaf also prepare the drawing
+            for _ in range(2):
+                screen.key("Right")
+                screen.pictures(2)
             for pause in (0.3, 0.9, 1.3, 2.0):
                 for name in ["Right"] * 4 + ["Left"] * 3:
                     press(name, pause)
