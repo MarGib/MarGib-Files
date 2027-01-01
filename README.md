@@ -32,7 +32,7 @@ Written natively for each system.
 
 | System | File | Installation |
 |---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>5.8 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>6.1 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
 | **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4.5 MB | None, [one portable file](docs/installation.md#windows) |
 | **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>4.0 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
