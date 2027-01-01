@@ -202,6 +202,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # books Bücher lesen
 {space} auf einer EPUB-, MOBI- oder AZW3-Datei öffnet das Buch. Die Seiten liegen untereinander wie in einer PDF-Datei, und die App merkt sich, wo du aufgehört hast.
 | `→` `←` | Nächste Seite, vorige Seite
+| {space} `Esc` | Blättert weiter, schließt das Fenster
 | `K` | Seiten untereinander oder ein offenes Buch mit Seiten zum Umblättern
 | `W` `P` `Ctrl+0` | Fensterbreite, ganze Seite, automatische Größe
 | `+` `-` | Größere oder kleinere Schrift

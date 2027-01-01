@@ -202,6 +202,7 @@ Otevřete první soubor pomocí {quickLook:} a projděte celou složku v jednom 
 # books Čtení knih
 {space} na souboru EPUB, MOBI nebo AZW3 otevře knihu. Stránky leží pod sebou jako v PDF a aplikace si pamatuje, kde jste skončili.
 | `→` `←` | Další stránka, předchozí stránka
+| {space} `Esc` | Posune dál, zavře okno
 | `K` | Stránky pod sebou, nebo otevřená kniha s obracením stránek
 | `W` `P` `Ctrl+0` | Šířka okna, celá stránka, automatická velikost
 | `+` `-` | Větší nebo menší písmo

@@ -202,6 +202,7 @@ Open the first file with {quickLook:} and go through the whole folder in one win
 # books Reading books
 {space} on an EPUB, MOBI or AZW3 file opens the book. The pages lie one under another, as in a PDF file, and the app remembers where you stopped.
 | `→` `←` | Next page, previous page
+| {space} `Esc` | Scrolls on, closes the window
 | `K` | Pages one under another, or an open book with pages that turn
 | `W` `P` `Ctrl+0` | Width of the window, whole page, automatic size
 | `+` `-` | Larger or smaller letters

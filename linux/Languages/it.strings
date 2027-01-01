@@ -135,8 +135,8 @@
 "Bookmark (D)" = "Segnalibro (D)";
 "Bookmark added. You will find it in the contents (T)." = "Segnalibro aggiunto. Lo trovi nell’indice (T).";
 "Bookmark removed." = "Segnalibro rimosso.";
-"Bookmark This Folder" = "Aggiungi questa cartella ai preferiti";
-"Bookmarks" = "Preferiti";
+"Bookmark This Folder" = "Aggiungi questa cartella ai segnalibri";
+"Bookmarks" = "Segnalibri";
 "Book|view" = "Libro";
 "Both folders hold the same files." = "Le due cartelle contengono gli stessi file.";
 "Both panels hold the same files." = "I due pannelli contengono gli stessi file.";
@@ -1274,7 +1274,7 @@
 "Remove" = "Rimuovi";
 "Remove diacritics (ą → a)" = "Rimuovi gli accenti (è → e)";
 "Remove Empty Lines" = "Rimuovi righe vuote";
-"Remove from Bookmarks" = "Rimuovi dai preferiti";
+"Remove from Bookmarks" = "Rimuovi dai segnalibri";
 "Remove from List" = "Rimuovi dall’elenco";
 "Remove from My Projects" = "Rimuovi da I miei progetti";
 "Remove from the archive" = "Togli dall’archivio";
@@ -1286,7 +1286,7 @@
 "Remove Spaces at Line Ends" = "Rimuovi spazi a fine riga";
 "Remove the backup “{0}” from the list?" = "Rimuovere il backup “{0}” dall’elenco?";
 "Remove the website “{0}” from the list?" = "Rimuovere il sito “{0}” dall’elenco?";
-"Remove This Folder from Bookmarks" = "Rimuovi questa cartella dai preferiti";
+"Remove This Folder from Bookmarks" = "Rimuovi questa cartella dai segnalibri";
 "Remove “{0}”" = "Rimuovi “{0}”";
 "Rename" = "Rinomina";
 "Rename (F2)" = "Rinomina (F2)";

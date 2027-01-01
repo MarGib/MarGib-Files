@@ -202,6 +202,7 @@ Otwórz pierwszy plik przez {quickLook:} i przejdź cały folder w jednym oknie:
 # books Czytanie książek
 {space} na pliku EPUB, MOBI lub AZW3 otwiera książkę. Strony leżą jedna pod drugą, jak w pliku PDF, a aplikacja pamięta, gdzie skończono czytać.
 | `→` `←` | Następna strona, poprzednia strona
+| {space} `Esc` | Przewija dalej, zamyka okno
 | `K` | Strony jedna pod drugą albo otwarta książka z przewracanymi stronami
 | `W` `P` `Ctrl+0` | Szerokość okna, cała strona, wielkość automatyczna
 | `+` `-` | Większe lub mniejsze litery

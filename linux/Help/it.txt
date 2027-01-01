@@ -9,8 +9,8 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 
 # window La finestra
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `Tab` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra. Trascina il bordo per cambiare la larghezza; un doppio clic ripristina quella normale.
-| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
+| Barra laterale | Posizioni, segnalibri, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra. Trascina il bordo per cambiare la larghezza; un doppio clic ripristina quella normale.
+| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i segnalibri e + per una nuova scheda. Ogni parte del percorso si può premere.
 | Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine. `Ctrl+1` … `Ctrl+6` fanno lo stesso dalla tastiera.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
 | Riga in basso | I comandi più comuni con i loro tasti. Puoi farci clic.
@@ -74,7 +74,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^revealInFinder: | Mostra il file in File, il gestore di file di Ubuntu.
-> La stella sopra un pannello aggiunge la cartella ai preferiti. Li trovi nella barra laterale e sotto la stella.
+> La stella sopra un pannello aggiunge la cartella ai segnalibri. Li trovi nella barra laterale e sotto la stella.
 
 # select Selezionare e filtrare
 **Inizia semplicemente a scrivere.** L’elenco si accorcia a ogni lettera ed `Esc` lo ripristina. Il filtro capisce anche i modelli: `*.jpg`, `>10MB`, `<50KB`. Nelle impostazioni puoi scegliere che la scrittura salti a un nome.
@@ -202,6 +202,7 @@ Apri il primo file con {quickLook:} e scorri tutta la cartella in una sola fines
 # books Leggere i libri
 {space} su un file EPUB, MOBI o AZW3 apre il libro. Le pagine stanno una sotto l’altra, come in un PDF, e l’app ricorda dove ti sei fermato.
 | `→` `←` | Pagina successiva, pagina precedente
+| {space} `Esc` | Scorre avanti, chiude la finestra
 | `K` | Pagine una sotto l’altra, o un libro aperto con pagine da sfogliare
 | `W` `P` `Ctrl+0` | Larghezza della finestra, pagina intera, dimensione automatica
 | `+` `-` | Caratteri più grandi o più piccoli

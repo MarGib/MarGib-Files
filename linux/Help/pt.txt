@@ -202,6 +202,7 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 # books Ler livros
 {space} em um arquivo EPUB, MOBI ou AZW3 abre o livro. As páginas ficam uma embaixo da outra, como em um PDF, e o programa lembra onde você parou.
 | `→` `←` | Página seguinte, página anterior
+| {space} `Esc` | Avança, fecha a janela
 | `K` | Páginas uma embaixo da outra, ou um livro aberto com páginas que se viram
 | `W` `P` `Ctrl+0` | Largura da janela, página inteira, tamanho automático
 | `+` `-` | Letras maiores ou menores

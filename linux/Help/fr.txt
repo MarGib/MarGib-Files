@@ -202,6 +202,7 @@ Ouvrez le premier fichier avec {quickLook:} et parcourez tout le dossier dans un
 # books Lire des livres
 {space} sur un fichier EPUB, MOBI ou AZW3 ouvre le livre. Les pages sont l’une sous l’autre, comme dans un PDF, et l’application retient l’endroit où vous vous êtes arrêté.
 | `→` `←` | Page suivante, page précédente
+| {space} `Esc` | Fait défiler, ferme la fenêtre
 | `K` | Pages l’une sous l’autre, ou livre ouvert dont les pages se tournent
 | `W` `P` `Ctrl+0` | Largeur de la fenêtre, page entière, taille automatique
 | `+` `-` | Lettres plus grandes ou plus petites

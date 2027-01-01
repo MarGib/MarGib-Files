@@ -202,6 +202,7 @@ Abre el primer archivo con {quickLook:} y recorre toda la carpeta en una sola ve
 # books Leer libros
 {space} sobre un archivo EPUB, MOBI o AZW3 abre el libro. Las páginas están una debajo de otra, como en un PDF, y la app recuerda dónde lo dejaste.
 | `→` `←` | Página siguiente, página anterior
+| {space} `Esc` | Avanza, cierra la ventana
 | `K` | Páginas una debajo de otra, o un libro abierto con páginas que se pasan
 | `W` `P` `Ctrl+0` | Ancho de la ventana, página completa, tamaño automático
 | `+` `-` | Letra más grande o más pequeña
