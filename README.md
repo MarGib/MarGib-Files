@@ -33,8 +33,8 @@ Written natively for each system.
 | System | File | Installation |
 |---|---|---|
 | **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>5.8 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4.2 MB | None, [one portable file](docs/installation.md#windows) |
-| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3.7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4.5 MB | None, [one portable file](docs/installation.md#windows) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>4.0 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you at first. On a Mac you allow the downloaded file and then the app: click **Done** in the message, then **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -76,7 +76,7 @@ The tool makes mistakes, and so do I. That is why every version goes through aut
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** All three downloads together take less than 14 MB, because each version uses what its system already contains.
+- **Small.** All three downloads together take less than 15 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, to the server of a Git repository when you click, and to the places that you choose for new versions.
 - **Open.** The complete source code is here, under GPL-3.0.
@@ -96,6 +96,7 @@ The tool makes mistakes, and so do I. That is why every version goes through aut
 | **Panels** | Tabs, history, clickable path, bookmarks, any place by a few letters, sidebar with places, clouds, phones, servers and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
 | **Photos** | Originals from an iPhone, an Android phone or a camera over the cable, or from a memory card. Every copy is verified, and interrupted ones continue. A phone also opens in a panel like a disk. Look, rename and sort a whole folder in one window |
+| **Books** | A reader for EPUB, MOBI and AZW3: pages or an open book with turning leaves, six colors of the page, contents, bookmarks, search, your place remembered |
 | **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
 | **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
@@ -113,6 +114,16 @@ The tool makes mistakes, and so do I. That is why every version goes through aut
 The three versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
 ## A closer look
+
+### Read books where they are
+
+Press `Space` on an EPUB, MOBI or AZW3 book and read. The pages lie one under another as in a PDF, and the key `K` makes an open book of them, with leaves that you turn with the mouse. `C` changes the color of the page: white, paper, sepia, green, evening and night, whatever theme the app has. Bookmarks, contents and search are there, and every book opens where you stopped. **New in 3.7.0, on all systems; the pictures show Ubuntu.** [More in the guide](docs/guide.md#reading-books-and-pdf-files)
+
+![An open book with a leaf that the mouse turns](linux/screenshots/35-book-turn.png)
+
+| | |
+|---|---|
+| ![Pages of a book one under another, with the covers of the other books](linux/screenshots/34-book-pages.png)<br>Pages one under another, other books beside them | ![A book in the color Evening and the six colors of the page](linux/screenshots/38-book-colors.png)<br>Six colors of the page, here Evening |
 
 ### Transfers that tell you what happens
 
@@ -230,6 +241,7 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 | [Keyboard shortcuts](docs/shortcuts.md) | All systems side by side |
 | [Questions and problems](docs/faq.md) | What to do when something does not work |
 | [Changes](CHANGELOG.md) | What is new in each version |
+| [Manuals as PDF](https://files.margib.smallhost.pl/en/) | With pictures, for each system, in 13 languages, on the page of the app |
 | Technical notes | [macOS](macos/README.md), [Windows](windows/README.md), [Ubuntu](linux/README.md): building, code, limits |
 
 ## Languages

@@ -62,6 +62,12 @@ The app uses the decoders of your system. On a Mac most DivX and Xvid videos, DT
 **Subtitles do not appear.**
 Put them in the same folder, with a name like the video: `Film.mkv` and `Film.srt`. Press `C` to choose a file yourself.
 
+**A book does not open.**
+Books bought with a lock of the shop (DRM) open only in the program of that shop. MarGib Files shows their cover and title and does not get around the lock. Books without it, and those with a watermark, open normally. FB2 files and CBZ and CBR comics are not supported yet.
+
+**Where does the app keep my place in a book?**
+Only on your computer. It does not go to another one. In the settings you can switch off **Remember the place in books** and clear the places and bookmarks. [More](guide.md#reading-books-and-pdf-files)
+
 ## Network
 
 **Can I move files to or from a server?**

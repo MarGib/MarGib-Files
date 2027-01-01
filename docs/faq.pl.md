@@ -62,6 +62,12 @@ Aplikacja korzysta z dekoderów systemu. Na Macu większość filmów DivX i Xvi
 **Nie widać napisów.**
 Umieść je w tym samym folderze, z nazwą jak film: `Film.mkv` i `Film.srt`. `C` pozwala wybrać plik samodzielnie.
 
+**Książka się nie otwiera.**
+Książki kupione z blokadą księgarni (DRM) otwiera tylko program tej księgarni. MarGib Files pokazuje ich okładkę i tytuł i nie omija blokady. Książki bez niej oraz ze znakiem wodnym otwierają się normalnie. Pliki FB2 oraz komiksy CBZ i CBR nie są jeszcze obsługiwane.
+
+**Gdzie aplikacja trzyma miejsce w książce?**
+Tylko na Twoim komputerze, nie przenosi go na inny. W ustawieniach można wyłączyć **Pamiętaj miejsce w książkach** oraz wyczyścić miejsca i zakładki. [Więcej](guide.pl.md#czytanie-książek-i-plików-pdf)
+
 ## Sieć
 
 **Czy mogę przenosić pliki na serwer i z serwera?**

@@ -33,8 +33,8 @@ Napisany natywnie dla każdego systemu.
 | System | Plik | Instalacja |
 |---|---|---|
 | **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>5,8 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4,2 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
-| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>3,7 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>4,5 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>4,0 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows na początku przed nią ostrzegają. Na Macu dopuszczasz pobrany plik, a potem aplikację: kliknij w komunikacie **Gotowe** i wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -76,7 +76,7 @@ Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyc
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 14 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 15 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, z serwerem repozytorium Git po Twoim kliknięciu i z miejscami, w których ma szukać nowych wersji. Wybierasz je sam.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
@@ -96,6 +96,7 @@ Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyc
 | **Panele** | Karty, historia, klikalna ścieżka, zakładki, każde miejsce po kilku literach, pasek boczny z miejscami, chmurami, telefonami, serwerami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
 | **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu przez kabel albo z karty pamięci. Każda kopia jest sprawdzana, a przerwane kopiowanie rusza dalej. Telefon otwiera się też w panelu jak dysk. Cały folder obejrzysz, nazwiesz i uporządkujesz w jednym oknie |
+| **Książki** | Czytnik EPUB, MOBI i AZW3: strony albo otwarta książka z przewracanymi kartkami, sześć kolorów strony, spis treści, zakładki, szukanie, zapamiętane miejsce |
 | **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
@@ -113,6 +114,16 @@ Narzędzie się myli i ja też. Dlatego każda wersja przechodzi testy automatyc
 Trzy wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
 
 ## Z bliska
+
+### Książki czytasz tam, gdzie leżą
+
+Naciśnij `Spację` na książce EPUB, MOBI lub AZW3 i czytaj. Strony leżą jedna pod drugą jak w PDF, a klawisz `K` robi z nich otwartą książkę, której kartki przewracasz myszą. `C` zmienia kolor strony: biała, papier, sepia, zielona, wieczorna i noc, niezależnie od motywu aplikacji. Są zakładki, spis treści i szukanie, a każda książka otwiera się tam, gdzie skończyło się czytać. **Nowość w 3.7.0, na wszystkich systemach; obrazy pokazują Ubuntu.** [Więcej w instrukcji](docs/guide.pl.md#czytanie-książek-i-plików-pdf)
+
+![Otwarta książka z kartką przewracaną myszą](linux/screenshots/35-book-turn.png)
+
+| | |
+|---|---|
+| ![Strony książki jedna pod drugą, obok okładki pozostałych książek](linux/screenshots/34-book-pages.png)<br>Strony jedna pod drugą, obok pozostałe książki | ![Książka w kolorze Wieczorna i sześć kolorów strony](linux/screenshots/38-book-colors.png)<br>Sześć kolorów strony, tu Wieczorna |
 
 ### Transfery, które mówią, co się dzieje
 
@@ -230,6 +241,7 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 | [Skróty klawiszowe](docs/shortcuts.pl.md) | Wszystkie systemy obok siebie |
 | [Pytania i problemy](docs/faq.pl.md) | Co zrobić, gdy coś nie działa |
 | [Zmiany](CHANGELOG.md) | Co nowego w każdej wersji (po angielsku) |
+| [Instrukcje PDF](https://files.margib.smallhost.pl) | Z obrazami, dla każdego systemu, w 13 językach, na stronie aplikacji |
 | Informacje techniczne | [macOS](macos/README.pl.md), [Windows](windows/README.pl.md), [Ubuntu](linux/README.pl.md): budowanie, kod, ograniczenia |
 
 ## Języki

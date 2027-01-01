@@ -2,6 +2,31 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.7.0
+
+A reader for books on macOS, Windows and Ubuntu, and corrections of 3.6.1.
+
+### Reading books
+
+- **Space opens EPUB, MOBI and AZW3** right from the folder, from an archive or from a server.
+- **Two views.** Pages one under another as in a PDF, or an open book with leaves that you turn with the mouse. `K` changes the view, and your place in the text stays the same.
+- **Six colors of the page:** white, paper, sepia, green, evening and night, changed with `C`, whatever theme the app has.
+- **Look of the page:** size and shape of the letters, way of turning, one or two pages, edge of the text.
+- **Contents, bookmarks and search**, a list of the books in the folder with their covers, and full screen.
+- **Your place is remembered** in the 500 books read last, also under a new name or in another folder. It stays on your computer and can be switched off and cleared.
+- **PDF files** have the same bar: page number, zoom, contents, search, bookmarks and copying of text. On Windows they have the page number, zoom and bookmarks, but no contents, search or copying of text.
+- **Limits:** books locked by a shop (DRM) do not open, the app shows their cover and says why. FB2 files and CBZ and CBR comics are not supported yet. Books with a fixed layout appear as plain text with pictures.
+
+### Corrections
+
+- **All systems:** a file from an archive that lies in another archive always opens. Before, its copy could sometimes disappear while it was being read.
+- **Windows, Ubuntu:** a PDF that does not open is called damaged or protected with a password. Before, the app said that there is no preview for this kind of file.
+- **Windows:** `Space` on a folder shows its contents at once. Before, "Opening…" could stay for good.
+- **Windows:** the preview no longer keeps a PDF file in use, so it can be deleted, moved and renamed at once.
+- **Windows:** the app says that a video is damaged or incomplete when its end was not downloaded.
+- **Ubuntu:** the app no longer closes suddenly on computers without a service for screen readers.
+- **macOS:** a long message after comparing folders can be seen in full.
+
 ## 3.6.1
 
 Corrections of 3.6.0, no new functions. Please update if you use backups to clouds.

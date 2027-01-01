@@ -11,7 +11,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Program** | jeden przenośny plik `.exe`, około 4,2 MB, z 13 językami i Pomocą |
+| **Program** | jeden przenośny plik `.exe`, około 4,5 MB, z 13 językami i Pomocą |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
 | **Aktualizacje** | z serwera autora, z wydań na GitHubie albo z własnego miejsca, według wyboru w ustawieniach; sprawdzane przy każdym uruchomieniu i co sześć godzin; plik musi mieć podpis autora i zgadzać się z sumą SHA-256 |

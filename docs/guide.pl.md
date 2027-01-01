@@ -16,6 +16,7 @@ Ta instrukcja opisuje każdą funkcję. Wersje na wszystkie trzy systemy mają t
 **Zaglądanie do środka**
 
 7. [Szybki przegląd i panel podglądu](#7-szybki-przegląd-i-panel-podglądu)
+   - [Czytanie książek i plików PDF](#czytanie-książek-i-plików-pdf)
 8. [Odtwarzacz audio i wideo](#8-odtwarzacz-audio-i-wideo)
 9. [Czytanie i edycja tekstu](#9-czytanie-i-edycja-tekstu)
 
@@ -182,7 +183,7 @@ Jedno okno obejmuje wszystkie konflikty naraz, także te w folderach, zanim coko
 
 ## 7. Szybki przegląd i panel podglądu
 
-**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno. `⌘C` albo `Ctrl+C` kopiuje plik, a **Kopiuj obraz** sam obraz, aby wkleić go do wiadomości lub dokumentu. To polecenie jest też w menu obrazu w panelu.
+**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, [książki i pliki PDF](#czytanie-książek-i-plików-pdf) i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. `N` i `B` przechodzą do następnego i poprzedniego pliku, a `Spacja` lub `Esc` zamyka okno. `⌘C` albo `Ctrl+C` kopiuje plik, a **Kopiuj obraz** sam obraz, aby wkleić go do wiadomości lub dokumentu. To polecenie jest też w menu obrazu w panelu.
 
 **Porządkowanie zdjęć, filmów i muzyki** odbywa się w tym samym oknie. W jednym panelu otwórz folder ze zdjęciami, a w drugim folder na te wybrane, na pierwszym pliku naciśnij `Spację` i decyduj o kolejnych. Gdy zaznaczysz kilka plików, zobaczysz tylko je.
 
@@ -202,6 +203,44 @@ Po wpisaniu nazwy **Zapisz i następny** albo `Tab` podpowiada następnemu pliko
 **Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz, tekst lub klatkę filmu oraz tabelę z rozmiarem, wymiarami i datami.
 
 ![Panel podglądu w jasnym motywie](../windows/screenshots/04-light-preview.png)
+
+### Czytanie książek i plików PDF
+
+Naciśnij `Spację` na książce EPUB, MOBI lub AZW3, także z końcówką AZW albo PRC, i czytaj od razu. Książki otwierają się też wprost z archiwum i z serwera. Obok książki jest lista pozostałych książek z folderu z okładkami; `L` ją chowa i pokazuje, a `N` i `B` otwierają następną i poprzednią.
+
+**Dwa widoki.** Książka najpierw otwiera się jako **Strony**, jedna pod drugą, z numerem strony i powiększeniem na dole. Przełącznik u góry albo `K` zmienia widok na **Książkę**: dwie strony obok siebie i kartki, które przewracasz myszą albo strzałkami. Miejsce w tekście zostaje to samo, a aplikacja pamięta wybór.
+
+![Strony książki jedna pod drugą](../linux/screenshots/34-book-pages.png)
+
+![Otwarta książka z kartką przewracaną myszą](../linux/screenshots/35-book-turn.png)
+
+| Klawisz | Działanie |
+|---|---|
+| `K` | Strony albo Książka |
+| `A` | Wygląd strony: wielkość i krój liter, sposób przewracania, jedna lub dwie strony, brzeg tekstu |
+| `C` / `⇧C` lub `Shift+C` | Następny / poprzedni kolor strony |
+| `T` | Spis treści i zakładki |
+| `D` | Dodanie lub usunięcie zakładki |
+| `⌘F` / `Ctrl+F` | Szukanie w tekście |
+| `⌘G` / `Ctrl+G` | Przejście do strony |
+| `W` / `P` | Szerokość okna / cała strona, w Stronach |
+| `+` / `-` | Większe / mniejsze litery |
+| `F` | Pełny ekran |
+
+[Wszystkie klawisze czytnika](shortcuts.pl.md#czytnik-książek-i-plików-pdf)
+
+**Sześć kolorów strony:** Biała, Papier z delikatną fakturą, Sepia, Zielona, Wieczorna z kremowymi literami na ciemnym brązie i Noc z białymi literami na prawie czarnej stronie. Przycisk obok **Aa** pokazuje wszystkie. Kolor przyjmuje całe okno książki, a reszta aplikacji zachowuje swój motyw. Dopóki nic nie wybierzesz, jasna aplikacja daje białą stronę, a ciemna Noc.
+
+| | |
+|---|---|
+| ![Sześć kolorów strony](../linux/screenshots/38-book-colors.png)<br>Kolory strony | ![Wygląd strony](../linux/screenshots/36-book-look.png)<br>Wygląd strony |
+| ![Spis treści i zakładki](../linux/screenshots/37-book-contents.png)<br>Spis treści, a pod nim zakładki | ![Książka zablokowana przez księgarnię](../linux/screenshots/39-book-locked.png)<br>Książka zablokowana przez księgarnię |
+
+**Miejsce jest zapamiętane** w 500 ostatnio czytanych książkach, razem z zakładkami. Aplikacja poznaje książkę po zawartości, więc nowa nazwa albo inny folder niczego nie gubią. Wszystko zostaje na Twoim komputerze. W ustawieniach można to wyłączyć i wyczyścić.
+
+**Pliki PDF** mają ten sam pasek: numer strony, powiększenie, spis treści, szukanie, zakładki i kopiowanie tekstu, a `R` obraca strony. Nie mają widoku Książka ani kolorów strony, bo ich układ jest stały. Na **Windows** mają numer strony, powiększenie i zakładki, ale bez spisu treści, szukania i kopiowania tekstu.
+
+**Czego czytnik nie robi:** nie otwiera książek zablokowanych przez księgarnię (DRM), ale pokazuje ich okładkę i tytuł i mówi dlaczego. Nie otwiera jeszcze plików FB2 ani komiksów CBZ i CBR. Albumy i podręczniki ze stałym układem pokazuje jako zwykły tekst z obrazami.
 
 ## 8. Odtwarzacz audio i wideo
 

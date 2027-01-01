@@ -16,6 +16,7 @@ This guide describes every function. The versions for all three systems have the
 **Looking inside**
 
 7. [Quick Look and the preview pane](#7-quick-look-and-the-preview-pane)
+   - [Reading books and PDF files](#reading-books-and-pdf-files)
 8. [Audio and video player](#8-audio-and-video-player)
 9. [Reading and editing text](#9-reading-and-editing-text)
 
@@ -182,7 +183,7 @@ One window covers all conflicts at once, also those inside folders, before anyth
 
 ## 7. Quick Look and the preview pane
 
-**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window. `⌘C` or `Ctrl+C` copies the file, and **Copy Image** copies the picture itself, to paste it into a message or a document. The command is also in the menu of a picture in the panel.
+**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, [books and PDF files](#reading-books-and-pdf-files) and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `N` and `B` go to the next and the previous file, and `Space` or `Esc` closes the window. `⌘C` or `Ctrl+C` copies the file, and **Copy Image** copies the picture itself, to paste it into a message or a document. The command is also in the menu of a picture in the panel.
 
 **Sorting a folder of photos, videos or music** goes in the same window. Open the folder with the photos in one panel and the folder for the good ones in the other, press `Space` on the first file and decide about one after another. When several files are selected, you see only those.
 
@@ -202,6 +203,44 @@ After you type a name, **Save and Next** or `Tab` offers the next file the same 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, or a frame of a video, and a table with the size, dimensions and dates.
 
 ![Preview pane in the light theme](../windows/screenshots/04-light-preview.png)
+
+### Reading books and PDF files
+
+Press `Space` on an EPUB, MOBI or AZW3 book, also with the ending AZW or PRC, and read it right away. Books also open straight from an archive or a server. Beside the book there is a list of the other books in the folder with their covers; `L` hides and shows it, `N` and `B` open the next and the previous one.
+
+**Two views.** The book first opens as **Pages**, one under another, with the page number and the zoom below. The switch at the top or `K` changes to **Book**: two pages side by side with leaves that you turn with the mouse or the arrow keys. Your place in the text stays the same, and the app remembers your choice.
+
+![Pages of a book one under another](../linux/screenshots/34-book-pages.png)
+
+![An open book with a leaf that the mouse turns](../linux/screenshots/35-book-turn.png)
+
+| Key | Action |
+|---|---|
+| `K` | Pages or Book |
+| `A` | Look of the page: size and shape of the letters, way of turning, one or two pages, edge of the text |
+| `C` / `⇧C` or `Shift+C` | Next / previous color of the page |
+| `T` | Contents and bookmarks |
+| `D` | Add or remove a bookmark |
+| `⌘F` / `Ctrl+F` | Find in the text |
+| `⌘G` / `Ctrl+G` | Go to a page |
+| `W` / `P` | Width of the window / whole page, in Pages |
+| `+` / `-` | Larger / smaller letters |
+| `F` | Full screen |
+
+[All keys of the reader](shortcuts.md#reader-of-books-and-pdf-files)
+
+**Six colors of the page:** White, Paper with a faint grain, Sepia, Green, Evening with cream letters on dark brown, and Night with white letters on a nearly black page. The button beside **Aa** shows all of them. The whole window of the book takes the color, and the rest of the app keeps its theme. Until you choose, a light app gives a white page and a dark one gives Night.
+
+| | |
+|---|---|
+| ![Six colors of the page](../linux/screenshots/38-book-colors.png)<br>Colors of the page | ![Look of the page](../linux/screenshots/36-book-look.png)<br>Look of the page |
+| ![Contents and bookmarks](../linux/screenshots/37-book-contents.png)<br>Contents, with the bookmarks below | ![A book locked by a shop](../linux/screenshots/39-book-locked.png)<br>A book locked by a shop |
+
+**Your place is remembered** in the 500 books read last, together with the bookmarks. The app knows a book by what is in it, so a new name or another folder loses nothing. All of this stays on your computer. In the settings you can switch it off and clear it.
+
+**PDF files** have the same bar: page number, zoom, contents, search, bookmarks and copying of text, and `R` turns the pages round. They have no Book view and no colors of the page, because their layout is fixed. On **Windows** they have the page number, the zoom and bookmarks, but no contents, search or copying of text.
+
+**What the reader does not do:** it does not open books locked by a shop (DRM), but shows their cover and title and says why. It does not open FB2 files or CBZ and CBR comics yet. Albums and textbooks with a fixed layout appear as plain text with pictures.
 
 ## 8. Audio and video player
 
