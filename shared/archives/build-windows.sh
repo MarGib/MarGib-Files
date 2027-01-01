@@ -30,6 +30,7 @@ fetch zlib 38ef96b8dfe510d42707d9c781877914792541133e1870841463bfa73f883e32 $git
 fetch xz 890966ec3f5d5cc151077879e157c0593500a522f413ac50ba26d22a9a145214 $github/tukaani-project/xz/releases/download/v5.8.2/xz-5.8.2.tar.xz
 fetch zstd eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3 $github/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
 fetch bzip2 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269 https://archive.ubuntu.com/ubuntu/pool/main/b/bzip2/bzip2_1.0.8.orig.tar.gz
+fetch mobi 9a6fb2c56b916f8fa8b15e0c71008d908109508c944ea1d297881d4e277bf7e7 $github/bfabiszewski/libmobi/releases/download/v0.12/libmobi-0.12.tar.gz
 patch -s -d "$work/libarchive" -p1 < "$here/libarchive.patch"
 cp "$here/config-windows.h" "$work/libarchive/libarchive/config.h"
 
@@ -117,12 +118,17 @@ compile o/libarchive "$libraries" $(echo "$all" | grep -E "$quick")
 # shellcheck disable=SC2046,SC2086
 compile o/libarchive "$libraries -Os" $(echo "$all" | grep -vE "$quick")
 
+# Without the part that opens locked books, and without all that writes files
+# shellcheck disable=SC2046
+compile o/mobi "-Os -w -I$work/zlib -DPACKAGE_VERSION=\"0.12\" -DHAVE_STRDUP -DUSE_XMLWRITER" $(ls "$work"/mobi/src/*.c | grep -vE 'miniz|encryption|randombytes|sha1|debug|/write')
+
 # Only what is needed goes on from here
 for name in o/*; do $zig ar rcs "$name.a" "$name"/*.obj; done
 # bzip2 without stdio wants this one
 echo 'extern void abort(void); void bz_internal_error(int number); void bz_internal_error(int number) { (void)number; abort(); }' > end.c
 # shellcheck disable=SC2086
-$zig cc $options -std=gnu11 -Wall -Wextra $libraries -o "$target" \
-  "$here"/helper.c "$here"/source.c "$here"/crypto.c "$here"/rar.c "$here"/seven.c "$here"/pack.c "$here"/deflate.c "$here"/seven-pack.c end.c o/libarchive.a o/*.a \
+$zig cc $options -std=gnu11 -Wall -Wextra $libraries -I$work/mobi/src -o "$target" \
+  "$here"/helper.c "$here"/source.c "$here"/crypto.c "$here"/rar.c "$here"/seven.c "$here"/pack.c "$here"/deflate.c "$here"/seven-pack.c \
+  "$here"/book.c "$here"/pages.c "$here"/shelf.c end.c o/libarchive.a o/*.a \
   -Wl,--gc-sections,--subsystem,windows ${STRIP--s} -lbcrypt
 ls -l "$target"
