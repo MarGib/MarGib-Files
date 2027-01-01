@@ -82,6 +82,9 @@ internal sealed partial class QuickLookWindow : Window
     private PlayerView? _player;
     private ReaderView? _reader;
 
+    /// <summary>What was typed for the reader before it could take it: after Ctrl+G or Ctrl+F while the book was still being opened.</summary>
+    private readonly List<(Key Key, ModifierKeys With, string Text)> _early = new();
+
     /// <summary>An open book takes the whole window, until the list is asked for.</summary>
     private bool _makesWay;
     private bool _wantsDetails, _isFull, _isNarrow, _isNear, _mayClose, _wasSaved;
@@ -120,6 +123,12 @@ internal sealed partial class QuickLookWindow : Window
         Start(path, edits, isText);
 
         PreviewKeyDown += (_, e) => OnKey(e);
+        PreviewTextInput += (_, e) =>
+        {
+            if (!IsHolding || _bar.Field.IsOpen || e.Text.Length == 0 || char.IsControl(e.Text[0])) return;
+            e.Handled = true;
+            _early.Add((Key.None, ModifierKeys.None, e.Text));
+        };
         PreviewMouseDown += (_, e) =>
         {
             if (e.ChangedButton is not (MouseButton.XButton1 or MouseButton.XButton2)) return;
@@ -432,6 +441,7 @@ internal sealed partial class QuickLookWindow : Window
     private void OnKey(KeyEventArgs e)
     {
         if (_bar.Field.IsOpen) { _bar.Field.OnKey(e); return; }
+        if (Holds(e)) return;
         var focus = Keyboard.FocusedElement as DependencyObject;
         // The list goes from file to file with its own keys
         if (Keyboard.Modifiers == ModifierKeys.None && _list.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End) return;
@@ -457,6 +467,28 @@ internal sealed partial class QuickLookWindow : Window
         if (!e.Handled) _text?.OnKey(e);
         if (e.Handled || _text != null) return;
         e.Handled = _shown.IsMedia && OnKeyOfMedia(e.Key, focus) || OnKeyOfWindow(e.Key);
+    }
+
+    private bool IsBookOpening => _shown.IsRead && !_shown.IsFilled && _reader == null;
+    private bool IsHolding => !_side.IsKeyboardFocusWithin && (IsBookOpening ? _early.Count > 0 : _reader?.IsSearchOpening == true);
+
+    /// <summary>Whether a key waits for the reader. The number of a page or a word that is sought must never act on the file.</summary>
+    private bool Holds(KeyEventArgs e)
+    {
+        var with = Keyboard.Modifiers;
+        bool begins = IsBookOpening && !_side.IsKeyboardFocusWithin && e.Key is Key.G or Key.F && with == ModifierKeys.Control;
+        if (!begins && !IsHolding) return false;
+        if (e.Key == Key.Escape)
+        {
+            _early.Clear();
+            return false;
+        }
+        // Letters and digits come as text, as the keyboard of the user writes them
+        bool isText = e.Key is not (Key.Space or Key.Enter or Key.Back or Key.Tab or Key.Delete or Key.Insert or >= Key.PageUp and <= Key.Down or >= Key.F1 and <= Key.F24) && (with & ~ModifierKeys.Shift) is ModifierKeys.None or (ModifierKeys.Control | ModifierKeys.Alt);
+        if (isText || e.Key is Key.System or >= Key.LeftShift and <= Key.RightAlt) return true;
+        e.Handled = true;
+        _early.Add((e.Key, with, e.Key == Key.Space ? " " : ""));
+        return true;
     }
 
     private bool OnKeyOfWindow(Key key)

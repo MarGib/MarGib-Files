@@ -21,6 +21,10 @@ public partial class MainWindow : IPreviewHost
 
     private async void BtnQuickLook_Click(object sender, RoutedEventArgs e) => await LookAsync();
 
+    /// <summary>A book that is being fetched from an archive or a server for the preview, and whether Ctrl+G or Ctrl+F was pressed for it already.</summary>
+    private FileEntryItem? _toRead;
+    private bool _asksReader;
+
     private async Task LookAsync()
     {
         var (isLeft, grid, place) = (_leftActive, ActiveGrid, ActiveTab.Place);
@@ -34,7 +38,11 @@ public partial class MainWindow : IPreviewHost
             PointTo = entry => { if (view.Key == key) grid.PointTo(entry.Path); },
             Now = () => view.Key == key ? (grid.Items, All()) : null
         };
-        if (await ((IPreviewHost)this).FetchAsync(this, item) is { } path) QuickLookWindow.Show(this, path, files: files, host: this);
+        (_toRead, _asksReader) = (place != null && item.FileKind is "book" or "pdf" ? item : null, false);
+        string? path;
+        try { path = await ((IPreviewHost)this).FetchAsync(this, item); }
+        finally { if (_toRead == item) _toRead = null; }
+        if (path != null) QuickLookWindow.Show(this, path, files: files, host: this);
     }
 
     Task<string?> IPreviewHost.FetchAsync(Window window, FileEntryItem item) => Places.Of(item.FullPath) is { } place ? FetchFromPlaceAsync(window, place, item) : Task.FromResult<string?>(item.FullPath);

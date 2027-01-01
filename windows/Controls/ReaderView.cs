@@ -122,8 +122,7 @@ internal sealed partial class ReaderView : Grid
         {
             if (e.Key is not (Key.Enter or Key.Escape)) return;
             e.Handled = true;
-            if (e.Key == Key.Enter && int.TryParse(_foot.Number.Text.Trim(), out int page)) GoTo(page - 1);
-            _view.Focus();
+            if (e.Key == Key.Enter) GoToTyped(_foot.Number.Text); else _view.Focus();
         };
         _foot.Number.LostKeyboardFocus += (_, _) => ShowPlace();
         _stage.ContextMenu = new ContextMenu();
@@ -523,19 +522,60 @@ internal sealed partial class ReaderView : Grid
     public bool OnKey(Key key, bool isHeld)
     {
         _view.IsHeld = isHeld;
-        try { return OnKey(key); }
+        try { return OnKey(key, Keyboard.Modifiers); }
         finally { _view.IsHeld = false; }
     }
 
-    private bool OnKey(Key key)
+    /// <summary>Does what was typed while the book was being opened, and takes it from the list. Words for the search wait until its field is there.</summary>
+    public void Replay(List<(Key Key, ModifierKeys With, string Text)> early)
+    {
+        string? number = null;
+        while (early.Count > 0 && !IsSearchOpening)
+        {
+            var (key, with, text) = early[0];
+            early.RemoveAt(0);
+            if (_panel?.IsOpen == true)
+            {
+                if (_field is not { } field) continue;
+                if (key == Key.Back && field.SelectionLength == 0 && field.CaretIndex > 0) field.Select(field.CaretIndex - 1, 1);
+                else if (key != Key.Back && text.Length == 0) continue;
+                field.SelectedText = text;
+                field.Select(field.SelectionStart + text.Length, 0);
+            }
+            else if (with == ModifierKeys.Control && key is Key.G or Key.F)
+            {
+                OnKey(key, with);
+                number = key == Key.G ? "" : null;
+            }
+            else if (number == null) continue;
+            else if (text.Length > 0) number += text;
+            else if (key == Key.Back && number.Length > 0) number = number.Substring(0, number.Length - 1);
+            else if (key == Key.Enter)
+            {
+                GoToTyped(number);
+                number = null;
+            }
+        }
+        if (number is not { Length: > 0 }) return;
+        _foot.Number.Text = number;
+        _foot.Number.CaretIndex = number.Length;
+    }
+
+    private void GoToTyped(string number)
+    {
+        if (int.TryParse(number.Trim(), out int page)) GoTo(page - 1);
+        _view.Focus();
+    }
+
+    private bool OnKey(Key key, ModifierKeys with)
     {
         var sheets = Sheets;
-        switch (key, Keyboard.Modifiers)
+        switch (key, with)
         {
             case (Key.Right or Key.Left, ModifierKeys.None): _view.Turn(key == Key.Right); break;
             case (Key.Left, ModifierKeys.Alt): GoBack(); break;
             case (Key.Space, ModifierKeys.None or ModifierKeys.Shift):
-                bool isForward = Keyboard.Modifiers == ModifierKeys.None;
+                bool isForward = with == ModifierKeys.None;
                 if (sheets != null) sheets.ByScreen(isForward); else _view.Turn(isForward);
                 break;
             case (Key.PageDown or Key.PageUp, ModifierKeys.None): if (sheets != null) sheets.ByScreen(key == Key.PageDown); else _view.Turn(key == Key.PageDown); break;
@@ -556,8 +596,8 @@ internal sealed partial class ReaderView : Grid
             case (Key.Subtract or Key.OemMinus, ModifierKeys.None) when IsBook: SizeLetters(-1); break;
             case (Key.K, ModifierKeys.None) when IsBook: ChooseView(!IsOpenBook); break;
             case (Key.A, ModifierKeys.None) when IsBook: ShowLook(); break;
-            case (Key.C, ModifierKeys.None or ModifierKeys.Shift) when IsBook: Recolor(Keyboard.Modifiers == ModifierKeys.None ? 1 : -1); break;
-            case (Key.R, ModifierKeys.None or ModifierKeys.Shift) when !IsBook: Rotate(Keyboard.Modifiers == ModifierKeys.None ? 1 : -1); break;
+            case (Key.C, ModifierKeys.None or ModifierKeys.Shift) when IsBook: Recolor(with == ModifierKeys.None ? 1 : -1); break;
+            case (Key.R, ModifierKeys.None or ModifierKeys.Shift) when !IsBook: Rotate(with == ModifierKeys.None ? 1 : -1); break;
             case (Key.T, ModifierKeys.None): ShowContents(); break;
             case (Key.D, ModifierKeys.None): ToggleMark(); break;
             case (Key.C, ModifierKeys.Control) when sheets?.HasMarked == true: Copy(); break;
