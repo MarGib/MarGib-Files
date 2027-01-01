@@ -8,6 +8,9 @@
 #import "MGPanel.h"
 #import "MGTabs.h"
 #import "MGLook.h"
+#import "MGRead.h"
+#import "MGSheets.h"
+#import "MGSpread.h"
 #import "MGRemote.h"
 #import "MGServerWork.h"
 #import <AVFoundation/AVFoundation.h>
@@ -1326,16 +1329,18 @@ static void TestDocuments(void) {
         Select(app.left, @[name]);
         CHECK([app.left.targetPaths isEqual:@[path]]);
         Send(@"quickLook:");
-        UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
+        // Ours for a PDF file that can be read, that of macOS for the others.
+        NSWindow *(^shown)(void) = ^NSWindow *{ return MGRead.current.window.visible ? MGRead.current.window : QLPreviewPanel.sharedPreviewPanel.visible ? QLPreviewPanel.sharedPreviewPanel : nil; };
+        UNTIL(shown());
         Wait(after ? 0.1 : 2);
-        if (!after) ShotOf(QLPreviewPanel.sharedPreviewPanel, [@"pdf " stringByAppendingString:name]);
+        if (!after) { printf("%s: %s\n", name.UTF8String, NSStringFromClass([shown() class]).UTF8String); ShotOf(shown(), [@"pdf " stringByAppendingString:name]); }
         CHECK([before isEqual:[NSData dataWithContentsOfFile:path]]);
-        if (after) { Send(@"quickLook:"); if (!Locked(@"Quick Look closes")) UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible); }
+        if (after) { if (MGRead.current.window.visible) [MGRead.current.window performClose:nil]; else Send(@"quickLook:"); if (!Locked(@"Quick Look closes")) UNTIL(!shown()); }
         Send(@"moveToTrash:");
         UNTIL(![MGFileOps exists:path]);
         UNTIL(!Shows(app.left, name));
         CHECK(!Sheet());
-        if (QLPreviewPanel.sharedPreviewPanel.visible) [QLPreviewPanel.sharedPreviewPanel orderOut:nil];
+        [shown() orderOut:nil];
         Send(@"undo:");
         UNTIL([MGFileOps exists:path]);
         CHECK([before isEqual:[NSData dataWithContentsOfFile:path]]);
@@ -1344,6 +1349,8 @@ static void TestDocuments(void) {
     UNTIL([app.left.path isEqualToString:left]);
     [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
+
+#include "Books.inc"
 
 /// Opens a menu for a moment and pictures it.
 static void MenuShot(NSMenu *menu, NSString *name) {
@@ -4863,6 +4870,7 @@ static void RunTests(NSString *domain) {
     if (live) { TestLive(live, NSProcessInfo.processInfo.environment[@"MG_LIVE_HOME"]); printf("%d live checks, %d failed\n", checks, failures); exit(failures != 0); }
     if ([NSProcessInfo.processInfo.environment[@"MG_ONLY"] isEqual:@"documents"]) {
         TestDocuments();
+        TestBooks();
         printf("%d checks of documents, %d failed\n", checks, failures);
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
