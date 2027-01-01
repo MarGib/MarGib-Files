@@ -1,10 +1,9 @@
-//! Pictures and pages of PDF files, read in the background and no larger than they are shown.
+//! Pictures, read in the background and no larger than they are shown.
 
-use futures_channel::oneshot;
 use gtk::prelude::*;
-use gtk::{cairo, gdk, gdk_pixbuf, gio, glib, graphene, gsk};
-use std::path::{Path, PathBuf};
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError, mpsc};
+use gtk::{gdk, gdk_pixbuf, gio, glib, graphene, gsk};
+use std::path::Path;
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
 /// Every point of a large picture takes three or four bytes while it is read. A JPEG is made smaller on the way.
 #[derive(Default)]
@@ -122,107 +121,4 @@ pub fn fill(picture: &gdk::Texture, width: i32, height: i32, corner: f32) -> Opt
     snapshot.append_scaled_texture(picture, gsk::ScalingFilter::Trilinear, &graphene::Rect::new((width - wide) / 2.0, (height - high) / 2.0, wide, high));
     snapshot.pop();
     snapshot.to_paintable(Some(&graphene::Size::new(width, height)))
-}
-
-struct Request {
-    page: i32,
-    width: i32,
-    answer: oneshot::Sender<Option<gdk::Texture>>,
-}
-
-/// Why a PDF file cannot be shown.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum NoPdf {
-    /// Or without a single page
-    Damaged,
-    NeedsPassword,
-}
-
-/// An open PDF file. It lives in a thread of its own, because a large page takes a while to draw.
-pub struct Pdf {
-    pub pages: i32,
-    requests: mpsc::Sender<Request>,
-}
-
-impl Pdf {
-    pub async fn open(path: PathBuf) -> Result<Pdf, NoPdf> {
-        let (requests, receiver) = mpsc::channel::<Request>();
-        let (opened, count) = oneshot::channel();
-        std::thread::spawn(move || {
-            let uri = glib::filename_to_uri(&path, None).unwrap_or_default();
-            let document = match poppler::Document::from_file(&uri, None) {
-                Ok(document) => document,
-                Err(e) => {
-                    let _ = opened.send(Err(if e.matches(poppler::Error::Encrypted) { NoPdf::NeedsPassword } else { NoPdf::Damaged }));
-                    return;
-                }
-            };
-            if opened.send(Ok(document.n_pages())).is_err() {
-                return;
-            }
-            while let Ok(request) = receiver.recv() {
-                // Nobody waits any more for a page that has left the screen
-                if !request.answer.is_canceled() {
-                    let _ = request.answer.send(draw(&document, request.page, request.width));
-                }
-            }
-        });
-        match count.await.unwrap_or(Err(NoPdf::Damaged))? {
-            pages @ 1.. => Ok(Pdf { pages, requests }),
-            _ => Err(NoPdf::Damaged),
-        }
-    }
-
-    pub async fn draw(&self, page: i32, width: i32) -> Option<gdk::Texture> {
-        let (answer, picture) = oneshot::channel();
-        self.requests.send(Request { page, width, answer }).ok()?;
-        picture.await.ok()?
-    }
-}
-
-fn draw(document: &poppler::Document, page: i32, width: i32) -> Option<gdk::Texture> {
-    let page = document.page(page)?;
-    let (wide, high) = page.size();
-    let scale = width as f64 / wide;
-    let height = (high * scale).round().clamp(1.0, 16_000.0) as i32;
-    let mut surface = cairo::ImageSurface::create(cairo::Format::Rgb24, width, height).ok()?;
-    {
-        let context = cairo::Context::new(&surface).ok()?;
-        context.set_source_rgb(1.0, 1.0, 1.0);
-        context.paint().ok()?;
-        context.scale(scale, scale);
-        page.render(&context);
-    }
-    let row = surface.stride() as usize;
-    let bytes = glib::Bytes::from(&*surface.data().ok()?);
-    // Cairo writes whole numbers in the order of the processor
-    let format = if cfg!(target_endian = "little") { gdk::MemoryFormat::B8g8r8x8 } else { gdk::MemoryFormat::X8r8g8b8 };
-    Some(gdk::MemoryTexture::new(width, height, format, &bytes, row).upcast())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_pdf_that_does_not_open_says_why() {
-        let file = std::env::temp_dir().join(format!("margib-pdf-{}.pdf", std::process::id()));
-        let page = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n\
-            3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 99 99]>>endobj\n";
-        // No password makes these sums
-        let sum = "0".repeat(64);
-        let lock = format!("4 0 obj<</Filter/Standard/V 1/R 2/P -4/O<{sum}>/U<{sum}>>>endobj\n");
-        let cases = [
-            (format!("{page}trailer<</Root 1 0 R>>\n%%EOF"), Ok(1)),
-            (format!("{page}{lock}trailer<</Root 1 0 R/Encrypt 4 0 R/ID[<00><00>]>>\n%%EOF"), Err(NoPdf::NeedsPassword)),
-            ("%PDF-1.4\nnothing more".into(), Err(NoPdf::Damaged)),
-            (String::new(), Err(NoPdf::Damaged)),
-        ];
-        for (content, expected) in cases {
-            std::fs::write(&file, &content).unwrap();
-            let opened = glib::MainContext::new().block_on(Pdf::open(file.clone()));
-            assert_eq!(opened.map(|pdf| pdf.pages), expected, "{content}");
-        }
-        std::fs::remove_file(file).unwrap();
-    }
 }

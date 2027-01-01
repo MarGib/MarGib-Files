@@ -139,8 +139,3 @@ impl Book {
         self.chapters.sort_by_key(|c| c.place);
     }
 }
-
-/// Files that the program reads as books.
-pub fn is_book_ending(extension: &str) -> bool {
-    matches!(extension, "epub" | "mobi" | "prc" | "azw" | "azw3")
-}

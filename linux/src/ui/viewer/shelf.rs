@@ -11,6 +11,7 @@ use gtk::prelude::*;
 use margib_core::folder::kind_of;
 use margib_core::names::size_text;
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -151,7 +152,10 @@ impl Shelf {
         let kind = kind_of(&entry.path);
         row.id.set(entry.id);
         row.icon.set_file(kind, false);
-        let picture = thumb.as_ref().and_then(|p| p.picture.as_ref()).and_then(thumbs::fill);
+        // A cover is shown whole, a photo fills its place
+        let is_page = matches!(kind, Kind::Book | Kind::Pdf);
+        let picture = thumb.as_ref().and_then(|p| p.picture.as_ref());
+        let picture = picture.and_then(|p| if is_page { Some(p.clone().upcast()) } else { thumbs::fill(p) });
         row.icon.set_visible(picture.is_none());
         row.picture.set_visible(picture.is_some());
         row.picture.set_paintable(picture.as_ref());

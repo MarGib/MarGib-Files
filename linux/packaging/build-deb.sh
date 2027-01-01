@@ -57,8 +57,8 @@ Homepage: https://files.margib.smallhost.pl
 Description: Fast file manager with two panels
  MarGib Files shows two folders side by side and copies, moves and compares
  files between them. It has tabs, a queue of transfers, undo, folder sizes,
- color tags, a text editor, a player for films and music and 15 themes, and
- speaks thirteen languages.
+ color tags, a text editor, a reader of books and PDF files, a player for films
+ and music and 15 themes, and speaks thirteen languages.
 END
 (cd "$root" && find usr -type f -exec md5sum {} + | LC_ALL=C sort -k2 > DEBIAN/md5sums)
 find "$root" -type d -exec chmod 755 {} +

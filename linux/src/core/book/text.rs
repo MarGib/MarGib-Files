@@ -41,8 +41,12 @@ impl PageText {
         self.places.iter().any(|r| x >= r[0] - 2.0 && x <= r[0] + r[2] + 2.0 && y >= r[1] && y <= r[1] + r[3])
     }
 
-    pub fn link(&self, x: f32, y: f32) -> Option<&Target> {
-        self.links.iter().find(|(r, _)| x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]).map(|l| &l.1)
+    /// The link at a point, and its words.
+    pub fn link(&self, x: f32, y: f32) -> Option<(Target, String)> {
+        let is_in = |r: &Rect, x: f32, y: f32| x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
+        let (place, target) = self.links.iter().find(|(r, _)| is_in(r, x, y))?;
+        let words = self.letters.iter().zip(&self.places).filter(|(_, r)| r[2] > 0.0 && is_in(place, r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)).map(|(c, _)| c);
+        Some((target.clone(), words.collect()))
     }
 
     /// The word around a letter.
@@ -63,6 +67,13 @@ impl PageText {
             goes_on
         });
         Some(*first as usize + rest.count())
+    }
+
+    /// Where a letter stands in the book.
+    pub fn place(&self, letter: usize) -> Option<Place> {
+        let (first, start) = self.starts.iter().rev().find(|s| s.0 as usize <= letter)?;
+        let before: usize = self.letters[*first as usize..letter.min(self.letters.len())].iter().map(|c| c.len_utf8()).sum();
+        Some(Place { block: start.block, offset: start.offset + before as u32 })
     }
 
     /// Rectangles of letters beside each other, one for each line.
@@ -224,7 +235,12 @@ impl Pages {
                 let link = run_at(block, *from).filter(|r| r.number > 0 && r.style & super::styles::PICTURE == 0).and_then(|r| book.links.get(r.number as usize - 1));
                 if let Some(target) = link {
                     match all.links.last_mut() {
-                        Some((last, _)) if k > 0 && (last[1] - place[1]).abs() < 1.0 && (place[0] - last[0] - last[2]).abs() < place[3] && run_at(block, signs[k - 1].0) == run_at(block, *from) => {
+                        Some((last, _))
+                            if k > 0
+                                && (last[1] - place[1]).abs() < 1.0
+                                && (place[0] - last[0] - last[2]).abs() < place[3]
+                                && run_at(block, signs[k - 1].0) == run_at(block, *from) =>
+                        {
                             last[2] = place[0] + place[2] - last[0];
                         }
                         _ => all.links.push((*place, target.clone())),

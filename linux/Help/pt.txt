@@ -133,7 +133,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 
 == Ver o conteúdo
 # preview Visualização Rápida e prévia
-^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha.
+^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, livros, PDF, texto, som e vídeo. {space} abre e fecha.
 ^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas. Um filme mostra um dos seus quadros.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
@@ -198,6 +198,19 @@ Abra o primeiro arquivo com {quickLook:} e percorra a pasta inteira em uma só j
 - [Tidy Up] ordena linhas, remove as repetidas, as vazias e os espaços no fim, muda maiúsculas e minúsculas e formata JSON e XML. `Ctrl+Z` desfaz cada passo.
 - A fileira de baixo mostra o lugar do cursor, a linguagem, a codificação e os fins de linha. Clique nos três últimos para mudá-los. Os botões à direita ativam números de linha, cores, quebra de linhas e sinais dos espaços. [Statistics] fica no menu [Tidy Up].
 - Arquivos de até 50 MB podem ser editados, os maiores abrem para leitura. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo.
+
+# books Ler livros
+{space} em um arquivo EPUB, MOBI ou AZW3 abre o livro. As páginas ficam uma embaixo da outra, como em um PDF, e o programa lembra onde você parou.
+| `→` `←` | Página seguinte, página anterior
+| `K` | Páginas uma embaixo da outra, ou um livro aberto com páginas que se viram
+| `W` `P` `Ctrl+0` | Largura da janela, página inteira, tamanho automático
+| `+` `-` | Letras maiores ou menores
+| `A` | Tipo de letra, cor da página e modo de virar as páginas
+| `T` `D` | Índice, favorito
+| `Ctrl+F` `Ctrl+G` | Procura um texto, vai para uma página
+| `Alt+←` | Volta ao lugar onde você clicou em um link
+- Os arquivos PDF têm a mesma barra. `R` gira as páginas.
+- Um livro bloqueado pela loja (DRM) mostra só a capa e o título. Abra-o no programa dessa loja.
 
 == Fotos e nuvem
 # phone Fotos de um telefone

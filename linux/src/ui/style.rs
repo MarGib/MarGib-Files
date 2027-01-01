@@ -153,8 +153,13 @@ pub fn icon_color(style: &str, own: u32) -> Option<gdk::RGBA> {
 
 /// Runs something in the main loop without waiting for it.
 pub fn spawn(work: impl Future<Output = ()> + 'static) {
+    task(work);
+}
+
+/// The same for work that can be given up.
+pub fn task(work: impl Future<Output = ()> + 'static) -> glib::JoinHandle<()> {
     // In a box all work is one kind of work, otherwise the program holds the same code hundreds of times
-    glib::spawn_future_local(Box::pin(work) as Pin<Box<dyn Future<Output = ()>>>);
+    glib::spawn_future_local(Box::pin(work) as Pin<Box<dyn Future<Output = ()>>>)
 }
 
 /// Says a text to those who use a screen reader.

@@ -63,6 +63,7 @@ mod preview;
 mod problemlog;
 mod projects;
 mod queue;
+mod reader;
 mod search;
 mod select;
 mod servers;

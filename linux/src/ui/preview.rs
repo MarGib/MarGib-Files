@@ -1,10 +1,10 @@
 //! The pane on the right that shows the selected file. Files are read in the background, and only as much as is shown.
 
 use super::commands::look_key;
-use super::pictures::{self, Pdf};
 use super::player::clock;
 use super::style::{blocking, spawn};
 use super::{App, addons, frames, label, memory};
+use super::{pictures, reader};
 use gtk::prelude::*;
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use margib_core::disks::is_near;
@@ -122,7 +122,7 @@ impl App {
                 }
             }
             let mut found = Found::default();
-            let is_heavy = on_server && bytes > LARGEST_FROM_SERVER && matches!(kind_of(&path), Kind::Img | Kind::Pdf);
+            let is_heavy = on_server && bytes > LARGEST_FROM_SERVER && matches!(kind_of(&path), Kind::Img | Kind::Pdf | Kind::Book);
             if !is_folder
                 && !is_heavy
                 && let Some(path) = app.local_file(&folder, n, false).await
@@ -189,10 +189,7 @@ async fn read(path: &Path, largest: i32) -> Found {
     }
     let (picture, text) = match kind_of(path) {
         Kind::Img => (blocking(move || pictures::load(&own, largest)).await.ok().flatten().map(|p| p.0), None),
-        Kind::Pdf => match Pdf::open(own).await {
-            Ok(pdf) => (pdf.draw(0, largest).await, None),
-            Err(_) => (None, None),
-        },
+        Kind::Pdf | Kind::Book => (blocking(move || reader::cover(&own, largest)).await.ok().flatten(), None),
         Kind::Audio | Kind::Zip | Kind::Video => (None, None),
         _ => {
             if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("rtf")) {

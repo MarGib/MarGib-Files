@@ -122,7 +122,7 @@ pub struct Known {
 /// At most three ideas. `before` is the name given last.
 pub fn ideas(kind: Kind, known: &Known, before: &str, now: &str) -> Vec<String> {
     let mut list = Vec::new();
-    if kind == Kind::Audio {
+    if matches!(kind, Kind::Audio | Kind::Book) {
         if !known.title.is_empty() && !known.artist.is_empty() {
             list.push(format!("{} - {}", known.artist, known.title));
         }

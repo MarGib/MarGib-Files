@@ -18,6 +18,7 @@ pub struct Options {
     pub folders_first: bool,
     pub typing_filters: bool,
     pub remember_folders: bool,
+    pub remember_books: bool,
     /// Three keys as in Total Commander
     pub commander_keys: bool,
     pub auto_sizes: bool,
@@ -94,6 +95,7 @@ impl Options {
             folders_first: s.flag("foldersFirst", true),
             typing_filters: s.flag("typingFilters", true),
             remember_folders: s.flag("rememberFolders", true),
+            remember_books: s.flag("bookPlaces", true),
             commander_keys: s.flag("commanderKeys", false),
             auto_sizes: s.flag("autoSizes", true),
             check_updates: s.flag("checkUpdates", true),
@@ -142,7 +144,7 @@ impl Options {
         }
     }
 
-    fn values(&self) -> [(&'static str, String); 36] {
+    fn values(&self) -> [(&'static str, String); 37] {
         let flag = |on: bool| if on { "1" } else { "0" }.to_string();
         [
             ("theme2", self.theme.clone()),
@@ -154,6 +156,7 @@ impl Options {
             ("foldersFirst", flag(self.folders_first)),
             ("typingFilters", flag(self.typing_filters)),
             ("rememberFolders", flag(self.remember_folders)),
+            ("bookPlaces", flag(self.remember_books)),
             ("commanderKeys", flag(self.commander_keys)),
             ("autoSizes", flag(self.auto_sizes)),
             ("checkUpdates", flag(self.check_updates)),

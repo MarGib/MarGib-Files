@@ -170,7 +170,17 @@ impl Pages {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn lines(&self, to: &cairo::Context, press: &mut Press, book: &Book, shelf: &Shelf, number: u32, lines: &std::ops::Range<u32>, (x, y, width): (f64, f64, f64), paper: &Paper) -> Result<(), cairo::Error> {
+    fn lines(
+        &self,
+        to: &cairo::Context,
+        press: &mut Press,
+        book: &Book,
+        shelf: &Shelf,
+        number: u32,
+        lines: &std::ops::Range<u32>,
+        (x, y, width): (f64, f64, f64),
+        paper: &Paper,
+    ) -> Result<(), cairo::Error> {
         let block = &book.blocks[number as usize];
         let form = Form::new(&self.look, block, number.checked_sub(1).map(|b| &book.blocks[b as usize]));
         let part = |own: u8| u16::from(own) * 257;
@@ -263,7 +273,9 @@ impl Pages {
 fn round(to: &cairo::Context, x: f64, y: f64, width: f64, height: f64, corner: f64) {
     use std::f64::consts::FRAC_PI_2;
     to.new_sub_path();
-    for (n, (cx, cy)) in [(x + width - corner, y + corner), (x + width - corner, y + height - corner), (x + corner, y + height - corner), (x + corner, y + corner)].into_iter().enumerate() {
+    for (n, (cx, cy)) in
+        [(x + width - corner, y + corner), (x + width - corner, y + height - corner), (x + corner, y + height - corner), (x + corner, y + corner)].into_iter().enumerate()
+    {
         let from = FRAC_PI_2 * (n as f64 - 1.0);
         to.arc(cx, cy, corner, from, from + FRAC_PI_2);
     }
@@ -328,4 +340,3 @@ pub fn cover(press: &Press, book: &Book, width: i32, paper: &Paper, binding: &Bi
     drop(to);
     Ok(surface)
 }
-

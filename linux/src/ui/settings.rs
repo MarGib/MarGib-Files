@@ -105,6 +105,8 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
                 }
             }),
             row("Recent folders", &clear),
+            switch(app, "Remember the place in books", now.remember_books, |o, on| o.remember_books = on),
+            row("Places and bookmarks in books", &super::tools::button(t("Clear"), "button", margib_core::book::places::clear)),
         ],
     ));
     let limits = [0, 1, 5, 10, 25, 50, 100, 200].map(|n| (n.to_string(), if n == 0 { t("No limit").to_string() } else { format!("{n} MB/s") }));

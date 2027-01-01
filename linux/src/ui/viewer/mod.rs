@@ -15,6 +15,7 @@ mod zoom;
 use super::editor::Editor;
 use super::phone::look::is_fetched;
 use super::player::Player;
+use super::reader::Reader;
 use super::style::{background, blocking, spawn};
 use super::{App, dialogs, label, memory};
 use acts::Deed;
@@ -101,6 +102,7 @@ pub struct Shown {
     picture: OnceCell<Zoom>,
     editor: OnceCell<Rc<Editor>>,
     player: OnceCell<Rc<Player>>,
+    reader: OnceCell<Rc<Reader>>,
     /// Something is on the screen
     is_filled: Cell<bool>,
     /// The file was not there when it was opened
@@ -227,6 +229,7 @@ impl Shown {
             picture: OnceCell::new(),
             editor: OnceCell::new(),
             player: OnceCell::new(),
+            reader: OnceCell::new(),
             is_filled: Cell::default(),
             is_missing: Cell::default(),
             closed: Cancel::default(),
@@ -251,6 +254,9 @@ impl Shown {
         self.closed.cancel();
         if let Some(player) = self.player.get() {
             player.close();
+        }
+        if let Some(reader) = self.reader.get() {
+            reader.leave();
         }
         memory::tidy_soon();
     }
@@ -469,7 +475,7 @@ impl Viewer {
         self.show_bar();
         self.set_line(&shown, "");
         self.show_facts(&shown);
-        if kind.is_none_or(|k| k == Kind::Img) {
+        if !matches!(kind, Some(Kind::Video | Kind::Audio)) {
             self.clear_deck();
         }
         if self.window.is_fullscreen() && kind.is_none() {
@@ -710,6 +716,7 @@ impl Viewer {
         self.bar.facts.set_text(text);
         self.bar.facts.add_css_class("told");
         self.bar.undo.set_visible(can_undo);
+        self.show_lower_bar();
         self.show_controls();
         let own = Rc::downgrade(self);
         glib::timeout_add_local_once(Duration::from_secs(6), move || {
@@ -717,8 +724,30 @@ impl Viewer {
                 viewer.bar.facts.remove_css_class("told");
                 viewer.bar.undo.set_visible(false);
                 viewer.bar.facts.set_text(&viewer.shown().line.borrow());
+                viewer.show_lower_bar();
             }
         });
+    }
+
+    /// A reader has bars of its own. This one comes for a new name and for messages.
+    fn show_lower_bar(&self) {
+        let shown = self.shown();
+        // While a book opens, too; the arrows are free only when it cannot be read
+        let is_read = matches!(shown.kind, Some(Kind::Book | Kind::Pdf)) && shown.arrows.get() == Arrows::None;
+        let is_covered = is_read && !self.field.is_open() && !self.bar.facts.has_css_class("told");
+        let is_full = self.window.is_fullscreen() && self.player().is_some();
+        self.bar.root.set_visible(!is_covered && !is_full);
+    }
+
+    /// An open book takes the whole window, until the list is asked for.
+    pub fn make_way(self: &Rc<Self>, is_open_book: bool) {
+        let wants = self.kind().is_some_and(|k| self.app.settings.borrow().flag(list_key(k), true));
+        self.wants_list.set(wants && !is_open_book);
+        self.show_side();
+    }
+
+    pub fn open_outside(&self) {
+        self.app.open_file(&self.shown().path());
     }
 
     // ── Full screen ──
@@ -740,10 +769,13 @@ impl Viewer {
             self.bar.root.set_valign(gtk::Align::Fill);
             self.content.append(&self.bar.root);
         }
-        self.bar.root.set_visible(!on || player.is_none());
+        self.show_lower_bar();
         self.deck.set_visible(!on);
         if let Some(player) = player {
             player.show_full(on);
+        }
+        if let Some(reader) = self.shown().reader.get() {
+            reader.show_full(on);
         }
         self.show_side();
         self.show_controls();
@@ -754,6 +786,9 @@ impl Viewer {
         self.moved.set(Instant::now());
         if !self.window.is_fullscreen() || self.shown().player.get().is_some() {
             return;
+        }
+        if let Some(reader) = self.shown().reader.get() {
+            return reader.wake();
         }
         self.bar.root.set_visible(true);
         self.stage.set_cursor(None);
@@ -851,6 +886,21 @@ impl Viewer {
         if shown.player.get().is_some_and(|p| p.key(key, state)) {
             return true;
         }
+        if let Some(reader) = shown.reader.get() {
+            if reader.is_typing() {
+                if key == Key::Escape {
+                    reader.focus();
+                }
+                return key == Key::Escape;
+            }
+            if !is_in(self.side.upcast_ref()) && reader.key(key, mods) {
+                return true;
+            }
+            // Here it goes on reading, or presses a button
+            if key == Key::space {
+                return false;
+            }
+        }
         // A text of the details that is marked is copied by its own field
         let has_selection = focus.and_downcast_ref::<gtk::Label>().is_some_and(|l| l.selection_bounds().is_some());
         let plain = !state.intersects(Mods::CONTROL_MASK | Mods::ALT_MASK);
@@ -904,6 +954,7 @@ impl Viewer {
         use margib_core::history::Direction;
         let (control, shift) = (Mods::CONTROL_MASK, Mods::SHIFT_MASK);
         let is_photo = shown.kind == Some(Kind::Img);
+        let fills_screen = is_photo || shown.reader.get().is_some();
         let picture = shown.picture.get();
         match (key, mods) {
             (Key::F2, m) if m.is_empty() => self.start_naming(),
@@ -920,7 +971,7 @@ impl Viewer {
                 let last = self.album.borrow().as_ref().map_or(0, |a| a.len().saturating_sub(1));
                 self.go(if key == Key::Home { 0 } else { last });
             }
-            (Key::f, m) if m.is_empty() && is_photo => self.set_full(!self.window.is_fullscreen()),
+            (Key::f, m) if m.is_empty() && fills_screen => self.set_full(!self.window.is_fullscreen()),
             (Key::r | Key::R, m) if (m - shift).is_empty() && is_photo => picture.into_iter().for_each(|p| p.turn(if m.is_empty() { 1 } else { -1 })),
             (Key::plus | Key::equal | Key::KP_Add, m) if (m - shift).is_empty() && is_photo => picture.into_iter().for_each(|p| p.larger()),
             (Key::minus | Key::KP_Subtract, m) if m.is_empty() && is_photo => picture.into_iter().for_each(|p| p.smaller()),
@@ -973,6 +1024,7 @@ impl Viewer {
         content.set_vexpand(true);
         self.body.append(content);
         shown.is_filled.set(true);
+        self.show_lower_bar();
     }
 
     fn clear_deck(&self) {
@@ -987,6 +1039,7 @@ fn list_key(kind: Kind) -> &'static str {
     match kind {
         Kind::Img => "photoList",
         Kind::Video => "filmList",
+        Kind::Book | Kind::Pdf => "bookList",
         _ => "musicList",
     }
 }

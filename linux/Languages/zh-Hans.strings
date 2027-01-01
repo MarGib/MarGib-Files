@@ -79,6 +79,7 @@
 "also from before a file was renamed|git" = "包括文件重命名之前的";
 "Also rename: {0}" = "同时重命名：{0}";
 "always with a commit of its own|git" = "总是单独生成一个提交";
+"An open book with pages that turn (K)" = "可翻页的打开的书（K）";
 "and {0} more" = "还有 {0} 个";
 "Another command is still running." = "另一个命令仍在运行。";
 "Another computer or another person has put them there. They stay as they are." = "这些是另一台电脑或另一个人放入的。它们会保持原样。";
@@ -110,8 +111,10 @@
 "Author" = "作者";
 "Author and License" = "作者与许可证";
 "Author’s server" = "作者的服务器";
+"Automatic" = "自动";
 "Automatic checking is off." = "自动检查已关闭。";
 "Back" = "后退";
+"Back to where the link was (Alt+←)" = "返回链接所在位置（Alt+←）";
 "Backup" = "备份";
 "Backup to Clouds…" = "备份到云端…";
 "Backup “{0}”" = "备份“{0}”";
@@ -129,8 +132,12 @@
 "Blue" = "蓝色";
 "Blue|icons" = "蓝色";
 "bookmark" = "书签";
+"Bookmark (D)" = "书签（D）";
+"Bookmark added. You will find it in the contents (T)." = "已添加书签，可在目录（T）中找到。";
+"Bookmark removed." = "已移除书签。";
 "Bookmark This Folder" = "将此文件夹加入书签";
 "Bookmarks" = "书签";
+"Book|view" = "书本";
 "Both folders hold the same files." = "两个文件夹中的文件相同。";
 "Both panels hold the same files." = "两个面板中的文件相同。";
 "Both panels show the same folder." = "两个面板显示的是同一个文件夹。";
@@ -290,6 +297,8 @@
 "Connected" = "已连接";
 "Connecting…" = "正在连接…";
 "Connection interrupted" = "连接已中断";
+"Contents" = "目录";
+"Contents and bookmarks (T)" = "目录和书签（T）";
 "Continue" = "继续";
 "Continued at {0}" = "已从 {0} 继续";
 "Continue…" = "继续…";
@@ -307,6 +316,7 @@
 "Copy" = "复制";
 "Copy a Folder Here Regularly…" = "定期把文件夹复制到这里…";
 "Copy a part" = "复制一部分";
+"Copy Address" = "复制地址";
 "Copy All ({0})" = "全部复制 ({0})";
 "Copy also what another disk already has ({0})" = "同时复制其他磁盘上已有的文件 ({0})";
 "Copy and verify" = "复制并验证";
@@ -323,6 +333,7 @@
 "Copy photos and videos…" = "复制照片和视频…";
 "Copy selected" = "复制所选项";
 "Copy some now, the rest later" = "先复制一部分，其余以后再复制";
+"Copy Text" = "复制文本";
 "Copy the Code and Open the Browser" = "复制代码并打开浏览器";
 "Copy the files to this computer first." = "请先将文件复制到此电脑。";
 "Copy Them" = "复制";
@@ -349,6 +360,7 @@
 "Could not remove the data from {0}" = "无法从 {0} 中移除数据";
 "counting…" = "计算中…";
 "Counting…" = "正在统计…";
+"Cover" = "封面";
 "Create" = "创建";
 "Create .sha256 Manifest" = "创建 .sha256 校验清单";
 "create a branch and change to it|git" = "新建分支并切换过去";
@@ -474,6 +486,7 @@
 "Earlier Versions" = "以前的版本";
 "Earlier versions" = "以前的版本";
 "Earlier versions stay on this computer for 30 days." = "以前的版本会在此电脑上保留 30 天。";
+"Edge of the text" = "文字边缘";
 "Edit" = "编辑";
 "Edit Text" = "编辑文本";
 "Edit|menu" = "编辑";
@@ -501,9 +514,11 @@
 "Enter the server and the share." = "请输入服务器和共享名称。";
 "Enter|folder" = "进入";
 "Errors" = "错误";
+"Even" = "两端对齐";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
 "Every cloud where the copy has room, or where the room is not known" = "容得下副本或剩余空间未知的所有云端";
 "Every day" = "每天";
+"Every page of this book has its own layout. Here you see its text and pictures, not the look from print." = "这本书的每一页都有自己的版式。这里显示的是文字和图片，而不是印刷时的样子。";
 "Everybody else" = "其他所有人";
 "Everybody on this server could change it. Hosting companies often refuse to show such files." = "此服务器上的任何人都可以更改它。托管公司通常拒绝显示这类文件。";
 "Everyone" = "所有人";
@@ -563,8 +578,10 @@
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "过滤：部分名称、*.jpg、>10MB、<50KB";
 "Filter|command" = "过滤";
 "Find" = "查找";
+"Find (Ctrl+F)" = "查找（Ctrl+F）";
 "Find All" = "查找全部";
 "Find Duplicates (Left + Right)" = "查找重复文件 (左 + 右)";
+"Find in the text" = "在正文中查找";
 "find the commit that broke something|git" = "找出引入问题的提交";
 "Find:" = "查找：";
 "Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "密钥指纹：{0}\n\n请与主机托管公司提供的指纹进行比对。";
@@ -654,12 +671,14 @@
 "Go to file" = "前往文件";
 "Go to Folder…" = "前往文件夹…";
 "Go to Line…" = "跳到行…";
+"Go to the Note" = "转到注释";
 "Go To…" = "前往…";
 "Goes on with copying from where it stopped" = "从中断处继续复制";
 "Gone from the server, but Git does not find its work in the main branch. It may have been joined into one commit there." = "已从服务器消失，但 Git 在主分支中找不到其内容。可能已在那里合并为一个提交。";
 "Google Photos" = "Google 相册";
 "Go|menu" = "前往";
 "GPL-3.0 License" = "GPL-3.0 许可证";
+"Gray|page" = "灰色";
 "Green" = "绿色";
 "Green|icons" = "绿色";
 "Group" = "组";
@@ -688,6 +707,7 @@
 "Holds something that looks like a key" = "包含看起来像密钥的内容";
 "Home" = "主文件夹";
 "How much is free in the account is not known." = "无法得知帐户的剩余空间。";
+"Humanist" = "书籍体";
 "I do not trust it" = "我不信任";
 "I do not understand: {0}" = "无法理解：{0}";
 "I Have an SSH Key" = "我有 SSH 密钥";
@@ -770,6 +790,8 @@
 "Large file, without colors" = "文件较大，不显示颜色";
 "Large file, {0}. GitHub takes up to 100 MB." = "大文件，{0}。GitHub 最多接受 100 MB。";
 "large repository" = "大型仓库";
+"Larger (Ctrl++)" = "放大（Ctrl++）";
+"Larger letters (+)" = "放大文字（+）";
 "Larger subtitles" = "放大字幕";
 "Last 30 days" = "最近 30 天";
 "Last Commit" = "上次提交";
@@ -779,6 +801,8 @@
 "Later" = "稍后";
 "Latest Commits" = "最近的提交";
 "Lavender" = "薰衣草";
+"Layout" = "布局";
+"Leaf" = "翻页";
 "Leave as It Is" = "保持原样";
 "Leave empty if you log in with a key." = "如果使用密钥登录，请留空。";
 "Leave one copy in every group." = "每组请保留一份。";
@@ -788,6 +812,7 @@
 "Leave Out This Folder: {0}" = "排除此文件夹：{0}";
 "Leave Out…" = "排除…";
 "Leave Them Out" = "跳过";
+"Left in the chapter: {0}" = "本章剩余：{0}";
 "Left Out" = "已排除";
 "Left out by the rules" = "按规则跳过";
 "Left out: {0}" = "已排除：{0}";
@@ -822,6 +847,7 @@
 "look at a version without a branch|git" = "不用分支查看某个版本";
 "Look for new versions by itself" = "自动检查新版本";
 "Look for new versions on:" = "检查新版本的位置：";
+"Look of the page (A)" = "页面外观（A）";
 "look what is new on the server|git" = "查看服务器上的新内容";
 "Looking for a new version…" = "正在查找新版本…";
 "Looking for files with the same names…" = "正在查找同名文件…";
@@ -941,14 +967,17 @@
 "Newest version there: {0}" = "该处的最新版本：{0}";
 "new|file" = "新";
 "Next" = "下一个";
+"Next book (N)" = "下一本书（N）";
 "Next Conflict" = "下一个冲突";
 "Next difference" = "下一处差异";
 "Next file (N)" = "下一个文件 (N)";
+"Next page (→)" = "下一页（→）";
 "Next photo (N)" = "下一张照片 (N)";
 "Next Tab" = "下一个标签页";
 "Next track (N)" = "下一首 (N)";
 "Next video (N)" = "下一个视频 (N)";
 "Next|found" = "下一个";
+"Night" = "夜间";
 "no answer" = "无响应";
 "No branches yet" = "尚无分支";
 "no changes" = "没有更改";
@@ -963,6 +992,7 @@
 "No folders" = "不分文件夹";
 "No limit" = "无限制";
 "No list of versions can be read at this address." = "无法从此地址读取版本列表。";
+"No movement" = "无动画";
 "no password" = "无密码";
 "No phone is connected" = "未连接手机";
 "No place is selected, so MarGib Files does not look for new versions." = "未选择任何位置，因此 MarGib Files 不会检查新版本。";
@@ -1015,6 +1045,7 @@
 "Now choose the other commit from its menu." = "现在请在另一个提交的菜单中选择比较。";
 "of all branches|git" = "所有分支的";
 "of what is prepared for the commit|git" = "已为提交准备好的内容";
+"of {0}" = "/ {0}";
 "often, {0} times" = "常用，{0} 次";
 "Older than a year" = "一年以前";
 "on another disk" = "在另一磁盘上";
@@ -1031,6 +1062,7 @@
 "on {0}" = "在 {0} 上";
 "One Column" = "单列";
 "one line for each commit|git" = "每个提交一行";
+"One page" = "单页";
 "One side has deleted the file, and the other one has changed it." = "一方删除了该文件，另一方修改了它。";
 "One-time code:" = "一次性验证码：";
 "Only files" = "仅限文件";
@@ -1069,6 +1101,7 @@
 "Open folders that differ inside with a double click." = "双击可打开内部有差异的文件夹。";
 "Open in another program" = "用其他程序打开";
 "Open in Another Program" = "用其他程序打开";
+"Open in the Browser" = "在浏览器中打开";
 "Open in the Editor" = "在编辑器中打开";
 "Open in the Other Panel" = "在另一面板中打开";
 "Open on GitHub" = "在 GitHub 上打开";
@@ -1098,7 +1131,14 @@
 "Packing|speed" = "压缩";
 "Packing…" = "正在压缩…";
 "Pack…" = "压缩…";
+"Page number (Ctrl+G)" = "页码（Ctrl+G）";
+"Page {0}" = "第 {0} 页";
+"Page {0} of {1}" = "第 {0} 页，共 {1} 页";
+"Pages one under another (K)" = "上下排列的页面（K）";
 "Pages: {0}" = "页数：{0}";
+"Pages|book" = "页面";
+"Pages|count" = "页数";
+"Page|color" = "页面";
 "page|web" = "网页";
 "Panels Walk Together" = "面板同步浏览";
 "Parent Folder" = "上层文件夹";
@@ -1142,7 +1182,9 @@
 "Photos: {0}" = "照片：{0}";
 "Pictures" = "图片";
 "Pink|icons" = "粉色";
+"Place in the book" = "书中位置";
 "Places" = "位置";
+"Places and bookmarks in books" = "书中的阅读位置和书签";
 "Places for sharing" = "共享位置";
 "Plain FTP sends passwords unencrypted." = "普通 FTP 会以未加密方式发送密码。";
 "Plain Text" = "纯文本";
@@ -1158,8 +1200,10 @@
 "Press {0} to see what is inside." = "按 {0} 键查看其中内容。";
 "Preview…" = "预览…";
 "Previous" = "上一个";
+"Previous book (B)" = "上一本书（B）";
 "Previous difference" = "上一处差异";
 "Previous file (B)" = "上一个文件 (B)";
+"Previous page (←)" = "上一页（←）";
 "Previous photo (B)" = "上一张照片 (B)";
 "Previous Tab" = "上一个标签页";
 "Previous track (B)" = "上一首 (B)";
@@ -1226,6 +1270,7 @@
 "Remember in the keyring of the system" = "记在系统的密钥环中";
 "Remember recent folders" = "记住最近的文件夹";
 "remember the branch of the server|git" = "记住服务器分支";
+"Remember the place in books" = "记住书中的阅读位置";
 "Remove" = "移除";
 "Remove diacritics (ą → a)" = "去除变音符号 (ą → a)";
 "Remove Empty Lines" = "删除空行";
@@ -1433,10 +1478,15 @@
 "Sign In with the Browser" = "通过浏览器登录";
 "Signs of an unfinished Git conflict are in it" = "其中有未解决的 Git 冲突标记";
 "Size" = "大小";
+"Size of letters: {0}" = "文字大小：{0}";
 "Size of one part in MB:" = "每个分卷的大小 (MB)：";
+"Size of the page" = "页面大小";
 "Skip" = "跳过";
 "Skip these" = "跳过这些文件";
 "Skip verification" = "跳过验证";
+"Slide" = "滑动";
+"Smaller (Ctrl+−)" = "缩小（Ctrl+−）";
+"Smaller letters (−)" = "缩小文字（−）";
 "Smaller subtitles" = "缩小字幕";
 "Smaller than TAR.GZ, but slower." = "比 TAR.GZ 小，但更慢。";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "其中已在服务器上的提交数：{0}。之后只能强制发送。";
@@ -1511,6 +1561,7 @@
 "Terminal Here" = "在此处打开终端";
 "Terminal on the Server" = "服务器上的终端";
 "Text" = "文本";
+"Text copied." = "已复制文本。";
 "text inside files (optional)" = "文件中的文本（可选）";
 "Text size:" = "文字大小：";
 "That would make more than 999 parts. Choose a larger size." = "分卷数将超过 999 个。请选择更大的大小。";
@@ -1764,6 +1815,8 @@
 "This archive is not there any more." = "此压缩包已不存在。";
 "This archive lies too deep in others. Copy it out first (F5)." = "此压缩包嵌套得太深。请先把它提取出来（F5）。";
 "This archive needs more memory than an archive may take." = "此归档文件所需的内存超出允许范围。";
+"This book cannot be opened here: its shop has locked it against other programs (DRM). You can open it in the program of that shop." = "无法在此打开这本书：书店已将其锁定，不允许其他程序打开（DRM）。可以在该书店的程序中打开。";
+"This book is damaged and cannot be read." = "这本书已损坏，无法读取。";
 "This branch has no server yet." = "此分支尚无服务器。";
 "This cannot be undone." = "此操作无法撤销。";
 "This command asks questions, so it works only in the Terminal." = "此命令会提问，因此只能在终端中使用。";
@@ -1780,6 +1833,7 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "此磁盘没有回收站。被替换的文件无法恢复。";
 "This disk is read-only." = "此磁盘为只读。";
 "This disk is still in use." = "此磁盘仍在使用中。";
+"This file has no contents. Mark a page with D to find it here." = "此文件没有目录。按 D 标记页面后，可在此处找到它。";
 "This file has no folders and no servers of Total Commander." = "此文件中没有 Total Commander 的文件夹或服务器。";
 "This file has {0} and has to be fetched from the phone first." = "此文件大小为 {0}，需要先从手机获取。";
 "This file has {0}. Copy it to the computer first (F5)." = "此文件大小为 {0}。请先将其复制到计算机 (F5)。";
@@ -1858,6 +1912,7 @@
 "to send" = "待发送";
 "To Send (MarGib Files)" = "待发送 (MarGib Files)";
 "To send: {0}" = "待发送：{0}";
+"To the left" = "左对齐";
 "together with {0}" = "连同 {0}";
 "Toolbar Icons" = "工具栏图标";
 "Toolbar icons:" = "工具栏图标：";
@@ -1867,10 +1922,13 @@
 "Trusted: {0}" = "受信任：{0}";
 "Try again" = "重试";
 "Try it once in the terminal, where Git can ask you:" = "请在终端中试一次，Git 可以在那里询问您：";
+"Turning pages" = "翻页方式";
 "Two commits can be compared: click them with the right button." = "可以比较两个提交：请用右键点击它们。";
 "Two files would be named {0}." = "两个文件将使用相同的名称“{0}”。";
+"Two pages" = "双页";
 "type a command, for example status or log" = "输入命令，例如 status 或 log";
 "Type a name." = "请输入名称。";
+"Typeface" = "字体";
 "Typing filters the list" = "键入时过滤列表";
 "Ubuntu cannot play this file by itself." = "Ubuntu 本身无法播放此文件。";
 "Undo" = "撤销";
@@ -1935,9 +1993,14 @@
 "Where do visitors find this website?" = "访客通过哪个地址访问此网站？";
 "Where to" = "目标位置";
 "Where to search" = "搜索位置";
+"White|page" = "白色";
 "Who Changed the Lines" = "谁更改了各行";
 "Who commits?" = "提交者是谁？";
+"Whole page" = "整页";
+"Whole page (P)" = "整页（P）";
 "Whole Words" = "全字匹配";
+"Width of the window" = "窗口宽度";
+"Width of the window (W)" = "窗口宽度（W）";
 "Will be freed: {0}" = "将释放：{0}";
 "with a word in the description|git" = "说明中包含某词";
 "with all differences|git" = "包含所有差异";
@@ -1947,6 +2010,7 @@
 "with ignored files|git" = "包含已忽略的文件";
 "with lines for the branches|git" = "显示分支连线";
 "with new files|git" = "包含新文件";
+"With serifs" = "有衬线";
 "With submenus and letters." = "包括子菜单和字母。";
 "with the branch and its distance|git" = "包含分支及其差距";
 "with this description|git" = "使用此说明";
@@ -1954,6 +2018,7 @@
 "Without a description" = "无描述";
 "without differences in spaces|git" = "忽略空格差异";
 "without encryption" = "未加密";
+"Without serifs" = "无衬线";
 "Without verification you cannot free up space on the phone." = "未经验证，无法释放手机空间。";
 "word by word|git" = "逐词显示";
 "Words: {0}" = "字数：{0}";

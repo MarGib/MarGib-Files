@@ -3,11 +3,12 @@
 use super::super::addons;
 use super::super::editor::{Editor, LARGEST};
 use super::super::menu;
-use super::super::pictures::{self, NoPdf, Pdf};
+use super::super::pictures;
 use super::super::player::Player;
+use super::super::reader::{self, Reader, doc::Problem};
 use super::super::set_name;
 use super::super::table::{Column, Table};
-use super::pages::{Contents, MOST_COLUMNS, ending, paper, pdf_view};
+use super::pages::{Contents, MOST_COLUMNS, ending, paper};
 use super::*;
 use margib_core::documents::{self, Rtf};
 use margib_core::log::{self, Area};
@@ -21,7 +22,9 @@ const FAR_PHOTO: i64 = 20 << 20;
 impl Viewer {
     /// The small picture from the list, until the large one is there.
     pub(super) fn show_thumb(self: &Rc<Self>, shown: &Rc<Shown>) {
-        let Some(id) = self.album.borrow().as_ref().and_then(|a| a.current()).map(|e| e.id).filter(|_| shown.kind.is_some()) else { return };
+        let Some(id) = self.album.borrow().as_ref().and_then(|a| a.current()).map(|e| e.id).filter(|_| matches!(shown.kind, Some(Kind::Img | Kind::Video | Kind::Audio))) else {
+            return;
+        };
         let Some(small) = self.shelf.thumbs.borrow().get(id).and_then(|t| t.picture) else { return };
         if self.ready.borrow().iter().any(|r| r.0 == id) {
             return;
@@ -63,7 +66,7 @@ impl Viewer {
                 shown.path.replace(path.clone());
                 self.show_bar();
             }
-            let is_large = size > FAR_PHOTO || matches!(shown.kind, Some(Kind::Video | Kind::Audio));
+            let is_large = size > FAR_PHOTO || matches!(shown.kind, Some(Kind::Video | Kind::Audio | Kind::Book | Kind::Pdf));
             if !is_asked && is_large && !is_near(&path) {
                 return self.show_far(shown, size);
             }
@@ -268,7 +271,6 @@ impl Viewer {
     async fn show_file(self: &Rc<Self>, shown: &Rc<Shown>, edit: bool) {
         let path = shown.path();
         let kind = kind_of(&path);
-        let mut no_pdf = None;
         match kind {
             Kind::Img if !edit => {
                 if self.show_photo(shown).await || shown.closed.is_set() {
@@ -276,20 +278,7 @@ impl Viewer {
                 }
             }
             Kind::Video | Kind::Audio if !edit => return self.play(shown, kind == Kind::Audio),
-            Kind::Pdf => match Pdf::open(path.clone()).await {
-                Err(why) => no_pdf = Some(why),
-                Ok(pdf) => {
-                    if shown.closed.is_set() {
-                        return;
-                    }
-                    self.describe(&tf("Pages: {0}", &[&pdf.pages]));
-                    let pages = pdf_view(pdf);
-                    shown.arrows.set(Arrows::Sides);
-                    self.set_body(shown, &pages);
-                    pages.grab_focus();
-                    return;
-                }
-            },
+            Kind::Book | Kind::Pdf => return self.read(shown).await,
             _ => {}
         }
         if shown.kind == Some(Kind::Img) && !has_look(&path) {
@@ -310,7 +299,7 @@ impl Viewer {
             return;
         }
         match read {
-            Ok(file) if no_pdf.is_none() => {
+            Ok(file) => {
                 if file.is_cut {
                     self.describe(&tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]));
                 }
@@ -329,13 +318,58 @@ impl Viewer {
                 log::problem(Area::Preview, Some(&path), None, &e);
                 self.show_nothing(shown, &e.to_string());
             }
-            _ if no_pdf == Some(NoPdf::NeedsPassword) => self.show_nothing(shown, &tf("“{0}” is protected with a password.", &[&display_name(&path)])),
-            _ if no_pdf.is_some() => {
-                log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", "pdf")]);
-                self.show_nothing(shown, t("The file may be damaged, or it may need another program."));
-            }
             _ if edit => self.show_nothing(shown, t("This is not a text file.")),
             _ => self.show_nothing(shown, t("There is no preview for this kind of file.")),
+        }
+    }
+
+    /// A book or a PDF file, on pages.
+    async fn read(self: &Rc<Self>, shown: &Rc<Shown>) {
+        let path = shown.path();
+        let opened = reader::open(&self.app, path.clone(), &shown.closed).await;
+        if shown.closed.is_set() {
+            return;
+        }
+        let (doc, info, plan) = match opened {
+            Ok(opened) => opened,
+            Err(problem) => {
+                let why = match &problem {
+                    Problem::Password => tf("“{0}” is protected with a password.", &[&display_name(&path)]),
+                    Problem::Pdf => t("The file may be damaged, or it may need another program.").into(),
+                    Problem::Book(e) => e.to_string(),
+                };
+                log::error(Area::Preview, "app", &[("path", &readable(&path)), ("format", &ending(&path))]);
+                return self.show_nothing(shown, &why);
+            }
+        };
+        let (own, title, authors, pages) = (path.clone(), info.title.clone(), info.authors.clone(), plan.sizes.len());
+        let (is_locked, waits, viewer) = (info.is_locked, shown.clone(), self.clone());
+        spawn(async move {
+            let facts = background(move || details::of_book(&own, &title, &authors, if is_locked { 0 } else { pages })).await;
+            if !waits.closed.is_set() {
+                waits.facts.replace(Some(facts));
+                viewer.show_facts(&waits);
+            }
+        });
+        if info.is_locked {
+            let own = self.clone();
+            let about = reader::locked(doc, info, self.window.scale_factor(), move || own.open_outside()).await;
+            if !shown.closed.is_set() {
+                shown.arrows.set(Arrows::All);
+                self.set_body(shown, &about);
+            }
+            return;
+        }
+        let reader = Reader::new(&self.app, self, &display_name(&path), (doc, info, plan));
+        self.bar.list.bind_property("visible", reader.list_button(), "visible").sync_create().build();
+        self.bar.list.bind_property("active", reader.list_button(), "active").sync_create().build();
+        let own = Rc::downgrade(self);
+        reader.list_button().connect_clicked(move |_| own.upgrade().iter().for_each(|v| v.toggle_list()));
+        let _ = shown.reader.set(reader.clone());
+        self.set_body(shown, &reader.root);
+        self.show_full();
+        if !self.side.is_visible() || !self.shelf.view.has_focus() {
+            reader.focus();
         }
     }
 

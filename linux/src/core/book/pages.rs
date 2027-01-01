@@ -38,13 +38,39 @@ pub struct Look {
 #[derive(Clone, Debug)]
 pub enum Piece {
     /// Lines of a block
-    Lines { block: u32, lines: Range<u32>, x: f64, y: f64, width: f64 },
+    Lines {
+        block: u32,
+        lines: Range<u32>,
+        x: f64,
+        y: f64,
+        width: f64,
+    },
     /// Behind typed text
-    Back { x: f64, y: f64, width: f64, height: f64 },
-    Rule { x: f64, y: f64, width: f64 },
-    Picture { block: u32, number: u32, x: f64, y: f64, width: f64, height: f64 },
+    Back {
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    },
+    Rule {
+        x: f64,
+        y: f64,
+        width: f64,
+    },
+    Picture {
+        block: u32,
+        number: u32,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    },
     /// The sign or the number of an item; it ends at `x`
-    Sign { block: u32, x: f64, y: f64 },
+    Sign {
+        block: u32,
+        x: f64,
+        y: f64,
+    },
 }
 
 #[derive(Clone, Debug, Default)]
@@ -247,7 +273,10 @@ impl Press {
             let count = added.len();
             let bytes = text.as_bytes();
             let is_start = |at: usize| at == 0 || matches!(bytes[at - 1], b' ' | b'\n' | b'(');
-            let short = bytes.windows(2).enumerate().filter(|(at, w)| matches!(w[0], b'a' | b'i' | b'o' | b'u' | b'w' | b'z' | b'A' | b'I' | b'O' | b'U' | b'W' | b'Z') && w[1] == b' ' && is_start(*at));
+            let short = bytes
+                .windows(2)
+                .enumerate()
+                .filter(|(at, w)| matches!(w[0], b'a' | b'i' | b'o' | b'u' | b'w' | b'z' | b'A' | b'I' | b'O' | b'U' | b'W' | b'Z') && w[1] == b' ' && is_start(*at));
             added.extend(short.map(|(at, _)| (at as u32 + 2, JOINER.len() as u32)));
             if added.len() > count && count > 0 {
                 added.sort_unstable();
@@ -257,7 +286,15 @@ impl Press {
     }
 
     /// The lines of a block. The colour of links does not change them.
-    pub(super) fn lay(&mut self, look: &Look, block: &Block, form: &Form, width: Option<f64>, pictures: &HashMap<u32, super::Size>, links: Option<(u16, u16, u16)>) -> (pango::Layout, Added) {
+    pub(super) fn lay(
+        &mut self,
+        look: &Look,
+        block: &Block,
+        form: &Form,
+        width: Option<f64>,
+        pictures: &HashMap<u32, super::Size>,
+        links: Option<(u16, u16, u16)>,
+    ) -> (pango::Layout, Added) {
         let added = self.add(form, &block.text);
         let layout = pango::Layout::new(&self.context);
         layout.set_font_description(Some(&Self::font(look, form)));

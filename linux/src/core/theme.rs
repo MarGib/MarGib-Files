@@ -116,6 +116,7 @@ pub enum Kind {
     Link,
     Text,
     Other,
+    Book,
 }
 
 const KINDS: usize = Kind::Link as usize + 1;
@@ -358,8 +359,9 @@ impl Theme {
         }
     }
 
-    /// Texts and unknown files share the color of links.
+    /// Texts and unknown files share the color of links, books that of documents.
     pub fn kind(&self, kind: Kind) -> Color {
+        let kind = if kind == Kind::Book { Kind::Doc } else { kind };
         self.kinds[(kind as usize).min(KINDS - 1)]
     }
 

@@ -1,6 +1,7 @@
 //! Small pictures for the list of files. Only rows on the screen ask for them, and few are kept.
 
 use super::super::media;
+use super::super::reader;
 use super::super::style::{background, spawn};
 use super::super::{frames, pictures};
 use gtk::{gdk, gdk_pixbuf, glib};
@@ -108,6 +109,7 @@ fn read(path: &Path, kind: Kind, modified: i64) -> Thumb {
     match kind {
         Kind::Img => Thumb { picture: of_system(path, modified).or_else(|| pictures::load_aside(path, READ).map(|p| p.0)), length: 0.0 },
         Kind::Video => frames::look(path, READ).map_or(Thumb::default(), |l| Thumb { picture: Some(l.picture), length: l.length }),
+        Kind::Book | Kind::Pdf => Thumb { picture: reader::cover(path, READ), length: 0.0 },
         _ => Thumb { picture: None, length: media::probe(path).map_or(0.0, |a| a.length) },
     }
 }
