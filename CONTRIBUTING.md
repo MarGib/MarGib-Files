@@ -24,7 +24,7 @@ The manual is in [`macos/Help`](macos/Help/), [`windows/Help`](windows/Help/) an
 | Windows | [`windows/`](windows/) | `dotnet build MarGibFiles.csproj -c Release` | by hand |
 | Ubuntu | [`linux/`](linux/) | `cargo build --release` | `cargo test` |
 
-- Keep to what the system already contains. The versions for macOS and Windows have no bundled libraries, and that is on purpose; the Rust libraries of the Ubuntu version are listed in [`Cargo.toml`](linux/Cargo.toml), and a new one needs a good reason.
+- Keep to what the system already contains. The versions for macOS and Windows bundle libraries only in the small helper for archives and books, and that is on purpose; the Rust libraries of the Ubuntu version are listed in [`Cargo.toml`](linux/Cargo.toml), and a new one needs a good reason.
 - One change per pull request, with a sentence on what the user will notice.
 - For macOS run the tests first. They work on throwaway folders and also check that texts fit in every complete language.
 - New texts need all thirteen languages, also in the manual. If you cannot write them all, English and Polish are a good start.

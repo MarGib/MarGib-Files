@@ -23,12 +23,13 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 
 ## Z czego korzysta
 
-Wszystko pochodzi z Windows lub .NET, z jednym wyjątkiem: archiwa czyta i tworzy mały program `read-archive.exe`, który jest w środku. Jego źródła są w [`../shared/archives`](../shared/archives), a zawiera biblioteki libarchive, zlib, bzip2, xz (liblzma) i Zstandard. Ich licencje są w pliku [`Archives/licences.txt`](Archives/licences.txt) i w aplikacji w Pomoc › O programie.
+Wszystko pochodzi z Windows lub .NET, z jednym wyjątkiem: archiwa i książki czyta mały program `read-archive.exe`, który jest w środku. Tworzy on też archiwa. Jego źródła są w [`../shared/archives`](../shared/archives), a zawiera biblioteki libarchive, zlib, bzip2, xz (liblzma), Zstandard i libmobi. Ich licencje są w pliku [`Archives/licences.txt`](Archives/licences.txt) i w aplikacji w Pomoc › O programie.
 
 | Funkcja | Rozwiązanie |
 |---|---|
 | Interfejs | WPF; listę plików program rysuje sam |
 | Archiwa | czyta je i tworzy `read-archive.exe`; pliki w istniejącym ZIP zmienia sam program |
+| Książki | `read-archive.exe` czyta EPUB, MOBI i AZW3; strony układa sam program |
 | FTP i FTPS | `System.Net.FtpWebRequest` |
 | SFTP | połączenie robi OpenSSH `ssh.exe` z Windows, a protokół plików jest napisany w programie |
 | Sumy kontrolne i AES-256 | `System.Security.Cryptography` i `bcrypt.dll`; format pliku opisuje [`Samples`](Samples) |
@@ -47,7 +48,7 @@ Wszystko pochodzi z Windows lub .NET, z jednym wyjątkiem: archiwa czyta i tworz
 | [`Services`](Services) | Pliki, transfery, historia, szukanie, archiwa, szyfrowanie, serwery, import zdjęć, motywy, aktualizacje |
 | [`Models`](Models) | Dane plików, kart i transferów |
 | [`Editing`](Editing) | Model tekstu w edytorze, składnia, szukanie, porządkowanie |
-| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, wspólna z macOS |
+| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, i program, który czyta archiwa i książki. Wspólne z pozostałymi systemami |
 | [`Tests`](Tests) | Kontrole tekstów, kolorów i motywów przy każdym budowaniu oraz testy bez okna |
 | [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w 13 językach |
 

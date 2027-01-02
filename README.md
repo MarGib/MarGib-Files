@@ -211,7 +211,7 @@ Median time from the command to the finished list.
 
 | | macOS | Windows |
 |---|---|---|
-| Start of the app | 0.26 s | 1.1 s |
+| Start of the app | 0.25 s | 1.1 s |
 | Folder with 300 files (Windows: 120) | 9 ms | 9 ms |
 | Folder with 20,000 files | 10 ms | 65 ms |
 

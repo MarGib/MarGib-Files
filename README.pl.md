@@ -211,7 +211,7 @@ Mediana czasu od polecenia do gotowej listy.
 
 | | macOS | Windows |
 |---|---|---|
-| Uruchomienie aplikacji | 0,26 s | 1,1 s |
+| Uruchomienie aplikacji | 0,25 s | 1,1 s |
 | Folder z 300 plikami (Windows: 120) | 9 ms | 9 ms |
 | Folder z 20 000 plików | 10 ms | 65 ms |
 

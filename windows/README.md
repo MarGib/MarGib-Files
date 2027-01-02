@@ -23,12 +23,13 @@ This page is for developers and for those who like details. To use the app, see 
 
 ## What each part uses
 
-Everything comes from Windows or .NET, with one exception: archives are read and made by the small program `read-archive.exe` that is inside. Its source is in [`../shared/archives`](../shared/archives), and it contains the libraries libarchive, zlib, bzip2, xz (liblzma) and Zstandard. Their licences are in [`Archives/licences.txt`](Archives/licences.txt) and in the app under Help › About.
+Everything comes from Windows or .NET, with one exception: archives and books are read by the small program `read-archive.exe` that is inside, which also makes archives. Its source is in [`../shared/archives`](../shared/archives), and it contains the libraries libarchive, zlib, bzip2, xz (liblzma), Zstandard and libmobi. Their licences are in [`Archives/licences.txt`](Archives/licences.txt) and in the app under Help › About.
 
 | Function | Implementation |
 |---|---|
 | Interface | WPF; the file list is drawn by the program itself |
 | Archives | `read-archive.exe` reads and makes them; the program itself changes a ZIP in place |
+| Books | `read-archive.exe` reads EPUB, MOBI and AZW3; the program lays out the pages itself |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
 | SFTP | OpenSSH `ssh.exe` from Windows makes the connection; the protocol for files is written in the program |
 | Checksums and AES-256 | `System.Security.Cryptography` and `bcrypt.dll`; the file format is described in [`Samples`](Samples) |
@@ -47,7 +48,7 @@ Everything comes from Windows or .NET, with one exception: archives are read and
 | [`Services`](Services) | Files, transfers, history, search, archives, encryption, servers, photo import, themes, updates |
 | [`Models`](Models) | Data of files, tabs and transfers |
 | [`Editing`](Editing) | The text model of the editor, syntax, searching, tidying |
-| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with macOS |
+| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, and the program that reads archives and books. Shared with the other systems |
 | [`Tests`](Tests) | Checks of texts, colors and themes, run by every build, and tests without a window |
 | [`Languages`](Languages), [`Help`](Help) | Texts and the manual in 13 languages |
 
